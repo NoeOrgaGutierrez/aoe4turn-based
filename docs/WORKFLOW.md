@@ -1,6 +1,7 @@
 # Flujo de trabajo: SDD + GitFlow + GitHub
 
 Guía de referencia para saber qué hacer en cada momento. **Noe decide y fusiona; Claude escribe.**
+Con el piloto automático (ver `docs/GUARDRAILS.md`), tras la spec cada fase arranca sola al fusionar la anterior.
 Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 
 ## Resumen rápido
@@ -9,9 +10,9 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 |---|---|---|---|---|
 | 0. Idea | `sdd:spec` | Abres un issue *Feature (SDD)* | — | Describir qué quieres como jugador |
 | 1. Spec | `sdd:spec` | `@claude ejecuta /speckit-specify para este issue` | PR con `spec.md` | Clarificar y fusionar |
-| 2. Plan | `sdd:plan` | `@claude ejecuta /speckit-plan para specs/NNN-...` | PR con `plan.md` | Revisar y fusionar |
-| 3. Tareas | `sdd:tasks` | `@claude ejecuta /speckit-tasks y luego /speckit-analyze` | PR con `tasks.md` | Revisar y fusionar |
-| 4. Implementación | `sdd:implement` | `@claude implementa solo la User Story N de specs/NNN-... con sus tests` | PR con código y tests | Probar en Godot y fusionar |
+| 2. Plan | `sdd:plan` | Nada: se lanza solo al fusionar la spec | PR con `plan.md` | Revisar y fusionar |
+| 3. Tareas | `sdd:tasks` | Nada: se lanza solo al fusionar el plan | PR con `tasks.md` | Revisar y fusionar |
+| 4. Implementación | `sdd:implement` | Nada: cada historia se lanza sola al fusionar la anterior | PR con código y tests | Probar en Godot y fusionar |
 | 5. Release | — | Nada: se abre sola al cerrar el último issue del milestone | PR `release/x.y.z` → `main` | Fusionar |
 
 ## Paso a paso

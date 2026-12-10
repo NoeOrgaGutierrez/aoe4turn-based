@@ -37,7 +37,7 @@
   - `plan:` → `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
   - `tasks:` → `tasks.md` (y ajustes en `plan.md` o `checklists/`)
   - `implement:` / `fix:` → código, tests, datos y `tasks.md`
-- Al fusionarse un PR de fase, un workflow avanza solo la etiqueta del issue y comenta el siguiente
-  comando: no cambies etiquetas tú.
+- Al fusionarse un PR de fase, un workflow avanza solo la etiqueta del issue y te lanza con la
+  siguiente fase (piloto automático): no cambies etiquetas tú.
 - Godot está instalado como `godot`. Antes de abrir un PR con código, ejecuta
   `godot --headless --import` y los tests.
