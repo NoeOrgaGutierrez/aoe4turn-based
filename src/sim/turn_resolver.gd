@@ -1,0 +1,235 @@
+class_name TurnResolver
+extends RefCounted
+## Resolución determinista del turno (research.md, Resolución de turno simultánea).
+## No usa azar: el resultado depende solo del estado y de las órdenes.
+## Movimiento (US2) y recolección (US3): ir al recurso, extraer, volver al centro urbano,
+## depositar y repetir. Se procesa por id ascendente; cada aldeano gasta hasta
+## `move_per_turn` pasos y puede extraer una vez por turno.
+
+
+## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
+static func resolve(state: GameState) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var occupied: Dictionary = {}
+	for u: Unit in state.units.values():
+		occupied[u.pos] = u.id
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		events.append_array(_process_unit(state, state.units[id], occupied))
+	state.turn += 1
+	return events
+
+
+static func _process_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var o: Order = u.order
+	if o == null or not o.is_active():
+		return out
+	if o.type == Order.TYPE_GATHER:
+		return _gather_unit(state, u, occupied)
+	var ev: Dictionary = _move_unit(state, u, occupied)
+	if not ev.is_empty():
+		out.append(ev)
+	return out
+
+
+static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dictionary:
+	var o: Order = u.order
+	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
+		return {}
+	var map: GameMap = state.map
+	o.status = Order.STATUS_IN_PROGRESS
+	u.state = Unit.State.MOVING_TO_TARGET
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	var steps: int = u.move_per_turn
+	var replans: int = 0
+	while steps > 0 and u.pos != o.target_pos:
+		# Destino ocupado por otra unidad: se redirige a la casilla libre más cercana.
+		if occupied.has(o.target_pos) and int(occupied[o.target_pos]) != u.id:
+			var t: Vector2i = Pathfinder.nearest_free(map, o.target_pos, occupied)
+			if t == Pathfinder.NO_CELL:
+				_cancel(u)
+				break
+			o.target_pos = t
+			u.path.clear()
+			continue
+		if u.path.is_empty():
+			u.path = Pathfinder.find_path(map, u.pos, o.target_pos)
+			if u.path.is_empty():
+				_cancel(u)
+				break
+		var next: Vector2i = u.path[0]
+		if occupied.has(next):
+			# Casilla del camino ocupada: se busca un rodeo; si no lo hay, espera.
+			if replans >= 2:
+				break
+			replans += 1
+			var blocked: Dictionary = occupied.duplicate()
+			blocked.erase(u.pos)
+			var detour: Array[Vector2i] = Pathfinder.find_path(map, u.pos, o.target_pos, blocked)
+			if detour.is_empty():
+				break
+			u.path = detour
+			continue
+		occupied.erase(u.pos)
+		u.pos = next
+		occupied[u.pos] = u.id
+		u.path.remove_at(0)
+		traveled.append(next)
+		steps -= 1
+	if u.order != null and o.is_active() and u.pos == o.target_pos:
+		o.status = Order.STATUS_COMPLETED
+		u.path.clear()
+		u.state = Unit.State.IDLE
+	if traveled.is_empty():
+		return {}
+	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
+
+
+static func _cancel(u: Unit) -> void:
+	u.order.status = Order.STATUS_CANCELLED
+	u.path.clear()
+	u.state = Unit.State.IDLE
+
+
+## Ciclo de recolección de un aldeano en un turno. Eventos: moved, gathered, deposited, depleted.
+static func _gather_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var o: Order = u.order
+	var rest: Array[Dictionary] = []
+	var traveled: Array[Vector2i] = []
+	var start: Vector2i = u.pos
+	var steps: int = u.move_per_turn
+	var gathered: bool = false
+	o.status = Order.STATUS_IN_PROGRESS
+	u.path.clear()
+	for _i in 64:
+		var res: ResourceNode = state.resources.get(o.target_resource_id)
+		if res == null:
+			res = _next_resource(state, o)
+			if res == null and u.carry_amount == 0:
+				o.status = Order.STATUS_COMPLETED
+				u.state = Unit.State.IDLE
+				break
+		var must_return: bool = u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity \
+			or u.carry_type != o.resource_type or res == null)
+		if must_return:
+			var depot: Building = _depot(state, u.pos)
+			if depot == null:
+				_cancel(u)
+				break
+			u.state = Unit.State.RETURNING
+			if not depot.is_adjacent(u.pos):
+				steps -= _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
+				if not depot.is_adjacent(u.pos):
+					break
+			u.state = Unit.State.DEPOSITING
+			state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
+			rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
+				"amount": u.carry_amount, "pos": u.pos})
+			u.carry_amount = 0
+			u.carry_type = ""
+			continue
+		u.state = Unit.State.GATHERING
+		if not _touching(u.pos, res.pos):
+			steps -= _walk(state, u, _free_neighbors(state.map, res.pos), occupied, steps, traveled)
+			if not _touching(u.pos, res.pos):
+				break
+		if gathered:
+			break
+		var rate: int = int(u.gather_rate.get(res.type, 0))
+		var amount: int = mini(mini(rate, u.carry_capacity - u.carry_amount), res.remaining)
+		if amount <= 0:
+			break
+		u.carry_type = res.type
+		u.carry_amount += amount
+		res.remaining -= amount
+		gathered = true
+		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": res.id,
+			"resource_type": res.type, "amount": amount, "pos": u.pos})
+		if res.remaining <= 0:
+			state.resources.erase(res.id)
+			state.map.blocked.erase(res.pos)
+			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
+	var out: Array[Dictionary] = []
+	if not traveled.is_empty():
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+	out.append_array(rest)
+	return out
+
+
+## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).
+static func _next_resource(state: GameState, o: Order) -> ResourceNode:
+	var best: ResourceNode = null
+	var best_d: int = 0
+	var ids: Array = state.resources.keys()
+	ids.sort()
+	for id in ids:
+		var r: ResourceNode = state.resources[id]
+		if r.type != o.resource_type:
+			continue
+		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
+		if best == null or d < best_d \
+				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x))):
+			best = r
+			best_d = d
+	if best != null:
+		o.target_resource_id = best.id
+		o.target_pos = best.pos
+	return best
+
+
+## Centro urbano más cercano a `pos` (empate: id menor).
+static func _depot(state: GameState, pos: Vector2i) -> Building:
+	var best: Building = null
+	var best_d: int = 0
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = state.buildings[id]
+		if b.kind != "town_center":
+			continue
+		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
+		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))
+		var d: int = maxi(dx, dy)
+		if best == null or d < best_d:
+			best = b
+			best_d = d
+	return best
+
+
+static func _touching(a: Vector2i, b: Vector2i) -> bool:
+	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
+
+
+static func _free_neighbors(map: GameMap, p: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d in Pathfinder.NEIGHBORS:
+		if map.is_walkable(p + d):
+			out.append(p + d)
+	return out
+
+
+## Avanza hacia la más cercana (por ruta) de las casillas `goals`, sin entrar en casillas
+## ocupadas. Devuelve los pasos usados; si no hay ruta, el aldeano espera en su sitio.
+static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: Dictionary,
+		steps: int, traveled: Array[Vector2i]) -> int:
+	if steps <= 0:
+		return 0
+	var blocked: Dictionary = occupied.duplicate()
+	blocked.erase(u.pos)
+	var best: Array[Vector2i] = []
+	for g in goals:
+		if blocked.has(g):
+			continue
+		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.pos, g, blocked)
+		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+			best = p
+	var n: int = mini(steps, best.size())
+	for i in n:
+		occupied.erase(u.pos)
+		u.pos = best[i]
+		occupied[u.pos] = u.id
+		traveled.append(best[i])
+	return n

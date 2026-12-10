@@ -1,0 +1,80 @@
+# Constitución de aoe4turn-based
+
+## Core Principles
+
+### I. Originalidad (NO NEGOCIABLE)
+El juego es un título de estrategia por turnos original inspirado en el género RTS histórico.
+- NO se usan nombres, textos, arte, audio, iconos, mapas ni otros recursos de Age of Empires
+  ni de ningún otro juego comercial.
+- Las civilizaciones, unidades y edificios pueden basarse en la historia real, pero sus nombres
+  en el juego, sus estadísticas y su representación visual son propios.
+- Todo recurso externo DEBE tener una licencia compatible (CC0, CC-BY o propia) registrada en
+  `CREDITS.md`.
+
+Razón: evitar problemas legales y construir una identidad propia.
+
+### II. Reglas separadas de la presentación
+La simulación (mapa, recursos, unidades, combate, turnos e IA) vive en clases de GDScript
+que NO dependen de nodos de escena, de la UI ni del render.
+- El estado de la partida DEBE poder serializarse y restaurarse (guardar y cargar).
+- La resolución de turnos DEBE ser determinista a partir del estado y de una semilla aleatoria.
+- Las escenas solo leen el estado y envían órdenes; nunca modifican el estado directamente.
+
+Razón: permite tests sin interfaz, partidas guardadas, repeticiones e IA.
+
+### III. Reglas probadas primero
+Toda regla de juego (coste, producción, daño, movimiento, condición de victoria) DEBE tener
+un test automático que se ejecute en modo headless en el CI.
+- Los tests se escriben a partir de los criterios de aceptación de la spec antes o junto
+  con la implementación.
+- Un PR que cambie reglas sin tests no se fusiona.
+
+Razón: el equilibrio de un juego de estrategia se rompe fácilmente sin red de seguridad.
+
+### IV. Contenido basado en datos
+Civilizaciones, unidades, edificios, tecnologías y terrenos se definen como datos
+(Resources `.tres` o JSON), no como lógica codificada a mano.
+- Añadir una unidad nueva NO DEBE requerir cambiar código salvo que tenga una mecánica nueva.
+
+Razón: facilita el equilibrio, la ampliación y futuros mods.
+
+### V. Incremental y simple
+Se construye por porciones jugables: cada funcionalidad fusionada en `develop` deja el juego
+en un estado que arranca y se puede probar.
+- Se empieza por la versión más simple que cumpla la spec (YAGNI).
+- Cualquier complejidad extra (patrones, capas, dependencias) DEBE justificarse en `plan.md`.
+
+Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la motivación.
+
+## Restricciones técnicas
+
+- Motor: Godot 4.7 (estable) con GDScript con tipado estático (`var x: int`, funciones tipadas).
+- Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
+  forma de tile isométrica; movimiento en 8 direcciones sobre casillas cuadradas lógicas.
+- Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
+  depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
+- Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
+- Dependencias externas (addons) solo con licencia compatible y justificadas en el plan.
+- Rendimiento: el turno de la IA en un mapa estándar DEBE resolverse en menos de 2 segundos.
+
+## Flujo de desarrollo
+
+- Spec-Driven Development con Spec Kit: issue → `/speckit-specify` → `/speckit-plan` →
+  `/speckit-tasks` → `/speckit-implement`. No se implementa sin spec aprobada.
+- GitFlow: `feature/*` y `bugfix/*` salen de `develop` y vuelven a él por PR; `release/*` y
+  `hotfix/*` llegan a `main` con etiqueta de versión SemVer.
+- Cada PR enlaza su spec y su issue, usa la plantilla de PR y DEBE pasar el CI.
+- Los commits referencian la tarea de `tasks.md` cuando aplica (`T004: ...`).
+- El flujo completo está descrito en `docs/WORKFLOW.md`.
+
+## Governance
+
+- Esta constitución prevalece sobre cualquier otra práctica del repositorio.
+- Las enmiendas se hacen por PR que modifique este archivo, explique el motivo y actualice la
+  versión.
+- Versionado SemVer: MAJOR al eliminar o redefinir un principio, MINOR al añadir un principio
+  o sección, PATCH para aclaraciones.
+- Cada `plan.md` incluye una comprobación de cumplimiento de la constitución; cualquier
+  excepción DEBE documentarse allí con su justificación.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

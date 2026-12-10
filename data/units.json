@@ -1,0 +1,7 @@
+{
+  "villager": {
+    "move_per_turn": 4,
+    "carry_capacity": 10,
+    "gather_rate": { "food": 5, "wood": 5, "gold": 5, "stone": 5 }
+  }
+}

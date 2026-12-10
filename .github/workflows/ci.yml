@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Existe proyecto Godot?
+        id: check
+        run: |
+          if [ -f project.godot ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Instalar Godot
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Importar y comprobar scripts
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          godot --headless --import
+          godot --headless --check-only --quit
+
+      - name: Ejecutar tests headless
+        if: steps.check.outputs.exists == 'true' && hashFiles('tests/run_tests.gd') != ''
+        run: godot --headless --script tests/run_tests.gd
+
+      - name: Sin proyecto todavía
+        if: steps.check.outputs.exists == 'false'
+        run: echo "Aún no hay project.godot; se omite la comprobación."
+
+  gitflow-branch-name:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar nombre de rama y destino
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          case "$HEAD" in
+            feature/*|bugfix/*) [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a develop"; exit 1; } ;;
+            release/*|hotfix/*) [ "$BASE" = "main" ] || [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a main o develop"; exit 1; } ;;
+            develop) [ "$BASE" = "main" ] || exit 1 ;;
+            *) echo "::error::Nombre de rama '$HEAD' no sigue GitFlow"; exit 1 ;;
+          esac

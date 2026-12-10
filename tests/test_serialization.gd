@@ -1,0 +1,81 @@
+extends "res://tests/base_test.gd"
+
+
+func _sample() -> GameState:
+	var data := GameData.new()
+	data.load_all()
+	var s := GameState.new()
+	s.turn = 7
+	s.seed = 12345
+	s.map = GameMap.create(8, 8)
+	s.map.set_terrain(Vector2i(0, 7), GameMap.TERRAIN_WATER)
+	s.stocks = {"food": 210, "wood": 190, "gold": 200, "stone": 5}
+	var b := Building.new()
+	b.id = s.new_id()
+	b.origin = Vector2i(2, 2)
+	s.buildings[b.id] = b
+	var r := ResourceNode.new()
+	r.id = s.new_id()
+	r.type = "gold"
+	r.pos = Vector2i(6, 6)
+	r.remaining = 650
+	s.resources[r.id] = r
+	var u := Unit.create(s.new_id(), "villager", Vector2i(1, 1), data)
+	u.carry_type = "gold"
+	u.carry_amount = 3
+	u.state = Unit.State.MOVING_TO_TARGET
+	u.path = [Vector2i(2, 1), Vector2i(3, 1)] as Array[Vector2i]
+	var o := Order.new()
+	o.type = Order.TYPE_GATHER
+	o.target_resource_id = r.id
+	o.target_pos = r.pos
+	o.status = Order.STATUS_IN_PROGRESS
+	u.order = o
+	s.units[u.id] = u
+	var idle := Unit.create(s.new_id(), "villager", Vector2i(1, 2), data)
+	s.units[idle.id] = idle
+	s.rebuild_occupancy()
+	return s
+
+
+func test_roundtrip_identical() -> void:
+	var s := _sample()
+	var d: Dictionary = s.to_dict()
+	var copy := GameState.from_dict(d)
+	assert_eq(copy.to_dict(), d)
+
+
+func test_roundtrip_through_json() -> void:
+	var s := _sample()
+	var json: String = JSON.stringify(s.to_dict())
+	var copy := GameState.from_dict(JSON.parse_string(json))
+	assert_eq(JSON.stringify(copy.to_dict()), json)
+
+
+func test_occupancy_rebuilt() -> void:
+	var copy := GameState.from_dict(_sample().to_dict())
+	assert_true(not copy.map.is_walkable(Vector2i(3, 3)), "centro urbano bloquea")
+	assert_true(not copy.map.is_walkable(Vector2i(6, 6)), "recurso bloquea")
+	assert_true(not copy.map.is_walkable(Vector2i(0, 7)), "agua bloquea")
+	assert_true(copy.map.is_walkable(Vector2i(0, 0)))
+	assert_true(not copy.map.is_walkable(Vector2i(-1, 0)))
+
+
+func test_building_adjacency() -> void:
+	var b := Building.new()
+	b.origin = Vector2i(10, 10)
+	assert_eq(b.adjacent_cells().size(), 16)
+	assert_true(b.is_adjacent(Vector2i(9, 9)))
+	assert_true(not b.is_adjacent(Vector2i(11, 11)))
+	assert_true(not b.is_adjacent(Vector2i(8, 10)))
+
+
+func test_new_game_session() -> void:
+	var session := GameSession.new()
+	var got: Array[int] = []
+	session.turn_started.connect(func(t: int) -> void: got.append(t))
+	session.new_game(5)
+	assert_eq(got, [1] as Array[int], "turn_started(1)")
+	assert_eq(session.state.turn, 1)
+	var copy := GameState.from_dict(session.state.to_dict())
+	assert_eq(copy.to_dict(), session.state.to_dict(), "partida generada serializable")

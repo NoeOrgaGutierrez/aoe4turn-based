@@ -1,0 +1,135 @@
+class_name SelectionController
+extends Node2D
+## Selección y órdenes con el ratón (FR-005, FR-006): clic o arrastre izquierdo selecciona,
+## clic en vacío deselecciona, clic derecho ordena mover o, sobre un recurso, recolectar. Solo envía órdenes a la sesión.
+
+signal selection_changed(ids: Array[int])
+
+const CLICK_RADIUS := 16.0
+const DRAG_THRESHOLD := 6.0
+const BODY_OFFSET := Vector2(0, -10)
+
+var session: GameSession = null
+var view: IsoMapView = null
+var selected: Array[int] = []
+var _press_pos: Vector2 = Vector2.ZERO
+var _pressing: bool = false
+var _dragging: bool = false
+
+
+func bind(game_session: GameSession, map_view: IsoMapView) -> void:
+	session = game_session
+	view = map_view
+	session.state_changed.connect(_on_state_changed)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if session == null or session.state == null:
+		return
+	if session.is_resolving:
+		_pressing = false
+		_dragging = false
+		queue_redraw()
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_pressing = true
+				_dragging = false
+				_press_pos = get_global_mouse_position()
+			elif _pressing:
+				_finish_select(get_global_mouse_position())
+				_pressing = false
+				_dragging = false
+				queue_redraw()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
+			var mouse: Vector2 = get_global_mouse_position()
+			var res_id: int = _resource_at(mouse)
+			var cell: Vector2i = view.world_to_cell(mouse)
+			if res_id >= 0:
+				session.order_gather(selected, res_id)
+			elif session.state.map.in_bounds(cell):
+				session.order_move(selected, cell)
+	elif event is InputEventMouseMotion:
+		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
+			_dragging = true
+			queue_redraw()
+		elif not _pressing and not selected.is_empty():
+			_update_preview()
+
+
+func _draw() -> void:
+	if _dragging:
+		var r := Rect2(_press_pos, get_global_mouse_position() - _press_pos).abs()
+		draw_rect(r, Color(0.2, 1.0, 0.4, 0.15))
+		draw_rect(r, Color(0.2, 1.0, 0.4, 0.9), false, 1.5)
+
+
+func _process(_delta: float) -> void:
+	if _dragging:
+		queue_redraw()
+
+
+func _finish_select(release_pos: Vector2) -> void:
+	var ids: Array[int] = []
+	if _dragging:
+		var r := Rect2(_press_pos, release_pos - _press_pos).abs()
+		for u: Unit in session.state.units.values():
+			if r.has_point(view.unit_world_pos(u) + BODY_OFFSET):
+				ids.append(u.id)
+	else:
+		var best: Unit = null
+		var best_d: float = CLICK_RADIUS
+		for u: Unit in session.state.units.values():
+			var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(release_pos)
+			if d < best_d or (d == best_d and best != null and u.id < best.id):
+				best = u
+				best_d = d
+		if best != null:
+			ids.append(best.id)
+	ids.sort()
+	_set_selected(ids)
+
+
+## Id del recurso bajo el ratón (por su dibujo o por su casilla), o -1.
+func _resource_at(world: Vector2) -> int:
+	var cell: Vector2i = view.world_to_cell(world)
+	var ids: Array = session.state.resources.keys()
+	ids.sort()
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS + 4.0
+	for id in ids:
+		var r: ResourceNode = session.state.resources[id]
+		if r.pos == cell:
+			return r.id
+		var d: float = (view.cell_to_world(r.pos) + BODY_OFFSET).distance_to(world)
+		if d < best_d:
+			best = r.id
+			best_d = d
+	return best
+
+
+func _set_selected(ids: Array[int]) -> void:
+	selected = ids
+	view.set_preview(-1, [] as Array[Vector2i], 0)
+	selection_changed.emit(selected)
+
+
+func _update_preview() -> void:
+	var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
+	if not session.state.map.in_bounds(cell):
+		view.set_preview(-1, [] as Array[Vector2i], 0)
+		return
+	var pv: Dictionary = session.preview_path(selected[0], cell)
+	view.set_preview(selected[0], pv["path"], pv["turns"])
+
+
+func _on_state_changed() -> void:
+	var kept: Array[int] = []
+	for id in selected:
+		if session.state.units.has(id):
+			kept.append(id)
+	selected = kept
+	view.set_preview(-1, [] as Array[Vector2i], 0)
+	selection_changed.emit(selected)

@@ -1,0 +1,75 @@
+class_name GameState
+extends RefCounted
+## Estado completo de la partida. Serializable (principio II).
+
+var turn: int = 1
+var seed: int = 0
+var map: GameMap = null
+## Reservas del jugador por tipo (solo cambian al depositar, FR-012).
+var stocks: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+var next_id: int = 1
+# Entidades por id.
+var units: Dictionary = {}
+var buildings: Dictionary = {}
+var resources: Dictionary = {}
+
+
+func new_id() -> int:
+	var i: int = next_id
+	next_id += 1
+	return i
+
+
+func rebuild_occupancy() -> void:
+	map.rebuild_occupancy(resources, buildings)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"turn": turn,
+		"seed": seed,
+		"map": map.to_dict(),
+		"player": {
+			"stocks": stocks.duplicate(),
+			"unit_ids": _sorted_ids(units),
+			"building_ids": _sorted_ids(buildings),
+		},
+		"next_id": next_id,
+		"units": _dicts(units),
+		"buildings": _dicts(buildings),
+		"resources": _dicts(resources),
+	}
+
+
+static func from_dict(d: Dictionary) -> GameState:
+	var s := GameState.new()
+	s.turn = int(d["turn"])
+	s.seed = int(d["seed"])
+	s.map = GameMap.from_dict(d["map"])
+	for t in d["player"]["stocks"]:
+		s.stocks[t] = int(d["player"]["stocks"][t])
+	s.next_id = int(d["next_id"])
+	for u in d["units"]:
+		var unit: Unit = Unit.from_dict(u)
+		s.units[unit.id] = unit
+	for b in d["buildings"]:
+		var building: Building = Building.from_dict(b)
+		s.buildings[building.id] = building
+	for r in d["resources"]:
+		var node: ResourceNode = ResourceNode.from_dict(r)
+		s.resources[node.id] = node
+	s.rebuild_occupancy()
+	return s
+
+
+static func _sorted_ids(entities: Dictionary) -> Array:
+	var ids: Array = entities.keys()
+	ids.sort()
+	return ids
+
+
+static func _dicts(entities: Dictionary) -> Array:
+	var out: Array = []
+	for id in _sorted_ids(entities):
+		out.append(entities[id].to_dict())
+	return out

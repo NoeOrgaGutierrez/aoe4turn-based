@@ -1,0 +1,99 @@
+class_name GameData
+extends RefCounted
+## Carga y valida los JSON de data/ (principio IV: contenido basado en datos).
+
+const RESOURCE_TYPES: Array[String] = ["food", "wood", "gold", "stone"]
+
+var units: Dictionary = {}
+var resources: Dictionary = {}
+var buildings: Dictionary = {}
+var config: Dictionary = {}
+var errors: Array[String] = []
+
+
+## Carga todos los archivos de `dir`. Devuelve true si no hubo errores.
+func load_all(dir: String = "res://data") -> bool:
+	errors.clear()
+	units = _read(dir + "/units.json")
+	resources = _read(dir + "/resources.json")
+	buildings = _read(dir + "/buildings.json")
+	config = _read(dir + "/game_config.json")
+	_validate()
+	return errors.is_empty()
+
+
+func move_per_turn(kind: String) -> int:
+	return int(units[kind]["move_per_turn"])
+
+
+func carry_capacity(kind: String) -> int:
+	return int(units[kind]["carry_capacity"])
+
+
+func gather_rate(kind: String, resource_type: String) -> int:
+	return int(units[kind]["gather_rate"][resource_type])
+
+
+func resource_amount(resource_type: String) -> int:
+	return int(resources[resource_type]["amount"])
+
+
+func building_size(kind: String) -> Vector2i:
+	var s: Array = buildings[kind]["size"]
+	return Vector2i(int(s[0]), int(s[1]))
+
+
+func map_size() -> Vector2i:
+	return Vector2i(int(config["map_width"]), int(config["map_height"]))
+
+
+func initial_villagers() -> int:
+	return int(config["initial_villagers"])
+
+
+func initial_stocks() -> Dictionary:
+	var out: Dictionary = {}
+	for t in RESOURCE_TYPES:
+		out[t] = int(config["initial_stocks"][t])
+	return out
+
+
+func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		errors.append("No existe %s" % path)
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		errors.append("JSON inválido en %s" % path)
+		return {}
+	return parsed
+
+
+func _validate() -> void:
+	if not errors.is_empty():
+		return
+	if not units.has("villager"):
+		errors.append("units.json: falta 'villager'")
+	else:
+		var v: Dictionary = units["villager"]
+		for k in ["move_per_turn", "carry_capacity"]:
+			if not v.has(k) or int(v[k]) <= 0:
+				errors.append("units.json: villager.%s debe ser > 0" % k)
+		if not v.has("gather_rate"):
+			errors.append("units.json: falta villager.gather_rate")
+		else:
+			for t in RESOURCE_TYPES:
+				if not v["gather_rate"].has(t) or int(v["gather_rate"][t]) <= 0:
+					errors.append("units.json: gather_rate.%s debe ser > 0" % t)
+	for t in RESOURCE_TYPES:
+		if not resources.has(t) or int(resources[t].get("amount", 0)) <= 0:
+			errors.append("resources.json: %s.amount debe ser > 0" % t)
+	if not buildings.has("town_center") or not buildings["town_center"].has("size"):
+		errors.append("buildings.json: falta town_center.size")
+	for k in ["map_width", "map_height", "initial_villagers", "initial_stocks"]:
+		if not config.has(k):
+			errors.append("game_config.json: falta %s" % k)
+	if config.has("initial_stocks"):
+		for t in RESOURCE_TYPES:
+			if not config["initial_stocks"].has(t):
+				errors.append("game_config.json: falta initial_stocks.%s" % t)
