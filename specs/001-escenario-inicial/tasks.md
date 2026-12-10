@@ -28,11 +28,11 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear `project.godot` (Godot 4.7, escena principal `src/ui/main.tscn`, renderer compatible con web) y la estructura de carpetas `data/`, `src/sim/`, `src/ui/`, `tests/` (con `.gdkeep` donde queden vacías)
-- [ ] T002 [P] Crear el runner de tests `tests/run_tests.gd` (`extends SceneTree`): descubre `tests/test_*.gd`, ejecuta los métodos `test_*`, imprime resultados y sale con código ≠ 0 si falla alguno; ver `research.md` (Framework de tests)
-- [ ] T003 [P] Crear los datos en `data/units.json` (aldeano: movimiento 4, capacidad 10, tasa 5 por tipo), `data/resources.json` (cantidades: árbol 100, arbusto 100, mina 800), `data/buildings.json` (centro urbano 3×3) y `data/game_config.json` (mapa 64×64, 6 aldeanos, reservas 200); valores según Assumptions y Clarifications de `spec.md`
-- [ ] T004 [P] Crear `CREDITS.md` en la raíz indicando que el arte provisional es propio/generado por código (principio I)
-- [ ] T005 Verificar que `godot --headless --import` y `godot --headless --script tests/run_tests.gd` funcionan con 0 tests (el paso de tests de `.github/workflows/ci.yml` ya lo añadió el PR #12, fusionado: corre cuando existen `project.godot` y `tests/run_tests.gd`, y el runner debe salir con código ≠ 0 si falla algún test; hallazgo C1 resuelto, principio III)
+- [x] T001 Crear `project.godot` (Godot 4.7, escena principal `src/ui/main.tscn`, renderer compatible con web) y la estructura de carpetas `data/`, `src/sim/`, `src/ui/`, `tests/` (con `.gdkeep` donde queden vacías)
+- [x] T002 [P] Crear el runner de tests `tests/run_tests.gd` (`extends SceneTree`): descubre `tests/test_*.gd`, ejecuta los métodos `test_*`, imprime resultados y sale con código ≠ 0 si falla alguno; ver `research.md` (Framework de tests)
+- [x] T003 [P] Crear los datos en `data/units.json` (aldeano: movimiento 4, capacidad 10, tasa 5 por tipo), `data/resources.json` (cantidades: árbol 100, arbusto 100, mina 800), `data/buildings.json` (centro urbano 3×3) y `data/game_config.json` (mapa 64×64, 6 aldeanos, reservas 200); valores según Assumptions y Clarifications de `spec.md`
+- [x] T004 [P] Crear `CREDITS.md` en la raíz indicando que el arte provisional es propio/generado por código (principio I)
+- [x] T005 Verificar que `godot --headless --import` y `godot --headless --script tests/run_tests.gd` funcionan con 0 tests (el paso de tests de `.github/workflows/ci.yml` ya lo añadió el PR #12, fusionado: corre cuando existen `project.godot` y `tests/run_tests.gd`, y el runner debe salir con código ≠ 0 si falla algún test; hallazgo C1 resuelto, principio III)
 
 ---
 
@@ -40,16 +40,16 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 **⚠️ CRÍTICO**: ninguna historia empieza hasta terminar esta fase.
 
-- [ ] T006 [P] Test de carga de datos en `tests/test_game_data.gd`: los JSON de `data/` se cargan y exponen movimiento, capacidad, tasas, cantidades y tamaño del centro urbano (FR-010)
-- [ ] T007 Implementar `src/sim/game_data.gd`: carga y valida los JSON de `data/` con tipado estático (IV)
-- [ ] T008 [P] Implementar `src/sim/resource_node.gd` con `to_dict()/from_dict()`; campos y validación según `data-model.md ResourceNode.type` y `ResourceNode.remaining`
-- [ ] T009 [P] Implementar `src/sim/building.gd` con `to_dict()/from_dict()`; ver `data-model.md Building.size` y adyacencia de depósito (8 vecinas del borde)
-- [ ] T010 [P] Implementar `src/sim/order.gd` con `to_dict()/from_dict()`; ver `data-model.md Order.type` y `Order.status`
-- [ ] T011 [P] Implementar `src/sim/unit.gd` con `to_dict()/from_dict()`; parámetros y estados según `data-model.md Unit.move_per_turn`, `Unit.carry_capacity`, `Unit.gather_rate`, `Unit.carry_type`, `Unit.carry_amount` y `Unit.state`
-- [ ] T012 Implementar `src/sim/game_map.gd`: tamaño, terreno (`data-model.md GameMap.terrain`), ocupación derivada y consulta de casilla transitable; `to_dict()/from_dict()`
-- [ ] T013 Implementar `src/sim/game_state.gd`: `turn`, `seed`, `map`, `player` (`data-model.md Player.stocks`), `next_id`; `to_dict()/from_dict()` (principio II)
-- [ ] T014 [P] Test de serialización en `tests/test_serialization.gd`: `GameState.from_dict(state.to_dict())` reproduce un estado idéntico (principio II)
-- [ ] T015 Esqueleto de la fachada `src/game_session.gd` con las señales (`state_changed`, `turn_resolved`, `turn_started`) y las propiedades `state` e `is_resolving` según `contracts/game-session.md`
+- [x] T006 [P] Test de carga de datos en `tests/test_game_data.gd`: los JSON de `data/` se cargan y exponen movimiento, capacidad, tasas, cantidades y tamaño del centro urbano (FR-010)
+- [x] T007 Implementar `src/sim/game_data.gd`: carga y valida los JSON de `data/` con tipado estático (IV)
+- [x] T008 [P] Implementar `src/sim/resource_node.gd` con `to_dict()/from_dict()`; campos y validación según `data-model.md ResourceNode.type` y `ResourceNode.remaining`
+- [x] T009 [P] Implementar `src/sim/building.gd` con `to_dict()/from_dict()`; ver `data-model.md Building.size` y adyacencia de depósito (8 vecinas del borde)
+- [x] T010 [P] Implementar `src/sim/order.gd` con `to_dict()/from_dict()`; ver `data-model.md Order.type` y `Order.status`
+- [x] T011 [P] Implementar `src/sim/unit.gd` con `to_dict()/from_dict()`; parámetros y estados según `data-model.md Unit.move_per_turn`, `Unit.carry_capacity`, `Unit.gather_rate`, `Unit.carry_type`, `Unit.carry_amount` y `Unit.state`
+- [x] T012 Implementar `src/sim/game_map.gd`: tamaño, terreno (`data-model.md GameMap.terrain`), ocupación derivada y consulta de casilla transitable; `to_dict()/from_dict()`
+- [x] T013 Implementar `src/sim/game_state.gd`: `turn`, `seed`, `map`, `player` (`data-model.md Player.stocks`), `next_id`; `to_dict()/from_dict()` (principio II)
+- [x] T014 [P] Test de serialización en `tests/test_serialization.gd`: `GameState.from_dict(state.to_dict())` reproduce un estado idéntico (principio II)
+- [x] T015 Esqueleto de la fachada `src/game_session.gd` con las señales (`state_changed`, `turn_resolved`, `turn_started`) y las propiedades `state` e `is_resolving` según `contracts/game-session.md`
 
 **Checkpoint**: modelo de datos y datos cargables; tests de serialización en verde.
 
