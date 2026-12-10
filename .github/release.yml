@@ -1,0 +1,16 @@
+# Categorías de las notas de release generadas automáticamente
+changelog:
+  exclude:
+    labels: [skip-changelog]
+    authors: [github-actions]
+  categories:
+    - title: Novedades
+      labels: [type:feature]
+    - title: Correcciones
+      labels: [type:bug]
+    - title: Tareas
+      labels: [type:task]
+    - title: Documentación
+      labels: [type:docs]
+    - title: Otros cambios
+      labels: ["*"]
