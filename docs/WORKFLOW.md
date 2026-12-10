@@ -57,8 +57,11 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
    cd ~/projects/aoe4turn-based
    git fetch
    git checkout feature/NNN-nombre-us1   # la rama del PR
-   godot                                 # abre el editor; F5 para jugar
+   godot --headless --import             # regenera la caché de clases (.godot/)
+   godot                                 # ejecuta el juego
    ```
+   Si salen errores `Could not find type "..."`, es que falta el paso `--import`: la carpeta `.godot/`
+   no se versiona y hay que regenerarla al cambiar de rama.
 5. Comenta lo que no te guste (`@claude ...`) y **fusiona** cuando esté bien.
 6. Repite con la User Story 2, 3...
 7. El último PR de la funcionalidad incluye `Closes #N` para cerrar el issue.
