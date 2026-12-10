@@ -1,0 +1,33 @@
+name: "Feature (SDD)"
+description: Nueva funcionalidad que pasará por spec → plan → tasks → implementación
+title: "[Feature] "
+labels: ["type:feature", "sdd:spec"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué queremos conseguir?
+      description: Describe la funcionalidad desde el punto de vista del jugador (sin detalles técnicos).
+      placeholder: "Como jugador quiero recolectar madera con aldeanos para poder construir edificios."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      placeholder: |
+        - [ ] Dado ..., cuando ..., entonces ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área del juego
+      options: [Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos, Otro]
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Carpeta de la spec
+      description: Se rellena al ejecutar /speckit-specify (p. ej. specs/001-recoleccion)

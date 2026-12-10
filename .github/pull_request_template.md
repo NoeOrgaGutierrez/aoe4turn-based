@@ -1,0 +1,23 @@
+## Resumen
+
+<!-- Qué cambia y por qué -->
+
+## Spec relacionada
+
+- Spec: `specs/NNN-nombre/`
+- Issue: closes #
+
+## Tipo de rama (GitFlow)
+
+- [ ] feature/* → develop
+- [ ] bugfix/* → develop
+- [ ] release/* → main + develop
+- [ ] hotfix/* → main + develop
+
+## Checklist SDD
+
+- [ ] La spec (`spec.md`) está actualizada con lo implementado
+- [ ] `plan.md` y `tasks.md` reflejan el trabajo hecho
+- [ ] Las tareas completadas están marcadas en `tasks.md`
+- [ ] Tests añadidos o actualizados y pasando en CI
+- [ ] Probado en el editor de Godot

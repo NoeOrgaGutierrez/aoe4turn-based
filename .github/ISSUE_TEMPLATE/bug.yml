@@ -1,0 +1,30 @@
+name: "Bug"
+description: Algo no funciona como dice la spec
+title: "[Bug] "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: ¿Qué pasa?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ¿Qué debería pasar? (enlaza la spec si aplica)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión / commit
