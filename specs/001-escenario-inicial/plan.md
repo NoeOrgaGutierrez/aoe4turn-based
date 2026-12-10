@@ -67,6 +67,7 @@ specs/001-escenario-inicial/
 
 ```text
 project.godot
+CREDITS.md               # créditos del arte provisional (principio I)
 data/
 ├── units.json           # aldeano: movimiento, capacidad, tasas
 ├── resources.json       # tipos de recurso y cantidad por nodo
@@ -74,7 +75,7 @@ data/
 └── game_config.json     # tamaño de mapa, reservas iniciales, nº de aldeanos
 src/
 ├── sim/                 # lógica pura (RefCounted), sin nodos
-│   ├── game_state.gd
+│   ├── game_state.gd    # incluye Player (reservas)
 │   ├── game_map.gd
 │   ├── resource_node.gd
 │   ├── unit.gd
@@ -98,8 +99,11 @@ tests/
 ├── test_movement.gd
 ├── test_gathering.gd
 ├── test_determinism.gd
+├── test_game_data.gd
 └── test_serialization.gd
 ```
+
+**Contigüidad (A1)**: un bosque son ≥8 árboles conectados por 8 vecinos (diagonales incluidas), coherente con el movimiento en 8 direcciones.
 
 **Structure Decision**: separación estricta `src/sim` (reglas) y `src/ui` (presentación) según el principio II; los datos JSON en `data/` según el IV; los tests en `tests/` con el runner propio.
 
