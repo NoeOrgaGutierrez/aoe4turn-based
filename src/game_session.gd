@@ -137,7 +137,7 @@ func end_turn() -> void:
 	if state == null or is_resolving:
 		return
 	is_resolving = true
-	var events: Array[Dictionary] = TurnResolver.resolve(state)
+	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 	turn_resolved.emit(events)
 	state_changed.emit()
 	if not hold_resolution:

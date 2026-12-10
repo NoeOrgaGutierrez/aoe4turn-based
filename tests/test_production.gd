@@ -121,3 +121,119 @@ func test_secuencia_cuadra_reservas() -> void:
 	s.cancel_queued(tc.id, 0)
 	s.queue_unit(tc.id, "villager")
 	assert_eq(s.state.stocks["food"], 300 - 50 * tc.queue.size())
+
+
+# --- US2: aparición al pasar turnos (FR-006, FR-008, FR-013, FR-014, SC-003) ---
+
+func _villagers(s: GameSession) -> int:
+	var n: int = 0
+	for u: Unit in s.state.units.values():
+		if u.kind == "villager":
+			n += 1
+	return n
+
+
+func test_aparece_tras_t_turnos_adyacente() -> void:
+	var s := _session(200)
+	var tc := _tc(s)
+	var turns: int = s.data.train_turns("villager")
+	s.queue_unit(tc.id, "villager")
+	for i in turns - 1:
+		s.end_turn()
+		assert_eq(_villagers(s), 0, "aún no aparece en el turno %d" % (i + 1))
+	s.end_turn()
+	assert_eq(_villagers(s), 1)
+	assert_true(tc.queue.is_empty())
+	var u: Unit = s.state.units.values()[0]
+	assert_true(tc.is_adjacent(u.pos), "adyacente al centro urbano")
+	assert_true(s.state.map.is_walkable(u.pos))
+	assert_eq(u.order, null, "sin orden: inactivo")
+
+
+func test_evento_spawned() -> void:
+	var s := _session(200)
+	var tc := _tc(s)
+	s.queue_unit(tc.id, "villager")
+	var found: Array[Dictionary] = []
+	for i in s.data.train_turns("villager"):
+		for ev in TurnResolver.resolve(s.state, s.data):
+			if ev["type"] == "spawned":
+				found.append(ev)
+	assert_eq(found.size(), 1)
+	var u: Unit = s.state.units.values()[0]
+	assert_eq(found[0]["unit_id"], u.id)
+	assert_eq(found[0]["building_id"], tc.id)
+	assert_eq(found[0]["pos"], u.pos)
+
+
+func test_cola_aparece_de_uno_en_uno_y_en_orden() -> void:
+	var s := _session(500)
+	var tc := _tc(s)
+	var turns: int = s.data.train_turns("villager")
+	for i in 3:
+		s.queue_unit(tc.id, "villager")
+	var counts: Array[int] = []
+	for i in turns * 3:
+		s.end_turn()
+		counts.append(_villagers(s))
+	for i in counts.size():
+		assert_eq(counts[i], (i + 1) / turns, "turno %d" % (i + 1))
+	assert_true(tc.queue.is_empty())
+	var ids: Array = s.state.units.keys()
+	ids.sort()
+	assert_eq(ids.size(), 3)
+	var cells: Dictionary = {}
+	for u: Unit in s.state.units.values():
+		cells[u.pos] = true
+	assert_eq(cells.size(), 3, "casillas distintas")
+
+
+func test_el_nacido_no_actua_en_su_turno() -> void:
+	var s := _session(200)
+	var tc := _tc(s)
+	s.queue_unit(tc.id, "villager")
+	for i in s.data.train_turns("villager"):
+		s.end_turn()
+	var u: Unit = s.state.units.values()[0]
+	assert_eq(u.state, Unit.State.IDLE)
+	assert_eq(u.carry_amount, 0)
+
+
+func test_bloqueado_conserva_progreso_y_aparece_al_liberarse() -> void:
+	var s := _session(200)
+	var tc := _tc(s)
+	s.queue_unit(tc.id, "villager")
+	var freed: Array[Vector2i] = tc.adjacent_cells()
+	for p in freed:
+		s.state.map.blocked[p] = true
+	for i in s.data.train_turns("villager") + 2:
+		s.end_turn()
+	assert_eq(_villagers(s), 0)
+	assert_eq(tc.queue.size(), 1, "el encargo sigue en cola")
+	assert_eq(tc.queue[0]["remaining"], 0)
+	assert_eq(tc.queue[0]["cost"], s.data.unit_cost("villager"), "coste conservado")
+	s.state.map.blocked.erase(freed[0])
+	s.end_turn()
+	assert_eq(_villagers(s), 1)
+	assert_eq(s.state.units.values()[0].pos, freed[0])
+	assert_true(tc.queue.is_empty())
+
+
+func test_no_comparte_casilla_con_unidad_que_se_mueve() -> void:
+	var s := _session(200)
+	var tc := _tc(s)
+	# Sin punto de reunión, la primera casilla elegida es (1,1): un aldeano va hacia ella.
+	var mover := Unit.create(s.state.new_id(), "villager", Vector2i(0, 1), s.data)
+	mover.order = Order.new()
+	mover.order.type = Order.TYPE_MOVE
+	mover.order.target_pos = Vector2i(1, 1)
+	s.state.units[mover.id] = mover
+	s.queue_unit(tc.id, "villager")
+	tc.queue[0]["remaining"] = 1
+	s.end_turn()
+	assert_eq(mover.pos, Vector2i(1, 1))
+	assert_eq(s.state.units.size(), 2)
+	var seen: Dictionary = {}
+	for u: Unit in s.state.units.values():
+		assert_true(not seen.has(u.pos), "casilla duplicada %s" % str(u.pos))
+		seen[u.pos] = true
