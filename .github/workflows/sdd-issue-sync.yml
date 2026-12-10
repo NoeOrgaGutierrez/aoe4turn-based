@@ -1,0 +1,129 @@
+name: SDD issue sync
+
+# Muestra en el issue todo lo que trae cada PR de fase (spec, plan, tareas o
+# implementación) en un único comentario que se actualiza con cada push,
+# para poder revisar sin salir del issue.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Número del PR a sincronizar"
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: sdd-sync-${{ github.event.pull_request.number || github.event.inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+    steps:
+      - name: Datos del PR
+        id: pr
+        run: |
+          gh pr view "$PR" --repo "$REPO" --json title,body,headRefOid,url,state > pr.json
+          TITLE=$(jq -r .title pr.json); BODY=$(jq -r .body pr.json)
+          TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement|fix)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
+          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          if [ -z "$TYPE" ] || [ -z "$ISSUE" ] || [ "$(jq -r .state pr.json)" != "OPEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
+          echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
+          echo "sha=$(jq -r .headRefOid pr.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+
+      - name: Publicar resumen en el issue
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          TYPE: ${{ steps.pr.outputs.type }}
+          ISSUE: ${{ steps.pr.outputs.issue }}
+        run: |
+          URL=$(jq -r .url pr.json); TITLE=$(jq -r .title pr.json)
+          FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
+          DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          [ -n "$DIR" ] || DIR=$(jq -r .body pr.json | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          MARK="<!-- sdd-sync:pr-$PR -->"
+
+          section() { # título, archivo, abierto(open|"")
+            [ -f "$2" ] || return 0
+            echo "<details $3><summary><b>$1</b> · <code>$2</code></summary>"
+            echo
+            cat "$2"
+            echo
+            echo "</details>"
+            echo
+          }
+
+          {
+            echo "$MARK"
+            echo "## 📋 Revisión: [$TITLE]($URL)"
+            echo
+            echo "Todo lo que trae el PR #$PR, sin salir del issue (se actualiza con cada cambio)."
+            echo
+            case "$TYPE" in
+              spec)
+                section "Especificación" "$DIR/spec.md" open
+                section "Checklist de calidad" "$DIR/checklists/requirements.md" "" ;;
+              plan)
+                section "Plan técnico" "$DIR/plan.md" open
+                section "Investigación y decisiones" "$DIR/research.md" ""
+                section "Modelo de datos" "$DIR/data-model.md" ""
+                for c in "$DIR"/contracts/*.md; do section "Contrato" "$c" ""; done
+                section "Cómo validarlo" "$DIR/quickstart.md" "" ;;
+              tasks)
+                section "Tareas" "$DIR/tasks.md" open ;;
+              implement|fix)
+                if [ -f "$DIR/tasks.md" ]; then
+                  DONE=$(grep -cE '^- \[[xX]\]' "$DIR/tasks.md" || true); TODO=$(grep -cE '^- \[ \]' "$DIR/tasks.md" || true)
+                  echo "**Progreso:** $DONE hechas · $TODO pendientes"
+                  echo
+                fi
+                echo "**Archivos cambiados:**"
+                echo
+                gh pr diff "$PR" --repo "$REPO" --name-only | sed 's/^/- `/; s/$/`/'
+                echo
+                echo "**Probarlo en tu máquina:**"
+                echo
+                echo '```bash'
+                echo "cd ~/projects/aoe4turn-based && git fetch && git checkout $(gh pr view "$PR" --repo "$REPO" --json headRefName -q .headRefName) && godot --headless --import && godot"
+                echo '```'
+                echo
+                section "Tareas" "$DIR/tasks.md" "" ;;
+            esac
+            echo "---"
+            echo "**Qué puedes hacer aquí mismo:**"
+            echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde) y arranca la siguiente fase."
+            echo "- \`@claude <cambio>\` → Claude modifica este mismo PR y este resumen se actualiza."
+            echo "- \`/estado\` → muestra en qué fase está el issue y qué falta."
+          } > comment.md
+
+          # GitHub limita los comentarios a 65536 caracteres
+          if [ "$(wc -c < comment.md)" -gt 64000 ]; then
+            head -c 62000 comment.md > c2.md
+            printf '\n\n</details>\n\n> ⚠️ Contenido recortado por tamaño. Versión completa en el PR #%s.\n' "$PR" >> c2.md
+            mv c2.md comment.md
+          fi
+
+          ID=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@comment.md >/dev/null
+          else
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md >/dev/null
+          fi

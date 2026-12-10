@@ -1,0 +1,90 @@
+name: SDD comandos del issue
+
+# Comandos que Noe puede escribir en un issue para trabajar sin salir de él:
+#   /aprobar [N]  → fusiona el PR abierto de ese issue (o el PR N) y arranca la siguiente fase
+#   /estado       → resume fase, PR abierto, checks y progreso de tareas
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  command:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.actor == 'NoeOrgaGutierrez' &&
+      (startsWith(github.event.comment.body, '/aprobar') || startsWith(github.event.comment.body, '/estado'))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      COMMENT_ID: ${{ github.event.comment.id }}
+      CMD: ${{ github.event.comment.body }}
+    steps:
+      - name: Ejecutar comando
+        run: |
+          say()   { gh issue comment "$ISSUE" --repo "$REPO" --body "$1" >/dev/null; }
+          react() { gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content="$1" >/dev/null || true; }
+          react eyes
+
+          # PRs abiertos a develop que enlazan este issue
+          PRS=$(gh pr list --repo "$REPO" --base develop --state open --json number,body \
+                | jq -r --arg n "$ISSUE" '.[] | select(.body | test("(?i)(closes|fixes|resolves|refs?) #" + $n + "\\b")) | .number')
+          PHASE=$(gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep '^sdd:' || echo "sin fase")
+
+          if [[ "$CMD" == /estado* ]]; then
+            {
+              echo "### Estado del issue"
+              echo "- **Fase:** \`$PHASE\`"
+              if [ -z "$PRS" ]; then
+                echo "- **PR abierto:** ninguno (Claude puede estar trabajando; mira la pestaña Actions)"
+              fi
+              for p in $PRS; do
+                J=$(gh pr view "$p" --repo "$REPO" --json title,url,mergeStateStatus,statusCheckRollup)
+                CHECKS=$(echo "$J" | jq -r '[.statusCheckRollup[] | "\(.name): \(.conclusion // .status)"] | join(", ")')
+                echo "- **PR:** [$(echo "$J" | jq -r .title)]($(echo "$J" | jq -r .url)) · estado: \`$(echo "$J" | jq -r .mergeStateStatus)\` · checks: $CHECKS"
+              done
+              DIR=$(gh issue view "$ISSUE" --repo "$REPO" --json comments -q '.comments[].body' | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | tail -1)
+              if [ -n "$DIR" ]; then
+                T=$(gh api "repos/$REPO/contents/$DIR/tasks.md?ref=develop" -q .content 2>/dev/null | base64 -d 2>/dev/null || true)
+                if [ -n "$T" ]; then
+                  echo "- **Tareas en develop:** $(echo "$T" | grep -cE '^- \[[xX]\]') hechas · $(echo "$T" | grep -cE '^- \[ \]') pendientes"
+                fi
+              fi
+            } > estado.md
+            gh issue comment "$ISSUE" --repo "$REPO" --body-file estado.md >/dev/null
+            react "+1"; exit 0
+          fi
+
+          # /aprobar [N]
+          ARG=$(echo "$CMD" | head -1 | grep -oE '[0-9]+' | head -1 || true)
+          if [ -n "$ARG" ]; then
+            echo "$PRS" | grep -qx "$ARG" || { say "❌ El PR #$ARG no está abierto o no enlaza este issue."; react confused; exit 1; }
+            TARGET=$ARG
+          else
+            COUNT=$(echo "$PRS" | grep -c . || true)
+            [ "$COUNT" = "1" ] || { say "❌ Hay $COUNT PRs abiertos para este issue ($(echo $PRS | sed 's/[0-9]\+/#&/g')). Usa \`/aprobar N\`."; react confused; exit 1; }
+            TARGET=$PRS
+          fi
+
+          J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft)
+          STATE=$(echo "$J" | jq -r .mergeStateStatus)
+          PENDING=$(echo "$J" | jq -r '[.statusCheckRollup[] | select((.conclusion // "") == "" )] | length')
+          FAILED=$(echo "$J" | jq -r '[.statusCheckRollup[] | select(.conclusion == "FAILURE" or .conclusion == "CANCELLED") | .name] | join(", ")')
+          [ -z "$FAILED" ] || { say "❌ No fusiono #$TARGET: fallan los checks **$FAILED**. Pide la corrección con \`@claude\`."; react confused; exit 1; }
+          [ "$PENDING" = "0" ] || { say "⏳ El CI de #$TARGET aún se está ejecutando. Vuelve a escribir \`/aprobar\` en un minuto."; react confused; exit 1; }
+          [ "$STATE" = "CLEAN" ] || [ "$STATE" = "UNSTABLE" ] || [ "$STATE" = "HAS_HOOKS" ] || \
+            { say "❌ No puedo fusionar #$TARGET (estado \`$STATE\`: conflictos o rama desactualizada). Pide a \`@claude\` que lo actualice con develop."; react confused; exit 1; }
+
+          gh pr merge "$TARGET" --repo "$REPO" --merge --delete-branch
+          say "✅ Fusionado #$TARGET por /aprobar. Arrancando el siguiente paso…"
+          react rocket
+
+          # Las fusiones hechas con GITHUB_TOKEN no disparan otros workflows: los lanzamos a mano.
+          gh workflow run sdd-next-step.yml --repo "$REPO" -f pr="$TARGET"

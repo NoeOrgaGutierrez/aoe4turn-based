@@ -9,8 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión a publicar (X.Y.Z)"
-        required: true
+        description: "Versión a publicar (X.Y.Z). Vacío si se indica milestone"
+        required: false
+      milestone:
+        description: "Número de milestone (lo usa /aprobar al cerrar el último issue)"
+        required: false
 
 permissions:
   contents: write
@@ -34,7 +37,7 @@ jobs:
         id: v
         env:
           INPUT_VERSION: ${{ github.event.inputs.version }}
-          MILESTONE_NUMBER: ${{ github.event.issue.milestone.number }}
+          MILESTONE_NUMBER: ${{ github.event.issue.milestone.number || github.event.inputs.milestone }}
         run: |
           if [ -n "$INPUT_VERSION" ]; then
             VERSION="$INPUT_VERSION"
