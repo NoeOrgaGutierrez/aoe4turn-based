@@ -10,6 +10,17 @@ signal end_turn_pressed
 @onready var gold_label: Label = $Panel/Row/GoldLabel
 @onready var stone_label: Label = $Panel/Row/StoneLabel
 @onready var end_turn_button: Button = $EndTurnButton
+@onready var info_label: Label = $InfoLabel
+
+const STATE_NAMES := {
+	Unit.State.IDLE: "inactivo",
+	Unit.State.MOVING_TO_TARGET: "en marcha",
+	Unit.State.GATHERING: "recolectando",
+	Unit.State.RETURNING: "volviendo",
+	Unit.State.DEPOSITING: "depositando",
+}
+
+var selected_ids: Array[int] = []
 
 var session: GameSession = null
 
@@ -24,6 +35,31 @@ func bind(game_session: GameSession) -> void:
 	refresh()
 
 
+func set_selection(ids: Array[int]) -> void:
+	selected_ids = ids.duplicate()
+	_refresh_info()
+
+
+## Bloquea "Terminar turno" mientras se resuelve el turno.
+func set_busy(busy: bool) -> void:
+	end_turn_button.disabled = busy
+
+
+func _refresh_info() -> void:
+	if session == null or session.state == null or selected_ids.is_empty():
+		info_label.text = ""
+		return
+	if selected_ids.size() > 1:
+		info_label.text = "%d aldeanos seleccionados" % selected_ids.size()
+		return
+	var u: Unit = session.state.units.get(selected_ids[0])
+	if u == null:
+		info_label.text = ""
+		return
+	var carry: String = "sin carga" if u.carry_amount == 0 else "%d %s" % [u.carry_amount, u.carry_type]
+	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state], carry]
+
+
 func refresh() -> void:
 	if session == null or session.state == null:
 		return
@@ -33,3 +69,4 @@ func refresh() -> void:
 	wood_label.text = "Madera: %d" % s.stocks["wood"]
 	gold_label.text = "Oro: %d" % s.stocks["gold"]
 	stone_label.text = "Piedra: %d" % s.stocks["stone"]
+	_refresh_info()

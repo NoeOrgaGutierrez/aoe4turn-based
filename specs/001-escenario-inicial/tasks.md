@@ -87,21 +87,21 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 ### Tests de US2
 
-- [ ] T024 [P] [US2] Test en `tests/test_pathfinder.gd`: A* de 8 direcciones con coste 1 por diagonal, sin cortar esquinas entre dos bloqueos, desempates deterministas, casilla libre más cercana (empate: menor y, luego x), y "sin ruta" (acceptance 5, edge cases)
-- [ ] T025 [P] [US2] Test en `tests/test_movement.gd`: máximo de 4 pasos por turno, continuación automática en turnos siguientes y turno +1 (acceptance 3–4, FR-008, FR-009)
-- [ ] T026 [P] [US2] Test en `tests/test_movement.gd`: conflicto por casilla (gana id menor, el otro se redirige), órdenes grupales terminan en casillas distintas y nunca dos unidades en la misma casilla durante 100 turnos aleatorios (FR-014, SC-005, acceptance 6)
-- [ ] T027 [P] [US2] Test en `tests/test_movement.gd`: destino no transitable se redirige; sin ruta cancela la orden y deja `IDLE`; terminar turno sin órdenes avanza el turno
-- [ ] T028 [P] [US2] Test en `tests/test_determinism.gd`: misma semilla y mismas órdenes ⇒ mismo estado al final de cada turno (SC-004, FR-016)
-- [ ] T029 [P] [US2] Test en `tests/test_movement.gd`: con `is_resolving`, `end_turn` y `order_move` se ignoran sin mensaje ni cambio de estado, y `preview_path` no cambia el estado (`contracts/game-session.md`, Clarifications de `spec.md`)
+- [x] T024 [P] [US2] Test en `tests/test_pathfinder.gd`: A* de 8 direcciones con coste 1 por diagonal, sin cortar esquinas entre dos bloqueos, desempates deterministas, casilla libre más cercana (empate: menor y, luego x), y "sin ruta" (acceptance 5, edge cases)
+- [x] T025 [P] [US2] Test en `tests/test_movement.gd`: máximo de 4 pasos por turno, continuación automática en turnos siguientes y turno +1 (acceptance 3–4, FR-008, FR-009)
+- [x] T026 [P] [US2] Test en `tests/test_movement.gd`: conflicto por casilla (gana id menor, el otro se redirige), órdenes grupales terminan en casillas distintas y nunca dos unidades en la misma casilla durante 100 turnos aleatorios (FR-014, SC-005, acceptance 6)
+- [x] T027 [P] [US2] Test en `tests/test_movement.gd`: destino no transitable se redirige; sin ruta cancela la orden y deja `IDLE`; terminar turno sin órdenes avanza el turno
+- [x] T028 [P] [US2] Test en `tests/test_determinism.gd`: misma semilla y mismas órdenes ⇒ mismo estado al final de cada turno (SC-004, FR-016)
+- [x] T029 [P] [US2] Test en `tests/test_movement.gd`: con `is_resolving`, `end_turn` y `order_move` se ignoran sin mensaje ni cambio de estado, y `preview_path` no cambia el estado (`contracts/game-session.md`, Clarifications de `spec.md`)
 
 ### Implementación de US2
 
-- [ ] T030 [US2] Implementar `src/sim/pathfinder.gd` (A* propio según `research.md`, Pathfinding; incluye búsqueda de casilla libre más cercana)
-- [ ] T031 [US2] Implementar `src/sim/turn_resolver.gd` para movimiento: aldeanos por id, hasta `move_per_turn` pasos, reserva de casillas, redirección, persistencia de órdenes, eventos `moved` (ver `research.md`, Resolución de turno)
-- [ ] T032 [US2] Implementar `order_move`, `preview_path` y `end_turn` en `src/game_session.gd` (flag `is_resolving`, señales `turn_resolved` y `turn_started`; órdenes durante resolución ignoradas)
-- [ ] T033 [P] [US2] Crear `src/ui/selection_controller.gd`: clic y arrastre para seleccionar/deseleccionar, clic derecho para ordenar, resaltado e información de la unidad (FR-005, FR-006)
-- [ ] T034 [US2] Mostrar en `src/ui/iso_map_view.gd` la ruta prevista y los turnos estimados (FR-007), y animar eventos `moved` (< 2 s, SC-003)
-- [ ] T035 [US2] Conectar el botón "Terminar turno" del HUD en `src/ui/hud.gd`/`src/ui/main.gd` y bloquear la interfaz (cursor de espera) mientras `is_resolving`
+- [x] T030 [US2] Implementar `src/sim/pathfinder.gd` (A* propio según `research.md`, Pathfinding; incluye búsqueda de casilla libre más cercana)
+- [x] T031 [US2] Implementar `src/sim/turn_resolver.gd` para movimiento: aldeanos por id, hasta `move_per_turn` pasos, reserva de casillas, redirección, persistencia de órdenes, eventos `moved` (ver `research.md`, Resolución de turno)
+- [x] T032 [US2] Implementar `order_move`, `preview_path` y `end_turn` en `src/game_session.gd` (flag `is_resolving`, señales `turn_resolved` y `turn_started`; órdenes durante resolución ignoradas)
+- [x] T033 [P] [US2] Crear `src/ui/selection_controller.gd`: clic y arrastre para seleccionar/deseleccionar, clic derecho para ordenar, resaltado e información de la unidad (FR-005, FR-006)
+- [x] T034 [US2] Mostrar en `src/ui/iso_map_view.gd` la ruta prevista y los turnos estimados (FR-007), y animar eventos `moved` (< 2 s, SC-003)
+- [x] T035 [US2] Conectar el botón "Terminar turno" del HUD en `src/ui/hud.gd`/`src/ui/main.gd` y bloquear la interfaz (cursor de espera) mientras `is_resolving`
 
 **Checkpoint**: US1 y US2 funcionan; tests de movimiento y determinismo en verde.
 

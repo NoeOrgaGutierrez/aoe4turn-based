@@ -1,0 +1,62 @@
+extends "res://tests/base_test.gd"
+
+
+func _map(w: int = 8, h: int = 8, blocked: Array[Vector2i] = []) -> GameMap:
+	var m := GameMap.create(w, h)
+	for p in blocked:
+		m.blocked[p] = true
+	return m
+
+
+func test_free_grid_diagonal_costs_one() -> void:
+	var m := _map()
+	assert_eq(Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(3, 3)).size(), 3, "diagonal = 3 pasos")
+	assert_eq(Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(5, 2)).size(), 5, "Chebyshev")
+	var p := Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(5, 2))
+	assert_eq(p[p.size() - 1], Vector2i(5, 2), "termina en el destino")
+
+
+func test_no_corner_cutting_between_two_blocks() -> void:
+	var both := _map(8, 8, [Vector2i(1, 0), Vector2i(0, 1)])
+	assert_eq(Pathfinder.find_path(both, Vector2i(0, 0), Vector2i(1, 1)).size(), 0, "esquina entre dos bloqueos")
+	var one := _map(8, 8, [Vector2i(1, 0)])
+	assert_eq(Pathfinder.find_path(one, Vector2i(0, 0), Vector2i(1, 1)).size(), 1, "con un solo bloqueo sí se puede")
+
+
+func test_deterministic_tiebreak() -> void:
+	var m := _map(16, 16, [Vector2i(5, 5), Vector2i(5, 6), Vector2i(6, 5)])
+	var a := Pathfinder.find_path(m, Vector2i(1, 1), Vector2i(12, 9))
+	for i in 5:
+		assert_eq(Pathfinder.find_path(m, Vector2i(1, 1), Vector2i(12, 9)), a, "mismo camino siempre")
+	assert_eq(a.size(), 11)
+
+
+func test_path_avoids_obstacles() -> void:
+	var wall: Array[Vector2i] = []
+	for y in range(0, 7):
+		wall.append(Vector2i(4, y))
+	var m := _map(8, 8, wall)
+	var p := Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(7, 0))
+	assert_true(not p.is_empty(), "hay rodeo")
+	for c in p:
+		assert_true(m.is_walkable(c), "solo casillas libres")
+
+
+func test_no_route() -> void:
+	var wall: Array[Vector2i] = []
+	for y in range(0, 8):
+		wall.append(Vector2i(4, y))
+	var m := _map(8, 8, wall)
+	assert_eq(Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(7, 0)).size(), 0, "muro completo")
+	assert_eq(Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(4, 3)).size(), 0, "destino bloqueado")
+
+
+func test_nearest_free() -> void:
+	var m := _map(8, 8, [Vector2i(5, 5)])
+	assert_eq(Pathfinder.nearest_free(m, Vector2i(2, 2)), Vector2i(2, 2), "libre = ella misma")
+	assert_eq(Pathfinder.nearest_free(m, Vector2i(5, 5)), Vector2i(4, 4), "empate: menor y, luego x")
+	assert_eq(Pathfinder.nearest_free(m, Vector2i(5, 5), {Vector2i(4, 4): true}), Vector2i(5, 4))
+	var c := _map(8, 8, [Vector2i(0, 0)])
+	assert_eq(Pathfinder.nearest_free(c, Vector2i(0, 0)), Vector2i(1, 0), "en una esquina")
+	var full := _map(2, 2, [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
+	assert_eq(Pathfinder.nearest_free(full, Vector2i(0, 0)), Pathfinder.NO_CELL, "sin casillas libres")

@@ -1,7 +1,7 @@
 class_name GameSession
 extends RefCounted
 ## Fachada entre la UI y la simulación (contracts/game-session.md).
-## Los métodos de órdenes se añaden en US2–US3.
+## `order_gather` se añade en US3.
 
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
@@ -10,6 +10,9 @@ signal turn_started(turn: int)
 var state: GameState = null
 var is_resolving: bool = false
 var data: GameData = null
+## Si es true (lo activa la UI), `is_resolving` sigue activo tras `end_turn` hasta que la UI
+## llama a `finish_resolution()` al terminar las animaciones. Sin UI se libera al instante.
+var hold_resolution: bool = false
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1.
@@ -22,4 +25,74 @@ func new_game(seed_value: int) -> void:
 	state = MapGenerator.generate(seed_value, data)
 	is_resolving = false
 	state_changed.emit()
+	turn_started.emit(state.turn)
+
+
+## Orden de mover. Cada unidad (por id) recibe una casilla libre distinta, la más cercana al
+## destino. Ignorada durante la resolución.
+func order_move(unit_ids: Array[int], target: Vector2i) -> void:
+	if state == null or is_resolving or not state.map.in_bounds(target):
+		return
+	var ids: Array[int] = unit_ids.duplicate()
+	ids.sort()
+	var taken: Dictionary = {}
+	for u: Unit in state.units.values():
+		if not ids.has(u.id):
+			taken[u.pos] = true
+	var changed: bool = false
+	for id in ids:
+		if not state.units.has(id):
+			continue
+		var cell: Vector2i = Pathfinder.nearest_free(state.map, target, taken)
+		if cell == Pathfinder.NO_CELL:
+			continue
+		taken[cell] = true
+		var unit: Unit = state.units[id]
+		var order := Order.new()
+		order.type = Order.TYPE_MOVE
+		order.target_pos = cell
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+		changed = true
+	if changed:
+		state_changed.emit()
+
+
+## Ruta prevista y turnos estimados, sin cambiar el estado.
+func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
+	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
+	if state == null or not state.units.has(unit_id) or not state.map.in_bounds(target):
+		return result
+	var unit: Unit = state.units[unit_id]
+	var others: Dictionary = {}
+	for u: Unit in state.units.values():
+		if u.id != unit_id:
+			others[u.pos] = true
+	var cell: Vector2i = Pathfinder.nearest_free(state.map, target, others)
+	if cell == Pathfinder.NO_CELL:
+		return result
+	var path: Array[Vector2i] = Pathfinder.find_path(state.map, unit.pos, cell)
+	result["path"] = path
+	result["turns"] = ceili(float(path.size()) / float(maxi(unit.move_per_turn, 1)))
+	return result
+
+
+## Resuelve el turno. Ignorada durante la resolución.
+func end_turn() -> void:
+	if state == null or is_resolving:
+		return
+	is_resolving = true
+	var events: Array[Dictionary] = TurnResolver.resolve(state)
+	turn_resolved.emit(events)
+	state_changed.emit()
+	if not hold_resolution:
+		finish_resolution()
+
+
+## La UI la llama al terminar las animaciones; reabre las órdenes e inicia el turno.
+func finish_resolution() -> void:
+	if not is_resolving:
+		return
+	is_resolving = false
 	turn_started.emit(state.turn)
