@@ -105,6 +105,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			"deposited":
 				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "%d depositado" % ev["amount"],
 					"color": Color(1, 1, 1)})
+			"spawned":
+				# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
+				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "¡Nuevo aldeano!",
+					"color": Color(0.6, 1.0, 0.6)})
 	if _anim.is_empty() and _popups.is_empty():
 		animation_finished.emit.call_deferred()
 	else:

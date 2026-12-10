@@ -8,7 +8,7 @@ extends RefCounted
 
 
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
-static func resolve(state: GameState) -> Array[Dictionary]:
+static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
@@ -17,8 +17,54 @@ static func resolve(state: GameState) -> Array[Dictionary]:
 	ids.sort()
 	for id in ids:
 		events.append_array(_process_unit(state, state.units[id], occupied))
+	events.append_array(_produce(state, data, occupied))
 	state.turn += 1
 	return events
+
+
+## Avanza la cola de cada edificio (por id ascendente). El nacido aparece tras mover a todas
+## las unidades, así que no actúa en su turno de nacimiento. Evento: spawned.
+static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = state.buildings[id]
+		if b.queue.is_empty():
+			continue
+		var job: Dictionary = b.queue[0]
+		job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
+		if int(job["remaining"]) > 0:
+			continue
+		var cell: Vector2i = _spawn_cell(state, b, occupied)
+		if cell == Pathfinder.NO_CELL:
+			continue # sin sitio: conserva el progreso y reintenta el turno siguiente
+		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
+		state.units[u.id] = u
+		occupied[cell] = u.id
+		b.queue.remove_at(0)
+		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
+	return out
+
+
+## Casilla adyacente libre y transitable más cercana (Chebyshev) al punto de reunión; sin él,
+## menor y y luego menor x. Empate: menor y, luego menor x. NO_CELL si no hay ninguna.
+static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> Vector2i:
+	var has_ref: bool = not b.rally.is_empty()
+	var ref := Vector2i.ZERO
+	if has_ref:
+		ref = Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+	var best: Vector2i = Pathfinder.NO_CELL
+	var best_d: int = 0
+	for p in b.adjacent_cells():
+		if not state.map.is_walkable(p) or occupied.has(p):
+			continue
+		var d: int = maxi(absi(p.x - ref.x), absi(p.y - ref.y)) if has_ref else 0
+		if best == Pathfinder.NO_CELL or d < best_d \
+				or (d == best_d and (p.y < best.y or (p.y == best.y and p.x < best.x))):
+			best = p
+			best_d = d
+	return best
 
 
 static func _process_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:

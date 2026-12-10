@@ -78,15 +78,15 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests de US2 (escribir primero; deben fallar)
 
-- [ ] T014 [P] [US2] `tests/test_production.gd` (parte aparición): con T=2 no aparece tras 1 resolución y aparece tras 2 en casilla adyacente, libre y transitable (SC-003); cola de varios aparece de uno en uno y en orden; el nacido no actúa en su turno de nacimiento; evento `spawned` `{unit_id, building_id, pos}` (FR-006, FR-013)
-- [ ] T015 [P] [US2] `tests/test_production.gd` (parte bloqueo): sin casilla libre adyacente no aparece, `remaining` queda en 0 sin perder progreso ni coste y aparece al liberarse una casilla; nunca dos unidades en la misma casilla, ni con una unidad que se mueve a la casilla elegida el mismo turno (FR-008, FR-014)
-- [ ] T016 [P] [US2] `tests/test_determinism.gd`: misma semilla y mismas órdenes (con encargos y cancelaciones) ⇒ mismo estado serializado al final de cada turno; y turno con cola llena y aldeanos activos en < 2 s (FR-013, SC-005, SC-006)
+- [x] T014 [P] [US2] `tests/test_production.gd` (parte aparición): con T=2 no aparece tras 1 resolución y aparece tras 2 en casilla adyacente, libre y transitable (SC-003); cola de varios aparece de uno en uno y en orden; el nacido no actúa en su turno de nacimiento; evento `spawned` `{unit_id, building_id, pos}` (FR-006, FR-013)
+- [x] T015 [P] [US2] `tests/test_production.gd` (parte bloqueo): sin casilla libre adyacente no aparece, `remaining` queda en 0 sin perder progreso ni coste y aparece al liberarse una casilla; nunca dos unidades en la misma casilla, ni con una unidad que se mueve a la casilla elegida el mismo turno (FR-008, FR-014)
+- [x] T016 [P] [US2] `tests/test_determinism.gd`: misma semilla y mismas órdenes (con encargos y cancelaciones) ⇒ mismo estado serializado al final de cada turno; y turno con cola llena y aldeanos activos en < 2 s (FR-013, SC-005, SC-006)
 
 ### Implementación de US2
 
-- [ ] T017 [US2] Implementar en `src/sim/turn_resolver.gd` el paso `_produce` tras procesar todas las unidades y antes de avanzar `turn`: decrementa `remaining` del primer encargo (`data-model.md Encargo.remaining`), intenta la aparición cuando llega a 0 y retira el encargo (FR-006, FR-013)
-- [ ] T018 [US2] Implementar la elección determinista de casilla de aparición en `src/sim/turn_resolver.gd` (adyacentes de `Building.adjacent_cells()` transitables y libres; mínima distancia Chebyshev al punto de reunión, o menor y y luego menor x sin él; empate y→x) según `research.md` (Casilla de aparición determinista), y crear el aldeano con `Unit.create(state.new_id(), ...)` emitiendo `spawned` (FR-007, FR-008, FR-014)
-- [ ] T019 [US2] Reflejar en `src/ui/iso_map_view.gd` y en `src/ui/building_panel.gd` el nuevo aldeano y el avance de la cola tras `turn_resolved` (el nacido es seleccionable y recibe órdenes como los iniciales)
+- [x] T017 [US2] Implementar en `src/sim/turn_resolver.gd` el paso `_produce` tras procesar todas las unidades y antes de avanzar `turn`: decrementa `remaining` del primer encargo (`data-model.md Encargo.remaining`), intenta la aparición cuando llega a 0 y retira el encargo (FR-006, FR-013)
+- [x] T018 [US2] Implementar la elección determinista de casilla de aparición en `src/sim/turn_resolver.gd` (adyacentes de `Building.adjacent_cells()` transitables y libres; mínima distancia Chebyshev al punto de reunión, o menor y y luego menor x sin él; empate y→x) según `research.md` (Casilla de aparición determinista), y crear el aldeano con `Unit.create(state.new_id(), ...)` emitiendo `spawned` (FR-007, FR-008, FR-014)
+- [x] T019 [US2] Reflejar en `src/ui/iso_map_view.gd` y en `src/ui/building_panel.gd` el nuevo aldeano y el avance de la cola tras `turn_resolved` (el nacido es seleccionable y recibe órdenes como los iniciales)
 
 **Checkpoint**: ciclo completo encargar → pasar turnos → aparece; US1 y US2 probadas (MVP jugable).
 

@@ -22,6 +22,60 @@ func _run(seed_value: int, order_seed: int) -> Array[Dictionary]:
 	return snapshots
 
 
+## Como `_run` pero encargando y cancelando aldeanos según la misma semilla de órdenes.
+func _run_production(seed_value: int, order_seed: int) -> Array[Dictionary]:
+	var s := GameSession.new()
+	s.new_game(seed_value)
+	s.state.stocks["food"] = 1000
+	var tc_id: int = s.state.buildings.keys()[0]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = order_seed
+	var snapshots: Array[Dictionary] = []
+	for turn in 20:
+		match rng.randi_range(0, 2):
+			0:
+				s.queue_unit(tc_id, "villager")
+			1:
+				s.cancel_queued(tc_id, rng.randi_range(0, 2))
+		var ids: Array[int] = []
+		for id: int in s.state.units.keys():
+			if rng.randi_range(0, 1) == 1:
+				ids.append(id)
+		ids.sort()
+		s.order_move(ids, Vector2i(rng.randi_range(0, 63), rng.randi_range(0, 63)))
+		s.end_turn()
+		snapshots.append(s.state.to_dict())
+	return snapshots
+
+
+func test_production_deterministic() -> void:
+	for sd in [1, 42, 2026]:
+		var a := _run_production(sd, 9)
+		var b := _run_production(sd, 9)
+		for i in a.size():
+			assert_eq(a[i], b[i], "seed %d turno %d" % [sd, i + 1])
+
+
+func test_turn_with_full_queue_under_2s() -> void:
+	var s := GameSession.new()
+	s.new_game(42)
+	s.state.stocks["food"] = 10000
+	var tc_id: int = s.state.buildings.keys()[0]
+	var ids: Array[int] = []
+	for id: int in s.state.units.keys():
+		ids.append(id)
+	ids.sort()
+	var worst_us: int = 0
+	for turn in 10:
+		while s.queue_unit(tc_id, "villager"):
+			pass
+		s.order_move(ids, Vector2i(63, 63))
+		var t0: int = Time.get_ticks_usec()
+		s.end_turn()
+		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
+	assert_true(worst_us < 2_000_000, "turno con cola llena < 2 s (%d us)" % worst_us)
+
+
 func test_same_seed_same_orders_same_state() -> void:
 	for sd in [1, 42, 2026]:
 		var a := _run(sd, 5)
