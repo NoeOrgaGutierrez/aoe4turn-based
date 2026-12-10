@@ -1,0 +1,88 @@
+name: SDD guard
+
+# Barrera del flujo SDD: un PR a develop solo pasa si respeta la fase del issue.
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  sdd-guard:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD: ${{ github.head_ref }}
+      TITLE: ${{ github.event.pull_request.title }}
+      BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Comprobar fase SDD
+        run: |
+          fail() { echo "::error::$1"; echo "❌ $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          ok()   { echo "✅ $1" >> "$GITHUB_STEP_SUMMARY"; }
+
+          # Back-merges y releases no pasan por SDD
+          case "$HEAD" in main|release/*|hotfix/*) ok "Rama $HEAD: exenta."; exit 0 ;; esac
+
+          # 1. Título con tipo
+          TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement|fix|docs|ci|chore)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
+          [ -n "$TYPE" ] || fail "El título debe empezar por spec:, plan:, tasks:, implement:, fix:, docs:, ci: o chore: (es: '$TITLE')."
+          ok "Tipo de PR: $TYPE"
+
+          # 2. Archivos tocados
+          FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
+          CODE=$(echo "$FILES" | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
+          if [ -n "$CODE" ] && [ "$TYPE" != "implement" ] && [ "$TYPE" != "fix" ]; then
+            fail "Un PR '$TYPE:' no puede cambiar código del juego. Archivos: $(echo $CODE | tr '\n' ' ')"
+          fi
+
+          # docs/ci/chore no necesitan issue
+          case "$TYPE" in docs|ci|chore) ok "PR de mantenimiento: no requiere fase SDD."; exit 0 ;; esac
+
+          # 3. Issue enlazado
+          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || fail "La descripción debe enlazar el issue con 'Refs #N' o 'Closes #N'."
+          LABELS=$(gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name')
+          ok "Issue enlazado: #$ISSUE ($(echo $LABELS | tr '\n' ' '))"
+
+          if [ "$TYPE" = "fix" ]; then
+            echo "$LABELS" | grep -qx 'type:bug' || fail "Un PR 'fix:' debe enlazar un issue con la etiqueta type:bug."
+            ok "Bug enlazado."; exit 0
+          fi
+
+          # 4. Fase del issue = tipo del PR
+          echo "$LABELS" | grep -qx "sdd:$TYPE" || \
+            fail "El issue #$ISSUE no está en la fase sdd:$TYPE (etiquetas: $(echo $LABELS | tr '\n' ' ')). Termina y fusiona la fase anterior primero."
+          ok "El issue está en la fase sdd:$TYPE."
+
+          # 5. Artefactos de la fase anterior ya fusionados en develop
+          DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          [ -n "$DIR" ] || fail "No encuentro la carpeta de la spec: el PR debe tocar specs/NNN-* o citarla en la descripción."
+          need() { [ -f "$DIR/$1" ] || fail "Falta $DIR/$1 en develop: fusiona antes la fase '$2'."; ok "$DIR/$1 existe en develop."; }
+          case "$TYPE" in
+            plan)      need spec.md spec ;;
+            tasks)     need spec.md spec; need plan.md plan ;;
+            implement) need spec.md spec; need plan.md plan; need tasks.md tasks ;;
+          esac
+
+          # 6. Un PR de fase solo cambia los artefactos de su fase
+          case "$TYPE" in
+            spec)  ALLOWED='^specs/[0-9]{3}-[^/]+/(spec\.md|checklists/)' ;;
+            plan)  ALLOWED='^specs/[0-9]{3}-[^/]+/(plan\.md|research\.md|data-model\.md|quickstart\.md|contracts/)' ;;
+            tasks) ALLOWED='^specs/[0-9]{3}-[^/]+/(tasks\.md|plan\.md|checklists/)' ;;
+            implement) ALLOWED='.' ;;
+          esac
+          OTHER=$(echo "$FILES" | grep -vE "$ALLOWED" | grep -vE '^(README\.md|CHANGELOG\.md|CREDITS\.md)$' || true)
+          [ -z "$OTHER" ] || fail "Un PR '$TYPE:' solo debe cambiar los archivos de su fase. Sobran: $(echo $OTHER | tr '\n' ' ')"
+          ok "Los archivos cambiados corresponden a la fase."

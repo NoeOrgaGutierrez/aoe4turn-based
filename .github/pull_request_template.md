@@ -1,3 +1,5 @@
+<!-- Título: spec: / plan: / tasks: / implement: / fix: / docs: / ci: / chore:  (ver docs/GUARDRAILS.md) -->
+
 ## Resumen
 
 <!-- Qué cambia y por qué -->
