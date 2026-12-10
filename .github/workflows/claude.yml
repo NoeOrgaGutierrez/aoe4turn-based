@@ -47,7 +47,5 @@ jobs:
           # GitFlow: las ramas que cree Claude salen de develop con prefijo feature/
           base_branch: develop
           branch_prefix: feature/
-          # Muestra la salida completa de Claude en el log para poder diagnosticar errores
-          show_full_output: true
           additional_permissions: |
             actions: read
