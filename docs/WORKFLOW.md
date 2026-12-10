@@ -34,6 +34,18 @@ docs/              Documentación general
 7. **PR**: `feature/NNN-nombre → develop` con la plantilla de PR; el CI debe pasar.
 8. **Release**: `git flow release start 0.x.0` → PR a `main` → etiqueta de versión.
 
+## Trabajar con Claude desde GitHub
+
+Claude responde cuando Noe escribe `@claude` en un issue, en un comentario de PR o en una revisión
+(workflow `.github/workflows/claude.yml`, reglas en `CLAUDE.md`).
+
+1. Noe abre un issue con la plantilla *Feature (SDD)* y escribe `@claude escribe la spec`.
+2. Claude crea la rama `feature/...`, escribe `spec.md` y abre un PR a `develop`.
+3. Noe revisa el PR y comenta (`@claude cambia X`) o aprueba y fusiona.
+4. Al fusionar, Noe cambia la etiqueta del issue a la siguiente fase (`sdd:plan`, `sdd:tasks`,
+   `sdd:implement`) y comenta `@claude adelante`.
+5. Se repite hasta implementar; el último PR cierra el issue con `Closes #N`.
+
 ## Etiquetas
 
 - Tipo: `type:feature`, `type:bug`, `type:task`, `type:docs`
