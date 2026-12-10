@@ -42,9 +42,37 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
 		state.units[u.id] = u
 		occupied[cell] = u.id
+		u.order = _rally_order(state, b, u, occupied)
 		b.queue.remove_at(0)
 		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
 	return out
+
+
+## Orden inicial del nacido según el punto de reunión: gather (recurso, o el más cercano del
+## mismo tipo si ya no existe), move (casilla libre más cercana) o ninguna.
+static func _rally_order(state: GameState, b: Building, u: Unit, occupied: Dictionary) -> Order:
+	if b.rally.is_empty():
+		return null
+	var pos := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+	var o := Order.new()
+	if int(b.rally.get("resource_id", -1)) >= 0:
+		o.type = Order.TYPE_GATHER
+		o.target_resource_id = int(b.rally["resource_id"])
+		o.target_pos = pos
+		o.resource_type = String(b.rally.get("resource_type", ""))
+		if not state.resources.has(o.target_resource_id) and _next_resource(state, o) == null:
+			return null
+		u.state = Unit.State.GATHERING
+		return o
+	var taken: Dictionary = occupied.duplicate()
+	taken.erase(u.pos)
+	var cell: Vector2i = Pathfinder.nearest_free(state.map, pos, taken)
+	if cell == Pathfinder.NO_CELL or cell == u.pos:
+		return null
+	o.type = Order.TYPE_MOVE
+	o.target_pos = cell
+	u.state = Unit.State.MOVING_TO_TARGET
+	return o
 
 
 ## Casilla adyacente libre y transitable más cercana (Chebyshev) al punto de reunión; sin él,

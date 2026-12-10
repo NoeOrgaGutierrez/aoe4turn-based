@@ -113,6 +113,36 @@ func cancel_queued(building_id: int, index: int) -> bool:
 	return true
 
 
+## Fija el punto de reunión del edificio. Con `resource_id` existente apunta al recurso; si no,
+## a una casilla (no transitable -> la libre más cercana). Falso si no es posible.
+func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1) -> bool:
+	if state == null or is_resolving or not state.buildings.has(building_id) \
+			or not state.map.in_bounds(target):
+		return false
+	var b: Building = state.buildings[building_id]
+	if resource_id >= 0 and state.resources.has(resource_id):
+		var res: ResourceNode = state.resources[resource_id]
+		b.rally = {"pos": [res.pos.x, res.pos.y], "resource_id": res.id, "resource_type": res.type}
+	else:
+		var cell: Vector2i = Pathfinder.nearest_free(state.map, target)
+		if cell == Pathfinder.NO_CELL:
+			return false
+		b.rally = {"pos": [cell.x, cell.y], "resource_id": -1, "resource_type": ""}
+	state_changed.emit()
+	return true
+
+
+## Elimina el punto de reunión del edificio.
+func clear_rally_point(building_id: int) -> void:
+	if state == null or is_resolving or not state.buildings.has(building_id):
+		return
+	var b: Building = state.buildings[building_id]
+	if b.rally.is_empty():
+		return
+	b.rally = {}
+	state_changed.emit()
+
+
 ## Ruta prevista y turnos estimados, sin cambiar el estado.
 func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
