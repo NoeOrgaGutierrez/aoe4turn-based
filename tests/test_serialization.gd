@@ -79,3 +79,24 @@ func test_new_game_session() -> void:
 	assert_eq(session.state.turn, 1)
 	var copy := GameState.from_dict(session.state.to_dict())
 	assert_eq(copy.to_dict(), session.state.to_dict(), "partida generada serializable")
+
+
+func test_building_queue_rally_roundtrip() -> void:
+	var b := Building.new()
+	b.id = 3
+	b.queue = [{"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2},
+		{"unit_kind": "villager", "cost": {"food": 50}, "remaining": 1}] as Array[Dictionary]
+	b.rally = {"pos": [4, 5], "resource_id": 9, "resource_type": "wood"}
+	var d: Dictionary = b.to_dict()
+	assert_eq(Building.from_dict(d).to_dict(), d)
+	var via_json: Dictionary = JSON.parse_string(JSON.stringify(d))
+	var copy := Building.from_dict(via_json)
+	assert_eq(copy.queue, b.queue, "cola tras JSON")
+	assert_eq(copy.rally, b.rally, "rally tras JSON")
+
+
+func test_building_legacy_dict_defaults() -> void:
+	var legacy := {"id": 1, "kind": "town_center", "origin": [2, 2], "size": [3, 3]}
+	var b := Building.from_dict(legacy)
+	assert_eq(b.queue.size(), 0)
+	assert_eq(b.rally, {})

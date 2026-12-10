@@ -6,6 +6,10 @@ var id: int = 0
 var kind: String = "town_center"
 var origin: Vector2i = Vector2i.ZERO # esquina superior izquierda
 var size: Vector2i = Vector2i(3, 3)
+## Cola de producción: {unit_kind, cost, remaining}; el elemento 0 es el que se produce.
+var queue: Array[Dictionary] = []
+## Punto de reunión: {pos: [x, y], resource_id, resource_type}; {} si no hay.
+var rally: Dictionary = {}
 
 
 ## Casillas ocupadas por el edificio.
@@ -40,7 +44,11 @@ func is_adjacent(p: Vector2i) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y]}
+	var q: Array = []
+	for e in queue:
+		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
+	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
+		"queue": q, "rally": rally.duplicate(true)}
 
 
 static func from_dict(d: Dictionary) -> Building:
@@ -49,4 +57,13 @@ static func from_dict(d: Dictionary) -> Building:
 	b.kind = String(d["kind"])
 	b.origin = Vector2i(int(d["origin"][0]), int(d["origin"][1]))
 	b.size = Vector2i(int(d["size"][0]), int(d["size"][1]))
+	for e in d.get("queue", []):
+		var cost: Dictionary = {}
+		for t in e["cost"]:
+			cost[String(t)] = int(e["cost"][t])
+		b.queue.append({"unit_kind": String(e["unit_kind"]), "cost": cost, "remaining": int(e["remaining"])})
+	var r: Dictionary = d.get("rally", {})
+	if not r.is_empty():
+		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),
+			"resource_type": String(r["resource_type"])}
 	return b

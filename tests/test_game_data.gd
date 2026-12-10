@@ -36,3 +36,29 @@ func test_missing_dir_reports_errors() -> void:
 	var d := GameData.new()
 	assert_true(not d.load_all("res://no_existe"))
 	assert_true(not d.errors.is_empty())
+
+
+func test_production_data() -> void:
+	var d := _data()
+	assert_eq(d.unit_cost("villager"), {"food": 50})
+	assert_eq(d.train_turns("villager"), 2)
+	assert_eq(d.queue_capacity("town_center"), 5)
+	assert_true(d.can_produce("town_center", "villager"))
+	assert_true(not d.can_produce("town_center", "arquero"))
+	assert_true(not d.can_produce("granja", "villager"))
+
+
+func _invalid(mutate: Callable, msg: String) -> void:
+	var d := _data()
+	mutate.call(d)
+	assert_true(not d.validate(), msg)
+
+
+func test_production_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.units["villager"]["cost"] = {}, "coste vacío")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["cost"] = {"oro_raro": 5}, "recurso desconocido")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["cost"] = {"food": 0}, "cantidad 0")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["cost"] = {"food": -3}, "cantidad negativa")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["train_turns"] = 0, "train_turns 0")
+	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["queue_capacity"] = 0, "capacidad 0")
+	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["produces"] = ["fantasma"], "unidad inexistente")

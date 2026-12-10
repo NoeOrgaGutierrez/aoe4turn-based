@@ -38,6 +38,27 @@ func resource_amount(resource_type: String) -> int:
 	return int(resources[resource_type]["amount"])
 
 
+## Coste (copia) de producir una unidad.
+func unit_cost(kind: String) -> Dictionary:
+	var out: Dictionary = {}
+	for t in units[kind]["cost"]:
+		out[t] = int(units[kind]["cost"][t])
+	return out
+
+
+func train_turns(kind: String) -> int:
+	return int(units[kind]["train_turns"])
+
+
+func queue_capacity(building_kind: String) -> int:
+	return int(buildings[building_kind]["queue_capacity"])
+
+
+func can_produce(building_kind: String, unit_kind: String) -> bool:
+	return buildings.has(building_kind) and buildings[building_kind].has("produces") \
+		and unit_kind in buildings[building_kind]["produces"]
+
+
 func building_size(kind: String) -> Vector2i:
 	var s: Array = buildings[kind]["size"]
 	return Vector2i(int(s[0]), int(s[1]))
@@ -69,6 +90,38 @@ func _read(path: String) -> Dictionary:
 	return parsed
 
 
+## Vuelve a validar los datos ya cargados (útil en tests).
+func validate() -> bool:
+	errors.clear()
+	_validate()
+	return errors.is_empty()
+
+
+func _validate_production() -> void:
+	var v: Dictionary = units["villager"]
+	var cost: Variant = v.get("cost")
+	if typeof(cost) != TYPE_DICTIONARY or cost.is_empty():
+		errors.append("units.json: villager.cost no puede estar vacío")
+	else:
+		for t in cost:
+			if not RESOURCE_TYPES.has(String(t)):
+				errors.append("units.json: villager.cost.%s no es un recurso conocido" % t)
+			elif typeof(cost[t]) not in [TYPE_INT, TYPE_FLOAT] or int(cost[t]) <= 0:
+				errors.append("units.json: villager.cost.%s debe ser > 0" % t)
+	if not v.has("train_turns") or int(v["train_turns"]) <= 0:
+		errors.append("units.json: villager.train_turns debe ser > 0")
+	if buildings.has("town_center"):
+		var tc: Dictionary = buildings["town_center"]
+		if not tc.has("queue_capacity") or int(tc["queue_capacity"]) <= 0:
+			errors.append("buildings.json: town_center.queue_capacity debe ser > 0")
+		if not tc.has("produces") or typeof(tc["produces"]) != TYPE_ARRAY:
+			errors.append("buildings.json: falta town_center.produces")
+		else:
+			for u in tc["produces"]:
+				if not units.has(String(u)):
+					errors.append("buildings.json: town_center.produces '%s' no existe en units.json" % u)
+
+
 func _validate() -> void:
 	if not errors.is_empty():
 		return
@@ -85,6 +138,7 @@ func _validate() -> void:
 			for t in RESOURCE_TYPES:
 				if not v["gather_rate"].has(t) or int(v["gather_rate"][t]) <= 0:
 					errors.append("units.json: gather_rate.%s debe ser > 0" % t)
+		_validate_production()
 	for t in RESOURCE_TYPES:
 		if not resources.has(t) or int(resources[t].get("amount", 0)) <= 0:
 			errors.append("resources.json: %s.amount debe ser > 0" % t)

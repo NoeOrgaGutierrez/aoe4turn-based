@@ -29,7 +29,7 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ## Phase 1: Setup
 
-- [ ] T001 Comprobar la base: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` pasan en verde con el código de 001 antes de empezar; leer `src/sim/building.gd`, `src/sim/turn_resolver.gd`, `src/sim/game_data.gd` y `src/game_session.gd` para respetar su estilo (sin cambios de código)
+- [x] T001 Comprobar la base: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` pasan en verde con el código de 001 antes de empezar; leer `src/sim/building.gd`, `src/sim/turn_resolver.gd`, `src/sim/game_data.gd` y `src/game_session.gd` para respetar su estilo (sin cambios de código)
 
 ---
 
@@ -37,11 +37,11 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 **⚠️ CRÍTICO**: ninguna historia empieza hasta terminar esta fase. Datos, validación y estado serializable de la cola.
 
-- [ ] T002 [P] Test de datos en `tests/test_game_data.gd`: se cargan `unit_cost`, `train_turns`, `queue_capacity` y `can_produce`; se rechazan datos inválidos (coste vacío, recurso desconocido, cantidad ≤ 0, `train_turns` ≤ 0, `queue_capacity` ≤ 0, `produces` con unidad inexistente) según `data-model.md units.json villager.cost`, `villager.train_turns`, `buildings.json town_center.produces` y `town_center.queue_capacity` (FR-011)
-- [ ] T003 [P] Añadir a `data/units.json` los campos `cost` y `train_turns` del aldeano y a `data/buildings.json` los campos `produces` y `queue_capacity` del centro urbano; valores y restricciones según `data-model.md units.json villager.cost`, `villager.train_turns`, `buildings.json town_center.produces` y `town_center.queue_capacity`
-- [ ] T004 Implementar en `src/sim/game_data.gd` los accesores `unit_cost(kind)`, `train_turns(kind)`, `queue_capacity(building_kind)`, `can_produce(building_kind, unit_kind)` y la validación de esos campos (IV; depende de T003)
-- [ ] T005 [P] Test de serialización en `tests/test_serialization.gd`: `to_dict`/`from_dict` conserva `queue` y `rally` de un edificio; un diccionario de 001 sin esos campos se carga con cola vacía y `rally` `{}` (FR-012; ver `data-model.md Building.queue`, `Building.rally`)
-- [ ] T006 Añadir a `src/sim/building.gd` los campos `queue` y `rally` con `to_dict()/from_dict()` y valores por defecto `[]` y `{}`; estructura según `data-model.md Building.queue`, `Encargo.unit_kind`, `Encargo.cost`, `Encargo.remaining` y `Building.rally` (`rally.pos`, `rally.resource_id`, `rally.resource_type`) (II)
+- [x] T002 [P] Test de datos en `tests/test_game_data.gd`: se cargan `unit_cost`, `train_turns`, `queue_capacity` y `can_produce`; se rechazan datos inválidos (coste vacío, recurso desconocido, cantidad ≤ 0, `train_turns` ≤ 0, `queue_capacity` ≤ 0, `produces` con unidad inexistente) según `data-model.md units.json villager.cost`, `villager.train_turns`, `buildings.json town_center.produces` y `town_center.queue_capacity` (FR-011)
+- [x] T003 [P] Añadir a `data/units.json` los campos `cost` y `train_turns` del aldeano y a `data/buildings.json` los campos `produces` y `queue_capacity` del centro urbano; valores y restricciones según `data-model.md units.json villager.cost`, `villager.train_turns`, `buildings.json town_center.produces` y `town_center.queue_capacity`
+- [x] T004 Implementar en `src/sim/game_data.gd` los accesores `unit_cost(kind)`, `train_turns(kind)`, `queue_capacity(building_kind)`, `can_produce(building_kind, unit_kind)` y la validación de esos campos (IV; depende de T003)
+- [x] T005 [P] Test de serialización en `tests/test_serialization.gd`: `to_dict`/`from_dict` conserva `queue` y `rally` de un edificio; un diccionario de 001 sin esos campos se carga con cola vacía y `rally` `{}` (FR-012; ver `data-model.md Building.queue`, `Building.rally`)
+- [x] T006 Añadir a `src/sim/building.gd` los campos `queue` y `rally` con `to_dict()/from_dict()` y valores por defecto `[]` y `{}`; estructura según `data-model.md Building.queue`, `Encargo.unit_kind`, `Encargo.cost`, `Encargo.remaining` y `Building.rally` (`rally.pos`, `rally.resource_id`, `rally.resource_type`) (II)
 
 **Checkpoint**: datos validados y estado de cola serializable; tests de datos y serialización en verde.
 
