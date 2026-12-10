@@ -23,6 +23,7 @@ jobs:
       - name: Instalar Godot
         if: steps.check.outputs.exists == 'true'
         run: |
+          cd "$RUNNER_TEMP"
           curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
@@ -32,6 +33,10 @@ jobs:
         run: |
           godot --headless --import
           godot --headless --check-only --quit
+
+      - name: Ejecutar tests headless
+        if: steps.check.outputs.exists == 'true' && hashFiles('tests/run_tests.gd') != ''
+        run: godot --headless --script tests/run_tests.gd
 
       - name: Sin proyecto todavía
         if: steps.check.outputs.exists == 'false'
