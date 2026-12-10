@@ -33,16 +33,16 @@ jobs:
       - name: Datos del PR
         id: pr
         run: |
-          gh pr view "$PR" --repo "$REPO" --json title,body,headRefOid,url,state > pr.json
-          TITLE=$(jq -r .title pr.json); BODY=$(jq -r .body pr.json)
+          gh pr view "$PR" --repo "$REPO" --json title,body,headRefOid,url,state > "$RUNNER_TEMP/pr.json"
+          TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json"); BODY=$(jq -r .body "$RUNNER_TEMP/pr.json")
           TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement|fix)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
           ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
-          if [ -z "$TYPE" ] || [ -z "$ISSUE" ] || [ "$(jq -r .state pr.json)" != "OPEN" ]; then
+          if [ -z "$TYPE" ] || [ -z "$ISSUE" ] || [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != "OPEN" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "type=$TYPE" >> "$GITHUB_OUTPUT"
           echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
-          echo "sha=$(jq -r .headRefOid pr.json)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         if: steps.pr.outputs.skip != 'true'
@@ -55,10 +55,10 @@ jobs:
           TYPE: ${{ steps.pr.outputs.type }}
           ISSUE: ${{ steps.pr.outputs.issue }}
         run: |
-          URL=$(jq -r .url pr.json); TITLE=$(jq -r .title pr.json)
+          URL=$(jq -r .url "$RUNNER_TEMP/pr.json"); TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json")
           FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
           DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
-          [ -n "$DIR" ] || DIR=$(jq -r .body pr.json | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          [ -n "$DIR" ] || DIR=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
           MARK="<!-- sdd-sync:pr-$PR -->"
 
           section() { # título, archivo, abierto(open|"")
