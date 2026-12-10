@@ -5,6 +5,9 @@ on:
     branches: [develop, main]
   push:
     branches: [develop, main]
+  # Los workflows de release lo lanzan sobre ramas creadas por el bot
+  # (los eventos del GITHUB_TOKEN no disparan pull_request).
+  workflow_dispatch:
 
 env:
   GODOT_VERSION: 4.7.2-stable
@@ -55,5 +58,6 @@ jobs:
             feature/*|bugfix/*) [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a develop"; exit 1; } ;;
             release/*|hotfix/*) [ "$BASE" = "main" ] || [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a main o develop"; exit 1; } ;;
             develop) [ "$BASE" = "main" ] || exit 1 ;;
+            main) [ "$BASE" = "develop" ] || { echo "::error::main solo vuelve a develop (back-merge)"; exit 1; } ;;
             *) echo "::error::Nombre de rama '$HEAD' no sigue GitFlow"; exit 1 ;;
           esac

@@ -27,3 +27,5 @@ El proceso termina con código 0 si todos pasan. Más comprobaciones en [quickst
 ## Cómo trabajamos
 
 Guía completa del flujo (SDD + GitFlow + Claude en GitHub): [docs/WORKFLOW.md](docs/WORKFLOW.md)
+
+Barreras automáticas que impiden saltarse pasos: [docs/GUARDRAILS.md](docs/GUARDRAILS.md)
