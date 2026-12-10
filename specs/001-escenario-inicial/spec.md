@@ -28,13 +28,13 @@ urbano ya creado y unos pocos aldeanos, para poder empezar a coger recursos."
 - Órdenes dadas durante la resolución del turno se ignoran sin mensaje; la interfaz queda bloqueada visualmente (cursor de espera).
 - SC-001 se verifica con una prueba de usabilidad informal; SC-003 se mide en un equipo de escritorio medio de referencia.
 
-**Preguntas pendientes de respuesta (valor provisional = recomendación):**
+**Resueltas por Noe (todas con la opción A):**
 
-1. Conflicto por una casilla → provisional: gana el id menor; el otro se redirige a la casilla libre más cercana a su destino.
-2. Movimiento sobrante al llegar → provisional: si llega al recurso o al centro urbano con movimiento sobrante, actúa (recolecta/deposita) en ese mismo turno.
-3. Destino no transitable → provisional: se redirige a la casilla libre más cercana (empate: menor y, luego menor x).
-4. Recolectar otro tipo con carga parcial → provisional: deposita primero en el centro urbano y luego va al nuevo recurso.
-5. Coste del movimiento diagonal → provisional: cuesta 1 casilla igual que el ortogonal (distancia de Chebyshev).
+1. Conflicto por una casilla → gana el aldeano de id menor; el otro se redirige a la casilla libre más cercana a su destino.
+2. Movimiento sobrante al llegar → si llega al recurso o al centro urbano con movimiento sobrante, actúa (recolecta/deposita) en ese mismo turno.
+3. Destino no transitable → la orden se redirige a la casilla libre más cercana (empate: menor y, luego menor x); no se rechaza.
+4. Recolectar otro tipo con carga parcial → deposita primero en el centro urbano y luego va al nuevo recurso.
+5. Coste del movimiento diagonal → cuesta 1 casilla, igual que el ortogonal (distancia de Chebyshev).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,8 +90,8 @@ se comprueba que avanza su máximo por turno hasta llegar.
 4. **Given** un aldeano cuyo destino está a más de un turno, **When** se pasan los turnos necesarios,
    **Then** llega al destino sin nuevas órdenes.
 5. **Given** un aldeano seleccionado, **When** el jugador ordena moverse a una casilla no transitable
-   (árbol, mina, agua o edificio), **Then** la orden se rechaza o se redirige a la casilla libre más
-   cercana.
+   (árbol, mina, agua o edificio), **Then** la orden se redirige a la casilla libre más
+   cercana (empate: menor y, luego menor x).
 6. **Given** varios aldeanos seleccionados con arrastre, **When** el jugador ordena moverse, **Then**
    todos reciben la orden y ocupan casillas distintas al llegar.
 
@@ -123,15 +123,19 @@ reservas de madera suben y que el árbol pierde cantidad.
 5. **Given** un recurso que se agota, **When** el aldeano extrae lo último, **Then** el recurso desaparece
    del mapa y el aldeano pasa al recurso del mismo tipo más cercano; si no hay ninguno, deposita lo que
    lleva y queda inactivo.
-6. **Given** un aldeano con carga parcial, **When** recibe otra orden, **Then** conserva la carga hasta
-   depositarla en el centro urbano.
+6. **Given** un aldeano con carga parcial, **When** recibe otra orden, **Then** conserva la carga y, si la nueva orden es recolectar otro tipo
+   de recurso, primero la deposita en el centro urbano y después va al nuevo recurso.
+7. **Given** un aldeano que llega al recurso o al centro urbano con movimiento sobrante en el turno,
+   **When** se resuelve el turno, **Then** recolecta o deposita en ese mismo turno.
 
 ---
 
 ### Edge Cases
 
-- Dos aldeanos quieren entrar en la misma casilla en el mismo turno: uno entra y el otro espera o rodea,
-  sin que se superpongan.
+- Dos aldeanos quieren entrar en la misma casilla en el mismo turno: entra el de id menor y el otro se
+  redirige a la casilla libre más cercana a su destino, sin que se superpongan.
+- Movimiento diagonal: cuesta 1 casilla, igual que el ortogonal (los 4 de movimiento por turno son
+  4 pasos en cualquiera de las 8 direcciones).
 - El jugador termina el turno sin dar órdenes: el turno avanza y los aldeanos con órdenes persistentes
   (recolectar, moverse) siguen trabajando.
 - Varios aldeanos recolectan del mismo recurso: cada uno extrae su parte hasta agotarlo; ninguno extrae
