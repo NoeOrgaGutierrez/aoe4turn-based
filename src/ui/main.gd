@@ -5,6 +5,7 @@ extends Node2D
 @onready var camera: CameraController = $Camera
 @onready var hud: Hud = $Hud
 @onready var selection: SelectionController = $Selection
+@onready var building_panel: BuildingPanel = $PanelLayer/BuildingPanel
 
 var session: GameSession = GameSession.new()
 
@@ -17,7 +18,9 @@ func _ready() -> void:
 	selection.bind(session, view)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
+	building_panel.bind(session)
 	selection.selection_changed.connect(_on_selection_changed)
+	selection.building_selected.connect(_on_building_selected)
 	hud.end_turn_pressed.connect(session.end_turn)
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
@@ -27,6 +30,11 @@ func _ready() -> void:
 func _on_selection_changed(ids: Array[int]) -> void:
 	view.set_selection(ids)
 	hud.set_selection(ids)
+
+
+func _on_building_selected(id: int) -> void:
+	view.set_selected_building(id)
+	building_panel.set_building(id)
 
 
 ## Bloquea la interfaz (botón y cursor de espera) mientras se resuelve el turno.

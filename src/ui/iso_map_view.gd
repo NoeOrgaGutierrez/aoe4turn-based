@@ -26,6 +26,7 @@ var layer: TileMapLayer
 var drawer: _EntityDrawer
 var session: GameSession = null
 var selected_ids: Array[int] = []
+var selected_building_id: int = -1
 var preview_unit_id: int = -1
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
@@ -56,6 +57,12 @@ func bind(game_session: GameSession) -> void:
 
 func set_selection(ids: Array[int]) -> void:
 	selected_ids = ids.duplicate()
+	drawer.queue_redraw()
+
+
+## Edificio resaltado (-1 = ninguno).
+func set_selected_building(id: int) -> void:
+	selected_building_id = id
 	drawer.queue_redraw()
 
 
@@ -276,6 +283,8 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(base, Color(0.55, 0.4, 0.25))
 		draw_colored_polygon(view._diamond(pos + Vector2(0, -22), hw * 0.8, hh * 0.8), Color(0.75, 0.3, 0.25))
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
+		if b.id == view.selected_building_id:
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
 
 	func _draw_unit(pos: Vector2, u: Unit) -> void:
 		if u.carry_amount > 0:

@@ -55,16 +55,16 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests de US1 (escribir primero; deben fallar)
 
-- [ ] T007 [P] [US1] `tests/test_production.gd` (parte encargo): `can_queue` devuelve `""`, `no_resources`, `queue_full`, `resolving`, `not_producible`; `queue_unit` descuenta exactamente el coste y crea el encargo con `remaining = train_turns` (`data-model.md Encargo.remaining`); comida igual al coste deja `food` en 0; encargo rechazado no cambia el estado (FR-003, FR-004)
-- [ ] T008 [P] [US1] `tests/test_production.gd` (parte cancelación): `cancel_queued` reembolsa el coste pagado exacto (`data-model.md Encargo.cost`); cancelar el primero deja al siguiente con su `remaining` completo; índice inválido o en resolución devuelve `false`; secuencias de encargos y cancelaciones cuadran las reservas (FR-005, SC-002)
+- [x] T007 [P] [US1] `tests/test_production.gd` (parte encargo): `can_queue` devuelve `""`, `no_resources`, `queue_full`, `resolving`, `not_producible`; `queue_unit` descuenta exactamente el coste y crea el encargo con `remaining = train_turns` (`data-model.md Encargo.remaining`); comida igual al coste deja `food` en 0; encargo rechazado no cambia el estado (FR-003, FR-004)
+- [x] T008 [P] [US1] `tests/test_production.gd` (parte cancelación): `cancel_queued` reembolsa el coste pagado exacto (`data-model.md Encargo.cost`); cancelar el primero deja al siguiente con su `remaining` completo; índice inválido o en resolución devuelve `false`; secuencias de encargos y cancelaciones cuadran las reservas (FR-005, SC-002)
 
 ### Implementación de US1
 
-- [ ] T009 [US1] Implementar en `src/sim/building.gd` las reglas estáticas `can_queue(state, data, building, kind)`, `queue_unit(...)` y `cancel(...)` según `research.md` (Pago, reembolso y validación) y `data-model.md` (Reglas y validaciones) (FR-003, FR-004, FR-005)
-- [ ] T010 [US1] Añadir a `src/game_session.gd` los métodos `can_queue`, `queue_unit` y `cancel_queued` según `contracts/game-session.md` (bloqueados mientras `is_resolving`; emiten `state_changed`)
-- [ ] T011 [P] [US1] Crear `src/ui/building_panel.tscn` y `src/ui/building_panel.gd`: botón "Aldeano — N comida" siempre con el coste visible, desactivado con el motivo (sin comida, cola llena, resolviendo), lista de la cola con turnos restantes y botón de cancelar por elemento; solo lee `state` y llama a la fachada (FR-002, FR-004, FR-005)
-- [ ] T012 [US1] Modificar `src/ui/selection_controller.gd` para seleccionar y deseleccionar el centro urbano con clic (excluyente con la selección de unidades) y `src/ui/iso_map_view.gd` para resaltarlo (FR-001)
-- [ ] T013 [US1] Instanciar y enlazar el panel en `src/ui/main.tscn` y `src/ui/main.gd`: visible solo con un edificio productor seleccionado y refrescado con `state_changed`
+- [x] T009 [US1] Implementar en `src/sim/building.gd` las reglas estáticas `can_queue(state, data, building, kind)`, `queue_unit(...)` y `cancel(...)` según `research.md` (Pago, reembolso y validación) y `data-model.md` (Reglas y validaciones) (FR-003, FR-004, FR-005)
+- [x] T010 [US1] Añadir a `src/game_session.gd` los métodos `can_queue`, `queue_unit` y `cancel_queued` según `contracts/game-session.md` (bloqueados mientras `is_resolving`; emiten `state_changed`)
+- [x] T011 [P] [US1] Crear `src/ui/building_panel.tscn` y `src/ui/building_panel.gd`: botón "Aldeano — N comida" siempre con el coste visible, desactivado con el motivo (sin comida, cola llena, resolviendo), lista de la cola con turnos restantes y botón de cancelar por elemento; solo lee `state` y llama a la fachada (FR-002, FR-004, FR-005)
+- [x] T012 [US1] Modificar `src/ui/selection_controller.gd` para seleccionar y deseleccionar el centro urbano con clic (excluyente con la selección de unidades) y `src/ui/iso_map_view.gd` para resaltarlo (FR-001)
+- [x] T013 [US1] Instanciar y enlazar el panel en `src/ui/main.tscn` y `src/ui/main.gd`: visible solo con un edificio productor seleccionado y refrescado con `state_changed`
 
 **Checkpoint**: se puede encargar y cancelar desde el panel; US1 probada.
 
