@@ -63,17 +63,17 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 ### Tests de US1
 
-- [ ] T016 [P] [US1] Test en `tests/test_map_generator.gd`: con varias semillas el mapa es 64×64, hay centro urbano con 6 aldeanos en casillas libres adyacentes (FR-002), y a ≤10 casillas del borde del centro hay un bosque (≥8 árboles contiguos, contigüidad de 8 vecinos: las diagonales cuentan), bayas (≥5), mina de oro y mina de piedra (FR-001, FR-003); reservas iniciales 200 (acceptance 1–3)
-- [ ] T017 [P] [US1] Test en `tests/test_map_generator.gd`: misma semilla ⇒ mismo mapa (SC-004, FR-016)
+- [x] T016 [P] [US1] Test en `tests/test_map_generator.gd`: con varias semillas el mapa es 64×64, hay centro urbano con 6 aldeanos en casillas libres adyacentes (FR-002), y a ≤10 casillas del borde del centro hay un bosque (≥8 árboles contiguos, contigüidad de 8 vecinos: las diagonales cuentan), bayas (≥5), mina de oro y mina de piedra (FR-001, FR-003); reservas iniciales 200 (acceptance 1–3)
+- [x] T017 [P] [US1] Test en `tests/test_map_generator.gd`: misma semilla ⇒ mismo mapa (SC-004, FR-016)
 
 ### Implementación de US1
 
-- [ ] T018 [US1] Implementar `src/sim/map_generator.gd`: generación con `RandomNumberGenerator` sembrado, colocación del centro urbano, 6 aldeanos, recursos garantizados y bosques extra (un bosque = ≥8 árboles conectados por 8 vecinos); valida y reintenta (ver `research.md`, Generación del mapa)
-- [ ] T019 [US1] Implementar `GameSession.new_game(seed)` en `src/game_session.gd` (turno 1, emite `state_changed` y `turn_started`)
-- [ ] T020 [P] [US1] Crear `src/ui/iso_map_view.gd`: `TileMapLayer` con `TILE_SHAPE_ISOMETRIC`, conversión con `map_to_local`/`local_to_map`, y dibujo provisional de árboles, bayas, minas, centro urbano y aldeanos (solo lectura del estado)
-- [ ] T021 [P] [US1] Crear `src/ui/camera_controller.gd`: desplazamiento por arrastre, bordes y teclas, zoom con rueda, límites del mapa (FR-004)
-- [ ] T022 [P] [US1] Crear `src/ui/hud.tscn` y `src/ui/hud.gd`: turno actual y reservas de comida, madera, oro y piedra (FR-015); botón "Terminar turno" (sin lógica todavía)
-- [ ] T023 [US1] Crear `src/ui/main.tscn` y `src/ui/main.gd`: instancia `GameSession`, llama a `new_game`, conecta vista, cámara y HUD
+- [x] T018 [US1] Implementar `src/sim/map_generator.gd`: generación con `RandomNumberGenerator` sembrado, colocación del centro urbano, 6 aldeanos, recursos garantizados y bosques extra (un bosque = ≥8 árboles conectados por 8 vecinos); valida y reintenta (ver `research.md`, Generación del mapa)
+- [x] T019 [US1] Implementar `GameSession.new_game(seed)` en `src/game_session.gd` (turno 1, emite `state_changed` y `turn_started`)
+- [x] T020 [P] [US1] Crear `src/ui/iso_map_view.gd`: `TileMapLayer` con `TILE_SHAPE_ISOMETRIC`, conversión con `map_to_local`/`local_to_map`, y dibujo provisional de árboles, bayas, minas, centro urbano y aldeanos (solo lectura del estado)
+- [x] T021 [P] [US1] Crear `src/ui/camera_controller.gd`: desplazamiento por arrastre, bordes y teclas, zoom con rueda, límites del mapa (FR-004)
+- [x] T022 [P] [US1] Crear `src/ui/hud.tscn` y `src/ui/hud.gd`: turno actual y reservas de comida, madera, oro y piedra (FR-015); botón "Terminar turno" (sin lógica todavía)
+- [x] T023 [US1] Crear `src/ui/main.tscn` y `src/ui/main.gd`: instancia `GameSession`, llama a `new_game`, conecta vista, cámara y HUD
 
 **Checkpoint**: US1 jugable y verificable por separado; tests de generación en verde.
 

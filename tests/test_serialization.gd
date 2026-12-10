@@ -68,3 +68,14 @@ func test_building_adjacency() -> void:
 	assert_true(b.is_adjacent(Vector2i(9, 9)))
 	assert_true(not b.is_adjacent(Vector2i(11, 11)))
 	assert_true(not b.is_adjacent(Vector2i(8, 10)))
+
+
+func test_new_game_session() -> void:
+	var session := GameSession.new()
+	var got: Array[int] = []
+	session.turn_started.connect(func(t: int) -> void: got.append(t))
+	session.new_game(5)
+	assert_eq(got, [1] as Array[int], "turn_started(1)")
+	assert_eq(session.state.turn, 1)
+	var copy := GameState.from_dict(session.state.to_dict())
+	assert_eq(copy.to_dict(), session.state.to_dict(), "partida generada serializable")
