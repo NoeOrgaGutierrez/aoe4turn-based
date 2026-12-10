@@ -37,6 +37,11 @@
   - `plan:` → `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
   - `tasks:` → `tasks.md` (y ajustes en `plan.md` o `checklists/`)
   - `implement:` / `fix:` → código, tests, datos y `tasks.md`
+- Si Noe pide un cambio desde el **issue** y ya hay un PR abierto que enlaza ese issue en la fase
+  actual (`gh pr list --base develop --search "#N in:body"`), **no abras otro**: haz
+  `git fetch origin <rama> && git checkout <rama>`, aplica el cambio, haz push a esa rama y responde en
+  el issue con lo que has cambiado. El resumen "📋 Revisión" del issue se actualiza solo.
+- Noe aprueba escribiendo `/aprobar` en el issue (lo ejecuta un workflow, no tú).
 - Al fusionarse un PR de fase, un workflow avanza solo la etiqueta del issue y te lanza con la
   siguiente fase (piloto automático): no cambies etiquetas tú.
 - Godot está instalado como `godot`. Antes de abrir un PR con código, ejecuta

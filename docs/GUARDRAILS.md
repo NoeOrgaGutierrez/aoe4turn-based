@@ -30,12 +30,24 @@ validación: nada avanza sin tu merge.
 - Para la primera fase (spec) sigue haciendo falta `@claude ejecuta /speckit-specify para este issue`.
 - Para pausarlo en un issue, ponle la etiqueta `auto:off`: entonces solo se comenta el comando a usar.
 
-## 3. Claude respeta la fase
+## 3. Todo desde el issue
+
+No hace falta abrir los `.md` ni el PR:
+
+- **Resumen en el issue:** cada PR de fase publica en su issue un comentario "📋 Revisión" con el
+  contenido completo (spec, plan, tareas o archivos cambiados y cómo probarlo). Se actualiza solo con
+  cada cambio del PR.
+- **`@claude <cambio>`** en el issue: si hay un PR abierto de la fase actual, Claude corrige ese mismo PR.
+- **`/aprobar`** en el issue: fusiona el PR abierto del issue (si el CI está en verde) y arranca la
+  siguiente fase. Con varios PR abiertos, `/aprobar N`.
+- **`/estado`**: fase actual, PR abierto con sus checks y progreso de tareas.
+
+## 4. Claude respeta la fase
 
 `CLAUDE.md` le indica que compruebe la etiqueta `sdd:*` antes de actuar y que, si se le pide algo de
 otra fase, conteste qué falta en lugar de hacerlo.
 
-## 4. GitFlow
+## 5. GitFlow
 
 - Check `gitflow-branch-name`: cada tipo de rama solo puede ir a su destino.
 - `main` y `develop` protegidas: sin force push y con CI obligatorio.

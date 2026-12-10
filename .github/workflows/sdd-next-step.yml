@@ -9,27 +9,31 @@ on:
   pull_request:
     types: [closed]
     branches: [develop]
+  # Lo lanza /aprobar (las fusiones con GITHUB_TOKEN no disparan pull_request).
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Número del PR ya fusionado"
+        required: true
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
   id-token: write
-  actions: read
+  actions: write
 
 concurrency:
-  group: sdd-next-${{ github.event.pull_request.number }}
+  group: sdd-next-${{ github.event.pull_request.number || github.event.inputs.pr }}
   cancel-in-progress: false
 
 jobs:
   next:
-    if: github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     env:
       REPO: ${{ github.repository }}
-      TITLE: ${{ github.event.pull_request.title }}
-      BODY: ${{ github.event.pull_request.body }}
-      PR: ${{ github.event.pull_request.number }}
+      PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,12 +47,23 @@ jobs:
           # así sus PR sí disparan el CI.
           GH_TOKEN: ${{ github.token }}
         run: |
+          J=$(gh pr view "$PR" --repo "$REPO" --json title,body,state)
+          [ "$(echo "$J" | jq -r .state)" = "MERGED" ] || { echo "El PR #$PR no está fusionado."; exit 0; }
+          TITLE=$(echo "$J" | jq -r .title); BODY=$(echo "$J" | jq -r .body)
           TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
           [ -n "$TYPE" ] || { echo "No es un PR de fase SDD."; exit 0; }
           ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           [ -n "$ISSUE" ] || { echo "Sin issue enlazado."; exit 0; }
           STATE=$(gh issue view "$ISSUE" --repo "$REPO" --json state -q .state)
-          [ "$STATE" = "OPEN" ] || { echo "El issue #$ISSUE ya está cerrado."; exit 0; }
+          if [ "$STATE" != "OPEN" ]; then
+            echo "El issue #$ISSUE ya está cerrado."
+            # Si lo cerró /aprobar (GITHUB_TOKEN), release-start no se habrá disparado: lo lanzamos.
+            M=$(gh issue view "$ISSUE" --repo "$REPO" --json milestone -q '.milestone.number // empty')
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$M" ]; then
+              gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true
+            fi
+            exit 0
+          fi
 
           DIR=$(gh pr diff "$PR" --repo "$REPO" --name-only | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
           [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
