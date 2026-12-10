@@ -4,6 +4,7 @@ extends Node2D
 ## clic en vacío deselecciona, clic derecho ordena mover o, sobre un recurso, recolectar. Solo envía órdenes a la sesión.
 
 signal selection_changed(ids: Array[int])
+signal building_selected(id: int)
 
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
@@ -12,6 +13,7 @@ const BODY_OFFSET := Vector2(0, -10)
 var session: GameSession = null
 var view: IsoMapView = null
 var selected: Array[int] = []
+var selected_building: int = -1
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
@@ -88,8 +90,32 @@ func _finish_select(release_pos: Vector2) -> void:
 				best_d = d
 		if best != null:
 			ids.append(best.id)
+		elif ids.is_empty():
+			var bid: int = _building_at(release_pos)
+			if bid >= 0:
+				_select_building(bid)
+				return
 	ids.sort()
+	_select_building(-1)
 	_set_selected(ids)
+
+
+## Id del edificio cuya casilla está bajo el ratón, o -1.
+func _building_at(world: Vector2) -> int:
+	var cell: Vector2i = view.world_to_cell(world)
+	for b: Building in session.state.buildings.values():
+		if b.occupies(cell):
+			return b.id
+	return -1
+
+
+## Selecciona un edificio (excluyente con las unidades) o lo deselecciona con -1.
+func _select_building(id: int) -> void:
+	if id >= 0:
+		_set_selected([] as Array[int])
+	if id != selected_building:
+		selected_building = id
+		building_selected.emit(id)
 
 
 ## Id del recurso bajo el ratón (por su dibujo o por su casilla), o -1.
@@ -131,5 +157,7 @@ func _on_state_changed() -> void:
 		if session.state.units.has(id):
 			kept.append(id)
 	selected = kept
+	if selected_building >= 0 and not session.state.buildings.has(selected_building):
+		_select_building(-1)
 	view.set_preview(-1, [] as Array[Vector2i], 0)
 	selection_changed.emit(selected)

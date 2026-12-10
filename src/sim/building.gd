@@ -51,6 +51,44 @@ func to_dict() -> Dictionary:
 		"queue": q, "rally": rally.duplicate(true)}
 
 
+## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
+## "not_producible", "queue_full", "no_resources".
+static func can_queue(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> String:
+	if resolving:
+		return "resolving"
+	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
+		return "not_producible"
+	if b.queue.size() >= data.queue_capacity(b.kind):
+		return "queue_full"
+	var cost: Dictionary = data.unit_cost(kind)
+	for t in cost:
+		if int(state.stocks.get(t, 0)) < int(cost[t]):
+			return "no_resources"
+	return ""
+
+
+## Encarga una unidad: paga el coste y la añade al final de la cola. false si no se puede.
+static func queue_unit(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> bool:
+	if can_queue(state, data, b, kind, resolving) != "":
+		return false
+	var cost: Dictionary = data.unit_cost(kind)
+	for t in cost:
+		state.stocks[t] = int(state.stocks[t]) - int(cost[t])
+	b.queue.append({"unit_kind": kind, "cost": cost, "remaining": data.train_turns(kind)})
+	return true
+
+
+## Cancela el encargo `index` y reembolsa el coste pagado. false si no existe o se resuelve.
+static func cancel(state: GameState, b: Building, index: int, resolving: bool = false) -> bool:
+	if resolving or index < 0 or index >= b.queue.size():
+		return false
+	var cost: Dictionary = b.queue[index]["cost"]
+	for t in cost:
+		state.stocks[t] = int(state.stocks.get(t, 0)) + int(cost[t])
+	b.queue.remove_at(index)
+	return true
+
+
 static func from_dict(d: Dictionary) -> Building:
 	var b := Building.new()
 	b.id = int(d["id"])

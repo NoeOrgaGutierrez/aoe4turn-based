@@ -85,6 +85,34 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> void:
 		state_changed.emit()
 
 
+## Comprueba si se puede encargar `unit_kind` en el edificio, sin cambiar el estado.
+func can_queue(building_id: int, unit_kind: String) -> Dictionary:
+	if state == null or not state.buildings.has(building_id):
+		return {"ok": false, "reason": "not_producible"}
+	var reason: String = Building.can_queue(state, data, state.buildings[building_id], unit_kind, is_resolving)
+	return {"ok": reason == "", "reason": reason}
+
+
+## Encarga una unidad (paga al instante). false y sin cambios si no se puede.
+func queue_unit(building_id: int, unit_kind: String) -> bool:
+	if state == null or not state.buildings.has(building_id):
+		return false
+	if not Building.queue_unit(state, data, state.buildings[building_id], unit_kind, is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
+## Cancela el encargo `index` con reembolso íntegro.
+func cancel_queued(building_id: int, index: int) -> bool:
+	if state == null or not state.buildings.has(building_id):
+		return false
+	if not Building.cancel(state, state.buildings[building_id], index, is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
 ## Ruta prevista y turnos estimados, sin cambiar el estado.
 func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
