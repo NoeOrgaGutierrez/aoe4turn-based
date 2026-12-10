@@ -20,3 +20,9 @@ Esperado: todos los tests pasan y el proceso termina con código 0.
 
 ## Correspondencia con criterios
 Tests y criterios: ver [spec.md](spec.md); modelo: [data-model.md](data-model.md); API: [contracts/game-session.md](contracts/game-session.md).
+
+## Resultados de la validación (fase Polish)
+
+- **T046**: los pasos automáticos del quickstart se ejecutaron sin errores (`--import` y tests: 46 correctos). `main.tscn` arranca en headless sin errores. Los pasos 2–4 de la validación manual (aspecto, ruta prevista, animación y textos flotantes) **no se han podido comprobar visualmente** desde el entorno del CI; los cubre la lógica probada en tests, pero falta verlos en el editor.
+- **T047 (SC-003)**: la resolución del turno, en el peor caso (6 aldeanos con orden de moverse a la esquina opuesta, 20 turnos), tarda unos 24 ms en el runner de CI (`tests/test_performance.gd`, que falla si pasa de 500 ms). La animación dura como máximo 1 s (4 casillas × 0,25 s). Total estimado: ~1,03 s < 2 s. La animación no se ha medido en pantalla.
+- **T051 (SC-001)**: **pendiente**. Requiere que una persona que no conoce el juego lo pruebe; no se puede hacer desde la automatización.
