@@ -18,11 +18,17 @@ automáticos. Si algo no cumple, el PR sale en rojo y explica qué falta.
 `docs:`, `ci:` y `chore:` no necesitan issue, pero tampoco pueden tocar código del juego.
 Los PR de `main`, `release/*` y `hotfix/*` están exentos.
 
-## 2. Siguiente paso automático (al fusionar un PR de fase)
+## 2. Piloto automático (al fusionar un PR de fase)
 
-El workflow `sdd-next-step` cambia la etiqueta del issue a la siguiente fase y comenta en el issue el
-comando exacto que hay que escribir. Durante la implementación lee `tasks.md` y propone la siguiente
-historia de usuario pendiente. **Ya no hace falta cambiar etiquetas a mano.**
+El workflow `sdd-next-step` cambia la etiqueta del issue a la siguiente fase y **lanza a Claude
+directamente** con el siguiente paso: spec → plan → tareas → User Story 1 → User Story 2 → …
+(lee `tasks.md` para saber qué historia toca). Claude abre el PR y comenta en el issue un resumen.
+
+Tu único trabajo es **revisar y fusionar** (o pedir cambios con `@claude ...` en el PR). Fusionar es la
+validación: nada avanza sin tu merge.
+
+- Para la primera fase (spec) sigue haciendo falta `@claude ejecuta /speckit-specify para este issue`.
+- Para pausarlo en un issue, ponle la etiqueta `auto:off`: entonces solo se comenta el comando a usar.
 
 ## 3. Claude respeta la fase
 
