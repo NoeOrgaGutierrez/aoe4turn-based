@@ -1,0 +1,89 @@
+name: SDD siguiente paso
+
+# Al fusionar un PR de fase en develop: avanza la etiqueta del issue y
+# comenta en él exactamente qué escribir a continuación.
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  next:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TITLE: ${{ github.event.pull_request.title }}
+      BODY: ${{ github.event.pull_request.body }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Avanzar fase y comentar
+        run: |
+          TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
+          [ -n "$TYPE" ] || { echo "No es un PR de fase SDD."; exit 0; }
+          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || { echo "Sin issue enlazado."; exit 0; }
+          STATE=$(gh issue view "$ISSUE" --repo "$REPO" --json state -q .state)
+          [ "$STATE" = "OPEN" ] || { echo "El issue #$ISSUE ya está cerrado."; exit 0; }
+
+          DIR=$(gh pr diff "$PR" --repo "$REPO" --name-only | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+
+          case "$TYPE" in
+            spec)  NEXT=plan;  CMD="@claude ejecuta /speckit-plan para $DIR" ;;
+            plan)  NEXT=tasks; CMD="@claude ejecuta /speckit-tasks y luego /speckit-analyze para $DIR" ;;
+            tasks) NEXT=implement ;;
+            implement) NEXT=implement ;;
+          esac
+
+          if [ "$NEXT" = "implement" ]; then
+            TASKS="$DIR/tasks.md"
+            PENDING=$(grep -cE '^- \[ \]' "$TASKS" 2>/dev/null || echo 0)
+            if [ "$PENDING" = "0" ]; then
+              MSG="✅ Todas las tareas de \`$DIR\` están hechas. Si la funcionalidad está bien, cierra este issue (o asegúrate de que el último PR llevaba \`Closes #$ISSUE\`)."
+              CMD=""
+            else
+              FIRST=$(grep -m1 -E '^- \[ \]' "$TASKS")
+              STORY=$(echo "$FIRST" | grep -oE '\[US[0-9]+\]' | tr -d '[]' || true)
+              if [ -n "$STORY" ]; then
+                IDS=$(grep -E "^- \[ \].*\[$STORY\]" "$TASKS" | grep -oE 'T[0-9]{3}' | sed -n '1p;$p' | paste -sd'–')
+                CMD="@claude implementa solo la User Story ${STORY#US} ($IDS) de $DIR con sus tests y abre el PR."
+              else
+                IDS=$(grep -E '^- \[ \]' "$TASKS" | grep -v '\[US[0-9]*\]' | grep -oE 'T[0-9]{3}' | sed -n '1p;$p' | paste -sd'–')
+                CMD="@claude implementa las tareas pendientes $IDS (sin historia de usuario) de $DIR y abre el PR. Si son las últimas, incluye Closes #$ISSUE."
+              fi
+              MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
+            fi
+          fi
+
+          # Etiqueta de fase
+          for l in sdd:spec sdd:plan sdd:tasks sdd:implement; do
+            gh issue edit "$ISSUE" --repo "$REPO" --remove-label "$l" >/dev/null 2>&1 || true
+          done
+          gh issue edit "$ISSUE" --repo "$REPO" --add-label "sdd:$NEXT" >/dev/null
+
+          {
+            echo "### Siguiente paso"
+            echo
+            echo "Se fusionó #$PR (\`$TYPE\`). El issue pasa a **sdd:$NEXT**."
+            [ -n "$MSG" ] && { echo; echo "$MSG"; }
+            if [ -n "$CMD" ]; then
+              echo
+              echo "Copia y comenta esto en este issue:"
+              echo
+              echo '```'
+              echo "$CMD"
+              echo '```'
+            fi
+          } > comment.md
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md

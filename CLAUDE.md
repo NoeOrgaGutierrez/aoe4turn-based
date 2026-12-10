@@ -23,5 +23,21 @@
 - Después, enlaza el issue y resume en un comentario qué hiciste y qué
   falta. Si algo no está claro, pregunta en el issue en vez de suponer.
 - Nunca fusiones PRs: los fusiona Noe.
+
+## Barreras del flujo (las comprueba el check `sdd-guard`)
+
+- Antes de actuar, mira la etiqueta `sdd:*` del issue. Si Noe pide algo de otra fase (por ejemplo
+  implementar con el issue en `sdd:plan`), **no lo hagas**: responde explicando en qué fase está, qué
+  falta fusionar y el comando exacto del siguiente paso.
+- Título del PR: `spec:`, `plan:`, `tasks:`, `implement:` (fases), `fix:` (bug con issue `type:bug`),
+  o `docs:`, `ci:`, `chore:` (mantenimiento).
+- Descripción del PR: siempre `Refs #N` (o `Closes #N` en el último PR) y la ruta `specs/NNN-nombre`.
+- Cada PR de fase solo toca los archivos de su fase:
+  - `spec:` → `spec.md`, `checklists/`
+  - `plan:` → `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
+  - `tasks:` → `tasks.md` (y ajustes en `plan.md` o `checklists/`)
+  - `implement:` / `fix:` → código, tests, datos y `tasks.md`
+- Al fusionarse un PR de fase, un workflow avanza solo la etiqueta del issue y comenta el siguiente
+  comando: no cambies etiquetas tú.
 - Godot está instalado como `godot`. Antes de abrir un PR con código, ejecuta
   `godot --headless --import` y los tests.
