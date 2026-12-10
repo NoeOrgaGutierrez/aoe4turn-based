@@ -81,15 +81,26 @@ jobs:
               MSG="✅ Todas las tareas de \`$DIR\` están hechas. Si la funcionalidad está bien, cierra este issue (o asegúrate de que el último PR llevaba \`Closes #$ISSUE\`)."
               TASK=""
             else
-              FIRST=$(grep -m1 -E '^- \[ \]' "$TASKS")
-              STORY=$(echo "$FIRST" | grep -oE '\[US[0-9]+\]' | tr -d '[]' || true)
-              if [ -n "$STORY" ]; then
-                IDS=$(grep -E "^- \[ \].*\[$STORY\]" "$TASKS" | grep -oE 'T[0-9]{3}' | sed -n '1p;$p' | paste -sd'–')
-                TASK="Implementa solo la User Story ${STORY#US} ($IDS) de $DIR con sus tests, y marca las tareas hechas en tasks.md."
-              else
-                IDS=$(grep -E '^- \[ \]' "$TASKS" | grep -v '\[US[0-9]*\]' | grep -oE 'T[0-9]{3}' | sed -n '1p;$p' | paste -sd'–')
-                TASK="Implementa las tareas pendientes $IDS (sin historia de usuario) de $DIR y márcalas en tasks.md. Si son las últimas de tasks.md, usa 'Closes #$ISSUE' en el PR."
+              # Un PR por fase de tasks.md ("## Phase N: ..."); Setup y Foundational van juntas.
+              # Salida: nombre de la fase | IDs pendientes de esa fase | "last" si no queda nada después
+              SEL=$(awk '
+                /^## Phase/ { p++; name[p]=$0; sub(/^## Phase [0-9]+: */, "", name[p]) }
+                /^- \[ \] T[0-9]+/ && p { match($0, /T[0-9]+/); id=substr($0, RSTART, RLENGTH); ids[p]=ids[p] (ids[p] ? ", " : "") id; if (!first) first=p }
+                END {
+                  if (!first) exit
+                  sel=first; out=name[first]; list=ids[first]
+                  if (name[first] ~ /^Setup/ && name[first+1] ~ /^Foundational/) { sel=first+1; out=out " + " name[sel]; list=list (ids[sel] && list ? ", " : "") ids[sel] }
+                  last="last"; for (q=sel+1; q<=p; q++) if (ids[q]) last=""
+                  print out "|" list "|" last
+                }' "$TASKS")
+              PHASE_NAME=${SEL%%|*}; REST=${SEL#*|}; IDS=${REST%%|*}; LAST=${REST#*|}
+              if [ -z "$IDS" ]; then
+                # tasks.md sin secciones "## Phase": todas las pendientes
+                IDS=$(grep -E '^- \[ \]' "$TASKS" | grep -oE 'T[0-9]{3}' | paste -sd',' | sed 's/,/, /g'); PHASE_NAME="pendientes"; LAST=last
               fi
+              CLOSE="Usa 'Refs #$ISSUE' en el PR."
+              [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas: usa 'Closes #$ISSUE' en el PR."
+              TASK="Implementa solo la fase \"$PHASE_NAME\" de $DIR (tareas $IDS), con sus tests, y márcalas como hechas en tasks.md. No adelantes tareas de otras fases. $CLOSE"
               MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
             fi
           fi
@@ -149,6 +160,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # /aprobar (que solo puede usar Noe) relanza este workflow con el bot de Actions.
+          allowed_bots: "github-actions"
           prompt: |
             Trabajas en el repositorio ${{ github.repository }}, issue #${{ steps.next.outputs.issue }},
             fase `sdd:${{ steps.next.outputs.phase }}`. Lee y sigue CLAUDE.md y la constitución.
