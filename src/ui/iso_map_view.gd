@@ -228,6 +228,7 @@ class _EntityDrawer extends Node2D:
 				if view.selected_ids.has((e as Unit).id):
 					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
 		_draw_preview(s)
+		_draw_rally(s)
 		_draw_targets(s)
 		_draw_popups()
 
@@ -241,6 +242,16 @@ class _EntityDrawer extends Node2D:
 			if r != null:
 				draw_polyline(view._diamond(view.cell_to_world(r.pos), 22, 11) \
 					+ PackedVector2Array([view.cell_to_world(r.pos) + Vector2(0, -11)]), Color(1, 0.9, 0.3), 2.0)
+
+	## Marcador del punto de reunión, solo con el edificio seleccionado.
+	func _draw_rally(s: GameState) -> void:
+		var b: Building = s.buildings.get(view.selected_building_id)
+		if b == null or b.rally.is_empty():
+			return
+		var p: Vector2 = view.cell_to_world(Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1])))
+		var col := Color(0.3, 0.8, 1.0)
+		draw_line(p, p + Vector2(0, -30), col, 2.0)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)
 
 	func _draw_popups() -> void:
 		if view._popups.is_empty():

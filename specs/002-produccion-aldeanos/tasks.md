@@ -100,14 +100,14 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests de US3 (escribir primero; deben fallar)
 
-- [ ] T020 [P] [US3] `tests/test_rally_point.gd` (fijar): `set_rally_point` sobre casilla transitable guarda `rally` (`data-model.md Building.rally`); sobre casilla no transitable se redirige a la libre más cercana (empate y→x); sobre recurso guarda `resource_id` y `resource_type`; fuera del mapa, edificio inexistente o en resolución devuelve `false`; `clear_rally_point` lo borra; un nuevo punto solo afecta a los siguientes aldeanos (FR-009)
-- [ ] T021 [P] [US3] `tests/test_rally_point.gd` (efecto): nacido con `rally` casilla recibe orden `move`; con recurso recibe `gather` (SC-004); con recurso agotado va al más cercano del mismo tipo o queda inactivo; sin `rally` queda inactivo; varios nacidos con el mismo punto acaban en casillas distintas (FR-010, FR-014)
+- [x] T020 [P] [US3] `tests/test_rally_point.gd` (fijar): `set_rally_point` sobre casilla transitable guarda `rally` (`data-model.md Building.rally`); sobre casilla no transitable se redirige a la libre más cercana (empate y→x); sobre recurso guarda `resource_id` y `resource_type`; fuera del mapa, edificio inexistente o en resolución devuelve `false`; `clear_rally_point` lo borra; un nuevo punto solo afecta a los siguientes aldeanos (FR-009)
+- [x] T021 [P] [US3] `tests/test_rally_point.gd` (efecto): nacido con `rally` casilla recibe orden `move`; con recurso recibe `gather` (SC-004); con recurso agotado va al más cercano del mismo tipo o queda inactivo; sin `rally` queda inactivo; varios nacidos con el mismo punto acaban en casillas distintas (FR-010, FR-014)
 
 ### Implementación de US3
 
-- [ ] T022 [US3] Implementar en `src/game_session.gd` `set_rally_point` y `clear_rally_point` según `contracts/game-session.md` (usa `Pathfinder.nearest_free` para casillas no transitables; emiten `state_changed`)
-- [ ] T023 [US3] Exponer/extraer `_next_resource` en `src/sim/turn_resolver.gd` y asignar al nacido la orden derivada de `rally` (`move`, `gather` o ninguna) según `research.md` (Orden inicial del nacido) (FR-010)
-- [ ] T024 [US3] Modificar `src/ui/selection_controller.gd` para que el clic derecho con el centro urbano seleccionado llame a `set_rally_point` (sobre recurso pasa `resource_id`) y `src/ui/iso_map_view.gd` para dibujar el marcador solo mientras esté seleccionado (FR-009)
+- [x] T022 [US3] Implementar en `src/game_session.gd` `set_rally_point` y `clear_rally_point` según `contracts/game-session.md` (usa `Pathfinder.nearest_free` para casillas no transitables; emiten `state_changed`)
+- [x] T023 [US3] Exponer/extraer `_next_resource` en `src/sim/turn_resolver.gd` y asignar al nacido la orden derivada de `rally` (`move`, `gather` o ninguna) según `research.md` (Orden inicial del nacido) (FR-010)
+- [x] T024 [US3] Modificar `src/ui/selection_controller.gd` para que el clic derecho con el centro urbano seleccionado llame a `set_rally_point` (sobre recurso pasa `resource_id`) y `src/ui/iso_map_view.gd` para dibujar el marcador solo mientras esté seleccionado (FR-009)
 
 **Checkpoint**: las tres historias funcionan; criterios de aceptación del issue cubiertos.
 

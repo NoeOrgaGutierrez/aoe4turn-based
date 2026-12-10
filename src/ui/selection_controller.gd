@@ -45,6 +45,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_pressing = false
 				_dragging = false
 				queue_redraw()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and selected_building >= 0 \
+				and session.state.buildings.has(selected_building):
+			var m: Vector2 = get_global_mouse_position()
+			var rid: int = _resource_at(m)
+			var c: Vector2i = view.world_to_cell(m)
+			if rid >= 0:
+				session.set_rally_point(selected_building, session.state.resources[rid].pos, rid)
+			elif session.state.map.in_bounds(c):
+				session.set_rally_point(selected_building, c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
 			var mouse: Vector2 = get_global_mouse_position()
 			var res_id: int = _resource_at(mouse)
