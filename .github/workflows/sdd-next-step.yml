@@ -78,8 +78,15 @@ jobs:
             TASKS="$DIR/tasks.md"
             PENDING=$(grep -cE '^- \[ \]' "$TASKS" 2>/dev/null || echo 0)
             if [ "$PENDING" = "0" ]; then
-              MSG="✅ Todas las tareas de \`$DIR\` están hechas. Si la funcionalidad está bien, cierra este issue (o asegúrate de que el último PR llevaba \`Closes #$ISSUE\`)."
-              TASK=""
+              # Feature terminada. GitHub no aplica "Closes #N" cuando la fusión la hace
+              # GITHUB_TOKEN (/aprobar), así que cerramos el issue aquí.
+              gh issue edit "$ISSUE" --repo "$REPO" --remove-label "sdd:implement" >/dev/null 2>&1 || true
+              gh issue close "$ISSUE" --repo "$REPO" --reason completed \
+                --comment "✅ Se fusionó #$PR y todas las tareas de \`$DIR/tasks.md\` están hechas. Feature completada: cierro el issue." >/dev/null
+              # El cierre con GITHUB_TOKEN tampoco dispara release-start: lo lanzamos con su milestone.
+              M=$(gh issue view "$ISSUE" --repo "$REPO" --json milestone -q '.milestone.number // empty')
+              [ -n "$M" ] && { gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true; }
+              exit 0
             else
               # Un PR por fase de tasks.md ("## Phase N: ..."); Setup y Foundational van juntas.
               # Salida: nombre de la fase | IDs pendientes de esa fase | "last" si no queda nada después
