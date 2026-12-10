@@ -53,4 +53,4 @@ jobs:
             actions: read
           # Permite a Claude abrir y consultar PRs con gh (nunca fusionar)
           claude_args: |
-            --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(godot:*)"
+            --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git fetch:*),Bash(git checkout:*),Bash(git switch:*),Bash(git pull:*),Bash(git push:*),Bash(git add:*),Bash(git commit:*),Bash(godot:*)"
