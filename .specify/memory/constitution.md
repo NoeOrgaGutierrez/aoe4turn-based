@@ -49,7 +49,8 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 ## Restricciones técnicas
 
 - Motor: Godot 4.7 (estable) con GDScript con tipado estático (`var x: int`, funciones tipadas).
-- Mapa: cuadrícula hexagonal basada en `TileMapLayer`.
+- Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
+  forma de tile isométrica; movimiento en 8 direcciones sobre casillas cuadradas lógicas.
 - Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
 - Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
