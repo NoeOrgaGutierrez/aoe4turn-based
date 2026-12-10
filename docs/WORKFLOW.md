@@ -12,7 +12,7 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 | 2. Plan | `sdd:plan` | `@claude ejecuta /speckit-plan para specs/NNN-...` | PR con `plan.md` | Revisar y fusionar |
 | 3. Tareas | `sdd:tasks` | `@claude ejecuta /speckit-tasks y luego /speckit-analyze` | PR con `tasks.md` | Revisar y fusionar |
 | 4. Implementación | `sdd:implement` | `@claude implementa solo la User Story N de specs/NNN-... con sus tests` | PR con código y tests | Probar en Godot y fusionar |
-| 5. Release | — | Pedírselo a Claude en el chat del proyecto | PR `release/x.y.z` → `main` | Fusionar |
+| 5. Release | — | Nada: se abre sola al cerrar el último issue del milestone | PR `release/x.y.z` → `main` | Fusionar |
 
 ## Paso a paso
 
@@ -66,12 +66,20 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 6. Repite con la User Story 2, 3...
 7. El último PR de la funcionalidad incluye `Closes #N` para cerrar el issue.
 
-### 5. Release (cada pocas funcionalidades)
+### 5. Release (automática, por milestone)
 
-1. Pídelo en el chat del proyecto: "haz la release 0.1.0".
-2. Se ejecuta `git flow release start 0.1.0` y se abre un PR `release/0.1.0` → `main`.
-3. Tú lo fusionas; después se etiqueta `v0.1.0` y se sincroniza `main` con `develop`.
+Cada versión es un **milestone** cuyo título empieza por el número (`0.2 Economía` → `0.2.0`).
+
+1. Cuando se cierra el **último issue abierto** de un milestone, el workflow *Release · iniciar*
+   crea `release/X.Y.0` desde `develop`, añade al `CHANGELOG.md` las notas generadas con los PRs
+   incluidos, abre el PR `release/X.Y.0` → `main`, lanza el CI y cierra el milestone.
+2. Tú revisas el PR (puedes editar el CHANGELOG en la propia rama) y **lo fusionas**.
+3. El workflow *Release · publicar* crea la etiqueta `vX.Y.0` y la Release de GitHub, y abre un PR
+   `main` → `develop` con auto-merge que se fusiona solo al pasar el CI.
 4. `main` siempre contiene la última versión estable.
+
+Para una release fuera de milestone: Actions → *Release · iniciar* → *Run workflow* con la versión.
+Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 
 ## Bugs
 
@@ -95,7 +103,7 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 | GitHub (`@claude`) | Chat del proyecto con Claude |
 |---|---|
 | Specs, clarificaciones, planes, tareas | Problemas del entorno (WSL, Godot, herramientas) |
-| Implementación y bugs | Releases y hotfixes |
+| Implementación y bugs | Hotfixes y releases fuera de milestone |
 | Cambios pedidos en revisiones de PR | Configuración del repo (etiquetas, protección, Actions) |
 | | Cuando la Action de Claude falla |
 

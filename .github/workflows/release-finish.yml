@@ -1,0 +1,74 @@
+name: Release · publicar
+
+# Al fusionar un PR release/X.Y.Z o hotfix/X.Y.Z en main:
+# etiqueta vX.Y.Z, crea la Release de GitHub y abre el back-merge main → develop
+# con auto-merge.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.pull_request.merged == true &&
+      (startsWith(github.event.pull_request.head.ref, 'release/') ||
+       startsWith(github.event.pull_request.head.ref, 'hotfix/'))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - name: Versión
+        id: v
+        run: |
+          VERSION="${HEAD_REF#*/}"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::La rama $HEAD_REF no tiene versión X.Y.Z"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Etiqueta y Release
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            git tag -a "v$VERSION" "$MERGE_SHA" -m "v$VERSION"
+            git push origin "v$VERSION"
+          fi
+          # Notas: la sección del CHANGELOG si existe; si no (hotfix), notas generadas.
+          sed -n "/^## \[$VERSION\]/,/^## \[/{/^## \[/!p}" CHANGELOG.md > notes.md || true
+          if [ -s notes.md ]; then
+            gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --verify-tag
+          else
+            gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
+          fi
+
+      - name: Back-merge main → develop
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          if [ -z "$(git rev-list origin/develop..origin/main)" ]; then
+            echo "develop ya contiene main."; exit 0
+          fi
+          URL=$(gh pr create --base develop --head main \
+            --title "chore: back-merge v$VERSION a develop" \
+            --body "Back-merge automático tras publicar **v$VERSION**. Se fusiona solo cuando pase el CI; si hay conflictos, resuélvelos a mano.")
+          gh workflow run ci.yml --ref main
+          gh pr merge "$URL" --auto --merge || echo "::warning::No se pudo activar auto-merge; fusiona $URL a mano."

@@ -1,0 +1,115 @@
+name: Release · iniciar
+
+# Abre automáticamente la rama release/X.Y.0 y su PR a main cuando se cierra
+# el último issue de un milestone (p. ej. "0.2 Economía" → 0.2.0).
+# También se puede lanzar a mano desde Actions con una versión concreta.
+on:
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar (X.Y.Z)"
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.milestone != null
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Calcular versión
+        id: v
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          MILESTONE_NUMBER: ${{ github.event.issue.milestone.number }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            M=$(gh api "repos/$REPO/milestones/$MILESTONE_NUMBER")
+            OPEN=$(echo "$M" | jq .open_issues)
+            TITLE=$(echo "$M" | jq -r .title)
+            if [ "$OPEN" != "0" ]; then
+              echo "El milestone '$TITLE' aún tiene $OPEN issues abiertos; no hay release todavía."
+              echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            VERSION=$(echo "$TITLE" | grep -oE '^[0-9]+\.[0-9]+(\.[0-9]+)?' || true)
+            [ -z "$VERSION" ] && { echo "::error::El título del milestone debe empezar por X.Y"; exit 1; }
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+$ ]] && VERSION="$VERSION.0"
+            echo "milestone=$MILESTONE_NUMBER" >> "$GITHUB_OUTPUT"
+            echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Versión no válida: $VERSION"; exit 1; }
+          if gh api "repos/$REPO/git/ref/tags/v$VERSION" >/dev/null 2>&1 || \
+             gh api "repos/$REPO/branches/release/$VERSION" >/dev/null 2>&1; then
+            echo "La versión $VERSION ya existe o está en curso."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.v.outputs.skip != 'true'
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Crear rama release y CHANGELOG
+        if: steps.v.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "release/$VERSION"
+          PREV=$(git describe --tags --abbrev=0 origin/main 2>/dev/null || true)
+          ARGS=(-f "tag_name=v$VERSION" -f "target_commitish=develop")
+          [ -n "$PREV" ] && ARGS+=(-f "previous_tag_name=$PREV")
+          gh api "repos/$REPO/releases/generate-notes" "${ARGS[@]}" -q .body | sed 's/^## /### /' > notes.md
+          {
+            sed -n '1,/^## \[/{/^## \[/!p}' CHANGELOG.md
+            echo "## [$VERSION] - $(date -u +%F)"
+            echo
+            cat notes.md
+            echo
+            sed -n '/^## \[/,$p' CHANGELOG.md
+          } > CHANGELOG.new
+          mv CHANGELOG.new CHANGELOG.md
+          rm notes.md
+          git add CHANGELOG.md
+          git commit -m "release: $VERSION"
+          git push -u origin "release/$VERSION"
+
+      - name: Abrir PR a main
+        if: steps.v.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          MILESTONE: ${{ steps.v.outputs.milestone }}
+          TITLE: ${{ steps.v.outputs.title }}
+        run: |
+          BODY=$(printf '%s\n' \
+            "Release **$VERSION** preparada automáticamente${TITLE:+ al completar el milestone **$TITLE**}." \
+            "" \
+            "- \`CHANGELOG.md\` actualizado con los PRs incluidos (revísalo y edítalo si quieres)" \
+            "- Al fusionar este PR se crean automáticamente la etiqueta \`v$VERSION\`, la Release de GitHub y el back-merge a \`develop\`." \
+            "" \
+            "## Tipo de rama (GitFlow)" \
+            "" \
+            "- [x] release/* → main + develop")
+          gh pr create --base main --head "release/$VERSION" --title "release: $VERSION" --body "$BODY"
+          # Los PR del bot no disparan CI: lo lanzamos a mano para el check requerido.
+          gh workflow run ci.yml --ref "release/$VERSION"
+          if [ -n "$MILESTONE" ]; then
+            gh api -X PATCH "repos/$REPO/milestones/$MILESTONE" -f state=closed >/dev/null
+          fi
