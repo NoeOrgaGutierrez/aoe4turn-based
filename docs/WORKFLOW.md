@@ -1,16 +1,112 @@
 # Flujo de trabajo: SDD + GitFlow + GitHub
 
+Guía de referencia para saber qué hacer en cada momento. **Noe decide y fusiona; Claude escribe.**
+Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
+
+## Resumen rápido
+
+| Fase | Etiqueta del issue | Qué comentas | Qué entrega Claude | Qué haces tú |
+|---|---|---|---|---|
+| 0. Idea | `sdd:spec` | Abres un issue *Feature (SDD)* | — | Describir qué quieres como jugador |
+| 1. Spec | `sdd:spec` | `@claude ejecuta /speckit-specify para este issue` | PR con `spec.md` | Clarificar y fusionar |
+| 2. Plan | `sdd:plan` | `@claude ejecuta /speckit-plan para specs/NNN-...` | PR con `plan.md` | Revisar y fusionar |
+| 3. Tareas | `sdd:tasks` | `@claude ejecuta /speckit-tasks y luego /speckit-analyze` | PR con `tasks.md` | Revisar y fusionar |
+| 4. Implementación | `sdd:implement` | `@claude implementa solo la User Story N de specs/NNN-... con sus tests` | PR con código y tests | Probar en Godot y fusionar |
+| 5. Release | — | Pedírselo a Claude en el chat del proyecto | PR `release/x.y.z` → `main` | Fusionar |
+
+## Paso a paso
+
+### 0. Idea → Issue
+
+1. Abre un issue con la plantilla **Feature (SDD)**; pone las etiquetas `type:feature` y `sdd:spec`.
+2. Describe la funcionalidad desde el punto de vista del jugador, sin detalles técnicos.
+3. Añade una etiqueta de área (`area:*`) y de prioridad (`prio:*`).
+
+### 1. Spec (el QUÉ)
+
+1. En el issue comenta: `@claude ejecuta /speckit-specify para este issue`.
+2. Claude crea la rama `feature/NNN-nombre`, escribe `specs/NNN-nombre/spec.md` y abre un PR.
+3. En el PR comenta: `@claude ejecuta /speckit-clarify. Hazme como máximo 5 preguntas con opciones y tu
+   recomendación; el resto resuélvelo con valores por defecto razonables y anótalos en la spec.`
+4. Responde: `@claude Q1: A, Q2: B, Q3: personalizado - ...`.
+5. Repite comentarios (`@claude cambia X`) hasta que la spec te convenza y **fusiona el PR**.
+
+### 2. Plan (el CÓMO)
+
+1. Cambia la etiqueta del issue a `sdd:plan`.
+2. Comenta: `@claude ejecuta /speckit-plan para specs/NNN-nombre`.
+3. Claude abre un PR con `plan.md` (arquitectura, escenas, modelo de datos, comprobación de la
+   constitución) y documentos de apoyo (`research.md`, `data-model.md`...).
+4. Pide cambios con `@claude ...` y **fusiona** cuando esté bien.
+
+### 3. Tareas
+
+1. Cambia la etiqueta a `sdd:tasks`.
+2. Comenta: `@claude ejecuta /speckit-tasks y luego /speckit-analyze`.
+3. Claude abre un PR con `tasks.md`: tareas numeradas (T001, T002...) agrupadas por historia de usuario,
+   y un informe de coherencia entre spec, plan y tareas.
+4. Revisa que el orden y el tamaño te encajen y **fusiona**.
+
+### 4. Implementación (una historia cada vez)
+
+1. Cambia la etiqueta a `sdd:implement`.
+2. Comenta: `@claude implementa solo la User Story 1 de specs/NNN-nombre con sus tests`.
+3. Claude abre un PR con código y tests; el CI tiene que pasar.
+4. Pruébalo en tu máquina:
+   ```bash
+   cd ~/projects/aoe4turn-based
+   git fetch
+   git checkout feature/NNN-nombre-us1   # la rama del PR
+   godot                                 # abre el editor; F5 para jugar
+   ```
+5. Comenta lo que no te guste (`@claude ...`) y **fusiona** cuando esté bien.
+6. Repite con la User Story 2, 3...
+7. El último PR de la funcionalidad incluye `Closes #N` para cerrar el issue.
+
+### 5. Release (cada pocas funcionalidades)
+
+1. Pídelo en el chat del proyecto: "haz la release 0.1.0".
+2. Se ejecuta `git flow release start 0.1.0` y se abre un PR `release/0.1.0` → `main`.
+3. Tú lo fusionas; después se etiqueta `v0.1.0` y se sincroniza `main` con `develop`.
+4. `main` siempre contiene la última versión estable.
+
+## Bugs
+
+1. Abre un issue con la plantilla **Bug** (pasos para reproducir y qué debería pasar).
+2. Comenta: `@claude arréglalo`.
+3. Claude crea una rama `bugfix/...` y abre un PR a `develop`. Si el bug contradice la spec, se corrige el
+   código; si la spec estaba mal, se actualiza primero la spec.
+4. Revisas y fusionas. Un bug urgente en una versión publicada va por `hotfix/*` → `main`.
+
+## Reglas fijas
+
+- Solo los comentarios de Noe con `@claude` activan a Claude. **Claude nunca fusiona.**
+- Un PR por fase: siempre se revisa algo pequeño.
+- No se implementa nada sin spec, plan y tareas fusionados.
+- Si cambias de opinión sobre algo ya fusionado, se abre un PR nuevo que actualiza primero la spec.
+- Todo PR usa la plantilla, enlaza su spec e issue y pasa el CI.
+- Nada de nombres, arte ni audio de otros juegos (principio I de la constitución).
+
+## Qué va por GitHub y qué por el chat del proyecto
+
+| GitHub (`@claude`) | Chat del proyecto con Claude |
+|---|---|
+| Specs, clarificaciones, planes, tareas | Problemas del entorno (WSL, Godot, herramientas) |
+| Implementación y bugs | Releases y hotfixes |
+| Cambios pedidos en revisiones de PR | Configuración del repo (etiquetas, protección, Actions) |
+| | Cuando la Action de Claude falla |
+
 ## Herramientas
 
 | Herramienta | Uso |
 |---|---|
 | Godot 4.7 + GDScript | Motor del juego |
 | Spec Kit (`specify`) | Spec-Driven Development: constitución, specs, planes y tareas |
-| git-flow (AVH) | Ramas `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` |
-| GitHub Issues + Projects | Backlog y tablero (Spec → Plan → Tasks → En curso → Review → Hecho) |
-| GitHub Actions | CI: comprobación de Godot y validación de ramas GitFlow |
+| git-flow (AVH) | Ramas `main`, `develop`, `feature/*`, `bugfix/*`, `release/*`, `hotfix/*` |
+| GitHub Issues + Projects | Backlog y tablero |
+| GitHub Actions | CI (Godot y nombres de rama) y Claude (`.github/workflows/claude.yml`, reglas en `CLAUDE.md`) |
 
-## Estructura
+## Estructura del repositorio
 
 ```
 .specify/          Plantillas, scripts y constitución de Spec Kit
@@ -20,25 +116,27 @@ specs/NNN-nombre/  Una carpeta por funcionalidad
   plan.md          CÓMO (arquitectura, escenas, datos)
   tasks.md         Lista de tareas ejecutables
 .github/           Plantillas de issues/PR y workflows
-docs/              Documentación general
+docs/              Documentación general (este archivo)
+CLAUDE.md          Reglas que sigue Claude en GitHub
 ```
 
-## Ciclo de una funcionalidad
+## Ramas (GitFlow)
 
-1. **Issue**: crea un issue con la plantilla *Feature (SDD)*. Entra en la columna *Spec* del tablero.
-2. **Rama**: `git flow feature start NNN-nombre` (desde `develop`).
-3. **Spec**: `/speckit-specify` genera `specs/NNN-nombre/spec.md`. Opcional: `/speckit-clarify`.
-4. **Plan**: `/speckit-plan` genera `plan.md` (etiqueta `sdd:plan`).
-5. **Tareas**: `/speckit-tasks` genera `tasks.md` (etiqueta `sdd:tasks`). Opcional: `/speckit-analyze`.
-6. **Implementación**: `/speckit-implement`, commits pequeños que referencien la tarea (`T004: ...`).
-7. **PR**: `feature/NNN-nombre → develop` con la plantilla de PR; el CI debe pasar.
-8. **Release**: `git flow release start 0.x.0` → PR a `main` → etiqueta de versión.
+| Rama | Sale de | Vuelve a | Para qué |
+|---|---|---|---|
+| `main` | — | — | Versiones publicadas (etiquetas `vX.Y.Z`) |
+| `develop` | — | — | Integración; siempre jugable |
+| `feature/*` | `develop` | `develop` | Specs, planes, tareas e implementación |
+| `bugfix/*` | `develop` | `develop` | Bugs en desarrollo |
+| `release/*` | `develop` | `main` + `develop` | Preparar una versión |
+| `hotfix/*` | `main` | `main` + `develop` | Bugs urgentes en una versión publicada |
 
 ## Etiquetas
 
 - Tipo: `type:feature`, `type:bug`, `type:task`, `type:docs`
 - Fase SDD: `sdd:spec`, `sdd:plan`, `sdd:tasks`, `sdd:implement`
-- Área: `area:mapa`, `area:unidades`, `area:economia`, `area:combate`, `area:ia`, `area:ui`, `area:turnos`
+- Área: `area:mapa`, `area:unidades`, `area:economia`, `area:edificios`, `area:combate`, `area:ia`,
+  `area:ui`, `area:turnos`
 - Prioridad: `prio:alta`, `prio:media`, `prio:baja`
 
 La configuración remota (etiquetas, tablero, protección de ramas) se aplica con `scripts/setup-github.sh`.
