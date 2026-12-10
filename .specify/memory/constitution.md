@@ -1,50 +1,80 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitución de aoe4turn-based
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Originalidad (NO NEGOCIABLE)
+El juego es un título de estrategia por turnos original inspirado en el género RTS histórico.
+- NO se usan nombres, textos, arte, audio, iconos, mapas ni otros recursos de Age of Empires
+  ni de ningún otro juego comercial.
+- Las civilizaciones, unidades y edificios pueden basarse en la historia real, pero sus nombres
+  en el juego, sus estadísticas y su representación visual son propios.
+- Todo recurso externo DEBE tener una licencia compatible (CC0, CC-BY o propia) registrada en
+  `CREDITS.md`.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Razón: evitar problemas legales y construir una identidad propia.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Reglas separadas de la presentación
+La simulación (mapa, recursos, unidades, combate, turnos e IA) vive en clases de GDScript
+que NO dependen de nodos de escena, de la UI ni del render.
+- El estado de la partida DEBE poder serializarse y restaurarse (guardar y cargar).
+- La resolución de turnos DEBE ser determinista a partir del estado y de una semilla aleatoria.
+- Las escenas solo leen el estado y envían órdenes; nunca modifican el estado directamente.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Razón: permite tests sin interfaz, partidas guardadas, repeticiones e IA.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Reglas probadas primero
+Toda regla de juego (coste, producción, daño, movimiento, condición de victoria) DEBE tener
+un test automático que se ejecute en modo headless en el CI.
+- Los tests se escriben a partir de los criterios de aceptación de la spec antes o junto
+  con la implementación.
+- Un PR que cambie reglas sin tests no se fusiona.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Razón: el equilibrio de un juego de estrategia se rompe fácilmente sin red de seguridad.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Contenido basado en datos
+Civilizaciones, unidades, edificios, tecnologías y terrenos se definen como datos
+(Resources `.tres` o JSON), no como lógica codificada a mano.
+- Añadir una unidad nueva NO DEBE requerir cambiar código salvo que tenga una mecánica nueva.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Razón: facilita el equilibrio, la ampliación y futuros mods.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Incremental y simple
+Se construye por porciones jugables: cada funcionalidad fusionada en `develop` deja el juego
+en un estado que arranca y se puede probar.
+- Se empieza por la versión más simple que cumpla la spec (YAGNI).
+- Cualquier complejidad extra (patrones, capas, dependencias) DEBE justificarse en `plan.md`.
+
+Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la motivación.
+
+## Restricciones técnicas
+
+- Motor: Godot 4.7 (estable) con GDScript con tipado estático (`var x: int`, funciones tipadas).
+- Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
+  forma de tile isométrica; movimiento en 8 direcciones sobre casillas cuadradas lógicas.
+- Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
+  depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
+- Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
+- Dependencias externas (addons) solo con licencia compatible y justificadas en el plan.
+- Rendimiento: el turno de la IA en un mapa estándar DEBE resolverse en menos de 2 segundos.
+
+## Flujo de desarrollo
+
+- Spec-Driven Development con Spec Kit: issue → `/speckit-specify` → `/speckit-plan` →
+  `/speckit-tasks` → `/speckit-implement`. No se implementa sin spec aprobada.
+- GitFlow: `feature/*` y `bugfix/*` salen de `develop` y vuelven a él por PR; `release/*` y
+  `hotfix/*` llegan a `main` con etiqueta de versión SemVer.
+- Cada PR enlaza su spec y su issue, usa la plantilla de PR y DEBE pasar el CI.
+- Los commits referencian la tarea de `tasks.md` cuando aplica (`T004: ...`).
+- El flujo completo está descrito en `docs/WORKFLOW.md`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Esta constitución prevalece sobre cualquier otra práctica del repositorio.
+- Las enmiendas se hacen por PR que modifique este archivo, explique el motivo y actualice la
+  versión.
+- Versionado SemVer: MAJOR al eliminar o redefinir un principio, MINOR al añadir un principio
+  o sección, PATCH para aclaraciones.
+- Cada `plan.md` incluye una comprobación de cumplimiento de la constitución; cualquier
+  excepción DEBE documentarse allí con su justificación.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
