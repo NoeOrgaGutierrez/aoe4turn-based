@@ -1,0 +1,123 @@
+class_name Pathfinder
+extends RefCounted
+## A* propio de 8 direcciones sobre la cuadrícula lógica (research.md, Pathfinding).
+## Coste 1 por paso (diagonal incluida), sin cortar esquinas entre dos bloqueos y con
+## desempates deterministas: orden fijo de vecinos y, a igual coste, menor y y luego x.
+
+const NO_CELL := Vector2i(-1, -1)
+const NEIGHBORS: Array[Vector2i] = [
+	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
+	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
+]
+const _CELL_BITS := 24
+const _CELL_MASK := (1 << _CELL_BITS) - 1
+
+
+## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
+## `extra_blocked` (casilla -> cualquier valor) añade bloqueos temporales, p. ej. unidades.
+static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if from == to or not map.is_walkable(to) or extra_blocked.has(to) or not map.in_bounds(from):
+		return result
+	var w: int = map.width
+	var goal: int = to.y * w + to.x
+	var start: int = from.y * w + from.x
+	var g: Dictionary = {start: 0}
+	var came: Dictionary = {}
+	var closed: Dictionary = {}
+	var heap: Array[int] = []
+	_push(heap, (_h(from, to) << _CELL_BITS) | start)
+	while not heap.is_empty():
+		var idx: int = _pop(heap) & _CELL_MASK
+		if closed.has(idx):
+			continue
+		closed[idx] = true
+		if idx == goal:
+			break
+		var cur := Vector2i(idx % w, idx / w)
+		for d in NEIGHBORS:
+			var n: Vector2i = cur + d
+			if not map.is_walkable(n) or extra_blocked.has(n):
+				continue
+			if d.x != 0 and d.y != 0:
+				var a := Vector2i(cur.x + d.x, cur.y)
+				var b := Vector2i(cur.x, cur.y + d.y)
+				if _solid(map, a, extra_blocked) and _solid(map, b, extra_blocked):
+					continue
+			var ni: int = n.y * w + n.x
+			if closed.has(ni):
+				continue
+			var ng: int = int(g[idx]) + 1
+			if not g.has(ni) or ng < int(g[ni]):
+				g[ni] = ng
+				came[ni] = idx
+				_push(heap, ((ng + _h(n, to)) << _CELL_BITS) | ni)
+	if not came.has(goal):
+		return result
+	var c: int = goal
+	while c != start:
+		result.append(Vector2i(c % w, c / w))
+		c = int(came[c])
+	result.reverse()
+	return result
+
+
+## Casilla transitable y no ocupada más cercana a `target` (distancia de Chebyshev; empate:
+## menor y y luego x). `occupied` es casilla -> cualquier valor. NO_CELL si no hay ninguna.
+static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = {}) -> Vector2i:
+	var max_d: int = maxi(map.width, map.height)
+	for d in range(0, max_d + 1):
+		for y in range(target.y - d, target.y + d + 1):
+			var edge_row: bool = absi(y - target.y) == d
+			var x: int = target.x - d
+			while x <= target.x + d:
+				var p := Vector2i(x, y)
+				if map.is_walkable(p) and not occupied.has(p):
+					return p
+				x += 1 if edge_row else maxi(2 * d, 1)
+	return NO_CELL
+
+
+static func _solid(map: GameMap, p: Vector2i, extra: Dictionary) -> bool:
+	return not map.is_walkable(p) or extra.has(p)
+
+
+static func _h(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+static func _push(heap: Array[int], v: int) -> void:
+	heap.append(v)
+	var i: int = heap.size() - 1
+	while i > 0:
+		var parent: int = (i - 1) / 2
+		if heap[parent] <= heap[i]:
+			break
+		var t: int = heap[parent]
+		heap[parent] = heap[i]
+		heap[i] = t
+		i = parent
+
+
+static func _pop(heap: Array[int]) -> int:
+	var top: int = heap[0]
+	var last: int = heap.pop_back()
+	if not heap.is_empty():
+		heap[0] = last
+		var i: int = 0
+		var n: int = heap.size()
+		while true:
+			var l: int = 2 * i + 1
+			var r: int = l + 1
+			var m: int = i
+			if l < n and heap[l] < heap[m]:
+				m = l
+			if r < n and heap[r] < heap[m]:
+				m = r
+			if m == i:
+				break
+			var t: int = heap[m]
+			heap[m] = heap[i]
+			heap[i] = t
+			i = m
+	return top

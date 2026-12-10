@@ -44,3 +44,13 @@ offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "Terminar turno"
+
+[node name="InfoLabel" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 600.0
+offset_bottom = -16.0
+grow_vertical = 0

@@ -14,9 +14,21 @@ const RESOURCE_COLORS := {
 	"stone": Color(0.6, 0.6, 0.65),
 }
 
+## Segundos por casilla al animar un movimiento (4 casillas = 1 s, SC-003: < 2 s).
+const STEP_TIME := 0.25
+
+signal animation_finished
+
 var layer: TileMapLayer
 var drawer: _EntityDrawer
 var session: GameSession = null
+var selected_ids: Array[int] = []
+var preview_unit_id: int = -1
+var preview_cells: Array[Vector2i] = []
+var preview_turns: int = 0
+# unit_id -> Array[Vector2] con los puntos del mundo a recorrer durante la animación.
+var _anim: Dictionary = {}
+var _anim_time: float = 0.0
 
 
 func _ready() -> void:
@@ -26,12 +38,67 @@ func _ready() -> void:
 	drawer = _EntityDrawer.new()
 	drawer.view = self
 	add_child(drawer)
+	set_process(false)
 
 
 func bind(game_session: GameSession) -> void:
 	session = game_session
 	session.state_changed.connect(refresh)
+	session.turn_resolved.connect(_on_turn_resolved)
 	refresh()
+
+
+func set_selection(ids: Array[int]) -> void:
+	selected_ids = ids.duplicate()
+	drawer.queue_redraw()
+
+
+## Ruta prevista del aldeano `unit_id` (FR-007). `cells` vacío la oculta.
+func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
+	preview_unit_id = unit_id
+	preview_cells = cells.duplicate()
+	preview_turns = turns
+	drawer.queue_redraw()
+
+
+## Posición en pantalla de la unidad (con animación en curso si la hay).
+func unit_world_pos(u: Unit) -> Vector2:
+	if _anim.has(u.id):
+		var pts: Array = _anim[u.id]
+		var f: float = minf(_anim_time / STEP_TIME, float(pts.size() - 1))
+		var i: int = int(f)
+		if i >= pts.size() - 1:
+			return pts[pts.size() - 1]
+		return (pts[i] as Vector2).lerp(pts[i + 1], f - i)
+	return cell_to_world(u.pos)
+
+
+func _on_turn_resolved(events: Array[Dictionary]) -> void:
+	_anim.clear()
+	_anim_time = 0.0
+	for ev in events:
+		if ev["type"] != "moved":
+			continue
+		var pts: Array = [cell_to_world(ev["from"])]
+		for c: Vector2i in ev["path"]:
+			pts.append(cell_to_world(c))
+		_anim[ev["unit_id"]] = pts
+	if _anim.is_empty():
+		animation_finished.emit.call_deferred()
+	else:
+		set_process(true)
+
+
+func _process(delta: float) -> void:
+	_anim_time += delta
+	var longest: int = 0
+	for pts: Array in _anim.values():
+		longest = maxi(longest, pts.size() - 1)
+	if _anim_time >= longest * STEP_TIME:
+		_anim.clear()
+		set_process(false)
+		animation_finished.emit()
+	drawer.queue_redraw()
 
 
 func refresh() -> void:
@@ -119,7 +186,7 @@ class _EntityDrawer extends Node2D:
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			items.append([center, 0, b])
 		for u: Unit in s.units.values():
-			items.append([view.cell_to_world(u.pos), 1, u])
+			items.append([view.unit_world_pos(u), 1, u])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[0].y != c[0].y:
 				return a[0].y < c[0].y
@@ -133,6 +200,22 @@ class _EntityDrawer extends Node2D:
 				_draw_building(pos, e)
 			else:
 				_draw_unit(pos)
+				if view.selected_ids.has((e as Unit).id):
+					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
+		_draw_preview(s)
+
+	func _draw_preview(s: GameState) -> void:
+		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
+			return
+		var pts := PackedVector2Array([view.cell_to_world((s.units[view.preview_unit_id] as Unit).pos)])
+		for c in view.preview_cells:
+			pts.append(view.cell_to_world(c))
+		var col := Color(1, 1, 1, 0.85)
+		draw_polyline(pts, col, 2.0)
+		var end: Vector2 = pts[pts.size() - 1]
+		draw_circle(end, 5, col)
+		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
+		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 
 	func _draw_resource(pos: Vector2, r: ResourceNode) -> void:
 		var col: Color = IsoMapView.RESOURCE_COLORS[r.type]
