@@ -32,7 +32,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [ ] T002 [P] Crear el runner de tests `tests/run_tests.gd` (`extends SceneTree`): descubre `tests/test_*.gd`, ejecuta los métodos `test_*`, imprime resultados y sale con código ≠ 0 si falla alguno; ver `research.md` (Framework de tests)
 - [ ] T003 [P] Crear los datos en `data/units.json` (aldeano: movimiento 4, capacidad 10, tasa 5 por tipo), `data/resources.json` (cantidades: árbol 100, arbusto 100, mina 800), `data/buildings.json` (centro urbano 3×3) y `data/game_config.json` (mapa 64×64, 6 aldeanos, reservas 200); valores según Assumptions y Clarifications de `spec.md`
 - [ ] T004 [P] Crear `CREDITS.md` en la raíz indicando que el arte provisional es propio/generado por código (principio I)
-- [ ] T005 Verificar que `godot --headless --import` y `godot --headless --script tests/run_tests.gd` funcionan con 0 tests (el CI actual `.github/workflows/ci.yml` solo hace `--import` y `--check-only`, NO ejecuta los tests: Noe debe añadir el paso `godot --headless --script tests/run_tests.gd`, porque Claude no puede modificar workflows; requisito del principio III)
+- [ ] T005 Verificar que `godot --headless --import` y `godot --headless --script tests/run_tests.gd` funcionan con 0 tests (el paso de tests de `.github/workflows/ci.yml` ya lo añadió el PR #12, fusionado: corre cuando existen `project.godot` y `tests/run_tests.gd`, y el runner debe salir con código ≠ 0 si falla algún test; hallazgo C1 resuelto, principio III)
 
 ---
 
@@ -45,7 +45,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [ ] T008 [P] Implementar `src/sim/resource_node.gd` con `to_dict()/from_dict()`; campos y validación según `data-model.md ResourceNode.type` y `ResourceNode.remaining`
 - [ ] T009 [P] Implementar `src/sim/building.gd` con `to_dict()/from_dict()`; ver `data-model.md Building.size` y adyacencia de depósito (8 vecinas del borde)
 - [ ] T010 [P] Implementar `src/sim/order.gd` con `to_dict()/from_dict()`; ver `data-model.md Order.type` y `Order.status`
-- [ ] T011 [P] Implementar `src/sim/unit.gd` con `to_dict()/from_dict()`; parámetros y estados según `data-model.md Unit` (`move_per_turn`, `carry_capacity`, `gather_rate`, `carry_type`, `carry_amount`, estado interno)
+- [ ] T011 [P] Implementar `src/sim/unit.gd` con `to_dict()/from_dict()`; parámetros y estados según `data-model.md Unit.move_per_turn`, `Unit.carry_capacity`, `Unit.gather_rate`, `Unit.carry_type`, `Unit.carry_amount` y `Unit.state`
 - [ ] T012 Implementar `src/sim/game_map.gd`: tamaño, terreno (`data-model.md GameMap.terrain`), ocupación derivada y consulta de casilla transitable; `to_dict()/from_dict()`
 - [ ] T013 Implementar `src/sim/game_state.gd`: `turn`, `seed`, `map`, `player` (`data-model.md Player.stocks`), `next_id`; `to_dict()/from_dict()` (principio II)
 - [ ] T014 [P] Test de serialización en `tests/test_serialization.gd`: `GameState.from_dict(state.to_dict())` reproduce un estado idéntico (principio II)
@@ -63,12 +63,12 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 ### Tests de US1
 
-- [ ] T016 [P] [US1] Test en `tests/test_map_generator.gd`: con varias semillas el mapa es 64×64, hay centro urbano con 6 aldeanos en casillas libres adyacentes (FR-002), y a ≤10 casillas del borde del centro hay un bosque (≥8 árboles contiguos), bayas (≥5), mina de oro y mina de piedra (FR-001, FR-003); reservas iniciales 200 (acceptance 1–3)
+- [ ] T016 [P] [US1] Test en `tests/test_map_generator.gd`: con varias semillas el mapa es 64×64, hay centro urbano con 6 aldeanos en casillas libres adyacentes (FR-002), y a ≤10 casillas del borde del centro hay un bosque (≥8 árboles contiguos, contigüidad de 8 vecinos: las diagonales cuentan), bayas (≥5), mina de oro y mina de piedra (FR-001, FR-003); reservas iniciales 200 (acceptance 1–3)
 - [ ] T017 [P] [US1] Test en `tests/test_map_generator.gd`: misma semilla ⇒ mismo mapa (SC-004, FR-016)
 
 ### Implementación de US1
 
-- [ ] T018 [US1] Implementar `src/sim/map_generator.gd`: generación con `RandomNumberGenerator` sembrado, colocación del centro urbano, 6 aldeanos, recursos garantizados y bosques extra; valida y reintenta (ver `research.md`, Generación del mapa)
+- [ ] T018 [US1] Implementar `src/sim/map_generator.gd`: generación con `RandomNumberGenerator` sembrado, colocación del centro urbano, 6 aldeanos, recursos garantizados y bosques extra (un bosque = ≥8 árboles conectados por 8 vecinos); valida y reintenta (ver `research.md`, Generación del mapa)
 - [ ] T019 [US1] Implementar `GameSession.new_game(seed)` en `src/game_session.gd` (turno 1, emite `state_changed` y `turn_started`)
 - [ ] T020 [P] [US1] Crear `src/ui/iso_map_view.gd`: `TileMapLayer` con `TILE_SHAPE_ISOMETRIC`, conversión con `map_to_local`/`local_to_map`, y dibujo provisional de árboles, bayas, minas, centro urbano y aldeanos (solo lectura del estado)
 - [ ] T021 [P] [US1] Crear `src/ui/camera_controller.gd`: desplazamiento por arrastre, bordes y teclas, zoom con rueda, límites del mapa (FR-004)
@@ -92,7 +92,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [ ] T026 [P] [US2] Test en `tests/test_movement.gd`: conflicto por casilla (gana id menor, el otro se redirige), órdenes grupales terminan en casillas distintas y nunca dos unidades en la misma casilla durante 100 turnos aleatorios (FR-014, SC-005, acceptance 6)
 - [ ] T027 [P] [US2] Test en `tests/test_movement.gd`: destino no transitable se redirige; sin ruta cancela la orden y deja `IDLE`; terminar turno sin órdenes avanza el turno
 - [ ] T028 [P] [US2] Test en `tests/test_determinism.gd`: misma semilla y mismas órdenes ⇒ mismo estado al final de cada turno (SC-004, FR-016)
-- [ ] T029 [P] [US2] Test en `tests/test_movement.gd`: `end_turn` ignorado con `is_resolving` y `preview_path` no cambia el estado (`contracts/game-session.md`)
+- [ ] T029 [P] [US2] Test en `tests/test_movement.gd`: con `is_resolving`, `end_turn` y `order_move` se ignoran sin mensaje ni cambio de estado, y `preview_path` no cambia el estado (`contracts/game-session.md`, Clarifications de `spec.md`)
 
 ### Implementación de US2
 
@@ -119,7 +119,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [ ] T037 [P] [US3] Test en `tests/test_gathering.gd`: carga llena ⇒ vuelve al centro urbano, deposita en el tipo correcto y regresa; las reservas solo cambian al depositar (acceptance 3, FR-011, FR-012)
 - [ ] T038 [P] [US3] Test en `tests/test_gathering.gd`: llegada con movimiento sobrante recolecta/deposita en el mismo turno (acceptance 7)
 - [ ] T039 [P] [US3] Test en `tests/test_gathering.gd`: recurso agotado desaparece y su casilla es transitable; el aldeano pasa al más cercano del mismo tipo (empate: menor y, luego x) o deposita y queda `IDLE`; varios aldeanos no extraen lo que ya no queda (acceptance 5, FR-013)
-- [ ] T040 [P] [US3] Test en `tests/test_gathering.gd`: carga parcial con nueva orden de otro tipo ⇒ deposita primero; un solo tipo de carga a la vez (acceptance 6); varios aldeanos del mismo recurso esperan si no hay casillas adyacentes libres
+- [ ] T040 [P] [US3] Test en `tests/test_gathering.gd`: carga parcial con nueva orden de otro tipo ⇒ deposita primero; un solo tipo de carga a la vez (acceptance 6); varios aldeanos del mismo recurso esperan si no hay casillas adyacentes libres; con `is_resolving`, `order_gather` se ignora sin mensaje ni cambio de estado
 - [ ] T041 [P] [US3] Test en `tests/test_gathering.gd`: tras 10 turnos con 6 aldeanos recolectando, lo depositado más lo transportado coincide exactamente con lo extraído (SC-002)
 
 ### Implementación de US3
@@ -139,6 +139,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [ ] T047 [P] Medir SC-003 (resolución + animaciones < 2 s) y registrar el resultado en `quickstart.md`
 - [ ] T048 [P] Actualizar `README.md` con cómo ejecutar el juego y los tests
 - [ ] T049 Comprobar el principio II: ningún archivo de `src/sim/` referencia nodos ni escenas (búsqueda por `extends Node`, `preload("res://src/ui`, etc.)
+- [ ] T051 [P] Prueba de usabilidad informal de SC-001: una persona que no conoce el juego inicia una partida y logra que sus 6 aldeanos recolecten dentro del tiempo de SC-001; registrar el resultado en `quickstart.md`
 - [ ] T050 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd` completos antes de abrir el PR
 
 ---
