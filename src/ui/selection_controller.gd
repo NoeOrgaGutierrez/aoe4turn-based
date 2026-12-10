@@ -1,7 +1,7 @@
 class_name SelectionController
 extends Node2D
 ## Selección y órdenes con el ratón (FR-005, FR-006): clic o arrastre izquierdo selecciona,
-## clic en vacío deselecciona, clic derecho ordena mover. Solo envía órdenes a la sesión.
+## clic en vacío deselecciona, clic derecho ordena mover o, sobre un recurso, recolectar. Solo envía órdenes a la sesión.
 
 signal selection_changed(ids: Array[int])
 
@@ -44,8 +44,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_dragging = false
 				queue_redraw()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-			if session.state.map.in_bounds(cell):
+			var mouse: Vector2 = get_global_mouse_position()
+			var res_id: int = _resource_at(mouse)
+			var cell: Vector2i = view.world_to_cell(mouse)
+			if res_id >= 0:
+				session.order_gather(selected, res_id)
+			elif session.state.map.in_bounds(cell):
 				session.order_move(selected, cell)
 	elif event is InputEventMouseMotion:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
@@ -86,6 +90,24 @@ func _finish_select(release_pos: Vector2) -> void:
 			ids.append(best.id)
 	ids.sort()
 	_set_selected(ids)
+
+
+## Id del recurso bajo el ratón (por su dibujo o por su casilla), o -1.
+func _resource_at(world: Vector2) -> int:
+	var cell: Vector2i = view.world_to_cell(world)
+	var ids: Array = session.state.resources.keys()
+	ids.sort()
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS + 4.0
+	for id in ids:
+		var r: ResourceNode = session.state.resources[id]
+		if r.pos == cell:
+			return r.id
+		var d: float = (view.cell_to_world(r.pos) + BODY_OFFSET).distance_to(world)
+		if d < best_d:
+			best = r.id
+			best_d = d
+	return best
 
 
 func _set_selected(ids: Array[int]) -> void:

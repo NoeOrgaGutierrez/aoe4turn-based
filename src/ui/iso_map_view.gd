@@ -17,6 +17,9 @@ const RESOURCE_COLORS := {
 ## Segundos por casilla al animar un movimiento (4 casillas = 1 s, SC-003: < 2 s).
 const STEP_TIME := 0.25
 
+## Segundos que se muestran los textos "+N" tras el movimiento.
+const POPUP_TIME := 0.6
+
 signal animation_finished
 
 var layer: TileMapLayer
@@ -29,6 +32,9 @@ var preview_turns: int = 0
 # unit_id -> Array[Vector2] con los puntos del mundo a recorrer durante la animación.
 var _anim: Dictionary = {}
 var _anim_time: float = 0.0
+var _move_time: float = 0.0
+# Textos flotantes de eventos gathered/deposited: {pos, text, color}.
+var _popups: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -75,15 +81,24 @@ func unit_world_pos(u: Unit) -> Vector2:
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_anim.clear()
+	_popups.clear()
 	_anim_time = 0.0
+	_move_time = 0.0
 	for ev in events:
-		if ev["type"] != "moved":
-			continue
-		var pts: Array = [cell_to_world(ev["from"])]
-		for c: Vector2i in ev["path"]:
-			pts.append(cell_to_world(c))
-		_anim[ev["unit_id"]] = pts
-	if _anim.is_empty():
+		match ev["type"]:
+			"moved":
+				var pts: Array = [cell_to_world(ev["from"])]
+				for c: Vector2i in ev["path"]:
+					pts.append(cell_to_world(c))
+				_anim[ev["unit_id"]] = pts
+				_move_time = maxf(_move_time, (pts.size() - 1) * STEP_TIME)
+			"gathered":
+				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "+%d" % ev["amount"],
+					"color": RESOURCE_COLORS[ev["resource_type"]].lightened(0.4)})
+			"deposited":
+				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "%d depositado" % ev["amount"],
+					"color": Color(1, 1, 1)})
+	if _anim.is_empty() and _popups.is_empty():
 		animation_finished.emit.call_deferred()
 	else:
 		set_process(true)
@@ -91,11 +106,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	var longest: int = 0
-	for pts: Array in _anim.values():
-		longest = maxi(longest, pts.size() - 1)
-	if _anim_time >= longest * STEP_TIME:
+	var total: float = _move_time + (POPUP_TIME if not _popups.is_empty() else 0.0)
+	if _anim_time >= total:
 		_anim.clear()
+		_popups.clear()
 		set_process(false)
 		animation_finished.emit()
 	drawer.queue_redraw()
@@ -199,10 +213,35 @@ class _EntityDrawer extends Node2D:
 			elif e is Building:
 				_draw_building(pos, e)
 			else:
-				_draw_unit(pos)
+				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
 					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
 		_draw_preview(s)
+		_draw_targets(s)
+		_draw_popups()
+
+	## Marca el recurso que están recolectando los aldeanos seleccionados.
+	func _draw_targets(s: GameState) -> void:
+		for id in view.selected_ids:
+			var u: Unit = s.units.get(id)
+			if u == null or u.order == null or not u.order.is_active() or u.order.type != Order.TYPE_GATHER:
+				continue
+			var r: ResourceNode = s.resources.get(u.order.target_resource_id)
+			if r != null:
+				draw_polyline(view._diamond(view.cell_to_world(r.pos), 22, 11) \
+					+ PackedVector2Array([view.cell_to_world(r.pos) + Vector2(0, -11)]), Color(1, 0.9, 0.3), 2.0)
+
+	func _draw_popups() -> void:
+		if view._popups.is_empty():
+			return
+		var t: float = (view._anim_time - view._move_time) / IsoMapView.POPUP_TIME
+		if t < 0.0:
+			return
+		for p in view._popups:
+			var col: Color = p["color"]
+			col.a = 1.0 - 0.6 * t
+			draw_string(ThemeDB.fallback_font, (p["pos"] as Vector2) + Vector2(-30, -36 - 20 * t),
+				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, 14, col)
 
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
@@ -238,6 +277,8 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(view._diamond(pos + Vector2(0, -22), hw * 0.8, hh * 0.8), Color(0.75, 0.3, 0.25))
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
 
-	func _draw_unit(pos: Vector2) -> void:
+	func _draw_unit(pos: Vector2, u: Unit) -> void:
+		if u.carry_amount > 0:
+			draw_rect(Rect2(pos + Vector2(-3, -24), Vector2(6, 6)), IsoMapView.RESOURCE_COLORS[u.carry_type])
 		draw_circle(pos + Vector2(0, -12), 5, Color(0.95, 0.8, 0.65))
 		draw_rect(Rect2(pos + Vector2(-4, -8), Vector2(8, 12)), Color(0.2, 0.35, 0.8))

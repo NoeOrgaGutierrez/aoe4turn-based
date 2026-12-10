@@ -20,6 +20,8 @@ const STATE_NAMES := {
 	Unit.State.DEPOSITING: "depositando",
 }
 
+const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
+
 var selected_ids: Array[int] = []
 
 var session: GameSession = null
@@ -56,7 +58,8 @@ func _refresh_info() -> void:
 	if u == null:
 		info_label.text = ""
 		return
-	var carry: String = "sin carga" if u.carry_amount == 0 else "%d %s" % [u.carry_amount, u.carry_type]
+	var carry: String = "sin carga" if u.carry_amount == 0 \
+		else "carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
 	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state], carry]
 
 

@@ -115,19 +115,19 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 
 ### Tests de US3
 
-- [ ] T036 [P] [US3] Test en `tests/test_gathering.gd`: extracción por turno = min(tasa, hueco de carga, restante); la cantidad del recurso baja lo mismo que gana el aldeano (acceptance 2 y 4)
-- [ ] T037 [P] [US3] Test en `tests/test_gathering.gd`: carga llena ⇒ vuelve al centro urbano, deposita en el tipo correcto y regresa; las reservas solo cambian al depositar (acceptance 3, FR-011, FR-012)
-- [ ] T038 [P] [US3] Test en `tests/test_gathering.gd`: llegada con movimiento sobrante recolecta/deposita en el mismo turno (acceptance 7)
-- [ ] T039 [P] [US3] Test en `tests/test_gathering.gd`: recurso agotado desaparece y su casilla es transitable; el aldeano pasa al más cercano del mismo tipo (empate: menor y, luego x) o deposita y queda `IDLE`; varios aldeanos no extraen lo que ya no queda (acceptance 5, FR-013)
-- [ ] T040 [P] [US3] Test en `tests/test_gathering.gd`: carga parcial con nueva orden de otro tipo ⇒ deposita primero; un solo tipo de carga a la vez (acceptance 6); varios aldeanos del mismo recurso esperan si no hay casillas adyacentes libres; con `is_resolving`, `order_gather` se ignora sin mensaje ni cambio de estado
-- [ ] T041 [P] [US3] Test en `tests/test_gathering.gd`: tras 10 turnos con 6 aldeanos recolectando, lo depositado más lo transportado coincide exactamente con lo extraído (SC-002)
+- [x] T036 [P] [US3] Test en `tests/test_gathering.gd`: extracción por turno = min(tasa, hueco de carga, restante); la cantidad del recurso baja lo mismo que gana el aldeano (acceptance 2 y 4)
+- [x] T037 [P] [US3] Test en `tests/test_gathering.gd`: carga llena ⇒ vuelve al centro urbano, deposita en el tipo correcto y regresa; las reservas solo cambian al depositar (acceptance 3, FR-011, FR-012)
+- [x] T038 [P] [US3] Test en `tests/test_gathering.gd`: llegada con movimiento sobrante recolecta/deposita en el mismo turno (acceptance 7)
+- [x] T039 [P] [US3] Test en `tests/test_gathering.gd`: recurso agotado desaparece y su casilla es transitable; el aldeano pasa al más cercano del mismo tipo (empate: menor y, luego x) o deposita y queda `IDLE`; varios aldeanos no extraen lo que ya no queda (acceptance 5, FR-013)
+- [x] T040 [P] [US3] Test en `tests/test_gathering.gd`: carga parcial con nueva orden de otro tipo ⇒ deposita primero; un solo tipo de carga a la vez (acceptance 6); varios aldeanos del mismo recurso esperan si no hay casillas adyacentes libres; con `is_resolving`, `order_gather` se ignora sin mensaje ni cambio de estado
+- [x] T041 [P] [US3] Test en `tests/test_gathering.gd`: tras 10 turnos con 6 aldeanos recolectando, lo depositado más lo transportado coincide exactamente con lo extraído (SC-002)
 
 ### Implementación de US3
 
-- [ ] T042 [US3] Ampliar `src/sim/turn_resolver.gd` con el ciclo `GATHERING`/`RETURNING`/`DEPOSITING`, agotamiento y búsqueda del siguiente recurso; eventos `gathered`, `deposited`, `depleted`
-- [ ] T043 [US3] Implementar `order_gather` en `src/game_session.gd` (con depósito previo si cambia de tipo con carga parcial)
-- [ ] T044 [P] [US3] Ampliar `src/ui/selection_controller.gd`: clic derecho sobre un recurso emite `order_gather` y muestra el destino (acceptance 1)
-- [ ] T045 [P] [US3] Ampliar `src/ui/iso_map_view.gd` y `src/ui/hud.gd`: mostrar carga del aldeano seleccionado, retirar nodos agotados y animar eventos `gathered`/`deposited`/`depleted`
+- [x] T042 [US3] Ampliar `src/sim/turn_resolver.gd` con el ciclo `GATHERING`/`RETURNING`/`DEPOSITING`, agotamiento y búsqueda del siguiente recurso; eventos `gathered`, `deposited`, `depleted`
+- [x] T043 [US3] Implementar `order_gather` en `src/game_session.gd` (con depósito previo si cambia de tipo con carga parcial)
+- [x] T044 [P] [US3] Ampliar `src/ui/selection_controller.gd`: clic derecho sobre un recurso emite `order_gather` y muestra el destino (acceptance 1)
+- [x] T045 [P] [US3] Ampliar `src/ui/iso_map_view.gd` y `src/ui/hud.gd`: mostrar carga del aldeano seleccionado, retirar nodos agotados y animar eventos `gathered`/`deposited`/`depleted`
 
 **Checkpoint**: las tres historias completas; el bucle ordenar → pasar turno → ver crecer reservas funciona.
 
