@@ -1,0 +1,6 @@
+{
+  "map_width": 64,
+  "map_height": 64,
+  "initial_villagers": 6,
+  "initial_stocks": { "food": 200, "wood": 200, "gold": 200, "stone": 200 }
+}

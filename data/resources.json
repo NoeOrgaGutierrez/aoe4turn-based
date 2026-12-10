@@ -1,0 +1,6 @@
+{
+  "wood": { "node": "tree", "amount": 100 },
+  "food": { "node": "berry_bush", "amount": 100 },
+  "gold": { "node": "gold_mine", "amount": 800 },
+  "stone": { "node": "stone_mine", "amount": 800 }
+}
