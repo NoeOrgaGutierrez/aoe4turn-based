@@ -26,11 +26,15 @@ label "prio:alta"  b60205 "Prioridad alta"
 label "prio:media" e99695 "Prioridad media"
 label "prio:baja"  f9d0c4 "Prioridad baja"
 
-# Tablero de Projects
-if ! gh project list --owner "$OWNER" --format json -q '.projects[].title' | grep -qx "AoE4 Turn-Based"; then
-  NUM=$(gh project create --owner "$OWNER" --title "AoE4 Turn-Based" --format json -q .number)
-  gh project link "$NUM" --owner "$OWNER" --repo "$REPO"
-  echo "Proyecto creado (#$NUM). Añade las columnas Spec/Plan/Tasks/En curso/Review/Hecho en el campo Status desde la web."
+# Tablero de Projects (necesita el scope "project": gh auth refresh -s project)
+if PROJECTS=$(gh project list --owner "$OWNER" --format json -q '.projects[].title' 2>/dev/null); then
+  if ! grep -qx "AoE4 Turn-Based" <<<"$PROJECTS"; then
+    NUM=$(gh project create --owner "$OWNER" --title "AoE4 Turn-Based" --format json -q .number)
+    gh project link "$NUM" --owner "$OWNER" --repo "$REPO"
+    echo "Proyecto creado (#$NUM). Añade las columnas Spec/Plan/Tasks/En curso/Review/Hecho en el campo Status desde la web."
+  fi
+else
+  echo "AVISO: sin permiso de Projects. Ejecuta 'gh auth refresh -s project' y vuelve a lanzar el script."
 fi
 
 # Rama por defecto develop y protección de main/develop
