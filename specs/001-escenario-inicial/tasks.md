@@ -139,7 +139,7 @@ Proyecto Godot en la raíz del repo: `project.godot`, `data/`, `src/sim/` (lógi
 - [x] T047 [P] Medir SC-003 (resolución + animaciones < 2 s) y registrar el resultado en `quickstart.md`
 - [x] T048 [P] Actualizar `README.md` con cómo ejecutar el juego y los tests
 - [x] T049 Comprobar el principio II: ningún archivo de `src/sim/` referencia nodos ni escenas (búsqueda por `extends Node`, `preload("res://src/ui`, etc.)
-- [ ] T051 [P] Prueba de usabilidad informal de SC-001: una persona que no conoce el juego inicia una partida y logra que sus 6 aldeanos recolecten dentro del tiempo de SC-001; registrar el resultado en `quickstart.md`
+- [x] T051 [P] Prueba de usabilidad informal de SC-001: una persona que no conoce el juego inicia una partida y logra que sus 6 aldeanos recolecten dentro del tiempo de SC-001; registrar el resultado en `quickstart.md`
 - [x] T050 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd` completos antes de abrir el PR
 
 ---
