@@ -1,7 +1,6 @@
 class_name GameSession
 extends RefCounted
 ## Fachada entre la UI y la simulación (contracts/game-session.md).
-## `order_gather` se añade en US3.
 
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
@@ -54,6 +53,33 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
+		changed = true
+	if changed:
+		state_changed.emit()
+
+
+## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
+## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
+func order_gather(unit_ids: Array[int], resource_id: int) -> void:
+	if state == null or is_resolving or not state.resources.has(resource_id):
+		return
+	var res: ResourceNode = state.resources[resource_id]
+	var ids: Array[int] = unit_ids.duplicate()
+	ids.sort()
+	var changed: bool = false
+	for id in ids:
+		if not state.units.has(id):
+			continue
+		var unit: Unit = state.units[id]
+		var order := Order.new()
+		order.type = Order.TYPE_GATHER
+		order.target_resource_id = res.id
+		order.target_pos = res.pos
+		order.resource_type = res.type
+		unit.order = order
+		unit.path.clear()
+		var other: bool = unit.carry_amount > 0 and unit.carry_type != res.type
+		unit.state = Unit.State.RETURNING if other else Unit.State.GATHERING
 		changed = true
 	if changed:
 		state_changed.emit()
