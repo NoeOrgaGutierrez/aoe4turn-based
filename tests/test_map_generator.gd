@@ -69,7 +69,7 @@ func test_map_size_and_start() -> void:
 		var tc: Building = _town_center(s)
 		assert_true(tc != null, "hay centro urbano")
 		assert_eq(tc.size, Vector2i(3, 3))
-		assert_eq(s.units.size(), 6, "6 aldeanos seed %d" % sd)
+		assert_eq(s.units.size(), 3, "3 aldeanos seed %d" % sd)
 		var seen: Dictionary = {}
 		for u: Unit in s.units.values():
 			assert_true(tc.is_adjacent(u.pos), "aldeano adyacente al centro urbano")

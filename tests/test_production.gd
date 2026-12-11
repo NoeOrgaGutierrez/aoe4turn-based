@@ -13,6 +13,7 @@ func _session(food: int = 200) -> GameSession:
 	tc.origin = Vector2i(2, 2)
 	s.state.buildings[tc.id] = tc
 	s.state.stocks["food"] = food
+	add_finished_houses(s.state, 2) # población máxima suficiente para colas llenas
 	return s
 
 

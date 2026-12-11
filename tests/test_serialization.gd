@@ -100,3 +100,32 @@ func test_building_legacy_dict_defaults() -> void:
 	var b := Building.from_dict(legacy)
 	assert_eq(b.queue.size(), 0)
 	assert_eq(b.rally, {})
+	assert_eq(b.complete, true)
+	assert_eq(b.effort, 0)
+	assert_eq(b.progress, 0)
+
+
+func test_building_construction_fields_roundtrip() -> void:
+	var b := Building.new()
+	b.id = 4
+	b.kind = "house"
+	b.effort = 6
+	b.progress = 2
+	b.complete = false
+	var d: Dictionary = b.to_dict()
+	var copy := Building.from_dict(JSON.parse_string(JSON.stringify(d)))
+	assert_eq(copy.effort, 6)
+	assert_eq(copy.progress, 2)
+	assert_eq(copy.complete, false)
+	assert_eq(copy.to_dict(), d)
+
+
+func test_build_order_roundtrip_and_legacy() -> void:
+	var o := Order.new()
+	o.type = Order.TYPE_BUILD
+	o.target_building_id = 8
+	var copy := Order.from_dict(JSON.parse_string(JSON.stringify(o.to_dict())))
+	assert_eq(copy.type, "build")
+	assert_eq(copy.target_building_id, 8)
+	var old := Order.from_dict({"type": "move", "target_pos": [1, 1], "target_resource_id": -1, "status": "pending"})
+	assert_eq(old.target_building_id, -1)

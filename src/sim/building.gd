@@ -10,6 +10,11 @@ var size: Vector2i = Vector2i(3, 3)
 var queue: Array[Dictionary] = []
 ## Punto de reunión: {pos: [x, y], resource_id, resource_type}; {} si no hay.
 var rally: Dictionary = {}
+## Esfuerzo total de la obra (0 si no es una obra) y avance acumulado.
+var effort: int = 0
+var progress: int = 0
+## false = obra en construcción (no produce ni aporta población).
+var complete: bool = true
 
 
 ## Casillas ocupadas por el edificio.
@@ -48,7 +53,8 @@ func to_dict() -> Dictionary:
 	for e in queue:
 		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
 	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
-		"queue": q, "rally": rally.duplicate(true)}
+		"queue": q, "rally": rally.duplicate(true),
+		"effort": effort, "progress": progress, "complete": complete}
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
@@ -100,6 +106,9 @@ static func from_dict(d: Dictionary) -> Building:
 		for t in e["cost"]:
 			cost[String(t)] = int(e["cost"][t])
 		b.queue.append({"unit_kind": String(e["unit_kind"]), "cost": cost, "remaining": int(e["remaining"])})
+	b.effort = int(d.get("effort", 0))
+	b.progress = int(d.get("progress", 0))
+	b.complete = bool(d.get("complete", true))
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),
