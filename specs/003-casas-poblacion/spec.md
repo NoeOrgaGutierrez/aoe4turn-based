@@ -18,8 +18,8 @@
 - Población máxima inicial: 5 por el centro urbano (cada aldeano cuenta 1). Cada casa terminada suma +5. Tope absoluto de población máxima: 200.
 - Coste de una casa: 50 de madera, pagados al ordenar la construcción (se reembolsan íntegros si se cancela antes de empezar a construir; si ya se ha empezado, se pierde).
 - Esfuerzo de construcción de una casa: 6 "aldeano-turno". Un aldeano construyendo aporta 1 por turno; con N aldeanos el progreso avanza N por turno (la casa tarda 6 turnos con 1 aldeano, 3 con 2, 2 con 3). Se admite un máximo de 5 constructores simultáneos por casa.
-- Una casa ocupa 1 casilla lógica. Se coloca solo en una casilla libre, transitable, sin unidad, recurso ni otro edificio, y con el aldeano que la ordena capaz de llegar junto a ella.
-- La obra es un edificio "en construcción": ocupa su casilla desde que se ordena, es visible con una barra de progreso y no suma población máxima hasta terminar.
+- Una casa ocupa 4 casillas lógicas (huella de 2×2). La casilla pulsada por el jugador es la esquina superior izquierda de la huella. Se coloca solo si las 4 casillas están libres, son transitables y no tienen unidad, recurso ni otro edificio, y el aldeano que la ordena puede llegar junto a alguna de ellas. La huella es un dato del edificio (ancho × alto).
+- La obra es un edificio "en construcción": ocupa sus 4 casillas desde que se ordena, es visible con una barra de progreso y no suma población máxima hasta terminar.
 - Si la unidad que construye recibe otra orden o muere, el progreso se conserva; otro aldeano puede continuar la obra. Una obra sin constructores no avanza ni se pierde.
 - Con la población al máximo no se pueden encargar más unidades; si el máximo baja o la cola ya estaba encolada, lo ya encolado conserva su hueco. (En esta versión el máximo nunca baja.)
 - Los aldeanos que construyen no recolectan mientras tanto; al terminar la casa quedan inactivos.
@@ -48,7 +48,7 @@ El HUD muestra siempre "población actual / máxima". Cuando la población alcan
 
 ### User Story 2 - Construir una casa (Priority: P1)
 
-El jugador selecciona un aldeano, elige "Construir casa" y una casilla libre. Si tiene madera suficiente, se descuenta el coste, el aldeano va hasta la casilla y empieza a construir. Tras varios turnos la casa se completa y la población máxima sube.
+El jugador selecciona un aldeano, elige "Construir casa" y una zona libre de 2×2 casillas. Si tiene madera suficiente, se descuenta el coste, el aldeano va junto a la obra y empieza a construir. Tras varios turnos la casa se completa y la población máxima sube.
 
 **Why this priority**: Es la forma de ampliar el límite; completa el ciclo "crecer cuesta".
 
@@ -56,12 +56,12 @@ El jugador selecciona un aldeano, elige "Construir casa" y una casilla libre. Si
 
 **Acceptance Scenarios**:
 
-1. **Given** un aldeano seleccionado y madera igual o superior al coste, **When** elige "Construir casa" y pulsa una casilla válida, **Then** la madera baja exactamente en el coste, aparece la obra en esa casilla y el aldeano se dirige a ella.
+1. **Given** un aldeano seleccionado y madera igual o superior al coste, **When** elige "Construir casa" y pulsa una casilla que sea esquina superior izquierda de una zona 2×2 válida, **Then** la madera baja exactamente en el coste, aparece la obra ocupando esas 4 casillas y el aldeano se dirige a ella.
 2. **Given** madera inferior al coste, **When** el jugador mira la acción "Construir casa", **Then** está desactivada y muestra el coste.
-3. **Given** una casilla ocupada, no transitable o con recurso, **When** el jugador intenta colocar la casa, **Then** se rechaza sin gastar madera y se indica el motivo.
+3. **Given** una zona 2×2 en la que alguna casilla está ocupada, no es transitable, tiene recurso o se sale del mapa, **When** el jugador intenta colocar la casa, **Then** se rechaza sin gastar madera y se indica el motivo.
 4. **Given** el aldeano junto a la obra, **When** se resuelve un turno, **Then** el progreso sube en 1 y lo ve en la barra de la obra.
 5. **Given** una obra con el progreso a un turno de completarse, **When** se resuelve el turno, **Then** la casa queda terminada, la población máxima sube en 5 y el aldeano queda inactivo.
-6. **Given** una obra sin comenzar, **When** el jugador la cancela, **Then** se reembolsa la madera y la casilla queda libre.
+6. **Given** una obra sin comenzar, **When** el jugador la cancela, **Then** se reembolsa la madera y las 4 casillas quedan libres.
 
 ---
 
@@ -84,12 +84,12 @@ Varios aldeanos pueden ayudar en la misma obra; cuantos más haya, más rápido 
 
 ### Edge Cases
 
-- Dos aldeanos ordenan construir en la misma casilla en el mismo turno: se aplica el orden de resolución de la spec 001; el primero la obtiene y el segundo recibe rechazo sin gastar madera.
-- Un aldeano debe construir pero la casilla de obra queda rodeada y sin acceso: espera sin perder progreso ni madera.
+- Dos aldeanos ordenan construir en zonas que se solapan (comparten alguna casilla) en el mismo turno: se aplica el orden de resolución de la spec 001; el primero la obtiene y el segundo recibe rechazo sin gastar madera.
+- Un aldeano debe construir pero la obra queda rodeada y sin acceso: espera sin perder progreso ni madera.
 - Se alcanza el tope absoluto de población máxima: construir más casas sigue permitido pero no sube el máximo; se avisa al jugador.
 - Un aldeano muere o es retirado durante la obra: el progreso se conserva.
 - El máximo sube en el mismo turno en que se completa una casa: el encargo de unidades puede hacerse desde el turno siguiente.
-- La casa se completa con un aldeano de pie en la casilla: no hay solapamiento porque la obra ya ocupaba la casilla; el aldeano construye desde una casilla adyacente.
+- La casa se completa con aldeanos alrededor: no hay solapamiento porque la obra ya ocupaba las 4 casillas; los aldeanos construyen desde casillas adyacentes a la huella.
 
 ## Requirements *(mandatory)*
 
@@ -98,22 +98,22 @@ Varios aldeanos pueden ayudar en la misma obra; cuantos más haya, más rápido 
 - **FR-001**: El HUD MUST mostrar en todo momento la población actual y la máxima del jugador.
 - **FR-002**: La población actual MUST contar las unidades vivas del jugador y los aldeanos en cola de producción; la población máxima inicial y la aportación de cada casa MUST definirse como datos configurables.
 - **FR-003**: Con población actual igual o superior a la máxima, el juego MUST rechazar cualquier encargo de unidades sin descontar recursos, y el botón de producción MUST mostrarse desactivado con el motivo.
-- **FR-004**: El jugador MUST poder ordenar a un aldeano construir una casa sobre una casilla libre, transitable y vacía, siempre que tenga madera suficiente; la acción MUST mostrar su coste y estar desactivada sin madera.
-- **FR-005**: Al ordenar la construcción, el juego MUST descontar el coste en madera en ese momento y crear una obra que ocupa la casilla.
-- **FR-006**: Los aldeanos constructores MUST desplazarse junto a la obra y, una vez allí, cada uno MUST aportar 1 de progreso por resolución de turno.
+- **FR-004**: El jugador MUST poder ordenar a un aldeano construir una casa sobre una zona de 2×2 casillas libres, transitables y vacías (la casilla pulsada es la esquina superior izquierda), siempre que tenga madera suficiente; la acción MUST mostrar su coste y estar desactivada sin madera.
+- **FR-005**: Al ordenar la construcción, el juego MUST descontar el coste en madera en ese momento y crear una obra que ocupa las 4 casillas de la huella.
+- **FR-006**: Los aldeanos constructores MUST desplazarse a una casilla adyacente a la huella de la obra y, una vez allí, cada uno MUST aportar 1 de progreso por resolución de turno.
 - **FR-007**: La obra MUST mostrar su progreso (barra o porcentaje) de forma visible y legible.
 - **FR-008**: Varios aldeanos MUST poder trabajar en la misma obra, sumándose sus aportaciones, hasta el máximo de constructores definido como dato.
-- **FR-009**: Al completarse la obra, la casilla MUST pasar a ser una casa terminada, la población máxima MUST aumentar según los datos de la casa (respetando el tope absoluto) y los constructores MUST quedar inactivos.
+- **FR-009**: Al completarse la obra, las 4 casillas MUST pasar a ser una casa terminada, la población máxima MUST aumentar según los datos de la casa (respetando el tope absoluto) y los constructores MUST quedar inactivos.
 - **FR-010**: El jugador MUST poder cancelar una obra aún sin progreso, reembolsándose el coste completo; con progreso, la cancelación no reembolsa.
 - **FR-011**: Una obra MUST conservar su progreso si sus constructores dejan de trabajar, y cualquier aldeano MUST poder continuarla.
 - **FR-012**: Coste, esfuerzo de construcción, aportación a la población, máximo de constructores y población máxima inicial MUST definirse como datos (el edificio "casa" es contenido, no lógica fija).
 - **FR-013**: Población, obras y casas MUST formar parte del estado de la partida y ser serializables.
-- **FR-014**: La construcción MUST resolverse de forma determinista a partir del estado y la semilla, respetando el orden de resolución de la spec 001; dos edificios u unidades MUST NOT ocupar la misma casilla.
+- **FR-014**: La construcción MUST resolverse de forma determinista a partir del estado y la semilla, respetando el orden de resolución de la spec 001; dos edificios o unidades MUST NOT ocupar la misma casilla.
 
 ### Key Entities
 
 - **Población**: contador actual (unidades vivas + en cola) y límite máximo (base + casas terminadas, con tope).
-- **Casa (edificio)**: tipo de edificio definido por datos (coste en madera, esfuerzo, población que aporta, huella de 1 casilla).
+- **Casa (edificio)**: tipo de edificio definido por datos (coste en madera, esfuerzo, población que aporta, huella de 2×2 = 4 casillas).
 - **Obra**: casa en construcción; posición, progreso acumulado, constructores asignados y estado (en curso / terminada).
 - **Aldeano constructor**: aldeano con orden de construir o ayudar en una obra concreta.
 
