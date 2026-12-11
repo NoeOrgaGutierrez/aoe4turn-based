@@ -66,6 +66,8 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "not_producible"
 	if b.queue.size() >= data.queue_capacity(b.kind):
 		return "queue_full"
+	if Population.current(state) >= Population.maximum(state, data):
+		return "population_cap"
 	var cost: Dictionary = data.unit_cost(kind)
 	for t in cost:
 		if int(state.stocks.get(t, 0)) < int(cost[t]):

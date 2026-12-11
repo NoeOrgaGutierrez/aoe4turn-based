@@ -9,6 +9,7 @@ signal end_turn_pressed
 @onready var wood_label: Label = $Panel/Row/WoodLabel
 @onready var gold_label: Label = $Panel/Row/GoldLabel
 @onready var stone_label: Label = $Panel/Row/StoneLabel
+@onready var population_label: Label = $Panel/Row/PopulationLabel
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var info_label: Label = $InfoLabel
 
@@ -72,4 +73,6 @@ func refresh() -> void:
 	wood_label.text = "Madera: %d" % s.stocks["wood"]
 	gold_label.text = "Oro: %d" % s.stocks["gold"]
 	stone_label.text = "Piedra: %d" % s.stocks["stone"]
+	var pop: Dictionary = session.population()
+	population_label.text = "Población: %d/%d" % [pop["current"], pop["max"]]
 	_refresh_info()

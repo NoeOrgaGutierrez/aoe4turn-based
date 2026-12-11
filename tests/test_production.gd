@@ -238,3 +238,52 @@ func test_no_comparte_casilla_con_unidad_que_se_mueve() -> void:
 	for u: Unit in s.state.units.values():
 		assert_true(not seen.has(u.pos), "casilla duplicada %s" % str(u.pos))
 		seen[u.pos] = true
+
+
+# --- US1 (003): límite de población (FR-002, FR-003, SC-002) ---
+
+func _fill_to(s: GameSession, target: int) -> void:
+	while Population.current(s.state) < target:
+		var u := Unit.create(s.state.new_id(), "villager", Vector2i(20 + s.state.units.size(), 20), s.data)
+		s.state.units[u.id] = u
+
+
+func test_poblacion_encargar_y_cancelar_cambia_current() -> void:
+	var s := _session(500)
+	var tc := _tc(s)
+	var before: int = s.population()["current"]
+	assert_true(s.queue_unit(tc.id, "villager"))
+	assert_eq(s.population()["current"], before + 1)
+	assert_true(s.cancel_queued(tc.id, 0))
+	assert_eq(s.population()["current"], before)
+
+
+func test_poblacion_al_maximo_rechaza_sin_consumo() -> void:
+	var s := _session(500)
+	var tc := _tc(s)
+	_fill_to(s, int(s.population()["max"]))
+	assert_eq(s.population()["current"], s.population()["max"])
+	assert_eq(s.can_queue(tc.id, "villager")["reason"], "population_cap")
+	var before: Dictionary = s.state.to_dict()
+	for i in 10:
+		assert_true(not s.queue_unit(tc.id, "villager"))
+	assert_eq(s.state.to_dict(), before, "sin gasto ni cambios")
+
+
+func test_poblacion_cap_antes_que_no_resources() -> void:
+	var s := _session(0)
+	_fill_to(s, int(s.population()["max"]))
+	assert_eq(s.can_queue(_tc(s).id, "villager")["reason"], "population_cap")
+
+
+func test_poblacion_lo_encolado_conserva_hueco() -> void:
+	var s := _session(500)
+	var tc := _tc(s)
+	var maxp: int = int(s.population()["max"])
+	_fill_to(s, maxp - 1)
+	assert_true(s.queue_unit(tc.id, "villager"))
+	assert_eq(s.can_queue(tc.id, "villager")["reason"], "population_cap")
+	for i in s.data.train_turns("villager"):
+		s.end_turn()
+	assert_true(tc.queue.is_empty(), "el encargo previo se produce igualmente")
+	assert_eq(s.population()["current"], maxp)

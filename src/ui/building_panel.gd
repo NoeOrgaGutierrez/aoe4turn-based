@@ -9,6 +9,7 @@ const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone":
 const REASONS := {
 	"no_resources": "sin comida",
 	"queue_full": "cola llena",
+	"population_cap": "Población al máximo – construye casas",
 	"resolving": "resolviendo turno",
 	"not_producible": "no disponible",
 }
@@ -60,8 +61,10 @@ func refresh() -> void:
 	var text: String = "%s — %s" % [UNIT_NAME, ", ".join(parts)]
 	var check: Dictionary = session.can_queue(building_id, UNIT_KIND)
 	_train_button.disabled = not check["ok"]
-	if not check["ok"]:
-		text += " (%s)" % REASONS.get(check["reason"], check["reason"])
+	if check["reason"] == "population_cap":
+		text = REASONS["population_cap"]
+	elif not check["ok"]:
+		text +=" (%s)" % REASONS.get(check["reason"], check["reason"])
 	_train_button.text = text
 	for c in _queue_box.get_children():
 		_queue_box.remove_child(c)
