@@ -85,14 +85,17 @@ src/
 ├── game_session.gd       # MOD: order_build, order_help_build, cancel_construction, can_build, population
 └── ui/
     ├── hud.gd / hud.tscn            # MOD: población actual/máxima
-    ├── building_panel.gd / .tscn    # MOD: botón desactivado con motivo "Población al máximo – construye casas"
+    ├── building_panel.gd / .tscn    # MOD: botón desactivado con motivo "Población al máximo – construye casas"; botón "Cancelar obra" (FR-010)
     ├── selection_controller.gd      # MOD: acción "Construir casa", colocación 2×2, clic derecho sobre obra = ayudar
     └── iso_map_view.gd              # MOD: obra con barra de progreso y casa terminada
 tests/
 ├── test_population.gd    # NUEVO
 ├── test_construction.gd  # NUEVO
 ├── test_game_data.gd     # MOD
-├── test_production.gd    # MOD: rechazo por población
+├── base_test.gd          # MOD: helper para añadir casas terminadas a un estado de prueba
+├── test_map_generator.gd # MOD: 3 aldeanos iniciales en vez de 6
+├── test_performance.gd   # MOD: turno con varias obras (SC-007)
+├── test_production.gd    # MOD: rechazo por población; colas llenas con casas añadidas
 ├── test_serialization.gd # MOD: obra y orden build
 └── test_determinism.gd   # MOD: partida con construcciones
 ```
