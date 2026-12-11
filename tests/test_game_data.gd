@@ -27,7 +27,7 @@ func test_building_and_config() -> void:
 	var d := _data()
 	assert_eq(d.building_size("town_center"), Vector2i(3, 3))
 	assert_eq(d.map_size(), Vector2i(64, 64))
-	assert_eq(d.initial_villagers(), 6)
+	assert_eq(d.initial_villagers(), 3)
 	for t in GameData.RESOURCE_TYPES:
 		assert_eq(d.initial_stocks()[t], 200, t)
 
@@ -62,3 +62,30 @@ func test_production_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.units["villager"]["train_turns"] = 0, "train_turns 0")
 	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["queue_capacity"] = 0, "capacidad 0")
 	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["produces"] = ["fantasma"], "unidad inexistente")
+
+
+func test_house_data() -> void:
+	var d := _data()
+	assert_eq(d.building_size("house"), Vector2i(2, 2))
+	assert_eq(d.building_cost("house"), {"wood": 50})
+	assert_eq(d.build_effort("house"), 6)
+	assert_eq(d.building_population("house"), 5)
+	assert_eq(d.building_population("town_center"), 5)
+	assert_eq(d.max_builders("house"), 5)
+	assert_true(d.is_buildable("house"))
+	assert_true(not d.is_buildable("town_center"))
+	assert_eq(d.population_cap(), 200)
+	assert_eq(d.initial_villagers(), 3)
+
+
+func test_house_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["size"] = [0, 2], "size 0")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["cost"] = {}, "coste vacío")
+	_invalid(func(d: GameData) -> void: d.buildings["house"].erase("cost"), "buildable sin cost")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["cost"] = {"oro_raro": 5}, "recurso desconocido")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["cost"] = {"wood": 0}, "cantidad 0")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["effort"] = 0, "effort 0")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["max_builders"] = 0, "max_builders 0")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["population"] = -1, "population negativa")
+	_invalid(func(d: GameData) -> void: d.config["population_cap"] = 0, "population_cap 0")
+	_invalid(func(d: GameData) -> void: d.config["initial_villagers"] = 6, "aldeanos > población máxima")

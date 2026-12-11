@@ -64,6 +64,37 @@ func building_size(kind: String) -> Vector2i:
 	return Vector2i(int(s[0]), int(s[1]))
 
 
+## Coste (copia) de construir un edificio; vacío si no tiene.
+func building_cost(kind: String) -> Dictionary:
+	var out: Dictionary = {}
+	var c: Dictionary = buildings[kind].get("cost", {})
+	for t in c:
+		out[String(t)] = int(c[t])
+	return out
+
+
+## Esfuerzo total (aldeano-turnos) para construir el edificio.
+func build_effort(kind: String) -> int:
+	return int(buildings[kind].get("effort", 0))
+
+
+## Población que aporta el edificio cuando está terminado.
+func building_population(kind: String) -> int:
+	return int(buildings[kind].get("population", 0))
+
+
+func max_builders(kind: String) -> int:
+	return int(buildings[kind].get("max_builders", 0))
+
+
+func is_buildable(kind: String) -> bool:
+	return buildings.has(kind) and bool(buildings[kind].get("buildable", false))
+
+
+func population_cap() -> int:
+	return int(config["population_cap"])
+
+
 func map_size() -> Vector2i:
 	return Vector2i(int(config["map_width"]), int(config["map_height"]))
 
@@ -122,6 +153,46 @@ func _validate_production() -> void:
 					errors.append("buildings.json: town_center.produces '%s' no existe en units.json" % u)
 
 
+func _is_num(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT]
+
+
+func _validate_buildings() -> void:
+	for kind in buildings:
+		var b: Dictionary = buildings[kind]
+		var s: Variant = b.get("size")
+		if typeof(s) != TYPE_ARRAY or s.size() != 2 or not _is_num(s[0]) or not _is_num(s[1]) \
+				or int(s[0]) <= 0 or int(s[1]) <= 0:
+			errors.append("buildings.json: %s.size debe ser [x, y] con valores > 0" % kind)
+		if b.has("population") and (not _is_num(b["population"]) or int(b["population"]) < 0):
+			errors.append("buildings.json: %s.population debe ser >= 0" % kind)
+		if not bool(b.get("buildable", false)):
+			continue
+		var cost: Variant = b.get("cost")
+		if typeof(cost) != TYPE_DICTIONARY or cost.is_empty():
+			errors.append("buildings.json: %s.cost no puede estar vacío" % kind)
+		else:
+			for t in cost:
+				if not RESOURCE_TYPES.has(String(t)):
+					errors.append("buildings.json: %s.cost.%s no es un recurso conocido" % [kind, t])
+				elif not _is_num(cost[t]) or int(cost[t]) <= 0:
+					errors.append("buildings.json: %s.cost.%s debe ser > 0" % [kind, t])
+		for k in ["effort", "max_builders"]:
+			if not b.has(k) or not _is_num(b[k]) or int(b[k]) <= 0:
+				errors.append("buildings.json: %s.%s debe ser > 0" % [kind, k])
+
+
+func _validate_population() -> void:
+	if not config.has("population_cap") or not _is_num(config["population_cap"]) \
+			or int(config["population_cap"]) <= 0:
+		errors.append("game_config.json: population_cap debe ser > 0")
+		return
+	if config.has("initial_villagers") and buildings.has("town_center"):
+		var initial_max: int = mini(int(config["population_cap"]), building_population("town_center"))
+		if int(config["initial_villagers"]) > initial_max:
+			errors.append("game_config.json: initial_villagers supera la población máxima inicial")
+
+
 func _validate() -> void:
 	if not errors.is_empty():
 		return
@@ -151,3 +222,6 @@ func _validate() -> void:
 		for t in RESOURCE_TYPES:
 			if not config["initial_stocks"].has(t):
 				errors.append("game_config.json: falta initial_stocks.%s" % t)
+	if errors.is_empty():
+		_validate_buildings()
+		_validate_population()

@@ -86,6 +86,13 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> void:
 
 
 ## Comprueba si se puede encargar `unit_kind` en el edificio, sin cambiar el estado.
+## Población actual y máxima: {current, max}.
+func population() -> Dictionary:
+	if state == null or data == null:
+		return {"current": 0, "max": 0}
+	return {"current": Population.current(state), "max": Population.maximum(state, data)}
+
+
 func can_queue(building_id: int, unit_kind: String) -> Dictionary:
 	if state == null or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_producible"}

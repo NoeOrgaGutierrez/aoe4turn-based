@@ -27,6 +27,7 @@ func _run_production(seed_value: int, order_seed: int) -> Array[Dictionary]:
 	var s := GameSession.new()
 	s.new_game(seed_value)
 	s.state.stocks["food"] = 1000
+	add_finished_houses(s.state, 4)
 	var tc_id: int = s.state.buildings.keys()[0]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = order_seed
@@ -60,6 +61,7 @@ func test_turn_with_full_queue_under_2s() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
 	s.state.stocks["food"] = 10000
+	add_finished_houses(s.state, 4)
 	var tc_id: int = s.state.buildings.keys()[0]
 	var ids: Array[int] = []
 	for id: int in s.state.units.keys():
