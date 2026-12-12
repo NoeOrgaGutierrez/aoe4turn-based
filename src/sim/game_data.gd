@@ -91,6 +91,29 @@ func is_buildable(kind: String) -> bool:
 	return buildings.has(kind) and bool(buildings[kind].get("buildable", false))
 
 
+## Recursos que el edificio admite como depósito (vacío = no es depósito).
+func accepts(kind: String) -> Array[String]:
+	var out: Array[String] = []
+	if buildings.has(kind):
+		for t in buildings[kind].get("accepts", []):
+			out.append(String(t))
+	return out
+
+
+func accepts_type(kind: String, resource_type: String) -> bool:
+	return resource_type in accepts(kind)
+
+
+## Tipos de edificio construibles, en orden alfabético.
+func buildable_kinds() -> Array[String]:
+	var out: Array[String] = []
+	for k in buildings:
+		if is_buildable(String(k)):
+			out.append(String(k))
+	out.sort()
+	return out
+
+
 func population_cap() -> int:
 	return int(config["population_cap"])
 
@@ -166,6 +189,8 @@ func _validate_buildings() -> void:
 			errors.append("buildings.json: %s.size debe ser [x, y] con valores > 0" % kind)
 		if b.has("population") and (not _is_num(b["population"]) or int(b["population"]) < 0):
 			errors.append("buildings.json: %s.population debe ser >= 0" % kind)
+		if b.has("accepts"):
+			_validate_accepts(kind, b["accepts"])
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -180,6 +205,20 @@ func _validate_buildings() -> void:
 		for k in ["effort", "max_builders"]:
 			if not b.has(k) or not _is_num(b[k]) or int(b[k]) <= 0:
 				errors.append("buildings.json: %s.%s debe ser > 0" % [kind, k])
+
+
+func _validate_accepts(kind: String, acc: Variant) -> void:
+	if typeof(acc) != TYPE_ARRAY:
+		errors.append("buildings.json: %s.accepts debe ser un array" % kind)
+		return
+	var seen: Array[String] = []
+	for t in acc:
+		if typeof(t) != TYPE_STRING or not RESOURCE_TYPES.has(String(t)):
+			errors.append("buildings.json: %s.accepts contiene un recurso desconocido (%s)" % [kind, str(t)])
+		elif seen.has(String(t)):
+			errors.append("buildings.json: %s.accepts repite '%s'" % [kind, t])
+		else:
+			seen.append(String(t))
 
 
 func _validate_population() -> void:

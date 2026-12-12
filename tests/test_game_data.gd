@@ -78,6 +78,44 @@ func test_house_data() -> void:
 	assert_eq(d.initial_villagers(), 3)
 
 
+func test_accepts_data() -> void:
+	var d := _data()
+	assert_eq(d.accepts("town_center"), ["food", "wood", "gold", "stone"])
+	assert_eq(d.accepts("lumber_camp"), ["wood"])
+	assert_eq(d.accepts("mill"), ["food"])
+	assert_eq(d.accepts("mining_camp"), ["gold", "stone"])
+	assert_eq(d.accepts("house"), [])
+	assert_eq(d.accepts("no_existe"), [])
+	assert_true(d.accepts_type("lumber_camp", "wood"))
+	assert_true(not d.accepts_type("lumber_camp", "gold"))
+	assert_true(d.accepts_type("mining_camp", "stone"))
+	assert_true(not d.accepts_type("house", "wood"))
+	assert_true(d.accepts_type("town_center", "food"))
+
+
+func test_camp_data() -> void:
+	var d := _data()
+	for k in ["lumber_camp", "mill", "mining_camp"]:
+		assert_eq(d.building_size(k), Vector2i(2, 2), k)
+		assert_eq(d.building_cost(k), {"wood": 100}, k)
+		assert_eq(d.build_effort(k), 4, k)
+		assert_eq(d.max_builders(k), 5, k)
+		assert_eq(d.building_population(k), 0, k)
+		assert_true(d.is_buildable(k), k)
+
+
+func test_buildable_kinds_sorted() -> void:
+	var d := _data()
+	assert_eq(d.buildable_kinds(), ["house", "lumber_camp", "mill", "mining_camp"])
+
+
+func test_accepts_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.buildings["mill"]["accepts"] = "food", "no es array")
+	_invalid(func(d: GameData) -> void: d.buildings["mill"]["accepts"] = ["oro_raro"], "recurso desconocido")
+	_invalid(func(d: GameData) -> void: d.buildings["mill"]["accepts"] = ["food", "food"], "repetidos")
+	_invalid(func(d: GameData) -> void: d.buildings["mill"]["accepts"] = [3], "no es string")
+
+
 func test_house_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["house"]["size"] = [0, 2], "size 0")
 	_invalid(func(d: GameData) -> void: d.buildings["house"]["cost"] = {}, "coste vacío")
