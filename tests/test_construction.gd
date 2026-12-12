@@ -257,3 +257,97 @@ func test_secuencia_cuadra_reservas() -> void:
 	var r3: Dictionary = s.order_build([u.id], "house", Vector2i(10, 10))
 	assert_true(r3["ok"])
 	assert_eq(s.state.stocks["wood"], 100)
+
+
+# --- US3: construir entre varios aldeanos (FR-008, FR-011, SC-003) ---
+
+func _site(s: GameSession) -> Building:
+	var starter := _villager(s, Vector2i(9, 10))
+	var r: Dictionary = s.order_build([starter.id], "house", Vector2i(10, 10))
+	return s.state.buildings[int(r["building_id"])]
+
+
+func test_help_build_da_orden_build() -> void:
+	var s := _session(100)
+	var site := _site(s)
+	var h := _villager(s, Vector2i(9, 11))
+	var r: Dictionary = s.order_help_build([h.id], site.id)
+	assert_true(r["ok"], "ok")
+	assert_eq(h.order.type, Order.TYPE_BUILD)
+	assert_eq(h.order.target_building_id, site.id)
+	assert_eq(s.state.stocks["wood"], 50, "ayudar no cuesta")
+
+
+func test_help_build_dos_aldeanos_3_turnos() -> void:
+	var s := _session(100)
+	var site := _site(s)
+	var h := _villager(s, Vector2i(9, 11))
+	s.order_help_build([h.id], site.id)
+	_turns(s, 2)
+	assert_eq(site.progress, 4, "doble de rápido")
+	assert_true(not site.complete)
+	_turns(s, 1)
+	assert_true(site.complete, "⌈6/2⌉ = 3")
+
+
+func test_help_build_tres_aldeanos_2_turnos() -> void:
+	var s := _session(100)
+	var site := _site(s)
+	var h1 := _villager(s, Vector2i(9, 11))
+	var h2 := _villager(s, Vector2i(11, 9))
+	s.order_help_build([h1.id, h2.id], site.id)
+	_turns(s, 1)
+	assert_true(not site.complete)
+	_turns(s, 1)
+	assert_true(site.complete, "⌈6/3⌉ = 2")
+
+
+func test_help_build_not_a_site() -> void:
+	var s := _session(100)
+	var h := _villager(s, Vector2i(9, 11))
+	assert_eq(s.order_help_build([h.id], 9999)["reason"], "not_a_site")
+	var tc_id: int = s.state.buildings.keys()[0]
+	assert_eq(s.order_help_build([h.id], tc_id)["reason"], "not_a_site")
+	var site := _site(s)
+	_turns(s, 6)
+	assert_true(site.complete)
+	assert_eq(s.order_help_build([h.id], site.id)["reason"], "not_a_site")
+
+
+func test_help_build_site_full() -> void:
+	var s := _session(100)
+	var site := _site(s) # 1 constructor
+	var helpers: Array[int] = []
+	for i in 4:
+		helpers.append(_villager(s, Vector2i(9, 11 + i)).id)
+	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 5")
+	var extra := _villager(s, Vector2i(9, 20))
+	var r: Dictionary = s.order_help_build([extra.id], site.id)
+	assert_eq(r["ok"], false)
+	assert_eq(r["reason"], "site_full")
+	assert_true(extra.order == null, "sin orden")
+
+
+func test_help_build_solo_aportan_max_builders() -> void:
+	var s := _session(100)
+	var site := _site(s)
+	var ids: Array[int] = []
+	for i in 6:
+		ids.append(_villager(s, Vector2i(9, 11 + i)).id)
+	assert_true(s.order_help_build(ids, site.id)["ok"])
+	_turns(s, 1)
+	assert_eq(site.progress, 5, "máximo 5 constructores por turno")
+
+
+func test_help_build_reasignar_conserva_progreso() -> void:
+	var s := _session(100)
+	var site := _site(s)
+	var h := _villager(s, Vector2i(9, 11))
+	s.order_help_build([h.id], site.id)
+	_turns(s, 1)
+	assert_eq(site.progress, 2)
+	s.order_move([h.id], Vector2i(30, 30))
+	_turns(s, 1)
+	assert_eq(site.progress, 3, "avanza solo con el que queda")
+	_turns(s, 3)
+	assert_true(site.complete)

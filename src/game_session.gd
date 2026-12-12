@@ -205,6 +205,42 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 	return {"ok": true, "reason": "", "building_id": site.id}
 
 
+## Ordena a los aldeanos ayudar en una obra existente. `site_full` si ya hay `max_builders`
+## aldeanos con orden activa sobre ella (sin contar los que reciben ahora la orden).
+func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
+	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
+		return {"ok": false, "reason": "not_a_site"}
+	var site: Building = state.buildings[building_id]
+	if site.complete:
+		return {"ok": false, "reason": "not_a_site"}
+	var ids: Array[int] = []
+	for id in unit_ids:
+		if state.units.has(id):
+			ids.append(id)
+	ids.sort()
+	if ids.is_empty():
+		return {"ok": false, "reason": "not_a_site"}
+	var active: int = 0
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if o != null and o.is_active() and o.type == Order.TYPE_BUILD \
+				and o.target_building_id == building_id and not ids.has(u.id):
+			active += 1
+	if active >= data.max_builders(site.kind):
+		return {"ok": false, "reason": "site_full"}
+	for id in ids:
+		var unit: Unit = state.units[id]
+		var order := Order.new()
+		order.type = Order.TYPE_BUILD
+		order.target_building_id = site.id
+		order.target_pos = site.origin
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+	state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
 ## Cancela una obra (reembolso íntegro solo sin progreso). false si no es una obra.
 func cancel_construction(building_id: int) -> bool:
 	if state == null or data == null:

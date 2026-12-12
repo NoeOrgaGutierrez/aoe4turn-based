@@ -16,6 +16,8 @@ const BUILD_REASONS := {
 	"blocked": "Zona ocupada o no transitable",
 	"unit_in_the_way": "Hay una unidad en la zona",
 	"unreachable": "El aldeano no puede llegar a esa zona",
+	"not_a_site": "Esa obra ya no existe o está terminada",
+	"site_full": "Obra llena",
 }
 
 const CLICK_RADIUS := 16.0
@@ -75,7 +77,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var mouse: Vector2 = get_global_mouse_position()
 			var res_id: int = _resource_at(mouse)
 			var cell: Vector2i = view.world_to_cell(mouse)
-			if res_id >= 0:
+			var site_id: int = _site_at(mouse)
+			if site_id >= 0:
+				var help: Dictionary = session.order_help_build(selected, site_id)
+				message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
+			elif res_id >= 0:
 				session.order_gather(selected, res_id)
 			elif session.state.map.in_bounds(cell):
 				session.order_move(selected, cell)
@@ -189,6 +195,14 @@ func _building_at(world: Vector2) -> int:
 	for b: Building in session.state.buildings.values():
 		if b.occupies(cell):
 			return b.id
+	return -1
+
+
+## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
+func _site_at(world: Vector2) -> int:
+	var id: int = _building_at(world)
+	if id >= 0 and not session.state.buildings[id].complete:
+		return id
 	return -1
 
 
