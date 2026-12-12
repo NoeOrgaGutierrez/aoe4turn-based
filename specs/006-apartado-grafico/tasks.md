@@ -131,11 +131,11 @@
 
 **Prueba independiente**: regenerar dos veces y comparar; medir fps y tamaño web.
 
-- [ ] T041 [P] [US6] Efectos de polvo, astillas y chispas en `art/models/effects.py` y su reproducción en `src/ui/iso_map_view.gd` al construir, talar y picar, reducibles en web (FR-029)
-- [ ] T042 [P] [US6] Crear `.github/workflows/art-regenerate.yml` (`workflow_dispatch`: instala Blender, ejecuta `art/build_art.sh`, abre un PR `chore:` con los cambios de `assets/art/`) (FR-005)
-- [ ] T043 [P] [US6] Escribir `docs/ART.md`: cómo añadir un modelo (script, estados, catálogo, uso en `src/ui`, test de integridad) (FR-006, SC-010)
-- [ ] T044 [US6] Comprobación de reproducibilidad: script que ejecuta `art/build_art.sh` dos veces y compara hashes de PNG; documentarlo en `docs/ART.md` y usarlo en el workflow de T042 (FR-003, SC-009)
-- [ ] T045 [US6] Añadir a `CREDITS.md` el arte propio generado con Blender (herramienta, sin heredar su licencia) (FR-035)
+- [x] T041 [P] [US6] Efectos de polvo, astillas y chispas en `art/models/effects.py` y su reproducción en `src/ui/iso_map_view.gd` al construir, talar y picar, reducibles en web (FR-029)
+- **T042 trasladada a la feature 014 (#85)**: el workflow `art-regenerate.yml` (FR-005) no se activa aquí. Al ejecutar por primera vez los scripts de Blender, el arte sale recortado e incompleto y sustituiría al actual.
+- [x] T043 [P] [US6] Escribir `docs/ART.md`: cómo añadir un modelo (script, estados, catálogo, uso en `src/ui`, test de integridad) (FR-006, SC-010)
+- [x] T044 [US6] Comprobación de reproducibilidad: script que ejecuta `art/build_art.sh` dos veces y compara hashes de PNG; documentarlo en `docs/ART.md` y usarlo en el workflow de T042 (FR-003, SC-009)
+- [x] T045 [US6] Añadir a `CREDITS.md` el arte propio generado con Blender (herramienta, sin heredar su licencia) (FR-035)
 
 ---
 
