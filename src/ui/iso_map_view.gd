@@ -16,12 +16,6 @@ const RESOURCE_COLORS := {
 	"stone": Color(0.6, 0.6, 0.65),
 }
 
-## Segundos por casilla al animar un movimiento (4 casillas = 1 s, SC-003: < 2 s).
-const STEP_TIME := 0.25
-
-## Segundos que se muestran los textos "+N" tras el movimiento.
-const POPUP_TIME := 0.6
-
 ## Color de equipo del jugador local (el mismo tono azul que sus aldeanos).
 const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 
@@ -42,21 +36,24 @@ var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
-# unit_id -> Array[Vector2] con los puntos del mundo a recorrer durante la animación.
-var _anim: Dictionary = {}
-var _anim_time: float = 0.0
+## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
+var animator: TurnAnimator = null
+## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
+var anim_speed: String = "normal"
 var _animating: bool = false
+# unit_id -> fila de dirección del último movimiento u objetivo.
+var _facing: Dictionary = {}
 # Reloj de la animación discreta de los edificios; solo redibuja al cambiar de fotograma.
 var _clock: float = 0.0
 var _idle_frame: int = 0
 # Tipo de edificio de la previsualización de colocación ("" = solo casillas).
 var build_kind: String = ""
-var _move_time: float = 0.0
 # Recursos tal como se muestran: id -> {type, pos, remaining, amount}. Durante la animación del
 # turno se conserva el estado previo; la etapa nueva se aplica al terminar (FR-010).
 var _shown_resources: Dictionary = {}
-# Textos flotantes de eventos gathered/deposited: {pos, text, color}.
-var _popups: Array[Dictionary] = []
+# Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
+const UNIT_REDRAW_FPS := 8.0
+var _unit_frame: int = 0
 
 
 func _ready() -> void:
@@ -76,6 +73,7 @@ func _ready() -> void:
 
 func bind(game_session: GameSession) -> void:
 	session = game_session
+	show_final_state() # al cargar una partida no hay transición (edge case)
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
 	refresh()
@@ -110,64 +108,132 @@ func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -
 
 ## Posición en pantalla de la unidad (con animación en curso si la hay).
 func unit_world_pos(u: Unit) -> Vector2:
-	if _anim.has(u.id):
-		var pts: Array = _anim[u.id]
-		var f: float = minf(_anim_time / STEP_TIME, float(pts.size() - 1))
-		var i: int = int(f)
-		if i >= pts.size() - 1:
-			return pts[pts.size() - 1]
-		return (pts[i] as Vector2).lerp(pts[i + 1], f - i)
+	if animator != null:
+		var p: Vector2 = animator.position_of(u.id)
+		if p != Vector2.INF:
+			return p
 	return cell_to_world(u.pos)
 
 
+## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.
+func set_anim_speed(speed: String) -> void:
+	if not TurnAnimator.SPEEDS.has(speed):
+		return
+	anim_speed = speed
+	if speed == "skip":
+		skip_animation()
+
+
+## Termina de inmediato la animación en curso y deja el estado final.
+func skip_animation() -> void:
+	if animator != null and _animating:
+		animator.skip()
+		_finish_animation()
+
+
+## Muestra edificios, recursos y unidades en su estado final, sin animación (p. ej. al cargar).
+func show_final_state() -> void:
+	animator = null
+	_animating = false
+	_facing.clear()
+	_sync_shown_resources()
+
+
+## Animación de la hoja del aldeano: la del turno si la hay; si no, según lo que hace en reposo.
+func unit_anim(u: Unit) -> String:
+	if animator != null:
+		var a: String = animator.anim_of(u.id)
+		if a != "idle":
+			return a
+	return _rest_anim(u)
+
+
+## Animación de trabajo de un aldeano parado junto a su objetivo; "idle" si no trabaja.
+func _rest_anim(u: Unit) -> String:
+	if session == null or session.state == null or u.order == null or not u.order.is_active():
+		return "idle"
+	var s: GameState = session.state
+	match u.order.type:
+		Order.TYPE_BUILD:
+			var b: Building = s.buildings.get(u.order.target_building_id)
+			if b != null and not b.complete and b.is_adjacent(u.pos):
+				return "build"
+		Order.TYPE_FARM:
+			var f: Building = s.buildings.get(u.order.target_building_id)
+			if f != null and f.occupies(u.pos):
+				return "farm"
+		Order.TYPE_GATHER:
+			var r: ResourceNode = s.resources.get(u.order.target_resource_id)
+			if r != null and maxi(absi(r.pos.x - u.pos.x), absi(r.pos.y - u.pos.y)) <= 1:
+				return TurnAnimator.gather_action(r.type, r.id)
+	return "idle"
+
+
+## Fila de dirección del aldeano: la de su movimiento, o la de su objetivo si trabaja parado.
+func unit_facing(u: Unit) -> int:
+	if animator != null:
+		var d: Vector2i = animator.facing_of(u.id)
+		if d != Vector2i.ZERO:
+			_facing[u.id] = SpriteAnimator.direction_index(d)
+			return _facing[u.id]
+	var target: Variant = _work_target(u)
+	if target != null:
+		var v: Vector2i = (target as Vector2i) - u.pos
+		if v != Vector2i.ZERO:
+			_facing[u.id] = SpriteAnimator.direction_index(v)
+	return int(_facing.get(u.id, 0))
+
+
+func _work_target(u: Unit) -> Variant:
+	if _rest_anim(u) == "idle":
+		return null
+	var s: GameState = session.state
+	match u.order.type:
+		Order.TYPE_BUILD:
+			return (s.buildings[u.order.target_building_id] as Building).origin + Vector2i(1, 1)
+		Order.TYPE_GATHER:
+			return (s.resources[u.order.target_resource_id] as ResourceNode).pos
+	return null
+
+
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
-	_anim.clear()
-	_popups.clear()
-	_anim_time = 0.0
-	_move_time = 0.0
-	for ev in events:
-		match ev["type"]:
-			"moved":
-				var pts: Array = [cell_to_world(ev["from"])]
-				for c: Vector2i in ev["path"]:
-					pts.append(cell_to_world(c))
-				_anim[ev["unit_id"]] = pts
-				_move_time = maxf(_move_time, (pts.size() - 1) * STEP_TIME)
-			"gathered":
-				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "+%d" % ev["amount"],
-					"color": RESOURCE_COLORS[ev["resource_type"]].lightened(0.4)})
-			"deposited":
-				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "%d depositado" % ev["amount"],
-					"color": Color(1, 1, 1)})
-			"built":
-				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "¡Casa terminada!",
-					"color": Color(1.0, 0.9, 0.5)})
-			"spawned":
-				# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
-				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "¡Nuevo aldeano!",
-					"color": Color(0.6, 1.0, 0.6)})
-	if _anim.is_empty() and _popups.is_empty():
+	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
+	var hints: Dictionary = {}
+	for u: Unit in session.state.units.values():
+		if u.carry_amount > 0:
+			hints[u.id] = {"carry": u.carry_type}
+	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
+	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
+		animator = null
+		_animating = false
+		_sync_shown_resources()
 		animation_finished.emit.call_deferred()
 	else:
 		_animating = true
+
+
+func _finish_animation() -> void:
+	animator = null
+	_animating = false
+	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
+	animation_finished.emit()
+	drawer.queue_redraw()
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	if not _animating:
 		var f: int = int(_clock * BUILDING_FPS)
-		if f != _idle_frame:
+		var uf: int = int(_clock * UNIT_REDRAW_FPS)
+		if f != _idle_frame or uf != _unit_frame:
 			_idle_frame = f
+			_unit_frame = uf
 			drawer.queue_redraw()
 		return
-	_anim_time += delta
-	var total: float = _move_time + (POPUP_TIME if not _popups.is_empty() else 0.0)
-	if _anim_time >= total:
-		_anim.clear()
-		_popups.clear()
-		_animating = false
-		_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
-		animation_finished.emit()
+	animator.advance(delta)
+	if animator.is_finished():
+		_finish_animation()
+		return
 	drawer.queue_redraw()
 
 
@@ -342,16 +408,23 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)
 
 	func _draw_popups() -> void:
-		if view._popups.is_empty():
+		if view.animator == null:
 			return
-		var t: float = (view._anim_time - view._move_time) / IsoMapView.POPUP_TIME
-		if t < 0.0:
-			return
-		for p in view._popups:
+		for p in view.animator.active_popups():
+			var t: float = p["t"]
 			var col: Color = p["color"]
 			col.a = 1.0 - 0.6 * t
 			draw_string(ThemeDB.fallback_font, (p["pos"] as Vector2) + Vector2(-30, -36 - 20 * t),
 				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, 14, col)
+		# Polvo breve al aparecer un aldeano (FR-023): anillo que se expande y se desvanece.
+		for e in view.animator.active_effects():
+			if e["type"] != "dust":
+				continue
+			var t: float = e["t"]
+			for k in 6:
+				var ang: float = k * TAU / 6.0 + 0.4
+				var c: Vector2 = (e["pos"] as Vector2) + Vector2(cos(ang) * 14.0, sin(ang) * 7.0) * (0.4 + t) + Vector2(0, -3 - 6 * t)
+				draw_circle(c, 2.0 + 3.0 * t, Color(0.82, 0.74, 0.58, 0.7 * (1.0 - t)))
 
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
@@ -482,7 +555,21 @@ class _EntityDrawer extends Node2D:
 				return true
 		return false
 
+	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit) -> void:
+		var anim: String = view.unit_anim(u)
+		var key: String = "unit/villager_" + anim
+		if view.art.has_entry(key):
+			var e: Dictionary = view.art.get_entry(key)
+			var fs: Array = e["frame_size"]
+			var anchor: Array = e["anchor"]
+			var t: float = view.animator.time if view.animator != null else view._clock
+			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
+			var row: int = view.unit_facing(u)
+			var tex: Texture2D = view.art.team_texture(key, IsoMapView.TEAM_COLOR)
+			draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
+				Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1])))
+			return
 		if u.carry_amount > 0:
 			draw_rect(Rect2(pos + Vector2(-3, -24), Vector2(6, 6)), IsoMapView.RESOURCE_COLORS[u.carry_type])
 		draw_circle(pos + Vector2(0, -12), 5, Color(0.95, 0.8, 0.65))

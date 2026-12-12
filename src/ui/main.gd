@@ -13,6 +13,11 @@ var session: GameSession = GameSession.new()
 func _ready() -> void:
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_game(int(Time.get_unix_time_from_system()))
+	# La velocidad de animación es configuración de usuario, no de la partida (FR-022).
+	var speed: String = UserSettings.load_speed()
+	view.anim_speed = speed
+	hud.set_speed(speed)
+	hud.speed_changed.connect(_on_speed_changed)
 	view.bind(session)
 	hud.bind(session)
 	selection.bind(session, view)
@@ -27,6 +32,11 @@ func _ready() -> void:
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+
+
+func _on_speed_changed(speed: String) -> void:
+	view.set_anim_speed(speed)
+	UserSettings.save_speed(speed)
 
 
 func _on_selection_changed(ids: Array[int]) -> void:

@@ -85,13 +85,13 @@
 
 **Prueba independiente**: resolver turno con varias unidades; repetir saltando y comparar estados.
 
-- [ ] T024 [P] [US3] Modelo del aldeano en `art/models/villager.py`: 8 direcciones × reposo, caminar, talar, bayas, picar, construir, cultivar y caminar con carga (madera, comida, oro, piedra), con máscara de equipo (FR-019/020)
-- [ ] T025 [US3] Implementar `src/ui/turn_animator.gd`: cola pura construida desde los eventos de `turn_resolved` (`{unit_id, path_points, action, effects[], popups[]}`), todas las unidades a la vez, velocidad `normal|fast|skip` desde `data/visual_states.json`; rutas de distinta longitud a velocidad constante con tope de duración total (cierra R6); nunca escribe en `GameSession` (FR-021/022/033; `data-model.md` «TurnAnimation»)
-- [ ] T026 [US3] Tests en `tests/test_turn_animation.gd`: rutas de distinta longitud empiezan a la vez, duración total ≤1,5 s en normal, `skip` termina de inmediato, varias unidades que se cruzan o entran en la misma casilla no producen posiciones inválidas, y el estado de `GameSession` tras animar normal/rápida/saltada es idéntico (FR-034, SC-005/006)
-- [ ] T027 [US3] Modificar `src/ui/iso_map_view.gd`: sustituir `STEP_TIME`/`_anim` por `TurnAnimator`; dirección y animación del aldeano según movimiento u objetivo, y carga visible al volver a depositar (depende de T024, T025, T010)
-- [ ] T028 [US3] Control de velocidad (normal, rápida, saltar) en `src/ui/hud.gd`/`hud.tscn` y `src/ui/main.gd`; la preferencia se guarda como configuración de usuario, no en la partida (FR-022)
-- [ ] T029 [US3] Al cargar una partida, mostrar edificios, recursos y unidades en su estado final sin animación de transición (edge case) en `src/ui/iso_map_view.gd`
-- [ ] T030 [US3] Efecto breve de polvo al aparecer un aldeano (evento de producción) en `src/ui/iso_map_view.gd` (FR-023)
+- [x] T024 [P] [US3] Modelo del aldeano en `art/models/villager.py`: 8 direcciones × reposo, caminar, talar, bayas, picar, construir, cultivar y caminar con carga (madera, comida, oro, piedra), con máscara de equipo (FR-019/020)
+- [x] T025 [US3] Implementar `src/ui/turn_animator.gd`: cola pura construida desde los eventos de `turn_resolved` (`{unit_id, path_points, action, effects[], popups[]}`), todas las unidades a la vez, velocidad `normal|fast|skip` desde `data/visual_states.json`; rutas de distinta longitud a velocidad constante con tope de duración total (cierra R6); nunca escribe en `GameSession` (FR-021/022/033; `data-model.md` «TurnAnimation»)
+- [x] T026 [US3] Tests en `tests/test_turn_animation.gd`: rutas de distinta longitud empiezan a la vez, duración total ≤1,5 s en normal, `skip` termina de inmediato, varias unidades que se cruzan o entran en la misma casilla no producen posiciones inválidas, y el estado de `GameSession` tras animar normal/rápida/saltada es idéntico (FR-034, SC-005/006)
+- [x] T027 [US3] Modificar `src/ui/iso_map_view.gd`: sustituir `STEP_TIME`/`_anim` por `TurnAnimator`; dirección y animación del aldeano según movimiento u objetivo, y carga visible al volver a depositar (depende de T024, T025, T010)
+- [x] T028 [US3] Control de velocidad (normal, rápida, saltar) en `src/ui/hud.gd`/`hud.tscn` y `src/ui/main.gd`; la preferencia se guarda como configuración de usuario, no en la partida (FR-022)
+- [x] T029 [US3] Al cargar una partida, mostrar edificios, recursos y unidades en su estado final sin animación de transición (edge case) en `src/ui/iso_map_view.gd`
+- [x] T030 [US3] Efecto breve de polvo al aparecer un aldeano (evento de producción) en `src/ui/iso_map_view.gd` (FR-023)
 
 **Checkpoint**: la resolución del turno es fluida y saltable.
 

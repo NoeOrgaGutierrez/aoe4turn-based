@@ -141,6 +141,71 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
     return key
 
 
+def _render_cell(bpy, w, h, temp):
+    """Renderiza la escena actual y devuelve sus píxeles ya reducidos a (w, h)."""
+    scene = bpy.context.scene
+    scene.render.filepath = temp
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(temp)
+    img.scale(w, h)
+    px = list(img.pixels)
+    bpy.data.images.remove(img)
+    os.remove(temp)
+    return px
+
+
+def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, loop=True,
+                anchor=None, team_mask=False):
+    """Hoja de `directions` filas × `frames` columnas: `build_cell(d, i)` crea los objetos de la
+    celda (dirección d, fotograma i) y devuelve la lista a borrar. Con `team_mask`, una segunda
+    pasada renderiza solo los objetos cuyo primer material se llama «team…» en blanco: su alfa
+    es la máscara de color de equipo (`<name>_mask.png`)."""
+    bpy = ctx.bpy
+    scene = bpy.context.scene
+    w, h = frame_size
+    folder = os.path.join(OUT, ctx.category)
+    os.makedirs(folder, exist_ok=True)
+    scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    temp = os.path.join(folder, "_frame.png")
+    passes = [("", False)] + ([("_mask", True)] if team_mask else [])
+    for suffix, mask in passes:
+        out = bpy.data.images.new(name + suffix, width=w * frames, height=h * directions, alpha=True)
+        pixels = [0.0] * (w * frames * h * directions * 4)
+        for d in range(directions):
+            for i in range(frames):
+                objs = build_cell(d, i)
+                if mask:
+                    for o in objs:
+                        mat = o.data.materials[0] if o.data.materials else None
+                        if mat is not None and mat.name.startswith("team"):
+                            mat.diffuse_color = (1.0, 1.0, 1.0, 1.0)
+                        else:
+                            o.hide_render = True
+                row = _render_cell(bpy, w, h, temp)
+                for o in objs:
+                    bpy.data.objects.remove(o, do_unlink=True)
+                top = (directions - 1 - d) * h  # Blender numera las filas desde abajo
+                for y in range(h):
+                    a = ((top + y) * w * frames + i * w) * 4
+                    pixels[a:a + w * 4] = row[y * w * 4:(y + 1) * w * 4]
+        out.pixels = pixels
+        out.filepath_raw = os.path.join(folder, name + suffix + ".png")
+        out.file_format = "PNG"
+        out.save()
+    rel = os.path.relpath(os.path.join(folder, name + ".png"), ROOT).replace(os.sep, "/")
+    entry = {
+        "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": directions,
+        "fps": fps, "loop": loop, "anchor": list(anchor) if anchor else [w // 2, h - h // 4],
+    }
+    if team_mask:
+        entry["mask"] = "res://" + rel.replace(".png", "_mask.png")
+    key = "%s/%s" % (ctx.category, name)
+    write_entry(key, entry)
+    return key
+
+
 def _downscale(bpy, path, width, height):
     img = bpy.data.images.load(path)
     img.scale(width, height)
