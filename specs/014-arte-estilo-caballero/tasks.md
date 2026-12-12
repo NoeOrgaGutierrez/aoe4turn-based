@@ -30,11 +30,11 @@
 - [x] T005 `art/common.py` con Cycles CPU, rejilla, máscara de equipo y escritura de `assets/art/catalog.json`
 - [x] T006 [P] `tests/test_art_frames.gd` (celda no vacía, sin borde opaco salvo terreno, `anchor` dentro)
 - [x] T007 [P] `tests/test_art_catalog.gd` (regresión de claves, SC-004)
-- [ ] T008 Añadir a `art/style.py` los parámetros de pixel art: `PALETTE_COLORS` (20–28 colores fijos, extraídos de `art/reference/pixel-art-prueba.png`), `OUTLINE_COLOR`, `MAX_COLORS=32`, `RENDER_OVERSAMPLE=4`; dejar `TILE_SCALE = 1` con comentario «decidido por Noe: 64×32» (FR-009, FR-014, data-model.md «Estilo común»)
-- [ ] T009 Crear `art/pixelize.py` con `pixelize(rgba, mask, palette) -> (rgba, mask)` (numpy, sin Pillow): reducción por promedio desde `RENDER_OVERSAMPLE`×, alfa binario con umbral 0,5, cuantización a la paleta sin tramado, contorno oscuro de 1 px, binarización de la máscara coherente con el sprite (FR-001, FR-002, R2 y R5 de research.md; depende de T008)
-- [ ] T010 Adaptar `art/common.py` para renderizar a `RENDER_OVERSAMPLE`× (en lugar de `SUPERSAMPLE`) y llamar a `pixelize` antes de guardar hoja y máscara; el formato del catálogo no cambia (contrato; depende de T009)
-- [ ] T011 [P] Ampliar `tests/test_art_frames.gd`: en `unit/` alfa solo 0 o 255 y ≤ 32 colores distintos por personaje (SC-009, R6); mantener el resto de reglas (FR-010)
-- [ ] T012 [P] Reescribir `art/check_repro.sh`: generar dos veces y comparar con numpy de Blender o `cmp` por píxel, devolviendo «OK» si difieren en < 1 % de píxeles (FR-016, R7); retirar la comparación de hashes y la lógica de «denoise solo si es reproducible» de `art/style.py` si ya no aplica
+- [x] T008 Añadir a `art/style.py` los parámetros de pixel art: `PALETTE_COLORS` (20–28 colores fijos, extraídos de `art/reference/pixel-art-prueba.png`), `OUTLINE_COLOR`, `MAX_COLORS=32`, `RENDER_OVERSAMPLE=4`; dejar `TILE_SCALE = 1` con comentario «decidido por Noe: 64×32» (FR-009, FR-014, data-model.md «Estilo común»)
+- [x] T009 Crear `art/pixelize.py` con `pixelize(rgba, mask, palette) -> (rgba, mask)` (numpy, sin Pillow): reducción por promedio desde `RENDER_OVERSAMPLE`×, alfa binario con umbral 0,5, cuantización a la paleta sin tramado, contorno oscuro de 1 px, binarización de la máscara coherente con el sprite (FR-001, FR-002, R2 y R5 de research.md; depende de T008)
+- [x] T010 Adaptar `art/common.py` para renderizar a `RENDER_OVERSAMPLE`× (en lugar de `SUPERSAMPLE`) y llamar a `pixelize` antes de guardar hoja y máscara; el formato del catálogo no cambia (contrato; depende de T009)
+- [x] T011 [P] Ampliar `tests/test_art_frames.gd`: en `unit/` alfa solo 0 o 255 y ≤ 32 colores distintos por personaje (SC-009, R6); mantener el resto de reglas (FR-010)
+- [x] T012 [P] Reescribir `art/check_repro.sh`: generar dos veces y comparar con numpy de Blender o `cmp` por píxel, devolviendo «OK» si difieren en < 1 % de píxeles (FR-016, R7); retirar la comparación de hashes y la lógica de «denoise solo si es reproducible» de `art/style.py` si ya no aplica
 
 **Checkpoint**: `pixelize` y tests listos; `godot --headless --import` y tests pasan con el arte 006 aún en el juego.
 
