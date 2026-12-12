@@ -93,7 +93,8 @@ tests/
 
 1. **Distancia**: se mantiene la distancia Chebyshev aldeano→huella que ya usa `_depot` (exacta sin obstáculos en 8 direcciones) en vez de calcular una ruta A* por candidato. Difiere de "distancia de ruta" (FR-005) solo con obstáculos de por medio (ver research.md R2).
 2. **Sin depósito accesible** (FR-008): hoy el resolutor cancela la orden; se cambia a conservar carga y orden y reintentar (research.md R4).
-3. **Nombres/valores provisionales**: `lumber_camp`, `mill`, `mining_camp`; coste 100 de madera, esfuerzo 4.
+3. **Destino fijo o recalculado** (edge case de la spec): `_gather_unit` no guarda destino y recalcula el depósito cada turno, así que un aldeano en ruta al centro urbano podría desviarse a un campamento recién terminado; la spec dice que mantiene su destino hasta depositar. Se implementa lo más simple (recalcular cada turno) salvo que Noe pida guardar el destino en la orden.
+4. **Nombres/valores provisionales**: `lumber_camp`, `mill`, `mining_camp`; coste 100 de madera, esfuerzo 4.
 
 ## Complexity Tracking
 
