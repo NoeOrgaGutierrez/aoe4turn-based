@@ -1,4 +1,109 @@
 {
+  "resource/berry_bush": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/berry_bush.png"
+  },
+  "resource/gold_mine": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/gold_mine.png"
+  },
+  "resource/stone_mine": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/stone_mine.png"
+  },
+  "resource/tree_0": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_0.png"
+  },
+  "resource/tree_1": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_1.png"
+  },
+  "resource/tree_2": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_2.png"
+  },
+  "terrain/dirt": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/dirt.png"
+  },
   "terrain/grass_0": {
     "anchor": [
       32,
@@ -13,5 +118,50 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/grass_0.png"
+  },
+  "terrain/grass_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/grass_1.png"
+  },
+  "terrain/grass_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/grass_2.png"
+  },
+  "terrain/water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/water.png"
   }
 }

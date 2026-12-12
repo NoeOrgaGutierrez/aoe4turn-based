@@ -4,8 +4,10 @@ extends Node2D
 ## aquí se proyectan con TileMapLayer (TILE_SHAPE_ISOMETRIC).
 
 const TILE_SIZE := Vector2i(64, 32)
-const ATLAS_GRASS := Vector2i(0, 0)
-const ATLAS_WATER := Vector2i(1, 0)
+## Atlas de terreno (fila 0): hierbas 0..2, tierra 3, agua con máscara de orilla 4..19.
+const ATLAS_DIRT := Vector2i(3, 0)
+const ATLAS_WATER_BASE := 4
+const WATER_MASKS := 16
 
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.45, 0.15),
@@ -23,6 +25,8 @@ const POPUP_TIME := 0.6
 signal animation_finished
 
 var layer: TileMapLayer
+var art: ArtCatalog
+var visual: VisualState
 var drawer: _EntityDrawer
 var session: GameSession = null
 var selected_ids: Array[int] = []
@@ -36,16 +40,24 @@ var build_valid: bool = true
 var _anim: Dictionary = {}
 var _anim_time: float = 0.0
 var _move_time: float = 0.0
+# Recursos tal como se muestran: id -> {type, pos, remaining, amount}. Durante la animación del
+# turno se conserva el estado previo; la etapa nueva se aplica al terminar (FR-010).
+var _shown_resources: Dictionary = {}
 # Textos flotantes de eventos gathered/deposited: {pos, text, color}.
 var _popups: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	art = ArtCatalog.load_default()
+	visual = VisualState.load_default()
+	# Orden de profundidad (FR-012): el dibujante ordena por la parte inferior de la huella.
+	y_sort_enabled = true
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tile_set()
 	add_child(layer)
 	drawer = _EntityDrawer.new()
 	drawer.view = self
+	drawer.y_sort_enabled = true
 	add_child(drawer)
 	set_process(false)
 
@@ -134,6 +146,7 @@ func _process(delta: float) -> void:
 		_anim.clear()
 		_popups.clear()
 		set_process(false)
+		_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 		animation_finished.emit()
 	drawer.queue_redraw()
 
@@ -143,12 +156,38 @@ func refresh() -> void:
 	if session == null or session.state == null:
 		return
 	var m: GameMap = session.state.map
+	var mines: Dictionary = {}
+	for r: ResourceNode in session.state.resources.values():
+		if r.type == "gold" or r.type == "stone":
+			mines[r.pos] = true
 	for y in m.height:
 		for x in m.width:
 			var p := Vector2i(x, y)
-			var atlas: Vector2i = ATLAS_WATER if m.get_terrain(p) == GameMap.TERRAIN_WATER else ATLAS_GRASS
-			layer.set_cell(p, 0, atlas)
+			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
+	if not is_processing():
+		_sync_shown_resources()
 	drawer.queue_redraw()
+
+
+## Copia los recursos del estado a lo que se muestra (también al cargar: sin transición, FR-010).
+func _sync_shown_resources() -> void:
+	_shown_resources.clear()
+	if session == null or session.state == null:
+		return
+	for r: ResourceNode in session.state.resources.values():
+		_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
+			"amount": session.data.resource_amount(r.type)}
+	if drawer != null:
+		drawer.queue_redraw()
+
+
+## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación.
+func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
+	if m.get_terrain(p) == GameMap.TERRAIN_WATER:
+		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p), 0)
+	if dirt:
+		return ATLAS_DIRT
+	return Vector2i(ArtVariation.grass_variant(session.state.seed, p), 0)
 
 
 func cell_to_world(p: Vector2i) -> Vector2:
@@ -183,28 +222,29 @@ func _build_tile_set() -> TileSet:
 	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	ts.tile_size = TILE_SIZE
-	var img := Image.create(TILE_SIZE.x * 2, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	var colors: Array[Color] = [Color(0.36, 0.6, 0.3), Color(0.2, 0.4, 0.75)]
-	for t in 2:
-		var cx: float = TILE_SIZE.x * t + TILE_SIZE.x / 2.0
-		var cy: float = TILE_SIZE.y / 2.0
-		for y in TILE_SIZE.y:
-			for x in TILE_SIZE.x:
-				var px: float = TILE_SIZE.x * t + x + 0.5
-				var dx: float = absf(px - cx) / (TILE_SIZE.x / 2.0)
-				var dy: float = absf(y + 0.5 - cy) / (TILE_SIZE.y / 2.0)
-				if dx + dy <= 1.0:
-					var c: Color = colors[t]
-					if dx + dy > 0.93:
-						c = c.darkened(0.15)
-					img.set_pixel(TILE_SIZE.x * t + x, y, c)
+	var cols: int = ATLAS_WATER_BASE + WATER_MASKS
+	var img := Image.create(TILE_SIZE.x * cols, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+	var keys: Array[String] = ["terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/dirt"]
+	for i in keys.size():
+		_blit_sheet(img, keys[i], i, 1)
+	_blit_sheet(img, "terrain/water", ATLAS_WATER_BASE, WATER_MASKS)
 	var src := TileSetAtlasSource.new()
 	src.texture = ImageTexture.create_from_image(img)
 	src.texture_region_size = TILE_SIZE
-	src.create_tile(ATLAS_GRASS)
-	src.create_tile(ATLAS_WATER)
+	for i in cols:
+		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	return ts
+
+
+## Copia `count` fotogramas de la hoja `key` en el atlas, desde la columna `col`.
+func _blit_sheet(atlas: Image, key: String, col: int, count: int) -> void:
+	var tex: Texture2D = art.get_texture(key)
+	if tex == null:
+		return
+	var sheet: Image = tex.get_image()
+	sheet.convert(Image.FORMAT_RGBA8)
+	atlas.blit_rect(sheet, Rect2i(0, 0, TILE_SIZE.x * count, TILE_SIZE.y), Vector2i(TILE_SIZE.x * col, 0))
 
 
 ## Dibuja recursos, centro urbano y aldeanos (formas provisionales propias, principio I).
@@ -215,10 +255,13 @@ class _EntityDrawer extends Node2D:
 		if view == null or view.session == null or view.session.state == null:
 			return
 		var s: GameState = view.session.state
-		# Orden de profundidad: de fondo (y menor de pantalla) a frente.
+		# Orden de profundidad (FR-012): de fondo a frente según la parte inferior de la huella
+		# (cuarto elemento). Los recursos salen de lo que se muestra (`_shown_resources`).
 		var items: Array = []
-		for r: ResourceNode in s.resources.values():
-			items.append([view.cell_to_world(r.pos), 0, r])
+		for id: int in view._shown_resources:
+			var rs: Dictionary = view._shown_resources[id]
+			var rp: Vector2 = view.cell_to_world(rs["pos"])
+			items.append([rp, 0, rs, rp.y])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		for b: Building in s.buildings.values():
@@ -229,17 +272,19 @@ class _EntityDrawer extends Node2D:
 			if b.kind == "farm":
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			items.append([center, 0, b])
+			# Origen de profundidad: la casilla más baja de la huella.
+			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
 		for u: Unit in s.units.values():
-			items.append([view.unit_world_pos(u), 1, u])
+			var up: Vector2 = view.unit_world_pos(u)
+			items.append([up, 1, u, up.y])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
-			if a[0].y != c[0].y:
-				return a[0].y < c[0].y
+			if a[3] != c[3]:
+				return a[3] < c[3]
 			return a[1] < c[1])
 		for it in items:
 			var pos: Vector2 = it[0]
-			var e: Object = it[2]
-			if e is ResourceNode:
+			var e: Variant = it[2]
+			if e is Dictionary:
 				_draw_resource(pos, e)
 			elif e is Building:
 				_draw_building(pos, e)
@@ -299,18 +344,21 @@ class _EntityDrawer extends Node2D:
 		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
 		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 
-	func _draw_resource(pos: Vector2, r: ResourceNode) -> void:
-		var col: Color = IsoMapView.RESOURCE_COLORS[r.type]
-		match r.type:
-			"wood":
-				draw_rect(Rect2(pos + Vector2(-2, -4), Vector2(4, 8)), Color(0.4, 0.25, 0.1))
-				draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -26), pos + Vector2(11, -4), pos + Vector2(-11, -4)]), col)
-			"food":
-				draw_circle(pos + Vector2(0, -4), 8, Color(0.2, 0.5, 0.2))
-				draw_circle(pos + Vector2(-3, -6), 2.5, col)
-				draw_circle(pos + Vector2(3, -3), 2.5, col)
-			_:
-				draw_colored_polygon(PackedVector2Array([pos + Vector2(-12, 2), pos + Vector2(-6, -14), pos + Vector2(6, -14), pos + Vector2(12, 2), pos + Vector2(0, 8)]), col)
+	## Sprite del recurso con su etapa (`VisualState.resource_stage`): columna de la hoja.
+	func _draw_resource(pos: Vector2, rs: Dictionary) -> void:
+		var type: String = rs["type"]
+		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"])
+		var tex: Texture2D = view.art.get_texture(key)
+		if tex == null:
+			return
+		var e: Dictionary = view.art.get_entry(key)
+		var stage: String = view.visual.resource_stage(ArtVariation.resource_stage_kind(type),
+			int(rs["remaining"]), int(rs["amount"]))
+		var fs: Array = e["frame_size"]
+		var anchor: Array = e["anchor"]
+		var frame: int = mini(int(ArtVariation.STAGE_FRAME[stage]), int(e["frames"]) - 1)
+		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
+			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])))
 
 	func _draw_build_ghost() -> void:
 		var col: Color = Color(0.3, 1.0, 0.4, 0.45) if view.build_valid else Color(1.0, 0.3, 0.3, 0.45)

@@ -51,12 +51,12 @@
 
 **Prueba independiente**: abrir el mapa inicial, agotar parcialmente un recurso y ver el cambio de etapa; misma semilla dos veces → mismas variaciones.
 
-- [ ] T012 [P] [US1] Modelos de terreno en `art/models/` (3 hierbas, tierra, agua con orilla y máscaras de transición por vecinos) y su generación en `assets/art/terrain/` (FR-008)
-- [ ] T013 [P] [US1] Modelos de recursos en `art/models/` (árbol con ≥3 variantes y tocón, arbusto de bayas lleno/medio/vacío, mina de oro y de piedra llena/media/agotada) en `assets/art/resource/` (FR-010/011)
-- [ ] T014 [US1] Añadir en `src/ui/art/` una función pura de variación determinista por `hash(semilla, x, y)` para hierba y variante de árbol, y tests en `tests/test_art_determinism.gd` (misma semilla → misma distribución en el 100% de casillas) (FR-009, SC-003)
-- [ ] T015 [US1] Modificar `src/ui/iso_map_view.gd`: sustituir los rombos de `_build_tile_set()` por los tiles de arte (hierba, tierra, agua) con transiciones por máscara de vecinos sobre `TileMapLayer` (depende de T012, T014)
-- [ ] T016 [US1] Modificar `src/ui/iso_map_view.gd`: dibujar recursos con sprites según `VisualState.stage(...)`, sustituyendo `RESOURCE_COLORS`; el cambio de etapa tras agotar se aplica al terminar la animación del turno (depende de T013, T006)
-- [ ] T017 [US1] Activar `y_sort_enabled` en `src/ui/iso_map_view.gd` (y en el dibujante de entidades) con origen en la parte inferior de la huella, para que unidades pasando por detrás de árboles se tapen correctamente (FR-012, SC-004)
+- [x] T012 [P] [US1] Modelos de terreno en `art/models/` (3 hierbas, tierra, agua con orilla y máscaras de transición por vecinos) y su generación en `assets/art/terrain/` (FR-008)
+- [x] T013 [P] [US1] Modelos de recursos en `art/models/` (árbol con ≥3 variantes y tocón, arbusto de bayas lleno/medio/vacío, mina de oro y de piedra llena/media/agotada) en `assets/art/resource/` (FR-010/011)
+- [x] T014 [US1] Añadir en `src/ui/art/` una función pura de variación determinista por `hash(semilla, x, y)` para hierba y variante de árbol, y tests en `tests/test_art_determinism.gd` (misma semilla → misma distribución en el 100% de casillas) (FR-009, SC-003)
+- [x] T015 [US1] Modificar `src/ui/iso_map_view.gd`: sustituir los rombos de `_build_tile_set()` por los tiles de arte (hierba, tierra, agua) con transiciones por máscara de vecinos sobre `TileMapLayer` (depende de T012, T014)
+- [x] T016 [US1] Modificar `src/ui/iso_map_view.gd`: dibujar recursos con sprites según `VisualState.stage(...)`, sustituyendo `RESOURCE_COLORS`; el cambio de etapa tras agotar se aplica al terminar la animación del turno (depende de T013, T006)
+- [x] T017 [US1] Activar `y_sort_enabled` en `src/ui/iso_map_view.gd` (y en el dibujante de entidades) con origen en la parte inferior de la huella, para que unidades pasando por detrás de árboles se tapen correctamente (FR-012, SC-004)
 
 **Checkpoint**: MVP — el mapa no muestra rombos de terreno ni círculos de recurso.
 
