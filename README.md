@@ -24,6 +24,8 @@ godot --headless --import
 godot --headless --script tests/run_tests.gd
 ```
 El proceso termina con código 0 si todos pasan. Más comprobaciones en [quickstart](specs/001-escenario-inicial/quickstart.md).
+El apartado gráfico (isométrico, sprites propios) está descrito en [specs/006-apartado-grafico](specs/006-apartado-grafico/quickstart.md).
+
 ## Cómo trabajamos
 
 Guía completa del flujo (SDD + GitFlow + Claude en GitHub): [docs/WORKFLOW.md](docs/WORKFLOW.md)
