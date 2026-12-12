@@ -3,10 +3,14 @@
 Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
 principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
 
-> **Estado actual:** el arte que usa el juego es 2D y lo generan los scripts de Godot
-> `art/gen_us*.gd`. Los scripts de Blender (`art/models/`) se ejecutan y son reproducibles, pero su
-> resultado todavía no es válido (piezas recortadas o ausentes). **No ejecutes `art/build_art.sh`
-> para subir sus cambios**: sustituiría el arte bueno. Se rehace en la feature 014 (#85).
+> **Estado actual (feature 014, #85):** el arte se está rehaciendo en **pixel art** con Blender, historia a
+> historia. **Ya migrado: el aldeano** (`art/models/villager.py`, modelos CC0 de Quaternius montados por
+> `art/character.py`, herramientas en `art/models/villager_props.py`). Terreno, recursos, edificios, efectos
+> e iconos siguen siendo el arte 2D de `art/gen_us*.gd`: **no ejecutes `art/build_art.sh` sin argumento
+> para subir sus cambios**, sustituiría ese arte. Usa `art/build_art.sh villager`.
+>
+> Hoja de muestra del aldeano a 64×32 (real y ×4): `blender --background --python art/showcase.py`
+> (salida en `specs/014-arte-estilo-caballero/showcase/`).
 
 ## Regenerar
 

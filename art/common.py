@@ -184,12 +184,14 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
 
 
 def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, loop=True,
-                anchor=None, team_mask=False):
+                anchor=None, team_mask=False, persistent=False):
     """Hoja de `directions` filas × `frames` columnas: `build_cell(d, i)` crea los objetos de la
     celda (dirección d, fotograma i) y devuelve la lista a borrar. Cada celda se renderiza a
     RENDER_OVERSAMPLE× y se convierte a pixel art. Con `team_mask`, una segunda pasada renderiza
     solo los objetos cuyo primer material se llama «team…» en blanco: su alfa, binarizado igual
-    que el sprite y limitado a él, es la máscara de color de equipo (`<name>_mask.png`)."""
+    que el sprite y limitado a él, es la máscara de color de equipo (`<name>_mask.png`).
+    Con `persistent`, los objetos devueltos (mallas de un personaje con esqueleto) se reutilizan y
+    no se borran tras cada celda."""
     bpy = ctx.bpy
     w, h = frame_size
     anchor = list(anchor) if anchor else [w // 2, h - h // 4]
@@ -206,6 +208,7 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
             raw_mask = None
             if team_mask:
                 saved_engine = _begin_mask(bpy)
+                saved_hide = [(o, o.hide_render) for o in objs]
                 for o in objs:
                     mat = o.data.materials[0] if o.data.materials else None
                     if mat is not None and mat.name.startswith("team"):
@@ -214,8 +217,11 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
                         o.hide_render = True
                 raw_mask = _render_raw(bpy, temp)[:, :, 3]
                 _end_mask(bpy, saved_engine)
-            for o in objs:
-                bpy.data.objects.remove(o, do_unlink=True)
+                for o, hidden in saved_hide:   # los objetos persistentes (personajes) se reutilizan
+                    o.hide_render = hidden
+            if not persistent:
+                for o in objs:
+                    bpy.data.objects.remove(o, do_unlink=True)
             cell, cell_mask = _pixel_cell(raw, raw_mask, ctx.category)
             _put(sheet, d, i, w, h, cell)
             if cell_mask is not None:
@@ -246,6 +252,9 @@ def main():
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if not hasattr(mod, "build"):    # módulo auxiliar (p. ej. villager_props): no genera hojas
+        print("%s no tiene build(): se omite" % name)
+        return
     setup_scene(bpy)
     ctx = Ctx(bpy, name, getattr(mod, "CATEGORY", "terrain"))
     mod.build(ctx)
