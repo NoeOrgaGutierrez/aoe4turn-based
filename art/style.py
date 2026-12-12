@@ -62,13 +62,23 @@ def camera_location(target=(0.0, 0.0, 0.0), distance=CAM_DISTANCE):
 def setup_camera(bpy, scene):
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = TILE_W / PX_PER_METER   # ancho visible = un fotograma de TILE_W px
+    cam_data.ortho_scale = TILE_W / PX_PER_METER   # `frame_camera` lo ajusta a cada fotograma
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     cam.rotation_euler = (math.radians(TILT_DEG), 0.0, math.radians(YAW_DEG))
     cam.location = camera_location()
     scene.camera = cam
     return cam
+
+
+def frame_camera(scene, width, height, anchor):
+    """Encuadra un fotograma de `width`×`height` px a la escala común, con el origen del mundo
+    (los pies o el centro de la base) en el píxel `anchor`, contado desde arriba a la izquierda."""
+    cam = scene.camera.data
+    side = max(width, height)                      # Blender aplica `ortho_scale` al lado mayor
+    cam.ortho_scale = side / PX_PER_METER
+    cam.shift_x = (width / 2.0 - anchor[0]) / side
+    cam.shift_y = (anchor[1] - height / 2.0) / side
 
 
 def setup_lights(bpy, scene):

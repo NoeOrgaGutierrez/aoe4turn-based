@@ -74,11 +74,13 @@ def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True
     bpy = ctx.bpy
     scene = bpy.context.scene
     w, h = frame_size
+    anchor = list(anchor) if anchor else [w // 2, h - h // 4]
     folder = os.path.join(OUT, ctx.category)
     os.makedirs(folder, exist_ok=True)
     sheet = os.path.join(folder, name + ".png")
     scene.render.resolution_x = w * SUPERSAMPLE * frames
     scene.render.resolution_y = h * SUPERSAMPLE * directions
+    style.frame_camera(scene, w * frames, h * directions, anchor)
     scene.render.filepath = sheet
     scene.render.image_settings.file_format = "PNG"
     _ensure_nodes(bpy)
@@ -88,7 +90,7 @@ def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True
     entry = {
         "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames,
         "directions": directions, "fps": fps, "loop": loop,
-        "anchor": list(anchor) if anchor else [w // 2, h - h // 4],
+        "anchor": anchor,
     }
     if team_mask:
         entry["mask"] = "res://" + rel.replace(".png", "_mask.png")
@@ -103,10 +105,12 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
     bpy = ctx.bpy
     scene = bpy.context.scene
     w, h = frame_size
+    anchor = list(anchor) if anchor else [w // 2, h - h // 4]
     folder = os.path.join(OUT, ctx.category)
     os.makedirs(folder, exist_ok=True)
     sheet = os.path.join(folder, name + ".png")
     scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
+    style.frame_camera(scene, w, h, anchor)
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     out = bpy.data.images.new(name, width=w * frames, height=h, alpha=True)
@@ -135,7 +139,7 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
     key = "%s/%s" % (ctx.category, name)
     write_entry(key, {
         "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": 1,
-        "fps": fps, "loop": False, "anchor": list(anchor) if anchor else [w // 2, h - h // 4],
+        "fps": fps, "loop": False, "anchor": anchor,
     })
     return key
 
@@ -163,9 +167,11 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
     bpy = ctx.bpy
     scene = bpy.context.scene
     w, h = frame_size
+    anchor = list(anchor) if anchor else [w // 2, h - h // 4]
     folder = os.path.join(OUT, ctx.category)
     os.makedirs(folder, exist_ok=True)
     scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
+    style.frame_camera(scene, w, h, anchor)
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     temp = os.path.join(folder, "_frame.png")
@@ -200,7 +206,7 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
     rel = os.path.relpath(os.path.join(folder, name + ".png"), ROOT).replace(os.sep, "/")
     entry = {
         "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": directions,
-        "fps": fps, "loop": loop, "anchor": list(anchor) if anchor else [w // 2, h - h // 4],
+        "fps": fps, "loop": loop, "anchor": anchor,
     }
     if team_mask:
         entry["mask"] = "res://" + rel.replace(".png", "_mask.png")
