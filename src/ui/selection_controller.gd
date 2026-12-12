@@ -129,8 +129,10 @@ func _place_build(origin: Vector2i) -> void:
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		return
+	var kind: String = build_kind
 	cancel_build_mode()
-	if int(session.population()["max"]) >= session.data.population_cap():
+	if session.data.building_population(kind) > 0 \
+			and int(session.population()["max"]) >= session.data.population_cap():
 		message.emit("Aviso: ya estás en el tope de población (%d); esta casa no aumentará el máximo" \
 			% session.data.population_cap())
 	else:

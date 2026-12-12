@@ -341,15 +341,48 @@ class _EntityDrawer extends Node2D:
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
 
 	func _draw_building(pos: Vector2, b: Building) -> void:
-		if b.kind == "house":
-			_draw_house(pos, b)
+		if b.kind == "house" or not b.complete:
+			_draw_house(pos, b) # la obra (base, vigas y barra) es igual para todos los tipos
 			return
 		var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
 		var base: PackedVector2Array = view._diamond(pos, hw, hh)
+		match b.kind:
+			"lumber_camp", "mill", "mining_camp":
+				_draw_camp(pos, b, base)
+				return
 		draw_colored_polygon(base, Color(0.55, 0.4, 0.25))
 		draw_colored_polygon(view._diamond(pos + Vector2(0, -22), hw * 0.8, hh * 0.8), Color(0.75, 0.3, 0.25))
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
+		if b.id == view.selected_building_id:
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
+
+	## Campamento terminado: base más baja y un emblema propio por tipo.
+	func _draw_camp(pos: Vector2, b: Building, base: PackedVector2Array) -> void:
+		var outline := Color(0.2, 0.12, 0.05)
+		var ground := Color(0.5, 0.4, 0.28)
+		match b.kind:
+			"lumber_camp":
+				ground = Color(0.4, 0.3, 0.18)
+			"mill":
+				ground = Color(0.7, 0.62, 0.35)
+			"mining_camp":
+				ground = Color(0.42, 0.42, 0.46)
+		draw_colored_polygon(base, ground)
+		match b.kind:
+			"lumber_camp": # troncos apilados
+				for i in 3:
+					draw_rect(Rect2(pos + Vector2(-14, -4 - i * 6), Vector2(28, 5)), Color(0.55, 0.35, 0.15))
+					draw_circle(pos + Vector2(14, -1.5 - i * 6), 2.5, Color(0.8, 0.65, 0.4))
+			"mill": # aspas sobre una torre
+				draw_rect(Rect2(pos + Vector2(-5, -26), Vector2(10, 24)), Color(0.85, 0.8, 0.65))
+				var hub: Vector2 = pos + Vector2(0, -26)
+				for d: Vector2 in [Vector2(14, 0), Vector2(-14, 0), Vector2(0, 14), Vector2(0, -14)]:
+					draw_line(hub, hub + d, Color(0.95, 0.9, 0.5), 3.0)
+			"mining_camp": # montón de mineral
+				draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, 0), pos + Vector2(-5, -18), pos + Vector2(6, -22), pos + Vector2(15, 0)]), Color(0.3, 0.3, 0.35))
+				draw_colored_polygon(PackedVector2Array([pos + Vector2(-4, -6), pos + Vector2(2, -14), pos + Vector2(8, -6)]), Color(0.95, 0.8, 0.2))
+		draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
 		if b.id == view.selected_building_id:
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
 

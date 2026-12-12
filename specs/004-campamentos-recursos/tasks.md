@@ -59,15 +59,15 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 > Escribir primero; deben FALLAR antes de implementar
 
-- [ ] T005 [P] [US1] Tests en `tests/test_construction.gd` para cada campamento: `can_build` ok con madera ≥ 100 y rechazo sin gastar madera (zona ocupada, con recurso, fuera de mapa, madera insuficiente); gasto exacto de 100; progreso N aldeanos = N; terminación y evento `built`; cancelación con reembolso exacto y casillas libres; solape en el mismo turno (el segundo rechazado sin gasto); `max_builders` respetado
-- [ ] T006 [P] [US1] Test en `tests/test_game_data.gd`: `buildable_kinds()` devuelve `house`, `lumber_camp`, `mill`, `mining_camp` en orden estable y el contrato de `GameSession.buildable_kinds()` coincide
+- [x] T005 [P] [US1] Tests en `tests/test_construction.gd` para cada campamento: `can_build` ok con madera ≥ 100 y rechazo sin gastar madera (zona ocupada, con recurso, fuera de mapa, madera insuficiente); gasto exacto de 100; progreso N aldeanos = N; terminación y evento `built`; cancelación con reembolso exacto y casillas libres; solape en el mismo turno (el segundo rechazado sin gasto); `max_builders` respetado
+- [x] T006 [P] [US1] Test en `tests/test_game_data.gd`: `buildable_kinds()` devuelve `house`, `lumber_camp`, `mill`, `mining_camp` en orden estable y el contrato de `GameSession.buildable_kinds()` coincide
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Añadir `GameSession.buildable_kinds() -> Array[String]` (solo lectura, delega en `GameData`) en `src/game_session.gd` (depende de T004)
-- [ ] T008 [US1] Sustituir en `src/ui/hud.gd` (y `src/ui/hud.tscn` si procede) el botón fijo `BUILD_KIND`/`BUILD_NAME` por un botón por cada tipo de `buildable_kinds()` mostrando nombre, coste y desactivado "(sin madera)" sin recursos o con el turno resolviéndose; `build_requested(kind)` emite el tipo pulsado (depende de T007)
-- [ ] T009 [US1] Verificar en `src/ui/selection_controller.gd` que `start_build(kind)`, la previsualización (`building_size(build_kind)`) y `_place_build` funcionan con cualquier `kind` y ajustar lo que asuma `house` (depende de T008)
-- [ ] T010 [US1] Dibujar en `src/ui/iso_map_view.gd` cada tipo de edificio terminado y en obra (formas simples propias, colores distintos por tipo; barra de progreso en la obra), sin recursos externos (principio I) (depende de T004)
+- [x] T007 [US1] Añadir `GameSession.buildable_kinds() -> Array[String]` (solo lectura, delega en `GameData`) en `src/game_session.gd` (depende de T004)
+- [x] T008 [US1] Sustituir en `src/ui/hud.gd` (y `src/ui/hud.tscn` si procede) el botón fijo `BUILD_KIND`/`BUILD_NAME` por un botón por cada tipo de `buildable_kinds()` mostrando nombre, coste y desactivado "(sin madera)" sin recursos o con el turno resolviéndose; `build_requested(kind)` emite el tipo pulsado (depende de T007)
+- [x] T009 [US1] Verificar en `src/ui/selection_controller.gd` que `start_build(kind)`, la previsualización (`building_size(build_kind)`) y `_place_build` funcionan con cualquier `kind` y ajustar lo que asuma `house` (depende de T008)
+- [x] T010 [US1] Dibujar en `src/ui/iso_map_view.gd` cada tipo de edificio terminado y en obra (formas simples propias, colores distintos por tipo; barra de progreso en la obra), sin recursos externos (principio I) (depende de T004)
 
 **Checkpoint**: se puede construir y cancelar cada campamento desde el HUD; T005/T006 en verde
 
