@@ -219,7 +219,15 @@ class _EntityDrawer extends Node2D:
 		var items: Array = []
 		for r: ResourceNode in s.resources.values():
 			items.append([view.cell_to_world(r.pos), 0, r])
+		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
+		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		for b: Building in s.buildings.values():
+			if b.kind == "farm":
+				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+				_draw_building(fc, b)
+		for b: Building in s.buildings.values():
+			if b.kind == "farm":
+				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			items.append([center, 0, b])
 		for u: Unit in s.units.values():
