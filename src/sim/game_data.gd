@@ -123,6 +123,11 @@ func workers(kind: String) -> int:
 	return int(buildings.get(kind, {}).get("workers", 0))
 
 
+## true si los aldeanos pueden pisar la huella del edificio (granja).
+func is_walkable_building(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("walkable", false))
+
+
 func is_farm(kind: String) -> bool:
 	return buildings.has(kind) and buildings[kind].has("food_rate")
 

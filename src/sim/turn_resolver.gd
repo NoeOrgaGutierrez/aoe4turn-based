@@ -338,9 +338,9 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not farm.is_adjacent(u.pos):
-			steps -= _walk(state, u, farm.adjacent_cells(), occupied, steps, traveled)
-			if not farm.is_adjacent(u.pos):
+		if not farm.occupies(u.pos):
+			steps -= _walk(state, u, farm.cells(), occupied, steps, traveled)
+			if not farm.occupies(u.pos):
 				break
 		if produced:
 			break

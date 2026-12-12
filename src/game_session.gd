@@ -264,13 +264,13 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
 	var unit: Unit = state.units[ids[0]]
-	if not farm.is_adjacent(unit.pos):
+	if not farm.occupies(unit.pos):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():
 			if u.id != unit.id:
 				blocked[u.pos] = true
 		var reachable: bool = false
-		for g in farm.adjacent_cells():
+		for g in farm.cells():
 			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked).is_empty():
 				reachable = true
 				break

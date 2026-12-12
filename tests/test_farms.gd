@@ -50,7 +50,7 @@ func test_farm_order_roundtrip() -> void:
 	assert_eq(r.target_building_id, 7)
 
 
-# --- US1: construir una granja junto a un molino o centro urbano ---
+# --- US1: construir una granja (transitable, en cualquier sitio) ---
 
 func _villager(s: GameSession, pos: Vector2i) -> Unit:
 	var u := Unit.create(s.state.new_id(), "villager", pos, s.data)
@@ -83,38 +83,47 @@ func test_sin_madera_rechazado() -> void:
 	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "no_resources")
 
 
-func test_lejos_de_molino_y_centro_no_gasta() -> void:
+func test_se_puede_colocar_lejos_de_molino_y_centro() -> void:
 	var s := _session()
 	_mill(s)
 	var u := _villager(s, Vector2i(20, 20))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(20, 22))
-	assert_true(not r["ok"])
-	assert_eq(r["reason"], "not_near_dropoff")
-	assert_eq(int(s.state.stocks["wood"]), 500, "SC-004: sin gasto")
-	assert_eq(s.state.buildings.size(), 2, "sin obra")
-	# Una casilla de hueco tampoco cuenta como adyacente.
-	assert_eq(s.can_build(u.id, "farm", Vector2i(11, 2))["reason"], "not_near_dropoff")
+	assert_true(r["ok"], "granja en cualquier sitio")
+	assert_eq(int(s.state.stocks["wood"]), 440)
+	var b: Building = s.state.buildings[int(r["building_id"])]
+	assert_true(b.walkable, "transitable")
+	assert_true(s.state.map.is_walkable(Vector2i(21, 23)), "se puede pisar la huella")
 
 
-func test_adyacente_al_centro_urbano() -> void:
+func test_no_se_solapa_con_otra_granja() -> void:
 	var s := _session()
-	var u := _villager(s, Vector2i(10, 10))
-	assert_true(s.can_build(u.id, "farm", Vector2i(5, 2))["ok"], "lado del centro urbano")
+	_farm(s, Vector2i(20, 20))
+	var u := _villager(s, Vector2i(30, 30))
+	assert_eq(s.can_build(u.id, "farm", Vector2i(21, 21))["reason"], "blocked")
 
 
-func test_adyacencia_diagonal_aceptada() -> void:
+func test_aldeano_cultiva_sobre_la_granja() -> void:
 	var s := _session()
 	_mill(s)
-	var u := _villager(s, Vector2i(20, 20))
-	# Molino 8..9 × 2..3; la granja 10..12 × 4..6 solo lo toca por la esquina.
-	assert_true(s.can_build(u.id, "farm", Vector2i(10, 4))["ok"], "diagonal")
+	var f := _farm(s)
+	var u := _villager(s, Vector2i(14, 3))
+	assert_true(s.order_farm([u.id], f.id)["ok"])
+	_turns(s, 1)
+	assert_true(f.occupies(u.pos), "trabaja en sus casillas")
+	assert_eq(u.carry_amount, 2)
 
 
-func test_molino_en_obra_no_cuenta() -> void:
+func test_se_puede_cruzar_la_granja() -> void:
 	var s := _session()
-	_mill(s, Vector2i(8, 2), false)
-	var u := _villager(s, Vector2i(20, 20))
-	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "not_near_dropoff")
+	var f := _farm(s, Vector2i(10, 10))
+	var path := Pathfinder.find_path(s.state.map, Vector2i(11, 9), Vector2i(11, 13))
+	assert_true(not path.is_empty(), "ruta")
+	var on_farm: bool = false
+	for p in path:
+		on_farm = on_farm or f.occupies(p)
+	assert_true(on_farm, "pasa por encima")
+	var r := Building.from_dict(f.to_dict())
+	assert_true(r.walkable, "walkable sobrevive a guardar/restaurar")
 
 
 func test_rechazos_de_huella() -> void:
@@ -165,7 +174,7 @@ func test_cancelar_reembolsa_y_libera() -> void:
 	var u := _villager(s, Vector2i(13, 3))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(10, 2))
 	assert_eq(int(s.state.stocks["wood"]), 440)
-	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "blocked", "huella bloqueada desde la orden")
+	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "blocked", "huella ocupada desde la orden")
 	assert_true(s.cancel_construction(int(r["building_id"])))
 	assert_eq(int(s.state.stocks["wood"]), 500, "SC-005: reembolso íntegro")
 	assert_true(s.can_build(u.id, "farm", Vector2i(10, 2))["ok"], "casillas libres")
@@ -213,6 +222,7 @@ func _farm(s: GameSession, origin: Vector2i = Vector2i(10, 2), complete: bool = 
 	b.id = s.state.new_id()
 	b.kind = "farm"
 	b.size = Vector2i(3, 3)
+	b.walkable = true
 	b.origin = origin
 	b.complete = complete
 	if not complete:
@@ -238,7 +248,7 @@ func test_camina_y_produce() -> void:
 	assert_true(r["ok"], "orden aceptada")
 	assert_eq(r["assigned_id"], u.id)
 	var ev := _turns(s, 1)
-	assert_true(f.is_adjacent(u.pos), "llega al borde")
+	assert_true(f.occupies(u.pos), "llega a la granja")
 	var food: int = 0
 	for e in ev:
 		if e["type"] == "gathered":

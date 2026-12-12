@@ -101,6 +101,18 @@
 
 ---
 
+## Cambio de alcance (petición de Noe en el issue #21)
+
+Sustituye lo descrito arriba sobre colocación y movimiento (spec/plan quedan como referencia histórica; no se tocan en este PR de `implement`):
+
+- La granja **se coloca en cualquier sitio** válido (libre, transitable, dentro del mapa): ya no exige molino ni centro urbano cerca (`place_near` se retira de `farm`; el mecanismo opcional sigue en `GameData`). La razón `not_near_dropoff` ya no se produce para la granja.
+- La granja es **transitable** (`"walkable": true` en `data/buildings.json`, campo `Building.walkable` serializado): no bloquea el movimiento y las unidades pueden pasar por encima. El solape con otros edificios se sigue rechazando con `blocked`.
+- El aldeano cultiva **sobre sus casillas** (`Building.occupies`), no desde el borde.
+
+- [x] T023 Implementar el cambio anterior en `src/sim/building.gd`, `src/sim/game_map.gd`, `src/sim/game_data.gd`, `src/sim/turn_resolver.gd`, `src/game_session.gd`, `src/ui/selection_controller.gd` y `data/buildings.json`, con tests en `tests/test_farms.gd` y `tests/test_game_data.gd`
+
+---
+
 ## Phase 6: Polish y transversales
 
 - [ ] T020 [P] Tests transversales: ampliar `tests/test_serialization.gd` (granja, obra y orden `farm` sobreviven a guardar/restaurar), `tests/test_determinism.gd` (misma semilla y órdenes con granjas → mismo estado, SC-006) y `tests/test_performance.gd` (turno con varias granjas activas < 2 s, SC-008)
