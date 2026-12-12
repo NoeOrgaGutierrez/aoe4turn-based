@@ -47,9 +47,50 @@ var build_buttons: Dictionary = {} # kind -> Button
 var build_box: VBoxContainer
 var message_label: Label
 
+const UI_THEME := preload("res://assets/ui/theme.tres")
+const FULL_COLOR := Color(1.0, 0.45, 0.4)
+const NORMAL_COLOR := Color(1, 0.97, 0.88)
+const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
+
+var art: ArtCatalog = ArtCatalog.load_default()
+var _last_stocks: Dictionary = {}
+var _population_full: bool = false
+
+
+## True si la población actual alcanzó el máximo (aviso visual de la barra, FR-030).
+static func is_population_full(current: int, maximum: int) -> bool:
+	return maximum > 0 and current >= maximum
+
+
+## Recursos cuyo valor cambió entre dos reservas (para destacarlos); vacío si no había reserva previa.
+static func changed_stocks(previous: Dictionary, current: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if previous.is_empty():
+		return out
+	for k in STOCK_KEYS:
+		if int(previous.get(k, 0)) != int(current.get(k, 0)):
+			out.append(k)
+	return out
+
+
+## Pone un icono delante de cada etiqueta de la barra superior (FR-030).
+func _add_bar_icons() -> void:
+	var row: HBoxContainer = $Panel/Row
+	for pair: Array in [[food_label, "food"], [wood_label, "wood"], [gold_label, "gold"],
+			[stone_label, "stone"], [population_label, "population"]]:
+		var label: Label = pair[0]
+		var icon := TextureRect.new()
+		icon.texture = art.get_texture("ui/" + String(pair[1]))
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.custom_minimum_size = Vector2(24, 24)
+		row.add_child(icon)
+		row.move_child(icon, label.get_index())
+
 
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
+	UiAnim.hook_press(end_turn_button)
+	_add_bar_icons()
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	# Caja de altura fija anclada abajo; los botones se apilan desde el borde
@@ -60,11 +101,13 @@ func _ready() -> void:
 	build_box.offset_bottom = -44.0
 	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
+	build_box.theme = UI_THEME
 	add_child(build_box)
 	_build_speed_control()
 	message_label = Label.new()
 	message_label.position = Vector2(16, 40)
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	message_label.theme = UI_THEME
 	add_child(message_label)
 
 
@@ -79,6 +122,7 @@ func _build_speed_control() -> void:
 	row.offset_right = -16.0
 	row.offset_bottom = -64.0
 	row.alignment = BoxContainer.ALIGNMENT_END
+	row.theme = UI_THEME
 	add_child(row)
 	var group := ButtonGroup.new()
 	for speed: String in SPEED_LABELS:
@@ -88,6 +132,7 @@ func _build_speed_control() -> void:
 		btn.button_group = group
 		btn.button_pressed = speed == "normal"
 		btn.pressed.connect(func() -> void: speed_changed.emit(speed))
+		UiAnim.hook_press(btn)
 		row.add_child(btn)
 		speed_buttons[speed] = btn
 
@@ -109,6 +154,9 @@ func _ensure_build_buttons() -> void:
 			continue
 		var btn := Button.new()
 		btn.pressed.connect(func() -> void: build_requested.emit(kind))
+		UiAnim.hook_press(btn)
+		if art.has_entry("ui/" + kind):
+			btn.icon = art.get_texture("ui/" + kind)
 		build_box.add_child(btn)
 		build_buttons[kind] = btn
 
@@ -173,6 +221,7 @@ func refresh() -> void:
 	if session == null or session.state == null:
 		return
 	var s: GameState = session.state
+	var was_visible: bool = build_box.visible
 	turn_label.text = "Turno %d" % s.turn
 	food_label.text = "Comida: %d" % s.stocks["food"]
 	wood_label.text = "Madera: %d" % s.stocks["wood"]
@@ -180,4 +229,20 @@ func refresh() -> void:
 	stone_label.text = "Piedra: %d" % s.stocks["stone"]
 	var pop: Dictionary = session.population()
 	population_label.text = "Población: %d/%d" % [pop["current"], pop["max"]]
+	_update_bar_effects(s, pop)
 	_refresh_info()
+	if build_box.visible and not was_visible:
+		UiAnim.pop_in(build_box)
+
+
+## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).
+func _update_bar_effects(s: GameState, pop: Dictionary) -> void:
+	var labels: Dictionary = {"food": food_label, "wood": wood_label, "gold": gold_label, "stone": stone_label}
+	for k in changed_stocks(_last_stocks, s.stocks):
+		UiAnim.flash(labels[k])
+	_last_stocks = s.stocks.duplicate()
+	var full: bool = is_population_full(int(pop["current"]), int(pop["max"]))
+	population_label.add_theme_color_override("font_color", FULL_COLOR if full else NORMAL_COLOR)
+	if full and not _population_full:
+		UiAnim.flash(population_label)
+	_population_full = full

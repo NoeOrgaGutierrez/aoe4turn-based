@@ -1,5 +1,6 @@
 """Iconos de interfaz (T023): icono de aldeano para el indicador de producción.
-T036 lo amplía con el resto. Sin Blender, `art/gen_us2.gd` genera `icon/villager`."""
+T036: el resto de iconos, retratos y paneles de la interfaz viven en `assets/art/ui/`; sin Blender los
+genera `art/gen_us5.gd`. Sin Blender, `art/gen_us2.gd` genera `icon/villager`."""
 import os
 import sys
 

@@ -1,0 +1,85 @@
+extends "res://tests/base_test.gd"
+## Tests de 006 US5: iconos de interfaz en el catálogo, tema coherente y lógica de HUD y panel (FR-030/031/032).
+
+const ICON_KEYS: Array[String] = [
+	"food", "wood", "gold", "stone", "population", "villager", "house", "lumber_camp", "mill",
+	"farm", "mining_camp", "town_center", "rally", "cancel",
+	"portrait_villager", "portrait_house", "portrait_lumber_camp", "portrait_mill",
+	"portrait_farm", "portrait_mining_camp", "portrait_town_center", "panel_wood", "panel_stone",
+]
+
+
+func test_ui_icons_in_catalog_with_textures() -> void:
+	var c := ArtCatalog.load_default()
+	assert_true(c.errors.is_empty(), "catálogo válido: %s" % str(c.errors))
+	for k in ICON_KEYS:
+		var key := "ui/" + k
+		assert_true(c.has_entry(key), "entrada %s" % key)
+		if c.has_entry(key):
+			var tex: Texture2D = c.get_texture(key)
+			assert_true(tex != null, "textura %s" % key)
+			if tex != null:
+				var fs: Array = c.get_entry(key)["frame_size"]
+				assert_eq(tex.get_width(), int(fs[0]), "ancho %s" % key)
+
+
+func test_every_building_kind_has_icon_and_portrait() -> void:
+	var data := GameData.new()
+	assert_true(data.load_all(), "datos cargados")
+	var c := ArtCatalog.load_default()
+	for kind in data.buildings:
+		assert_true(c.has_entry("ui/" + String(kind)), "icono de %s" % kind)
+		assert_true(c.has_entry("ui/portrait_" + String(kind)), "retrato de %s" % kind)
+
+
+func test_theme_has_wood_panel_and_stone_buttons() -> void:
+	var t: Theme = load("res://assets/ui/theme.tres")
+	assert_true(t != null, "tema cargable")
+	assert_true(t.has_stylebox("panel", "PanelContainer"), "panel")
+	for s in ["normal", "hover", "pressed", "disabled"]:
+		assert_true(t.has_stylebox(s, "Button"), "botón " + s)
+
+
+func test_scenes_use_theme() -> void:
+	for path in ["res://src/ui/hud.tscn", "res://src/ui/building_panel.tscn"]:
+		var node: Node = (load(path) as PackedScene).instantiate()
+		var themed: bool = false
+		var stack: Array[Node] = [node]
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			if n is Control and (n as Control).theme != null:
+				themed = true
+			stack.append_array(n.get_children())
+		assert_true(themed, "%s aplica el tema" % path)
+		node.free()
+
+
+func test_population_full_warning() -> void:
+	assert_true(Hud.is_population_full(5, 5), "al máximo")
+	assert_true(Hud.is_population_full(6, 5), "por encima")
+	assert_true(not Hud.is_population_full(4, 5), "por debajo")
+	assert_true(not Hud.is_population_full(0, 0), "sin máximo no avisa")
+
+
+func test_changed_stocks_detects_only_changes() -> void:
+	var a := {"food": 10, "wood": 5, "gold": 0, "stone": 0}
+	var b := {"food": 10, "wood": 8, "gold": 0, "stone": 1}
+	assert_eq(Hud.changed_stocks(a, b), ["wood", "stone"] as Array[String])
+	assert_eq(Hud.changed_stocks({}, b).size(), 0, "sin reserva previa no destaca")
+	assert_eq(Hud.changed_stocks(b, b).size(), 0, "sin cambios")
+
+
+func test_panel_texts() -> void:
+	assert_eq(BuildingPanel.cost_text({"food": 50}), "50 comida")
+	var b := Building.new()
+	assert_eq(BuildingPanel.status_text(b, 5), "Inactivo")
+	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 2})
+	assert_eq(BuildingPanel.status_text(b, 5), "Produciendo (cola 1/5)")
+	b.complete = false
+	b.effort = 10
+	b.progress = 4
+	assert_eq(BuildingPanel.status_text(b, 0), "En obras 4/10")
+	var r := Building.new()
+	assert_true(BuildingPanel.rally_text(r).contains("clic derecho"))
+	r.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
+	assert_eq(BuildingPanel.rally_text(r), "Punto de reunión: (3, 4)")

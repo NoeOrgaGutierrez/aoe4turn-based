@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/building_panel.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2"]
 
 [node name="BuildingPanel" type="PanelContainer"]
 anchors_preset = 2
@@ -11,4 +12,5 @@ offset_top = -260.0
 offset_right = 280.0
 offset_bottom = -48.0
 grow_vertical = 0
+theme = ExtResource("2")
 script = ExtResource("1")
