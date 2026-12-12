@@ -1,15 +1,18 @@
 """Utilidades comunes del pipeline de arte (se ejecuta dentro de Blender).
 
 El estilo (cámara, casilla, luces, paleta, ajustes de Cycles) vive en `art/style.py` y los helpers
-de modelado en `art/kit.py`. Render en Cycles (CPU) con semilla fija; máscara de equipo en una
-segunda pasada plana. Ver specs/014-arte-estilo-caballero.
+de modelado en `art/kit.py`. Render en Cycles (CPU) con semilla fija a RENDER_OVERSAMPLE×,
+convertido a pixel art con `art/pixelize.py`; máscara de equipo en una segunda pasada plana. Ver specs/014-arte-estilo-caballero.
 """
 import importlib.util
 import json
 import os
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pixelize  # noqa: E402
 import style  # noqa: E402
 from style import (  # noqa: E402,F401  (los modelos las leen de `common`)
     OUTLINE, PALETTE, PX_PER_METER, SEED, SUPERSAMPLE, TILE_H, TILE_W, TILE_SCALE, TILT_DEG, YAW_DEG,
@@ -64,164 +67,163 @@ def _end_mask(bpy, saved):
     bpy.context.scene.render.engine = saved
 
 
-def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True,
-                 anchor=None, team_mask=False):
-    """Renderiza una hoja (filas = direcciones, columnas = fotogramas) y la registra.
+def _read_rgba(bpy, path):
+    """PNG -> array float (alto, ancho, 4) con la fila 0 arriba (Blender numera desde abajo)."""
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    return np.ascontiguousarray(px.reshape(h, w, 4)[::-1])
 
-    Se renderiza a 2x; la reducción a `frame_size` y la máscara de equipo
-    (`<name>_mask.png`, si `team_mask`) se generan aquí. Devuelve la clave del catálogo.
-    """
-    bpy = ctx.bpy
+
+def _render_raw(bpy, temp):
+    """Renderiza la escena actual (a RENDER_OVERSAMPLE×) y devuelve sus píxeles."""
     scene = bpy.context.scene
-    w, h = frame_size
-    anchor = list(anchor) if anchor else [w // 2, h - h // 4]
-    folder = os.path.join(OUT, ctx.category)
-    os.makedirs(folder, exist_ok=True)
-    sheet = os.path.join(folder, name + ".png")
-    scene.render.resolution_x = w * SUPERSAMPLE * frames
-    scene.render.resolution_y = h * SUPERSAMPLE * directions
-    style.frame_camera(scene, w * frames, h * directions, anchor)
-    scene.render.filepath = sheet
-    scene.render.image_settings.file_format = "PNG"
     _ensure_nodes(bpy)
+    scene.render.filepath = temp
     bpy.ops.render.render(write_still=True)
-    _downscale(bpy, sheet, w * frames, h * directions)
-    rel = os.path.relpath(sheet, ROOT).replace(os.sep, "/")
+    arr = _read_rgba(bpy, temp)
+    os.remove(temp)
+    return arr
+
+
+def _write_png(bpy, name, arr, path):
+    """Guarda un array (alto, ancho, 4) con la fila 0 arriba como PNG RGBA."""
+    h, w = arr.shape[:2]
+    out = bpy.data.images.new(name, width=w, height=h, alpha=True)
+    out.pixels.foreach_set(np.ascontiguousarray(arr[::-1], dtype=np.float32).ravel())
+    out.filepath_raw = path
+    out.file_format = "PNG"
+    out.save()
+    bpy.data.images.remove(out)
+
+
+def _pixel_cell(rgba, mask, category):
+    """Pixel art de un fotograma. El terreno no lleva contorno: las casillas contiguas deben
+    encajar sin bordes oscuros entre ellas (FR-007)."""
+    return pixelize.pixelize(rgba, mask, style.PALETTE_COLORS,
+                             outline=False if category == "terrain" else None)
+
+
+def _put(sheet, d, i, w, h, cell):
+    sheet[d * h:(d + 1) * h, i * w:(i + 1) * w] = cell
+
+
+def _mask_rgba(m):
+    """Máscara 0/1 (alto, ancho) -> RGBA blanco cuyo alfa es la máscara (formato del catálogo)."""
+    out = np.ones(m.shape + (4,), dtype=np.float32)
+    out[:, :, 3] = m
+    return out
+
+
+def _sheet_entry(ctx, name, frame_size, frames, directions, fps, loop, anchor, team_mask):
+    rel = os.path.relpath(os.path.join(OUT, ctx.category, name + ".png"), ROOT).replace(os.sep, "/")
     entry = {
-        "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames,
-        "directions": directions, "fps": fps, "loop": loop,
-        "anchor": anchor,
+        "sheet": "res://" + rel, "frame_size": list(frame_size), "frames": frames,
+        "directions": directions, "fps": fps, "loop": loop, "anchor": anchor,
     }
     if team_mask:
         entry["mask"] = "res://" + rel.replace(".png", "_mask.png")
     key = "%s/%s" % (ctx.category, name)
     write_entry(key, entry)
     return key
+
+
+def _setup_frame(bpy, w, h, frames, directions, anchor):
+    """Resolución a RENDER_OVERSAMPLE× y cámara encuadrada para la hoja completa."""
+    scene = bpy.context.scene
+    f = style.RENDER_OVERSAMPLE
+    scene.render.resolution_x, scene.render.resolution_y = w * f * frames, h * f * directions
+    style.frame_camera(scene, w * frames, h * directions, anchor)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+
+
+def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True,
+                 anchor=None, team_mask=False):
+    """Renderiza la escena ya montada como hoja (filas = direcciones, columnas = fotogramas),
+    la convierte a pixel art celda a celda y la registra. Devuelve la clave del catálogo.
+    (La máscara de equipo solo la generan `render_grid` y `render_strip`.)"""
+    bpy = ctx.bpy
+    w, h = frame_size
+    anchor = list(anchor) if anchor else [w // 2, h - h // 4]
+    folder = os.path.join(OUT, ctx.category)
+    os.makedirs(folder, exist_ok=True)
+    _setup_frame(bpy, w, h, frames, directions, anchor)
+    raw = _render_raw(bpy, os.path.join(folder, "_frame.png"))
+    f = style.RENDER_OVERSAMPLE
+    sheet = np.zeros((h * directions, w * frames, 4), dtype=np.float32)
+    for d in range(directions):
+        for i in range(frames):
+            cell = raw[d * h * f:(d + 1) * h * f, i * w * f:(i + 1) * w * f]
+            _put(sheet, d, i, w, h, _pixel_cell(cell, None, ctx.category)[0])
+    _write_png(bpy, name, sheet, os.path.join(folder, name + ".png"))
+    return _sheet_entry(ctx, name, frame_size, frames, directions, fps, loop, anchor, team_mask)
 
 
 def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=None):
     """Hoja de una fila con `frames` fotogramas distintos (etapas): `build_frame(i)` crea la
     malla del fotograma `i` y devuelve la lista de objetos a borrar tras renderizarlo."""
     bpy = ctx.bpy
-    scene = bpy.context.scene
     w, h = frame_size
     anchor = list(anchor) if anchor else [w // 2, h - h // 4]
     folder = os.path.join(OUT, ctx.category)
     os.makedirs(folder, exist_ok=True)
-    sheet = os.path.join(folder, name + ".png")
-    scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
-    style.frame_camera(scene, w, h, anchor)
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
-    out = bpy.data.images.new(name, width=w * frames, height=h, alpha=True)
-    pixels = [0.0] * (w * frames * h * 4)
+    _setup_frame(bpy, w, h, 1, 1, anchor)
+    temp = os.path.join(folder, "_frame.png")
+    sheet = np.zeros((h, w * frames, 4), dtype=np.float32)
     for i in range(frames):
-        temp = os.path.join(folder, "_frame.png")
         objs = build_frame(i)
-        _ensure_nodes(bpy)
-        scene.render.filepath = temp
-        bpy.ops.render.render(write_still=True)
+        raw = _render_raw(bpy, temp)
         for o in objs:
             bpy.data.objects.remove(o, do_unlink=True)
-        img = bpy.data.images.load(temp)
-        img.scale(w, h)
-        row = list(img.pixels)
-        for y in range(h):  # copia fila a fila al hueco i de la hoja
-            a = (y * w * frames + i * w) * 4
-            pixels[a:a + w * 4] = row[y * w * 4:(y + 1) * w * 4]
-        bpy.data.images.remove(img)
-        os.remove(temp)
-    out.pixels = pixels
-    out.filepath_raw = sheet
-    out.file_format = "PNG"
-    out.save()
-    rel = os.path.relpath(sheet, ROOT).replace(os.sep, "/")
-    key = "%s/%s" % (ctx.category, name)
-    write_entry(key, {
-        "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": 1,
-        "fps": fps, "loop": False, "anchor": anchor,
-    })
-    return key
-
-
-def _render_cell(bpy, w, h, temp):
-    """Renderiza la escena actual y devuelve sus píxeles ya reducidos a (w, h)."""
-    scene = bpy.context.scene
-    _ensure_nodes(bpy)
-    scene.render.filepath = temp
-    bpy.ops.render.render(write_still=True)
-    img = bpy.data.images.load(temp)
-    img.scale(w, h)
-    px = list(img.pixels)
-    bpy.data.images.remove(img)
-    os.remove(temp)
-    return px
+        _put(sheet, 0, i, w, h, _pixel_cell(raw, None, ctx.category)[0])
+    _write_png(bpy, name, sheet, os.path.join(folder, name + ".png"))
+    return _sheet_entry(ctx, name, frame_size, frames, 1, fps, False, anchor, False)
 
 
 def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, loop=True,
                 anchor=None, team_mask=False):
     """Hoja de `directions` filas × `frames` columnas: `build_cell(d, i)` crea los objetos de la
-    celda (dirección d, fotograma i) y devuelve la lista a borrar. Con `team_mask`, una segunda
-    pasada renderiza solo los objetos cuyo primer material se llama «team…» en blanco: su alfa
-    es la máscara de color de equipo (`<name>_mask.png`)."""
+    celda (dirección d, fotograma i) y devuelve la lista a borrar. Cada celda se renderiza a
+    RENDER_OVERSAMPLE× y se convierte a pixel art. Con `team_mask`, una segunda pasada renderiza
+    solo los objetos cuyo primer material se llama «team…» en blanco: su alfa, binarizado igual
+    que el sprite y limitado a él, es la máscara de color de equipo (`<name>_mask.png`)."""
     bpy = ctx.bpy
-    scene = bpy.context.scene
     w, h = frame_size
     anchor = list(anchor) if anchor else [w // 2, h - h // 4]
     folder = os.path.join(OUT, ctx.category)
     os.makedirs(folder, exist_ok=True)
-    scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
-    style.frame_camera(scene, w, h, anchor)
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
+    _setup_frame(bpy, w, h, 1, 1, anchor)
     temp = os.path.join(folder, "_frame.png")
-    passes = [("", False)] + ([("_mask", True)] if team_mask else [])
-    for suffix, mask in passes:
-        out = bpy.data.images.new(name + suffix, width=w * frames, height=h * directions, alpha=True)
-        pixels = [0.0] * (w * frames * h * directions * 4)
-        for d in range(directions):
-            for i in range(frames):
-                objs = build_cell(d, i)
-                if mask:
-                    saved_engine = _begin_mask(bpy)
-                    for o in objs:
-                        mat = o.data.materials[0] if o.data.materials else None
-                        if mat is not None and mat.name.startswith("team"):
-                            mat.diffuse_color = (1.0, 1.0, 1.0, 1.0)
-                        else:
-                            o.hide_render = True
-                row = _render_cell(bpy, w, h, temp)
-                if mask:
-                    _end_mask(bpy, saved_engine)
+    sheet = np.zeros((h * directions, w * frames, 4), dtype=np.float32)
+    msheet = np.zeros_like(sheet)
+    for d in range(directions):
+        for i in range(frames):
+            objs = build_cell(d, i)
+            raw = _render_raw(bpy, temp)
+            raw_mask = None
+            if team_mask:
+                saved_engine = _begin_mask(bpy)
                 for o in objs:
-                    bpy.data.objects.remove(o, do_unlink=True)
-                top = (directions - 1 - d) * h  # Blender numera las filas desde abajo
-                for y in range(h):
-                    a = ((top + y) * w * frames + i * w) * 4
-                    pixels[a:a + w * 4] = row[y * w * 4:(y + 1) * w * 4]
-        out.pixels = pixels
-        out.filepath_raw = os.path.join(folder, name + suffix + ".png")
-        out.file_format = "PNG"
-        out.save()
-    rel = os.path.relpath(os.path.join(folder, name + ".png"), ROOT).replace(os.sep, "/")
-    entry = {
-        "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": directions,
-        "fps": fps, "loop": loop, "anchor": anchor,
-    }
+                    mat = o.data.materials[0] if o.data.materials else None
+                    if mat is not None and mat.name.startswith("team"):
+                        mat.diffuse_color = (1.0, 1.0, 1.0, 1.0)
+                    else:
+                        o.hide_render = True
+                raw_mask = _render_raw(bpy, temp)[:, :, 3]
+                _end_mask(bpy, saved_engine)
+            for o in objs:
+                bpy.data.objects.remove(o, do_unlink=True)
+            cell, cell_mask = _pixel_cell(raw, raw_mask, ctx.category)
+            _put(sheet, d, i, w, h, cell)
+            if cell_mask is not None:
+                _put(msheet, d, i, w, h, _mask_rgba(cell_mask))
+    _write_png(bpy, name, sheet, os.path.join(folder, name + ".png"))
     if team_mask:
-        entry["mask"] = "res://" + rel.replace(".png", "_mask.png")
-    key = "%s/%s" % (ctx.category, name)
-    write_entry(key, entry)
-    return key
-
-
-def _downscale(bpy, path, width, height):
-    img = bpy.data.images.load(path)
-    img.scale(width, height)
-    img.filepath_raw = path
-    img.file_format = "PNG"
-    img.save()
-    bpy.data.images.remove(img)
+        _write_png(bpy, name + "_mask", msheet, os.path.join(folder, name + "_mask.png"))
+    return _sheet_entry(ctx, name, frame_size, frames, directions, fps, loop, anchor, team_mask)
 
 
 def write_entry(key, entry):

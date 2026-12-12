@@ -1,7 +1,8 @@
 extends "res://tests/base_test.gd"
 ## Calidad automática de los fotogramas del catálogo (014, FR-010, R5).
 ## Por celda: no vacía; salvo `terrain/`, sin píxeles opacos en el borde (recorte); el `anchor`
-## cae dentro del fotograma. Los iconos y paneles de `ui/` pueden ocupar toda su celda
+## cae dentro del fotograma. En `unit/` (pixel art, SC-009, R6): alfa solo 0 o 255 y como máximo
+## MAX_COLORS colores distintos por personaje (todas sus animaciones juntas). Los iconos y paneles de `ui/` pueden ocupar toda su celda
 ## (decisión D2 pendiente de Noe): se les exime del chequeo de borde, no del de celda vacía.
 
 const OPAQUE := 0.5
@@ -10,6 +11,10 @@ const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 ## Arte de la 006 aún no sustituido: recorta en el borde. Cada historia de 014 borra su línea al
 ## regenerar su arte (US1: unit/, US2: building/), de modo que el chequeo se activa por fases.
 const LEGACY_PREFIXES: Array[String] = ["unit/villager_", "building/"]
+## Tope de colores por personaje; debe coincidir con `MAX_COLORS` de art/style.py.
+const MAX_COLORS := 32
+## Categorías a las que se exige pixel art estricto (alfa binario y pocos colores).
+const PIXEL_ART_CATEGORIES: Array[String] = ["unit"]
 
 
 func _category(key: String) -> String:
@@ -23,6 +28,36 @@ func _edge_checked(key: String) -> bool:
 		if key.begins_with(p):
 			return false
 	return true
+
+
+func _pixel_art_checked(key: String) -> bool:
+	if not (_category(key) in PIXEL_ART_CATEGORIES):
+		return false
+	for p in LEGACY_PREFIXES:
+		if key.begins_with(p):
+			return false
+	return true
+
+
+## Personaje de una clave `unit/<personaje>_<animación>`.
+func _character(key: String) -> String:
+	return "%s/%s" % [_category(key), key.get_slice("/", 1).get_slice("_", 0)]
+
+
+## Recorre los píxeles de `img`: devuelve {bad_alpha: int, colors: Dictionary} (colores de los
+## píxeles opacos; la clave es el color como entero RGB de 24 bits).
+func _pixel_art_stats(img: Image) -> Dictionary:
+	var bad_alpha := 0
+	var colors := {}
+	for y in img.get_height():
+		for x in img.get_width():
+			var c: Color = img.get_pixel(x, y)
+			var a8: int = roundi(c.a * 255.0)
+			if a8 != 0 and a8 != 255:
+				bad_alpha += 1
+			if a8 > 0:
+				colors[(c.r8 << 16) | (c.g8 << 8) | c.b8] = true
+	return {"bad_alpha": bad_alpha, "colors": colors}
 
 
 ## Devuelve {empty: bool, edge: bool} para la celda (cx, cy) de la hoja.
@@ -84,3 +119,41 @@ func test_cell_inspection_detects_empty_and_clipped() -> void:
 	img.set_pixel(0, 3, Color(1, 1, 1, 1))
 	r = _inspect_cell(img, fs, 0, 0)
 	assert_true(bool(r["edge"]), "píxel opaco en el borde = recorte")
+
+
+## Pixel art estricto en `unit/`: alfa solo 0 o 255 y ≤ MAX_COLORS colores por personaje (SC-009).
+func test_units_are_strict_pixel_art() -> void:
+	var c := ArtCatalog.load_default()
+	var per_character := {}
+	for key: String in c.entries:
+		if not _pixel_art_checked(key):
+			continue
+		var tex: Texture2D = c.get_texture(key)
+		if tex == null:
+			continue
+		var stats := _pixel_art_stats(tex.get_image())
+		assert_eq(int(stats["bad_alpha"]), 0, "%s: píxeles con alfa distinto de 0 y 255" % key)
+		var who := _character(key)
+		if not per_character.has(who):
+			per_character[who] = {}
+		per_character[who].merge(stats["colors"])
+	for who: String in per_character:
+		var n: int = per_character[who].size()
+		assert_true(n <= MAX_COLORS, "%s: %d colores distintos (máximo %d)" % [who, n, MAX_COLORS])
+
+
+## El detector de pixel art distingue alfa intermedio y cuenta colores.
+func test_pixel_art_detector() -> void:
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.set_pixel(0, 0, Color8(10, 20, 30, 255))
+	img.set_pixel(1, 0, Color8(10, 20, 30, 255))
+	img.set_pixel(2, 0, Color8(200, 20, 30, 255))
+	var s := _pixel_art_stats(img)
+	assert_eq(int(s["bad_alpha"]), 0, "alfa 0/255 = correcto")
+	assert_eq((s["colors"] as Dictionary).size(), 2, "dos colores distintos")
+	img.set_pixel(3, 3, Color8(10, 20, 30, 128))
+	s = _pixel_art_stats(img)
+	assert_eq(int(s["bad_alpha"]), 1, "alfa intermedio detectado")
+	assert_eq(_character("unit/villager_walk_wood"), "unit/villager", "personaje de la clave")
+	assert_true(not _pixel_art_checked("unit/villager_idle"), "aldeano 006 aún exento")
+	assert_true(not _pixel_art_checked("terrain/water"), "solo unit/")

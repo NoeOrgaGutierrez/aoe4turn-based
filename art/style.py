@@ -13,18 +13,34 @@ TILT_DEG = 60.0
 YAW_DEG = 45.0
 CAM_DISTANCE = 20.0
 
-# Casilla lógica en px. TILE_SCALE es el parámetro único de resolución (FR-014, R2 de research.md):
-# 1 = 64×32 (como hoy); 2 = se renderiza al doble (128×64) y se muestra a escala 0,5.
-# La decisión de resolución la toma Noe al revisar la hoja de muestra del aldeano (T014).
+# Casilla lógica en px. TILE_SCALE es el parámetro único de resolución (FR-014, R4 de research.md).
+# TILE_SCALE = 1  # decidido por Noe: 64×32
 TILE_SCALE = 1
 TILE_W, TILE_H = 64 * TILE_SCALE, 32 * TILE_SCALE
-SUPERSAMPLE = 2                      # se renderiza a 2x y se reduce al tamaño final
+SUPERSAMPLE = 2                      # heredado (arte 006); el pixel art usa RENDER_OVERSAMPLE
 PX_PER_METER = TILE_W / math.sqrt(2.0)   # una casilla = 1 m de lado
 
+# Pixel art (014, R2): se renderiza a RENDER_OVERSAMPLE× y `art/pixelize.py` reduce, binariza el
+# alfa, cuantiza a PALETTE_COLORS (sin tramado) y dibuja un contorno de 1 px.
+RENDER_OVERSAMPLE = 4
+MAX_COLORS = 32                      # tope de colores distintos por personaje (SC-009)
+# Paleta fija y común (24 colores RGB 0-255) extraída de art/reference/pixel-art-prueba.png
+# con k-means (semilla 4242). Es fija para evitar parpadeo de color entre fotogramas.
+PALETTE_COLORS = (
+    (38, 26, 24), (39, 32, 28), (43, 35, 30), (56, 45, 38), (60, 48, 39), (67, 55, 46),
+    (68, 60, 44), (75, 58, 47), (78, 62, 52), (83, 68, 56), (97, 75, 54), (104, 138, 78),
+    (120, 91, 60), (131, 104, 72), (140, 100, 63), (147, 121, 88), (155, 151, 115),
+    (179, 168, 128), (184, 200, 172), (185, 143, 101), (201, 182, 136), (225, 205, 154),
+    (238, 173, 115), (245, 242, 225),
+)
+OUTLINE_COLOR = (38, 26, 24)         # contorno de 1 px (el color más oscuro de la paleta)
+
 # Cycles en CPU con los ajustes de art/reference/knight.py (R1). Semilla fija.
+# Sin denoise: a 64×32 el ruido desaparece al promediar desde 4× (R3) y la reproducibilidad
+# se comprueba con tolerancia (R7).
 SAMPLES = 32
 MAX_BOUNCES = 6
-DENOISE = True                       # se desactivará si check_repro.sh no da PNG idénticos (R1)
+DENOISE = False
 OUTLINE = (0.05, 0.04, 0.03)         # contorno oscuro usado por la pasada de máscara
 
 # Luces: sol (principal, con sombra), relleno frío suave y contorno (rim) sin sombra.
