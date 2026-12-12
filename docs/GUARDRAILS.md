@@ -9,7 +9,7 @@ automáticos. Si algo no cumple, el PR sale en rojo y explica qué falta.
 |---|---|
 | El título empieza por un tipo: `spec:`, `plan:`, `tasks:`, `implement:`, `fix:`, `docs:`, `ci:`, `chore:` | `El título debe empezar por spec:, plan:...` |
 | Solo `implement:` y `fix:` pueden cambiar código del juego (`src/`, `tests/`, `data/`, escenas) | `Un PR 'plan:' no puede cambiar código del juego` |
-| Los PR de fase enlazan su issue con `Refs #N` o `Closes #N` | `La descripción debe enlazar el issue` |
+| Los PR de fase enlazan su issue con `Closes #N` (así salen en "Development" del issue) | `La descripción debe enlazar el issue` |
 | El tipo del PR coincide con la fase del issue (`sdd:*`) | `El issue #18 no está en la fase sdd:implement` |
 | La fase anterior ya está fusionada en `develop` (spec → plan → tasks → implement) | `Falta specs/002-.../plan.md en develop` |
 | Cada PR de fase solo toca los archivos de su fase | `Un PR 'spec:' solo debe cambiar los archivos de su fase` |
