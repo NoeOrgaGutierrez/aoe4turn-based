@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Arte con el estilo del caballero (Blender)
+# Specification Quality Checklist: Arte pixel art a partir de modelos 3D libres
 
 **Purpose**: Validar completitud y calidad de la spec antes de planificar
 **Created**: 2026-12-12
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (1 abierto: resolución de casilla, FR-014)
+- [x] No [NEEDS CLARIFICATION] markers remain (la resolución se decide con la muestra, FR-014)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Blender es requisito explícito del issue, por eso se nombra; el motor (Cycles/EEVEE) se deja a `plan.md`.
-- Pendiente para `/speckit-clarify`: resolución de casilla (FR-014).
+- Blender y el origen de los modelos son decisiones de Noe, por eso se nombran.
+- La resolución de casilla se decide en la historia 1 con la hoja de muestra (FR-014).
