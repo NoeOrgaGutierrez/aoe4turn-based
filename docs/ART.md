@@ -1,10 +1,12 @@
 # Arte del juego
 
-Todo el arte es propio y se genera por código con **Blender** (versión fijada en
-`art/BLENDER_VERSION`), sin recursos de Age of Empires ni de otros juegos comerciales
-(constitución, principio I). Los PNG resultantes viven en `assets/art/` y se versionan; el
-catálogo `assets/art/catalog.json` los describe. Algunas hojas (iconos y paneles de la
-interfaz) se generan sin Blender con `art/gen_us*.gd`.
+Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
+principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
+
+> **Estado actual:** el arte que usa el juego es 2D y lo generan los scripts de Godot
+> `art/gen_us*.gd`. Los scripts de Blender (`art/models/`) se ejecutan y son reproducibles, pero su
+> resultado todavía no es válido (piezas recortadas o ausentes). **No ejecutes `art/build_art.sh`
+> para subir sus cambios**: sustituiría el arte bueno. Se rehace en la feature 014 (#85).
 
 ## Regenerar
 
@@ -15,17 +17,11 @@ art/check_repro.sh          # genera dos veces y compara los hashes de todos los
 ```
 
 Sin red. Si la versión de Blender no coincide con `art/BLENDER_VERSION`, el script falla.
-En GitHub: Actions → **Arte · regenerar** (`workflow_dispatch`) instala Blender, ejecuta
-`art/check_repro.sh` y abre un PR `chore:` con los cambios de `assets/art/`.
-
-> Pendiente: el borrador del workflow está en `art/art-regenerate.yml.pendiente` y hay que
-> moverlo a `.github/workflows/art-regenerate.yml` (el bot no puede crear workflows).
-
 ## Reproducibilidad
 
 El render usa semilla, cámara y luz fijas (`art/common.py`). `art/check_repro.sh` ejecuta
 `art/build_art.sh` dos veces y compara el `sha256` de cada PNG; si algo difiere, falla y
-muestra la diferencia. El workflow lo ejecuta antes de abrir el PR.
+muestra la diferencia.
 
 ## Añadir un modelo
 
