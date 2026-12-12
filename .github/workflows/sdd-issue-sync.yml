@@ -99,7 +99,10 @@ jobs:
                 echo
                 gh pr diff "$PR" --repo "$REPO" --name-only | sed 's/^/- `/; s/$/`/'
                 echo
-                echo "**Probarlo en tu máquina:**"
+                OWNER=${REPO%/*}
+                echo "🎮 **Probarlo en el navegador:** https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/ _(disponible unos minutos después de cada push)_"
+                echo
+                echo "**O en tu máquina:**"
                 echo
                 echo '```bash'
                 echo "cd ~/projects/aoe4turn-based && git fetch && git checkout $(gh pr view "$PR" --repo "$REPO" --json headRefName -q .headRefName) && godot --headless --import && godot"
