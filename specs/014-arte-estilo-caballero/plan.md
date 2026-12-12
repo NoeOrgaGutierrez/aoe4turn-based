@@ -12,7 +12,7 @@ a pixel art** (reducción por promedio, alfa de todo o nada, paleta común sin t
 → hojas PNG + `catalog.json`. Se reutiliza el pipeline de la 006 (`art/build_art.sh`, `art/common.py`,
 catálogo y claves) y la fase Foundational ya fusionada (`style.py`, `kit.py`, tests de fotogramas y claves).
 Cambia **solo la capa de arte**; reglas, UI y claves de catálogo no cambian. Cinco PR (uno por historia):
-el aldeano va primero con hoja de muestra a 64×32 y 128×64 y bloquea el resto hasta que Noe lo apruebe.
+la casilla es de **64×32** (decidido por Noe); el aldeano va primero con hoja de muestra y bloquea el resto hasta que Noe lo apruebe.
 
 ## Technical Context
 
@@ -68,7 +68,7 @@ art/
 ├── pixelize.py     # NUEVO: render → pixel art (numpy): promedio, alfa binario, cuantización, contorno
 ├── character.py    # NUEVO: monta ropa + cabeza + pelo + animaciones de Quaternius y sujeta herramientas/cargas
 ├── common.py       # render y catálogo; llama a pixelize antes de guardar
-├── showcase.py     # NUEVO: hoja de muestra del aldeano sobre el mapa, a 64×32 y 128×64 (FR-004)
+├── showcase.py     # NUEVO: hoja de muestra del aldeano sobre el mapa, a 64×32 (FR-004)
 ├── models/         # villager (character.py), building, farm, terrain, resources, effects, icons, ui_world
 ├── source/quaternius/   # existente (modelos y animaciones CC0)
 ├── build_art.sh, check_repro.sh, BLENDER_VERSION
@@ -84,7 +84,7 @@ tests/test_art_frames.gd   # ampliado
 
 1. **Conversión a pixel art** (`pixelize.py`): render a 4× del tamaño final → reducción por promedio → alfa a todo o nada → paleta común de 20–28 colores sin tramado → contorno oscuro de 1 px. Es la receta de `art/reference/pixel-art-prueba.png`.
 2. **Personaje**: ropa `Legacy` de campesino + cabeza del cuerpo base (vértices filtrados) + pelo, con las animaciones UAL1/UAL2 sin retargeting. Herramientas y cargas se modelan con `kit.py` y se sujetan al hueso de la mano. Picar y construir se adaptan (`TreeChopping_Loop` con pico; `Fixing_Kneeling` con martillo).
-3. **Resolución (FR-014)**: parámetro único `TILE_SCALE` en `style.py`; la hoja de muestra se entrega a **ambas** y **decide Noe**. Se propone 128×64 para el aldeano por legibilidad.
+3. **Resolución (FR-014)**: **64×32 para todo el arte**, decidido por Noe en el issue #85. `TILE_SCALE = 1` en `style.py` (se mantiene como parámetro único). El aldeano mide ~40 px de alto: se compensa con paleta y contorno de 1 px, sin subir la resolución.
 4. **Color de equipo**: segunda pasada con materiales de ropa en blanco como máscara; tras la conversión la máscara se binariza.
 5. **Edificios y recursos**: modelados con `kit.py` (low-poly con la misma cámara/paleta); si hay packs CC0 de Quaternius adecuados (Medieval Village, Nature) se evalúan en la historia 2/3 y se registran en `CREDITS.md`; si no, queda propio.
 6. **Reproducibilidad**: semilla fija; no se exige igualdad exacta (FR-016); el arte bueno vive en el repositorio.

@@ -7,6 +7,6 @@ No cambia el estado de la partida. Entidades de arte:
 - **Conversión** (`art/pixelize.py`): función pura `pixelize(rgba, mask, palette) -> (rgba, mask)` sobre arrays numpy.
 - **Entrada de catálogo** (`assets/art/catalog.json`, formato sin cambios): `sheet`, `frame_size`, `frames`, `directions` (1|8), `fps`, `loop`, `anchor`, `mask?`. Clave `categoria/nombre`, conservada.
 - **Hoja**: PNG, filas = direcciones (orden `SpriteAnimator.DIRECTIONS`), columnas = fotogramas; `<nombre>_mask.png` opcional.
-- **Hoja de muestra**: PNG(s) en `specs/014-arte-estilo-caballero/showcase/` (aldeano sobre el mapa, real y ampliado, a 64×32 y 128×64); no se carga en el juego.
+- **Hoja de muestra**: PNG(s) en `specs/014-arte-estilo-caballero/showcase/` (aldeano sobre el mapa, real y ampliado, a 64×32); no se carga en el juego.
 
 Reglas: ningún fotograma vacío; salvo terreno y huella de edificios, ningún píxel opaco en el borde de su celda; alfa solo 0 o 255 y ≤ 32 colores por personaje; `anchor` dentro del fotograma; las claves existentes no desaparecen (SC-004); todo recurso externo consta en `CREDITS.md`.

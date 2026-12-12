@@ -18,8 +18,8 @@
 - **Alternatives**: Eevee (necesita GPU/GL; más lento sin ella); Workbench (colores apagados).
 
 ## R4. Resolución de casilla (FR-014)
-- **Decision**: `TILE_SCALE` único; la hoja de muestra se genera a 64×32 y 128×64. Propuesta: 128×64 (el aldeano a 64×32 mide ~40 px y pierde detalle). **Decide Noe** y se aplica a todo.
-- **Rationale**: el peso actual de `assets/` es ~1 MB; incluso al doble queda muy por debajo de 60 MB (SC-008).
+- **Decision**: casilla de **64×32** para todo el arte (decide Noe, issue #85). `TILE_SCALE = 1` como parámetro único. La hoja de muestra se genera solo a 64×32 (real y ampliada para revisar).
+- **Rationale**: a 64×32 el peso se mantiene muy por debajo de 60 MB (SC-008).
 
 ## R5. Máscara de equipo
 - **Decision**: segunda pasada de la 006: materiales de ropa marcados en blanco, alfa = máscara; se binariza igual que el sprite para que coincida píxel a píxel.
