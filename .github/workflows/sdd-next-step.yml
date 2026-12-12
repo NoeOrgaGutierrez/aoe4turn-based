@@ -150,6 +150,9 @@ jobs:
             echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
             echo "phase=$NEXT" >> "$GITHUB_OUTPUT"
             echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+            if gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'area:arte'; then
+              echo "art=true" >> "$GITHUB_OUTPUT"
+            fi
             { echo "task<<EOF"; echo "$TASK"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           fi
 
@@ -163,6 +166,11 @@ jobs:
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           rm godot.zip
+
+      # Solo en issues con la etiqueta area:arte: Claude necesita Blender para generar y ver el arte.
+      - name: Instalar Blender
+        if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
+        run: bash scripts/install-blender-ci.sh
 
       - name: Claude ejecuta el siguiente paso
         if: steps.next.outputs.run == 'true'
@@ -192,4 +200,4 @@ jobs:
                en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
             No fusiones nada y no avances a otra fase.
           claude_args: |
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*)"
