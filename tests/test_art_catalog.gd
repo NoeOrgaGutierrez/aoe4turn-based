@@ -72,3 +72,67 @@ func test_catalog_integrity() -> void:
 		assert_true(int(a[0]) <= int(fs[0]) and int(a[1]) <= int(fs[1]), "%s: anclaje dentro" % key)
 		if e.has("mask"):
 			assert_true(c.get_texture(key, true) != null, "%s: falta la máscara" % key)
+
+
+# ---- US2: edificios (FR-013/014/018, SC-004) ----
+
+## Cada edificio de `data/buildings.json` tiene hoja de etapas (obra + terminado) cuya anchura
+## cubre exactamente su huella y con el anclaje en el centro de esa huella.
+func test_every_building_has_art_matching_its_footprint() -> void:
+	var d := GameData.new()
+	assert_true(d.load_all(), "load_all: %s" % str(d.errors))
+	var c := ArtCatalog.load_default()
+	var v := VisualState.load_default()
+	for kind: String in d.buildings:
+		var key := "building/" + kind
+		assert_true(c.has_entry(key), "%s: falta la clave de arte" % kind)
+		if not c.has_entry(key):
+			continue
+		var e: Dictionary = c.get_entry(key)
+		var size: Vector2i = d.building_size(kind)
+		var fs: Array = e["frame_size"]
+		assert_eq(int(fs[0]), (size.x + size.y) * 32, "%s: ancho = huella %dx%d" % [kind, size.x, size.y])
+		assert_eq(int(e["anchor"][0]) * 2, int(fs[0]), "%s: anclaje centrado en la huella" % kind)
+		# Bajo el anclaje solo cabe la mitad inferior del rombo del suelo: nada invade otras casillas.
+		assert_eq(int(fs[1]) - int(e["anchor"][1]), (size.x + size.y) * 8, "%s: nada bajo la huella" % kind)
+		var stages: int = (v.rules["build_stages"].get(kind, v.rules["build_stages"]["default"]) as Array).size() + 2
+		assert_eq(int(e["frames"]), stages, "%s: etapas de obra + terminado" % kind)
+		assert_true(e.has("mask"), "%s: máscara de equipo" % kind)
+		if kind != "farm":
+			var anim := key + "_anim"
+			assert_true(c.has_entry(anim), "%s: animación discreta" % kind)
+			if c.has_entry(anim):
+				var a: Dictionary = c.get_entry(anim)
+				assert_true(bool(a["loop"]) and int(a["frames"]) > 1, "%s: anim en bucle" % kind)
+				assert_eq(a["frame_size"], e["frame_size"], "%s: misma huella en la animación" % kind)
+				assert_eq(a["anchor"], e["anchor"], "%s: mismo anclaje en la animación" % kind)
+
+
+func test_farm_has_a_sprite_per_crop_state() -> void:
+	var c := ArtCatalog.load_default()
+	var v := VisualState.load_default()
+	for state: String in VisualState.FARM_STAGES + ["depleted"]:
+		assert_true(c.has_entry("building/farm_" + state), "granja: falta %s" % state)
+	assert_true(c.has_entry("icon/villager"), "icono de aldeano del indicador de producción")
+	assert_eq(v.farm_stage(0.0), "planted")
+	assert_eq(v.farm_stage(0.5), "growing")
+
+
+func test_team_texture_tints_only_masked_pixels() -> void:
+	var c := ArtCatalog.load_default()
+	var key := "building/house"
+	var plain: Image = c.get_texture(key).get_image()
+	var tinted: Image = c.team_texture(key, Color(0.2, 0.35, 0.8)).get_image()
+	var mask: Image = c.get_texture(key, true).get_image()
+	assert_eq(plain.get_size(), tinted.get_size())
+	var changed := 0
+	var leaked := 0
+	for y in plain.get_height():
+		for x in plain.get_width():
+			var same: bool = plain.get_pixel(x, y).is_equal_approx(tinted.get_pixel(x, y))
+			if mask.get_pixel(x, y).a > 0.0 and plain.get_pixel(x, y).a > 0.0:
+				changed += 0 if same else 1
+			elif not same:
+				leaked += 1
+	assert_true(changed > 0, "el color de equipo se aplica sobre la máscara")
+	assert_eq(leaked, 0, "fuera de la máscara no cambia nada")
