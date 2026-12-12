@@ -136,3 +136,31 @@ func test_team_texture_tints_only_masked_pixels() -> void:
 				leaked += 1
 	assert_true(changed > 0, "el color de equipo se aplica sobre la máscara")
 	assert_eq(leaked, 0, "fuera de la máscara no cambia nada")
+
+
+# ---- 014: regresión de claves (SC-004, contrato del pipeline) ----
+
+## Claves de arte que el juego usa hoy: el arte nuevo las conserva todas (se pueden añadir, no quitar).
+const REQUIRED_KEYS: Array[String] = [
+	"building/farm", "building/farm_depleted", "building/farm_growing", "building/farm_planted",
+	"building/farm_ready", "building/house", "building/house_anim", "building/lumber_camp",
+	"building/lumber_camp_anim", "building/mill", "building/mill_anim", "building/mining_camp",
+	"building/mining_camp_anim", "building/town_center", "building/town_center_anim",
+	"icon/villager", "resource/berry_bush", "resource/gold_mine", "resource/stone_mine",
+	"resource/tree_0", "resource/tree_1", "resource/tree_2",
+	"terrain/dirt", "terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/water",
+	"ui/cancel", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
+	"ui/mining_camp", "ui/panel_stone", "ui/panel_wood", "ui/population", "ui/portrait_farm",
+	"ui/portrait_house", "ui/portrait_lumber_camp", "ui/portrait_mill", "ui/portrait_mining_camp",
+	"ui/portrait_town_center", "ui/portrait_villager", "ui/rally", "ui/stone", "ui/town_center",
+	"ui/villager", "ui/wood",
+	"unit/villager_berries", "unit/villager_build", "unit/villager_chop", "unit/villager_farm",
+	"unit/villager_idle", "unit/villager_mine", "unit/villager_walk", "unit/villager_walk_food",
+	"unit/villager_walk_gold", "unit/villager_walk_stone", "unit/villager_walk_wood",
+]
+
+
+func test_required_catalog_keys_still_exist() -> void:
+	var c := ArtCatalog.load_default()
+	for key in REQUIRED_KEYS:
+		assert_true(c.has_entry(key), "falta la clave de arte %s (SC-004)" % key)

@@ -1,32 +1,23 @@
 """Utilidades comunes del pipeline de arte (se ejecuta dentro de Blender).
 
-Cámara ortográfica (inclinación 60°, giro 45°), escala común, luz y paleta.
-Render determinista: semilla y versión de Blender fijadas. Ver specs/006-apartado-grafico.
+El estilo (cámara, casilla, luces, paleta, ajustes de Cycles) vive en `art/style.py` y los helpers
+de modelado en `art/kit.py`. Render en Cycles (CPU) con semilla fija; máscara de equipo en una
+segunda pasada plana. Ver specs/014-arte-estilo-caballero.
 """
 import importlib.util
 import json
-import math
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import style  # noqa: E402
+from style import (  # noqa: E402,F401  (los modelos las leen de `common`)
+    OUTLINE, PALETTE, PX_PER_METER, SEED, SUPERSAMPLE, TILE_H, TILE_W, TILE_SCALE, TILT_DEG, YAW_DEG,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "art")
 CATALOG = os.path.join(OUT, "catalog.json")
-
-SEED = 4242
-TILT_DEG = 60.0
-YAW_DEG = 45.0
-TILE_W, TILE_H = 64, 32          # casilla final en px
-SUPERSAMPLE = 2                  # se renderiza a 2x y se reduce a TILE_W x TILE_H
-PX_PER_METER = TILE_W / math.sqrt(2.0)  # una casilla = 1 m de lado
-OUTLINE = (0.05, 0.04, 0.03)
-
-PALETTE = {
-    "grass": (0.36, 0.55, 0.24), "grass_dark": (0.28, 0.45, 0.20),
-    "dirt": (0.45, 0.33, 0.20), "water": (0.18, 0.40, 0.62),
-    "wood": (0.40, 0.27, 0.14), "stone": (0.55, 0.55, 0.58),
-    "gold": (0.85, 0.70, 0.20), "leaf": (0.20, 0.42, 0.18),
-}
 
 
 class Ctx:
@@ -39,32 +30,38 @@ class Ctx:
 
 
 def setup_scene(bpy):
-    """Escena limpia con cámara ortográfica, luz principal y contorno."""
+    """Escena limpia con cámara ortográfica, luces del estilo común y Cycles en CPU."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.render.film_transparent = True
-    scene.render.resolution_percentage = 100
-    scene.display.shading.show_object_outline = True
-    scene.display.shading.object_outline_color = OUTLINE
-    cam_data = bpy.data.cameras.new("cam")
-    cam_data.type = "ORTHO"
-    # ancho visible = un fotograma de TILE_W px a PX_PER_METER px/m
-    cam_data.ortho_scale = TILE_W / PX_PER_METER
-    cam = bpy.data.objects.new("cam", cam_data)
-    scene.collection.objects.link(cam)
-    cam.rotation_euler = (math.radians(TILT_DEG), 0.0, math.radians(YAW_DEG))
-    d = 20.0
-    cam.location = (
-        d * math.sin(math.radians(TILT_DEG)) * math.sin(math.radians(YAW_DEG)),
-        -d * math.sin(math.radians(TILT_DEG)) * math.cos(math.radians(YAW_DEG)),
-        d * math.cos(math.radians(TILT_DEG)),
-    )
-    scene.camera = cam
-    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    scene.collection.objects.link(sun)
-    sun.rotation_euler = (math.radians(50), 0, math.radians(-30))
+    style.setup_render(bpy, scene)
+    style.setup_world(bpy, scene)
+    style.setup_camera(bpy, scene)
+    style.setup_lights(bpy, scene)
     return scene
+
+
+def _ensure_nodes(bpy):
+    """Los modelos antiguos solo fijan `diffuse_color` (Workbench): Cycles necesita nodos."""
+    for m in bpy.data.materials:
+        if not m.use_nodes:
+            m.use_nodes = True
+            bsdf = m.node_tree.nodes.get("Principled BSDF")
+            if bsdf is not None:
+                bsdf.inputs["Base Color"].default_value = tuple(m.diffuse_color)
+
+
+def _begin_mask(bpy):
+    """Pasada de máscara: Workbench plano y sin contorno (el alfa blanco de `team*` es la máscara)."""
+    scene = bpy.context.scene
+    saved = scene.render.engine
+    scene.render.engine = "BLENDER_WORKBENCH"
+    sh = scene.display.shading
+    sh.light, sh.color_type, sh.show_object_outline = "FLAT", "MATERIAL", False
+    return saved
+
+
+def _end_mask(bpy, saved):
+    bpy.context.scene.render.engine = saved
 
 
 def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True,
@@ -84,6 +81,7 @@ def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True
     scene.render.resolution_y = h * SUPERSAMPLE * directions
     scene.render.filepath = sheet
     scene.render.image_settings.file_format = "PNG"
+    _ensure_nodes(bpy)
     bpy.ops.render.render(write_still=True)
     _downscale(bpy, sheet, w * frames, h * directions)
     rel = os.path.relpath(sheet, ROOT).replace(os.sep, "/")
@@ -116,6 +114,7 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
     for i in range(frames):
         temp = os.path.join(folder, "_frame.png")
         objs = build_frame(i)
+        _ensure_nodes(bpy)
         scene.render.filepath = temp
         bpy.ops.render.render(write_still=True)
         for o in objs:
@@ -144,6 +143,7 @@ def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=Non
 def _render_cell(bpy, w, h, temp):
     """Renderiza la escena actual y devuelve sus píxeles ya reducidos a (w, h)."""
     scene = bpy.context.scene
+    _ensure_nodes(bpy)
     scene.render.filepath = temp
     bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(temp)
@@ -177,6 +177,7 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
             for i in range(frames):
                 objs = build_cell(d, i)
                 if mask:
+                    saved_engine = _begin_mask(bpy)
                     for o in objs:
                         mat = o.data.materials[0] if o.data.materials else None
                         if mat is not None and mat.name.startswith("team"):
@@ -184,6 +185,8 @@ def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, 
                         else:
                             o.hide_render = True
                 row = _render_cell(bpy, w, h, temp)
+                if mask:
+                    _end_mask(bpy, saved_engine)
                 for o in objs:
                     bpy.data.objects.remove(o, do_unlink=True)
                 top = (directions - 1 - d) * h  # Blender numera las filas desde abajo
