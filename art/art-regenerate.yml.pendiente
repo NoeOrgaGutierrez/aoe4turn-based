@@ -1,0 +1,52 @@
+name: Arte · regenerar
+
+# Regeneración manual del arte (FR-005): instala la versión fijada de Blender, comprueba que la
+# generación es reproducible y abre un PR `chore:` con los cambios de assets/art/.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: art-regenerate
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Instalar Blender (versión de art/BLENDER_VERSION)
+        run: |
+          V="$(tr -d '[:space:]' < art/BLENDER_VERSION)"
+          cd "$RUNNER_TEMP"
+          curl -sL "https://download.blender.org/release/Blender${V%.*}/blender-${V}-linux-x64.tar.xz" -o blender.tar.xz
+          tar -xf blender.tar.xz
+          echo "$RUNNER_TEMP/blender-${V}-linux-x64" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6
+
+      - name: Comprobar reproducibilidad (dos generaciones, mismos hashes)
+        run: art/check_repro.sh
+
+      - name: Abrir PR con los cambios de assets/art/
+        run: |
+          if [ -z "$(git status --porcelain assets/art)" ]; then
+            echo "Sin cambios en assets/art/: el arte ya estaba al día."
+            exit 0
+          fi
+          BRANCH="chore/art-regenerate-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add assets/art
+          git commit -m "chore: regenerar arte con Blender"
+          git push -u origin "$BRANCH"
+          gh pr create --base develop --head "$BRANCH" --title "chore: regenerar arte con Blender" \
+            --body "Arte regenerado con \`art/build_art.sh\` (Blender $(cat art/BLENDER_VERSION)). La reproducibilidad se ha comprobado con \`art/check_repro.sh\`. Spec: \`specs/006-apartado-grafico\`."

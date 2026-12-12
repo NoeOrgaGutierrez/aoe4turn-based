@@ -22,6 +22,9 @@ const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
 
+## Menos partículas en web para mantener los fps (FR-029).
+var reduced_effects: bool = OS.has_feature("web")
+
 signal animation_finished
 
 ## Color de la elipse de selección: el del jugador (FR-024).
@@ -507,15 +510,10 @@ class _EntityDrawer extends Node2D:
 				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 90, 14, col)
 			if has_icon:
 				_draw_resource_icon(at + Vector2(-40, -5), String(p["icon"]), String(p["resource_type"]), col.a)
-		# Polvo breve al aparecer un aldeano (FR-023): anillo que se expande y se desvanece.
+		# Polvo, astillas y chispas (FR-029); en web con menos partículas.
 		for e in view.animator.active_effects():
-			if e["type"] != "dust":
-				continue
-			var t: float = e["t"]
-			for k in 6:
-				var ang: float = k * TAU / 6.0 + 0.4
-				var c: Vector2 = (e["pos"] as Vector2) + Vector2(cos(ang) * 14.0, sin(ang) * 7.0) * (0.4 + t) + Vector2(0, -3 - 6 * t)
-				draw_circle(c, 2.0 + 3.0 * t, Color(0.82, 0.74, 0.58, 0.7 * (1.0 - t)))
+			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
+				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
 
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
