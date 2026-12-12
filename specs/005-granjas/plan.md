@@ -10,10 +10,10 @@ Quinta porción de la versión 0.2 Economía. Enfoque técnico: la granja es un 
 (`buildable: true`, 3×3, madera 60, esfuerzo 3, `max_builders` 1) con tres campos nuevos: `place_near` (tipos de
 edificio terminado junto a los que debe colocarse), `food_rate` y `workers` (la hacen "cultivable"). La
 construcción reutiliza `can_build`/`place_site`/`_build`/`cancel_site` de 003, con una sola regla añadida a
-`can_build` (adyacencia a un molino o centro urbano terminado). El cultivo es una orden nueva `granja`
+`can_build` (adyacencia a un molino o centro urbano terminado). El cultivo es una orden nueva `farm`
 (`Order.TYPE_FARM`, con `target_building_id`) y una función nueva `TurnResolver._farm_unit`: el aldeano camina al
 borde de la granja, produce `food_rate` de comida por turno como carga y deposita con el `_depot` de 004 cuando
-la carga se llena. El límite de un trabajador se deduce del estado (aldeanos con orden `granja` activa sobre esa
+la carga se llena. El límite de un trabajador se deduce del estado (aldeanos con orden `farm` activa sobre esa
 granja), sin campo nuevo. La granja nunca se agota porque no tiene cantidad restante. El HUD reutiliza la lista
 de construibles de 004 (la granja aparece sola) y añade «trabajar en granja» con clic derecho.
 
@@ -23,7 +23,7 @@ de construibles de 004 (la granja aparece sola) y añade «trabajar en granja» 
 
 **Primary Dependencies**: ninguna externa
 
-**Storage**: `data/buildings.json` (campos nuevos `place_near`, `food_rate`, `workers`); la orden `granja` y la granja ya se serializan vía `Order.to_dict()` / `Building.to_dict()`
+**Storage**: `data/buildings.json` (campos nuevos `place_near`, `food_rate`, `workers`); la orden `farm` y la granja ya se serializan vía `Order.to_dict()` / `Building.to_dict()`
 
 **Testing**: runner propio (`godot --headless --script tests/run_tests.gd`); test nuevo `tests/test_farms.gd`
 
@@ -35,7 +35,7 @@ de construibles de 004 (la granja aparece sola) y añade «trabajar en granja» 
 
 **Constraints**: determinismo total; nunca dos entidades en una casilla; simulación independiente de la escena; sin romper contratos de 001–004; FR-012 (sin granjas, comportamiento idéntico)
 
-**Scale/Scope**: 1 edificio nuevo por datos + 1 regla de colocación + 1 orden nueva (`granja`) + 1 función de resolución + HUD
+**Scale/Scope**: 1 edificio nuevo por datos + 1 regla de colocación + 1 orden nueva (`farm`) + 1 función de resolución + HUD
 
 ## Constitution Check
 
@@ -71,7 +71,7 @@ specs/005-granjas/
 
 ```text
 data/
-└── buildings.json        # MOD: granja (3x3, madera 60, esfuerzo 3, max_builders 1, place_near, food_rate 2, workers 1)
+└── buildings.json        # MOD: farm (3x3, madera 60, esfuerzo 3, max_builders 1, place_near, food_rate 2, workers 1)
 src/
 ├── sim/
 │   ├── game_data.gd      # MOD: place_near(kind), food_rate(kind), workers(kind), is_farm(kind); validación
@@ -96,14 +96,14 @@ tests/
 ## Decisiones a revisar por Noe
 
 1. **Cultivar desde el borde**: el aldeano trabaja en una casilla adyacente a la granja, como los constructores; la huella 3×3 permanece bloqueada para el movimiento (más simple que permitir pisarla; la spec admite "sobre ella o en su borde"). Ver research.md R3.
-2. **Un trabajador deducido de las órdenes**: no hay campo `worker_id`; "ocupada" = existe un aldeano con orden `granja` activa sobre ella. Si Noe prefiere un campo explícito, es un cambio pequeño. Ver R2.
+2. **Un trabajador deducido de las órdenes**: no hay campo `worker_id`; "ocupada" = existe un aldeano con orden `farm` activa sobre ella. Si Noe prefiere un campo explícito, es un cambio pequeño. Ver R2.
 3. **Selección múltiple**: si se ordena cultivar con varios aldeanos seleccionados, solo se asigna el de menor id y el resto no cambia (se informa en la respuesta). Alternativa: rechazar toda la orden.
 4. **"Misma granja en el mismo turno"**: las órdenes se validan al emitirse (fase de planificación), no al resolver; la primera emitida gana y la segunda recibe `farm_occupied`. Es el criterio ya usado en 003 (`site_full`) y cumple SC-003.
 5. **Carga distinta**: un aldeano con carga de otro recurso, al ser asignado, deposita primero esa carga (si hay depósito) y después cultiva (R4).
 6. **Orden de resolución vs. emisión** (detectado en `/speckit-analyze`): la spec (US3-2) habla de "orden de
    resolución" y el plan valida al emitir la orden (punto 4). Ambos dan el mismo resultado observable (solo
    una orden gana, la otra recibe rechazo); se mantiene la validación al emitir salvo indicación de Noe.
-7. **Valores provisionales**: `granja`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `place_near: [town_center, mill]`.
+7. **Valores provisionales**: `farm`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `place_near: [town_center, mill]`.
 
 ## Complexity Tracking
 
