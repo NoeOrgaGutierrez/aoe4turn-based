@@ -38,6 +38,11 @@ const BUILD_NAMES := {
 	"mining_camp": "campamento minero",
 }
 
+signal speed_changed(speed: String)
+
+const SPEED_LABELS := {"normal": "Normal", "fast": "Rápida", "skip": "Saltar"}
+
+var speed_buttons: Dictionary = {} # velocidad -> Button
 var build_buttons: Dictionary = {} # kind -> Button
 var build_box: VBoxContainer
 var message_label: Label
@@ -56,10 +61,41 @@ func _ready() -> void:
 	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
 	add_child(build_box)
+	_build_speed_control()
 	message_label = Label.new()
 	message_label.position = Vector2(16, 40)
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	add_child(message_label)
+
+
+## Selector de velocidad de la animación del turno (FR-022), junto al botón de terminar turno.
+func _build_speed_control() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_left = -320.0
+	row.offset_top = -100.0
+	row.offset_right = -16.0
+	row.offset_bottom = -64.0
+	row.alignment = BoxContainer.ALIGNMENT_END
+	add_child(row)
+	var group := ButtonGroup.new()
+	for speed: String in SPEED_LABELS:
+		var btn := Button.new()
+		btn.text = SPEED_LABELS[speed]
+		btn.toggle_mode = true
+		btn.button_group = group
+		btn.button_pressed = speed == "normal"
+		btn.pressed.connect(func() -> void: speed_changed.emit(speed))
+		row.add_child(btn)
+		speed_buttons[speed] = btn
+
+
+## Marca la velocidad activa sin emitir `speed_changed` (al cargar la preferencia).
+func set_speed(speed: String) -> void:
+	if speed_buttons.has(speed):
+		(speed_buttons[speed] as Button).set_pressed_no_signal(true)
 
 
 ## Mensaje temporal (rechazos y avisos de construcción); "" lo borra.
