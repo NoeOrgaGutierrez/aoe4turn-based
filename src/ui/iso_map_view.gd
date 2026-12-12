@@ -22,6 +22,12 @@ const STEP_TIME := 0.25
 ## Segundos que se muestran los textos "+N" tras el movimiento.
 const POPUP_TIME := 0.6
 
+## Color de equipo del jugador local (el mismo tono azul que sus aldeanos).
+const TEAM_COLOR := Color(0.2, 0.35, 0.8)
+
+## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
+const BUILDING_FPS := 2.0
+
 signal animation_finished
 
 var layer: TileMapLayer
@@ -39,6 +45,12 @@ var build_valid: bool = true
 # unit_id -> Array[Vector2] con los puntos del mundo a recorrer durante la animación.
 var _anim: Dictionary = {}
 var _anim_time: float = 0.0
+var _animating: bool = false
+# Reloj de la animación discreta de los edificios; solo redibuja al cambiar de fotograma.
+var _clock: float = 0.0
+var _idle_frame: int = 0
+# Tipo de edificio de la previsualización de colocación ("" = solo casillas).
+var build_kind: String = ""
 var _move_time: float = 0.0
 # Recursos tal como se muestran: id -> {type, pos, remaining, amount}. Durante la animación del
 # turno se conserva el estado previo; la etapa nueva se aplica al terminar (FR-010).
@@ -59,7 +71,7 @@ func _ready() -> void:
 	drawer.view = self
 	drawer.y_sort_enabled = true
 	add_child(drawer)
-	set_process(false)
+	set_process(true)
 
 
 func bind(game_session: GameSession) -> void:
@@ -89,9 +101,10 @@ func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
 
 
 ## Huella 2×2 fantasma al colocar un edificio (verde si es válida, roja si no). Vacío la oculta.
-func set_build_preview(cells: Array[Vector2i], valid: bool) -> void:
+func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -> void:
 	build_cells = cells.duplicate()
 	build_valid = valid
+	build_kind = kind
 	drawer.queue_redraw()
 
 
@@ -136,16 +149,23 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	if _anim.is_empty() and _popups.is_empty():
 		animation_finished.emit.call_deferred()
 	else:
-		set_process(true)
+		_animating = true
 
 
 func _process(delta: float) -> void:
+	_clock += delta
+	if not _animating:
+		var f: int = int(_clock * BUILDING_FPS)
+		if f != _idle_frame:
+			_idle_frame = f
+			drawer.queue_redraw()
+		return
 	_anim_time += delta
 	var total: float = _move_time + (POPUP_TIME if not _popups.is_empty() else 0.0)
 	if _anim_time >= total:
 		_anim.clear()
 		_popups.clear()
-		set_process(false)
+		_animating = false
 		_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 		animation_finished.emit()
 	drawer.queue_redraw()
@@ -164,7 +184,7 @@ func refresh() -> void:
 		for x in m.width:
 			var p := Vector2i(x, y)
 			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
-	if not is_processing():
+	if not _animating:
 		_sync_shown_resources()
 	drawer.queue_redraw()
 
@@ -293,6 +313,8 @@ class _EntityDrawer extends Node2D:
 				if view.selected_ids.has((e as Unit).id):
 					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
 		_draw_preview(s)
+		_draw_site_bars(s)
+		_draw_production(s)
 		_draw_build_ghost()
 		_draw_rally(s)
 		_draw_targets(s)
@@ -360,75 +382,96 @@ class _EntityDrawer extends Node2D:
 		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
 			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])))
 
+	## Previsualización: con tipo, el sprite del edificio semitransparente teñido de verde o rojo
+	## (sin color de equipo, para distinguirse de él); sin tipo, solo las casillas (FR-015).
 	func _draw_build_ghost() -> void:
-		var col: Color = Color(0.3, 1.0, 0.4, 0.45) if view.build_valid else Color(1.0, 0.3, 0.3, 0.45)
-		for c in view.build_cells:
-			var p: Vector2 = view.cell_to_world(c)
-			draw_colored_polygon(view._diamond(p, 32, 16), col)
+		if view.build_cells.is_empty():
+			return
+		var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if view.build_valid else Color(1.0, 0.35, 0.35, 0.55)
+		var first: Vector2 = view.cell_to_world(view.build_cells[0])
+		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
+		var center: Vector2 = (first + last) / 2.0
+		var key: String = "building/" + view.build_kind
+		if view.build_kind == "" or not view.art.has_entry(key):
+			for c in view.build_cells:
+				draw_colored_polygon(view._diamond(view.cell_to_world(c), 32, 16), Color(tint, 0.45))
+			return
+		var e: Dictionary = view.art.get_entry(key)
+		_draw_frame(view.art.get_texture(key), e, center, int(e["frames"]) - 1, tint)
+		# Huella exacta marcada en el suelo, del mismo tono.
+		var hw: float = float(e["frame_size"][0]) / 2.0
+		var base: PackedVector2Array = view._diamond(center, hw, hw / 2.0)
+		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
 
-	## Obra: base en el suelo con vigas y barra de progreso; casa terminada: paredes y tejado.
-	func _draw_house(pos: Vector2, b: Building) -> void:
-		var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
-		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
-		var base: PackedVector2Array = view._diamond(pos, hw, hh)
-		var outline := Color(0.2, 0.12, 0.05)
+	## Dibuja el fotograma `frame` de una hoja con su anclaje en `pos` y un tinte opcional.
+	func _draw_frame(tex: Texture2D, e: Dictionary, pos: Vector2, frame: int, tint: Color = Color(1, 1, 1)) -> void:
+		if tex == null:
+			return
+		var fs: Array = e["frame_size"]
+		var anchor: Array = e["anchor"]
+		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
+			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])), tint)
+
+	## Clave de hoja y fotograma de un edificio: etapa de obra (`VisualState.build_stage`); la
+	## granja terminada muestra su estado de cultivo; el resto, su animación discreta (FR-013/014/018).
+	func _building_sprite(b: Building) -> Array:
+		var key: String = "building/" + b.kind
+		var frames: int = int(view.art.get_entry(key)["frames"])
+		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
 		if not b.complete:
-			draw_colored_polygon(base, Color(0.62, 0.5, 0.35, 0.8))
-			draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
-			for i in 4:
-				draw_line(base[i], base[i] + Vector2(0, -14), outline, 3.0)
+			return [key, mini(stage, frames - 1)]
+		if b.kind == "farm":
+			# La simulación no guarda crecimiento: libre = sembrada, con aldeano = creciendo.
+			return ["building/farm_" + view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0), 0]
+		var anim: String = key + "_anim"
+		if view.art.has_entry(anim):
+			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
+		return [key, mini(stage, frames - 1)]
+
+	func _draw_building(pos: Vector2, b: Building) -> void:
+		if view.art.has_entry("building/" + b.kind):
+			var spr: Array = _building_sprite(b)
+			var key: String = spr[0]
+			_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key), pos, int(spr[1]))
+		if b.id == view.selected_building_id:
+			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
+			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
+
+	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
+	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
+	func _draw_production(s: GameState) -> void:
+		var icon := "icon/villager"
+		for b: Building in s.buildings.values():
+			if not b.complete or b.queue.is_empty() or not view.art.has_entry("building/" + b.kind):
+				continue
+			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 4.0
+			var item: Dictionary = b.queue[0]
+			var total: int = maxi(view.session.data.train_turns(String(item["unit_kind"])), 1)
+			var ratio: float = clampf(1.0 - float(item["remaining"]) / float(total), 0.0, 1.0)
+			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
+			if view.art.has_entry(icon):
+				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),
+					Vector2(center.x, top + 6), 0)
+			draw_rect(bar, Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(38 * ratio, 4)), Color(0.5, 0.9, 0.4))
+			draw_rect(bar, Color(1, 1, 1), false, 1.0)
+
+	## Barra de avance de una obra, sobre el sprite (sin tapar unidades; FR-028).
+	func _draw_site_bars(s: GameState) -> void:
+		for b: Building in s.buildings.values():
+			if b.complete or not view.art.has_entry("building/" + b.kind):
+				continue
+			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
-			var bar := Rect2(pos + Vector2(-24, -34), Vector2(48, 8))
+			var bar := Rect2(Vector2(center.x - 24, top), Vector2(48, 8))
 			draw_rect(bar, Color(0, 0, 0, 0.7))
 			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(46 * ratio, 6)), Color(1.0, 0.85, 0.2))
 			draw_rect(bar, Color(1, 1, 1), false, 1.0)
-			draw_string(ThemeDB.fallback_font, pos + Vector2(-24, -38), "%d/%d" % [b.progress, b.effort],
+			draw_string(ThemeDB.fallback_font, bar.position + Vector2(0, -4), "%d/%d" % [b.progress, b.effort],
 				HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color(1, 1, 1))
-		else:
-			draw_colored_polygon(base, Color(0.78, 0.7, 0.55))
-			draw_colored_polygon(PackedVector2Array([base[1], base[2], base[2] + Vector2(0, -20), base[1] + Vector2(0, -20)]), Color(0.7, 0.6, 0.45))
-			draw_colored_polygon(PackedVector2Array([base[2], base[3], base[3] + Vector2(0, -20), base[2] + Vector2(0, -20)]), Color(0.6, 0.5, 0.38))
-			var roof := PackedVector2Array([base[0] + Vector2(0, -20), base[1] + Vector2(0, -20), base[2] + Vector2(0, -20), base[3] + Vector2(0, -20)])
-			draw_colored_polygon(roof, Color(0.65, 0.25, 0.2))
-			draw_colored_polygon(PackedVector2Array([roof[0], roof[1], pos + Vector2(0, -38)]), Color(0.75, 0.3, 0.25))
-			draw_colored_polygon(PackedVector2Array([roof[3], roof[2], pos + Vector2(0, -38)]), Color(0.55, 0.2, 0.18))
-			draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
-		if b.id == view.selected_building_id:
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
-
-	func _draw_building(pos: Vector2, b: Building) -> void:
-		if b.kind == "house" or not b.complete:
-			_draw_house(pos, b) # la obra (base, vigas y barra) es igual para todos los tipos
-			return
-		var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
-		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
-		var base: PackedVector2Array = view._diamond(pos, hw, hh)
-		match b.kind:
-			"farm":
-				_draw_farm(pos, b, base)
-				return
-			"lumber_camp", "mill", "mining_camp":
-				_draw_camp(pos, b, base)
-				return
-		draw_colored_polygon(base, Color(0.55, 0.4, 0.25))
-		draw_colored_polygon(view._diamond(pos + Vector2(0, -22), hw * 0.8, hh * 0.8), Color(0.75, 0.3, 0.25))
-		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
-		if b.id == view.selected_building_id:
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
-
-	## Granja terminada: parcela de tierra con surcos verdes (tono propio, sin recursos externos).
-	func _draw_farm(pos: Vector2, b: Building, base: PackedVector2Array) -> void:
-		draw_colored_polygon(base, Color(0.45, 0.33, 0.18))
-		var crop := Color(0.55, 0.7, 0.25) # libre
-		if _farm_worked(b):
-			crop = Color(0.85, 0.75, 0.25) # ocupada: tono dorado
-		draw_colored_polygon(view._diamond(pos, IsoMapView.TILE_SIZE.x * 0.5 * b.size.x * 0.85, IsoMapView.TILE_SIZE.y * 0.5 * b.size.y * 0.85), crop)
-		for i in range(-1, 2):
-			var off := Vector2(i * 12.0, i * 6.0)
-			draw_line(pos + off + Vector2(-14, 7), pos + off + Vector2(14, -7), Color(0.35, 0.5, 0.15), 2.0)
-		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
-		if b.id == view.selected_building_id:
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
 
 	func _farm_worked(b: Building) -> bool:
 		if view.session == null or view.session.state == null:
@@ -438,35 +481,6 @@ class _EntityDrawer extends Node2D:
 					and u.order.target_building_id == b.id:
 				return true
 		return false
-
-	## Campamento terminado: base más baja y un emblema propio por tipo.
-	func _draw_camp(pos: Vector2, b: Building, base: PackedVector2Array) -> void:
-		var outline := Color(0.2, 0.12, 0.05)
-		var ground := Color(0.5, 0.4, 0.28)
-		match b.kind:
-			"lumber_camp":
-				ground = Color(0.4, 0.3, 0.18)
-			"mill":
-				ground = Color(0.7, 0.62, 0.35)
-			"mining_camp":
-				ground = Color(0.42, 0.42, 0.46)
-		draw_colored_polygon(base, ground)
-		match b.kind:
-			"lumber_camp": # troncos apilados
-				for i in 3:
-					draw_rect(Rect2(pos + Vector2(-14, -4 - i * 6), Vector2(28, 5)), Color(0.55, 0.35, 0.15))
-					draw_circle(pos + Vector2(14, -1.5 - i * 6), 2.5, Color(0.8, 0.65, 0.4))
-			"mill": # aspas sobre una torre
-				draw_rect(Rect2(pos + Vector2(-5, -26), Vector2(10, 24)), Color(0.85, 0.8, 0.65))
-				var hub: Vector2 = pos + Vector2(0, -26)
-				for d: Vector2 in [Vector2(14, 0), Vector2(-14, 0), Vector2(0, 14), Vector2(0, -14)]:
-					draw_line(hub, hub + d, Color(0.95, 0.9, 0.5), 3.0)
-			"mining_camp": # montón de mineral
-				draw_colored_polygon(PackedVector2Array([pos + Vector2(-14, 0), pos + Vector2(-5, -18), pos + Vector2(6, -22), pos + Vector2(15, 0)]), Color(0.3, 0.3, 0.35))
-				draw_colored_polygon(PackedVector2Array([pos + Vector2(-4, -6), pos + Vector2(2, -14), pos + Vector2(8, -6)]), Color(0.95, 0.8, 0.2))
-		draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
-		if b.id == view.selected_building_id:
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
 
 	func _draw_unit(pos: Vector2, u: Unit) -> void:
 		if u.carry_amount > 0:

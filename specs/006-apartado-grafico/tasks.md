@@ -68,12 +68,12 @@
 
 **Prueba independiente**: colocar cada edificio, avanzar obra, ver estados de la granja e indicador de producción.
 
-- [ ] T018 [P] [US2] Modelos de centro urbano (3×3), casa (2×2), aserradero, molino y campamento de minería (2×2) con etapas de obra y animación discreta (humo, bandera, aspas) en `art/models/` → `assets/art/building/` (FR-013/014/017)
-- [ ] T019 [P] [US2] Modelo de granja con estados sembrada/creciendo/lista/agotada en `art/models/farm.py` (FR-018)
-- [ ] T020 [US2] Test en `tests/test_art_catalog.gd`: cada edificio de `data/buildings.json` tiene claves de arte para sus etapas y su huella (`size`) coincide con el anclaje/tamaño de la hoja (FR-013, SC-004) (depende de T018, T019)
-- [ ] T021 [US2] Modificar `src/ui/iso_map_view.gd`: dibujar edificios con sprite anclado a su casilla más baja, etapa por `VisualState.stage(...)` y color de equipo con el shader; animación discreta de los terminados (depende de T018–T019, T010)
-- [ ] T022 [US2] Modificar `src/ui/iso_map_view.gd` y `src/ui/selection_controller.gd`: previsualización semitransparente del edificio (sprite) en verde si `build_valid` y rojo si no, distinguible del color de equipo (FR-015)
-- [ ] T023 [US2] Indicador sobre el edificio que produce (icono + barra de progreso) en `src/ui/iso_map_view.gd`, sin tapar unidades (FR-016, FR-028); crea `art/models/icons.py` con el icono de aldeano (T036 lo amplía)
+- [x] T018 [P] [US2] Modelos de centro urbano (3×3), casa (2×2), aserradero, molino y campamento de minería (2×2) con etapas de obra y animación discreta (humo, bandera, aspas) en `art/models/` → `assets/art/building/` (FR-013/014/017)
+- [x] T019 [P] [US2] Modelo de granja con estados sembrada/creciendo/lista/agotada en `art/models/farm.py` (FR-018)
+- [x] T020 [US2] Test en `tests/test_art_catalog.gd`: cada edificio de `data/buildings.json` tiene claves de arte para sus etapas y su huella (`size`) coincide con el anclaje/tamaño de la hoja (FR-013, SC-004) (depende de T018, T019)
+- [x] T021 [US2] Modificar `src/ui/iso_map_view.gd`: dibujar edificios con sprite anclado a su casilla más baja, etapa por `VisualState.stage(...)` y color de equipo con el shader; animación discreta de los terminados (depende de T018–T019, T010)
+- [x] T022 [US2] Modificar `src/ui/iso_map_view.gd` y `src/ui/selection_controller.gd`: previsualización semitransparente del edificio (sprite) en verde si `build_valid` y rojo si no, distinguible del color de equipo (FR-015)
+- [x] T023 [US2] Indicador sobre el edificio que produce (icono + barra de progreso) en `src/ui/iso_map_view.gd`, sin tapar unidades (FR-016, FR-028); crea `art/models/icons.py` con el icono de aldeano (T036 lo amplía)
 
 **Checkpoint**: todos los edificios con arte; sin rombos de edificio.
 

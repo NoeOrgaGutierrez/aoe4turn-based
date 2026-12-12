@@ -155,7 +155,7 @@ func _update_ghost() -> void:
 	for y in size.y:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
-	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"])
+	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"], build_kind)
 
 
 func _draw() -> void:

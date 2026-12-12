@@ -8,6 +8,7 @@ const TEAM_SHADER := preload("res://src/ui/art/team_color.gdshader")
 var entries: Dictionary = {}
 var errors: Array[String] = []
 var _textures: Dictionary = {}
+var _team_textures: Dictionary = {}
 
 
 static func load_default() -> ArtCatalog:
@@ -80,6 +81,32 @@ func team_material(key: String, color: Color) -> ShaderMaterial:
 	m.set_shader_parameter("team_mask", mask)
 	m.set_shader_parameter("team_color", color)
 	return m
+
+
+## Hoja con el color de equipo ya aplicado sobre su máscara (misma fórmula que `team_color.gdshader`).
+## Sirve para dibujar con `draw_texture_rect_region` dentro del orden de profundidad, donde no se
+## puede cambiar de material a mitad de dibujo. Se cachea por clave y color; sin máscara, la hoja.
+func team_texture(key: String, color: Color) -> Texture2D:
+	var base := get_texture(key)
+	var mask := get_texture(key, true)
+	if base == null or mask == null:
+		return base
+	var id := "%s|%s" % [key, color.to_html()]
+	if not _team_textures.has(id):
+		var img: Image = base.get_image().duplicate()
+		var m: Image = mask.get_image().duplicate()
+		img.convert(Image.FORMAT_RGBA8)
+		m.convert(Image.FORMAT_RGBA8)
+		for y in img.get_height():
+			for x in img.get_width():
+				var w: float = m.get_pixel(x, y).a
+				if w > 0.0:
+					var c: Color = img.get_pixel(x, y)
+					var t := Color(minf(c.r * color.r * 1.6, 1.0), minf(c.g * color.g * 1.6, 1.0),
+						minf(c.b * color.b * 1.6, 1.0), c.a)
+					img.set_pixel(x, y, Color(lerpf(c.r, t.r, w), lerpf(c.g, t.g, w), lerpf(c.b, t.b, w), c.a))
+		_team_textures[id] = ImageTexture.create_from_image(img)
+	return _team_textures[id]
 
 
 ## Comprueba los campos de una entrada; "" si es válida.
