@@ -265,10 +265,13 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
 	var unit: Unit = state.units[ids[0]]
+	var workers: int = 0
 	for other: Unit in state.units.values():
-		if other.id != unit.id and other.order != null and other.order.type == Order.TYPE_FARM \
-				and other.order.target_building_id == farm.id:
-			return {"ok": false, "reason": "farm_taken", "assigned_id": -1}
+		if other.id != unit.id and other.order != null and other.order.is_active() \
+				and other.order.type == Order.TYPE_FARM and other.order.target_building_id == farm.id:
+			workers += 1
+	if workers >= data.workers(farm.kind):
+		return {"ok": false, "reason": "farm_taken", "assigned_id": -1}
 	if not farm.occupies(unit.pos):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():

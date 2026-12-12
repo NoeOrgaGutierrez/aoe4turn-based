@@ -1,8 +1,8 @@
 {
   "town_center": { "size": [3, 3], "produces": ["villager"], "queue_capacity": 5, "population": 5, "accepts": ["food", "wood", "gold", "stone"] },
-  "house": { "size": [2, 2], "cost": { "wood": 50 }, "effort": 6, "population": 5, "max_builders": 5, "buildable": true },
-  "lumber_camp": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "max_builders": 5, "buildable": true, "accepts": ["wood"] },
-  "mill": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "max_builders": 5, "buildable": true, "accepts": ["food"] },
-  "mining_camp": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "max_builders": 5, "buildable": true, "accepts": ["gold", "stone"] },
-  "farm": { "size": [3, 3], "cost": { "wood": 60 }, "effort": 3, "population": 0, "max_builders": 1, "buildable": true, "walkable": true, "food_rate": 2, "workers": 1 }
+  "house": { "size": [2, 2], "cost": { "wood": 50 }, "effort": 6, "population": 5, "buildable": true },
+  "lumber_camp": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["wood"] },
+  "mill": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["food"] },
+  "mining_camp": { "size": [2, 2], "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["gold", "stone"] },
+  "farm": { "size": [3, 3], "cost": { "wood": 60 }, "effort": 3, "population": 0, "buildable": true, "walkable": true, "food_rate": 2, "workers": 1 }
 }

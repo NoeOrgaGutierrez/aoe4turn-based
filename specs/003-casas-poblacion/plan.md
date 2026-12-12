@@ -73,7 +73,7 @@ Solo archivos nuevos o modificados:
 
 ```text
 data/
-├── buildings.json        # MOD: town_center.population 5; house (size [2,2], cost wood 50, effort 6, population 5, max_builders 5)
+├── buildings.json        # MOD: town_center.population 5; house (size [2,2], cost wood 50, effort 6, population 5, max_builders = effort)
 └── game_config.json      # MOD: population_cap 200
 src/
 ├── sim/

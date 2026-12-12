@@ -7,7 +7,7 @@
 ## Summary
 
 Quinta porción de la versión 0.2 Economía. Enfoque técnico: la granja es un `Building` más definido por datos
-(`buildable: true`, 3×3, madera 60, esfuerzo 3, `max_builders` 1) con campos nuevos: `walkable` (transitable),
+(`buildable: true`, 3×3, madera 60, esfuerzo 3, `max_builders` = `effort`) con campos nuevos: `walkable` (transitable),
 `food_rate` y `workers` (la hacen "cultivable"), y un `place_near` opcional (mecanismo genérico que la granja no
 usa: se coloca en cualquier sitio válido). La construcción reutiliza `can_build`/`place_site`/`_build`/`cancel_site`
 de 003; el solape con otros edificios se sigue rechazando. El cultivo es una orden nueva `farm`
@@ -71,7 +71,7 @@ specs/005-granjas/
 
 ```text
 data/
-└── buildings.json        # MOD: farm (3x3, madera 60, esfuerzo 3, max_builders 1, walkable, food_rate 2, workers 1)
+└── buildings.json        # MOD: farm (3x3, madera 60, esfuerzo 3, max_builders = effort, walkable, food_rate 2, workers 1)
 src/
 ├── sim/
 │   ├── game_data.gd      # MOD: place_near(kind), food_rate(kind), workers(kind), is_farm(kind); validación

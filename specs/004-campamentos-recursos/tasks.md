@@ -42,7 +42,7 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 **⚠️ CRITICAL**: ninguna historia puede empezar hasta completar esta fase
 
 - [x] T002 [P] Test de validación de `accepts` (array de recursos conocidos `food|wood|gold|stone`, sin repetidos, según data-model.md `accepts`; ausente = no es depósito) y de `accepts(kind)`/`buildable_kinds()` (orden alfabético) en `tests/test_game_data.gd`
-- [x] T003 Añadir `accepts` al `town_center` (los cuatro recursos) y las entradas `lumber_camp` (wood), `mill` (food) y `mining_camp` (gold, stone) a `data/buildings.json`: size [2,2], cost {wood:100}, effort 4, max_builders 5, population 0, buildable true (data-model.md `accepts`; valores provisionales de research.md R6)
+- [x] T003 Añadir `accepts` al `town_center` (los cuatro recursos) y las entradas `lumber_camp` (wood), `mill` (food) y `mining_camp` (gold, stone) a `data/buildings.json`: size [2,2], cost {wood:100}, effort 4, max_builders = effort, population 0, buildable true (data-model.md `accepts`; valores provisionales de research.md R6)
 - [x] T004 Implementar en `src/sim/game_data.gd`: `accepts(kind) -> Array[String]`, `accepts_type(kind, resource_type) -> bool`, `buildable_kinds() -> Array[String]` (ids alfabéticos) y validación de `accepts` en `_validate_buildings` (data-model.md `accepts`) (depende de T002, T003)
 
 **Checkpoint**: datos cargados y validados; `test_game_data.gd` en verde

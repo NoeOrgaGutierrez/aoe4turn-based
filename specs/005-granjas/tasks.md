@@ -32,7 +32,7 @@
 
 - [x] T002 [P] Añadir en `src/sim/game_data.gd` los accesores `place_near(kind)`, `food_rate(kind)`, `workers(kind)` e `is_farm(kind)` y la validación de `Building.place_near` (array de tipos existentes sin repetidos), `Building.food_rate` y `Building.workers` (enteros ≥ 1, siempre juntos) según `data-model.md` (sección «Reglas»)
 - [x] T003 [P] Añadir `TYPE_FARM = "farm"` en `src/sim/order.gd` (con `target_building_id`; comprobar que `to_dict()`/`from_dict()` ya lo serializan, `data-model.md` sección «Estado»)
-- [x] T004 Añadir la entrada `farm` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 1`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
+- [x] T004 Añadir la entrada `farm` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders = effort`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
 - [x] T005 [P] Test de datos en `tests/test_game_data.gd`: la granja carga con los valores de T004; se rechazan `place_near` con tipos inexistentes o repetidos, `food_rate`/`workers` < 1 y `food_rate` sin `workers` (FR-001, FR-011)
 
 **Checkpoint**: la granja existe como dato válido; las historias pueden empezar.
@@ -90,12 +90,12 @@
 
 ### Tests de US3 ⚠️
 
-- [ ] T017 [P] [US3] En `tests/test_farms.gd`: segundo aldeano rechazado con `farm_occupied` sin cambios (US3-1, SC-003); dos órdenes seguidas en el mismo turno de planificación: gana la primera emitida (US3-2); al cambiar de orden la granja queda libre y otro puede ocuparla (US3-3); reasignarse el mismo aldeano a la misma granja no cuenta como ocupación; con varios seleccionados solo se asigna el de menor id y devuelve `assigned_id`; un aldeano cultiva una sola granja a la vez
+- [x] T017 [P] [US3] En `tests/test_farms.gd`: segundo aldeano rechazado con `farm_occupied` sin cambios (US3-1, SC-003); dos órdenes seguidas en el mismo turno de planificación: gana la primera emitida (US3-2); al cambiar de orden la granja queda libre y otro puede ocuparla (US3-3); reasignarse el mismo aldeano a la misma granja no cuenta como ocupación; con varios seleccionados solo se asigna el de menor id y devuelve `assigned_id`; un aldeano cultiva una sola granja a la vez
 
 ### Implementación de US3
 
-- [ ] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `farm` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
-- [ ] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
+- [x] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `farm` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
+- [x] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
 
 **Checkpoint**: las tres historias funcionan de forma independiente.
 

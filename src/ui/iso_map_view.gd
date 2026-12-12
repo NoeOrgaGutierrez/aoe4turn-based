@@ -219,7 +219,15 @@ class _EntityDrawer extends Node2D:
 		var items: Array = []
 		for r: ResourceNode in s.resources.values():
 			items.append([view.cell_to_world(r.pos), 0, r])
+		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
+		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		for b: Building in s.buildings.values():
+			if b.kind == "farm":
+				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+				_draw_building(fc, b)
+		for b: Building in s.buildings.values():
+			if b.kind == "farm":
+				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			items.append([center, 0, b])
 		for u: Unit in s.units.values():
@@ -363,13 +371,25 @@ class _EntityDrawer extends Node2D:
 	## Granja terminada: parcela de tierra con surcos verdes (tono propio, sin recursos externos).
 	func _draw_farm(pos: Vector2, b: Building, base: PackedVector2Array) -> void:
 		draw_colored_polygon(base, Color(0.45, 0.33, 0.18))
-		draw_colored_polygon(view._diamond(pos, IsoMapView.TILE_SIZE.x * 0.5 * b.size.x * 0.85, IsoMapView.TILE_SIZE.y * 0.5 * b.size.y * 0.85),Color(0.55, 0.7, 0.25))
+		var crop := Color(0.55, 0.7, 0.25) # libre
+		if _farm_worked(b):
+			crop = Color(0.85, 0.75, 0.25) # ocupada: tono dorado
+		draw_colored_polygon(view._diamond(pos, IsoMapView.TILE_SIZE.x * 0.5 * b.size.x * 0.85, IsoMapView.TILE_SIZE.y * 0.5 * b.size.y * 0.85), crop)
 		for i in range(-1, 2):
 			var off := Vector2(i * 12.0, i * 6.0)
 			draw_line(pos + off + Vector2(-14, 7), pos + off + Vector2(14, -7), Color(0.35, 0.5, 0.15), 2.0)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 0.12, 0.05), 2.0)
 		if b.id == view.selected_building_id:
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
+
+	func _farm_worked(b: Building) -> bool:
+		if view.session == null or view.session.state == null:
+			return false
+		for u: Unit in view.session.state.units.values():
+			if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_FARM \
+					and u.order.target_building_id == b.id:
+				return true
+		return false
 
 	## Campamento terminado: base más baja y un emblema propio por tipo.
 	func _draw_camp(pos: Vector2, b: Building, base: PackedVector2Array) -> void:
