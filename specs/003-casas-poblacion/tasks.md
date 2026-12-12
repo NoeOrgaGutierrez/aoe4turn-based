@@ -104,12 +104,12 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests de US3 (escribir primero; deben fallar)
 
-- [ ] T024 [P] [US3] `tests/test_construction.gd` (ayuda): `order_help_build` sobre una obra da orden `build` y el aldeano se dirige a ella; con N=2 y E=6 la casa se completa en 3 resoluciones y con N=3 en 2 (⌈E/N⌉, SC-003); motivos `not_a_site` (edificio terminado o inexistente) y `site_full` (≥ `max_builders` aldeanos con orden activa); solo aportan los primeros `max_builders` adyacentes por id; reasignar un constructor conserva el progreso y avanza solo con los que quedan (FR-008, FR-011)
+- [x] T024 [P] [US3] `tests/test_construction.gd` (ayuda): `order_help_build` sobre una obra da orden `build` y el aldeano se dirige a ella; con N=2 y E=6 la casa se completa en 3 resoluciones y con N=3 en 2 (⌈E/N⌉, SC-003); motivos `not_a_site` (edificio terminado o inexistente) y `site_full` (≥ `max_builders` aldeanos con orden activa); solo aportan los primeros `max_builders` adyacentes por id; reasignar un constructor conserva el progreso y avanza solo con los que quedan (FR-008, FR-011)
 
 ### Implementación de US3
 
-- [ ] T025 [US3] Implementar `order_help_build` en `src/game_session.gd` según `contracts/game-session.md` (comprobación `not_a_site` y `site_full`; emite `state_changed`)
-- [ ] T026 [US3] Modificar `src/ui/selection_controller.gd` para que el clic derecho con aldeanos seleccionados sobre una obra llame a `order_help_build` y muestre el rechazo "obra llena" (FR-008)
+- [x] T025 [US3] Implementar `order_help_build` en `src/game_session.gd` según `contracts/game-session.md` (comprobación `not_a_site` y `site_full`; emite `state_changed`)
+- [x] T026 [US3] Modificar `src/ui/selection_controller.gd` para que el clic derecho con aldeanos seleccionados sobre una obra llame a `order_help_build` y muestre el rechazo "obra llena" (FR-008)
 
 **Checkpoint**: las tres historias funcionan; criterios de aceptación del issue cubiertos.
 
