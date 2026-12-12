@@ -46,10 +46,13 @@ func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	build_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Caja de altura fija anclada abajo; los botones se apilan desde el borde
+	# inferior (alignment END) para que ninguno quede fuera de pantalla.
+	build_box.alignment = BoxContainer.ALIGNMENT_END
 	build_box.offset_left = 16.0
-	build_box.offset_top = -44.0
+	build_box.offset_top = -244.0
 	build_box.offset_bottom = -44.0
+	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
 	add_child(build_box)
 	message_label = Label.new()
