@@ -117,11 +117,11 @@
 
 **Prueba independiente**: jugar turnos mirando solo la interfaz.
 
-- [ ] T036 [P] [US5] Iconos de 4 recursos y población, retratos (aldeano y edificios), iconos de botones y paneles de madera/piedra en `art/models/icons.py` → `assets/art/ui/` (FR-030/031/032)
-- [ ] T037 [US5] `Theme` del juego en `assets/ui/theme.tres` con paneles y botones de estilo coherente y aplicarlo en `src/ui/hud.tscn` y `src/ui/building_panel.tscn` (FR-032)
-- [ ] T038 [US5] Modificar `src/ui/hud.gd`: iconos de recursos, población actual/máximo con aviso visual al llegar al máximo y destacado breve del recurso que cambia (FR-030)
-- [ ] T039 [US5] Modificar `src/ui/building_panel.gd`: retrato, nombre, estado (vida o carga) y botones con icono y coste para aldeano, casa, campamentos, granja, punto de reunión y cancelar (FR-031)
-- [ ] T040 [US5] `Tween`s breves de aparición de paneles y botón pulsado, sin retrasar la acción (FR-032)
+- [x] T036 [P] [US5] Iconos de 4 recursos y población, retratos (aldeano y edificios), iconos de botones y paneles de madera/piedra en `art/models/icons.py` → `assets/art/ui/` (FR-030/031/032)
+- [x] T037 [US5] `Theme` del juego en `assets/ui/theme.tres` con paneles y botones de estilo coherente y aplicarlo en `src/ui/hud.tscn` y `src/ui/building_panel.tscn` (FR-032)
+- [x] T038 [US5] Modificar `src/ui/hud.gd`: iconos de recursos, población actual/máximo con aviso visual al llegar al máximo y destacado breve del recurso que cambia (FR-030)
+- [x] T039 [US5] Modificar `src/ui/building_panel.gd`: retrato, nombre, estado (vida o carga) y botones con icono y coste para aldeano, casa, campamentos, granja, punto de reunión y cancelar (FR-031)
+- [x] T040 [US5] `Tween`s breves de aparición de paneles y botón pulsado, sin retrasar la acción (FR-032)
 
 ---
 
