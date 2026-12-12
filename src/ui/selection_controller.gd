@@ -16,6 +16,7 @@ const BUILD_REASONS := {
 	"blocked": "Zona ocupada o no transitable",
 	"unit_in_the_way": "Hay una unidad en la zona",
 	"unreachable": "El aldeano no puede llegar a esa zona",
+	"not_near_dropoff": "La granja debe ir pegada a un molino o centro urbano terminado",
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
 }

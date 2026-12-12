@@ -99,7 +99,7 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 
 ## Motivo por el que `unit_id` no puede construir `kind` con esquina `origin`: "" si se puede, o
 ## "resolving", "not_buildable", "no_resources", "out_of_bounds", "blocked", "unit_in_the_way",
-## "unreachable" (research.md §5).
+## "not_near_dropoff", "unreachable" (research.md §5).
 static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
 		resolving: bool = false) -> String:
 	if resolving:
@@ -121,6 +121,8 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	for other: Unit in state.units.values():
 		if footprint.has(other.pos):
 			return "unit_in_the_way"
+	if not _near_required(state, data, kind, origin):
+		return "not_near_dropoff"
 	var solid: Dictionary = {}
 	for p in footprint:
 		solid[p] = true
@@ -180,6 +182,23 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 	state.buildings.erase(building_id)
 	state.rebuild_occupancy()
 	return true
+
+
+## true si `kind` no exige vecindad (`place_near` vacío) o hay un edificio terminado de esos tipos
+## a distancia Chebyshev ≤ 1 entre huellas (adyacencia, diagonal incluida).
+static func _near_required(state: GameState, data: GameData, kind: String, origin: Vector2i) -> bool:
+	var near: Array[String] = data.place_near(kind)
+	if near.is_empty():
+		return true
+	var size: Vector2i = data.building_size(kind)
+	for b: Building in state.buildings.values():
+		if not b.complete or not near.has(b.kind):
+			continue
+		var dx: int = maxi(b.origin.x - (origin.x + size.x - 1), origin.x - (b.origin.x + b.size.x - 1))
+		var dy: int = maxi(b.origin.y - (origin.y + size.y - 1), origin.y - (b.origin.y + b.size.y - 1))
+		if maxi(dx, dy) <= 1:
+			return true
+	return false
 
 
 static func _footprint(origin: Vector2i, size: Vector2i) -> Array[Vector2i]:

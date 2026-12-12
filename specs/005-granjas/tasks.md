@@ -47,14 +47,14 @@
 
 ### Tests de US1 ⚠️ (escribir primero, deben fallar)
 
-- [ ] T006 [P] [US1] En `tests/test_farms.gd`: coste exacto al ordenar (US1-1), acción desactivada/`can_build` rechazado sin madera (US1-2), rechazo `not_near_dropoff` sin gastar madera (US1-3, SC-004), rechazo por casilla ocupada/no transitable/con recurso/fuera del mapa (US1-4), adyacencia diagonal aceptada, molino en obra no cuenta, finalización con `built` y constructores inactivos (US1-5), cancelación con reembolso y casillas libres (US1-6, SC-005), varias granjas junto al mismo molino y solape en el mismo turno (edge cases), huella bloqueada desde que se ordena (FR-008), y granja terminada y productiva en < 10 turnos desde la orden (SC-001)
+- [x] T006 [P] [US1] En `tests/test_farms.gd`: coste exacto al ordenar (US1-1), acción desactivada/`can_build` rechazado sin madera (US1-2), rechazo `not_near_dropoff` sin gastar madera (US1-3, SC-004), rechazo por casilla ocupada/no transitable/con recurso/fuera del mapa (US1-4), adyacencia diagonal aceptada, molino en obra no cuenta, finalización con `built` y constructores inactivos (US1-5), cancelación con reembolso y casillas libres (US1-6, SC-005), varias granjas junto al mismo molino y solape en el mismo turno (edge cases), huella bloqueada desde que se ordena (FR-008), y granja terminada y productiva en < 10 turnos desde la orden (SC-001)
 
 ### Implementación de US1
 
-- [ ] T007 [US1] En `src/sim/building.gd`: `can_build` devuelve `not_near_dropoff` cuando `place_near` (`data-model.md` `Building.place_near`) no está vacío y no hay edificio `complete` de esos tipos con distancia Chebyshev ≤ 1 entre huellas; se evalúa tras las comprobaciones de límites/bloqueo y no gasta madera (research R5)
-- [ ] T008 [US1] En `src/game_session.gd`: propagar la razón `not_near_dropoff` en `can_build`/`order_build` (sin cambio de firma) y verificar que `order_help_build`/`cancel_construction` aceptan `granja`
-- [ ] T009 [P] [US1] En `src/ui/hud.gd`: texto en español del motivo `not_near_dropoff`; comprobar que «Construir granja — 60 madera» aparece desactivada sin madera (FR-003, FR-009)
-- [ ] T010 [P] [US1] En `src/ui/iso_map_view.gd`: dibujar la granja en obra con barra de progreso y la granja terminada libre (forma simple por código, tono propio; principio I)
+- [x] T007 [US1] En `src/sim/building.gd`: `can_build` devuelve `not_near_dropoff` cuando `place_near` (`data-model.md` `Building.place_near`) no está vacío y no hay edificio `complete` de esos tipos con distancia Chebyshev ≤ 1 entre huellas; se evalúa tras las comprobaciones de límites/bloqueo y no gasta madera (research R5)
+- [x] T008 [US1] En `src/game_session.gd`: propagar la razón `not_near_dropoff` en `can_build`/`order_build` (sin cambio de firma) y verificar que `order_help_build`/`cancel_construction` aceptan `granja`
+- [x] T009 [P] [US1] En `src/ui/hud.gd`: texto en español del motivo `not_near_dropoff`; comprobar que «Construir granja — 60 madera» aparece desactivada sin madera (FR-003, FR-009)
+- [x] T010 [P] [US1] En `src/ui/iso_map_view.gd`: dibujar la granja en obra con barra de progreso y la granja terminada libre (forma simple por código, tono propio; principio I)
 
 **Checkpoint**: se puede construir y cancelar granjas; US1 demostrable de forma independiente.
 
