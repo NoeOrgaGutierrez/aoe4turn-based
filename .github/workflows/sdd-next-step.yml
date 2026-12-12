@@ -34,6 +34,10 @@ jobs:
     env:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+      # El runner es desechable y godot/blender ya ejecutan código: estas utilidades solo evitan bloqueos.
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
+      CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -173,12 +177,14 @@ jobs:
         run: bash scripts/install-blender-ci.sh
 
       - name: Claude ejecuta el siguiente paso
+        id: claude1
         if: steps.next.outputs.run == 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # /aprobar (que solo puede usar Noe) relanza este workflow con el bot de Actions.
           allowed_bots: "github-actions"
+          settings: ${{ env.CLAUDE_SETTINGS }}
           prompt: |
             Trabajas en el repositorio ${{ github.repository }}, issue #${{ steps.next.outputs.issue }},
             fase `sdd:${{ steps.next.outputs.phase }}`. Lee y sigue CLAUDE.md y la constitución.
@@ -199,5 +205,82 @@ jobs:
             6. Comenta en el issue #${{ steps.next.outputs.issue }} con `gh issue comment` un resumen corto
                en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
             No fusiones nada y no avances a otra fase.
+
+            Esta sesión se destruye en cuanto termines de responder y se pierde todo lo que no esté subido:
+            - Ejecuta los comandos largos (Blender, tests) en primer plano y espera a que acaben; no dejes
+              nada en segundo plano.
+            - Haz commit y push después de cada tarea, no solo al final.
+            - Usa comandos sencillos, uno por llamada. Si uno se deniega, busca otra forma y sigue.
+            - No termines sin haber abierto el PR. Si algo te bloquea, ábrelo con lo que tengas y explica
+              al principio qué falta.
           claude_args: |
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*)"
+            --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # Claude puede acabar "bien" sin abrir el PR: se comprueba y se reintenta una vez.
+      - name: ¿Hay PR?
+        id: check1
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.next.outputs.issue }}
+          FILE: ${{ steps.claude1.outputs.execution_file }}
+        run: |
+          N=$(gh pr list --repo "$REPO" --base develop --state open --limit 50 --json number,headRefName \
+              -q "[.[] | select(.headRefName | startswith(\"feature/issue-$ISSUE-\"))] | last | .number // empty")
+          echo "pr=$N" >> "$GITHUB_OUTPUT"
+          echo "PR abierto: ${N:-ninguno}"
+          if [ -f "$FILE" ]; then
+            echo "Comandos denegados a Claude:"
+            jq -rs 'flatten | map(select(.type=="result")) | last | (.permission_denials // [])[]
+                    | "- \(.tool_name): \((.tool_input.command // .tool_input.file_path // "") | .[0:160] | gsub("\n";" "))"' "$FILE" || true
+          fi
+
+      - name: Claude termina lo que quedó a medias
+        id: claude2
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.check1.outputs.pr == '' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions"
+          settings: ${{ env.CLAUDE_SETTINGS }}
+          prompt: |
+            Repositorio ${{ github.repository }}, issue #${{ steps.next.outputs.issue }}, fase
+            `sdd:${{ steps.next.outputs.phase }}`. Lee y sigue CLAUDE.md y la constitución.
+
+            Un intento anterior, en esta misma carpeta, terminó sin abrir el PR. La tarea era:
+            ${{ steps.next.outputs.task }}
+
+            1. Mira qué hay hecho: `git status`, `git branch -a`, `git log --oneline -5`. Aprovéchalo.
+            2. Si sigues en develop, crea `feature/issue-${{ steps.next.outputs.issue }}-${{ steps.next.outputs.phase }}-$(date +%Y%m%d-%H%M)`.
+            3. Termina la tarea (en implementación, con `godot --headless --import` y los tests en verde).
+               Comandos largos en primer plano; commit y push después de cada tarea.
+            4. Abre el PR con `gh pr create --base develop`: título `${{ steps.next.outputs.phase }}: ...`,
+               plantilla .github/pull_request_template.md, `Closes #${{ steps.next.outputs.issue }}` y la ruta
+               `${{ steps.next.outputs.dir }}`. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
+            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace.
+            No fusiones nada y no avances a otra fase.
+          claude_args: |
+            --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      - name: Avisar en el issue si sigue sin PR
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.check1.outputs.pr == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.next.outputs.issue }}
+          FILE: ${{ steps.claude2.outputs.execution_file }}
+        run: |
+          N=$(gh pr list --repo "$REPO" --base develop --state open --limit 50 --json number,headRefName \
+              -q "[.[] | select(.headRefName | startswith(\"feature/issue-$ISSUE-\"))] | last | .number // empty")
+          [ -z "$N" ] || { echo "PR abierto en el segundo intento: #$N"; exit 0; }
+          LAST=""
+          [ -f "$FILE" ] && LAST=$(jq -rs 'flatten | map(select(.type=="result")) | last | .result // "" | .[0:1500]' "$FILE" || true)
+          {
+            echo "### ⚠️ El piloto automático se ha parado"
+            echo
+            echo "Claude lo ha intentado dos veces y no ha abierto el PR. [Ver la ejecución]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID)"
+            [ -n "$LAST" ] && { echo; echo "Lo último que dijo:"; echo; echo "$LAST" | sed 's/^/> /'; }
+            echo
+            echo "Para reintentarlo: Actions → **SDD siguiente paso** → Run workflow → \`$PR\`."
+          } > aviso.md
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file aviso.md
+          exit 1
