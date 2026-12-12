@@ -172,6 +172,13 @@ jobs:
           rm godot.zip
 
       # Solo en issues con la etiqueta area:arte: Claude necesita Blender para generar y ver el arte.
+      - name: Caché de Blender
+        if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blender-ci
+          key: blender-${{ hashFiles('art/BLENDER_SHA256') }}
+
       - name: Instalar Blender
         if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
         run: bash scripts/install-blender-ci.sh
@@ -219,7 +226,7 @@ jobs:
       # Claude puede acabar "bien" sin abrir el PR: se comprueba y se reintenta una vez.
       - name: ¿Hay PR?
         id: check1
-        if: ${{ !cancelled() && steps.next.outputs.run == 'true' }}
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.claude1.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ steps.next.outputs.issue }}
@@ -237,7 +244,7 @@ jobs:
 
       - name: Claude termina lo que quedó a medias
         id: claude2
-        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.check1.outputs.pr == '' }}
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.claude1.outcome != 'skipped' && steps.check1.outputs.pr == '' }}
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -268,7 +275,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ steps.next.outputs.issue }}
           FILE: ${{ steps.claude2.outputs.execution_file }}
+          CLAUDE: ${{ steps.claude1.outcome }}
         run: |
+          WHY="Claude lo ha intentado dos veces y no ha abierto el PR."
+          [ "$CLAUDE" != "skipped" ] || WHY="Ha fallado la instalación de Godot o Blender, así que Claude no ha llegado a empezar. No se ha perdido trabajo."
           N=$(gh pr list --repo "$REPO" --base develop --state open --limit 50 --json number,headRefName \
               -q "[.[] | select(.headRefName | startswith(\"feature/issue-$ISSUE-\"))] | last | .number // empty")
           [ -z "$N" ] || { echo "PR abierto en el segundo intento: #$N"; exit 0; }
@@ -277,7 +287,7 @@ jobs:
           {
             echo "### ⚠️ El piloto automático se ha parado"
             echo
-            echo "Claude lo ha intentado dos veces y no ha abierto el PR. [Ver la ejecución]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID)"
+            echo "$WHY [Ver la ejecución]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID)"
             [ -n "$LAST" ] && { echo; echo "Lo último que dijo:"; echo; echo "$LAST" | sed 's/^/> /'; }
             echo
             echo "Para reintentarlo: Actions → **SDD siguiente paso** → Run workflow → \`$PR\`."

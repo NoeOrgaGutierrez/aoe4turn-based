@@ -63,6 +63,13 @@ jobs:
           rm godot.zip
 
       # Retoques de arte pedidos desde un issue con la etiqueta area:arte.
+      - name: Caché de Blender
+        if: github.event_name == 'issue_comment' && steps.open.outputs.pr != '' && contains(github.event.issue.labels.*.name, 'area:arte')
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blender-ci
+          key: blender-${{ hashFiles('art/BLENDER_SHA256') }}
+
       - name: Instalar Blender
         if: github.event_name == 'issue_comment' && steps.open.outputs.pr != '' && contains(github.event.issue.labels.*.name, 'area:arte')
         run: bash scripts/install-blender-ci.sh
