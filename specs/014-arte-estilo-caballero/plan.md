@@ -1,37 +1,36 @@
-# Implementation Plan: Arte con el estilo del caballero (Blender)
+# Implementation Plan: Arte pixel art a partir de modelos 3D libres (Blender)
 
 **Branch**: `feature/issue-85-plan-*` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: `specs/014-arte-estilo-caballero/spec.md`
+**Input**: `specs/014-arte-estilo-caballero/spec.md` (versión pixel art, tras el rechazo del aldeano de la PR #95)
 
 ## Summary
 
-Rehacer el arte del juego como modelos 3D creados por código y renderizados con Blender 4.2.0
-(headless), con el estilo del caballero de `art/reference/` (piezas con bisel, materiales,
-luz principal + contorno, articulaciones). Se reutiliza el pipeline de la 006
-(`art/build_art.sh`, `art/common.py`, `assets/art/catalog.json`, claves de catálogo) y se
-cambia **solo la capa de arte**: el motor de render pasa de Workbench a Cycles en
-CPU (el del caballero), con el estilo común centralizado, y se rehacen los modelos de `art/models/`. Se entrega
-en 5 PR (uno por historia); el aldeano va primero con hoja de muestra y bloquea el resto hasta
-que Noe lo apruebe. Reglas, UI y claves de catálogo no cambian.
+El arte pasa a ser **pixel art isométrico** obtenido así: modelos y animaciones 3D CC0 de Quaternius
+(`art/source/quaternius/`) → render con Blender 4.2.0 headless con la cámara y luces comunes → **conversión
+a pixel art** (reducción por promedio, alfa de todo o nada, paleta común sin tramado, contorno oscuro de 1 px)
+→ hojas PNG + `catalog.json`. Se reutiliza el pipeline de la 006 (`art/build_art.sh`, `art/common.py`,
+catálogo y claves) y la fase Foundational ya fusionada (`style.py`, `kit.py`, tests de fotogramas y claves).
+Cambia **solo la capa de arte**; reglas, UI y claves de catálogo no cambian. Cinco PR (uno por historia):
+la casilla es de **64×32** (decidido por Noe); el aldeano va primero con hoja de muestra y bloquea el resto hasta que Noe lo apruebe.
 
 ## Technical Context
 
-**Language/Version**: Python 3.11 (Blender 4.2.0 `bpy`, fijado en `art/BLENDER_VERSION`) para el arte; GDScript tipado (Godot 4.7) para juego y tests.
+**Language/Version**: Python 3.11 (Blender 4.2.0 `bpy`, fijado en `art/BLENDER_VERSION`); GDScript tipado (Godot 4.7).
 
-**Primary Dependencies**: Blender 4.2.0 (herramienta de build, no se exporta). Pillow/numpy solo en `art/reference/`.
+**Primary Dependencies**: Blender 4.2.0 (herramienta de build, no se exporta) con su `numpy` incluido para la conversión a pixel art. **Sin Pillow** ni otras dependencias nuevas (no están en el CI). Modelos CC0 de Quaternius ya guardados.
 
-**Storage**: PNG en `assets/art/**` + `assets/art/catalog.json` (formato sin cambios).
+**Storage**: PNG en `assets/art/**` + `assets/art/catalog.json` (formato sin cambios). Fuentes 3D en `art/source/**` (solo lo usado, FR-018).
 
-**Testing**: `tests/run_tests.gd` headless. Nuevo `tests/test_art_frames.gd` (celdas no vacías y sin tocar el borde, FR-010); se mantienen `test_art_catalog`, `test_art_determinism`, `test_no_placeholders`. `art/check_repro.sh` para SC-009.
+**Testing**: `tests/run_tests.gd` headless: `test_art_frames` (celda no vacía y sin tocar borde, FR-010; se amplía con **píxeles opacos o transparentes y ≤ 32 colores por personaje**, SC-009, y huella de edificios, SC-005), `test_art_catalog` (regresión de claves), `test_no_placeholders`. `art/check_repro.sh` ya no exige hashes idénticos (FR-016): comprueba que dos generaciones difieren en menos de un 1 % de píxeles.
 
-**Target Platform**: Windows, Linux y Web (HTML5); el arte son PNG.
+**Target Platform**: Windows, Linux y Web; el arte son PNG.
 
-**Project Type**: juego de escritorio/web con pipeline de arte offline.
+**Project Type**: juego con pipeline de arte offline.
 
-**Performance Goals**: sin impacto en la simulación; 60 fps en mapa estándar.
+**Performance Goals**: sin impacto en la simulación; 60 fps.
 
-**Constraints**: web < 60 MB (SC-008); render determinista; sin red; sin sustitutos 2D.
+**Constraints**: web < 60 MB (SC-008); sin red; sin sustitutos 2D; licencias CC0/CC-BY registradas (FR-017).
 
 **Scale/Scope**: aldeano (11 animaciones × 8 direcciones), 6 edificios con etapas/estados, ~8 terrenos/recursos con etapas, efectos, iconos, retratos y marcadores.
 
@@ -39,11 +38,11 @@ que Noe lo apruebe. Reglas, UI y claves de catálogo no cambian.
 
 | Principio | Estado |
 |-----------|--------|
-| I. Originalidad | OK: modelos propios hechos por código; registro en `CREDITS.md` (FR-017). |
+| I. Originalidad | OK: solo recursos CC0 (Quaternius) registrados en `CREDITS.md`; nada de AoE ni de juegos comerciales. |
 | II. Reglas separadas | OK: no se toca la simulación (FR-013); solo PNG y catálogo. |
-| III. Reglas probadas | OK: no hay reglas nuevas; tests de integridad de arte y regresión existentes. |
+| III. Reglas probadas | OK: no hay reglas nuevas; tests de integridad de arte y regresión. |
 | IV. Datos | OK: el catálogo sigue siendo datos; claves conservadas. |
-| V. Incremental | OK: el arte 006 se mantiene hasta que cada historia lo sustituye; un PR por historia. |
+| V. Incremental | OK: el arte 006 se mantiene hasta que cada historia lo sustituye; un PR por historia. Complejidad añadida (conversión a pixel art) justificada en research.md R2. |
 | Restricciones (web, Godot 4.7) | OK; peso web vigilado (SC-008). |
 
 Sin violaciones; no hay Complexity Tracking. Re-evaluado tras el diseño: sin violaciones.
@@ -56,31 +55,38 @@ Sin violaciones; no hay Complexity Tracking. Re-evaluado tras el diseño: sin vi
 specs/014-arte-estilo-caballero/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/art-pipeline.md
-└── tasks.md   # /speckit-tasks (no se crea aquí)
+├── showcase/        # hojas de muestra de la historia 1
+└── tasks.md         # /speckit-tasks (se rehará en su fase)
 ```
 
 ### Source Code
 
 ```text
 art/
-├── style.py          # NUEVO: cámara, luz, escala, paleta y materiales comunes (FR-009)
-├── kit.py            # NUEVO: helpers de modelado extraídos de reference/knight.py
-├── common.py         # render (motor, rejilla, máscara de equipo, catálogo); usa style.py
-├── showcase.py       # NUEVO: hoja de muestra aldeano + caballero (FR-004)
-├── models/           # se rehacen por historia: villager, building, farm, terrain, resources, effects, icons, ui_world
+├── style.py        # existente: cámara, luz, escala; se añaden parámetros de pixel art (paleta, contorno, colores máx.)
+├── kit.py          # existente: helpers de modelado (edificios, props, herramientas)
+├── pixelize.py     # NUEVO: render → pixel art (numpy): promedio, alfa binario, cuantización, contorno
+├── character.py    # NUEVO: monta ropa + cabeza + pelo + animaciones de Quaternius y sujeta herramientas/cargas
+├── common.py       # render y catálogo; llama a pixelize antes de guardar
+├── showcase.py     # NUEVO: hoja de muestra del aldeano sobre el mapa, a 64×32 (FR-004)
+├── models/         # villager (character.py), building, farm, terrain, resources, effects, icons, ui_world
+├── source/quaternius/   # existente (modelos y animaciones CC0)
 ├── build_art.sh, check_repro.sh, BLENDER_VERSION
-├── gen_us*.gd        # se eliminan al completar cada historia (FR-012): gen_us3=aldeano (US1), gen_us2=edificios (US2), gen_us1=terreno/recursos (US3), gen_us5=iconos/UI (US4)
-(docs/ART.md y CREDITS.md se actualizan en cada historia; FR-017)
-└── reference/        # sin cambios
-assets/art/**         # PNG regenerados + catalog.json
-tests/test_art_frames.gd   # NUEVO
+└── gen_us*.gd      # se eliminan al terminar cada historia (FR-012): gen_us3=aldeano, gen_us2=edificios, gen_us1=terreno/recursos, gen_us5=iconos/UI
+art/reference/      # pixel-art-prueba.png es la referencia de estilo; el caballero queda como histórico
+assets/art/**       # PNG regenerados + catalog.json
+tests/test_art_frames.gd   # ampliado
 ```
 
-**Structure Decision**: se mantiene el pipeline existente y se añaden `style.py` y `kit.py` para que el estilo viva en un único sitio; sin dependencias nuevas.
+**Structure Decision**: pipeline existente + `pixelize.py` y `character.py`; sin dependencias nuevas.
 
 ## Decisiones clave (detalle en [research.md](research.md))
 
-1. **Motor**: Cycles en CPU con los ajustes de `art/reference/knight.py` y semilla fija; sol + relleno + contorno. Reproducibilidad y tiempo se validan en la historia 1.
-2. **Resolución (FR-014)**: se propone **renderizar al doble (casilla 128×64) y mostrar a escala 0,5**; un único parámetro `TILE_SCALE` en `style.py`. **Decisión pendiente de Noe**: la hoja de muestra se genera a ambas resoluciones.
-3. **Reproducibilidad**: semilla fija, verificada con `check_repro.sh`.
-4. **Orden**: US1 aldeano (+ muestra, parada hasta aprobación) → US2 edificios → US3 terreno/recursos → US4 efectos/iconos → US5 workflow de regeneración (lo sube Noe).
+1. **Conversión a pixel art** (`pixelize.py`): render a 4× del tamaño final → reducción por promedio → alfa a todo o nada → paleta común de 20–28 colores sin tramado → contorno oscuro de 1 px. Es la receta de `art/reference/pixel-art-prueba.png`.
+2. **Personaje**: ropa `Legacy` de campesino + cabeza del cuerpo base (vértices filtrados) + pelo, con las animaciones UAL1/UAL2 sin retargeting. Herramientas y cargas se modelan con `kit.py` y se sujetan al hueso de la mano. Picar y construir se adaptan (`TreeChopping_Loop` con pico; `Fixing_Kneeling` con martillo).
+3. **Resolución (FR-014)**: **64×32 para todo el arte**, decidido por Noe en el issue #85. `TILE_SCALE = 1` en `style.py` (se mantiene como parámetro único). El aldeano mide ~40 px de alto: se compensa con paleta y contorno de 1 px, sin subir la resolución.
+4. **Color de equipo**: segunda pasada con materiales de ropa en blanco como máscara; tras la conversión la máscara se binariza.
+5. **Edificios y recursos**: modelados con `kit.py` (low-poly con la misma cámara/paleta); si hay packs CC0 de Quaternius adecuados (Medieval Village, Nature) se evalúan en la historia 2/3 y se registran en `CREDITS.md`; si no, queda propio.
+6. **Reproducibilidad**: semilla fija; no se exige igualdad exacta (FR-016); el arte bueno vive en el repositorio.
+7. **Orden**: US1 aldeano (+ muestra, parada hasta aprobación) → US2 edificios → US3 terreno/recursos → US4 efectos/iconos → US5 workflow de regeneración (lo sube Noe).
+8. **`tasks.md`**: describe el enfoque anterior y se rehace en la fase `sdd:tasks`; este PR no lo toca.
