@@ -22,9 +22,9 @@ SUPERSAMPLE = 2                      # se renderiza a 2x y se reduce al tamaño 
 PX_PER_METER = TILE_W / math.sqrt(2.0)   # una casilla = 1 m de lado
 
 # Cycles en CPU con los ajustes de art/reference/knight.py (R1). Semilla fija.
-SAMPLES = 32
+SAMPLES = 48
 MAX_BOUNCES = 6
-DENOISE = True                       # se desactivará si check_repro.sh no da PNG idénticos (R1)
+DENOISE = False                      # OIDN no da PNG idénticos entre ejecuciones (R1, check_repro.sh)
 OUTLINE = (0.05, 0.04, 0.03)         # contorno oscuro usado por la pasada de máscara
 
 # Luces: sol (principal, con sombra), relleno frío suave y contorno (rim) sin sombra.
@@ -123,9 +123,11 @@ def setup_render(bpy, scene):
     r = scene.render
     r.engine = "CYCLES"
     r.film_transparent = True
+    r.dither_intensity = 0.0          # sin ruido de dithering al guardar (PNG reproducibles)
     r.resolution_percentage = 100
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGBA"
+    scene.cycles.use_adaptive_sampling = False
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES
     scene.cycles.seed = SEED

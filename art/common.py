@@ -151,11 +151,28 @@ def _render_cell(bpy, w, h, temp):
     scene.render.filepath = temp
     bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(temp)
-    img.scale(w, h)
-    px = list(img.pixels)
+    px = _box_downscale(list(img.pixels), img.size[0], img.size[1], SUPERSAMPLE)
     bpy.data.images.remove(img)
     os.remove(temp)
     return px
+
+
+def _box_downscale(px, width, height, s):
+    """Reduce `s` veces promediando bloques s×s (en Python: `Image.scale` de Blender no da
+    resultados idénticos entre ejecuciones y rompería `check_repro.sh`)."""
+    w, h, n = width // s, height // s, float(s * s)
+    out = [0.0] * (w * h * 4)
+    for y in range(h):
+        acc = [[0.0] * w for _ in range(4)]
+        for dy in range(s):
+            base = (y * s + dy) * width * 4
+            row = px[base:base + width * 4]
+            for dx in range(s):
+                for c in range(4):
+                    acc[c] = [a + b for a, b in zip(acc[c], row[dx * 4 + c::4 * s])]
+        for c in range(4):
+            out[y * w * 4 + c:(y + 1) * w * 4:4] = [a / n for a in acc[c]]
+    return out
 
 
 def render_grid(ctx, name, frame_size, frames, directions, build_cell, fps=8.0, loop=True,

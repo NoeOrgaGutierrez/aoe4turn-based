@@ -3,10 +3,14 @@
 Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
 principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
 
-> **Estado actual:** el arte que usa el juego es 2D y lo generan los scripts de Godot
-> `art/gen_us*.gd`. Los scripts de Blender (`art/models/`) se ejecutan y son reproducibles, pero su
-> resultado todavía no es válido (piezas recortadas o ausentes). **No ejecutes `art/build_art.sh`
-> para subir sus cambios**: sustituiría el arte bueno. Se rehace en la feature 014 (#85).
+> **Estado actual (feature 014, #85):** el aldeano (`unit/villager_*`) ya se genera con Blender en el
+> estilo del caballero de `art/reference/` (`art/models/villager.py`, helpers en `art/kit.py`, estilo
+> común en `art/style.py`). El resto (edificios, terreno, recursos, iconos, efectos) sigue siendo
+> 2D de `art/gen_us*.gd` hasta que se rehaga en su historia: **no ejecutes `art/build_art.sh` sin
+> argumento para subir cambios**, sustituiría arte bueno por el de modelos aún sin rehacer.
+> `art/showcase.py` genera la hoja de muestra (64×32 y 128×64) en `specs/014-arte-estilo-caballero/showcase/`.
+> `art/check_repro.sh` aún no da PNG idénticos entre ejecuciones (diferencias de unos pocos píxeles
+> del render de Cycles); pendiente de resolver.
 
 ## Regenerar
 

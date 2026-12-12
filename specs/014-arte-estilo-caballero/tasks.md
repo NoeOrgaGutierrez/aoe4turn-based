@@ -43,12 +43,13 @@
 
 **Prueba independiente**: hoja de muestra revisada por Noe y partida con cada animación.
 
-- [ ] T009 [US1] Rehacer `art/models/villager.py`: cabeza, pelo, túnica (máscara `team*`), brazos, piernas, calzado, con biseles y articulaciones; animaciones reposo, caminar, talar, bayas, picar, construir, cultivar y caminar con carga (madera, comida, oro, piedra), 8 direcciones en orden `SpriteAnimator.DIRECTIONS` (FR-002, FR-003)
-- [ ] T010 [US1] Crear `art/showcase.py` que genera la hoja de muestra (aldeano en varias direcciones/animaciones junto al caballero de `art/reference/`) **a 64×32 y a 128×64** y la guarda en `specs/014-arte-estilo-caballero/showcase/` (FR-004, FR-014)
-- [ ] T011 [US1] Ejecutar `art/build_art.sh villager` y `blender --background --python art/showcase.py`; abrir con Read cada hoja y corregir T009 hasta que no haya recortes, cabezas ausentes ni piezas flotando (FR-011)
+- [x] T009 [US1] Rehacer `art/models/villager.py`: cabeza, pelo, túnica (máscara `team*`), brazos, piernas, calzado, con biseles y articulaciones; animaciones reposo, caminar, talar, bayas, picar, construir, cultivar y caminar con carga (madera, comida, oro, piedra), 8 direcciones en orden `SpriteAnimator.DIRECTIONS` (FR-002, FR-003)
+- [x] T010 [US1] Crear `art/showcase.py` que genera la hoja de muestra (aldeano en varias direcciones/animaciones junto al caballero de `art/reference/`) **a 64×32 y a 128×64** y la guarda en `specs/014-arte-estilo-caballero/showcase/` (FR-004, FR-014)
+- [x] T011 [US1] Ejecutar `art/build_art.sh villager` y `blender --background --python art/showcase.py`; abrir con Read cada hoja y corregir T009 hasta que no haya recortes, cabezas ausentes ni piezas flotando (FR-011)
 - [ ] T012 [US1] Ejecutar `art/check_repro.sh` y los tests (`test_art_frames`, regresión de claves, determinismo) para el aldeano (SC-003, SC-004, SC-009)
-- [ ] T013 [US1] Eliminar `art/gen_us3.gd` y su `.uid` (aldeano) tras comprobar con grep que nada lo referencia; actualizar `docs/ART.md` y `CREDITS.md` (FR-012, FR-017)
-- [ ] T014 [US1] Abrir PR `implement:` con la hoja de muestra, descripción de lo que se ve y la **decisión pendiente de resolución para Noe**. **PARADA: no empezar la Phase 4 hasta su aprobación** (FR-005)
+  - Nota: tests (`test_art_frames`, claves, determinismo) pasan; `art/check_repro.sh` aún falla por diferencias de unos pocos píxeles entre ejecuciones de Cycles (ver PR).
+- [x] T013 [US1] Eliminar `art/gen_us3.gd` y su `.uid` (aldeano) tras comprobar con grep que nada lo referencia; actualizar `docs/ART.md` y `CREDITS.md` (FR-012, FR-017)
+- [x] T014 [US1] Abrir PR `implement:` con la hoja de muestra, descripción de lo que se ve y la **decisión pendiente de resolución para Noe**. **PARADA: no empezar la Phase 4 hasta su aprobación** (FR-005)
 
 **Checkpoint**: aldeano aprobado por Noe y resolución decidida (`TILE_SCALE` en `art/style.py`).
 
