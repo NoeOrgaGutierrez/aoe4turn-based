@@ -146,6 +146,17 @@ func test_deposit_walks_with_load_and_spawn_has_dust() -> void:
 	assert_eq(a.position_of(5), _w(Vector2i(4, 4)))
 
 
+func test_deposit_popup_has_amount_name_and_icon() -> void:
+	var path: Array[Vector2i] = [Vector2i(1, 0)]
+	var a := _anim([_moved(1, Vector2i(0, 0), path),
+		{"type": "deposited", "unit_id": 1, "resource_type": "gold", "amount": 30, "pos": Vector2i(1, 0)}])
+	a.skip()
+	var p: Dictionary = a.active_popups()[0]
+	assert_eq(p["text"], "30 Oro", "cantidad y nombre del recurso")
+	assert_eq(p["icon"], "icon/gold", "icono del recurso")
+	assert_eq(p["resource_type"], "gold")
+
+
 func test_empty_events_have_no_duration() -> void:
 	var a := _anim([] as Array[Dictionary])
 	assert_eq(a.duration, 0.0)

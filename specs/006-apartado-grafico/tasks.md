@@ -103,11 +103,11 @@
 
 **Prueba independiente**: seleccionar unidad y edificio, dar cada tipo de orden, depositar recursos.
 
-- [ ] T031 [P] [US4] Modelos en `art/models/ui_world.py`: elipse de selección (máscara de equipo), resaltado, marcador de casilla, marcadores de orden (mover, recolectar, construir) y bandera del punto de reunión, con animación (FR-024/026)
-- [ ] T032 [US4] Modificar `src/ui/iso_map_view.gd`: elipse de selección con color del jugador, resaltado bajo el ratón y casilla marcada (FR-024)
-- [ ] T033 [US4] Modificar `src/ui/selection_controller.gd` e `iso_map_view.gd`: ruta prevista y casilla final de este turno al dar una orden de movimiento (`set_preview`) (FR-025)
-- [ ] T034 [US4] Modificar `src/ui/selection_controller.gd`: marcador animado por tipo de orden que se elimina solo (FR-026)
-- [ ] T035 [US4] Textos flotantes de depósito con cantidad, nombre e icono del recurso, sustituyendo `_popups` actuales en `src/ui/iso_map_view.gd` (FR-027)
+- [x] T031 [P] [US4] Modelos en `art/models/ui_world.py`: elipse de selección (máscara de equipo), resaltado, marcador de casilla, marcadores de orden (mover, recolectar, construir) y bandera del punto de reunión, con animación (FR-024/026)
+- [x] T032 [US4] Modificar `src/ui/iso_map_view.gd`: elipse de selección con color del jugador, resaltado bajo el ratón y casilla marcada (FR-024)
+- [x] T033 [US4] Modificar `src/ui/selection_controller.gd` e `iso_map_view.gd`: ruta prevista y casilla final de este turno al dar una orden de movimiento (`set_preview`) (FR-025)
+- [x] T034 [US4] Modificar `src/ui/selection_controller.gd`: marcador animado por tipo de orden que se elimina solo (FR-026)
+- [x] T035 [US4] Textos flotantes de depósito con cantidad, nombre e icono del recurso, sustituyendo `_popups` actuales en `src/ui/iso_map_view.gd` (FR-027)
 
 ---
 
