@@ -106,7 +106,7 @@ func test_camp_data() -> void:
 
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
-	assert_eq(d.buildable_kinds(), ["house", "lumber_camp", "mill", "mining_camp"])
+	assert_eq(d.buildable_kinds(), ["granja", "house", "lumber_camp", "mill", "mining_camp"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d
@@ -131,3 +131,31 @@ func test_house_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["house"]["population"] = -1, "population negativa")
 	_invalid(func(d: GameData) -> void: d.config["population_cap"] = 0, "population_cap 0")
 	_invalid(func(d: GameData) -> void: d.config["initial_villagers"] = 6, "aldeanos > población máxima")
+
+
+func test_farm_data() -> void:
+	var d := _data()
+	assert_eq(d.building_size("granja"), Vector2i(3, 3))
+	assert_eq(d.building_cost("granja"), {"wood": 60})
+	assert_eq(d.build_effort("granja"), 3)
+	assert_eq(d.max_builders("granja"), 1)
+	assert_eq(d.building_population("granja"), 0)
+	assert_true(d.is_buildable("granja"))
+	assert_eq(d.place_near("granja"), ["town_center", "mill"])
+	assert_eq(d.food_rate("granja"), 2)
+	assert_eq(d.workers("granja"), 1)
+	assert_true(d.is_farm("granja"))
+	assert_true(not d.is_farm("mill"))
+	assert_eq(d.place_near("mill"), [] as Array[String])
+	assert_eq(d.food_rate("mill"), 0)
+	assert_eq(d.workers("no_existe"), 0)
+
+
+func test_farm_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.buildings["granja"]["place_near"] = "mill", "no es array")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"]["place_near"] = ["no_existe"], "tipo inexistente")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"]["place_near"] = ["mill", "mill"], "repetidos")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"]["food_rate"] = 0, "food_rate 0")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"]["workers"] = 0, "workers 0")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"].erase("workers"), "food_rate sin workers")
+	_invalid(func(d: GameData) -> void: d.buildings["granja"].erase("food_rate"), "workers sin food_rate")

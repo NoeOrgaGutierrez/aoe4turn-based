@@ -104,6 +104,29 @@ func accepts_type(kind: String, resource_type: String) -> bool:
 	return resource_type in accepts(kind)
 
 
+## Tipos de edificio terminado junto a los que debe colocarse (vacío = sin restricción).
+func place_near(kind: String) -> Array[String]:
+	var out: Array[String] = []
+	if buildings.has(kind):
+		for t in buildings[kind].get("place_near", []):
+			out.append(String(t))
+	return out
+
+
+## Comida por turno del trabajador (0 si el edificio no es cultivable).
+func food_rate(kind: String) -> int:
+	return int(buildings.get(kind, {}).get("food_rate", 0))
+
+
+## Trabajadores simultáneos del edificio cultivable (0 si no lo es).
+func workers(kind: String) -> int:
+	return int(buildings.get(kind, {}).get("workers", 0))
+
+
+func is_farm(kind: String) -> bool:
+	return buildings.has(kind) and buildings[kind].has("food_rate")
+
+
 ## Tipos de edificio construibles, en orden alfabético.
 func buildable_kinds() -> Array[String]:
 	var out: Array[String] = []
@@ -191,6 +214,9 @@ func _validate_buildings() -> void:
 			errors.append("buildings.json: %s.population debe ser >= 0" % kind)
 		if b.has("accepts"):
 			_validate_accepts(kind, b["accepts"])
+		if b.has("place_near"):
+			_validate_place_near(kind, b["place_near"])
+		_validate_farm_fields(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -205,6 +231,28 @@ func _validate_buildings() -> void:
 		for k in ["effort", "max_builders"]:
 			if not b.has(k) or not _is_num(b[k]) or int(b[k]) <= 0:
 				errors.append("buildings.json: %s.%s debe ser > 0" % [kind, k])
+
+
+func _validate_place_near(kind: String, pn: Variant) -> void:
+	if typeof(pn) != TYPE_ARRAY:
+		errors.append("buildings.json: %s.place_near debe ser un array" % kind)
+		return
+	var seen: Array[String] = []
+	for t in pn:
+		if typeof(t) != TYPE_STRING or not buildings.has(String(t)):
+			errors.append("buildings.json: %s.place_near contiene un edificio desconocido (%s)" % [kind, str(t)])
+		elif seen.has(String(t)):
+			errors.append("buildings.json: %s.place_near repite '%s'" % [kind, t])
+		else:
+			seen.append(String(t))
+
+
+func _validate_farm_fields(kind: String, b: Dictionary) -> void:
+	if b.has("food_rate") != b.has("workers"):
+		errors.append("buildings.json: %s.food_rate y workers deben aparecer juntos" % kind)
+	for k in ["food_rate", "workers"]:
+		if b.has(k) and (not _is_num(b[k]) or int(b[k]) < 1 or float(b[k]) != float(int(b[k]))):
+			errors.append("buildings.json: %s.%s debe ser un entero >= 1" % [kind, k])
 
 
 func _validate_accepts(kind: String, acc: Variant) -> void:
