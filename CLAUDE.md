@@ -47,3 +47,11 @@
   siguiente fase (piloto automático): no cambies etiquetas tú.
 - Godot está instalado como `godot`. Antes de abrir un PR con código, ejecuta
   `godot --headless --import` y los tests.
+
+## Arte (issues con la etiqueta `area:arte`)
+
+- El estilo de referencia es el caballero de `art/reference/` (`knight.py`, `compose.py`, `caballero.jpg`).
+- Genera el arte ejecutando Blender de verdad. Si no está disponible o falla, deja la tarea pendiente
+  y dilo al principio del resumen: **no lo sustituyas por dibujo 2D** ni por código sin ejecutar.
+- Antes de abrir el PR, abre con Read cada imagen generada y corrige lo que salga recortado, vacío,
+  flotando o incompleto. Describe en el PR lo que se ve.
