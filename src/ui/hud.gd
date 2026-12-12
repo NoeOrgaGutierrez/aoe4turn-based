@@ -34,7 +34,7 @@ const BUILD_NAMES := {
 	"house": "casa",
 	"lumber_camp": "campamento maderero",
 	"mill": "molino",
-	"granja": "granja",
+	"farm": "granja",
 	"mining_camp": "campamento minero",
 }
 

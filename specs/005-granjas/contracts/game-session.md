@@ -1,6 +1,6 @@
 # Contrato: GameSession (delta de 005)
 
-Se suma a 001–004. `can_build`, `order_build`, `order_help_build` y `cancel_construction` no cambian de firma: aceptan `granja` por ser `buildable: true`.
+Se suma a 001–004. `can_build`, `order_build`, `order_help_build` y `cancel_construction` no cambian de firma: aceptan `farm` por ser `buildable: true`.
 
 ## Cambios en métodos existentes
 
@@ -14,11 +14,11 @@ Se suma a 001–004. `can_build`, `order_build`, `order_help_build` y `cancel_co
 |--------|-------------|
 | `order_farm(unit_ids: Array[int], building_id: int) -> Dictionary` | Asigna un aldeano a una granja terminada. Devuelve `{ok, reason, assigned_id}` |
 
-Razones de rechazo de `order_farm` (sin cambiar el estado): `resolving`, `not_a_farm` (no existe, no es cultivable o está en obra), `farm_occupied` (ya hay `workers` aldeanos con orden `granja` activa sobre ella, sin contar al propio solicitante), `unreachable` (ninguna casilla del borde es accesible).
+Razones de rechazo de `order_farm` (sin cambiar el estado): `resolving`, `not_a_farm` (no existe, no es cultivable o está en obra), `farm_occupied` (ya hay `workers` aldeanos con orden `farm` activa sobre ella, sin contar al propio solicitante), `unreachable` (ninguna casilla del borde es accesible).
 
 Con varios aldeanos solo se asigna el de menor id (`assigned_id`); los demás conservan su orden.
 
-## Orden `granja`
+## Orden `farm`
 
 `Order.TYPE_FARM` con `target_building_id`. Dura hasta recibir otra orden; no se completa sola.
 

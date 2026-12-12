@@ -348,7 +348,7 @@ class _EntityDrawer extends Node2D:
 		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
 		var base: PackedVector2Array = view._diamond(pos, hw, hh)
 		match b.kind:
-			"granja":
+			"farm":
 				_draw_farm(pos, b, base)
 				return
 			"lumber_camp", "mill", "mining_camp":
