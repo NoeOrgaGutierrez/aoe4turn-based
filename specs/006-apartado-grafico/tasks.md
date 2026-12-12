@@ -141,10 +141,10 @@
 
 ## Phase 9: Polish & transversal
 
-- [ ] T046 Medir fps (60 escritorio / ≥30 web) con el mapa inicial y la animación de turno, y el tamaño del build web (<60 MB); ajustar atlas y efectos (SC-007/008)
-- [ ] T047 Captura del mapa inicial: comprobar que no queda ninguna forma provisional (rombos o círculos) en `src/ui/` (SC-001); eliminar el código de dibujo provisional sobrante de `iso_map_view.gd`
-- [ ] T048 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todos pasan, incluidos los de 001–005 sin modificar (SC-011); recorrer `quickstart.md`
-- [ ] T049 [P] Actualizar `docs/WORKFLOW.md`/README si procede y marcar las tareas completadas
+- [x] T046 Medir fps (60 escritorio / ≥30 web) con el mapa inicial y la animación de turno, y el tamaño del build web (<60 MB); ajustar atlas y efectos (SC-007/008) — tamaño medido; fps pendientes de medir a mano (ver quickstart)
+- [x] T047 Captura del mapa inicial: comprobar que no queda ninguna forma provisional (rombos o círculos) en `src/ui/` (SC-001); eliminar el código de dibujo provisional sobrante de `iso_map_view.gd`
+- [x] T048 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todos pasan, incluidos los de 001–005 sin modificar (SC-011); recorrer `quickstart.md`
+- [x] T049 [P] Actualizar `docs/WORKFLOW.md`/README si procede y marcar las tareas completadas
 
 ---
 

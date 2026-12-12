@@ -363,7 +363,7 @@ func _blit_sheet(atlas: Image, key: String, col: int, count: int) -> void:
 	atlas.blit_rect(sheet, Rect2i(0, 0, TILE_SIZE.x * count, TILE_SIZE.y), Vector2i(TILE_SIZE.x * col, 0))
 
 
-## Dibuja recursos, centro urbano y aldeanos (formas provisionales propias, principio I).
+## Dibuja recursos, centro urbano y aldeanos con el arte del catálogo (sin formas provisionales, SC-001).
 class _EntityDrawer extends Node2D:
 	var view: IsoMapView
 
@@ -467,14 +467,10 @@ class _EntityDrawer extends Node2D:
 					draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25 + wave),
 						p + Vector2(0, -20)]), col)
 
-	## Icono del recurso: el del catálogo si existe; si no, un cuadrito con su color.
+	## Icono del recurso: el del catálogo (sin forma provisional, SC-001).
 	func _draw_resource_icon(c: Vector2, key: String, type: String, alpha: float) -> void:
 		if view.art.has_entry(key):
 			_draw_frame(view.art.get_texture(key), view.art.get_entry(key), c, 0, Color(1, 1, 1, alpha))
-			return
-		var col: Color = IsoMapView.RESOURCE_COLORS.get(type, Color.WHITE)
-		draw_rect(Rect2(c - Vector2(5, 5), Vector2(10, 10)), Color(col, alpha))
-		draw_rect(Rect2(c - Vector2(5, 5), Vector2(10, 10)), Color(0, 0, 0, alpha), false, 1.0)
 
 	## Marca el recurso que están recolectando los aldeanos seleccionados.
 	func _draw_targets(s: GameState) -> void:
@@ -665,7 +661,3 @@ class _EntityDrawer extends Node2D:
 			draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
 				Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1])))
 			return
-		if u.carry_amount > 0:
-			draw_rect(Rect2(pos + Vector2(-3, -24), Vector2(6, 6)), IsoMapView.RESOURCE_COLORS[u.carry_type])
-		draw_circle(pos + Vector2(0, -12), 5, Color(0.95, 0.8, 0.65))
-		draw_rect(Rect2(pos + Vector2(-4, -8), Vector2(8, 12)), Color(0.2, 0.35, 0.8))
