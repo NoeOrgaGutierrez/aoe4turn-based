@@ -14,25 +14,25 @@
 
 ## R3. Dónde trabaja el aldeano
 
-- **Decisión**: en una casilla adyacente a la huella (`Building.adjacent_cells`), igual que constructores y depósito. La huella 3×3 queda bloqueada desde que se ordena la obra (`rebuild_occupancy`, ya existente).
-- **Razón**: reutiliza `_walk`, `is_adjacent` y la lógica de `_build_walk`; evita tocar el mapa de bloqueo y el pathfinder.
-- **Alternativas**: huella transitable para el cultivador; exigiría excepciones por unidad en `is_walkable`. Se pospone.
+- **Decisión**: sobre las casillas de la granja (`Building.occupies`). La granja es transitable (`walkable: true` en datos): sus casillas no bloquean el movimiento, pero siguen ocupadas para otras construcciones (`blocked`).
+- **Razón**: cambio pedido por Noe en el issue #21. Un campo de datos `walkable` evita excepciones por unidad en el mapa de bloqueo.
+- **Alternativas**: cultivar desde el borde con la huella bloqueada (decisión inicial, descartada).
 
 ## R4. Ciclo de producción y depósito
 
-- **Decisión**: `_farm_unit` por turno: (1) si lleva carga que no es comida, la deposita antes (bloque de depósito de `_gather_unit` extraído a una función común); (2) camina al borde; (3) una vez adyacente, produce `min(food_rate, capacidad − carga)` (una vez por turno, como la recolección); (4) con la carga llena va al `_depot` más cercano que acepte comida, deposita y regresa.
+- **Decisión**: `_farm_unit` por turno: (1) si lleva carga que no es comida, la deposita antes (bloque de depósito de `_gather_unit` extraído a una función común); (2) camina a la granja; (3) una vez sobre ella, produce `min(food_rate, capacidad − carga)` (una vez por turno, como la recolección); (4) con la carga llena va al `_depot` más cercano que acepte comida, deposita y regresa.
 - **Razón**: conserva el contrato de 004 (sin depósito válido conserva carga y orden y reintenta); la comida depositada coincide exactamente con la producida (SC-005).
 - **Alternativas**: depositar cada turno sin viajar: rompe la mecánica de molino y el equilibrio.
 
-## R5. Regla de colocación junto a molino o centro urbano
+## R5. Colocación libre (sin cercanía a molino o centro urbano)
 
-- **Decisión**: nueva razón `not_near_dropoff` en `Building.can_build`: debe existir un edificio **terminado** de tipo en `place_near` cuya huella toque la huella nueva (distancia Chebyshev entre rectángulos ≤ 1, incluye diagonales). Se evalúa tras las comprobaciones de límites y bloqueo existentes; no gasta madera.
-- **Razón**: datos (`place_near`) en lugar de nombres fijos en código (principio IV); el solape ya se descarta por `blocked`.
-- **Alternativas**: exigir que el vecino acepte comida (`accepts` contiene `food`): equivalente hoy, pero acopla la colocación al depósito; la spec nombra molino o centro urbano.
+- **Decisión**: la granja se coloca en cualquier zona válida según `can_build` de 003 (límites, solape con edificios, recursos, transitabilidad). No se produce `not_near_dropoff` para la granja. El mecanismo opcional `place_near` sigue disponible en `GameData`/`Building.can_build` para otros edificios, pero `farm` no lo usa.
+- **Razón**: cambio pedido por Noe en el issue #21 (el criterio es "ocupa varias casillas", sin condición de vecindad).
+- **Alternativas**: exigir adyacencia a un molino o centro urbano (decisión inicial, descartada).
 
 ## R6. HUD
 
-- **Decisión**: la granja aparece sola en la lista de 004 (`buildable_kinds`). Clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `order_farm`. Dos tonos propios para libre y ocupada; la obra usa la barra existente. Textos de rechazo para `not_near_dropoff`, `farm_occupied` y `not_a_farm`.
+- **Decisión**: la granja aparece sola en la lista de 004 (`buildable_kinds`). Clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `order_farm`. Dos tonos propios para libre y ocupada; la obra usa la barra existente. Textos de rechazo para `farm_occupied` y `not_a_farm`.
 - **Razón**: cambio mínimo de interfaz (SC-007).
 
 ## R7. Rendimiento y determinismo

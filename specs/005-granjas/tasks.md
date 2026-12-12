@@ -39,11 +39,11 @@
 
 ---
 
-## Phase 3: User Story 1 - Construir una granja junto a un molino o centro urbano (P1) 🎯 MVP
+## Phase 3: User Story 1 - Construir una granja en cualquier sitio (P1) 🎯 MVP
 
-**Goal**: ordenar, pagar, construir y cancelar una granja 3×3 pegada a un molino o centro urbano terminado.
+**Goal**: ordenar, pagar, construir y cancelar una granja 3×3 en cualquier zona válida (transitable).
 
-**Independent Test**: con madera ≥ 60 y un molino terminado, se ordena una granja adyacente, se pasan 3 aldeano-turno y queda terminada; lejos de molino/centro se rechaza sin gastar madera.
+**Independent Test**: con madera ≥ 60, se ordena una granja en una zona libre, se pasan 3 aldeano-turno y queda terminada; si se solapa con otro edificio se rechaza sin gastar madera.
 
 ### Tests de US1 ⚠️ (escribir primero, deben fallar)
 
@@ -103,10 +103,10 @@
 
 ## Cambio de alcance (petición de Noe en el issue #21)
 
-Sustituye lo descrito arriba sobre colocación y movimiento (spec/plan quedan como referencia histórica; no se tocan en este PR de `implement`):
+Noe reescribió el issue: la granja ya no exige molino o centro urbano cerca. Spec, plan, research, data-model, contrato y quickstart se han actualizado en consecuencia. Lo descrito en T006–T009 sobre `not_near_dropoff` y adyacencia queda **sustituido** por:
 
-- La granja **se coloca en cualquier sitio** válido (libre, transitable, dentro del mapa): ya no exige molino ni centro urbano cerca (`place_near` se retira de `farm`; el mecanismo opcional sigue en `GameData`). La razón `not_near_dropoff` ya no se produce para la granja.
-- La granja es **transitable** (`"walkable": true` en `data/buildings.json`, campo `Building.walkable` serializado): no bloquea el movimiento y las unidades pueden pasar por encima. El solape con otros edificios se sigue rechazando con `blocked`.
+- La granja **se coloca en cualquier sitio** válido (libre, transitable, dentro del mapa): `place_near` se retira de `farm` (el mecanismo opcional sigue en `GameData`). La razón `not_near_dropoff` ya no se produce para la granja.
+- La granja es **transitable** (`"walkable": true` en `data/buildings.json`, campo `Building.walkable` serializado). El solape con otros edificios se sigue rechazando con `blocked`.
 - El aldeano cultiva **sobre sus casillas** (`Building.occupies`), no desde el borde.
 
 - [x] T023 Implementar el cambio anterior en `src/sim/building.gd`, `src/sim/game_map.gd`, `src/sim/game_data.gd`, `src/sim/turn_resolver.gd`, `src/game_session.gd`, `src/ui/selection_controller.gd` y `data/buildings.json`, con tests en `tests/test_farms.gd` y `tests/test_game_data.gd`

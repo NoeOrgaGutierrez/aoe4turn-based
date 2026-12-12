@@ -7,12 +7,12 @@
 ## Summary
 
 Quinta porción de la versión 0.2 Economía. Enfoque técnico: la granja es un `Building` más definido por datos
-(`buildable: true`, 3×3, madera 60, esfuerzo 3, `max_builders` 1) con tres campos nuevos: `place_near` (tipos de
-edificio terminado junto a los que debe colocarse), `food_rate` y `workers` (la hacen "cultivable"). La
-construcción reutiliza `can_build`/`place_site`/`_build`/`cancel_site` de 003, con una sola regla añadida a
-`can_build` (adyacencia a un molino o centro urbano terminado). El cultivo es una orden nueva `farm`
-(`Order.TYPE_FARM`, con `target_building_id`) y una función nueva `TurnResolver._farm_unit`: el aldeano camina al
-borde de la granja, produce `food_rate` de comida por turno como carga y deposita con el `_depot` de 004 cuando
+(`buildable: true`, 3×3, madera 60, esfuerzo 3, `max_builders` 1) con campos nuevos: `walkable` (transitable),
+`food_rate` y `workers` (la hacen "cultivable"), y un `place_near` opcional (mecanismo genérico que la granja no
+usa: se coloca en cualquier sitio válido). La construcción reutiliza `can_build`/`place_site`/`_build`/`cancel_site`
+de 003; el solape con otros edificios se sigue rechazando. El cultivo es una orden nueva `farm`
+(`Order.TYPE_FARM`, con `target_building_id`) y una función nueva `TurnResolver._farm_unit`: el aldeano camina a
+las casillas de la granja, produce `food_rate` de comida por turno como carga y deposita con el `_depot` de 004 cuando
 la carga se llena. El límite de un trabajador se deduce del estado (aldeanos con orden `farm` activa sobre esa
 granja), sin campo nuevo. La granja nunca se agota porque no tiene cantidad restante. El HUD reutiliza la lista
 de construibles de 004 (la granja aparece sola) y añade «trabajar en granja» con clic derecho.
@@ -43,8 +43,8 @@ de construibles de 004 (la granja aparece sola) y añade «trabajar en granja» 
 |-----------|--------------|
 | I. Originalidad | Nombre descriptivo propio y forma simple dibujada por código; sin recursos externos. ✅ |
 | II. Reglas separadas | Colocación en `Building.can_build`, cultivo en `TurnResolver`, orden en `GameSession`; la UI solo lee y llama a `GameSession`. Sin azar; todo serializable. ✅ |
-| III. Reglas probadas | `test_farms.gd` cubre cada FR/SC y escenario (coste, adyacencia, huella, un trabajador, producción sostenida ≥100 turnos, depósito exacto, cancelación, determinismo, serialización). ✅ |
-| IV. Datos | Coste, huella, esfuerzo, tasa, trabajadores y tipos de edificio vecinos salen de JSON (FR-011). ✅ |
+| III. Reglas probadas | `test_farms.gd` cubre cada FR/SC y escenario (coste, colocación libre, transitabilidad, huella, un trabajador, producción sostenida ≥100 turnos, depósito exacto, cancelación, determinismo, serialización). ✅ |
+| IV. Datos | Coste, huella, esfuerzo, tasa, trabajadores y transitabilidad salen de JSON (FR-011). ✅ |
 | V. Incremental y simple | Sin clase nueva ni gestor: se reutiliza `Building`, `Order` y el flujo de obra/depósito. Sin campo de ocupante (se deduce de las órdenes). ✅ |
 | Restricciones técnicas | Godot 4.7, GDScript tipado, compatible con web. ✅ |
 
@@ -71,13 +71,13 @@ specs/005-granjas/
 
 ```text
 data/
-└── buildings.json        # MOD: farm (3x3, madera 60, esfuerzo 3, max_builders 1, place_near, food_rate 2, workers 1)
+└── buildings.json        # MOD: farm (3x3, madera 60, esfuerzo 3, max_builders 1, walkable, food_rate 2, workers 1)
 src/
 ├── sim/
 │   ├── game_data.gd      # MOD: place_near(kind), food_rate(kind), workers(kind), is_farm(kind); validación
-│   ├── building.gd       # MOD: can_build añade "not_near_dropoff"
+│   ├── building.gd       # MOD: can_build admite `place_near` opcional (no usado por la granja) y `walkable`
 │   ├── order.gd          # MOD: TYPE_FARM
-│   └── turn_resolver.gd  # MOD: _farm_unit (caminar al borde, producir, depositar con _depot)
+│   └── turn_resolver.gd  # MOD: _farm_unit (caminar a la granja, producir, depositar con _depot)
 ├── game_session.gd       # MOD: order_farm(unit_ids, building_id)
 └── ui/
     ├── selection_controller.gd   # MOD: clic derecho sobre granja terminada = order_farm
@@ -95,7 +95,7 @@ tests/
 
 ## Decisiones a revisar por Noe
 
-1. **Cultivar desde el borde**: el aldeano trabaja en una casilla adyacente a la granja, como los constructores; la huella 3×3 permanece bloqueada para el movimiento (más simple que permitir pisarla; la spec admite "sobre ella o en su borde"). Ver research.md R3.
+1. **Granja transitable, cultivo sobre sus casillas**: la huella 3×3 no bloquea el movimiento (`walkable`) y el aldeano cultiva sobre sus casillas (cambio pedido por Noe en el issue #21). Ver research.md R3.
 2. **Un trabajador deducido de las órdenes**: no hay campo `worker_id`; "ocupada" = existe un aldeano con orden `farm` activa sobre ella. Si Noe prefiere un campo explícito, es un cambio pequeño. Ver R2.
 3. **Selección múltiple**: si se ordena cultivar con varios aldeanos seleccionados, solo se asigna el de menor id y el resto no cambia (se informa en la respuesta). Alternativa: rechazar toda la orden.
 4. **"Misma granja en el mismo turno"**: las órdenes se validan al emitirse (fase de planificación), no al resolver; la primera emitida gana y la segunda recibe `farm_occupied`. Es el criterio ya usado en 003 (`site_full`) y cumple SC-003.
@@ -103,7 +103,7 @@ tests/
 6. **Orden de resolución vs. emisión** (detectado en `/speckit-analyze`): la spec (US3-2) habla de "orden de
    resolución" y el plan valida al emitir la orden (punto 4). Ambos dan el mismo resultado observable (solo
    una orden gana, la otra recibe rechazo); se mantiene la validación al emitir salvo indicación de Noe.
-7. **Valores provisionales**: `farm`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `place_near: [town_center, mill]`.
+7. **Valores provisionales**: `farm`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `walkable: true`, sin restricción de colocación (cambio pedido por Noe en el issue #21).
 
 ## Complexity Tracking
 

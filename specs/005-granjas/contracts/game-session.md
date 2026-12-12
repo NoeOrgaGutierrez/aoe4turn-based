@@ -6,7 +6,7 @@ Se suma a 001–004. `can_build`, `order_build`, `order_help_build` y `cancel_co
 
 | Método | Cambio |
 |--------|--------|
-| `can_build(unit_id, kind, origin)` / `order_build(...)` | Nueva razón de rechazo `not_near_dropoff` (el tipo exige `place_near` y no hay edificio terminado adyacente). No gasta madera |
+| `can_build(unit_id, kind, origin)` / `order_build(...)` | La granja se coloca en cualquier zona válida; solo `blocked`/límites/recursos la rechazan. La razón `not_near_dropoff` solo aplica a tipos con `place_near` (no la granja). No gasta madera |
 
 ## Método nuevo
 
@@ -14,7 +14,7 @@ Se suma a 001–004. `can_build`, `order_build`, `order_help_build` y `cancel_co
 |--------|-------------|
 | `order_farm(unit_ids: Array[int], building_id: int) -> Dictionary` | Asigna un aldeano a una granja terminada. Devuelve `{ok, reason, assigned_id}` |
 
-Razones de rechazo de `order_farm` (sin cambiar el estado): `resolving`, `not_a_farm` (no existe, no es cultivable o está en obra), `farm_occupied` (ya hay `workers` aldeanos con orden `farm` activa sobre ella, sin contar al propio solicitante), `unreachable` (ninguna casilla del borde es accesible).
+Razones de rechazo de `order_farm` (sin cambiar el estado): `resolving`, `not_a_farm` (no existe, no es cultivable o está en obra), `farm_occupied` (ya hay `workers` aldeanos con orden `farm` activa sobre ella, sin contar al propio solicitante), `unreachable` (ninguna casilla de la granja es accesible).
 
 Con varios aldeanos solo se asigna el de menor id (`assigned_id`); los demás conservan su orden.
 
@@ -24,7 +24,7 @@ Con varios aldeanos solo se asigna el de menor id (`assigned_id`); los demás co
 
 ## Comportamiento del resolutor
 
-- `_farm_unit`: camina al borde de la granja; produce `food_rate` por turno como carga de comida; con la carga llena deposita en el depósito terminado más cercano que acepte comida (004) y regresa. Sin depósito válido conserva carga y orden y reintenta.
+- `_farm_unit`: camina a las casillas de la granja (transitables); produce `food_rate` por turno como carga de comida; con la carga llena deposita en el depósito terminado más cercano que acepte comida (004) y regresa. Sin depósito válido conserva carga y orden y reintenta.
 - Eventos: `moved` y `deposited` sin cambios; la producción emite `gathered` con `resource_type: "food"` y `resource_id: -1` (no hay nodo de recurso). `built` se emite al terminar la obra de granja.
 
 Datos: ver [data-model.md](../data-model.md).
