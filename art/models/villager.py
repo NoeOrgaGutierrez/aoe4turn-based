@@ -1,89 +1,75 @@
-"""Aldeano (T024): 8 direcciones × reposo, caminar, talar, bayas, picar, construir, cultivar y
-caminar con carga (madera, comida, oro, piedra). Claves `unit/villager_<animación>`.
+"""Aldeano en pixel art (014, US1): 8 direcciones × 11 animaciones. Claves `unit/villager_<animación>`.
 
+Modelo: campesino de Quaternius (CC0) montado por `art/character.py`, con las animaciones de UAL1/UAL2
+sin retargeting y herramientas/cargas de `villager_props.py` sujetas a la mano o al pecho.
 Cada hoja tiene una fila por dirección (orden de `SpriteAnimator.DIRECTIONS`) y una columna por
 fotograma; el fotograma mide 48×56 con el anclaje en los pies (24, 46). La túnica usa el material
-`team` para generar la máscara de color de equipo (FR-019/020). Se renderiza fotograma a
-fotograma girando el modelo (no la cámara) y se compone la hoja.
-Sin Blender, `godot --headless --script art/gen_us3.gd` produce las mismas hojas y claves.
+`team_tunica` para generar la máscara de color de equipo. Se gira el modelo (no la cámara) y se
+convierte cada celda a pixel art con `art/pixelize.py` (lo hace `common.render_grid`).
 """
-import math
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import character  # noqa: E402
 import common  # noqa: E402
+import villager_props as props  # noqa: E402
 
 CATEGORY = "unit"
 FRAME = (48, 56)
 ANCHOR = (24, 46)
-# Ángulo de giro (grados) por fila: mismo orden que SpriteAnimator.DIRECTIONS.
-DIRECTION_YAW = (-45.0, -90.0, -135.0, 180.0, 135.0, 90.0, 45.0, 0.0)
-# animación: (fotogramas, fps, herramienta, carga)
+# Giro (grados) por fila: mismo orden que SpriteAnimator.DIRECTIONS. El modelo de Quaternius mira
+# a -Y (hacia la cámara con +45°), 45° más que el aldeano geométrico de la 006.
+YAW_OFFSET = 45.0
+DIRECTION_YAW = tuple(a + YAW_OFFSET for a in (-45.0, -90.0, -135.0, 180.0, 135.0, 90.0, 45.0, 0.0))
+# animación: (fotogramas, fps, herramienta, carga, acciones de UAL1/UAL2 en orden). Mismos fotogramas,
+# fps y bucles que el catálogo anterior (SC-004).
 STATES = {
-    "idle": (2, 2.0, "", ""),
-    "walk": (6, 10.0, "", ""),
-    "chop": (4, 6.0, "axe", ""),
-    "berries": (4, 5.0, "berries", ""),
-    "mine": (4, 6.0, "pick", ""),
-    "build": (4, 6.0, "hammer", ""),
-    "farm": (4, 5.0, "hoe", ""),
-    "walk_wood": (6, 10.0, "", "wood"),
-    "walk_food": (6, 10.0, "", "food"),
-    "walk_gold": (6, 10.0, "", "gold"),
-    "walk_stone": (6, 10.0, "", "stone"),
+    "idle": (2, 2.0, "", "", ("Idle_Loop",)),
+    "walk": (6, 10.0, "", "", ("Walk_Loop",)),
+    "chop": (4, 6.0, "axe", "", ("TreeChopping_Loop",)),
+    "berries": (4, 5.0, "berries", "", ("Farm_Harvest",)),
+    "mine": (4, 6.0, "pick", "", ("TreeChopping_Loop",)),
+    "build": (4, 6.0, "hammer", "", ("Fixing_Kneeling",)),
+    "farm": (4, 5.0, "hoe", "", ("Farm_PlantSeed", "Farm_Harvest")),
+    "walk_wood": (6, 10.0, "", "wood", ("Walk_Carry_Loop",)),
+    "walk_food": (6, 10.0, "", "food", ("Walk_Carry_Loop",)),
+    "walk_gold": (6, 10.0, "", "gold", ("Walk_Carry_Loop",)),
+    "walk_stone": (6, 10.0, "", "stone", ("Walk_Carry_Loop",)),
 }
-CARRY_COLOR = {"wood": (0.5, 0.34, 0.18), "food": (0.77, 0.2, 0.31),
-               "gold": (0.94, 0.78, 0.2), "stone": (0.59, 0.59, 0.62)}
 
 
-def _part(ctx, loc, scale, color, name="part"):
-    bpy = ctx.bpy
-    bpy.ops.mesh.primitive_cube_add(location=loc)
-    obj = bpy.context.active_object
-    obj.scale = scale
-    mat = bpy.data.materials.new(name)
-    mat.diffuse_color = tuple(color) + (1.0,)
-    obj.data.materials.append(mat)
-    return obj
-
-
-def _figure(ctx, anim, phase, yaw):
-    """Objetos del aldeano en la fase 0..1 de la animación `anim`, girado `yaw` grados."""
-    _frames, _fps, tool, carry = STATES[anim]
-    swing = math.sin(phase * math.tau)
-    moving = anim.startswith("walk")
-    bob = abs(swing) * 0.05 if moving else 0.0
-    objs = []
-    for side in (-1.0, 1.0):  # piernas
-        objs.append(_part(ctx, (0.08 * side, swing * 0.12 * side if moving else 0.0, 0.2 + bob),
-                          (0.05, 0.05, 0.2), (0.38, 0.31, 0.23), "legs"))
-    objs.append(_part(ctx, (0, 0, 0.62 + bob), (0.14, 0.09, 0.22), (0.21, 0.35, 0.8), "team"))  # túnica
-    objs.append(_part(ctx, (0, 0, 0.98 + bob), (0.1, 0.1, 0.1), (0.94, 0.8, 0.65), "head"))
-    for side in (-1.0, 1.0):  # brazos
-        objs.append(_part(ctx, (0.2 * side, 0.05 if moving else 0.0, 0.62 + bob),
-                          (0.04, 0.04, 0.17), (0.94, 0.8, 0.65), "arms"))
-    if tool:
-        lift = 0.3 + 0.5 * (1.0 - phase * phase)  # sube y golpea
-        objs.append(_part(ctx, (0.22, 0.15, 0.7 + lift * 0.3), (0.03, 0.03, 0.3), (0.43, 0.3, 0.16), "tool"))
-        objs.append(_part(ctx, (0.22, 0.15, 0.95 + lift * 0.3), (0.09, 0.03, 0.06), (0.69, 0.7, 0.75), "tool"))
-    if carry:
-        objs.append(_part(ctx, (0, -0.16, 0.7 + bob), (0.12, 0.08, 0.12), CARRY_COLOR[carry], "carry"))
-    for o in objs:
-        o.rotation_euler = (0, 0, math.radians(yaw))
-        o.location = _rotate(o.location, yaw)
-    return objs
-
-
-def _rotate(loc, yaw):
-    a = math.radians(yaw)
-    return (loc[0] * math.cos(a) - loc[1] * math.sin(a), loc[0] * math.sin(a) + loc[1] * math.cos(a), loc[2])
+def pose_for(person, actions, anim, i, frames):
+    """Pone la pose del fotograma `i` de `anim`. Con varias acciones (cultivar) se reparten por igual."""
+    _root, arms, _meshes = person
+    names = STATES[anim][4]
+    k = len(names)
+    per = max(1, frames // k)
+    which = min(i // per, k - 1)
+    local = (i - which * per) / float(per)
+    character.set_pose(arms, actions[names[which]], local)
 
 
 def build(ctx):
-    w, h = FRAME
-    for anim, (frames, fps, _tool, _carry) in STATES.items():
-        # Una hoja por animación: se renderiza cada (dirección, fotograma) y se compone.
-        common.render_grid(ctx, "villager_" + anim, FRAME, frames, 8,
-                           lambda d, i, a=anim, n=frames: _figure(ctx, a, i / n, DIRECTION_YAW[d]),
-                           fps=fps, loop=True, anchor=ANCHOR, team_mask=True)
+    actions = character.load_actions()
+    person = character.build_person()
+    root, arms, meshes = person
+    for anim, (frames, fps, tool, carry, _acts) in STATES.items():
+        extra = []
+        if tool:
+            extra += props.make_tool(tool, arms)
+        if carry:
+            extra += props.make_load(carry, arms)
+        shown = meshes + [o for o in extra if o.type == "MESH"]
+
+        def cell(d, i, a=anim, n=frames, shown=shown):
+            character.set_yaw(root, DIRECTION_YAW[d])
+            pose_for(person, actions, a, i, n)
+            return shown
+
+        common.render_grid(ctx, "villager_" + anim, FRAME, frames, 8, cell, fps=fps, loop=True,
+                           anchor=ANCHOR, team_mask=True, persistent=True)
+        for o in extra:
+            ctx.bpy.data.objects.remove(o, do_unlink=True)

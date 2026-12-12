@@ -767,176 +767,176 @@
   },
   "unit/villager_berries": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 5.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 4.0,
+    "frames": 4,
     "loop": true,
     "mask": "res://assets/art/unit/villager_berries_mask.png",
     "sheet": "res://assets/art/unit/villager_berries.png"
   },
   "unit/villager_build": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 4.0,
+    "frames": 4,
     "loop": true,
     "mask": "res://assets/art/unit/villager_build_mask.png",
     "sheet": "res://assets/art/unit/villager_build.png"
   },
   "unit/villager_chop": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 4.0,
+    "frames": 4,
     "loop": true,
     "mask": "res://assets/art/unit/villager_chop_mask.png",
     "sheet": "res://assets/art/unit/villager_chop.png"
   },
   "unit/villager_farm": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 5.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 4.0,
+    "frames": 4,
     "loop": true,
     "mask": "res://assets/art/unit/villager_farm_mask.png",
     "sheet": "res://assets/art/unit/villager_farm.png"
   },
   "unit/villager_idle": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 2.0,
+    "frames": 2,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mask.png",
     "sheet": "res://assets/art/unit/villager_idle.png"
   },
   "unit/villager_mine": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 4.0,
+    "frames": 4,
     "loop": true,
     "mask": "res://assets/art/unit/villager_mine_mask.png",
     "sheet": "res://assets/art/unit/villager_mine.png"
   },
   "unit/villager_walk": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 6.0,
+    "frames": 6,
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_mask.png",
     "sheet": "res://assets/art/unit/villager_walk.png"
   },
   "unit/villager_walk_food": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 6.0,
+    "frames": 6,
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_food_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_food.png"
   },
   "unit/villager_walk_gold": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 6.0,
+    "frames": 6,
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_gold_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_gold.png"
   },
   "unit/villager_walk_stone": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 6.0,
+    "frames": 6,
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_stone_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_stone.png"
   },
   "unit/villager_walk_wood": {
     "anchor": [
-      24.0,
-      46.0
+      24,
+      46
     ],
-    "directions": 8.0,
+    "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      48.0,
-      56.0
+      48,
+      56
     ],
-    "frames": 6.0,
+    "frames": 6,
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_wood_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_wood.png"
