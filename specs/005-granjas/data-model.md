@@ -9,7 +9,7 @@
 | `food_rate` | int ≥ 1 | Comida producida por turno por el trabajador. Su presencia hace al edificio "cultivable" |
 | `workers` | int ≥ 1 | Trabajadores simultáneos (1 en la granja). Obligatorio si hay `food_rate` |
 
-Entrada nueva (provisional): `farm` — `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 1`, `population 0`, `buildable true`, `walkable true`, `food_rate 2`, `workers 1`.
+Entrada nueva (provisional): `farm` — `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 5`, `population 0`, `buildable true`, `walkable true`, `food_rate 2`, `workers 1`.
 
 ## Estado
 

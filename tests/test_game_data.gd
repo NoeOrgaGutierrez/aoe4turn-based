@@ -138,7 +138,7 @@ func test_farm_data() -> void:
 	assert_eq(d.building_size("farm"), Vector2i(3, 3))
 	assert_eq(d.building_cost("farm"), {"wood": 60})
 	assert_eq(d.build_effort("farm"), 3)
-	assert_eq(d.max_builders("farm"), 1)
+	assert_eq(d.max_builders("farm"), 5)
 	assert_eq(d.building_population("farm"), 0)
 	assert_true(d.is_buildable("farm"))
 	assert_eq(d.place_near("farm"), [] as Array[String])

@@ -32,7 +32,7 @@
 
 - [x] T002 [P] Añadir en `src/sim/game_data.gd` los accesores `place_near(kind)`, `food_rate(kind)`, `workers(kind)` e `is_farm(kind)` y la validación de `Building.place_near` (array de tipos existentes sin repetidos), `Building.food_rate` y `Building.workers` (enteros ≥ 1, siempre juntos) según `data-model.md` (sección «Reglas»)
 - [x] T003 [P] Añadir `TYPE_FARM = "farm"` en `src/sim/order.gd` (con `target_building_id`; comprobar que `to_dict()`/`from_dict()` ya lo serializan, `data-model.md` sección «Estado»)
-- [x] T004 Añadir la entrada `farm` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 1`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
+- [x] T004 Añadir la entrada `farm` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 5`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
 - [x] T005 [P] Test de datos en `tests/test_game_data.gd`: la granja carga con los valores de T004; se rechazan `place_near` con tipos inexistentes o repetidos, `food_rate`/`workers` < 1 y `food_rate` sin `workers` (FR-001, FR-011)
 
 **Checkpoint**: la granja existe como dato válido; las historias pueden empezar.

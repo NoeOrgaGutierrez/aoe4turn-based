@@ -208,8 +208,8 @@ func test_ayuda_y_cancelacion_aceptan_granja() -> void:
 	var v := _villager(s, Vector2i(13, 4))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(10, 2))
 	var id: int = int(r["building_id"])
-	# max_builders = 1: ya hay un constructor activo.
-	assert_eq(s.order_help_build([v.id], id)["reason"], "site_full")
+	# max_builders = 5: varios aldeanos pueden construir la granja a la vez.
+	assert_true(s.order_help_build([v.id], id)["ok"])
 	# Quien ya construye puede reasignarse a su propia obra.
 	assert_true(s.order_help_build([u.id], id)["ok"])
 	assert_true(s.cancel_construction(id))
