@@ -100,7 +100,10 @@ tests/
 3. **Selección múltiple**: si se ordena cultivar con varios aldeanos seleccionados, solo se asigna el de menor id y el resto no cambia (se informa en la respuesta). Alternativa: rechazar toda la orden.
 4. **"Misma granja en el mismo turno"**: las órdenes se validan al emitirse (fase de planificación), no al resolver; la primera emitida gana y la segunda recibe `farm_occupied`. Es el criterio ya usado en 003 (`site_full`) y cumple SC-003.
 5. **Carga distinta**: un aldeano con carga de otro recurso, al ser asignado, deposita primero esa carga (si hay depósito) y después cultiva (R4).
-6. **Valores provisionales**: `farm`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `place_near: [town_center, mill]`.
+6. **Orden de resolución vs. emisión** (detectado en `/speckit-analyze`): la spec (US3-2) habla de "orden de
+   resolución" y el plan valida al emitir la orden (punto 4). Ambos dan el mismo resultado observable (solo
+   una orden gana, la otra recibe rechazo); se mantiene la validación al emitir salvo indicación de Noe.
+7. **Valores provisionales**: `farm`, 60 de madera, esfuerzo 3, tasa 2 de comida/turno, 1 trabajador, `place_near: [town_center, mill]`.
 
 ## Complexity Tracking
 
