@@ -69,7 +69,8 @@ art/
 ├── showcase.py       # NUEVO: hoja de muestra aldeano + caballero (FR-004)
 ├── models/           # se rehacen por historia: villager, building, farm, terrain, resources, effects, icons, ui_world
 ├── build_art.sh, check_repro.sh, BLENDER_VERSION
-├── gen_us*.gd        # se eliminan al completar cada historia (FR-012)
+├── gen_us*.gd        # se eliminan al completar cada historia (FR-012): gen_us3=aldeano (US1), gen_us2=edificios (US2), gen_us1=terreno/recursos (US3), gen_us5=iconos/UI (US4)
+(docs/ART.md y CREDITS.md se actualizan en cada historia; FR-017)
 └── reference/        # sin cambios
 assets/art/**         # PNG regenerados + catalog.json
 tests/test_art_frames.gd   # NUEVO
