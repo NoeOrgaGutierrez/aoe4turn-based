@@ -84,18 +84,20 @@ specs/006-apartado-grafico/
 ```text
 art/                         # NUEVO: herramienta de arte (solo desarrolladores)
 ├── build_art.sh             # todo o un modelo
+├── BLENDER_VERSION          # versión fijada
 ├── common.py                # cámara, luz, paleta y escala compartidas
 └── models/                  # un script por modelo
 assets/art/                  # NUEVO: salida versionada
 ├── catalog.json
 └── */*.png
+assets/ui/theme.tres         # NUEVO: Theme del juego (US5)
 data/
 └── visual_states.json       # NUEVO: umbrales y duraciones
 docs/
 └── ART.md                   # NUEVO: guía para añadir un modelo
 src/ui/
 ├── art/                     # NUEVO: art_catalog.gd, sprite_animator.gd, visual_state.gd, team_color.gdshader
-├── turn_animator.gd         # NUEVO: cola de animación del turno
+├── turn_animator.gd         # NUEVO: cola de animación del turno (rutas a velocidad constante con tope de duración total)
 ├── iso_map_view.gd          # MODIFICA: sprites, y-sort, transiciones de terreno
 ├── hud.gd, building_panel.gd, *.tscn   # MODIFICA: iconos, retratos, animaciones de UI
 └── selection_controller.gd  # MODIFICA: marcadores de orden y ruta prevista
