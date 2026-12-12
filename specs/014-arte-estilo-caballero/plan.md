@@ -56,7 +56,7 @@ specs/014-arte-estilo-caballero/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/art-pipeline.md
 ├── showcase/        # hojas de muestra de la historia 1
-└── tasks.md         # /speckit-tasks (se rehará en su fase)
+└── tasks.md         # /speckit-tasks (rehecho para pixel art)
 ```
 
 ### Source Code
@@ -67,6 +67,7 @@ art/
 ├── kit.py          # existente: helpers de modelado (edificios, props, herramientas)
 ├── pixelize.py     # NUEVO: render → pixel art (numpy): promedio, alfa binario, cuantización, contorno
 ├── character.py    # NUEVO: monta ropa + cabeza + pelo + animaciones de Quaternius y sujeta herramientas/cargas
+├── models/villager_props.py  # NUEVO: herramientas y cargas del aldeano (kit.py)
 ├── common.py       # render y catálogo; llama a pixelize antes de guardar
 ├── showcase.py     # NUEVO: hoja de muestra del aldeano sobre el mapa, a 64×32 (FR-004)
 ├── models/         # villager (character.py), building, farm, terrain, resources, effects, icons, ui_world
@@ -89,4 +90,4 @@ tests/test_art_frames.gd   # ampliado
 5. **Edificios y recursos**: modelados con `kit.py` (low-poly con la misma cámara/paleta); si hay packs CC0 de Quaternius adecuados (Medieval Village, Nature) se evalúan en la historia 2/3 y se registran en `CREDITS.md`; si no, queda propio.
 6. **Reproducibilidad**: semilla fija; no se exige igualdad exacta (FR-016); el arte bueno vive en el repositorio.
 7. **Orden**: US1 aldeano (+ muestra, parada hasta aprobación) → US2 edificios → US3 terreno/recursos → US4 efectos/iconos → US5 workflow de regeneración (lo sube Noe).
-8. **`tasks.md`**: describe el enfoque anterior y se rehace en la fase `sdd:tasks`; este PR no lo toca.
+8. **`tasks.md`**: rehecho para este enfoque. Cimientos nuevos (T008–T012): parámetros de pixel art en `style.py`, `pixelize.py`, `common.py` con sobremuestreo 4× y `check_repro.sh` con tolerancia < 1 %.
