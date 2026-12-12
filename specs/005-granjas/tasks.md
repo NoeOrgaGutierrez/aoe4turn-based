@@ -6,7 +6,7 @@
 
 **Tests**: obligatorios (constitución, principio III): cada FR/SC y escenario tiene test en `tests/test_farms.gd` (runner propio en `tests/run_tests.gd`).
 
-**Organización**: por historia de usuario. US1, US2 y US3 son las tres P1; el orden de entrega es US1 → US2 → US3 (US2 necesita una granja terminada; US3 necesita la orden `farm` de US2).
+**Organización**: por historia de usuario. US1, US2 y US3 son las tres P1; el orden de entrega es US1 → US2 → US3 (US2 necesita una granja terminada; US3 necesita la orden `granja` de US2).
 
 ## Formato: `[ID] [P?] [Story] Descripción con ruta`
 
@@ -31,8 +31,8 @@
 **⚠️ CRÍTICO**: ninguna historia puede empezar hasta completar esta fase.
 
 - [x] T002 [P] Añadir en `src/sim/game_data.gd` los accesores `place_near(kind)`, `food_rate(kind)`, `workers(kind)` e `is_farm(kind)` y la validación de `Building.place_near` (array de tipos existentes sin repetidos), `Building.food_rate` y `Building.workers` (enteros ≥ 1, siempre juntos) según `data-model.md` (sección «Reglas»)
-- [x] T003 [P] Añadir `TYPE_FARM = "farm"` en `src/sim/order.gd` (con `target_building_id`; comprobar que `to_dict()`/`from_dict()` ya lo serializan, `data-model.md` sección «Estado»)
-- [x] T004 Añadir la entrada `farm` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 1`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
+- [x] T003 [P] Añadir `TYPE_FARM = "granja"` en `src/sim/order.gd` (con `target_building_id`; comprobar que `to_dict()`/`from_dict()` ya lo serializan, `data-model.md` sección «Estado»)
+- [x] T004 Añadir la entrada `granja` en `data/buildings.json`: `size [3,3]`, `cost {wood:60}`, `effort 3`, `max_builders 1`, `population 0`, `buildable true`, y los campos `place_near ["town_center","mill"]`, `food_rate 2`, `workers 1` (citando `data-model.md` `Building.place_near`, `Building.food_rate`, `Building.workers`; valores provisionales) (depende de T002)
 - [x] T005 [P] Test de datos en `tests/test_game_data.gd`: la granja carga con los valores de T004; se rechazan `place_near` con tipos inexistentes o repetidos, `food_rate`/`workers` < 1 y `food_rate` sin `workers` (FR-001, FR-011)
 
 **Checkpoint**: la granja existe como dato válido; las historias pueden empezar.
@@ -52,7 +52,7 @@
 ### Implementación de US1
 
 - [ ] T007 [US1] En `src/sim/building.gd`: `can_build` devuelve `not_near_dropoff` cuando `place_near` (`data-model.md` `Building.place_near`) no está vacío y no hay edificio `complete` de esos tipos con distancia Chebyshev ≤ 1 entre huellas; se evalúa tras las comprobaciones de límites/bloqueo y no gasta madera (research R5)
-- [ ] T008 [US1] En `src/game_session.gd`: propagar la razón `not_near_dropoff` en `can_build`/`order_build` (sin cambio de firma) y verificar que `order_help_build`/`cancel_construction` aceptan `farm`
+- [ ] T008 [US1] En `src/game_session.gd`: propagar la razón `not_near_dropoff` en `can_build`/`order_build` (sin cambio de firma) y verificar que `order_help_build`/`cancel_construction` aceptan `granja`
 - [ ] T009 [P] [US1] En `src/ui/hud.gd`: texto en español del motivo `not_near_dropoff`; comprobar que «Construir granja — 60 madera» aparece desactivada sin madera (FR-003, FR-009)
 - [ ] T010 [P] [US1] En `src/ui/iso_map_view.gd`: dibujar la granja en obra con barra de progreso y la granja terminada libre (forma simple por código, tono propio; principio I)
 
@@ -94,7 +94,7 @@
 
 ### Implementación de US3
 
-- [ ] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `farm` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
+- [ ] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `granja` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
 - [ ] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
 
 **Checkpoint**: las tres historias funcionan de forma independiente.
@@ -103,7 +103,7 @@
 
 ## Phase 6: Polish y transversales
 
-- [ ] T020 [P] Tests transversales: ampliar `tests/test_serialization.gd` (granja, obra y orden `farm` sobreviven a guardar/restaurar), `tests/test_determinism.gd` (misma semilla y órdenes con granjas → mismo estado, SC-006) y `tests/test_performance.gd` (turno con varias granjas activas < 2 s, SC-008)
+- [ ] T020 [P] Tests transversales: ampliar `tests/test_serialization.gd` (granja, obra y orden `granja` sobreviven a guardar/restaurar), `tests/test_determinism.gd` (misma semilla y órdenes con granjas → mismo estado, SC-006) y `tests/test_performance.gd` (turno con varias granjas activas < 2 s, SC-008)
 - [ ] T021 [P] Actualizar `docs/` o README si lista edificios/órdenes (comprobar con grep de `mill`), y `CREDITS.md` solo si se añade algún recurso (no previsto)
 - [ ] T022 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`, corregir hasta que pasen, y validar manualmente `quickstart.md`
 

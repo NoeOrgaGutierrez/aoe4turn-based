@@ -8,7 +8,7 @@
 
 ## R2. Límite de un trabajador
 
-- **Decisión**: derivarlo de las órdenes: ocupante = aldeano con orden `farm` activa y `target_building_id == granja`. `GameSession.order_farm` rechaza con `farm_occupied` si ya hay `workers` distintos del solicitante. El límite sale de `workers` en datos.
+- **Decisión**: derivarlo de las órdenes: ocupante = aldeano con orden `granja` activa y `target_building_id == granja`. `GameSession.order_farm` rechaza con `farm_occupied` si ya hay `workers` distintos del solicitante. El límite sale de `workers` en datos.
 - **Razón**: sin estado duplicado que pueda desincronizarse al cambiar de orden (la granja queda libre sola, FR-006 / US3-3); mismo patrón que `site_full` de 003.
 - **Alternativas**: campo `worker_id` en `Building` (hay que limpiarlo al cambiar de orden y al restaurar la partida).
 

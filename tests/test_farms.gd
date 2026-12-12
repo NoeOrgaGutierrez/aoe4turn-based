@@ -36,7 +36,7 @@ func test_setup_session() -> void:
 	var m := _mill(s)
 	assert_eq(s.state.buildings.size(), 2)
 	assert_true(m.complete, "molino terminado")
-	assert_eq(Order.TYPE_FARM, "farm")
+	assert_eq(Order.TYPE_FARM, "granja")
 
 
 func test_farm_order_roundtrip() -> void:
