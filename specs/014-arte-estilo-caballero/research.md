@@ -1,10 +1,10 @@
 # Research: 014 Arte con el estilo del caballero
 
 ## R1. Motor de render
-- **Decision**: Eevee con sol + relleno + luz de contorno; plan B Cycles CPU (pocas muestras, semilla fija, sin denoise).
-- **Rationale**: el caballero usa materiales y luces; Workbench (actual) da colores apagados y sin volumen. Cycles CPU es determinista y no necesita GPU.
-- **Alternatives**: seguir con Workbench (no logra el estilo); render externo (dependencia nueva).
-- **A validar** en la historia 1 que Eevee corra headless en el runner.
+- **Decision** (Noe, 2026-12-12): Cycles en CPU, con los ajustes de `art/reference/knight.py` (denoise OpenImageDenoise, `max_bounces` 6, vista Standard) y semilla fija. Sol + relleno + luz de contorno.
+- **Rationale**: el caballero usa materiales y luces; Workbench (actual) da colores apagados y sin volumen. Cycles es el motor del caballero aprobado y no necesita GPU. En un runner de GitHub, con el caballero a 512 px, Cycles (32 muestras) tarda unos 16 s por imagen y Eevee unos 25 s.
+- **Alternatives**: Eevee (más lento sin GPU y aspecto distinto al caballero); seguir con Workbench (no logra el estilo); render externo (dependencia nueva).
+- **A validar** en la historia 1: que dos renders den PNG idénticos con denoise (`art/check_repro.sh`); si no, quitar el denoise y subir muestras. Medir también el tiempo total del aldeano en el runner y ajustar muestras.
 
 ## R2. Resolución de casilla (FR-014)
 - **Decision (propuesta)**: render al doble, casilla 128×64, mostrado a escala 0,5. Parámetro único `TILE_SCALE`.

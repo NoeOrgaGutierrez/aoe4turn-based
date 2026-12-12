@@ -10,8 +10,8 @@ Rehacer el arte del juego como modelos 3D creados por código y renderizados con
 (headless), con el estilo del caballero de `art/reference/` (piezas con bisel, materiales,
 luz principal + contorno, articulaciones). Se reutiliza el pipeline de la 006
 (`art/build_art.sh`, `art/common.py`, `assets/art/catalog.json`, claves de catálogo) y se
-cambia **solo la capa de arte**: el motor de render pasa de Workbench a Eevee (plan B Cycles
-CPU), con el estilo común centralizado, y se rehacen los modelos de `art/models/`. Se entrega
+cambia **solo la capa de arte**: el motor de render pasa de Workbench a Cycles en
+CPU (el del caballero), con el estilo común centralizado, y se rehacen los modelos de `art/models/`. Se entrega
 en 5 PR (uno por historia); el aldeano va primero con hoja de muestra y bloquea el resto hasta
 que Noe lo apruebe. Reglas, UI y claves de catálogo no cambian.
 
@@ -80,7 +80,7 @@ tests/test_art_frames.gd   # NUEVO
 
 ## Decisiones clave (detalle en [research.md](research.md))
 
-1. **Motor**: Eevee con sol + relleno + contorno; plan B Cycles CPU con semilla fija. Se valida en la historia 1.
+1. **Motor**: Cycles en CPU con los ajustes de `art/reference/knight.py` y semilla fija; sol + relleno + contorno. Reproducibilidad y tiempo se validan en la historia 1.
 2. **Resolución (FR-014)**: se propone **renderizar al doble (casilla 128×64) y mostrar a escala 0,5**; un único parámetro `TILE_SCALE` en `style.py`. **Decisión pendiente de Noe**: la hoja de muestra se genera a ambas resoluciones.
 3. **Reproducibilidad**: semilla fija, verificada con `check_repro.sh`.
 4. **Orden**: US1 aldeano (+ muestra, parada hasta aprobación) → US2 edificios → US3 terreno/recursos → US4 efectos/iconos → US5 workflow de regeneración (lo sube Noe).
