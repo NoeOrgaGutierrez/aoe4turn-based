@@ -117,9 +117,9 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T027 [P] Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todo en verde, incluidos `test_population.gd` y `test_construction.gd`
-- [ ] T028 Recorrer la comprobación manual de `quickstart.md` (pasos 1–5) y anotar resultados en el PR
-- [ ] T029 [P] Actualizar `CREDITS.md` solo si se añadió algún recurso externo (el arte de la casa y la barra es propio; principio I)
+- [x] T027 [P] Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todo en verde, incluidos `test_population.gd` y `test_construction.gd`
+- [x] T028 Recorrer la comprobación manual de `quickstart.md` (pasos 1–5) y anotar resultados en el PR
+- [x] T029 [P] Actualizar `CREDITS.md` solo si se añadió algún recurso externo (el arte de la casa y la barra es propio; principio I)
 
 ---
 
