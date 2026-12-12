@@ -49,6 +49,47 @@ func _run_production(seed_value: int, order_seed: int) -> Array[Dictionary]:
 	return snapshots
 
 
+## Como `_run` pero con construcciones y cancelaciones de casas según la misma semilla.
+func _run_construction(seed_value: int, order_seed: int) -> Array[Dictionary]:
+	var s := GameSession.new()
+	s.new_game(seed_value)
+	s.state.stocks["wood"] = 1000
+	var rng := RandomNumberGenerator.new()
+	rng.seed = order_seed
+	var snapshots: Array[Dictionary] = []
+	for turn in 25:
+		var ids: Array[int] = []
+		for id: int in s.state.units.keys():
+			ids.append(id)
+		ids.sort()
+		match rng.randi_range(0, 2):
+			0:
+				var group: Array[int] = []
+				for id in ids:
+					if rng.randi_range(0, 1) == 1:
+						group.append(id)
+				s.order_build(group, "house", Vector2i(rng.randi_range(0, 63), rng.randi_range(0, 63)))
+			1:
+				var sites: Array[int] = []
+				for b: Building in s.state.buildings.values():
+					if not b.complete:
+						sites.append(b.id)
+				sites.sort()
+				if not sites.is_empty():
+					s.cancel_construction(sites[rng.randi_range(0, sites.size() - 1)])
+		s.end_turn()
+		snapshots.append(s.state.to_dict())
+	return snapshots
+
+
+func test_construction_deterministic() -> void:
+	for sd in [1, 42, 2026]:
+		var a := _run_construction(sd, 11)
+		var b := _run_construction(sd, 11)
+		for i in a.size():
+			assert_eq(a[i], b[i], "seed %d turno %d" % [sd, i + 1])
+
+
 func test_production_deterministic() -> void:
 	for sd in [1, 42, 2026]:
 		var a := _run_production(sd, 9)

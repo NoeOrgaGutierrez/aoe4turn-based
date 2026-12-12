@@ -17,9 +17,75 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	ids.sort()
 	for id in ids:
 		events.append_array(_process_unit(state, state.units[id], occupied))
+	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
 	state.turn += 1
 	return events
+
+
+## Orden build: el aldeano camina a una casilla adyacente a la obra. Si la obra ya no existe
+## o está terminada, la orden se cancela o se completa. Si no hay ruta, espera sin perder nada.
+static func _build_walk(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var o: Order = u.order
+	var site: Building = state.buildings.get(o.target_building_id)
+	if site == null:
+		_cancel(u)
+		return out
+	if site.complete:
+		o.status = Order.STATUS_COMPLETED
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return out
+	o.status = Order.STATUS_IN_PROGRESS
+	u.path.clear()
+	if site.is_adjacent(u.pos):
+		return out
+	u.state = Unit.State.MOVING_TO_TARGET
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	_walk(state, u, site.adjacent_cells(), occupied, u.move_per_turn, traveled)
+	if not traveled.is_empty():
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+	return out
+
+
+## Aporta esfuerzo a cada obra: 1 por aldeano adyacente con orden build activa (por id
+## ascendente, hasta `max_builders`). Al llegar a `effort` la obra queda terminada, las órdenes
+## pasan a completed y se emite `built`.
+static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var unit_ids: Array = state.units.keys()
+	unit_ids.sort()
+	var site_ids: Array = state.buildings.keys()
+	site_ids.sort()
+	for sid in site_ids:
+		var b: Building = state.buildings[sid]
+		if b.complete:
+			continue
+		var contributors: int = 0
+		var limit: int = data.max_builders(b.kind)
+		for uid in unit_ids:
+			var u: Unit = state.units[uid]
+			if _builds(u, b) and contributors < limit and b.is_adjacent(u.pos):
+				contributors += 1
+		b.progress = mini(b.progress + contributors, b.effort)
+		if b.progress < b.effort:
+			continue
+		b.complete = true
+		for uid in unit_ids:
+			var u: Unit = state.units[uid]
+			if _builds(u, b):
+				u.order.status = Order.STATUS_COMPLETED
+				u.path.clear()
+				u.state = Unit.State.IDLE
+		out.append({"type": "built", "building_id": b.id, "pos": b.origin})
+	return out
+
+
+static func _builds(u: Unit, b: Building) -> bool:
+	var o: Order = u.order
+	return o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == b.id
 
 
 ## Avanza la cola de cada edificio (por id ascendente). El nacido aparece tras mover a todas
@@ -102,6 +168,8 @@ static func _process_unit(state: GameState, u: Unit, occupied: Dictionary) -> Ar
 		return out
 	if o.type == Order.TYPE_GATHER:
 		return _gather_unit(state, u, occupied)
+	if o.type == Order.TYPE_BUILD:
+		return _build_walk(state, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
 	if not ev.is_empty():
 		out.append(ev)

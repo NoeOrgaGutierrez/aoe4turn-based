@@ -22,6 +22,8 @@ func _ready() -> void:
 	selection.selection_changed.connect(_on_selection_changed)
 	selection.building_selected.connect(_on_building_selected)
 	hud.end_turn_pressed.connect(session.end_turn)
+	hud.build_requested.connect(selection.start_build)
+	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))

@@ -30,6 +30,8 @@ var selected_building_id: int = -1
 var preview_unit_id: int = -1
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
+var build_cells: Array[Vector2i] = []
+var build_valid: bool = true
 # unit_id -> Array[Vector2] con los puntos del mundo a recorrer durante la animación.
 var _anim: Dictionary = {}
 var _anim_time: float = 0.0
@@ -74,6 +76,13 @@ func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
 	drawer.queue_redraw()
 
 
+## Huella 2×2 fantasma al colocar un edificio (verde si es válida, roja si no). Vacío la oculta.
+func set_build_preview(cells: Array[Vector2i], valid: bool) -> void:
+	build_cells = cells.duplicate()
+	build_valid = valid
+	drawer.queue_redraw()
+
+
 ## Posición en pantalla de la unidad (con animación en curso si la hay).
 func unit_world_pos(u: Unit) -> Vector2:
 	if _anim.has(u.id):
@@ -105,6 +114,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			"deposited":
 				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "%d depositado" % ev["amount"],
 					"color": Color(1, 1, 1)})
+			"built":
+				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "¡Casa terminada!",
+					"color": Color(1.0, 0.9, 0.5)})
 			"spawned":
 				# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 				_popups.append({"pos": cell_to_world(ev["pos"]), "text": "¡Nuevo aldeano!",
@@ -228,6 +240,7 @@ class _EntityDrawer extends Node2D:
 				if view.selected_ids.has((e as Unit).id):
 					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
 		_draw_preview(s)
+		_draw_build_ghost()
 		_draw_rally(s)
 		_draw_targets(s)
 		_draw_popups()
@@ -291,7 +304,46 @@ class _EntityDrawer extends Node2D:
 			_:
 				draw_colored_polygon(PackedVector2Array([pos + Vector2(-12, 2), pos + Vector2(-6, -14), pos + Vector2(6, -14), pos + Vector2(12, 2), pos + Vector2(0, 8)]), col)
 
+	func _draw_build_ghost() -> void:
+		var col: Color = Color(0.3, 1.0, 0.4, 0.45) if view.build_valid else Color(1.0, 0.3, 0.3, 0.45)
+		for c in view.build_cells:
+			var p: Vector2 = view.cell_to_world(c)
+			draw_colored_polygon(view._diamond(p, 32, 16), col)
+
+	## Obra: base en el suelo con vigas y barra de progreso; casa terminada: paredes y tejado.
+	func _draw_house(pos: Vector2, b: Building) -> void:
+		var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
+		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
+		var base: PackedVector2Array = view._diamond(pos, hw, hh)
+		var outline := Color(0.2, 0.12, 0.05)
+		if not b.complete:
+			draw_colored_polygon(base, Color(0.62, 0.5, 0.35, 0.8))
+			draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
+			for i in 4:
+				draw_line(base[i], base[i] + Vector2(0, -14), outline, 3.0)
+			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
+			var bar := Rect2(pos + Vector2(-24, -34), Vector2(48, 8))
+			draw_rect(bar, Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(46 * ratio, 6)), Color(1.0, 0.85, 0.2))
+			draw_rect(bar, Color(1, 1, 1), false, 1.0)
+			draw_string(ThemeDB.fallback_font, pos + Vector2(-24, -38), "%d/%d" % [b.progress, b.effort],
+				HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color(1, 1, 1))
+		else:
+			draw_colored_polygon(base, Color(0.78, 0.7, 0.55))
+			draw_colored_polygon(PackedVector2Array([base[1], base[2], base[2] + Vector2(0, -20), base[1] + Vector2(0, -20)]), Color(0.7, 0.6, 0.45))
+			draw_colored_polygon(PackedVector2Array([base[2], base[3], base[3] + Vector2(0, -20), base[2] + Vector2(0, -20)]), Color(0.6, 0.5, 0.38))
+			var roof := PackedVector2Array([base[0] + Vector2(0, -20), base[1] + Vector2(0, -20), base[2] + Vector2(0, -20), base[3] + Vector2(0, -20)])
+			draw_colored_polygon(roof, Color(0.65, 0.25, 0.2))
+			draw_colored_polygon(PackedVector2Array([roof[0], roof[1], pos + Vector2(0, -38)]), Color(0.75, 0.3, 0.25))
+			draw_colored_polygon(PackedVector2Array([roof[3], roof[2], pos + Vector2(0, -38)]), Color(0.55, 0.2, 0.18))
+			draw_polyline(base + PackedVector2Array([base[0]]), outline, 2.0)
+		if b.id == view.selected_building_id:
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
+
 	func _draw_building(pos: Vector2, b: Building) -> void:
+		if b.kind == "house":
+			_draw_house(pos, b)
+			return
 		var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 		var hh: float = IsoMapView.TILE_SIZE.y / 2.0 * (b.size.x + b.size.y) / 2.0
 		var base: PackedVector2Array = view._diamond(pos, hw, hh)
