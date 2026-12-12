@@ -110,6 +110,7 @@ Noe reescribió el issue: la granja ya no exige molino o centro urbano cerca. Sp
 - El aldeano cultiva **sobre sus casillas** (`Building.occupies`), no desde el borde.
 
 - [x] T023 Implementar el cambio anterior en `src/sim/building.gd`, `src/sim/game_map.gd`, `src/sim/game_data.gd`, `src/sim/turn_resolver.gd`, `src/game_session.gd`, `src/ui/selection_controller.gd` y `data/buildings.json`, con tests en `tests/test_farms.gd` y `tests/test_game_data.gd`
+- [x] T024 Una granja solo admite un aldeano cultivando (`farm_taken` en `order_farm`; el resolver cancela al de mayor id si hay duplicado); otros aldeanos pueden pasar por encima. Test en `tests/test_farms.gd`
 
 ---
 

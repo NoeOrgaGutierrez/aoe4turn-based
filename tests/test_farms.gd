@@ -380,3 +380,23 @@ func test_sin_granjas_las_bayas_siguen_igual() -> void:
 	_turns(s, 4)
 	assert_true(r.remaining < 100, "recolecta bayas")
 	assert_true(int(s.state.stocks["food"]) > 0, "deposita bayas")
+
+
+func test_una_granja_solo_admite_un_cultivador() -> void:
+	var s := _session()
+	_mill(s)
+	var f := _farm(s)
+	var a := _villager(s, Vector2i(14, 3))
+	var b := _villager(s, Vector2i(14, 5))
+	assert_true(s.order_farm([a.id], f.id)["ok"])
+	assert_eq(s.order_farm([b.id], f.id)["reason"], "farm_taken")
+	assert_true(b.order == null, "el segundo no recibe orden")
+	# Con orden ya duplicada (p. ej. partida antigua) el resolver solo deja cultivar al menor id.
+	var o := Order.new()
+	o.type = Order.TYPE_FARM
+	o.target_building_id = f.id
+	o.target_pos = f.origin
+	b.order = o
+	_turns(s, 2)
+	assert_true(b.order == null or not b.order.is_active(), "el segundo se cancela")
+	assert_true(a.order != null and a.order.is_active())

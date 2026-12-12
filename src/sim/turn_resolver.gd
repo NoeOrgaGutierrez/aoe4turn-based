@@ -328,6 +328,11 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
 		_cancel(u)
 		return []
+	for other: Unit in state.units.values():
+		if other.id < u.id and other.order != null and other.order.type == Order.TYPE_FARM \
+				and other.order.target_building_id == farm.id:
+			_cancel(u)  # una granja solo la cultiva un aldeano
+			return []
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
 	for _i in 64:

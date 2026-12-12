@@ -19,6 +19,7 @@ const BUILD_REASONS := {
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
 	"not_a_farm": "Eso no es una granja terminada",
+	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
 }
 
 const CLICK_RADIUS := 16.0

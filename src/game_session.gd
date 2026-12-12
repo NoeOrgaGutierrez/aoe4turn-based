@@ -249,7 +249,8 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 
 
 ## Asigna un aldeano a una granja terminada (005). Con varios, solo el de menor id; los demás
-## conservan su orden. Razones: resolving, not_a_farm, unreachable.
+## conservan su orden. Una granja solo admite un cultivador: farm_taken si otro ya la trabaja.
+## Razones: resolving, not_a_farm, farm_taken, unreachable.
 func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if state == null or data == null or is_resolving:
 		return {"ok": false, "reason": "resolving", "assigned_id": -1}
@@ -264,6 +265,10 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
 	var unit: Unit = state.units[ids[0]]
+	for other: Unit in state.units.values():
+		if other.id != unit.id and other.order != null and other.order.type == Order.TYPE_FARM \
+				and other.order.target_building_id == farm.id:
+			return {"ok": false, "reason": "farm_taken", "assigned_id": -1}
 	if not farm.occupies(unit.pos):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():
