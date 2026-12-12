@@ -120,6 +120,29 @@ func test_building_construction_fields_roundtrip() -> void:
 	assert_eq(copy.to_dict(), d)
 
 
+func test_camps_and_sites_roundtrip() -> void:
+	var data := GameData.new()
+	data.load_all()
+	var s := _sample()
+	var n: int = 0
+	for kind in ["lumber_camp", "mill", "mining_camp"]:
+		var b := Building.new()
+		b.id = s.new_id()
+		b.kind = kind
+		b.size = Vector2i(2, 2)
+		b.origin = Vector2i(10 + 3 * n, 10)
+		n += 1
+		b.complete = kind != "mill"
+		if not b.complete:
+			b.effort = 4
+			b.progress = 1
+		s.buildings[b.id] = b
+	var d: Dictionary = s.to_dict()
+	assert_eq(GameState.from_dict(d).to_dict(), d, "ida y vuelta")
+	var json: String = JSON.stringify(d)
+	assert_eq(JSON.stringify(GameState.from_dict(JSON.parse_string(json)).to_dict()), json, "tras JSON")
+
+
 func test_build_order_roundtrip_and_legacy() -> void:
 	var o := Order.new()
 	o.type = Order.TYPE_BUILD

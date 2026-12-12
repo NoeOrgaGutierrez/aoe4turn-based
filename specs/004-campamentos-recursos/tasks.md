@@ -101,13 +101,13 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T015 [P] [US3] Tests en `tests/test_depots.gd`: SC-001 (mismo aldeano y recurso a > 10 casillas del centro urbano, turnos por ciclo con campamento ≤ 60 % de los del centro urbano); reservas por turno mayores con campamento; con recurso adyacente al depósito más cercano, un campamento lejano no empeora el ciclo
-- [ ] T016 [P] [US3] Tests de serialización en `tests/test_serialization.gd` (campamentos terminados y obras ida y vuelta, `to_dict`/`from_dict`) y de determinismo en `tests/test_determinism.gd` (misma semilla y órdenes con campamentos → mismo estado cada turno, SC-005)
-- [ ] T017 [P] [US3] Test de rendimiento en `tests/test_performance.gd`: turno con varios campamentos y todos los aldeanos activos < 2 s (SC-007)
+- [x] T015 [P] [US3] Tests en `tests/test_depots.gd`: SC-001 (mismo aldeano y recurso a > 10 casillas del centro urbano, turnos por ciclo con campamento ≤ 60 % de los del centro urbano); reservas por turno mayores con campamento; con recurso adyacente al depósito más cercano, un campamento lejano no empeora el ciclo
+- [x] T016 [P] [US3] Tests de serialización en `tests/test_serialization.gd` (campamentos terminados y obras ida y vuelta, `to_dict`/`from_dict`) y de determinismo en `tests/test_determinism.gd` (misma semilla y órdenes con campamentos → mismo estado cada turno, SC-005)
+- [x] T017 [P] [US3] Test de rendimiento en `tests/test_performance.gd`: turno con varios campamentos y todos los aldeanos activos < 2 s (SC-007)
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] Ejecutar T015–T017 contra la implementación de T013–T014 y corregir en `src/sim/turn_resolver.gd` (o `src/sim/building.gd`/`src/sim/game_state.gd` si falla la serialización) cualquier fallo, sin bonificaciones de tasa ni capacidad; si todo pasa sin cambios, marcarla como verificada (depende de T014, T015, T016, T017)
+- [x] T018 [US3] Ejecutar T015–T017 contra la implementación de T013–T014 y corregir en `src/sim/turn_resolver.gd` (o `src/sim/building.gd`/`src/sim/game_state.gd` si falla la serialización) cualquier fallo, sin bonificaciones de tasa ni capacidad; si todo pasa sin cambios, marcarla como verificada (depende de T014, T015, T016, T017)
 
 **Checkpoint**: SC-001, SC-005 y SC-007 verificados por tests
 

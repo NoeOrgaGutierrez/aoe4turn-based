@@ -39,3 +39,33 @@ func test_resolution_time_with_construction() -> void:
 		s.end_turn()
 		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
 	assert_true(worst_us < 2_000_000, "turno con obras < 2 s (%d us)" % worst_us)
+
+
+## 004 SC-007: turno con varios campamentos terminados y todos los aldeanos recolectando.
+func test_resolution_time_with_camps() -> void:
+	var s := GameSession.new()
+	s.new_game(42)
+	var kinds: Array[String] = ["lumber_camp", "mill", "mining_camp"]
+	for i in 6:
+		var b := Building.new()
+		b.id = s.state.new_id()
+		b.kind = kinds[i % 3]
+		b.size = Vector2i(2, 2)
+		b.origin = Vector2i(8 + 6 * i, 40)
+		s.state.buildings[b.id] = b
+	s.state.rebuild_occupancy()
+	var ids: Array[int] = []
+	for id: int in s.state.units.keys():
+		ids.append(id)
+	ids.sort()
+	var res_ids: Array[int] = []
+	for id: int in s.state.resources.keys():
+		res_ids.append(id)
+	res_ids.sort()
+	var worst_us: int = 0
+	for turn in 20:
+		s.order_gather(ids, res_ids[turn % res_ids.size()])
+		var t0: int = Time.get_ticks_usec()
+		s.end_turn()
+		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
+	assert_true(worst_us < 2_000_000, "turno con campamentos < 2 s (%d us)" % worst_us)

@@ -202,3 +202,54 @@ func test_no_depot_keeps_load_and_order_then_retries() -> void:
 	for i in 3:
 		s.end_turn()
 	assert_true(int(s.state.stocks["wood"]) >= 10, "deposita al terminar un edificio válido")
+
+
+## US3. Turnos hasta depositar `goal` madera (máx. 200), con el árbol a > 10 casillas del centro urbano.
+func _turns_to_deposit(with_camp: bool, goal: int) -> int:
+	var s := _session()
+	if with_camp:
+		_camp(s, "lumber_camp", Vector2i(24, 20))
+	var tree := _node(s, "wood", Vector2i(26, 21), 1000)
+	var u := _villager(s, Vector2i(25, 21))
+	var start: int = int(s.state.stocks["wood"])
+	_go(s, u, tree)
+	for t in 200:
+		s.end_turn()
+		if int(s.state.stocks["wood"]) - start >= goal:
+			return t + 1
+	return 200
+
+
+func test_sc001_camp_cycle_at_most_60_percent() -> void:
+	var far := _turns_to_deposit(false, 50)
+	var near := _turns_to_deposit(true, 50)
+	assert_true(far < 200, "con centro urbano deposita")
+	assert_true(near * 10 <= far * 6, "SC-001: %d turnos con campamento vs %d sin él" % [near, far])
+
+
+func test_camp_gives_more_reserves_per_turn() -> void:
+	var far := _turns_to_deposit(false, 50)
+	var near := _turns_to_deposit(true, 50)
+	assert_true(50.0 / near > 50.0 / far, "más recurso depositado por turno con campamento")
+
+
+func test_far_camp_does_not_worsen_cycle() -> void:
+	# Árbol pegado al centro urbano: un campamento lejano no cambia el ciclo.
+	var results: Array[int] = []
+	for with_camp in [false, true]:
+		var s := _session()
+		if with_camp:
+			_camp(s, "lumber_camp", Vector2i(30, 30))
+		var tree := _node(s, "wood", Vector2i(6, 3), 1000)
+		var u := _villager(s, Vector2i(5, 3))
+		var start: int = int(s.state.stocks["wood"])
+		_go(s, u, tree)
+		var turns: int = 200
+		for t in 200:
+			s.end_turn()
+			if int(s.state.stocks["wood"]) - start >= 30:
+				turns = t + 1
+				break
+		results.append(turns)
+	assert_true(results[0] < 200, "deposita")
+	assert_eq(results[1], results[0], "campamento lejano no empeora el ciclo")
