@@ -19,7 +19,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Comprobar que `blender --version` da 4.2.0 (`art/BLENDER_VERSION`) y registrar en el PR si Eevee corre headless en el entorno (R1 de research.md)
+- [ ] T001 Comprobar que `blender --version` da 4.2.0 (`art/BLENDER_VERSION`) y registrar en el PR que Cycles en CPU renderiza headless en el entorno y cuánto tarda por imagen (R1 de research.md)
 - [ ] T002 [P] Leer `art/reference/knight.py`, `art/reference/compose.py` y `art/reference/caballero.jpg` y listar los helpers a extraer (bisel, materiales, luces) en comentarios de cabecera de `art/kit.py`
 
 ---
@@ -28,7 +28,7 @@
 
 - [ ] T003 Crear `art/style.py` con cámara (`TILT_DEG=60`, `YAW_DEG=45`), `TILE_W/H`, `TILE_SCALE`, luces (sol, relleno, contorno), escala y paleta (FR-009, data-model.md «Estilo común»)
 - [ ] T004 [P] Crear `art/kit.py` con helpers de modelado extraídos de `art/reference/knight.py`: cubo/cilindro con bisel, materiales (incl. `team*` blanco para máscara), articulaciones (FR-002)
-- [ ] T005 Adaptar `art/common.py` para usar `art/style.py`, pasar a Eevee (plan B Cycles CPU, semilla fija, sin denoise), mantener rejilla, máscara de equipo (R4) y escritura de `assets/art/catalog.json` con formato sin cambios (depende de T003, T004)
+- [ ] T005 Adaptar `art/common.py` para usar `art/style.py`, pasar a Cycles en CPU con los ajustes de `art/reference/knight.py` (semilla fija; denoise solo si el resultado es reproducible, R1), mantener rejilla, máscara de equipo (R4) y escritura de `assets/art/catalog.json` con formato sin cambios (depende de T003, T004)
 - [ ] T006 [P] Crear `tests/test_art_frames.gd` que recorre `assets/art/catalog.json` y comprueba por celda: no vacía y, salvo `terrain/`, sin píxeles opacos en el borde; `anchor` dentro del fotograma (FR-010, data-model.md «Reglas»); iconos y paneles de `ui/` pueden ocupar toda su celda: ver decisión D2 pendiente de Noe; registrarlo en `tests/run_tests.gd`
 - [ ] T007 [P] Añadir test de regresión de claves en `tests/test_art_catalog.gd`: las claves de catálogo actuales (lista fija en el test) siguen existiendo (SC-004, contrato)
 - [ ] T008 Actualizar `art/check_repro.sh` para ejecutar la generación dos veces y comparar hashes de PNG, devolviendo «OK» o fallo (FR-016, SC-009)
