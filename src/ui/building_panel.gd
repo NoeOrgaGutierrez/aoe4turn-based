@@ -20,6 +20,9 @@ var building_id: int = -1
 var _box: VBoxContainer
 var _train_button: Button
 var _queue_box: VBoxContainer
+var _site_box: VBoxContainer
+var _site_label: Label
+var _cancel_site_button: Button
 
 
 func _ready() -> void:
@@ -30,6 +33,14 @@ func _ready() -> void:
 	_box.add_child(_train_button)
 	_queue_box = VBoxContainer.new()
 	_box.add_child(_queue_box)
+	_site_box = VBoxContainer.new()
+	_site_label = Label.new()
+	_site_box.add_child(_site_label)
+	_cancel_site_button = Button.new()
+	_cancel_site_button.text = "Cancelar obra"
+	_cancel_site_button.pressed.connect(func() -> void: session.cancel_construction(building_id))
+	_site_box.add_child(_cancel_site_button)
+	_box.add_child(_site_box)
 	visible = false
 
 
@@ -50,6 +61,18 @@ func refresh() -> void:
 		visible = false
 		return
 	var b: Building = session.state.buildings[building_id]
+	_site_box.visible = not b.complete
+	if not b.complete:
+		# Obra en construcción: progreso y cancelación (FR-010).
+		visible = true
+		_train_button.visible = false
+		_queue_box.visible = false
+		_site_label.text = "Obra: %s %d/%d" % [b.kind, b.progress, b.effort]
+		_cancel_site_button.text = "Cancelar obra" if b.progress > 0 else "Cancelar obra (reembolso)"
+		_cancel_site_button.disabled = session.is_resolving
+		return
+	_train_button.visible = true
+	_queue_box.visible = true
 	if not session.data.buildings[b.kind].has("produces"):
 		visible = false
 		return
