@@ -6,7 +6,7 @@
 |-------|------|-------|
 | `accepts` | Array de String | Recursos que admite como depósito (`food`, `wood`, `gold`, `stone`), sin repetidos. Ausente = no es depósito (p. ej. la casa) |
 
-Entradas nuevas (provisionales): `lumber_camp` (accepts `wood`), `mill` (`food`), `mining_camp` (`gold`, `stone`); todos `size [2,2]`, `cost {wood:100}`, `effort 4`, `max_builders 5`, `population 0`, `buildable true`. `town_center.accepts` = los cuatro recursos.
+Entradas nuevas (provisionales): `lumber_camp` (accepts `wood`), `mill` (`food`), `mining_camp` (`gold`, `stone`); todos `size [2,2]`, `cost {wood:100}`, `effort 4`, `max_builders = effort`, `population 0`, `buildable true`. `town_center.accepts` = los cuatro recursos.
 
 ## Estado
 

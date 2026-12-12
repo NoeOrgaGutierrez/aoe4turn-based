@@ -83,8 +83,9 @@ func building_population(kind: String) -> int:
 	return int(buildings[kind].get("population", 0))
 
 
+## Máximo de constructores simultáneos: igual a los turnos que cuesta construir (`effort`).
 func max_builders(kind: String) -> int:
-	return int(buildings[kind].get("max_builders", 0))
+	return int(buildings[kind].get("effort", 0))
 
 
 func is_buildable(kind: String) -> bool:
@@ -233,9 +234,8 @@ func _validate_buildings() -> void:
 					errors.append("buildings.json: %s.cost.%s no es un recurso conocido" % [kind, t])
 				elif not _is_num(cost[t]) or int(cost[t]) <= 0:
 					errors.append("buildings.json: %s.cost.%s debe ser > 0" % [kind, t])
-		for k in ["effort", "max_builders"]:
-			if not b.has(k) or not _is_num(b[k]) or int(b[k]) <= 0:
-				errors.append("buildings.json: %s.%s debe ser > 0" % [kind, k])
+		if not b.has("effort") or not _is_num(b["effort"]) or int(b["effort"]) <= 0:
+			errors.append("buildings.json: %s.effort debe ser > 0" % kind)
 
 
 func _validate_place_near(kind: String, pn: Variant) -> void:

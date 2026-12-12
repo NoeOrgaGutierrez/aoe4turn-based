@@ -23,4 +23,4 @@
 - **Razón**: sin código por edificio (principio IV).
 
 ## R6. Valores provisionales
-Coste 100 de madera, esfuerzo 4, huella 2×2, `max_builders` 5, población 0. Todo en datos.
+Coste 100 de madera, esfuerzo 4, huella 2×2, `max_builders` = `effort`, población 0. Todo en datos.

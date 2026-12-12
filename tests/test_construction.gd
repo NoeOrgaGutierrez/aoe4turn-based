@@ -318,9 +318,9 @@ func test_help_build_site_full() -> void:
 	var s := _session(100)
 	var site := _site(s) # 1 constructor
 	var helpers: Array[int] = []
-	for i in 4:
+	for i in 5:
 		helpers.append(_villager(s, Vector2i(9, 11 + i)).id)
-	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 5")
+	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 6")
 	var extra := _villager(s, Vector2i(9, 20))
 	var r: Dictionary = s.order_help_build([extra.id], site.id)
 	assert_eq(r["ok"], false)
@@ -332,11 +332,11 @@ func test_help_build_solo_aportan_max_builders() -> void:
 	var s := _session(100)
 	var site := _site(s)
 	var ids: Array[int] = []
-	for i in 6:
+	for i in 7:
 		ids.append(_villager(s, Vector2i(9, 11 + i)).id)
 	assert_true(s.order_help_build(ids, site.id)["ok"])
 	_turns(s, 1)
-	assert_eq(site.progress, 5, "máximo 5 constructores por turno")
+	assert_eq(site.progress, 6, "máximo 6 constructores por turno (= effort)")
 
 
 func test_help_build_reasignar_conserva_progreso() -> void:
@@ -439,8 +439,8 @@ func test_camp_max_builders() -> void:
 	var r: Dictionary = s.order_build([starter.id], "mining_camp", Vector2i(10, 10))
 	var site: Building = s.state.buildings[int(r["building_id"])]
 	var helpers: Array[int] = []
-	for i in 4:
+	for i in 3:
 		helpers.append(_villager(s, Vector2i(9, 11 + i)).id)
-	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 5")
+	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 4")
 	var extra := _villager(s, Vector2i(9, 20))
 	assert_eq(s.order_help_build([extra.id], site.id)["reason"], "site_full")
