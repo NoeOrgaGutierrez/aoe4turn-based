@@ -400,3 +400,66 @@ func test_una_granja_solo_admite_un_cultivador() -> void:
 	_turns(s, 2)
 	assert_true(b.order == null or not b.order.is_active(), "el segundo se cancela")
 	assert_true(a.order != null and a.order.is_active())
+
+
+# --- US3: solo un aldeano por granja ---
+
+func test_us3_dos_ordenes_en_el_mismo_turno_gana_la_primera() -> void:
+	var s := _session()
+	_mill(s)
+	var f := _farm(s)
+	var a := _villager(s, Vector2i(14, 3))
+	var b := _villager(s, Vector2i(14, 5))
+	assert_true(s.order_farm([b.id], f.id)["ok"], "gana la primera emitida")
+	var r: Dictionary = s.order_farm([a.id], f.id)
+	assert_eq(r["reason"], "farm_taken")
+	assert_eq(r["assigned_id"], -1)
+	_turns(s, 3)
+	assert_true(b.order != null and b.order.type == Order.TYPE_FARM)
+	assert_true(a.order == null, "a sigue sin orden")
+
+
+func test_us3_al_cambiar_de_orden_la_granja_queda_libre() -> void:
+	var s := _session()
+	_mill(s)
+	var f := _farm(s)
+	var a := _villager(s, Vector2i(14, 3))
+	var b := _villager(s, Vector2i(14, 5))
+	assert_true(s.order_farm([a.id], f.id)["ok"])
+	s.order_move([a.id], Vector2i(16, 8))
+	assert_true(s.order_farm([b.id], f.id)["ok"], "b puede ocuparla")
+
+
+func test_us3_reasignar_el_mismo_aldeano_no_cuenta() -> void:
+	var s := _session()
+	_mill(s)
+	var f := _farm(s)
+	var a := _villager(s, Vector2i(14, 3))
+	assert_true(s.order_farm([a.id], f.id)["ok"])
+	assert_true(s.order_farm([a.id], f.id)["ok"], "el mismo aldeano puede repetir")
+
+
+func test_us3_varios_seleccionados_asigna_el_menor_id() -> void:
+	var s := _session()
+	_mill(s)
+	var f := _farm(s)
+	var a := _villager(s, Vector2i(14, 3))
+	var b := _villager(s, Vector2i(14, 5))
+	var r: Dictionary = s.order_farm([b.id, a.id], f.id)
+	assert_true(r["ok"])
+	assert_eq(r["assigned_id"], mini(a.id, b.id))
+	var other: Unit = b if a.id < b.id else a
+	assert_true(other.order == null, "el otro no recibe orden")
+
+
+func test_us3_un_aldeano_cultiva_una_sola_granja() -> void:
+	var s := _session()
+	_mill(s)
+	var f1 := _farm(s)
+	var f2 := _farm(s, Vector2i(10, 8))
+	var a := _villager(s, Vector2i(14, 3))
+	assert_true(s.order_farm([a.id], f1.id)["ok"])
+	assert_true(s.order_farm([a.id], f2.id)["ok"])
+	assert_eq(a.order.target_building_id, f2.id)
+	var b := _villager(s, Vector2i(14, 5))
+	assert_true(s.order_farm([b.id], f1.id)["ok"], "f1 quedó libre")

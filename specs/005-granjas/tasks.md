@@ -90,12 +90,12 @@
 
 ### Tests de US3 ⚠️
 
-- [ ] T017 [P] [US3] En `tests/test_farms.gd`: segundo aldeano rechazado con `farm_occupied` sin cambios (US3-1, SC-003); dos órdenes seguidas en el mismo turno de planificación: gana la primera emitida (US3-2); al cambiar de orden la granja queda libre y otro puede ocuparla (US3-3); reasignarse el mismo aldeano a la misma granja no cuenta como ocupación; con varios seleccionados solo se asigna el de menor id y devuelve `assigned_id`; un aldeano cultiva una sola granja a la vez
+- [x] T017 [P] [US3] En `tests/test_farms.gd`: segundo aldeano rechazado con `farm_occupied` sin cambios (US3-1, SC-003); dos órdenes seguidas en el mismo turno de planificación: gana la primera emitida (US3-2); al cambiar de orden la granja queda libre y otro puede ocuparla (US3-3); reasignarse el mismo aldeano a la misma granja no cuenta como ocupación; con varios seleccionados solo se asigna el de menor id y devuelve `assigned_id`; un aldeano cultiva una sola granja a la vez
 
 ### Implementación de US3
 
-- [ ] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `farm` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
-- [ ] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
+- [x] T018 [US3] En `src/game_session.gd`: completar `order_farm` con `farm_occupied` (aldeanos distintos del solicitante con orden `farm` activa sobre la granja ≥ `workers`, `data-model.md` `Building.workers`) y con la selección del aldeano de menor id (research R2, contrato)
+- [x] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
 
 **Checkpoint**: las tres historias funcionan de forma independiente.
 
