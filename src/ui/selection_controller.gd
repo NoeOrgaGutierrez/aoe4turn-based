@@ -72,9 +72,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var rid: int = _resource_at(m)
 			var c: Vector2i = view.world_to_cell(m)
 			if rid >= 0:
-				session.set_rally_point(selected_building, session.state.resources[rid].pos, rid)
+				if session.set_rally_point(selected_building, session.state.resources[rid].pos, rid):
+					view.add_marker("rally", session.state.resources[rid].pos)
 			elif session.state.map.in_bounds(c):
-				session.set_rally_point(selected_building, c)
+				if session.set_rally_point(selected_building, c):
+					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
 			var mouse: Vector2 = get_global_mouse_position()
 			var res_id: int = _resource_at(mouse)
@@ -84,13 +86,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			if farm_id >= 0:
 				var tilled: Dictionary = session.order_farm(selected, farm_id)
 				message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
+				if tilled["ok"]:
+					view.add_marker("build", session.state.buildings[farm_id].origin)
 			elif site_id >= 0:
 				var help: Dictionary = session.order_help_build(selected, site_id)
 				message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
+				if help["ok"]:
+					view.add_marker("build", session.state.buildings[site_id].origin)
 			elif res_id >= 0:
 				session.order_gather(selected, res_id)
+				view.add_marker("gather", session.state.resources[res_id].pos)
 			elif session.state.map.in_bounds(cell):
 				session.order_move(selected, cell)
+				view.add_marker("move", cell)
 	elif event is InputEventMouseMotion:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
@@ -136,6 +144,7 @@ func _place_build(origin: Vector2i) -> void:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		return
 	var kind: String = build_kind
+	view.add_marker("build", origin)
 	cancel_build_mode()
 	if session.data.building_population(kind) > 0 \
 			and int(session.population()["max"]) >= session.data.population_cap():

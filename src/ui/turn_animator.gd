@@ -72,8 +72,9 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "deposit"
 			st["carry"] = String(ev["resource_type"])
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "%d depositado" % int(ev["amount"]),
-				"color": Color(1, 1, 1)})
+			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": WorldMarkers.deposit_text(String(ev["resource_type"]), int(ev["amount"])),
+				"color": Color(1, 1, 1), "icon": "icon/" + String(ev["resource_type"]),
+				"resource_type": String(ev["resource_type"])})
 		"built":
 			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "¡Casa terminada!",
 				"color": Color(1.0, 0.9, 0.5)})
@@ -223,7 +224,8 @@ func active_popups() -> Array[Dictionary]:
 	var t: float = clampf((time - move_phase) / wt, 0.0, 1.0)
 	for st in steps:
 		for p: Dictionary in st["popups"]:
-			out.append({"pos": p["pos"], "text": p["text"], "color": p["color"], "t": t})
+			out.append({"pos": p["pos"], "text": p["text"], "color": p["color"], "t": t,
+				"icon": p.get("icon", ""), "resource_type": p.get("resource_type", "")})
 	return out
 
 

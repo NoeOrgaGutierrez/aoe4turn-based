@@ -24,6 +24,9 @@ const BUILDING_FPS := 2.0
 
 signal animation_finished
 
+## Color de la elipse de selección: el del jugador (FR-024).
+const SELECT_COLOR := Color(0.4, 0.55, 0.95)
+
 var layer: TileMapLayer
 var art: ArtCatalog
 var visual: VisualState
@@ -41,6 +44,9 @@ var animator: TurnAnimator = null
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
+## Marcadores de orden temporales (FR-026) y casilla bajo el ratón (FR-024).
+var markers := WorldMarkers.new()
+var hover_cell := Vector2i(-1, -1)
 # unit_id -> fila de dirección del último movimiento u objetivo.
 var _facing: Dictionary = {}
 # Reloj de la animación discreta de los edificios; solo redibuja al cambiar de fotograma.
@@ -220,8 +226,29 @@ func _finish_animation() -> void:
 	drawer.queue_redraw()
 
 
+## Marcador animado de una orden en `cell` (se elimina solo).
+func add_marker(kind: String, cell: Vector2i) -> void:
+	markers.add(kind, cell)
+	drawer.queue_redraw()
+
+
+func _update_hover() -> void:
+	if session == null or session.state == null:
+		return
+	var c: Vector2i = world_to_cell(get_global_mouse_position())
+	if not session.state.map.in_bounds(c):
+		c = Vector2i(-1, -1)
+	if c != hover_cell:
+		hover_cell = c
+		drawer.queue_redraw()
+
+
 func _process(delta: float) -> void:
 	_clock += delta
+	_update_hover()
+	if not markers.is_empty():
+		markers.advance(delta)
+		drawer.queue_redraw()
 	if not _animating:
 		var f: int = int(_clock * BUILDING_FPS)
 		var uf: int = int(_clock * UNIT_REDRAW_FPS)
@@ -377,14 +404,74 @@ class _EntityDrawer extends Node2D:
 			else:
 				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
-					draw_polyline(view._diamond(pos, 18, 9) + PackedVector2Array([pos + Vector2(0, -9)]), Color(0.2, 1.0, 0.4), 2.0)
+					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
+		_draw_hover(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
 		_draw_production(s)
 		_draw_build_ghost()
 		_draw_rally(s)
 		_draw_targets(s)
+		_draw_markers()
 		_draw_popups()
+
+	## Elipse sobre el suelo con relleno translúcido y borde.
+	func _draw_ellipse(c: Vector2, rx: float, ry: float, col: Color, width: float = 2.0) -> void:
+		var pts := PackedVector2Array()
+		for i in 25:
+			var a: float = i * TAU / 24.0
+			pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+		draw_colored_polygon(pts, Color(col, 0.18))
+		draw_polyline(pts, col, width)
+
+	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
+	func _draw_hover(s: GameState) -> void:
+		var hc: Vector2i = view.hover_cell
+		if hc.x < 0:
+			return
+		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
+		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
+		for u: Unit in s.units.values():
+			if u.pos == hc and not view.selected_ids.has(u.id):
+				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
+		for b: Building in s.buildings.values():
+			if b.occupies(hc) and b.id != view.selected_building_id:
+				var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+				var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
+				_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
+
+	## Marcador animado por tipo de orden: anillo que se encoge (mover), rombo (recolectar),
+	## martillo que golpea (construir) y bandera que ondea (punto de reunión) (FR-026).
+	func _draw_markers() -> void:
+		for m in view.markers.active():
+			var t: float = m["t"]
+			var p: Vector2 = view.cell_to_world(m["cell"])
+			var a: float = 1.0 - t
+			match String(m["kind"]):
+				"move":
+					_draw_ellipse(p, 22.0 * (1.0 - 0.6 * t), 11.0 * (1.0 - 0.6 * t), Color(0.4, 1.0, 0.5, a), 2.5)
+				"gather":
+					var d: PackedVector2Array = view._diamond(p, 22.0 - 8.0 * t, 11.0 - 4.0 * t)
+					draw_polyline(d + PackedVector2Array([d[0]]), Color(1.0, 0.9, 0.3, a), 2.5)
+				"build":
+					var o: Vector2 = p + Vector2(0, -14 - absf(sin(t * TAU * 2.0)) * 8.0)
+					draw_rect(Rect2(o + Vector2(-8, -3), Vector2(16, 6)), Color(1.0, 0.7, 0.2, a))
+					draw_rect(Rect2(o + Vector2(-1.5, 3), Vector2(3, 12)), Color(0.6, 0.4, 0.2, a))
+				"rally":
+					var col := Color(0.3, 0.8, 1.0, a)
+					var wave: float = sin(t * TAU * 3.0) * 3.0
+					draw_line(p, p + Vector2(0, -30), col, 2.0)
+					draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25 + wave),
+						p + Vector2(0, -20)]), col)
+
+	## Icono del recurso: el del catálogo si existe; si no, un cuadrito con su color.
+	func _draw_resource_icon(c: Vector2, key: String, type: String, alpha: float) -> void:
+		if view.art.has_entry(key):
+			_draw_frame(view.art.get_texture(key), view.art.get_entry(key), c, 0, Color(1, 1, 1, alpha))
+			return
+		var col: Color = IsoMapView.RESOURCE_COLORS.get(type, Color.WHITE)
+		draw_rect(Rect2(c - Vector2(5, 5), Vector2(10, 10)), Color(col, alpha))
+		draw_rect(Rect2(c - Vector2(5, 5), Vector2(10, 10)), Color(0, 0, 0, alpha), false, 1.0)
 
 	## Marca el recurso que están recolectando los aldeanos seleccionados.
 	func _draw_targets(s: GameState) -> void:
@@ -414,8 +501,12 @@ class _EntityDrawer extends Node2D:
 			var t: float = p["t"]
 			var col: Color = p["color"]
 			col.a = 1.0 - 0.6 * t
-			draw_string(ThemeDB.fallback_font, (p["pos"] as Vector2) + Vector2(-30, -36 - 20 * t),
-				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 60, 14, col)
+			var at: Vector2 = (p["pos"] as Vector2) + Vector2(0, -36 - 20 * t)
+			var has_icon: bool = String(p["resource_type"]) != ""
+			draw_string(ThemeDB.fallback_font, at + Vector2(-45 + (10.0 if has_icon else 0.0), 0),
+				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 90, 14, col)
+			if has_icon:
+				_draw_resource_icon(at + Vector2(-40, -5), String(p["icon"]), String(p["resource_type"]), col.a)
 		# Polvo breve al aparecer un aldeano (FR-023): anillo que se expande y se desvanece.
 		for e in view.animator.active_effects():
 			if e["type"] != "dust":
@@ -429,13 +520,19 @@ class _EntityDrawer extends Node2D:
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
-		var pts := PackedVector2Array([view.cell_to_world((s.units[view.preview_unit_id] as Unit).pos)])
+		var unit: Unit = s.units[view.preview_unit_id]
+		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
 		for c in view.preview_cells:
 			pts.append(view.cell_to_world(c))
 		var col := Color(1, 1, 1, 0.85)
-		draw_polyline(pts, col, 2.0)
+		draw_polyline(pts, Color(col, 0.5), 2.0)
 		var end: Vector2 = pts[pts.size() - 1]
 		draw_circle(end, 5, col)
+		# Casilla donde terminará la unidad este turno (FR-025): tramo de este turno resaltado.
+		var step: int = mini(maxi(unit.move_per_turn, 1), pts.size() - 1)
+		draw_polyline(pts.slice(0, step + 1), col, 3.0)
+		var edge: PackedVector2Array = view._diamond(pts[step], 30, 15)
+		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.4, 1.0, 0.5, 0.9), 2.0)
 		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
 		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 
