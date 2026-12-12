@@ -1,0 +1,119 @@
+name: Web preview
+
+# Publica una versión jugable en el navegador (GitHub Pages, rama gh-pages):
+#   - cada PR a develop      → https://<usuario>.github.io/<repo>/pr-N/
+#   - develop                → https://<usuario>.github.io/<repo>/dev/
+#   - cada release (tag vX)  → https://<usuario>.github.io/<repo>/  (raíz)
+# Al cerrar un PR se borra su carpeta.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [develop]
+  push:
+    branches: [develop]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: web-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  TEMPLATES_DIR: 4.7.2.stable
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Destino
+        id: dest
+        run: |
+          if [ -n "${{ github.event.pull_request.number }}" ]; then D="pr-${{ github.event.pull_request.number }}"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then D="."
+          else D="dev"; fi
+          echo "dir=$D" >> "$GITHUB_OUTPUT"
+          BASE="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}"
+          [ "$D" = "." ] && URL="$BASE/" || URL="$BASE/$D/"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar Godot
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip && rm godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Caché de plantillas web
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.TEMPLATES_DIR }}
+          key: godot-web-templates-${{ env.GODOT_VERSION }}
+
+      - name: Descargar plantillas web
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          T=~/.local/share/godot/export_templates/$TEMPLATES_DIR
+          mkdir -p "$T"
+          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/t.tpz"
+          unzip -j -o "$RUNNER_TEMP/t.tpz" 'templates/web_nothreads_*' 'templates/version.txt' -d "$T"
+          rm "$RUNNER_TEMP/t.tpz"
+          ls -la "$T"
+
+      - name: Exportar a web
+        run: |
+          mkdir -p build/web
+          godot --headless --import || true
+          godot --headless --export-release "Web" build/web/index.html
+          ls -la build/web
+          test -f build/web/index.wasm
+
+      - name: Publicar en gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: build/web
+          destination_dir: ${{ steps.dest.outputs.dir }}
+          keep_files: true
+          commit_message: "preview: ${{ steps.dest.outputs.dir }} @ ${{ github.sha }}"
+
+      - name: Enlace en el PR
+        if: github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.dest.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          MARK="<!-- web-preview -->"
+          BODY="$MARK
+          🎮 **Probar este PR en el navegador:** $URL
+          _(se actualiza con cada push; puede tardar 1–2 minutos en aparecer tras el despliegue)_"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+          if [ -z "$ID" ]; then gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$BODY"; fi
+
+  cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Borrar la preview del PR
+        run: |
+          D="pr-${{ github.event.pull_request.number }}"
+          [ -d "$D" ] || { echo "No hay preview que borrar."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq "$D"
+          git commit -qm "preview: borrar $D"
+          git push
