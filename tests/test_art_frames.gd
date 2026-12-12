@@ -9,12 +9,14 @@ const OPAQUE := 0.5
 ## Categorías cuyas celdas pueden llegar al borde.
 const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 ## Arte de la 006 aún no sustituido: recorta en el borde. Cada historia de 014 borra su línea al
-## regenerar su arte (US1: unit/, US2: building/), de modo que el chequeo se activa por fases.
-const LEGACY_PREFIXES: Array[String] = ["building/"]
+## regenerar su arte (US1: unit/, US2: building/ ya migrados), de modo que el chequeo se activa por fases.
+const LEGACY_PREFIXES: Array[String] = []
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORS` de art/style.py.
 const MAX_COLORS := 32
 ## Categorías a las que se exige pixel art estricto (alfa binario y pocos colores).
-const PIXEL_ART_CATEGORIES: Array[String] = ["unit"]
+const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building"]
+## Margen en px del chequeo de huella (el contorno de 1 px y el redondeo de la base).
+const FOOTPRINT_TOLERANCE := 1.0
 
 
 func _category(key: String) -> String:
@@ -40,8 +42,53 @@ func _pixel_art_checked(key: String) -> bool:
 
 
 ## Personaje de una clave `unit/<personaje>_<animación>`.
+## Los edificios se comprueban hoja a hoja (sus claves llevan guiones bajos: `town_center_anim`).
 func _character(key: String) -> String:
+	if _category(key) == "building":
+		return key
 	return "%s/%s" % [_category(key), key.get_slice("/", 1).get_slice("_", 0)]
+
+
+## Tipo de edificio de una clave `building/<tipo>[_anim|_<estado>]`: el nombre más largo de
+## `data/buildings.json` que es prefijo del nombre; "" si no hay.
+func _building_type(key: String, sizes: Dictionary) -> String:
+	var name: String = key.get_slice("/", 1)
+	var best := ""
+	for t: String in sizes:
+		if (name == t or name.begins_with(t + "_")) and t.length() > best.length():
+			best = t
+	return best
+
+
+func _building_sizes() -> Dictionary:
+	var f := FileAccess.open("res://data/buildings.json", FileAccess.READ)
+	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	var out := {}
+	for t: String in data:
+		var s: Array = data[t]["size"]
+		out[t] = Vector2i(int(s[0]), int(s[1]))
+	return out
+
+
+## Cuenta los píxeles opacos de la celda (cx, cy) fuera de la huella de `size` casillas: el rombo
+## del suelo centrado en `anchor` (mitad inferior) y el ancho de la huella (el resto). El volumen
+## puede subir sobre el rombo, pero no salirse de sus lados.
+func _pixels_outside_footprint(img: Image, fs: Vector2i, anchor: Vector2, size: Vector2i, cx: int, cy: int) -> int:
+	var n: int = size.x + size.y
+	var half_w: float = n * 16.0
+	var half_h: float = n * 8.0
+	var bad := 0
+	for y in fs.y:
+		for x in fs.x:
+			if img.get_pixel(cx * fs.x + x, cy * fs.y + y).a <= 0.0:
+				continue
+			var dx: float = absf(x + 0.5 - anchor.x)
+			var dy: float = y + 0.5 - anchor.y
+			if dx > half_w + FOOTPRINT_TOLERANCE:
+				bad += 1
+			elif dy > 0.0 and dx / 2.0 + dy > half_h + FOOTPRINT_TOLERANCE:
+				bad += 1
+	return bad
 
 
 ## Recorre los píxeles de `img`: devuelve {bad_alpha: int, colors: Dictionary} (colores de los
@@ -156,5 +203,45 @@ func test_pixel_art_detector() -> void:
 	assert_eq(int(s["bad_alpha"]), 1, "alfa intermedio detectado")
 	assert_eq(_character("unit/villager_walk_wood"), "unit/villager", "personaje de la clave")
 	assert_true(_pixel_art_checked("unit/villager_idle"), "el aldeano ya es pixel art")
-	assert_true(not _pixel_art_checked("building/house"), "los edificios aún no son pixel art")
-	assert_true(not _pixel_art_checked("terrain/water"), "solo unit/")
+	assert_true(_pixel_art_checked("building/house"), "los edificios ya son pixel art")
+	assert_eq(_character("building/town_center_anim"), "building/town_center_anim", "edificio: hoja a hoja")
+	assert_true(not _pixel_art_checked("terrain/water"), "el terreno aún no es pixel art")
+
+
+## Cada edificio ocupa exactamente su huella: ningún píxel opaco fuera del rombo de su tamaño
+## (casillas de `data/buildings.json`) ni invade las casillas vecinas (SC-005, FR-010).
+func test_buildings_stay_within_their_footprint() -> void:
+	var c := ArtCatalog.load_default()
+	var sizes := _building_sizes()
+	var checked := 0
+	for key: String in c.entries:
+		if _category(key) != "building":
+			continue
+		var t := _building_type(key, sizes)
+		assert_true(t != "", "%s: tipo de edificio desconocido" % key)
+		if t == "":
+			continue
+		var tex: Texture2D = c.get_texture(key)
+		if tex == null:
+			continue
+		var e: Dictionary = c.entries[key]
+		var fs := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
+		var anchor := Vector2(float(e["anchor"][0]), float(e["anchor"][1]))
+		var img: Image = tex.get_image()
+		for f in int(e["frames"]):
+			var bad := _pixels_outside_footprint(img, fs, anchor, sizes[t], f, 0)
+			assert_eq(bad, 0, "%s: %d píxeles fuera de la huella (fotograma %d)" % [key, bad, f])
+		checked += 1
+	assert_true(checked >= 6, "se comprueban los edificios del catálogo")
+
+
+## El detector de huella distingue un píxel dentro de la huella de otro que invade una vecina.
+func test_footprint_detector() -> void:
+	var fs := Vector2i(128, 160)
+	var anchor := Vector2(64.0, 128.0)
+	var img := Image.create(fs.x, fs.y, false, Image.FORMAT_RGBA8)
+	img.set_pixel(64, 128, Color(1, 1, 1, 1))   # centro de la huella
+	img.set_pixel(64, 40, Color(1, 1, 1, 1))    # volumen sobre el rombo
+	assert_eq(_pixels_outside_footprint(img, fs, anchor, Vector2i(2, 2), 0, 0), 0, "dentro de la huella")
+	img.set_pixel(5, 150, Color(1, 1, 1, 1))    # esquina inferior izquierda: casilla vecina
+	assert_eq(_pixels_outside_footprint(img, fs, anchor, Vector2i(2, 2), 0, 0), 1, "fuera del rombo")

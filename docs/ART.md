@@ -4,10 +4,13 @@ Todo el arte es propio y se genera por código, sin recursos de otros juegos (co
 principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
 
 > **Estado actual (feature 014, #85):** el arte se está rehaciendo en **pixel art** con Blender, historia a
-> historia. **Ya migrado: el aldeano** (`art/models/villager.py`, modelos CC0 de Quaternius montados por
-> `art/character.py`, herramientas en `art/models/villager_props.py`). Terreno, recursos, edificios, efectos
-> e iconos siguen siendo el arte 2D de `art/gen_us*.gd`: **no ejecutes `art/build_art.sh` sin argumento
-> para subir sus cambios**, sustituiría ese arte. Usa `art/build_art.sh villager`.
+> historia. **Ya migrados: el aldeano** (`art/models/villager.py`, modelos CC0 de Quaternius montados por
+> `art/character.py`, herramientas en `art/models/villager_props.py`) **y los edificios**
+> (`art/models/building.py` y `farm.py`, modelados a mano con `art/kit.py`; huellas leídas de
+> `data/buildings.json`, base al 94 % de la huella, etapas de obra y máscara de equipo). Terreno, recursos,
+> efectos e iconos siguen siendo el arte 2D de `art/gen_us*.gd`: **no ejecutes `art/build_art.sh` sin
+> argumento para subir sus cambios**, sustituiría ese arte. Usa `art/build_art.sh villager`,
+> `art/build_art.sh building` o `art/build_art.sh farm`.
 >
 > Hoja de muestra del aldeano a 64×32 (real y ×4): `blender --background --python art/showcase.py`
 > (salida en `specs/014-arte-estilo-caballero/showcase/`).

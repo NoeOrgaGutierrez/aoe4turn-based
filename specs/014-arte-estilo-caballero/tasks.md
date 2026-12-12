@@ -65,12 +65,12 @@
 
 **Prueba independiente**: construir cada edificio y revisar huella, etapas y estados.
 
-- [ ] T021 [US2] Evaluar packs CC0 de Quaternius (Medieval Village, Nature) para edificios y recursos; decidir por edificio entre pack y modelado propio con `kit.py`, anotar la decisión en `research.md` (R10) y guardar solo los archivos usados, registrados en `CREDITS.md` (FR-017, FR-018)
-- [ ] T022 [P] [US2] Rehacer `art/models/building.py`: centro urbano (3×3), casa, aserradero, molino y campamento de minería (2×2) con etapas de obra y terminado, claves `building/<tipo>` y `building/<tipo>_anim`, máscara de equipo; huellas leídas de `data/buildings.json` (FR-006; depende de T021)
-- [ ] T023 [P] [US2] Rehacer `art/models/farm.py`: granja 3×3 con `building/farm_<estado>` (sembrada, creciendo, lista, agotada) y obra (FR-006; depende de T021)
-- [ ] T024 [US2] Añadir en `tests/test_art_frames.gd` la comprobación de que cada edificio ocupa exactamente su huella sin invadir casillas vecinas (SC-005, FR-010)
-- [ ] T025 [US2] Ejecutar `art/build_art.sh building` y `art/build_art.sh farm`, revisar cada PNG con Read y corregir (FR-011); ejecutar `art/check_repro.sh` y los tests
-- [ ] T026 [US2] Eliminar `art/gen_us2.gd` y su `.uid` (con grep previo); actualizar `docs/ART.md`; abrir PR `implement:` (FR-012)
+- [x] T021 [US2] Evaluar packs CC0 de Quaternius (Medieval Village, Nature) para edificios y recursos; decidir por edificio entre pack y modelado propio con `kit.py`, anotar la decisión en `research.md` (R10) y guardar solo los archivos usados, registrados en `CREDITS.md` (FR-017, FR-018)
+- [x] T022 [P] [US2] Rehacer `art/models/building.py`: centro urbano (3×3), casa, aserradero, molino y campamento de minería (2×2) con etapas de obra y terminado, claves `building/<tipo>` y `building/<tipo>_anim`, máscara de equipo; huellas leídas de `data/buildings.json` (FR-006; depende de T021)
+- [x] T023 [P] [US2] Rehacer `art/models/farm.py`: granja 3×3 con `building/farm_<estado>` (sembrada, creciendo, lista, agotada) y obra (FR-006; depende de T021)
+- [x] T024 [US2] Añadir en `tests/test_art_frames.gd` la comprobación de que cada edificio ocupa exactamente su huella sin invadir casillas vecinas (SC-005, FR-010)
+- [x] T025 [US2] Ejecutar `art/build_art.sh building` y `art/build_art.sh farm`, revisar cada PNG con Read y corregir (FR-011); ejecutar `art/check_repro.sh` y los tests
+- [x] T026 [US2] Eliminar `art/gen_us2.gd` y su `.uid` (con grep previo); actualizar `docs/ART.md`; abrir PR `implement:` (FR-012)
 
 ---
 

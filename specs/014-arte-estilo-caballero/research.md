@@ -41,3 +41,4 @@
 ## R10. Edificios y recursos
 - **Decision**: se decide en las historias 2 y 3: primero buscar packs CC0 de Quaternius (Medieval Village, Nature); si no valen, modelado propio con `kit.py`. Cualquier elección se registra en `CREDITS.md`.
 - **Alternatives**: modelado propio siempre (más trabajo y menos coherencia con los personajes).
+- **Resolución US2 (edificios)**: los packs de Quaternius no están en el repositorio y la sesión no tiene red para evaluarlos; las huellas exactas (2×2 y 3×3 casillas con margen del 6 %) y las etapas de obra casi siempre exigirían reescalar y recortar modelos ajenos. Se modelan **a mano con `kit.py`** los seis edificios (centro urbano, casa, aserradero, molino, campamento de minería y granja): cajas, cilindros y pirámides con la paleta común. No se guarda ningún archivo externo nuevo (FR-018) y `CREDITS.md` no cambia. Queda abierto evaluar los packs de Nature para los recursos en US3.
