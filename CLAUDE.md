@@ -50,7 +50,10 @@
 
 ## Arte (issues con la etiqueta `area:arte`)
 
-- El estilo de referencia es el caballero de `art/reference/` (`knight.py`, `compose.py`, `caballero.jpg`).
+- El estilo es **pixel art** con personajes de proporciones normales; referencia: `art/reference/pixel-art-prueba.png`.
+  El caballero de `art/reference/` es del enfoque anterior, ya descartado.
+- Los aldeanos salen de los modelos CC0 de `art/source/quaternius/`: lee su `README.md` antes de planificar o implementar.
+- Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
 - Genera el arte ejecutando Blender de verdad. Si no está disponible o falla, deja la tarea pendiente
   y dilo al principio del resumen: **no lo sustituyas por dibujo 2D** ni por código sin ejecutar.
 - Antes de abrir el PR, abre con Read cada imagen generada y corrige lo que salga recortado, vacío,
