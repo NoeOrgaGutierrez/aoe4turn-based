@@ -81,13 +81,13 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T011 [P] [US2] Crear `tests/test_depots.gd` con los escenarios US2: deposita en el campamento más cercano (la madera se suma solo al depositar); carga de oro ignora el maderero; minero acepta oro y piedra; molino acepta comida y no madera; empate → menor id; obra sin terminar no es depósito; carga parcial de otro tipo deposita antes de ir al nuevo recurso; SC-003 (0 depósitos en edificios que no aceptan o en obras); SC-004 (suma depositada = extraída)
-- [ ] T012 [US2] Tests en `tests/test_depots.gd` de FR-008: sin depósito válido el aldeano conserva carga y orden (no se cancela), reintenta cada turno y deposita en cuanto termina un edificio válido; de FR-012: sin campamentos el resultado es idéntico a 001 (las pruebas de `tests/test_gathering.gd` siguen pasando)
+- [x] T011 [P] [US2] Crear `tests/test_depots.gd` con los escenarios US2: deposita en el campamento más cercano (la madera se suma solo al depositar); carga de oro ignora el maderero; minero acepta oro y piedra; molino acepta comida y no madera; empate → menor id; obra sin terminar no es depósito; carga parcial de otro tipo deposita antes de ir al nuevo recurso; SC-003 (0 depósitos en edificios que no aceptan o en obras); SC-004 (suma depositada = extraída)
+- [x] T012 [US2] Tests en `tests/test_depots.gd` de FR-008: sin depósito válido el aldeano conserva carga y orden (no se cancela), reintenta cada turno y deposita en cuanto termina un edificio válido; de FR-012: sin campamentos el resultado es idéntico a 001 (las pruebas de `tests/test_gathering.gd` siguen pasando)
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Cambiar `TurnResolver._depot(state, data, pos, type)` en `src/sim/turn_resolver.gd`: candidatos = edificios con `complete` y `data.accepts_type(kind, type)`; distancia Chebyshev a la huella, empate menor id (research.md R2, R3); propagar `data: GameData` por `resolve` → `_process_unit` → `_gather_unit` (hoy no lo reciben) y llamar con `u.carry_type` (depende de T004, T011)
-- [ ] T014 [US2] En `_gather_unit` (`src/sim/turn_resolver.gd`), cuando `_depot` devuelve `null`, conservar carga y orden: salir del bucle con estado de espera en vez de `_cancel(u)` (research.md R4) (depende de T013, T012)
+- [x] T013 [US2] Cambiar `TurnResolver._depot(state, data, pos, type)` en `src/sim/turn_resolver.gd`: candidatos = edificios con `complete` y `data.accepts_type(kind, type)`; distancia Chebyshev a la huella, empate menor id (research.md R2, R3); propagar `data: GameData` por `resolve` → `_process_unit` → `_gather_unit` (hoy no lo reciben) y llamar con `u.carry_type` (depende de T004, T011)
+- [x] T014 [US2] En `_gather_unit` (`src/sim/turn_resolver.gd`), cuando `_depot` devuelve `null`, conservar carga y orden: salir del bucle con estado de espera en vez de `_cancel(u)` (research.md R4) (depende de T013, T012)
 
 **Checkpoint**: T011/T012 y toda la suite previa en verde; los campamentos ya funcionan como depósitos
 
