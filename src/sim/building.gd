@@ -15,6 +15,8 @@ var effort: int = 0
 var progress: int = 0
 ## false = obra en construcción (no produce ni aporta población).
 var complete: bool = true
+## true = los aldeanos pueden pisar su huella (granja); no bloquea el movimiento.
+var walkable: bool = false
 
 
 ## Casillas ocupadas por el edificio.
@@ -54,7 +56,7 @@ func to_dict() -> Dictionary:
 		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
 	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
-		"effort": effort, "progress": progress, "complete": complete}
+		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable}
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
@@ -117,6 +119,10 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	for p in footprint:
 		if not state.map.is_walkable(p):
 			return "blocked"
+		# Los edificios transitables no bloquean el mapa: hay que descartar el solape a mano.
+		for other_b: Building in state.buildings.values():
+			if other_b.occupies(p):
+				return "blocked"
 	var u: Unit = state.units[unit_id]
 	for other: Unit in state.units.values():
 		if footprint.has(other.pos):
@@ -124,13 +130,14 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	if not _near_required(state, data, kind, origin):
 		return "not_near_dropoff"
 	var solid: Dictionary = {}
-	for p in footprint:
-		solid[p] = true
+	if not data.is_walkable_building(kind):
+		for p in footprint:
+			solid[p] = true
 	var goals: Array[Vector2i] = []
 	for y in range(origin.y - 1, origin.y + data.building_size(kind).y + 1):
 		for x in range(origin.x - 1, origin.x + data.building_size(kind).x + 1):
 			var p := Vector2i(x, y)
-			if not solid.has(p) and state.map.is_walkable(p):
+			if not footprint.has(p) and state.map.is_walkable(p):
 				goals.append(p)
 	if goals.has(u.pos):
 		return ""
@@ -153,6 +160,7 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.kind = kind
 	b.origin = origin
 	b.size = data.building_size(kind)
+	b.walkable = data.is_walkable_building(kind)
 	b.effort = data.build_effort(kind)
 	b.progress = 0
 	b.complete = false
@@ -223,6 +231,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.effort = int(d.get("effort", 0))
 	b.progress = int(d.get("progress", 0))
 	b.complete = bool(d.get("complete", true))
+	b.walkable = bool(d.get("walkable", false))
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

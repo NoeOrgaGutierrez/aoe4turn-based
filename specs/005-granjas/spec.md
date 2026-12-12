@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Issue #21 — 005 Granjas. Como jugador quiero construir granjas para tener comida sin depender de las bayas. Una granja cuesta madera y ocupa varias casillas junto a un molino o centro urbano. Un aldeano asignado a la granja recolecta comida cada turno sin agotarla. Solo un aldeano por granja. Hoja de ruta: versión 0.2 Economía, orden 005."
+**Input**: User description: "Issue #21 — 005 Granjas. Como jugador quiero construir granjas para tener comida sin depender de las bayas. Una granja cuesta madera y ocupa varias casillas. Un aldeano asignado a la granja recolecta comida cada turno sin agotarla. Solo un aldeano por granja. Hoja de ruta: versión 0.2 Economía, orden 005."
 
 ## Clarifications
 
@@ -17,11 +17,12 @@
 - La granja es un edificio construible definido como datos, que se construye con las reglas de obra de la casa y los campamentos (specs 003 y 004): un aldeano ordena la obra, se paga el coste al ordenarla, el progreso avanza con "aldeano-turno", varios aldeanos la aceleran y se puede cancelar con reembolso.
 - Huella de la granja: 3×3 casillas (dato del edificio; "varias casillas").
 - Coste provisional: 60 de madera. Esfuerzo provisional: 3 aldeano-turno. Máximo de constructores: 1 (dato). Valores como datos, ajustables sin tocar código.
-- Condición de colocación: la zona debe ser válida como en la casa (libre, transitable, sin recursos y dentro del mapa) y además **adyacente a la huella de un molino o centro urbano terminado del jugador** (adyacente incluye diagonales). Una obra de molino sin terminar no cuenta.
+- Condición de colocación: la granja se puede colocar en **cualquier sitio** con una zona válida como en la casa (libre, transitable, sin recursos y dentro del mapa). No exige estar junto a un molino o centro urbano.
+- La granja es **transitable**: no bloquea el movimiento y las unidades pueden pasar por encima de sus casillas. No puede solaparse con otros edificios ni recursos.
 - La granja no suma población, no tiene salud y no puede ser atacada ni destruida en esta feature.
 - Cada granja tiene un único puesto de trabajo. Un aldeano "asignado" es el que recibe la orden de trabajar en ella; ese aldeano se queda trabajando en la granja de forma indefinida hasta recibir otra orden.
 - Recolección: el aldeano asignado produce comida cada turno con una tasa fija (valor provisional: 2 de comida por turno, dato ajustable), que se acumula como carga. La granja nunca se agota.
-- Depósito: el aldeano deposita su carga de comida en el punto de depósito terminado más cercano que acepte comida (molino o centro urbano, spec 004). Por la regla de adyacencia, la granja queda junto a uno de ellos.
+- Depósito: el aldeano deposita su carga de comida en el punto de depósito terminado más cercano que acepte comida (molino o centro urbano, spec 004), caminando hasta él si hace falta.
 - Si el aldeano asignado está ocupado en otra tarea o no puede llegar, la granja simplemente no produce hasta que haya un aldeano trabajando en ella.
 - Un aldeano puede trabajar solo en una granja a la vez. Si se ordena a otro aldeano trabajar en una granja ya ocupada, se rechaza la orden sin cambios.
 - No se añaden mejoras tecnológicas, reposición de granjas ni otros tipos de granja.
@@ -29,20 +30,20 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Construir una granja junto a un molino o centro urbano (Priority: P1)
+### User Story 1 - Construir una granja en cualquier sitio (Priority: P1)
 
-El jugador selecciona un aldeano y elige construir una granja en una zona libre de varias casillas pegada a un molino o al centro urbano. Si tiene madera suficiente, se descuenta el coste, el aldeano construye durante varios turnos y la granja queda terminada.
+El jugador selecciona un aldeano y elige construir una granja en una zona libre de varias casillas, donde quiera. Si tiene madera suficiente, se descuenta el coste, el aldeano construye durante varios turnos y la granja queda terminada.
 
 **Why this priority**: Sin poder construir granjas no hay fuente de comida alternativa a las bayas; es la base de la feature.
 
-**Independent Test**: Con madera suficiente y un molino terminado, se ordena una granja adyacente, se pasan los turnos necesarios y se comprueba que la granja existe y está terminada.
+**Independent Test**: Con madera suficiente, se ordena una granja en una zona libre, se pasan los turnos necesarios y se comprueba que la granja existe y está terminada.
 
 **Acceptance Scenarios**:
 
-1. **Given** un aldeano seleccionado, madera igual o superior al coste y una zona válida adyacente a un molino o centro urbano terminado, **When** el jugador ordena la granja, **Then** la madera baja exactamente en el coste y aparece la obra con barra de progreso.
+1. **Given** un aldeano seleccionado, madera igual o superior al coste y una zona válida cualquiera del mapa, **When** el jugador ordena la granja, **Then** la madera baja exactamente en el coste y aparece la obra con barra de progreso.
 2. **Given** madera inferior al coste, **When** el jugador mira las acciones de construcción, **Then** la granja aparece desactivada mostrando su coste.
-3. **Given** una zona que no toca ningún molino ni centro urbano terminado, **When** el jugador intenta colocar la granja, **Then** se rechaza sin gastar madera y se indica el motivo.
-4. **Given** una zona con alguna casilla ocupada, no transitable, con recurso o fuera del mapa, **When** el jugador intenta colocar la granja, **Then** se rechaza sin gastar madera y se indica el motivo.
+3. **Given** una zona que se solapa con otro edificio, **When** el jugador intenta colocar la granja, **Then** se rechaza sin gastar madera y se indica el motivo.
+4. **Given** una zona con alguna casilla no transitable, con recurso o fuera del mapa, **When** el jugador intenta colocar la granja, **Then** se rechaza sin gastar madera y se indica el motivo.
 5. **Given** una obra de granja a un turno de completarse, **When** se resuelve el turno, **Then** la granja queda terminada y los constructores quedan inactivos.
 6. **Given** una obra de granja sin comenzar, **When** el jugador la cancela, **Then** se reembolsa la madera y las casillas quedan libres.
 
@@ -50,7 +51,7 @@ El jugador selecciona un aldeano y elige construir una granja en una zona libre 
 
 ### User Story 2 - Un aldeano cultiva la granja sin agotarla (Priority: P1)
 
-El jugador asigna un aldeano a una granja terminada. El aldeano produce comida cada turno, la lleva al molino o centro urbano más cercano y vuelve, indefinidamente, porque la granja no se agota.
+El jugador asigna un aldeano a una granja terminada. El aldeano se sitúa sobre las casillas de la granja, produce comida cada turno, la lleva al molino o centro urbano más cercano y vuelve, indefinidamente, porque la granja no se agota.
 
 **Why this priority**: Es el objetivo del issue: comida sostenida sin depender de las bayas.
 
@@ -60,7 +61,7 @@ El jugador asigna un aldeano a una granja terminada. El aldeano produce comida c
 
 1. **Given** una granja terminada sin ocupante, **When** el jugador asigna un aldeano a ella, **Then** el aldeano se dirige a la granja y empieza a trabajar en ella.
 2. **Given** un aldeano trabajando en una granja, **When** se resuelve cada turno, **Then** acumula comida a la tasa de la granja.
-3. **Given** un aldeano con la carga llena, **When** termina de acumularla, **Then** deposita en el molino o centro urbano más cercano, suma la comida a las reservas y regresa a la granja.
+3. **Given** un aldeano con la carga llena, **When** termina de acumularla, **Then** deposita en el molino o centro urbano más cercano que acepte comida, suma la comida a las reservas y regresa a la granja.
 4. **Given** una granja trabajada durante muchos turnos (más comida que el total de una baya), **When** se comprueba el estado, **Then** la granja sigue activa, sin cantidad restante que se agote.
 5. **Given** una granja sin aldeano asignado, **When** se resuelve el turno, **Then** no produce comida.
 
@@ -85,11 +86,11 @@ Una granja admite exactamente un trabajador. El jugador no puede poner un segund
 
 ### Edge Cases
 
-- Una granja terminada sin molino ni centro urbano cerca porque no hay ninguno accesible que acepte comida: el aldeano conserva la carga y reintenta (reglas de la spec 004); la adyacencia solo se exige al colocar.
+- Una granja terminada sin ningún depósito de comida accesible: el aldeano conserva la carga y reintenta (reglas de la spec 004); la granja puede estar en cualquier sitio.
 - Dos aldeanos ordenan obras solapadas (granjas, casas o campamentos) en el mismo turno: se aplica el orden de resolución de la spec 001; el primero la obtiene y el segundo recibe rechazo sin gastar madera.
 - El aldeano que trabaja en la granja recibe una orden distinta con carga parcial: conserva la carga según las reglas de la spec 004 y la granja queda libre.
 - Se ordena trabajar en una obra de granja sin terminar: se rechaza; solo se trabaja en granjas terminadas.
-- Varias granjas alrededor del mismo molino: cada una funciona de forma independiente, con su propio aldeano.
+- Varias granjas en la misma zona: cada una funciona de forma independiente, con su propio aldeano.
 - Aldeano asignado a una granja y no puede llegar a ella (ruta bloqueada): se rechaza la orden con motivo.
 - Granja sin bayas en el mapa: la economía de comida sigue siendo posible solo con granjas.
 
@@ -98,13 +99,13 @@ Una granja admite exactamente un trabajador. El jugador no puede poner un segund
 ### Functional Requirements
 
 - **FR-001**: El juego MUST ofrecer la granja como edificio construible, definido como datos (coste en madera, esfuerzo, huella, máximo de constructores, tasa de comida por turno y capacidad de trabajadores).
-- **FR-002**: La granja MUST ocupar una huella de varias casillas (provisional 3×3) y MUST colocarse solo sobre una zona válida y adyacente a la huella de un molino o centro urbano terminado del jugador.
+- **FR-002**: La granja MUST ocupar una huella de varias casillas (provisional 3×3) y MUST poder colocarse en cualquier zona válida (libre, transitable, sin recursos y dentro del mapa), sin exigir cercanía a un molino o centro urbano.
 - **FR-003**: Los aldeanos MUST poder construir la granja con las mismas reglas de pago, progreso, cancelación y reembolso que la casa y los campamentos; la acción MUST mostrar su coste y estar desactivada sin madera suficiente.
 - **FR-004**: Un aldeano asignado a una granja terminada MUST producir comida cada turno a la tasa definida en los datos y MUST depositarla en el punto de depósito terminado más cercano que acepte comida.
 - **FR-005**: La granja MUST NOT agotarse: no existe cantidad restante y sigue produciendo mientras tenga un aldeano trabajando.
 - **FR-006**: Una granja MUST admitir como máximo un aldeano trabajando; cualquier orden que supere ese límite MUST rechazarse con un motivo, sin cambiar el estado.
 - **FR-007**: Una granja sin aldeano asignado MUST NOT producir comida. Una obra de granja sin terminar MUST NOT admitir trabajadores.
-- **FR-008**: Una granja MUST ocupar su huella desde que se ordena la obra, quedando esas casillas como no disponibles para otras construcciones y para el movimiento de unidades, salvo para el aldeano que la cultiva (que puede situarse sobre ella o en su borde).
+- **FR-008**: Una granja MUST ocupar su huella desde que se ordena la obra, quedando esas casillas como no disponibles para otras construcciones, pero MUST ser transitable: no bloquea el movimiento y las unidades pueden pasar por encima. El aldeano que la cultiva trabaja sobre sus casillas.
 - **FR-009**: El HUD MUST permitir elegir la granja al construir, ordenar a un aldeano trabajar en una granja terminada, y diferenciar visualmente una granja en obra, libre y ocupada, con barra de progreso en la obra.
 - **FR-010**: Las granjas, sus obras y su ocupante MUST formar parte del estado de la partida y ser serializables; la resolución MUST ser determinista a partir del estado y la semilla.
 - **FR-011**: Ajustar el coste, la tasa o la huella de la granja NO DEBE requerir cambiar código, solo datos.
@@ -115,16 +116,16 @@ Una granja admite exactamente un trabajador. El jugador no puede poner un segund
 - **Granja**: edificio construible definido por datos (coste en madera, esfuerzo, huella de varias casillas, tasa de comida por turno, un único puesto de trabajo); no se agota.
 - **Obra de granja**: granja en construcción; posición, progreso, constructores y estado; no admite trabajadores.
 - **Aldeano cultivador**: aldeano asignado a una granja que produce comida cada turno y la deposita en el punto más cercano que acepte comida.
-- **Molino / centro urbano**: edificios terminados que condicionan dónde se puede colocar una granja y que suelen servir como depósito de su comida.
+- **Molino / centro urbano**: edificios terminados que sirven como depósito de la comida de la granja; la granja no depende de su posición.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Un jugador con un molino o centro urbano y madera suficiente consigue una granja terminada y productiva en menos de 10 turnos desde que la ordena.
+- **SC-001**: Un jugador con madera suficiente consigue una granja terminada y productiva en menos de 10 turnos desde que la ordena.
 - **SC-002**: Una granja con un aldeano produce comida durante al menos 100 turnos seguidos sin interrupciones ni agotarse (el 100% de los turnos con trabajador genera la tasa esperada).
 - **SC-003**: El 100% de las órdenes que intentan asignar un segundo aldeano a una granja ocupada se rechaza y nunca hay más de un trabajador por granja.
-- **SC-004**: El 100% de las colocaciones de granja lejos de un molino o centro urbano terminado se rechaza sin gastar madera; el 100% de las colocaciones válidas se acepta.
+- **SC-004**: El 100% de las colocaciones de granja en una zona válida se acepta y el 100% de las que se solapan con un edificio o caen en zona no válida se rechaza sin gastar madera.
 - **SC-005**: Las reservas de madera cuadran en el 100% de las secuencias de construcción y cancelación de granjas (gasto y reembolso exactos), y la comida depositada coincide exactamente con la producida.
 - **SC-006**: Repetir una partida con la misma semilla y las mismas órdenes (incluidas granjas) produce el mismo estado al final de cada turno en el 100% de los casos.
 - **SC-007**: Un jugador nuevo identifica, sin instrucciones, cómo construir y poner a trabajar una granja en menos de 30 segundos.

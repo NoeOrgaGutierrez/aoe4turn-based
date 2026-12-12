@@ -39,11 +39,11 @@
 
 ---
 
-## Phase 3: User Story 1 - Construir una granja junto a un molino o centro urbano (P1) 🎯 MVP
+## Phase 3: User Story 1 - Construir una granja en cualquier sitio (P1) 🎯 MVP
 
-**Goal**: ordenar, pagar, construir y cancelar una granja 3×3 pegada a un molino o centro urbano terminado.
+**Goal**: ordenar, pagar, construir y cancelar una granja 3×3 en cualquier zona válida (transitable).
 
-**Independent Test**: con madera ≥ 60 y un molino terminado, se ordena una granja adyacente, se pasan 3 aldeano-turno y queda terminada; lejos de molino/centro se rechaza sin gastar madera.
+**Independent Test**: con madera ≥ 60, se ordena una granja en una zona libre, se pasan 3 aldeano-turno y queda terminada; si se solapa con otro edificio se rechaza sin gastar madera.
 
 ### Tests de US1 ⚠️ (escribir primero, deben fallar)
 
@@ -68,15 +68,15 @@
 
 ### Tests de US2 ⚠️
 
-- [ ] T011 [P] [US2] En `tests/test_farms.gd`: el aldeano camina al borde y empieza a producir (US2-1); acumula `food_rate` por turno (US2-2); con carga llena deposita en el depósito más cercano y vuelve (US2-3); ≥ 100 turnos sin agotarse con tasa exacta y comida depositada = producida (US2-4, SC-002, SC-005); granja sin ocupante no produce (US2-5); asignar a una obra sin terminar → `not_a_farm`; ruta bloqueada → `unreachable`; sin depósito conserva carga y orden y reintenta; carga de otro recurso se deposita antes de cultivar (R4); sin granjas bayas y depósitos idénticos (FR-012)
+- [x] T011 [P] [US2] En `tests/test_farms.gd`: el aldeano camina al borde y empieza a producir (US2-1); acumula `food_rate` por turno (US2-2); con carga llena deposita en el depósito más cercano y vuelve (US2-3); ≥ 100 turnos sin agotarse con tasa exacta y comida depositada = producida (US2-4, SC-002, SC-005); granja sin ocupante no produce (US2-5); asignar a una obra sin terminar → `not_a_farm`; ruta bloqueada → `unreachable`; sin depósito conserva carga y orden y reintenta; carga de otro recurso se deposita antes de cultivar (R4); sin granjas bayas y depósitos idénticos (FR-012)
 
 ### Implementación de US2
 
-- [ ] T012 [US2] En `src/sim/turn_resolver.gd`: extraer el bloque de depósito de `_gather_unit` a una función común reutilizable (sin cambiar el comportamiento de 001–004; `tests/test_gathering.gd` y `tests/test_depots.gd` deben seguir pasando)
-- [ ] T013 [US2] En `src/sim/turn_resolver.gd`: implementar `_farm_unit` (caminar al borde con `_walk`, producir `min(food_rate, capacidad − carga)` una vez por turno según `data-model.md` `Building.food_rate`, depositar con `_depot(state, data, pos, "food")`, evento `gathered` con `resource_type "food"` y `resource_id -1`) y enrutar `Order.TYPE_FARM` desde `_process_unit` (depende de T003, T012). Comprobar que ningún consumidor del evento `gathered` (`game_session.gd`, `src/ui/`) busca el nodo de recurso con `resource_id -1`; si lo hace, ajustarlo
-- [ ] T014 [US2] En `src/game_session.gd`: `order_farm(unit_ids, building_id) -> Dictionary` con razones `resolving`, `not_a_farm` y `unreachable` (la parte de `farm_occupied` y el aldeano de menor id se completan en US3, T018)
-- [ ] T015 [P] [US2] En `src/ui/selection_controller.gd`: clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `GameSession.order_farm`
-- [ ] T016 [P] [US2] En `src/ui/hud.gd`: texto del motivo `not_a_farm` y `unreachable` para la orden de cultivo
+- [x] T012 [US2] En `src/sim/turn_resolver.gd`: extraer el bloque de depósito de `_gather_unit` a una función común reutilizable (sin cambiar el comportamiento de 001–004; `tests/test_gathering.gd` y `tests/test_depots.gd` deben seguir pasando)
+- [x] T013 [US2] En `src/sim/turn_resolver.gd`: implementar `_farm_unit` (caminar al borde con `_walk`, producir `min(food_rate, capacidad − carga)` una vez por turno según `data-model.md` `Building.food_rate`, depositar con `_depot(state, data, pos, "food")`, evento `gathered` con `resource_type "food"` y `resource_id -1`) y enrutar `Order.TYPE_FARM` desde `_process_unit` (depende de T003, T012). Comprobar que ningún consumidor del evento `gathered` (`game_session.gd`, `src/ui/`) busca el nodo de recurso con `resource_id -1`; si lo hace, ajustarlo
+- [x] T014 [US2] En `src/game_session.gd`: `order_farm(unit_ids, building_id) -> Dictionary` con razones `resolving`, `not_a_farm` y `unreachable` (la parte de `farm_occupied` y el aldeano de menor id se completan en US3, T018)
+- [x] T015 [P] [US2] En `src/ui/selection_controller.gd`: clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `GameSession.order_farm`
+- [x] T016 [P] [US2] En `src/ui/hud.gd`: texto del motivo `not_a_farm` y `unreachable` para la orden de cultivo
 
 **Checkpoint**: una granja produce comida de forma sostenida.
 
@@ -98,6 +98,19 @@
 - [ ] T019 [P] [US3] En `src/ui/hud.gd` el texto de `farm_occupied`; en `src/ui/iso_map_view.gd` el tono propio para la granja ocupada frente a la libre (US3-4, FR-009)
 
 **Checkpoint**: las tres historias funcionan de forma independiente.
+
+---
+
+## Cambio de alcance (petición de Noe en el issue #21)
+
+Noe reescribió el issue: la granja ya no exige molino o centro urbano cerca. Spec, plan, research, data-model, contrato y quickstart se han actualizado en consecuencia. Lo descrito en T006–T009 sobre `not_near_dropoff` y adyacencia queda **sustituido** por:
+
+- La granja **se coloca en cualquier sitio** válido (libre, transitable, dentro del mapa): `place_near` se retira de `farm` (el mecanismo opcional sigue en `GameData`). La razón `not_near_dropoff` ya no se produce para la granja.
+- La granja es **transitable** (`"walkable": true` en `data/buildings.json`, campo `Building.walkable` serializado). El solape con otros edificios se sigue rechazando con `blocked`.
+- El aldeano cultiva **sobre sus casillas** (`Building.occupies`), no desde el borde.
+
+- [x] T023 Implementar el cambio anterior en `src/sim/building.gd`, `src/sim/game_map.gd`, `src/sim/game_data.gd`, `src/sim/turn_resolver.gd`, `src/game_session.gd`, `src/ui/selection_controller.gd` y `data/buildings.json`, con tests en `tests/test_farms.gd` y `tests/test_game_data.gd`
+- [x] T024 Una granja solo admite un aldeano cultivando (`farm_taken` en `order_farm`; el resolver cancela al de mayor id si hay duplicado); otros aldeanos pueden pasar por encima. Test en `tests/test_farms.gd`
 
 ---
 

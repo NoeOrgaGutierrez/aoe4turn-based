@@ -16,9 +16,10 @@ const BUILD_REASONS := {
 	"blocked": "Zona ocupada o no transitable",
 	"unit_in_the_way": "Hay una unidad en la zona",
 	"unreachable": "El aldeano no puede llegar a esa zona",
-	"not_near_dropoff": "La granja debe ir pegada a un molino o centro urbano terminado",
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
+	"not_a_farm": "Eso no es una granja terminada",
+	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
 }
 
 const CLICK_RADIUS := 16.0
@@ -79,7 +80,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var res_id: int = _resource_at(mouse)
 			var cell: Vector2i = view.world_to_cell(mouse)
 			var site_id: int = _site_at(mouse)
-			if site_id >= 0:
+			var farm_id: int = _farm_at(mouse)
+			if farm_id >= 0:
+				var tilled: Dictionary = session.order_farm(selected, farm_id)
+				message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
+			elif site_id >= 0:
 				var help: Dictionary = session.order_help_build(selected, site_id)
 				message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
 			elif res_id >= 0:
@@ -205,6 +210,14 @@ func _building_at(world: Vector2) -> int:
 func _site_at(world: Vector2) -> int:
 	var id: int = _building_at(world)
 	if id >= 0 and not session.state.buildings[id].complete:
+		return id
+	return -1
+
+
+## Id de la granja terminada bajo el ratón, o -1.
+func _farm_at(world: Vector2) -> int:
+	var id: int = _building_at(world)
+	if id >= 0 and session.state.buildings[id].complete and session.data.is_farm(session.state.buildings[id].kind):
 		return id
 	return -1
 

@@ -44,6 +44,8 @@ func rebuild_occupancy(resources: Dictionary, buildings: Dictionary) -> void:
 	for r: ResourceNode in resources.values():
 		blocked[r.pos] = true
 	for b: Building in buildings.values():
+		if b.walkable:
+			continue
 		for c in b.cells():
 			blocked[c] = true
 
