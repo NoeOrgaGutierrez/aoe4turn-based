@@ -1,0 +1,17 @@
+{
+	"resource_stages": {
+		"default": {"half": 0.67, "low": 0.34},
+		"tree": {"half": 0.67, "low": 0.34}
+	},
+	"build_stages": {
+		"default": [0.34, 0.67]
+	},
+	"farm_stages": {
+		"thresholds": [0.34, 0.67]
+	},
+	"turn_animation": {
+		"normal": 1.5,
+		"fast": 0.5,
+		"skip": 0.0
+	}
+}
