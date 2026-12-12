@@ -1,0 +1,119 @@
+class_name VisualState
+extends RefCounted
+## Etapas visuales (presentación pura, sin estado). Lee `data/visual_states.json`.
+## Regla de borde: un valor exactamente en un umbral pertenece a la etapa de menor
+## progreso / mayor vaciado (determinista).
+
+const PATH := "res://data/visual_states.json"
+const FARM_STAGES: Array[String] = ["planted", "growing", "ready"]
+
+var rules: Dictionary = {}
+var error: String = ""
+
+
+static func load_default() -> VisualState:
+	var v := VisualState.new()
+	v.load_file(PATH)
+	return v
+
+
+func load_file(path: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		error = "no se pudo abrir %s" % path
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		error = "%s no es un objeto JSON" % path
+		return false
+	return load_rules(parsed)
+
+
+func load_rules(d: Dictionary) -> bool:
+	error = _validate(d)
+	if error != "":
+		return false
+	rules = d
+	return true
+
+
+func _validate(d: Dictionary) -> String:
+	for key in ["resource_stages", "build_stages", "farm_stages", "turn_animation"]:
+		if typeof(d.get(key)) != TYPE_DICTIONARY:
+			return "falta la sección '%s'" % key
+	for kind in d["resource_stages"]:
+		var r: Dictionary = d["resource_stages"][kind]
+		if not (r.has("half") and r.has("low")) or float(r["half"]) <= float(r["low"]) \
+				or float(r["low"]) <= 0.0 or float(r["half"]) >= 1.0:
+			return "resource_stages.%s: se requiere 0 < low < half < 1" % kind
+	for kind in d["build_stages"]:
+		var e := _check_thresholds(d["build_stages"][kind])
+		if e != "":
+			return "build_stages.%s: %s" % [kind, e]
+	if not d["build_stages"].has("default"):
+		return "build_stages necesita 'default'"
+	var fe := _check_thresholds(d["farm_stages"].get("thresholds"))
+	if fe != "":
+		return "farm_stages.thresholds: %s" % fe
+	if d["farm_stages"]["thresholds"].size() != FARM_STAGES.size() - 1:
+		return "farm_stages.thresholds necesita %d umbrales" % (FARM_STAGES.size() - 1)
+	for speed in ["normal", "fast", "skip"]:
+		if not d["turn_animation"].has(speed) or float(d["turn_animation"][speed]) < 0.0:
+			return "turn_animation.%s inválido" % speed
+	return ""
+
+
+static func _check_thresholds(t: Variant) -> String:
+	if typeof(t) != TYPE_ARRAY or t.size() < 1 or t.size() > 2:
+		return "se requieren 1 o 2 umbrales"
+	var prev: float = 0.0
+	for x in t:
+		var v: float = float(x)
+		if v <= prev or v >= 1.0:
+			return "umbrales deben ser crecientes dentro de (0, 1)"
+		prev = v
+	return ""
+
+
+## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).
+func resource_stage(kind: String, remaining: int, amount: int) -> String:
+	var depleted: String = "stump" if kind == "tree" else "depleted"
+	if amount <= 0 or remaining <= 0:
+		return depleted
+	var r: Dictionary = rules["resource_stages"].get(kind, rules["resource_stages"]["default"])
+	var ratio: float = float(remaining) / float(amount)
+	if ratio <= float(r["low"]):
+		return "low"
+	if ratio <= float(r["half"]):
+		return "half"
+	return "full"
+
+
+## Etapa de obra: índice 0..n (n = nº de umbrales); `complete` => última (terminado) = n + 1.
+func build_stage(kind: String, progress: int, effort: int, complete: bool) -> int:
+	var t: Array = rules["build_stages"].get(kind, rules["build_stages"]["default"])
+	if complete:
+		return t.size() + 1
+	var ratio: float = 0.0 if effort <= 0 else clampf(float(progress) / float(effort), 0.0, 1.0)
+	return _bucket(ratio, t)
+
+
+## Etapa de granja: "planted", "growing", "ready" (por `growth` 0..1) o "depleted".
+func farm_stage(growth: float, depleted: bool = false) -> String:
+	if depleted:
+		return "depleted"
+	return FARM_STAGES[_bucket(clampf(growth, 0.0, 1.0), rules["farm_stages"]["thresholds"])]
+
+
+## Segundos que dura la animación de turno para `normal|fast|skip`.
+func turn_duration(speed: String) -> float:
+	return float(rules["turn_animation"].get(speed, 0.0))
+
+
+## Nº de umbrales estrictamente superados: un valor justo en el umbral cae en la etapa baja.
+static func _bucket(ratio: float, thresholds: Array) -> int:
+	var i: int = 0
+	for t in thresholds:
+		if ratio > float(t):
+			i += 1
+	return i

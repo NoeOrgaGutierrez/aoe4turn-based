@@ -20,8 +20,8 @@
 
 **Propósito**: esqueleto de la herramienta de arte y de los tests.
 
-- [ ] T001 Crear la estructura `art/` (`art/build_art.sh` con argumento opcional de modelo, `art/common.py`, `art/models/`, `art/BLENDER_VERSION`) y `assets/art/` según `contracts/art-pipeline.md`
-- [ ] T002 [P] Crear los esqueletos `tests/test_visual_state.gd`, `tests/test_art_catalog.gd`, `tests/test_turn_animation.gd` y `tests/test_art_determinism.gd` (`extends BaseTest`, patrón de `tests/test_farms.gd`; el runner los descubre solo)
+- [x] T001 Crear la estructura `art/` (`art/build_art.sh` con argumento opcional de modelo, `art/common.py`, `art/models/`, `art/BLENDER_VERSION`) y `assets/art/` según `contracts/art-pipeline.md`
+- [x] T002 [P] Crear los esqueletos `tests/test_visual_state.gd`, `tests/test_art_catalog.gd`, `tests/test_turn_animation.gd` y `tests/test_art_determinism.gd` (`extends BaseTest`, patrón de `tests/test_farms.gd`; el runner los descubre solo)
 
 ---
 
@@ -31,15 +31,15 @@
 
 **⚠️ CRÍTICO**: ninguna historia puede empezar hasta completar esta fase.
 
-- [ ] T003 Implementar en `art/common.py` la cámara ortográfica (inclinación 60°, giro 45°), la escala común (px por metro, render a 2× y reducción a 64×32), luz principal + contorno, paleta y la utilidad de render de hoja + máscara de equipo + escritura de entrada en `assets/art/catalog.json` con render determinista (semilla y versión fijadas) (FR-001/002/003/007)
-- [ ] T004 Implementar `art/build_art.sh [modelo]`: regenera todos los modelos de `art/models/` o solo el indicado, sin red, comprobando `art/BLENDER_VERSION` (FR-003)
-- [ ] T005 [P] Crear `data/visual_states.json` con `resource_stages`, `build_stages` (por defecto `[0.34, 0.67]`), `farm_stages` y `turn_animation` `{normal:1.5, fast:0.5, skip:0.0}` (citando `data-model.md` `VisualStateRules.resource_stages`, `VisualStateRules.build_stages`, `VisualStateRules.farm_stages`, `VisualStateRules.turn_animation`)
-- [ ] T006 [P] Implementar `src/ui/art/visual_state.gd`: función pura `VisualState.stage(...)` para recurso, obra y granja, con la regla de borde determinista (un valor exacto en el umbral pertenece siempre a la etapa de menor progreso / mayor vaciado) y validación de `data/visual_states.json` (`data-model.md` «Regla de borde»)
-- [ ] T007 [P] Tests en `tests/test_visual_state.gd`: etapas de recurso, de obra (2–3 etapas) y de granja; valores justo en el umbral; umbrales leídos de datos (FR-010/014/018, edge case de umbral)
-- [ ] T008 [P] Implementar `src/ui/art/art_catalog.gd`: carga `assets/art/catalog.json`, `get_entry(key) -> Dictionary` que falla explícitamente si la clave no existe; valida cada `ArtEntry` (citando `data-model.md` `ArtEntry.key`, `ArtEntry.sheet`, `ArtEntry.frame_size`, `ArtEntry.frames`, `ArtEntry.directions` (1 u 8), `ArtEntry.fps`, `ArtEntry.loop`, `ArtEntry.anchor`; `ArtEntry.mask` opcional)
-- [ ] T009 [P] Implementar `src/ui/art/team_color.gdshader` (canvas_item, mezcla el color del jugador sobre la máscara; compatible con el renderer de compatibilidad web) y su uso desde `ArtCatalog` (FR-007)
-- [ ] T010 Implementar `src/ui/art/sprite_animator.gd`: `play(key, direction, speed)` sobre hojas del catálogo (filas = direcciones, columnas = fotogramas), con `loop` y `fps` del catálogo (depende de T008, T009)
-- [ ] T011 Crear un modelo mínimo de prueba (p. ej. `art/models/grass.py`) con `build(ctx)` y `STATES`, generar su hoja en `assets/art/` y añadir en `tests/test_art_catalog.gd` el test de integridad: toda clave del catálogo tiene PNG existente, `frame_size`/`frames`/`directions` coherentes con la hoja y anclaje dentro del fotograma (depende de T003, T004, T008)
+- [x] T003 Implementar en `art/common.py` la cámara ortográfica (inclinación 60°, giro 45°), la escala común (px por metro, render a 2× y reducción a 64×32), luz principal + contorno, paleta y la utilidad de render de hoja + máscara de equipo + escritura de entrada en `assets/art/catalog.json` con render determinista (semilla y versión fijadas) (FR-001/002/003/007)
+- [x] T004 Implementar `art/build_art.sh [modelo]`: regenera todos los modelos de `art/models/` o solo el indicado, sin red, comprobando `art/BLENDER_VERSION` (FR-003)
+- [x] T005 [P] Crear `data/visual_states.json` con `resource_stages`, `build_stages` (por defecto `[0.34, 0.67]`), `farm_stages` y `turn_animation` `{normal:1.5, fast:0.5, skip:0.0}` (citando `data-model.md` `VisualStateRules.resource_stages`, `VisualStateRules.build_stages`, `VisualStateRules.farm_stages`, `VisualStateRules.turn_animation`)
+- [x] T006 [P] Implementar `src/ui/art/visual_state.gd`: función pura `VisualState.stage(...)` para recurso, obra y granja, con la regla de borde determinista (un valor exacto en el umbral pertenece siempre a la etapa de menor progreso / mayor vaciado) y validación de `data/visual_states.json` (`data-model.md` «Regla de borde»)
+- [x] T007 [P] Tests en `tests/test_visual_state.gd`: etapas de recurso, de obra (2–3 etapas) y de granja; valores justo en el umbral; umbrales leídos de datos (FR-010/014/018, edge case de umbral)
+- [x] T008 [P] Implementar `src/ui/art/art_catalog.gd`: carga `assets/art/catalog.json`, `get_entry(key) -> Dictionary` que falla explícitamente si la clave no existe; valida cada `ArtEntry` (citando `data-model.md` `ArtEntry.key`, `ArtEntry.sheet`, `ArtEntry.frame_size`, `ArtEntry.frames`, `ArtEntry.directions` (1 u 8), `ArtEntry.fps`, `ArtEntry.loop`, `ArtEntry.anchor`; `ArtEntry.mask` opcional)
+- [x] T009 [P] Implementar `src/ui/art/team_color.gdshader` (canvas_item, mezcla el color del jugador sobre la máscara; compatible con el renderer de compatibilidad web) y su uso desde `ArtCatalog` (FR-007)
+- [x] T010 Implementar `src/ui/art/sprite_animator.gd`: `play(key, direction, speed)` sobre hojas del catálogo (filas = direcciones, columnas = fotogramas), con `loop` y `fps` del catálogo (depende de T008, T009)
+- [x] T011 Crear un modelo mínimo de prueba (p. ej. `art/models/grass.py`) con `build(ctx)` y `STATES`, generar su hoja en `assets/art/` y añadir en `tests/test_art_catalog.gd` el test de integridad: toda clave del catálogo tiene PNG existente, `frame_size`/`frames`/`directions` coherentes con la hoja y anclaje dentro del fotograma (depende de T003, T004, T008)
 
 **Checkpoint**: pipeline, catálogo, animador y color de equipo funcionan con un modelo.
 
