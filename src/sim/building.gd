@@ -97,6 +97,99 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 	return true
 
 
+## Motivo por el que `unit_id` no puede construir `kind` con esquina `origin`: "" si se puede, o
+## "resolving", "not_buildable", "no_resources", "out_of_bounds", "blocked", "unit_in_the_way",
+## "unreachable" (research.md §5).
+static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
+		resolving: bool = false) -> String:
+	if resolving:
+		return "resolving"
+	if not data.is_buildable(kind) or not state.units.has(unit_id):
+		return "not_buildable"
+	var cost: Dictionary = data.building_cost(kind)
+	for t in cost:
+		if int(state.stocks.get(t, 0)) < int(cost[t]):
+			return "no_resources"
+	var footprint: Array[Vector2i] = _footprint(origin, data.building_size(kind))
+	for p in footprint:
+		if not state.map.in_bounds(p):
+			return "out_of_bounds"
+	for p in footprint:
+		if not state.map.is_walkable(p):
+			return "blocked"
+	var u: Unit = state.units[unit_id]
+	for other: Unit in state.units.values():
+		if footprint.has(other.pos):
+			return "unit_in_the_way"
+	var solid: Dictionary = {}
+	for p in footprint:
+		solid[p] = true
+	var goals: Array[Vector2i] = []
+	for y in range(origin.y - 1, origin.y + data.building_size(kind).y + 1):
+		for x in range(origin.x - 1, origin.x + data.building_size(kind).x + 1):
+			var p := Vector2i(x, y)
+			if not solid.has(p) and state.map.is_walkable(p):
+				goals.append(p)
+	if goals.has(u.pos):
+		return ""
+	for g in goals:
+		if not Pathfinder.find_path(state.map, u.pos, g, solid).is_empty():
+			return ""
+	return "unreachable"
+
+
+## Coloca la obra (paga el coste y ocupa la huella). Devuelve null si `can_build` la rechaza.
+static func place_site(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
+		resolving: bool = false) -> Building:
+	if can_build(state, data, unit_id, kind, origin, resolving) != "":
+		return null
+	var cost: Dictionary = data.building_cost(kind)
+	for t in cost:
+		state.stocks[t] = int(state.stocks[t]) - int(cost[t])
+	var b := Building.new()
+	b.id = state.new_id()
+	b.kind = kind
+	b.origin = origin
+	b.size = data.building_size(kind)
+	b.effort = data.build_effort(kind)
+	b.progress = 0
+	b.complete = false
+	state.buildings[b.id] = b
+	state.rebuild_occupancy()
+	return b
+
+
+## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella y cancela las
+## órdenes build asociadas. false si no es una obra o se está resolviendo.
+static func cancel_site(state: GameState, data: GameData, building_id: int, resolving: bool = false) -> bool:
+	if resolving or not state.buildings.has(building_id):
+		return false
+	var b: Building = state.buildings[building_id]
+	if b.complete:
+		return false
+	if b.progress == 0:
+		var cost: Dictionary = data.building_cost(b.kind)
+		for t in cost:
+			state.stocks[t] = int(state.stocks.get(t, 0)) + int(cost[t])
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if o != null and o.type == Order.TYPE_BUILD and o.target_building_id == building_id and o.is_active():
+			o.status = Order.STATUS_CANCELLED
+			u.path.clear()
+			u.state = Unit.State.IDLE
+	state.buildings.erase(building_id)
+	state.rebuild_occupancy()
+	return true
+
+
+static func _footprint(origin: Vector2i, size: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in size.y:
+		for x in size.x:
+			out.append(origin + Vector2i(x, y))
+	return out
+
+
 static func from_dict(d: Dictionary) -> Building:
 	var b := Building.new()
 	b.id = int(d["id"])

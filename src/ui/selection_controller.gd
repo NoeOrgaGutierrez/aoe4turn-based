@@ -5,6 +5,18 @@ extends Node2D
 
 signal selection_changed(ids: Array[int])
 signal building_selected(id: int)
+## Rechazos y avisos de construcción para mostrar en el HUD ("" borra el mensaje).
+signal message(text: String)
+
+const BUILD_REASONS := {
+	"resolving": "Resolviendo turno",
+	"not_buildable": "No se puede construir eso",
+	"no_resources": "Sin recursos suficientes",
+	"out_of_bounds": "Fuera del mapa",
+	"blocked": "Zona ocupada o no transitable",
+	"unit_in_the_way": "Hay una unidad en la zona",
+	"unreachable": "El aldeano no puede llegar a esa zona",
+}
 
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
@@ -14,6 +26,8 @@ var session: GameSession = null
 var view: IsoMapView = null
 var selected: Array[int] = []
 var selected_building: int = -1
+## Edificio en modo colocación ("" = no se está colocando nada).
+var build_kind: String = ""
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
@@ -32,6 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressing = false
 		_dragging = false
 		queue_redraw()
+		return
+	if build_kind != "":
+		_build_input(event)
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
@@ -68,6 +85,63 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 		elif not _pressing and not selected.is_empty():
 			_update_preview()
+
+
+## Entra en modo colocación de `kind` con los aldeanos seleccionados (FR-004).
+func start_build(kind: String) -> void:
+	if session == null or selected.is_empty() or session.is_resolving:
+		return
+	build_kind = kind
+	message.emit("Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
+	_update_ghost()
+
+
+func cancel_build_mode() -> void:
+	build_kind = ""
+	view.set_build_preview([] as Array[Vector2i], true)
+
+
+func _build_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_update_ghost()
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			cancel_build_mode()
+			message.emit("")
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			_place_build(view.world_to_cell(get_global_mouse_position()))
+	elif event is InputEventKey and (event as InputEventKey).pressed \
+			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		cancel_build_mode()
+		message.emit("")
+
+
+## La casilla pulsada es la esquina superior izquierda de la huella.
+func _place_build(origin: Vector2i) -> void:
+	var result: Dictionary = session.order_build(selected, build_kind, origin)
+	if not result["ok"]:
+		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
+		return
+	cancel_build_mode()
+	if int(session.population()["max"]) >= session.data.population_cap():
+		message.emit("Aviso: ya estás en el tope de población (%d); esta casa no aumentará el máximo" \
+			% session.data.population_cap())
+	else:
+		message.emit("")
+
+
+func _update_ghost() -> void:
+	if selected.is_empty():
+		cancel_build_mode()
+		return
+	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
+	var size: Vector2i = session.data.building_size(build_kind)
+	var cells: Array[Vector2i] = []
+	for y in size.y:
+		for x in size.x:
+			cells.append(origin + Vector2i(x, y))
+	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"])
 
 
 func _draw() -> void:

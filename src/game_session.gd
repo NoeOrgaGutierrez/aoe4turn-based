@@ -169,6 +169,52 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	return result
 
 
+## Comprueba si el aldeano puede construir `kind` con esquina superior izquierda `origin`.
+func can_build(unit_id: int, kind: String, origin: Vector2i) -> Dictionary:
+	if state == null or data == null:
+		return {"ok": false, "reason": "not_buildable"}
+	var reason: String = Building.can_build(state, data, unit_id, kind, origin, is_resolving)
+	return {"ok": reason == "", "reason": reason}
+
+
+## Ordena construir: valida con el primer aldeano, paga, crea la obra y da orden build a todos.
+func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictionary:
+	if state == null or data == null:
+		return {"ok": false, "reason": "not_buildable", "building_id": -1}
+	var ids: Array[int] = []
+	for id in unit_ids:
+		if state.units.has(id):
+			ids.append(id)
+	ids.sort()
+	if ids.is_empty():
+		return {"ok": false, "reason": "not_buildable", "building_id": -1}
+	var reason: String = Building.can_build(state, data, ids[0], kind, origin, is_resolving)
+	if reason != "":
+		return {"ok": false, "reason": reason, "building_id": -1}
+	var site: Building = Building.place_site(state, data, ids[0], kind, origin, is_resolving)
+	for id in ids:
+		var unit: Unit = state.units[id]
+		var order := Order.new()
+		order.type = Order.TYPE_BUILD
+		order.target_building_id = site.id
+		order.target_pos = site.origin
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+	state_changed.emit()
+	return {"ok": true, "reason": "", "building_id": site.id}
+
+
+## Cancela una obra (reembolso íntegro solo sin progreso). false si no es una obra.
+func cancel_construction(building_id: int) -> bool:
+	if state == null or data == null:
+		return false
+	if not Building.cancel_site(state, data, building_id, is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
 ## Resuelve el turno. Ignorada durante la resolución.
 func end_turn() -> void:
 	if state == null or is_resolving:
