@@ -16,7 +16,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
-		events.append_array(_process_unit(state, state.units[id], occupied))
+		events.append_array(_process_unit(state, data, state.units[id], occupied))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
 	state.turn += 1
@@ -161,13 +161,13 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 	return best
 
 
-static func _process_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var o: Order = u.order
 	if o == null or not o.is_active():
 		return out
 	if o.type == Order.TYPE_GATHER:
-		return _gather_unit(state, u, occupied)
+		return _gather_unit(state, data, u, occupied)
 	if o.type == Order.TYPE_BUILD:
 		return _build_walk(state, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
@@ -237,7 +237,7 @@ static func _cancel(u: Unit) -> void:
 
 
 ## Ciclo de recolección de un aldeano en un turno. Eventos: moved, gathered, deposited, depleted.
-static func _gather_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
 	var rest: Array[Dictionary] = []
 	var traveled: Array[Vector2i] = []
@@ -257,11 +257,10 @@ static func _gather_unit(state: GameState, u: Unit, occupied: Dictionary) -> Arr
 		var must_return: bool = u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity \
 			or u.carry_type != o.resource_type or res == null)
 		if must_return:
-			var depot: Building = _depot(state, u.pos)
-			if depot == null:
-				_cancel(u)
-				break
+			var depot: Building = _depot(state, data, u.pos, u.carry_type)
 			u.state = Unit.State.RETURNING
+			if depot == null:
+				break # sin depósito válido: conserva carga y orden y reintenta el turno siguiente
 			if not depot.is_adjacent(u.pos):
 				steps -= _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
 				if not depot.is_adjacent(u.pos):
@@ -322,15 +321,15 @@ static func _next_resource(state: GameState, o: Order) -> ResourceNode:
 	return best
 
 
-## Centro urbano más cercano a `pos` (empate: id menor).
-static func _depot(state: GameState, pos: Vector2i) -> Building:
+## Edificio terminado más cercano a `pos` que acepta `type` (empate: id menor); null si no hay.
+static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String) -> Building:
 	var best: Building = null
 	var best_d: int = 0
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.kind != "town_center":
+		if not b.complete or not data.accepts_type(b.kind, type):
 			continue
 		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
 		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))

@@ -59,15 +59,15 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 > Escribir primero; deben FALLAR antes de implementar
 
-- [ ] T005 [P] [US1] Tests en `tests/test_construction.gd` para cada campamento: `can_build` ok con madera ≥ 100 y rechazo sin gastar madera (zona ocupada, con recurso, fuera de mapa, madera insuficiente); gasto exacto de 100; progreso N aldeanos = N; terminación y evento `built`; cancelación con reembolso exacto y casillas libres; solape en el mismo turno (el segundo rechazado sin gasto); `max_builders` respetado
-- [ ] T006 [P] [US1] Test en `tests/test_game_data.gd`: `buildable_kinds()` devuelve `house`, `lumber_camp`, `mill`, `mining_camp` en orden estable y el contrato de `GameSession.buildable_kinds()` coincide
+- [x] T005 [P] [US1] Tests en `tests/test_construction.gd` para cada campamento: `can_build` ok con madera ≥ 100 y rechazo sin gastar madera (zona ocupada, con recurso, fuera de mapa, madera insuficiente); gasto exacto de 100; progreso N aldeanos = N; terminación y evento `built`; cancelación con reembolso exacto y casillas libres; solape en el mismo turno (el segundo rechazado sin gasto); `max_builders` respetado
+- [x] T006 [P] [US1] Test en `tests/test_game_data.gd`: `buildable_kinds()` devuelve `house`, `lumber_camp`, `mill`, `mining_camp` en orden estable y el contrato de `GameSession.buildable_kinds()` coincide
 
 ### Implementation for User Story 1
 
-- [ ] T007 [US1] Añadir `GameSession.buildable_kinds() -> Array[String]` (solo lectura, delega en `GameData`) en `src/game_session.gd` (depende de T004)
-- [ ] T008 [US1] Sustituir en `src/ui/hud.gd` (y `src/ui/hud.tscn` si procede) el botón fijo `BUILD_KIND`/`BUILD_NAME` por un botón por cada tipo de `buildable_kinds()` mostrando nombre, coste y desactivado "(sin madera)" sin recursos o con el turno resolviéndose; `build_requested(kind)` emite el tipo pulsado (depende de T007)
-- [ ] T009 [US1] Verificar en `src/ui/selection_controller.gd` que `start_build(kind)`, la previsualización (`building_size(build_kind)`) y `_place_build` funcionan con cualquier `kind` y ajustar lo que asuma `house` (depende de T008)
-- [ ] T010 [US1] Dibujar en `src/ui/iso_map_view.gd` cada tipo de edificio terminado y en obra (formas simples propias, colores distintos por tipo; barra de progreso en la obra), sin recursos externos (principio I) (depende de T004)
+- [x] T007 [US1] Añadir `GameSession.buildable_kinds() -> Array[String]` (solo lectura, delega en `GameData`) en `src/game_session.gd` (depende de T004)
+- [x] T008 [US1] Sustituir en `src/ui/hud.gd` (y `src/ui/hud.tscn` si procede) el botón fijo `BUILD_KIND`/`BUILD_NAME` por un botón por cada tipo de `buildable_kinds()` mostrando nombre, coste y desactivado "(sin madera)" sin recursos o con el turno resolviéndose; `build_requested(kind)` emite el tipo pulsado (depende de T007)
+- [x] T009 [US1] Verificar en `src/ui/selection_controller.gd` que `start_build(kind)`, la previsualización (`building_size(build_kind)`) y `_place_build` funcionan con cualquier `kind` y ajustar lo que asuma `house` (depende de T008)
+- [x] T010 [US1] Dibujar en `src/ui/iso_map_view.gd` cada tipo de edificio terminado y en obra (formas simples propias, colores distintos por tipo; barra de progreso en la obra), sin recursos externos (principio I) (depende de T004)
 
 **Checkpoint**: se puede construir y cancelar cada campamento desde el HUD; T005/T006 en verde
 
@@ -81,13 +81,13 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T011 [P] [US2] Crear `tests/test_depots.gd` con los escenarios US2: deposita en el campamento más cercano (la madera se suma solo al depositar); carga de oro ignora el maderero; minero acepta oro y piedra; molino acepta comida y no madera; empate → menor id; obra sin terminar no es depósito; carga parcial de otro tipo deposita antes de ir al nuevo recurso; SC-003 (0 depósitos en edificios que no aceptan o en obras); SC-004 (suma depositada = extraída)
-- [ ] T012 [US2] Tests en `tests/test_depots.gd` de FR-008: sin depósito válido el aldeano conserva carga y orden (no se cancela), reintenta cada turno y deposita en cuanto termina un edificio válido; de FR-012: sin campamentos el resultado es idéntico a 001 (las pruebas de `tests/test_gathering.gd` siguen pasando)
+- [x] T011 [P] [US2] Crear `tests/test_depots.gd` con los escenarios US2: deposita en el campamento más cercano (la madera se suma solo al depositar); carga de oro ignora el maderero; minero acepta oro y piedra; molino acepta comida y no madera; empate → menor id; obra sin terminar no es depósito; carga parcial de otro tipo deposita antes de ir al nuevo recurso; SC-003 (0 depósitos en edificios que no aceptan o en obras); SC-004 (suma depositada = extraída)
+- [x] T012 [US2] Tests en `tests/test_depots.gd` de FR-008: sin depósito válido el aldeano conserva carga y orden (no se cancela), reintenta cada turno y deposita en cuanto termina un edificio válido; de FR-012: sin campamentos el resultado es idéntico a 001 (las pruebas de `tests/test_gathering.gd` siguen pasando)
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Cambiar `TurnResolver._depot(state, data, pos, type)` en `src/sim/turn_resolver.gd`: candidatos = edificios con `complete` y `data.accepts_type(kind, type)`; distancia Chebyshev a la huella, empate menor id (research.md R2, R3); propagar `data: GameData` por `resolve` → `_process_unit` → `_gather_unit` (hoy no lo reciben) y llamar con `u.carry_type` (depende de T004, T011)
-- [ ] T014 [US2] En `_gather_unit` (`src/sim/turn_resolver.gd`), cuando `_depot` devuelve `null`, conservar carga y orden: salir del bucle con estado de espera en vez de `_cancel(u)` (research.md R4) (depende de T013, T012)
+- [x] T013 [US2] Cambiar `TurnResolver._depot(state, data, pos, type)` en `src/sim/turn_resolver.gd`: candidatos = edificios con `complete` y `data.accepts_type(kind, type)`; distancia Chebyshev a la huella, empate menor id (research.md R2, R3); propagar `data: GameData` por `resolve` → `_process_unit` → `_gather_unit` (hoy no lo reciben) y llamar con `u.carry_type` (depende de T004, T011)
+- [x] T014 [US2] En `_gather_unit` (`src/sim/turn_resolver.gd`), cuando `_depot` devuelve `null`, conservar carga y orden: salir del bucle con estado de espera en vez de `_cancel(u)` (research.md R4) (depende de T013, T012)
 
 **Checkpoint**: T011/T012 y toda la suite previa en verde; los campamentos ya funcionan como depósitos
 

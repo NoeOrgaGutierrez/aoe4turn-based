@@ -351,3 +351,96 @@ func test_help_build_reasignar_conserva_progreso() -> void:
 	assert_eq(site.progress, 3, "avanza solo con el que queda")
 	_turns(s, 3)
 	assert_true(site.complete)
+
+
+# --- 004 US1: campamentos de recursos (FR-001, FR-003, FR-004) ---
+
+const CAMPS: Array[String] = ["lumber_camp", "mill", "mining_camp"]
+
+
+func test_camp_can_build_y_rechazos() -> void:
+	for kind in CAMPS:
+		var s := _session(100)
+		var u := _villager(s, Vector2i(9, 10))
+		assert_eq(s.can_build(u.id, kind, Vector2i(10, 10)), {"ok": true, "reason": ""}, kind)
+		assert_eq(s.can_build(u.id, kind, Vector2i(3, 3))["reason"], "blocked", kind)
+		assert_eq(s.can_build(u.id, kind, Vector2i(39, 39))["reason"], "out_of_bounds", kind)
+		var rn := ResourceNode.new()
+		rn.id = s.state.new_id()
+		rn.pos = Vector2i(21, 21)
+		s.state.resources[rn.id] = rn
+		s.state.rebuild_occupancy()
+		assert_eq(s.can_build(u.id, kind, Vector2i(20, 20))["reason"], "blocked", kind)
+		s.state.stocks["wood"] = 99
+		var r: Dictionary = s.order_build([u.id], kind, Vector2i(10, 10))
+		assert_eq(r["reason"], "no_resources", kind)
+		assert_eq(s.state.stocks["wood"], 99, "rechazo sin gasto: %s" % kind)
+
+
+func test_camp_gasto_exacto_y_obra() -> void:
+	for kind in CAMPS:
+		var s := _session(250)
+		var u := _villager(s, Vector2i(9, 10))
+		var r: Dictionary = s.order_build([u.id], kind, Vector2i(10, 10))
+		assert_true(r["ok"], kind)
+		assert_eq(s.state.stocks["wood"], 150, "gasta exactamente 100: %s" % kind)
+		var b: Building = s.state.buildings[int(r["building_id"])]
+		assert_eq(b.kind, kind)
+		assert_true(not b.complete)
+		assert_eq(b.effort, 4)
+
+
+func test_camp_progreso_y_evento_built() -> void:
+	for kind in CAMPS:
+		for n in [1, 2, 4]:
+			var s := _session(100)
+			var ids: Array[int] = []
+			for i in n:
+				ids.append(_villager(s, Vector2i(9, 10 + i)).id)
+			var r: Dictionary = s.order_build(ids, kind, Vector2i(10, 10))
+			var b: Building = s.state.buildings[int(r["building_id"])]
+			var events: Array[Dictionary] = []
+			s.turn_resolved.connect(func(e: Array[Dictionary]) -> void: events.append_array(e))
+			_turns(s, 1)
+			assert_eq(b.progress, n, "%s: %d aldeanos aportan %d" % [kind, n, n])
+			_turns(s, ceili(4.0 / n) - 1)
+			assert_true(b.complete, "%s terminado con %d aldeanos" % [kind, n])
+			var built: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "built")
+			assert_eq(built.size(), 1, kind)
+			assert_eq(int(built[0]["building_id"]), b.id)
+			assert_eq(s.population()["max"], 5, "un campamento no suma población")
+
+
+func test_camp_cancelar_reembolsa() -> void:
+	for kind in CAMPS:
+		var s := _session(100)
+		var u := _villager(s, Vector2i(25, 25))
+		var r: Dictionary = s.order_build([u.id], kind, Vector2i(10, 10))
+		assert_eq(s.state.stocks["wood"], 0)
+		assert_true(s.cancel_construction(int(r["building_id"])), kind)
+		assert_eq(s.state.stocks["wood"], 100, "reembolso exacto: %s" % kind)
+		for c in [Vector2i(10, 10), Vector2i(11, 10), Vector2i(10, 11), Vector2i(11, 11)]:
+			assert_true(not s.state.map.blocked.has(c), "casilla libre %s" % str(c))
+		assert_eq(u.order.status, Order.STATUS_CANCELLED)
+
+
+func test_camp_solape_mismo_turno() -> void:
+	var s := _session(300)
+	var u := _villager(s, Vector2i(9, 10))
+	assert_true(s.order_build([u.id], "lumber_camp", Vector2i(10, 10))["ok"])
+	var r: Dictionary = s.order_build([u.id], "mill", Vector2i(11, 11))
+	assert_eq(r["reason"], "blocked")
+	assert_eq(s.state.stocks["wood"], 200, "el segundo no gasta")
+
+
+func test_camp_max_builders() -> void:
+	var s := _session(100)
+	var starter := _villager(s, Vector2i(9, 10))
+	var r: Dictionary = s.order_build([starter.id], "mining_camp", Vector2i(10, 10))
+	var site: Building = s.state.buildings[int(r["building_id"])]
+	var helpers: Array[int] = []
+	for i in 4:
+		helpers.append(_villager(s, Vector2i(9, 11 + i)).id)
+	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 5")
+	var extra := _villager(s, Vector2i(9, 20))
+	assert_eq(s.order_help_build([extra.id], site.id)["reason"], "site_full")
