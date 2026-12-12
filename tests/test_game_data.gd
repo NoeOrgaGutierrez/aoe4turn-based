@@ -107,6 +107,10 @@ func test_camp_data() -> void:
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
 	assert_eq(d.buildable_kinds(), ["house", "lumber_camp", "mill", "mining_camp"])
+	var s := GameSession.new()
+	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
+	s.data = d
+	assert_eq(s.buildable_kinds(), d.buildable_kinds(), "contrato de sesión")
 
 
 func test_accepts_validation() -> void:

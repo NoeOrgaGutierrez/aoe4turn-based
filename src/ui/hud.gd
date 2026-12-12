@@ -30,24 +30,28 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 
-const BUILD_KIND := "house"
-const BUILD_NAME := "Construir casa"
+const BUILD_NAMES := {
+	"house": "casa",
+	"lumber_camp": "campamento maderero",
+	"mill": "molino",
+	"mining_camp": "campamento minero",
+}
 
-var build_button: Button
+var build_buttons: Dictionary = {} # kind -> Button
+var build_box: VBoxContainer
 var message_label: Label
 
 
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
-	build_button = Button.new()
-	build_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	build_button.offset_left = 16.0
-	build_button.offset_top = -76.0
-	build_button.offset_right = 256.0
-	build_button.offset_bottom = -44.0
-	build_button.visible = false
-	build_button.pressed.connect(func() -> void: build_requested.emit(BUILD_KIND))
-	add_child(build_button)
+	build_box = VBoxContainer.new()
+	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	build_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	build_box.offset_left = 16.0
+	build_box.offset_top = -44.0
+	build_box.offset_bottom = -44.0
+	build_box.visible = false
+	add_child(build_box)
 	message_label = Label.new()
 	message_label.position = Vector2(16, 40)
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
@@ -59,22 +63,35 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
+func _ensure_build_buttons() -> void:
+	for kind in session.buildable_kinds():
+		if build_buttons.has(kind):
+			continue
+		var btn := Button.new()
+		btn.pressed.connect(func() -> void: build_requested.emit(kind))
+		build_box.add_child(btn)
+		build_buttons[kind] = btn
+
+
 func _refresh_build_button() -> void:
 	if session == null or session.state == null or selected_ids.is_empty():
-		build_button.visible = false
+		build_box.visible = false
 		return
-	var cost: Dictionary = session.data.building_cost(BUILD_KIND)
-	var parts: Array[String] = []
-	var affordable: bool = true
-	for t in cost:
-		parts.append("%d %s" % [cost[t], TYPE_NAMES.get(t, t)])
-		if int(session.state.stocks.get(t, 0)) < int(cost[t]):
-			affordable = false
-	build_button.visible = true
-	build_button.disabled = not affordable or session.is_resolving
-	build_button.text = "%s — %s" % [BUILD_NAME, ", ".join(parts)]
-	if not affordable:
-		build_button.text += " (sin madera)"
+	_ensure_build_buttons()
+	build_box.visible = true
+	for kind: String in build_buttons:
+		var btn: Button = build_buttons[kind]
+		var cost: Dictionary = session.data.building_cost(kind)
+		var parts: Array[String] = []
+		var affordable: bool = true
+		for t in cost:
+			parts.append("%d %s" % [cost[t], TYPE_NAMES.get(t, t)])
+			if int(session.state.stocks.get(t, 0)) < int(cost[t]):
+				affordable = false
+		btn.disabled = not affordable or session.is_resolving
+		btn.text = "Construir %s — %s" % [BUILD_NAMES.get(kind, kind), ", ".join(parts)]
+		if not affordable:
+			btn.text += " (sin madera)"
 
 
 func bind(game_session: GameSession) -> void:

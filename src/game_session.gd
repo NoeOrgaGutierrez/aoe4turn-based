@@ -169,6 +169,13 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	return result
 
 
+## Tipos construibles en orden estable (solo lectura).
+func buildable_kinds() -> Array[String]:
+	if data == null:
+		return [] as Array[String]
+	return data.buildable_kinds()
+
+
 ## Comprueba si el aldeano puede construir `kind` con esquina superior izquierda `origin`.
 func can_build(unit_id: int, kind: String, origin: Vector2i) -> Dictionary:
 	if state == null or data == null:
