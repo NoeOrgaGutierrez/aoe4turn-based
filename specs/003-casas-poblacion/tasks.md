@@ -58,13 +58,13 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ### Tests de US1 (escribir primero; deben fallar)
 
-- [ ] T010 [P] [US1] `tests/test_production.gd` (parte población): `can_queue`/`queue_unit` devuelven `population_cap` cuando `current >= max`, sin descontar recursos y antes de comprobar `no_resources`; encargar sube `current` en 1; cancelar lo baja en 1; lo ya encolado conserva su hueco; el 100% de intentos al máximo se rechaza sin consumo (FR-002, FR-003, SC-002)
+- [x] T010 [P] [US1] `tests/test_production.gd` (parte población): `can_queue`/`queue_unit` devuelven `population_cap` cuando `current >= max`, sin descontar recursos y antes de comprobar `no_resources`; encargar sube `current` en 1; cancelar lo baja en 1; lo ya encolado conserva su hueco; el 100% de intentos al máximo se rechaza sin consumo (FR-002, FR-003, SC-002)
 
 ### Implementación de US1
 
-- [ ] T011 [US1] Modificar `src/sim/building.gd` `can_queue` para devolver `population_cap` según `research.md` §3 (usa `Population` de T008) (FR-003)
-- [ ] T012 [P] [US1] Modificar `src/ui/hud.gd` y `src/ui/hud.tscn` para mostrar "población actual/máxima" leyendo `GameSession.population()`, refrescado con `state_changed` (FR-001, SC-001)
-- [ ] T013 [P] [US1] Modificar `src/ui/building_panel.gd` y `src/ui/building_panel.tscn`: botón "Aldeano" desactivado con el texto "Población al máximo – construye casas" cuando `can_queue` devuelve `population_cap` (FR-003)
+- [x] T011 [US1] Modificar `src/sim/building.gd` `can_queue` para devolver `population_cap` según `research.md` §3 (usa `Population` de T008) (FR-003)
+- [x] T012 [P] [US1] Modificar `src/ui/hud.gd` y `src/ui/hud.tscn` para mostrar "población actual/máxima" leyendo `GameSession.population()`, refrescado con `state_changed` (FR-001, SC-001)
+- [x] T013 [P] [US1] Modificar `src/ui/building_panel.gd` y `src/ui/building_panel.tscn`: botón "Aldeano" desactivado con el texto "Población al máximo – construye casas" cuando `can_queue` devuelve `population_cap` (FR-003)
 
 **Checkpoint**: HUD con población y bloqueo de producción; US1 probada.
 
