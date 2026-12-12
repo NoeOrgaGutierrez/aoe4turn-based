@@ -115,9 +115,9 @@ Proyecto Godot en la raíz del repo: `data/`, `src/sim/` (lógica pura), `src/ui
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T019 [P] Actualizar `specs/004-campamentos-recursos/quickstart.md` si el flujo manual del HUD difiere de lo implementado
-- [ ] T020 [P] Comprobar `CREDITS.md`: sin recursos externos nuevos (principio I) y que la hoja de ruta (versión 0.2, orden 004) en la documentación del repositorio refleja la feature, si existe
-- [ ] T021 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`, recorrer el manual de `quickstart.md` (SC-006 de forma cualitativa) y marcar las tareas completadas
+- [x] T019 [P] Actualizar `specs/004-campamentos-recursos/quickstart.md` si el flujo manual del HUD difiere de lo implementado
+- [x] T020 [P] Comprobar `CREDITS.md`: sin recursos externos nuevos (principio I) y que la hoja de ruta (versión 0.2, orden 004) en la documentación del repositorio refleja la feature, si existe
+- [x] T021 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`, recorrer el manual de `quickstart.md` (SC-006 de forma cualitativa) y marcar las tareas completadas
 
 ---
 
