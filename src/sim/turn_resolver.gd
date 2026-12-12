@@ -168,6 +168,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return out
 	if o.type == Order.TYPE_GATHER:
 		return _gather_unit(state, data, u, occupied)
+	if o.type == Order.TYPE_FARM:
+		return _farm_unit(state, data, u, occupied)
 	if o.type == Order.TYPE_BUILD:
 		return _build_walk(state, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
@@ -257,20 +259,10 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		var must_return: bool = u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity \
 			or u.carry_type != o.resource_type or res == null)
 		if must_return:
-			var depot: Building = _depot(state, data, u.pos, u.carry_type)
-			u.state = Unit.State.RETURNING
-			if depot == null:
-				break # sin depósito válido: conserva carga y orden y reintenta el turno siguiente
-			if not depot.is_adjacent(u.pos):
-				steps -= _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
-				if not depot.is_adjacent(u.pos):
-					break
-			u.state = Unit.State.DEPOSITING
-			state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
-			rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
-				"amount": u.carry_amount, "pos": u.pos})
-			u.carry_amount = 0
-			u.carry_type = ""
+			var used: int = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
+			if used < 0:
+				break # sin depósito válido o sin llegar: conserva carga y orden y reintenta
+			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
 		if not _touching(u.pos, res.pos):
@@ -293,6 +285,73 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			state.resources.erase(res.id)
 			state.map.blocked.erase(res.pos)
 			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
+	var out: Array[Dictionary] = []
+	if not traveled.is_empty():
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+	out.append_array(rest)
+	return out
+
+
+## Viaje de depósito: camina al depósito más cercano que acepte la carga y deposita. Devuelve
+## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
+static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
+		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
+	var depot: Building = _depot(state, data, u.pos, u.carry_type)
+	u.state = Unit.State.RETURNING
+	if depot == null:
+		return -1
+	var used: int = 0
+	if not depot.is_adjacent(u.pos):
+		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
+		if not depot.is_adjacent(u.pos):
+			return -1
+	u.state = Unit.State.DEPOSITING
+	state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
+	rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
+		"amount": u.carry_amount, "pos": u.pos})
+	u.carry_amount = 0
+	u.carry_type = ""
+	return used
+
+
+## Cultivo de un aldeano en un turno (005): camina al borde de la granja, produce `food_rate`
+## una vez por turno, y con la carga llena (o con carga de otro recurso) deposita y vuelve.
+## Eventos: moved, gathered (resource_id -1), deposited.
+static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var o: Order = u.order
+	var rest: Array[Dictionary] = []
+	var traveled: Array[Vector2i] = []
+	var start: Vector2i = u.pos
+	var steps: int = u.move_per_turn
+	var produced: bool = false
+	var farm: Building = state.buildings.get(o.target_building_id)
+	if farm == null or not farm.complete or not data.is_farm(farm.kind):
+		_cancel(u)
+		return []
+	o.status = Order.STATUS_IN_PROGRESS
+	u.path.clear()
+	for _i in 64:
+		if u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity or u.carry_type != "food"):
+			var used: int = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
+			if used < 0:
+				break
+			steps -= used
+			continue
+		u.state = Unit.State.GATHERING
+		if not farm.is_adjacent(u.pos):
+			steps -= _walk(state, u, farm.adjacent_cells(), occupied, steps, traveled)
+			if not farm.is_adjacent(u.pos):
+				break
+		if produced:
+			break
+		var amount: int = mini(data.food_rate(farm.kind), u.carry_capacity - u.carry_amount)
+		if amount <= 0:
+			break
+		u.carry_type = "food"
+		u.carry_amount += amount
+		produced = true
+		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": -1,
+			"resource_type": "food", "amount": amount, "pos": u.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})

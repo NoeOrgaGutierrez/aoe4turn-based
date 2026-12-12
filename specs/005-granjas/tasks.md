@@ -68,15 +68,15 @@
 
 ### Tests de US2 ⚠️
 
-- [ ] T011 [P] [US2] En `tests/test_farms.gd`: el aldeano camina al borde y empieza a producir (US2-1); acumula `food_rate` por turno (US2-2); con carga llena deposita en el depósito más cercano y vuelve (US2-3); ≥ 100 turnos sin agotarse con tasa exacta y comida depositada = producida (US2-4, SC-002, SC-005); granja sin ocupante no produce (US2-5); asignar a una obra sin terminar → `not_a_farm`; ruta bloqueada → `unreachable`; sin depósito conserva carga y orden y reintenta; carga de otro recurso se deposita antes de cultivar (R4); sin granjas bayas y depósitos idénticos (FR-012)
+- [x] T011 [P] [US2] En `tests/test_farms.gd`: el aldeano camina al borde y empieza a producir (US2-1); acumula `food_rate` por turno (US2-2); con carga llena deposita en el depósito más cercano y vuelve (US2-3); ≥ 100 turnos sin agotarse con tasa exacta y comida depositada = producida (US2-4, SC-002, SC-005); granja sin ocupante no produce (US2-5); asignar a una obra sin terminar → `not_a_farm`; ruta bloqueada → `unreachable`; sin depósito conserva carga y orden y reintenta; carga de otro recurso se deposita antes de cultivar (R4); sin granjas bayas y depósitos idénticos (FR-012)
 
 ### Implementación de US2
 
-- [ ] T012 [US2] En `src/sim/turn_resolver.gd`: extraer el bloque de depósito de `_gather_unit` a una función común reutilizable (sin cambiar el comportamiento de 001–004; `tests/test_gathering.gd` y `tests/test_depots.gd` deben seguir pasando)
-- [ ] T013 [US2] En `src/sim/turn_resolver.gd`: implementar `_farm_unit` (caminar al borde con `_walk`, producir `min(food_rate, capacidad − carga)` una vez por turno según `data-model.md` `Building.food_rate`, depositar con `_depot(state, data, pos, "food")`, evento `gathered` con `resource_type "food"` y `resource_id -1`) y enrutar `Order.TYPE_FARM` desde `_process_unit` (depende de T003, T012). Comprobar que ningún consumidor del evento `gathered` (`game_session.gd`, `src/ui/`) busca el nodo de recurso con `resource_id -1`; si lo hace, ajustarlo
-- [ ] T014 [US2] En `src/game_session.gd`: `order_farm(unit_ids, building_id) -> Dictionary` con razones `resolving`, `not_a_farm` y `unreachable` (la parte de `farm_occupied` y el aldeano de menor id se completan en US3, T018)
-- [ ] T015 [P] [US2] En `src/ui/selection_controller.gd`: clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `GameSession.order_farm`
-- [ ] T016 [P] [US2] En `src/ui/hud.gd`: texto del motivo `not_a_farm` y `unreachable` para la orden de cultivo
+- [x] T012 [US2] En `src/sim/turn_resolver.gd`: extraer el bloque de depósito de `_gather_unit` a una función común reutilizable (sin cambiar el comportamiento de 001–004; `tests/test_gathering.gd` y `tests/test_depots.gd` deben seguir pasando)
+- [x] T013 [US2] En `src/sim/turn_resolver.gd`: implementar `_farm_unit` (caminar al borde con `_walk`, producir `min(food_rate, capacidad − carga)` una vez por turno según `data-model.md` `Building.food_rate`, depositar con `_depot(state, data, pos, "food")`, evento `gathered` con `resource_type "food"` y `resource_id -1`) y enrutar `Order.TYPE_FARM` desde `_process_unit` (depende de T003, T012). Comprobar que ningún consumidor del evento `gathered` (`game_session.gd`, `src/ui/`) busca el nodo de recurso con `resource_id -1`; si lo hace, ajustarlo
+- [x] T014 [US2] En `src/game_session.gd`: `order_farm(unit_ids, building_id) -> Dictionary` con razones `resolving`, `not_a_farm` y `unreachable` (la parte de `farm_occupied` y el aldeano de menor id se completan en US3, T018)
+- [x] T015 [P] [US2] En `src/ui/selection_controller.gd`: clic derecho con aldeano(s) seleccionados sobre una granja terminada llama a `GameSession.order_farm`
+- [x] T016 [P] [US2] En `src/ui/hud.gd`: texto del motivo `not_a_farm` y `unreachable` para la orden de cultivo
 
 **Checkpoint**: una granja produce comida de forma sostenida.
 

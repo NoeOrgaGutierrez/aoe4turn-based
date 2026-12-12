@@ -248,6 +248,45 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## Asigna un aldeano a una granja terminada (005). Con varios, solo el de menor id; los demás
+## conservan su orden. Razones: resolving, not_a_farm, unreachable.
+func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
+	if state == null or data == null or is_resolving:
+		return {"ok": false, "reason": "resolving", "assigned_id": -1}
+	var farm: Building = state.buildings.get(building_id)
+	if farm == null or not farm.complete or not data.is_farm(farm.kind):
+		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
+	var ids: Array[int] = []
+	for id in unit_ids:
+		if state.units.has(id):
+			ids.append(id)
+	ids.sort()
+	if ids.is_empty():
+		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
+	var unit: Unit = state.units[ids[0]]
+	if not farm.is_adjacent(unit.pos):
+		var blocked: Dictionary = {}
+		for u: Unit in state.units.values():
+			if u.id != unit.id:
+				blocked[u.pos] = true
+		var reachable: bool = false
+		for g in farm.adjacent_cells():
+			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked).is_empty():
+				reachable = true
+				break
+		if not reachable:
+			return {"ok": false, "reason": "unreachable", "assigned_id": -1}
+	var order := Order.new()
+	order.type = Order.TYPE_FARM
+	order.target_building_id = farm.id
+	order.target_pos = farm.origin
+	unit.order = order
+	unit.path.clear()
+	unit.state = Unit.State.GATHERING
+	state_changed.emit()
+	return {"ok": true, "reason": "", "assigned_id": unit.id}
+
+
 ## Cancela una obra (reembolso íntegro solo sin progreso). false si no es una obra.
 func cancel_construction(building_id: int) -> bool:
 	if state == null or data == null:
