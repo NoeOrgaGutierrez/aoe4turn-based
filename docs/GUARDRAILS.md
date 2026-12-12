@@ -28,6 +28,8 @@ Tu único trabajo es **revisar y fusionar** (o pedir cambios con `@claude ...` e
 validación: nada avanza sin tu merge.
 
 - Para la primera fase (spec) sigue haciendo falta `@claude ejecuta /speckit-specify para este issue`.
+- Si Claude termina sin abrir el PR, se reintenta una vez. Si tampoco lo abre, el run sale en rojo y deja
+  un aviso en el issue con la forma de relanzarlo.
 - Para pausarlo en un issue, ponle la etiqueta `auto:off`: entonces solo se comenta el comando a usar.
 
 ## 3. Todo desde el issue
