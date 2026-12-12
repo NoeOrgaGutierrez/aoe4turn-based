@@ -5,6 +5,7 @@ extends RefCounted
 const TYPE_MOVE := "move"
 const TYPE_GATHER := "gather"
 const TYPE_BUILD := "build"
+const TYPE_FARM := "farm"
 const STATUS_PENDING := "pending"
 const STATUS_IN_PROGRESS := "in_progress"
 const STATUS_COMPLETED := "completed"
