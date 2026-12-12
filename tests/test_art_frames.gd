@@ -10,7 +10,7 @@ const OPAQUE := 0.5
 const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 ## Arte de la 006 aún no sustituido: recorta en el borde. Cada historia de 014 borra su línea al
 ## regenerar su arte (US1: unit/, US2: building/), de modo que el chequeo se activa por fases.
-const LEGACY_PREFIXES: Array[String] = ["unit/villager_", "building/"]
+const LEGACY_PREFIXES: Array[String] = ["building/"]
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORS` de art/style.py.
 const MAX_COLORS := 32
 ## Categorías a las que se exige pixel art estricto (alfa binario y pocos colores).
@@ -155,5 +155,6 @@ func test_pixel_art_detector() -> void:
 	s = _pixel_art_stats(img)
 	assert_eq(int(s["bad_alpha"]), 1, "alfa intermedio detectado")
 	assert_eq(_character("unit/villager_walk_wood"), "unit/villager", "personaje de la clave")
-	assert_true(not _pixel_art_checked("unit/villager_idle"), "aldeano 006 aún exento")
+	assert_true(_pixel_art_checked("unit/villager_idle"), "el aldeano ya es pixel art")
+	assert_true(not _pixel_art_checked("building/house"), "los edificios aún no son pixel art")
 	assert_true(not _pixel_art_checked("terrain/water"), "solo unit/")

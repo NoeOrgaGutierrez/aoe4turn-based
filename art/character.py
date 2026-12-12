@@ -23,7 +23,7 @@ SOURCE = os.path.join(ROOT, "art", "source", "quaternius")
 HEAD_BONES = ("Head", "neck_01")
 HAND_BONE = "hand_r"
 # Escala del modelo (1,8 m) para que quepa en el fotograma de 48×56 px a 45 px/m.
-SCALE = 0.55
+SCALE = 0.5
 HAIR_COLOR = (0.30, 0.17, 0.08, 1.0)
 
 

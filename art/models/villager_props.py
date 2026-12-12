@@ -34,7 +34,9 @@ ORIENT = {
     "berries": ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
 }
 # Cargas: se cuelgan de la espalda/pecho (hueso, posición y giro local).
-CARRY_BONE = "spine_03"
+PROP_SCALE = 1.6
+TOOL_SCALE = {"hoe": 1.0}   # la azada es larga: a 1,6× se sale del fotograma
+CARRY_BONE ="spine_03"
 CARRY_LOC = (0.0, -0.20, 0.0)
 
 
@@ -122,6 +124,7 @@ def make_tool(kind, arms):
     objs = []
     TOOLS[kind](objs)
     _group(objs, arms, character.HAND_BONE, *ORIENT[kind])
+    objs[-1].scale = (TOOL_SCALE.get(kind, PROP_SCALE),) * 3
     return objs
 
 
@@ -139,6 +142,7 @@ def _group(objs, arms, bone, rot, loc):
     pivot = bpy.data.objects.new("agarre", None)
     bpy.context.scene.collection.objects.link(pivot)
     character.attach_to_hand(pivot, arms, bone=bone, loc=loc, rot=rot)
+    pivot.scale = (PROP_SCALE,) * 3   # a 64×32 las piezas finas desaparecen: se agrandan un poco
     for o in objs:
         o.parent = pivot
     objs.append(pivot)
