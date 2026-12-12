@@ -50,8 +50,8 @@ jobs:
           case "$TYPE" in docs|ci|chore) ok "PR de mantenimiento: no requiere fase SDD."; exit 0 ;; esac
 
           # 3. Issue enlazado
-          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
-          [ -n "$ISSUE" ] || fail "La descripción debe enlazar el issue con 'Refs #N' o 'Closes #N'."
+          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || fail "La descripción debe enlazar el issue con 'Closes #N' (con 'Refs' no aparece en Development del issue)."
           LABELS=$(gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name')
           ok "Issue enlazado: #$ISSUE ($(echo $LABELS | tr '\n' ' '))"
 

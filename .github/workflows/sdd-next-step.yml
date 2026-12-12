@@ -56,13 +56,15 @@ jobs:
           [ -n "$ISSUE" ] || { echo "Sin issue enlazado."; exit 0; }
           STATE=$(gh issue view "$ISSUE" --repo "$REPO" --json state -q .state)
           if [ "$STATE" != "OPEN" ]; then
-            echo "El issue #$ISSUE ya está cerrado."
-            # Si lo cerró /aprobar (GITHUB_TOKEN), release-start no se habrá disparado: lo lanzamos.
-            M=$(gh issue view "$ISSUE" --repo "$REPO" --json milestone -q '.milestone.number // empty')
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$M" ]; then
-              gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true
+            # Los PR de fase llevan "Closes #N" para aparecer en "Development" del issue.
+            # Si Noe fusiona desde la web, GitHub cierra el issue: lo reabrimos y seguimos;
+            # el propio flujo lo cerrará cuando no queden tareas.
+            if gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -q '^sdd:'; then
+              gh issue reopen "$ISSUE" --repo "$REPO" >/dev/null
+              echo "Issue #$ISSUE reabierto: la feature aún no ha terminado."
+            else
+              echo "El issue #$ISSUE ya está cerrado."; exit 0
             fi
-            exit 0
           fi
 
           DIR=$(gh pr diff "$PR" --repo "$REPO" --name-only | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
@@ -105,8 +107,8 @@ jobs:
                 # tasks.md sin secciones "## Phase": todas las pendientes
                 IDS=$(grep -E '^- \[ \]' "$TASKS" | grep -oE 'T[0-9]{3}' | paste -sd',' | sed 's/,/, /g'); PHASE_NAME="pendientes"; LAST=last
               fi
-              CLOSE="Usa 'Refs #$ISSUE' en el PR."
-              [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas: usa 'Closes #$ISSUE' en el PR."
+              CLOSE=""
+              [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas de la feature."
               TASK="Implementa solo la fase \"$PHASE_NAME\" de $DIR (tareas $IDS), con sus tests, y márcalas como hechas en tasks.md. No adelantes tareas de otras fases. $CLOSE"
               MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
             fi
@@ -183,7 +185,8 @@ jobs:
             4. Haz commit y `git push -u origin <rama>`.
             5. Abre el PR a develop con `gh pr create --base develop`. El título empieza por
                `${{ steps.next.outputs.phase }}:` y la descripción sigue .github/pull_request_template.md,
-               incluye `Refs #${{ steps.next.outputs.issue }}` (o `Closes` si es el último) y la ruta
+               incluye `Closes #${{ steps.next.outputs.issue }}` (siempre, para que el PR aparezca
+               en "Development" del issue; el flujo lo reabre si quedan fases) y la ruta
                `${{ steps.next.outputs.dir }}`.
             6. Comenta en el issue #${{ steps.next.outputs.issue }} con `gh issue comment` un resumen corto
                en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.

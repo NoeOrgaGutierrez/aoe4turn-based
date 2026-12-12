@@ -27,7 +27,15 @@ concurrency:
 
 jobs:
   start:
-    if: github.event_name == 'workflow_dispatch' || github.event.issue.milestone != null
+    # Un issue cerrado con etiqueta sdd:* es un cierre por "Closes #N" a mitad del flujo
+    # (sdd-next-step lo reabre): no cuenta para la release.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.milestone != null &&
+       !contains(github.event.issue.labels.*.name, 'sdd:spec') &&
+       !contains(github.event.issue.labels.*.name, 'sdd:plan') &&
+       !contains(github.event.issue.labels.*.name, 'sdd:tasks') &&
+       !contains(github.event.issue.labels.*.name, 'sdd:implement'))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

@@ -19,7 +19,7 @@
     `SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre` antes de ejecutarlos.
 - Al terminar, si no existe ya un PR para tu rama, ábrelo tú con
   `gh pr create --base develop --title "<fase>: <NNN nombre>" --body "..."` usando la estructura de
-  `.github/pull_request_template.md` (incluye `Refs #N` o `Closes #N`). No dejes solo el enlace para crearlo.
+  `.github/pull_request_template.md` (incluye `Closes #N`). No dejes solo el enlace para crearlo.
 - Después, enlaza el issue y resume en un comentario qué hiciste y qué
   falta. Si algo no está claro, pregunta en el issue en vez de suponer.
 - Nunca fusiones PRs: los fusiona Noe.
@@ -31,7 +31,8 @@
   falta fusionar y el comando exacto del siguiente paso.
 - Título del PR: `spec:`, `plan:`, `tasks:`, `implement:` (fases), `fix:` (bug con issue `type:bug`),
   o `docs:`, `ci:`, `chore:` (mantenimiento).
-- Descripción del PR: siempre `Refs #N` (o `Closes #N` en el último PR) y la ruta `specs/NNN-nombre`.
+- Descripción del PR: siempre `Closes #N` (en todos los PR de fase, para que aparezcan en
+  "Development" del issue; el flujo reabre el issue si quedan fases) y la ruta `specs/NNN-nombre`.
 - Cada PR de fase solo toca los archivos de su fase:
   - `spec:` → `spec.md`, `checklists/`
   - `plan:` → `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
