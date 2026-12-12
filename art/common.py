@@ -99,6 +99,48 @@ def render_sheet(ctx, name, frame_size, frames, directions=1, fps=8.0, loop=True
     return key
 
 
+def render_strip(ctx, name, frame_size, build_frame, frames, fps=1.0, anchor=None):
+    """Hoja de una fila con `frames` fotogramas distintos (etapas): `build_frame(i)` crea la
+    malla del fotograma `i` y devuelve la lista de objetos a borrar tras renderizarlo."""
+    bpy = ctx.bpy
+    scene = bpy.context.scene
+    w, h = frame_size
+    folder = os.path.join(OUT, ctx.category)
+    os.makedirs(folder, exist_ok=True)
+    sheet = os.path.join(folder, name + ".png")
+    scene.render.resolution_x, scene.render.resolution_y = w * SUPERSAMPLE, h * SUPERSAMPLE
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    out = bpy.data.images.new(name, width=w * frames, height=h, alpha=True)
+    pixels = [0.0] * (w * frames * h * 4)
+    for i in range(frames):
+        temp = os.path.join(folder, "_frame.png")
+        objs = build_frame(i)
+        scene.render.filepath = temp
+        bpy.ops.render.render(write_still=True)
+        for o in objs:
+            bpy.data.objects.remove(o, do_unlink=True)
+        img = bpy.data.images.load(temp)
+        img.scale(w, h)
+        row = list(img.pixels)
+        for y in range(h):  # copia fila a fila al hueco i de la hoja
+            a = (y * w * frames + i * w) * 4
+            pixels[a:a + w * 4] = row[y * w * 4:(y + 1) * w * 4]
+        bpy.data.images.remove(img)
+        os.remove(temp)
+    out.pixels = pixels
+    out.filepath_raw = sheet
+    out.file_format = "PNG"
+    out.save()
+    rel = os.path.relpath(sheet, ROOT).replace(os.sep, "/")
+    key = "%s/%s" % (ctx.category, name)
+    write_entry(key, {
+        "sheet": "res://" + rel, "frame_size": [w, h], "frames": frames, "directions": 1,
+        "fps": fps, "loop": False, "anchor": list(anchor) if anchor else [w // 2, h - h // 4],
+    })
+    return key
+
+
 def _downscale(bpy, path, width, height):
     img = bpy.data.images.load(path)
     img.scale(width, height)
