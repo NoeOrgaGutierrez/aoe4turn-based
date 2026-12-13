@@ -1,0 +1,20 @@
+name: Arte IA · reintentar
+
+# GitHub pierde a veces una máquina a mitad de un dibujo. El primer fallo se reintenta solo, sin avisar:
+# los dibujos ya hechos se aprovechan. Si vuelve a fallar, `arte-ia.yml` avisa en el issue.
+on:
+  workflow_run:
+    workflows: ["Arte IA"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  reintentar:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run rerun "${{ github.event.workflow_run.id }}" --repo "$GITHUB_REPOSITORY" --failed

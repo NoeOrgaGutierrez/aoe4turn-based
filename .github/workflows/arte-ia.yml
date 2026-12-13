@@ -115,7 +115,9 @@ jobs:
           ARTE_MAX_PX: "1330000"
           PYTHONUNBUFFERED: "1"
         run: |
-          "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
+          # La IA cede el paso al agente de GitHub: si este se queda sin CPU o memoria, se pierde la máquina entera.
+          for p in $(pgrep -f 'Runner\.(Listener|Worker)'); do echo -900 | sudo tee "/proc/$p/oom_score_adj" >/dev/null || true; done
+          nice -n 15 "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
           free -m
       - name: Registro de la IA
         if: failure()
@@ -174,7 +176,8 @@ jobs:
 
   avisar:
     needs: [planificar, dibujar, montar]
-    if: ${{ !cancelled() && contains(needs.*.result, 'failure') }}
+    # El primer fallo lo reintenta solo arte-ia-reintentar.yml.
+    if: ${{ !cancelled() && contains(needs.*.result, 'failure') && github.run_attempt >= 2 }}
     runs-on: ubuntu-latest
     steps:
       - name: Avisar en el issue
