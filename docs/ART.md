@@ -35,8 +35,8 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
    el issue; si no, corrige y pide otra ronda.
 5. Pruébalo en el navegador y escribe `/aprobar`. Mientras el arte está en curso no deja fusionar.
 
-Medido en un runner: 27 minutos por imagen de edificio de 2×2 (1024×1280) y 7 por una de 512×640. Con el reparto, un
-edificio con sus 4 fases tarda unos 40 minutos y las 416 imágenes del aldeano, unas 3 horas (estimación).
+Medido en un runner: de 27 a 45 minutos por imagen de edificio y 7 por una de 512×640. Con el reparto, un
+edificio con sus 4 fases tarda de 35 a 50 minutos y las 416 imágenes del aldeano, unas 3 horas (estimación).
 Las de más de 1,3 Mpx, como el centro urbano, se dibujan más pequeñas y se amplían: a tamaño completo no caben en la memoria.
 
 `pedido.txt` lleva una orden por línea: el nombre de un script de `art/ia/` y sus argumentos.
