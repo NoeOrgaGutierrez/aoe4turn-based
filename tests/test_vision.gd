@@ -163,6 +163,69 @@ func test_save_without_vision_recalculates() -> void:
 	assert_true(not copy.vision.is_explored(Vector2i(15, 15)))
 
 
+func test_new_game_sees_only_initial_surroundings() -> void:
+	var d := _data()
+	var s := MapGenerator.generate(42, d)
+	assert_true(s.vision != null, "la partida nueva trae visión")
+	var expected := Vision.create(s.map.width, s.map.height)
+	expected.update(s, d)
+	assert_eq(s.vision.visible, expected.visible)
+	var visible_count: int = 0
+	for i in s.vision.visible.size():
+		if s.vision.visible[i] == 1:
+			visible_count += 1
+		assert_true(s.vision.visible[i] <= s.vision.explored[i], "visible ⊆ explored")
+	assert_true(visible_count > 0)
+	assert_true(visible_count < s.map.width * s.map.height / 4, "la mayor parte sigue en negro")
+	for y in s.map.height:
+		for x in s.map.width:
+			var p := Vector2i(x, y)
+			if not s.vision.is_visible(p):
+				continue
+			var near: bool = false
+			for u: Unit in s.units.values():
+				var ur: int = d.vision_radius(u.kind)
+				if (u.pos - p).length_squared() <= ur * ur:
+					near = true
+			for b: Building in s.buildings.values():
+				var dx: int = maxi(maxi(b.origin.x - x, 0), x - (b.origin.x + b.size.x - 1))
+				var dy: int = maxi(maxi(b.origin.y - y, 0), y - (b.origin.y + b.size.y - 1))
+				var br: int = d.vision_radius(b.kind)
+				if dx * dx + dy * dy <= br * br:
+					near = true
+			assert_true(near, "casilla visible fuera de todo radio: %s" % str(p))
+
+
+func test_new_game_has_initial_scout_and_unseen_far_cells() -> void:
+	var d := _data()
+	var s := MapGenerator.generate(42, d)
+	var scouts: int = 0
+	for u: Unit in s.units.values():
+		if u.kind == "scout":
+			scouts += 1
+	assert_eq(scouts, d.initial_scouts())
+	assert_eq(s.vision.cell_state(Vector2i(0, 0)), Vision.UNSEEN)
+
+
+func test_new_game_vision_is_deterministic() -> void:
+	var d := _data()
+	var a := MapGenerator.generate(42, d)
+	var b := MapGenerator.generate(42, d)
+	assert_eq(a.vision.explored, b.vision.explored)
+	assert_eq(JSON.stringify(a.to_dict()), JSON.stringify(b.to_dict()))
+
+
+func test_overlapping_sources_are_idempotent() -> void:
+	var d := _data()
+	var s := _empty_state()
+	_add_unit(s, d, "villager", Vector2i(10, 10))
+	_add_unit(s, d, "villager", Vector2i(11, 10))
+	s.vision.update(s, d)
+	var once: PackedByteArray = s.vision.visible.duplicate()
+	s.vision.update(s, d)
+	assert_eq(s.vision.visible, once)
+
+
 func test_reveal_all_helper() -> void:
 	var s := _empty_state(8, 8)
 	reveal_all(s)
