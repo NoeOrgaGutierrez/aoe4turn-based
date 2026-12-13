@@ -4,6 +4,8 @@ extends "res://tests/base_test.gd"
 
 const CHECKSUMS := "res://tests/data/building_checksums.json"
 const ART := "res://assets/art/"
+## Margen en píxeles para la huella y el estandarte del campamento minero, que se redibuja entero.
+const REDRAWN_MARGIN := 6
 
 
 func _load(key: String) -> Image:
@@ -21,22 +23,37 @@ func _sha(data: PackedByteArray) -> String:
 	return ctx.finish().hex_encode()
 
 
-## Celda `i` de una hoja en fila, como bytes RGBA (fila a fila), o solo el alfa si `alpha_from` >= 0
-## (desde esa fila hacia abajo).
-func _cell_bytes(img: Image, fw: int, i: int, alpha_from: int = -1) -> PackedByteArray:
+## Celda `i` de una hoja en fila, como bytes RGBA (fila a fila).
+func _cell_bytes(img: Image, fw: int, i: int) -> PackedByteArray:
 	var out := PackedByteArray()
-	var y0: int = 0 if alpha_from < 0 else alpha_from
-	for y in range(y0, img.get_height()):
+	for y in img.get_height():
 		for x in range(i * fw, (i + 1) * fw):
 			var c := img.get_pixel(x, y)
-			if alpha_from >= 0:
-				out.append(c.a8)
-			else:
-				out.append(c.r8)
-				out.append(c.g8)
-				out.append(c.b8)
-				out.append(c.a8)
+			out.append(c.r8)
+			out.append(c.g8)
+			out.append(c.b8)
+			out.append(c.a8)
 	return out
+
+
+## Columnas y filas, ordenadas, de los píxeles opacos de la celda `i` desde la fila `y0`.
+func _opaque(img: Image, fw: int, i: int, y0: int = 0) -> Array:
+	var xs: Array[int] = []
+	var ys: Array[int] = []
+	for y in range(y0, img.get_height()):
+		for x in fw:
+			if img.get_pixel(i * fw + x, y).a8 > 0:
+				xs.append(x)
+				ys.append(y)
+	xs.sort()
+	ys.sort()
+	return [xs, ys]
+
+
+func _assert_near(got: Array, want: Array, what: String) -> void:
+	assert_eq(got.size(), want.size(), "%s: no hay nada dibujado" % what)
+	for k in got.size():
+		assert_true(absi(got[k] - int(want[k])) <= REDRAWN_MARGIN, "%s: %s, antes %s" % [what, got, want])
 
 
 func _catalog() -> Dictionary:
@@ -57,8 +74,12 @@ func test_finished_buildings_are_pixel_identical() -> void:
 			continue
 		if kind == "mining_camp":
 			var ay: int = int(e["anchor"][1])
-			assert_eq(_sha(_cell_bytes(sheet, fw, 3, ay)), want["footprint"], "%s: huella cambiada" % kind)
-			assert_eq(_sha(_cell_bytes(mask, fw, 3)), want["banner"], "%s: estandarte cambiado" % kind)
+			var base: Array = _opaque(sheet, fw, 3, ay)
+			var flag: Array = _opaque(mask, fw, 3)
+			_assert_near([] if base[0].is_empty() else [base[0][0], base[1][0], base[0][-1], base[1][-1]],
+				want["footprint"], "%s, huella" % kind)
+			_assert_near([] if flag[0].is_empty() else [flag[0][flag[0].size() / 2], flag[1][flag[1].size() / 2]],
+				want["banner"], "%s, estandarte" % kind)
 			continue
 		assert_eq(_sha(_cell_bytes(sheet, fw, 3)), want["cell3"], "%s: celda 3 cambiada" % kind)
 		assert_eq(_sha(_cell_bytes(mask, fw, 3)), want["mask3"], "%s: máscara de la celda 3 cambiada" % kind)

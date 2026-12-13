@@ -3,8 +3,8 @@
     python3 art/ia/sumas.py            # escribe tests/data/building_checksums.json
 
 Para cada edificio: celda 3 y su máscara, `_anim`, icono y retrato (SHA-256 de los bytes RGBA).
-`mining_camp` (que se redibuja terminado) solo guarda `footprint` (alfa de la mitad inferior de la celda 3, desde
-el ancla) y `banner` (máscara de la celda 3).
+`mining_camp` (que se redibuja terminado) solo guarda la caja `[x0, y0, x1, y1]` de la huella (píxeles opacos de
+la celda 3 desde el ancla hacia abajo) y el centro `[x, y]` del estandarte (mediana de la máscara de la celda 3).
 """
 import hashlib
 import json
@@ -26,6 +26,16 @@ def digest(a):
     return hashlib.sha256(np.ascontiguousarray(a, dtype=np.uint8).tobytes()).hexdigest()
 
 
+def box(alpha, y0=0):
+    ys, xs = np.nonzero(alpha[y0:])
+    return [int(xs.min()), int(ys.min()) + y0, int(xs.max()), int(ys.max()) + y0]
+
+
+def center(alpha):
+    ys, xs = np.nonzero(alpha)
+    return [int(np.sort(xs)[len(xs) // 2]), int(np.sort(ys)[len(ys) // 2])]
+
+
 def cell3(key, fs):
     return load(key)[:, 3 * fs[0]:4 * fs[0]]
 
@@ -39,7 +49,7 @@ def compute():
         fs, anchor = e["frame_size"], e["anchor"]
         sheet, mask = cell3("building/" + kind, fs), cell3("building/%s_mask" % kind, fs)
         if kind == "mining_camp":
-            out[kind] = {"footprint": digest(sheet[anchor[1]:, :, 3]), "banner": digest(mask)}
+            out[kind] = {"footprint": box(sheet[:, :, 3], anchor[1]), "banner": center(mask[:, :, 3])}
             continue
         out[kind] = {"cell3": digest(sheet), "mask3": digest(mask),
                      "anim": digest(load("building/%s_anim" % kind)),
