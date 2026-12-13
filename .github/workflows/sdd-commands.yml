@@ -47,7 +47,7 @@ jobs:
               fi
               for p in $PRS; do
                 J=$(gh pr view "$p" --repo "$REPO" --json title,url,mergeStateStatus,statusCheckRollup)
-                CHECKS=$(echo "$J" | jq -r '[.statusCheckRollup[] | "\(.name): \(.conclusion // .status)"] | join(", ")')
+                CHECKS=$(echo "$J" | jq -r '[.statusCheckRollup[] | "\(.name // .context): \(.conclusion // .status // .state)"] | join(", ")')
                 echo "- **PR:** [$(echo "$J" | jq -r .title)]($(echo "$J" | jq -r .url)) · estado: \`$(echo "$J" | jq -r .mergeStateStatus)\` · checks: $CHECKS"
               done
               DIR=$(gh issue view "$ISSUE" --repo "$REPO" --json comments -q '.comments[].body' | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | tail -1)

@@ -10,6 +10,7 @@ permissions:
   contents: read
   pull-requests: read
   issues: read
+  statuses: write
 
 jobs:
   sdd-guard:
@@ -21,6 +22,7 @@ jobs:
       HEAD: ${{ github.head_ref }}
       TITLE: ${{ github.event.pull_request.title }}
       BODY: ${{ github.event.pull_request.body }}
+      SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,9 +48,12 @@ jobs:
             fail "Un PR '$TYPE:' no puede cambiar código del juego. Archivos: $(echo $CODE | tr '\n' ' ')"
           fi
 
-          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado
+          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado.
+          # No es un error: se marca en amarillo, y /aprobar no fusiona. El commit que sube el arte ya no lleva la marca.
           if echo "$FILES" | grep -qx 'art/ia/pedido.txt'; then
-            fail "Arte en curso: la IA está dibujando (workflow 'Arte IA') o falta la revisión. Este check pasa solo cuando termina."
+            gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Arte en curso" \
+              -f description="La IA está dibujando o falta la revisión. No hay que hacer nada." >/dev/null
+            echo "⏳ Arte en curso: /aprobar no fusiona hasta que esté revisado." >> "$GITHUB_STEP_SUMMARY"
           fi
 
           # docs/ci/chore no necesitan issue
