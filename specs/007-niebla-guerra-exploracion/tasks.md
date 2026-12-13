@@ -14,10 +14,10 @@
 
 ## Phase 1: Setup (datos y utilidades)
 
-- [ ] T001 Añadir `vision` y `can_work` a `villager`, y la unidad `scout` (movimiento 8, `carry_capacity` 0, `gather_rate` a 0, `vision` 8, `can_work` false, `cost`, `train_turns`) en `data/units.json` (data-model «Datos»)
-- [ ] T002 [P] Añadir `vision` por edificio (`town_center` 8; `house`, `lumber_camp`, `mill`, `mining_camp`, `farm` 3) en `data/buildings.json`
-- [ ] T003 [P] Añadir `site_vision` (2) e `initial_scouts` (1) en `data/game_config.json`
-- [ ] T004 Añadir `vision_radius(kind)`, `site_vision()`, `can_work(kind)`, `initial_scouts()` y la validación (`vision` entero ≥ 1, `can_work` booleano, `scout.move_per_turn ≥ 2 × villager.move_per_turn`, `scout.carry_capacity == 0`, ningún edificio produce `scout`) en `src/sim/game_data.gd`; cubrirlo en `tests/test_game_data.gd` (FR-002, FR-008, SC-003)
+- [x] T001 Añadir `vision` y `can_work` a `villager`, y la unidad `scout` (movimiento 8, `carry_capacity` 0, `gather_rate` a 0, `vision` 8, `can_work` false, `cost`, `train_turns`) en `data/units.json` (data-model «Datos»)
+- [x] T002 [P] Añadir `vision` por edificio (`town_center` 8; `house`, `lumber_camp`, `mill`, `mining_camp`, `farm` 3) en `data/buildings.json`
+- [x] T003 [P] Añadir `site_vision` (2) e `initial_scouts` (1) en `data/game_config.json`
+- [x] T004 Añadir `vision_radius(kind)`, `site_vision()`, `can_work(kind)`, `initial_scouts()` y la validación (`vision` entero ≥ 1, `can_work` booleano, `scout.move_per_turn ≥ 2 × villager.move_per_turn`, `scout.carry_capacity == 0`, ningún edificio produce `scout`) en `src/sim/game_data.gd`; cubrirlo en `tests/test_game_data.gd` (FR-002, FR-008, SC-003)
 
 ---
 
@@ -25,9 +25,9 @@
 
 **⚠️ Bloquea todas las historias**
 
-- [ ] T005 Crear `src/sim/vision.gd` (`RefCounted`): `explored`/`visible` (`PackedByteArray`), `seen_resources`, `seen_buildings`, `create`, `cell_state`, `is_visible`, `is_explored`, `knows_resource`, `knows_building`, `footprint_explored`, `update(state, data)` con radio circular `dx²+dy² ≤ r²` recortado al mapa, edificio desde la casilla de huella más cercana, obra con `site_vision`; `to_dict`/`from_dict` (explored en base64, listas ordenadas por id). Campos y reglas según `data-model.md` (`Vision.explored`, `Vision.visible`, `Vision.seen_resources`, `Vision.seen_buildings`)
-- [ ] T006 Integrar en `src/sim/game_state.gd`: `var vision: Vision`, clave `vision` en `to_dict()`, `from_dict` la restaura y llama a `update`; un guardado sin la clave recalcula desde cero (research §5)
-- [ ] T007 [P] Añadir el helper `reveal_all(state)` en `tests/base_test.gd` (research §9)
+- [x] T005 Crear `src/sim/vision.gd` (`RefCounted`): `explored`/`visible` (`PackedByteArray`), `seen_resources`, `seen_buildings`, `create`, `cell_state`, `is_visible`, `is_explored`, `knows_resource`, `knows_building`, `footprint_explored`, `update(state, data)` con radio circular `dx²+dy² ≤ r²` recortado al mapa, edificio desde la casilla de huella más cercana, obra con `site_vision`; `to_dict`/`from_dict` (explored en base64, listas ordenadas por id). Campos y reglas según `data-model.md` (`Vision.explored`, `Vision.visible`, `Vision.seen_resources`, `Vision.seen_buildings`)
+- [x] T006 Integrar en `src/sim/game_state.gd`: `var vision: Vision`, clave `vision` en `to_dict()`, `from_dict` la restaura y llama a `update`; un guardado sin la clave recalcula desde cero (research §5)
+- [x] T007 [P] Añadir el helper `reveal_all(state)` en `tests/base_test.gd` (research §9)
 
 **Checkpoint**: `Vision` existe y se puede serializar; aún no se llama en la partida.
 

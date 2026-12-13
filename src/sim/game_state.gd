@@ -12,6 +12,8 @@ var next_id: int = 1
 var units: Dictionary = {}
 var buildings: Dictionary = {}
 var resources: Dictionary = {}
+## Niebla de guerra y memoria de lo visto (spec 007). null en estados armados a mano.
+var vision: Vision = null
 
 
 func new_id() -> int:
@@ -25,7 +27,7 @@ func rebuild_occupancy() -> void:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out: Dictionary = {
 		"turn": turn,
 		"seed": seed,
 		"map": map.to_dict(),
@@ -39,9 +41,13 @@ func to_dict() -> Dictionary:
 		"buildings": _dicts(buildings),
 		"resources": _dicts(resources),
 	}
+	if vision != null:
+		out["vision"] = vision.to_dict()
+	return out
 
 
-static func from_dict(d: Dictionary) -> GameState:
+## `data` es opcional: si falta, se carga de res://data para recalcular la visión.
+static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	var s := GameState.new()
 	s.turn = int(d["turn"])
 	s.seed = int(d["seed"])
@@ -59,6 +65,14 @@ static func from_dict(d: Dictionary) -> GameState:
 		var node: ResourceNode = ResourceNode.from_dict(r)
 		s.resources[node.id] = node
 	s.rebuild_occupancy()
+	if data == null:
+		data = GameData.new()
+		data.load_all()
+	if d.has("vision"):
+		s.vision = Vision.from_dict(d["vision"])
+	else:
+		s.vision = Vision.create(s.map.width, s.map.height)
+	s.vision.update(s, data)
 	return s
 
 

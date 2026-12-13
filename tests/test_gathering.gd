@@ -203,6 +203,7 @@ func test_resolution_is_serializable_mid_gathering() -> void:
 	var s := _session([Vector2i(19, 20)], [["wood", Vector2i(20, 20), 100]])
 	s.order_gather(_unit_ids(s), _res_ids(s)[0])
 	s.end_turn()
+	ensure_vision(s.state)
 	var d: Dictionary = s.state.to_dict()
 	var copy: Dictionary = GameState.from_dict(d).to_dict()
 	assert_eq(copy, d, "ida y vuelta idéntica con orden de recolectar")

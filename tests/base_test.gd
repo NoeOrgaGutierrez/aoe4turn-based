@@ -15,6 +15,29 @@ func add_finished_houses(state: GameState, count: int) -> void:
 		state.buildings[h.id] = h
 
 
+## Da al estado armado a mano su visión calculada (necesaria para que guardar/cargar sea idéntico).
+func ensure_vision(state: GameState) -> void:
+	var data := GameData.new()
+	data.load_all()
+	state.vision = Vision.create(state.map.width, state.map.height)
+	state.vision.update(state, data)
+
+
+## Revela todo el mapa: los tests de reglas que no tratan de la niebla la ignoran con esto.
+func reveal_all(state: GameState) -> void:
+	if state.vision == null:
+		state.vision = Vision.create(state.map.width, state.map.height)
+	state.vision.explored.fill(1)
+	state.vision.visible.fill(1)
+	for id in state.resources:
+		var r: ResourceNode = state.resources[id]
+		state.vision.seen_resources[id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining}
+	for id in state.buildings:
+		var b: Building = state.buildings[id]
+		state.vision.seen_buildings[id] = {"kind": b.kind, "origin": b.origin, "size": b.size,
+			"complete": b.complete, "progress": b.progress, "effort": b.effort}
+
+
 func assert_true(cond: bool, msg: String = "") -> void:
 	if not cond:
 		failures.append("assert_true falló. %s" % msg)
