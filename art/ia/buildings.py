@@ -59,6 +59,14 @@ PHASES = {
            "walls with dark oak posts and beams on a fieldstone foundation, the bare wooden rafters of a two-slope "
            "roof frame with ridge beam, open frame without thatch or tiles. No chimney.",
     },
+    "lumber_camp": {
+        1: "Lumber camp under construction, half built: thick bare oak posts at half height standing on the dirt plot "
+           "where an open shed will be, no walls, no roof, a neat pile of cut logs, an axe stuck in a stump and wood "
+           "chips on the ground. No stone walls, no stone hut.",
+        2: "Lumber camp with the shed frame complete and the roof not yet covered: tall thick oak posts joined by "
+           "beams, the bare wooden rafters and ridge beam of a two-slope shed roof, open on all sides, a low log "
+           "wall at the back, logs and wood chips on the dirt. No shingles, no stone walls.",
+    },
 }
 SEEDS = {"town_center": 2, "house": 1}
 SMOKE = {"house": (0.73, 0.73, 1.95)}       # boca de la chimenea, en casillas
