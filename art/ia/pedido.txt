@@ -1,2 +1,0 @@
-buildings --obra mill
-buildings --obra town_center
