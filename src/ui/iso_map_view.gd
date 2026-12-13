@@ -502,8 +502,8 @@ class _EntityDrawer extends Node2D:
 			col.a = 1.0 - 0.6 * t
 			var at: Vector2 = (p["pos"] as Vector2) + Vector2(0, -36 - 20 * t)
 			var has_icon: bool = String(p["resource_type"]) != ""
-			draw_string(ThemeDB.fallback_font, at + Vector2(-45 + (10.0 if has_icon else 0.0), 0),
-				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 90, 14, col)
+			draw_string(ThemeDB.fallback_font, at + Vector2(-130 + (10.0 if has_icon else 0.0), 0),
+				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 260, 14, col)
 			if has_icon:
 				_draw_resource_icon(at + Vector2(-40, -5), String(p["icon"]), String(p["resource_type"]), col.a)
 		# Polvo, astillas y chispas (FR-029); en web con menos partículas.

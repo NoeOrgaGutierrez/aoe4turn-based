@@ -15,6 +15,14 @@ const WALK_SPEED := 150.0
 const WORK_FRACTION := 0.3
 ## Tope de la fase de acción/textos en segundos.
 const WORK_MAX := 0.6
+## Texto al terminar cada edificio (mismos nombres que los botones de construir).
+const BUILT_TEXTS := {
+	"house": "¡Casa terminada!",
+	"lumber_camp": "¡Campamento maderero terminado!",
+	"mill": "¡Molino terminado!",
+	"farm": "¡Granja terminada!",
+	"mining_camp": "¡Campamento minero terminado!",
+}
 
 var steps: Array[Dictionary] = []
 var speed: String = "normal"
@@ -79,7 +87,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 				"color": Color(1, 1, 1), "icon": "icon/" + String(ev["resource_type"]),
 				"resource_type": String(ev["resource_type"])})
 		"built":
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "¡Casa terminada!",
+			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": BUILT_TEXTS.get(String(ev.get("kind", "")), "¡Obra terminada!"),
 				"color": Color(1.0, 0.9, 0.5)})
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 		"spawned":
