@@ -118,7 +118,10 @@
 
 - [ ] T037 [US5] Confirmar que `CREDITS.md` no necesita cambios y que no queda `art/ia/pedido.txt` tras la subida de las hojas
 
-**Comprobaciones manuales (sin casilla; las hacen personas, ver `quickstart.md`)**: prueba informal SC-001 con las fases de los cinco edificios mezcladas y recorrido en el juego de solar → media obra → obra avanzada → terminado.
+**Nota final: comprobaciones manuales (sin casillas; las hacen personas)**
+
+- SC-001: prueba informal con las fases de los cinco edificios mezcladas y sin texto; anotar el resultado en el issue #108.
+- Recorrido en el juego (paso 4 de `quickstart.md`) con los cinco edificios: solar → media obra → obra avanzada → terminado, sin salto de forma entre fases.
 
 ---
 
