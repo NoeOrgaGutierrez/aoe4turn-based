@@ -34,8 +34,8 @@ jobs:
     env:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
-      # El runner es desechable y godot/blender ya ejecutan código: estas utilidades solo evitan bloqueos.
-      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      # El runner es desechable y godot ya ejecuta código: estas utilidades solo evitan bloqueos.
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(bash scripts/install-blender-ci.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
       # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
       CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
     steps:
@@ -176,20 +176,10 @@ jobs:
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           rm godot.zip
 
-      # Solo en issues con la etiqueta area:arte: Claude necesita Blender para generar y ver el arte.
-      - name: Caché de Blender
+      # Para ver las guías con `art/ia/trabajos.py planificar`; el dibujo lo hace la IA en arte-ia.yml.
+      - name: Preparar las guías del arte
         if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/blender-ci
-          key: blender-${{ hashFiles('art/BLENDER_SHA256') }}
-
-      - name: Instalar Blender
-        if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
-        run: |
-          bash scripts/install-blender-ci.sh
-          # Para ver las guías con `art/ia/trabajos.py planificar`; el dibujo lo hace arte-ia.yml.
-          pip3 install -q --break-system-packages -r art/ia/requirements.txt
+        run: pip3 install -q --break-system-packages -r art/ia/requirements.txt
 
       - name: Claude ejecuta el siguiente paso
         id: claude1
@@ -223,7 +213,7 @@ jobs:
             No fusiones nada y no avances a otra fase.
 
             Esta sesión se destruye en cuanto termines de responder y se pierde todo lo que no esté subido:
-            - Ejecuta los comandos largos (Blender, tests) en primer plano y espera a que acaben; no dejes
+            - Ejecuta los comandos largos (guías, tests) en primer plano y espera a que acaben; no dejes
               nada en segundo plano.
             - Haz commit y push después de cada tarea, no solo al final.
             - Usa comandos sencillos, uno por llamada. Si uno se deniega, busca otra forma y sigue.
@@ -288,7 +278,7 @@ jobs:
           CLAUDE: ${{ steps.claude1.outcome }}
         run: |
           WHY="Claude lo ha intentado dos veces y no ha abierto el PR."
-          [ "$CLAUDE" != "skipped" ] || WHY="Ha fallado la instalación de Godot o Blender, así que Claude no ha llegado a empezar. No se ha perdido trabajo."
+          [ "$CLAUDE" != "skipped" ] || WHY="Ha fallado la instalación de las herramientas, así que Claude no ha llegado a empezar. No se ha perdido trabajo."
           N=$(gh pr list --repo "$REPO" --base develop --state open --limit 50 --json number,headRefName \
               -q "[.[] | select(.headRefName | startswith(\"feature/issue-$ISSUE-\"))] | last | .number // empty")
           [ -z "$N" ] || { echo "PR abierto en el segundo intento: #$N"; exit 0; }

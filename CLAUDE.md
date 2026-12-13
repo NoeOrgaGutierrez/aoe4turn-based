@@ -52,7 +52,8 @@
 
 - El estilo es **pixel art** con personajes de proporciones normales; referencia: `art/reference/pixel-art-prueba.png`.
   El caballero de `art/reference/` es del enfoque anterior, ya descartado.
-- El arte lo dibuja una IA en runners de GitHub, sin tarjeta gráfica (`art/ia/`, ver `docs/ART.md`). Tarda de una a
+- **Todo el arte lo dibuja la IA de los runners de GitHub**, sin tarjeta gráfica (`art/ia/`, ver `docs/ART.md`). No
+  planifiques ni hagas modelos en Blender como arte final: las guías son código (`art/ia/guides.py`). Tarda de una a
   varias horas, así que **no lo esperes ni la ejecutes tú**:
   1. Escribe la guía y la descripción en `art/ia/` y apunta las órdenes en `art/ia/pedido.txt`.
   2. Comprueba las guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y abre las de `/tmp/plan/guias/`. Ese
@@ -66,7 +67,9 @@
   - Un edificio o recurso con todas sus fases, o un grupo de iconos, por historia. Empieza por la más sencilla.
   - Una unidad nueva se parte: primero quieta y andando, que fija diseño, tamaño y paleta; después, cada grupo de acciones
     con esa misma paleta. No pidas en un mismo `pedido.txt` más de unas 100 imágenes.
-- Las poses de los aldeanos salen de los modelos CC0 de `art/source/quaternius/`: lee su `README.md` antes de planificar o implementar.
+- Única excepción para Blender: las **guías de pose** de los personajes (`art/ia/poses.py`), que salen de los modelos CC0 de
+  `art/source/quaternius/` (lee su `README.md`). La IA dibuja encima. Si tu `pedido.txt` lleva `poses`, instálalo antes de
+  comprobar las guías con `bash scripts/install-blender-ci.sh`.
 - Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
 - El arte sale siempre de esas herramientas. Si fallan, deja la tarea pendiente
   y dilo al principio del resumen: **no lo sustituyas por dibujo 2D** ni por código sin ejecutar.

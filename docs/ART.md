@@ -9,8 +9,8 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
 ## Cómo funciona
 
 1. **Guía**: se dibuja por código una maqueta 3D sencilla con la cámara, la casilla de 64×32 y la huella
-   exactas (`art/ia/guides.py`, `nature.py`, `icons.py`). La del aldeano es un render de Blender
-   con los modelos y animaciones CC0 de Quaternius (`art/ia/poses.py`, `art/models/villager.py`).
+   exactas (`art/ia/guides.py`, `nature.py`, `icons.py`). Solo las poses de los personajes usan Blender,
+   con los modelos y animaciones CC0 de Quaternius (`art/ia/poses.py`, `art/models/villager.py`), y solo como guía.
 2. **IA**: FLUX.2 klein 4B, en ComfyUI, redibuja la guía (`art/ia/comfy.py`) con semilla fija.
 3. **Pixel art**: `art/ia/pixel.py` quita el fondo, reduce a tamaño de juego, limita la paleta,
    pone el contorno y separa la máscara de color de equipo (lo que sale azul).
@@ -77,8 +77,6 @@ python art/ia/villager.py --poses POSES --raw CARPETA
 La paleta del aldeano es común a todas sus animaciones: pídelas todas juntas para que no cambien los tonos.
 Otra máquina u otra versión de ComfyUI puede cambiar detalles: **el arte válido es el que está guardado en el
 repositorio**.
-`art/build_art.sh` y `art/check_repro.sh` son del flujo anterior, solo con Blender, y ya no generan
-el arte del juego.
 
 ## Añadir un dibujo
 
@@ -99,7 +97,7 @@ el arte del juego.
 ## Efectos (FR-029)
 
 `src/ui/art/world_effects.gd` dibuja por código el polvo, las astillas y las chispas. No hay hojas de
-efectos en el catálogo (`art/models/effects.py` las define, pero nunca se han generado). En web (`OS.has_feature("web")`) se usa la mitad de partículas.
+efectos en el catálogo. En web (`OS.has_feature("web")`) se usa la mitad de partículas.
 
 ## Créditos
 
