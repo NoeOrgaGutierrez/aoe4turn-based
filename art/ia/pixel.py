@@ -30,6 +30,28 @@ def background(rgb):
     return bg
 
 
+def open_gaps(img):
+    """Huecos entre vigas que la IA tiñe de rosa apagado (el fondo visto a través): los pasa a magenta."""
+    a = np.asarray(img.convert("RGB")).astype(int)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    rest = ~background(a)
+    tint = rest & (r - g > 40) & (b - g > -22)
+    inner = rest & (r - g > 60) & (b - g > -16)
+    for _ in range(3):                # el halo fino de los bordes no cuenta como hueco
+        inner = _eroded(inner)
+    gap, queue = inner.copy(), deque(zip(*np.nonzero(inner)))
+    h, w = gap.shape
+    while queue:
+        y, x = queue.popleft()
+        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= yy < h and 0 <= xx < w and tint[yy, xx] and not gap[yy, xx]:
+                gap[yy, xx] = True
+                queue.append((yy, xx))
+    out = a.astype(np.uint8)
+    out[gap] = np.median(out[:6].reshape(-1, 3), 0)
+    return Image.fromarray(out)
+
+
 def _eroded(m):
     p = np.pad(m, 1, constant_values=True)
     return p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:] & m

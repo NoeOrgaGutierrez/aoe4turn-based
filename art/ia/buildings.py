@@ -82,6 +82,8 @@ def raw(name, stage, folder):
 def cell(name, stage, folder):
     img, scene = raw(name, stage, folder)
     size = (scene.w // iso.SCALE, scene.h // iso.SCALE)
+    if stage in PHASES.get(name, {}):
+        img = pixel.open_gaps(img)
     return pixel.sprite(img, size, plot=scene)
 
 
