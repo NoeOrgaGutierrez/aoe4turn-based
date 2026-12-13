@@ -300,6 +300,37 @@ func _knows_building(id: int) -> bool:
 	return v == null or v.knows_building(id)
 
 
+## Edificios a dibujar: el estado real donde hay visión actual y la instantánea recordada donde no
+## (FR-007). Sin visión (tests antiguos) se muestra todo el estado.
+func known_buildings() -> Array[Building]:
+	var out: Array[Building] = []
+	var v: Vision = session.state.vision
+	if v == null:
+		for b: Building in session.state.buildings.values():
+			out.append(b)
+		return out
+	var ids: Array = v.seen_buildings.keys()
+	ids.sort()
+	for id in ids:
+		var live: Building = session.state.buildings.get(id)
+		var snap: Dictionary = v.seen_buildings[id]
+		if live != null and v._any_visible(live.origin, live.size):
+			out.append(live)
+			continue
+		var g := Building.new()
+		g.id = id
+		g.kind = snap["kind"]
+		g.origin = snap["origin"]
+		g.size = snap["size"]
+		g.complete = snap["complete"]
+		g.progress = snap["progress"]
+		g.effort = snap["effort"]
+		if live != null:
+			g.walkable = live.walkable
+		out.append(g)
+	return out
+
+
 ## Copia los recursos del estado a lo que se muestra (también al cargar: sin transición, FR-010).
 func _sync_shown_resources() -> void:
 	_shown_resources.clear()
@@ -307,12 +338,17 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision)
-	for r: ResourceNode in session.state.resources.values():
-		# Lo nunca visto no se dibuja (FR-006).
-		if not _knows_resource(r.id):
-			continue
-		_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
-			"amount": session.data.resource_amount(r.type)}
+	var v: Vision = session.state.vision
+	if v == null:
+		for r: ResourceNode in session.state.resources.values():
+			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
+				"amount": session.data.resource_amount(r.type)}
+	else:
+		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
+		for id in v.seen_resources:
+			var sr: Dictionary = v.seen_resources[id]
+			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
+				"amount": session.data.resource_amount(sr["type"])}
 	if drawer != null:
 		drawer.queue_redraw()
 
@@ -400,19 +436,21 @@ class _EntityDrawer extends Node2D:
 			items.append([rp, 0, rs, rp.y])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
-		for b: Building in s.buildings.values():
-			if not view._knows_building(b.id):
-				continue
+		var known: Array[Building] = view.known_buildings()
+		for b: Building in known:
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				_draw_building(fc, b)
-		for b: Building in s.buildings.values():
-			if b.kind == "farm" or not view._knows_building(b.id):
+		for b: Building in known:
+			if b.kind == "farm":
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			# Origen de profundidad: la casilla más baja de la huella.
 			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
 		for u: Unit in s.units.values():
+			# Sin unidades donde no hay visión actual (FR-007).
+			if s.vision != null and not s.vision.is_visible(u.pos):
+				continue
 			var up: Vector2 = view.unit_world_pos(u)
 			items.append([up, 1, u, up.y])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
@@ -626,9 +664,9 @@ class _EntityDrawer extends Node2D:
 
 	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
 	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
-	func _draw_production(s: GameState) -> void:
+	func _draw_production(_s: GameState) -> void:
 		var icon := "icon/villager"
-		for b: Building in s.buildings.values():
+		for b: Building in view.known_buildings():
 			if not b.complete or b.queue.is_empty() or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
@@ -645,8 +683,8 @@ class _EntityDrawer extends Node2D:
 			draw_rect(bar, Color(1, 1, 1), false, 1.0)
 
 	## Barra de avance de una obra, sobre el sprite (sin tapar unidades; FR-028).
-	func _draw_site_bars(s: GameState) -> void:
-		for b: Building in s.buildings.values():
+	func _draw_site_bars(_s: GameState) -> void:
+		for b: Building in view.known_buildings():
 			if b.complete or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0

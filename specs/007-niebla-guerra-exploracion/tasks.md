@@ -55,9 +55,9 @@
 
 **Prueba independiente**: mover una unidad a una zona nueva y volver: pasa a visible, luego a explorada, nunca a nunca vista (SC-002).
 
-- [ ] T013 [US2] Llamar a `Vision.update` al final de `TurnResolver.resolve` (posiciones ya resueltas, antes de `turn += 1`) en `src/sim/turn_resolver.gd`; implementar en `vision.gd` la memoria (instantánea de recursos y edificios con alguna casilla visible; borrado si desaparece estando visible; conservación si no es visible) (FR-003, FR-004, FR-007)
-- [ ] T014 [US2] Tests en `tests/test_vision.gd`: descubrir y alejarse (SC-002, nunca se pierde lo explorado), recurso agotado fuera de vista conservado en memoria, obra que avanza se actualiza al volver a verla, obra cancelada o unidad perdida (exploración se mantiene), guardar/cargar (SC-005), misma semilla y órdenes → mismo `explored` por turno (SC-006)
-- [ ] T015 [US2] En `src/ui/iso_map_view.gd`: dibujar recursos y edificios desde `seen_resources`/`seen_buildings` donde no hay visión actual, sin dibujar unidades ahí (FR-007); en `src/ui/selection_controller.gd`: no seleccionar lo desconocido
+- [x] T013 [US2] Llamar a `Vision.update` al final de `TurnResolver.resolve` (posiciones ya resueltas, antes de `turn += 1`) en `src/sim/turn_resolver.gd`; implementar en `vision.gd` la memoria (instantánea de recursos y edificios con alguna casilla visible; borrado si desaparece estando visible; conservación si no es visible) (FR-003, FR-004, FR-007)
+- [x] T014 [US2] Tests en `tests/test_vision.gd`: descubrir y alejarse (SC-002, nunca se pierde lo explorado), recurso agotado fuera de vista conservado en memoria, obra que avanza se actualiza al volver a verla, obra cancelada o unidad perdida (exploración se mantiene), guardar/cargar (SC-005), misma semilla y órdenes → mismo `explored` por turno (SC-006)
+- [x] T015 [US2] En `src/ui/iso_map_view.gd`: dibujar recursos y edificios desde `seen_resources`/`seen_buildings` donde no hay visión actual, sin dibujar unidades ahí (FR-007); en `src/ui/selection_controller.gd`: no seleccionar lo desconocido
 
 **Checkpoint**: explorar y recordar funciona de extremo a extremo con niebla de tonos planos.
 
