@@ -1,2 +1,3 @@
 buildings --obra --terminado mining_camp
 icons mining_camp
+# ronda 2: en la celda terminada del campamento minero el solar queda más pequeño y más alto que en las demás fases (base hasta y=141 en vez de 157)

@@ -77,10 +77,11 @@ PHASES = {
         3: "Medieval mining camp: small fieldstone hut with a brown wood shingle roof and timber gable, on one side "
            "a heap of shiny gold ore nuggets and a wooden mine cart full of gold ore, on the other side an equally "
            "big heap of grey stone boulders and a wooden mine cart full of grey stone, both heaps and both carts "
-           "of the same size and weight, a pickaxe leaning, one bright blue cloth banner on a pole.",
+           "of the same size and weight, a pickaxe leaning, one bright blue cloth banner on a pole. The dirt plot is a full "
+           "wide diamond that fills the whole picture width, with its bottom corner near the bottom edge.",
     },
 }
-SEEDS = {"town_center": 2, "house": 1}
+SEEDS = {"town_center": 2, "house": 1, "mining_camp": 2}
 SMOKE = {"house": (0.73, 0.73, 1.95)}       # boca de la chimenea, en casillas
 
 
