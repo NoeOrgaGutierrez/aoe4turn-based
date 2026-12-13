@@ -125,8 +125,23 @@ def house(stage=3):
 
 def lumber_camp(stage=3):
     s = _small()
-    if stage < 3:
+    if stage == 0:
         return _site(s, 2, stage, 0.7)
+    if stage < 3:
+        # Cobertizo en obra: postes gruesos de la huella final, sin zócalo ni muros de piedra
+        for x in (0.25, 1.0, 1.75):
+            for y in (0.25, 1.05):
+                s.box(x - 0.07, y - 0.07, 0.04, x + 0.07, y + 0.07, 0.82 if stage == 2 else 0.55, TIMBER)
+        for r, n in enumerate((3, 2)):      # los troncos apilados están desde la media obra hasta el final
+            for i in range(n):
+                s.log(0.3, 1.4 + (i + r / 2) * 0.16, 1.1, 1.4 + (i + r / 2) * 0.16, 0.12 + r * 0.14, 0.08, LOG)
+        if stage == 1:
+            return s
+        for y in (0.25, 1.05):
+            s.box(0.22, y - 0.05, 0.78, 1.78, y + 0.05, 0.88, TIMBER)
+        s.box(0.25, 0.2, 0.04, 1.75, 0.3, 0.3, LOG)
+        _rafters(s, 0.25, 0.2, 1.75, 1.1, 0.88, 0.4, n=4)
+        return s
     s.box(0.25, 0.2, 0.04, 1.75, 0.3, 0.8, SHINGLE)
     _posts(s, 0.25, 0.25, 1.75, 1.05, 0.82)
     s.gable(0.22, 0.2, 1.78, 1.1, 0.82, 0.45, SHINGLE, TIMBER, 0.1)

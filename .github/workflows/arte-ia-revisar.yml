@@ -87,15 +87,29 @@ jobs:
                deja en `pedido.txt` solo lo necesario para rehacer esas hojas junto con las que estaban bien (los dibujos
                que no cambian se reutilizan), añade una línea `# ronda N: motivo`, y haz commit y push. Se dibujará otra vez.
                Como mucho 3 rondas: si a la tercera sigue mal, explícalo en el issue y para.
-            4. Comenta en el issue con `gh issue comment ${{ steps.pr.outputs.issue }}` (o en el PR si no hay issue), en
-               español y breve: qué se ve en cada imagen, qué has corregido y qué falta. Si subiste una imagen de muestra,
-               insértala con su dirección de raw.githubusercontent.com. Empieza el comentario con una de estas líneas:
-               - Si has subido las hojas: "✅ **El arte está listo.** Ya puedes probarlo y escribir `/aprobar`."
-               - Si has pedido otra ronda: "⏳ **Todavía no apruebes:** se está dibujando otra ronda."
-               - Si paras sin arreglarlo: "⚠️ **No apruebes:** el arte necesita que lo mires."
+            4. Avisa a Noe con `gh issue comment ${{ steps.pr.outputs.issue }}` (o en el PR si no hay issue), en español y
+               sin hablar de guías, rondas, pedidos ni workflows. Es el único aviso que recibe de esta historia:
+               - Si has subido las hojas: empieza con "✅ **<qué es> ya está listo.** Pruébalo en
+                 <https://noeorgagutierrez.github.io/aoe4turn-based/pr-${{ steps.pr.outputs.pr }}/> y escribe `/aprobar`.", inserta
+                 la imagen de muestra con su dirección de raw.githubusercontent.com y explica en pocas líneas qué cambia en
+                 el juego y qué decisiones debe revisar.
+               - Si has pedido otra ronda: **no comentes**.
+               - Si paras sin arreglarlo: empieza con "⚠️ **<qué es> necesita que lo mires.**" y explica qué falla.
             No abras otro PR, no fusiones nada y no avances de fase. Ejecuta los comandos en primer plano y de uno en uno.
           claude_args: |
             --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git rm:*),Bash(git restore:*),Bash(git commit:*),Bash(git push:*),Bash(godot:*),Bash(python3:*),Bash(mkdir:*),Bash(cp:*),Bash(ls:*),Bash(cat:*)"
+
+      # El PR estaba en borrador (sdd-guard) mientras se dibujaba.
+      - name: Dejar el PR listo para aprobar
+        if: steps.pr.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh pr diff "${{ steps.pr.outputs.pr }}" --repo "$GITHUB_REPOSITORY" --name-only | grep -qx 'art/ia/pedido.txt'; then
+            echo "Sigue habiendo pedido: el PR continúa en borrador."
+          else
+            gh pr ready "${{ steps.pr.outputs.pr }}" --repo "$GITHUB_REPOSITORY"
+          fi
 
       - name: Avisar si falla
         if: failure() && steps.pr.outputs.pr != ''
