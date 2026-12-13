@@ -10,8 +10,8 @@
 - **Hallazgo**: `build()` genera las 4 celdas desde imágenes crudas guardadas fuera del repo (`--raw`); en Actions se
   borran. Regenerar la celda 3 daría otra imagen.
 - **Decisión**: modo `--obra` que lee la hoja actual de `assets/art/building/<n>.png` y su máscara, sustituye solo las
-  celdas 1 y 2 y reescribe la hoja. La celda 0, la 3 y `<n>_anim` no se tocan. Excepción: `mining_camp` rehace la
-  celda 3 y `_anim` (se monta desde la celda 3) y relanza `icons.py mining_camp` (sin IA extra: usa la hoja montada).
+  celdas 1 y 2 y reescribe la hoja. La celda 0, la 3 y `<n>_anim` no se tocan. Excepción: `mining_camp`, con `--obra --terminado`
+  (una sola orden), rehace las celdas 1, 2 y 3 (conserva la 0 y el solar) y `_anim` (se monta desde la celda 3) y relanza `icons.py mining_camp` (sin IA extra: usa la hoja montada).
 - **Alternativas**: guardar los crudos en el repo (pesa y no cubre los ya hechos).
 
 ## R3. Probar «mismos píxeles»

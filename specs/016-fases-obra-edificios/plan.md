@@ -64,7 +64,7 @@ specs/016-fases-obra-edificios/
 
 ```text
 art/ia/guides.py         # guías nuevas de fases 1 y 2 (y mining_camp fase 3 con piedra)
-art/ia/buildings.py      # descripciones por edificio y fase; modo «solo obra» (--obra)
+art/ia/buildings.py      # descripciones por edificio y fase; modo «solo obra» (--obra) y --terminado (mining_camp: celdas 1, 2 y 3)
 art/ia/pedido.txt        # órdenes por historia (lo borra el flujo al terminar)
 assets/art/building/     # <edificio>.png y _mask.png (celdas 1 y 2; mining_camp también 3 y _anim)
 assets/art/ui/           # solo mining_camp: icono y retrato

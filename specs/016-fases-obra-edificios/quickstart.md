@@ -7,4 +7,4 @@ Prerrequisitos: `godot`, Python 3 con numpy y Pillow.
 2. Tras el dibujo (flujo *Arte IA*): abrir cada PNG nuevo de `assets/art/building/`; sin recortes, vacíos ni piezas flotantes.
 3. `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todos pasan, incluido «mismos píxeles».
 4. En el juego: construir el edificio y ver solar → media obra → obra avanzada → terminado sin salto de forma.
-5. Noe aprueba con `/aprobar` en el PR (SC-004). SC-001 y SC-002: prueba informal con las imágenes mezcladas.
+5. Noe aprueba con `/aprobar` en el issue (SC-004). SC-001 y SC-002: prueba informal con las imágenes mezcladas.
