@@ -60,6 +60,10 @@
   3. Haz push con el código que no dependa del arte y abre el PR. Di al principio que el arte está en camino y deja sus
      tareas sin marcar. El workflow *Arte IA* dibuja, y otro Claude revisa, sube las hojas y borra el pedido.
   `sdd-guard` falla a propósito mientras exista `pedido.txt`: no lo borres para que pase.
+- **Historias pequeñas** (al escribir la spec y `tasks.md`): cada historia es un PR que Noe puede ver y aprobar solo.
+  - Un edificio o recurso con todas sus fases, o un grupo de iconos, por historia. Empieza por la más sencilla.
+  - Una unidad nueva se parte: primero quieta y andando, que fija diseño, tamaño y paleta; después, cada grupo de acciones
+    con esa misma paleta. No pidas en un mismo `pedido.txt` más de unas 100 imágenes.
 - Las poses de los aldeanos salen de los modelos CC0 de `art/source/quaternius/`: lee su `README.md` antes de planificar o implementar.
 - Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
 - El arte sale siempre de esas herramientas. Si fallan, deja la tarea pendiente
