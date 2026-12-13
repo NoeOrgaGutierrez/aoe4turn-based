@@ -408,6 +408,7 @@ func test_camp_progreso_y_evento_built() -> void:
 			var built: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "built")
 			assert_eq(built.size(), 1, kind)
 			assert_eq(int(built[0]["building_id"]), b.id)
+			assert_eq(built[0]["kind"], kind)
 			assert_eq(s.population()["max"], 5, "un campamento no suma población")
 
 
