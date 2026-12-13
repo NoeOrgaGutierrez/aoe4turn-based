@@ -226,6 +226,29 @@ func test_overlapping_sources_are_idempotent() -> void:
 	assert_eq(s.vision.visible, once)
 
 
+func test_fog_layer_paints_only_fogged_cells() -> void:
+	var d := _data()
+	var s := _empty_state()
+	_add_unit(s, d, "villager", Vector2i(10, 10))
+	s.vision.update(s, d)
+	var fog := FogLayer.new()
+	fog.update_from(s.vision)
+	assert_eq(fog.get_cell_source_id(Vector2i(10, 10)), -1, "visible: sin niebla")
+	assert_true(fog.get_cell_source_id(Vector2i(0, 0)) != -1, "nunca vista: negro")
+	assert_eq(fog.get_cell_atlas_coords(Vector2i(0, 0)), Vector2i(0, 0))
+	# La frontera usa máscara: la casilla negra junto a la explorada lleva bits.
+	var edge := Vector2i(15, 10)
+	assert_true(s.vision.cell_state(edge) == Vision.UNSEEN and s.vision.is_visible(Vector2i(14, 10)))
+	assert_true(FogLayer.neighbor_mask(s.vision, edge) & ArtVariation.SHORE_NW != 0)
+	# Al alejarse, lo explorado queda oscurecido (no negro).
+	s.units.values()[0].pos = Vector2i(2, 2)
+	s.vision.update(s, d)
+	fog.update_from(s.vision)
+	var col: int = fog.get_cell_atlas_coords(Vector2i(14, 10)).x
+	assert_true(col >= FogLayer.DIM_BASE, "explorada: oscurecida")
+	fog.free()
+
+
 func test_reveal_all_helper() -> void:
 	var s := _empty_state(8, 8)
 	reveal_all(s)

@@ -31,6 +31,8 @@ signal animation_finished
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 
 var layer: TileMapLayer
+## Niebla de guerra encima de las entidades (spec 007).
+var fog: FogLayer
 var art: ArtCatalog
 var visual: VisualState
 var drawer: _EntityDrawer
@@ -77,6 +79,9 @@ func _ready() -> void:
 	drawer.view = self
 	drawer.y_sort_enabled = true
 	add_child(drawer)
+	fog = FogLayer.new()
+	fog.z_index = 1
+	add_child(fog)
 	set_process(true)
 
 
@@ -285,12 +290,27 @@ func refresh() -> void:
 	drawer.queue_redraw()
 
 
+func _knows_resource(id: int) -> bool:
+	var v: Vision = session.state.vision
+	return v == null or v.knows_resource(id)
+
+
+func _knows_building(id: int) -> bool:
+	var v: Vision = session.state.vision
+	return v == null or v.knows_building(id)
+
+
 ## Copia los recursos del estado a lo que se muestra (también al cargar: sin transición, FR-010).
 func _sync_shown_resources() -> void:
 	_shown_resources.clear()
 	if session == null or session.state == null:
 		return
+	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
+	fog.update_from(session.state.vision)
 	for r: ResourceNode in session.state.resources.values():
+		# Lo nunca visto no se dibuja (FR-006).
+		if not _knows_resource(r.id):
+			continue
 		_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
 			"amount": session.data.resource_amount(r.type)}
 	if drawer != null:
@@ -381,11 +401,13 @@ class _EntityDrawer extends Node2D:
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		for b: Building in s.buildings.values():
+			if not view._knows_building(b.id):
+				continue
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				_draw_building(fc, b)
 		for b: Building in s.buildings.values():
-			if b.kind == "farm":
+			if b.kind == "farm" or not view._knows_building(b.id):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			# Origen de profundidad: la casilla más baja de la huella.

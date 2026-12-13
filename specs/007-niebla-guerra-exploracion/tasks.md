@@ -39,11 +39,11 @@
 
 **Prueba independiente**: crear partida con semilla 42 y comprobar que solo las casillas dentro del radio de unidades y edificios iniciales son visibles (SC-001).
 
-- [ ] T008 [US1] En `src/sim/map_generator.gd`: crear `state.vision`, generar `initial_scouts` exploradores en el anillo del centro urbano tras los aldeanos y llamar a `Vision.update` al final; el anillo debe tener casillas libres para `initial_villagers + initial_scouts` (ajustar la comprobación de tamaño del anillo, hoy solo cuenta aldeanos) (FR-005, FR-009)
-- [ ] T009 [US1] Tests en `tests/test_vision.gd`: solo visibles las casillas dentro del radio inicial (SC-001), solapes, borde del mapa recortado, misma semilla → mismo resultado, `visible ⊆ explored`
-- [ ] T010 [US1] Ajustar tests existentes por el explorador inicial y la clave `vision` (`tests/test_map_generator.gd`, `tests/test_determinism.gd`, `tests/test_serialization.gd`, población inicial) y usar `reveal_all` donde recolección/construcción queden fuera de la visión inicial (research §9; FR-015)
-- [ ] T011 [US1] Crear `src/ui/art/fog_layer.gd` (`TileMapLayer`) con tiles planos generados en código para negro y oscurecido, máscara de 4 vecinos cardinales como `ArtVariation.shore_mask`, reescrita solo al cambiar el estado (research §8); añadirla a `src/ui/iso_map_view.gd`
-- [ ] T012 [US1] En `src/ui/iso_map_view.gd` y `src/ui/hud.gd`: no dibujar ni listar recursos y edificios de casillas nunca vistas (FR-006); leer la visión del estado al terminar la animación del turno (contrato «Señales y turno»)
+- [x] T008 [US1] En `src/sim/map_generator.gd`: crear `state.vision`, generar `initial_scouts` exploradores en el anillo del centro urbano tras los aldeanos y llamar a `Vision.update` al final; el anillo debe tener casillas libres para `initial_villagers + initial_scouts` (ajustar la comprobación de tamaño del anillo, hoy solo cuenta aldeanos) (FR-005, FR-009)
+- [x] T009 [US1] Tests en `tests/test_vision.gd`: solo visibles las casillas dentro del radio inicial (SC-001), solapes, borde del mapa recortado, misma semilla → mismo resultado, `visible ⊆ explored`
+- [x] T010 [US1] Ajustar tests existentes por el explorador inicial y la clave `vision` (`tests/test_map_generator.gd`, `tests/test_determinism.gd`, `tests/test_serialization.gd`, población inicial) y usar `reveal_all` donde recolección/construcción queden fuera de la visión inicial (research §9; FR-015)
+- [x] T011 [US1] Crear `src/ui/art/fog_layer.gd` (`TileMapLayer`) con tiles planos generados en código para negro y oscurecido, máscara de 4 vecinos cardinales como `ArtVariation.shore_mask`, reescrita solo al cambiar el estado (research §8); añadirla a `src/ui/iso_map_view.gd`
+- [x] T012 [US1] En `src/ui/iso_map_view.gd` y `src/ui/hud.gd`: no dibujar ni listar recursos y edificios de casillas nunca vistas (FR-006); leer la visión del estado al terminar la animación del turno (contrato «Señales y turno»)
 
 **Checkpoint**: la partida nueva se ve en negro salvo el entorno inicial; tests verdes.
 

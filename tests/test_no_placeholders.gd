@@ -18,6 +18,6 @@ func test_catalog_covers_initial_map_entities() -> void:
 	assert_true(cat.has_entry("unit/villager_idle"), "sprite de aldeano")
 	for b: Building in s.state.buildings.values():
 		assert_true(cat.has_entry("building/" + b.kind), "sprite de " + b.kind)
-	for rs: Dictionary in s.state.resources.values():
-		var key: String = ArtVariation.resource_art_key(rs["type"], s.state.seed, rs["pos"])
+	for rs: ResourceNode in s.state.resources.values():
+		var key: String = ArtVariation.resource_art_key(rs.type, s.state.seed, rs.pos)
 		assert_true(cat.has_entry(key), "sprite de recurso " + key)
