@@ -51,7 +51,7 @@ jobs:
           mkdir -p .arte && cp -r "$RUNNER_TEMP/montaje/grandes" .arte/
           echo ".arte/" >> .git/info/exclude
           pip3 install -q --break-system-packages -r art/ia/requirements.txt
-          python3 art/ia/revision.py .arte/hojas
+          mkdir -p .arte/hojas; python3 art/ia/revision.py .arte/hojas .arte/grandes > .arte/hojas/avisos.txt; cat .arte/hojas/avisos.txt
 
       - name: Instalar Godot
         if: steps.pr.outputs.pr != ''
@@ -75,16 +75,27 @@ jobs:
             issue #${{ steps.pr.outputs.issue }}. Lee CLAUDE.md y docs/ART.md.
 
             La IA ha dibujado lo que pedía `art/ia/pedido.txt`. Las hojas ya están en `assets/art/`, sin commit.
-            1. Abre con Read las imágenes de `.arte/hojas/` (hojas ampliadas, sobre hierba) y las de
-               `.arte/grandes/` (salida de la IA). Comprueba una a una: nada recortado, vacío ni flotando, sin manchas rosas o moradas del fondo (míralo entre vigas), sin
+            1. Lee `.arte/hojas/avisos.txt` y abre con Read las imágenes de `.arte/hojas/` (hojas ampliadas, sobre hierba) y
+               las de `.arte/grandes/` (salida de la IA). Comprueba una a una: nada recortado, vacío ni flotando, sin manchas rosas o moradas del fondo (míralo entre vigas), sin
                piezas de más, una sola figura, la mirada y la pose correctas, misma escala y estilo que el arte existente.
+               Además, en cada imagen:
+               - **Recorte**: en `comparar_*.png` están el dibujo, cómo queda en el juego y, en rojo, lo que se ha perdido. El
+                 rojo solo puede ser un borde fino de tierra: ni suelo, ni montones, ni piezas partidas.
+               - **Sitio**: cada objeto se apoya en algo creíble (nada de rocas sobre un tejado ni herramientas en el aire).
+               - **Fase**: no hay nada que toque más tarde (en media obra, ni tejado, ni puertas, ni casetas) y se ve todo lo
+                 que pide la spec para esa fase.
+               - **Conjunto**: en la hoja, todas las fases tienen el suelo del mismo tamaño, sitio y color.
+               Apunta **todos** los fallos de todas las imágenes antes de corregir, para arreglarlos en una sola ronda.
             2. **Si está bien:** ejecuta `godot --headless --import` y `godot --headless --script tests/run_tests.gd`,
                borra `art/ia/pedido.txt` con `git rm`, marca en `tasks.md` **todas** las tareas de las historias que dibuja este PR
                (también las de tests: una sin marcar hace que el piloto repita la fase), copia la mejor
                hoja ampliada de cada modelo a `specs/NNN-*/showcase/` (esa carpeta lleva un `.gdignore`), añade todo `assets/art/`
                (también los `.import` nuevos) y haz commit y
                `git push origin ${{ env.RAMA }}`.
-            3. **Si algo está mal:** no subas `assets/art/`. Corrige la guía, la descripción o la semilla en `art/ia/`,
+            3. **Si algo está mal:** no subas `assets/art/`. Busca primero la causa. Si el dibujo grande está bien y el fallo sale
+               en el recorte, no lo redibujes: corrige `art/ia/pixel.py` y comprueba con las imágenes de `.arte/grandes/` que
+               las demás no empeoran. Si el fallo está en el dibujo, corrige la guía, la descripción o la semilla en `art/ia/`
+               solo de esa imagen. Si es un fallo nuevo, apúntalo en «Fallos vistos» de docs/ART.md. Después
                deja en `pedido.txt` solo lo necesario para rehacer esas hojas junto con las que estaban bien (los dibujos
                que no cambian se reutilizan), añade una línea `# ronda N: motivo`, y haz commit y push. Se dibujará otra vez.
                Como mucho 3 rondas: si a la tercera sigue mal, explícalo en el issue y para.

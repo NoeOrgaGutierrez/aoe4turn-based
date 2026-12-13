@@ -52,6 +52,17 @@ icons house
 
 Si el dibujo se para, **Re-run all jobs** en la ejecución sigue donde se quedó.
 
+## Fallos vistos
+
+La revisión los busca en cada dibujo. Añade aquí los nuevos, con su causa y su arreglo.
+
+| Se ve | Causa | Arreglo |
+|---|---|---|
+| Falta suelo o un montón sale partido | La tierra rojiza se confunde con el fondo rosa | Recorte: `mend_ground` y `_rim` en `pixel.py`; no redibujar |
+| Manchas rosas entre vigas | El fondo se ve a través, teñido | Recorte: `open_gaps` en `pixel.py` |
+| Una caseta o un tejado en media obra | La descripción nombra la cabaña que habrá después | Describir solo lo que se ve y negar lo demás |
+| Rocas sobre el tejado | La IA junta el montón con lo que tiene detrás | Decir dónde está el montón y que el tejado está limpio |
+
 ## Preparar el PC (opcional)
 
 - Tarjeta NVIDIA con 8 GB de memoria (probado en una RTX 3070) y unos 15 GB de disco.
