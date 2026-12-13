@@ -79,7 +79,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 				u.order.status = Order.STATUS_COMPLETED
 				u.path.clear()
 				u.state = Unit.State.IDLE
-		out.append({"type": "built", "building_id": b.id, "pos": b.origin})
+		out.append({"type": "built", "building_id": b.id, "kind": b.kind, "pos": b.origin})
 	return out
 
 
