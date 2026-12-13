@@ -46,6 +46,11 @@ jobs:
             fail "Un PR '$TYPE:' no puede cambiar código del juego. Archivos: $(echo $CODE | tr '\n' ' ')"
           fi
 
+          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado
+          if echo "$FILES" | grep -qx 'art/ia/pedido.txt'; then
+            fail "Arte en curso: la IA está dibujando (workflow 'Arte IA') o falta la revisión. Este check pasa solo cuando termina."
+          fi
+
           # docs/ci/chore no necesitan issue
           case "$TYPE" in docs|ci|chore) ok "PR de mantenimiento: no requiere fase SDD."; exit 0 ;; esac
 

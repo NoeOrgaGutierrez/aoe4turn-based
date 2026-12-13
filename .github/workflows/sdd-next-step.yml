@@ -182,7 +182,10 @@ jobs:
 
       - name: Instalar Blender
         if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
-        run: bash scripts/install-blender-ci.sh
+        run: |
+          bash scripts/install-blender-ci.sh
+          # Para ver las guías con `art/ia/trabajos.py planificar`; el dibujo lo hace arte-ia.yml.
+          pip3 install -q --break-system-packages -r art/ia/requirements.txt
 
       - name: Claude ejecuta el siguiente paso
         id: claude1

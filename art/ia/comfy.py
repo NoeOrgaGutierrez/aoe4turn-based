@@ -4,6 +4,7 @@ Necesita ComfyUI arrancado en 127.0.0.1:8188 (ver docs/ART.md). Solo habla con e
 """
 import io
 import json
+import os
 import time
 import urllib.request
 import uuid
@@ -14,6 +15,10 @@ URL = "http://127.0.0.1:8188"
 UNET = "flux-2-klein-4b.safetensors"
 CLIP = "qwen_3_4b_fp4_flux2.safetensors"
 VAE = "flux2-vae.safetensors"
+# fp8 para caber en 8 GB de tarjeta; en los runners, sin tarjeta, va más rápido sin convertir.
+DTYPE = os.environ.get("ARTE_DTYPE", "fp8_e4m3fn")
+# Los runners se quedan sin memoria con más de 1,3 Mpx: se dibuja más pequeño y se amplía al final.
+MAX_PX = int(os.environ.get("ARTE_MAX_PX", 1 << 30))
 
 
 def _post(path, data, headers):
@@ -36,7 +41,7 @@ def upload(img):
 
 def workflow(prompt, refs, size, seed, steps, loras):
     g = {
-        "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": "fp8_e4m3fn"}},
+        "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": DTYPE}},
         "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "flux2"}},
         "vae": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
         "pos": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["clip", 0]}},
@@ -71,6 +76,11 @@ def workflow(prompt, refs, size, seed, steps, loras):
 
 def generate(prompt, refs, size, seed=1, steps=4, loras=()):
     """`refs`: lista de imágenes PIL (la primera es la guía). Devuelve una imagen PIL."""
+    full = size
+    if size[0] * size[1] > MAX_PX:
+        k = (MAX_PX / (size[0] * size[1])) ** 0.5
+        size = tuple(int(v * k) // 16 * 16 for v in size)
+        refs = [r.convert("RGB").resize(size, Image.LANCZOS) for r in refs]
     names = [upload(r) for r in refs]
     body = json.dumps({"prompt": workflow(prompt, names, size, seed, steps, loras)}).encode()
     pid = _post("/prompt", body, {"Content-Type": "application/json"})["prompt_id"]
@@ -83,5 +93,6 @@ def generate(prompt, refs, size, seed=1, steps=4, loras=()):
             o = h["outputs"]["save"]["images"][0]
             q = "filename=%s&subfolder=%s&type=%s" % (o["filename"], o["subfolder"], o["type"])
             with urllib.request.urlopen("%s/view?%s" % (URL, q)) as r:
-                return Image.open(io.BytesIO(r.read())).convert("RGB")
+                img = Image.open(io.BytesIO(r.read())).convert("RGB")
+            return img if img.size == tuple(full) else img.resize(full, Image.LANCZOS)
         time.sleep(0.5)

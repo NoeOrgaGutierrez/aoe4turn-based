@@ -3,8 +3,8 @@
 Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
 principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
 
-El arte del mapa y de la interfaz se genera en un PC con tarjeta gráfica, con una **IA local**: ni
-la imagen ni el texto salen del ordenador y no tiene coste por uso (feature 014, #85).
+El arte del mapa y de la interfaz lo dibuja una **IA abierta** que se ejecuta en los runners gratuitos de GitHub
+o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
 
 ## Cómo funciona
 
@@ -24,7 +24,33 @@ la imagen ni el texto salen del ordenador y no tiene coste por uso (feature 014,
 | Aldeano | `art/ia/poses.py` (Blender) y `art/ia/villager.py` |
 | Efectos y marcadores del mapa | dibujados por el juego (`src/ui/art/`) |
 
-## Preparar el PC
+## Desde un issue, sin PC
+
+1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...`
+   en un issue que ya tenga PR abierto.
+2. Claude prepara la guía y la descripción, apunta las órdenes en `art/ia/pedido.txt` y abre el PR.
+3. El workflow *Arte IA* (`arte-ia.yml`) reparte las imágenes entre hasta 16 runners (`art/ia/trabajos.py`), las dibuja
+   sin tarjeta gráfica y monta las hojas.
+4. *Arte IA · revisar* lanza a Claude, que mira cada imagen. Si están bien, las sube al PR, borra el pedido y avisa en
+   el issue; si no, corrige y pide otra ronda.
+5. Pruébalo en el navegador y escribe `/aprobar`. Mientras el arte está en curso no deja fusionar.
+
+Medido en un runner: de 27 a 45 minutos por imagen de edificio y 7 por una de 512×640. Con el reparto, un
+edificio con sus 4 fases tarda de 35 a 50 minutos y las 416 imágenes del aldeano, unas 3 horas (estimación).
+Las de más de 1,3 Mpx, como el centro urbano, se dibujan más pequeñas y se amplían: a tamaño completo no caben en la memoria.
+
+`pedido.txt` lleva una orden por línea: el nombre de un script de `art/ia/` y sus argumentos.
+
+```
+buildings house mill
+poses POSES walk
+villager --poses POSES walk
+icons house
+```
+
+Si el dibujo se para, **Re-run all jobs** en la ejecución sigue donde se quedó.
+
+## Preparar el PC (opcional)
 
 - Tarjeta NVIDIA con 8 GB de memoria (probado en una RTX 3070) y unos 15 GB de disco.
 - [ComfyUI](https://github.com/comfyanonymous/ComfyUI) escuchando en `127.0.0.1:8188`.
@@ -41,13 +67,14 @@ una, no se repite. Para rehacer una sola, bórrala y vuelve a lanzar el script.
 ```bash
 python art/ia/buildings.py --raw CARPETA [house mill ...]
 python art/ia/nature.py --raw CARPETA [trees berry_bush gold_mine stone_mine farm terrain]
-python art/ia/icons.py --raw CARPETA          # después de los edificios: usa sus imágenes
+python art/ia/icons.py --raw CARPETA [house ...]   # después de los edificios: usa sus imágenes
 blender --background --python art/ia/poses.py -- POSES
 python art/ia/villager.py --poses POSES --raw CARPETA
 ```
 
-No se puede regenerar en GitHub Actions (no hay tarjeta gráfica). Otra tarjeta u otra versión de
-ComfyUI puede cambiar detalles: **el arte válido es el que está guardado en el repositorio**.
+La paleta del aldeano es común a todas sus animaciones: pídelas todas juntas para que no cambien los tonos.
+Otra máquina u otra versión de ComfyUI puede cambiar detalles: **el arte válido es el que está guardado en el
+repositorio**.
 `art/build_art.sh` y `art/check_repro.sh` son del flujo anterior, solo con Blender, y ya no generan
 el arte del juego.
 

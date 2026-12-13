@@ -1,0 +1,103 @@
+name: Arte IA · revisar
+
+# Claude mira los dibujos que ha montado `arte-ia.yml`. Si están bien, los sube al PR y borra el pedido;
+# si no, corrige la guía o la descripción y pide otra ronda. Nunca fusiona.
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: "Rama con el pedido"
+        required: true
+      ejecucion:
+        description: "Número de la ejecución de Arte IA que tiene el montaje"
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: arte-ia-revisar-${{ github.event.inputs.rama }}
+  cancel-in-progress: true
+
+env:
+  RAMA: ${{ github.event.inputs.rama }}
+  EJECUCION: ${{ github.event.inputs.ejecucion }}
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RAMA }}
+          fetch-depth: 0
+
+      - name: Buscar el PR y aplicar el montaje
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          J=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$RAMA" --state open --json number,body -q '.[0] // empty')
+          [ -n "$J" ] || { echo "::warning::La rama $RAMA no tiene PR abierto: el montaje queda en la ejecución $EJECUCION."; exit 0; }
+          echo "pr=$(echo "$J" | jq -r .number)" >> "$GITHUB_OUTPUT"
+          echo "issue=$(echo "$J" | jq -r .body | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)" >> "$GITHUB_OUTPUT"
+          gh run download "$EJECUCION" --repo "$GITHUB_REPOSITORY" --name montaje --dir "$RUNNER_TEMP/montaje"
+          [ ! -s "$RUNNER_TEMP/montaje/arte.patch" ] || git apply "$RUNNER_TEMP/montaje/arte.patch"
+          mkdir -p .arte && cp -r "$RUNNER_TEMP/montaje/grandes" .arte/
+          echo ".arte/" >> .git/info/exclude
+          pip3 install -q --break-system-packages -r art/ia/requirements.txt
+          python3 art/ia/revision.py .arte/hojas
+
+      - name: Instalar Godot
+        if: steps.pr.outputs.pr != ''
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          rm godot.zip
+
+      - name: Claude revisa el arte
+        if: steps.pr.outputs.pr != ''
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Lo lanza arte-ia.yml con el bot de Actions.
+          allowed_bots: "github-actions"
+          settings: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
+          prompt: |
+            Repositorio ${{ github.repository }}, PR #${{ steps.pr.outputs.pr }}, rama `${{ env.RAMA }}` (ya estás en ella),
+            issue #${{ steps.pr.outputs.issue }}. Lee CLAUDE.md y docs/ART.md.
+
+            La IA ha dibujado lo que pedía `art/ia/pedido.txt`. Las hojas ya están en `assets/art/`, sin commit.
+            1. Abre con Read las imágenes de `.arte/hojas/` (hojas ampliadas, sobre hierba) y las de
+               `.arte/grandes/` (salida de la IA). Comprueba una a una: nada recortado, vacío ni flotando, sin
+               piezas de más, una sola figura, la mirada y la pose correctas, misma escala y estilo que el arte existente.
+            2. **Si está bien:** ejecuta `godot --headless --import` y `godot --headless --script tests/run_tests.gd`,
+               borra `art/ia/pedido.txt` con `git rm`, marca en `tasks.md` las tareas de arte terminadas, copia la mejor
+               hoja ampliada a `specs/NNN-*/showcase/` (esa carpeta lleva un `.gdignore`), añade todo `assets/art/`
+               (también los `.import` nuevos) y haz commit y
+               `git push origin ${{ env.RAMA }}`.
+            3. **Si algo está mal:** no subas `assets/art/`. Corrige la guía, la descripción o la semilla en `art/ia/`,
+               deja en `pedido.txt` solo lo necesario para rehacer esas hojas junto con las que estaban bien (los dibujos
+               que no cambian se reutilizan), añade una línea `# ronda N: motivo`, y haz commit y push. Se dibujará otra vez.
+               Como mucho 3 rondas: si a la tercera sigue mal, explícalo en el issue y para.
+            4. Comenta en el issue con `gh issue comment ${{ steps.pr.outputs.issue }}` (o en el PR si no hay issue), en
+               español y breve: qué se ve en cada imagen, qué has corregido y qué falta. Si subiste una imagen de muestra,
+               insértala con su dirección de raw.githubusercontent.com.
+            No abras otro PR, no fusiones nada y no avances de fase. Ejecuta los comandos en primer plano y de uno en uno.
+          claude_args: |
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git rm:*),Bash(git restore:*),Bash(git commit:*),Bash(git push:*),Bash(godot:*),Bash(python3:*),Bash(mkdir:*),Bash(cp:*),Bash(ls:*),Bash(cat:*)"
+
+      - name: Avisar si falla
+        if: failure() && steps.pr.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pr.outputs.issue || steps.pr.outputs.pr }}
+        run: |
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "⚠️ El arte está dibujado, pero la revisión ha fallado. [Ver la ejecución]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Para reintentarla: **Re-run jobs** en esa página."

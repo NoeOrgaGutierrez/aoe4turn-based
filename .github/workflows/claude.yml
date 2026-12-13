@@ -72,7 +72,9 @@ jobs:
 
       - name: Instalar Blender
         if: github.event_name == 'issue_comment' && steps.open.outputs.pr != '' && contains(github.event.issue.labels.*.name, 'area:arte')
-        run: bash scripts/install-blender-ci.sh
+        run: |
+          bash scripts/install-blender-ci.sh
+          pip3 install -q --break-system-packages -r art/ia/requirements.txt
 
       # Caso normal: PR, revisión, o issue sin PR abierto.
       - name: Claude
@@ -123,4 +125,4 @@ jobs:
                qué has cambiado y en qué PR. Si solo es una pregunta, contesta sin cambiar nada.
             No fusiones nada y no avances de fase.
           claude_args: |
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git pull:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(ls:*),Bash(cat:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git pull:*),Bash(godot:*),Bash(blender:*),Bash(art/build_art.sh:*),Bash(art/check_repro.sh:*),Bash(python3 art/ia/trabajos.py:*),Bash(ls:*),Bash(cat:*)"

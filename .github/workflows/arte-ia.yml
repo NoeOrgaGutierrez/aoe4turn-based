@@ -1,0 +1,188 @@
+name: Arte IA
+
+# Dibuja con la IA lo que pide `art/ia/pedido.txt` (ver docs/ART.md), solo con runners gratuitos y sin
+# tarjeta gráfica: reparte las imágenes entre varios, monta las hojas y lanza la revisión de Claude.
+# Si falla o no da tiempo, "Re-run failed jobs" o relanzarlo sigue donde se quedó.
+on:
+  push:
+    branches: ["feature/**", "bugfix/**"]
+    paths: ["art/ia/pedido.txt"]
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: "Rama con el pedido"
+        required: true
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: arte-ia-${{ github.event.inputs.rama || github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  RAMA: ${{ github.event.inputs.rama || github.ref_name }}
+
+jobs:
+  planificar:
+    runs-on: ubuntu-latest
+    outputs:
+      grupos: ${{ steps.plan.outputs.grupos }}
+      hay: ${{ steps.hay.outputs.hay }}
+      sha: ${{ steps.hay.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RAMA }}
+          fetch-depth: 0
+
+      - name: ¿Hay pedido?
+        id: hay
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          [ -f art/ia/pedido.txt ] || { echo "Sin pedido: nada que dibujar."; exit 0; }
+          # Tope contra bucles de dibujar y revisar: 6 cambios del pedido por rama.
+          N=$(git rev-list --count origin/develop..HEAD -- art/ia/pedido.txt)
+          [ "$N" -le 6 ] || { echo "::error::El pedido ya ha cambiado $N veces en esta rama. Que lo mire Noe."; exit 1; }
+          cat art/ia/pedido.txt
+          echo "hay=true" >> "$GITHUB_OUTPUT"
+          grep -qE '^ *poses' art/ia/pedido.txt && echo "blender=true" >> "$GITHUB_OUTPUT" || true
+
+      - name: Caché de Blender
+        if: steps.hay.outputs.blender == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blender-ci
+          key: blender-${{ hashFiles('art/BLENDER_SHA256') }}
+      - name: Instalar Blender
+        if: steps.hay.outputs.blender == 'true'
+        run: bash scripts/install-blender-ci.sh
+
+      - name: Dibujos ya hechos en esta rama
+        if: steps.hay.outputs.hay == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previas
+          for r in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow arte-ia.yml --branch "$RAMA" --limit 4 --json databaseId -q '.[].databaseId'); do
+            gh run download "$r" --repo "$GITHUB_REPOSITORY" --pattern 'dibujos-*' --dir "bajadas/$r" 2>/dev/null || true
+          done
+          find bajadas -name '*.png' -exec cp -t previas {} + 2>/dev/null || true
+          echo "Reutilizables: $(find previas -name '*.png' | wc -l)"
+
+      - name: Planificar
+        id: plan
+        if: steps.hay.outputs.hay == 'true'
+        run: |
+          pip3 install -q --break-system-packages -r art/ia/requirements.txt
+          python3 art/ia/trabajos.py planificar plan --previas previas
+      - uses: actions/upload-artifact@v4
+        if: steps.hay.outputs.hay == 'true'
+        with:
+          name: plan
+          path: plan/
+          include-hidden-files: true
+          overwrite: true
+
+  dibujar:
+    needs: planificar
+    if: needs.planificar.outputs.hay == 'true' && needs.planificar.outputs.grupos != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: ${{ fromJSON(needs.planificar.outputs.grupos) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.planificar.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - name: Instalar la IA
+        run: |
+          # Margen de memoria: sin él, un pico corta el runner entero.
+          sudo fallocate -l 12G /arte-swap && sudo chmod 600 /arte-swap && sudo mkswap /arte-swap >/dev/null && sudo swapon /arte-swap
+          bash scripts/install-art-ia-ci.sh "$HOME/arte-ia"
+      - name: Dibujar
+        env:
+          ARTE_DTYPE: default
+          ARTE_MAX_PX: "1330000"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
+          free -m
+      - name: Registro de la IA
+        if: failure()
+        run: tail -60 "$HOME/arte-ia/comfy.log"; free -m
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dibujos-${{ matrix.grupo }}
+          path: dibujos/
+          overwrite: true
+
+  montar:
+    needs: [planificar, dibujar]
+    if: ${{ !cancelled() && needs.planificar.outputs.hay == 'true' && needs.dibujar.result != 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.planificar.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dibujos-*
+          path: dibujos
+          merge-multiple: true
+      - name: Montar las hojas
+        run: |
+          pip3 install -q --break-system-packages -r art/ia/requirements.txt
+          mkdir -p dibujos; cp -n plan/previas/*.png dibujos/ 2>/dev/null || true
+          python3 art/ia/trabajos.py montar plan dibujos
+          git add -A assets/art
+          git diff --cached --stat
+          mkdir -p montaje/grandes
+          git diff --cached --binary > montaje/arte.patch
+          cp plan/raw/*.png montaje/grandes/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: montaje
+          path: montaje/
+          overwrite: true
+      # Los dibujos reutilizados se guardan otra vez para la siguiente ronda.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dibujos-previas
+          path: plan/previas/
+          if-no-files-found: ignore
+          overwrite: true
+      # claude-code-action no admite el evento push: la revisión va en otro workflow.
+      - name: Lanzar la revisión de Claude
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run arte-ia-revisar.yml --repo "$GITHUB_REPOSITORY" -f rama="$RAMA" -f ejecucion="$GITHUB_RUN_ID"
+
+  avisar:
+    needs: [planificar, dibujar, montar]
+    if: ${{ !cancelled() && contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar en el issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          J=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$RAMA" --state open --json number,body -q '.[0] // empty')
+          [ -n "$J" ] || exit 0
+          N=$(echo "$J" | jq -r .body | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$N" ] || N=$(echo "$J" | jq -r .number)
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "⚠️ El dibujo con IA se ha parado. [Ver la ejecución]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). **Re-run all jobs** sigue donde se quedó: los dibujos hechos se aprovechan."
