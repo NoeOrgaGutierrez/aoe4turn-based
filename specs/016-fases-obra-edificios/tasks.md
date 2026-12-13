@@ -28,21 +28,21 @@
 
 **Preparación (va con la casa, en el mismo PR)**: modo `--obra`, guías propias y test de «mismos píxeles».
 
-- [ ] T001 Calcular y guardar en `tests/data/building_checksums.json` la suma de verificación (celda 3, máscara, `_anim`, icono `ui/<kind>` y retrato `ui/portrait_<kind>`) de house, lumber_camp, mill y town_center, y de `mining_camp` solo la huella (alfa de la base) y el estandarte (máscara), desde el estado actual de `develop` (R3)
-- [ ] T002 Añadir el modo `--obra` a `art/ia/buildings.py`: lee la hoja y la máscara actuales de `assets/art/building/<kind>.png`, sustituye solo las celdas 1 y 2 y reescribe ambas; conserva celda 0, celda 3 y `_anim` (R2, FR-004, FR-006)
-- [ ] T003 Añadir a `art/ia/buildings.py` la opción `--terminado` (solo con `--obra` y `mining_camp`): rehace además la celda 3, monta `_anim` desde ella y deja los PNG listos para que `icons.py mining_camp` genere icono y retrato sin IA extra (R2, FR-010; depende de T002)
-- [ ] T004 [P] Hacer que `art/ia/guides.py` permita guías de fase 1 y 2 propias por edificio sin pasar por `_site`, compartiendo solo `_posts` y el solar (plan «Diseño por historia»)
-- [ ] T005 [P] Crear `tests/test_building_phases.gd` con la comprobación de «mismos píxeles» contra `tests/data/building_checksums.json` (T001) y que ningún píxel opaco de las celdas 1 y 2 salga de la celda (data-model «Invariantes»); registrarlo en `tests/run_tests.gd` si hace falta (R3, FR-004, SC-003)
-- [ ] T006 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todo pasa con el arte actual (depende de T001–T005)
+- [x] T001 Calcular y guardar en `tests/data/building_checksums.json` la suma de verificación (celda 3, máscara, `_anim`, icono `ui/<kind>` y retrato `ui/portrait_<kind>`) de house, lumber_camp, mill y town_center, y de `mining_camp` solo la huella (alfa de la base) y el estandarte (máscara), desde el estado actual de `develop` (R3)
+- [x] T002 Añadir el modo `--obra` a `art/ia/buildings.py`: lee la hoja y la máscara actuales de `assets/art/building/<kind>.png`, sustituye solo las celdas 1 y 2 y reescribe ambas; conserva celda 0, celda 3 y `_anim` (R2, FR-004, FR-006)
+- [x] T003 Añadir a `art/ia/buildings.py` la opción `--terminado` (solo con `--obra` y `mining_camp`): rehace además la celda 3, monta `_anim` desde ella y deja los PNG listos para que `icons.py mining_camp` genere icono y retrato sin IA extra (R2, FR-010; depende de T002)
+- [x] T004 [P] Hacer que `art/ia/guides.py` permita guías de fase 1 y 2 propias por edificio sin pasar por `_site`, compartiendo solo `_posts` y el solar (plan «Diseño por historia»)
+- [x] T005 [P] Crear `tests/test_building_phases.gd` con la comprobación de «mismos píxeles» contra `tests/data/building_checksums.json` (T001) y que ningún píxel opaco de las celdas 1 y 2 salga de la celda (data-model «Invariantes»); registrarlo en `tests/run_tests.gd` si hace falta (R3, FR-004, SC-003)
+- [x] T006 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd`: todo pasa con el arte actual (depende de T001–T005)
 
 **Casa**:
 
-- [ ] T007 [US1] Escribir en `art/ia/guides.py` las guías de fase 1 y 2 de `house` (plan, fila 1)
-- [ ] T008 [US1] Escribir en `art/ia/buildings.py` las descripciones de fase 1 y 2 de `house`, con entramado de madera y sin caseta de piedra (FR-001, FR-002)
-- [ ] T009 [US1] Escribir `art/ia/pedido.txt` con `buildings --obra house`, comprobar las guías con `trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art` (quickstart 1)
-- [ ] T010 [US1] Push, abrir el PR `implement:` con el aviso de que el arte está en camino (CLAUDE.md, Arte)
-- [ ] T011 [US1] (flujo *Arte IA*) Dibujar `assets/art/building/house.png` y `house_mask.png` celdas 1 y 2; revisar cada imagen con Read y subir las hojas (FR-001, FR-003, SC-002)
-- [ ] T012 [US1] Tras la subida de las hojas, confirmar que `godot --headless --script tests/run_tests.gd` pasa
+- [x] T007 [US1] Escribir en `art/ia/guides.py` las guías de fase 1 y 2 de `house` (plan, fila 1)
+- [x] T008 [US1] Escribir en `art/ia/buildings.py` las descripciones de fase 1 y 2 de `house`, con entramado de madera y sin caseta de piedra (FR-001, FR-002)
+- [x] T009 [US1] Escribir `art/ia/pedido.txt` con `buildings --obra house`, comprobar las guías con `trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art` (quickstart 1)
+- [x] T010 [US1] Push, abrir el PR `implement:` con el aviso de que el arte está en camino (CLAUDE.md, Arte)
+- [x] T011 [US1] (flujo *Arte IA*) Dibujar `assets/art/building/house.png` y `house_mask.png` celdas 1 y 2; revisar cada imagen con Read y subir las hojas (FR-001, FR-003, SC-002)
+- [x] T012 [US1] Tras la subida de las hojas, confirmar que `godot --headless --script tests/run_tests.gd` pasa
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 

@@ -76,7 +76,7 @@ jobs:
 
             La IA ha dibujado lo que pedía `art/ia/pedido.txt`. Las hojas ya están en `assets/art/`, sin commit.
             1. Abre con Read las imágenes de `.arte/hojas/` (hojas ampliadas, sobre hierba) y las de
-               `.arte/grandes/` (salida de la IA). Comprueba una a una: nada recortado, vacío ni flotando, sin
+               `.arte/grandes/` (salida de la IA). Comprueba una a una: nada recortado, vacío ni flotando, sin manchas rosas o moradas del fondo (míralo entre vigas), sin
                piezas de más, una sola figura, la mirada y la pose correctas, misma escala y estilo que el arte existente.
             2. **Si está bien:** ejecuta `godot --headless --import` y `godot --headless --script tests/run_tests.gd`,
                borra `art/ia/pedido.txt` con `git rm`, marca en `tasks.md` las tareas de arte terminadas, copia la mejor
