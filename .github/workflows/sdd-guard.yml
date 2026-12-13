@@ -7,8 +7,8 @@ on:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: write        # junto con pull-requests: write, para pasar el PR a borrador
+  pull-requests: write
   issues: read
 
 jobs:
@@ -46,9 +46,11 @@ jobs:
             fail "Un PR '$TYPE:' no puede cambiar código del juego. Archivos: $(echo $CODE | tr '\n' ' ')"
           fi
 
-          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado
+          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado.
+          # No es un error: el PR queda en borrador y arte-ia-revisar.yml lo saca de ahí cuando el arte está listo.
           if echo "$FILES" | grep -qx 'art/ia/pedido.txt'; then
-            fail "Arte en curso: la IA está dibujando (workflow 'Arte IA') o falta la revisión. Este check pasa solo cuando termina."
+            gh pr ready "$PR" --repo "$REPO" --undo
+            echo "⏳ Arte en curso: el PR queda en borrador hasta que esté revisado." >> "$GITHUB_STEP_SUMMARY"
           fi
 
           # docs/ci/chore no necesitan issue
