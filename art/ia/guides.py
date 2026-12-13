@@ -132,10 +132,10 @@ def lumber_camp(stage=3):
         for x in (0.25, 1.0, 1.75):
             for y in (0.25, 1.05):
                 s.box(x - 0.07, y - 0.07, 0.04, x + 0.07, y + 0.07, 0.82 if stage == 2 else 0.55, TIMBER)
+        for r, n in enumerate((3, 2)):      # los troncos apilados están desde la media obra hasta el final
+            for i in range(n):
+                s.log(0.3, 1.4 + (i + r / 2) * 0.16, 1.1, 1.4 + (i + r / 2) * 0.16, 0.12 + r * 0.14, 0.08, LOG)
         if stage == 1:
-            for r, n in enumerate((3, 2)):
-                for i in range(n):
-                    s.log(0.3, 1.4 + (i + r / 2) * 0.16, 1.1, 1.4 + (i + r / 2) * 0.16, 0.12 + r * 0.14, 0.08, LOG)
             return s
         for y in (0.25, 1.05):
             s.box(0.22, y - 0.05, 0.78, 1.78, y + 0.05, 0.88, TIMBER)

@@ -1,1 +1,2 @@
 buildings --obra lumber_camp
+# los troncos apilados siguen en la obra avanzada

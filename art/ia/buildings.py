@@ -65,7 +65,7 @@ PHASES = {
            "chips on the ground. No stone walls, no stone hut.",
         2: "Lumber camp with the shed frame complete and the roof not yet covered: tall thick oak posts joined by "
            "beams, the bare wooden rafters and ridge beam of a two-slope shed roof, open on all sides, a low log "
-           "wall at the back, logs and wood chips on the dirt. No shingles, no stone walls.",
+           "wall at the back, a neat pile of cut logs in front and wood chips on the dirt. No shingles, no stone walls.",
     },
 }
 SEEDS = {"town_center": 2, "house": 1}
