@@ -1,3 +1,3 @@
 buildings --obra --terminado mining_camp
 icons mining_camp
-# ronda 2: en la celda terminada del campamento minero el solar queda más pequeño y más alto que en las demás fases (base hasta y=141 en vez de 157)
+# ronda 2: sin caseta en la fase 1 y sin rocas sobre el tejado del terminado; el suelo recortado se arregla en pixel.py

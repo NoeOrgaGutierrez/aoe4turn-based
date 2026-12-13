@@ -8,7 +8,10 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
+from iso import SCALE
+
 OUTLINE = np.array([38, 26, 24])
+SOIL = np.array([158, 94, 56])              # tierra de las parcelas, con el tono de las hojas existentes
 
 
 def background(rgb):
@@ -28,6 +31,31 @@ def background(rgb):
                 bg[yy, xx] = True
                 queue.append((yy, xx))
     return bg
+
+
+def mend_ground(img, plot):
+    """Tierra que la IA tiñe de rosa o deja sin pintar dentro de la parcela: le devuelve el color de la tierra.
+
+    Todo lo que cae en el rombo tiene suelo detrás, así que ahí el rosa nunca es fondo.
+    """
+    a = np.asarray(img.convert("RGB")).astype(float)
+    h, w = a.shape[:2]
+    f = h // (plot.h // SCALE)
+    yy, xx = np.mgrid[0:h, 0:w] + 0.5
+    hw, hh = w / 2.0, w / 4.0
+    inside = np.abs(xx - plot.anchor[0] * f) / hw + np.abs(yy - plot.anchor[1] * f) / hh < 0.94
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    pink = inside & (r - g > 40) & (b - g > -22)
+    if not pink.any():
+        return img
+    blank = background(a) & pink
+    lum = a @ np.array([0.3, 0.5, 0.2])
+    shade = np.where(blank, 1.0, np.clip(lum / np.median(lum[pink & ~blank]) if (pink & ~blank).any() else 1.0, 0.6, 1.15))
+    rng = np.random.default_rng(5)
+    grain = np.kron(rng.normal(1, 0.035, (h // f, w // f)), np.ones((f, f)))
+    out = a.copy()
+    out[pink] = np.clip(SOIL * (shade * grain)[..., None], 0, 255)[pink]
+    return Image.fromarray(out.astype(np.uint8))
 
 
 def open_gaps(img):
@@ -130,7 +158,12 @@ def _rim(op, plot, depth=5):
     dist = inside * hh
     f = plot.rgb.shape[1] // w
     ground = plot.ground.reshape(h, f, w, f).mean((1, 3)) > 0.5
-    return op & ground & (dist < depth), dist
+    # Donde algo asoma por detrás del borde (rocas, oro), la parcela no se deshilacha: lo partiría en dos.
+    over = op & (dist < -2) & (yy < plot.anchor[1])
+    for _ in range(7):
+        p = np.pad(over, 1)
+        over = p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    return op & ground & (dist < depth) & ~over, dist
 
 
 def sprite(img, size, colors=40, outline=True, team=True, saturation=1.1, plot=None):
