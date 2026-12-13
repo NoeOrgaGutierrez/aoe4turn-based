@@ -3,6 +3,8 @@
 `GUIDES[nombre](etapa)` devuelve un `iso.Scene`. Etapas: 0 = solar, 1 = media obra, 2 = obra avanzada,
 3 = terminado.
 """
+import math
+
 from iso import Scene
 
 WALL, TIMBER, STONE = (226, 205, 160), (112, 74, 44), (150, 148, 142)
@@ -153,10 +155,35 @@ def lumber_camp(stage=3):
     return s
 
 
+def _cone_frame(s, cx, cy, r, z, rise, n=8):
+    """Armazón cónico sin cubierta: n varas inclinadas del borde a la punta."""
+    for i in range(n):
+        a = 2 * 3.14159265 * i / n
+        for k in range(14):
+            u = k / 14
+            rr = r * (1 - u)
+            x, y = cx + rr * math.cos(a), cy + rr * math.sin(a)
+            s.box(x - 0.035, y - 0.035, z + rise * u, x + 0.035, y + 0.035, z + rise * u + 0.1, TIMBER)
+
+
 def mill(stage=3):
     s = _small()
-    if stage < 3:
+    if stage == 0:
         return _site(s, 2, stage, 0.9)
+    if stage < 3:
+        # Torre redonda propia: la base de piedra sube y luego el muro de la torre; sin caseta ni muros cuadrados
+        s.cylinder(0.95, 0.95, 0.66, 0.04, 0.5 if stage == 2 else 0.32, STONE)
+        if stage == 1:
+            for a in range(6):
+                x, y = 0.95 + 0.6 * math.cos(a * 1.047), 0.95 + 0.6 * math.sin(a * 1.047)
+                s.box(x - 0.04, y - 0.04, 0.32, x + 0.04, y + 0.04, 0.62, TIMBER)
+            s.box(1.4, 1.5, 0.04, 1.7, 1.75, 0.2, ROCK)
+            return s
+        s.cylinder(0.95, 0.95, 0.6, 0.5, 1.1, WALL, r1=0.52)
+        s.box(1.2, 1.36, 0.04, 1.46, 1.46, 0.5, DARK)
+        _cone_frame(s, 0.95, 0.95, 0.54, 1.1, 0.7, n=10)
+        s.box(1.4, 1.5, 0.04, 1.7, 1.75, 0.2, ROCK)
+        return s
     s.cylinder(0.95, 0.95, 0.66, 0.04, 0.5, STONE)
     s.cylinder(0.95, 0.95, 0.6, 0.5, 1.45, WALL, r1=0.46)
     s.cylinder(0.95, 0.95, 0.6, 1.45, 2.1, THATCH, r1=0.0)
@@ -202,8 +229,23 @@ def mining_camp(stage=3):
 
 def town_center(stage=3):
     s = _large()
-    if stage < 3:
+    if stage == 0:
         return _site(s, 3, stage, 0.95)
+    if stage < 3:
+        # Planta ancha propia: muros bajos con huecos y arranque de torre; la avanzada casi cierra la planta
+        h = 0.8 if stage == 2 else 0.38
+        s.box(0.25, 0.25, 0.04, 2.75, 2.75, 0.22, STONE, top=EARTH)
+        gap = 2.2 if stage == 2 else 1.9      # hueco de la puerta en el muro delantero
+        for a in ((0.4, 0.4, 2.6, 0.55), (0.4, 0.4, 0.55, 2.6), (2.45, 0.4, 2.6, 2.6),
+                  (0.4, 2.45, 1.85, 2.6), (gap + 0.4, 2.45, 2.6, 2.6)):
+            s.box(a[0], a[1], 0.22, a[2], a[3], h, WALL if stage == 2 else STONE)
+        s.box(1.0, 1.0, 0.22, 1.8, 1.8, 0.8 if stage == 1 else 1.5, STONE)     # arranque de la torre
+        _posts(s, 0.4, 0.4, 2.6, 2.6, h + 0.3, n=4)
+        if stage == 2:
+            for y in (0.45, 2.55):
+                s.box(0.4, y - 0.04, h + 0.25, 2.6, y + 0.04, h + 0.33, TIMBER)
+        s.log(2.05, 2.7, 2.45, 2.7, 0.1, 0.07, LOG)
+        return s
     s.box(0.25, 0.25, 0.04, 2.75, 2.75, 0.22, STONE)
     s.box(0.4, 0.4, 0.22, 2.6, 2.6, 1.0, WALL)
     s.gable(0.4, 0.4, 2.6, 1.5, 1.0, 0.7, TILE, WALL, 0.12)

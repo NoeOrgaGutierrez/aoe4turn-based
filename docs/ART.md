@@ -32,8 +32,8 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
    en borrador mientras se dibuja.
 3. El workflow *Arte IA* (`arte-ia.yml`) reparte las imágenes entre hasta 16 runners (`art/ia/trabajos.py`), las dibuja
    sin tarjeta gráfica y monta las hojas.
-4. *Arte IA · revisar* lanza a Claude, que mira cada imagen. Si están bien, las sube al PR, borra el pedido y avisa en
-   el issue; si no, corrige y pide otra ronda.
+4. *Arte IA · revisar* lanza a Claude, que mira cada imagen, y después a otro Claude que lo comprueba desde cero. Si algo
+   falla, corrigen y se dibuja otra vez sin avisarte. Si está bien, lo suben al PR y esperan a que pasen los tests.
 5. Te llega un solo aviso, cuando está listo: pruébalo en el navegador y escribe `/aprobar`, como en cualquier otra
    feature. Si algo se para, también te avisa.
 
@@ -52,15 +52,38 @@ icons house
 
 Si el dibujo se para, **Re-run all jobs** en la ejecución sigue donde se quedó.
 
+## Qué comprobar
+
+En cada imagen, una a una. Un fallo se corrige; no se le pregunta a Noe si le vale.
+
+- **General**: nada recortado, vacío ni flotando, sin manchas rosas o moradas del fondo (míralo entre vigas), sin piezas de
+  más, una sola figura, la mirada y la pose correctas, misma escala y estilo que el arte existente.
+- **Recorte**: en `comparar_*.png` están el dibujo, cómo queda en el juego y, en rojo, lo que se ha perdido. El rojo solo
+  puede ser un borde fino de tierra: ni suelo, ni montones, ni piezas partidas.
+- **Sitio**: cada objeto se apoya en algo creíble (nada de rocas sobre un tejado ni herramientas en el aire).
+- **Fase**: no hay nada que toque más tarde (en media obra, ni tejado, ni puertas, ni casetas) y se ve todo lo que pide la
+  spec para esa fase.
+- **Conjunto**: en la hoja, todas las fases tienen el suelo del mismo tamaño, sitio y color.
+- **Continuidad**: cada fase lleva a la siguiente. La piedra, los muros y la madera tienen el mismo color que en el terminado
+  y ninguna parte es más alta ni más ancha que allí.
+
+## Corregir
+
+Busca primero la causa. Si el dibujo grande está bien y el fallo sale en el recorte, no lo redibujes: corrige
+`art/ia/pixel.py` y comprueba con las imágenes de `.arte/grandes/` que las demás no empeoran. Si el fallo está en el dibujo,
+corrige la guía, la descripción o la semilla en `art/ia/` solo de esa imagen. Si el fallo es nuevo, apúntalo abajo.
+
 ## Fallos vistos
 
-La revisión los busca en cada dibujo. Añade aquí los nuevos, con su causa y su arreglo.
+Añade aquí los nuevos, con su causa y su arreglo.
 
 | Se ve | Causa | Arreglo |
 |---|---|---|
 | Falta suelo o un montón sale partido | La tierra rojiza se confunde con el fondo rosa | Recorte: `mend_ground` y `_rim` en `pixel.py`; no redibujar |
 | Manchas rosas entre vigas | El fondo se ve a través, teñido | Recorte: `open_gaps` en `pixel.py` |
 | Una caseta o un tejado en media obra | La descripción nombra la cabaña que habrá después | Describir solo lo que se ve y negar lo demás |
+| Una torre amarilla que en el terminado es gris, o más alta | «Luz cálida» tiñe la piedra y «torre» invita a alargarla | Decir el color exacto, «as tall as in the model» y no nombrar la pieza acabada |
+| Puntos del color del jugador en una obra | Sombras azuladas tomadas por estandarte | Recorte: `team` solo en el terminado (`buildings.py`) |
 | Rocas sobre el tejado | La IA junta el montón con lo que tiene detrás | Decir dónde está el montón y que el tejado está limpio |
 
 ## Preparar el PC (opcional)

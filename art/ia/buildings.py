@@ -67,6 +67,24 @@ PHASES = {
            "beams, the bare wooden rafters and ridge beam of a two-slope shed roof, open on all sides, a low log "
            "wall at the back, a neat pile of cut logs in front and wood chips on the dirt. No shingles, no stone walls.",
     },
+    "mill": {
+        1: "Windmill under construction, half built: a round fieldstone base ring low to the ground around a dirt floor "
+           "with bare upright oak posts in a circle on top and a few grey stone blocks on the dirt. No walls above the "
+           "stone, no roof, no square hut, no sails.",
+        2: "Windmill tower half built: round cream plaster tower on a round fieldstone base, wooden plank door, and on "
+           "top only the bare oak rafters of a conical roof frame meeting at a point, open frame without thatch, a few "
+           "stone blocks on the ground. No sails, no banner.",
+    },
+    "town_center": {
+        1: "Town hall under construction, early: wide square plan of low grey stone walls knee high with a gap for the "
+           "entrance around a dirt floor, a short square stone stump where the bell tower will rise, bare oak posts "
+           "and a few logs on the dirt. No roof, no banners.",
+        2: "Town hall half built: wide square plan of cream plaster walls at half height almost closed except the "
+           "entrance gap, oak posts and beams on top, on a cool grey stone plinth over plain brown dirt. In the middle "
+           "a short stocky square block of cool grey stone masonry, the same grey as the plinth, only as tall as in the "
+           "model, with a flat unfinished top. Neutral white daylight. No windows in the stone block, no yellow stone, "
+           "no roof tiles, no banners.",
+    },
     "mining_camp": {
         1: "Stone foundation at an early building stage: only four low fieldstone walls, knee high, in a square around "
            "a completely empty flat dirt floor, open to the sky, heaps of rough grey stone blocks and boulders beside "
@@ -105,7 +123,8 @@ def cell(name, stage, folder):
     size = (scene.w // iso.SCALE, scene.h // iso.SCALE)
     if stage in PHASES.get(name, {}):
         img = pixel.open_gaps(pixel.mend_ground(img, scene))
-    return pixel.sprite(img, size, plot=scene)
+    # Solo el terminado lleva estandartes: en obra, una sombra azulada no debe tomar el color del jugador.
+    return pixel.sprite(img, size, plot=scene, team=stage == 3)
 
 
 def anim_frames(name, rgba, mask, scene, folder):

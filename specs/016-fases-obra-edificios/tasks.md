@@ -90,12 +90,12 @@
 
 **Prueba independiente**: construir un molino y ver sus fases 1 y 2.
 
-- [ ] T025 [P] [US4] Guías de fase 1 y 2 de `mill` en `art/ia/guides.py`
-- [ ] T026 [P] [US4] Descripciones de fase 1 y 2 de `mill` en `art/ia/buildings.py`
-- [ ] T027 [US4] `art/ia/pedido.txt` con `buildings --obra mill`, comprobar guías y deshacer lo provisional
-- [ ] T028 [US4] Push y PR `implement:`, aviso de arte en camino
-- [ ] T029 [US4] (flujo *Arte IA*) Dibujar y subir `assets/art/building/mill.png` y `mill_mask.png` celdas 1 y 2; revisar con Read
-- [ ] T030 [US4] Tests en verde tras subir las hojas
+- [x] T025 [P] [US4] Guías de fase 1 y 2 de `mill` en `art/ia/guides.py`
+- [x] T026 [P] [US4] Descripciones de fase 1 y 2 de `mill` en `art/ia/buildings.py`
+- [x] T027 [US4] `art/ia/pedido.txt` con `buildings --obra mill`, comprobar guías y deshacer lo provisional
+- [x] T028 [US4] Push y PR `implement:`, aviso de arte en camino
+- [x] T029 [US4] (flujo *Arte IA*) Dibujar y subir `assets/art/building/mill.png` y `mill_mask.png` celdas 1 y 2; revisar con Read
+- [x] T030 [US4] Tests en verde tras subir las hojas
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
@@ -107,16 +107,16 @@
 
 **Prueba independiente**: construir un centro urbano y ver sus fases 1 y 2, nítidas como el resto.
 
-- [ ] T031 [P] [US5] Guías de fase 1 y 2 de `town_center` en `art/ia/guides.py`
-- [ ] T032 [P] [US5] Descripciones de fase 1 y 2 de `town_center` en `art/ia/buildings.py`
-- [ ] T033 [US5] `art/ia/pedido.txt` con `buildings --obra town_center` (se dibuja reducido y se amplía, R4), comprobar guías y deshacer lo provisional
-- [ ] T034 [US5] Push y PR `implement:`, aviso de arte en camino
-- [ ] T035 [US5] (flujo *Arte IA*) Dibujar y subir `assets/art/building/town_center.png` y `town_center_mask.png` celdas 1 y 2; revisar con Read y comprobar nitidez pixel art
-- [ ] T036 [US5] Tests en verde tras subir las hojas
+- [x] T031 [P] [US5] Guías de fase 1 y 2 de `town_center` en `art/ia/guides.py`
+- [x] T032 [P] [US5] Descripciones de fase 1 y 2 de `town_center` en `art/ia/buildings.py`
+- [x] T033 [US5] `art/ia/pedido.txt` con `buildings --obra town_center` (se dibuja reducido y se amplía, R4), comprobar guías y deshacer lo provisional
+- [x] T034 [US5] Push y PR `implement:`, aviso de arte en camino
+- [x] T035 [US5] (flujo *Arte IA*) Dibujar y subir `assets/art/building/town_center.png` y `town_center_mask.png` celdas 1 y 2; revisar con Read y comprobar nitidez pixel art
+- [x] T036 [US5] Tests en verde tras subir las hojas
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
-- [ ] T037 [US5] Confirmar que `CREDITS.md` no necesita cambios y que no queda `art/ia/pedido.txt` tras la subida de las hojas
+- [x] T037 [US5] Confirmar que `CREDITS.md` no necesita cambios y que no queda `art/ia/pedido.txt` tras la subida de las hojas
 
 **Nota final: comprobaciones manuales (sin casillas; las hacen personas)**
 
