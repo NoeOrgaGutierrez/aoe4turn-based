@@ -63,10 +63,56 @@ def _banner(s, x, y, z):
     s.poly([(x, y, z), (x, y - 0.34, z), (x, y - 0.34, z - 0.42), (x, y, z - 0.42)], TEAM, shade=False)
 
 
+def _house_walls(s, h, frame):
+    """Casa en obra: zócalo de piedra y muros de entramado hasta `h`, con `frame` postes y vigas a la vista."""
+    x0, y0, x1, y1 = 0.32, 0.3, 1.68, 1.6
+    s.box(x0, y0, 0.04, x1, y1, 0.16, STONE, top=EARTH)
+    for a in ((x0 + 0.04, y0 + 0.04, x1 - 0.04, y0 + 0.14), (x0 + 0.04, y0 + 0.04, x0 + 0.14, y1 - 0.04),
+              (x1 - 0.14, y0 + 0.04, x1 - 0.04, y1 - 0.04), (x0 + 0.04, y1 - 0.14, x1 - 0.04, y1 - 0.04)):
+        s.box(a[0], a[1], 0.16, a[2], a[3], h, WALL)
+    for i in range(frame):
+        t = i / (frame - 1)
+        x = x0 + (x1 - x0) * t
+        s.box(x - 0.03, y0, 0.16, x + 0.03, y0 + 0.06, h + 0.03, TIMBER)
+        s.box(x - 0.03, y1 - 0.06, 0.16, x + 0.03, y1, h + 0.03, TIMBER)
+        y = y0 + (y1 - y0) * t
+        s.box(x0, y - 0.03, 0.16, x0 + 0.06, y + 0.03, h + 0.03, TIMBER)
+        s.box(x1 - 0.06, y - 0.03, 0.16, x1, y + 0.03, h + 0.03, TIMBER)
+    s.box(x0, y0, h, x1, y0 + 0.06, h + 0.05, TIMBER)
+    s.box(x0, y1 - 0.06, h, x1, y1, h + 0.05, TIMBER)
+    s.box(x0, y0, h, x0 + 0.06, y1, h + 0.05, TIMBER)
+    s.box(x1 - 0.06, y0, h, x1, y1, h + 0.05, TIMBER)
+    return x0, y0, x1, y1
+
+
+def _rafters(s, x0, y0, x1, y1, z, rise, n=4, t=0.06):
+    """Armazón de un tejado a dos aguas (cumbrera a lo largo de x): cerchas y cumbrera, sin cubierta."""
+    m = (y0 + y1) / 2
+    for i in range(n):
+        x = x0 + 0.05 + (x1 - x0 - 0.1) * i / (n - 1)
+        for ya in (y0, y1):             # la pendiente coincide con la vista: se apila en cajas para que se vea
+            sgn = 1 if m > ya else -1
+            for k in range(20):
+                u = k / 20
+                yy = ya + (m - ya) * u
+                s.box(x - t / 2, min(yy, yy + sgn * 0.12), z + rise * u, x + t / 2, max(yy, yy + sgn * 0.12),
+                      z + rise * u + 0.1, TIMBER)
+        s.box(x - t / 2, y0, z, x + t / 2, y1, z + 0.05, TIMBER)
+    s.box(x0, m - 0.04, z + rise, x1, m + 0.04, z + rise + 0.08, TIMBER)
+
+
 def house(stage=3):
     s = _small()
-    if stage < 3:
+    if stage == 0:
         return _site(s, 2, stage, 0.75)
+    if stage == 1:
+        _house_walls(s, 0.45, 3)
+        s.box(1.0, 0.7, 0.16, 1.2, 0.9, 0.3, LOG)
+        return s
+    if stage == 2:
+        x0, y0, x1, y1 = _house_walls(s, 0.82, 4)
+        _rafters(s, x0, y0, x1, y1, 0.87, 0.75)
+        return s
     s.box(0.32, 0.3, 0.04, 1.68, 1.6, 0.16, STONE)
     s.box(0.36, 0.34, 0.16, 1.64, 1.56, 0.82, WALL)
     s.gable(0.36, 0.34, 1.64, 1.56, 0.82, 0.8, THATCH, WALL, 0.15)
