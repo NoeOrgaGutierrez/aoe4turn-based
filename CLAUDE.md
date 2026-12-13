@@ -52,11 +52,17 @@
 
 - El estilo es **pixel art** con personajes de proporciones normales; referencia: `art/reference/pixel-art-prueba.png`.
   El caballero de `art/reference/` es del enfoque anterior, ya descartado.
-- El arte se genera con una IA local en el PC de Noe (`art/ia/`, ver `docs/ART.md`). En GitHub Actions no hay
-  tarjeta gráfica: si una tarea pide arte nuevo, déjala pendiente y dilo.
+- El arte lo dibuja una IA en runners de GitHub, sin tarjeta gráfica (`art/ia/`, ver `docs/ART.md`). Tarda de una a
+  varias horas, así que **no lo esperes ni la ejecutes tú**:
+  1. Escribe la guía y la descripción en `art/ia/` y apunta las órdenes en `art/ia/pedido.txt`.
+  2. Comprueba las guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y abre las de `/tmp/plan/guias/`. Ese
+     comando deja hojas provisionales en `assets/art/`: deshazlas con `git checkout -- assets/art` y borra las nuevas.
+  3. Haz push con el código que no dependa del arte y abre el PR. Di al principio que el arte está en camino y deja sus
+     tareas sin marcar. El workflow *Arte IA* dibuja, y otro Claude revisa, sube las hojas y borra el pedido.
+  `sdd-guard` falla a propósito mientras exista `pedido.txt`: no lo borres para que pase.
 - Las poses de los aldeanos salen de los modelos CC0 de `art/source/quaternius/`: lee su `README.md` antes de planificar o implementar.
 - Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
-- Genera el arte ejecutando las herramientas de verdad. Si no están disponibles o fallan, deja la tarea pendiente
+- El arte sale siempre de esas herramientas. Si fallan, deja la tarea pendiente
   y dilo al principio del resumen: **no lo sustituyas por dibujo 2D** ni por código sin ejecutar.
-- Antes de abrir el PR, abre con Read cada imagen generada y corrige lo que salga recortado, vacío,
-  flotando o incompleto. Describe en el PR lo que se ve.
+- Al revisar el arte, abre con Read cada imagen y corrige lo que salga recortado, vacío,
+  flotando o incompleto. Describe en el issue lo que se ve.

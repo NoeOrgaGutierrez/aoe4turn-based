@@ -1,8 +1,9 @@
 """Iconos 24×24, retratos 48×48 y paneles de la interfaz con IA local.
 
-    python art/ia/icons.py [--raw CARPETA]
+    python art/ia/icons.py [--raw CARPETA] [nombre...]
 
-Los iconos y retratos de edificios salen de las imágenes ya generadas por `buildings.py` y `nature.py`.
+Los iconos y retratos de edificios salen de las imágenes ya generadas por `buildings.py` y `nature.py`; si no
+están en la carpeta, de la hoja terminada. Sin nombres, los hace todos.
 """
 import os
 import sys
@@ -134,24 +135,34 @@ def save(key, rgba, team=False):
 
 
 def main():
-    folder = sys.argv[2] if sys.argv[1:2] == ["--raw"] else "art_raw"
+    args, folder = sys.argv[1:], "art_raw"
+    if args[:1] == ["--raw"]:
+        folder, args = args[1], args[2:]
     os.makedirs(folder, exist_ok=True)
     for n, text in ICONS.items():
+        if args and n not in args:
+            continue
         rgba = fit(raw(n, ICON % text, folder), 24, 16)
         save("ui/" + n, rgba)
         if n == "villager":
             small = np.pad(fit(raw(n, ICON % text, folder), 22, 16), ((1, 1), (1, 1), (0, 0)))
             small[0] = small[-1] = small[:, 0] = small[:, -1] = 0
             save("icon/villager", small, team=True)
-    save("ui/portrait_villager", framed(fit(raw("portrait", PORTRAIT, folder), 48, 32)))
+    if not args or "portrait_villager" in args:
+        save("ui/portrait_villager", framed(fit(raw("portrait", PORTRAIT, folder), 48, 32)))
     for n in BUILDINGS + ("farm",):
-        img = Image.open(os.path.join(folder, "farm_5.png" if n == "farm" else n + "_3.png")).convert("RGB")
-        if n == "mill":               # las aspas se añaden al montar la hoja: se parte del sprite terminado
-            img = finished("building/mill")
+        if args and n not in args:
+            continue
+        path = os.path.join(folder, "farm_5.png" if n == "farm" else n + "_3.png")
+        if n == "mill" or not os.path.exists(path):
+            img = finished("building/" + n)      # las aspas del molino se añaden al montar la hoja
+        else:
+            img = Image.open(path).convert("RGB")
         save("ui/" + n, fit(img, 24, 20))
         save("ui/portrait_" + n, framed(np.pad(fit(img, 42, 32), ((3, 3), (3, 3), (0, 0)))))
     for n in PANELS:
-        save("ui/panel_" + n, panel(n, folder))
+        if not args or "panel_" + n in args:
+            save("ui/panel_" + n, panel(n, folder))
 
 
 if __name__ == "__main__":
