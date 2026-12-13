@@ -85,6 +85,9 @@ jobs:
                - **Fase**: no hay nada que toque más tarde (en media obra, ni tejado, ni puertas, ni casetas) y se ve todo lo
                  que pide la spec para esa fase.
                - **Conjunto**: en la hoja, todas las fases tienen el suelo del mismo tamaño, sitio y color.
+               - **Continuidad**: cada fase lleva a la siguiente. La piedra, los muros y la madera tienen el mismo color que en
+                 el terminado (nada de una torre amarilla que acaba gris) y ninguna parte es más alta ni más ancha que allí.
+                 Si lo ves, es un fallo que se corrige, no algo que preguntar a Noe.
                Apunta **todos** los fallos de todas las imágenes antes de corregir, para arreglarlos en una sola ronda.
             2. **Si está bien:** ejecuta `godot --headless --import` y `godot --headless --script tests/run_tests.gd`,
                borra `art/ia/pedido.txt` con `git rm`, marca en `tasks.md` **todas** las tareas de las historias que dibuja este PR

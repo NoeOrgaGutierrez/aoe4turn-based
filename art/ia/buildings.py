@@ -80,8 +80,10 @@ PHASES = {
            "entrance around a dirt floor, a short square stone stump where the bell tower will rise, bare oak posts "
            "and a few logs on the dirt. No roof, no banners.",
         2: "Town hall half built: wide square plan of cream plaster walls at half height almost closed except the "
-           "entrance gap, oak posts and beams on top, a square stone bell tower half height with bare top, open to the "
-           "sky, no roof tiles, no banners. The tower is lower than the building is wide.",
+           "entrance gap, oak posts and beams on top, on a cool grey stone plinth over plain brown dirt. In the middle "
+           "a short stocky square block of cool grey stone masonry, the same grey as the plinth, only as tall as in the "
+           "model, with a flat unfinished top. Neutral white daylight. No windows in the stone block, no yellow stone, "
+           "no roof tiles, no banners.",
     },
     "mining_camp": {
         1: "Stone foundation at an early building stage: only four low fieldstone walls, knee high, in a square around "
@@ -121,7 +123,8 @@ def cell(name, stage, folder):
     size = (scene.w // iso.SCALE, scene.h // iso.SCALE)
     if stage in PHASES.get(name, {}):
         img = pixel.open_gaps(pixel.mend_ground(img, scene))
-    return pixel.sprite(img, size, plot=scene)
+    # Solo el terminado lleva estandartes: en obra, una sombra azulada no debe tomar el color del jugador.
+    return pixel.sprite(img, size, plot=scene, team=stage == 3)
 
 
 def anim_frames(name, rgba, mask, scene, folder):

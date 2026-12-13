@@ -1,0 +1,3 @@
+buildings --obra mill
+buildings --obra town_center
+# ronda 2: la torre del centro urbano en obra sale amarilla y demasiado alta; sin color de equipo en las obras

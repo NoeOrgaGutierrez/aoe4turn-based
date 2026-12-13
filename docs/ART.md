@@ -61,6 +61,8 @@ La revisión los busca en cada dibujo. Añade aquí los nuevos, con su causa y s
 | Falta suelo o un montón sale partido | La tierra rojiza se confunde con el fondo rosa | Recorte: `mend_ground` y `_rim` en `pixel.py`; no redibujar |
 | Manchas rosas entre vigas | El fondo se ve a través, teñido | Recorte: `open_gaps` en `pixel.py` |
 | Una caseta o un tejado en media obra | La descripción nombra la cabaña que habrá después | Describir solo lo que se ve y negar lo demás |
+| Una torre amarilla que en el terminado es gris, o más alta | «Luz cálida» tiñe la piedra y «torre» invita a alargarla | Decir el color exacto, «as tall as in the model» y no nombrar la pieza acabada |
+| Puntos del color del jugador en una obra | Sombras azuladas tomadas por estandarte | Recorte: `team` solo en el terminado (`buildings.py`) |
 | Rocas sobre el tejado | La IA junta el montón con lo que tiene detrás | Decir dónde está el montón y que el tejado está limpio |
 
 ## Preparar el PC (opcional)
