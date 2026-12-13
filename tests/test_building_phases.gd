@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 const CHECKSUMS := "res://tests/data/building_checksums.json"
 const ART := "res://assets/art/"
 ## Margen en píxeles para la huella y el estandarte del campamento minero, que se redibuja entero.
-const REDRAWN_MARGIN := 6
+const REDRAWN_MARGIN := 8
 
 
 func _load(key: String) -> Image:

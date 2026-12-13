@@ -77,8 +77,8 @@
 - [x] T020 [P] [US3] Descripciones de fase 1, 2 y 3 de `mining_camp` en `art/ia/buildings.py`, con los colores `GOLD` y `ROCK`
 - [x] T021 [US3] `art/ia/pedido.txt` con `buildings --obra --terminado mining_camp` e `icons mining_camp` (3 imágenes), comprobar guías y deshacer lo provisional
 - [x] T022 [US3] Push y PR `implement:`, aviso de arte en camino
-- [ ] T023 [US3] (flujo *Arte IA*) Dibujar y subir `building/mining_camp.png`, `_mask.png`, `_anim`, `ui/mining_camp` y `ui/portrait_mining_camp`; revisar con Read, que oro y piedra pesen parecido (SC-005)
-- [ ] T024 [US3] Tests en verde tras subir las hojas (huella y estandarte conservados)
+- [x] T023 [US3] (flujo *Arte IA*) Dibujar y subir `building/mining_camp.png`, `_mask.png`, `_anim`, `ui/mining_camp` y `ui/portrait_mining_camp`; revisar con Read, que oro y piedra pesen parecido (SC-005)
+- [x] T024 [US3] Tests en verde tras subir las hojas (huella y estandarte conservados)
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
