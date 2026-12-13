@@ -41,8 +41,8 @@
 - [x] T008 [US1] Escribir en `art/ia/buildings.py` las descripciones de fase 1 y 2 de `house`, con entramado de madera y sin caseta de piedra (FR-001, FR-002)
 - [x] T009 [US1] Escribir `art/ia/pedido.txt` con `buildings --obra house`, comprobar las guías con `trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art` (quickstart 1)
 - [x] T010 [US1] Push, abrir el PR `implement:` con el aviso de que el arte está en camino (CLAUDE.md, Arte)
-- [ ] T011 [US1] (flujo *Arte IA*) Dibujar `assets/art/building/house.png` y `house_mask.png` celdas 1 y 2; revisar cada imagen con Read y subir las hojas (FR-001, FR-003, SC-002)
-- [ ] T012 [US1] Tras la subida de las hojas, confirmar que `godot --headless --script tests/run_tests.gd` pasa
+- [x] T011 [US1] (flujo *Arte IA*) Dibujar `assets/art/building/house.png` y `house_mask.png` celdas 1 y 2; revisar cada imagen con Read y subir las hojas (FR-001, FR-003, SC-002)
+- [x] T012 [US1] Tras la subida de las hojas, confirmar que `godot --headless --script tests/run_tests.gd` pasa
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
