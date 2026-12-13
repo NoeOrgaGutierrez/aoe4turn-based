@@ -27,17 +27,18 @@ WICKER = (0.72, 0.55, 0.30)
 
 # Giro de la herramienta respecto al hueso de la mano (radianes, XYZ) y desplazamiento local.
 ORIENT = {
-    "axe": ((math.radians(90), 0.0, 0.0), (0.0, 0.0, 0.0)),
-    "pick": ((math.radians(90), 0.0, 0.0), (0.0, 0.0, 0.0)),
-    "hammer": ((math.radians(90), 0.0, 0.0), (0.0, 0.0, 0.0)),
-    "hoe": ((math.radians(90), 0.0, 0.0), (0.0, 0.0, 0.0)),
-    "berries": ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+    "axe": ((math.radians(-90), 0.0, 0.0), (0.0, 0.0, 0.0)),
+    "pick": ((math.radians(-90), 0.0, 0.0), (0.0, 0.0, 0.0)),
+    "hammer": ((math.radians(-90), 0.0, 0.0), (0.0, 0.0, 0.0)),
+    "hoe": ((math.radians(-90), 0.0, 0.0), (0.0, 0.0, 0.0)),
+    "berries": ((math.radians(90), 0.0, 0.0), (0.0, 0.16, 0.0)),
 }
 # Cargas: se cuelgan de la espalda/pecho (hueso, posición y giro local).
-PROP_SCALE = 1.6
+PROP_SCALE = 1.35
 TOOL_SCALE = {"hoe": 1.0}   # la azada es larga: a 1,6× se sale del fotograma
 CARRY_BONE ="spine_03"
-CARRY_LOC = (0.0, -0.20, 0.0)
+CARRY_LOC = (0.0, -0.16, 0.27)   # delante del pecho, entre los brazos
+CARRY_ROT = {"wood": (0.0, 0.0, math.radians(90))}   # los troncos van cruzados delante del pecho
 
 
 def _obj(o, objs):
@@ -132,7 +133,7 @@ def make_load(kind, arms):
     """Crea la carga `kind` y la cuelga del pecho, delante del cuerpo. Devuelve sus objetos."""
     objs = []
     LOADS[kind](objs)
-    _group(objs, arms, CARRY_BONE, (0.0, 0.0, 0.0), CARRY_LOC)
+    _group(objs, arms, CARRY_BONE, CARRY_ROT.get(kind, (0.0, 0.0, 0.0)), CARRY_LOC)
     return objs
 
 

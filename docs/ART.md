@@ -3,41 +3,62 @@
 Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
 principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
 
-> **Estado actual (feature 014, #85):** el arte se está rehaciendo en **pixel art** con Blender, historia a
-> historia. **Ya migrado: el aldeano** (`art/models/villager.py`, modelos CC0 de Quaternius montados por
-> `art/character.py`, herramientas en `art/models/villager_props.py`). Terreno, recursos, edificios, efectos
-> e iconos siguen siendo el arte 2D de `art/gen_us*.gd`: **no ejecutes `art/build_art.sh` sin argumento
-> para subir sus cambios**, sustituiría ese arte. Usa `art/build_art.sh villager`.
->
-> Hoja de muestra del aldeano a 64×32 (real y ×4): `blender --background --python art/showcase.py`
-> (salida en `specs/014-arte-estilo-caballero/showcase/`).
+El arte del mapa y de la interfaz se genera en un PC con tarjeta gráfica, con una **IA local**: ni
+la imagen ni el texto salen del ordenador y no tiene coste por uso (feature 014, #85).
+
+## Cómo funciona
+
+1. **Guía**: se dibuja por código una maqueta 3D sencilla con la cámara, la casilla de 64×32 y la huella
+   exactas (`art/ia/guides.py`, `nature.py`, `icons.py`). La del aldeano es un render de Blender
+   con los modelos y animaciones CC0 de Quaternius (`art/ia/poses.py`, `art/models/villager.py`).
+2. **IA**: FLUX.2 klein 4B, en ComfyUI, redibuja la guía (`art/ia/comfy.py`) con semilla fija.
+3. **Pixel art**: `art/ia/pixel.py` quita el fondo, reduce a tamaño de juego, limita la paleta,
+   pone el contorno y separa la máscara de color de equipo (lo que sale azul).
+4. **Hojas**: `art/ia/sheets.py` escribe los PNG y `catalog.json`, y anima humo, banderas y aspas.
+
+| Arte | Script |
+|---|---|
+| Edificios y etapas de obra | `art/ia/buildings.py` |
+| Árboles, bayas, minas, granja, terreno | `art/ia/nature.py` |
+| Iconos, retratos y paneles | `art/ia/icons.py` |
+| Aldeano | `art/ia/poses.py` (Blender) y `art/ia/villager.py` |
+| Efectos y marcadores del mapa | dibujados por el juego (`src/ui/art/`) |
+
+## Preparar el PC
+
+- Tarjeta NVIDIA con 8 GB de memoria (probado en una RTX 3070) y unos 15 GB de disco.
+- [ComfyUI](https://github.com/comfyanonymous/ComfyUI) escuchando en `127.0.0.1:8188`.
+- Modelos, en las carpetas de ComfyUI: `flux-2-klein-4b.safetensors` (diffusion_models),
+  `qwen_3_4b_fp4_flux2.safetensors` (text_encoders) y `flux2-vae.safetensors` (vae).
+- Blender 4.2.0 (`art/BLENDER_VERSION`), solo para las poses del aldeano.
+- Python con `numpy` y `Pillow` (el de ComfyUI sirve).
 
 ## Regenerar
 
+`CARPETA` es cualquier carpeta fuera del repositorio. Guarda las imágenes grandes de la IA: si ya existe
+una, no se repite. Para rehacer una sola, bórrala y vuelve a lanzar el script.
+
 ```bash
-art/build_art.sh            # todos los modelos de art/models/
-art/build_art.sh villager   # solo uno
-art/check_repro.sh          # genera dos veces y compara los hashes de todos los PNG
+python art/ia/buildings.py --raw CARPETA [house mill ...]
+python art/ia/nature.py --raw CARPETA [trees berry_bush gold_mine stone_mine farm terrain]
+python art/ia/icons.py --raw CARPETA          # después de los edificios: usa sus imágenes
+blender --background --python art/ia/poses.py -- POSES
+python art/ia/villager.py --poses POSES --raw CARPETA
 ```
 
-Sin red. Si la versión de Blender no coincide con `art/BLENDER_VERSION`, el script falla.
-## Reproducibilidad
+No se puede regenerar en GitHub Actions (no hay tarjeta gráfica). Otra tarjeta u otra versión de
+ComfyUI puede cambiar detalles: **el arte válido es el que está guardado en el repositorio**.
+`art/build_art.sh` y `art/check_repro.sh` son del flujo anterior, solo con Blender, y ya no generan
+el arte del juego.
 
-El render usa semilla, cámara y luz fijas (`art/common.py`). `art/check_repro.sh` ejecuta
-`art/build_art.sh` dos veces y compara el `sha256` de cada PNG; si algo difiere, falla y
-muestra la diferencia.
+## Añadir un dibujo
 
-## Añadir un modelo
-
-1. **Script**: crea `art/models/<nombre>.py` con `CATEGORY` (carpeta de `assets/art/`),
-   `STATES` (estados: fotogramas, fps, bucle) y `build(ctx)`. Usa `common.render_sheet`,
-   `render_grid` (filas = direcciones) o `render_strip` (etapas) y un fotograma de 64 px de
-   ancho de casilla; sigue `art/models/ui_world.py` o `effects.py` como ejemplo.
-2. **Estados**: cada estado (reposo, caminar, trabajar, etapas de un recurso…) es una hoja o
-   una columna; define el ancla del suelo con `anchor`. Para color de equipo, `team_mask=True`.
-3. **Catálogo**: `art/build_art.sh <nombre>` escribe la entrada en `assets/art/catalog.json`
-   (clave `categoría/nombre`, ordenada para que la salida sea estable). Abre el proyecto con
-   `godot --headless --import` para importar los PNG.
+1. Escribe su guía con `iso.Scene` (mira `art/ia/guides.py`) y su descripción en inglés.
+   La zona de equipo se pinta de azul vivo.
+2. Genera y **abre la imagen**: comprueba que no salga recortada, flotando o con piezas de más.
+   Si falla, cambia la guía o la descripción antes que la semilla.
+3. El script escribe la entrada en `assets/art/catalog.json` (clave `categoría/nombre`). Importa con
+   `godot --headless --import`.
 4. **Uso en `src/ui`**: pide el recurso con `ArtCatalog` (`art.has_entry(clave)`,
    `art.get_texture(clave)`) y dibuja con `_draw_frame` en `iso_map_view.gd`. Si la entrada no
    existe, deja un dibujo procedural de reserva (así el juego arranca sin la hoja).
@@ -48,9 +69,8 @@ muestra la diferencia.
 
 ## Efectos (FR-029)
 
-`art/models/effects.py` define las hojas de polvo, astillas y chispas (categoría `effect`).
-Mientras no estén generadas, `src/ui/art/world_effects.gd` dibuja una versión procedural
-equivalente. En web (`OS.has_feature("web")`) se usa la mitad de partículas.
+`src/ui/art/world_effects.gd` dibuja por código el polvo, las astillas y las chispas. No hay hojas de
+efectos en el catálogo (`art/models/effects.py` las define, pero nunca se han generado). En web (`OS.has_feature("web")`) se usa la mitad de partículas.
 
 ## Créditos
 

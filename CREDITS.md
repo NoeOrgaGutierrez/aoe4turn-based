@@ -14,12 +14,19 @@ principio I).
 
 ## Arte propio
 
-El arte que se ve hoy en el juego (terreno, recursos, edificios, aldeanos, iconos, interfaz y
-efectos) es propio:
-se modela y se renderiza con [Blender](https://www.blender.org/) mediante los scripts de
-`art/` (ver `docs/ART.md`) o se dibuja por código con Godot (`art/gen_us*.gd`). Blender es solo
-la herramienta de generación: el arte resultante pertenece al proyecto y **no hereda la
-licencia de Blender** (GPL), que no se distribuye con el juego.
+El arte que se ve hoy en el juego (terreno, recursos, edificios, aldeanos, iconos y paneles) está **generado
+con IA en local** a partir de guías propias y convertido a pixel art con los scripts de `art/ia/` (ver
+`docs/ART.md`). Los efectos los dibuja el juego por código. No se ha dado a la IA ninguna imagen de otros
+juegos, ni se ha pedido imitar a un juego o artista concreto.
+
+| Herramienta | Autor | Licencia | Uso |
+|---|---|---|---|
+| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Black Forest Labs | Apache 2.0 | Modelo de imagen |
+| [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Comfy Org | GPL 3.0 | Ejecuta el modelo en local |
+| [Blender](https://www.blender.org/) | Blender Foundation | GPL | Poses del aldeano |
+
+Son solo herramientas de generación: no se distribuyen con el juego y sus licencias no se aplican a las
+imágenes resultantes.
 
 Cualquier recurso externo que se añada se registrará aquí con autor, fuente y licencia
 (CC0, CC-BY o propia).

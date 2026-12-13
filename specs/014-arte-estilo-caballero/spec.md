@@ -1,4 +1,4 @@
-# Feature Specification: Arte pixel art a partir de modelos 3D libres
+# Feature Specification: Arte pixel art con IA local
 
 **Feature Branch**: `feature/014-arte-estilo-caballero`
 
@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Issue #85. Que el arte del juego sea pixel art isométrico de buena calidad, con personajes de proporciones normales, sin gastar dinero: se parte de modelos y animaciones 3D con licencia CC0 (Quaternius), se renderizan con Blender y se convierten a pixel art. Sustituye el enfoque anterior de esta misma spec (modelos hechos por código con el estilo del caballero). Hoja de ruta: versión 0.3 Presentación.
+**Input**: Issue #85. Que el arte del juego sea pixel art isométrico de buena calidad, con personajes de proporciones normales, sin gastar dinero: se parte de modelos y animaciones 3D con licencia CC0 (Quaternius), se renderizan con Blender y se convierten a pixel art. El 2026-12-12 Noe pidió renovarlo todo con una IA ejecutada en su PC (ver Clarifications). Sustituye el enfoque anterior de esta misma spec (modelos hechos por código con el estilo del caballero). Hoja de ruta: versión 0.3 Presentación.
 
 ## Clarifications
 
@@ -25,7 +25,21 @@ Se mantiene de la versión anterior:
 - El arte actual (006) sigue en el juego hasta que cada historia lo sustituya, para que siempre arranque y sea jugable.
 - El aldeano va primero y no se sigue hasta que Noe lo apruebe.
 
-Pendiente de Noe, se decide con la hoja de muestra (FR-014): casilla de 64×32 o de 128×64.
+Casilla: **64×32**, decidido por Noe en el issue #85 (FR-014).
+
+### Session 2026-12-12 (IA local)
+
+Indicaciones de Noe:
+
+- Renovar **todos** los modelos del juego con una IA ejecutada **en local**, con buena calidad.
+- Trabajo ágil y autónomo, sin pasar por las fases SDD, pero dejando los `.md` como si se hubieran seguido.
+
+Consecuencias, interpretadas a partir de esas indicaciones:
+
+- Todas las historias de arte van en **un solo PR**; la parada tras el aldeano (FR-005, SC-001) deja de aplicarse. Noe revisa el conjunto en el PR.
+- Blender deja de ser el origen de todo el arte: solo da las poses del aldeano. La IA dibuja el resultado final a partir de guías propias con la huella exacta.
+- La IA debe permitir usar sus imágenes en el juego, sin coste, y funcionar en el PC de Noe.
+- Los efectos y los marcadores del mapa siguen dibujados por el juego: son partículas y formas que se calculan en cada momento, no modelos.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,13 +53,13 @@ El jugador ve a sus aldeanos como campesinos de proporciones normales en pixel a
 
 **Acceptance Scenarios**:
 
-1. **Given** la hoja de muestra, **When** Noe la revisa, **Then** ve un campesino de proporciones normales, en pixel art de bordes nítidos, con pocos colores y contorno, sin aspecto de imagen 3D reducida ni borrosa.
+1. **Given** el aldeano en la partida, **When** Noe lo revisa, **Then** ve un campesino de proporciones normales, en pixel art de bordes nítidos, con pocos colores y contorno, sin aspecto de imagen 3D reducida ni borrosa.
 2. **Given** un aldeano en cualquier animación y dirección, **When** se muestra, **Then** aparece completo, con la herramienta o la carga en las manos y sin recortes en el borde de la celda.
 3. **Given** una animación en marcha, **When** pasan sus fotogramas, **Then** el movimiento es fluido y los colores y el contorno no parpadean de un fotograma a otro.
 4. **Given** talar, picar, construir, cultivar y recoger bayas, **When** se ven a zoom normal, **Then** se distinguen entre sí por el gesto o la herramienta.
 5. **Given** cada animación que el juego usa hoy, **When** la unidad ejecuta la acción, **Then** existe su sprite con la misma clave de catálogo y el juego lo reproduce sin cambios de comportamiento.
 6. **Given** dos jugadores, **When** se ven sus aldeanos, **Then** el color de equipo de la ropa los distingue.
-7. **Given** que Noe no ha aprobado el aldeano, **When** se planifica el trabajo, **Then** no se empieza ninguna otra historia.
+7. *(Retirado el 2026-12-12: todo el arte se entrega junto.)*
 
 ---
 
@@ -115,9 +129,9 @@ Noe puede lanzar manualmente una regeneración del arte que abre un PR con los r
 
 ### Edge Cases
 
-- ¿Y si Blender no se puede ejecutar? La tarea queda pendiente y se avisa al principio del resumen; nunca se sustituye por dibujo 2D ni por código sin ejecutar.
+- ¿Y si la IA o Blender no se pueden ejecutar? La tarea queda pendiente y se avisa al principio del resumen; nunca se sustituye por dibujo 2D ni por código sin ejecutar.
 - ¿Y si un fotograma sale recortado, vacío, flotando o incompleto? Se corrige antes de abrir el PR.
-- ¿Y si Noe no aprueba el aldeano? No se avanza a otras historias hasta que lo haga.
+- ¿Y si la IA añade figuras, cambia la postura o inventa piezas? Se descarta esa imagen y se corrige la guía o la descripción.
 - ¿Y si regenerar cambia unos pocos píxeles? Se admite mientras no se aprecie a simple vista: el arte bueno es el que está guardado en el repositorio y solo cambia si un PR lo cambia.
 - ¿Y si falta una animación gratuita (picar, martillear)? Se adapta otra del mismo origen; si no queda bien, se avisa a Noe en el PR.
 - ¿Y si un modelo tiene una licencia distinta de CC0 o CC-BY? No se usa.
@@ -128,29 +142,30 @@ Noe puede lanzar manualmente una regeneración del arte que abre un PR con los r
 
 ### Functional Requirements
 
-- **FR-001**: Los sprites DEBEN salir de renderizar con Blender modelos 3D y convertirlos a pixel art con un proceso automático; no se admite sustituirlos por código sin ejecutar.
+- **FR-001**: Los sprites DEBEN salir de una IA ejecutada en local, a partir de guías propias, y convertirse a pixel art con un proceso automático; no se admite sustituirlos por código sin ejecutar.
 - **FR-002**: El aldeano DEBE tener proporciones humanas normales y ropa de campesino, y leerse como pixel art: bordes nítidos, paleta limitada y contorno, sin semitransparencias ni desenfoque.
 - **FR-003**: El aldeano DEBE conservar las animaciones, direcciones y claves de catálogo actuales (reposo, caminar, talar, bayas, picar, construir, cultivar y caminar con cada carga, en 8 direcciones) con máscara de color de equipo.
-- **FR-004**: El PR de la historia 1 DEBE incluir una hoja de muestra (imagen) con el aldeano sobre el mapa del juego, a tamaño real y ampliado, en las dos resoluciones candidatas.
-- **FR-005**: No se DEBE empezar ninguna otra historia hasta que Noe apruebe el aldeano.
+- **FR-004**: El PR DEBE incluir imágenes de muestra del arte nuevo sobre el mapa del juego.
+- **FR-005**: *(Retirado el 2026-12-12: todo el arte se entrega en un PR.)*
 - **FR-006**: Los edificios (centro urbano, casa, aserradero, molino, campamento de minería, granja) DEBEN ocupar exactamente su huella y conservar sus etapas de obra y estados.
 - **FR-007**: El terreno y los recursos (hierba, tierra, agua con orilla, árbol con tocón, bayas, oro, piedra) DEBEN conservar sus etapas de agotamiento y encajar sin huecos.
-- **FR-008**: Los efectos, iconos, retratos y marcadores DEBEN rehacerse en el mismo pixel art.
-- **FR-009**: Cámara, luz, escala, paleta y reglas de conversión a pixel art DEBEN ser comunes a todo el arte, definidas en un único lugar compartido.
+- **FR-008**: Los iconos, retratos y paneles DEBEN rehacerse en el mismo pixel art. Los efectos y marcadores, que dibuja el juego, quedan como están y se valorarán aparte.
+- **FR-009**: Cámara, escala y reglas de conversión a pixel art DEBEN ser comunes a todo el arte y estar definidas en un único lugar compartido.
 - **FR-010**: Ningún fotograma DEBE tocar el borde de su celda (salvo el terreno y los edificios en la línea de su huella) ni estar vacío; un test automático lo comprueba.
 - **FR-011**: Antes de abrir el PR de cada historia se DEBE abrir y revisar cada imagen generada; ninguna pieza recortada, flotando o ausente, y el PR describe lo que se ve.
 - **FR-012**: Al completar cada historia se DEBE eliminar el generador 2D (`art/gen_us*.gd`) que sustituye.
 - **FR-013**: La simulación NO DEBE cambiar y todos los tests existentes DEBEN seguir pasando.
-- **FR-014**: La resolución de la casilla (64×32 o el doble) DEBE decidirse con la hoja de muestra del aldeano, y la decisión se aplica a todo el arte. Hasta entonces la muestra se entrega en ambas.
+- **FR-014**: La casilla es de **64×32** para todo el arte (decisión de Noe).
 - **FR-015**: La regeneración manual (historia 5) SOLO DEBE activarse cuando todo el arte nuevo esté aprobado.
-- **FR-016**: Cualquiera DEBE poder repetir la generación a partir de lo guardado en el repositorio. No se exige que dos generaciones sean idénticas píxel a píxel.
+- **FR-016**: Cualquiera con una tarjeta gráfica compatible DEBE poder repetir la generación con lo guardado en el repositorio y las instrucciones de `docs/ART.md`. No se exige que dos generaciones sean idénticas píxel a píxel.
 - **FR-017**: Todo modelo, textura o animación externo DEBE ser gratuito y de licencia CC0 o CC-BY, y registrarse en `CREDITS.md` con autor, fuente y licencia (Principio I de la constitución).
 - **FR-018**: En el repositorio solo DEBEN guardarse los archivos externos que se usan, no los packs completos.
+- **FR-019**: El modelo de IA DEBE ejecutarse en local, ser gratuito y tener una licencia que permita usar sus imágenes en el juego, y constar en `CREDITS.md`. No se le DEBE dar arte de otros juegos ni pedirle que los imite (Principio I).
 
 ### Key Entities
 
-- **Modelo**: figura 3D de origen (aldeano, edificio, árbol…), externa con licencia libre o propia, con sus animaciones.
-- **Sprite / fotograma**: imagen isométrica obtenida de un modelo para una animación, dirección y etapa concretas, con su clave de catálogo.
+- **Guía**: maqueta propia con la forma, la huella y la postura exactas que la IA redibuja.
+- **Sprite / fotograma**: imagen isométrica obtenida de una guía para una animación, dirección y etapa concretas, con su clave de catálogo.
 - **Hoja de muestra**: imagen del arte nuevo sobre el mapa para la aprobación de Noe.
 - **Máscara de equipo**: zonas del sprite que toman el color del jugador.
 - **Estilo común**: cámara, luz, escala, paleta y reglas de pixel art compartidas por todo el arte.
@@ -159,7 +174,7 @@ Noe puede lanzar manualmente una regeneración del arte que abre un PR con los r
 
 ### Measurable Outcomes
 
-- **SC-001**: Noe aprueba el aldeano a partir de la hoja de muestra antes de empezar cualquier otra historia.
+- **SC-001**: Noe aprueba el arte nuevo al revisar el PR.
 - **SC-002**: El 100 % de los recursos externos usados son gratuitos y constan en `CREDITS.md` con licencia CC0 o CC-BY.
 - **SC-003**: El 100 % de los fotogramas (con las excepciones de FR-010) quedan dentro de su celda y ninguno está vacío, comprobado por un test automático.
 - **SC-004**: El 100 % de las animaciones, direcciones y claves de catálogo que el juego usa hoy siguen disponibles.
@@ -173,10 +188,9 @@ Noe puede lanzar manualmente una regeneración del arte que abre un PR con los r
 
 - Modelos de origen del aldeano: versiones gratuitas de Quaternius «Modular Character Outfits - Fantasy», «Universal Base Characters» y «Universal Animation Library» 1 y 2, todas CC0.
 - Esas bibliotecas incluyen gratis reposo, caminar, talar, cosechar, plantar y caminar con carga; picar y construir se adaptan de las existentes.
-- Los edificios y recursos pueden salir de otros packs CC0 del mismo autor; se concreta en `plan.md`.
+- Los edificios y recursos parten de guías propias hechas por código.
 - Las caras apenas se aprecian a tamaño de juego; importa la silueta.
-- Los `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/` y `tasks.md` actuales describen el enfoque anterior y se rehacen en sus fases. La cámara, las luces y los tests de la fase Foundational ya fusionada se reaprovechan.
 - Unidades y edificios militares (009–010) quedan fuera; usarán este estilo más adelante.
 - No se cambian reglas, controles ni interfaz.
-- Las historias se entregan en orden de prioridad, una por PR, con el aldeano validado antes de seguir.
+- Las historias 1 a 4 se entregan en un solo PR.
 - Los archivos de `.github/workflows/` los sube Noe o Claude desde el chat, porque el bot no tiene permiso.

@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Arte pixel art a partir de modelos 3D libres
+# Specification Quality Checklist: Arte pixel art con IA local
 
 **Purpose**: Validar completitud y calidad de la spec antes de planificar
 **Created**: 2026-12-12
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (la resolución se decide con la muestra, FR-014)
+- [x] No [NEEDS CLARIFICATION] markers remain (la resolución ya está decidida, FR-014)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Blender y el origen de los modelos son decisiones de Noe, por eso se nombran.
-- La resolución de casilla se decide en la historia 1 con la hoja de muestra (FR-014).
+- La IA local y el origen de los modelos son decisiones de Noe, por eso se nombran.
+- La casilla es de 64×32, decidido por Noe (FR-014).
+- Actualizada el 2026-12-13 junto con la implementación, sin una fase de spec previa, por indicación de Noe.

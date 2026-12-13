@@ -1,20 +1,19 @@
 extends "res://tests/base_test.gd"
 ## Calidad automática de los fotogramas del catálogo (014, FR-010, R5).
 ## Por celda: no vacía; salvo `terrain/`, sin píxeles opacos en el borde (recorte); el `anchor`
-## cae dentro del fotograma. En `unit/` (pixel art, SC-009, R6): alfa solo 0 o 255 y como máximo
+## cae dentro del fotograma. En pixel art estricto (SC-009, R6): alfa solo 0 o 255; y en `unit/`, como máximo
 ## MAX_COLORS colores distintos por personaje (todas sus animaciones juntas). Los iconos y paneles de `ui/` pueden ocupar toda su celda
 ## (decisión D2 pendiente de Noe): se les exime del chequeo de borde, no del de celda vacía.
 
 const OPAQUE := 0.5
 ## Categorías cuyas celdas pueden llegar al borde.
 const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
-## Arte de la 006 aún no sustituido: recorta en el borde. Cada historia de 014 borra su línea al
-## regenerar su arte (US1: unit/, US2: building/), de modo que el chequeo se activa por fases.
-const LEGACY_PREFIXES: Array[String] = ["building/"]
+## Prefijos de claves exentos mientras su arte antiguo no se sustituya. Ya no queda ninguno (014).
+const LEGACY_PREFIXES: Array[String] = []
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORS` de art/style.py.
 const MAX_COLORS := 32
-## Categorías a las que se exige pixel art estricto (alfa binario y pocos colores).
-const PIXEL_ART_CATEGORIES: Array[String] = ["unit"]
+## Categorías a las que se exige pixel art estricto (alfa binario).
+const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
 
 
 func _category(key: String) -> String:
@@ -107,6 +106,38 @@ func test_anchor_is_inside_the_frame() -> void:
 		assert_true(int(a[0]) <= int(fs[0]) and int(a[1]) <= int(fs[1]), "%s: anclaje fuera del fotograma" % key)
 
 
+## Cada edificio se apoya dentro de su huella (data/buildings.json) sin invadir casillas vecinas (SC-005).
+func test_buildings_stay_inside_their_footprint() -> void:
+	var c := ArtCatalog.load_default()
+	var defs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/buildings.json"))
+	for key: String in c.entries:
+		if _category(key) != "building":
+			continue
+		var kind := ""
+		for k: String in defs:
+			if key.get_slice("/", 1).begins_with(k):
+				kind = k
+		assert_true(kind != "", "%s: edificio sin datos" % key)
+		if kind == "":
+			continue
+		var e: Dictionary = c.entries[key]
+		var half := Vector2(int(defs[kind]["size"][0]) * 32.0, int(defs[kind]["size"][1]) * 16.0)
+		var fs := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
+		var anchor := Vector2(float(e["anchor"][0]), float(e["anchor"][1]))
+		var img: Image = c.get_texture(key).get_image()
+		for f in int(e["frames"]):
+			var outside := 0
+			for y in fs.y:
+				for x in fs.x:
+					if img.get_pixel(f * fs.x + x, y).a <= 0.0:
+						continue
+					var d := (Vector2(x + 0.5, y + 0.5) - anchor).abs() / half
+					# Por encima del centro solo se limita el ancho: ahí sube el edificio.
+					if d.x > 1.0 or (y >= anchor.y and d.x + d.y > 1.0):
+						outside += 1
+			assert_eq(outside, 0, "%s: píxeles fuera de la huella (fotograma %d)" % [key, f])
+
+
 ## El detector funciona: una celda vacía y otra con el borde ocupado se distinguen de una correcta.
 func test_cell_inspection_detects_empty_and_clipped() -> void:
 	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
@@ -121,8 +152,8 @@ func test_cell_inspection_detects_empty_and_clipped() -> void:
 	assert_true(bool(r["edge"]), "píxel opaco en el borde = recorte")
 
 
-## Pixel art estricto en `unit/`: alfa solo 0 o 255 y ≤ MAX_COLORS colores por personaje (SC-009).
-func test_units_are_strict_pixel_art() -> void:
+## Pixel art estricto: alfa solo 0 o 255 y, en `unit/`, ≤ MAX_COLORS colores por personaje (SC-009).
+func test_world_art_is_strict_pixel_art() -> void:
 	var c := ArtCatalog.load_default()
 	var per_character := {}
 	for key: String in c.entries:
@@ -133,6 +164,8 @@ func test_units_are_strict_pixel_art() -> void:
 			continue
 		var stats := _pixel_art_stats(tex.get_image())
 		assert_eq(int(stats["bad_alpha"]), 0, "%s: píxeles con alfa distinto de 0 y 255" % key)
+		if _category(key) != "unit":
+			continue
 		var who := _character(key)
 		if not per_character.has(who):
 			per_character[who] = {}
@@ -156,5 +189,5 @@ func test_pixel_art_detector() -> void:
 	assert_eq(int(s["bad_alpha"]), 1, "alfa intermedio detectado")
 	assert_eq(_character("unit/villager_walk_wood"), "unit/villager", "personaje de la clave")
 	assert_true(_pixel_art_checked("unit/villager_idle"), "el aldeano ya es pixel art")
-	assert_true(not _pixel_art_checked("building/house"), "los edificios aún no son pixel art")
-	assert_true(not _pixel_art_checked("terrain/water"), "solo unit/")
+	assert_true(_pixel_art_checked("building/house"), "los edificios ya son pixel art")
+	assert_true(not _pixel_art_checked("ui/flag"), "la interfaz queda fuera")
