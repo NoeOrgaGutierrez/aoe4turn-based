@@ -96,6 +96,8 @@ art/ia/                   # niebla y explorador (historias de arte, pedido.txt)
 tests/
 ├── test_vision.gd        # NUEVO
 ├── test_scout.gd         # NUEVO
+├── test_performance.gd   # + turno 64×64 con niebla (SC-008)
+├── base_test.gd          # + helper reveal_all(state)
 └── …                     # ajustes menores (research §9)
 ```
 
@@ -108,7 +110,7 @@ tests/
 
 ## Orden de historias sugerido para `tasks.md`
 
-1. US1 + US2: núcleo `Vision`, datos, recálculo, memoria y serialización, con niebla de tonos planos generada en código.
+1. US1 + US2: núcleo `Vision`, datos, recálculo, memoria y serialización, con niebla de tonos planos generada en código (en `tasks.md`: Setup, Foundational, US1 y US2 por separado). El anillo inicial de `MapGenerator` debe admitir aldeanos + exploradores.
 2. US3: explorador por datos, rechazo de órdenes económicas, HUD.
 3. US4: validación de órdenes con niebla y `_next_resource` filtrado.
 4. US5 en **dos historias de arte pequeñas e independientes**, cada una con su tarea de `art/ia/pedido.txt` y seguidas: (a) hoja de niebla; (b) explorador quieto y andando con la paleta del aldeano de 014.
