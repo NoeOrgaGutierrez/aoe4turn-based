@@ -28,7 +28,8 @@ model text_encoders qwen_3_4b_fp4_flux2.safetensors 3eab03a77adb0ee5304a4e677d5c
 model vae flux2-vae.safetensors 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3
 
 cd ComfyUI
-nohup ../venv/bin/python main.py --cpu --listen 127.0.0.1 --port 8188 --disable-auto-launch --disable-api-nodes ${COMFY_ARGS:-} \
+nohup ../venv/bin/python main.py --cpu --listen 127.0.0.1 --port 8188 --disable-auto-launch --disable-api-nodes \
+  --use-pytorch-cross-attention --bf16-unet \
   > ../comfy.log 2>&1 &
 for _ in $(seq 120); do
   curl -fs http://127.0.0.1:8188/queue >/dev/null && { echo "ComfyUI listo"; exit 0; }

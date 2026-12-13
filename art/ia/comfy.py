@@ -4,6 +4,7 @@ Necesita ComfyUI arrancado en 127.0.0.1:8188 (ver docs/ART.md). Solo habla con e
 """
 import io
 import json
+import os
 import time
 import urllib.request
 import uuid
@@ -14,6 +15,8 @@ URL = "http://127.0.0.1:8188"
 UNET = "flux-2-klein-4b.safetensors"
 CLIP = "qwen_3_4b_fp4_flux2.safetensors"
 VAE = "flux2-vae.safetensors"
+# fp8 para caber en 8 GB de tarjeta; en los runners, sin tarjeta, va más rápido sin convertir.
+DTYPE = os.environ.get("ARTE_DTYPE", "fp8_e4m3fn")
 
 
 def _post(path, data, headers):
@@ -36,7 +39,7 @@ def upload(img):
 
 def workflow(prompt, refs, size, seed, steps, loras):
     g = {
-        "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": "fp8_e4m3fn"}},
+        "unet": {"class_type": "UNETLoader", "inputs": {"unet_name": UNET, "weight_dtype": DTYPE}},
         "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "flux2"}},
         "vae": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
         "pos": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["clip", 0]}},

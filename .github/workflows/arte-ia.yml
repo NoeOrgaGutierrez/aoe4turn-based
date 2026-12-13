@@ -107,7 +107,11 @@ jobs:
       - name: Instalar la IA
         run: bash scripts/install-art-ia-ci.sh "$HOME/arte-ia"
       - name: Dibujar
-        run: PYTHONUNBUFFERED=1 "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
+        env:
+          ARTE_DTYPE: default
+          PYTHONUNBUFFERED: "1"
+        run: |
+          "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
       - name: Registro de la IA
         if: failure()
         run: tail -60 "$HOME/arte-ia/comfy.log"; free -m
