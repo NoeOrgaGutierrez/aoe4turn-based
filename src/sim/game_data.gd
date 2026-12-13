@@ -155,6 +155,27 @@ func initial_villagers() -> int:
 	return int(config["initial_villagers"])
 
 
+func initial_scouts() -> int:
+	return int(config.get("initial_scouts", 0))
+
+
+## Radio de visión de la obra en construcción.
+func site_vision() -> int:
+	return int(config.get("site_vision", 2))
+
+
+## Radio de visión (casillas) de una unidad o edificio terminado.
+func vision_radius(kind: String) -> int:
+	if units.has(kind):
+		return int(units[kind].get("vision", 1))
+	return int(buildings.get(kind, {}).get("vision", 1))
+
+
+## false si la unidad no recolecta, construye, trabaja ni deposita (explorador).
+func can_work(kind: String) -> bool:
+	return bool(units.get(kind, {}).get("can_work", true))
+
+
 func initial_stocks() -> Dictionary:
 	var out: Dictionary = {}
 	for t in RESOURCE_TYPES:
@@ -285,6 +306,39 @@ func _validate_population() -> void:
 			errors.append("game_config.json: initial_villagers supera la población máxima inicial")
 
 
+func _is_int(v: Variant) -> bool:
+	return _is_num(v) and float(v) == float(int(v))
+
+
+func _validate_vision() -> void:
+	for kind in units:
+		var u: Dictionary = units[kind]
+		if not u.has("vision") or not _is_int(u["vision"]) or int(u["vision"]) < 1:
+			errors.append("units.json: %s.vision debe ser un entero >= 1" % kind)
+		if not u.has("can_work") or typeof(u["can_work"]) != TYPE_BOOL:
+			errors.append("units.json: %s.can_work debe ser booleano" % kind)
+	for kind in buildings:
+		var b: Dictionary = buildings[kind]
+		if not b.has("vision") or not _is_int(b["vision"]) or int(b["vision"]) < 1:
+			errors.append("buildings.json: %s.vision debe ser un entero >= 1" % kind)
+		if b.has("produces") and typeof(b["produces"]) == TYPE_ARRAY and "scout" in b["produces"]:
+			errors.append("buildings.json: %s no puede producir 'scout' en esta versión" % kind)
+	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
+		errors.append("game_config.json: site_vision debe ser un entero >= 1")
+	if config.has("initial_scouts") and (not _is_int(config["initial_scouts"]) or int(config["initial_scouts"]) < 0):
+		errors.append("game_config.json: initial_scouts debe ser un entero >= 0")
+	if units.has("scout") and units.has("villager"):
+		var s: Dictionary = units["scout"]
+		if int(s.get("move_per_turn", 0)) < 2 * int(units["villager"].get("move_per_turn", 0)):
+			errors.append("units.json: scout.move_per_turn debe ser >= 2 x villager.move_per_turn")
+		if int(s.get("carry_capacity", 0)) != 0:
+			errors.append("units.json: scout.carry_capacity debe ser 0")
+		if bool(s.get("can_work", false)):
+			errors.append("units.json: scout.can_work debe ser false")
+	elif config.has("initial_scouts") and int(config["initial_scouts"]) > 0:
+		errors.append("game_config.json: initial_scouts > 0 requiere la unidad 'scout'")
+
+
 func _validate() -> void:
 	if not errors.is_empty():
 		return
@@ -317,3 +371,4 @@ func _validate() -> void:
 	if errors.is_empty():
 		_validate_buildings()
 		_validate_population()
+		_validate_vision()

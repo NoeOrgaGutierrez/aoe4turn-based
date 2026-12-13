@@ -153,6 +153,34 @@ func test_farm_data() -> void:
 	assert_eq(d.workers("no_existe"), 0)
 
 
+func test_vision_data() -> void:
+	var d := _data()
+	assert_eq(d.vision_radius("villager"), 4)
+	assert_eq(d.vision_radius("scout"), 8)
+	assert_eq(d.vision_radius("town_center"), 8)
+	for k in ["house", "lumber_camp", "mill", "mining_camp", "farm"]:
+		assert_eq(d.vision_radius(k), 3, k)
+	assert_eq(d.site_vision(), 2)
+	assert_eq(d.initial_scouts(), 1)
+	assert_true(d.can_work("villager"))
+	assert_true(not d.can_work("scout"))
+	assert_true(d.move_per_turn("scout") >= 2 * d.move_per_turn("villager"), "SC-003")
+	assert_eq(d.carry_capacity("scout"), 0)
+	for b in d.buildings:
+		assert_true(not d.can_produce(String(b), "scout"), String(b))
+
+
+func test_vision_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.units["villager"]["vision"] = 0, "vision 0")
+	_invalid(func(d: GameData) -> void: d.buildings["house"]["vision"] = 1.5, "vision no entera")
+	_invalid(func(d: GameData) -> void: d.buildings["farm"].erase("vision"), "edificio sin vision")
+	_invalid(func(d: GameData) -> void: d.units["scout"]["can_work"] = "si", "can_work no booleano")
+	_invalid(func(d: GameData) -> void: d.units["scout"]["can_work"] = true, "scout trabaja")
+	_invalid(func(d: GameData) -> void: d.units["scout"]["move_per_turn"] = 7, "scout < 2x aldeano")
+	_invalid(func(d: GameData) -> void: d.units["scout"]["carry_capacity"] = 5, "scout carga")
+	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["produces"].append("scout"), "edificio produce scout")
+
+
 func test_farm_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["farm"]["place_near"] = "mill", "no es array")
 	_invalid(func(d: GameData) -> void: d.buildings["farm"]["place_near"] = ["no_existe"], "tipo inexistente")

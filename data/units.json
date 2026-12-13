@@ -4,6 +4,17 @@
     "carry_capacity": 10,
     "gather_rate": { "food": 5, "wood": 5, "gold": 5, "stone": 5 },
     "cost": { "food": 50 },
-    "train_turns": 2
+    "train_turns": 2,
+    "vision": 4,
+    "can_work": true
+  },
+  "scout": {
+    "move_per_turn": 8,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "cost": { "food": 80 },
+    "train_turns": 3,
+    "vision": 8,
+    "can_work": false
   }
 }

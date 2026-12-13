@@ -35,6 +35,7 @@ func _sample() -> GameState:
 	var idle := Unit.create(s.new_id(), "villager", Vector2i(1, 2), data)
 	s.units[idle.id] = idle
 	s.rebuild_occupancy()
+	ensure_vision(s)
 	return s
 
 
@@ -77,6 +78,7 @@ func test_new_game_session() -> void:
 	session.new_game(5)
 	assert_eq(got, [1] as Array[int], "turn_started(1)")
 	assert_eq(session.state.turn, 1)
+	ensure_vision(session.state)
 	var copy := GameState.from_dict(session.state.to_dict())
 	assert_eq(copy.to_dict(), session.state.to_dict(), "partida generada serializable")
 
@@ -137,6 +139,7 @@ func test_camps_and_sites_roundtrip() -> void:
 			b.effort = 4
 			b.progress = 1
 		s.buildings[b.id] = b
+	ensure_vision(s)
 	var d: Dictionary = s.to_dict()
 	assert_eq(GameState.from_dict(d).to_dict(), d, "ida y vuelta")
 	var json: String = JSON.stringify(d)
