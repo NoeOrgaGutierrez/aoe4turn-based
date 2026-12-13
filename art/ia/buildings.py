@@ -67,6 +67,22 @@ PHASES = {
            "beams, the bare wooden rafters and ridge beam of a two-slope shed roof, open on all sides, a low log "
            "wall at the back, a neat pile of cut logs in front and wood chips on the dirt. No shingles, no stone walls.",
     },
+    "mill": {
+        1: "Windmill under construction, half built: a round fieldstone base ring low to the ground around a dirt floor "
+           "with bare upright oak posts in a circle on top and a few grey stone blocks on the dirt. No walls above the "
+           "stone, no roof, no square hut, no sails.",
+        2: "Windmill tower half built: round cream plaster tower on a round fieldstone base, wooden plank door, and on "
+           "top only the bare oak rafters of a conical roof frame meeting at a point, open frame without thatch, a few "
+           "stone blocks on the ground. No sails, no banner.",
+    },
+    "town_center": {
+        1: "Town hall under construction, early: wide square plan of low grey stone walls knee high with a gap for the "
+           "entrance around a dirt floor, a short square stone stump where the bell tower will rise, bare oak posts "
+           "and a few logs on the dirt. No roof, no banners.",
+        2: "Town hall half built: wide square plan of cream plaster walls at half height almost closed except the "
+           "entrance gap, oak posts and beams on top, a square stone bell tower half height with bare top, open to the "
+           "sky, no roof tiles, no banners. The tower is lower than the building is wide.",
+    },
     "mining_camp": {
         1: "Stone foundation at an early building stage: only four low fieldstone walls, knee high, in a square around "
            "a completely empty flat dirt floor, open to the sky, heaps of rough grey stone blocks and boulders beside "
