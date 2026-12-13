@@ -24,8 +24,16 @@
     "portrait": "aa16b0ab49629dd128a1d2dd1bec2c7858e5b26fd6ccd34b651906758a94163b"
   },
   "mining_camp": {
-    "banner": "9a488c126508647038eeb18e237cd0e789a7fdf6aa89b0ebc31eac64ca8d9c7c",
-    "footprint": "9f21bb96f0cf7fcbc6d4cec73ee941ea3a4009007b400ad4d915b2fb06944e9e"
+    "banner": [
+      92,
+      100
+    ],
+    "footprint": [
+      9,
+      128,
+      116,
+      157
+    ]
   },
   "town_center": {
     "anim": "655989920532ac5b99722b68449e9f4ab7a4d290332501cd7dd70b66614fb20a",

@@ -10,7 +10,7 @@ Rehacer con el flujo de arte con IA existente (`art/ia/`, feature 014) las fases
 casa, aserradero, campamento minero, molino y centro urbano, y redibujar el campamento minero terminado (oro y piedra).
 No hay cambios de reglas ni de código del juego: se tocan guías (`guides.py`), descripciones (`buildings.py`), un modo
 nuevo de «solo obra» que conserva intactas las celdas 0 y 3 de la hoja actual, y los PNG de `assets/art/building/`.
-Una historia = un PR, en el orden casa, aserradero, campamento minero, molino, centro urbano.
+Una historia = un PR, en el orden casa, aserradero, campamento minero; molino y centro urbano comparten el último PR y se dibujan a la vez (FR-009).
 
 ## Technical Context
 

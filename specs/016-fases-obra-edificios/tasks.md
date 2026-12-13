@@ -4,7 +4,7 @@
 
 **Tests**: la spec exige que los edificios terminados queden idénticos píxel a píxel (FR-004, SC-003): se incluye un test de «mismos píxeles» (R3). No hay reglas de juego nuevas (FR-007).
 
-**Organización**: una historia = un PR, en el orden casa, aserradero, campamento minero, molino, centro urbano (FR-009). Las tareas de **dibujo** las ejecuta el workflow *Arte IA* (no se esperan ni se ejecutan a mano): quedan sin marcar hasta que el flujo sube las hojas y borra `art/ia/pedido.txt`.
+**Organización**: una historia = un PR, en el orden casa, aserradero, campamento minero; molino y centro urbano van juntos en el último PR, con un solo `pedido.txt` (FR-009). Las tareas de **dibujo** las ejecuta el workflow *Arte IA* (no se esperan ni se ejecutan a mano): quedan sin marcar hasta que el flujo sube las hojas y borra `art/ia/pedido.txt`.
 
 ## Formato: `- [ ] T### [P?] [US?] Descripción con ruta`
 
@@ -73,12 +73,12 @@
 
 **Prueba independiente**: ver fases 1 y 2, el edificio terminado, su animación, icono y retrato.
 
-- [ ] T019 [P] [US3] Guías de fase 1, 2 y 3 de `mining_camp` en `art/ia/guides.py` (fase 3: montón y vagoneta de oro y de piedra de tamaño parecido; conserva caseta, huella y estandarte, R6)
-- [ ] T020 [P] [US3] Descripciones de fase 1, 2 y 3 de `mining_camp` en `art/ia/buildings.py`, con los colores `GOLD` y `ROCK`
-- [ ] T021 [US3] `art/ia/pedido.txt` con `buildings --obra --terminado mining_camp` e `icons mining_camp` (3 imágenes), comprobar guías y deshacer lo provisional
-- [ ] T022 [US3] Push y PR `implement:`, aviso de arte en camino
-- [ ] T023 [US3] (flujo *Arte IA*) Dibujar y subir `building/mining_camp.png`, `_mask.png`, `_anim`, `ui/mining_camp` y `ui/portrait_mining_camp`; revisar con Read, que oro y piedra pesen parecido (SC-005)
-- [ ] T024 [US3] Tests en verde tras subir las hojas (huella y estandarte conservados)
+- [x] T019 [P] [US3] Guías de fase 1, 2 y 3 de `mining_camp` en `art/ia/guides.py` (fase 3: montón y vagoneta de oro y de piedra de tamaño parecido; conserva caseta, huella y estandarte, R6)
+- [x] T020 [P] [US3] Descripciones de fase 1, 2 y 3 de `mining_camp` en `art/ia/buildings.py`, con los colores `GOLD` y `ROCK`
+- [x] T021 [US3] `art/ia/pedido.txt` con `buildings --obra --terminado mining_camp` e `icons mining_camp` (3 imágenes), comprobar guías y deshacer lo provisional
+- [x] T022 [US3] Push y PR `implement:`, aviso de arte en camino
+- [x] T023 [US3] (flujo *Arte IA*) Dibujar y subir `building/mining_camp.png`, `_mask.png`, `_anim`, `ui/mining_camp` y `ui/portrait_mining_camp`; revisar con Read, que oro y piedra pesen parecido (SC-005)
+- [x] T024 [US3] Tests en verde tras subir las hojas (huella y estandarte conservados)
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
@@ -140,4 +140,4 @@
 
 ## Estrategia
 
-- MVP: casa (con la preparación), que además estrena el flujo de dibujo en GitHub. Después, una historia por PR; si algo no gusta, se corrige en ese PR antes de seguir.
+- MVP: casa (con la preparación), que además estrena el flujo de dibujo en GitHub. Después, una historia por PR hasta el campamento minero, y molino y centro urbano a la vez; si algo no gusta, se corrige en ese PR antes de seguir.
