@@ -1,20 +1,20 @@
-# Tasks: Arte pixel art a partir de modelos 3D libres (Blender)
+# Tasks: Arte pixel art con IA local
 
 **Input**: `specs/014-arte-estilo-caballero/` (spec.md, plan.md, research.md, data-model.md, contracts/art-pipeline.md, quickstart.md)
 
 **Tests**: la spec exige un test automático de fotogramas (FR-010, SC-003, SC-005, SC-009) y regresión de claves (SC-004); se incluyen.
 
-**Organización**: una fase por historia; **cada historia es un PR `implement:` distinto** (plan.md). Tras la US1 el trabajo **se detiene hasta que Noe apruebe el aldeano** (FR-005, SC-001). La resolución de casilla ya está decidida: **64×32** (plan.md, R4).
+**Organización**: T001–T020 son del enfoque con Blender, ya fusionado. El 2026-12-12 Noe pidió renovar todo el arte con una IA en local y sin parar en cada historia: las fases 4 a 8 se rehicieron y van en **un solo PR** (plan.md).
 
 ## Formato: `- [ ] T### [P?] [US?] Descripción con ruta`
 
 ## Convenciones
 
-- Blender 4.2.0 se ejecuta de verdad (`art/build_art.sh`); si no está disponible o falla, la tarea queda pendiente y se avisa al inicio del resumen. **Prohibido** sustituirlo por dibujo 2D o por código sin ejecutar (FR-001).
+- ComfyUI y Blender se ejecutan de verdad. **Prohibido** sustituirlos por dibujo 2D o por código sin ejecutar (FR-001).
 - Tras generar, abrir con Read cada PNG y corregir recortes, vacíos o piezas flotando; describir lo visto en el PR (FR-011).
-- Al final de cada historia: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` deben pasar (FR-013).
+- Antes del PR: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` deben pasar (FR-013).
 - Los commits referencian la tarea (`T004: ...`). Todo recurso externo nuevo se registra en `CREDITS.md` (FR-017) y solo se guarda lo usado (FR-018).
-- Los parámetros de estilo (cámara, luz, paleta, contorno, colores máximos) viven solo en `art/style.py` (FR-009).
+- La cámara y la escala viven en `art/ia/iso.py` y la conversión a pixel art en `art/ia/pixel.py` (FR-009).
 
 ---
 
@@ -55,80 +55,45 @@
 - [x] T019 [US1] Eliminar `art/gen_us3.gd` y su `.uid` tras comprobar con grep que nada los referencia; actualizar `docs/ART.md`; registrar en `CREDITS.md` los packs de Quaternius usados con autor, fuente y licencia CC0 (FR-012, FR-017)
 - [x] T020 [US1] Abrir PR `implement:` con la hoja de muestra, la descripción de lo que se ve y los puntos a decidir por Noe. **PARADA: no empezar la Phase 4 hasta su aprobación** (FR-005, SC-001)
 
-**Checkpoint**: aldeano aprobado por Noe.
+**Checkpoint**: aldeano fusionado; su dibujo se sustituye en la fase 6.
 
 ---
 
-## Phase 4: US2 — Edificios en pixel art (P1)
+## Phase 4: Base de la IA local
 
-**Objetivo**: seis edificios que ocupan exactamente su huella, con etapas de obra, estados de granja y color de equipo.
+- [x] T021 Elegir modelo según licencia y tarjeta, instalar ComfyUI en local y anotarlo en research.md R11 (FR-019)
+- [x] T022 `art/ia/iso.py`: maquetas isométricas a 64×32 con la huella exacta (FR-006, FR-009)
+- [x] T023 `art/ia/comfy.py`: cliente de ComfyUI en `127.0.0.1`
+- [x] T024 `art/ia/pixel.py`: fondo fuera, reducción, paleta, contorno y máscara de equipo (FR-002)
+- [x] T025 `art/ia/sheets.py`: hojas, catálogo, humo, banderas y aspas
 
-**Prueba independiente**: construir cada edificio y revisar huella, etapas y estados.
+## Phase 5: US2 y US3 — Edificios, terreno y recursos
 
-- [ ] T021 [US2] Evaluar packs CC0 de Quaternius (Medieval Village, Nature) para edificios y recursos; decidir por edificio entre pack y modelado propio con `kit.py`, anotar la decisión en `research.md` (R10) y guardar solo los archivos usados, registrados en `CREDITS.md` (FR-017, FR-018)
-- [ ] T022 [P] [US2] Rehacer `art/models/building.py`: centro urbano (3×3), casa, aserradero, molino y campamento de minería (2×2) con etapas de obra y terminado, claves `building/<tipo>` y `building/<tipo>_anim`, máscara de equipo; huellas leídas de `data/buildings.json` (FR-006; depende de T021)
-- [ ] T023 [P] [US2] Rehacer `art/models/farm.py`: granja 3×3 con `building/farm_<estado>` (sembrada, creciendo, lista, agotada) y obra (FR-006; depende de T021)
-- [ ] T024 [US2] Añadir en `tests/test_art_frames.gd` la comprobación de que cada edificio ocupa exactamente su huella sin invadir casillas vecinas (SC-005, FR-010)
-- [ ] T025 [US2] Ejecutar `art/build_art.sh building` y `art/build_art.sh farm`, revisar cada PNG con Read y corregir (FR-011); ejecutar `art/check_repro.sh` y los tests
-- [ ] T026 [US2] Eliminar `art/gen_us2.gd` y su `.uid` (con grep previo); actualizar `docs/ART.md`; abrir PR `implement:` (FR-012)
+- [x] T026 [US2] `art/ia/guides.py` y `art/ia/buildings.py`: centro urbano, casa, aserradero, molino y campamento minero, con tres etapas de obra y terminado (FR-006)
+- [x] T027 [US2] `art/ia/nature.py`: granja con obra y estados (FR-006)
+- [x] T028 [US2] `tests/test_art_frames.gd`: cada edificio queda dentro de su huella (SC-005) y el alfa es 0 o 255 también en edificios, recursos y terreno
+- [x] T029 [US3] `art/ia/nature.py`: tres árboles con tocón, bayas, oro y piedra con cuatro etapas (FR-007)
+- [x] T030 [US3] `art/ia/nature.py`: hierba, tierra y agua con 16 orillas (FR-007)
 
----
+## Phase 6: US1 y US4 — Aldeano e iconos
 
-## Phase 5: US3 — Terreno y recursos en pixel art (P2)
+- [x] T031 [US1] `art/ia/poses.py`: tiras de poses con Blender; herramientas y cargas mejor sujetas en `art/models/villager_props.py` y martillo que sube y baja al construir
+- [x] T032 [US1] `art/ia/villager.py`: 11 animaciones × 8 direcciones redibujadas, con paleta común (FR-003, SC-009); se iguala el tamaño de la figura entre fotogramas y, de espaldas, se pide expresamente que no haya cara
+- [x] T033 [US4] `art/ia/icons.py`: iconos, retratos y paneles con las mismas claves (FR-008, SC-004)
 
-**Objetivo**: hierba, tierra, agua con orilla (16 máscaras), árbol con tocón, bayas, oro y piedra con etapas de agotamiento.
+## Phase 7: US5 — Regeneración bajo demanda
 
-**Prueba independiente**: abrir el mapa, agotar recursos y comprobar etapas y encaje sin huecos.
+Sin tareas: GitHub Actions no tiene tarjeta gráfica, así que esta historia no es viable tal como está escrita. Queda pendiente de que Noe decida si se descarta (FR-015, plan.md).
 
-- [ ] T027 [P] [US3] Rehacer `art/models/terrain.py`: hierbas, tierra y agua con 16 máscaras de orilla, sin huecos ni bordes duros entre casillas contiguas (FR-007)
-- [ ] T028 [P] [US3] Rehacer `art/models/resources.py`: árbol y tocón, arbusto de bayas, oro y piedra con etapas lleno/medio/vacío (FR-007; usa la decisión de T021)
-- [ ] T029 [US3] Ejecutar `art/build_art.sh terrain` y `art/build_art.sh resources`, revisar con Read, corregir; `art/check_repro.sh` y tests (FR-011)
-- [ ] T030 [US3] Eliminar `art/gen_us1.gd` y su `.uid` (con grep previo); actualizar `docs/ART.md`; abrir PR `implement:` (FR-012)
+## Phase 8: Cierre
 
----
-
-## Phase 6: US4 — Efectos e iconos en pixel art (P2)
-
-**Objetivo**: polvo, astillas, chispas, iconos, retratos y marcadores en el mismo estilo.
-
-**Prueba independiente**: provocar cada efecto y revisar iconos, retratos y marcadores.
-
-- [ ] T031 [P] [US4] Rehacer `art/models/effects.py` (polvo, astillas, chispas) (FR-008)
-- [ ] T032 [P] [US4] Rehacer `art/models/icons.py`: iconos, retratos y paneles para 9-slice, con las mismas claves `ui/<nombre>` y tamaños del catálogo actual (FR-008, SC-004)
-- [ ] T033 [P] [US4] Rehacer `art/models/ui_world.py` (marcadores del mundo) (FR-008)
-- [ ] T034 [US4] Ejecutar `art/build_art.sh effects`, `icons` y `ui_world`, revisar con Read, corregir; `art/check_repro.sh` y tests (FR-011)
-- [ ] T035 [US4] Eliminar `art/gen_us5.gd` y su `.uid` (con grep previo); actualizar `docs/ART.md`; abrir PR `implement:` (FR-012)
-
----
-
-## Phase 7: US5 — Regeneración bajo demanda (P3)
-
-**Objetivo**: workflow manual que regenera el arte y abre un PR. Solo con todo el arte aprobado (FR-015).
-
-**Prueba independiente**: lanzarlo sin cambios abre un PR sin diferencias visibles.
-
-- [ ] T036 [US5] Comprobar que US1–US4 están aprobadas y fusionadas; si no, no continuar (FR-015)
-- [ ] T037 [US5] Escribir `specs/014-arte-estilo-caballero/art-regenerate.yml` (`workflow_dispatch`: instala Blender 4.2.0 comprobando `art/BLENDER_SHA256`, ejecuta `art/build_art.sh` y `art/check_repro.sh`, abre PR); el bot no puede subir a `.github/workflows/` (R9)
-- [ ] T038 [US5] Avisar a Noe en el PR para que suba el archivo a `.github/workflows/` y documentarlo en `docs/ART.md`
-
----
-
-## Phase 8: Polish
-
-- [ ] T039 Medir el peso de la exportación web (< 60 MB) (SC-008)
-- [ ] T040 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd` completos (SC-007)
-- [ ] T041 Seguir `quickstart.md` y jugar unos turnos viendo cada animación, etapa y estado
-- [ ] T042 Comprobar que no quedan `art/gen_us*.gd` (SC-006) y que `CREDITS.md` está al día (SC-002, FR-017)
-
----
+- [x] T035 Abrir y revisar cada hoja generada (FR-011)
+- [x] T036 Eliminar `art/gen_us1.gd`, `gen_us2.gd`, `gen_us5.gd`, `art/showcase.py` y los modelos de Blender sustituidos (FR-012, SC-006)
+- [x] T037 `godot --headless --import` y tests completos (SC-003, SC-004, SC-007)
+- [x] T038 Partida de prueba con el arte nuevo e imágenes de muestra en `showcase/` (FR-004)
+- [x] T039 Medir el paquete web del juego: 0,6 MB con todo el arte, sin contar el motor de Godot, que no cambia (SC-008)
+- [x] T040 Actualizar `docs/ART.md`, `CREDITS.md`, `CLAUDE.md` y los documentos de esta spec
 
 ## Dependencias
 
-- Setup → Foundational (T008 → T009 → T010; T011 y T012 en paralelo) → US1 → **aprobación de Noe** → US2 → US3 → US4 → US5 → Polish.
-- US1: T013 y T014 en paralelo → T015 → T016/T017 → T018 → T019 → T020.
-- US2–US4 podrían ir en paralelo técnicamente, pero se entregan en orden, un PR por historia.
-- Paralelos: T011/T012; T013/T014; T022/T023; T027/T028; T031–T033.
-
-## Estrategia
-
-MVP = Phase 1–3 (aldeano + hoja de muestra a 64×32): detenerse y esperar a Noe. Entrega incremental: un PR por historia; el arte 006 se mantiene hasta ser sustituido (juego siempre jugable).
+- Fase 4 → fases 5 y 6 → fase 8. T031 → T032. T033 usa las imágenes de T026 y T027.

@@ -1,4 +1,7 @@
-# Research: 014 Arte pixel art a partir de modelos 3D libres
+# Research: 014 Arte pixel art con IA local
+
+> R1 a R10 son del enfoque anterior (solo Blender). Siguen vigentes R1 para las poses del aldeano, R4 y R6. R2, R3, R5,
+> R7, R9 y R10 quedan sustituidos por R11–R16.
 
 ## R1. Origen de los modelos
 - **Decision**: Quaternius CC0: «Modular Character Outfits - Fantasy» (Legacy), «Universal Base Characters» y «Universal Animation Library» 1 y 2, ya guardados en `art/source/quaternius/` (ver su README).
@@ -41,3 +44,27 @@
 ## R10. Edificios y recursos
 - **Decision**: se decide en las historias 2 y 3: primero buscar packs CC0 de Quaternius (Medieval Village, Nature); si no valen, modelado propio con `kit.py`. Cualquier elección se registra en `CREDITS.md`.
 - **Alternatives**: modelado propio siempre (más trabajo y menos coherencia con los personajes).
+
+## R11. Modelo de IA
+- **Decision**: FLUX.2 klein 4B en ComfyUI, en local.
+- **Rationale**: licencia Apache 2.0, edita una imagen guía, y en la RTX 3070 (8 GB) de Noe tarda unos segundos por imagen.
+- **Alternatives**: SDXL con Pixel Art XL y ControlNet (descargado, pero no se llegó a usar); Hunyuan3D (modelos 3D; su licencia excluye la Unión Europea); servicios en la nube (Noe pidió local).
+
+## R12. Guía propia en vez de solo texto
+- **Decision**: maqueta 3D por código (`iso.py`) con cámara y huella exactas, a 8× del tamaño final, que la IA redibuja.
+- **Rationale**: solo con texto no se controla la huella (SC-005) ni la continuidad entre etapas de obra.
+
+## R13. Aldeano
+- **Decision**: render de cada pose con Blender, redibujado fotograma a fotograma con la misma semilla; 28 colores como máximo, comunes a todas las hojas.
+- **Rationale**: con la tira entera la IA a veces añadía figuras. La paleta común evita parpadeos de color.
+- **Riesgo**: pequeños cambios de detalle entre fotogramas; se revisan todas las hojas.
+
+## R14. Color de equipo
+- **Decision**: la zona de equipo se pinta de azul en la guía y en la descripción; `pixel.py` la detecta, la pasa a grises y la guarda como máscara.
+
+## R15. Terreno
+- **Decision**: textura de la IA, sin luces grandes, recortada en rombos por código; orillas según la máscara de vecinos.
+- **Rationale**: los bordes de casilla tienen que encajar al píxel (FR-007).
+
+## R16. Repetibilidad
+- **Decision**: semilla fija y guías en el repositorio. Otra tarjeta u otra versión puede cambiar detalles; el arte válido es el guardado (FR-016). `check_repro.sh` no se aplica a este arte.
