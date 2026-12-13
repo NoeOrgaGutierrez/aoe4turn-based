@@ -7,10 +7,9 @@ on:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: write        # junto con pull-requests: write, para pasar el PR a borrador
+  pull-requests: write
   issues: read
-  statuses: write
 
 jobs:
   sdd-guard:
@@ -22,7 +21,6 @@ jobs:
       HEAD: ${{ github.head_ref }}
       TITLE: ${{ github.event.pull_request.title }}
       BODY: ${{ github.event.pull_request.body }}
-      SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,11 +47,10 @@ jobs:
           fi
 
           # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado.
-          # No es un error: se marca en amarillo, y /aprobar no fusiona. El commit que sube el arte ya no lleva la marca.
+          # No es un error: el PR queda en borrador y arte-ia-revisar.yml lo saca de ahí cuando el arte está listo.
           if echo "$FILES" | grep -qx 'art/ia/pedido.txt'; then
-            gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Arte en curso" \
-              -f description="La IA está dibujando o falta la revisión. No hay que hacer nada." >/dev/null
-            echo "⏳ Arte en curso: /aprobar no fusiona hasta que esté revisado." >> "$GITHUB_STEP_SUMMARY"
+            gh pr ready "$PR" --repo "$REPO" --undo
+            echo "⏳ Arte en curso: el PR queda en borrador hasta que esté revisado." >> "$GITHUB_STEP_SUMMARY"
           fi
 
           # docs/ci/chore no necesitan issue

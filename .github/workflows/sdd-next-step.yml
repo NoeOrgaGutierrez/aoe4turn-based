@@ -75,8 +75,8 @@ jobs:
           [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
 
           case "$TYPE" in
-            spec)  NEXT=plan;  TASK="Ejecuta /speckit-plan para $DIR." ;;
-            plan)  NEXT=tasks; TASK="Ejecuta /speckit-tasks y luego /speckit-analyze para $DIR. Aplica en tasks.md y plan.md las correcciones del análisis que no requieran decisión de Noe y lista las que sí." ;;
+            spec)  NEXT=plan;  WHAT="el plan"; TASK="Ejecuta /speckit-plan para $DIR." ;;
+            plan)  NEXT=tasks; WHAT="la lista de tareas"; TASK="Ejecuta /speckit-tasks y luego /speckit-analyze para $DIR. Aplica en tasks.md y plan.md las correcciones del análisis que no requieran decisión de Noe y lista las que sí." ;;
             tasks|implement) NEXT=implement ;;
           esac
 
@@ -115,6 +115,7 @@ jobs:
               CLOSE=""
               [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas de la feature."
               TASK="Implementa solo la fase \"$PHASE_NAME\" de $DIR (tareas $IDS), con sus tests, y márcalas como hechas en tasks.md. No adelantes tareas de otras fases. $CLOSE"
+              WHAT="$PHASE_NAME"; [ "$WHAT" != "pendientes" ] || WHAT="las tareas pendientes"
               MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
             fi
           fi
@@ -129,17 +130,20 @@ jobs:
           gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'auto:off' && AUTO=false
 
           {
-            echo "### Siguiente paso"
-            echo
-            echo "Se fusionó #$PR (\`$TYPE\`). El issue pasa a **sdd:$NEXT**."
-            [ -n "$MSG" ] && { echo; echo "$MSG"; }
             if [ -n "$TASK" ]; then
-              echo
               if [ "$AUTO" = true ]; then
-                echo "🤖 **Piloto automático:** Claude empieza ya con: _${TASK}_"
+                echo "✅ Fusionado #$PR. Claude empieza con **$WHAT**."
                 echo
-                echo "Cuando abra el PR, revísalo y fusiónalo para continuar (o comenta \`@claude ...\` en el PR para pedir cambios)."
+                if [ "$NEXT" = implement ] && gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'area:arte'; then
+                  echo "Si lleva dibujos puede tardar una hora o más. Te aviso aquí cuando puedas probarlo; mientras tanto no tienes que hacer nada."
+                else
+                  echo "Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
+                fi
+                [ -n "$MSG" ] && { echo; echo "$MSG"; }
               else
+                echo "✅ Fusionado #$PR. El issue pasa a **sdd:$NEXT**."
+                [ -n "$MSG" ] && { echo; echo "$MSG"; }
+                echo
                 echo "Piloto automático desactivado (\`auto:off\`). Comenta esto en este issue:"
                 echo
                 echo '```'
@@ -215,6 +219,7 @@ jobs:
                `${{ steps.next.outputs.dir }}`.
             6. Comenta en el issue #${{ steps.next.outputs.issue }} con `gh issue comment` un resumen corto
                en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
+               **Excepción:** si has dejado `art/ia/pedido.txt`, no comentes; el aviso sale cuando el arte está listo.
             No fusiones nada y no avances a otra fase.
 
             Esta sesión se destruye en cuanto termines de responder y se pierde todo lo que no esté subido:
@@ -268,7 +273,8 @@ jobs:
             4. Abre el PR con `gh pr create --base develop`: título `${{ steps.next.outputs.phase }}: ...`,
                plantilla .github/pull_request_template.md, `Closes #${{ steps.next.outputs.issue }}` y la ruta
                `${{ steps.next.outputs.dir }}`. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
-            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace.
+            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace
+               (no comentes si has dejado `art/ia/pedido.txt`: el aviso sale cuando el arte está listo).
             No fusiones nada y no avances a otra fase.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"

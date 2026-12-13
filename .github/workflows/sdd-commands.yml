@@ -74,19 +74,24 @@ jobs:
           fi
 
           if gh pr diff "$TARGET" --repo "$REPO" --name-only | grep -qx 'art/ia/pedido.txt'; then
-            say "🎨 No fusiono #$TARGET todavía: la IA está dibujando o falta revisar el arte. Te aviso aquí cuando esté."; react confused; exit 1
+            say "🎨 Aún no: faltan los dibujos de #$TARGET. Te aviso aquí cuando esté listo."; react confused; exit 0
           fi
-          J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft)
+          J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft,title)
+          if [ "$(echo "$J" | jq -r .isDraft)" = "true" ]; then
+            gh pr ready "$TARGET" --repo "$REPO"; sleep 5
+            J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft,title)
+          fi
           STATE=$(echo "$J" | jq -r .mergeStateStatus)
           PENDING=$(echo "$J" | jq -r '[.statusCheckRollup[] | select((.conclusion // "") == "" )] | length')
           FAILED=$(echo "$J" | jq -r '[.statusCheckRollup[] | select(.conclusion == "FAILURE" or .conclusion == "CANCELLED") | .name] | join(", ")')
           [ -z "$FAILED" ] || { say "❌ No fusiono #$TARGET: fallan los checks **$FAILED**. Pide la corrección con \`@claude\`."; react confused; exit 1; }
-          [ "$PENDING" = "0" ] || { say "⏳ El CI de #$TARGET aún se está ejecutando. Vuelve a escribir \`/aprobar\` en un minuto."; react confused; exit 1; }
+          [ "$PENDING" = "0" ] || { say "⏳ El CI de #$TARGET aún se está ejecutando. Vuelve a escribir \`/aprobar\` en un minuto."; react confused; exit 0; }
           [ "$STATE" = "CLEAN" ] || [ "$STATE" = "UNSTABLE" ] || [ "$STATE" = "HAS_HOOKS" ] || \
             { say "❌ No puedo fusionar #$TARGET (estado \`$STATE\`: conflictos o rama desactualizada). Pide a \`@claude\` que lo actualice con develop."; react confused; exit 1; }
 
           gh pr merge "$TARGET" --repo "$REPO" --merge --delete-branch
-          say "✅ Fusionado #$TARGET por /aprobar. Arrancando el siguiente paso…"
+          # En los PR de fase, el aviso lo da sdd-next-step.yml junto con el siguiente paso.
+          echo "$J" | jq -r .title | grep -qE '^(spec|plan|tasks|implement)(\([^)]*\))?:' || say "✅ Fusionado #$TARGET."
           react rocket
 
           # Las fusiones hechas con GITHUB_TOKEN no disparan otros workflows: los lanzamos a mano.

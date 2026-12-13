@@ -28,12 +28,14 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
 
 1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...`
    en un issue que ya tenga PR abierto.
-2. Claude prepara la guía y la descripción, apunta las órdenes en `art/ia/pedido.txt` y abre el PR.
+2. Claude prepara la guía y la descripción, apunta las órdenes en `art/ia/pedido.txt` y abre el PR, que queda
+   en borrador mientras se dibuja.
 3. El workflow *Arte IA* (`arte-ia.yml`) reparte las imágenes entre hasta 16 runners (`art/ia/trabajos.py`), las dibuja
    sin tarjeta gráfica y monta las hojas.
 4. *Arte IA · revisar* lanza a Claude, que mira cada imagen. Si están bien, las sube al PR, borra el pedido y avisa en
    el issue; si no, corrige y pide otra ronda.
-5. Pruébalo en el navegador y escribe `/aprobar`. Mientras el arte está en curso no deja fusionar.
+5. Te llega un solo aviso, cuando está listo: pruébalo en el navegador y escribe `/aprobar`, como en cualquier otra
+   feature. Si algo se para, también te avisa.
 
 Medido en un runner: de 27 a 45 minutos por imagen de edificio y 7 por una de 512×640. Con el reparto, un
 edificio con sus 4 fases tarda de 35 a 50 minutos y las 416 imágenes del aldeano, unas 3 horas (estimación).
