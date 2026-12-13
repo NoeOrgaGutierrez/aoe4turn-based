@@ -120,7 +120,7 @@ Como jugador quiero reconocer un centro urbano en obra: una planta ancha con la 
 - **FR-006**: El solar (fase 0) MAY seguir siendo común a todos los edificios y no se modifica.
 - **FR-007**: La feature MUST NOT cambiar reglas, costes, turnos de construcción ni datos del juego.
 - **FR-008**: El arte nuevo MUST generarse con las herramientas de arte con IA del repositorio (`docs/ART.md`), con recursos externos solo gratuitos y registrados en `CREDITS.md`.
-- **FR-009**: Cada edificio MUST entregarse en su propio PR, en el orden del issue, de modo que el juego arranque y sea jugable tras cada uno.
+- **FR-009**: Los edificios MUST entregarse en el orden del issue: casa, aserradero y campamento minero en su propio PR; molino y centro urbano juntos en otro, para dibujarlos a la vez (decisión de Noe, 2026-12-13), de modo que el juego arranque y sea jugable tras cada uno.
 - **FR-010**: El campamento minero terminado, su animación, icono y retrato MUST mostrar oro y piedra con un peso visual parecido y reconocibles como los de las minas, conservando la caseta, la huella, la escala y el estandarte. Es la única excepción a FR-004.
 
 ### Key Entities
@@ -144,7 +144,7 @@ Valores por defecto elegidos ante lo que el issue no concreta:
 
 - **Qué es «media obra» y «obra avanzada»**: son las fases 1 y 2 de las cuatro de cada edificio; la 0 es el solar y la 3 el edificio terminado.
 - **Forma de cada obra**: las descripciones de las historias salen del issue; el detalle de materiales (por ejemplo, tejas o paja sin colocar en el armazón) se deja al diseño y se juzga viendo la imagen.
-- **Una historia, un PR**: no se agrupan edificios. Si Noe pide retoques tras ver el primero, se aplican en ese mismo PR de la casa y sus lecciones se aplican a los siguientes.
+- **PR por edificio** hasta el campamento minero; molino y centro urbano comparten PR (FR-009). Si Noe pide retoques tras ver el primero, se aplican en ese mismo PR de la casa y sus lecciones se aplican a los siguientes.
 - **Reparto de pedidos**: no más de unas 100 imágenes por `pedido.txt` (`CLAUDE.md`); aquí son 2 imágenes por edificio, salvo el campamento minero, que suma además su edificio terminado con su animación, icono y retrato (el número exacto de imágenes se fija en el plan según las hojas actuales y no debe superar ese límite).
 - **Prueba de «mismos píxeles»**: se comprueba comparando las hojas y los iconos de los edificios terminados antes y después de cada PR; en el campamento minero solo se comprueba que lo que no son recursos (caseta, huella, estandarte) se mantiene.
 - **Comprobación de identificación (SC-001)**: es una prueba informal con Noe y quien quiera ayudar; no se exige un estudio formal.

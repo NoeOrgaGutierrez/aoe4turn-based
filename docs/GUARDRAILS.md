@@ -22,7 +22,7 @@ Los PR de `main`, `release/*` y `hotfix/*` están exentos.
 
 El workflow `sdd-next-step` cambia la etiqueta del issue a la siguiente fase y **lanza a Claude
 directamente** con el siguiente paso: spec → plan → tareas → User Story 1 → User Story 2 → …
-(lee `tasks.md` para saber qué historia toca). Claude abre el PR y comenta en el issue un resumen.
+(lee `tasks.md` para saber qué historia toca; las que dibujan modelos van juntas en un PR y se dibujan a la vez). Claude abre el PR y comenta en el issue un resumen.
 
 Tu único trabajo es **revisar y fusionar** (o pedir cambios con `@claude ...` en el PR). Fusionar es la
 validación: nada avanza sin tu merge.

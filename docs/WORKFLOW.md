@@ -93,7 +93,8 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 ## Reglas fijas
 
 - Solo los comentarios de Noe con `@claude` activan a Claude. **Claude nunca fusiona.**
-- Un PR por fase: siempre se revisa algo pequeño.
+- Un PR por fase: siempre se revisa algo pequeño. Excepción: las historias que dibujan van juntas en un PR, para que
+  todos los modelos de la spec se dibujen a la vez.
 - No se implementa nada sin spec, plan y tareas fusionados.
 - Si cambias de opinión sobre algo ya fusionado, se abre un PR nuevo que actualiza primero la spec.
 - Todo PR usa la plantilla, enlaza su spec e issue y pasa el CI.

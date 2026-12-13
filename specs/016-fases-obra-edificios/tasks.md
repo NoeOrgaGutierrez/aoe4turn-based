@@ -4,7 +4,7 @@
 
 **Tests**: la spec exige que los edificios terminados queden idénticos píxel a píxel (FR-004, SC-003): se incluye un test de «mismos píxeles» (R3). No hay reglas de juego nuevas (FR-007).
 
-**Organización**: una historia = un PR, en el orden casa, aserradero, campamento minero, molino, centro urbano (FR-009). Las tareas de **dibujo** las ejecuta el workflow *Arte IA* (no se esperan ni se ejecutan a mano): quedan sin marcar hasta que el flujo sube las hojas y borra `art/ia/pedido.txt`.
+**Organización**: una historia = un PR, en el orden casa, aserradero, campamento minero; molino y centro urbano van juntos en el último PR, con un solo `pedido.txt` (FR-009). Las tareas de **dibujo** las ejecuta el workflow *Arte IA* (no se esperan ni se ejecutan a mano): quedan sin marcar hasta que el flujo sube las hojas y borra `art/ia/pedido.txt`.
 
 ## Formato: `- [ ] T### [P?] [US?] Descripción con ruta`
 
@@ -140,4 +140,4 @@
 
 ## Estrategia
 
-- MVP: casa (con la preparación), que además estrena el flujo de dibujo en GitHub. Después, una historia por PR; si algo no gusta, se corrige en ese PR antes de seguir.
+- MVP: casa (con la preparación), que además estrena el flujo de dibujo en GitHub. Después, una historia por PR hasta el campamento minero, y molino y centro urbano a la vez; si algo no gusta, se corrige en ese PR antes de seguir.

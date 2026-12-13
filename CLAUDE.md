@@ -63,10 +63,15 @@
      borra el pedido.
   4. **No comentes en el issue**: Noe recibe un solo aviso, cuando el arte está listo para probar.
   Mientras exista `pedido.txt`, el PR queda en borrador y `/aprobar` no fusiona: no lo borres para que pase.
-- **Historias pequeñas** (al escribir la spec y `tasks.md`): cada historia es un PR que Noe puede ver y aprobar solo.
+- **Todos los modelos de una spec se dibujan a la vez**: el piloto junta en un solo PR las historias seguidas que tienen
+  una tarea con `art/ia/pedido.txt`. Al escribir `tasks.md`:
+  - Cada historia que dibuja nombra `art/ia/pedido.txt` en su tarea del pedido. Ponlas seguidas.
+  - Solo si una historia necesita ver antes el dibujo de otra, escribe `(depende de USn)` en el título de su fase: irá en
+    el PR siguiente.
+- **Historias pequeñas** (al escribir la spec y `tasks.md`): así cada modelo se revisa y se rehace por separado.
   - Un edificio o recurso con todas sus fases, o un grupo de iconos, por historia. Empieza por la más sencilla.
   - Una unidad nueva se parte: primero quieta y andando, que fija diseño, tamaño y paleta; después, cada grupo de acciones
-    con esa misma paleta. No pidas en un mismo `pedido.txt` más de unas 100 imágenes.
+    con esa misma paleta, con `(depende de US1)` en el título. No pidas en un mismo `pedido.txt` más de unas 100 imágenes.
 - Única excepción para Blender: las **guías de pose** de los personajes (`art/ia/poses.py`), que salen de los modelos CC0 de
   `art/source/quaternius/` (lee su `README.md`). La IA dibuja encima. Si tu `pedido.txt` lleva `poses`, instálalo antes de
   comprobar las guías con `bash scripts/install-blender-ci.sh`.

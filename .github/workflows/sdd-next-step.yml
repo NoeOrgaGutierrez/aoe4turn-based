@@ -95,18 +95,9 @@ jobs:
               [ -n "$M" ] && { gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true; }
               exit 0
             else
-              # Un PR por fase de tasks.md ("## Phase N: ..."); Setup y Foundational van juntas.
-              # Salida: nombre de la fase | IDs pendientes de esa fase | "last" si no queda nada después
-              SEL=$(awk '
-                /^## Phase/ { p++; name[p]=$0; sub(/^## Phase [0-9]+: */, "", name[p]) }
-                /^- \[ \] T[0-9]+/ && p { match($0, /T[0-9]+/); id=substr($0, RSTART, RLENGTH); ids[p]=ids[p] (ids[p] ? ", " : "") id; if (!first) first=p }
-                END {
-                  if (!first) exit
-                  sel=first; out=name[first]; list=ids[first]
-                  if (name[first] ~ /^Setup/ && name[first+1] ~ /^Foundational/) { sel=first+1; out=out " + " name[sel]; list=list (ids[sel] && list ? ", " : "") ids[sel] }
-                  last="last"; for (q=sel+1; q<=p; q++) if (ids[q]) last=""
-                  print out "|" list "|" last
-                }' "$TASKS")
+              # Un PR por fase de tasks.md; las historias seguidas que dibujan van juntas (ver el script).
+              # Salida: nombre | IDs pendientes | "last" si no queda nada después
+              SEL=$(python3 scripts/sdd_fase.py "$TASKS")
               PHASE_NAME=${SEL%%|*}; REST=${SEL#*|}; IDS=${REST%%|*}; LAST=${REST#*|}
               if [ -z "$IDS" ]; then
                 # tasks.md sin secciones "## Phase": todas las pendientes
@@ -115,6 +106,9 @@ jobs:
               CLOSE=""
               [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas de la feature."
               TASK="Implementa solo la fase \"$PHASE_NAME\" de $DIR (tareas $IDS), con sus tests, y márcalas como hechas en tasks.md. No adelantes tareas de otras fases. $CLOSE"
+              case "$PHASE_NAME" in
+                US*" + US"*) TASK="$TASK Son varias historias de arte en un único PR para que sus modelos se dibujen a la vez: escribe las guías y descripciones de todas, pon todas las órdenes juntas en un solo art/ia/pedido.txt y haz un único push de ese archivo cuando esté completo." ;;
+              esac
               WHAT="$PHASE_NAME"; [ "$WHAT" != "pendientes" ] || WHAT="las tareas pendientes"
               MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
             fi
