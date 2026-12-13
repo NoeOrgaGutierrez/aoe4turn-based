@@ -105,13 +105,18 @@ jobs:
           name: plan
           path: plan
       - name: Instalar la IA
-        run: bash scripts/install-art-ia-ci.sh "$HOME/arte-ia"
+        run: |
+          # Margen de memoria: sin él, un pico corta el runner entero.
+          sudo fallocate -l 12G /arte-swap && sudo chmod 600 /arte-swap && sudo mkswap /arte-swap >/dev/null && sudo swapon /arte-swap
+          bash scripts/install-art-ia-ci.sh "$HOME/arte-ia"
       - name: Dibujar
         env:
           ARTE_DTYPE: default
+          ARTE_MAX_PX: "1330000"
           PYTHONUNBUFFERED: "1"
         run: |
           "$HOME/arte-ia/venv/bin/python" art/ia/trabajos.py dibujar plan ${{ matrix.grupo }} dibujos
+          free -m
       - name: Registro de la IA
         if: failure()
         run: tail -60 "$HOME/arte-ia/comfy.log"; free -m
