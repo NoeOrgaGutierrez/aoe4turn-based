@@ -65,14 +65,18 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	for c in tc.adjacent_cells():
 		if s.map.in_bounds(c) and not used.has(c):
 			ring.append(c)
-	if ring.size() < data.initial_villagers():
+	var initial_units: int = data.initial_villagers() + data.initial_scouts()
+	if ring.size() < initial_units:
 		return null
 	_shuffle(ring, rng)
-	for i in data.initial_villagers():
-		var u := Unit.create(s.new_id(), "villager", ring[i], data)
+	for i in initial_units:
+		var kind: String = "villager" if i < data.initial_villagers() else "scout"
+		var u := Unit.create(s.new_id(), kind, ring[i], data)
 		s.units[u.id] = u
 
 	s.rebuild_occupancy()
+	s.vision = Vision.create(size.x, size.y)
+	s.vision.update(s, data)
 	return s
 
 

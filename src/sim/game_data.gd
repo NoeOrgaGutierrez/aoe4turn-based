@@ -333,7 +333,7 @@ func _validate_vision() -> void:
 			errors.append("units.json: scout.move_per_turn debe ser >= 2 x villager.move_per_turn")
 		if int(s.get("carry_capacity", 0)) != 0:
 			errors.append("units.json: scout.carry_capacity debe ser 0")
-		if bool(s.get("can_work", false)):
+		if typeof(s.get("can_work", false)) == TYPE_BOOL and s.get("can_work", false):
 			errors.append("units.json: scout.can_work debe ser false")
 	elif config.has("initial_scouts") and int(config["initial_scouts"]) > 0:
 		errors.append("game_config.json: initial_scouts > 0 requiere la unidad 'scout'")
