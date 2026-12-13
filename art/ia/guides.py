@@ -169,17 +169,32 @@ def mill(stage=3):
 
 def mining_camp(stage=3):
     s = _small()
-    if stage < 3:
+    if stage == 0:
         return _site(s, 2, stage, 0.7)
+    if stage < 3:
+        # Caseta en obra: muros de piedra con hueco (bajos en la media obra, completos en la avanzada)
+        x0, y0, x1, y1, h = 0.25, 0.22, 1.2, 1.05, (0.72 if stage == 2 else 0.3)
+        for a in ((x0, y0, x1, y0 + 0.12), (x0, y1 - 0.12, x1, y1), (x0, y0, x0 + 0.12, y1), (x1 - 0.12, y0, x1, y1)):
+            s.box(a[0], a[1], 0.04, a[2], a[3], h, STONE)
+        for x, y, r, hh in ((1.5, 0.5, 0.2, 0.34), (1.68, 0.8, 0.16, 0.26), (0.6, 1.45, 0.18, 0.28)):
+            s.cylinder(x, y, r, 0.04, hh, ROCK, r1=r * 0.5, sides=6)
+        if stage == 1:
+            return s
+        _rafters(s, x0, y0, x1, y1, h, 0.48, n=4)
+        s.box(1.3, 1.25, 0.14, 1.75, 1.6, 0.36, TIMBER)
+        return s
     s.box(0.25, 0.22, 0.04, 1.2, 1.05, 0.72, STONE)
     s.gable(0.25, 0.22, 1.2, 1.05, 0.72, 0.48, SHINGLE, TIMBER, 0.1)
     s.box(1.2, 0.5, 0.04, 1.23, 0.8, 0.52, DARK)
     for x, y, r, h in ((0.5, 1.5, 0.2, 0.32), (0.8, 1.62, 0.17, 0.24), (0.62, 1.3, 0.15, 0.2)):
         s.cylinder(x, y, r, 0.04, h, GOLD, r1=r * 0.45, sides=6)
-    for x, y, r, h in ((1.5, 0.55, 0.2, 0.34), (1.66, 0.85, 0.15, 0.24)):
+    for x, y, r, h in ((1.5, 0.4, 0.2, 0.32), (1.7, 0.62, 0.17, 0.24), (1.48, 0.65, 0.15, 0.2)):
         s.cylinder(x, y, r, 0.04, h, ROCK, r1=r * 0.5, sides=6)
-    s.box(1.2, 1.25, 0.14, 1.65, 1.6, 0.4, TIMBER, top=GOLD)
-    for x in (1.3, 1.55):
+    s.box(1.3, 0.9, 0.14, 1.75, 1.2, 0.4, TIMBER, top=ROCK)
+    for x in (1.4, 1.65):
+        s.cylinder(x, 1.22, 0.07, 0.04, 0.2, DARK)
+    s.box(1.0, 1.3, 0.14, 1.45, 1.6, 0.4, TIMBER, top=GOLD)
+    for x in (1.1, 1.35):
         s.cylinder(x, 1.62, 0.07, 0.04, 0.2, DARK)
     _banner(s, 1.84, 1.15, 1.15)
     return s

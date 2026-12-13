@@ -1,0 +1,2 @@
+buildings --obra --terminado mining_camp
+icons mining_camp

@@ -67,6 +67,18 @@ PHASES = {
            "beams, the bare wooden rafters and ridge beam of a two-slope shed roof, open on all sides, a low log "
            "wall at the back, a neat pile of cut logs in front and wood chips on the dirt. No shingles, no stone walls.",
     },
+    "mining_camp": {
+        1: "Mining camp under construction, half built: low fieldstone walls around a dirt floor where a small hut "
+           "will be, open to the sky, heaps of rough grey stone blocks and boulders beside it, a pickaxe and a "
+           "wooden plank on the dirt. No roof, no timber walls, no gold yet.",
+        2: "Mining camp with the hut walls built and the roof not yet covered: fieldstone walls at full height and "
+           "the complete bare oak roof trusses and ridge beam, open frame without shingles, grey stone heaps and "
+           "boulders and an empty wooden mine cart beside it. No gold.",
+        3: "Medieval mining camp: small fieldstone hut with a brown wood shingle roof and timber gable, on one side "
+           "a heap of shiny gold ore nuggets and a wooden mine cart full of gold ore, on the other side an equally "
+           "big heap of grey stone boulders and a wooden mine cart full of grey stone, both heaps and both carts "
+           "of the same size and weight, a pickaxe leaning, one bright blue cloth banner on a pole.",
+    },
 }
 SEEDS = {"town_center": 2, "house": 1}
 SMOKE = {"house": (0.73, 0.73, 1.95)}       # boca de la chimenea, en casillas
@@ -81,7 +93,7 @@ def raw(name, stage, folder):
     scene = guides.GUIDES[name](stage)
     if not os.path.exists(path):
         g = Image.fromarray(scene.rgb)
-        comfy.generate(BASE % (FINAL[name] if stage == 3 else PHASES.get(name, {}).get(stage, STAGE[stage])), [g], g.size,
+        comfy.generate(BASE % (PHASES.get(name, {}).get(stage, FINAL[name] if stage == 3 else STAGE[stage])), [g], g.size,
                        seed_of(name, stage)).save(path)
         print("generado", path, flush=True)
     return Image.open(path).convert("RGB"), scene
