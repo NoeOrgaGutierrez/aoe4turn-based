@@ -59,6 +59,8 @@
      comando deja hojas provisionales en `assets/art/`: deshazlas con `git checkout -- assets/art` y borra las nuevas.
   3. Haz push con el código que no dependa del arte y abre el PR. Di al principio que el arte está en camino y deja sus
      tareas sin marcar. El workflow *Arte IA* dibuja, y otro Claude revisa, sube las hojas y borra el pedido.
+  4. Empieza el comentario del issue con "⏳ **Todavía no apruebes:** la IA está dibujando". No pidas `/aprobar` ahí: lo
+     hace la revisión del arte cuando está listo.
   `sdd-guard` falla a propósito mientras exista `pedido.txt`: no lo borres para que pase.
 - **Historias pequeñas** (al escribir la spec y `tasks.md`): cada historia es un PR que Noe puede ver y aprobar solo.
   - Un edificio o recurso con todas sus fases, o un grupo de iconos, por historia. Empieza por la más sencilla.
