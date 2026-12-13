@@ -61,7 +61,7 @@
 - [x] T015 [US2] `art/ia/pedido.txt` con `buildings --obra lumber_camp`, comprobar guías y deshacer lo provisional
 - [x] T016 [US2] Push y PR `implement:`, aviso de arte en camino
 - [x] T017 [US2] (flujo *Arte IA*) Dibujar y subir `assets/art/building/lumber_camp.png` y `lumber_camp_mask.png` celdas 1 y 2; revisar con Read
-- [ ] T018 [US2] Tests en verde tras subir las hojas
+- [x] T018 [US2] Tests en verde tras subir las hojas
 
 > Aprobación: Noe aprueba con `/aprobar` en el issue (SC-004) después; no es una casilla.
 
