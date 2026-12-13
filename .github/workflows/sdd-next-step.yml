@@ -82,7 +82,8 @@ jobs:
 
           if [ "$NEXT" = "implement" ]; then
             TASKS="$DIR/tasks.md"
-            PENDING=$(grep -cE '^- \[ \]' "$TASKS" 2>/dev/null || echo 0)
+            # grep -c ya escribe 0 cuando no hay ninguna (y sale con error): un `|| echo 0` daría dos líneas.
+            PENDING=$(grep -cE '^- \[ \]' "$TASKS" 2>/dev/null || true); PENDING=${PENDING:-0}
             if [ "$PENDING" = "0" ]; then
               # Feature terminada. GitHub no aplica "Closes #N" cuando la fusión la hace
               # GITHUB_TOKEN (/aprobar), así que cerramos el issue aquí.
