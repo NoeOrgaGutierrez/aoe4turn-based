@@ -68,7 +68,9 @@ art/ia/buildings.py      # descripciones por edificio y fase; modo «solo obra»
 art/ia/pedido.txt        # órdenes por historia (lo borra el flujo al terminar)
 assets/art/building/     # <edificio>.png y _mask.png (celdas 1 y 2; mining_camp también 3 y _anim)
 assets/art/ui/           # solo mining_camp: icono y retrato
-tests/test_art_catalog.gd  # + comprobaciones de las fases (R3)
+tests/test_building_phases.gd       # nuevo: «mismos píxeles» y celdas 1 y 2 dentro de su celda (R3)
+tests/data/building_checksums.json  # sumas de verificación de los edificios terminados, tomadas de develop (R3)
+tests/test_art_catalog.gd           # sin cambios: sigue comprobando claves y tamaños
 CREDITS.md               # solo si aparece un recurso externo
 ```
 
