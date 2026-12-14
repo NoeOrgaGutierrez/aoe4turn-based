@@ -1,83 +1,109 @@
 # Arte del juego
 
-Todo el arte es propio y se genera por código, sin recursos de otros juegos (constitución,
-principio I). Los PNG viven en `assets/art/` y se versionan; `assets/art/catalog.json` los describe.
+Todo el arte es propio, sin recursos de otros juegos (constitución, principio I). Los PNG viven en `assets/art/` y se
+versionan; `assets/art/catalog.json` los describe.
 
-El arte del mapa y de la interfaz lo dibuja una **IA abierta** que se ejecuta en los runners gratuitos de GitHub
-o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
+El arte nuevo lo **dibuja Claude con código Godot**, en pixel art isométrico. Cada asset es un script que lo describe con
+piezas sencillas; al ejecutarlo salen la hoja, la máscara de color de equipo y su entrada del catálogo en un par de
+segundos. Como todos los fotogramas salen de la misma descripción, el personaje es idéntico en todos.
 
-## Cómo funciona
+El arte anterior (edificios, aldeano, terreno, recursos e iconos) se hizo de otra forma y no tiene script. Sigue valiendo
+hasta que Noe pida redibujarlo.
 
-1. **Guía**: se dibuja por código una maqueta 3D sencilla con la cámara, la casilla de 64×32 y la huella
-   exactas (`art/ia/guides.py`, `nature.py`, `icons.py`). Solo las poses de los personajes usan Blender,
-   con los modelos y animaciones CC0 de Quaternius (`art/ia/poses.py`, `art/models/villager.py`), y solo como guía.
-2. **IA**: el motor ligero (`art/ia/ligero.py`, por defecto) redibuja la guía con Stable Diffusion 1.5 + LCM en
-   CPU, con semilla fija: ~1,5 min por imagen y ~10 GB de memoria en un runner. En los personajes usa ControlNet de
-   pose, una referencia del personaje por pedido (IP-Adapter, mismo aspecto en todos los fotogramas), recorte del
-   fondo con rembg y rejilla de 8×8. Cada fotograma pasa una comprobación automática (vacío, cortado por el borde,
-   trozos sueltos o sombra bajo los pies) y, si falla, se redibuja solo ese con otra semilla hasta que sale bien.
-   FLUX.2 klein 4B en ComfyUI (`art/ia/comfy.py`) sigue disponible con `ARTE_MOTOR: flux` en `arte-ia.yml`
-   (7-15 min por imagen y 16 GB + swap: los runners se caían).
-3. **Pixel art**: `art/ia/pixel.py` quita el fondo, reduce a tamaño de juego, limita la paleta,
-   pone el contorno y separa la máscara de color de equipo (lo que sale azul).
-4. **Hojas**: `art/ia/sheets.py` escribe los PNG y `catalog.json`, y anima humo, banderas y aspas.
+## Desde un issue
 
-| Arte | Script |
+1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...` en el
+   issue.
+2. Claude escribe el script, dibuja, valida, mira el resultado ampliado, se critica y corrige hasta que no encuentra nada
+   que mejorar. Todo ocurre en un solo runner, en su misma sesión: dibujar tarda segundos, así que repartirlo no ahorra nada.
+3. Te avisa cuando está terminado. El PR cuenta qué vio y qué corrigió en cada ronda. Pruébalo en el navegador y escribe
+   `/aprobar`.
+
+## Estilo
+
+La referencia es `art/reference/estilo-isometrico.png`. Solo guía el estilo: no se copian sus diseños.
+
+- Pixel art a tamaño de juego, sin escalar ni suavizar: cada píxel es opaco o transparente.
+- Casilla de 64×32 vista en isométrico.
+- Contorno oscuro de 1 píxel por fuera y línea de sombra entre piezas. El lienzo los pone solo.
+- De 3 a 5 tonos por material, con luz arriba a la izquierda: la cara izquierda clara, la derecha en sombra.
+- Personas de proporciones normales, de unos 40 píxeles de alto. Como mucho, 32 colores entre todas sus animaciones.
+- Edificios con textura y vida: sillares, tejas o paja, vigas, alero en sombra, chimenea, barriles, matas.
+- Una zona clara con el color del jugador (capa, jubón, estandarte).
+
+## La librería (`art/codigo/`)
+
+| Archivo | Para qué |
 |---|---|
-| Edificios y etapas de obra | `art/ia/buildings.py` |
-| Árboles, bayas, minas, granja, terreno | `art/ia/nature.py` |
-| Iconos, retratos y paneles | `art/ia/icons.py` |
-| Aldeano | `art/ia/poses.py` (Blender) y `art/ia/villager.py` |
-| Efectos y marcadores del mapa | dibujados por el juego (`src/ui/art/`) |
+| `lib/lienzo.gd` | Volúmenes (`capsula`, `elipsoide`, `caja`, `cara`, `torno`), `marca` de un píxel, materiales, luz y contorno |
+| `lib/texturas.gd` | Sillería, tejas, tablas y moteado para los materiales |
+| `lib/unidad.gd` | Esqueleto, 8 direcciones y ciclos de `andar` y `reposo` para personas |
+| `lib/hoja.gd` | Escribe la hoja, la máscara y el catálogo |
+| `lib/validacion.gd` | Comprobaciones automáticas |
+| `lib/vista.gd` | Vistas ampliadas en `.arte/` |
+| `ejemplos/caminante.gd` | Guía de unidad: cópiala para empezar |
+| `ejemplos/cabana.gd` | Guía de edificio |
 
-## Desde un issue, sin PC
+Los assets van en `art/codigo/unidades/`, `edificios/`, `recursos/`, `terreno/` o `interfaz/`, uno por archivo. Con crear el
+archivo basta: los comandos lo encuentran por su nombre.
 
-1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...`
-   en un issue que ya tenga PR abierto.
-2. Claude prepara la guía y la descripción, apunta las órdenes en `art/ia/pedido.txt` y abre el PR, que queda
-   en borrador mientras se dibuja.
-3. El workflow *Arte IA* (`arte-ia.yml`) dibuja cada imagen en su propio runner, hasta 16 a la vez (`art/ia/trabajos.py`); si GitHub pierde una máquina, relanza solo lo que falló, hasta 5 intentos. Las dibuja
-   sin tarjeta gráfica y monta las hojas.
-4. *Arte IA · revisar* lanza a Claude, que mira cada imagen, y después a otro Claude que lo comprueba desde cero. Si algo
-   falla, corrigen y se dibuja otra vez sin avisarte. Si está bien, lo suben al PR y esperan a que pasen los tests.
-5. Te llega un solo aviso, cuando está listo: pruébalo en el navegador y escribe `/aprobar`, como en cualquier otra
-   feature. Si algo se para, también te avisa.
-
-Medido en un runner: de 27 a 45 minutos por imagen de edificio y 7 por una de 512×640. Con el reparto, un
-edificio con sus 4 fases tarda de 35 a 50 minutos y las 416 imágenes del aldeano, unas 3 horas (estimación).
-Las de más de 1,3 Mpx, como el centro urbano, se dibujan más pequeñas y se amplían: a tamaño completo no caben en la memoria.
-
-`pedido.txt` lleva una orden por línea: el nombre de un script de `art/ia/` y sus argumentos.
-
-```
-buildings house mill
-poses POSES walk
-villager --poses POSES walk
-icons house
+```bash
+godot --headless --script art/codigo/generar.gd -- scout        # dibuja y deja las vistas en .arte/
+godot --headless --script art/codigo/validar.gd -- scout        # comprueba
+godot --headless --script art/codigo/generar.gd -- --ejemplos   # vistas de los ejemplos
+godot --headless --script art/codigo/validar.gd                 # todo, como en la CI
 ```
 
-Si el dibujo se para, **Re-run all jobs** en la ejecución sigue donde se quedó.
+Cómo se describe un asset:
 
-## Qué comprobar
+- `hojas()` devuelve `{"categoria/nombre": {fotogramas, fps, bucle, ...}}`. Las unidades miden 64×72 con 8 direcciones; para
+  otra cosa, añade `direcciones`, `tamano` y `ancla` (mira `cabana.gd`).
+- `piezas` dice cuántos píxeles debe tener como mínimo cada grupo en la dirección en que mejor se ve. Pon ahí lo que define
+  al personaje (cara, capucha, mochila): si una pieza desaparece en algún fotograma, la generación falla.
+- `fotograma(clave, direccion, indice)` devuelve el `Lienzo`. En una unidad, usa siempre `diestra`, `frente` y las
+  articulaciones del esqueleto, nunca coordenadas de pantalla: así vale para las 8 direcciones.
+- Animaciones nuevas: añade el ciclo al esqueleto en `unidad.gd` para que sirva a las demás unidades.
+- Si a la librería le falta algo, amplíala en vez de apañarlo en un asset.
 
-En cada imagen, una a una. Un fallo se corrige; no se le pregunta a Noe si le vale.
+## Bucle de arte
 
-- **General**: nada recortado, vacío ni flotando, sin manchas rosas o moradas del fondo (míralo entre vigas), sin piezas de
-  más, una sola figura, la mirada y la pose correctas, misma escala y estilo que el arte existente.
-- **Recorte**: en `comparar_*.png` están el dibujo, cómo queda en el juego y, en rojo, lo que se ha perdido. El rojo solo
-  puede ser un borde fino de tierra: ni suelo, ni montones, ni piezas partidas.
-- **Sitio**: cada objeto se apoya en algo creíble (nada de rocas sobre un tejado ni herramientas en el aire).
-- **Fase**: no hay nada que toque más tarde (en media obra, ni tejado, ni puertas, ni casetas) y se ve todo lo que pide la
-  spec para esa fase.
-- **Conjunto**: en la hoja, todas las fases tienen el suelo del mismo tamaño, sitio y color.
-- **Continuidad**: cada fase lleva a la siguiente. La piedra, los muros y la madera tienen el mismo color que en el terminado
-  y ninguna parte es más alta ni más ancha que allí.
+Es obligatorio, también para un retoque. No basta con pasar la validación.
 
-## Corregir
+1. **Genera** y **valida**.
+2. **Mira** con Read todas las vistas: la hoja ampliada y la de `_en_el_mapa`, donde sale junto a una casa y un aldeano.
+   Compáralas con la referencia y con la spec.
+3. **Critícate** como si lo hubiera dibujado otro, con la lista de abajo. Apunta en `.arte/revision.md`:
 
-Busca primero la causa. Si el dibujo grande está bien y el fallo sale en el recorte, no lo redibujes: corrige
-`art/ia/pixel.py` y comprueba con las imágenes de `.arte/grandes/` que las demás no empeoran. Si el fallo está en el dibujo,
-corrige la guía, la descripción o la semilla en `art/ia/` solo de esa imagen. Si el fallo es nuevo, apúntalo abajo.
+   ```
+   ## Ronda 1
+   - Mal: de perfil, el palo tapa la cara (direcciones 5 y 6). → Adelantar la mano del palo.
+   - Mejorable: la túnica casi no se ve bajo la capa. → Alargar el faldón 1,5 píxeles.
+   ```
+
+4. **Corrige** el script y vuelve al paso 1.
+
+Acaba cuando la validación pasa y en la última ronda no hay nada que mejorar, con **2 rondas como mínimo**. Resume las rondas
+en la descripción del PR (`.arte/` no se sube).
+
+### Qué comprueba la validación
+
+Por fotograma: no vacío, sin tocar el borde, sin trozos sueltos, sin semitransparencias, pies en el ancla, color de equipo
+visible y solo sobre grises. Por hoja: medidas, altura estable entre fotogramas, máximo de colores, y que el PNG guardado sea
+el que dibuja el script. Además, `tests/test_art_frames.gd` y `tests/test_art_catalog.gd` revisan todo el catálogo.
+
+### Qué comprobar a ojo
+
+Fotograma a fotograma. Un fallo se corrige; no se le pregunta a Noe si le vale.
+
+- **Silueta**: se entiende lo que es a tamaño de juego, en las 8 direcciones. Nada importante queda tapado.
+- **Proporciones**: cabeza, cuerpo y piernas de una persona normal; la misma escala que el aldeano y la casa de al lado.
+- **Anatomía y objetos**: dos brazos, dos piernas, una sola herramienta, recta y en la mano. Nada flota ni atraviesa a otro.
+- **Dirección**: mira hacia donde toca; la cara no se ve por detrás.
+- **Movimiento**: las piernas se alternan, no hay saltos y el último fotograma enlaza con el primero.
+- **Contorno y sombreado**: sin píxeles sueltos ni manchas; la luz viene siempre del mismo lado y cada material se distingue.
+- **Detalle**: tan trabajado como el arte que ya hay. Una caja lisa no vale como edificio.
+- **Casilla**: los pies o la base caen donde deben y el edificio no se sale de su huella.
+- **Fases de un edificio**: el suelo no se mueve entre fases, cada una lleva a la siguiente y no hay nada que toque más tarde.
 
 ## Fallos vistos
 
@@ -85,59 +111,23 @@ Añade aquí los nuevos, con su causa y su arreglo.
 
 | Se ve | Causa | Arreglo |
 |---|---|---|
-| Falta suelo o un montón sale partido | La tierra rojiza se confunde con el fondo rosa | Recorte: `mend_ground` y `_rim` en `pixel.py`; no redibujar |
-| Manchas rosas entre vigas | El fondo se ve a través, teñido | Recorte: `open_gaps` en `pixel.py` |
-| Una caseta o un tejado en media obra | La descripción nombra la cabaña que habrá después | Describir solo lo que se ve y negar lo demás |
-| Una torre amarilla que en el terminado es gris, o más alta | «Luz cálida» tiñe la piedra y «torre» invita a alargarla | Decir el color exacto, «as tall as in the model» y no nombrar la pieza acabada |
-| Puntos del color del jugador en una obra | Sombras azuladas tomadas por estandarte | Recorte: `team` solo en el terminado (`buildings.py`) |
-| Rocas sobre el tejado | La IA junta el montón con lo que tiene detrás | Decir dónde está el montón y que el tejado está limpio |
+| Los ojos aparecen y desaparecen | Un volumen menor de un píxel no siempre gana el voto | `Lienzo.marca()` |
+| Píxeles oscuros junto a la capucha, visto desde atrás | La cara asoma por fuera de la capucha | Hacer la cara más pequeña y dibujar los ojos solo si `frente.y > 0.1` |
+| Un palo cambia de grosor al andar | Su posición cae entre dos píxeles | `Lienzo.encajar()` y material `fino` |
+| Un palo tapa la cara de perfil | La mano queda a la altura del cuerpo | Adelantar el brazo que lo lleva |
+| El tejado parece liso | La cara más iluminada satura en el tono claro | Texturas que oscurecen, como `Texturas.tejas` |
 
-## Preparar el PC (opcional)
+## Usarlo en el juego
 
-- Tarjeta NVIDIA con 8 GB de memoria (probado en una RTX 3070) y unos 15 GB de disco.
-- [ComfyUI](https://github.com/comfyanonymous/ComfyUI) escuchando en `127.0.0.1:8188`.
-- Modelos, en las carpetas de ComfyUI: `flux-2-klein-4b.safetensors` (diffusion_models),
-  `qwen_3_4b_fp4_flux2.safetensors` (text_encoders) y `flux2-vae.safetensors` (vae).
-- Blender 4.2.0 (`art/BLENDER_VERSION`), solo para las poses del aldeano.
-- Python con `numpy` y `Pillow` (el de ComfyUI sirve).
+1. Importa con `godot --headless --import`.
+2. En `src/ui`, pide el recurso con `ArtCatalog` (`art.has_entry(clave)`, `art.get_texture(clave)`) y dibuja con `_draw_frame`
+   en `iso_map_view.gd`. Si la entrada no existe, deja un dibujo procedural de reserva.
+3. Si el modelo tiene reglas propias (huella, etapas...), añade su caso a `tests/test_art_catalog.gd`.
+4. Los edificios terminados están protegidos por `tests/data/building_checksums.json`: si Noe pide redibujar uno, actualiza
+   sus sumas en el mismo PR y dilo en la descripción.
 
-## Regenerar
-
-`CARPETA` es cualquier carpeta fuera del repositorio. Guarda las imágenes grandes de la IA: si ya existe
-una, no se repite. Para rehacer una sola, bórrala y vuelve a lanzar el script.
-
-```bash
-python art/ia/buildings.py --raw CARPETA [house mill ...]
-python art/ia/nature.py --raw CARPETA [trees berry_bush gold_mine stone_mine farm terrain]
-python art/ia/icons.py --raw CARPETA [house ...]   # después de los edificios: usa sus imágenes
-blender --background --python art/ia/poses.py -- POSES
-python art/ia/villager.py --poses POSES --raw CARPETA
-```
-
-La paleta del aldeano es común a todas sus animaciones: pídelas todas juntas para que no cambien los tonos.
-Otra máquina u otra versión de ComfyUI puede cambiar detalles: **el arte válido es el que está guardado en el
-repositorio**.
-
-## Añadir un dibujo
-
-1. Escribe su guía con `iso.Scene` (mira `art/ia/guides.py`) y su descripción en inglés.
-   La zona de equipo se pinta de azul vivo.
-2. Genera y **abre la imagen**: comprueba que no salga recortada, flotando o con piezas de más.
-   Si falla, cambia la guía o la descripción antes que la semilla.
-3. El script escribe la entrada en `assets/art/catalog.json` (clave `categoría/nombre`). Importa con
-   `godot --headless --import`.
-4. **Uso en `src/ui`**: pide el recurso con `ArtCatalog` (`art.has_entry(clave)`,
-   `art.get_texture(clave)`) y dibuja con `_draw_frame` en `iso_map_view.gd`. Si la entrada no
-   existe, deja un dibujo procedural de reserva (así el juego arranca sin la hoja).
-5. **Test de integridad**: `tests/test_art_catalog.gd` comprueba que cada entrada del catálogo
-   es válida y que existen sus PNG; añade ahí el caso de tu modelo si tiene reglas propias
-   (huella de edificio, etapas, etc.).
-6. Ejecuta `godot --headless --import` y `godot --headless --script tests/run_tests.gd`.
-
-## Efectos (FR-029)
-
-`src/ui/art/world_effects.gd` dibuja por código el polvo, las astillas y las chispas. No hay hojas de
-efectos en el catálogo. En web (`OS.has_feature("web")`) se usa la mitad de partículas.
+`src/ui/art/world_effects.gd` dibuja por código el polvo, las astillas y las chispas. No hay hojas de efectos en el catálogo.
+En web (`OS.has_feature("web")`) se usa la mitad de partículas.
 
 ## Créditos
 

@@ -1,8 +1,6 @@
 """Elige qué toca implementar en un `tasks.md`: "nombre|tareas pendientes|last si no queda nada después".
 
-Un PR por fase ("## Phase N: ..."), con dos excepciones: Setup y Foundational van juntas, y las fases seguidas que
-dibujan (tienen pendiente una tarea con `pedido.txt`) también, para que todos sus modelos se dibujen a la vez.
-Una fase con "depende de USn" en el título espera a que esa historia esté fusionada.
+Un PR por fase ("## Phase N: ..."); solo Setup y Foundational van juntas.
 """
 import re
 import sys
@@ -12,19 +10,11 @@ def phases(text):
     out = []
     for line in text.splitlines():
         if line.startswith("## Phase"):
-            out.append({"name": re.sub(r"^## Phase \d+: *", "", line).strip(), "ids": [], "draws": False})
+            out.append({"name": re.sub(r"^## Phase \d+: *", "", line).strip(), "ids": []})
         m = re.match(r"- \[ \] (T\d+)", line)
         if m and out:
             out[-1]["ids"].append(m.group(1))
-            out[-1]["draws"] |= "pedido.txt" in line
     return out
-
-
-def waits(phase, chosen):
-    needs = set()
-    for part in re.findall(r"depende de ((?:US\d+(?:, | y )?)+)", phase["name"]):
-        needs |= set(re.findall(r"US\d+", part))
-    return any(re.match(r"(US\d+)\b", c["name"]) and re.match(r"US\d+", c["name"]).group() in needs for c in chosen)
 
 
 def select(text):
@@ -37,11 +27,6 @@ def select(text):
     if chosen[0]["name"].startswith("Setup") and i < len(todo) and todo[i]["name"].startswith("Foundational"):
         chosen.append(todo[i])
         i += 1
-    elif chosen[0]["draws"]:
-        while i < len(todo) and (not todo[i]["ids"] or todo[i]["draws"] and not waits(todo[i], chosen)):
-            if todo[i]["ids"]:
-                chosen.append(todo[i])
-            i += 1
     ids = [t for p in chosen for t in p["ids"]]
     return " + ".join(p["name"] for p in chosen), ids, not any(p["ids"] for p in todo[i:])
 

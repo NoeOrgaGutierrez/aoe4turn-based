@@ -61,9 +61,6 @@ jobs:
           [ -n "$DIR" ] || DIR=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
           MARK="<!-- sdd-sync:pr-$PR -->"
           ID=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
-          # Mientras exista el pedido, la IA dibuja o falta la revisión: aún no hay nada que revisar.
-          ARTE=$(echo "$FILES" | grep -x 'art/ia/pedido.txt' || true)
-          if [ -n "$ARTE" ] && [ -z "$ID" ]; then echo "Arte en curso: el resumen saldrá cuando esté listo."; exit 0; fi
 
           section() { # título, archivo, abierto(open|"")
             [ -f "$2" ] || return 0
@@ -79,10 +76,6 @@ jobs:
             echo "$MARK"
             echo "## 📋 Revisión: [$TITLE]($URL)"
             echo
-            if [ -n "$ARTE" ]; then
-              echo "> 🎨 Se están dibujando los cambios. Te aviso aquí cuando estén."
-              echo
-            fi
             echo "Todo lo que trae el PR #$PR, sin salir del issue (se actualiza con cada cambio)."
             echo
             case "$TYPE" in
@@ -108,9 +101,7 @@ jobs:
                 gh pr diff "$PR" --repo "$REPO" --name-only | sed 's/^/- `/; s/$/`/'
                 echo
                 OWNER=${REPO%/*}
-                NOTA="disponible unos minutos después de cada push"
-                [ -z "$ARTE" ] || NOTA="todavía con el arte anterior"
-                echo "🎮 **Probarlo en el navegador:** https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/ _(${NOTA})_"
+                echo "🎮 **Probarlo en el navegador:** https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/ _(disponible unos minutos después de cada push)_"
                 echo
                 echo "**O en tu máquina:**"
                 echo
@@ -122,9 +113,7 @@ jobs:
             esac
             echo "---"
             echo "**Qué puedes hacer aquí mismo:**"
-            if [ -z "$ARTE" ]; then
-              echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde) y arranca la siguiente fase."
-            fi
+            echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde) y arranca la siguiente fase."
             echo "- \`@claude <cambio>\` → Claude modifica este mismo PR y este resumen se actualiza."
             echo "- \`/estado\` → muestra en qué fase está el issue y qué falta."
           } > comment.md
