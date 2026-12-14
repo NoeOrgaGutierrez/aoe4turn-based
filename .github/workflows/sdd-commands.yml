@@ -73,9 +73,6 @@ jobs:
             TARGET=$PRS
           fi
 
-          if gh pr diff "$TARGET" --repo "$REPO" --name-only | grep -qx 'art/ia/pedido.txt'; then
-            say "🎨 Aún no: faltan los dibujos de #$TARGET. Te aviso aquí cuando esté listo."; react confused; exit 0
-          fi
           J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft,title)
           if [ "$(echo "$J" | jq -r .isDraft)" = "true" ]; then
             gh pr ready "$TARGET" --repo "$REPO"; sleep 5

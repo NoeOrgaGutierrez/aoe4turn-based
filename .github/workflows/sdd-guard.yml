@@ -7,8 +7,8 @@ on:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
-  contents: write        # junto con pull-requests: write, para pasar el PR a borrador
-  pull-requests: write
+  contents: read
+  pull-requests: read
   issues: read
 
 jobs:
@@ -41,16 +41,10 @@ jobs:
 
           # 2. Archivos tocados
           FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
-          CODE=$(echo "$FILES" | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
+          # art/ son las herramientas de dibujo, no el juego; lo que dibujan va a assets/ y sí cuenta.
+          CODE=$(echo "$FILES" | grep -v '^art/' | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
           if [ -n "$CODE" ] && [ "$TYPE" != "implement" ] && [ "$TYPE" != "fix" ]; then
             fail "Un PR '$TYPE:' no puede cambiar código del juego. Archivos: $(echo $CODE | tr '\n' ' ')"
-          fi
-
-          # Mientras exista el pedido, la IA aún está dibujando o Claude no ha revisado el resultado.
-          # No es un error: el PR queda en borrador y arte-ia-revisar.yml lo saca de ahí cuando el arte está listo.
-          if echo "$FILES" | grep -qx 'art/ia/pedido.txt'; then
-            gh pr ready "$PR" --repo "$REPO" --undo
-            echo "⏳ Arte en curso: el PR queda en borrador hasta que esté revisado." >> "$GITHUB_STEP_SUMMARY"
           fi
 
           # docs/ci/chore no necesitan issue

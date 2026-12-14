@@ -50,33 +50,29 @@
 
 ## Arte (issues con la etiqueta `area:arte`)
 
-- El estilo es **pixel art** con personajes de proporciones normales; referencia: `art/reference/pixel-art-prueba.png`.
-  El caballero de `art/reference/` es del enfoque anterior, ya descartado.
-- **Todo el arte lo dibuja la IA de los runners de GitHub**, sin tarjeta gráfica (`art/ia/`, ver `docs/ART.md`). No
-  planifiques ni hagas modelos en Blender como arte final: las guías son código (`art/ia/guides.py`). Tarda de una a
-  varias horas, así que **no lo esperes ni la ejecutes tú**:
-  1. Escribe la guía y la descripción en `art/ia/` y apunta las órdenes en `art/ia/pedido.txt`.
-  2. Comprueba las guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y abre las de `/tmp/plan/guias/`. Ese
-     comando deja hojas provisionales en `assets/art/`: deshazlas con `git checkout -- assets/art` y borra las nuevas.
-  3. Haz push con el código que no dependa del arte y abre el PR. Deja las tareas del arte sin marcar y anota en la
-     descripción del PR las decisiones que Noe deba revisar. *Arte IA* dibuja, y otro Claude revisa, sube las hojas y
-     borra el pedido.
-  4. **No comentes en el issue**: Noe recibe un solo aviso, cuando el arte está listo para probar.
-  Mientras exista `pedido.txt`, el PR queda en borrador y `/aprobar` no fusiona: no lo borres para que pase.
-- **Todos los modelos de una spec se dibujan a la vez**: el piloto junta en un solo PR las historias seguidas que tienen
-  una tarea con `art/ia/pedido.txt`. Al escribir `tasks.md`:
-  - Cada historia que dibuja nombra `art/ia/pedido.txt` en su tarea del pedido. Ponlas seguidas.
-  - Solo si una historia necesita ver antes el dibujo de otra, escribe `(depende de USn)` en el título de su fase: irá en
-    el PR siguiente.
-- **Historias pequeñas** (al escribir la spec y `tasks.md`): así cada modelo se revisa y se rehace por separado.
-  - Un edificio o recurso con todas sus fases, o un grupo de iconos, por historia. Empieza por la más sencilla.
-  - Una unidad nueva se parte: primero quieta y andando, que fija diseño, tamaño y paleta; después, cada grupo de acciones
-    con esa misma paleta, con `(depende de US1)` en el título. No pidas en un mismo `pedido.txt` más de unas 100 imágenes.
-- Única excepción para Blender: las **guías de pose** de los personajes (`art/ia/poses.py`), que salen de los modelos CC0 de
-  `art/source/quaternius/` (lee su `README.md`). La IA dibuja encima. Si tu `pedido.txt` lleva `poses`, instálalo antes de
-  comprobar las guías con `bash scripts/install-blender-ci.sh`.
+**El arte lo dibujas tú con código Godot**, en pixel art isométrico: un script por asset en `art/codigo/`, con las piezas
+de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA de imágenes, Blender ni dibujos de fuera.
+
+- **Estilo**: el de `art/reference/estilo-isometrico.png` (ábrela siempre antes de empezar). Contorno oscuro de 1 píxel,
+  rampas de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales, textura
+  y detalles en edificios. Además tiene que pegar con el arte que ya hay en `assets/art/`.
+- **Antes de empezar** lee `docs/ART.md` (librería, qué comprobar, fallos vistos) y copia el ejemplo que más se parezca.
+- **Bucle de arte** (obligatorio, también para un retoque):
+  1. Genera: `godot --headless --script art/codigo/generar.gd -- <asset>`.
+  2. Valida: `godot --headless --script art/codigo/validar.gd -- <asset>`.
+  3. Abre con Read **todas** las vistas que lista el paso 1 (`.arte/*.png`) y compáralas con la referencia, con el arte
+     existente y con lo que pide la spec.
+  4. Critícate como si lo hubiera dibujado otro. Apunta en `.arte/revision.md`, por ronda, qué ha quedado mal o no te gusta
+     (proporciones, silueta, contorno, sombreado, colores, coherencia entre fotogramas y direcciones, encaje en la casilla)
+     y qué vas a cambiar.
+  5. Corrige el script y vuelve al 1. Acabas cuando la validación pasa y en la última ronda no encuentras nada que mejorar:
+     **mínimo 2 rondas**. No preguntes a Noe si le vale un defecto: arréglalo.
+- Resume las rondas en la descripción del PR: qué viste y qué cambiaste. Comenta en el issue solo cuando el arte esté
+  terminado, describiendo lo que se ve.
+- No edites los PNG a mano ni cambies `assets/art/` sin su script. El arte anterior a este sistema no tiene script y sigue
+  valiendo: no lo toques si no te lo piden.
+- Si una tarea antigua habla de `art/ia/`, `pedido.txt`, Blender o una IA que dibuja, ese sistema ya no existe: haz el
+  mismo dibujo con `art/codigo/` y márcala como hecha.
+- **Historias pequeñas** (al escribir la spec y `tasks.md`): un edificio o recurso con todas sus fases, o un grupo de iconos,
+  por historia. Una unidad nueva se parte: primero quieta y andando, que fija diseño y paleta; después, sus acciones.
 - Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
-- El arte sale siempre de esas herramientas. Si fallan, deja la tarea pendiente
-  y dilo al principio del resumen: **no lo sustituyas por dibujo 2D** ni por código sin ejecutar.
-- Al revisar el arte, abre con Read cada imagen y corrige lo que salga recortado, vacío,
-  flotando o incompleto. Describe en el issue lo que se ve.

@@ -9,3 +9,8 @@ build/
 Thumbs.db
 .vscode/
 *.tmp
+
+# Vistas para revisar el arte (docs/ART.md)
+.arte/
+
+__pycache__/

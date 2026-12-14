@@ -41,6 +41,11 @@ jobs:
         if: steps.check.outputs.exists == 'true' && hashFiles('tests/run_tests.gd') != ''
         run: godot --headless --script tests/run_tests.gd
 
+      # Las hojas dibujadas por código salen de su script y no tienen defectos; también prueba la librería.
+      - name: Validar el arte por código
+        if: steps.check.outputs.exists == 'true' && hashFiles('art/codigo/validar.gd') != ''
+        run: godot --headless --script art/codigo/validar.gd
+
       - name: Sin proyecto todavía
         if: steps.check.outputs.exists == 'false'
         run: echo "Aún no hay project.godot; se omite la comprobación."
