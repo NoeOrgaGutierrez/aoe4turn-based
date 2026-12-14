@@ -2,7 +2,7 @@ name: Arte IA
 
 # Dibuja con la IA lo que pide `art/ia/pedido.txt` (ver docs/ART.md), solo con runners gratuitos y sin
 # tarjeta gráfica: reparte las imágenes entre varios, monta las hojas y lanza la revisión de Claude.
-# Si falla o no da tiempo, "Re-run failed jobs" o relanzarlo sigue donde se quedó.
+# Si falla, arte-ia-reintentar.yml relanza solo los jobs fallidos (hasta 5 intentos) y sigue donde se quedó.
 on:
   push:
     branches: ["feature/**", "bugfix/**"]
@@ -94,6 +94,8 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
+      # Un job por imagen; como mucho 16 a la vez para dejar sitio al resto de workflows (unos 20 en total).
+      max-parallel: 16
       matrix:
         grupo: ${{ fromJSON(needs.planificar.outputs.grupos) }}
     steps:
@@ -176,8 +178,8 @@ jobs:
 
   avisar:
     needs: [planificar, dibujar, montar]
-    # El primer fallo lo reintenta solo arte-ia-reintentar.yml.
-    if: ${{ !cancelled() && contains(needs.*.result, 'failure') && github.run_attempt >= 2 }}
+    # Los fallos los reintenta solo arte-ia-reintentar.yml; solo se avisa si falla también el último intento.
+    if: ${{ !cancelled() && contains(needs.*.result, 'failure') && github.run_attempt >= 5 }}
     runs-on: ubuntu-latest
     steps:
       - name: Avisar en el issue

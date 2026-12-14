@@ -1,6 +1,6 @@
 """Reparte el dibujo con IA entre runners de GitHub (workflows `arte-ia.yml` y `arte-ia-revisar.yml`).
 
-    python3 art/ia/trabajos.py planificar CARPETA [--previas CARPETA] [--grupos 16]
+    python3 art/ia/trabajos.py planificar CARPETA [--previas CARPETA] [--grupos 256]
     python3 art/ia/trabajos.py dibujar CARPETA GRUPO SALIDA
     python3 art/ia/trabajos.py montar CARPETA DIBUJOS
 
@@ -99,7 +99,8 @@ def plan(folder, previous, groups):
             shutil.copy(old, os.path.join(folder, "previas"))
         else:
             todo.setdefault(j["key"], j["size"][0] * j["size"][1])
-    # Las más grandes primero, siempre al grupo con menos trabajo.
+    # Una imagen por runner (un runner con varias se sobrecarga y GitHub lo pierde). Solo si hay más de
+    # `groups` (256, el tope de jobs de una matriz) le tocan varias: las más grandes primero, al que menos tenga.
     n = min(groups, len(todo))
     share, load = [[] for _ in range(n)], [0] * n
     for key, cost in sorted(todo.items(), key=lambda kv: -kv[1]):
@@ -164,7 +165,7 @@ def option(args, name, default):
 
 def main():
     args = sys.argv[1:]
-    previous, groups = option(args, "--previas", ""), int(option(args, "--grupos", 16))
+    previous, groups = option(args, "--previas", ""), int(option(args, "--grupos", 256))
     if len(args) == 2 and args[0] == "planificar":
         plan(os.path.abspath(args[1]), previous, groups)
     elif len(args) == 4 and args[0] == "dibujar":
