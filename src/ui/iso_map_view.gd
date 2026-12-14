@@ -80,6 +80,7 @@ func _ready() -> void:
 	drawer.y_sort_enabled = true
 	add_child(drawer)
 	fog = FogLayer.new()
+	fog.use_art(art)
 	fog.z_index = 1
 	add_child(fog)
 	set_process(true)
@@ -709,7 +710,7 @@ class _EntityDrawer extends Node2D:
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit) -> void:
 		var anim: String = view.unit_anim(u)
-		var key: String = "unit/villager_" + anim
+		var key: String = VisualState.unit_sheet(u.kind, anim, view.art)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

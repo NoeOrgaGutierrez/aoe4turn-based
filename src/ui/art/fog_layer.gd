@@ -24,23 +24,51 @@ func _init() -> void:
 	tile_set = build_tile_set()
 
 
+## Clave de la hoja de arte de la niebla (32 fotogramas: negro 0..15, oscurecido 16..31).
+const ART_KEY := "terrain/fog"
+
+
 ## Atlas generado: 16 máscaras de negro y 16 de oscurecido.
 static func build_tile_set() -> TileSet:
-	var ts := TileSet.new()
-	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	ts.tile_size = TILE_SIZE
 	var img := Image.create(TILE_SIZE.x * MASKS * 2, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
 	for m in MASKS:
 		img.blit_rect(make_tile(BLACK_COLOR, m), Rect2i(Vector2i.ZERO, TILE_SIZE), Vector2i(TILE_SIZE.x * m, 0))
 		img.blit_rect(make_tile(DIM_COLOR, m), Rect2i(Vector2i.ZERO, TILE_SIZE), Vector2i(TILE_SIZE.x * (DIM_BASE + m), 0))
+	return tile_set_from_texture(ImageTexture.create_from_image(img))
+
+
+## TileSet con las 32 columnas del atlas (negro 0..15, oscurecido 16..31) tomadas de `tex`.
+static func tile_set_from_texture(tex: Texture2D) -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	ts.tile_size = TILE_SIZE
 	var src := TileSetAtlasSource.new()
-	src.texture = ImageTexture.create_from_image(img)
+	src.texture = tex
 	src.texture_region_size = TILE_SIZE
 	for i in MASKS * 2:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	return ts
+
+
+## ¿Trae el catálogo una hoja de niebla utilizable (32 fotogramas de 64×32 y la imagen presente)?
+static func art_usable(art: ArtCatalog) -> bool:
+	if art == null or not art.has_entry(ART_KEY):
+		return false
+	var e: Dictionary = art.get_entry(ART_KEY)
+	return int(e["frames"]) == MASKS * 2 and Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1])) == TILE_SIZE \
+			and art.get_texture(ART_KEY) != null
+
+
+## Usa la hoja de arte de la niebla si existe; si no, conserva los tonos planos generados en código.
+## Devuelve true si se ha cambiado a la hoja.
+func use_art(art: ArtCatalog) -> bool:
+	if not art_usable(art):
+		return false
+	tile_set = tile_set_from_texture(art.get_texture(ART_KEY))
+	_painted = PackedByteArray()  # fuerza repintar con el nuevo atlas
+	return true
 
 
 ## Rombo plano de color `col`; hacia cada lado marcado en `mask` la opacidad baja a la mitad.

@@ -164,3 +164,57 @@ func test_required_catalog_keys_still_exist() -> void:
 	var c := ArtCatalog.load_default()
 	for key in REQUIRED_KEYS:
 		assert_true(c.has_entry(key), "falta la clave de arte %s (SC-004)" % key)
+
+
+# ---- 007: niebla y explorador (US5a, US5b) ----
+
+## La hoja de niebla, cuando existe, trae 32 fotogramas de 64×32 (negro 0..15, oscurecido 16..31);
+## sin ella la niebla usa tonos planos (FR-016).
+func test_fog_sheet_shape_when_present() -> void:
+	var c := ArtCatalog.load_default()
+	if not c.has_entry(FogLayer.ART_KEY):
+		assert_true(not FogLayer.art_usable(c), "sin hoja: tonos planos")
+		return
+	var e: Dictionary = c.get_entry(FogLayer.ART_KEY)
+	assert_eq(int(e["frames"]), 32, "2 niveles × 16 máscaras")
+	assert_eq(int(e["frame_size"][0]), 64)
+	assert_eq(int(e["frame_size"][1]), 32)
+	assert_true(FogLayer.art_usable(c), "hoja utilizable")
+
+
+func test_fog_layer_uses_sheet_or_flat_fallback() -> void:
+	var fog := FogLayer.new()
+	var flat: TileSet = fog.tile_set
+	assert_true(not fog.use_art(null), "sin catálogo: se conservan los tonos planos")
+	assert_eq(fog.tile_set, flat)
+	var c := ArtCatalog.load_default()
+	assert_eq(fog.use_art(c), FogLayer.art_usable(c), "usa la hoja solo si existe")
+	fog.free()
+
+
+func test_scout_sheets_when_present() -> void:
+	var c := ArtCatalog.load_default()
+	for anim: String in VisualState.SCOUT_ANIMS:
+		var key := "unit/scout_" + anim
+		if not c.has_entry(key):
+			continue
+		var e: Dictionary = c.get_entry(key)
+		assert_eq(int(e["directions"]), 8, "%s: 8 direcciones" % key)
+		assert_true(e.has("mask"), "%s: máscara de equipo" % key)
+		var v: Dictionary = c.get_entry("unit/villager_" + anim)
+		assert_eq(e["frame_size"], v["frame_size"], "%s: mismo tamaño que el aldeano" % key)
+
+
+## El explorador usa su hoja si existe y, si no, la del aldeano; las demás unidades, la del aldeano.
+func test_unit_sheet_selection() -> void:
+	var c := ArtCatalog.new()
+	var entry := {"sheet": "res://assets/art/unit/villager_idle.png", "frame_size": [64, 72], "frames": 2,
+		"directions": 8, "fps": 2.0, "loop": true, "anchor": [32, 56]}
+	assert_true(c.load_entries({"unit/villager_idle": entry, "unit/villager_walk": entry}))
+	assert_eq(VisualState.unit_sheet("scout", "walk", c), "unit/villager_walk", "sin hoja de explorador")
+	assert_eq(VisualState.unit_sheet("villager", "walk", c), "unit/villager_walk")
+	assert_true(c.load_entries({"unit/villager_idle": entry, "unit/villager_walk": entry,
+		"unit/scout_idle": entry, "unit/scout_walk": entry}))
+	assert_eq(VisualState.unit_sheet("scout", "walk", c), "unit/scout_walk")
+	assert_eq(VisualState.unit_sheet("scout", "chop", c), "unit/scout_idle", "sin animaciones de trabajo")
+	assert_eq(VisualState.unit_sheet("villager", "idle", c), "unit/villager_idle")

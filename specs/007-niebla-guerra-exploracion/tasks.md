@@ -99,8 +99,8 @@
 
 **Prueba independiente**: captura del mapa con las tres clases de casilla; la frontera no parece rombos aislados.
 
-- [ ] T024 [US5a] Escribir la guía y la descripción de la hoja de niebla en `art/ia/` (`guides.py`/`sheets.py`) y su entrada en `art/ia/pedido.txt`; comprobar las guías con `python3 art/ia/trabajos.py planificar /tmp/plan`, abrir las de `/tmp/plan/guias/` y deshacer lo provisional con `git checkout -- assets/art` (borrar lo nuevo)
-- [ ] T025 [US5a] Adaptar `src/ui/art/fog_layer.gd` y `src/ui/art/art_catalog.gd` para cargar la hoja de niebla cuando exista, conservando los tonos planos como alternativa mientras no esté; ajustar `tests/test_art_catalog.gd` (FR-016). **No depende del dibujo para el código**
+- [x] T024 [US5a] Escribir la guía y la descripción de la hoja de niebla en `art/ia/` (`guides.py`/`sheets.py`) y su entrada en `art/ia/pedido.txt`; comprobar las guías con `python3 art/ia/trabajos.py planificar /tmp/plan`, abrir las de `/tmp/plan/guias/` y deshacer lo provisional con `git checkout -- assets/art` (borrar lo nuevo)
+- [x] T025 [US5a] Adaptar `src/ui/art/fog_layer.gd` y `src/ui/art/art_catalog.gd` para cargar la hoja de niebla cuando exista, conservando los tonos planos como alternativa mientras no esté; ajustar `tests/test_art_catalog.gd` (FR-016). **No depende del dibujo para el código**
 - [ ] T026 [US5a] (Arte IA) Dibujar la hoja de niebla, revisarla y subirla a `assets/art/`; el flujo borra `art/ia/pedido.txt` (no marcar a mano)
 
 ---
@@ -111,8 +111,8 @@
 
 **Prueba independiente**: captura del explorador quieto y andando coherente con el aldeano.
 
-- [ ] T027 [US5b] Escribir la guía y la descripción del explorador (quieto y andando, paleta del aldeano de 014) en `art/ia/` y su entrada en el mismo `art/ia/pedido.txt` (muy por debajo de 100 imágenes); comprobar guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art`. Si el pedido lleva `poses`, instalar Blender antes con `bash scripts/install-blender-ci.sh`
-- [ ] T028 [US5b] Registrar el explorador en `src/ui/art/art_catalog.gd` y `src/ui/art/visual_state.gd` (kind `scout`, fotogramas quieto y andando, color de equipo) y ajustar `tests/test_art_catalog.gd`, `tests/test_art_frames.gd` y `tests/test_no_placeholders.gd`
+- [x] T027 [US5b] Escribir la guía y la descripción del explorador (quieto y andando, paleta del aldeano de 014) en `art/ia/` y su entrada en el mismo `art/ia/pedido.txt` (muy por debajo de 100 imágenes); comprobar guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art`. Si el pedido lleva `poses`, instalar Blender antes con `bash scripts/install-blender-ci.sh`
+- [x] T028 [US5b] Registrar el explorador en `src/ui/art/art_catalog.gd` y `src/ui/art/visual_state.gd` (kind `scout`, fotogramas quieto y andando, color de equipo) y ajustar `tests/test_art_catalog.gd`, `tests/test_art_frames.gd` y `tests/test_no_placeholders.gd`
 - [ ] T029 [US5b] (Arte IA) Dibujar el explorador, revisarlo y subirlo a `assets/art/`; el flujo borra `art/ia/pedido.txt` (no marcar a mano)
 
 ---

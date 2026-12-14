@@ -22,6 +22,8 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
 | Árboles, bayas, minas, granja, terreno | `art/ia/nature.py` |
 | Iconos, retratos y paneles | `art/ia/icons.py` |
 | Aldeano | `art/ia/poses.py` (Blender) y `art/ia/villager.py` |
+| Explorador (quieto y andando; reutiliza las poses del aldeano) | `art/ia/scout.py` |
+| Niebla de guerra (2 niveles × 16 máscaras) | `art/ia/fog.py` |
 | Efectos y marcadores del mapa | dibujados por el juego (`src/ui/art/`) |
 
 ## Desde un issue, sin PC
