@@ -5,6 +5,9 @@ Juego de estrategia por turnos original, inspirado en el género RTS histórico.
 ## Estado actual (feature 001)
 Mapa isométrico con centro urbano y 6 aldeanos. Se mueven por turnos (4 casillas por turno) y recolectan comida, madera, oro y piedra.
 
+## Niebla de guerra y exploración (feature 007)
+El mapa empieza oculto: solo se ve el entorno de las unidades y edificios. Lo ya explorado queda oscurecido (con memoria de recursos y edificios) y lo nunca visto, en negro. Hay un explorador inicial que recorre más casillas por turno, pero no recolecta ni construye. No se puede construir sobre casillas sin explorar. Detalles en [quickstart](specs/007-niebla-guerra-exploracion/quickstart.md).
+
 ## Requisitos
 - Godot 4.7 (`godot` en el PATH).
 
