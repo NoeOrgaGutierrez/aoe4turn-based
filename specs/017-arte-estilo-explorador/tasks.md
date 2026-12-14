@@ -18,14 +18,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Anotar la línea base: ejecutar `godot --headless --script tests/run_tests.gd` y `godot --headless --script art/codigo/validar.gd` sobre `develop` y registrar en `.arte/revision.md` qué pasa ya antes de tocar nada
-- [ ] T002 [P] Volcar de `assets/art/catalog.json` las medidas (frame_size, anchor, frames, directions, fps, loop) de todas las claves de `data-model.md` a una tabla en `.arte/medidas.md`, para copiarlas en cada script
+- [x] T001 Anotar la línea base: ejecutar `godot --headless --script tests/run_tests.gd` y `godot --headless --script art/codigo/validar.gd` sobre `develop` y registrar en `.arte/revision.md` qué pasa ya antes de tocar nada
+- [x] T002 [P] Volcar de `assets/art/catalog.json` las medidas (frame_size, anchor, frames, directions, fps, loop) de todas las claves de `data-model.md` a una tabla en `.arte/medidas.md`, para copiarlas en cada script
 
 ---
 
 ## Phase 2: Foundational
 
-- [ ] T003 Revisar `art/codigo/generar.gd` y `art/codigo/lib/assets.gd`: confirmar que generar un solo asset reescribe solo sus claves y su entrada de catálogo sin tocar el resto (R6, FR-011); si no, corregirlo ahí
+- [x] T003 Revisar `art/codigo/generar.gd` y `art/codigo/lib/assets.gd`: confirmar que generar un solo asset reescribe solo sus claves y su entrada de catálogo sin tocar el resto (R6, FR-011); si no, corregirlo ahí
 
 **Checkpoint**: se puede regenerar un asset suelto sin alterar el resto del catálogo.
 
