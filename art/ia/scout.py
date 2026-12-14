@@ -30,6 +30,9 @@ PROMPT = ("Redraw this single character sprite as finished 16-bit pixel art of a
           "No weapon, no sword.Clean dark outlines, bright readable "
           "colors, simple bold shading, light from the upper left. Plain flat solid magenta background, no shadow, "
           "no ground, no text.")
+# fotogramas con el palo roto o doble: otra semilla (el resto se reutiliza)
+SEEDS = {("walk", 0, 1): 2, ("walk", 0, 5): 2, ("walk", 1, 0): 2, ("walk", 1, 1): 2, ("walk", 1, 5): 2,
+         ("walk", 3, 3): 2}
 BACK = (" He is seen from directly behind: the big backpack with the rolled blanket and the back of the hood are "
         "visible. No face, no eyes.")
 
@@ -46,7 +49,7 @@ def strip(anim, d, poses, raw):
         w, out = guide.width // n, Image.new("RGB", (size[0] * n, size[1]))
         for i in range(n):
             g = guide.crop((i * w, 0, (i + 1) * w, guide.height)).resize(size, Image.LANCZOS)
-            out.paste(comfy.generate(prompt(anim, d), [g], size, 1), (i * size[0], 0))
+            out.paste(comfy.generate(prompt(anim, d), [g], size, SEEDS.get((anim, d, i), 1)), (i * size[0], 0))
         out.save(path)
         print("generado", path, flush=True)
     return np.asarray(Image.open(path).convert("RGB")).astype(float)
