@@ -124,6 +124,8 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 			if other_b.occupies(p):
 				return "blocked"
 	var u: Unit = state.units[unit_id]
+	if not data.can_work(u.kind):
+		return "not_a_builder"
 	for other: Unit in state.units.values():
 		if footprint.has(other.pos):
 			return "unit_in_the_way"

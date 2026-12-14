@@ -69,10 +69,10 @@
 
 **Prueba independiente**: hay un explorador inicial, recorre ≥ 2× casillas por turno que un aldeano y rechaza las órdenes económicas (SC-003).
 
-- [ ] T016 [US3] En `src/game_session.gd`: `order_gather`, `order_build`, `order_help_build` y `order_farm` filtran unidades con `can_work == false` (sin capaces → `cannot_work`; las capaces de la selección reciben la orden); el depósito automático no aplica al explorador; `order_gather` devuelve `{ok, reason}` (contrato)
-- [ ] T017 [US3] En `src/sim/building.gd`: `can_build` añade `not_a_builder` (unidad sin `can_work`) tras las comprobaciones actuales
-- [ ] T018 [P] [US3] En `src/ui/hud.gd` y `src/ui/selection_controller.gd`: el explorador se muestra distinto del aldeano y solo ofrece el movimiento (FR-010); mostrar el motivo de rechazo `cannot_work`
-- [ ] T019 [US3] Tests en `tests/test_scout.gd`: un explorador inicial, movimiento ≥ 2× aldeano, descubre al final del turno el radio de su posición final, rechaza recolectar/construir/trabajar/depositar con `cannot_work` sin cambiar el estado, cuenta como población (SC-003)
+- [x] T016 [US3] En `src/game_session.gd`: `order_gather`, `order_build`, `order_help_build` y `order_farm` filtran unidades con `can_work == false` (sin capaces → `cannot_work`; las capaces de la selección reciben la orden); el depósito automático no aplica al explorador; `order_gather` devuelve `{ok, reason}` (contrato)
+- [x] T017 [US3] En `src/sim/building.gd`: `can_build` añade `not_a_builder` (unidad sin `can_work`) tras las comprobaciones actuales
+- [x] T018 [P] [US3] En `src/ui/hud.gd` y `src/ui/selection_controller.gd`: el explorador se muestra distinto del aldeano y solo ofrece el movimiento (FR-010); mostrar el motivo de rechazo `cannot_work`
+- [x] T019 [US3] Tests en `tests/test_scout.gd`: un explorador inicial, movimiento ≥ 2× aldeano, descubre al final del turno el radio de su posición final, rechaza recolectar/construir/trabajar/depositar con `cannot_work` sin cambiar el estado, cuenta como población (SC-003)
 
 **Checkpoint**: US1–US3 completas; MVP jugable.
 
