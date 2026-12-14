@@ -24,8 +24,10 @@ PROMPT = ("Redraw this single character sprite as finished 16-bit pixel art of a
           "figure, the same position, size, pose, limbs and facing direction. He is %s. Realistic adult proportions, "
           "a brown leather hood pulled over short brown hair, bright royal blue tunic with a brown leather belt, "
           "dark brown trousers, tan leather boots, warm tanned skin, a large brown leather backpack with a rolled blanket on top "
-          "strapped on his back, and a long straight wooden walking stick held in one hand, taller than his shoulder. "
-          "No weapon, no sword. Clean dark outlines, bright readable "
+          "strapped on his back, and exactly ONE long straight wooden walking stick, a single plain pole with no spear tip, "
+          "held in one hand, taller than his shoulder, with its lower end on or just above the ground. There is only one "
+          "stick: no second pole, no stick behind his legs or back, no staff crossing his body. "
+          "No weapon, no sword.Clean dark outlines, bright readable "
           "colors, simple bold shading, light from the upper left. Plain flat solid magenta background, no shadow, "
           "no ground, no text.")
 BACK = (" He is seen from directly behind: the big backpack with the rolled blanket and the back of the hood are "
