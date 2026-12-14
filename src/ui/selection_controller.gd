@@ -19,6 +19,8 @@ const BUILD_REASONS := {
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
 	"not_a_farm": "Eso no es una granja terminada",
+	"cannot_work": "El explorador solo puede moverse",
+	"not_a_builder": "El explorador no puede construir",
 	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
 }
 
@@ -94,8 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if help["ok"]:
 					view.add_marker("build", session.state.buildings[site_id].origin)
 			elif res_id >= 0:
-				session.order_gather(selected, res_id)
-				view.add_marker("gather", session.state.resources[res_id].pos)
+				var gathered: Dictionary = session.order_gather(selected, res_id)
+				message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
+				if gathered["ok"]:
+					view.add_marker("gather", session.state.resources[res_id].pos)
 			elif session.state.map.in_bounds(cell):
 				session.order_move(selected, cell)
 				view.add_marker("move", cell)

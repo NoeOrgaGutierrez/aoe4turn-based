@@ -166,7 +166,13 @@ func _refresh_build_button() -> void:
 		build_box.visible = false
 		return
 	_ensure_build_buttons()
-	build_box.visible = true
+	# El explorador solo se mueve: sin botones de construir (FR-010).
+	var any_worker: bool = false
+	for id in selected_ids:
+		var su: Unit = session.state.units.get(id)
+		if su != null and session.data.can_work(su.kind):
+			any_worker = true
+	build_box.visible = any_worker
 	for kind: String in build_buttons:
 		var btn: Button = build_buttons[kind]
 		var cost: Dictionary = session.data.building_cost(kind)
@@ -206,7 +212,15 @@ func _refresh_info() -> void:
 		info_label.text = ""
 		return
 	if selected_ids.size() > 1:
-		info_label.text = "%d aldeanos seleccionados" % selected_ids.size()
+		var scouts: int = 0
+		for id in selected_ids:
+			var su: Unit = session.state.units.get(id)
+			if su != null and not session.data.can_work(su.kind):
+				scouts += 1
+		if scouts == 0:
+			info_label.text = "%d aldeanos seleccionados" % selected_ids.size()
+		else:
+			info_label.text = "%d unidades seleccionadas (%d exploradores)" % [selected_ids.size(), scouts]
 		return
 	var u: Unit = session.state.units.get(selected_ids[0])
 	if u == null:
@@ -214,6 +228,9 @@ func _refresh_info() -> void:
 		return
 	var carry: String = "sin carga" if u.carry_amount == 0 \
 		else "carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
+	if not session.data.can_work(u.kind):
+		info_label.text = "Explorador #%d (%d, %d) · %s · solo se mueve" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state]]
+		return
 	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state], carry]
 
 

@@ -60,16 +60,17 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
-func order_gather(unit_ids: Array[int], resource_id: int) -> void:
-	if state == null or is_resolving or not state.resources.has(resource_id):
-		return
+func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
+	if state == null or data == null or is_resolving or not state.resources.has(resource_id):
+		return {"ok": false, "reason": "not_found"}
 	var res: ResourceNode = state.resources[resource_id]
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
+	ids = _workers(ids)
+	if ids.is_empty():
+		return {"ok": false, "reason": "cannot_work"}
 	var changed: bool = false
 	for id in ids:
-		if not state.units.has(id):
-			continue
 		var unit: Unit = state.units[id]
 		var order := Order.new()
 		order.type = Order.TYPE_GATHER
@@ -83,6 +84,16 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> void:
 		changed = true
 	if changed:
 		state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
+## Ids existentes de `ids` cuya unidad puede trabajar (no exploradores), en orden.
+func _workers(ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for id in ids:
+		if state.units.has(id) and data.can_work(state.units[id].kind):
+			out.append(id)
+	return out
 
 
 ## Comprueba si se puede encargar `unit_kind` en el edificio, sin cambiar el estado.
@@ -195,6 +206,9 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 	ids.sort()
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_buildable", "building_id": -1}
+	ids = _workers(ids)
+	if ids.is_empty():
+		return {"ok": false, "reason": "cannot_work", "building_id": -1}
 	var reason: String = Building.can_build(state, data, ids[0], kind, origin, is_resolving)
 	if reason != "":
 		return {"ok": false, "reason": reason, "building_id": -1}
@@ -227,6 +241,9 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 	ids.sort()
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_a_site"}
+	ids = _workers(ids)
+	if ids.is_empty():
+		return {"ok": false, "reason": "cannot_work"}
 	var active: int = 0
 	for u: Unit in state.units.values():
 		var o: Order = u.order
@@ -264,6 +281,9 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	ids.sort()
 	if ids.is_empty():
 		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
+	ids = _workers(ids)
+	if ids.is_empty():
+		return {"ok": false, "reason": "cannot_work", "assigned_id": -1}
 	var unit: Unit = state.units[ids[0]]
 	var workers: int = 0
 	for other: Unit in state.units.values():
