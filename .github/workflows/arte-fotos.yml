@@ -1,0 +1,134 @@
+name: Arte · fotos
+
+# Cuando un PR de fase cambia hojas de `assets/art/`, deja un comentario NUEVO al final de su issue con
+# las vistas de revisión de lo que ha cambiado en ese push: ampliadas, con el color de equipo puesto y en el
+# mapa junto a una casa y un aldeano (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama
+# `fotos-arte` (solo imágenes, fuera del juego) para que el comentario pueda enseñarlas.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [develop]
+    paths: ["assets/art/**"]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Número del PR"
+        required: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: arte-fotos-${{ github.event.pull_request.number || github.event.inputs.pr }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+    steps:
+      - name: Datos del PR
+        id: pr
+        run: |
+          gh pr view "$PR" --repo "$REPO" --json body,headRefOid,headRepositoryOwner,state > "$RUNNER_TEMP/pr.json"
+          ISSUE=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          OWNER=$(jq -r .headRepositoryOwner.login "$RUNNER_TEMP/pr.json")
+          if [ -z "$ISSUE" ] || [ "$OWNER" != "${REPO%/*}" ] || [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != "OPEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
+          echo "sha=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Hojas cambiadas
+        id: hojas
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # En cada push, solo lo que cambia en ese push; al abrir el PR (o a mano), todo lo del PR.
+          if [ "${{ github.event.action }}" = "synchronize" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            FILES=$(git diff --name-only "$BEFORE" HEAD)
+          else
+            FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
+          fi
+          HOJAS=$(echo "$FILES" | grep -E '^assets/art/.*\.png$' | sed -E 's/_mask\.png$/.png/' | sort -u \
+            | while read -r f; do [ -f "$f" ] && echo "$f"; done | tr '\n' ' ')
+          echo "Hojas: $HOJAS"
+          echo "lista=$HOJAS" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar Godot
+        if: steps.pr.outputs.skip != 'true' && steps.hojas.outputs.lista != ''
+        run: |
+          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip && rm godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Vistas
+        if: steps.pr.outputs.skip != 'true' && steps.hojas.outputs.lista != ''
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --script art/codigo/vistas.gd -- ${{ steps.hojas.outputs.lista }} | tee vistas.txt
+          grep -q '^VISTA ' vistas.txt || { echo "Ninguna hoja del catálogo"; exit 0; }
+
+      - name: Subir y comentar en el issue
+        if: steps.pr.outputs.skip != 'true' && steps.hojas.outputs.lista != ''
+        env:
+          ISSUE: ${{ steps.pr.outputs.issue }}
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          grep -q '^VISTA ' vistas.txt || exit 0
+          DEST="pr-$PR/${SHA:0:8}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf "$RUNNER_TEMP/fotos"
+          if git ls-remote --exit-code --heads origin fotos-arte > /dev/null; then
+            git clone -q --depth 1 --branch fotos-arte "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$RUNNER_TEMP/fotos"
+          else
+            git init -q -b fotos-arte "$RUNNER_TEMP/fotos"
+            git -C "$RUNNER_TEMP/fotos" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+            echo "Vistas del arte de los PR (las crea arte-fotos.yml). No forma parte del juego." > "$RUNNER_TEMP/fotos/README.md"
+          fi
+          mkdir -p "$RUNNER_TEMP/fotos/$DEST"
+          sed -n 's/^VISTA //p' vistas.txt | while read -r v; do cp "$v" "$RUNNER_TEMP/fotos/$DEST/"; done
+          git -C "$RUNNER_TEMP/fotos" add -A
+          git -C "$RUNNER_TEMP/fotos" commit -q -m "Fotos del arte del PR #$PR (${SHA:0:8})"
+          for i in 1 2 3 4 5; do
+            git -C "$RUNNER_TEMP/fotos" push -q origin fotos-arte && break
+            sleep $((i * 3)); git -C "$RUNNER_TEMP/fotos" pull -q --rebase origin fotos-arte || true
+          done
+
+          RAW="https://raw.githubusercontent.com/${REPO}/fotos-arte/${DEST}"
+          {
+            echo "## 🎨 Arte nuevo en el PR #$PR"
+            echo
+            echo "Así queda lo que ha cambiado en este push (commit \`${SHA:0:8}\`), con el color de equipo puesto."
+            echo "Si te convence, \`/aprobar\`; si no, \`@claude\` y qué cambiar."
+            echo
+            sed -n 's/^VISTA //p' vistas.txt | while read -r v; do
+              f=$(basename "$v")
+              case "$f" in
+                *_en_el_mapa.png) echo "**En el mapa** · \`${f%_en_el_mapa.png}\`" ;;
+                *) echo "**Hoja** · \`${f%.png}\`" ;;
+              esac
+              echo
+              echo "<img src=\"$RAW/$f\" width=\"800\">"
+              echo
+            done
+            OWNER=${REPO%/*}
+            echo "🎮 También en el navegador: https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/"
+          } > comment.md
+          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md > /dev/null

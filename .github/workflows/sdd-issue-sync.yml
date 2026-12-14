@@ -54,7 +54,6 @@ jobs:
         env:
           TYPE: ${{ steps.pr.outputs.type }}
           ISSUE: ${{ steps.pr.outputs.issue }}
-          SHA: ${{ steps.pr.outputs.sha }}
         run: |
           URL=$(jq -r .url "$RUNNER_TEMP/pr.json"); TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json")
           FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
@@ -101,20 +100,9 @@ jobs:
                 echo
                 gh pr diff "$PR" --repo "$REPO" --name-only | sed 's/^/- `/; s/$/`/'
                 echo
-                # Arte nuevo o cambiado: las hojas ampliadas, para revisarlo sin salir del issue.
-                ART=$(gh pr diff "$PR" --repo "$REPO" --name-only | grep -E '^assets/art/.*\.png$' | grep -v '_mask\.png$' || true)
-                if [ -n "$ART" ]; then
-                  echo "### 🎨 Arte de este PR"
+                if gh pr diff "$PR" --repo "$REPO" --name-only | grep -qE '^assets/art/.*\.png$'; then
+                  echo "🎨 **Arte:** con cada cambio te llega un comentario nuevo al final del issue con las fotos en color."
                   echo
-                  for f in $ART; do
-                    [ -f "$f" ] || continue
-                    W=$(python3 -c "import struct,sys; print(struct.unpack('>I', open(sys.argv[1],'rb').read()[16:20])[0])" "$f")
-                    Z=$(( W * 3 )); [ "$Z" -gt 900 ] && Z=900
-                    echo "**\`$f\`**"
-                    echo
-                    echo "<img src=\"https://github.com/$REPO/raw/$SHA/$f\" width=\"$Z\">"
-                    echo
-                  done
                 fi
                 OWNER=${REPO%/*}
                 echo "🎮 **Probarlo en el navegador:** https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/ _(disponible unos minutos después de cada push)_"
