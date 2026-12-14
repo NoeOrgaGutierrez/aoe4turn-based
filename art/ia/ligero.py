@@ -26,7 +26,7 @@ POSE_CN = "lllyasviel/control_v11p_sd15_openpose"
 ANNOTATORS = "lllyasviel/Annotators"
 IP_ADAPTER = ("h94/IP-Adapter", "models", "ip-adapter_sd15.bin")
 PIXEL_LORA = ("artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5", "PixArFK")
-STEPS, STRENGTH, IP_SCALE, CN_SCALE, LORA = 8, 0.75, 0.45, 0.8, 1.0
+STEPS, STRENGTH, IP_SCALE, CN_SCALE, LORA = 8, 0.75, 0.55, 0.8, 1.0
 GUIDE_STRENGTH = 0.7          # img2img sin ControlNet (edificios, naturaleza)
 GREY, MAGENTA = (128, 128, 128), (255, 0, 255)
 CELL = 8                      # la IA dibuja a 8x el tamaño del sprite (iso.SCALE, villager.SCALE)
@@ -99,6 +99,25 @@ def _embeds(pipe, text):
     return torch.cat(out, dim=1)
 
 
+# Frases de instrucciones para FLUX ("mantén la pose", "fondo liso"...) que en SD 1.5 solo restan peso a la descripción.
+_DROP = ("keep ", "there is only", "no ", "plain ", "clean ", "simple ", "light from")
+
+
+def condense(prompt):
+    """Deja solo la descripción del personaje: SD 1.5 sigue peor un texto largo y el personaje cambiaba entre fotogramas."""
+    import re
+    keep = []
+    for sentence in re.split(r"(?<=[.!?])\s*", prompt):
+        s = sentence.strip()
+        low = s.lower()
+        if not s or low.startswith(_DROP):
+            continue
+        s = re.sub(r"^redraw this .*? as (finished )?(16-bit )?pixel art of ", "", s, flags=re.I)
+        s = re.sub(r"^realistic adult proportions,\s*", "", s, flags=re.I)
+        keep.append(s)
+    return " ".join(keep)
+
+
 def _text(prompt, trigger):
     # El fondo lo pone el motor (gris para dibujar, magenta al final): que el texto no pida magenta.
     return trigger + EXTRA + ", " + prompt.replace("magenta", "grey")
@@ -135,8 +154,30 @@ def to_magenta(img):
 _rembg = {}
 
 
+def unhalo(img):
+    """Quita el halo y el suelo grises que rembg deja pegados a la figura: crece el fondo por lo gris poco saturado."""
+    a = np.asarray(img.convert("RGB")).astype(int).copy()
+    bg = np.abs(a - MAGENTA).sum(-1) < 60
+    hi, lo = a.max(-1), a.min(-1)
+    grey = (hi - lo < 25) & (hi > 85) & (hi < 225)
+    h, w = bg.shape
+    q = deque(zip(*np.nonzero(bg)))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < h and 0 <= nx < w and grey[ny, nx] and not bg[ny, nx]:
+                bg[ny, nx] = True
+                q.append((ny, nx))
+    a[bg] = MAGENTA
+    return Image.fromarray(a.astype("uint8"))
+
+
 def _cut(img):
-    """Figura sobre magenta, con rembg (u2netp, 5 MB); si falla, relleno desde los bordes."""
+    """Figura sobre magenta, con rembg (u2netp, 5 MB) y sin halo gris; si falla, relleno desde los bordes."""
+    return unhalo(_rembg_cut(img))
+
+
+def _rembg_cut(img):
     try:
         import rembg
         if "s" not in _rembg:
@@ -213,10 +254,15 @@ def check(small):
     top, bottom, left, right = ys.min(), ys.max(), xs.min(), xs.max()
     if bottom - top < 0.35 * h:
         return "figura demasiado baja"
-    # Sombra: filas de abajo anchas y de color gris oscuro poco saturado.
+    # Halo gris: el contorno de la figura es casi todo gris poco saturado (el gris de dentro es sombreado y vale).
     rgb = a.astype(float)
     sat = rgb.max(-1) - rgb.min(-1)
-    dull = m & (sat < 28) & (rgb.max(-1) < 110)
+    p = np.pad(m, 1)
+    rim = m & ~(p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
+    if (rim & (sat < 30) & (rgb.max(-1) > 60)).sum() > 0.3 * rim.sum():
+        return "halo gris"
+    # Sombra o suelo: filas de abajo anchas y grises poco saturadas.
+    dull = m & (sat < 35)
     for y in range(bottom - max(2, (bottom - top) // 8), bottom + 1):
         row = m[y]
         if row.sum() >= 0.45 * (right - left + 1) and dull[y].sum() >= 0.5 * row.sum():
@@ -244,7 +290,7 @@ def reference(prompt, guide, size, seed=7):
     torch = _torch()
     pipe, trigger = _pipe("img2img")
     w, h = (v // 8 * 8 for v in size)
-    img = pipe(prompt_embeds=_embeds(pipe, _text(prompt, trigger)), image=to_grey(guide).resize((w, h)),
+    img = pipe(prompt_embeds=_embeds(pipe, _text(condense(prompt), trigger)), image=to_grey(guide).resize((w, h)),
                num_inference_steps=STEPS, strength=GUIDE_STRENGTH, guidance_scale=1.0,
                generator=torch.Generator().manual_seed(seed)).images[0]
     return to_grey(_cut(img))
@@ -271,7 +317,7 @@ def generate(prompt, refs, size, seed=1, steps=4, loras=()):
     # el tiempo del runner, el job falla y arte-ia-reintentar lo relanza con semillas nuevas).
     pipe, trigger = _pipe("pose")
     ref = Image.open(_ref["path"]).convert("RGB") if _ref["path"] else to_grey(guide)
-    embeds = _embeds(pipe, _text(prompt, trigger))
+    embeds = _embeds(pipe, _text(condense(prompt), trigger))
     # Cada relanzamiento del workflow prueba semillas nuevas (no repite las ya rechazadas).
     start, attempt, base = time.time(), 0, 100000 * (int(os.environ.get("GITHUB_RUN_ATTEMPT", 1)) - 1)
     while True:
