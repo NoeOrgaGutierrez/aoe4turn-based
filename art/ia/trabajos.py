@@ -83,7 +83,10 @@ def stand_in(refs, size):
 
 
 def key_of(prompt, refs, size, seed, steps, loras):
-    h = hashlib.sha256(json.dumps([prompt, list(size), seed, steps, list(loras)]).encode())
+    data = [prompt, list(size), seed, steps, list(loras)]
+    if os.environ.get("ARTE_MOTOR", "ligero") != "flux":
+        data.append("ligero")     # otro motor, otro dibujo: no se reaprovechan los de FLUX
+    h = hashlib.sha256(json.dumps(data).encode())
     for r in refs:
         h.update(r.convert("RGB").tobytes())
     return h.hexdigest()[:20]
