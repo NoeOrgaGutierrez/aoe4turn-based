@@ -19,6 +19,9 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		events.append_array(_process_unit(state, data, state.units[id], occupied))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
+	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
+	if state.vision != null:
+		state.vision.update(state, data)
 	state.turn += 1
 	return events
 

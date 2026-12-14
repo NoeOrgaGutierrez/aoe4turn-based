@@ -253,3 +253,119 @@ func test_reveal_all_helper() -> void:
 	var s := _empty_state(8, 8)
 	reveal_all(s)
 	assert_eq(s.vision.cell_state(Vector2i(7, 7)), Vision.VISIBLE)
+
+
+# --- US2: explorar descubre el mapa y deja memoria (T013/T014) ---
+
+func _move(u: Unit, to: Vector2i) -> void:
+	var o := Order.new()
+	o.type = Order.TYPE_MOVE
+	o.target_pos = to
+	u.order = o
+
+
+func _walk_turns(s: GameState, d: GameData, n: int) -> void:
+	for i in n:
+		TurnResolver.resolve(s, d)
+
+
+func test_resolve_updates_vision_and_never_forgets_explored() -> void:
+	var d := _data()
+	var s := _empty_state(40, 10)
+	var u := _add_unit(s, d, "villager", Vector2i(2, 5))
+	s.vision.update(s, d)
+	var start := Vector2i(2, 5)
+	_move(u, Vector2i(30, 5))
+	_walk_turns(s, d, 2)
+	assert_true(u.pos != start, "se ha movido")
+	assert_true(s.vision.is_visible(u.pos), "ve su casilla tras resolver")
+	var seen: Vector2i = u.pos
+	_walk_turns(s, d, 6)
+	assert_true(u.pos.distance_to(Vector2(seen)) > 4.0, "se ha alejado de lo explorado")
+	assert_true(s.vision.is_explored(seen), "alejarse no olvida lo explorado (SC-002)")
+	assert_eq(s.vision.cell_state(start), Vision.EXPLORED)
+	assert_eq(s.vision.cell_state(u.pos), Vision.VISIBLE)
+
+
+func test_depleted_resource_out_of_sight_is_remembered() -> void:
+	var d := _data()
+	var s := _empty_state(40, 10)
+	var u := _add_unit(s, d, "villager", Vector2i(5, 5))
+	var r := ResourceNode.new()
+	r.id = s.new_id()
+	r.type = "wood"
+	r.pos = Vector2i(6, 5)
+	r.remaining = 100
+	s.resources[r.id] = r
+	s.vision.update(s, d)
+	_move(u, Vector2i(35, 5))
+	_walk_turns(s, d, 12)
+	assert_true(not s.vision.is_visible(r.pos), "ya fuera de la vista")
+	s.resources.erase(r.id)
+	_walk_turns(s, d, 1)
+	assert_true(s.vision.knows_resource(r.id), "agotado fuera de vista: se conserva")
+	assert_eq(s.vision.seen_resources[r.id]["remaining"], 100)
+
+
+func test_site_progress_updates_when_seen_again_and_cancelled_site_removed() -> void:
+	var d := _data()
+	var s := _empty_state(40, 10)
+	var u := _add_unit(s, d, "villager", Vector2i(10, 5))
+	var h := Building.new()
+	h.id = s.new_id()
+	h.kind = "house"
+	h.size = Vector2i(2, 2)
+	h.origin = Vector2i(12, 5)
+	h.complete = false
+	h.effort = 10
+	s.buildings[h.id] = h
+	s.vision.update(s, d)
+	assert_eq(s.vision.seen_buildings[h.id]["progress"], 0)
+	_move(u, Vector2i(38, 5))
+	_walk_turns(s, d, 12)
+	# Una obra propia se ve a sí misma (site_vision): su avance se actualiza aunque el aldeano se aleje.
+	h.progress = 6
+	_walk_turns(s, d, 1)
+	assert_eq(s.vision.seen_buildings[h.id]["progress"], 6, "la obra que avanza se actualiza")
+	_move(u, Vector2i(14, 5))
+	_walk_turns(s, d, 12)
+	assert_true(s.vision._any_visible(h.origin, h.size), "vuelve a ver la obra")
+	s.buildings.erase(h.id)
+	_walk_turns(s, d, 1)
+	assert_true(not s.vision.knows_building(h.id), "obra cancelada a la vista: se borra")
+
+
+func test_lost_unit_keeps_exploration() -> void:
+	var d := _data()
+	var s := _empty_state(20, 20)
+	var u := _add_unit(s, d, "villager", Vector2i(10, 10))
+	s.vision.update(s, d)
+	var before: PackedByteArray = s.vision.explored.duplicate()
+	s.units.erase(u.id)
+	_walk_turns(s, d, 1)
+	assert_eq(s.vision.explored, before, "perder la unidad no borra lo explorado")
+	assert_true(not s.vision.is_visible(Vector2i(10, 10)))
+
+
+func test_resolve_roundtrip_keeps_memory() -> void:
+	var d := _data()
+	var s := _empty_state(40, 10)
+	var u := _add_unit(s, d, "villager", Vector2i(2, 5))
+	s.vision.update(s, d)
+	_move(u, Vector2i(30, 5))
+	_walk_turns(s, d, 6)
+	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())), d)
+	assert_eq(copy.vision.explored, s.vision.explored, "SC-005")
+	assert_eq(copy.vision.seen_resources, s.vision.seen_resources)
+
+
+func test_same_seed_and_orders_same_explored_each_turn() -> void:
+	var d := _data()
+	var a := MapGenerator.generate(7, d)
+	var b := MapGenerator.generate(7, d)
+	for i in 6:
+		for s: GameState in [a, b]:
+			for u: Unit in s.units.values():
+				_move(u, Vector2i(5 + i * 3, 5 + i * 2))
+			TurnResolver.resolve(s, d)
+		assert_eq(a.vision.explored, b.vision.explored, "turno %d (SC-006)" % i)

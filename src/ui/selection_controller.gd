@@ -184,12 +184,16 @@ func _finish_select(release_pos: Vector2) -> void:
 	if _dragging:
 		var r := Rect2(_press_pos, release_pos - _press_pos).abs()
 		for u: Unit in session.state.units.values():
+			if not _unit_seen(u):
+				continue
 			if r.has_point(view.unit_world_pos(u) + BODY_OFFSET):
 				ids.append(u.id)
 	else:
 		var best: Unit = null
 		var best_d: float = CLICK_RADIUS
 		for u: Unit in session.state.units.values():
+			if not _unit_seen(u):
+				continue
 			var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(release_pos)
 			if d < best_d or (d == best_d and best != null and u.id < best.id):
 				best = u
@@ -210,9 +214,15 @@ func _finish_select(release_pos: Vector2) -> void:
 func _building_at(world: Vector2) -> int:
 	var cell: Vector2i = view.world_to_cell(world)
 	for b: Building in session.state.buildings.values():
-		if b.occupies(cell):
+		if b.occupies(cell) and view._knows_building(b.id):
 			return b.id
 	return -1
+
+
+## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
+func _unit_seen(u: Unit) -> bool:
+	var v: Vision = session.state.vision
+	return v == null or v.is_visible(u.pos)
 
 
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
@@ -248,6 +258,8 @@ func _resource_at(world: Vector2) -> int:
 	var best: int = -1
 	var best_d: float = CLICK_RADIUS + 4.0
 	for id in ids:
+		if not view._knows_resource(id):
+			continue
 		var r: ResourceNode = session.state.resources[id]
 		if r.pos == cell:
 			return r.id
