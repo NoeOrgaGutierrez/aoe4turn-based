@@ -30,7 +30,7 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
    en un issue que ya tenga PR abierto.
 2. Claude prepara la guía y la descripción, apunta las órdenes en `art/ia/pedido.txt` y abre el PR, que queda
    en borrador mientras se dibuja.
-3. El workflow *Arte IA* (`arte-ia.yml`) reparte las imágenes entre hasta 16 runners (`art/ia/trabajos.py`), las dibuja
+3. El workflow *Arte IA* (`arte-ia.yml`) dibuja cada imagen en su propio runner, hasta 16 a la vez (`art/ia/trabajos.py`); si GitHub pierde una máquina, relanza solo lo que falló, hasta 5 intentos. Las dibuja
    sin tarjeta gráfica y monta las hojas.
 4. *Arte IA · revisar* lanza a Claude, que mira cada imagen, y después a otro Claude que lo comprueba desde cero. Si algo
    falla, corrigen y se dibuja otra vez sin avisarte. Si está bien, lo suben al PR y esperan a que pasen los tests.
