@@ -22,6 +22,7 @@ const BUILD_REASONS := {
 	"cannot_work": "El explorador solo puede moverse",
 	"not_a_builder": "El explorador no puede construir",
 	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
+	"unexplored": "No has explorado esa zona",
 }
 
 const CLICK_RADIUS := 16.0
