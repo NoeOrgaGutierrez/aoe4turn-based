@@ -1,6 +1,7 @@
 """Reparte el dibujo con IA entre runners de GitHub (workflows `arte-ia.yml` y `arte-ia-revisar.yml`).
 
     python3 art/ia/trabajos.py planificar CARPETA [--previas CARPETA] [--grupos 256]
+    python3 art/ia/trabajos.py referencias CARPETA
     python3 art/ia/trabajos.py dibujar CARPETA GRUPO SALIDA
     python3 art/ia/trabajos.py montar CARPETA DIBUJOS
 
@@ -11,7 +12,9 @@ Lee `art/ia/pedido.txt`: una orden por línea, el nombre de un script de esta ca
     villager --poses POSES walk
 
 `planificar` ejecuta esas órdenes sin IA: cada imagen pedida queda como un trabajo (texto, semilla y guía PNG).
-`dibujar` hace los de un grupo con ComfyUI. `montar` repite las órdenes con los dibujos ya hechos.
+`referencias` dibuja, para cada orden con personajes, una referencia del personaje (motor ligero: mismo aspecto en
+todos los fotogramas). `dibujar` hace los de un grupo con el motor de `ARTE_MOTOR`: `ligero` (SD 1.5 + LCM en CPU,
+por defecto, `ligero.py`) o `flux` (FLUX.2 klein en ComfyUI, `comfy.py`). `montar` repite las órdenes con los dibujos.
 """
 import hashlib
 import json
@@ -37,11 +40,22 @@ def orders():
         return [shlex.split(line) for line in (x.split("#")[0].strip() for x in f) if line]
 
 
+CURRENT = {"orden": 0}        # línea del pedido que se está ejecutando (cada una tiene su referencia)
+
+
+def motor():
+    if os.environ.get("ARTE_MOTOR", "ligero") == "flux":
+        return comfy
+    import ligero
+    return ligero
+
+
 def run_orders(folder, raw):
     """Ejecuta las órdenes; las imágenes grandes van a `raw` y las poses de Blender a CARPETA/poses."""
     shutil.rmtree(raw, ignore_errors=True)
     poses = os.path.join(folder, "poses")
-    for name, *args in orders():
+    for n, (name, *args) in enumerate(orders()):
+        CURRENT["orden"] = n
         path = os.path.join(HERE, name + ".py")
         if not name.isidentifier() or not os.path.exists(path):
             raise SystemExit("pedido.txt: no existe art/ia/%s.py" % name)
@@ -69,7 +83,10 @@ def stand_in(refs, size):
 
 
 def key_of(prompt, refs, size, seed, steps, loras):
-    h = hashlib.sha256(json.dumps([prompt, list(size), seed, steps, list(loras)]).encode())
+    data = [prompt, list(size), seed, steps, list(loras)]
+    if os.environ.get("ARTE_MOTOR", "ligero") != "flux":
+        data.append("ligero")     # otro motor, otro dibujo: no se reaprovechan los de FLUX
+    h = hashlib.sha256(json.dumps(data).encode())
     for r in refs:
         h.update(r.convert("RGB").tobytes())
     return h.hexdigest()[:20]
@@ -86,7 +103,7 @@ def plan(folder, previous, groups):
             names.append("%s_%d.png" % (key, i))
             r.convert("RGB").save(os.path.join(folder, "guias", names[-1]))
         jobs.append({"key": key, "prompt": prompt, "refs": names, "size": list(size), "seed": seed, "steps": steps,
-                     "loras": list(loras)})
+                     "loras": list(loras), "orden": CURRENT["orden"]})
         return stand_in(refs, size)
 
     comfy.generate = record
@@ -120,8 +137,27 @@ def load_plan(folder):
         return json.load(f)
 
 
+def references(folder):
+    """Una referencia por orden del pedido, sobre la guía de su primer trabajo (solo motor ligero y personajes)."""
+    import ligero
+    os.makedirs(os.path.join(folder, "referencias"), exist_ok=True)
+    done = set()
+    for j in load_plan(folder)["orden"]:
+        if j["orden"] in done or not j["refs"]:
+            continue
+        done.add(j["orden"])
+        guide = Image.open(os.path.join(folder, "guias", j["refs"][0])).convert("RGB")
+        if ligero._pose(guide.resize(tuple(v // 8 * 8 for v in j["size"]))) is None:
+            continue
+        t = time.time()
+        ligero.reference(j["prompt"], guide, tuple(j["size"])).save(
+            os.path.join(folder, "referencias", "%d.png" % j["orden"]))
+        print("referencia de la orden %d en %d s" % (j["orden"], time.time() - t), flush=True)
+
+
 def draw(folder, group, out):
     data, start = load_plan(folder), time.time()
+    engine = motor()
     jobs = {j["key"]: j for j in data["orden"]}
     os.makedirs(out, exist_ok=True)
     keys, slowest = data["grupos"][int(group)], 0
@@ -131,7 +167,10 @@ def draw(folder, group, out):
             break
         j, t = jobs[key], time.time()
         refs = [Image.open(os.path.join(folder, "guias", r)) for r in j["refs"]]
-        comfy.generate(j["prompt"], refs, tuple(j["size"]), j["seed"], j["steps"],
+        if hasattr(engine, "set_reference"):
+            ref = os.path.join(folder, "referencias", "%d.png" % j.get("orden", 0))
+            engine.set_reference(ref if os.path.exists(ref) else None)
+        engine.generate(j["prompt"], refs, tuple(j["size"]), j["seed"], j["steps"],
                        [tuple(x) for x in j["loras"]]).save(os.path.join(out, key + ".png"))
         slowest = max(slowest, time.time() - t)
         print("%d/%d %s %d s" % (i + 1, len(keys), key, time.time() - t), flush=True)
@@ -168,6 +207,11 @@ def main():
     previous, groups = option(args, "--previas", ""), int(option(args, "--grupos", 256))
     if len(args) == 2 and args[0] == "planificar":
         plan(os.path.abspath(args[1]), previous, groups)
+    elif len(args) == 2 and args[0] == "referencias":
+        references(os.path.abspath(args[1]))
+    elif args == ["modelos"]:
+        import ligero
+        ligero.models()
     elif len(args) == 4 and args[0] == "dibujar":
         draw(args[1], args[2], args[3])
     elif len(args) == 3 and args[0] == "montar":
