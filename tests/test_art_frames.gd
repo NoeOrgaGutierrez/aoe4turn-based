@@ -10,10 +10,12 @@ const OPAQUE := 0.5
 const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 ## Prefijos de claves exentos mientras su arte antiguo no se sustituya. Ya no queda ninguno (014).
 const LEGACY_PREFIXES: Array[String] = []
-## Tope de colores por personaje; debe coincidir con `MAX_COLORS` de art/style.py.
+## Tope de colores por personaje; debe coincidir con `MAX_COLORES` de art/codigo/lib/validacion.gd.
 const MAX_COLORS := 32
 ## Categorías a las que se exige pixel art estricto (alfa binario).
 const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
+## Claves exentas del alfa binario: la niebla es un velo con opacidad parcial (007, US5a).
+const ALPHA_EXEMPT: Array[String] = ["terrain/fog"]
 
 
 func _category(key: String) -> String:
@@ -30,7 +32,7 @@ func _edge_checked(key: String) -> bool:
 
 
 func _pixel_art_checked(key: String) -> bool:
-	if not (_category(key) in PIXEL_ART_CATEGORIES):
+	if not (_category(key) in PIXEL_ART_CATEGORIES) or key in ALPHA_EXEMPT:
 		return false
 	for p in LEGACY_PREFIXES:
 		if key.begins_with(p):
@@ -189,5 +191,8 @@ func test_pixel_art_detector() -> void:
 	assert_eq(int(s["bad_alpha"]), 1, "alfa intermedio detectado")
 	assert_eq(_character("unit/villager_walk_wood"), "unit/villager", "personaje de la clave")
 	assert_true(_pixel_art_checked("unit/villager_idle"), "el aldeano ya es pixel art")
+	assert_true(_pixel_art_checked("unit/scout_walk"), "el explorador es pixel art")
+	assert_eq(_character("unit/scout_walk"), "unit/scout", "personaje del explorador")
+	assert_true(not _pixel_art_checked("terrain/fog"), "la niebla es un velo semitransparente")
 	assert_true(_pixel_art_checked("building/house"), "los edificios ya son pixel art")
 	assert_true(not _pixel_art_checked("ui/flag"), "la interfaz queda fuera")

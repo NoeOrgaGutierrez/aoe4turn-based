@@ -75,6 +75,20 @@ static func _check_thresholds(t: Variant) -> String:
 	return ""
 
 
+## Animaciones que tiene el explorador (no trabaja ni carga: solo quieto y andando).
+const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
+
+
+## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
+## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
+static func unit_sheet(kind: String, anim: String, art: ArtCatalog) -> String:
+	if kind == "scout":
+		var key: String = "unit/scout_" + (anim if anim in SCOUT_ANIMS else "idle")
+		if art.has_entry(key):
+			return key
+	return "unit/villager_" + anim
+
+
 ## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).
 func resource_stage(kind: String, remaining: int, amount: int) -> String:
 	var depleted: String = "stump" if kind == "tree" else "depleted"
