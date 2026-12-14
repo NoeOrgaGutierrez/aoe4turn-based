@@ -1,5 +1,0 @@
-# 007 explorador con palo y mochila: poses + scout (la niebla ya esta dibujada)
-poses POSES idle walk
-scout --poses POSES
-# ronda 2: el explorador sale con dos palos (idle_4 y casi todo el andar); la descripcion exige un unico palo
-# ronda 3: palo roto o doble en walk_0 (f2,f6), walk_1 (f1,f2,f6) y walk_3 (f4); otra semilla en esos fotogramas

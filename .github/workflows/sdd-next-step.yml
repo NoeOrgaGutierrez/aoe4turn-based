@@ -35,7 +35,7 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
       # El runner es desechable y godot ya ejecuta código: estas utilidades solo evitan bloqueos.
-      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(blender:*),Bash(bash scripts/install-blender-ci.sh:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
       # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
       CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
     steps:
@@ -95,7 +95,7 @@ jobs:
               [ -n "$M" ] && { gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true; }
               exit 0
             else
-              # Un PR por fase de tasks.md; las historias seguidas que dibujan van juntas (ver el script).
+              # Un PR por fase de tasks.md; Setup y Foundational van juntas (ver el script).
               # Salida: nombre | IDs pendientes | "last" si no queda nada después
               SEL=$(python3 scripts/sdd_fase.py "$TASKS")
               PHASE_NAME=${SEL%%|*}; REST=${SEL#*|}; IDS=${REST%%|*}; LAST=${REST#*|}
@@ -106,9 +106,6 @@ jobs:
               CLOSE=""
               [ "$LAST" = "last" ] && CLOSE="Son las últimas tareas de la feature."
               TASK="Implementa solo la fase \"$PHASE_NAME\" de $DIR (tareas $IDS), con sus tests, y márcalas como hechas en tasks.md. No adelantes tareas de otras fases. $CLOSE"
-              case "$PHASE_NAME" in
-                US*" + US"*) TASK="$TASK Son varias historias de arte en un único PR para que sus modelos se dibujen a la vez: escribe las guías y descripciones de todas, pon todas las órdenes juntas en un solo art/ia/pedido.txt y haz un único push de ese archivo cuando esté completo." ;;
-              esac
               WHAT="$PHASE_NAME"; [ "$WHAT" != "pendientes" ] || WHAT="las tareas pendientes"
               MSG="Quedan **$PENDING** tareas en \`$DIR/tasks.md\`."
             fi
@@ -128,11 +125,7 @@ jobs:
               if [ "$AUTO" = true ]; then
                 echo "✅ Fusionado #$PR. Claude empieza con **$WHAT**."
                 echo
-                if [ "$NEXT" = implement ] && gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'area:arte'; then
-                  echo "Si lleva dibujos puede tardar una hora o más. Te aviso aquí cuando puedas probarlo; mientras tanto no tienes que hacer nada."
-                else
-                  echo "Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
-                fi
+                echo "Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
                 [ -n "$MSG" ] && { echo; echo "$MSG"; }
               else
                 echo "✅ Fusionado #$PR. El issue pasa a **sdd:$NEXT**."
@@ -153,9 +146,6 @@ jobs:
             echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
             echo "phase=$NEXT" >> "$GITHUB_OUTPUT"
             echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-            if gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'area:arte'; then
-              echo "art=true" >> "$GITHUB_OUTPUT"
-            fi
             { echo "task<<EOF"; echo "$TASK"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           fi
 
@@ -169,11 +159,6 @@ jobs:
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           rm godot.zip
-
-      # Para ver las guías con `art/ia/trabajos.py planificar`; el dibujo lo hace la IA en arte-ia.yml.
-      - name: Preparar las guías del arte
-        if: steps.next.outputs.run == 'true' && steps.next.outputs.phase == 'implement' && steps.next.outputs.art == 'true'
-        run: pip3 install -q --break-system-packages -r art/ia/requirements.txt
 
       - name: Claude ejecuta el siguiente paso
         id: claude1
@@ -195,6 +180,9 @@ jobs:
             2. Exporta `SPECIFY_FEATURE_DIRECTORY=${{ steps.next.outputs.dir }}` antes de usar los scripts de Spec Kit.
             3. Haz la tarea. Si es implementación, ejecuta `godot --headless --import` y
                `godot --headless --script tests/run_tests.gd` y corrige hasta que pasen.
+               Si la tarea dibuja algo, sigue el **bucle de arte** de CLAUDE.md antes del push: genera, valida, abre
+               cada vista de `.arte/` con Read, apunta tu crítica en `.arte/revision.md`, corrige y repite (mínimo 2
+               rondas) hasta que no quede nada que mejorar. Resume las rondas en la descripción del PR.
             4. Haz commit y `git push -u origin <rama>`.
             5. Abre el PR a develop con `gh pr create --base develop`. El título empieza por
                `${{ steps.next.outputs.phase }}:` y la descripción sigue .github/pull_request_template.md,
@@ -203,11 +191,10 @@ jobs:
                `${{ steps.next.outputs.dir }}`.
             6. Comenta en el issue #${{ steps.next.outputs.issue }} con `gh issue comment` un resumen corto
                en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
-               **Excepción:** si has dejado `art/ia/pedido.txt`, no comentes; el aviso sale cuando el arte está listo.
             No fusiones nada y no avances a otra fase.
 
             Esta sesión se destruye en cuanto termines de responder y se pierde todo lo que no esté subido:
-            - Ejecuta los comandos largos (guías, tests) en primer plano y espera a que acaben; no dejes
+            - Ejecuta los comandos largos (importar, tests) en primer plano y espera a que acaben; no dejes
               nada en segundo plano.
             - Haz commit y push después de cada tarea, no solo al final.
             - Usa comandos sencillos, uno por llamada. Si uno se deniega, busca otra forma y sigue.
@@ -253,12 +240,12 @@ jobs:
             1. Mira qué hay hecho: `git status`, `git branch -a`, `git log --oneline -5`. Aprovéchalo.
             2. Si sigues en develop, crea `feature/issue-${{ steps.next.outputs.issue }}-${{ steps.next.outputs.phase }}-$(date +%Y%m%d-%H%M)`.
             3. Termina la tarea (en implementación, con `godot --headless --import` y los tests en verde).
+               Si dibuja algo, completa el **bucle de arte** de CLAUDE.md (sigue en `.arte/revision.md` si existe).
                Comandos largos en primer plano; commit y push después de cada tarea.
             4. Abre el PR con `gh pr create --base develop`: título `${{ steps.next.outputs.phase }}: ...`,
                plantilla .github/pull_request_template.md, `Closes #${{ steps.next.outputs.issue }}` y la ruta
                `${{ steps.next.outputs.dir }}`. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
-            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace
-               (no comentes si has dejado `art/ia/pedido.txt`: el aviso sale cuando el arte está listo).
+            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace.
             No fusiones nada y no avances a otra fase.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
