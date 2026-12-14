@@ -11,7 +11,13 @@ o en un PC con tarjeta gráfica. No usa servicios de pago (feature 014, #85).
 1. **Guía**: se dibuja por código una maqueta 3D sencilla con la cámara, la casilla de 64×32 y la huella
    exactas (`art/ia/guides.py`, `nature.py`, `icons.py`). Solo las poses de los personajes usan Blender,
    con los modelos y animaciones CC0 de Quaternius (`art/ia/poses.py`, `art/models/villager.py`), y solo como guía.
-2. **IA**: FLUX.2 klein 4B, en ComfyUI, redibuja la guía (`art/ia/comfy.py`) con semilla fija.
+2. **IA**: el motor ligero (`art/ia/ligero.py`, por defecto) redibuja la guía con Stable Diffusion 1.5 + LCM en
+   CPU, con semilla fija: ~1,5 min por imagen y ~10 GB de memoria en un runner. En los personajes usa ControlNet de
+   pose, una referencia del personaje por pedido (IP-Adapter, mismo aspecto en todos los fotogramas), recorte del
+   fondo con rembg y rejilla de 8×8. Cada fotograma pasa una comprobación automática (vacío, cortado por el borde,
+   trozos sueltos o sombra bajo los pies) y, si falla, se redibuja solo ese con otra semilla hasta que sale bien.
+   FLUX.2 klein 4B en ComfyUI (`art/ia/comfy.py`) sigue disponible con `ARTE_MOTOR: flux` en `arte-ia.yml`
+   (7-15 min por imagen y 16 GB + swap: los runners se caían).
 3. **Pixel art**: `art/ia/pixel.py` quita el fondo, reduce a tamaño de juego, limita la paleta,
    pone el contorno y separa la máscara de color de equipo (lo que sale azul).
 4. **Hojas**: `art/ia/sheets.py` escribe los PNG y `catalog.json`, y anima humo, banderas y aspas.

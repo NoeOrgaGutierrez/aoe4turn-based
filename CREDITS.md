@@ -24,6 +24,12 @@ juegos, ni se ha pedido imitar a un juego o artista concreto.
 | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Black Forest Labs | Apache 2.0 | Modelo de imagen |
 | [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Comfy Org | GPL 3.0 | Ejecuta el modelo en local |
 | [Blender](https://www.blender.org/) | Blender Foundation | GPL | Poses del aldeano |
+| [LCM Dreamshaper v7](https://huggingface.co/SimianLuo/LCM_Dreamshaper_v7) | SimianLuo | ver ficha del modelo | Modelo de imagen del motor ligero |
+| [ControlNet v1.1 OpenPose](https://huggingface.co/lllyasviel/control_v11p_sd15_openpose) y [Annotators](https://huggingface.co/lllyasviel/Annotators) | lllyasviel | ver ficha del modelo | Pose de los personajes |
+| [IP-Adapter SD 1.5](https://huggingface.co/h94/IP-Adapter) | h94 (Tencent AI Lab) | ver ficha del modelo | Mismo personaje en todos los fotogramas |
+| [Pixel Art Redmond 1.5](https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5) | artificialguybr | ver ficha del modelo | LoRA de pixel art |
+| [rembg](https://github.com/danielgatis/rembg) (u2netp) | Daniel Gatis | MIT | Recorte del fondo |
+| [diffusers](https://github.com/huggingface/diffusers) | Hugging Face | Apache 2.0 | Ejecuta el motor ligero |
 
 Son solo herramientas de generación: no se distribuyen con el juego y sus licencias no se aplican a las
 imágenes resultantes.
