@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
 ## Fases de obra de los edificios (016): lo terminado queda idéntico píxel a píxel (FR-004, SC-003) y las
-## celdas de obra 1 y 2 caben en su celda. Las sumas salen de `art/ia/sumas.py` (estado de `develop`).
+## celdas de obra 1 y 2 caben en su celda. Las sumas se tomaron del arte aprobado; cambian solo si Noe pide redibujar un edificio.
 
 const CHECKSUMS := "res://tests/data/building_checksums.json"
 const ART := "res://assets/art/"
