@@ -20,12 +20,19 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	var fase: float = float(i) / HOJAS[clave]["fotogramas"]
 	var e: Dictionary = andar(fase) if anda else reposo(float(i))
 	# La mano del palo se mueve menos que la otra: va apoyándose.
-	e["brazo"][1] = brazo(e, 1, 0.50 - (sin(TAU * fase) * 0.22 if anda else 0.0), 0.75, 0.55)
-	_vestir(l, e, fase if anda else 0.0)
+	var ang: float = 0.50 - (sin(TAU * fase) * 0.22 if anda else 0.0)
+	# El palo va en la mano que queda más lejos del eje de la cabeza en pantalla: así nunca cruza la cara.
+	# Se decide con la pose en reposo para que no cambie de mano entre fotogramas.
+	var ref: Dictionary = reposo(0.0)
+	var lado_palo := 1
+	if absf(brazo(ref, 1, 0.5, 0.75, 0.55)[2].x - ref["cabeza"].x) < 6.0:
+		lado_palo = -1
+	e["brazo"][lado_palo] = brazo(e, lado_palo, ang, 0.75, 0.55)
+	_vestir(l, e, fase if anda else 0.0, lado_palo)
 	return l
 
 
-func _vestir(l: Lienzo, e: Dictionary, fase: float) -> void:
+func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_palo: int) -> void:
 	var equipo: int = l.material_equipo()
 	var cuero: int = l.material([Color8(58, 34, 22), Color8(96, 57, 33), Color8(134, 82, 46), Color8(170, 110, 64)])
 	var pantalon: int = l.material([Color8(40, 31, 29), Color8(62, 48, 42), Color8(86, 68, 56)])
@@ -79,6 +86,6 @@ func _vestir(l: Lienzo, e: Dictionary, fase: float) -> void:
 			l.marca(c + frente * 4.2 + diestra * 1.7 * lado + ARRIBA * 0.2, Color8(40, 31, 29))
 
 	# Un solo palo, recto y vertical: se mueve con la mano pero no gira con ella.
-	var mano: Vector3 = e["brazo"][1][2]
+	var mano: Vector3 = e["brazo"][lado_palo][2]
 	var pie := l.encajar(Vector3(mano.x, mano.y, 0.6))
 	l.capsula(pie, pie + ARRIBA * 45.0, 1.05, 1.05, madera, "palo")
