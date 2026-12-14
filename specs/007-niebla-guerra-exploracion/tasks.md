@@ -119,8 +119,8 @@
 
 ## Phase 9: Polish
 
-- [ ] T030 [P] Actualizar `docs/` si procede (nueva unidad y niebla) y confirmar en `CREDITS.md` que no hay recursos externos nuevos
-- [ ] T031 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd` y validar el `quickstart.md` (manual tras las historias de arte), incluida SC-007 (descubrir un tercio del mapa con el explorador en menos de 15 turnos; comprobación manual, no test automático) y la lectura visual de las tres clases de casilla
+- [x] T030 [P] Actualizar `docs/` si procede (nueva unidad y niebla) y confirmar en `CREDITS.md` que no hay recursos externos nuevos
+- [x] T031 Ejecutar `godot --headless --import` y `godot --headless --script tests/run_tests.gd` y validar el `quickstart.md` (manual tras las historias de arte), incluida SC-007 (descubrir un tercio del mapa con el explorador en menos de 15 turnos; comprobación manual, no test automático) y la lectura visual de las tres clases de casilla
 
 ---
 
