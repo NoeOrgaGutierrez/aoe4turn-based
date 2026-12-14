@@ -105,7 +105,7 @@
 **Depende de**: US3.
 
 - [ ] T028 [US6] Anotar los elementos de detalle actuales de `building/mining_camp` en `.arte/revision.md`
-- [ ] T029 [US6] Crear `art/codigo/edificios/campamento_minero.gd`: `building/mining_camp` y `_anim` (128×160, ancla 64,128), `ui/mining_camp` y `ui/portrait_mining_camp`; se ve que es de oro y de piedra (ver decisión D1 de Noe)
+- [ ] T029 [US6] Crear `art/codigo/edificios/campamento_minero.gd`: `building/mining_camp` y `_anim` (128×160, ancla 64,128), `ui/mining_camp` y `ui/portrait_mining_camp`; se ve que es de oro y de piedra con detalles dibujados en el mismo dibujo (montones de oro y de piedra), sin clave nueva en el catálogo (decisión D1 de Noe)
 - [ ] T030 [US6] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
 - [ ] T031 [US6] Actualizar las sumas de `mining_camp` en `tests/data/building_checksums.json`
 - [ ] T032 [US6] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
@@ -198,7 +198,7 @@
 
 ## Paralelo
 
-- Tras US3: US4, US5, US6, US7 y US8 pueden prepararse en paralelo (archivos distintos), pero se fusionan de una en una porque comparten `tests/data/building_checksums.json` y `assets/art/catalog.json`.
+- Decisión D2 de Noe: las historias se fusionan de una en una. Tras US3: US4, US5, US6, US7 y US8 pueden prepararse en paralelo (archivos distintos), pero se fusionan de una en una porque comparten `tests/data/building_checksums.json` y `assets/art/catalog.json`.
 - US9, US10 y partes de US12 son independientes de los edificios.
 - Dentro de US9, US10 y US12 las tareas `[P]` son scripts distintos.
 
