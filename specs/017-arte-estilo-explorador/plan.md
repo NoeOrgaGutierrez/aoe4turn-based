@@ -29,7 +29,7 @@ el juego, las reglas y los datos no se tocan. Se entrega en 12 PR (uno por histo
 
 **Constraints**: conservar `frame_size`, `anchor`, `frames`, `directions` y huella de cada clave (FR-002); máx. 32 colores por personaje; sin recursos externos.
 
-**Scale/Scope**: 13 hojas de unidad (aldeano) × 8 direcciones, 15 hojas de edificio (casa, aserradero, molino, campamento minero, centro urbano y granja en 5 estados), 7 recursos × 4 etapas, 6 teselas de terreno (+niebla de 32 fotogramas y agua de 16), ~24 iconos/retratos/paneles.
+**Scale/Scope**: 11 hojas de unidad (aldeano) × 8 direcciones, 15 hojas de edificio (casa, aserradero, molino, campamento minero y centro urbano, cada uno con su `_anim`, y la granja en 5 estados), 6 recursos × 4 etapas, 6 teselas de terreno (+niebla de 32 fotogramas y agua de 16), ~24 iconos/retratos/paneles.
 
 ## Constitution Check
 
@@ -55,7 +55,7 @@ specs/017-arte-estilo-explorador/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/art-sheets.md
-└── tasks.md             # lo genera /speckit-tasks
+└── tasks.md             # 66 tareas, una fase por historia
 ```
 
 ### Source Code (repository root)
