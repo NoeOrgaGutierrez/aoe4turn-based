@@ -1,0 +1,3 @@
+# 007 explorador con palo y mochila: poses + scout (la niebla ya esta dibujada)
+poses POSES idle walk
+scout --poses POSES

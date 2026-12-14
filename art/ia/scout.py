@@ -3,7 +3,7 @@
     python art/ia/scout.py --poses CARPETA [--raw CARPETA] [animación...]
 
 Usa las guías de pose del aldeano (`poses.py`: `idle` y `walk`) y el mismo recorte, ajuste y paleta de `villager.py`.
-La túnica sigue siendo azul (zona de equipo); lo que lo distingue es la capucha y la bolsa. Sin herramientas ni carga.
+La túnica sigue siendo azul (zona de equipo); lo que lo distingue es la capucha, la mochila y el palo. Sin herramientas ni carga.
 """
 import argparse
 import os
@@ -23,12 +23,13 @@ ANIMS = {  # fotogramas, fps, qué hace (para la IA)
 PROMPT = ("Redraw this single character sprite as finished 16-bit pixel art of a medieval scout. Keep exactly one "
           "figure, the same position, size, pose, limbs and facing direction. He is %s. Realistic adult proportions, "
           "a brown leather hood pulled over short brown hair, bright royal blue tunic with a brown leather belt, "
-          "dark brown trousers, tan leather boots, warm tanned skin, a small brown leather satchel at his hip. "
-          "His hands are empty: no weapon, no tool, no bag in the hands. Clean dark outlines, bright readable "
+          "dark brown trousers, tan leather boots, warm tanned skin, a large brown leather backpack with a rolled blanket on top "
+          "strapped on his back, and a long straight wooden walking stick held in one hand, taller than his shoulder. "
+          "No weapon, no sword. Clean dark outlines, bright readable "
           "colors, simple bold shading, light from the upper left. Plain flat solid magenta background, no shadow, "
           "no ground, no text.")
-BACK = (" He is seen from directly behind: only the back of the hood and the plain back of the tunic are visible. "
-        "No face, no eyes.")
+BACK = (" He is seen from directly behind: the big backpack with the rolled blanket and the back of the hood are "
+        "visible. No face, no eyes.")
 
 
 def prompt(anim, d):
