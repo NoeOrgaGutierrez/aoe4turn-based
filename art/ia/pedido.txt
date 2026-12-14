@@ -1,4 +1,0 @@
-# 007 niebla de guerra y exploración: US5a (hoja de niebla) + US5b (explorador quieto y andando)
-fog
-poses POSES idle walk
-scout --poses POSES

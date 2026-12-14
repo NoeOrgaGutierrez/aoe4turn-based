@@ -360,6 +360,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/dirt.png"
   },
+  "terrain/fog": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 32,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fog.png"
+  },
   "terrain/grass_0": {
     "anchor": [
       32,
@@ -764,6 +779,38 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/wood.png"
+  },
+  "unit/scout_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_mask.png",
+    "sheet": "res://assets/art/unit/scout_idle.png"
+  },
+  "unit/scout_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 12.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_mask.png",
+    "sheet": "res://assets/art/unit/scout_walk.png"
   },
   "unit/villager_berries": {
     "anchor": [
