@@ -377,6 +377,8 @@ static func _next_resource(state: GameState, o: Order) -> ResourceNode:
 		var r: ResourceNode = state.resources[id]
 		if r.type != o.resource_type:
 			continue
+		if state.vision != null and not state.vision.knows_resource(id):
+			continue
 		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
 		if best == null or d < best_d \
 				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x))):

@@ -63,6 +63,8 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 	if state == null or data == null or is_resolving or not state.resources.has(resource_id):
 		return {"ok": false, "reason": "not_found"}
+	if not _knows_resource(resource_id):
+		return {"ok": false, "reason": "unexplored"}
 	var res: ResourceNode = state.resources[resource_id]
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
@@ -85,6 +87,15 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 	if changed:
 		state_changed.emit()
 	return {"ok": true, "reason": ""}
+
+
+## Sin niebla (vision nula) todo se conoce.
+func _knows_resource(id: int) -> bool:
+	return state.vision == null or state.vision.knows_resource(id)
+
+
+func _knows_building(id: int) -> bool:
+	return state.vision == null or state.vision.knows_building(id)
 
 
 ## Ids existentes de `ids` cuya unidad puede trabajar (no exploradores), en orden.
@@ -138,7 +149,7 @@ func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1) 
 			or not state.map.in_bounds(target):
 		return false
 	var b: Building = state.buildings[building_id]
-	if resource_id >= 0 and state.resources.has(resource_id):
+	if resource_id >= 0 and state.resources.has(resource_id) and _knows_resource(resource_id):
 		var res: ResourceNode = state.resources[resource_id]
 		b.rally = {"pos": [res.pos.x, res.pos.y], "resource_id": res.id, "resource_type": res.type}
 	else:
@@ -231,6 +242,8 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_a_site"}
+	if not _knows_building(building_id):
+		return {"ok": false, "reason": "unexplored"}
 	var site: Building = state.buildings[building_id]
 	if site.complete:
 		return {"ok": false, "reason": "not_a_site"}
@@ -271,6 +284,8 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	if state == null or data == null or is_resolving:
 		return {"ok": false, "reason": "resolving", "assigned_id": -1}
+	if state.buildings.has(building_id) and not _knows_building(building_id):
+		return {"ok": false, "reason": "unexplored", "assigned_id": -1}
 	var farm: Building = state.buildings.get(building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
 		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}

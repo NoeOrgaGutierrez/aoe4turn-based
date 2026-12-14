@@ -116,6 +116,10 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	for p in footprint:
 		if not state.map.in_bounds(p):
 			return "out_of_bounds"
+	if state.vision != null:
+		for p in footprint:
+			if not state.vision.is_explored(p):
+				return "unexplored"
 	for p in footprint:
 		if not state.map.is_walkable(p):
 			return "blocked"

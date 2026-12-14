@@ -84,10 +84,10 @@
 
 **Prueba independiente**: construir sobre casillas nunca vistas se rechaza y mover a una casilla nunca vista se acepta (SC-004).
 
-- [ ] T020 [US4] En `src/sim/building.gd` y `src/game_session.gd`: `can_build` devuelve `unexplored` si alguna casilla de la huella es nunca vista (tras `out_of_bounds`), sin gastar recursos; `order_gather` exige `knows_resource`; `order_farm` y `order_help_build` exigen edificio conocido (`unexplored`); `set_rally_point` con id desconocido se trata como casilla (FR-011, FR-012)
-- [ ] T021 [US4] En `src/sim/turn_resolver.gd`: `_next_resource` solo considera recursos con `knows_resource(id)` (research §7)
-- [ ] T022 [US4] Tests en `tests/test_scout.gd`: construir en zona nunca vista rechazado con `unexplored` y sin gasto, moverse a nunca vista aceptado sin revelar el camino, recolectar recurso desconocido rechazado, recurso explorado sin visión aceptado y reglas de agotado de 004 al llegar, `_next_resource` no elige recursos no vistos (SC-004)
-- [ ] T023 [P] [US4] Test de rendimiento en `tests/test_performance.gd`: turno 64×64 con ~30 unidades y los edificios < 2 s con niebla (SC-008)
+- [x] T020 [US4] En `src/sim/building.gd` y `src/game_session.gd`: `can_build` devuelve `unexplored` si alguna casilla de la huella es nunca vista (tras `out_of_bounds`), sin gastar recursos; `order_gather` exige `knows_resource`; `order_farm` y `order_help_build` exigen edificio conocido (`unexplored`); `set_rally_point` con id desconocido se trata como casilla (FR-011, FR-012)
+- [x] T021 [US4] En `src/sim/turn_resolver.gd`: `_next_resource` solo considera recursos con `knows_resource(id)` (research §7)
+- [x] T022 [US4] Tests en `tests/test_scout.gd`: construir en zona nunca vista rechazado con `unexplored` y sin gasto, moverse a nunca vista aceptado sin revelar el camino, recolectar recurso desconocido rechazado, recurso explorado sin visión aceptado y reglas de agotado de 004 al llegar, `_next_resource` no elige recursos no vistos (SC-004)
+- [x] T023 [P] [US4] Test de rendimiento en `tests/test_performance.gd`: turno 64×64 con ~30 unidades y los edificios < 2 s con niebla (SC-008)
 
 **Checkpoint**: reglas completas con niebla de tonos planos; todos los tests pasan.
 
