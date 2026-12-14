@@ -69,3 +69,32 @@ func test_resolution_time_with_camps() -> void:
 		s.end_turn()
 		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
 	assert_true(worst_us < 2_000_000, "turno con campamentos < 2 s (%d us)" % worst_us)
+
+
+## 007 SC-008: turno de ~30 unidades y varios edificios con niebla activa.
+func test_resolution_time_with_fog() -> void:
+	var s := GameSession.new()
+	s.new_game(42)
+	for i in 26:
+		var u := Unit.create(s.state.new_id(), "villager", Vector2i(2 + i, 3), s.data)
+		s.state.units[u.id] = u
+	for i in 6:
+		var b := Building.new()
+		b.id = s.state.new_id()
+		b.kind = "house"
+		b.size = Vector2i(2, 2)
+		b.complete = true
+		b.origin = Vector2i(8 + 6 * i, 50)
+		s.state.buildings[b.id] = b
+	s.state.rebuild_occupancy()
+	var ids: Array[int] = []
+	for id: int in s.state.units.keys():
+		ids.append(id)
+	ids.sort()
+	var worst_us: int = 0
+	for turn in 10:
+		s.order_move(ids, Vector2i(63 - turn, 63))
+		var t0: int = Time.get_ticks_usec()
+		s.end_turn()
+		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
+	assert_true(worst_us < 2_000_000, "turno con niebla < 2 s (%d us)" % worst_us)

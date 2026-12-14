@@ -83,3 +83,8 @@ func test_panel_texts() -> void:
 	assert_true(BuildingPanel.rally_text(r).contains("clic derecho"))
 	r.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
 	assert_eq(BuildingPanel.rally_text(r), "Punto de reunión: (3, 4)")
+
+
+func test_build_reasons_cover_unexplored() -> void:
+	assert_true(SelectionController.BUILD_REASONS.has("unexplored"), "motivo unexplored con texto")
+	assert_true(String(SelectionController.BUILD_REASONS["unexplored"]) != "unexplored", "texto legible")
