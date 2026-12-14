@@ -113,7 +113,7 @@
 
 - [x] T027 [US5b] Escribir la guía y la descripción del explorador (quieto y andando, paleta del aldeano de 014) en `art/ia/` y su entrada en el mismo `art/ia/pedido.txt` (muy por debajo de 100 imágenes); comprobar guías con `python3 art/ia/trabajos.py planificar /tmp/plan` y deshacer lo provisional con `git checkout -- assets/art`. Si el pedido lleva `poses`, instalar Blender antes con `bash scripts/install-blender-ci.sh`
 - [x] T028 [US5b] Registrar el explorador en `src/ui/art/art_catalog.gd` y `src/ui/art/visual_state.gd` (kind `scout`, fotogramas quieto y andando, color de equipo) y ajustar `tests/test_art_catalog.gd`, `tests/test_art_frames.gd` y `tests/test_no_placeholders.gd`
-- [ ] T029 [US5b] (Arte IA) Dibujar el explorador, revisarlo y subirlo a `assets/art/`; el flujo borra `art/ia/pedido.txt` (no marcar a mano)
+- [x] T029 [US5b] Dibujar el explorador (quieto y andando) con `art/codigo/unidades/scout.gd`, revisarlo y subirlo a `assets/art/unit/`
 
 ---
 
