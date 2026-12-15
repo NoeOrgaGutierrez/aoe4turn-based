@@ -164,8 +164,8 @@ func test_construccion_termina_y_evento_built() -> void:
 	var built: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "built")
 	assert_eq(built.size(), 1)
 	assert_eq(int(built[0]["building_id"]), b.id)
-	assert_eq(u.order.status, Order.STATUS_COMPLETED)
-	assert_eq(u.state, Unit.State.IDLE, "constructor inactivo")
+	assert_eq(u.order.type, Order.TYPE_FARM, "el constructor pasa a cultivar (#201)")
+	assert_eq(u.order.target_building_id, b.id)
 
 
 func test_cancelar_reembolsa_y_libera() -> void:

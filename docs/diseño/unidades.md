@@ -42,6 +42,9 @@ automática (alcance en pasos de ruta, varios exploradores por casilla), la nieb
 cada unidad; apilar unidades no cambia lo visto) y la limpieza de datos: `radius`, `reach`, `resource_radius`,
 `obstacle_inset` y `nav_subdivision` ya no existen en `data/` ni en el código.
 
+Al terminar de construir un edificio con `auto_work`, los constructores pasan solos a cultivar o recolectar (#201;
+ver `edificios.md`, Construcción).
+
 - Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
   Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
 - **Coste de un paso**: ortogonal y diagonal cuestan 1. El movimiento por turno (aldeano 4, explorador 8) son
