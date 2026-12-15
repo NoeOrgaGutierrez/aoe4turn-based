@@ -4,6 +4,9 @@ extends "res://art/codigo/lib/unidad.gd"
 ## Las rampas se comparten entre piezas para no pasar de 32 colores entre todas las hojas.
 
 const ANDAR := 6
+var _fijo := false # jubón azul fijo, para la interfaz
+var _ojos := 1 # píxeles de alto de cada ojo
+var _busto := false # cabeza más alta y gorro echado atrás, para que se vea la cara de frente
 const PAJA := [Color8(92, 62, 30), Color8(150, 106, 48), Color8(204, 160, 84), Color8(236, 200, 124)]
 const CUERO := [Color8(46, 29, 21), Color8(78, 49, 31), Color8(112, 73, 45)]
 const ROCA := [Color8(64, 66, 72), Color8(106, 108, 112), Color8(150, 152, 152), Color8(190, 190, 184)]
@@ -22,6 +25,14 @@ const HOJAS := {
 	"unit/villager_berries": {"fotogramas": 4, "fps": 5.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "recoger", "util": "cestillo"},
 	"unit/villager_farm": {"fotogramas": 4, "fps": 5.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "azadonar", "util": "azadon"},
 }
+## Dibujos del mapa recogidos para la interfaz (FR-008): el icono del indicador de producción (con color de equipo), el
+## icono del menú y el retrato, estos dos con el jubón azul fijo porque la interfaz no tiñe. Mira de frente.
+const VISTAS := {
+	"icon/villager": {"tamano": Vector2i(24, 24), "ancla": Vector2(12, 21), "escala": 0.54, "equipo": true},
+	"ui/villager": {"tamano": Vector2i(24, 24), "ancla": Vector2(12, 21), "escala": 0.54, "equipo": false},
+	"ui/portrait_villager": {"tamano": Vector2i(48, 48), "ancla": Vector2(24, 82), "escala": 2.0, "equipo": false, "ojos": 2, "busto": true},
+}
+const AZUL := [Color8(24, 52, 130), Color8(36, 92, 200), Color8(88, 150, 240)]
 const PIEZAS_UTIL := {
 	"hacha": {"mango": 8, "hoja": 6}, "pico": {"mango": 8, "cabeza": 6}, "martillo": {"mango": 6, "cabeza": 5},
 	"cestillo": {"cestillo": 8}, "azadon": {"mango": 8, "hoja": 5},
@@ -36,6 +47,9 @@ const PIEZAS_CARGA := {
 
 func hojas() -> Dictionary:
 	var r := {}
+	for clave: String in VISTAS:
+		r[clave] = {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": VISTAS[clave]["tamano"],
+			"ancla": Vector2i(VISTAS[clave]["tamano"] / 2)}
 	for clave: String in HOJAS:
 		var h: Dictionary = HOJAS[clave].duplicate()
 		var piezas: Dictionary = BASE.duplicate()
@@ -50,6 +64,8 @@ func hojas() -> Dictionary:
 
 
 func fotograma(clave: String, d: int, i: int) -> Lienzo:
+	if VISTAS.has(clave):
+		return _vista(clave)
 	orientar(d)
 	var l := Lienzo.new(TAMANO.x, TAMANO.y, ANCLA)
 	l.escala = 0.9
@@ -73,11 +89,29 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	return l
 
 
+func _vista(clave: String) -> Lienzo:
+	var v: Dictionary = VISTAS[clave]
+	orientar(7) # de frente a quien mira
+	var t: Vector2i = v["tamano"]
+	var l := Lienzo.new(t.x, t.y, v["ancla"])
+	l.escala = 0.9 * float(v["escala"])
+	_fijo = not v["equipo"]
+	_busto = v.get("busto", false)
+	_ojos = v.get("ojos", 1)
+	_vestir(l, reposo(0.0), 0.0, "")
+	_fijo = false
+	_busto = false
+	_ojos = 1
+	return l
+
+
 func _vestir(l: Lienzo, e: Dictionary, fase: float, carga: String) -> void:
 	# Al trabajar inclinado el jubón recibe más luz: sin el tono más claro no se pasa de 32 colores entre todas las hojas.
 	var equipo: int = l.material_equipo() if carga != "trabajo" else l.material(
 		[Color8(80, 80, 80), Color8(111, 111, 111), Color8(142, 142, 142), Color8(173, 173, 173)], true)
-	var calzon: int = l.material([Color8(54, 40, 30), Color8(84, 62, 44), Color8(116, 88, 62)])
+	if _fijo:
+		equipo = l.material(AZUL)
+	var calzon: int = l.material(CUERO) # misma rampa que el cuero: ahorra colores para la interfaz
 	var cuero: int = l.material(CUERO)
 	var piel: int = l.material([Color8(140, 84, 54), Color8(198, 132, 88), Color8(234, 176, 126)])
 	var camisa: int = l.material(CAMISA)
@@ -119,12 +153,21 @@ func _vestir(l: Lienzo, e: Dictionary, fase: float, carga: String) -> void:
 
 	# Cabeza: pelo y gorro de paja; la cara se ve por delante.
 	var c: Vector3 = e["cabeza"]
+	var gorro_c: Vector3 = c - frente * 0.3 + ARRIBA * 2.2
+	if _busto:
+		c += ARRIBA * 2.4 + frente * 0.8
+		gorro_c = c - frente * 1.6 + ARRIBA * 2.6
 	l.elipsoide(c - frente * 0.9, ejes(3.9, 3.9, 4.4), cuero, "gorro")
 	l.elipsoide(c + frente * 1.7 - ARRIBA * 0.5, ejes(2.9, 2.7, 3.1), piel, "cara")
-	l.elipsoide(c - frente * 0.3 + ARRIBA * 2.2, ejes(4.2, 4.2, 2.4), paja, "gorro")
+	l.elipsoide(gorro_c, ejes(4.2, 4.2, 2.4), paja, "gorro")
 	if frente.y > 0.1:
+		var ojo: Vector3 = c + frente * (3.4 if _busto else 4.2) + ARRIBA * (0.9 if _busto else -0.3)
 		for lado: int in [1, -1]:
-			l.marca(c + frente * 4.2 + diestra * 1.7 * lado - ARRIBA * 0.3, Color8(40, 31, 29))
+			for k in _ojos:
+				l.marca(ojo + diestra * 1.7 * lado - ARRIBA * 0.75 * k, Color8(40, 31, 29))
+		if _ojos > 1: # en el retrato, también boca
+			for lado: int in [1, 0, -1]:
+				l.marca(c + frente * 3.8 + diestra * 0.9 * lado - ARRIBA * 2.4, Color8(140, 84, 54))
 
 
 func _cesta(l: Lienzo, centro: Vector3, arriba: Vector3) -> void:
