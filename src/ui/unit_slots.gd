@@ -1,11 +1,11 @@
 class_name UnitSlots
 extends RefCounted
 ## Posición de dibujo de cada unidad dentro de su casilla (#190): hasta 4 unidades comparten casilla y
-## cada una se dibuja en un desplazamiento fijo distinto (por orden de id), para verse sin taparse del
-## todo. Pura presentación: la lógica solo conoce casillas.
+## cada una se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id. Pura presentación: la lógica solo conoce casillas.
 
-## Desplazamientos (px) dentro del rombo de 64×32, por puesto (0..3).
-const OFFSETS: Array[Vector2] = [Vector2(-11, -3), Vector2(11, -3), Vector2(-6, 5), Vector2(6, 5)]
+## Centros (px) de las 4 subcasillas de 2×2 del rombo de 64×32, en orden de fila: (0,0), (1,0), (0,1), (1,1)
+## de la cuadrícula = arriba, derecha, izquierda, abajo en pantalla.
+const OFFSETS: Array[Vector2] = [Vector2(0, -8), Vector2(16, 0), Vector2(-16, 0), Vector2(0, 8)]
 
 
 ## Desplazamiento de la unidad `unit_id` en su casilla: cero si está sola; si no, el de su puesto

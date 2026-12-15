@@ -68,9 +68,8 @@ alcance y sus rechazos por unidades en medio se revisan en la parte 3.
 - **Nacer**: una unidad producida aparece en la casilla con hueco más próxima al edificio.
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
-  se dibuja en un desplazamiento fijo distinto dentro del rombo (4 posiciones, por orden de id; una unidad sola va
-  centrada; `UnitSlots`), para que se vean
-  las 4 sin taparse del todo. Sin cuadrícula visible.
+  se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
+  derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
 - Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).
 - Exploración automática: su alcance sigue siendo 8 pasos de ruta; se calcula con el nuevo coste de ruta.
