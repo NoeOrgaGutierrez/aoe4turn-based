@@ -27,6 +27,8 @@ const BUILDING_FPS := 2.0
 const REMEMBERED_TINT := Color(0.55, 0.55, 0.55)
 ## Silueta con el color del equipo de una unidad tapada por un edificio o recurso.
 const OCCLUDED_TINT := Color(0.55, 0.75, 1.0, 0.7)
+## Contorno de 1 píxel con el color del equipo alrededor de la silueta de la unidad tapada.
+const OCCLUDED_OUTLINE := Color(0.35, 0.6, 1.0)
 
 ## Menos partículas en web para mantener los fps (FR-029).
 var reduced_effects: bool = OS.has_feature("web")
@@ -478,7 +480,7 @@ class _EntityDrawer extends Node2D:
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, items):
-				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT)
+				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
 		_draw_hover(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
@@ -752,8 +754,34 @@ class _EntityDrawer extends Node2D:
 				return true
 		return false
 
+	var _outline_cache: Dictionary = {}
+
+	## Textura con solo el contorno exterior (1 px) de la hoja, en el color del equipo.
+	func _outline_texture(key: String, tex: Texture2D) -> Texture2D:
+		if tex == null:
+			return null
+		if not _outline_cache.has(key):
+			var img: Image = tex.get_image().duplicate()
+			img.convert(Image.FORMAT_RGBA8)
+			var out := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+			var w: int = img.get_width()
+			var h: int = img.get_height()
+			var col := Color(IsoMapView.OCCLUDED_OUTLINE, 1.0)
+			for y in h:
+				for x in w:
+					if img.get_pixel(x, y).a > 0.1:
+						continue
+					for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						var nx: int = x + d.x
+						var ny: int = y + d.y
+						if nx >= 0 and ny >= 0 and nx < w and ny < h and img.get_pixel(nx, ny).a > 0.1:
+							out.set_pixel(x, y, col)
+							break
+			_outline_cache[key] = ImageTexture.create_from_image(out)
+		return _outline_cache[key]
+
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
-	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1)) -> void:
+	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
 		var anim: String = view.unit_anim(u)
 		var key: String = VisualState.unit_sheet(u.kind, anim, view.art)
 		if view.art.has_entry(key):
@@ -764,6 +792,11 @@ class _EntityDrawer extends Node2D:
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
 			var row: int = view.unit_facing(u)
 			var tex: Texture2D = view.art.team_texture(key, IsoMapView.TEAM_COLOR)
-			draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
-				Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1])), tint)
+			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
+			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))
+			if outlined:
+				var otex: Texture2D = _outline_texture(key, tex)
+				if otex != null:
+					draw_texture_rect_region(otex, dest, src)
+			draw_texture_rect_region(tex, dest, src, tint)
 			return
