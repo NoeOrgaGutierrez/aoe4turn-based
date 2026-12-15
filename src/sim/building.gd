@@ -100,7 +100,7 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 
 
 ## Motivo por el que `unit_id` no puede construir `kind` con esquina `origin`: "" si se puede, o
-## "resolving", "not_buildable", "no_resources", "out_of_bounds", "blocked", "unit_in_the_way",
+## "resolving", "not_buildable", "no_resources", "out_of_bounds", "blocked", "no_room_to_displace",
 ## "not_near_dropoff", "unreachable" (research.md §5).
 static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
 		resolving: bool = false) -> String:
@@ -130,9 +130,9 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	var u: Unit = state.units[unit_id]
 	if not data.can_work(u.kind):
 		return "not_a_builder"
-	for other: Unit in state.units.values():
-		if footprint.has(other.pos):
-			return "unit_in_the_way"
+	var moves: Dictionary = displacement(state, data, footprint)
+	if moves.has(-1):
+		return "no_room_to_displace"
 	if not _near_required(state, data, kind, origin):
 		return "not_near_dropoff"
 	var solid: Dictionary = {}
@@ -145,10 +145,11 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 			var p := Vector2i(x, y)
 			if not footprint.has(p) and state.map.is_walkable(p):
 				goals.append(p)
-	if goals.has(u.pos):
+	var from: Vector2i = moves.get(unit_id, u.pos)
+	if goals.has(from):
 		return ""
 	for g in goals:
-		if not Pathfinder.find_path(state.map, u.pos, g, solid).is_empty():
+		if not Pathfinder.find_path(state.map, from, g, solid).is_empty():
 			return ""
 	return "unreachable"
 
@@ -161,6 +162,7 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	var cost: Dictionary = data.building_cost(kind)
 	for t in cost:
 		state.stocks[t] = int(state.stocks[t]) - int(cost[t])
+	_displace_units(state, data, displacement(state, data, _footprint(origin, data.building_size(kind))))
 	var b := Building.new()
 	b.id = state.new_id()
 	b.kind = kind
@@ -173,6 +175,60 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	state.buildings[b.id] = b
 	state.rebuild_occupancy()
 	return b
+
+
+## Unidades que estorban en `footprint` y a dónde se apartan: id -> casilla. Cada una va a la casilla
+## adyacente a la huella con hueco más cercana por ruta (desempate: menor y, menor x), por id ascendente,
+## contando las unidades presentes y las ya apartadas. Si alguna no tiene sitio, devuelve {-1: true}.
+static func displacement(state: GameState, data: GameData, footprint: Array[Vector2i]) -> Dictionary:
+	var moves: Dictionary = {}
+	var ids: Array[int] = []
+	var counts: Dictionary = {}
+	for u: Unit in state.units.values():
+		if footprint.has(u.pos):
+			ids.append(u.id)
+		else:
+			counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+	if ids.is_empty():
+		return moves
+	ids.sort()
+	var ring: Array[Vector2i] = []
+	for f in footprint:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var p := f + Vector2i(dx, dy)
+				if not footprint.has(p) and not ring.has(p) and state.map.is_walkable(p):
+					ring.append(p)
+	var capacity: int = data.tile_capacity()
+	for id in ids:
+		var u: Unit = state.units[id]
+		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos)
+		var best: Vector2i = Pathfinder.NO_CELL
+		var best_d: int = -1
+		for p in ring:
+			var d: int = field[p.y * state.map.width + p.x]
+			if d < 0 or int(counts.get(p, 0)) >= capacity:
+				continue
+			if best_d < 0 or d < best_d or (d == best_d and (p.y < best.y or (p.y == best.y and p.x < best.x))):
+				best = p
+				best_d = d
+		if best_d < 0:
+			return {-1: true}
+		moves[id] = best
+		counts[best] = int(counts.get(best, 0)) + 1
+	return moves
+
+
+## Aplica el apartado: mueve las unidades y recalcula la ruta de las que van a una casilla (orden mover);
+## el resto conserva su orden y recalcula su ruta al resolver. No gasta movimiento del turno.
+static func _displace_units(state: GameState, _data: GameData, moves: Dictionary) -> void:
+	for id: int in moves:
+		var u: Unit = state.units[id]
+		u.pos = moves[id]
+		u.path.clear()
+		var o: Order = u.order
+		if o != null and o.is_active() and o.type == Order.TYPE_MOVE and u.pos != o.target_pos:
+			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos)
 
 
 ## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella y cancela las

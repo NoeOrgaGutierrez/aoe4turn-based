@@ -52,7 +52,7 @@ func test_can_build_motivos() -> void:
 	s.state.map.set_terrain(Vector2i(30, 30), GameMap.TERRAIN_WATER)
 	assert_eq(s.can_build(u.id, "house", Vector2i(29, 29))["reason"], "blocked") # agua
 	_villager(s, Vector2i(15, 15))
-	assert_eq(s.can_build(u.id, "house", Vector2i(14, 14))["reason"], "unit_in_the_way")
+	assert_eq(s.can_build(u.id, "house", Vector2i(14, 14))["reason"], "")
 	s.state.stocks["wood"] = 49
 	assert_eq(s.can_build(u.id, "house", Vector2i(10, 10))["reason"], "no_resources")
 	s.state.stocks["wood"] = 100
@@ -445,3 +445,56 @@ func test_camp_max_builders() -> void:
 	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 4")
 	var extra := _villager(s, Vector2i(9, 20))
 	assert_eq(s.order_help_build([extra.id], site.id)["reason"], "site_full")
+
+
+func test_construir_sobre_unidades_las_aparta() -> void:
+	var s := _session(100)
+	var builder := _villager(s, Vector2i(9, 10))
+	var a := _villager(s, Vector2i(10, 10))
+	var o := Order.new()
+	o.type = Order.TYPE_MOVE
+	o.target_pos = Vector2i(20, 10)
+	a.order = o
+	a.path = Pathfinder.find_path(s.state.map, a.pos, o.target_pos)
+	var r: Dictionary = s.order_build([builder.id] as Array[int], "house", Vector2i(10, 10))
+	assert_true(r["ok"], "se crea la obra")
+	var b: Building = s.state.buildings[r["building_id"]]
+	assert_true(not (b.occupies(a.pos)), "la unidad sale de la huella")
+	assert_true(maxi(absi(a.pos.x - 10), absi(a.pos.y - 10)) <= 2, "queda adyacente")
+	assert_eq(a.order, o, "conserva su orden")
+	assert_eq(a.path.back(), Vector2i(20, 10), "ruta recalculada hasta el destino")
+	assert_eq(a.path.front() == a.pos, false)
+
+
+func test_construir_sobre_grupo_respeta_capacidad() -> void:
+	var s := _session(100)
+	var builder := _villager(s, Vector2i(9, 10))
+	var ids: Array[int] = []
+	for i in 8:
+		ids.append(_villager(s, Vector2i(10, 10) + Vector2i(i % 2, i / 4)).id)
+	var r: Dictionary = s.order_build([builder.id] as Array[int], "house", Vector2i(10, 10))
+	assert_true(r["ok"])
+	var counts: Dictionary = {}
+	for u: Unit in s.state.units.values():
+		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+		assert_true(not (s.state.buildings[r["building_id"]].occupies(u.pos)), "nadie en la huella")
+	for c in counts:
+		assert_true(int(counts[c]) <= s.data.tile_capacity(), "máx por casilla")
+
+
+func test_construir_sin_sitio_para_apartar_rechaza() -> void:
+	var s := _session(100)
+	var builder := _villager(s, Vector2i(5, 5))
+	# Huella 2x2 rodeada de agua: las unidades no tienen a dónde ir.
+	for y in range(29, 33):
+		for x in range(29, 33):
+			s.state.map.set_terrain(Vector2i(x, y), GameMap.TERRAIN_WATER)
+	for p in [Vector2i(30, 30), Vector2i(31, 30), Vector2i(30, 31), Vector2i(31, 31)]:
+		s.state.map.set_terrain(p, GameMap.TERRAIN_GRASS)
+	for i in 5:
+		_villager(s, Vector2i(30, 30))
+	var wood: int = int(s.state.stocks["wood"])
+	var r: Dictionary = s.order_build([builder.id] as Array[int], "house", Vector2i(30, 30))
+	assert_true(not r["ok"])
+	assert_eq(r["reason"], "no_room_to_displace")
+	assert_eq(int(s.state.stocks["wood"]), wood, "no se cobra")
