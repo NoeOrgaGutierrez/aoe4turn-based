@@ -29,7 +29,9 @@ const BUILD_NAMES := {
 }
 
 var build_buttons: Dictionary = {} # kind -> Button
-var build_box: VBoxContainer
+var build_box: GridContainer
+var orders_box: VBoxContainer
+var selected_building: int = -1
 var orders_panel: PanelContainer
 var move_button: Button
 var message_label: Label
@@ -128,7 +130,7 @@ func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
 	_build_resource_column()
-	# Panel de órdenes: se abre a la derecha de los recursos cuando hay unidades seleccionadas.
+	# Panel de la derecha de los recursos: selección arriba y, debajo, las acciones como iconos.
 	orders_panel = PanelContainer.new()
 	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	orders_panel.offset_left = 190.0
@@ -144,20 +146,24 @@ func _ready() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		orders_margin.add_theme_constant_override("margin_" + side, 12)
 	orders_panel.add_child(orders_margin)
-	var orders_box := VBoxContainer.new()
-	orders_box.alignment = BoxContainer.ALIGNMENT_END
+	orders_box = VBoxContainer.new()
+	orders_box.add_theme_constant_override("separation", 8)
 	orders_margin.add_child(orders_box)
-	move_button = Button.new()
-	move_button.text = "Mover"
-	move_button.tooltip_text = "Mover: pulsa y luego elige el destino en el mapa (un recurso u obra hace su acción)"
-	move_button.pressed.connect(func() -> void: move_requested.emit())
-	UiAnim.hook_press(move_button)
-	orders_box.add_child(move_button)
-	build_box = VBoxContainer.new()
+	# El panel de selección (antes flotaba en el centro) pasa a ser la cabecera de este panel.
+	remove_child(selection_panel)
+	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	orders_box.add_child(selection_panel)
+	build_box = GridContainer.new()
+	build_box.columns = 5
+	build_box.add_theme_constant_override("h_separation", 4)
+	build_box.add_theme_constant_override("v_separation", 4)
 	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
 	build_box.theme = UI_THEME
 	orders_box.add_child(build_box)
+	move_button = _icon_button("ui/move", "Mover: pulsa y luego elige el destino en el mapa (un recurso u obra hace su acción)")
+	move_button.pressed.connect(func() -> void: move_requested.emit())
+	build_box.add_child(move_button)
 	message_label = Label.new()
 	message_label.position = Vector2(16, 16)
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
@@ -170,25 +176,41 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
+## Botón cuadrado solo con icono (el desglose sale al pasar el ratón).
+func _icon_button(key: String, tooltip: String) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(44, 44)
+	btn.icon = art.get_texture(key) if art.has_entry(key) else null
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.expand_icon = false
+	btn.tooltip_text = tooltip
+	UiAnim.hook_press(btn)
+	return btn
+
+
+## Mete en el panel de la derecha el panel del edificio (lo llama la escena principal).
+func adopt_building_panel(panel: Control) -> void:
+	panel.get_parent().remove_child(panel)
+	orders_box.add_child(panel)
+
+
 func _ensure_build_buttons() -> void:
 	for kind in session.buildable_kinds():
 		if build_buttons.has(kind):
 			continue
-		var btn := Button.new()
+		var btn := _icon_button("ui/" + kind, "")
 		btn.pressed.connect(func() -> void: build_requested.emit(kind))
-		UiAnim.hook_press(btn)
-		if art.has_entry("ui/" + kind):
-			btn.icon = art.get_texture("ui/" + kind)
 		build_box.add_child(btn)
 		build_buttons[kind] = btn
 
 
 func _refresh_build_button() -> void:
-	if session == null or session.state == null or selected_ids.is_empty():
-		build_box.visible = false
-		orders_panel.visible = false
+	if session == null or session.state == null:
 		return
-	orders_panel.visible = true
+	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
+	if selected_ids.is_empty():
+		build_box.visible = false
+		return
 	move_button.disabled = session.is_resolving
 	_ensure_build_buttons()
 	# El explorador solo se mueve: sin botones de construir (FR-010).
@@ -197,7 +219,9 @@ func _refresh_build_button() -> void:
 		var su: Unit = session.state.units.get(id)
 		if su != null and session.data.can_work(su.kind):
 			any_worker = true
-	build_box.visible = any_worker
+	build_box.visible = true
+	for kind: String in build_buttons:
+		build_buttons[kind].visible = any_worker
 	for kind: String in build_buttons:
 		var btn: Button = build_buttons[kind]
 		var cost: Dictionary = session.data.building_cost(kind)
@@ -208,9 +232,10 @@ func _refresh_build_button() -> void:
 			if int(session.state.stocks.get(t, 0)) < int(cost[t]):
 				affordable = false
 		btn.disabled = not affordable or session.is_resolving
-		btn.text = "Construir %s — %s" % [BUILD_NAMES.get(kind, kind), ", ".join(parts)]
+		var tip: String = "Construir %s — %s" % [BUILD_NAMES.get(kind, kind), ", ".join(parts)]
 		if not affordable:
-			btn.text += " (sin madera)"
+			tip += " (recursos insuficientes)"
+		btn.tooltip_text = tip
 
 
 func bind(game_session: GameSession) -> void:
@@ -229,7 +254,9 @@ func set_selection(ids: Array[int]) -> void:
 
 ## Edificio seleccionado (-1 = ninguno): lo muestra el panel de selección.
 func set_building(id: int) -> void:
+	selected_building = id
 	selection_panel.set_building(id)
+	_refresh_build_button()
 
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.

@@ -7,7 +7,7 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
-const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally"]
+const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -48,6 +48,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 			_poblacion(l)
 		"ui/cancel":
 			_cancelar(l)
+		"ui/move":
+			l.escala = 0.85
+			_mover(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -114,3 +117,9 @@ func _reunion(l: Lienzo) -> void:
 	l.elipsoide(Vector3(-4.0, 1.0, -9.0), Basis(Vector3(5.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 2.4)), _m["roca"], "base")
 	l.capsula(Vector3(-4.0, 0, -9.0), Vector3(-4.0, 0, 11.0), 1.0, 1.0, _m["asta"], "asta")
 	l.cara([Vector3(-3.0, 0, 12.0), Vector3(10.0, 0, 6.5), Vector3(-3.0, 0, -1.5)], _m["azul"], "bandera")
+
+
+## Flecha azul hacia la derecha: "Mover".
+func _mover(l: Lienzo) -> void:
+	l.capsula(Vector3(-9.0, 0, 0), Vector3(2.0, 0, 0), 2.6, 2.6, _m["azul"], "asta")
+	l.cara([Vector3(1.0, 0, 9.0), Vector3(11.5, 0, 0), Vector3(1.0, 0, -9.0)], _m["azul"], "punta")

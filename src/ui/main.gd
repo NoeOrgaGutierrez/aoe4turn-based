@@ -18,6 +18,7 @@ func _ready() -> void:
 	selection.bind(session, view)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
+	hud.adopt_building_panel(building_panel)
 	building_panel.bind(session)
 	hud.minimap.bind(session, view, camera)
 	hud.minimap.view_requested.connect(camera.center_on)
