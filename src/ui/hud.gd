@@ -94,8 +94,8 @@ func _ready() -> void:
 	# inferior (alignment END) para que ninguno quede fuera de pantalla.
 	build_box.alignment = BoxContainer.ALIGNMENT_END
 	build_box.offset_left = 16.0
-	build_box.offset_top = -244.0
-	build_box.offset_bottom = -44.0
+	build_box.offset_top = -200.0
+	build_box.offset_bottom = -16.0
 	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
 	build_box.theme = UI_THEME

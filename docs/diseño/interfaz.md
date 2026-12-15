@@ -23,6 +23,10 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   plural y retrato salen de `data/units.json` y `data/buildings.json` (`name`, `plural`, `portrait`); el resumen se
   calcula en `SelectionSummary`, con tests. Las unidades no tienen vida (no hay combate), así que se muestra su estado
   y carga; "vida" llegará con el combate. El panel de edificio ya no repite retrato y nombre.
+- Barra inferior única (parte 3): un solo panel a todo lo ancho (210 de alto, mismo carbón que la barra superior y
+  filete dorado arriba) que reúne todo lo de abajo: órdenes y panel de edificio a la izquierda, panel de selección
+  en el centro, "Terminar turno" y minimapa a la derecha. Nada flota suelto sobre el mapa; los clics en la barra no
+  llegan al mapa.
 - Siguen en partes posteriores: órdenes en cuadrícula, cursor.
 
 ## Hoy
