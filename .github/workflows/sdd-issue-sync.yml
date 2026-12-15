@@ -58,7 +58,11 @@ jobs:
           URL=$(jq -r .url "$RUNNER_TEMP/pr.json"); TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json")
           FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
           DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
-          [ -n "$DIR" ] || DIR=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          # Un `fix:` solo enseña las tareas de una spec si el propio PR las cambia: la ruta que cite en la
+          # descripción es solo contexto, y sus tareas (de otra feature) no tienen que ver con el bug.
+          if [ -z "$DIR" ] && [ "$TYPE" != "fix" ]; then
+            DIR=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          fi
           MARK="<!-- sdd-sync:pr-$PR -->"
           ID=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
 
@@ -91,7 +95,7 @@ jobs:
               tasks)
                 section "Tareas" "$DIR/tasks.md" open ;;
               implement|fix)
-                if [ -f "$DIR/tasks.md" ]; then
+                if [ -n "$DIR" ] && [ -f "$DIR/tasks.md" ]; then
                   DONE=$(grep -cE '^- \[[xX]\]' "$DIR/tasks.md" || true); TODO=$(grep -cE '^- \[ \]' "$DIR/tasks.md" || true)
                   echo "**Progreso:** $DONE hechas · $TODO pendientes"
                   echo
@@ -113,11 +117,15 @@ jobs:
                 echo "cd ~/projects/aoe4turn-based && git fetch && git checkout $(gh pr view "$PR" --repo "$REPO" --json headRefName -q .headRefName) && godot --headless --import && godot"
                 echo '```'
                 echo
-                section "Tareas" "$DIR/tasks.md" "" ;;
+                [ -z "$DIR" ] || section "Tareas" "$DIR/tasks.md" "" ;;
             esac
             echo "---"
             echo "**Qué puedes hacer aquí mismo:**"
-            echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde) y arranca la siguiente fase."
+            if [ "$TYPE" = "fix" ]; then
+              echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde)."
+            else
+              echo "- \`/aprobar\` → fusiona este PR (si el CI está en verde) y arranca la siguiente fase."
+            fi
             echo "- \`@claude <cambio>\` → Claude modifica este mismo PR y este resumen se actualiza."
             echo "- \`/estado\` → muestra en qué fase está el issue y qué falta."
           } > comment.md
