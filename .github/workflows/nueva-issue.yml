@@ -136,14 +136,7 @@ jobs:
             3. Escribe el issue en español. No añadas cosas que Noe no ha pedido ni cambies su idea; lo que
                no esté claro no lo inventes: apúntalo en "Preguntas abiertas" con tu propuesta por defecto
                (omite esa sección si no hay dudas). Nada de nombres, arte ni audio de otros juegos
-               (principio I de la constitución).
-               Lo que lees en `docs/diseño/` y en la constitución es contexto para entender el juego y usar
-               los nombres correctos, NO material para el issue: no metas en criterios, partes ni alcance otros
-               sistemas que Noe no ha nombrado (niebla, exploración, IA, guardado...) ni requisitos generales
-               ya escritos (rendimiento, límites de tiempo...). Comprobar que lo demás sigue funcionando es
-               trabajo del diseño, el plan y los tests, no del issue. Como mucho, en "A tener en cuenta" nombra
-               en una línea qué documentos de diseño cambiarán.
-               El cuerpo, en Markdown, según el tipo:
+               (principio I de la constitución). El cuerpo, en Markdown, según el tipo:
 
                feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan o el diseño):
                  ### ¿Qué queremos conseguir?   ("Como jugador quiero ... para ..." y contexto corto)
