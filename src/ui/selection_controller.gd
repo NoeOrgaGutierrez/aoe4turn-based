@@ -14,7 +14,7 @@ const BUILD_REASONS := {
 	"no_resources": "Sin recursos suficientes",
 	"out_of_bounds": "Fuera del mapa",
 	"blocked": "Zona ocupada o no transitable",
-	"unit_in_the_way": "Hay una unidad en la zona",
+	"no_room_to_displace": "Sin sitio para apartar las unidades",
 	"unreachable": "El aldeano no puede llegar a esa zona",
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
