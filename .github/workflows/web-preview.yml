@@ -136,8 +136,20 @@ jobs:
           _(ya está publicado; con cada push nuevo se vuelve a publicar en unos minutos)_"
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
           if [ -z "$ID" ]; then gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$BODY"; fi
-          # El resumen "📋 Revisión" del issue solo pone el enlace si ya se sirve esta versión: se rehace ahora.
-          gh workflow run sdd-issue-sync.yml --repo "$GITHUB_REPOSITORY" -f pr="$PR" || echo "::warning::No se pudo actualizar el resumen del issue."
+          # El resumen "📋 Revisión" del panel del issue solo pone el enlace si ya se sirve esta versión: se rehace
+          # ahora, y si Noe estaba esperando esta prueba (Claude ya terminó), el panel le avisa.
+          gh workflow run sdd-issue-sync.yml --repo "$GITHUB_REPOSITORY" -f pr="$PR" -f avisar=si || echo "::warning::No se pudo actualizar el resumen del issue."
+
+      # Si la prueba no se ha podido publicar y Noe la estaba esperando, que no se quede esperando sin saberlo.
+      - name: Avisar en el issue si falla
+        if: failure() && github.event.pull_request.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          python3 "$RUNNER_TEMP/panel.py" preview-fallida "$PR" --run-url "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
 
   cleanup:
     if: github.event.action == 'closed'
@@ -164,3 +176,20 @@ jobs:
             git -C "$W" reset -q --hard origin/gh-pages
           done
           echo "::error::No he podido borrar $D de gh-pages tras 6 intentos."; exit 1
+
+      # PR cerrado sin fusionar: su resumen y sus fotos salen del panel del issue (los fusionados los
+      # quita sdd-next-step o /aprobar, que además apuntan la fusión en el historial).
+      - name: Quitarlo del panel del issue
+        if: github.event.pull_request.merged != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          ISSUE=$(python3 "$RUNNER_TEMP/panel.py" issue-de-pr "$PR")
+          [ -n "$ISSUE" ] || exit 0
+          # Solo si el issue ya tiene panel: no se crea uno para contar un cierre.
+          gh api "repos/$REPO/issues/$ISSUE/comments?per_page=100" --paginate -q '.[].body' | grep -q '^<!-- sdd-panel -->' || exit 0
+          python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --quitar-pr "$PR" --historial "❎ Cerrado sin fusionar #$PR $TITLE"

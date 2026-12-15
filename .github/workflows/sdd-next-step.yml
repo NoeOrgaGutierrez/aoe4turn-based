@@ -4,7 +4,9 @@ name: SDD siguiente paso
 # automáticamente a Claude con la siguiente fase (piloto automático).
 # Fusionar el PR es la validación de Noe; Claude nunca fusiona.
 # Para desactivar el piloto automático en un issue: etiqueta `auto:off`
-# (entonces solo se comenta el comando a ejecutar).
+# (entonces el panel del issue solo indica el comando a ejecutar).
+# Todo lo que cuenta va al panel del issue (scripts/panel_issue.py), sin comentarios sueltos: mientras
+# Claude trabaja el panel se edita sin avisar, y avisa cuando hay algo que revisar o algo ha fallado.
 on:
   pull_request:
     types: [closed]
@@ -35,7 +37,7 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
       # El runner es desechable y godot ya ejecuta código: estas utilidades solo evitan bloqueos.
-      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(godot:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(godot:*),Bash(.specify/scripts/bash/*),Bash(export:*),Bash(SPECIFY_FEATURE_DIRECTORY=*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
       # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
       CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
     steps:
@@ -51,6 +53,8 @@ jobs:
           # así sus PR sí disparan el CI.
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Copia del script del panel: Claude cambia de rama en esta misma carpeta.
+          cp scripts/panel_issue.py "$RUNNER_TEMP/panel.py"
           J=$(gh pr view "$PR" --repo "$REPO" --json title,body,state)
           [ "$(echo "$J" | jq -r .state)" = "MERGED" ] || { echo "El PR #$PR no está fusionado."; exit 0; }
           TITLE=$(echo "$J" | jq -r .title); BODY=$(echo "$J" | jq -r .body)
@@ -101,8 +105,9 @@ jobs:
               # Feature terminada. GitHub no aplica "Closes #N" cuando la fusión la hace
               # GITHUB_TOKEN (/aprobar), así que cerramos el issue aquí.
               gh issue edit "$ISSUE" --repo "$REPO" --remove-label "sdd:implement" >/dev/null 2>&1 || true
-              gh issue close "$ISSUE" --repo "$REPO" --reason completed \
-                --comment "✅ Se fusionó #$PR y todas las tareas de \`$DIR/tasks.md\` están hechas. Feature completada: cierro el issue." >/dev/null
+              python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --quitar-pr "$PR" --historial "✅ Fusionado #$PR $TITLE" \
+                --estado "✅ **Feature completada:** se fusionó #$PR y todas las tareas de \`$DIR/tasks.md\` están hechas. Issue cerrado."
+              gh issue close "$ISSUE" --repo "$REPO" --reason completed >/dev/null
               # El cierre con GITHUB_TOKEN tampoco dispara release-start: lo lanzamos con su milestone.
               M=$(gh issue view "$ISSUE" --repo "$REPO" --json milestone -q '.milestone.number // empty')
               [ -n "$M" ] && { gh workflow run release-start.yml --repo "$REPO" -f milestone="$M" || true; }
@@ -133,26 +138,25 @@ jobs:
           AUTO=true
           gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep -qx 'auto:off' && AUTO=false
 
-          {
-            if [ -n "$TASK" ]; then
-              if [ "$AUTO" = true ]; then
-                echo "✅ Fusionado #$PR. Claude empieza con **$WHAT**."
-                echo
-                echo "Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
-                [ -n "$MSG" ] && { echo; echo "$MSG"; }
-              else
-                echo "✅ Fusionado #$PR. El issue pasa a **sdd:$NEXT**."
-                [ -n "$MSG" ] && { echo; echo "$MSG"; }
-                echo
-                echo "Piloto automático desactivado (\`auto:off\`). Comenta esto en este issue:"
-                echo
-                echo '```'
-                echo "@claude $TASK"
-                echo '```'
-              fi
+          # Panel del issue: mientras Claude trabaja se edita sin avisar; con el piloto apagado, Noe tiene
+          # que lanzar el siguiente paso, así que avisa.
+          if [ -n "$TASK" ]; then
+            if [ "$AUTO" = true ]; then
+              ESTADO="⏳ Fusionado #$PR. Claude está con **$WHAT**. Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
+              AVISAR=()
+            else
+              ESTADO="🔔 **Te toca:** se fusionó #$PR y el issue pasa a **sdd:$NEXT**. Piloto automático desactivado (\`auto:off\`): comenta en este issue
+          \`\`\`
+          @claude $TASK
+          \`\`\`"
+              AVISAR=(--avisar)
             fi
-          } > comment.md
-          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md
+            [ -z "$MSG" ] || ESTADO="$ESTADO
+
+          $MSG"
+            python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --estado "$ESTADO" --quitar-pr "$PR" \
+              --historial "✅ Fusionado #$PR $TITLE" --spec "$DIR" "${AVISAR[@]}"
+          fi
 
           if [ -n "$TASK" ] && [ "$AUTO" = true ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -202,8 +206,8 @@ jobs:
                incluye `Closes #${{ steps.next.outputs.issue }}` (siempre, para que el PR aparezca
                en "Development" del issue; el flujo lo reabre si quedan fases) y la ruta
                `${{ steps.next.outputs.dir }}`.
-            6. Comenta en el issue #${{ steps.next.outputs.issue }} con `gh issue comment` un resumen corto
-               en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
+            6. No comentes en el issue: tu **último mensaje** se publica solo en el panel del issue. Que sea
+               un resumen corto en español: qué has hecho, decisiones que Noe debe revisar y el enlace al PR.
             No fusiones nada y no avances a otra fase.
 
             Esta sesión se destruye en cuanto termines de responder y se pierde todo lo que no esté subido:
@@ -258,10 +262,26 @@ jobs:
             4. Abre el PR con `gh pr create --base develop`: título `${{ steps.next.outputs.phase }}: ...`,
                plantilla .github/pull_request_template.md, `Closes #${{ steps.next.outputs.issue }}` y la ruta
                `${{ steps.next.outputs.dir }}`. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
-            5. Resume en el issue con `gh issue comment ${{ steps.next.outputs.issue }}`, en español y con el enlace.
+            5. No comentes en el issue: tu **último mensaje** se publica solo en su panel. Que sea un resumen
+               corto en español, con el enlace al PR.
             No fusiones nada y no avances a otra fase.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # La respuesta de Claude va al panel del issue. Avisa a Noe ya, o (en implement/fix) en cuanto la prueba
+      # en el navegador esté publicada; si no hay PR, avisa el paso siguiente.
+      - name: Respuesta de Claude en el panel
+        if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.claude1.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.next.outputs.issue }}
+          FILE: ${{ steps.claude2.outputs.execution_file || steps.claude1.outputs.execution_file }}
+        run: |
+          N=$(gh pr list --repo "$REPO" --base develop --state open --limit 50 --json number,headRefName \
+              -q "[.[] | select(.headRefName | startswith(\"feature/issue-$ISSUE-\"))] | last | .number // empty")
+          [ -n "$N" ] || exit 0
+          python3 "$RUNNER_TEMP/panel.py" fin-claude "$ISSUE" --exec "$FILE" \
+            --run-url "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
 
       - name: Avisar en el issue si sigue sin PR
         if: ${{ !cancelled() && steps.next.outputs.run == 'true' && steps.check1.outputs.pr == '' }}
@@ -279,12 +299,12 @@ jobs:
           LAST=""
           [ -f "$FILE" ] && LAST=$(jq -rs 'flatten | map(select(.type=="result")) | last | .result // "" | .[0:1500]' "$FILE" || true)
           {
-            echo "### ⚠️ El piloto automático se ha parado"
+            echo "⚠️ **el piloto automático se ha parado.**"
             echo
             echo "$WHY [Ver la ejecución]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID)"
             [ -n "$LAST" ] && { echo; echo "Lo último que dijo:"; echo; echo "$LAST" | sed 's/^/> /'; }
             echo
             echo "Para reintentarlo: Actions → **SDD siguiente paso** → Run workflow → \`$PR\`."
           } > aviso.md
-          gh issue comment "$ISSUE" --repo "$REPO" --body-file aviso.md
+          python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --estado "🔔 **Te toca:** $(cat aviso.md)" --avisar
           exit 1

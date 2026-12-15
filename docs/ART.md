@@ -14,8 +14,8 @@ segundos. Como todos los fotogramas salen de la misma descripción, el personaje
 2. Claude escribe el script, dibuja, valida, mira el resultado ampliado, se critica y corrige hasta que no encuentra nada
    que mejorar. Todo ocurre en un solo runner, en su misma sesión: dibujar tarda segundos, así que repartirlo no ahorra nada.
 3. Te avisa cuando está terminado. El PR cuenta qué vio y qué corrigió en cada ronda.
-4. Con cada push que cambia hojas de `assets/art/`, *Arte · fotos* (`arte-fotos.yml`) deja un comentario nuevo al final
-   del issue con las fotos de lo cambiado: la hoja ampliada y el asset en el mapa junto a una casa y un aldeano, con el
+4. Con cada push que cambia hojas de `assets/art/`, *Arte · fotos* (`arte-fotos.yml`) pone en el panel del issue, debajo
+   del resumen del PR, las fotos de todos los dibujos del PR (🆕 marca los del último push): la hoja ampliada y el asset en el mapa junto a una casa y un aldeano, con el
    color de equipo puesto (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama `fotos-arte`, que no es parte del
    juego. Míralas ahí o pruébalo en el navegador, y escribe `/aprobar`.
 
