@@ -90,6 +90,10 @@ ver `edificios.md`, Construcción).
 
 ## Movimiento manual inmediato y cancelable (#205)
 
+**Estado (#205):** la parte 3 (movimiento inmediato en la simulación, casilla de inicio de turno, marca de movida,
+guardado y visión desde la casilla de inicio) está hecha; faltan cancelar (parte 4) y la línea del turno siguiente (parte 5).
+Si una unidad va a depositar antes de recolectar (carga llena o de otro tipo), no se previsualiza ese viaje.
+
 - **Qué cuenta como manual:** la orden de mover dada por el jugador (botón "Mover" o clic derecho en el suelo) y el
   desplazamiento de una orden de recolectar, construir o cultivar dada a mano. **No** cuenta la exploración automática
   ni el viaje solo a depositar: esos se resuelven al terminar el turno, sin previsualizar.

@@ -225,6 +225,8 @@ static func _displace_units(state: GameState, _data: GameData, moves: Dictionary
 	for id: int in moves:
 		var u: Unit = state.units[id]
 		u.pos = moves[id]
+		if not u.moved:
+			u.turn_start_pos = u.pos
 		u.path.clear()
 		var o: Order = u.order
 		if o != null and o.is_active() and o.type == Order.TYPE_MOVE and u.pos != o.target_pos:
