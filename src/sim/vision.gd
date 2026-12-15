@@ -73,7 +73,7 @@ func update(state: GameState, data: GameData) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		_reveal(u.vision_pos(), Vector2i.ONE, data.vision_radius(u.kind))
+		_reveal(u.pos, Vector2i.ONE, data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
@@ -115,13 +115,6 @@ func _update_memory(state: GameState) -> void:
 		if not state.buildings.has(id) \
 				and _any_visible(seen_buildings[id]["origin"], seen_buildings[id]["size"]):
 			seen_buildings.erase(id)
-
-
-## Recuerda una obra recién colocada (aunque aún no se haya recalculado la visión: el movimiento manual
-## no toca la niebla hasta terminar el turno), para que se dibuje su primera etapa al ordenarla.
-func remember_building(b: Building) -> void:
-	seen_buildings[b.id] = {"kind": b.kind, "origin": b.origin, "size": b.size,
-		"complete": b.complete, "progress": b.progress, "effort": b.effort}
 
 
 func _any_visible(origin: Vector2i, size: Vector2i) -> bool:

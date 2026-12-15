@@ -4,8 +4,6 @@ extends RefCounted
 
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
-## Movimiento manual inmediato (#205): eventos `moved` que la pantalla anima (la simulación ya los ha aplicado).
-signal manual_moved(events: Array[Dictionary])
 signal turn_started(turn: int)
 
 var state: GameState = null
@@ -37,7 +35,6 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		return
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
-	_restore_moved(ids)
 	var taken: Dictionary = {}
 	for u: Unit in state.units.values():
 		if not ids.has(u.id):
@@ -59,23 +56,7 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		unit.state = Unit.State.MOVING_TO_TARGET
 		changed = true
 	if changed:
-		_manual_moves(ids)
 		state_changed.emit()
-
-
-func _manual_moves(ids: Array[int]) -> void:
-	var events: Array[Dictionary] = TurnResolver.manual_moves(state, data, ids)
-	if not events.is_empty():
-		manual_moved.emit(events)
-
-
-## Devuelve a su casilla de inicio de turno a las unidades ya movidas de `ids` (una orden nueva equivale a
-## cancelar el movimiento y dar la nueva desde ahí, #205). La niebla no cambia.
-func _restore_moved(ids: Array[int]) -> void:
-	var occupied: Dictionary = TurnResolver._occupancy(state)
-	for id in ids:
-		if state.units.has(id):
-			TurnResolver.restore_turn_start(state, data, state.units[id], occupied)
 
 
 ## Orden de exploración automática (#187): solo para exploradores (los demás se ignoran). El destino lo
@@ -86,7 +67,6 @@ func order_explore(unit_ids: Array[int]) -> bool:
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
 	var changed: bool = false
-	_restore_moved(ids)
 	for id in ids:
 		if not state.units.has(id) or not data.can_explore(state.units[id].kind):
 			continue
@@ -117,7 +97,6 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
 	var changed: bool = false
-	_restore_moved(ids)
 	for id in ids:
 		var unit: Unit = state.units[id]
 		var order := Order.new()
@@ -131,7 +110,6 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 		unit.state = Unit.State.RETURNING if other else Unit.State.GATHERING
 		changed = true
 	if changed:
-		_manual_moves(ids)
 		state_changed.emit()
 	return {"ok": true, "reason": ""}
 
@@ -270,12 +248,7 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 	var reason: String = Building.can_build(state, data, ids[0], kind, origin, is_resolving)
 	if reason != "":
 		return {"ok": false, "reason": reason, "building_id": -1}
-	_restore_moved(ids)
 	var site: Building = Building.place_site(state, data, ids[0], kind, origin, is_resolving)
-	if site == null:
-		return {"ok": false, "reason": "blocked", "building_id": -1}
-	if state.vision != null:
-		state.vision.remember_building(site)
 	for id in ids:
 		var unit: Unit = state.units[id]
 		var order := Order.new()
@@ -285,7 +258,6 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
-	_manual_moves(ids)
 	state_changed.emit()
 	return {"ok": true, "reason": "", "building_id": site.id}
 
@@ -318,7 +290,6 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 			active += 1
 	if active >= data.max_builders(site.kind):
 		return {"ok": false, "reason": "site_full"}
-	_restore_moved(ids)
 	for id in ids:
 		var unit: Unit = state.units[id]
 		var order := Order.new()
@@ -328,7 +299,6 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
-	_manual_moves(ids)
 	state_changed.emit()
 	return {"ok": true, "reason": ""}
 
@@ -374,8 +344,6 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 				break
 		if not reachable:
 			return {"ok": false, "reason": "unreachable", "assigned_id": -1}
-	var farm_ids: Array[int] = [unit.id]
-	_restore_moved(farm_ids)
 	var order := Order.new()
 	order.type = Order.TYPE_FARM
 	order.target_building_id = farm.id
@@ -383,7 +351,6 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	unit.order = order
 	unit.path.clear()
 	unit.state = Unit.State.GATHERING
-	_manual_moves(farm_ids)
 	state_changed.emit()
 	return {"ok": true, "reason": "", "assigned_id": unit.id}
 

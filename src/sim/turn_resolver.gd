@@ -35,10 +35,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		events.append_array(_process_unit(state, data, state.units[id], occupied))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
-	# Fin del turno (#205): la casilla de llegada pasa a ser la de inicio del siguiente y se limpia la marca.
-	for u: Unit in state.units.values():
-		u.turn_start_pos = u.pos
-		u.moved = false
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	if state.vision != null:
 		state.vision.update(state, data)
@@ -62,7 +58,7 @@ static func _build_walk(state: GameState, u: Unit, occupied: Dictionary) -> Arra
 		return out
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
-	if site.is_adjacent(u.pos) or u.moved:
+	if site.is_adjacent(u.pos):
 		return out
 	u.state = Unit.State.MOVING_TO_TARGET
 	var start: Vector2i = u.pos
@@ -318,7 +314,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	u.state = Unit.State.MOVING_TO_TARGET
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
-	if u.pos != o.target_pos and not u.moved:
+	if u.pos != o.target_pos:
 		# Las unidades no se estorban: la ruta solo tiene en cuenta el terreno y los edificios.
 		var n: int = mini(u.move_per_turn, u.path.size())
 		for i in n:
@@ -380,7 +376,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	var rest: Array[Dictionary] = []
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
-	var steps: int = 0 if u.moved else u.move_per_turn # ya movida este turno (#205): solo actúa
+	var steps: int = u.move_per_turn
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -458,7 +454,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	var rest: Array[Dictionary] = []
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
-	var steps: int = 0 if u.moved else u.move_per_turn # ya movida este turno (#205): solo actúa
+	var steps: int = u.move_per_turn
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
@@ -580,88 +576,28 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	return n
 
 
-## Movimiento manual inmediato (#205): aplica ya el movimiento de este turno de las órdenes manuales de mover,
-## recolectar, construir o cultivar (por id ascendente, con las reglas de siempre) y marca a la unidad como
-## movida; la resolución del turno no la vuelve a mover. Exploración y viaje a depositar no se previsualizan.
-## Devuelve los eventos `moved` de lo que se ha andado, para que la pantalla lo anime (no se teletransportan).
-static func manual_moves(state: GameState, data: GameData, unit_ids: Array[int]) -> Array[Dictionary]:
+## Previsualización de la orden de una unidad (#205): sobre una copia del estado hace lo que haría la
+## resolución con esa unidad y devuelve las casillas que andaría este turno (`turn`) y, si le queda ruta, las
+## siguientes (`rest`). No modifica `state`.
+static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dictionary:
+	var turn: Array[Vector2i] = []
+	var rest: Array[Vector2i] = []
+	var out: Dictionary = {"turn": turn, "rest": rest}
+	if not state.units.has(unit_id):
+		return out
+	var copy: GameState = GameState.from_dict(state.to_dict(), data)
+	if copy == null:
+		return out
 	_capacity = data.tile_capacity()
-	var occupied: Dictionary = _occupancy(state)
-	var ids: Array[int] = unit_ids.duplicate()
-	ids.sort()
-	var out: Array[Dictionary] = []
-	for id in ids:
-		if state.units.has(id):
-			var u: Unit = state.units[id]
-			var start: Vector2i = u.pos
-			var ev: Dictionary = _manual_move(state, u, occupied)
-			if ev.is_empty() and u.pos != start:
-				ev = {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": [u.pos]}
-			if not ev.is_empty():
-				out.append(ev)
-	return out
-
-
-static func _manual_move(state: GameState, u: Unit, occupied: Dictionary) -> Dictionary:
-	var o: Order = u.order
-	if o == null or not o.is_active() or u.moved:
-		return {}
-	var traveled: Array[Vector2i] = []
-	var start: Vector2i = u.pos
-	if o.type == Order.TYPE_MOVE:
-		var ev: Dictionary = _move_unit(state, u, occupied)
-		u.moved = true
-		return ev
-	var goals: Array[Vector2i] = []
-	if o.type == Order.TYPE_GATHER:
-		var res: ResourceNode = state.resources.get(o.target_resource_id)
-		if res == null or _touching(u.pos, res.pos):
-			return {}
-		if u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity or u.carry_type != o.resource_type):
-			return {} # primero va a depositar (automático): no se previsualiza
-		goals = _free_neighbors(state.map, res.pos)
-	elif o.type == Order.TYPE_BUILD:
-		var site: Building = state.buildings.get(o.target_building_id)
-		if site == null or site.complete or site.is_adjacent(u.pos):
-			return {}
-		goals = site.adjacent_cells()
-	elif o.type == Order.TYPE_FARM:
-		var farm: Building = state.buildings.get(o.target_building_id)
-		if farm == null or not farm.complete or farm.occupies(u.pos):
-			return {}
-		goals = farm.cells()
-	else:
-		return {}
-	_walk(state, u, goals, occupied, u.move_per_turn, traveled)
-	u.moved = true
-	if traveled.is_empty():
-		return {}
-	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
-
-
-## Devuelve una unidad movida a su casilla de inicio de turno (o a la más cercana con hueco), sin marca ni ruta;
-## conserva su orden. Sin efecto si no se había movido.
-static func restore_turn_start(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> void:
-	if not u.moved:
-		return
-	_capacity = data.tile_capacity()
-	var counts: Dictionary = occupied.duplicate()
-	counts[u.pos] = int(counts.get(u.pos, 0)) - 1
-	var cell: Vector2i = u.turn_start_pos
-	if not state.map.is_walkable(cell) or _full(counts, cell):
-		cell = Pathfinder.nearest_with_room(state.map, cell, counts, _capacity)
-		if cell == Pathfinder.NO_CELL:
-			cell = u.pos
-	_relocate(occupied, u.pos, cell)
-	u.pos = cell
-	u.turn_start_pos = cell
-	u.path.clear()
-	u.moved = false
-
-
-## Unidades por casilla del estado actual.
-static func _occupancy(state: GameState) -> Dictionary:
 	var occupied: Dictionary = {}
-	for u: Unit in state.units.values():
-		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
-	return occupied
+	for c: Unit in copy.units.values():
+		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
+	var unit: Unit = copy.units[unit_id]
+	for ev: Dictionary in _process_unit(copy, data, unit, occupied):
+		if ev.get("type", "") == "moved":
+			for cell: Vector2i in ev["path"]:
+				turn.append(cell)
+	if unit.order != null and unit.order.is_active():
+		for cell: Vector2i in unit.path:
+			rest.append(cell)
+	return out

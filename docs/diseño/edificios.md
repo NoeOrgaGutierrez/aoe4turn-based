@@ -59,7 +59,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   por casilla.
 - (#205) Dada una huella cuyas unidades no caben en ninguna casilla adyacente, cuando se intenta colocar, entonces se
   rechaza con un motivo y no cambia el estado.
-- (#205) Dada una obra recién ordenada, cuando los aldeanos asignados llegan, entonces ya se ven junto a ella ese turno.
+- (#205) Dada una obra recién ordenada, cuando se selecciona un aldeano que la va a construir, entonces se ve la obra transparente en su primera fase junto a su rastro.
 
 - Dada una casa con 2 aldeanos construyendo, cuando pasan 3 turnos, entonces está terminada y la población máxima
   sube 5.
