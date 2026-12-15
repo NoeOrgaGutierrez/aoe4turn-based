@@ -6,6 +6,7 @@ extends "res://art/codigo/lib/unidad.gd"
 const ANDAR := 6
 const PAJA := [Color8(92, 62, 30), Color8(150, 106, 48), Color8(204, 160, 84), Color8(236, 200, 124)]
 const CUERO := [Color8(46, 29, 21), Color8(78, 49, 31), Color8(112, 73, 45)]
+const ROCA := [Color8(64, 66, 72), Color8(106, 108, 112), Color8(150, 152, 152), Color8(190, 190, 184)]
 const CAMISA := [Color8(150, 128, 92), Color8(200, 180, 136), Color8(232, 218, 178)]
 const BASE := {"gorro": 8, "cara": 5, "jubon": 20, "manga": 6, "calzon": 10, "cinto": 4}
 const HOJAS := {
@@ -15,6 +16,15 @@ const HOJAS := {
 	"unit/villager_walk_wood": {"fotogramas": ANDAR, "fps": 10.0, "bucle": true, "carga": "wood"},
 	"unit/villager_walk_gold": {"fotogramas": ANDAR, "fps": 10.0, "bucle": true, "carga": "gold"},
 	"unit/villager_walk_stone": {"fotogramas": ANDAR, "fps": 10.0, "bucle": true, "carga": "stone"},
+	"unit/villager_chop": {"fotogramas": 4, "fps": 6.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "hachear", "util": "hacha"},
+	"unit/villager_mine": {"fotogramas": 4, "fps": 6.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "picar", "util": "pico"},
+	"unit/villager_build": {"fotogramas": 4, "fps": 6.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "martillear", "util": "martillo"},
+	"unit/villager_berries": {"fotogramas": 4, "fps": 5.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "recoger", "util": "cestillo"},
+	"unit/villager_farm": {"fotogramas": 4, "fps": 5.0, "bucle": true, "carga": "", "vaiven": 14, "trabajo": "azadonar", "util": "azadon"},
+}
+const PIEZAS_UTIL := {
+	"hacha": {"mango": 8, "hoja": 6}, "pico": {"mango": 8, "cabeza": 6}, "martillo": {"mango": 6, "cabeza": 5},
+	"cestillo": {"cestillo": 8}, "azadon": {"mango": 8, "hoja": 5},
 }
 const PIEZAS_CARGA := {
 	"food": {"cesta": 14, "bayas": 4},
@@ -30,8 +40,11 @@ func hojas() -> Dictionary:
 		var h: Dictionary = HOJAS[clave].duplicate()
 		var piezas: Dictionary = BASE.duplicate()
 		piezas.merge(PIEZAS_CARGA.get(h["carga"], {}))
+		piezas.merge(PIEZAS_UTIL.get(h.get("util", ""), {}))
 		h["piezas"] = piezas
 		h.erase("carga")
+		h.erase("trabajo")
+		h.erase("util")
 		r[clave] = h
 	return r
 
@@ -43,6 +56,11 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	var anda: bool = clave.contains("walk")
 	var carga: String = HOJAS[clave]["carga"]
 	var fase: float = float(i) / HOJAS[clave]["fotogramas"]
+	if HOJAS[clave].has("trabajo"):
+		var et: Dictionary = trabajar(HOJAS[clave]["trabajo"], fase)
+		_vestir(l, et, 0.0, "trabajo")
+		_util(l, et, HOJAS[clave]["util"])
+		return l
 	var e: Dictionary = andar(fase, 0.46 if carga != "" else 0.50) if anda else reposo(float(i))
 	# Con oro o piedra va en brazos: los dos brazos al frente, sujetando el bulto contra el pecho.
 	if carga == "gold" or carga == "stone":
@@ -56,7 +74,9 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 
 
 func _vestir(l: Lienzo, e: Dictionary, fase: float, carga: String) -> void:
-	var equipo: int = l.material_equipo()
+	# Al trabajar inclinado el jubón recibe más luz: sin el tono más claro no se pasa de 32 colores entre todas las hojas.
+	var equipo: int = l.material_equipo() if carga != "trabajo" else l.material(
+		[Color8(80, 80, 80), Color8(111, 111, 111), Color8(142, 142, 142), Color8(173, 173, 173)], true)
 	var calzon: int = l.material([Color8(54, 40, 30), Color8(84, 62, 44), Color8(116, 88, 62)])
 	var cuero: int = l.material(CUERO)
 	var piel: int = l.material([Color8(140, 84, 54), Color8(198, 132, 88), Color8(234, 176, 126)])
@@ -136,6 +156,44 @@ func _saco(l: Lienzo, centro: Vector3) -> void:
 
 
 func _piedra(l: Lienzo, centro: Vector3) -> void:
-	var roca: int = l.material([Color8(64, 66, 72), Color8(106, 108, 112), Color8(150, 152, 152), Color8(190, 190, 184)])
+	var roca: int = l.material(ROCA)
 	l.caja(centro, Basis(diestra * 5.2, frente * 4.0, ARRIBA * 4.2), roca, "piedra")
 	l.caja(centro + ARRIBA * 3.4 + diestra * 1.4, Basis(diestra * 3.0, frente * 2.6, ARRIBA * 2.0), roca, "piedra")
+
+
+## Herramienta del trabajo, sujeta por las manos del esqueleto `e`. Su eje sigue al antebrazo derecho y el plano del golpe
+## es el que forman ese eje y el frente, así que se ve igual de bien en las 8 direcciones.
+func _util(l: Lienzo, e: Dictionary, util: String) -> void:
+	var mano_d: Vector3 = e["brazo"][1][2]
+	var mano_i: Vector3 = e["brazo"][-1][2]
+	var eje: Vector3 = (mano_d - e["brazo"][1][1]).normalized()
+	var plano: Vector3 = frente - eje * frente.dot(eje)
+	plano = plano.normalized() if plano.length() > 0.2 else diestra.cross(eje).normalized()
+	var mango: int = l.material(CUERO, false, true)
+	var metal: int = l.material(ROCA)
+	var centro: Vector3 = (mano_d + mano_i) * 0.5
+	match util:
+		"hacha":
+			var punta: Vector3 = centro + eje * 9.0
+			l.capsula(centro - eje * 4.0, punta, 0.9, 0.9, mango, "mango")
+			l.caja(punta - eje * 1.2 + plano * 1.8, Basis(diestra * 0.9, plano * 2.6, eje * 2.4), metal, "hoja")
+		"pico":
+			var punta: Vector3 = centro + eje * 9.5
+			l.capsula(centro - eje * 4.0, punta, 0.9, 0.9, mango, "mango")
+			l.capsula(punta - plano * 5.0, punta + plano * 5.0, 0.9, 0.9, metal, "cabeza")
+			l.elipsoide(punta, Basis(diestra * 1.3, plano * 1.8, eje * 1.8), metal, "cabeza")
+		"martillo":
+			var punta: Vector3 = mano_d + eje * 8.0
+			l.capsula(mano_d - eje * 2.0, punta, 0.9, 0.9, mango, "mango")
+			l.caja(punta, Basis(diestra * 1.2, plano * 3.2, eje * 1.3), metal, "cabeza")
+			# Con la otra mano sujeta un tablón contra el que golpea.
+			l.caja(mano_i + frente * 1.0, Basis(diestra * 1.2, frente * 2.6, ARRIBA * 0.8), l.material(CUERO), "tabla")
+		"azadon":
+			var punta: Vector3 = centro + eje * 10.5
+			l.capsula(centro - eje * 4.0, punta, 0.9, 0.9, mango, "mango")
+			l.caja(punta + plano * 1.6, Basis(diestra * 2.0, plano * 0.9, eje * 2.4), metal, "hoja")
+		"cestillo":
+			var mimbre: int = l.material(PAJA)
+			var baya: int = l.material([Color8(112, 24, 40), Color8(196, 36, 56), Color8(244, 96, 96)])
+			l.elipsoide(mano_i - ARRIBA * 1.6, ejes(3.6, 3.6, 2.6), mimbre, "cestillo")
+			l.elipsoide(mano_i + ARRIBA * 0.8, ejes(3.0, 3.0, 1.4), baya, "bayas")
