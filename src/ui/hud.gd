@@ -48,9 +48,9 @@ var build_box: VBoxContainer
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
-const ACCENT_COLOR := Color(1.0, 0.82, 0.38)
+const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
 const FULL_COLOR := Color(1.0, 0.45, 0.4)
-const NORMAL_COLOR := Color(1, 0.97, 0.88)
+const NORMAL_COLOR := Color(0.9, 0.87, 0.78)
 const BAR_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población"}
 const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
 
@@ -116,7 +116,7 @@ func _ready() -> void:
 	_build_speed_control()
 	message_label = Label.new()
 	message_label.position = Vector2(16, 52)
-	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	message_label.theme = UI_THEME
 	add_child(message_label)
 

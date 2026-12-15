@@ -5,8 +5,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 
 ## Principios del rediseño (#182, parte 1)
 
-- Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (piedra y madera
-  oscuras, acento dorado solo para lo importante: "Terminar turno") y una tipografía.
+- Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
+  carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
 - Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
   al pasar el ratón por el icono), turno y el botón "Terminar turno" a la derecha. El selector de velocidad queda
   justo debajo, a la derecha.
