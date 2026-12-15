@@ -215,6 +215,9 @@ jobs:
               archivo (p. ej. `.pr-body.md`, sin hacer commit de él) y luego `gh pr edit N --body-file .pr-body.md`
               (o `gh pr create ... --body-file`). Nada de `$(...)`, heredocs (`<<EOF`) ni tuberías en esos comandos:
               aquí se deniegan.
+            - Un PR `diseño:` solo puede cambiar `docs/diseño/` (si no, falla la guardia), aunque Noe pida otra cosa.
+              Si pide cambiar otro archivo (la constitución, un workflow...), no lo metas en ese PR: haz el cambio en
+              una rama aparte `docs/...` desde develop y ábrelo como PR `docs:` (o `chore:`/`ci:`), y enlázalo en tu mensaje.
             - Si debías abrir un PR, no termines sin abrirlo: si algo te bloquea, ábrelo con lo que tengas y di al
               principio qué falta.
           claude_args: |
