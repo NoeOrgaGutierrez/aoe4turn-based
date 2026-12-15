@@ -96,7 +96,7 @@ ver `edificios.md`, Construcción).
 - **Al dar la orden**, la simulación mueve ya a la unidad a la casilla a la que llegará **este turno** (hasta su
   `move_per_turn` en pasos por su ruta, con las reglas de siempre: capacidad de 4 al acabar, retroceso por la ruta,
   reparto del destino lleno). Si el destino queda más lejos, la ruta completa sigue guardada y se dibuja entera; se
-  muestra la casilla de este turno, no el destino final. La niebla se actualiza desde la nueva casilla.
+  muestra la casilla de este turno, no el destino final. **La niebla NO se actualiza al dar la orden ni al cancelar**: la visión se recalcula solo al terminar el turno (ver "Sin ventaja por la previsualización").
 - **Marca de movida:** la unidad guarda su **casilla de inicio de turno** y que ya se movió este turno. Mientras
   está marcada, la resolución no la mueve más ese turno (sí actúa). Un grupo se mueve en orden de id ascendente,
   contando las casillas ya ocupadas, igual que en la resolución.
@@ -104,6 +104,12 @@ ver `edificios.md`, Construcción).
   conserva la orden que tenía antes; puede recibir otra. Un grupo se cancela por id ascendente; si la casilla de
   inicio está llena, vuelve a la más cercana con hueco. Una orden nueva sobre una unidad ya movida equivale a cancelar
   y dar la nueva desde la casilla de inicio.
+- **Sin ventaja por la previsualización (#205):** mover o cancelar no revela nada. La visión, la niebla y lo que se
+  ve de las unidades enemigas se calculan solo con el estado de **inicio de turno** (donde estaban las unidades antes
+  de moverse) y se recalculan al terminar el turno. Así no se puede mandar una unidad, mirar, cancelar y saber qué
+  había allí; vale igual contra la IA y contra jugadores futuros. Una unidad movida a una casilla sin explorar o en
+  niebla se dibuja solo como **silueta con contorno** (el mismo que se ve tras un edificio), sin revelar el terreno
+  de alrededor. La simulación no usa la casilla de llegada provisional para visión ni para decisiones de la IA.
 - **Obras visibles desde el primer turno:** la obra se crea al colocar y los constructores, al moverse ya, aparecen
   junto a ella ese mismo turno; al terminar el turno aportan su progreso como siempre.
 - **Línea del siguiente turno** (solo lectura, no se guarda): al seleccionar un explorador con exploración
@@ -125,6 +131,8 @@ ver `edificios.md`, Construcción).
   que daría la resolución.
 - (#205) Dado un explorador con autoexploración o un aldeano recolectando, cuando se pide su línea del siguiente
   turno, entonces acaba en la casilla donde estará tras el siguiente turno y el estado no cambia.
+- (#205) Dada una unidad movida hacia la niebla, cuando se da la orden o se cancela, entonces la niebla y las unidades
+  enemigas visibles no cambian hasta terminar el turno; la unidad se ve como silueta con contorno.
 - (#205) Dada una exploración automática o un viaje a depositar, entonces no se mueven al dar la orden.
 - (#205) Dada una orden de construir, cuando se da, entonces los aldeanos están junto a la obra ese mismo turno.
 
@@ -150,7 +158,7 @@ ver `edificios.md`, Construcción).
 
 - #205: "moverse visualmente" = el movimiento **se aplica de verdad** al dar la orden (misma función que la
   resolución) y se puede cancelar; no hay una previsualización aparte que pueda diferir del resultado (a confirmar
-  por Noe). Un movimiento largo muestra la casilla de este turno con la ruta completa dibujada.
+  por Noe). La niebla no se resuelve hasta terminar el turno (pedido de Noe: sin ventaja al mover y cancelar). Un movimiento largo muestra la casilla de este turno con la ruta completa dibujada.
 
 - Movimiento libre (#165) descartado: Noe lo considera un error. Se vuelve a casillas en 8 direcciones (#190) con
   4 unidades por casilla y sin colisión entre unidades; la constitución (Restricciones técnicas) se enmienda.

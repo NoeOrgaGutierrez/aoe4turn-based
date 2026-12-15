@@ -13,6 +13,8 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   casilla de llegada; la pantalla solo dibuja el estado. Así el resultado final es por construcción el mostrado, y
   sigue siendo determinista y guardable (constitución II). Cancelar es otra orden a la simulación que devuelve la
   unidad a su casilla de inicio de turno.
+- **La visión (niebla) solo se recalcula al terminar el turno** (#205), nunca al mover ni cancelar: mover y cancelar
+  no dan información.
 - Al resolver, las unidades ya movidas este turno saltan solo la fase de movimiento (siguen actuando: recolectan,
   depositan, construyen, cultivan); al terminar se limpia su marca y se fija su casilla de inicio del turno siguiente.
 - Orden de resolución dentro del turno: las unidades por id ascendente (el orden decide quién ocupa los huecos de una casilla llena); cada una se mueve y actúa (recolecta,
