@@ -7,8 +7,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
-- Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
-  al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
+- Sin barra superior ni indicador de turno (cambio pedido en #182): los recursos viven en una columna abajo a la
+  izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
@@ -16,11 +16,31 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   rectángulo con la vista de la cámara. Clic o arrastre con el botón izquierdo centran la cámara en ese punto
   (limitado al mapa); los clics en el minimapa no llegan al mapa. Se repinta al cambiar el estado (turno) y el
   rectángulo, al mover la cámara. Conversión en `MinimapMath`, con tests.
-- Siguen en partes posteriores: panel de selección con retratos, órdenes en cuadrícula, cursor.
+- Panel de selección (parte 3): ya no flota en el centro: es la cabecera del panel de la derecha de los recursos (ver "Órdenes"). Con algo seleccionado
+  muestra retrato de 48×48, nombre (dorado), una línea de estado y, según el caso, una barra de avance (obra del
+  edificio o encargo en cabeza de la cola) o, con varias unidades, un icono con "×N" por tipo (el nombre sale al pasar
+  el ratón). Sin selección el panel se oculta (queda el mapa libre). Un edificio manda sobre las unidades. Nombre,
+  plural y retrato salen de `data/units.json` y `data/buildings.json` (`name`, `plural`, `portrait`); el resumen se
+  calcula en `SelectionSummary`, con tests. Las unidades no tienen vida (no hay combate), así que se muestra su estado
+  y carga; "vida" llegará con el combate. El panel de edificio ya no repite retrato y nombre.
+- Barra inferior (parte 3): ya no ocupa todo el ancho. Son paneles de 210 de alto, mismo carbón y filete dorado arriba:
+  a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
+  seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
+  el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
+- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, un icono por encargo en cola (clic = cancelar) y cancelar obra. El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Seleccionar unidades
+  **no** dibuja la ruta: hay que pulsar "Mover"; entonces el cursor muestra la ruta prevista y el siguiente clic
+  izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
+  Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
+- Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
+  reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
+  como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
+  máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
+  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- Siguen en partes posteriores: órdenes en cuadrícula, cursor.
 
 ## Hoy
 
-- HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.
+- HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
   (`turn_animation` en `data/visual_states.json`).

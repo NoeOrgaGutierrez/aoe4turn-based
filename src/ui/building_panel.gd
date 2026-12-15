@@ -6,10 +6,6 @@ extends PanelContainer
 const UNIT_KIND := "villager"
 const UNIT_NAME := "Aldeano"
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
-const BUILDING_NAMES := {
-	"town_center": "Centro urbano", "house": "Casa", "lumber_camp": "Campamento maderero",
-	"mill": "Molino", "farm": "Granja", "mining_camp": "Campamento minero",
-}
 const REASONS := {
 	"no_resources": "sin comida",
 	"queue_full": "cola llena",
@@ -22,17 +18,13 @@ var session: GameSession = null
 var building_id: int = -1
 var art: ArtCatalog = ArtCatalog.load_default()
 
-var _box: VBoxContainer
+var _box: HBoxContainer
 var _train_button: Button
-var _queue_box: VBoxContainer
-var _site_box: VBoxContainer
-var _site_label: Label
+var _queue_box: HBoxContainer
+var _site_box: HBoxContainer
 var _cancel_site_button: Button
-var _portrait: TextureRect
-var _name_label: Label
-var _state_label: Label
 var _rally_row: HBoxContainer
-var _rally_label: Label
+var _rally_label: Control
 var _was_visible: bool = false
 
 
@@ -64,42 +56,39 @@ func _icon(key: String) -> Texture2D:
 	return art.get_texture(key) if art.has_entry(key) else null
 
 
+func _icon_button(key: String, tooltip: String) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(44, 44)
+	btn.icon = _icon(key)
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.tooltip_text = tooltip
+	UiAnim.hook_press(btn)
+	return btn
+
+
+## Acciones solo con icono (el desglose sale al pasar el ratón); el estado lo da el panel de selección.
 func _ready() -> void:
-	_box = VBoxContainer.new()
+	_box = HBoxContainer.new()
+	_box.add_theme_constant_override("separation", 4)
 	add_child(_box)
-	var header := HBoxContainer.new()
-	_portrait = TextureRect.new()
-	_portrait.custom_minimum_size = Vector2(48, 48)
-	header.add_child(_portrait)
-	var titles := VBoxContainer.new()
-	_name_label = Label.new()
-	_state_label = Label.new()
-	titles.add_child(_name_label)
-	titles.add_child(_state_label)
-	header.add_child(titles)
-	_box.add_child(header)
-	_train_button = Button.new()
-	_train_button.icon = _icon("ui/villager")
+	_train_button = _icon_button("ui/villager", "")
 	_train_button.pressed.connect(_on_train_pressed)
-	UiAnim.hook_press(_train_button)
 	_box.add_child(_train_button)
 	_rally_row = HBoxContainer.new()
 	var rally_icon := TextureRect.new()
 	rally_icon.texture = _icon("ui/rally")
+	rally_icon.custom_minimum_size = Vector2(44, 44)
+	rally_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	rally_icon.mouse_filter = Control.MOUSE_FILTER_PASS
 	_rally_row.add_child(rally_icon)
-	_rally_label = Label.new()
-	_rally_row.add_child(_rally_label)
+	_rally_label = rally_icon # el texto del punto de reunión va en su tooltip
 	_box.add_child(_rally_row)
-	_queue_box = VBoxContainer.new()
+	_queue_box = HBoxContainer.new()
+	_queue_box.add_theme_constant_override("separation", 4)
 	_box.add_child(_queue_box)
-	_site_box = VBoxContainer.new()
-	_site_label = Label.new()
-	_site_box.add_child(_site_label)
-	_cancel_site_button = Button.new()
-	_cancel_site_button.text = "Cancelar obra"
-	_cancel_site_button.icon = _icon("ui/cancel")
+	_site_box = HBoxContainer.new()
+	_cancel_site_button = _icon_button("ui/cancel", "Cancelar obra")
 	_cancel_site_button.pressed.connect(func() -> void: session.cancel_construction(building_id))
-	UiAnim.hook_press(_cancel_site_button)
 	_site_box.add_child(_cancel_site_button)
 	_box.add_child(_site_box)
 	visible = false
@@ -124,19 +113,15 @@ func refresh() -> void:
 		return
 	var b: Building = session.state.buildings[building_id]
 	var produces: bool = session.data.buildings[b.kind].has("produces")
-	_portrait.texture = _icon("ui/portrait_" + b.kind)
-	_name_label.text = BUILDING_NAMES.get(b.kind, b.kind)
-	_state_label.text = status_text(b, session.data.queue_capacity(b.kind) if produces else 0)
 	_rally_row.visible = b.complete and produces
-	_rally_label.text = rally_text(b)
+	_rally_label.tooltip_text = rally_text(b)
 	_site_box.visible = not b.complete
 	if not b.complete:
 		# Obra en construcción: progreso y cancelación (FR-010).
 		_show_animated()
 		_train_button.visible = false
 		_queue_box.visible = false
-		_site_label.text = "Obra: %d/%d" % [b.progress, b.effort]
-		_cancel_site_button.text = "Cancelar obra" if b.progress > 0 else "Cancelar obra (reembolso)"
+		_cancel_site_button.tooltip_text = "Cancelar obra" if b.progress > 0 else "Cancelar obra (reembolso)"
 		_cancel_site_button.disabled = session.is_resolving
 		return
 	_train_button.visible = true
@@ -153,28 +138,21 @@ func refresh() -> void:
 		text = REASONS["population_cap"]
 	elif not check["ok"]:
 		text += " (%s)" % REASONS.get(check["reason"], check["reason"])
-	_train_button.text = text
+	_train_button.tooltip_text = text
 	for c in _queue_box.get_children():
 		_queue_box.remove_child(c)
 		c.queue_free()
-	var title := Label.new()
-	title.text = "Cola (%d/%d)" % [b.queue.size(), session.data.queue_capacity(b.kind)]
-	_queue_box.add_child(title)
+	# Un icono por encargo en cola; pulsarlo lo cancela.
 	for i in b.queue.size():
-		var row := HBoxContainer.new()
-		var lbl := Label.new()
-		lbl.text = "%s — %d turnos" % [UNIT_NAME, b.queue[i]["remaining"]]
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(lbl)
-		var cancel := Button.new()
-		cancel.text = "Cancelar"
-		cancel.icon = _icon("ui/cancel")
+		var cancel := _icon_button(_unit_icon_key(), "%s — %d turnos (clic para cancelar)" % [UNIT_NAME, b.queue[i]["remaining"]])
 		cancel.disabled = session.is_resolving
-		UiAnim.hook_press(cancel)
 		var index: int = i
 		cancel.pressed.connect(func() -> void: session.cancel_queued(building_id, index))
-		row.add_child(cancel)
-		_queue_box.add_child(row)
+		_queue_box.add_child(cancel)
+
+
+func _unit_icon_key() -> String:
+	return "ui/villager"
 
 
 ## Muestra el panel con una aparición breve solo al pasar de oculto a visible (no en cada refresco).

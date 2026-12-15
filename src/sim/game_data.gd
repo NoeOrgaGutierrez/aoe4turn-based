@@ -52,6 +52,23 @@ func resource_radius() -> float:
 	return float(config.get("resource_radius", 0.3))
 
 
+## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo.
+func display_name(kind: String) -> String:
+	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
+	return String(d.get("name", kind))
+
+
+## Nombre en plural de una unidad (para "3 aldeanos").
+func plural_name(kind: String) -> String:
+	return String(units.get(kind, {}).get("plural", display_name(kind)))
+
+
+## Clave del catálogo de arte del retrato de una unidad o edificio ("" si no tiene).
+func portrait_key(kind: String) -> String:
+	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
+	return String(d.get("portrait", ""))
+
+
 func carry_capacity(kind: String) -> int:
 	return int(units[kind]["carry_capacity"])
 

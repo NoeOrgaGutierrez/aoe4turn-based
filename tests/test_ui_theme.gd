@@ -98,3 +98,62 @@ func test_top_bar_shows_only_numbers_and_end_turn_at_bottom() -> void:
 	assert_eq(btn.anchor_left, 1.0)
 	assert_true(not ("speed_buttons" in hud), "sin selector de velocidad")
 	hud.free()
+
+
+func test_gatherer_counts_per_resource() -> void:
+	var st := GameState.new()
+	var mk := func(id: int, type: String, res: String, status: String) -> void:
+		var u := Unit.new()
+		u.id = id
+		var o := Order.new()
+		o.type = type
+		o.resource_type = res
+		o.status = status
+		u.order = o
+		st.units[id] = u
+	mk.call(1, Order.TYPE_GATHER, "wood", Order.STATUS_IN_PROGRESS)
+	mk.call(2, Order.TYPE_GATHER, "wood", Order.STATUS_PENDING)
+	mk.call(3, Order.TYPE_FARM, "", Order.STATUS_IN_PROGRESS)
+	mk.call(4, Order.TYPE_GATHER, "gold", Order.STATUS_COMPLETED)
+	mk.call(5, Order.TYPE_MOVE, "", Order.STATUS_PENDING)
+	var idle := Unit.new()
+	idle.id = 6
+	st.units[6] = idle
+	var c: Dictionary = Hud.gatherer_counts(st)
+	assert_eq(c["wood"], 2)
+	assert_eq(c["food"], 1)
+	assert_eq(c["gold"], 0, "orden terminada no cuenta")
+	assert_eq(c["stone"], 0)
+
+
+func test_idle_villager_count() -> void:
+	var st := GameState.new()
+	for i in 4:
+		var u := Unit.new()
+		u.id = i
+		st.units[i] = u
+	var o := Order.new()
+	o.type = Order.TYPE_GATHER
+	o.status = Order.STATUS_IN_PROGRESS
+	st.units[0].order = o
+	var done := Order.new()
+	done.status = Order.STATUS_COMPLETED
+	st.units[1].order = done
+	assert_eq(Hud.idle_villager_count(st), 3, "sin orden o con orden terminada = inactivo")
+
+
+func test_no_top_bar_and_resources_at_bottom_left() -> void:
+	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
+	assert_true(hud.get_node_or_null("Panel") == null, "sin barra superior")
+	var box: VBoxContainer = hud.get_node("Resources")
+	assert_eq(box.anchor_top, 1.0)
+	assert_eq(box.anchor_left, 0.0)
+	hud.free()
+
+
+func test_bottom_bar_is_not_full_width() -> void:
+	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
+	var left: PanelContainer = hud.get_node("BottomBar")
+	assert_eq(left.anchor_right, 0.0, "la barra de recursos no ocupa todo el ancho")
+	assert_true(hud.get_node_or_null("RightBar") != null, "panel derecho con minimapa")
+	hud.free()

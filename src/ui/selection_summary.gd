@@ -1,0 +1,101 @@
+class_name SelectionSummary
+extends RefCounted
+## Resumen de la selección para el panel inferior (#182, parte 3). Sin nodos: lee el estado y los datos y
+## devuelve un diccionario que el panel solo pinta.
+##
+## {
+##   "mode": "empty" | "unit" | "units" | "building",
+##   "title": nombre ("Aldeano", "3 aldeanos", "5 unidades", "Casa"),
+##   "detail": una línea de estado ("" si no hay),
+##   "portrait": clave del catálogo de arte ("" si no hay),
+##   "count": cuántas unidades hay seleccionadas (0 con un edificio),
+##   "groups": [{"kind", "name", "portrait", "count"}] por tipo de unidad, en orden alfabético,
+##   "progress": {"current", "max"} de una obra, o {} si no hay avance que mostrar,
+## }
+## Un edificio seleccionado manda sobre las unidades (son excluyentes en el juego).
+
+const STATE_NAMES := {
+	Unit.State.IDLE: "inactivo",
+	Unit.State.MOVING_TO_TARGET: "en marcha",
+	Unit.State.GATHERING: "recolectando",
+	Unit.State.RETURNING: "volviendo",
+	Unit.State.DEPOSITING: "depositando",
+}
+const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
+
+
+static func empty() -> Dictionary:
+	return {"mode": "empty", "title": "", "detail": "", "portrait": "", "count": 0, "groups": [], "progress": {}}
+
+
+static func summarize(state: GameState, data: GameData, unit_ids: Array[int], building_id: int) -> Dictionary:
+	if state == null or data == null:
+		return empty()
+	if building_id >= 0 and state.buildings.has(building_id):
+		return _building(state.buildings[building_id], data)
+	var units: Array[Unit] = []
+	for id in unit_ids:
+		if state.units.has(id):
+			units.append(state.units[id])
+	if units.is_empty():
+		return empty()
+	if units.size() == 1:
+		return _single(units[0], data)
+	return _group(units, data)
+
+
+static func _building(b: Building, data: GameData) -> Dictionary:
+	var out: Dictionary = empty()
+	out["mode"] = "building"
+	out["title"] = data.display_name(b.kind)
+	out["portrait"] = data.portrait_key(b.kind)
+	var produces: bool = data.buildings[b.kind].has("produces")
+	out["detail"] = BuildingPanel.status_text(b, data.queue_capacity(b.kind) if produces else 0)
+	if not b.complete:
+		out["progress"] = {"current": b.progress, "max": b.effort}
+	elif not b.queue.is_empty():
+		var total: int = data.train_turns(String(b.queue[0]["unit_kind"]))
+		out["progress"] = {"current": total - int(b.queue[0]["remaining"]), "max": total}
+	return out
+
+
+static func _single(u: Unit, data: GameData) -> Dictionary:
+	var out: Dictionary = empty()
+	out["mode"] = "unit"
+	out["title"] = data.display_name(u.kind)
+	out["portrait"] = data.portrait_key(u.kind)
+	out["count"] = 1
+	out["groups"] = [_group_entry(u.kind, 1, data)]
+	var detail: String = String(STATE_NAMES.get(u.state, ""))
+	if not data.can_work(u.kind):
+		detail += " · solo se mueve"
+	elif u.carry_amount > 0:
+		detail += " · carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
+	else:
+		detail += " · sin carga"
+	out["detail"] = detail
+	return out
+
+
+static func _group(units: Array[Unit], data: GameData) -> Dictionary:
+	var counts: Dictionary = {}
+	for u in units:
+		counts[u.kind] = int(counts.get(u.kind, 0)) + 1
+	var kinds: Array = counts.keys()
+	kinds.sort()
+	var out: Dictionary = empty()
+	out["mode"] = "units"
+	out["count"] = units.size()
+	for k in kinds:
+		out["groups"].append(_group_entry(String(k), int(counts[k]), data))
+	if kinds.size() == 1:
+		out["title"] = "%d %s" % [units.size(), data.plural_name(String(kinds[0]))]
+		out["portrait"] = data.portrait_key(String(kinds[0]))
+	else:
+		out["title"] = "%d unidades" % units.size()
+		out["portrait"] = data.portrait_key(String(kinds[0]))
+	return out
+
+
+static func _group_entry(kind: String, count: int, data: GameData) -> Dictionary:
+	return {"kind": kind, "name": data.display_name(kind), "portrait": data.portrait_key(kind), "count": count}

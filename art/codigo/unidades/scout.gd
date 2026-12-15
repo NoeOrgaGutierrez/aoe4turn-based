@@ -8,11 +8,22 @@ const HOJAS := {
 }
 
 
+## Retrato de la interfaz (#182, parte 3): busto de frente con la capa azul fija (la interfaz no tiñe).
+const RETRATO := "ui/portrait_scout"
+const AZUL := [Color8(24, 52, 130), Color8(36, 92, 200), Color8(88, 150, 240)]
+var _retrato := false
+
+
 func hojas() -> Dictionary:
-	return HOJAS
+	var r: Dictionary = HOJAS.duplicate()
+	r[RETRATO] = {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": Vector2i(48, 48),
+		"ancla": Vector2i(24, 24)}
+	return r
 
 
 func fotograma(clave: String, d: int, i: int) -> Lienzo:
+	if clave == RETRATO:
+		return _vista()
 	orientar(d)
 	var l := Lienzo.new(TAMANO.x, TAMANO.y, ANCLA)
 	l.escala = 0.9
@@ -32,8 +43,18 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	return l
 
 
+func _vista() -> Lienzo:
+	orientar(7) # de frente a quien mira
+	var l := Lienzo.new(48, 48, Vector2(24, 72))
+	l.escala = 1.8
+	_retrato = true
+	_vestir(l, reposo(0.0), 0.0, 1)
+	_retrato = false
+	return l
+
+
 func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_palo: int) -> void:
-	var equipo: int = l.material_equipo()
+	var equipo: int = l.material(AZUL) if _retrato else l.material_equipo()
 	var cuero: int = l.material([Color8(58, 34, 22), Color8(96, 57, 33), Color8(134, 82, 46), Color8(170, 110, 64)])
 	var pantalon: int = l.material([Color8(40, 31, 29), Color8(62, 48, 42), Color8(86, 68, 56)])
 	var bota: int = l.material([Color8(46, 29, 21), Color8(78, 49, 31), Color8(112, 73, 45)])
@@ -65,11 +86,12 @@ func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_palo: int) -> void:
 	# Mochila a la espalda, con solapa, bolsillo y la manta enrollada encima.
 	var bote: float = absf(sin(TAU * fase)) * 0.5
 	var espalda: Vector3 = cuello - frente * 6.2 - arriba * (7.0 + bote)
-	l.caja(espalda, Basis(diestra * 4.1, frente * 2.3, arriba * 4.7), lona, "mochila")
-	l.caja(espalda + arriba * 3.4, Basis(diestra * 4.5, frente * 2.8, arriba * 1.5), cuero, "mochila")
-	l.caja(espalda - arriba * 1.9 - frente * 2.6, Basis(diestra * 2.1, frente * 0.6, arriba * 1.6), cuero, "mochila")
-	var rollo: Vector3 = espalda + arriba * 6.9
-	l.capsula(rollo - diestra * 4.6, rollo + diestra * 4.6, 2.2, 2.2, tela, "manta")
+	if not _retrato: # en el retrato la mochila asoma a los lados de la cabeza y parece orejas
+		l.caja(espalda, Basis(diestra * 4.1, frente * 2.3, arriba * 4.7), lona, "mochila")
+		l.caja(espalda + arriba * 3.4, Basis(diestra * 4.5, frente * 2.8, arriba * 1.5), cuero, "mochila")
+		l.caja(espalda - arriba * 1.9 - frente * 2.6, Basis(diestra * 2.1, frente * 0.6, arriba * 1.6), cuero, "mochila")
+		var rollo: Vector3 = espalda + arriba * 6.9
+		l.capsula(rollo - diestra * 4.6, rollo + diestra * 4.6, 2.2, 2.2, tela, "manta")
 
 	# Capa corta, que se abre un poco por detrás al andar.
 	var vuelo: float = 0.5 * sin(TAU * fase * 2.0)
@@ -85,6 +107,8 @@ func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_palo: int) -> void:
 		for lado: int in [1, -1]:
 			l.marca(c + frente * 4.2 + diestra * 1.7 * lado + ARRIBA * 0.2, Color8(40, 31, 29))
 
+	if _retrato:
+		return
 	# Un solo palo, recto y vertical: se mueve con la mano pero no gira con ella.
 	var mano: Vector3 = e["brazo"][lado_palo][2]
 	var pie := l.encajar(Vector3(mano.x, mano.y, 0.6))

@@ -555,6 +555,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/mining_camp.png"
   },
+  "ui/move": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/move.png"
+  },
   "ui/panel_stone": {
     "anchor": [
       24,
@@ -674,6 +689,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
+  },
+  "ui/portrait_scout": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_scout.png"
   },
   "ui/portrait_town_center": {
     "anchor": [

@@ -18,6 +18,7 @@ func _ready() -> void:
 	selection.bind(session, view)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
+	hud.adopt_building_panel(building_panel)
 	building_panel.bind(session)
 	hud.minimap.bind(session, view, camera)
 	hud.minimap.view_requested.connect(camera.center_on)
@@ -25,6 +26,7 @@ func _ready() -> void:
 	selection.building_selected.connect(_on_building_selected)
 	hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
+	hud.move_requested.connect(selection.start_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
@@ -38,6 +40,7 @@ func _on_selection_changed(ids: Array[int]) -> void:
 
 func _on_building_selected(id: int) -> void:
 	view.set_selected_building(id)
+	hud.set_building(id)
 	building_panel.set_building(id)
 
 
