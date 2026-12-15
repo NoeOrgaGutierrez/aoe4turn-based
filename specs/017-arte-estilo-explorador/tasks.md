@@ -116,11 +116,11 @@
 
 **Depende de**: US3.
 
-- [ ] T033 [US7] Anotar los elementos de detalle actuales de `building/town_center` en `.arte/revision.md`
-- [ ] T034 [US7] Crear `art/codigo/edificios/centro_urbano.gd`: `building/town_center` y `_anim` (192×192, ancla 96,144), `ui/town_center` y `ui/portrait_town_center`; destaca como edificio principal
-- [ ] T035 [US7] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
-- [ ] T036 [US7] Actualizar las sumas de `town_center` en `tests/data/building_checksums.json`
-- [ ] T037 [US7] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T033 [US7] Anotar los elementos de detalle actuales de `building/town_center` en `.arte/revision.md`
+- [x] T034 [US7] Crear `art/codigo/edificios/centro_urbano.gd`: `building/town_center` y `_anim` (192×192, ancla 96,144), `ui/town_center` y `ui/portrait_town_center`; destaca como edificio principal
+- [x] T035 [US7] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
+- [x] T036 [US7] Actualizar las sumas de `town_center` en `tests/data/building_checksums.json`
+- [x] T037 [US7] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
