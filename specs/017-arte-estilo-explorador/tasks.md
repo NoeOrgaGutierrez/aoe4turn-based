@@ -128,11 +128,11 @@
 
 **Depende de**: US3 (al menos un edificio redibujado).
 
-- [ ] T038 [US8] Anotar los elementos de detalle actuales de `building/farm*` en `.arte/revision.md`
-- [ ] T039 [US8] Crear `art/codigo/edificios/granja.gd`: `building/farm` (4 celdas de obra), `farm_planted`, `farm_growing`, `farm_ready`, `farm_depleted` (192×112, ancla 96,64), `ui/farm` y `ui/portrait_farm`
-- [ ] T040 [US8] Bucle de arte (≥ 2 rondas): estados seguidos que se entienden sin leer; fases de obra que anticipan la granja; junto a un edificio ya redibujado
-- [ ] T041 [US8] Actualizar las sumas de `farm` (si existen) en `tests/data/building_checksums.json`
-- [ ] T042 [US8] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T038 [US8] Anotar los elementos de detalle actuales de `building/farm*` en `.arte/revision.md`
+- [x] T039 [US8] Crear `art/codigo/edificios/granja.gd`: `building/farm` (4 celdas de obra), `farm_planted`, `farm_growing`, `farm_ready`, `farm_depleted` (192×112, ancla 96,64), `ui/farm` y `ui/portrait_farm`
+- [x] T040 [US8] Bucle de arte (≥ 2 rondas): estados seguidos que se entienden sin leer; fases de obra que anticipan la granja; junto a un edificio ya redibujado
+- [x] T041 [US8] Actualizar las sumas de `farm` (si existen) en `tests/data/building_checksums.json` (la granja no tiene `_anim`, así que no hay sumas que actualizar)
+- [x] T042 [US8] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
