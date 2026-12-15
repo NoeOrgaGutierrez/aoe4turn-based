@@ -10,6 +10,12 @@ extends RefCounted
 ## Mejora mínima (en casillas) para que un destino inalcanzable se sustituya por el punto
 ## alcanzable más cercano en vez de cancelar la orden.
 const REACHABLE_GAIN := 0.5
+## Holgura al parar en contacto con otra unidad (absorbe el redondeo de posiciones).
+const CONTACT_MARGIN := 0.002
+## Mejora mínima para cambiar el destino a un punto alcanzable cuando otras unidades lo tapan.
+const CROWD_GAIN := 0.05
+## Distancia al destino bajo la cual una unidad sin mejora posible se queda donde está.
+const SETTLE_DIST := 1.5
 
 
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
@@ -227,7 +233,26 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 				if u.path.is_empty():
 					_cancel(u)
 					return {}
-		_follow(state, u, occupied, u.move_per_turn, traveled)
+		var used: float = _follow(state, u, occupied, u.move_per_turn, traveled, true)
+		if not u.path.is_empty() and used < u.move_per_turn - 1e-9:
+			# Contacto con otra unidad: una replanificación con las demás como círculos;
+			# si no hay rodeo, espera sin perder la orden (se reintenta el turno siguiente).
+			var others: Array = _circles(state, u.id)
+			u.path = nav.find_path(u.pos, o.target_pos, others)
+			if u.path.is_empty():
+				# Destino tapado por otras unidades: al punto alcanzable más cercano, si mejora.
+				var near: Vector2 = nav.nearest_reachable(u.pos, o.target_pos, others)
+				if near != NavGrid.NO_POINT and u.pos.distance_to(o.target_pos) \
+						- near.distance_to(o.target_pos) >= CROWD_GAIN:
+					o.target_pos = near
+					u.path = nav.find_path(u.pos, near, others)
+				elif u.pos.distance_to(o.target_pos) <= SETTLE_DIST:
+					# Ya está lo más cerca posible y el hueco está ocupado: se da por llegada.
+					o.target_pos = u.pos
+			_follow(state, u, occupied, u.move_per_turn - used, traveled, true)
+			if traveled.is_empty() and u.pos.distance_to(o.target_pos) <= SETTLE_DIST:
+				o.target_pos = u.pos # encajonada junto a su destino: se da por llegada
+				u.path.clear()
 	if u.order != null and o.is_active() and u.pos.distance_to(o.target_pos) <= NavGrid.ARRIVE_EPS:
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
@@ -261,13 +286,28 @@ static func _path_clear(nav: NavGrid, u: Unit) -> bool:
 
 ## Recorre `u.path` hasta `budget` de longitud. Añade a `traveled` cada punto alcanzado (el último
 ## puede estar a mitad de tramo). Devuelve la longitud gastada.
+## Con `collide` se detiene en contacto con otra unidad (distancia < suma de radios) y deja el
+## resto de la ruta en `u.path`.
 static func _follow(state: GameState, u: Unit, occupied: Dictionary, budget: float,
-		traveled: Array[Vector2]) -> float:
+		traveled: Array[Vector2], collide: bool = false) -> float:
 	var left: float = budget
 	var old_cell: Vector2i = u.cell()
+	var others: Array = _circles(state, u.id) if collide else []
 	while left > 0.0 and not u.path.is_empty():
 		var wp: Vector2 = u.path[0]
 		var d: float = u.pos.distance_to(wp)
+		if collide:
+			var t: float = _contact_fraction(u, wp, others)
+			if t < 1.0:
+				var run: float = minf(t * d, left)
+				var hit: bool = t * d <= left + 1e-9
+				if run > 0.0:
+					u.pos = Unit.round_pos(u.pos + (wp - u.pos) / d * run)
+					left -= run
+					traveled.append(u.pos)
+				if hit:
+					break # contacto: el llamador replanifica o espera
+				continue
 		if d <= left + 1e-9:
 			u.pos = Unit.round_pos(wp)
 			left -= d
@@ -280,6 +320,32 @@ static func _follow(state: GameState, u: Unit, occupied: Dictionary, budget: flo
 		occupied.erase(old_cell)
 	occupied[u.cell()] = u.id
 	return budget - left
+
+
+## Fracción (0..1) del tramo `u.pos`→`to` que se puede recorrer antes de tocar a otra unidad
+## (1 si ninguna estorba). Si ya solapa con una, solo se permite alejarse de ella.
+static func _contact_fraction(u: Unit, to: Vector2, others: Array) -> float:
+	var d: Vector2 = to - u.pos
+	var a: float = d.dot(d)
+	if a <= 0.0:
+		return 1.0
+	var best: float = 1.0
+	for e: Vector3 in others:
+		var f: Vector2 = u.pos - Vector2(e.x, e.y)
+		var r: float = e.z + u.radius + CONTACT_MARGIN
+		var b: float = 2.0 * f.dot(d)
+		var c: float = f.dot(f) - r * r
+		if c < 0.0:
+			if b < 0.0:
+				return 0.0
+			continue
+		var disc: float = b * b - 4.0 * a * c
+		if disc < 0.0:
+			continue
+		var t: float = (-b - sqrt(disc)) / (2.0 * a)
+		if t >= 0.0 and t < best:
+			best = t
+	return best
 
 
 ## Centro de la casilla `c` en coordenadas continuas.
