@@ -35,9 +35,10 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 
 **Estado de la implementación** (#190, por partes): la parte 1 (casillas enteras, 8 direcciones, A* sin esquinas
 cortadas, pasos por turno, sprite suave, guardado versión 3) y la parte 2 (capacidad de 4 por casilla, sin
-colisión, reparto del destino lleno y dibujo de hasta 4 unidades) están hechas. Las acciones (recolectar,
-depositar, construir, cultivar) y el nacimiento ya respetan el límite de 4 al terminar el turno, pero su
-alcance y sus rechazos por unidades en medio se revisan en la parte 3.
+colisión, reparto del destino lleno y dibujo de hasta 4 unidades) están hechas. La parte 3 deja cerradas las
+acciones (recolectar, depositar, construir, cultivar) con alcance por casilla adyacente y el nacimiento en la
+casilla con hueco más próxima (con tests en `tests/test_action_tiles.gd`). Quedan para la parte 4 la exploración
+automática, la niebla y la limpieza de datos.
 
 - Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
   Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
@@ -65,7 +66,9 @@ alcance y sus rechazos por unidades en medio se revisan en la parte 3.
   objetivo (granja) o en una **adyacente (8 vecinas)** a la huella del objetivo. Recursos y edificios bloquean su
   casilla, así que es siempre una adyacente. `reach` y `radius` desaparecen de `data/units.json`. Si la casilla
   de trabajo está llena (4), busca otra adyacente con hueco; si no hay, espera.
-- **Nacer**: una unidad producida aparece en la casilla con hueco más próxima al edificio.
+- **Nacer**: una unidad producida aparece en una casilla adyacente al edificio con hueco (la más cercana al punto
+  de reunión; sin él, menor y, menor x). Si todas las adyacentes están llenas, en la casilla con hueco más cercana
+  por ruta a ellas; si no hay ninguna, el encargo espera conservando su progreso.
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
   se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
