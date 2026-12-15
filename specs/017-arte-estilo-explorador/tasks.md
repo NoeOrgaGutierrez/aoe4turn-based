@@ -80,11 +80,11 @@
 
 **Depende de**: US3 (helpers y nivel de detalle).
 
-- [ ] T018 [US4] Anotar los elementos de detalle actuales de `building/lumber_camp` en `.arte/revision.md`
-- [ ] T019 [US4] Crear `art/codigo/edificios/aserradero.gd`: `building/lumber_camp` y `_anim` (128×160, ancla 64,128, 4 y 3 celdas), `ui/lumber_camp` y `ui/portrait_lumber_camp`, reutilizando los helpers de T013
-- [ ] T020 [US4] Bucle de arte (≥ 2 rondas) comparando con la casa (no menos detalle, se reconoce como aserradero); fases que anticipan el edificio
-- [ ] T021 [US4] Actualizar las sumas de `lumber_camp` en `tests/data/building_checksums.json`
-- [ ] T022 [US4] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T018 [US4] Anotar los elementos de detalle actuales de `building/lumber_camp` en `.arte/revision.md`
+- [x] T019 [US4] Crear `art/codigo/edificios/aserradero.gd`: `building/lumber_camp` y `_anim` (128×160, ancla 64,128, 4 y 3 celdas), `ui/lumber_camp` y `ui/portrait_lumber_camp`, reutilizando los helpers de T013
+- [x] T020 [US4] Bucle de arte (≥ 2 rondas) comparando con la casa (no menos detalle, se reconoce como aserradero); fases que anticipan el edificio
+- [x] T021 [US4] Actualizar las sumas de `lumber_camp` en `tests/data/building_checksums.json`
+- [x] T022 [US4] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
