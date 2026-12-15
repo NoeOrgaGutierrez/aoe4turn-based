@@ -83,7 +83,7 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 
 ## Reglas fijas
 
-- Solo los comentarios de Noe con `@claude` activan a Claude. **Claude nunca fusiona.**
+- Solo los comentarios con `@claude` de Noe o de un colaborador del repo activan a Claude (lo mismo con `/aprobar`, `/estado` y "Nueva issue con IA"). **Claude nunca fusiona.**
 - Todo PR usa la plantilla, enlaza su issue con `Closes #N` y pasa el CI.
 - Nada de nombres, arte ni audio de otros juegos (principio I de la constitución).
 
