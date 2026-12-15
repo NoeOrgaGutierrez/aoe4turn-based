@@ -7,9 +7,6 @@ El arte nuevo lo **dibuja Claude con código Godot**, en pixel art isométrico. 
 piezas sencillas; al ejecutarlo salen la hoja, la máscara de color de equipo y su entrada del catálogo en un par de
 segundos. Como todos los fotogramas salen de la misma descripción, el personaje es idéntico en todos.
 
-El arte anterior (edificios, aldeano, terreno, recursos e iconos) se hizo de otra forma y no tiene script. Sigue valiendo
-hasta que Noe pida redibujarlo.
-
 ## Desde un issue
 
 1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...` en el

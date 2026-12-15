@@ -183,11 +183,11 @@
 
 ## Phase 15: Polish (último PR)
 
-- [ ] T062 Comprobar que no queda código ni referencias a `art/ia/` (`grep -r "art/ia" .`) y que todas las claves del catálogo salen de un script (SC-001)
-- [ ] T063 [P] Quitar de `CREDITS.md` las herramientas del arte anterior (FLUX, ComfyUI, Quaternius) (FR-014)
-- [ ] T064 [P] Quitar de `docs/ART.md` el párrafo del arte anterior sin script
-- [ ] T065 Captura final del mapa con explorador, aldeanos, edificios, recursos y terreno para que Noe valide SC-002 y SC-003
-- [ ] T066 Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T062 Comprobar que no queda código ni referencias a `art/ia/` (`grep -r "art/ia" .`) y que todas las claves del catálogo salen de un script (SC-001)
+- [x] T063 [P] Quitar de `CREDITS.md` las herramientas del arte anterior (FLUX, ComfyUI, Quaternius) (FR-014)
+- [x] T064 [P] Quitar de `docs/ART.md` el párrafo del arte anterior sin script
+- [x] T065 Captura final del mapa con explorador, aldeanos, edificios, recursos y terreno para que Noe valide SC-002 y SC-003
+- [x] T066 Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
