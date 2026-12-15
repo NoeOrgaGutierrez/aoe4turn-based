@@ -220,8 +220,10 @@ jobs:
           N=${URL##*/}
 
           RESUMEN=$(jq -r '.resumen // ""' "$OUT")
+          # Nada de comentarios sueltos: el issue nace con su panel (scripts/panel_issue.py), que avisa porque
+          # Noe tiene que revisarlo y dar la orden de empezar.
           {
-            echo "### 🤖 Issue redactado por Claude"
+            echo "🤖 **Issue redactado por Claude.**"
             echo
             if [ -n "$RESUMEN" ]; then echo "$RESUMEN"; echo; fi
             echo "<details><summary>Lo que escribiste</summary>"
@@ -229,14 +231,12 @@ jobs:
             printf '%s\n' "$DESC" | sed 's/^/> /'
             echo
             echo "</details>"
-            echo
-            echo "Si quieres cambiar algo, edita el issue. Cuando te convenza, comenta:"
-            echo
-            echo '```'
-            echo "$NEXT"
-            echo '```'
           } > "$DIR/comentario.md"
-          gh issue comment "$N" --repo "$REPO" --body-file "$DIR/comentario.md"
+          python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" --avisar \
+            --estado "🔔 **Te toca:** revisa el issue (si quieres cambiar algo, edítalo) y, cuando te convenza, comenta:
+          \`\`\`
+          $NEXT
+          \`\`\`"
           {
             echo "### Issue creado: [#$N $TITLE]($URL)"
             echo

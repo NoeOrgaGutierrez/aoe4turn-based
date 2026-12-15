@@ -20,8 +20,9 @@
 - Al terminar, si no existe ya un PR para tu rama, ábrelo tú con
   `gh pr create --base develop --title "<fase>: <NNN nombre>" --body "..."` usando la estructura de
   `.github/pull_request_template.md` (incluye `Closes #N`). No dejes solo el enlace para crearlo.
-- Después, enlaza el issue y resume en un comentario qué hiciste y qué
-  falta. Si algo no está claro, pregunta en el issue en vez de suponer.
+- En los issues **no comentes** (`gh issue comment`): tu último mensaje se publica solo en el panel del issue
+  (un único comentario que mantienen los workflows). Que sea un resumen breve de qué hiciste, el enlace al PR
+  y qué falta. Si algo no está claro, pregunta ahí en vez de suponer.
 - Nunca fusiones PRs: los fusiona Noe.
 
 ## Barreras del flujo (las comprueba el check `sdd-guard`)
@@ -67,8 +68,8 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
      y qué vas a cambiar.
   5. Corrige el script y vuelve al 1. Acabas cuando la validación pasa y en la última ronda no encuentras nada que mejorar:
      **mínimo 2 rondas**. No preguntes a Noe si le vale un defecto: arréglalo.
-- Resume las rondas en la descripción del PR: qué viste y qué cambiaste. Comenta en el issue solo cuando el arte esté
-  terminado, describiendo lo que se ve.
+- Resume las rondas en la descripción del PR: qué viste y qué cambiaste. Tu mensaje final (va al panel del issue)
+  describe lo que se ve, cuando el arte esté terminado.
 - No edites los PNG a mano ni cambies `assets/art/` sin su script. El arte anterior a este sistema no tiene script y sigue
   valiendo: no lo toques si no te lo piden.
 - Si una tarea antigua habla de `art/ia/`, `pedido.txt`, Blender o una IA que dibuja, ese sistema ya no existe: haz el
