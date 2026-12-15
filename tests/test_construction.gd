@@ -332,8 +332,11 @@ func test_help_build_solo_aportan_max_builders() -> void:
 	var s := _session(100)
 	var site := _site(s)
 	var ids: Array[int] = []
-	for i in 7:
-		ids.append(_villager(s, Vector2i(9, 11 + i)).id)
+	# Con movimiento libre (spec 165) los ayudantes parten repartidos por los lados de la obra:
+	# en columna, los últimos no llegan en un turno (4 de movimiento) y el escenario no medía eso.
+	for p: Vector2i in [Vector2i(9, 11), Vector2i(9, 12), Vector2i(10, 9), Vector2i(11, 9),
+			Vector2i(12, 10), Vector2i(12, 11), Vector2i(10, 12)]:
+		ids.append(_villager(s, p).id)
 	assert_true(s.order_help_build(ids, site.id)["ok"])
 	_turns(s, 1)
 	assert_eq(site.progress, 6, "máximo 6 constructores por turno (= effort)")

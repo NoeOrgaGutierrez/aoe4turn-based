@@ -16,6 +16,9 @@ const CONTACT_MARGIN := 0.002
 const CROWD_GAIN := 0.05
 ## Distancia al destino bajo la cual una unidad sin mejora posible se queda donde está.
 const SETTLE_DIST := 1.5
+## Muestreo (en casillas) al buscar dónde queda a alcance, y margen para no parar justo en el límite.
+const REACH_STEP := 0.02
+const REACH_MARGIN := 0.005
 
 
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
@@ -53,12 +56,12 @@ static func _build_walk(state: GameState, u: Unit, occupied: Dictionary) -> Arra
 		return out
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
-	if site.is_adjacent(u.cell()):
+	if _in_reach_rect(u, _rect(site)):
 		return out
 	u.state = Unit.State.MOVING_TO_TARGET
 	var start: Vector2 = u.pos
 	var traveled: Array[Vector2] = []
-	_walk(state, u, site.adjacent_cells(), occupied, u.move_per_turn, traveled)
+	_approach(state, u, {"rect": _rect(site)}, occupied, u.move_per_turn, traveled)
 	if not traveled.is_empty():
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	return out
@@ -81,7 +84,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		var limit: int = data.max_builders(b.kind)
 		for uid in unit_ids:
 			var u: Unit = state.units[uid]
-			if _builds(u, b) and contributors < limit and b.is_adjacent(u.cell()):
+			if _builds(u, b) and contributors < limit and _in_reach_rect(u, _rect(b)):
 				contributors += 1
 		b.progress = mini(b.progress + contributors, b.effort)
 		if b.progress < b.effort:
@@ -393,9 +396,10 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not _touching(u.cell(), res.pos):
-			steps -= _walk(state, u, _free_neighbors(state.map, res.pos), occupied, steps, traveled)
-			if not _touching(u.cell(), res.pos):
+		var shape: Dictionary = _res_shape(state, res)
+		if not _in_reach_shape(u, shape):
+			steps -= _approach(state, u, shape, occupied, steps, traveled)
+			if not _in_reach_shape(u, shape):
 				break
 		if gathered:
 			break
@@ -429,9 +433,9 @@ static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: D
 	if depot == null:
 		return -1.0
 	var used: float = 0.0
-	if not depot.is_adjacent(u.cell()):
-		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
-		if not depot.is_adjacent(u.cell()):
+	if not _in_reach_rect(u, _rect(depot)):
+		used = _approach(state, u, {"rect": _rect(depot)}, occupied, steps, traveled)
+		if not _in_reach_rect(u, _rect(depot)):
 			return -1.0
 	u.state = Unit.State.DEPOSITING
 	state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
@@ -471,9 +475,9 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not farm.occupies(u.cell()):
-			steps -= _walk(state, u, farm.cells(), occupied, steps, traveled)
-			if not farm.occupies(u.cell()):
+		if not _in_reach_rect(u, _rect(farm)):
+			steps -= _approach(state, u, {"rect": _rect(farm)}, occupied, steps, traveled)
+			if not _in_reach_rect(u, _rect(farm)):
 				break
 		if produced:
 			break
@@ -535,49 +539,130 @@ static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String
 	return best
 
 
-static func _touching(a: Vector2i, b: Vector2i) -> bool:
-	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
+## Huella completa del edificio como rectángulo continuo.
+static func _rect(b: Building) -> Rect2:
+	return Rect2(Vector2(b.origin), Vector2(b.size))
 
 
-static func _free_neighbors(map: GameMap, p: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for d in Pathfinder.NEIGHBORS:
-		if map.is_walkable(p + d):
-			out.append(p + d)
+## Forma de un recurso: círculo centrado en su casilla (FR-014).
+static func _res_shape(state: GameState, r: ResourceNode) -> Dictionary:
+	return {"circle": Vector2(r.pos) + Vector2(0.5, 0.5), "r": state.map.resource_radius}
+
+
+## Distancia de `p` al borde de un rectángulo (0 si está dentro).
+static func edge_dist_rect(p: Vector2, rc: Rect2) -> float:
+	var dx: float = maxf(maxf(rc.position.x - p.x, 0.0), p.x - rc.end.x)
+	var dy: float = maxf(maxf(rc.position.y - p.y, 0.0), p.y - rc.end.y)
+	return Vector2(dx, dy).length()
+
+
+## Para tests y UI: ¿está `u` al alcance del recurso `r` (círculo de radio `radius`)?
+static func in_reach_of_resource(u: Unit, r: ResourceNode, radius: float) -> bool:
+	return maxf(u.pos.distance_to(Vector2(r.pos) + Vector2(0.5, 0.5)) - radius, 0.0) <= u.reach + 1e-9
+
+
+static func _in_reach_rect(u: Unit, rc: Rect2) -> bool:
+	return edge_dist_rect(u.pos, rc) <= u.reach + 1e-9
+
+
+## ¿Está `u` a distancia ≤ `reach` del borde de la forma (rect o círculo)?
+static func _in_reach_shape(u: Unit, shape: Dictionary) -> bool:
+	if shape.has("rect"):
+		return _in_reach_rect(u, shape["rect"])
+	return maxf(u.pos.distance_to(shape["circle"]) - float(shape["r"]), 0.0) <= u.reach + 1e-9
+
+
+## Puntos de espera alrededor de la forma, libres para la unidad (borde + holgura).
+static func _stand_points(shape: Dictionary, u: Unit, nav: NavGrid, extras: Array) -> Array:
+	var pts: Array[Vector2] = []
+	# Dos anillos de espera (cerca y algo más lejos) por si el cercano cae dentro de un obstáculo.
+	for extra in [0.0, 0.2]:
+		if shape.has("rect"):
+			var rc: Rect2 = (shape["rect"] as Rect2).grow(0.1 + extra)
+			var nx: int = maxi(ceili(rc.size.x / 0.5), 1)
+			var ny: int = maxi(ceili(rc.size.y / 0.5), 1)
+			for i in nx + 1:
+				var x: float = rc.position.x + rc.size.x * float(i) / float(nx)
+				pts.append(Vector2(x, rc.position.y))
+				pts.append(Vector2(x, rc.end.y))
+			for j in range(1, ny):
+				var y: float = rc.position.y + rc.size.y * float(j) / float(ny)
+				pts.append(Vector2(rc.position.x, y))
+				pts.append(Vector2(rc.end.x, y))
+		else:
+			var rr: float = float(shape["r"]) + u.radius + 0.05 + extra
+			for k in 16:
+				var a: float = TAU * float(k) / 16.0
+				pts.append((shape["circle"] as Vector2) + Vector2(cos(a), sin(a)) * rr)
+	var out: Array = []
+	for p in pts:
+		var q: Vector2 = Unit.round_pos(p)
+		if nav.point_clear(q, extras):
+			out.append([u.pos.distance_to(q), q.y, q.x])
+	out.sort()
 	return out
 
 
-## Avanza hacia la más cercana (por ruta) de las casillas `goals`, sin entrar en casillas
-## ocupadas. Devuelve la longitud gastada; si no hay ruta, el aldeano espera en su sitio.
-static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: Dictionary,
-		budget: float, traveled: Array[Vector2]) -> float:
-	if budget <= 0.0:
-		return 0.0
+## Camina hacia el punto libre más cercano (por ruta) al borde de `shape`; gasta como mucho
+## `budget` y devuelve la longitud gastada. Sin ruta, el aldeano espera en su sitio.
+static func _approach(state: GameState, u: Unit, shape: Dictionary, occupied: Dictionary, budget: float,
+		traveled: Array[Vector2]) -> float:
 	var nav: NavGrid = state.map.nav(u.radius)
-	var extras: Array = _circles(state, u.id)
-	var blocked: Dictionary = occupied.duplicate()
-	blocked.erase(u.cell())
-	# Metas por distancia en línea recta (empate: menor y, luego x): la ruta nunca es más corta
-	# que la recta, así que se deja de buscar al llegar a una meta más lejos que la mejor ruta.
-	var cands: Array = []
-	for g in goals:
-		if not blocked.has(g):
-			cands.append([u.pos.distance_to(_center(g)), g.y, g.x])
-	cands.sort()
+	var total: float = 0.0
+	# Hasta 3 intentos: si otra unidad corta el paso se replanifica el resto del turno.
+	for _try in 3:
+		var left: float = budget - total
+		if left <= 1e-9 or _in_reach_shape(u, shape):
+			break
+		var extras: Array = _circles(state, u.id)
+		var best: Array[Vector2] = _best_path(u, nav, _stand_points(shape, u, nav, extras), extras)
+		if best.is_empty():
+			break
+		u.path = best
+		# Se detiene en cuanto queda a distancia de acción del borde (no hace falta llegar al punto).
+		var limit: float = minf(left, _reach_length(u, shape, best))
+		var used: float = _follow(state, u, occupied, limit, traveled, true)
+		u.path.clear()
+		total += used
+		if used >= limit - 1e-9:
+			break
+	return total
+
+
+## La ruta más corta a alguno de los puntos candidatos `[distancia, y, x]` (ordenados); vacía si ninguno.
+static func _best_path(u: Unit, nav: NavGrid, cands: Array, extras: Array) -> Array[Vector2]:
 	var best: Array[Vector2] = []
 	var best_len: float = 0.0
 	for cand in cands:
 		if not best.is_empty() and float(cand[0]) >= best_len:
 			break
-		var goal := Vector2i(cand[2], cand[1])
-		var p: Array[Vector2] = nav.find_path(u.pos, _center(goal), extras)
+		var p: Array[Vector2] = nav.find_path(u.pos, Vector2(cand[2], cand[1]), extras)
 		if p.is_empty():
 			continue
 		var l: float = NavGrid.path_length(u.pos, p)
 		if best.is_empty() or l < best_len:
 			best = p
 			best_len = l
-	u.path = best
-	var used: float = _follow(state, u, occupied, budget, traveled)
-	u.path.clear()
-	return used
+	return best
+
+
+## Longitud de `path` (desde `u.pos`) tras la cual `u` queda a alcance de `shape`; la total si nunca.
+static func _reach_length(u: Unit, shape: Dictionary, path: Array[Vector2]) -> float:
+	var cur: Vector2 = u.pos
+	var acc: float = 0.0
+	for wp in path:
+		var d: float = cur.distance_to(wp)
+		var n: int = maxi(ceili(d / REACH_STEP), 1)
+		for i in range(1, n + 1):
+			var q: Vector2 = cur.lerp(wp, float(i) / float(n))
+			if _reach_at(q, u.reach, shape):
+				return acc + d * float(i) / float(n)
+		acc += d
+		cur = wp
+	return acc
+
+
+static func _reach_at(p: Vector2, reach: float, shape: Dictionary) -> bool:
+	if shape.has("rect"):
+		return edge_dist_rect(p, shape["rect"]) <= reach - REACH_MARGIN
+	return maxf(p.distance_to(shape["circle"]) - float(shape["r"]), 0.0) <= reach - REACH_MARGIN
