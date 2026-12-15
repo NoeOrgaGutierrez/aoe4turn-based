@@ -7,8 +7,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
-- Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
-  al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
+- Sin barra superior ni indicador de turno (cambio pedido en #182): los recursos viven en una columna abajo a la
+  izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
@@ -27,11 +27,15 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   filete dorado arriba) que reúne todo lo de abajo: órdenes y panel de edificio a la izquierda, panel de selección
   en el centro, "Terminar turno" y minimapa a la derecha. Nada flota suelto sobre el mapa; los clics en la barra no
   llegan al mapa.
+- Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
+  reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
+  como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
+  máximo). El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Siguen en partes posteriores: órdenes en cuadrícula, cursor.
 
 ## Hoy
 
-- HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.
+- HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
   (`turn_animation` en `data/visual_states.json`).

@@ -1,15 +1,10 @@
 class_name Hud
 extends CanvasLayer
-## HUD: turno actual y reservas (FR-015). Solo lee el estado.
+## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
 
-@onready var turn_label: Label = $Panel/Row/TurnLabel
-@onready var food_label: Label = $Panel/Row/FoodLabel
-@onready var wood_label: Label = $Panel/Row/WoodLabel
-@onready var gold_label: Label = $Panel/Row/GoldLabel
-@onready var stone_label: Label = $Panel/Row/StoneLabel
-@onready var population_label: Label = $Panel/Row/PopulationLabel
+@onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var minimap: Minimap = $Minimap
 @onready var selection_panel: SelectionPanel = $SelectionPanel
@@ -42,6 +37,12 @@ const NORMAL_COLOR := Color(0.9, 0.87, 0.78)
 const BAR_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población"}
 const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
 
+var food_label: Label
+var wood_label: Label
+var gold_label: Label
+var stone_label: Label
+var population_label: Label
+var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
 var _population_full: bool = false
@@ -68,26 +69,61 @@ static func population_text(current: int, maximum: int) -> String:
 	return "%d/%d" % [current, maximum]
 
 
-## Pone un icono delante de cada etiqueta de la barra superior (FR-030).
-func _add_bar_icons() -> void:
-	var row: HBoxContainer = $Panel/Row
-	for pair: Array in [[food_label, "food"], [wood_label, "wood"], [gold_label, "gold"],
-			[stone_label, "stone"], [population_label, "population"]]:
-		var label: Label = pair[0]
+## Trabajadores que recogen cada recurso (aldeanos con orden de recolectar, o de granja = comida).
+static func gatherer_counts(state: GameState) -> Dictionary:
+	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if o == null or not o.is_active():
+			continue
+		if o.type == Order.TYPE_FARM:
+			out["food"] += 1
+		elif o.type == Order.TYPE_GATHER and out.has(o.resource_type):
+			out[o.resource_type] += 1
+	return out
+
+
+## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
+func _build_resource_column() -> void:
+	for key: String in ["food", "wood", "gold", "stone", "population"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.tooltip_text = String(BAR_NAMES.get(key, ""))
 		var icon := TextureRect.new()
-		icon.texture = art.get_texture("ui/" + String(pair[1]))
+		icon.texture = art.get_texture("ui/" + key)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)
-		icon.tooltip_text = String(BAR_NAMES.get(pair[1], ""))
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(icon)
-		row.move_child(icon, label.get_index())
+		var value := Label.new()
+		value.custom_minimum_size = Vector2(52, 0)
+		row.add_child(value)
+		if key != "population":
+			var worker_icon := TextureRect.new()
+			worker_icon.texture = art.get_texture("ui/villager")
+			worker_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			worker_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			worker_icon.custom_minimum_size = Vector2(18, 18)
+			worker_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+			worker_icon.tooltip_text = "Aldeanos recogiendo"
+			row.add_child(worker_icon)
+			var workers := Label.new()
+			workers.text = "0"
+			row.add_child(workers)
+			_worker_labels[key] = workers
+		resources_box.add_child(row)
+		match key:
+			"food": food_label = value
+			"wood": wood_label = value
+			"gold": gold_label = value
+			"stone": stone_label = value
+			"population": population_label = value
 
 
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
-	_add_bar_icons()
+	_build_resource_column()
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	# Caja de altura fija anclada abajo; los botones se apilan desde el borde
@@ -101,7 +137,7 @@ func _ready() -> void:
 	build_box.theme = UI_THEME
 	add_child(build_box)
 	message_label = Label.new()
-	message_label.position = Vector2(16, 52)
+	message_label.position = Vector2(16, 16)
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	message_label.theme = UI_THEME
 	add_child(message_label)
@@ -182,11 +218,13 @@ func refresh() -> void:
 		return
 	var s: GameState = session.state
 	var was_visible: bool = build_box.visible
-	turn_label.text = "Turno %d" % s.turn
 	food_label.text = str(s.stocks["food"])
 	wood_label.text = str(s.stocks["wood"])
 	gold_label.text = str(s.stocks["gold"])
 	stone_label.text = str(s.stocks["stone"])
+	var counts: Dictionary = gatherer_counts(s)
+	for k: String in _worker_labels:
+		(_worker_labels[k] as Label).text = str(counts[k])
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
