@@ -54,6 +54,11 @@ var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
+## Segundos entre recálculos de la niebla en tiempo real (la capa visual no necesita más).
+const LIVE_FOG_INTERVAL := 0.05
+## Visión (solo casillas) al empezar el turno animado, y reloj del recálculo en vivo.
+var _fog_prev: Vision = null
+var _fog_clock: float = 0.0
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
@@ -280,7 +285,25 @@ func _process(delta: float) -> void:
 	if animator.is_finished():
 		_finish_animation()
 		return
+	_update_live_fog(delta)
 	drawer.queue_redraw()
+
+
+## Niebla en tiempo real (spec 165, FR-015): solo capa visual. Parte de lo visto antes del turno y
+## evalúa la visión con la posición interpolada de cada unidad; no toca `state.vision`.
+func _update_live_fog(delta: float) -> void:
+	_fog_clock += delta
+	if _fog_prev == null or _fog_clock < LIVE_FOG_INTERVAL:
+		return
+	_fog_clock = 0.0
+	var live: Vision = _fog_prev.duplicate_visual()
+	var pos: Dictionary = {}
+	for u: Unit in session.state.units.values():
+		var w: Vector2 = animator.position_of(u.id)
+		if w != Vector2.INF:
+			pos[u.id] = world_to_point(w)
+	live.live_update(session.state, session.data, pos)
+	fog.update_from(live)
 
 
 func refresh() -> void:
@@ -347,8 +370,9 @@ func _sync_shown_resources() -> void:
 	_shown_resources.clear()
 	if session == null or session.state == null:
 		return
-	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
+	# La niebla del estado se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision)
+	_fog_prev = session.state.vision.duplicate_visual() if session.state.vision != null else null
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():

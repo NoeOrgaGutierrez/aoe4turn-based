@@ -18,6 +18,7 @@ urbano ya creado y unos pocos aldeanos, para poder empezar a coger recursos."
 
 - Movimiento en 8 direcciones sobre casillas cuadradas lógicas (constitución); sin costes de terreno distintos en esta feature.
 - El centro urbano ocupa 3×3 casillas. Un aldeano deposita desde cualquier casilla adyacente (8 vecinas del borde) del edificio.
+  *(Spec 165: se deposita a distancia ≤ `reach` del borde real de la huella; igual con recursos y obras.)*
 - "Distancia" a recursos (FR-003) = distancia en casillas desde el borde del centro urbano hasta la casilla más cercana del recurso.
 - Un "bosque" son al menos 8 árboles contiguos; un "grupo de bayas" son al menos 5 arbustos; cada árbol tiene 100 de madera, cada arbusto 100 de comida, cada mina 800 de oro o piedra.
 - Orden de resolución: los aldeanos se procesan en orden ascendente de id; el estado del turno se calcula de forma determinista a partir de ese orden y la semilla.
@@ -31,10 +32,14 @@ urbano ya creado y unos pocos aldeanos, para poder empezar a coger recursos."
 **Resueltas por Noe (todas con la opción A):**
 
 1. Conflicto por una casilla → gana el aldeano de id menor; el otro se redirige a la casilla libre más cercana a su destino.
+   > **Nota (spec 165)**: ya no hay «id menor por casilla»: las posiciones son continuas y las unidades chocan por
+   > radio (círculos). Una unidad se detiene al tocar a otra y rodea o espera (FR-010 y FR-011 de la spec 165).
 2. Movimiento sobrante al llegar → si llega al recurso o al centro urbano con movimiento sobrante, actúa (recolecta/deposita) en ese mismo turno.
 3. Destino no transitable → la orden se redirige a la casilla libre más cercana (empate: menor y, luego menor x); no se rechaza.
 4. Recolectar otro tipo con carga parcial → deposita primero en el centro urbano y luego va al nuevo recurso.
 5. Coste del movimiento diagonal → cuesta 1 casilla, igual que el ortogonal (distancia de Chebyshev).
+   > **Nota (spec 165)**: sustituido. El movimiento es libre en cualquier dirección y gasta longitud real
+   > (euclídea) de recorrido: `move_per_turn` es una distancia en casillas (FR-001 y FR-002 de la spec 165).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -134,8 +139,10 @@ reservas de madera suben y que el árbol pierde cantidad.
 
 - Dos aldeanos quieren entrar en la misma casilla en el mismo turno: entra el de id menor y el otro se
   redirige a la casilla libre más cercana a su destino, sin que se superpongan.
+  *(Spec 165: sustituido por colisión circular entre unidades; ver la nota de las clarificaciones.)*
 - Movimiento diagonal: cuesta 1 casilla, igual que el ortogonal (los 4 de movimiento por turno son
   4 pasos en cualquiera de las 8 direcciones).
+  *(Spec 165: sustituido por movimiento libre con longitud euclídea; ver la nota de las clarificaciones.)*
 - El jugador termina el turno sin dar órdenes: el turno avanza y los aldeanos con órdenes persistentes
   (recolectar, moverse) siguen trabajando.
 - Varios aldeanos recolectan del mismo recurso: cada uno extrae su parte hasta agotarlo; ninguno extrae

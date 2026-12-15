@@ -58,8 +58,12 @@ func test_scout_discovers_radius_at_final_position() -> void:
 	s.order_move([sc.id], Vector2i(40, 20))
 	s.end_turn()
 	assert_true(sc.cell().x > 5, "se ha movido")
-	assert_true(s.state.vision.is_visible(sc.cell() + Vector2i(8, 0)), "ve a 8 casillas")
-	assert_true(s.state.vision.is_explored(sc.cell() + Vector2i(0, 8)))
+	# Visión continua (spec 165, FR-015): el centro de la casilla debe estar a ≤ 8 de la posición real.
+	assert_true(s.state.vision.is_visible(sc.cell() + Vector2i(7, 0)), "ve a 7 casillas")
+	assert_true(not s.state.vision.is_visible(sc.cell() + Vector2i(9, 0)), "no ve a 9")
+	assert_true(s.state.vision.is_explored(sc.cell() + Vector2i(0, 7)))
+	for c in Vision.cells_seen_from(sc.pos, 8.0, s.state.map.width, s.state.map.height):
+		assert_true(s.state.vision.is_visible(c), "coincide con la función pura")
 
 
 func test_scout_rejects_economic_orders() -> void:

@@ -93,14 +93,14 @@
 
 **Prueba independiente**: quickstart escenarios 7, 8, 9 y 11.
 
-- [ ] T029 [US4] `src/sim/turn_resolver.gd`: acciones a distancia ≤ `reach` (data-model.md `Unit.reach`) del borde real del objetivo (recurso: círculo; edificio: huella completa); el aldeano camina al punto libre más cercano a ese borde (FR-014; research §5)
-- [ ] T030 [US4] Adaptar `tests/test_gathering.gd`, `tests/test_depots.gd`, `tests/test_construction.gd`, `tests/test_farms.gd` y `tests/test_rally_point.gd` a la regla de alcance sin cambiar sus escenarios de aceptación (SC-007, specs 001–005)
-- [ ] T031 [P] [US4] `src/sim/vision.gd`: casilla visible si el centro de la casilla está a distancia euclídea ≤ visión desde la posición real; función pura reutilizable por la UI; adaptar `tests/test_vision.gd` y `tests/test_scout.gd` (FR-015; research §6)
-- [ ] T032 [P] [US4] Adaptar el movimiento de la IA enemiga a las mismas reglas (FR-016)
-- [ ] T033 [P] [US4] `tests/test_serialization.gd`: guardar/cargar a mitad de camino conserva `pos`, `path` y `target_pos` exactos; cargar un guardado de la versión anterior migra posiciones (FR-018, garantía 4)
-- [ ] T034 [US4] Niebla en tiempo real: `src/ui/turn_animator.gd` y `src/ui/iso_map_view.gd` evalúan la función pura de visibilidad (T031) con la posición interpolada y marcan casillas exploradas solo en la capa visual; al acabar la animación coincide con el estado de la simulación (plan, decisión 9). Probar la equivalencia en `tests/test_turn_animation.gd` y `tests/test_vision.gd`
-- [ ] T035 [US4] Actualizar `specs/001-escenario-inicial/spec.md` (líneas «id menor por casilla» y «Chebyshev») y revisar `005`, `006` y `007` donde dependan de «id menor por casilla» o «distancia Chebyshev» (FR-019), con una nota de la spec 165
-- [ ] T036 [US4] Comprobación: import + tests en verde; el juego arranca
+- [x] T029 [US4] `src/sim/turn_resolver.gd`: acciones a distancia ≤ `reach` (data-model.md `Unit.reach`) del borde real del objetivo (recurso: círculo; edificio: huella completa); el aldeano camina al punto libre más cercano a ese borde (FR-014; research §5)
+- [x] T030 [US4] Adaptar `tests/test_gathering.gd`, `tests/test_depots.gd`, `tests/test_construction.gd`, `tests/test_farms.gd` y `tests/test_rally_point.gd` a la regla de alcance sin cambiar sus escenarios de aceptación (SC-007, specs 001–005)
+- [x] T031 [P] [US4] `src/sim/vision.gd`: casilla visible si el centro de la casilla está a distancia euclídea ≤ visión desde la posición real; función pura reutilizable por la UI; adaptar `tests/test_vision.gd` y `tests/test_scout.gd` (FR-015; research §6)
+- [x] T032 [P] [US4] Adaptar el movimiento de la IA enemiga a las mismas reglas (FR-016) *(No existe IA enemiga en el código: no hay movimiento que adaptar; usará las mismas órdenes y reglas.)*
+- [x] T033 [P] [US4] `tests/test_serialization.gd`: guardar/cargar a mitad de camino conserva `pos`, `path` y `target_pos` exactos; cargar un guardado de la versión anterior migra posiciones (FR-018, garantía 4)
+- [x] T034 [US4] Niebla en tiempo real: `src/ui/turn_animator.gd` y `src/ui/iso_map_view.gd` evalúan la función pura de visibilidad (T031) con la posición interpolada y marcan casillas exploradas solo en la capa visual; al acabar la animación coincide con el estado de la simulación (plan, decisión 9). Probar la equivalencia en `tests/test_turn_animation.gd` y `tests/test_vision.gd`
+- [x] T035 [US4] Actualizar `specs/001-escenario-inicial/spec.md` (líneas «id menor por casilla» y «Chebyshev») y revisar `005`, `006` y `007` donde dependan de «id menor por casilla» o «distancia Chebyshev» (FR-019), con una nota de la spec 165
+- [x] T036 [US4] Comprobación: import + tests en verde; el juego arranca
 
 **Checkpoint**: PR `implement:` de la US4.
 

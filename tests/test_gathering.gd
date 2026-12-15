@@ -77,13 +77,17 @@ func test_full_load_returns_deposits_and_goes_back() -> void:
 	u.carry_amount = 10
 	s.order_gather([uid], _res_ids(s)[0])
 	s.end_turn()
-	assert_true(s.state.buildings.values()[0].is_adjacent(u.cell()), "llega al borde del centro urbano")
 	assert_eq(int(s.state.stocks["wood"]), 10, "deposita en el tipo correcto")
 	assert_eq(int(s.state.stocks["food"]), 0)
 	assert_eq(u.carry_amount, 0)
 	assert_eq(u.carry_type, "")
 	s.end_turn()
-	assert_true(maxi(absi(u.cell().x - 10), absi(u.cell().y - 3)) == 1, "regresa junto al recurso")
+	# Con la regla de alcance (spec 165) el depósito deja al aldeano a ~0,6 del borde, así que el
+	# regreso al recurso (4 de movimiento por turno) puede necesitar un turno más.
+	if u.carry_amount == 0:
+		s.end_turn()
+	var res: ResourceNode = s.state.resources.values()[0]
+	assert_true(TurnResolver.in_reach_of_resource(u, res, s.state.map.resource_radius), "regresa junto al recurso")
 	assert_eq(u.carry_amount, 5, "y recolecta al llegar")
 
 

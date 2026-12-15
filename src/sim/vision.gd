@@ -70,15 +70,58 @@ func footprint_explored(origin: Vector2i, size: Vector2i) -> bool:
 
 ## Recalcula `visible` desde las unidades y edificios y actualiza lo explorado y la memoria.
 func update(state: GameState, data: GameData) -> void:
+	_compute_visible(state, data, {})
+	_update_memory(state)
+
+
+## Copia solo visual (casillas visibles y exploradas, sin memoria) para la niebla en tiempo real.
+func duplicate_visual() -> Vision:
+	var v := Vision.create(width, height)
+	v.explored = explored.duplicate()
+	v.visible = visible.duplicate()
+	return v
+
+
+## Visibilidad con posiciones interpoladas `unit_pos` (id -> Vector2 en casillas) en vez de las
+## del estado; marca explorado lo visible. No toca la memoria. Con las posiciones finales da lo
+## mismo que `update` (spec 165, plan decisión 9): solo la capa visual la usa mientras se anima.
+func live_update(state: GameState, data: GameData, unit_pos: Dictionary) -> void:
+	_compute_visible(state, data, unit_pos)
+
+
+func _compute_visible(state: GameState, data: GameData, unit_pos: Dictionary) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		_reveal(u.cell(), Vector2i.ONE, data.vision_radius(u.kind))
+		_reveal_from(unit_pos.get(id, u.pos), data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		_reveal(b.origin, b.size, r)
-	_update_memory(state)
+
+
+## Casillas visibles desde la posición real `pos` con visión `r`: las que tienen su centro a
+## distancia euclídea ≤ r (spec 165, FR-015). Función pura, reutilizable por la UI para la niebla
+## en tiempo real; devuelve las casillas dentro del mapa de `w`×`h`.
+static func cells_seen_from(pos: Vector2, r: float, w: int, h: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var x0: int = maxi(floori(pos.x - r - 0.5), 0)
+	var x1: int = mini(ceili(pos.x + r + 0.5), w - 1)
+	var y0: int = maxi(floori(pos.y - r - 0.5), 0)
+	var y1: int = mini(ceili(pos.y + r + 0.5), h - 1)
+	var r2: float = r * r + 1e-9
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			if Vector2(x + 0.5, y + 0.5).distance_squared_to(pos) <= r2:
+				out.append(Vector2i(x, y))
+	return out
+
+
+func _reveal_from(pos: Vector2, r: int) -> void:
+	for c in cells_seen_from(pos, float(r), width, height):
+		var i: int = c.y * width + c.x
+		visible[i] = 1
+		explored[i] = 1
 
 
 ## Marca visibles y exploradas las casillas a distancia euclídea ≤ r de la huella.

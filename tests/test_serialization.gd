@@ -162,6 +162,32 @@ func test_unit_continuous_roundtrip() -> void:
 	assert_eq(copy.reach, 0.6)
 
 
+## T033 (FR-018, garantía 4): guardar a mitad de camino conserva `pos`, `path` y `target_pos`
+## exactos y el turno siguiente es idéntico al de la partida sin guardar.
+func test_save_mid_route_resumes_identically() -> void:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	assert_true(s.data.load_all())
+	s.state = GameState.new()
+	s.state.map = GameMap.create(40, 40)
+	var u := Unit.create(s.state.new_id(), "villager", Vector2i(3, 3), s.data)
+	s.state.units[u.id] = u
+	s.state.rebuild_occupancy()
+	s.order_move([u.id], Vector2i(30, 25))
+	s.end_turn()
+	assert_true(not u.path.is_empty(), "sigue de camino")
+	var json: String = JSON.stringify(s.state.to_dict())
+	var copy: GameState = GameState.from_dict(JSON.parse_string(json))
+	var cu: Unit = copy.units[u.id]
+	assert_eq(cu.pos, u.pos, "pos exacta")
+	assert_eq(cu.path, u.path, "ruta exacta")
+	assert_eq(cu.order.target_pos, u.order.target_pos, "destino exacto")
+	TurnResolver.resolve(s.state, s.data)
+	TurnResolver.resolve(copy, s.data)
+	assert_eq(JSON.stringify(copy.to_dict()["units"]), JSON.stringify(s.state.to_dict()["units"]), "mismo turno siguiente")
+	assert_eq(copy.turn, s.state.turn)
+
+
 func test_migrates_v1_save() -> void:
 	var d: Dictionary = JSON.parse_string(JSON.stringify(_sample().to_dict()))
 	assert_eq(int(d["version"]), GameState.SAVE_VERSION)
