@@ -140,11 +140,11 @@
 
 **Independiente** de las demás historias salvo el aldeano para la comparación de escala.
 
-- [ ] T043 [P] [US9] Crear `art/codigo/recursos/arboles.gd`: `resource/tree_0`, `tree_1`, `tree_2` con 4 etapas de vaciado, medidas del catálogo
-- [ ] T044 [P] [US9] Crear `art/codigo/recursos/bayas.gd`: `resource/berry_bush` con 4 etapas
-- [ ] T045 [P] [US9] Crear `art/codigo/recursos/minas.gd`: `resource/gold_mine` y `resource/stone_mine` con 4 etapas
-- [ ] T046 [US9] Bucle de arte (≥ 2 rondas): cada recurso lleno, a medias y casi agotado junto a un aldeano; se reconoce igual de bien que antes
-- [ ] T047 [US9] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T043 [P] [US9] Crear `art/codigo/recursos/arboles.gd`: `resource/tree_0`, `tree_1`, `tree_2` con 4 etapas de vaciado, medidas del catálogo
+- [x] T044 [P] [US9] Crear `art/codigo/recursos/bayas.gd`: `resource/berry_bush` con 4 etapas
+- [x] T045 [P] [US9] Crear `art/codigo/recursos/minas.gd`: `resource/gold_mine` y `resource/stone_mine` con 4 etapas
+- [x] T046 [US9] Bucle de arte (≥ 2 rondas): cada recurso lleno, a medias y casi agotado junto a un aldeano; se reconoce igual de bien que antes
+- [x] T047 [US9] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
