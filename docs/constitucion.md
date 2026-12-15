@@ -58,7 +58,6 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
 - Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
 - Dependencias externas (addons) solo con licencia compatible y justificadas en el plan.
-- Rendimiento: el turno de la IA en un mapa estándar DEBE resolverse en menos de 2 segundos.
 
 ## Flujo de desarrollo
 
@@ -82,7 +81,7 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Cada plan y cada diseño comprueban el cumplimiento de la constitución; cualquier excepción
   DEBE documentarse allí (o en la descripción del PR) con su justificación.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 2.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
 
 2.0.0: el flujo SDD con Spec Kit se sustituye por pedidos según su tamaño (directo, plan, grande)
 con diseño vivo por sistema en `docs/diseño/`; se redefine el flujo de desarrollo y lo que citaba
