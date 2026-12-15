@@ -23,10 +23,14 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   plural y retrato salen de `data/units.json` y `data/buildings.json` (`name`, `plural`, `portrait`); el resumen se
   calcula en `SelectionSummary`, con tests. Las unidades no tienen vida (no hay combate), así que se muestra su estado
   y carga; "vida" llegará con el combate. El panel de edificio ya no repite retrato y nombre.
-- Barra inferior única (parte 3): un solo panel a todo lo ancho (210 de alto, mismo carbón que la barra superior y
-  filete dorado arriba) que reúne todo lo de abajo: órdenes y panel de edificio a la izquierda, panel de selección
-  en el centro, "Terminar turno" y minimapa a la derecha. Nada flota suelto sobre el mapa; los clics en la barra no
-  llegan al mapa.
+- Barra inferior (parte 3): ya no ocupa todo el ancho. Son paneles de 210 de alto, mismo carbón y filete dorado arriba:
+  a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
+  seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
+  el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
+- Órdenes (parte 3): el panel de órdenes tiene "Mover" y, con aldeanos, los botones de construir. Seleccionar unidades
+  **no** dibuja la ruta: hay que pulsar "Mover"; entonces el cursor muestra la ruta prevista y el siguiente clic
+  izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
+  Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
   reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
   como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al

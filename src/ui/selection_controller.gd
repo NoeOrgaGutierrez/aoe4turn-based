@@ -35,6 +35,8 @@ var selected: Array[int] = []
 var selected_building: int = -1
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
+## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
+var move_mode: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
@@ -57,6 +59,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if build_kind != "":
 		_build_input(event)
 		return
+	if move_mode:
+		if _move_input(event):
+			return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -81,42 +86,55 @@ func _unhandled_input(event: InputEvent) -> void:
 				if session.set_rally_point(selected_building, c):
 					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			var mouse: Vector2 = get_global_mouse_position()
-			var res_id: int = _resource_at(mouse)
-			var cell: Vector2i = view.world_to_cell(mouse)
-			var site_id: int = _site_at(mouse)
-			var farm_id: int = _farm_at(mouse)
-			if farm_id >= 0:
-				var tilled: Dictionary = session.order_farm(selected, farm_id)
-				message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
-				if tilled["ok"]:
-					view.add_marker("build", session.state.buildings[farm_id].origin)
-			elif site_id >= 0:
-				var help: Dictionary = session.order_help_build(selected, site_id)
-				message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
-				if help["ok"]:
-					view.add_marker("build", session.state.buildings[site_id].origin)
-			elif res_id >= 0:
-				var gathered: Dictionary = session.order_gather(selected, res_id)
-				message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
-				if gathered["ok"]:
-					view.add_marker("gather", session.state.resources[res_id].pos)
-			else:
-				var point: Vector2 = view.world_to_point(mouse)
-				session.order_move(selected, point)
-				view.add_marker("move", point)
+			_order_at(get_global_mouse_position())
+			cancel_move()
 	elif event is InputEventMouseMotion:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
 			queue_redraw()
-		elif not _pressing and not selected.is_empty():
+		elif not _pressing and move_mode and not selected.is_empty():
 			_update_preview()
+
+
+## Activa el modo "Mover" con las unidades seleccionadas.
+func start_move() -> void:
+	if session == null or selected.is_empty() or session.is_resolving:
+		return
+	move_mode = true
+	message.emit("Pulsa en el mapa para mover (clic derecho o Esc cancela)")
+
+
+func cancel_move() -> void:
+	if not move_mode:
+		return
+	move_mode = false
+	view.set_preview(-1, [] as Array[Vector2], 0)
+	message.emit("")
+
+
+## Entrada en modo Mover; true si consume el evento.
+func _move_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var button: int = (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_LEFT:
+			_order_at(get_global_mouse_position())
+			cancel_move()
+			return true
+		if button == MOUSE_BUTTON_RIGHT:
+			cancel_move()
+			return true
+	elif event is InputEventKey and (event as InputEventKey).pressed \
+			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		cancel_move()
+		return true
+	return false
 
 
 ## Entra en modo colocación de `kind` con los aldeanos seleccionados (FR-004).
 func start_build(kind: String) -> void:
 	if session == null or selected.is_empty() or session.is_resolving:
 		return
+	cancel_move()
 	build_kind = kind
 	message.emit("Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
 	_update_ghost()
@@ -277,9 +295,38 @@ func _resource_at(world: Vector2) -> int:
 
 
 func _set_selected(ids: Array[int]) -> void:
+	move_mode = false
 	selected = ids
 	view.set_preview(-1, [] as Array[Vector2], 0)
 	selection_changed.emit(selected)
+
+
+
+## Orden contextual sobre el punto `mouse` del mapa: cultivar, ayudar a construir, recolectar o mover.
+func _order_at(mouse: Vector2) -> void:
+	var res_id: int = _resource_at(mouse)
+	var cell: Vector2i = view.world_to_cell(mouse)
+	var site_id: int = _site_at(mouse)
+	var farm_id: int = _farm_at(mouse)
+	if farm_id >= 0:
+		var tilled: Dictionary = session.order_farm(selected, farm_id)
+		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
+		if tilled["ok"]:
+			view.add_marker("build", session.state.buildings[farm_id].origin)
+	elif site_id >= 0:
+		var help: Dictionary = session.order_help_build(selected, site_id)
+		message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
+		if help["ok"]:
+			view.add_marker("build", session.state.buildings[site_id].origin)
+	elif res_id >= 0:
+		var gathered: Dictionary = session.order_gather(selected, res_id)
+		message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
+		if gathered["ok"]:
+			view.add_marker("gather", session.state.resources[res_id].pos)
+	else:
+		var point: Vector2 = view.world_to_point(mouse)
+		session.order_move(selected, point)
+		view.add_marker("move", point)
 
 
 func _update_preview() -> void:

@@ -133,3 +133,11 @@ func test_no_top_bar_and_resources_at_bottom_left() -> void:
 	assert_eq(box.anchor_top, 1.0)
 	assert_eq(box.anchor_left, 0.0)
 	hud.free()
+
+
+func test_bottom_bar_is_not_full_width() -> void:
+	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
+	var left: PanelContainer = hud.get_node("BottomBar")
+	assert_eq(left.anchor_right, 0.0, "la barra de recursos no ocupa todo el ancho")
+	assert_true(hud.get_node_or_null("RightBar") != null, "panel derecho con minimapa")
+	hud.free()

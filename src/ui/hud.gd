@@ -3,6 +3,8 @@ extends CanvasLayer
 ## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
+## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
+signal move_requested
 
 @onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
@@ -28,6 +30,8 @@ const BUILD_NAMES := {
 
 var build_buttons: Dictionary = {} # kind -> Button
 var build_box: VBoxContainer
+var orders_panel: PanelContainer
+var move_button: Button
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -124,18 +128,36 @@ func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
 	_build_resource_column()
+	# Panel de órdenes: se abre a la derecha de los recursos cuando hay unidades seleccionadas.
+	orders_panel = PanelContainer.new()
+	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	orders_panel.offset_left = 190.0
+	orders_panel.offset_right = 190.0 + 280.0
+	orders_panel.offset_top = -210.0
+	orders_panel.offset_bottom = 0.0
+	orders_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	orders_panel.theme = UI_THEME
+	orders_panel.add_theme_stylebox_override("panel", ($BottomBar as PanelContainer).get_theme_stylebox("panel"))
+	orders_panel.visible = false
+	add_child(orders_panel)
+	var orders_margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		orders_margin.add_theme_constant_override("margin_" + side, 12)
+	orders_panel.add_child(orders_margin)
+	var orders_box := VBoxContainer.new()
+	orders_box.alignment = BoxContainer.ALIGNMENT_END
+	orders_margin.add_child(orders_box)
+	move_button = Button.new()
+	move_button.text = "Mover"
+	move_button.tooltip_text = "Mover: pulsa y luego elige el destino en el mapa (un recurso u obra hace su acción)"
+	move_button.pressed.connect(func() -> void: move_requested.emit())
+	UiAnim.hook_press(move_button)
+	orders_box.add_child(move_button)
 	build_box = VBoxContainer.new()
-	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	# Caja de altura fija anclada abajo; los botones se apilan desde el borde
-	# inferior (alignment END) para que ninguno quede fuera de pantalla.
-	build_box.alignment = BoxContainer.ALIGNMENT_END
-	build_box.offset_left = 16.0
-	build_box.offset_top = -200.0
-	build_box.offset_bottom = -16.0
 	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	build_box.visible = false
 	build_box.theme = UI_THEME
-	add_child(build_box)
+	orders_box.add_child(build_box)
 	message_label = Label.new()
 	message_label.position = Vector2(16, 16)
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
@@ -164,7 +186,10 @@ func _ensure_build_buttons() -> void:
 func _refresh_build_button() -> void:
 	if session == null or session.state == null or selected_ids.is_empty():
 		build_box.visible = false
+		orders_panel.visible = false
 		return
+	orders_panel.visible = true
+	move_button.disabled = session.is_resolving
 	_ensure_build_buttons()
 	# El explorador solo se mueve: sin botones de construir (FR-010).
 	var any_worker: bool = false
@@ -217,7 +242,7 @@ func refresh() -> void:
 	if session == null or session.state == null:
 		return
 	var s: GameState = session.state
-	var was_visible: bool = build_box.visible
+	var was_visible: bool = orders_panel.visible
 	food_label.text = str(s.stocks["food"])
 	wood_label.text = str(s.stocks["wood"])
 	gold_label.text = str(s.stocks["gold"])
@@ -229,8 +254,8 @@ func refresh() -> void:
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
 	_refresh_build_button()
-	if build_box.visible and not was_visible:
-		UiAnim.pop_in(build_box)
+	if orders_panel.visible and not was_visible:
+		UiAnim.pop_in(orders_panel)
 
 
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).
