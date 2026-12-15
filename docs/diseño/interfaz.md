@@ -35,7 +35,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
   como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
-  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover y un botón por edificio
   construible; explorador: solo Mover; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)

@@ -5,6 +5,8 @@ extends CanvasLayer
 signal end_turn_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
+## El jugador pulsó el icono de aldeanos inactivos (la vista salta al siguiente).
+signal idle_villager_pressed
 
 @onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
@@ -80,11 +82,28 @@ static func gatherer_counts(state: GameState) -> Dictionary:
 
 ## Aldeanos inactivos: sin ninguna orden activa (ni recolectar, ni construir, ni mover).
 static func idle_villager_count(state: GameState) -> int:
-	var n: int = 0
+	return idle_villager_ids(state).size()
+
+
+## Ids de los aldeanos inactivos, ordenados.
+static func idle_villager_ids(state: GameState) -> Array[int]:
+	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.kind == "villager" and (u.order == null or not u.order.is_active()):
-			n += 1
-	return n
+			ids.append(u.id)
+	ids.sort()
+	return ids
+
+
+## Siguiente aldeano inactivo tras `current` (cíclico); -1 si no hay.
+static func next_idle_villager(state: GameState, current: int) -> int:
+	var ids: Array[int] = idle_villager_ids(state)
+	if ids.is_empty():
+		return -1
+	for id: int in ids:
+		if id > current:
+			return id
+	return ids[0]
 
 
 ## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
@@ -119,16 +138,18 @@ func _build_resource_column() -> void:
 		if key == "population":
 			var idle_row := HBoxContainer.new()
 			idle_row.add_theme_constant_override("separation", 6)
-			idle_row.tooltip_text = "Aldeanos inactivos (sin hacer nada)"
-			var idle_icon := TextureRect.new()
-			idle_icon.texture = art.get_texture("ui/villager")
-			idle_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			idle_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			idle_icon.custom_minimum_size = Vector2(24, 24)
-			idle_icon.mouse_filter = Control.MOUSE_FILTER_PASS
-			idle_row.add_child(idle_icon)
+			var idle_btn := TextureButton.new()
+			idle_btn.texture_normal = art.get_texture("ui/villager")
+			idle_btn.ignore_texture_size = true
+			idle_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+			idle_btn.custom_minimum_size = Vector2(24, 24)
+			idle_btn.tooltip_text = "Aldeanos inactivos: clic para ir saltando de uno a otro"
+			idle_btn.pressed.connect(func() -> void: idle_villager_pressed.emit())
+			idle_row.add_child(idle_btn)
 			idle_label = Label.new()
 			idle_label.text = "0 inactivos"
+			idle_label.mouse_filter = Control.MOUSE_FILTER_PASS
+			idle_label.tooltip_text = idle_btn.tooltip_text
 			idle_row.add_child(idle_label)
 			resources_box.add_child(idle_row)
 		match key:

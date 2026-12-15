@@ -138,6 +138,19 @@ func test_idle_villager_count() -> void:
 	assert_eq(Hud.idle_villager_count(st), 3, "sin orden o con orden terminada = inactivo")
 
 
+func test_next_idle_villager_cicla() -> void:
+	var st := GameState.new()
+	for i in [2, 5, 7]:
+		var u := Unit.new()
+		u.id = i
+		u.kind = "villager"
+		st.units[i] = u
+	assert_eq(Hud.next_idle_villager(st, -1), 2)
+	assert_eq(Hud.next_idle_villager(st, 2), 5)
+	assert_eq(Hud.next_idle_villager(st, 7), 2, "vuelve al primero")
+	assert_eq(Hud.next_idle_villager(GameState.new(), -1), -1)
+
+
 func test_no_top_bar_and_resources_at_bottom_left() -> void:
 	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
 	assert_true(hud.get_node_or_null("Panel") == null, "sin barra superior")

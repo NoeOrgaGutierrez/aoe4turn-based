@@ -28,6 +28,7 @@ func _ready() -> void:
 	selection.building_selected.connect(_on_building_selected)
 	hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
+	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.move_requested.connect(selection.start_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
@@ -38,6 +39,16 @@ func _ready() -> void:
 func _on_selection_changed(ids: Array[int]) -> void:
 	view.set_selection(ids)
 	hud.set_selection(ids)
+
+
+## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.
+func _on_idle_villager_pressed() -> void:
+	var current: int = selection.selected[0] if selection.selected.size() == 1 else -1
+	var id: int = Hud.next_idle_villager(session.state, current)
+	if id < 0:
+		return
+	selection.select_unit(id)
+	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 
 func _on_building_selected(id: int) -> void:
