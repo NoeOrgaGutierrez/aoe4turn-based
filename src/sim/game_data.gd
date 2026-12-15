@@ -150,6 +150,16 @@ func workers(kind: String) -> int:
 	return int(buildings.get(kind, {}).get("workers", 0))
 
 
+## Qué hace el constructor al terminar la obra: "farm", "gather" o "" (nada).
+func auto_work(kind: String) -> String:
+	return String(buildings.get(kind, {}).get("auto_work", ""))
+
+
+## Alcance máximo (casillas) para elegir recurso al terminar un edificio con auto_work "gather".
+func auto_work_range(kind: String) -> int:
+	return int(buildings.get(kind, {}).get("auto_work_range", 10))
+
+
 ## true si los aldeanos pueden pisar la huella del edificio (granja).
 func is_walkable_building(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("walkable", false))
@@ -280,6 +290,7 @@ func _validate_buildings() -> void:
 		if b.has("place_near"):
 			_validate_place_near(kind, b["place_near"])
 		_validate_farm_fields(kind, b)
+		_validate_auto_work(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -315,6 +326,19 @@ func _validate_farm_fields(kind: String, b: Dictionary) -> void:
 	for k in ["food_rate", "workers"]:
 		if b.has(k) and (not _is_num(b[k]) or int(b[k]) < 1 or float(b[k]) != float(int(b[k]))):
 			errors.append("buildings.json: %s.%s debe ser un entero >= 1" % [kind, k])
+
+
+func _validate_auto_work(kind: String, b: Dictionary) -> void:
+	if b.has("auto_work"):
+		var m: Variant = b["auto_work"]
+		if m != "farm" and m != "gather":
+			errors.append("buildings.json: %s.auto_work debe ser 'farm' o 'gather'" % kind)
+		elif m == "farm" and not b.has("food_rate"):
+			errors.append("buildings.json: %s.auto_work 'farm' exige food_rate y workers" % kind)
+		elif m == "gather" and not b.has("accepts"):
+			errors.append("buildings.json: %s.auto_work 'gather' exige accepts" % kind)
+	if b.has("auto_work_range") and (not _is_num(b["auto_work_range"]) or int(b["auto_work_range"]) < 1):
+		errors.append("buildings.json: %s.auto_work_range debe ser >= 1" % kind)
 
 
 func _validate_accepts(kind: String, acc: Variant) -> void:

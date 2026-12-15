@@ -35,6 +35,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Admite un solo aldeano (`workers` 1); cualquier orden que supere el límite se rechaza con motivo. Ese aldeano
   produce `food_rate` (2) de comida por turno y la deposita en el depósito de comida más cercano.
 - No se agota. Sin trabajador no produce; una granja en obra no admite trabajadores.
+- Al terminar la obra, el constructor (de id menor) empieza a cultivarla solo; los demás quedan inactivos (#201).
 
 ## Población
 

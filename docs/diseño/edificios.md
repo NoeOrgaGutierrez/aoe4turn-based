@@ -24,7 +24,13 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
   aldeano puede seguirla.
 - Cancelar una obra sin progreso devuelve todo el coste; con progreso no devuelve nada.
-- Al terminar, la obra pasa a edificio (suma población o pasa a ser depósito) y los constructores quedan inactivos.
+- Al terminar, la obra pasa a edificio (suma población o pasa a ser depósito) y los constructores que seguían con la orden de construir se ponen a trabajar según el campo `auto_work` del
+  edificio (`data/buildings.json`, #201):
+  - `farm` (granja): cultivan hasta `workers` constructores (los de id menor); el resto queda inactivo.
+  - `gather` (campamento maderero, campamento minero, molino): todos recolectan el recurso conocido más cercano a la
+    obra de un tipo que el edificio acepta (el molino: bayas), a un máximo de `auto_work_range` (10) casillas. Sin
+    recurso en alcance quedan inactivos.
+  - Sin `auto_work` (casa): quedan inactivos. Quien tuviera otra orden no cambia.
 - La obra muestra una barra de progreso y fases visuales: solar, media obra y obra avanzada, con umbrales en
   `data/visual_states.json` (0,34 y 0,67); cada edificio tiene sus propias fases, que anticipan el terminado.
 
