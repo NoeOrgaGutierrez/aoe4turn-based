@@ -23,7 +23,7 @@ jobs:
   command:
     if: >-
       github.event.issue.pull_request == null &&
-      github.actor == 'NoeOrgaGutierrez' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       (startsWith(github.event.comment.body, '/aprobar') || startsWith(github.event.comment.body, '/estado'))
     runs-on: ubuntu-latest
     env:

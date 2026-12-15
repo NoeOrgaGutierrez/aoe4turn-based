@@ -52,7 +52,7 @@ on:
         default: "que decida Claude"
         options: ["que decida Claude", directo, plan, grande]
       empezar:
-        description: "¿Que Claude empiece ya? (no = revisas el issue y escribes /aprobar). Solo cuenta si eres Noe"
+        description: "¿Que Claude empiece ya? (no = revisas el issue y escribes /aprobar)."
         required: true
         type: choice
         default: "sí"
@@ -76,8 +76,7 @@ permissions:
 
 jobs:
   crear:
-    # Cualquiera con permiso de escritura (GitHub no deja lanzar un workflow_dispatch a nadie más).
-    # Solo Noe puede hacer que Claude empiece ya: a los demás se les crea el issue y Noe lo lanza con /aprobar.
+    # Noe y los colaboradores con permiso de escritura (GitHub no deja lanzar un workflow_dispatch a nadie más).
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -197,7 +196,7 @@ jobs:
           MILESTONE: ${{ inputs.milestone }}
           DESC: ${{ inputs.descripcion }}
           MODO_IN: ${{ inputs.modo }}
-          EMPEZAR: ${{ github.actor == 'NoeOrgaGutierrez' && inputs.empezar || 'no' }}
+          EMPEZAR: ${{ inputs.empezar }}
           AUTOR: ${{ github.actor }}
         run: |
           [ -f "$OUT" ] && jq -e '.titulo and .cuerpo' "$OUT" > /dev/null || {
