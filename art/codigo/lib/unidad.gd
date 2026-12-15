@@ -65,6 +65,52 @@ func andar(fase: float, zancada: float = 0.50, inclinacion: float = 0.07) -> Dic
 	return _montar(e, inclinacion, 0.0)
 
 
+## Ciclos de trabajo (017): una fila por fotograma, [brazo der., codo der., brazo izq., codo izq., inclinación del tronco].
+## Los ángulos son los de `brazo()`: 0 cuelga, 1,57 horizontal al frente, 3,1 sobre la cabeza.
+## `piernas`: [muslo der., rodilla der., muslo izq., rodilla izq.] fijas (los pies no se mueven mientras trabaja).
+const CICLOS := {
+	"hachear": {"separa": 0.06, "piernas": [0.30, 0.20, -0.30, 0.10], "pose": [
+		[2.6, 0.30, 2.6, 0.30, -0.04], [3.0, 0.20, 3.0, 0.20, -0.14],
+		[1.0, 0.50, 1.0, 0.50, 0.24], [1.5, 0.50, 1.5, 0.50, 0.12]]},
+	"picar": {"separa": 0.06, "piernas": [0.38, 0.28, -0.34, 0.14], "pose": [
+		[2.3, 0.40, 2.3, 0.40, -0.02], [2.9, 0.30, 2.9, 0.30, -0.12],
+		[0.7, 0.60, 0.7, 0.60, 0.30], [1.2, 0.50, 1.2, 0.50, 0.14]]},
+	"martillear": {"separa": 0.14, "piernas": [0.16, 0.12, -0.16, 0.08], "pose": [
+		[1.7, 0.90, 1.0, 0.65, 0.16], [2.3, 0.70, 1.0, 0.65, 0.12],
+		[1.0, 0.90, 1.0, 0.65, 0.20], [1.6, 0.90, 1.0, 0.65, 0.16]]},
+	"recoger": {"separa": 0.20, "piernas": [0.40, 0.45, -0.30, 0.35], "pose": [
+		[1.8, 0.30, 1.25, 0.55, 0.50], [1.2, 0.50, 1.25, 0.55, 0.46],
+		[0.8, 0.60, 1.25, 0.55, 0.42], [1.3, 0.40, 1.25, 0.55, 0.48]]},
+	"azadonar": {"separa": 0.08, "piernas": [0.30, 0.18, -0.34, 0.10], "pose": [
+		[2.0, 0.40, 2.0, 0.40, 0.26], [2.5, 0.30, 2.5, 0.30, 0.14],
+		[0.7, 0.60, 0.7, 0.60, 0.42], [1.2, 0.50, 1.2, 0.50, 0.34]]},
+}
+
+
+## Articulaciones de un ciclo de trabajo en la fase 0..1 (interpola entre filas, en bucle).
+func trabajar(ciclo: String, fase: float) -> Dictionary:
+	var c: Dictionary = CICLOS[ciclo]
+	var tabla: Array = c["pose"]
+	var x: float = fase * tabla.size()
+	var i0: int = int(floorf(x)) % tabla.size()
+	var w: float = x - floorf(x)
+	var a: Array = tabla[i0]
+	var b: Array = tabla[(i0 + 1) % tabla.size()]
+	var p: Array = []
+	for k: int in a.size():
+		p.append(lerpf(a[k], b[k], w))
+	var pi: Array = c["piernas"]
+	var e := {
+		1: {"muslo": pi[0], "rodilla": pi[1], "brazo": p[0], "codo": p[1]},
+		-1: {"muslo": pi[2], "rodilla": pi[3], "brazo": p[2], "codo": p[3]},
+	}
+	var r := _montar(e, p[4], 0.0)
+	for lado: int in [1, -1]:
+		var q: int = 0 if lado == 1 else 2
+		r["brazo"][lado] = brazo(r, lado, p[q], p[q + 1], c["separa"])
+	return r
+
+
 ## Articulaciones en reposo; `respira` 0..1 sube el pecho.
 func reposo(respira: float) -> Dictionary:
 	var e := {

@@ -5,7 +5,8 @@ extends RefCounted
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const CATALOGO := "res://assets/art/catalog.json"
 const MAX_COLORES := 32
-## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección.
+## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
+## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
 
 
@@ -32,7 +33,7 @@ static func asset(modelo: RefCounted) -> Array[String]:
 			fallos.append(r["error"])
 		elif r["hoja"].get_data() != img.get_data():
 			fallos.append("%s: el PNG no es el que dibuja su script; vuelve a generarlo" % clave)
-		for f in hoja(img, mascara, e, h.get("piezas", {}).size() > 0):
+		for f in hoja(img, mascara, e, h.get("piezas", {}).size() > 0, int(h.get("vaiven", VAIVEN))):
 			fallos.append("%s: %s" % [clave, f])
 		for c: int in colores(img):
 			paletas[c] = true
@@ -42,7 +43,7 @@ static func asset(modelo: RefCounted) -> Array[String]:
 
 
 ## Fallos de una hoja. `figura`: es un personaje, y su silueta debe ser estable entre fotogramas.
-static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool) -> Array[String]:
+static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven: int = VAIVEN) -> Array[String]:
 	var fallos: Array[String] = []
 	var t := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
 	var n: int = int(e["frames"])
@@ -84,7 +85,7 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool) -> Arr
 			# Los pies (lo más bajo) tienen que caer cerca del ancla.
 			if figura and absi(caja.end.y - 1 - int(e["anchor"][1])) > 8:
 				fallos.append("%s: los pies no están en el ancla" % donde)
-		if figura and not alturas.is_empty() and alturas.max() - alturas.min() > VAIVEN:
+		if figura and not alturas.is_empty() and alturas.max() - alturas.min() > vaiven:
 			fallos.append("dirección %d: la altura salta de %d a %d píxeles" % [d, alturas.min(), alturas.max()])
 	return fallos
 

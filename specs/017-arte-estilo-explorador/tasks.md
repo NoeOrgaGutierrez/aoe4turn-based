@@ -54,10 +54,10 @@
 
 **Depende de**: US1.
 
-- [ ] T008 [US2] Añadir a `art/codigo/lib/unidad.gd` los ciclos de trabajo necesarios (golpe de hacha, picar, martillear, recoger, azadón) sin cambiar los de `scout.gd`
-- [ ] T009 [US2] Añadir en `art/codigo/unidades/aldeano.gd` las hojas `unit/villager_chop`, `_mine`, `_build`, `_berries` y `_farm` con las medidas del catálogo
-- [ ] T010 [US2] Bucle de arte (≥ 2 rondas) de los cinco trabajos junto al aldeano de US1: misma persona, trabajo reconocible a tamaño de juego; apuntar en `.arte/revision.md`
-- [ ] T011 [US2] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T008 [US2] Añadir a `art/codigo/lib/unidad.gd` los ciclos de trabajo necesarios (golpe de hacha, picar, martillear, recoger, azadón) sin cambiar los de `scout.gd`
+- [x] T009 [US2] Añadir en `art/codigo/unidades/aldeano.gd` las hojas `unit/villager_chop`, `_mine`, `_build`, `_berries` y `_farm` con las medidas del catálogo
+- [x] T010 [US2] Bucle de arte (≥ 2 rondas) de los cinco trabajos junto al aldeano de US1: misma persona, trabajo reconocible a tamaño de juego; apuntar en `.arte/revision.md`
+- [x] T011 [US2] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
