@@ -121,8 +121,17 @@ jobs:
                   echo "🎨 **Arte:** con cada cambio te llega un comentario nuevo al final del issue con las fotos en color."
                   echo
                 fi
+                # El enlace solo aparece cuando GitHub Pages ya sirve este commit (lo comprueba su version.txt);
+                # Web preview vuelve a lanzar este resumen en cuanto lo publica.
                 OWNER=${REPO%/*}
-                echo "🎮 **Probarlo en el navegador:** https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/ _(disponible unos minutos después de cada push)_"
+                PAGE="https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/"
+                SHA=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")
+                LIVE=$(curl -fsSL "${PAGE}version.txt?v=${SHA:0:8}-$RANDOM" 2>/dev/null | tr -d '[:space:]' || true)
+                if [ "$LIVE" = "$SHA" ]; then
+                  echo "🎮 **Probarlo en el navegador:** $PAGE"
+                else
+                  echo "🎮 **Probarlo en el navegador:** ⏳ el enlace aparecerá aquí en cuanto esté publicado (unos minutos tras cada push)."
+                fi
                 echo
                 echo "**O en tu máquina:**"
                 echo

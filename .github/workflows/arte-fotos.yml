@@ -140,7 +140,6 @@ jobs:
               echo "<img src=\"$RAW/$f\" width=\"800\">"
               echo
             done
-            OWNER=${REPO%/*}
-            echo "🎮 También en el navegador: https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/"
+            echo "🎮 El enlace para probarlo en el navegador está en el resumen **📋 Revisión** del issue en cuanto se publica."
           } > comment.md
           gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md > /dev/null

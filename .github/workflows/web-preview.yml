@@ -18,6 +18,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
 
 concurrency:
   group: web-preview-${{ github.event.pull_request.number || github.ref }}
@@ -83,6 +84,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEST: ${{ steps.dest.outputs.dir }}
+          # Marca de versión: con ella se sabe cuándo GitHub Pages ya sirve este commit (en un PR, su head).
+          VERSION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -91,6 +94,7 @@ jobs:
           for i in 1 2 3 4 5 6; do
             mkdir -p "$W/$DEST"
             cp -r build/web/. "$W/$DEST/"
+            echo "$VERSION" > "$W/$DEST/version.txt"
             touch "$W/.nojekyll"
             git -C "$W" add -A
             git -C "$W" diff --cached --quiet && { echo "Sin cambios."; exit 0; }
@@ -103,7 +107,23 @@ jobs:
           done
           echo "::error::No he podido publicar en gh-pages tras 6 intentos."; exit 1
 
-      - name: Enlace en el PR
+      # El enlace solo se da cuando la página está desplegada de verdad: subir a gh-pages no basta, GitHub
+      # Pages tarda un par de minutos en publicarla. Se espera a que sirva el version.txt de este commit
+      # (con un parámetro distinto en cada intento para saltarse la caché de Pages).
+      - name: Esperar a que GitHub Pages lo sirva
+        if: github.event.pull_request.number
+        env:
+          URL: ${{ steps.dest.outputs.url }}
+          VERSION: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            GOT=$(curl -fsSL "${URL}version.txt?v=${VERSION:0:8}-$i-$RANDOM" 2>/dev/null | tr -d '[:space:]' || true)
+            [ "$GOT" = "$VERSION" ] && { echo "Publicado: $URL (${VERSION:0:8})"; exit 0; }
+            sleep 10
+          done
+          echo "::error::GitHub Pages no sirve ${VERSION:0:8} en $URL tras 10 minutos."; exit 1
+
+      - name: Enlace en el PR y en el issue
         if: github.event.pull_request.number
         env:
           GH_TOKEN: ${{ github.token }}
@@ -113,9 +133,11 @@ jobs:
           MARK="<!-- web-preview -->"
           BODY="$MARK
           🎮 **Probar este PR en el navegador:** $URL
-          _(se actualiza con cada push; puede tardar 1–2 minutos en aparecer tras el despliegue)_"
+          _(ya está publicado; con cada push nuevo se vuelve a publicar en unos minutos)_"
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
           if [ -z "$ID" ]; then gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$BODY"; fi
+          # El resumen "📋 Revisión" del issue solo pone el enlace si ya se sirve esta versión: se rehace ahora.
+          gh workflow run sdd-issue-sync.yml --repo "$GITHUB_REPOSITORY" -f pr="$PR" || echo "::warning::No se pudo actualizar el resumen del issue."
 
   cleanup:
     if: github.event.action == 'closed'
