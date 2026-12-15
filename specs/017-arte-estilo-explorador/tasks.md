@@ -173,7 +173,7 @@
 
 **Depende de**: US1 (retrato del aldeano); los iconos de edificios ya salen en sus historias.
 
-- [ ] T057 [P] [US12] Crear `art/codigo/interfaz/iconos.gd`: `ui/food`, `ui/wood`, `ui/gold`, `ui/stone`, `ui/population`, `ui/cancel`, `ui/rally` (24×24)
+- [x] T057 [P] [US12] Crear `art/codigo/interfaz/iconos.gd`: `ui/food`, `ui/wood`, `ui/gold`, `ui/stone`, `ui/population`, `ui/cancel`, `ui/rally` (24×24)
 - [ ] T058 [P] [US12] Emitir desde `art/codigo/unidades/aldeano.gd` `ui/villager`, `ui/portrait_villager` e `icon/villager` a partir del dibujo del mapa (FR-008)
 - [ ] T059 [P] [US12] Crear `art/codigo/interfaz/paneles.gd`: `ui/panel_wood` y `ui/panel_stone`
 - [ ] T060 [US12] Bucle de arte (≥ 2 rondas): menú de cada edificio y del aldeano junto al mapa; textos legibles sobre los paneles
