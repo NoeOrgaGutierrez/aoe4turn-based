@@ -181,6 +181,30 @@ func test_vision_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["produces"].append("scout"), "edificio produce scout")
 
 
+func test_movement_data() -> void:
+	var d := _data()
+	assert_eq(d.move_per_turn("villager"), 4.0)
+	assert_eq(d.move_per_turn("scout"), 8.0)
+	for k in ["villager", "scout"]:
+		assert_eq(d.radius(k), 0.2, k)
+		assert_eq(d.reach(k), 0.6, k)
+	assert_eq(d.nav_subdivision(), 4)
+	assert_eq(d.obstacle_inset(), 0.25)
+	assert_eq(d.resource_radius(), 0.3)
+	assert_true(d.obstacle_inset() >= d.radius("villager"), "invariante obstacle_inset >= radius")
+
+
+func test_movement_validation() -> void:
+	_invalid(func(d: GameData) -> void: d.units["villager"]["radius"] = 0, "radius 0")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["radius"] = 0.5, "radius >= 0.5")
+	_invalid(func(d: GameData) -> void: d.units["villager"].erase("radius"), "sin radius")
+	_invalid(func(d: GameData) -> void: d.units["villager"]["reach"] = 0.1, "reach < radius")
+	_invalid(func(d: GameData) -> void: d.units["scout"]["move_per_turn"] = 0, "move_per_turn 0")
+	_invalid(func(d: GameData) -> void: d.config["obstacle_inset"] = 0.1, "obstacle_inset < radius")
+	_invalid(func(d: GameData) -> void: d.config["nav_subdivision"] = 0, "nav_subdivision 0")
+	_invalid(func(d: GameData) -> void: d.config.erase("resource_radius"), "sin resource_radius")
+
+
 func test_farm_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["farm"]["place_near"] = "mill", "no es array")
 	_invalid(func(d: GameData) -> void: d.buildings["farm"]["place_near"] = ["no_existe"], "tipo inexistente")

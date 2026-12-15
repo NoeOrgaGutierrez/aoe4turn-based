@@ -73,7 +73,7 @@ func update(state: GameState, data: GameData) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		_reveal(u.pos, Vector2i.ONE, data.vision_radius(u.kind))
+		_reveal(u.cell(), Vector2i.ONE, data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()

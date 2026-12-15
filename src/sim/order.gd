@@ -12,13 +12,19 @@ const STATUS_COMPLETED := "completed"
 const STATUS_CANCELLED := "cancelled"
 
 var type: String = TYPE_MOVE
-var target_pos: Vector2i = Vector2i.ZERO
+## Punto pedido en unidades de casilla (continuo).
+var target_pos: Vector2 = Vector2.ZERO
 var target_resource_id: int = -1
 ## Tipo del recurso a recolectar; permite elegir el siguiente al agotarse el actual.
 var resource_type: String = ""
 ## Obra a construir (orden build); -1 si no aplica.
 var target_building_id: int = -1
 var status: String = STATUS_PENDING
+
+
+## Casilla que contiene a `target_pos`.
+func target_cell() -> Vector2i:
+	return Vector2i(floori(target_pos.x), floori(target_pos.y))
 
 
 func is_active() -> bool:
@@ -39,7 +45,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> Order:
 	var o := Order.new()
 	o.type = String(d["type"])
-	o.target_pos = Vector2i(int(d["target_pos"][0]), int(d["target_pos"][1]))
+	o.target_pos = Vector2(float(d["target_pos"][0]), float(d["target_pos"][1]))
 	o.target_resource_id = int(d["target_resource_id"])
 	o.resource_type = String(d.get("resource_type", ""))
 	o.target_building_id = int(d.get("target_building_id", -1))

@@ -50,7 +50,9 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 
 - Motor: Godot 4.7 (estable) con GDScript con tipado estático (`var x: int`, funciones tipadas).
 - Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
-  forma de tile isométrica; movimiento en 8 direcciones sobre casillas cuadradas lógicas.
+  forma de tile isométrica; las casillas cuadradas lógicas se usan para colocar edificios, terreno,
+  recursos y niebla; las unidades se mueven con **posición continua** sobre el mapa, con colisión
+  circular y rutas calculadas sobre una rejilla de navegación fina y determinista.
 - Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
 - Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
@@ -77,4 +79,4 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Cada `plan.md` incluye una comprobación de cumplimiento de la constitución; cualquier
   excepción DEBE documentarse allí con su justificación.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
