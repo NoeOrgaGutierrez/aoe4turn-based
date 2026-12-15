@@ -58,6 +58,7 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
 - Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
 - Dependencias externas (addons) solo con licencia compatible y justificadas en el plan.
+- Rendimiento: el turno de la IA en un mapa estándar DEBE resolverse en menos de 2 segundos.
 
 ## Flujo de desarrollo
 
