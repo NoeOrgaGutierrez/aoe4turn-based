@@ -92,8 +92,9 @@ jobs:
         run: |
           grep -q '^VISTA ' vistas.txt || exit 0
           DEST="pr-$PR/${SHA:0:8}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Global: el commit se hace en otro clon ($RUNNER_TEMP/fotos), no en el del checkout.
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/fotos"
           if git ls-remote --exit-code --heads origin fotos-arte > /dev/null; then
             git clone -q --depth 1 --branch fotos-arte "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$RUNNER_TEMP/fotos"
