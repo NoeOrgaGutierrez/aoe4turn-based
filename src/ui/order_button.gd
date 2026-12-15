@@ -28,7 +28,22 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	var key: String = String(e["icon"])
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
+	_apply_active(bool(e.get("active", false)))
 	tooltip_text = String(e["name"]) # el texto real lo pinta _make_custom_tooltip
+
+
+## Aspecto de orden activada (#205): fondo resaltado y marco dorado; desactivada, el del tema.
+func _apply_active(active: bool) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		if not active:
+			remove_theme_stylebox_override(state)
+			continue
+		var base: StyleBox = get_theme_stylebox(state)
+		var sb: StyleBoxFlat = base.duplicate() if base is StyleBoxFlat else StyleBoxFlat.new()
+		sb.bg_color = Color(0.45, 0.36, 0.14)
+		sb.set_border_width_all(2)
+		sb.border_color = ACCENT_COLOR
+		add_theme_stylebox_override(state, sb)
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:

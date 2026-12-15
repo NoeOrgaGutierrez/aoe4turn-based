@@ -10,6 +10,7 @@ extends RefCounted
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
+##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Aldeanos: Mover y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión y un botón por encargo en cola. Obra: cancelar.
@@ -41,18 +42,24 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var any_unit: bool = false
 	var any_worker: bool = false
 	var any_scout: bool = false
+	var exploring: bool = false
 	for id in unit_ids:
 		if state.units.has(id):
 			any_unit = true
 			if data.can_explore(state.units[id].kind):
 				any_scout = true
+				var o: Order = state.units[id].order
+				if o != null and o.type == Order.TYPE_EXPLORE and o.is_active():
+					exploring = true
 			if data.can_work(state.units[id].kind):
 				any_worker = true
 	if not any_unit:
 		return out
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
 	if any_scout:
-		out.append(_entry("explore", "explore", "", {}, state, resolving, "", data))
+		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
+		ex["active"] = exploring
+		out.append(ex)
 	if any_worker:
 		for kind in data.buildable_kinds():
 			out.append(_build(state, data, kind, resolving))
@@ -117,5 +124,5 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 			description = data.description(kind)
 	return {
 		"id": id, "icon": icon, "name": entry_name, "description": description, "cost": cost, "missing": missing,
-		"enabled": reason == "", "reason": String(REASONS.get(reason, reason)),
+		"enabled": reason == "", "active": false, "reason": String(REASONS.get(reason, reason)),
 	}

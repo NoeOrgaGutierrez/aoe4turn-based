@@ -195,6 +195,31 @@ func test_grid_reuses_buttons_when_ids_same() -> void:
 	grid.free()
 
 
+## #205: el botón de exploración va activado solo si algún explorador seleccionado tiene la orden.
+func test_explore_button_active_state() -> void:
+	var s := _session()
+	var scout := _unit(s, "scout")
+	var ids: Array[int] = [scout]
+	assert_true(not bool(_find(_orders(s, ids), "explore")["active"]), "sin orden: desactivado")
+	var o := Order.new()
+	o.type = Order.TYPE_EXPLORE
+	s.state.units[scout].order = o
+	assert_true(bool(_find(_orders(s, ids), "explore")["active"]), "con exploración: activado")
+	var m := Order.new()
+	m.type = Order.TYPE_MOVE
+	s.state.units[scout].order = m
+	assert_true(not bool(_find(_orders(s, ids), "explore")["active"]), "otra orden la cancela: desactivado")
+	assert_true(not bool(_find(_orders(s, ids), "move")["active"]), "mover nunca activo")
+	var grid := OrderGrid.new()
+	s.state.units[scout].order = o
+	grid.show_orders(_orders(s, ids))
+	assert_true((grid.get_child(1) as OrderButton).has_theme_stylebox_override("normal"), "aspecto activado")
+	s.state.units[scout].order = null
+	grid.show_orders(_orders(s, ids))
+	assert_true(not (grid.get_child(1) as OrderButton).has_theme_stylebox_override("normal"), "aspecto normal")
+	grid.free()
+
+
 ## Los botones emiten su id (salvo el punto de reunión, que solo informa) y el cuadro emergente se construye.
 func test_grid_emits_ids_and_tooltip_builds() -> void:
 	var s := _session()
