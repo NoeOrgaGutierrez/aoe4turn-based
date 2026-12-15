@@ -11,6 +11,7 @@ signal end_turn_pressed
 @onready var stone_label: Label = $Panel/Row/StoneLabel
 @onready var population_label: Label = $Panel/Row/PopulationLabel
 @onready var end_turn_button: Button = $EndTurnButton
+@onready var minimap: Minimap = $Minimap
 @onready var info_label: Label = $InfoLabel
 
 const STATE_NAMES := {

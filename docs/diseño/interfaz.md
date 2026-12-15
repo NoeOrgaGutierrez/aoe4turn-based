@@ -10,7 +10,13 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
   al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. El botón "Terminar turno" va abajo a la derecha.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
-- Siguen en partes posteriores: minimapa, panel de selección con retratos, órdenes en cuadrícula, cursor.
+- Minimapa (parte 2): abajo a la derecha, encima del botón "Terminar turno", siempre visible. Dibuja el mapa como un rombo
+  (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
+  conocidos, edificios y unidades propias (unidades solo en casillas visibles) con el color del jugador, y un
+  rectángulo con la vista de la cámara. Clic o arrastre con el botón izquierdo centran la cámara en ese punto
+  (limitado al mapa); los clics en el minimapa no llegan al mapa. Se repinta al cambiar el estado (turno) y el
+  rectángulo, al mover la cámara. Conversión en `MinimapMath`, con tests.
+- Siguen en partes posteriores: panel de selección con retratos, órdenes en cuadrícula, cursor.
 
 ## Hoy
 

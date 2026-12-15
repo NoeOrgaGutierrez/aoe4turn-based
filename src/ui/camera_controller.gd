@@ -18,6 +18,12 @@ func set_bounds(r: Rect2) -> void:
 	_clamp()
 
 
+## Centra la cámara en un punto del mundo (respeta los límites del mapa).
+func center_on(world: Vector2) -> void:
+	position = world
+	_clamp()
+
+
 func _process(delta: float) -> void:
 	var dir := Vector2(
 		Input.get_axis("ui_left", "ui_right"),
