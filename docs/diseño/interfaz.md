@@ -8,16 +8,16 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
 - Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
-  al pasar el ratón por el icono), turno y el botón "Terminar turno" a la derecha. El selector de velocidad queda
-  justo debajo, a la derecha.
+  al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. El botón "Terminar turno" va abajo a la derecha.
+  No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Siguen en partes posteriores: minimapa, panel de selección con retratos, órdenes en cuadrícula, cursor.
 
 ## Hoy
 
 - HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - Botón "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
-  mueven a la vez, a velocidad constante y sin saltos. Velocidad de la animación: normal, rápida u omitir
-  (`turn_animation` en `data/visual_states.json`), guardada en los ajustes del jugador.
+  mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
+  (`turn_animation` en `data/visual_states.json`).
 - Panel de la selección: con aldeanos, los botones de construir (con coste, desactivados si no alcanza); con el
   explorador, sin acciones de trabajo; con el centro urbano, la producción con su cola y el punto de reunión.
 - `Esc` cancela la colocación o la selección.
