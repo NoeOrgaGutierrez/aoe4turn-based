@@ -41,6 +41,17 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
   y un botón por encargo en cola (clic = cancelar y recuperar el coste); obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- **Exploración activada/desactivada** (#205): el botón `ui/explore` tiene dos aspectos: **activado** (fondo resaltado y
+  marco dorado) cuando la selección tiene la orden `explore`, y **desactivado** (normal) si no; se actualiza al cambiar
+  la orden. `OrderList` calcula el estado leyendo la simulación (con test); el icono es el mismo.
+- **Movimiento visible y cancelable** (#205): tras dar una orden manual de mover, la unidad se ve ya en su casilla de
+  llegada de este turno, con la ruta restante dibujada. Si la casilla de llegada está en niebla o sin explorar, la unidad se dibuja como
+  silueta con contorno (como tras un edificio) y la niebla no cambia hasta terminar el turno. Con alguna unidad movida seleccionada aparece en el panel de
+  órdenes el botón **"Cancelar movimiento"** (icono nuevo `ui/cancel_move`, dibujado con `art/codigo/`; texto en
+  `data/orders.json`) que las devuelve a su casilla de inicio de turno. El clic derecho sigue dando otra orden.
+- **Línea del siguiente turno** (#205): al seleccionar un explorador con exploración automática o un aldeano
+  recolectando se dibuja una línea fina, más tenue que la ruta de una orden de mover, de su casilla a la del turno
+  siguiente. Desaparece al deseleccionar.
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
   que falta) y, si el botón está desactivado, el motivo (faltan recursos, cola llena, población al máximo, resolviendo turno). Nombres,
   iconos y descripciones salen de `data/`: `description` en `units.json` y `buildings.json`, y `data/orders.json` para las órdenes
