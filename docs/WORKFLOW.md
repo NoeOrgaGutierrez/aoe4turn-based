@@ -8,7 +8,7 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 
 | Fase | Etiqueta del issue | Qué comentas | Qué entrega Claude | Qué haces tú |
 |---|---|---|---|---|
-| 0. Idea | `sdd:spec` | Abres un issue *Feature (SDD)* | — | Describir qué quieres como jugador |
+| 0. Idea | `sdd:spec` | Actions → *Nueva feature con IA* (o la plantilla *Feature (SDD)*) | Issue redactado y etiquetado | Describir qué quieres como jugador |
 | 1. Spec | `sdd:spec` | `@claude ejecuta /speckit-specify para este issue` | PR con `spec.md` | Clarificar y fusionar |
 | 2. Plan | `sdd:plan` | Nada: se lanza solo al fusionar la spec | PR con `plan.md` | Revisar y fusionar |
 | 3. Tareas | `sdd:tasks` | Nada: se lanza solo al fusionar el plan | PR con `tasks.md` | Revisar y fusionar |
@@ -18,6 +18,14 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 ## Paso a paso
 
 ### 0. Idea → Issue
+
+**Lo más cómodo: que lo redacte Claude.** En GitHub ve a Actions → *Nueva feature con IA* → *Run workflow*,
+escribe la idea como te salga y elige área, prioridad, si lleva arte y la versión (opcional). Claude lee el
+repo y crea el issue con las secciones de la plantilla (criterios de aceptación, historias, alcance y
+preguntas abiertas) y las etiquetas `type:feature`, `sdd:spec`, `area:*` y `prio:*`. Revísalo, edítalo si
+hace falta y sigue con el paso 1.
+
+A mano:
 
 1. Abre un issue con la plantilla **Feature (SDD)**; pone las etiquetas `type:feature` y `sdd:spec`.
 2. Describe la funcionalidad desde el punto de vista del jugador, sin detalles técnicos.
