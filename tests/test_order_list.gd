@@ -52,11 +52,23 @@ func test_villager_has_move_and_every_buildable() -> void:
 		assert_true(not _find(list, "build:" + k).is_empty(), "construir " + k)
 
 
-func test_scout_only_moves() -> void:
+func test_scout_moves_and_explores() -> void:
 	var s := _session()
 	var list := _orders(s, [_unit(s, "scout")] as Array[int])
-	assert_eq(list.size(), 1)
+	assert_eq(list.size(), 2)
 	assert_eq(list[0]["id"], "move")
+	assert_eq(list[1]["id"], "explore")
+	assert_eq(list[1]["icon"], "ui/explore")
+	assert_true(String(list[1]["description"]) != "", "con descripción emergente")
+	assert_true(list[1]["enabled"], "activo")
+	assert_true(not _orders(s, [_unit(s, "scout")] as Array[int], -1, true)[1]["enabled"], "desactivado al resolver")
+
+
+func test_explore_not_offered_without_scout() -> void:
+	var s := _session()
+	assert_true(_find(_orders(s, [_unit(s, "villager")] as Array[int]), "explore").is_empty())
+	var tc := _building(s, "town_center")
+	assert_true(_find(_orders(s, [] as Array[int], tc.id), "explore").is_empty())
 
 
 func test_mixed_selection_keeps_build_orders() -> void:
@@ -177,7 +189,7 @@ func test_grid_reuses_buttons_when_ids_same() -> void:
 	grid.show_orders(list)
 	assert_true(grid.get_child(0) == first, "mismos botones")
 	grid.show_orders(_orders(s, [_unit(s, "scout")] as Array[int]))
-	assert_eq(grid.get_child_count(), 1)
+	assert_eq(grid.get_child_count(), 2)
 	grid.show_orders([] as Array[Dictionary])
 	assert_true(not grid.visible, "sin órdenes se oculta")
 	grid.free()

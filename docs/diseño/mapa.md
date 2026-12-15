@@ -27,7 +27,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
   terreno, los recursos y los edificios **como se vieron la última vez**, sin unidades. Visible: todo, al día.
 - No se puede construir si alguna casilla de la huella es nunca vista. Recolectar o trabajar exige un objetivo
-  visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada.
+  visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
+  elige sus destinos entre las casillas nunca vistas con ese mismo mapa real.
 - La niebla es solo del jugador humano. Su estado (exploradas, memoria y visibles) se guarda con la partida.
 
 ## Criterios de aceptación

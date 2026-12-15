@@ -7,7 +7,7 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
-const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move"]
+const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -51,6 +51,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/move":
 			l.escala = 0.85
 			_mover(l)
+		"ui/explore":
+			l.escala = 0.88
+			_brujula(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -123,3 +126,11 @@ func _reunion(l: Lienzo) -> void:
 func _mover(l: Lienzo) -> void:
 	l.capsula(Vector3(-9.0, 0, 0), Vector3(2.0, 0, 0), 2.6, 2.6, _m["azul"], "asta")
 	l.cara([Vector3(1.0, 0, 9.0), Vector3(11.5, 0, 0), Vector3(1.0, 0, -9.0)], _m["azul"], "punta")
+
+
+## Brújula: aro dorado, esfera clara y aguja roja y azul.
+func _brujula(l: Lienzo) -> void:
+	l.elipsoide(Vector3(0, 0, 0), Basis(Vector3(11.0, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 11.0)), _m["oro"], "aro")
+	l.elipsoide(Vector3(0, 1.5, 0), Basis(Vector3(8.4, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 8.4)), _m["roca"], "esfera")
+	l.cara([Vector3(2.8, 5.0, -2.8), Vector3(-2.8, 5.0, 2.8), Vector3(7.4, 5.0, 7.4)], _m["rojo"], "norte")
+	l.cara([Vector3(2.8, 5.0, -2.8), Vector3(-2.8, 5.0, 2.8), Vector3(-7.4, 5.0, -7.4)], _m["azul"], "sur")

@@ -4,14 +4,14 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Aldeanos: Mover y un botón por edificio construible. Explorador: solo Mover. Centro urbano: entrenar, punto de
+## Aldeanos: Mover y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
@@ -40,14 +40,19 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		return _building_orders(state, data, state.buildings[building_id], resolving)
 	var any_unit: bool = false
 	var any_worker: bool = false
+	var any_scout: bool = false
 	for id in unit_ids:
 		if state.units.has(id):
 			any_unit = true
+			if data.can_explore(state.units[id].kind):
+				any_scout = true
 			if data.can_work(state.units[id].kind):
 				any_worker = true
 	if not any_unit:
 		return out
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
+	if any_scout:
+		out.append(_entry("explore", "explore", "", {}, state, resolving, "", data))
 	if any_worker:
 		for kind in data.buildable_kinds():
 			out.append(_build(state, data, kind, resolving))

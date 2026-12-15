@@ -189,10 +189,47 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return _farm_unit(state, data, u, occupied)
 	if o.type == Order.TYPE_BUILD:
 		return _build_walk(state, u, occupied)
+	if o.type == Order.TYPE_EXPLORE:
+		return _explore_unit(state, data, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
 	if not ev.is_empty():
 		out.append(ev)
 	return out
+
+
+## Exploración automática (#187): cada turno elige destino (`ScoutExplorer`) y se mueve con el movimiento
+## normal. Sin nada alcanzable por descubrir, la orden pasa a un mover al centro urbano (su última orden
+## automática) o termina si ya está junto a él.
+static func _explore_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var o: Order = u.order
+	var pick: Dictionary = ScoutExplorer.choose(state, data, u)
+	if pick["kind"] == ScoutExplorer.KIND_NONE:
+		o.status = Order.STATUS_COMPLETED
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return []
+	var target: Vector2 = pick["target"]
+	if target != o.target_pos:
+		u.path.clear()
+	o.target_pos = target
+	var ev: Dictionary = {}
+	if pick["kind"] == ScoutExplorer.KIND_HOME:
+		if _in_reach_rect(u, _rect(ScoutExplorer.town_center(state))):
+			o.status = Order.STATUS_COMPLETED
+			u.path.clear()
+			u.state = Unit.State.IDLE
+			return []
+		o.type = Order.TYPE_MOVE # última orden automática: volver a casa
+		ev = _move_unit(state, u, occupied)
+	else:
+		o.type = Order.TYPE_MOVE
+		ev = _move_unit(state, u, occupied)
+		if u.order == o:
+			o.type = Order.TYPE_EXPLORE
+			if o.status == Order.STATUS_COMPLETED:
+				o.status = Order.STATUS_IN_PROGRESS
+				u.state = Unit.State.MOVING_TO_TARGET
+	return [ev] if not ev.is_empty() else []
 
 
 ## Movimiento libre (spec 165, US1): línea recta (o ruta suavizada) hasta el punto pedido,

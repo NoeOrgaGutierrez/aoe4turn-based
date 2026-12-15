@@ -20,6 +20,13 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 - Clic derecho en un punto: mover. En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
 - Al dar una orden de mover se ve la ruta prevista y los turnos estimados.
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
+- **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
+  antes de moverse, elige el punto al que llega dentro de su movimiento (8 casillas de ruta) desde el que su
+  visión descubre más casillas nunca vistas (`explored == 0`); a igualdad, el más cercano y luego el de menor
+  índice. Si a su alcance no hay nada nuevo, avanza hacia la casilla nunca vista más cercana por ruta. Las
+  casillas inalcanzables (agua, cercadas) no cuentan. Cuando no queda nada alcanzable por descubrir, vuelve al
+  centro urbano y la orden termina al llegar. Cualquier otra orden la cancela. Se guarda con la partida. Lógica
+  en `ScoutExplorer` (`src/sim/scout_explorer.gd`), sin azar. Es codiciosa: mejor de cada turno, no recorrido óptimo.
 - Durante la resolución del turno las órdenes se ignoran sin mensaje (cursor de espera).
 
 ## Movimiento libre

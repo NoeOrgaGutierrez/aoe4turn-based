@@ -217,6 +217,61 @@ func nearest_reachable(from: Vector2, target: Vector2, extras: Array = []) -> Ve
 	return _round(Vector2(best % _nw, best / _nw) * step)
 
 
+## Campo de distancias desde `from` por los nodos libres (Dijkstra, 8 vecinos, coste euclídeo en
+## casillas) hasta `max_dist`. Devuelve un arreglo por índice de nodo (`y * node_width() + x`) con -1 en
+## los nodos no alcanzados. Determinista: el empate se resuelve por menor índice.
+func distance_field(from: Vector2, max_dist: float) -> PackedFloat32Array:
+	var dist := PackedFloat32Array()
+	dist.resize(_nw * _nh)
+	dist.fill(-1.0)
+	var start: Vector2i = _node_of(from)
+	if not _node_free(start, []):
+		return dist
+	var best := PackedFloat32Array()
+	best.resize(_nw * _nh)
+	best.fill(_INF)
+	var si: int = start.y * _nw + start.x
+	best[si] = (Vector2(start) * step).distance_to(from)
+	var heap: Array[int] = []
+	_push(heap, (_key(best[si]) << _IDX_BITS) | si)
+	while not heap.is_empty():
+		var idx: int = _pop(heap) & _IDX_MASK
+		if dist[idx] >= 0.0:
+			continue
+		dist[idx] = best[idx]
+		var cx: int = idx % _nw
+		var cy: int = idx / _nw
+		for k in 8:
+			var nx: int = cx + _DX[k]
+			var ny: int = cy + _DY[k]
+			if nx < 0 or ny < 0 or nx >= _nw or ny >= _nh:
+				continue
+			var ni: int = ny * _nw + nx
+			if _free[ni] == 0 or dist[ni] >= 0.0:
+				continue
+			var cost: float = 1.0
+			if _DX[k] != 0 and _DY[k] != 0:
+				if _free[cy * _nw + nx] == 0 or _free[ny * _nw + cx] == 0:
+					continue
+				cost = _SQRT2
+			var ng: float = best[idx] + cost * step
+			if ng > max_dist + 1e-6 or ng >= best[ni] - 1e-6:
+				continue
+			best[ni] = ng
+			_push(heap, (_key(ng) << _IDX_BITS) | ni)
+	return dist
+
+
+## Nodos por fila de la rejilla fina (para indexar `distance_field`).
+func node_width() -> int:
+	return _nw
+
+
+## Posición (en casillas) del nodo de índice `i`.
+func node_pos(i: int) -> Vector2:
+	return Vector2(i % _nw, i / _nw) * step
+
+
 # --- construcción ---------------------------------------------------------------------------
 
 func _index() -> void:

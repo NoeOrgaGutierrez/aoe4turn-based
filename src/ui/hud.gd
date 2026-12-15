@@ -210,6 +210,8 @@ func _on_order_pressed(id: String) -> void:
 	match parts[0]:
 		"move":
 			move_requested.emit()
+		"explore":
+			session.order_explore(selected_ids)
 		"build":
 			build_requested.emit(parts[1])
 		"train":

@@ -27,6 +27,7 @@
     "cost": { "food": 80 },
     "train_turns": 3,
     "vision": 8,
-    "can_work": false
+    "can_work": false,
+    "can_explore": true
   }
 }
