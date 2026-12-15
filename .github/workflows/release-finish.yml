@@ -54,11 +54,17 @@ jobs:
           fi
           # Notas: la sección del CHANGELOG si existe; si no (hotfix), notas generadas.
           sed -n "/^## \[$VERSION\]/,/^## \[/{/^## \[/!p}" CHANGELOG.md > notes.md || true
-          if [ -s notes.md ]; then
+          # Al relanzar el workflow, la Release ya puede existir.
+          if gh release view "v$VERSION" --repo "$REPO" >/dev/null 2>&1; then
+            echo "La Release v$VERSION ya existe."
+          elif [ -s notes.md ]; then
             gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --verify-tag
           else
             gh release create "v$VERSION" --title "v$VERSION" --generate-notes --verify-tag
           fi
+          # La etiqueta la sube GITHUB_TOKEN, que no dispara otros workflows: sin esto la versión
+          # publicada nunca llega a la raíz de GitHub Pages.
+          gh workflow run web-preview.yml --repo "$REPO" --ref "v$VERSION" || echo "::warning::No se pudo lanzar Web preview para v$VERSION."
 
       - name: Back-merge main → develop
         env:

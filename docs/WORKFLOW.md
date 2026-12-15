@@ -150,6 +150,7 @@ CLAUDE.md          Reglas que sigue Claude en GitHub
 | `develop` | — | — | Integración; siempre jugable |
 | `feature/*` | `develop` | `develop` | Specs, planes, tareas e implementación |
 | `bugfix/*` | `develop` | `develop` | Bugs en desarrollo |
+| `ci/*`, `chore/*`, `docs/*` | `develop` | `develop` | Mantenimiento (PR `ci:`, `chore:`, `docs:`; sin fase SDD) |
 | `release/*` | `develop` | `main` + `develop` | Preparar una versión |
 | `hotfix/*` | `main` | `main` + `develop` | Bugs urgentes en una versión publicada |
 

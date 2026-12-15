@@ -33,9 +33,10 @@ jobs:
           react() { gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content="$1" >/dev/null || true; }
           react eyes
 
-          # PRs abiertos a develop que enlazan este issue
-          PRS=$(gh pr list --repo "$REPO" --base develop --state open --json number,body \
-                | jq -r --arg n "$ISSUE" '.[] | select(.body | test("(?i)(closes|fixes|resolves|refs?) #" + $n + "\\b")) | .number')
+          # PRs abiertos a develop que cierran este issue. Un "Refs #N" no cuenta: lo usan PRs de
+          # mantenimiento (ci:, chore:) para dar contexto y no se deben fusionar con /aprobar.
+          PRS=$(gh pr list --repo "$REPO" --base develop --state open --limit 100 --json number,body \
+                | jq -r --arg n "$ISSUE" '.[] | select((.body // "") | test("(?i)\\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #" + $n + "\\b")) | .number')
           PHASE=$(gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name' | grep '^sdd:' || echo "sin fase")
 
           if [[ "$CMD" == /estado* ]]; then
@@ -50,7 +51,9 @@ jobs:
                 CHECKS=$(echo "$J" | jq -r '[.statusCheckRollup[] | "\(.name // .context): \(.conclusion // .status // .state)"] | join(", ")')
                 echo "- **PR:** [$(echo "$J" | jq -r .title)]($(echo "$J" | jq -r .url)) · estado: \`$(echo "$J" | jq -r .mergeStateStatus)\` · checks: $CHECKS"
               done
-              DIR=$(gh issue view "$ISSUE" --repo "$REPO" --json comments -q '.comments[].body' | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | tail -1)
+              # La spec del issue: la última que el flujo ha citado (no las que se citen de contexto).
+              DIR=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q '.[] | select(.user.login == "github-actions[bot]") | .body' \
+                    | grep -oE '(<code>|tareas en `)specs/[0-9]{3}-[A-Za-z0-9._-]+' | grep -oE 'specs/.*' | tail -1 || true)
               if [ -n "$DIR" ]; then
                 T=$(gh api "repos/$REPO/contents/$DIR/tasks.md?ref=develop" -q .content 2>/dev/null | base64 -d 2>/dev/null || true)
                 if [ -n "$T" ]; then
@@ -79,8 +82,32 @@ jobs:
             J=$(gh pr view "$TARGET" --repo "$REPO" --json mergeStateStatus,statusCheckRollup,isDraft,title)
           fi
           STATE=$(echo "$J" | jq -r .mergeStateStatus)
-          PENDING=$(echo "$J" | jq -r '[.statusCheckRollup[] | select((.conclusion // "") == "" )] | length')
-          FAILED=$(echo "$J" | jq -r '[.statusCheckRollup[] | select(.conclusion == "FAILURE" or .conclusion == "CANCELLED") | .name] | join(", ")')
+          # Solo cuenta la última ejecución de cada check: una anterior cancelada (un push nuevo, un
+          # relanzamiento) no bloquea; una en cola (sin fecha) es la más nueva. Los "status" antiguos
+          # traen .state en vez de .conclusion.
+          CHECKS=$(echo "$J" | jq -c '[.statusCheckRollup[]
+                     | {wf: (.workflowName // ""), n: (.name // .context),
+                        c: ((.conclusion // .state // "") | ascii_upcase),
+                        t: (.startedAt // .createdAt // "9999"), url: (.detailsUrl // .targetUrl // "")}]
+                   | group_by([.wf, .n]) | map(max_by(.t))')
+          PENDING=$(echo "$CHECKS" | jq '[.[] | select(.c == "" or .c == "PENDING" or .c == "EXPECTED" or .c == "QUEUED" or .c == "IN_PROGRESS")] | length')
+          BAD='select(.c == "FAILURE" or .c == "CANCELLED" or .c == "TIMED_OUT" or .c == "ERROR" or .c == "STARTUP_FAILURE" or .c == "ACTION_REQUIRED")'
+          FAILED=$(echo "$CHECKS" | jq -r "[.[] | $BAD | .n] | join(\", \")")
+          # Fallos de publicación (preview web, fotos del arte, resumen del issue), no del código: casi
+          # siempre una carrera o un corte de red. Se relanzan solos (hasta 2 veces) en vez de pedir un arreglo.
+          INFRA='"Web preview", "Arte · fotos", "SDD issue sync"'
+          OTHERS=$(echo "$CHECKS" | jq -r "[.[] | $BAD | select(.wf | IN($INFRA) | not)] | length")
+          if [ -n "$FAILED" ] && [ "$OTHERS" = "0" ]; then
+            RERUN=""
+            for RUN in $(echo "$CHECKS" | jq -r ".[] | $BAD | .url" | grep -oE '/actions/runs/[0-9]+' | grep -oE '[0-9]+' | sort -u); do
+              [ "$(gh api "repos/$REPO/actions/runs/$RUN" -q .run_attempt)" -lt 3 ] || continue
+              gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs" >/dev/null && RERUN=1
+            done
+            if [ -n "$RERUN" ]; then
+              say "🔁 En #$TARGET ha fallado **$FAILED**, que publica la preview o las fotos, no el código. Lo he relanzado: vuelve a escribir \`/aprobar\` en 2–3 minutos."
+              react eyes; exit 0
+            fi
+          fi
           [ -z "$FAILED" ] || { say "❌ No fusiono #$TARGET: fallan los checks **$FAILED**. Pide la corrección con \`@claude\`."; react confused; exit 1; }
           [ "$PENDING" = "0" ] || { say "⏳ El CI de #$TARGET aún se está ejecutando. Vuelve a escribir \`/aprobar\` en un minuto."; react confused; exit 0; }
           [ "$STATE" = "CLEAN" ] || [ "$STATE" = "UNSTABLE" ] || [ "$STATE" = "HAS_HOOKS" ] || \
