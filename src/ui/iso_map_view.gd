@@ -48,7 +48,7 @@ var session: GameSession = null
 var selected_ids: Array[int] = []
 var selected_building_id: int = -1
 var preview_unit_id: int = -1
-var preview_cells: Array[Vector2i] = []
+var preview_cells: Array[Vector2] = []
 var preview_turns: int = 0
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
@@ -114,7 +114,7 @@ func set_selected_building(id: int) -> void:
 
 
 ## Ruta prevista del aldeano `unit_id` (FR-007). `cells` vacío la oculta.
-func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
+func set_preview(unit_id: int, cells: Array[Vector2], turns: int) -> void:
 	preview_unit_id = unit_id
 	preview_cells = cells.duplicate()
 	preview_turns = turns
@@ -135,7 +135,7 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = animator.position_of(u.id)
 		if p != Vector2.INF:
 			return p
-	return cell_to_world(u.cell())
+	return point_to_world(u.pos)
 
 
 ## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.
@@ -225,7 +225,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
-	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
+	animator = TurnAnimator.build(events, any_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
 		animator = null
 		_animating = false
@@ -377,6 +377,34 @@ func cell_to_world(p: Vector2i) -> Vector2:
 
 func world_to_cell(world: Vector2) -> Vector2i:
 	return layer.local_to_map(layer.to_local(world))
+
+
+## Mundo de un punto continuo del mapa (unidades de casilla; el centro de la casilla (x, y) es
+## (x + 0.5, y + 0.5)). La proyección isométrica es lineal, así que se interpola con sus ejes.
+func point_to_world(p: Vector2) -> Vector2:
+	var o: Vector2 = layer.map_to_local(Vector2i.ZERO)
+	var ax: Vector2 = layer.map_to_local(Vector2i(1, 0)) - o
+	var ay: Vector2 = layer.map_to_local(Vector2i(0, 1)) - o
+	return o + ax * (p.x - 0.5) + ay * (p.y - 0.5)
+
+
+## Punto continuo del mapa bajo una posición del mundo (inversa de `point_to_world`).
+func world_to_point(world: Vector2) -> Vector2:
+	var o: Vector2 = layer.map_to_local(Vector2i.ZERO)
+	var ax: Vector2 = layer.map_to_local(Vector2i(1, 0)) - o
+	var ay: Vector2 = layer.map_to_local(Vector2i(0, 1)) - o
+	var w: Vector2 = layer.to_local(world) - o
+	var det: float = ax.x * ay.y - ax.y * ay.x
+	var a: float = (w.x * ay.y - w.y * ay.x) / det
+	var b: float = (ax.x * w.y - ax.y * w.x) / det
+	return Vector2(a + 0.5, b + 0.5)
+
+
+## Mundo de una casilla (`Vector2i`) o de un punto continuo (`Vector2`); lo usa la animación.
+func any_to_world(p: Variant) -> Vector2:
+	if p is Vector2i:
+		return cell_to_world(p)
+	return point_to_world(p)
 
 
 ## Rectángulo del mapa en coordenadas del mundo (para límites de cámara).
@@ -540,8 +568,10 @@ class _EntityDrawer extends Node2D:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
-		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
-		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
+		# Sin cuadrícula en modo normal (spec 165, FR-013): la casilla solo se marca al colocar.
+		if not view.build_cells.is_empty():
+			var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in s.units.values():
 			if u.cell() == hc and not view.selected_ids.has(u.id):
 				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
@@ -556,7 +586,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_markers() -> void:
 		for m in view.markers.active():
 			var t: float = m["t"]
-			var p: Vector2 = view.cell_to_world(m["cell"])
+			var p: Vector2 = view.any_to_world(m["cell"])
 			var a: float = 1.0 - t
 			match String(m["kind"]):
 				"move":
@@ -623,18 +653,30 @@ class _EntityDrawer extends Node2D:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
 		var unit: Unit = s.units[view.preview_unit_id]
-		var pts := PackedVector2Array([view.cell_to_world(unit.cell())])
+		var pts := PackedVector2Array([view.point_to_world(unit.pos)])
+		var steps: Array[Vector2] = [unit.pos]
 		for c in view.preview_cells:
-			pts.append(view.cell_to_world(c))
+			pts.append(view.point_to_world(c))
+			steps.append(c)
 		var col := Color(1, 1, 1, 0.85)
 		draw_polyline(pts, Color(col, 0.5), 2.0)
 		var end: Vector2 = pts[pts.size() - 1]
 		draw_circle(end, 5, col)
-		# Casilla donde terminará la unidad este turno (FR-025): tramo de este turno resaltado.
-		var step: int = mini(maxi(unit.move_per_turn, 1), pts.size() - 1)
-		draw_polyline(pts.slice(0, step + 1), col, 3.0)
-		var edge: PackedVector2Array = view._diamond(pts[step], 30, 15)
-		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.4, 1.0, 0.5, 0.9), 2.0)
+		# Punto donde terminará la unidad este turno (FR-025): tramo de este turno resaltado,
+		# medido por longitud de arco.
+		var left: float = unit.move_per_turn
+		var turn_pts := PackedVector2Array([pts[0]])
+		for i in range(1, pts.size()):
+			var seg: float = (steps[i] as Vector2).distance_to(steps[i - 1])
+			if seg <= left:
+				turn_pts.append(pts[i])
+				left -= seg
+			else:
+				turn_pts.append(pts[i - 1].lerp(pts[i], left / seg))
+				left = 0.0
+				break
+		draw_polyline(turn_pts, col, 3.0)
+		draw_arc(turn_pts[turn_pts.size() - 1], 8.0, 0.0, TAU, 20, Color(0.4, 1.0, 0.5, 0.9), 2.0)
 		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
 		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 

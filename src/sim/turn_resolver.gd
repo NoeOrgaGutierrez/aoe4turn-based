@@ -45,11 +45,11 @@ static func _build_walk(state: GameState, u: Unit, occupied: Dictionary) -> Arra
 	if site.is_adjacent(u.cell()):
 		return out
 	u.state = Unit.State.MOVING_TO_TARGET
-	var start: Vector2i = u.cell()
-	var traveled: Array[Vector2i] = []
+	var start: Vector2 = u.pos
+	var traveled: Array[Vector2] = []
 	_walk(state, u, site.adjacent_cells(), occupied, u.move_per_turn, traveled)
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	return out
 
 
@@ -181,6 +181,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 	return out
 
 
+## Movimiento libre (spec 165, US1): línea recta (o ruta suavizada) hasta el punto pedido,
+## gastando como mucho `move_per_turn` de longitud de arco por turno.
 static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dictionary:
 	var o: Order = u.order
 	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
@@ -188,51 +190,68 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	var map: GameMap = state.map
 	o.status = Order.STATUS_IN_PROGRESS
 	u.state = Unit.State.MOVING_TO_TARGET
-	var start: Vector2i = u.cell()
-	var traveled: Array[Vector2i] = []
-	var steps: int = int(u.move_per_turn)
-	var replans: int = 0
-	while steps > 0 and u.cell() != o.target_cell():
-		# Destino ocupado por otra unidad: se redirige a la casilla libre más cercana.
-		if occupied.has(o.target_cell()) and int(occupied[o.target_cell()]) != u.id:
-			var t: Vector2i = Pathfinder.nearest_free(map, o.target_cell(), occupied)
-			if t == Pathfinder.NO_CELL:
-				_cancel(u)
-				break
-			o.target_pos = _center(t)
+	var start: Vector2 = u.pos
+	var traveled: Array[Vector2] = []
+	if u.pos.distance_to(o.target_pos) > Pathfinder.ARRIVE_EPS:
+		# Destino ocupado por otra unidad (o no transitable): punto libre más cercano.
+		var free: Vector2 = Pathfinder.nearest_free_point(map, o.target_pos, _others(state, u.id), u.radius)
+		if free == Pathfinder.NO_POINT:
+			_cancel(u)
+			return {}
+		if free != o.target_pos:
+			o.target_pos = free
 			u.path.clear()
-			continue
+		# Ruta guardada que ya no es transitable (obstáculo nuevo): se recalcula.
+		if not u.path.is_empty() and Pathfinder.point_clear(map, u.pos, u.radius) \
+				and not Pathfinder.line_clear(map, u.pos, u.path[0], u.radius):
+			u.path.clear()
 		if u.path.is_empty():
-			u.path = _to_centers(Pathfinder.find_path(map, u.cell(), o.target_cell()))
+			u.path = Pathfinder.find_path_points(map, u.pos, o.target_pos, u.radius)
 			if u.path.is_empty():
 				_cancel(u)
-				break
-		var next: Vector2i = Vector2i(floori(u.path[0].x), floori(u.path[0].y))
-		if occupied.has(next):
-			# Casilla del camino ocupada: se busca un rodeo; si no lo hay, espera.
-			if replans >= 2:
-				break
-			replans += 1
-			var blocked: Dictionary = occupied.duplicate()
-			blocked.erase(u.cell())
-			var detour: Array[Vector2i] = Pathfinder.find_path(map, u.cell(), o.target_cell(), blocked)
-			if detour.is_empty():
-				break
-			u.path = _to_centers(detour)
-			continue
-		occupied.erase(u.cell())
-		u.set_cell(next)
-		occupied[u.cell()] = u.id
-		u.path.remove_at(0)
-		traveled.append(next)
-		steps -= 1
-	if u.order != null and o.is_active() and u.cell() == o.target_cell():
+				return {}
+		_follow(state, u, occupied, u.move_per_turn, traveled)
+	if u.order != null and o.is_active() and u.pos.distance_to(o.target_pos) <= Pathfinder.ARRIVE_EPS:
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
 		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return {}
-	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled}
+	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
+
+
+## Posiciones de las demás unidades.
+static func _others(state: GameState, uid: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		if id != uid:
+			out.append((state.units[id] as Unit).pos)
+	return out
+
+
+## Recorre `u.path` hasta `budget` de longitud. Añade a `traveled` cada punto alcanzado (el último
+## puede estar a mitad de tramo). Devuelve la longitud gastada.
+static func _follow(state: GameState, u: Unit, occupied: Dictionary, budget: float,
+		traveled: Array[Vector2]) -> float:
+	var left: float = budget
+	var old_cell: Vector2i = u.cell()
+	while left > 0.0 and not u.path.is_empty():
+		var wp: Vector2 = u.path[0]
+		var d: float = u.pos.distance_to(wp)
+		if d <= left + 1e-9:
+			u.pos = Unit.round_pos(wp)
+			left -= d
+			u.path.remove_at(0)
+		else:
+			u.pos = Unit.round_pos(u.pos + (wp - u.pos) / d * left)
+			left = 0.0
+		traveled.append(u.pos)
+	if occupied.get(old_cell, -1) == u.id:
+		occupied.erase(old_cell)
+	occupied[u.cell()] = u.id
+	return budget - left
 
 
 ## Centro de la casilla `c` en coordenadas continuas.
@@ -257,9 +276,9 @@ static func _cancel(u: Unit) -> void:
 static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
 	var rest: Array[Dictionary] = []
-	var traveled: Array[Vector2i] = []
-	var start: Vector2i = u.cell()
-	var steps: int = int(u.move_per_turn)
+	var traveled: Array[Vector2] = []
+	var start: Vector2 = u.pos
+	var steps: float = u.move_per_turn
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -274,8 +293,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		var must_return: bool = u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity \
 			or u.carry_type != o.resource_type or res == null)
 		if must_return:
-			var used: int = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
-			if used < 0:
+			var used: float = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
+			if used < 0.0:
 				break # sin depósito válido o sin llegar: conserva carga y orden y reintenta
 			steps -= used
 			continue
@@ -302,7 +321,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	out.append_array(rest)
 	return out
 
@@ -310,16 +329,16 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 ## Viaje de depósito: camina al depósito más cercano que acepte la carga y deposita. Devuelve
 ## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
 static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
-		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
+		steps: float, traveled: Array[Vector2], rest: Array[Dictionary]) -> float:
 	var depot: Building = _depot(state, data, u.cell(), u.carry_type)
 	u.state = Unit.State.RETURNING
 	if depot == null:
-		return -1
-	var used: int = 0
+		return -1.0
+	var used: float = 0.0
 	if not depot.is_adjacent(u.cell()):
 		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
 		if not depot.is_adjacent(u.cell()):
-			return -1
+			return -1.0
 	u.state = Unit.State.DEPOSITING
 	state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
 	rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
@@ -335,9 +354,9 @@ static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: D
 static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
 	var rest: Array[Dictionary] = []
-	var traveled: Array[Vector2i] = []
-	var start: Vector2i = u.cell()
-	var steps: int = int(u.move_per_turn)
+	var traveled: Array[Vector2] = []
+	var start: Vector2 = u.pos
+	var steps: float = u.move_per_turn
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
@@ -352,8 +371,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	u.path.clear()
 	for _i in 64:
 		if u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity or u.carry_type != "food"):
-			var used: int = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
-			if used < 0:
+			var used: float = _deposit_trip(state, data, u, occupied, steps, traveled, rest)
+			if used < 0.0:
 				break
 			steps -= used
 			continue
@@ -374,7 +393,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 			"resource_type": "food", "amount": amount, "pos": u.cell()})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	out.append_array(rest)
 	return out
 
@@ -435,24 +454,26 @@ static func _free_neighbors(map: GameMap, p: Vector2i) -> Array[Vector2i]:
 
 
 ## Avanza hacia la más cercana (por ruta) de las casillas `goals`, sin entrar en casillas
-## ocupadas. Devuelve los pasos usados; si no hay ruta, el aldeano espera en su sitio.
+## ocupadas. Devuelve la longitud gastada; si no hay ruta, el aldeano espera en su sitio.
 static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: Dictionary,
-		steps: int, traveled: Array[Vector2i]) -> int:
-	if steps <= 0:
-		return 0
+		budget: float, traveled: Array[Vector2]) -> float:
+	if budget <= 0.0:
+		return 0.0
 	var blocked: Dictionary = occupied.duplicate()
 	blocked.erase(u.cell())
-	var best: Array[Vector2i] = []
+	var best: Array[Vector2] = []
+	var best_len: float = 0.0
 	for g in goals:
 		if blocked.has(g):
 			continue
-		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.cell(), g, blocked)
-		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+		var p: Array[Vector2] = Pathfinder.find_path_points(state.map, u.pos, _center(g), u.radius, blocked)
+		if p.is_empty():
+			continue
+		var l: float = Pathfinder.path_length(u.pos, p)
+		if best.is_empty() or l < best_len:
 			best = p
-	var n: int = mini(steps, best.size())
-	for i in n:
-		occupied.erase(u.cell())
-		u.set_cell(best[i])
-		occupied[u.cell()] = u.id
-		traveled.append(best[i])
-	return n
+			best_len = l
+	u.path = best
+	var used: float = _follow(state, u, occupied, budget, traveled)
+	u.path.clear()
+	return used

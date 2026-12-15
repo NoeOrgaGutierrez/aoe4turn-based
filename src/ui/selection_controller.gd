@@ -101,9 +101,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
 				if gathered["ok"]:
 					view.add_marker("gather", session.state.resources[res_id].pos)
-			elif session.state.map.in_bounds(cell):
-				session.order_move(selected, cell)
-				view.add_marker("move", cell)
+			else:
+				var point: Vector2 = view.world_to_point(mouse)
+				session.order_move(selected, point)
+				view.add_marker("move", point)
 	elif event is InputEventMouseMotion:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
@@ -277,16 +278,16 @@ func _resource_at(world: Vector2) -> int:
 
 func _set_selected(ids: Array[int]) -> void:
 	selected = ids
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	view.set_preview(-1, [] as Array[Vector2], 0)
 	selection_changed.emit(selected)
 
 
 func _update_preview() -> void:
-	var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-	if not session.state.map.in_bounds(cell):
-		view.set_preview(-1, [] as Array[Vector2i], 0)
+	var point: Vector2 = view.world_to_point(get_global_mouse_position())
+	if not session.state.map.in_bounds(Vector2i(floori(point.x), floori(point.y))):
+		view.set_preview(-1, [] as Array[Vector2], 0)
 		return
-	var pv: Dictionary = session.preview_path(selected[0], cell)
+	var pv: Dictionary = session.preview_path(selected[0], point)
 	view.set_preview(selected[0], pv["path"], pv["turns"])
 
 
@@ -298,5 +299,5 @@ func _on_state_changed() -> void:
 	selected = kept
 	if selected_building >= 0 and not session.state.buildings.has(selected_building):
 		_select_building(-1)
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	view.set_preview(-1, [] as Array[Vector2], 0)
 	selection_changed.emit(selected)

@@ -138,7 +138,9 @@ func test_varios_nacidos_casillas_distintas() -> void:
 	_spawn(s, 3)
 	for _t in 15:
 		TurnResolver.resolve(s.state, s.data)
-	var cells: Dictionary = {}
-	for u: Unit in s.state.units.values():
-		cells[u.cell()] = true
-	assert_eq(cells.size(), s.state.units.size())
+	var units: Array = s.state.units.values()
+	for i in units.size():
+		for j in range(i + 1, units.size()):
+			var a: Unit = units[i]
+			var b: Unit = units[j]
+			assert_true(a.pos.distance_to(b.pos) >= 2.0 * a.radius - 0.001, "los nacidos no se solapan")
