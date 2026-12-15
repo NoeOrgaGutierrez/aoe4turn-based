@@ -52,7 +52,7 @@ También puedes fusionar el PR desde GitHub: el flujo sigue igual.
 
 ## Coherencia (para no programar a lo loco)
 
-- **Constitución** (`.specify/memory/constitution.md`): originalidad, reglas separadas de la presentación,
+- **Constitución** (`docs/constitucion.md`): originalidad, reglas separadas de la presentación,
   reglas con tests, contenido como datos, incremental y simple.
 - **Diseño vivo** (`docs/diseño/`): un archivo por sistema del juego con sus reglas, números y criterios.
   Claude lo lee antes de planear y lo actualiza en el mismo PR cuando cambia algo. Si un PR cambia el juego
@@ -60,7 +60,7 @@ También puedes fusionar el PR desde GitHub: el flujo sigue igual.
 - **Tests y CI** en cada PR; `develop` siempre jugable.
 - **Partes jugables:** en los pedidos grandes, cada parte se puede probar en el navegador por sí sola.
 
-Las specs antiguas (`specs/NNN-*`, del flujo SDD anterior) se quedan como archivo histórico.
+Lo que decían las specs del flujo anterior está ahora en `docs/diseño/` (las specs siguen en el historial de git).
 
 ## Probar en tu máquina
 

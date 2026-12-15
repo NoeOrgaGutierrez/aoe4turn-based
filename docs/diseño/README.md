@@ -10,14 +10,15 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `unidades.md` | Unidades, selección, movimiento y órdenes | `area:unidades` |
 | `economia.md` | Recursos, recolección, campamentos, granjas y población | `area:economia` |
 | `edificios.md` | Construcción, fases de obra, producción y colas | `area:edificios` |
-| `combate.md` | Ataque, daño y muerte | `area:combate` |
-| `ia.md` | Rival controlado por la máquina | `area:ia` |
+| `combate.md` | Ataque, daño y muerte (aún no existe en el juego) | `area:combate` |
+| `ia.md` | Rival controlado por la máquina (aún no existe en el juego) | `area:ia` |
 | `interfaz.md` | HUD, paneles, atajos y respuesta visual | `area:ui` |
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
 | `arte.md` | Estilo y catálogo visual (detalle técnico en `docs/ART.md`) | `area:arte` |
 
-Los archivos se crean la primera vez que un pedido toca su sistema, resumiendo lo que ya dicen las specs
-antiguas (`specs/NNN-*`, archivo histórico del flujo SDD) y el código.
+Los sistemas que aún no existen tendrán su archivo cuando un pedido los cree. Estos archivos salen de las specs
+del flujo anterior (ya borradas; siguen en el historial de git) y del código; si algo no coincide con el código,
+manda el código y se corrige aquí.
 
 ## Qué lleva cada archivo
 

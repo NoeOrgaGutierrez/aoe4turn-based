@@ -1,0 +1,47 @@
+# Edificios: construcción, fases de obra y producción
+
+Los aldeanos construyen casas, campamentos y granjas con madera. El centro urbano produce aldeanos en cola.
+
+## Edificios (`data/buildings.json`)
+
+| Edificio | Huella | Coste | Esfuerzo | Población | Otros |
+|---|---|---|---|---|---|
+| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 5 | Produce aldeanos (cola 5); acepta todo |
+| Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
+| Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
+| Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
+| Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
+| Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
+
+Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
+
+## Construcción
+
+- Con un aldeano seleccionado se elige el edificio (el botón muestra el coste y se desactiva si no hay madera) y se
+  coloca sobre casillas libres, transitables, sin recursos, dentro del mapa y ya exploradas; la casilla pulsada es la
+  esquina superior izquierda. La cuadrícula solo se ve mientras se coloca.
+- Al colocar se cobra el coste y aparece una obra que ocupa la huella. Los constructores van junto a la obra y cada
+  uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
+  aldeano puede seguirla.
+- Cancelar una obra sin progreso devuelve todo el coste; con progreso no devuelve nada.
+- Al terminar, la obra pasa a edificio (suma población o pasa a ser depósito) y los constructores quedan inactivos.
+- La obra muestra una barra de progreso y fases visuales: solar, media obra y obra avanzada, con umbrales en
+  `data/visual_states.json` (0,34 y 0,67); cada edificio tiene sus propias fases, que anticipan el terminado.
+
+## Producción en el centro urbano
+
+- Al seleccionarlo se ve su panel con la acción "Aldeano" (coste siempre visible; desactivada sin comida, con la
+  cola llena o con la población al máximo).
+- Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
+  completarse (`train_turns` 2) aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
+- Si no hay sitio libre al lado, espera sin perder progreso.
+- Punto de reunión: clic derecho con el centro urbano seleccionado; el aldeano nuevo va allí o, si es un recurso, a
+  recolectarlo. Se ve mientras el centro urbano está seleccionado.
+
+## Criterios de aceptación
+
+- Dada una casa con 2 aldeanos construyendo, cuando pasan 3 turnos, entonces está terminada y la población máxima
+  sube 5.
+- Dada una obra con progreso, cuando se cancela, entonces desaparece sin devolver la madera.
+- Dado un aldeano en cola con 1 turno restante, cuando se resuelve el turno, entonces aparece junto al centro
+  urbano y empieza el siguiente.

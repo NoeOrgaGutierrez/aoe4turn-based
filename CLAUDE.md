@@ -1,7 +1,7 @@
 # Instrucciones para Claude
 
 - Responde siempre en español.
-- Lee `.specify/memory/constitution.md` antes de cualquier cambio y respétala.
+- Lee `docs/constitucion.md` antes de cualquier cambio y respétala.
 - Flujo descrito en `docs/WORKFLOW.md`: cada pedido (issue) se hace según su tamaño (`modo:directo`, `modo:plan`
   o `modo:grande`) y GitFlow. El workflow que te lanza te dice qué toca hacer: síguelo.
 
@@ -9,7 +9,7 @@
 
 - Cada comentario de Noe con `@claude` es una indicación: haz lo que pide y nada más. Si solo pregunta, contesta.
 - **Coherencia antes que velocidad:** antes de planear o programar, lee el diseño vivo del sistema que tocas
-  (`docs/diseño/`, ver su README; si aún no existe, las specs antiguas de `specs/` y el código) y respeta la
+  (`docs/diseño/`, ver su README; si el sistema aún no tiene archivo, el código) y respeta la
   constitución. Lo nuevo encaja con lo que hay: mismos nombres, mismos patrones, datos en `data/`.
 - **Diseño vivo:** si tu PR cambia reglas, números o comportamiento del juego, actualiza en el mismo PR el archivo
   de `docs/diseño/` del sistema (créalo si no existe). Si no cambia nada de eso, no hace falta.

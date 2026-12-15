@@ -1,0 +1,31 @@
+# Interfaz: HUD, paneles y respuesta visual
+
+Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de selección y de edificio, botones de
+órdenes y la animación del turno.
+
+## Hoy
+
+- HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.
+- Botón "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
+  mueven a la vez, a velocidad constante y sin saltos. Velocidad de la animación: normal, rápida u omitir
+  (`turn_animation` en `data/visual_states.json`), guardada en los ajustes del jugador.
+- Panel de la selección: con aldeanos, los botones de construir (con coste, desactivados si no alcanza); con el
+  explorador, sin acciones de trabajo; con el centro urbano, la producción con su cola y el punto de reunión.
+- `Esc` cancela la colocación o la selección.
+- Las obras muestran barra de progreso; los botones desactivados dicen el motivo (sin recursos, cola llena,
+  población al máximo).
+- Lo que está en niebla no aparece en el HUD (ver `mapa.md`).
+
+## Pendiente: interfaz y atajos estilo RTS clásico (issue #177, se cerró sin implementar)
+
+Diseño acordado en su día, por si se retoma:
+- Atajo de teclado para cada orden, fin de turno, cancelar, cámara, selección rápida y ayuda (`F1` con la lista,
+  generada de los mismos datos). Atajos y botones salen de los datos de cada unidad o edificio.
+- Grupos de control: `Mayús+1..9` para asignar (`Ctrl+número` lo captura el navegador), `1..9` para seleccionar,
+  doble pulsación para centrar. Seleccionar todas las del mismo tipo (doble clic o `Mayús+T`), `Shift`+clic para
+  añadir o quitar, siguiente aldeano inactivo, centrar en el centro urbano (`Inicio` en la selección).
+- HUD: recursos y población arriba, minimapa abajo a la derecha (con niebla, colores de jugador y rectángulo de
+  vista, clic y arrastre), panel de selección abajo en el centro y órdenes en cuadrícula abajo a la izquierda,
+  con descripción, coste y atajo al pasar el ratón.
+- Ningún atajo reservado por el navegador. La lógica (grupos, selección por tipo, inactivos) fuera de las escenas
+  y con tests. Marcos, iconos, retratos y cursor dibujados con `art/codigo/`.

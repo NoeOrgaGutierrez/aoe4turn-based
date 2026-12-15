@@ -121,9 +121,9 @@ jobs:
             issues, ni comentarios. Este issue es lo que leerá después Claude para planearlo, diseñarlo o hacerlo,
             así que tiene que ser claro, completo y sin ambigüedades.
 
-            1. Lee CLAUDE.md, `.specify/memory/constitution.md`, `docs/WORKFLOW.md` y las plantillas de
-               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `docs/diseño/` (y `specs/`, lo
-               más antiguo) para saber qué existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
+            1. Lee CLAUDE.md, `docs/constitucion.md`, `docs/WORKFLOW.md` y las plantillas de
+               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `docs/diseño/`
+               para saber qué existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
                recientes) por si depende de otro o lo duplica (`gh issue view N` si necesitas el detalle).
                Si es un bug, busca en `src/` y en el diseño qué parte del juego toca y qué dice el diseño.
 
@@ -150,7 +150,7 @@ jobs:
                bug:
                  ### ¿Qué pasa?
                  ### Pasos para reproducirlo     (lista numerada; si Noe no los da, los más probables y dilo)
-                 ### ¿Qué debería pasar?         (enlaza el diseño que lo dice, `docs/diseño/*.md` o `specs/...`, si lo hay)
+                 ### ¿Qué debería pasar?         (enlaza el diseño que lo dice, `docs/diseño/*.md`, si lo hay)
                  ### Dónde puede estar           (pistas: escenas o scripts sospechosos; omítela si no sabes)
                  ### Preguntas abiertas
                  ### Versión / commit            (si Noe lo dice; si no, "develop")
