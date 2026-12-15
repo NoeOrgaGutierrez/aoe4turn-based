@@ -1,0 +1,208 @@
+name: Nueva feature con IA
+
+# Crea un issue de feature listo para el flujo SDD a partir de una descripción libre.
+# Actions → "Nueva feature con IA" → Run workflow: escribes la idea como te salga y Claude
+# la convierte en un issue refinado (plantilla Feature (SDD): qué se quiere, criterios de
+# aceptación, historias, alcance) con sus etiquetas (`type:feature`, `sdd:spec`, `area:*`,
+# `prio:*`). Claude solo lee el repo y redacta; el issue lo crea este workflow con las
+# etiquetas que existen. Después se arranca como siempre con
+# `@claude ejecuta /speckit-specify para este issue`.
+on:
+  workflow_dispatch:
+    inputs:
+      descripcion:
+        description: "¿Qué quieres? Escríbelo como te salga (qué ve o hace el jugador, ideas, dudas...)"
+        required: true
+        type: string
+      area:
+        description: "Área principal del juego"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options:
+          - "que decida Claude"
+          - mapa
+          - unidades
+          - economia
+          - edificios
+          - combate
+          - ia
+          - ui
+          - turnos
+      prioridad:
+        description: "Prioridad"
+        required: true
+        type: choice
+        default: media
+        options: [alta, media, baja]
+      arte:
+        description: "¿Lleva dibujos nuevos o redibujados? (etiqueta area:arte)"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options: ["que decida Claude", "sí", "no"]
+      milestone:
+        description: "Versión (p. ej. 0.3). Vacío = sin milestone"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+concurrency:
+  group: nueva-feature-${{ github.run_id }}
+
+jobs:
+  crear:
+    # Solo el dueño del repo.
+    if: github.actor == 'NoeOrgaGutierrez'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      OUT: .nueva-feature/issue.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Contexto para Claude
+        run: |
+          mkdir -p .nueva-feature
+          gh label list --repo "$REPO" --limit 200 --json name -q '.[].name' | grep -E '^area:' > .nueva-feature/areas.txt
+          gh api "repos/$REPO/milestones?state=open" --jq '.[].title' > .nueva-feature/milestones.txt
+          gh issue list --repo "$REPO" --state all --limit 60 --json number,title,state,labels \
+            -q '.[] | "#\(.number) [\(.state)] \(.title) (\(.labels | map(.name) | join(", ")))"' > .nueva-feature/issues.txt
+
+      - name: Claude redacta el issue
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Repositorio ${{ github.repository }}: juego de estrategia por turnos en Godot que se desarrolla con
+            Spec-Driven Development (spec → plan → tasks → implement). Noe quiere abrir un issue de feature y te
+            ha escrito esto, tal cual:
+
+            """
+            ${{ inputs.descripcion }}
+            """
+
+            Datos que ha elegido:
+            - Área principal: ${{ inputs.area }}
+            - Prioridad: ${{ inputs.prioridad }}
+            - ¿Lleva arte?: ${{ inputs.arte }}
+
+            Tu trabajo es SOLO redactar el issue; no crees ramas, ni archivos fuera de `.nueva-feature/`, ni
+            issues, ni comentarios. Este issue es lo que leerá después Claude en `/speckit-specify` y las
+            fases siguientes, así que tiene que ser claro, completo y sin ambigüedades.
+
+            1. Lee CLAUDE.md, `.specify/memory/constitution.md` y `docs/WORKFLOW.md`. Si toca arte, también
+               `docs/ART.md`. Mira `specs/` para saber qué existe ya en el juego y cómo se llama cada cosa, y
+               `.nueva-feature/issues.txt` (issues recientes) por si depende de otro o lo duplica
+               (`gh issue view N` si necesitas el detalle).
+            2. Escribe el issue en español, desde el punto de vista del jugador y sin detalles técnicos de
+               implementación (eso va en el plan). Respeta lo que pide Noe: no añadas funcionalidades que no
+               ha pedido ni cambies su idea; si algo no está claro, no lo inventes: apúntalo en
+               "Preguntas abiertas" con tu propuesta por defecto. Nada de nombres, arte ni audio de otros
+               juegos (principio I de la constitución). El cuerpo, en Markdown, con estas secciones:
+
+               ### ¿Qué queremos conseguir?
+               Una frase "Como jugador quiero ... para ..." y un párrafo corto de contexto.
+
+               ### Criterios de aceptación
+               Lista `- [ ] Dado ..., cuando ..., entonces ...`, comprobables uno a uno.
+
+               ### Historias, cada una en su PR
+               Lista numerada de historias pequeñas, ordenadas, cada una entregable por separado
+               (indica dependencias). Si la feature es pequeña, basta con una.
+
+               ### Alcance
+               Qué entra y, sobre todo, qué NO entra.
+
+               ### A tener en cuenta
+               Dependencias con otros issues (`#N`), specs existentes que toca, riesgos. Omite la sección
+               si no hay nada.
+
+               ### Preguntas abiertas
+               Solo si quedan dudas: cada una con tu propuesta por defecto. Omite la sección si no hay.
+
+               ### Área del juego
+               El área principal en palabras (Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz,
+               Turnos u Otro).
+
+            3. Elige las etiquetas de área: si Noe ha elegido un área, esa va primero; puedes añadir otras solo
+               si la feature claramente las toca. Usa únicamente nombres de `.nueva-feature/areas.txt`.
+               `area:arte` va si Noe ha dicho "sí"; si ha dicho "que decida Claude", ponla solo si hay que
+               dibujar algo nuevo o redibujar algo; si ha dicho "no", no la pongas.
+
+            4. Escribe con la herramienta Write el archivo `.nueva-feature/issue.json` (JSON válido) con:
+               {
+                 "titulo": "[Feature] <nombre corto y claro>",
+                 "cuerpo": "<el Markdown del paso 2>",
+                 "areas": ["area:..."],
+                 "resumen": "<1-2 frases para Noe: qué has entendido y qué has decidido tú>"
+               }
+               Revisa que el archivo existe y es JSON válido antes de terminar.
+          claude_args: |
+            --allowedTools "Read,Write,Glob,Grep,LS,Bash(gh issue view:*),Bash(gh issue list:*),Bash(ls:*),Bash(cat:*),Bash(jq:*)"
+
+      - name: Crear el issue
+        env:
+          AREA: ${{ inputs.area }}
+          PRIO: ${{ inputs.prioridad }}
+          ARTE: ${{ inputs.arte }}
+          MILESTONE: ${{ inputs.milestone }}
+          DESC: ${{ inputs.descripcion }}
+        run: |
+          [ -f "$OUT" ] && jq -e '.titulo and .cuerpo' "$OUT" > /dev/null || {
+            echo "::error::Claude no ha dejado un $OUT válido. Mira el paso anterior."; exit 1; }
+          TITLE=$(jq -r .titulo "$OUT")
+          case "$TITLE" in "[Feature]"*) ;; *) TITLE="[Feature] $TITLE" ;; esac
+          jq -r .cuerpo "$OUT" > .nueva-feature/body.md
+
+          # Etiquetas: las fijas, las elegidas y las de área que proponga Claude (solo si existen).
+          LABELS="type:feature,sdd:spec,prio:$PRIO"
+          [ "$AREA" = "que decida Claude" ] || LABELS="$LABELS,area:$AREA"
+          for L in $(jq -r '.areas // [] | .[]' "$OUT"); do
+            [ "$L" = "area:arte" ] && [ "$ARTE" != "que decida Claude" ] && continue
+            grep -qxF "$L" .nueva-feature/areas.txt && LABELS="$LABELS,$L"
+          done
+          [ "$ARTE" = "sí" ] && LABELS="$LABELS,area:arte"
+          LABELS=$(echo "$LABELS" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)
+
+          ARGS=(--repo "$REPO" --title "$TITLE" --body-file .nueva-feature/body.md --label "$LABELS" --assignee "$GITHUB_ACTOR")
+          if [ -n "$MILESTONE" ]; then
+            M=$(grep -iF -- "$MILESTONE" .nueva-feature/milestones.txt | head -1 || true)
+            if [ -n "$M" ]; then ARGS+=(--milestone "$M"); else echo "::warning::No hay milestone abierto que case con '$MILESTONE'."; fi
+          fi
+          URL=$(gh issue create "${ARGS[@]}")
+          echo "Issue creado: $URL"
+          N=${URL##*/}
+
+          RESUMEN=$(jq -r '.resumen // ""' "$OUT")
+          {
+            echo "### 🤖 Issue redactado por Claude"
+            echo
+            if [ -n "$RESUMEN" ]; then echo "$RESUMEN"; echo; fi
+            echo "<details><summary>Lo que escribiste</summary>"
+            echo
+            printf '%s\n' "$DESC" | sed 's/^/> /'
+            echo
+            echo "</details>"
+            echo
+            echo "Si quieres cambiar algo, edita el issue. Cuando te convenza, comenta:"
+            echo
+            echo '```'
+            echo "@claude ejecuta /speckit-specify para este issue"
+            echo '```'
+          } > .nueva-feature/comentario.md
+          gh issue comment "$N" --repo "$REPO" --body-file .nueva-feature/comentario.md
+          {
+            echo "### Issue creado: [#$N $TITLE]($URL)"
+            echo
+            echo "Etiquetas: \`$LABELS\`"
+            if [ -n "$RESUMEN" ]; then echo; echo "$RESUMEN"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
