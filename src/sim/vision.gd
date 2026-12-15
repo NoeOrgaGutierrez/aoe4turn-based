@@ -117,6 +117,13 @@ func _update_memory(state: GameState) -> void:
 			seen_buildings.erase(id)
 
 
+## Recuerda una obra recién colocada (aunque aún no se haya recalculado la visión: el movimiento manual
+## no toca la niebla hasta terminar el turno), para que se dibuje su primera etapa al ordenarla.
+func remember_building(b: Building) -> void:
+	seen_buildings[b.id] = {"kind": b.kind, "origin": b.origin, "size": b.size,
+		"complete": b.complete, "progress": b.progress, "effort": b.effort}
+
+
 func _any_visible(origin: Vector2i, size: Vector2i) -> bool:
 	for y in size.y:
 		for x in size.x:

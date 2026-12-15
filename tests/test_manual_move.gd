@@ -144,3 +144,13 @@ func test_manual_move_emits_event_to_animate_walk() -> void:
 	assert_eq(got[0]["from"], Vector2i(2, 2), "sale de la casilla de inicio")
 	assert_eq(got[0]["to"], Vector2i(6, 2), "llega a la casilla de este turno")
 	assert_eq((got[0]["path"] as Array).size(), 4, "con la ruta casilla a casilla")
+
+
+func test_site_is_remembered_at_once_so_it_is_drawn() -> void:
+	var s := _session([Vector2i(2, 2)])
+	s.state.vision = Vision.create(40, 40)
+	s.state.vision.update(s.state, s.data)
+	s.state.stocks["wood"] = 500
+	var r: Dictionary = s.order_build([1], "house", Vector2i(4, 2))
+	assert_true(r["ok"], "se puede construir: %s" % r["reason"])
+	assert_true(s.state.vision.knows_building(r["building_id"]), "la obra se conoce ya, sin esperar al fin de turno")

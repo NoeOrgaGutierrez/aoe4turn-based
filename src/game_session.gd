@@ -274,6 +274,8 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 	var site: Building = Building.place_site(state, data, ids[0], kind, origin, is_resolving)
 	if site == null:
 		return {"ok": false, "reason": "blocked", "building_id": -1}
+	if state.vision != null:
+		state.vision.remember_building(site)
 	for id in ids:
 		var unit: Unit = state.units[id]
 		var order := Order.new()
