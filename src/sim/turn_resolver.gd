@@ -574,3 +574,30 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 		_relocate(occupied, u.pos, best[n - 1])
 		u.pos = best[n - 1]
 	return n
+
+
+## Previsualización de la orden de una unidad (#205): sobre una copia del estado hace lo que haría la
+## resolución con esa unidad y devuelve las casillas que andaría este turno (`turn`) y, si le queda ruta, las
+## siguientes (`rest`). No modifica `state`.
+static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dictionary:
+	var turn: Array[Vector2i] = []
+	var rest: Array[Vector2i] = []
+	var out: Dictionary = {"turn": turn, "rest": rest}
+	if not state.units.has(unit_id):
+		return out
+	var copy: GameState = GameState.from_dict(state.to_dict(), data)
+	if copy == null:
+		return out
+	_capacity = data.tile_capacity()
+	var occupied: Dictionary = {}
+	for c: Unit in copy.units.values():
+		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
+	var unit: Unit = copy.units[unit_id]
+	for ev: Dictionary in _process_unit(copy, data, unit, occupied):
+		if ev.get("type", "") == "moved":
+			for cell: Vector2i in ev["path"]:
+				turn.append(cell)
+	if unit.order != null and unit.order.is_active():
+		for cell: Vector2i in unit.path:
+			rest.append(cell)
+	return out

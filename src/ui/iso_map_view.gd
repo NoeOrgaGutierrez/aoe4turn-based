@@ -50,6 +50,8 @@ var selected_building_id: int = -1
 var preview_unit_id: int = -1
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
+## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
+var plans: Dictionary = {}
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
@@ -104,7 +106,20 @@ func bind(game_session: GameSession) -> void:
 
 func set_selection(ids: Array[int]) -> void:
 	selected_ids = ids.duplicate()
+	_update_plans()
 	drawer.queue_redraw()
+
+
+## Qué hará cada unidad seleccionada el turno siguiente (#205): ruta de este turno y el resto. Se calcula
+## sobre una copia del estado (`TurnResolver.preview_unit`): no cambia nada hasta terminar el turno.
+func _update_plans() -> void:
+	plans.clear()
+	if session == null or session.state == null:
+		return
+	for id in selected_ids:
+		var u: Unit = session.state.units.get(id)
+		if u != null and u.order != null and u.order.is_active():
+			plans[id] = TurnResolver.preview_unit(session.state, session.data, id)
 
 
 ## Edificio resaltado (-1 = ninguno).
@@ -296,6 +311,7 @@ func refresh() -> void:
 			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
 	if not _animating:
 		_sync_shown_resources()
+	_update_plans()
 	drawer.queue_redraw()
 
 
@@ -507,6 +523,7 @@ class _EntityDrawer extends Node2D:
 		_draw_site_bars(s)
 		_draw_production(s)
 		_draw_build_ghost()
+		_draw_plans(s)
 		_draw_rally(s)
 		_draw_targets(s)
 		_draw_markers()
@@ -600,6 +617,45 @@ class _EntityDrawer extends Node2D:
 	func _draw_resource_icon(c: Vector2, key: String, type: String, alpha: float) -> void:
 		if view.art.has_entry(key):
 			_draw_frame(view.art.get_texture(key), view.art.get_entry(key), c, 0, Color(1, 1, 1, alpha))
+
+	## Plan de las unidades seleccionadas (#205): rastro hasta la casilla a la que llegarán el turno siguiente
+	## (el resto de la ruta, atenuado) y, si van a construir una obra aún no vista, la obra en su primera
+	## etapa semitransparente.
+	func _draw_plans(s: GameState) -> void:
+		if view._animating:
+			return
+		for id in view.selected_ids:
+			var u: Unit = s.units.get(id)
+			if u == null or not view.plans.has(id):
+				continue
+			var plan: Dictionary = view.plans[id]
+			var col := Color(1.0, 0.85, 0.3, 0.9)
+			var pts := PackedVector2Array([view.cell_to_world(u.pos)])
+			for c: Vector2i in plan["turn"]:
+				pts.append(view.cell_to_world(c))
+			var rest := PackedVector2Array([pts[pts.size() - 1]])
+			for c: Vector2i in plan["rest"]:
+				rest.append(view.cell_to_world(c))
+			if rest.size() > 1:
+				draw_polyline(rest, Color(col, 0.4), 2.0)
+			if pts.size() > 1:
+				draw_polyline(pts, col, 3.0)
+				var edge: PackedVector2Array = view._diamond(pts[pts.size() - 1], 30, 15)
+				draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.0)
+			if u.order.type == Order.TYPE_BUILD:
+				var site: Building = s.buildings.get(u.order.target_building_id)
+				if site != null and not site.complete and not view._knows_building(site.id):
+					_draw_site_ghost(site)
+
+	## Obra aún no vista, en su fase más temprana y semitransparente.
+	func _draw_site_ghost(site: Building) -> void:
+		var key: String = "building/" + site.kind
+		if not view.art.has_entry(key):
+			return
+		var first: Vector2 = view.cell_to_world(site.origin)
+		var last: Vector2 = view.cell_to_world(site.origin + site.size - Vector2i.ONE)
+		_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key),
+			(first + last) / 2.0, 0, Color(1, 1, 1, 0.55))
 
 	## Marca el recurso que están recolectando los aldeanos seleccionados.
 	func _draw_targets(s: GameState) -> void:

@@ -29,7 +29,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - No se puede construir si alguna casilla de la huella es nunca vista. Recolectar o trabajar exige un objetivo
   visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
   elige sus destinos entre las casillas nunca vistas con ese mismo mapa real.
-- La niebla solo se resuelve al terminar el turno (#205): las órdenes de mover/cancelar no la cambian (ver `unidades.md`).
+- La niebla solo se resuelve al terminar el turno (#205): dar órdenes ni previsualizarlas la cambia.
 - La niebla es solo del jugador humano. Su estado (exploradas, memoria y visibles) se guarda con la partida.
 
 ## Criterios de aceptación
