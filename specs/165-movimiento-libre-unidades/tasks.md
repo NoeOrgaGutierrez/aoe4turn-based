@@ -78,10 +78,10 @@
 
 **Prueba independiente**: quickstart escenarios 5 y 6.
 
-- [ ] T025 [US3] Tests nuevos `tests/test_collision.gd`: 2 unidades al mismo punto (id menor en el punto, la otra pegada, sin solape); 20 unidades con destino común quietas en < 10 turnos sin solapes (SC-004); cruce en sentido contrario por paso estrecho sin atravesarse y determinista; unidad parada que estorba y hay espacio ⇒ se rodea; unidad rodeada sin salida espera sin bucles
-- [ ] T026 [US3] `src/sim/turn_resolver.gd`: procesar en orden de id; avanzar hasta contacto (distancia < 2·`radius`), replanificar una vez con las demás unidades como círculos extra (`extra_circles`), si no hay rodeo esperar; destino ocupado → `nearest_free` en espiral con las demás como obstáculos (FR-006, FR-010, FR-011; research §4)
-- [ ] T027 [US3] Verificar las garantías 1–3 del contrato (distancia mínima entre unidades, ningún obstáculo atravesado, determinismo) con un test de propiedad en `tests/test_collision.gd` sobre varias semillas
-- [ ] T028 [US3] Comprobación: import + tests en verde; el juego arranca
+- [x] T025 [US3] Tests nuevos `tests/test_collision.gd`: 2 unidades al mismo punto (id menor en el punto, la otra pegada, sin solape); 20 unidades con destino común quietas en < 10 turnos sin solapes (SC-004); cruce en sentido contrario por paso estrecho sin atravesarse y determinista; unidad parada que estorba y hay espacio ⇒ se rodea; unidad rodeada sin salida espera sin bucles
+- [x] T026 [US3] `src/sim/turn_resolver.gd`: procesar en orden de id; avanzar hasta contacto (distancia < 2·`radius`), replanificar una vez con las demás unidades como círculos extra (`extra_circles`), si no hay rodeo esperar; destino ocupado → `nearest_free` en espiral con las demás como obstáculos (FR-006, FR-010, FR-011; research §4)
+- [x] T027 [US3] Verificar las garantías 1–3 del contrato (distancia mínima entre unidades, ningún obstáculo atravesado, determinismo) con un test de propiedad en `tests/test_collision.gd` sobre varias semillas
+- [x] T028 [US3] Comprobación: import + tests en verde; el juego arranca
 
 **Checkpoint**: PR `implement:` de la US3.
 
