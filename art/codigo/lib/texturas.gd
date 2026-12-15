@@ -43,6 +43,37 @@ static func tablas(w: float) -> Callable:
 		return -0.30 if fposmod(p.x, w) < 1.0 else (_azar(floorf(p.x / w), 0.0) - 0.5) * 0.2
 
 
+## Ruido de valores que se repite cada 1.0 en u y en v (`celdas` por lado, `semilla` fija): devuelve 0..1. Con él, dos losas
+## vecinas de terreno enlazan sin costura, porque en el borde de una empieza justo lo que acaba en la de al lado.
+static func ruido_periodico(celdas: int, semilla: int) -> Callable:
+	return func(u: float, v: float) -> float:
+		var x: float = fposmod(u, 1.0) * celdas
+		var y: float = fposmod(v, 1.0) * celdas
+		var x0: int = floori(x)
+		var y0: int = floori(y)
+		var fx: float = smoothstep(0.0, 1.0, x - x0)
+		var fy: float = smoothstep(0.0, 1.0, y - y0)
+		var a: float = _azar(posmod(x0, celdas) + semilla * 101, posmod(y0, celdas) + semilla * 37)
+		var b: float = _azar(posmod(x0 + 1, celdas) + semilla * 101, posmod(y0, celdas) + semilla * 37)
+		var c: float = _azar(posmod(x0, celdas) + semilla * 101, posmod(y0 + 1, celdas) + semilla * 37)
+		var d: float = _azar(posmod(x0 + 1, celdas) + semilla * 101, posmod(y0 + 1, celdas) + semilla * 37)
+		return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
+
+
+## Ruido de una dimensión periódico (para que una orilla siga igual de una losa a la siguiente): 0..1.
+static func ruido_linea(celdas: int, semilla: int) -> Callable:
+	return func(t: float) -> float:
+		var x: float = fposmod(t, 1.0) * celdas
+		var x0: int = floori(x)
+		var f: float = smoothstep(0.0, 1.0, x - x0)
+		return lerpf(_azar(posmod(x0, celdas) + semilla * 53, semilla), _azar(posmod(x0 + 1, celdas) + semilla * 53, semilla), f)
+
+
+## Azar determinista 0..1 por casilla de píxel (no depende del generador global).
+static func azar(a: int, b: int, semilla: int = 0) -> float:
+	return _azar(float(a + semilla * 7919), float(b))
+
+
 static func _azar(a: float, b: float) -> float:
 	var n: int = (int(a) * 73856093) ^ (int(b) * 19349663) ^ 83492791
 	n = (n ^ (n >> 13)) * 1274126177

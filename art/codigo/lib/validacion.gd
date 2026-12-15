@@ -3,6 +3,7 @@ extends RefCounted
 ## guste) se mira a ojo: ver docs/ART.md.
 
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
+const Losa := preload("res://art/codigo/lib/losa.gd")
 const CATALOGO := "res://assets/art/catalog.json"
 const MAX_COLORES := 32
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
@@ -62,6 +63,16 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				fallos.append("%s: vacío" % donde)
 				continue
 			alturas.append(caja.size.y)
+			if String(e["sheet"]).contains("/terrain/"):
+				# Las losas de terreno llenan su rombo entero y nada más: así encajan con las vecinas.
+				var mal := 0
+				for y in t.y:
+					for x in t.x:
+						if (cel.get_pixel(x, y).a > 0.0) != Losa.dentro(x, y):
+							mal += 1
+				if mal > 0:
+					fallos.append("%s: %d píxeles no encajan con el rombo de la casilla" % [donde, mal])
+				continue
 			if caja.position.x < 1 or caja.position.y < 1 or caja.end.x > t.x - 1 or caja.end.y > t.y - 1:
 				fallos.append("%s: toca el borde de la celda" % donde)
 			var sueltos := trozos(cel) - 1
