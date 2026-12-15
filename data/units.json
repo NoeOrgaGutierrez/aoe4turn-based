@@ -1,5 +1,8 @@
 {
   "villager": {
+    "name": "Aldeano",
+    "plural": "aldeanos",
+    "portrait": "ui/portrait_villager",
     "move_per_turn": 4.0,
     "radius": 0.2,
     "reach": 0.6,
@@ -11,6 +14,9 @@
     "can_work": true
   },
   "scout": {
+    "name": "Explorador",
+    "plural": "exploradores",
+    "portrait": "ui/portrait_scout",
     "move_per_turn": 8.0,
     "radius": 0.2,
     "reach": 0.6,

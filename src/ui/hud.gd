@@ -12,15 +12,7 @@ signal end_turn_pressed
 @onready var population_label: Label = $Panel/Row/PopulationLabel
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var minimap: Minimap = $Minimap
-@onready var info_label: Label = $InfoLabel
-
-const STATE_NAMES := {
-	Unit.State.IDLE: "inactivo",
-	Unit.State.MOVING_TO_TARGET: "en marcha",
-	Unit.State.GATHERING: "recolectando",
-	Unit.State.RETURNING: "volviendo",
-	Unit.State.DEPOSITING: "depositando",
-}
+@onready var selection_panel: SelectionPanel = $SelectionPanel
 
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -163,47 +155,26 @@ func _refresh_build_button() -> void:
 func bind(game_session: GameSession) -> void:
 	session = game_session
 	session.state_changed.connect(refresh)
+	selection_panel.bind(session)
 	refresh()
 
 
 func set_selection(ids: Array[int]) -> void:
 	selected_ids = ids.duplicate()
 	message_label.text = ""
-	_refresh_info()
+	selection_panel.set_units(ids)
+	_refresh_build_button()
+
+
+## Edificio seleccionado (-1 = ninguno): lo muestra el panel de selección.
+func set_building(id: int) -> void:
+	selection_panel.set_building(id)
 
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
 func set_busy(busy: bool) -> void:
 	end_turn_button.disabled = busy
 	_refresh_build_button()
-
-
-func _refresh_info() -> void:
-	_refresh_build_button()
-	if session == null or session.state == null or selected_ids.is_empty():
-		info_label.text = ""
-		return
-	if selected_ids.size() > 1:
-		var scouts: int = 0
-		for id in selected_ids:
-			var su: Unit = session.state.units.get(id)
-			if su != null and not session.data.can_work(su.kind):
-				scouts += 1
-		if scouts == 0:
-			info_label.text = "%d aldeanos seleccionados" % selected_ids.size()
-		else:
-			info_label.text = "%d unidades seleccionadas (%d exploradores)" % [selected_ids.size(), scouts]
-		return
-	var u: Unit = session.state.units.get(selected_ids[0])
-	if u == null:
-		info_label.text = ""
-		return
-	var carry: String = "sin carga" if u.carry_amount == 0 \
-		else "carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
-	if not session.data.can_work(u.kind):
-		info_label.text = "Explorador #%d (%d, %d) · %s · solo se mueve" % [u.id, u.cell().x, u.cell().y, STATE_NAMES[u.state]]
-		return
-	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.cell().x, u.cell().y, STATE_NAMES[u.state], carry]
 
 
 func refresh() -> void:
@@ -219,7 +190,7 @@ func refresh() -> void:
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
-	_refresh_info()
+	_refresh_build_button()
 	if build_box.visible and not was_visible:
 		UiAnim.pop_in(build_box)
 

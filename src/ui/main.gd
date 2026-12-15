@@ -38,6 +38,7 @@ func _on_selection_changed(ids: Array[int]) -> void:
 
 func _on_building_selected(id: int) -> void:
 	view.set_selected_building(id)
+	hud.set_building(id)
 	building_panel.set_building(id)
 
 

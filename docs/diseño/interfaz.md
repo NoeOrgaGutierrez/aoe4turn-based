@@ -16,7 +16,14 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   rectángulo con la vista de la cámara. Clic o arrastre con el botón izquierdo centran la cámara en ese punto
   (limitado al mapa); los clics en el minimapa no llegan al mapa. Se repinta al cambiar el estado (turno) y el
   rectángulo, al mover la cámara. Conversión en `MinimapMath`, con tests.
-- Siguen en partes posteriores: panel de selección con retratos, órdenes en cuadrícula, cursor.
+- Panel de selección (parte 3): abajo en el centro (300×84), entre las órdenes y el minimapa. Con algo seleccionado
+  muestra retrato de 48×48, nombre (dorado), una línea de estado y, según el caso, una barra de avance (obra del
+  edificio o encargo en cabeza de la cola) o, con varias unidades, un icono con "×N" por tipo (el nombre sale al pasar
+  el ratón). Sin selección el panel se oculta (queda el mapa libre). Un edificio manda sobre las unidades. Nombre,
+  plural y retrato salen de `data/units.json` y `data/buildings.json` (`name`, `plural`, `portrait`); el resumen se
+  calcula en `SelectionSummary`, con tests. Las unidades no tienen vida (no hay combate), así que se muestra su estado
+  y carga; "vida" llegará con el combate. El panel de edificio ya no repite retrato y nombre.
+- Siguen en partes posteriores: órdenes en cuadrícula, cursor.
 
 ## Hoy
 

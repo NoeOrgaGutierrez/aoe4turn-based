@@ -6,10 +6,6 @@ extends PanelContainer
 const UNIT_KIND := "villager"
 const UNIT_NAME := "Aldeano"
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
-const BUILDING_NAMES := {
-	"town_center": "Centro urbano", "house": "Casa", "lumber_camp": "Campamento maderero",
-	"mill": "Molino", "farm": "Granja", "mining_camp": "Campamento minero",
-}
 const REASONS := {
 	"no_resources": "sin comida",
 	"queue_full": "cola llena",
@@ -28,9 +24,6 @@ var _queue_box: VBoxContainer
 var _site_box: VBoxContainer
 var _site_label: Label
 var _cancel_site_button: Button
-var _portrait: TextureRect
-var _name_label: Label
-var _state_label: Label
 var _rally_row: HBoxContainer
 var _rally_label: Label
 var _was_visible: bool = false
@@ -67,17 +60,6 @@ func _icon(key: String) -> Texture2D:
 func _ready() -> void:
 	_box = VBoxContainer.new()
 	add_child(_box)
-	var header := HBoxContainer.new()
-	_portrait = TextureRect.new()
-	_portrait.custom_minimum_size = Vector2(48, 48)
-	header.add_child(_portrait)
-	var titles := VBoxContainer.new()
-	_name_label = Label.new()
-	_state_label = Label.new()
-	titles.add_child(_name_label)
-	titles.add_child(_state_label)
-	header.add_child(titles)
-	_box.add_child(header)
 	_train_button = Button.new()
 	_train_button.icon = _icon("ui/villager")
 	_train_button.pressed.connect(_on_train_pressed)
@@ -124,9 +106,6 @@ func refresh() -> void:
 		return
 	var b: Building = session.state.buildings[building_id]
 	var produces: bool = session.data.buildings[b.kind].has("produces")
-	_portrait.texture = _icon("ui/portrait_" + b.kind)
-	_name_label.text = BUILDING_NAMES.get(b.kind, b.kind)
-	_state_label.text = status_text(b, session.data.queue_capacity(b.kind) if produces else 0)
 	_rally_row.visible = b.complete and produces
 	_rally_label.text = rally_text(b)
 	_site_box.visible = not b.complete
