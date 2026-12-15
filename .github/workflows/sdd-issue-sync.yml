@@ -36,7 +36,9 @@ jobs:
           gh pr view "$PR" --repo "$REPO" --json title,body,headRefOid,url,state > "$RUNNER_TEMP/pr.json"
           TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json"); BODY=$(jq -r .body "$RUNNER_TEMP/pr.json")
           TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement|fix)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
-          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          # El issue es el de "Closes #N"; "Refs #N" solo si no hay ninguno (puede citar otro issue de contexto).
+          ISSUE=$(echo "$BODY" | grep -oiE '\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || ISSUE=$(echo "$BODY" | grep -oiE '\brefs? #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           if [ -z "$TYPE" ] || [ -z "$ISSUE" ] || [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != "OPEN" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -56,12 +58,23 @@ jobs:
           ISSUE: ${{ steps.pr.outputs.issue }}
         run: |
           URL=$(jq -r .url "$RUNNER_TEMP/pr.json"); TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json")
-          FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
-          DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300.
+          FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
+          # Carpeta de la spec: la del archivo de la fase que cambia el PR (si toca varias specs, esa manda);
+          # si no, cualquiera que toque.
+          case "$TYPE" in spec) WANT=spec.md ;; plan) WANT=plan.md ;; *) WANT=tasks.md ;; esac
+          DIR=$(echo "$FILES" | grep -E "^specs/[0-9]{3}-[^/]+/$WANT\$" | cut -d/ -f1-2 | head -1)
+          [ -n "$DIR" ] || DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
           # Un `fix:` solo enseña las tareas de una spec si el propio PR las cambia: la ruta que cite en la
           # descripción es solo contexto, y sus tareas (de otra feature) no tienen que ver con el bug.
+          # En las fases, la spec del issue es la última que el flujo ha citado en él (cabeceras de este
+          # resumen y avisos de sdd-next-step, no el texto de las specs que copian); la descripción
+          # del PR puede citar otras specs de contexto, así que es el último recurso.
           if [ -z "$DIR" ] && [ "$TYPE" != "fix" ]; then
-            DIR=$(jq -r .body "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+            DIR=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+                    -q ".[] | select(.user.login == \"github-actions[bot]\") | .body | select(startswith(\"<!-- sdd-sync:pr-$PR -->\") | not)" \
+                  | grep -oE '(<code>|tareas en `)specs/[0-9]{3}-[A-Za-z0-9._-]+' | grep -oE 'specs/.*' | tail -1 || true)
+            [ -n "$DIR" ] || DIR=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1 || true)
           fi
           MARK="<!-- sdd-sync:pr-$PR -->"
           ID=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
@@ -102,9 +115,9 @@ jobs:
                 fi
                 echo "**Archivos cambiados:**"
                 echo
-                gh pr diff "$PR" --repo "$REPO" --name-only | sed 's/^/- `/; s/$/`/'
+                echo "$FILES" | sed 's/^/- `/; s/$/`/'
                 echo
-                if gh pr diff "$PR" --repo "$REPO" --name-only | grep -qE '^assets/art/.*\.png$'; then
+                if echo "$FILES" | grep -qE '^assets/art/.*\.png$'; then
                   echo "🎨 **Arte:** con cada cambio te llega un comentario nuevo al final del issue con las fotos en color."
                   echo
                 fi

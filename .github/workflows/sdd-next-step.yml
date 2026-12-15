@@ -56,7 +56,9 @@ jobs:
           TITLE=$(echo "$J" | jq -r .title); BODY=$(echo "$J" | jq -r .body)
           TYPE=$(echo "$TITLE" | grep -oE '^(spec|plan|tasks|implement)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
           [ -n "$TYPE" ] || { echo "No es un PR de fase SDD."; exit 0; }
-          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves|refs?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          # El issue es el de "Closes #N"; "Refs #N" solo si no hay ninguno (puede citar otro issue de contexto).
+          ISSUE=$(echo "$BODY" | grep -oiE '\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || ISSUE=$(echo "$BODY" | grep -oiE '\brefs? #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           [ -n "$ISSUE" ] || { echo "Sin issue enlazado."; exit 0; }
           STATE=$(gh issue view "$ISSUE" --repo "$REPO" --json state -q .state)
           if [ "$STATE" != "OPEN" ]; then
@@ -71,8 +73,19 @@ jobs:
             fi
           fi
 
-          DIR=$(gh pr diff "$PR" --repo "$REPO" --name-only | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
-          [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
+          # Carpeta de la spec: la del archivo de la fase que cambia el PR (si toca varias specs, esa manda);
+          # si no, cualquiera que toque; si no toca ninguna, la última que el flujo ha citado en el issue;
+          # y solo al final la que cite la descripción del PR (puede citar otras specs de contexto).
+          # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300.
+          FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
+          case "$TYPE" in spec) WANT=spec.md ;; plan) WANT=plan.md ;; *) WANT=tasks.md ;; esac
+          DIR=$(echo "$FILES" | grep -E "^specs/[0-9]{3}-[^/]+/$WANT\$" | cut -d/ -f1-2 | head -1)
+          [ -n "$DIR" ] || DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          [ -n "$DIR" ] || DIR=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+                                  -q '.[] | select(.user.login == "github-actions[bot]") | .body' \
+                                | grep -oE '(<code>|tareas en `)specs/[0-9]{3}-[A-Za-z0-9._-]+' | grep -oE 'specs/.*' | tail -1 || true)
+          [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1 || true)
+          [ -n "$DIR" ] || { echo "::error::No encuentro la carpeta specs/NNN-* del PR #$PR."; exit 1; }
 
           case "$TYPE" in
             spec)  NEXT=plan;  WHAT="el plan"; TASK="Ejecuta /speckit-plan para $DIR." ;;
@@ -155,7 +168,7 @@ jobs:
           GODOT_VERSION: 4.7.2-stable
         run: |
           cd "$RUNNER_TEMP"
-          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           rm godot.zip
