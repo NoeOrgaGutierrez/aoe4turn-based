@@ -475,9 +475,9 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not _in_reach_rect(u, _rect(farm)):
-			steps -= _approach(state, u, {"rect": _rect(farm)}, occupied, steps, traveled)
-			if not _in_reach_rect(u, _rect(farm)):
+		if not _at_farm_center(u, farm):
+			steps -= _walk_to_farm_center(state, u, farm, occupied, steps, traveled)
+			if not _at_farm_center(u, farm):
 				break
 		if produced:
 			break
@@ -494,6 +494,29 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	out.append_array(rest)
 	return out
+
+
+## Las granjas se cultivan desde su centro (se puede pisar la granja).
+static func _farm_center(farm: Building) -> Vector2:
+	return _rect(farm).get_center()
+
+
+static func _at_farm_center(u: Unit, farm: Building) -> bool:
+	return u.pos.distance_to(_farm_center(farm)) <= 0.05
+
+
+## Camina hacia el centro de la granja; devuelve la longitud gastada.
+static func _walk_to_farm_center(state: GameState, u: Unit, farm: Building, occupied: Dictionary,
+		budget: float, traveled: Array[Vector2]) -> float:
+	var nav: NavGrid = state.map.nav(u.radius)
+	var extras: Array = _circles(state, u.id)
+	var path: Array[Vector2] = nav.find_path(u.pos, _farm_center(farm), extras)
+	if path.is_empty():
+		return 0.0
+	u.path = path
+	var used: float = _follow(state, u, occupied, budget, traveled, true)
+	u.path.clear()
+	return used
 
 
 ## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).

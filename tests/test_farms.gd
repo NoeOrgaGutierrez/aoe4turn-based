@@ -248,7 +248,8 @@ func test_camina_y_produce() -> void:
 	assert_true(r["ok"], "orden aceptada")
 	assert_eq(r["assigned_id"], u.id)
 	var ev := _turns(s, 1)
-	assert_true(TurnResolver.edge_dist_rect(u.pos, Rect2(Vector2(f.origin), Vector2(f.size))) <= u.reach, "llega a la granja")
+	var centro: Vector2 = Rect2(Vector2(f.origin), Vector2(f.size)).get_center()
+	assert_true(u.pos.distance_to(centro) <= 0.05, "cultiva desde el centro de la granja")
 	var food: int = 0
 	for e in ev:
 		if e["type"] == "gathered":
