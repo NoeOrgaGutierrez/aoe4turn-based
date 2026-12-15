@@ -23,8 +23,8 @@ Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
 escribe la idea como te salga y elige tipo (feature, bug, tarea, docs o "que decida Claude"), área,
 prioridad, si lleva arte y la versión (opcional). Claude lee el repo y crea el issue con las secciones de la
 plantilla de su tipo (en una feature: criterios de aceptación, historias, alcance y preguntas abiertas) y las
-etiquetas `type:*`, `sdd:spec` (solo features), `area:*` y `prio:*`. Deja un comentario con el comando para
-el siguiente paso. Revísalo, edítalo si hace falta y sigue con el paso 1. Sirve igual para los bugs.
+etiquetas `type:*`, `sdd:spec` (solo features), `area:*` y `prio:*`. El issue nace con su panel (ver abajo) y el comando
+para el siguiente paso. Revísalo, edítalo si hace falta y sigue con el paso 1. Sirve igual para los bugs.
 
 A mano:
 

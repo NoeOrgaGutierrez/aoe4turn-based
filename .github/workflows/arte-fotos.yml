@@ -1,9 +1,10 @@
 name: Arte · fotos
 
-# Cuando un PR de fase cambia hojas de `assets/art/`, deja un comentario NUEVO al final de su issue con
-# las vistas de revisión de lo que ha cambiado en ese push: ampliadas, con el color de equipo puesto y en el
-# mapa junto a una casa y un aldeano (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama
-# `fotos-arte` (solo imágenes, fuera del juego) para que el comentario pueda enseñarlas.
+# Cuando un PR de fase cambia hojas de `assets/art/`, pone en el panel de su issue (scripts/panel_issue.py,
+# justo debajo del resumen del PR) las vistas de revisión de todas las hojas que cambia el PR: ampliadas,
+# con el color de equipo puesto y en el mapa junto a una casa y un aldeano (`art/codigo/vistas.gd`); las del
+# último push van marcadas con 🆕. Edita el panel sin avisar: el aviso llega cuando la prueba en el
+# navegador está lista. Las imágenes se guardan en la rama `fotos-arte` (solo imágenes, fuera del juego).
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -62,17 +63,22 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          # En cada push, solo lo que cambia en ese push; al abrir el PR (o a mano), todo lo del PR.
+          # Todas las hojas del PR (el panel enseña el arte completo); las de este push se marcan como nuevas.
+          hojas() { grep -E '^assets/art/.*\.png$' | sed -E 's/_mask\.png$/.png/' | sort -u \
+            | while read -r f; do [ -f "$f" ] && echo "$f"; done; }
+          # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300.
+          HOJAS=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename' | hojas | tr '\n' ' ')
+          NUEVAS=""
           if [ "${{ github.event.action }}" = "synchronize" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
-            FILES=$(git diff --name-only "$BEFORE" HEAD)
-          else
-            # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300.
-            FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
+            NUEVAS=$(git diff --name-only "$BEFORE" HEAD | hojas | sed -E 's#^assets/art/##; s#\.png$##; s#/#_#g' | tr '\n' ' ')
           fi
-          HOJAS=$(echo "$FILES" | grep -E '^assets/art/.*\.png$' | sed -E 's/_mask\.png$/.png/' | sort -u \
-            | while read -r f; do [ -f "$f" ] && echo "$f"; done | tr '\n' ' ')
-          echo "Hojas: $HOJAS"
+          # En el último push no cambió ningún dibujo: las fotos del panel ya están al día.
+          if [ "${{ github.event.action }}" = "synchronize" ] && git cat-file -e "$BEFORE" 2>/dev/null && [ -z "$NUEVAS" ]; then
+            HOJAS=""
+          fi
+          echo "Hojas: $HOJAS (nuevas: ${NUEVAS:-todas})"
           echo "lista=$HOJAS" >> "$GITHUB_OUTPUT"
+          echo "nuevas=$NUEVAS" >> "$GITHUB_OUTPUT"
 
       - name: Instalar Godot
         if: steps.pr.outputs.skip != 'true' && steps.hojas.outputs.lista != ''
@@ -88,11 +94,12 @@ jobs:
           godot --headless --script art/codigo/vistas.gd -- ${{ steps.hojas.outputs.lista }} | tee vistas.txt
           grep -q '^VISTA ' vistas.txt || { echo "Ninguna hoja del catálogo"; exit 0; }
 
-      - name: Subir y comentar en el issue
+      - name: Subir y ponerlas en el panel del issue
         if: steps.pr.outputs.skip != 'true' && steps.hojas.outputs.lista != ''
         env:
           ISSUE: ${{ steps.pr.outputs.issue }}
           SHA: ${{ steps.pr.outputs.sha }}
+          NUEVAS: ${{ steps.hojas.outputs.nuevas }}
         run: |
           grep -q '^VISTA ' vistas.txt || exit 0
           DEST="pr-$PR/${SHA:0:8}"
@@ -125,21 +132,28 @@ jobs:
 
           RAW="https://raw.githubusercontent.com/${REPO}/fotos-arte/${DEST}"
           {
-            echo "## 🎨 Arte nuevo en el PR #$PR"
+            echo "#### 🎨 Arte del PR #$PR"
             echo
-            echo "Así queda lo que ha cambiado en este push (commit \`${SHA:0:8}\`), con el color de equipo puesto."
-            echo "Si te convence, \`/aprobar\`; si no, \`@claude\` y qué cambiar."
+            echo "Así queda cada dibujo que cambia el PR (commit \`${SHA:0:8}\`), con el color de equipo puesto."
+            [ -z "$NUEVAS" ] || echo "🆕 = ha cambiado en el último push."
+            echo
+            echo "<details open><summary>Ver las fotos</summary>"
             echo
             sed -n 's/^VISTA //p' vistas.txt | while read -r v; do
               f=$(basename "$v")
               case "$f" in
-                *_en_el_mapa.png) echo "**En el mapa** · \`${f%_en_el_mapa.png}\`" ;;
-                *) echo "**Hoja** · \`${f%.png}\`" ;;
+                *_en_el_mapa.png) n=${f%_en_el_mapa.png}; t="En el mapa" ;;
+                *) n=${f%.png}; t="Hoja" ;;
               esac
+              NUEVO=""
+              # Las vistas se llaman como la hoja (building/farm → building_farm, con _2… si son varias páginas).
+              for x in $NUEVAS; do [[ "$n" =~ ^${x}(_[0-9]+)?$ ]] && NUEVO="🆕 "; done
+              echo "**$NUEVO$t** · \`$n\`"
               echo
               echo "<img src=\"$RAW/$f\" width=\"800\">"
               echo
             done
-            echo "🎮 El enlace para probarlo en el navegador está en el resumen **📋 Revisión** del issue en cuanto se publica."
+            echo "</details>"
           } > comment.md
-          gh issue comment "$ISSUE" --repo "$REPO" --body-file comment.md > /dev/null
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --seccion "arte-$PR=comment.md"
