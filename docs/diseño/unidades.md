@@ -86,7 +86,6 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 - Dadas las acciones (recolectar, depositar, construir, cultivar, exploración automática) y la niebla, entonces
   funcionan con el movimiento por casillas.
 - Dada una orden de recolectar al explorador, entonces se rechaza con un motivo y el estado no cambia.
-- Dado el turno de la IA en un mapa estándar, entonces se resuelve en menos de 2 s.
 
 ## Decisiones
 
