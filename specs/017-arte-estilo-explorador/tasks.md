@@ -92,11 +92,11 @@
 
 **Depende de**: US3.
 
-- [ ] T023 [US5] Anotar los elementos de detalle actuales de `building/mill` en `.arte/revision.md`
-- [ ] T024 [US5] Crear `art/codigo/edificios/molino.gd`: `building/mill` y `_anim` (128×160, ancla 64,128), `ui/mill` y `ui/portrait_mill`
-- [ ] T025 [US5] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
-- [ ] T026 [US5] Actualizar las sumas de `mill` en `tests/data/building_checksums.json`
-- [ ] T027 [US5] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T023 [US5] Anotar los elementos de detalle actuales de `building/mill` en `.arte/revision.md`
+- [x] T024 [US5] Crear `art/codigo/edificios/molino.gd`: `building/mill` y `_anim` (128×160, ancla 64,128), `ui/mill` y `ui/portrait_mill`
+- [x] T025 [US5] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
+- [x] T026 [US5] Actualizar las sumas de `mill` en `tests/data/building_checksums.json`
+- [x] T027 [US5] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
