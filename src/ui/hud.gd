@@ -38,18 +38,15 @@ const BUILD_NAMES := {
 	"mining_camp": "campamento minero",
 }
 
-signal speed_changed(speed: String)
-
-const SPEED_LABELS := {"normal": "Normal", "fast": "Rápida", "skip": "Saltar"}
-
-var speed_buttons: Dictionary = {} # velocidad -> Button
 var build_buttons: Dictionary = {} # kind -> Button
 var build_box: VBoxContainer
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
+const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
 const FULL_COLOR := Color(1.0, 0.45, 0.4)
-const NORMAL_COLOR := Color(1, 0.97, 0.88)
+const NORMAL_COLOR := Color(0.9, 0.87, 0.78)
+const BAR_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población"}
 const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
 
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -73,6 +70,11 @@ static func changed_stocks(previous: Dictionary, current: Dictionary) -> Array[S
 	return out
 
 
+## Texto de la población en la barra: solo cifras, "actual/máximo".
+static func population_text(current: int, maximum: int) -> String:
+	return "%d/%d" % [current, maximum]
+
+
 ## Pone un icono delante de cada etiqueta de la barra superior (FR-030).
 func _add_bar_icons() -> void:
 	var row: HBoxContainer = $Panel/Row
@@ -83,6 +85,8 @@ func _add_bar_icons() -> void:
 		icon.texture = art.get_texture("ui/" + String(pair[1]))
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)
+		icon.tooltip_text = String(BAR_NAMES.get(pair[1], ""))
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(icon)
 		row.move_child(icon, label.get_index())
 
@@ -90,6 +94,7 @@ func _add_bar_icons() -> void:
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
+	end_turn_button.add_theme_color_override("font_color", ACCENT_COLOR) # único acento dorado
 	_add_bar_icons()
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -103,44 +108,11 @@ func _ready() -> void:
 	build_box.visible = false
 	build_box.theme = UI_THEME
 	add_child(build_box)
-	_build_speed_control()
 	message_label = Label.new()
-	message_label.position = Vector2(16, 40)
-	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	message_label.position = Vector2(16, 52)
+	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	message_label.theme = UI_THEME
 	add_child(message_label)
-
-
-## Selector de velocidad de la animación del turno (FR-022), junto al botón de terminar turno.
-func _build_speed_control() -> void:
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_left = -320.0
-	row.offset_top = -100.0
-	row.offset_right = -16.0
-	row.offset_bottom = -64.0
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.theme = UI_THEME
-	add_child(row)
-	var group := ButtonGroup.new()
-	for speed: String in SPEED_LABELS:
-		var btn := Button.new()
-		btn.text = SPEED_LABELS[speed]
-		btn.toggle_mode = true
-		btn.button_group = group
-		btn.button_pressed = speed == "normal"
-		btn.pressed.connect(func() -> void: speed_changed.emit(speed))
-		UiAnim.hook_press(btn)
-		row.add_child(btn)
-		speed_buttons[speed] = btn
-
-
-## Marca la velocidad activa sin emitir `speed_changed` (al cargar la preferencia).
-func set_speed(speed: String) -> void:
-	if speed_buttons.has(speed):
-		(speed_buttons[speed] as Button).set_pressed_no_signal(true)
 
 
 ## Mensaje temporal (rechazos y avisos de construcción); "" lo borra.
@@ -240,12 +212,12 @@ func refresh() -> void:
 	var s: GameState = session.state
 	var was_visible: bool = build_box.visible
 	turn_label.text = "Turno %d" % s.turn
-	food_label.text = "Comida: %d" % s.stocks["food"]
-	wood_label.text = "Madera: %d" % s.stocks["wood"]
-	gold_label.text = "Oro: %d" % s.stocks["gold"]
-	stone_label.text = "Piedra: %d" % s.stocks["stone"]
+	food_label.text = str(s.stocks["food"])
+	wood_label.text = str(s.stocks["wood"])
+	gold_label.text = str(s.stocks["gold"])
+	stone_label.text = str(s.stocks["stone"])
 	var pop: Dictionary = session.population()
-	population_label.text = "Población: %d/%d" % [pop["current"], pop["max"]]
+	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
 	_refresh_info()
 	if build_box.visible and not was_visible:

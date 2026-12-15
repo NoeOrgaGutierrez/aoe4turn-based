@@ -88,3 +88,13 @@ func test_panel_texts() -> void:
 func test_build_reasons_cover_unexplored() -> void:
 	assert_true(SelectionController.BUILD_REASONS.has("unexplored"), "motivo unexplored con texto")
 	assert_true(String(SelectionController.BUILD_REASONS["unexplored"]) != "unexplored", "texto legible")
+
+
+func test_top_bar_shows_only_numbers_and_end_turn_at_bottom() -> void:
+	assert_eq(Hud.population_text(3, 5), "3/5")
+	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
+	var btn: Button = hud.get_node("EndTurnButton")
+	assert_eq(btn.anchor_top, 1.0)
+	assert_eq(btn.anchor_left, 1.0)
+	assert_true(not ("speed_buttons" in hud), "sin selector de velocidad")
+	hud.free()

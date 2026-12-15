@@ -271,16 +271,3 @@ func test_game_state_identical_after_any_speed() -> void:
 		all_events.append_array(events)
 	assert_eq(states[0], states[1], "normal y rápida dan el mismo estado")
 	assert_eq(states[0], states[2], "normal y saltada dan el mismo estado")
-
-
-func test_speed_preference_is_user_setting() -> void:
-	var path := "user://test_settings_%d.cfg" % Time.get_ticks_usec()
-	assert_eq(UserSettings.load_speed(path), "normal", "sin archivo, normal")
-	assert_true(UserSettings.save_speed("fast", path))
-	assert_eq(UserSettings.load_speed(path), "fast")
-	assert_true(not UserSettings.save_speed("turbo", path), "velocidad inválida rechazada")
-	assert_eq(UserSettings.load_speed(path), "fast")
-	DirAccess.remove_absolute(path)
-	var s := GameSession.new()
-	s.new_game(1)
-	assert_true(not JSON.stringify(s.state.to_dict()).contains("speed"), "la partida no guarda la velocidad")
