@@ -22,6 +22,12 @@ const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
 
+## Tinte de lo recordado (explorado sin visión actual): equivale al velo oscurecido de la niebla,
+## que va por debajo de las entidades y ya no las oscurece.
+const REMEMBERED_TINT := Color(0.55, 0.55, 0.55)
+## Silueta con el color del equipo de una unidad tapada por un edificio o recurso.
+const OCCLUDED_TINT := Color(0.55, 0.75, 1.0, 0.7)
+
 ## Menos partículas en web para mantener los fps (FR-029).
 var reduced_effects: bool = OS.has_feature("web")
 
@@ -31,7 +37,7 @@ signal animation_finished
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 
 var layer: TileMapLayer
-## Niebla de guerra encima de las entidades (spec 007).
+## Niebla de guerra entre el terreno y las entidades (spec 007).
 var fog: FogLayer
 var art: ArtCatalog
 var visual: VisualState
@@ -75,14 +81,14 @@ func _ready() -> void:
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tile_set()
 	add_child(layer)
+	# Capas, de abajo arriba: terreno → niebla → edificios, recursos y unidades.
+	fog = FogLayer.new()
+	fog.use_art(art)
+	add_child(fog)
 	drawer = _EntityDrawer.new()
 	drawer.view = self
 	drawer.y_sort_enabled = true
 	add_child(drawer)
-	fog = FogLayer.new()
-	fog.use_art(art)
-	fog.z_index = 1
-	add_child(fog)
 	set_process(true)
 
 
@@ -441,7 +447,7 @@ class _EntityDrawer extends Node2D:
 		for b: Building in known:
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				_draw_building(fc, b)
+				_draw_building(fc, b, _tint_for(b.origin, b.size))
 		for b: Building in known:
 			if b.kind == "farm":
 				continue
@@ -462,13 +468,17 @@ class _EntityDrawer extends Node2D:
 			var pos: Vector2 = it[0]
 			var e: Variant = it[2]
 			if e is Dictionary:
-				_draw_resource(pos, e)
+				_draw_resource(pos, e, _tint_for(e["pos"], Vector2i.ONE))
 			elif e is Building:
-				_draw_building(pos, e)
+				_draw_building(pos, e, _tint_for(e.origin, e.size))
 			else:
 				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
 					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
+		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
+		for it in items:
+			if it[1] == 1 and _is_occluded(it, items):
+				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT)
 		_draw_hover(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
@@ -478,6 +488,41 @@ class _EntityDrawer extends Node2D:
 		_draw_targets(s)
 		_draw_markers()
 		_draw_popups()
+
+	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
+	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
+		var v: Vision = view.session.state.vision
+		if v == null or v._any_visible(origin, size):
+			return Color(1, 1, 1)
+		return IsoMapView.REMEMBERED_TINT
+
+	## Rectángulo en pantalla del sprite de un edificio o recurso (item del dibujante).
+	func _obstacle_rect(it: Array) -> Rect2:
+		var e: Variant = it[2]
+		var key: String
+		if e is Building:
+			key = "building/" + (e as Building).kind
+		else:
+			key = ArtVariation.resource_art_key(e["type"], view.session.state.seed, e["pos"])
+		if not view.art.has_entry(key):
+			return Rect2()
+		var ent: Dictionary = view.art.get_entry(key)
+		var fs: Array = ent["frame_size"]
+		var anchor: Array = ent["anchor"]
+		return Rect2((it[0] as Vector2) - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
+
+	## ¿Se solapa el sprite de la unidad con el de un obstáculo que se dibuja después (delante)?
+	func _is_occluded(unit_item: Array, items: Array) -> bool:
+		var up: Vector2 = unit_item[0]
+		var ur := Rect2(up + Vector2(-12, -34), Vector2(24, 34)) # caja aproximada del aldeano
+		for o: Array in items:
+			if o[1] != 0 or (o[3] as float) <= (unit_item[3] as float):
+				continue
+			if o[2] is Building and (o[2] as Building).kind == "farm":
+				continue # las granjas son planas y no tapan
+			if _obstacle_rect(o).intersects(ur):
+				return true
+		return false
 
 	## Elipse sobre el suelo con relleno translúcido y borde.
 	func _draw_ellipse(c: Vector2, rx: float, ry: float, col: Color, width: float = 2.0) -> void:
@@ -592,7 +637,7 @@ class _EntityDrawer extends Node2D:
 		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 
 	## Sprite del recurso con su etapa (`VisualState.resource_stage`): columna de la hoja.
-	func _draw_resource(pos: Vector2, rs: Dictionary) -> void:
+	func _draw_resource(pos: Vector2, rs: Dictionary, tint: Color = Color(1, 1, 1)) -> void:
 		var type: String = rs["type"]
 		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"])
 		var tex: Texture2D = view.art.get_texture(key)
@@ -605,7 +650,7 @@ class _EntityDrawer extends Node2D:
 		var anchor: Array = e["anchor"]
 		var frame: int = mini(int(ArtVariation.STAGE_FRAME[stage]), int(e["frames"]) - 1)
 		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
-			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])))
+			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])), tint)
 
 	## Previsualización: con tipo, el sprite del edificio semitransparente teñido de verde o rojo
 	## (sin color de equipo, para distinguirse de él); sin tipo, solo las casillas (FR-015).
@@ -653,11 +698,11 @@ class _EntityDrawer extends Node2D:
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
 
-	func _draw_building(pos: Vector2, b: Building) -> void:
+	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
 		if view.art.has_entry("building/" + b.kind):
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
-			_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key), pos, int(spr[1]))
+			_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key), pos, int(spr[1]), tint)
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
@@ -708,7 +753,7 @@ class _EntityDrawer extends Node2D:
 		return false
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
-	func _draw_unit(pos: Vector2, u: Unit) -> void:
+	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1)) -> void:
 		var anim: String = view.unit_anim(u)
 		var key: String = VisualState.unit_sheet(u.kind, anim, view.art)
 		if view.art.has_entry(key):
@@ -720,5 +765,5 @@ class _EntityDrawer extends Node2D:
 			var row: int = view.unit_facing(u)
 			var tex: Texture2D = view.art.team_texture(key, IsoMapView.TEAM_COLOR)
 			draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
-				Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1])))
+				Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1])), tint)
 			return
