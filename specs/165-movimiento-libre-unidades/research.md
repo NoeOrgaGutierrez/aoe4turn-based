@@ -40,6 +40,12 @@ No quedan `NEEDS CLARIFICATION`. Cada decisión: qué, por qué y alternativas.
 - **Decisión**: `moved` incluye waypoints continuos; `turn_animator` interpola por longitud de arco a velocidad constante.
 - **Razón**: sprite sin saltos (FR-013); la UI solo lee el evento (principio II).
 
+## 8b. Niebla en tiempo real
+- **Decisión**: la UI descubre la niebla frame a frame con la posición interpolada (misma función pura de visibilidad que la simulación); la simulación no cambia: sigue resolviendo el turno completo y el estado explorado final coincide con el de la animación.
+- **Razón**: el jugador ve cómo se abre el mapa mientras la unidad camina (petición en el issue) sin meter lógica de juego en la UI ni romper el determinismo.
+- **Alternativas**: resolver el movimiento paso a paso en la simulación (rompe el modelo por turnos); descubrir solo al final (rechazado por Noe).
+- **Nota**: si se quiere como requisito de usuario, falta un FR en `spec.md` (fase spec); aquí solo se refleja el diseño.
+
 ## 9. Constitución
 - **Decisión**: enmienda **MINOR** (1.1.0) porque modifica una restricción técnica, no un principio.
 - **Alternativa**: MAJOR si se considerara redefinir un principio; no es el caso. A confirmar por Noe.

@@ -116,6 +116,11 @@ binario y el estilo de desempates del `pathfinder.gd` actual.
 6. **Niebla**: casilla visible si el centro de la casilla está a distancia euclídea ≤ visión de la posición real.
 7. **Guardado**: nueva versión, migración de `pos` entero → centro de casilla y `path` vacía.
 8. **Eventos**: `moved` emite `path: Array[Vector2]` (waypoints) y `from`/`to` continuos; la UI interpola por longitud de arco.
+9. **Niebla en tiempo real**: la niebla se descubre mientras la unidad se desliza, no al acabar el turno. La función pura de
+   visibilidad (punto 6) se evalúa desde la UI con la posición interpolada del sprite en cada fotograma y marca como
+   exploradas las casillas nuevas **solo en la capa visual**; el estado de la simulación sigue calculándose igual al final
+   del turno con las posiciones finales (mismo resultado, determinismo intacto, principio II). Se cubre con waypoints
+   de `moved`: la unión de la visibilidad a lo largo del camino es la que ve el jugador al terminar la animación.
 
 ## Complexity Tracking
 
