@@ -73,3 +73,33 @@ func test_nearest_free() -> void:
 	assert_eq(Pathfinder.nearest_free(c, Vector2i(0, 0)), Vector2i(1, 0), "en una esquina")
 	var full := _map(2, 2, [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)])
 	assert_eq(Pathfinder.nearest_free(full, Vector2i(0, 0)), Pathfinder.NO_CELL, "sin casillas libres")
+
+
+func _turns(p: Array[Vector2i], from: Vector2i) -> int:
+	var t: int = 0
+	var prev: Vector2i = from
+	var last := Vector2i.ZERO
+	for c in p:
+		var d: Vector2i = c - prev
+		if last != Vector2i.ZERO and d != last:
+			t += 1
+		last = d
+		prev = c
+	return t
+
+
+func test_straight_line_when_free() -> void:
+	var m := _map(20, 20)
+	for goal in [Vector2i(9, 5), Vector2i(5, 12), Vector2i(12, 12), Vector2i(1, 5), Vector2i(5, 0)]:
+		var p := Pathfinder.find_path(m, Vector2i(5, 5), goal)
+		assert_eq(_turns(p, Vector2i(5, 5)), 0, "recta hacia %s" % goal)
+	var r := Pathfinder.find_path(m, Vector2i(2, 5), Vector2i(8, 5))
+	for c in r:
+		assert_eq(c.y, 5, "sin desviarse de la fila")
+
+
+func test_fewest_turns_among_equal_cost() -> void:
+	var m := _map(20, 20)
+	var p := Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(10, 4))
+	assert_eq(p.size(), 10, "sigue siendo la más corta")
+	assert_eq(_turns(p, Vector2i(0, 0)), 1, "una diagonal y una recta: un solo giro")
