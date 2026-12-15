@@ -10,7 +10,7 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 |
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 |
 
-Todas tienen radio de colisión `radius` 0,2 y alcance `reach` 0,6 (en casillas). El explorador no puede
+Se mueven por casillas (ver "Movimiento por casillas"). El explorador no puede
 recolectar, construir, trabajar en granjas ni depositar (`can_work: false`): esas órdenes se rechazan con un
 motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeanos.
 
@@ -29,30 +29,69 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
   en `ScoutExplorer` (`src/sim/scout_explorer.gd`), sin azar. Es codiciosa: mejor de cada turno, no recorrido óptimo.
 - Durante la resolución del turno las órdenes se ignoran sin mensaje (cursor de espera).
 
-## Movimiento libre
+## Movimiento por casillas
 
-- Posición continua, no ligada al centro de una casilla. La unidad va en línea recta o por la ruta más corta,
-  sin limitarse a 8 direcciones. El movimiento por turno se mide como distancia real recorrida.
-- Rutas sobre una rejilla de navegación fina y determinista (`nav_subdivision` 2 subdivisiones por casilla).
-- Las unidades son círculos que no se solapan entre sí ni con obstáculos. Un edificio bloquea solo lo que ocupa:
-  su huella se encoge `obstacle_inset` (0,25) por cada lado, así que **siempre se puede pasar entre dos
-  edificios**, aunque estén en casillas contiguas. Las granjas son transitables.
-- Al llegar, la unidad se queda en el punto pedido; si está ocupado o no es alcanzable, en el punto libre
-  alcanzable más cercano. Si varias van al mismo sitio, la primera se queda en el punto y las demás pegadas a ella
-  (desempate: id menor). Un grupo con destino común acaba quieto sin solaparse en un número finito de turnos.
-- Una unidad actúa (recolecta, deposita, construye, cultiva) cuando está a distancia `reach` del objetivo.
-- El sprite se mueve sin saltos; en el modo normal no se ve ninguna cuadrícula.
+(Vuelve el movimiento por casillas, revirtiendo el movimiento libre de #165; issue #190.)
+
+- Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
+  Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
+- **Coste de un paso**: ortogonal y diagonal cuestan 1. El movimiento por turno (aldeano 4, explorador 8) son
+  pasos de casilla; si no llega, sigue en los turnos siguientes.
+- **Esquinas**: un paso diagonal exige que las dos casillas laterales sean transitables (no se cortan esquinas).
+- **Bloqueo**: el agua, los edificios y obras (cada casilla de su huella) y los recursos bloquean su casilla
+  entera; las unidades rodean por las casillas libres. Las granjas son transitables. Un recurso agotado libera
+  su casilla. Desaparecen `resource_radius`, `obstacle_inset` y "siempre se puede pasar entre edificios".
+- **Ruta**: la más corta en pasos (8 vecinas, A* determinista); a igual coste, desempate fijo (menor y y luego
+  menor x, como en `turnos.md`). Sin rejilla fina ni `nav_subdivision`.
+- **Capacidad**: hasta **4 unidades por casilla** (`tile_capacity` 4 en `data/game_config.json`), de cualquier
+  tipo mezclado (aldeanos y exploradores). Sin colisión entre unidades: se atraviesan casillas ocupadas, incluso
+  llenas, sin bloquearse ni empujarse. El límite solo cuenta **al terminar el turno**.
+- **Fin del turno en casilla llena**: si la casilla donde acabaría el movimiento del turno ya tiene 4 unidades,
+  la unidad se queda en la casilla con hueco más cercana por ruta (desempate: menor y, menor x). Las unidades se
+  resuelven por id ascendente, así que la de id menor ocupa antes el hueco.
+- **Destino común**: un grupo con el mismo destino acaba en él hasta 4 (las de id menor) y el resto en las
+  casillas con hueco más cercanas al destino, por ruta. Una unidad desplazada por estar llena se da por llegada
+  (no reintenta cada turno): el grupo queda quieto en un número finito de turnos, sin bloqueos.
+- **Alcance para actuar** (recolectar, depositar, construir, cultivar): la unidad debe estar en la casilla del
+  objetivo (granja) o en una **adyacente (8 vecinas)** a la huella del objetivo. Recursos y edificios bloquean su
+  casilla, así que es siempre una adyacente. `reach` y `radius` desaparecen de `data/units.json`. Si la casilla
+  de trabajo está llena (4), busca otra adyacente con hueco; si no hay, espera.
+- **Nacer**: una unidad producida aparece en la casilla con hueco más próxima al edificio.
+- **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
+  saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
+  se dibuja en un desplazamiento fijo distinto dentro del rombo (4 posiciones, por orden de id), para que se vean
+  las 4 sin taparse del todo. Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
+- Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).
+- Exploración automática: su alcance sigue siendo 8 pasos de ruta; se calcula con el nuevo coste de ruta.
+- Guardado: la posición de cada unidad es una casilla entera y las rutas son listas de casillas. Los guardados
+  del movimiento libre no se cargan.
 
 ## Criterios de aceptación
 
-- Dada una unidad y un punto que no es el centro de una casilla ni está en las 8 direcciones, cuando se resuelven
-  los turnos necesarios, entonces llega exactamente a ese punto recorriendo como mucho su movimiento por turno.
-- Dados dos edificios en casillas contiguas, entonces una unidad puede pasar entre ellos sin atravesarlos.
-- Dadas varias unidades con el mismo destino, entonces acaban quietas, sin solaparse, en turnos finitos.
+- Dada una unidad con orden de mover, cuando se resuelve el turno, entonces avanza casilla a casilla (8
+  direcciones), como mucho su movimiento por turno en pasos, y acaba el turno en una casilla; continúa los
+  turnos siguientes si no llega.
+- Dado un paso diagonal con una o dos casillas laterales bloqueadas, entonces no se corta la esquina y la ruta rodea.
+- Dado un edificio, recurso, obra o agua en una casilla, entonces las unidades no pasan por ella y la rodean.
+- Dada una casilla con menos de 4 unidades, cuando otra quiere acabar en ella, entonces puede; con 4, se queda
+  en la casilla con hueco más cercana.
+- Dadas unidades que atraviesan una casilla ocupada (incluso llena) sin acabar en ella, entonces no se bloquean
+  ni se empujan.
+- Dadas varias unidades con el mismo destino, entonces hasta 4 acaban en él y el resto en las casillas con hueco
+  más cercanas, quietas, en turnos finitos y sin bloqueos.
+- Dadas hasta 4 unidades en una casilla, entonces se dibujan en 4 posiciones distintas dentro de ella.
+- Dado el mismo estado y la misma semilla, entonces el resultado es idéntico; guardar y cargar a mitad de un
+  movimiento no cambia el resultado.
+- Dadas las acciones (recolectar, depositar, construir, cultivar, exploración automática) y la niebla, entonces
+  funcionan con el movimiento por casillas.
 - Dada una orden de recolectar al explorador, entonces se rechaza con un motivo y el estado no cambia.
 
 ## Decisiones
 
-- Movimiento libre en vez de casillas (issue #165): más parecido a un RTS clásico; constitución enmendada.
-- Las unidades siempre pueden pasar entre edificios (decisión de Noe, #165).
+- Movimiento libre (#165) descartado: Noe lo considera un error. Se vuelve a casillas en 8 direcciones (#190) con
+  4 unidades por casilla y sin colisión entre unidades; la constitución (Restricciones técnicas) se enmienda.
+- Un edificio bloquea su casilla entera: se revierte "siempre se puede pasar entre edificios" (#165).
+- Propuestas por defecto de #190 adoptadas (a confirmar por Noe): la diagonal cuesta 1; no se cortan esquinas;
+  se atraviesan casillas llenas; tipos mezclados; alcance = casilla del objetivo o adyacente (8 vecinas); destino
+  lleno → casilla con hueco más cercana por ruta, desempate por id menor.

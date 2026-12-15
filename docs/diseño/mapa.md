@@ -6,22 +6,22 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 ## Reglas
 
 - Mapa de `map_width` × `map_height` casillas (64 × 64, `data/game_config.json`), en rombos isométricos de 64×32 px.
-  La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven libres
-  sobre ella (ver `unidades.md`).
+  La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven de
+  casilla en casilla, en 8 direcciones y hasta 4 por casilla (ver `unidades.md`).
 - Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano del jugador, los aldeanos
   iniciales (`initial_villagers`, 3) y un explorador (`initial_scouts`, 1). Siempre hay al menos un bosque, un grupo
   de bayas, una mina de oro y una de piedra a una distancia razonable del centro urbano.
 - Terreno: hierba (varias variaciones), tierra y agua con orilla; el agua no es transitable.
 - Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
   piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
-  solo en un círculo de `resource_radius` (0,3 casillas).
+  en su casilla entera.
 - Cámara: desplazamiento y zoom dentro de los límites del mapa.
 
 ## Niebla de guerra
 
 - Cada casilla está, para el jugador, **nunca vista**, **explorada** (vista antes, sin visión ahora) o **visible**.
 - Cada unidad y edificio ve en un círculo de radio `vision` (aldeano 4, explorador 8, centro urbano 8, otros
-  edificios 3, obra `site_vision` 2), medido desde su posición real, sin bloqueo por terreno y recortado al mapa.
+  edificios 3, obra `site_vision` 2), medido desde el centro de su casilla, sin bloqueo por terreno y recortado al mapa.
   Se recalcula al final de cada turno y, en la pantalla, en tiempo real mientras las unidades se mueven.
 - Una casilla explorada nunca vuelve a nunca vista.
 - Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
