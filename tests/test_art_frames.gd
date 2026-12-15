@@ -16,6 +16,11 @@ const MAX_COLORS := 32
 const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
 ## Claves exentas del alfa binario: la niebla es un velo con opacidad parcial (007, US5a).
 const ALPHA_EXEMPT: Array[String] = ["terrain/fog"]
+## Hojas del aldeano con el dibujo anterior, que usa otra paleta: no cuentan para el tope de colores del personaje
+## hasta que la 017 (US2) las redibuje. Quitar esta lista entonces.
+const LEGACY_COLOR_KEYS: Array[String] = [
+	"unit/villager_chop", "unit/villager_mine", "unit/villager_build", "unit/villager_berries", "unit/villager_farm",
+]
 
 
 func _category(key: String) -> String:
@@ -166,7 +171,7 @@ func test_world_art_is_strict_pixel_art() -> void:
 			continue
 		var stats := _pixel_art_stats(tex.get_image())
 		assert_eq(int(stats["bad_alpha"]), 0, "%s: píxeles con alfa distinto de 0 y 255" % key)
-		if _category(key) != "unit":
+		if _category(key) != "unit" or key in LEGACY_COLOR_KEYS:
 			continue
 		var who := _character(key)
 		if not per_character.has(who):

@@ -37,10 +37,10 @@
 
 **Independent Test**: aldeano y explorador juntos en el mapa; revisar direcciones, cargas y fotogramas de andar.
 
-- [ ] T004 [US1] Crear `art/codigo/unidades/aldeano.gd` sobre `art/codigo/lib/unidad.gd` y `art/codigo/unidades/scout.gd`: paleta propia de campesino (≤ 32 colores, sin capa), color de equipo en el jubón; hojas `unit/villager_idle` y `unit/villager_walk` (64×72, ancla 32,56, 8 direcciones)
-- [ ] T005 [US1] Añadir en `art/codigo/unidades/aldeano.gd` las hojas `unit/villager_walk_food`, `_wood`, `_gold` y `_stone` con la carga visible y reconocible (a la espalda o en brazos)
-- [ ] T006 [US1] Bucle de arte (≥ 2 rondas) del aldeano junto a `scout`: comprobar que se distinguen a primera vista, que son la misma persona en todos los fotogramas y direcciones y que el color de jugador se lee; apuntar en `.arte/revision.md`
-- [ ] T007 [US1] Cierre: `godot --headless --import`, `godot --headless --script tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T004 [US1] Crear `art/codigo/unidades/aldeano.gd` sobre `art/codigo/lib/unidad.gd` y `art/codigo/unidades/scout.gd`: paleta propia de campesino (≤ 32 colores, sin capa), color de equipo en el jubón; hojas `unit/villager_idle` y `unit/villager_walk` (64×72, ancla 32,56, 8 direcciones)
+- [x] T005 [US1] Añadir en `art/codigo/unidades/aldeano.gd` las hojas `unit/villager_walk_food`, `_wood`, `_gold` y `_stone` con la carga visible y reconocible (a la espalda o en brazos)
+- [x] T006 [US1] Bucle de arte (≥ 2 rondas) del aldeano junto a `scout`: comprobar que se distinguen a primera vista, que son la misma persona en todos los fotogramas y direcciones y que el color de jugador se lee; apuntar en `.arte/revision.md`
+- [x] T007 [US1] Cierre: `godot --headless --import`, `godot --headless --script tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 **Checkpoint**: aldeano andando y cargando con el estilo nuevo; los trabajos siguen con el dibujo anterior.
 
