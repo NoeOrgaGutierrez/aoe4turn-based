@@ -5,8 +5,41 @@ const STEP := 0.01
 
 
 ## Proyección isométrica propia de la prueba (casilla 64×32), igual que `TileMapLayer`.
-func _w(c: Vector2i) -> Vector2:
+## Acepta casillas (`Vector2i`) y puntos continuos (`Vector2`), como la vista real.
+func _w(c: Variant) -> Vector2:
 	return Vector2((c.x - c.y) * 32.0, (c.x + c.y) * 16.0)
+
+
+## Spec 165 (FR-013): rutas continuas, velocidad constante por longitud de arco, sin saltos de casilla.
+func test_continuous_path_constant_speed() -> void:
+	var pts: Array[Vector2] = [Vector2(2.5, 2.5), Vector2(3.25, 2.5), Vector2(4.7, 3.9)]
+	var ev: Dictionary = {"type": "moved", "unit_id": 1, "from": pts[0], "to": pts[2], "path": [pts[1], pts[2]] as Array[Vector2]}
+	var a := _anim([ev] as Array[Dictionary])
+	var st: Dictionary = a.step_of(1)
+	assert_eq((st["path_points"] as Array).size(), 3, "un punto por waypoint continuo")
+	var mt: float = float(st["move_time"])
+	var prev: Vector2 = a.position_of(1)
+	var step_len: float = -1.0
+	var t: float = 0.0
+	while t + 0.05 < mt:
+		a.advance(0.05)
+		t += 0.05
+		var p: Vector2 = a.position_of(1)
+		var d: float = p.distance_to(prev)
+		if step_len < 0.0:
+			step_len = d
+		assert_true(d <= step_len + 0.01 and d >= step_len * 0.7, "avanza lo mismo en cada fotograma (la cuerda solo se acorta al girar)")
+		prev = p
+	a.skip()
+	assert_eq(a.position_of(1), _w(pts[2]), "termina en el punto exacto, no en el centro de casilla")
+
+
+func test_continuous_facing_eight_directions() -> void:
+	var east: Dictionary = {"type": "moved", "unit_id": 1, "from": Vector2(1.5, 1.5), "to": Vector2(5.3, 1.5), "path": [Vector2(5.3, 1.5)] as Array[Vector2]}
+	var diag: Dictionary = {"type": "moved", "unit_id": 2, "from": Vector2(1.5, 1.5), "to": Vector2(4.4, 4.5), "path": [Vector2(4.4, 4.5)] as Array[Vector2]}
+	var a := _anim([east, diag] as Array[Dictionary])
+	assert_eq(a.facing_of(1), Vector2i(1, 0))
+	assert_eq(a.facing_of(2), Vector2i(1, 1), "casi diagonal se asigna a la diagonal")
 
 
 func _moved(uid: int, from: Vector2i, cells: Array[Vector2i]) -> Dictionary:

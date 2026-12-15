@@ -40,14 +40,14 @@
 
 **Prueba independiente**: quickstart escenarios 1, 2 y 10.
 
-- [ ] T009 [US1] Tests en `tests/test_movement.gd`: destino no alineado (10.37, 5.81) llega con error < 0.1 (SC-001); diagonal y ortogonal de igual longitud consumen el mismo alcance (FR-003); continuar en turnos siguientes (FR-004); destino a distancia exacta = alcance llega ese turno; orden nueva a mitad de movimiento parte de la posición real; mismo estado y semilla ⇒ resultado idéntico (FR-017, SC-005)
-- [ ] T010 [US1] `src/sim/turn_resolver.gd`: `_move_unit`/`_walk` por longitud de arco (`Order.target_pos` y `Unit.pos` de data-model.md) hasta `move_per_turn`, llegada con `distancia ≤ 0.001`, destino ocupado/no transitable → punto libre alcanzable más cercano (FR-001..005); emitir `moved` con `from`, `to`, `path: Array[Vector2]` (contrato «TurnResolver»)
-- [ ] T011 [US1] `src/sim/pathfinder.gd`: adaptar `find_path`/`nearest_free` a `Vector2` con obstáculos de casilla completa (se sustituye en US2); adaptar `tests/test_pathfinder.gd`
-- [ ] T012 [US1] `src/game_session.gd`: `order_move(unit_ids, target: Vector2)` llevando el punto al mapa válido más cercano; `preview_path(unit_id, target)` (contrato «GameSession»)
-- [ ] T013 [P] [US1] `src/ui/selection_controller.gd`: órdenes con punto continuo (sin redondear a casilla)
-- [ ] T014 [P] [US1] `src/ui/turn_animator.gd` y `tests/test_turn_animation.gd`: interpolar por longitud de arco sobre `path` continuo, velocidad constante, sin saltos de casilla (FR-013)
-- [ ] T015 [US1] `src/ui/iso_map_view.gd`: dibujar y seleccionar unidades con posición continua; ocultar toda cuadrícula de movimiento en modo normal (FR-013, SC-008)
-- [ ] T016 [US1] Comprobación: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` en verde; el juego arranca
+- [x] T009 [US1] Tests en `tests/test_movement.gd`: destino no alineado (10.37, 5.81) llega con error < 0.1 (SC-001); diagonal y ortogonal de igual longitud consumen el mismo alcance (FR-003); continuar en turnos siguientes (FR-004); destino a distancia exacta = alcance llega ese turno; orden nueva a mitad de movimiento parte de la posición real; mismo estado y semilla ⇒ resultado idéntico (FR-017, SC-005)
+- [x] T010 [US1] `src/sim/turn_resolver.gd`: `_move_unit`/`_walk` por longitud de arco (`Order.target_pos` y `Unit.pos` de data-model.md) hasta `move_per_turn`, llegada con `distancia ≤ 0.001`, destino ocupado/no transitable → punto libre alcanzable más cercano (FR-001..005); emitir `moved` con `from`, `to`, `path: Array[Vector2]` (contrato «TurnResolver»)
+- [x] T011 [US1] `src/sim/pathfinder.gd`: adaptar `find_path`/`nearest_free` a `Vector2` con obstáculos de casilla completa (se sustituye en US2); adaptar `tests/test_pathfinder.gd`
+- [x] T012 [US1] `src/game_session.gd`: `order_move(unit_ids, target: Vector2)` llevando el punto al mapa válido más cercano; `preview_path(unit_id, target)` (contrato «GameSession»)
+- [x] T013 [P] [US1] `src/ui/selection_controller.gd`: órdenes con punto continuo (sin redondear a casilla)
+- [x] T014 [P] [US1] `src/ui/turn_animator.gd` y `tests/test_turn_animation.gd`: interpolar por longitud de arco sobre `path` continuo, velocidad constante, sin saltos de casilla (FR-013)
+- [x] T015 [US1] `src/ui/iso_map_view.gd`: dibujar y seleccionar unidades con posición continua; ocultar toda cuadrícula de movimiento en modo normal (FR-013, SC-008)
+- [x] T016 [US1] Comprobación: `godot --headless --import` y `godot --headless --script tests/run_tests.gd` en verde; el juego arranca
 
 **Checkpoint**: PR `implement:` de la US1 (incluye T001).
 
