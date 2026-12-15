@@ -177,6 +177,21 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 				or (d == best_d and (p.y < best.y or (p.y == best.y and p.x < best.x))):
 			best = p
 			best_d = d
+	if best != Pathfinder.NO_CELL:
+		return best
+	# Todas las adyacentes llenas: la casilla con hueco más cercana por ruta a las adyacentes transitables
+	# (desempate: la primera adyacente por y, x; luego menor y, menor x).
+	var best_len: int = -1
+	for p in b.adjacent_cells():
+		if not state.map.is_walkable(p):
+			continue
+		var q: Vector2i = Pathfinder.nearest_with_room(state.map, p, occupied, _capacity)
+		if q == Pathfinder.NO_CELL:
+			continue
+		var n: int = Pathfinder.find_path(state.map, p, q).size()
+		if best_len < 0 or n < best_len:
+			best = q
+			best_len = n
 	return best
 
 
