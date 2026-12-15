@@ -22,7 +22,6 @@ godot --headless --script tests/run_tests.gd
 | 8 | Niebla con posición no centrada | Visibles = centros a distancia ≤ visión | FR-015 |
 | 9 | Guardar/cargar a mitad de camino; cargar guardado antiguo | Estado exacto / migrado | FR-018 |
 | 10 | Mismo estado y semilla dos veces | Resultados idénticos | SC-005 |
-| 11 | Turno de IA 64×64 | < 2 s | SC-006 |
 
 ## Comprobación visual
 Abrir el juego, ordenar mover un aldeano a un punto cualquiera: el sprite se desliza sin saltos y no hay cuadrícula

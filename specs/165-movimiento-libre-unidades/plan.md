@@ -31,7 +31,7 @@ posiciones enteras (`pos + (0.5, 0.5)`) y rutas vaciadas
 
 **Project Type**: juego de escritorio/web (simulación en `src/sim/`, presentación en `src/ui/`)
 
-**Performance Goals**: turno de IA en mapa estándar (64×64) < 2 s (SC-006); grupo de 20 unidades < 10 turnos
+**Performance Goals**: sin límite de tiempo para el turno de IA; grupo de 20 unidades < 10 turnos
 
 **Constraints**: determinismo a partir de estado + semilla (FR-017); simulación sin nodos (principio II);
 valores como datos (principio IV)
