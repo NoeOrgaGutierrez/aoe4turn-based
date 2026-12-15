@@ -34,7 +34,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
   reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
   como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
-  máximo). El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+  máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
+  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Siguen en partes posteriores: órdenes en cuadrícula, cursor.
 
 ## Hoy

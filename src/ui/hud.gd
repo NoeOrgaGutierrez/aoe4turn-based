@@ -48,6 +48,7 @@ var wood_label: Label
 var gold_label: Label
 var stone_label: Label
 var population_label: Label
+var idle_label: Label
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
@@ -89,6 +90,15 @@ static func gatherer_counts(state: GameState) -> Dictionary:
 	return out
 
 
+## Aldeanos inactivos: sin ninguna orden activa (ni recolectar, ni construir, ni mover).
+static func idle_villager_count(state: GameState) -> int:
+	var n: int = 0
+	for u: Unit in state.units.values():
+		if u.kind == "villager" and (u.order == null or not u.order.is_active()):
+			n += 1
+	return n
+
+
 ## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
 func _build_resource_column() -> void:
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
@@ -118,6 +128,21 @@ func _build_resource_column() -> void:
 			row.add_child(workers)
 			_worker_labels[key] = workers
 		resources_box.add_child(row)
+		if key == "population":
+			var idle_row := HBoxContainer.new()
+			idle_row.add_theme_constant_override("separation", 6)
+			idle_row.tooltip_text = "Aldeanos inactivos (sin hacer nada)"
+			var idle_icon := TextureRect.new()
+			idle_icon.texture = art.get_texture("ui/villager")
+			idle_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			idle_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			idle_icon.custom_minimum_size = Vector2(24, 24)
+			idle_icon.mouse_filter = Control.MOUSE_FILTER_PASS
+			idle_row.add_child(idle_icon)
+			idle_label = Label.new()
+			idle_label.text = "0 inactivos"
+			idle_row.add_child(idle_label)
+			resources_box.add_child(idle_row)
 		match key:
 			"food": food_label = value
 			"wood": wood_label = value
@@ -277,6 +302,9 @@ func refresh() -> void:
 	var counts: Dictionary = gatherer_counts(s)
 	for k: String in _worker_labels:
 		(_worker_labels[k] as Label).text = str(counts[k])
+	var idle: int = idle_villager_count(s)
+	idle_label.text = "%d inactivo%s" % [idle, "" if idle == 1 else "s"]
+	idle_label.modulate = Color(1, 0.8, 0.3) if idle > 0 else Color(1, 1, 1, 0.6)
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)

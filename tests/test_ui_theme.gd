@@ -126,6 +126,22 @@ func test_gatherer_counts_per_resource() -> void:
 	assert_eq(c["stone"], 0)
 
 
+func test_idle_villager_count() -> void:
+	var st := GameState.new()
+	for i in 4:
+		var u := Unit.new()
+		u.id = i
+		st.units[i] = u
+	var o := Order.new()
+	o.type = Order.TYPE_GATHER
+	o.status = Order.STATUS_IN_PROGRESS
+	st.units[0].order = o
+	var done := Order.new()
+	done.status = Order.STATUS_COMPLETED
+	st.units[1].order = done
+	assert_eq(Hud.idle_villager_count(st), 3, "sin orden o con orden terminada = inactivo")
+
+
 func test_no_top_bar_and_resources_at_bottom_left() -> void:
 	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
 	assert_true(hud.get_node_or_null("Panel") == null, "sin barra superior")
