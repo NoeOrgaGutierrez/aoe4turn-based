@@ -48,17 +48,12 @@ var session: GameSession = null
 var selected_ids: Array[int] = []
 var selected_building_id: int = -1
 var preview_unit_id: int = -1
-var preview_cells: Array[Vector2] = []
+var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
-## Segundos entre recálculos de la niebla en tiempo real (la capa visual no necesita más).
-const LIVE_FOG_INTERVAL := 0.05
-## Visión (solo casillas) al empezar el turno animado, y reloj del recálculo en vivo.
-var _fog_prev: Vision = null
-var _fog_clock: float = 0.0
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
@@ -77,8 +72,6 @@ var build_kind: String = ""
 var _shown_resources: Dictionary = {}
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
-## Casillas de margen de la cuadrícula de colocación alrededor de la huella.
-const PLACEMENT_GRID_MARGIN := 4
 var _unit_frame: int = 0
 
 
@@ -121,7 +114,7 @@ func set_selected_building(id: int) -> void:
 
 
 ## Ruta prevista del aldeano `unit_id` (FR-007). `cells` vacío la oculta.
-func set_preview(unit_id: int, cells: Array[Vector2], turns: int) -> void:
+func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
 	preview_unit_id = unit_id
 	preview_cells = cells.duplicate()
 	preview_turns = turns
@@ -142,7 +135,7 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = animator.position_of(u.id)
 		if p != Vector2.INF:
 			return p
-	return point_to_world(u.pos)
+	return cell_to_world(u.pos)
 
 
 ## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.
@@ -186,15 +179,15 @@ func _rest_anim(u: Unit) -> String:
 	match u.order.type:
 		Order.TYPE_BUILD:
 			var b: Building = s.buildings.get(u.order.target_building_id)
-			if b != null and not b.complete and b.is_adjacent(u.cell()):
+			if b != null and not b.complete and b.is_adjacent(u.pos):
 				return "build"
 		Order.TYPE_FARM:
 			var f: Building = s.buildings.get(u.order.target_building_id)
-			if f != null and f.occupies(u.cell()):
+			if f != null and f.occupies(u.pos):
 				return "farm"
 		Order.TYPE_GATHER:
 			var r: ResourceNode = s.resources.get(u.order.target_resource_id)
-			if r != null and maxi(absi(r.pos.x - u.cell().x), absi(r.pos.y - u.cell().y)) <= 1:
+			if r != null and maxi(absi(r.pos.x - u.pos.x), absi(r.pos.y - u.pos.y)) <= 1:
 				return TurnAnimator.gather_action(r.type, r.id)
 	return "idle"
 
@@ -208,7 +201,7 @@ func unit_facing(u: Unit) -> int:
 			return _facing[u.id]
 	var target: Variant = _work_target(u)
 	if target != null:
-		var v: Vector2i = (target as Vector2i) - u.cell()
+		var v: Vector2i = (target as Vector2i) - u.pos
 		if v != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(v)
 	return int(_facing.get(u.id, 0))
@@ -232,7 +225,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
-	animator = TurnAnimator.build(events, any_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
+	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
 		animator = null
 		_animating = false
@@ -285,25 +278,7 @@ func _process(delta: float) -> void:
 	if animator.is_finished():
 		_finish_animation()
 		return
-	_update_live_fog(delta)
 	drawer.queue_redraw()
-
-
-## Niebla en tiempo real (spec 165, FR-015): solo capa visual. Parte de lo visto antes del turno y
-## evalúa la visión con la posición interpolada de cada unidad; no toca `state.vision`.
-func _update_live_fog(delta: float) -> void:
-	_fog_clock += delta
-	if _fog_prev == null or _fog_clock < LIVE_FOG_INTERVAL:
-		return
-	_fog_clock = 0.0
-	var live: Vision = _fog_prev.duplicate_visual()
-	var pos: Dictionary = {}
-	for u: Unit in session.state.units.values():
-		var w: Vector2 = animator.position_of(u.id)
-		if w != Vector2.INF:
-			pos[u.id] = world_to_point(w)
-	live.live_update(session.state, session.data, pos)
-	fog.update_from(live)
 
 
 func refresh() -> void:
@@ -370,9 +345,8 @@ func _sync_shown_resources() -> void:
 	_shown_resources.clear()
 	if session == null or session.state == null:
 		return
-	# La niebla del estado se lee al terminar la animación del turno (contrato «Señales y turno»).
+	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision)
-	_fog_prev = session.state.vision.duplicate_visual() if session.state.vision != null else null
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
@@ -405,8 +379,8 @@ func world_to_cell(world: Vector2) -> Vector2i:
 	return layer.local_to_map(layer.to_local(world))
 
 
-## Mundo de un punto continuo del mapa (unidades de casilla; el centro de la casilla (x, y) es
-## (x + 0.5, y + 0.5)). La proyección isométrica es lineal, así que se interpola con sus ejes.
+## Punto del mundo de un punto continuo del mapa en casillas (el centro de la casilla (x, y) es
+## (x + 0.5, y + 0.5)). Lo usa el minimapa.
 func point_to_world(p: Vector2) -> Vector2:
 	var o: Vector2 = layer.map_to_local(Vector2i.ZERO)
 	var ax: Vector2 = layer.map_to_local(Vector2i(1, 0)) - o
@@ -424,13 +398,6 @@ func world_to_point(world: Vector2) -> Vector2:
 	var a: float = (w.x * ay.y - w.y * ay.x) / det
 	var b: float = (ax.x * w.y - ax.y * w.x) / det
 	return Vector2(a + 0.5, b + 0.5)
-
-
-## Mundo de una casilla (`Vector2i`) o de un punto continuo (`Vector2`); lo usa la animación.
-func any_to_world(p: Variant) -> Vector2:
-	if p is Vector2i:
-		return cell_to_world(p)
-	return point_to_world(p)
 
 
 ## Rectángulo del mapa en coordenadas del mundo (para límites de cámara).
@@ -512,7 +479,7 @@ class _EntityDrawer extends Node2D:
 			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
 		for u: Unit in s.units.values():
 			# Sin unidades donde no hay visión actual (FR-007).
-			if s.vision != null and not s.vision.is_visible(u.cell()):
+			if s.vision != null and not s.vision.is_visible(u.pos):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
 			items.append([up, 1, u, up.y])
@@ -594,12 +561,10 @@ class _EntityDrawer extends Node2D:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
-		# Sin cuadrícula en modo normal (spec 165, FR-013): la casilla solo se marca al colocar.
-		if not view.build_cells.is_empty():
-			var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
+		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
+		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in s.units.values():
-			if u.cell() == hc and not view.selected_ids.has(u.id):
+			if u.pos == hc and not view.selected_ids.has(u.id):
 				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
 		for b: Building in s.buildings.values():
 			if b.occupies(hc) and b.id != view.selected_building_id:
@@ -612,7 +577,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_markers() -> void:
 		for m in view.markers.active():
 			var t: float = m["t"]
-			var p: Vector2 = view.any_to_world(m["cell"])
+			var p: Vector2 = view.cell_to_world(m["cell"])
 			var a: float = 1.0 - t
 			match String(m["kind"]):
 				"move":
@@ -679,30 +644,18 @@ class _EntityDrawer extends Node2D:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
 		var unit: Unit = s.units[view.preview_unit_id]
-		var pts := PackedVector2Array([view.point_to_world(unit.pos)])
-		var steps: Array[Vector2] = [unit.pos]
+		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
 		for c in view.preview_cells:
-			pts.append(view.point_to_world(c))
-			steps.append(c)
+			pts.append(view.cell_to_world(c))
 		var col := Color(1, 1, 1, 0.85)
 		draw_polyline(pts, Color(col, 0.5), 2.0)
 		var end: Vector2 = pts[pts.size() - 1]
 		draw_circle(end, 5, col)
-		# Punto donde terminará la unidad este turno (FR-025): tramo de este turno resaltado,
-		# medido por longitud de arco.
-		var left: float = unit.move_per_turn
-		var turn_pts := PackedVector2Array([pts[0]])
-		for i in range(1, pts.size()):
-			var seg: float = (steps[i] as Vector2).distance_to(steps[i - 1])
-			if seg <= left:
-				turn_pts.append(pts[i])
-				left -= seg
-			else:
-				turn_pts.append(pts[i - 1].lerp(pts[i], left / seg))
-				left = 0.0
-				break
-		draw_polyline(turn_pts, col, 3.0)
-		draw_arc(turn_pts[turn_pts.size() - 1], 8.0, 0.0, TAU, 20, Color(0.4, 1.0, 0.5, 0.9), 2.0)
+		# Casilla donde terminará la unidad este turno (FR-025): tramo de este turno resaltado.
+		var step: int = mini(maxi(unit.move_per_turn, 1), pts.size() - 1)
+		draw_polyline(pts.slice(0, step + 1), col, 3.0)
+		var edge: PackedVector2Array = view._diamond(pts[step], 30, 15)
+		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.4, 1.0, 0.5, 0.9), 2.0)
 		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
 		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
 
@@ -728,7 +681,6 @@ class _EntityDrawer extends Node2D:
 		if view.build_cells.is_empty():
 			return
 		var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if view.build_valid else Color(1.0, 0.35, 0.35, 0.55)
-		_draw_placement_grid()
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
 		var center: Vector2 = (first + last) / 2.0
@@ -743,19 +695,6 @@ class _EntityDrawer extends Node2D:
 		var hw: float = float(e["frame_size"][0]) / 2.0
 		var base: PackedVector2Array = view._diamond(center, hw, hw / 2.0)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
-
-	## Cuadrícula tenue alrededor de la huella, solo mientras se coloca un edificio: la cuadrícula
-	## ya no existe para moverse, solo para colocar (spec 165, FR-012).
-	func _draw_placement_grid() -> void:
-		if view.session == null or view.session.state == null or view.build_cells.is_empty():
-			return
-		var s: GameState = view.session.state
-		var lo: Vector2i = view.build_cells[0]
-		var hi: Vector2i = view.build_cells[view.build_cells.size() - 1]
-		for y in range(maxi(lo.y - IsoMapView.PLACEMENT_GRID_MARGIN, 0), mini(hi.y + IsoMapView.PLACEMENT_GRID_MARGIN, s.map.height - 1) + 1):
-			for x in range(maxi(lo.x - IsoMapView.PLACEMENT_GRID_MARGIN, 0), mini(hi.x + IsoMapView.PLACEMENT_GRID_MARGIN, s.map.width - 1) + 1):
-				var d: PackedVector2Array = view._diamond(view.cell_to_world(Vector2i(x, y)), 32, 16)
-				draw_polyline(d + PackedVector2Array([d[0]]), Color(1, 1, 1, 0.16), 1.0)
 
 	## Dibuja el fotograma `frame` de una hoja con su anclaje en `pos` y un tinte opcional.
 	func _draw_frame(tex: Texture2D, e: Dictionary, pos: Vector2, frame: int, tint: Color = Color(1, 1, 1)) -> void:

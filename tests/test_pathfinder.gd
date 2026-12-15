@@ -16,11 +16,24 @@ func test_free_grid_diagonal_costs_one() -> void:
 	assert_eq(p[p.size() - 1], Vector2i(5, 2), "termina en el destino")
 
 
-func test_no_corner_cutting_between_two_blocks() -> void:
+func test_no_corner_cutting() -> void:
 	var both := _map(8, 8, [Vector2i(1, 0), Vector2i(0, 1)])
 	assert_eq(Pathfinder.find_path(both, Vector2i(0, 0), Vector2i(1, 1)).size(), 0, "esquina entre dos bloqueos")
 	var one := _map(8, 8, [Vector2i(1, 0)])
-	assert_eq(Pathfinder.find_path(one, Vector2i(0, 0), Vector2i(1, 1)).size(), 1, "con un solo bloqueo sí se puede")
+	var p := Pathfinder.find_path(one, Vector2i(0, 1), Vector2i(1, 0))
+	assert_true(p.size() == 0 or p.size() >= 2, "la diagonal con un lateral bloqueado no se corta")
+	var open := _map(8, 8, [Vector2i(1, 0)])
+	assert_eq(Pathfinder.find_path(open, Vector2i(0, 0), Vector2i(1, 1)).size(), 2, "con un lateral bloqueado rodea")
+	assert_eq(Pathfinder.find_path(open, Vector2i(4, 4), Vector2i(5, 5)).size(), 1, "diagonal libre: un paso")
+
+
+func test_distance_field_counts_steps_without_corner_cutting() -> void:
+	var m := _map(6, 6, [Vector2i(1, 0)])
+	var f := Pathfinder.distance_field(m, Vector2i(0, 0))
+	assert_eq(f[0], 0)
+	assert_eq(f[1], -1, "bloqueada")
+	assert_eq(f[1 * 6 + 1], 2, "no corta la esquina: 2 pasos")
+	assert_eq(f[3 * 6 + 3], 4, "un paso más por el bloqueo")
 
 
 func test_deterministic_tiebreak() -> void:

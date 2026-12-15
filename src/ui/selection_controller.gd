@@ -108,7 +108,7 @@ func cancel_move() -> void:
 	if not move_mode:
 		return
 	move_mode = false
-	view.set_preview(-1, [] as Array[Vector2], 0)
+	view.set_preview(-1, [] as Array[Vector2i], 0)
 	message.emit("")
 
 
@@ -246,7 +246,7 @@ func _building_at(world: Vector2) -> int:
 ## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
 	var v: Vision = session.state.vision
-	return v == null or v.is_visible(u.cell())
+	return v == null or v.is_visible(u.pos)
 
 
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
@@ -303,7 +303,7 @@ func select_unit(id: int) -> void:
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	selected = ids
-	view.set_preview(-1, [] as Array[Vector2], 0)
+	view.set_preview(-1, [] as Array[Vector2i], 0)
 	selection_changed.emit(selected)
 
 
@@ -330,17 +330,17 @@ func _order_at(mouse: Vector2) -> void:
 		if gathered["ok"]:
 			view.add_marker("gather", session.state.resources[res_id].pos)
 	else:
-		var point: Vector2 = view.world_to_point(mouse)
-		session.order_move(selected, point)
-		view.add_marker("move", point)
+		if session.state.map.in_bounds(cell):
+			session.order_move(selected, cell)
+			view.add_marker("move", cell)
 
 
 func _update_preview() -> void:
-	var point: Vector2 = view.world_to_point(get_global_mouse_position())
-	if not session.state.map.in_bounds(Vector2i(floori(point.x), floori(point.y))):
-		view.set_preview(-1, [] as Array[Vector2], 0)
+	var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
+	if not session.state.map.in_bounds(cell):
+		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
-	var pv: Dictionary = session.preview_path(selected[0], point)
+	var pv: Dictionary = session.preview_path(selected[0], cell)
 	view.set_preview(selected[0], pv["path"], pv["turns"])
 
 
@@ -352,5 +352,5 @@ func _on_state_changed() -> void:
 	selected = kept
 	if selected_building >= 0 and not session.state.buildings.has(selected_building):
 		_select_building(-1)
-	view.set_preview(-1, [] as Array[Vector2], 0)
+	view.set_preview(-1, [] as Array[Vector2i], 0)
 	selection_changed.emit(selected)

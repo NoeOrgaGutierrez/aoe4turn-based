@@ -77,17 +77,13 @@ func test_full_load_returns_deposits_and_goes_back() -> void:
 	u.carry_amount = 10
 	s.order_gather([uid], _res_ids(s)[0])
 	s.end_turn()
+	assert_true(s.state.buildings.values()[0].is_adjacent(u.pos), "llega al borde del centro urbano")
 	assert_eq(int(s.state.stocks["wood"]), 10, "deposita en el tipo correcto")
 	assert_eq(int(s.state.stocks["food"]), 0)
 	assert_eq(u.carry_amount, 0)
 	assert_eq(u.carry_type, "")
 	s.end_turn()
-	# Con la regla de alcance (spec 165) el depósito deja al aldeano a ~0,6 del borde, así que el
-	# regreso al recurso (4 de movimiento por turno) puede necesitar un turno más.
-	if u.carry_amount == 0:
-		s.end_turn()
-	var res: ResourceNode = s.state.resources.values()[0]
-	assert_true(TurnResolver.in_reach_of_resource(u, res, s.state.map.resource_radius), "regresa junto al recurso")
+	assert_true(maxi(absi(u.pos.x - 10), absi(u.pos.y - 3)) == 1, "regresa junto al recurso")
 	assert_eq(u.carry_amount, 5, "y recolecta al llegar")
 
 
@@ -97,7 +93,7 @@ func test_arrival_with_spare_movement_acts_same_turn() -> void:
 	var uid: int = _unit_ids(s)[0]
 	s.order_gather([uid], _res_ids(s)[0])
 	s.end_turn()
-	var up: Vector2i = s.state.units[uid].cell()
+	var up: Vector2i = s.state.units[uid].pos
 	assert_true(maxi(absi(up.x - 8), absi(up.y - 3)) == 1, "llega junto al recurso")
 	assert_eq(s.state.units[uid].carry_amount, 5, "recolecta tras llegar")
 	# Llena, junto al centro urbano: deposita y vuelve a recolectar en un solo turno.
@@ -109,7 +105,7 @@ func test_arrival_with_spare_movement_acts_same_turn() -> void:
 	s2.end_turn()
 	assert_eq(int(s2.state.stocks["wood"]), 10, "deposita en el turno")
 	assert_eq(u2.carry_amount, 5, "y recolecta en el mismo turno")
-	assert_true(maxi(absi(u2.cell().x - 8), absi(u2.cell().y - 3)) == 1, "junto al recurso")
+	assert_true(maxi(absi(u2.pos.x - 8), absi(u2.pos.y - 3)) == 1, "junto al recurso")
 
 
 func test_depleted_resource_disappears_and_unit_moves_to_nearest() -> void:
@@ -188,7 +184,7 @@ func test_waits_when_no_free_adjacent_tile() -> void:
 	s.order_gather(ids, _res_ids(s)[0])
 	s.end_turn()
 	assert_eq(s.state.units[ids[0]].carry_amount, 5)
-	assert_eq(s.state.units[ids[1]].cell(), Vector2i(15, 20), "espera en su sitio")
+	assert_eq(s.state.units[ids[1]].pos, Vector2i(15, 20), "espera en su sitio")
 	assert_eq(s.state.units[ids[1]].carry_amount, 0)
 
 

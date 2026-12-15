@@ -33,6 +33,11 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 
 (Vuelve el movimiento por casillas, revirtiendo el movimiento libre de #165; issue #190.)
 
+**Estado de la implementación** (#190, por partes): la parte 1 está hecha (casillas enteras, 8 direcciones, A* sin
+esquinas cortadas, pasos por turno, sprite suave, guardado versión 3 y exploración/acciones sobre casillas). Hasta
+la parte 2, el límite sigue siendo **una unidad por casilla** con espera/rodeo (como antes de #165); la capacidad
+de 4, el cruce sin bloqueo, el reparto del destino lleno y el dibujo de 4 unidades llegan en la parte 2.
+
 - Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
   Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
 - **Coste de un paso**: ortogonal y diagonal cuestan 1. El movimiento por turno (aldeano 4, explorador 8) son

@@ -3,8 +3,7 @@ extends RefCounted
 ## Animación de un turno resuelto (FR-021/022/033). Cola PURA construida desde los eventos de
 ## `turn_resolved`: todas las unidades se mueven a la vez, a velocidad constante, y al terminar
 ## su ruta hacen su acción y muestran textos y efectos. No toca la simulación ni el árbol de
-## escenas: la posición del mundo se obtiene con un `Callable` (casilla `Vector2i` o punto `Vector2` -> Vector2).
-## Las rutas son continuas: velocidad constante por longitud de arco, sin saltos de casilla (spec 165).
+## escenas: la posición del mundo se obtiene con un `Callable` (casilla -> Vector2).
 ##
 ## Cada paso: `{unit_id, cells, path_points, length, move_time, action, carry, effects[], popups[]}`.
 ## `unit_id = -1` agrupa textos de eventos sin unidad.
@@ -111,7 +110,7 @@ static func gather_action(resource_type: String, resource_id: int) -> String:
 
 static func _finish_step(st: Dictionary, cell_to_world: Callable) -> void:
 	var pts: Array = []
-	for c: Variant in st["cells"]:
+	for c: Vector2i in st["cells"]:
 		pts.append(cell_to_world.call(c))
 	st["path_points"] = pts
 	var len_px: float = 0.0
@@ -198,16 +197,8 @@ func facing_of(uid: int) -> Vector2i:
 		seg = _point_at(pts, float(st["length"]) * (time / mt))[1]
 	elif mt <= 0.0:
 		return Vector2i.ZERO
-	var d: Vector2 = Vector2(cells[seg + 1]) - Vector2(cells[seg])
-	return _direction(d)
-
-
-## Dirección de 8 vías de un desplazamiento continuo (cada eje -1, 0 o 1; umbral sen 22,5°).
-static func _direction(d: Vector2) -> Vector2i:
-	if d.length_squared() <= 0.0:
-		return Vector2i.ZERO
-	var n: Vector2 = d.normalized()
-	return Vector2i(int(n.x > 0.3827) - int(n.x < -0.3827), int(n.y > 0.3827) - int(n.y < -0.3827))
+	var d: Vector2i = (cells[seg + 1] as Vector2i) - (cells[seg] as Vector2i)
+	return Vector2i(signi(d.x), signi(d.y))
 
 
 ## Animación a mostrar ahora: caminar (con carga si la hay) durante la marcha y la acción después.

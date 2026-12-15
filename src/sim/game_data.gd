@@ -25,34 +25,8 @@ func load_all(dir: String = "res://data") -> bool:
 	return errors.is_empty()
 
 
-## Distancia real (unidades de casilla) que recorre la unidad por turno.
-func move_per_turn(kind: String) -> float:
-	return float(units[kind]["move_per_turn"])
-
-
-## Radio de colisión de la unidad (unidades de casilla).
-func radius(kind: String) -> float:
-	return float(units[kind].get("radius", 0.2))
-
-
-## Distancia al borde del objetivo a la que la unidad puede actuar.
-func reach(kind: String) -> float:
-	return float(units[kind].get("reach", 0.6))
-
-
-## Subdivisiones por casilla de la rejilla de navegación.
-func nav_subdivision() -> int:
-	return int(config.get("nav_subdivision", 2))
-
-
-## Retranqueo por lado de la huella de los edificios como obstáculo.
-func obstacle_inset() -> float:
-	return float(config.get("obstacle_inset", 0.25))
-
-
-## Radio del obstáculo circular de un recurso.
-func resource_radius() -> float:
-	return float(config.get("resource_radius", 0.3))
+func move_per_turn(kind: String) -> int:
+	return int(units[kind]["move_per_turn"])
 
 
 ## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo.
@@ -396,31 +370,6 @@ func _validate_vision() -> void:
 		errors.append("game_config.json: initial_scouts > 0 requiere la unidad 'scout'")
 
 
-## Movimiento continuo (spec 165): radios, alcance y parámetros de navegación.
-func _validate_movement() -> void:
-	for kind in units:
-		var u: Dictionary = units[kind]
-		if float(u.get("move_per_turn", 0.0)) <= 0.0:
-			errors.append("units.json: %s.move_per_turn debe ser > 0" % kind)
-		if not u.has("radius") or not _is_num(u["radius"]) or float(u["radius"]) <= 0.0 \
-				or float(u["radius"]) >= 0.5:
-			errors.append("units.json: %s.radius debe estar entre 0 y 0.5" % kind)
-			continue
-		if not u.has("reach") or not _is_num(u["reach"]) or float(u["reach"]) < float(u["radius"]):
-			errors.append("units.json: %s.reach debe ser >= radius" % kind)
-	if not config.has("nav_subdivision") or not _is_int(config["nav_subdivision"]) \
-			or int(config["nav_subdivision"]) < 1:
-		errors.append("game_config.json: nav_subdivision debe ser un entero >= 1")
-	for k in ["obstacle_inset", "resource_radius"]:
-		if not config.has(k) or not _is_num(config[k]) or float(config[k]) <= 0.0:
-			errors.append("game_config.json: %s debe ser > 0" % k)
-	if config.has("obstacle_inset") and _is_num(config["obstacle_inset"]):
-		for kind in units:
-			if units[kind].has("radius") and _is_num(units[kind]["radius"]) \
-					and float(config["obstacle_inset"]) < float(units[kind]["radius"]):
-				errors.append("game_config.json: obstacle_inset debe ser >= radius de %s" % kind)
-
-
 func _validate() -> void:
 	if not errors.is_empty():
 		return
@@ -429,7 +378,7 @@ func _validate() -> void:
 	else:
 		var v: Dictionary = units["villager"]
 		for k in ["move_per_turn", "carry_capacity"]:
-			if not v.has(k) or float(v[k]) <= 0.0:
+			if not v.has(k) or int(v[k]) <= 0:
 				errors.append("units.json: villager.%s debe ser > 0" % k)
 		if not v.has("gather_rate"):
 			errors.append("units.json: falta villager.gather_rate")
@@ -454,4 +403,3 @@ func _validate() -> void:
 		_validate_buildings()
 		_validate_population()
 		_validate_vision()
-		_validate_movement()
