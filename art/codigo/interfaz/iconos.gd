@@ -1,0 +1,116 @@
+extends RefCounted
+## Iconos de la interfaz (017): comida, madera, oro, piedra, población, cancelar y punto de reunión, de 24×24. Mismo
+## estilo que el mapa: volúmenes con contorno oscuro de 1 píxel y luz arriba a la izquierda. Los materiales se
+## comparten entre iconos (rojo de bayas y de la X, marrón de troncos y del asta...) para no pasar de 32 colores.
+
+const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
+
+const TAMANO := Vector2i(24, 24)
+const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
+const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally"]
+
+const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
+const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
+const MADERA := [Color8(46, 29, 21), Color8(92, 60, 36), Color8(140, 96, 56)]
+const PIEL := [Color8(140, 84, 54), Color8(198, 132, 88), Color8(234, 176, 126)]
+const ORO := [Color8(150, 98, 10), Color8(222, 164, 24), Color8(255, 226, 96)]
+const ROCA := [Color8(64, 66, 72), Color8(106, 108, 112), Color8(150, 152, 152), Color8(190, 190, 184)]
+const AZUL := [Color8(24, 52, 130), Color8(36, 92, 200), Color8(88, 150, 240)]
+
+var _m := {}
+
+
+func hojas() -> Dictionary:
+	var r := {}
+	for c: String in CLAVES:
+		r[c] = HOJA
+	return r
+
+
+func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
+	var l := Lienzo.new(TAMANO.x, TAMANO.y, Vector2(12, 12))
+	_m = {
+		"rojo": l.material(ROJO), "verde": l.material(VERDE), "madera": l.material(MADERA),
+		"asta": l.material(MADERA, false, true), "piel": l.material(PIEL), "oro": l.material(ORO),
+		"roca": l.material(ROCA), "azul": l.material(AZUL),
+	}
+	match clave:
+		"ui/food":
+			_comida(l)
+		"ui/wood":
+			l.escala = 0.9
+			_madera(l)
+		"ui/gold":
+			_oro(l)
+		"ui/stone":
+			_piedra(l)
+		"ui/population":
+			_poblacion(l)
+		"ui/cancel":
+			_cancelar(l)
+		_:
+			l.escala = 0.88
+			_reunion(l)
+	return l
+
+
+func _esfera(l: Lienzo, c: Vector3, r: float, mat: String, grupo: String) -> void:
+	l.elipsoide(c, Basis(Vector3(r, 0, 0), Vector3(0, r, 0), Vector3(0, 0, r)), _m[mat], grupo)
+
+
+## Tres bayas rojas con un brillo, rama y hoja.
+func _comida(l: Lienzo) -> void:
+	l.capsula(Vector3(0, 0, 5), Vector3(1, 0, 9), 0.8, 0.8, _m["asta"], "rama")
+	l.elipsoide(Vector3(4.4, 0, 9.4), Basis(Vector3(4.4, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 1.5)), _m["verde"], "hoja")
+	for b: Array in [[-4.4, 1.0, -2.0, 4.4], [4.2, 1.0, -2.0, 4.4], [0.0, -2.0, 3.0, 4.2]]:
+		_esfera(l, Vector3(b[0], b[1], b[2]), b[3], "rojo", "baya")
+	l.marca(Vector3(-5.6, 0, 0.2), ROJO[3])
+	l.marca(Vector3(2.8, 0, 0.2), ROJO[3])
+	l.marca(Vector3(-1.4, -2.0, 6.4), ROJO[3])
+
+
+## Pila de troncos en pirámide, con el corte claro de cada uno hacia quien mira.
+func _madera(l: Lienzo) -> void:
+	var largo := Vector3(4.4, 4.4, 0.0)
+	for t: Array in [[-3.4, 0.6, -3.6], [3.8, -2.6, -3.6], [0.0, -1.0, 2.8]]:
+		var b := Vector3(t[0], t[1], t[2])
+		l.capsula(b - largo, b + largo * 0.8, 3.1, 3.1, _m["madera"], "tronco")
+		l.elipsoide(b + largo * 1.12, Basis(Vector3(2.4, -2.4, 0), Vector3(1.0, 1.0, 0), Vector3(0, 0, 3.2)), _m["piel"], "corte")
+
+
+## Tres lingotes: dos abajo y uno encima.
+func _oro(l: Lienzo) -> void:
+	for t: Array in [[-5.4, 3.0, -4.6], [5.4, 3.0, -4.6], [0.0, -1.6, 1.4]]:
+		l.caja(Vector3(t[0], t[1], t[2]), Basis(Vector3(4.2, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 3.2)), _m["oro"], "lingote")
+
+
+## Montón de rocas grises.
+func _piedra(l: Lienzo) -> void:
+	for t: Array in [[-5.0, 1.0, -2.6, 5.2, 4.4], [4.8, 1.8, -3.0, 5.0, 4.0], [-0.4, -1.6, 2.4, 5.4, 4.8]]:
+		l.elipsoide(Vector3(t[0], t[1], t[2]), Basis(Vector3(t[3], 0, 0), Vector3(0, t[3] * 0.9, 0), Vector3(0, 0, t[4])),
+			_m["roca"], "roca")
+
+
+## Dos aldeanos de pecho para arriba, el de atrás más pequeño.
+func _poblacion(l: Lienzo) -> void:
+	for p: Array in [[-4.8, -3.0, 0.84], [3.4, 1.0, 1.0]]:
+		var o := Vector3(p[0], p[1], 0.0)
+		var k: float = p[2]
+		l.elipsoide(o + Vector3(0, 0, -6.4 * k), Basis(Vector3(6.2 * k, 0, 0), Vector3(0, 3.4 * k, 0), Vector3(0, 0, 4.6 * k)),
+			_m["azul"], "cuerpo")
+		_esfera(l, o + Vector3(0, 0, 3.4 * k), 4.0 * k, "piel", "cabeza")
+		l.elipsoide(o + Vector3(0, -0.8, 5.6 * k), Basis(Vector3(4.2 * k, 0, 0), Vector3(0, 3.6 * k, 0), Vector3(0, 0, 2.2 * k)),
+			_m["madera"], "pelo")
+
+
+## Aspa roja gruesa.
+func _cancelar(l: Lienzo) -> void:
+	for s: float in [-1.0, 1.0]:
+		l.capsula(Vector3(-7.4, 0, -7.4 * s), Vector3(7.4, 0, 7.4 * s), 2.6, 2.6, _m["rojo"], "aspa")
+
+
+## Bandera azul en un asta clavada en un montoncito de piedras.
+func _reunion(l: Lienzo) -> void:
+	l.elipsoide(Vector3(-4.0, 1.0, -9.0), Basis(Vector3(5.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 2.4)), _m["roca"], "base")
+	l.capsula(Vector3(-4.0, 0, -9.0), Vector3(-4.0, 0, 11.0), 1.0, 1.0, _m["asta"], "asta")
+	l.cara([Vector3(-3.0, 0, 12.0), Vector3(10.0, 0, 6.5), Vector3(-3.0, 0, -1.5)], _m["azul"], "bandera")

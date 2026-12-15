@@ -173,21 +173,21 @@
 
 **Depende de**: US1 (retrato del aldeano); los iconos de edificios ya salen en sus historias.
 
-- [ ] T057 [P] [US12] Crear `art/codigo/interfaz/iconos.gd`: `ui/food`, `ui/wood`, `ui/gold`, `ui/stone`, `ui/population`, `ui/cancel`, `ui/rally` (24×24)
-- [ ] T058 [P] [US12] Emitir desde `art/codigo/unidades/aldeano.gd` `ui/villager`, `ui/portrait_villager` e `icon/villager` a partir del dibujo del mapa (FR-008)
-- [ ] T059 [P] [US12] Crear `art/codigo/interfaz/paneles.gd`: `ui/panel_wood` y `ui/panel_stone`
-- [ ] T060 [US12] Bucle de arte (≥ 2 rondas): menú de cada edificio y del aldeano junto al mapa; textos legibles sobre los paneles
-- [ ] T061 [US12] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T057 [P] [US12] Crear `art/codigo/interfaz/iconos.gd`: `ui/food`, `ui/wood`, `ui/gold`, `ui/stone`, `ui/population`, `ui/cancel`, `ui/rally` (24×24)
+- [x] T058 [P] [US12] Emitir desde `art/codigo/unidades/aldeano.gd` `ui/villager`, `ui/portrait_villager` e `icon/villager` a partir del dibujo del mapa (FR-008)
+- [x] T059 [P] [US12] Crear `art/codigo/interfaz/paneles.gd`: `ui/panel_wood` y `ui/panel_stone`
+- [x] T060 [US12] Bucle de arte (≥ 2 rondas): menú de cada edificio y del aldeano junto al mapa; textos legibles sobre los paneles
+- [x] T061 [US12] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
 ## Phase 15: Polish (último PR)
 
-- [ ] T062 Comprobar que no queda código ni referencias a `art/ia/` (`grep -r "art/ia" .`) y que todas las claves del catálogo salen de un script (SC-001)
-- [ ] T063 [P] Quitar de `CREDITS.md` las herramientas del arte anterior (FLUX, ComfyUI, Quaternius) (FR-014)
-- [ ] T064 [P] Quitar de `docs/ART.md` el párrafo del arte anterior sin script
-- [ ] T065 Captura final del mapa con explorador, aldeanos, edificios, recursos y terreno para que Noe valide SC-002 y SC-003
-- [ ] T066 Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T062 Comprobar que no queda código ni referencias a `art/ia/` (`grep -r "art/ia" .`) y que todas las claves del catálogo salen de un script (SC-001)
+- [x] T063 [P] Quitar de `CREDITS.md` las herramientas del arte anterior (FLUX, ComfyUI, Quaternius) (FR-014)
+- [x] T064 [P] Quitar de `docs/ART.md` el párrafo del arte anterior sin script
+- [x] T065 Captura final del mapa con explorador, aldeanos, edificios, recursos y terreno para que Noe valide SC-002 y SC-003
+- [x] T066 Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
