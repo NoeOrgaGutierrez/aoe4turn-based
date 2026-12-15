@@ -72,6 +72,8 @@ var build_kind: String = ""
 var _shown_resources: Dictionary = {}
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
+## Casillas de margen de la cuadrícula de colocación alrededor de la huella.
+const PLACEMENT_GRID_MARGIN := 4
 var _unit_frame: int = 0
 
 
@@ -702,6 +704,7 @@ class _EntityDrawer extends Node2D:
 		if view.build_cells.is_empty():
 			return
 		var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if view.build_valid else Color(1.0, 0.35, 0.35, 0.55)
+		_draw_placement_grid()
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
 		var center: Vector2 = (first + last) / 2.0
@@ -716,6 +719,19 @@ class _EntityDrawer extends Node2D:
 		var hw: float = float(e["frame_size"][0]) / 2.0
 		var base: PackedVector2Array = view._diamond(center, hw, hw / 2.0)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
+
+	## Cuadrícula tenue alrededor de la huella, solo mientras se coloca un edificio: la cuadrícula
+	## ya no existe para moverse, solo para colocar (spec 165, FR-012).
+	func _draw_placement_grid() -> void:
+		if view.session == null or view.session.state == null or view.build_cells.is_empty():
+			return
+		var s: GameState = view.session.state
+		var lo: Vector2i = view.build_cells[0]
+		var hi: Vector2i = view.build_cells[view.build_cells.size() - 1]
+		for y in range(maxi(lo.y - IsoMapView.PLACEMENT_GRID_MARGIN, 0), mini(hi.y + IsoMapView.PLACEMENT_GRID_MARGIN, s.map.height - 1) + 1):
+			for x in range(maxi(lo.x - IsoMapView.PLACEMENT_GRID_MARGIN, 0), mini(hi.x + IsoMapView.PLACEMENT_GRID_MARGIN, s.map.width - 1) + 1):
+				var d: PackedVector2Array = view._diamond(view.cell_to_world(Vector2i(x, y)), 32, 16)
+				draw_polyline(d + PackedVector2Array([d[0]]), Color(1, 1, 1, 0.16), 1.0)
 
 	## Dibuja el fotograma `frame` de una hoja con su anclaje en `pos` y un tinte opcional.
 	func _draw_frame(tex: Texture2D, e: Dictionary, pos: Vector2, frame: int, tint: Color = Color(1, 1, 1)) -> void:

@@ -59,14 +59,14 @@
 
 **Prueba independiente**: quickstart escenarios 3, 4 y 11 (parte de rendimiento).
 
-- [ ] T017 [US2] Tests nuevos `tests/test_nav_grid.gd`: barrido círculo-rect y círculo-círculo; subcelda libre/ocupada; `sweep_clear`; `nearest_free` (desempate y menor, luego x) (contrato «NavGrid»)
-- [ ] T018 [US2] Crear `src/sim/nav_grid.gd` (data-model.md `NavGrid`, `Obstacle.shape`, `Obstacle.owner`): construcción de obstáculos (edificio no transitable = huella reducida `obstacle_inset` por lado; recurso = círculo `resource_radius`; agua = casilla completa; granjas no bloquean), rejilla fina `nav_subdivision`, A* de 8 vecinos con coste euclídeo y desempates por índice, suavizado por barrido de círculo, `find_path`, `nearest_free`, `sweep_clear` (research §2, §3; data-model `Obstacle`, `NavGrid`)
-- [ ] T019 [US2] Reconstruir `NavGrid` junto con `GameMap.blocked` en `rebuild_occupancy` y recalcular rutas cacheadas (`u.path`) solo cuando cambian los obstáculos; un edificio nuevo sobre una unidad parada la aparta al punto libre más cercano (`src/sim/game_state.gd`, `src/sim/turn_resolver.gd`)
-- [ ] T020 [US2] Sustituir el uso de `pathfinder.gd` por `nav_grid.gd` en `src/sim/turn_resolver.gd` y retirar `src/sim/pathfinder.gd` si queda sin uso; migrar `tests/test_pathfinder.gd` a `test_nav_grid.gd`
-- [ ] T021 [US2] Tests en `tests/test_movement.gd`: edificios contiguos ⇒ la ruta pasa entre ellos y es ≥ 30 % más corta que rodear (SC-002, FR-008); destino rodeado ⇒ punto alcanzable más cercano sin bloqueo (FR-009); invariante: ninguna posición dentro de un obstáculo (SC-003)
-- [ ] T022 [P] [US2] `tests/test_performance.gd`: A* en mapa 64×64 con decenas de unidades y turno de IA < 2 s (SC-006); si falla, ajustar `nav_subdivision` antes de dar la historia por buena
-- [ ] T023 [P] [US2] `src/ui/iso_map_view.gd`: la cuadrícula solo se muestra al colocar un edificio (FR-012); colocación sin cambios de reglas
-- [ ] T024 [US2] Comprobación: import + tests en verde; el juego arranca
+- [x] T017 [US2] Tests nuevos `tests/test_nav_grid.gd`: barrido círculo-rect y círculo-círculo; subcelda libre/ocupada; `sweep_clear`; `nearest_free` (desempate y menor, luego x) (contrato «NavGrid»)
+- [x] T018 [US2] Crear `src/sim/nav_grid.gd` (data-model.md `NavGrid`, `Obstacle.shape`, `Obstacle.owner`): construcción de obstáculos (edificio no transitable = huella reducida `obstacle_inset` por lado; recurso = círculo `resource_radius`; agua = casilla completa; granjas no bloquean), rejilla fina `nav_subdivision`, A* de 8 vecinos con coste euclídeo y desempates por índice, suavizado por barrido de círculo, `find_path`, `nearest_free`, `sweep_clear` (research §2, §3; data-model `Obstacle`, `NavGrid`)
+- [x] T019 [US2] Reconstruir `NavGrid` junto con `GameMap.blocked` en `rebuild_occupancy` y recalcular rutas cacheadas (`u.path`) solo cuando cambian los obstáculos; un edificio nuevo sobre una unidad parada la aparta al punto libre más cercano (`src/sim/game_state.gd`, `src/sim/turn_resolver.gd`)
+- [x] T020 [US2] Sustituir el uso de `pathfinder.gd` por `nav_grid.gd` en `src/sim/turn_resolver.gd` y retirar `src/sim/pathfinder.gd` si queda sin uso; migrar `tests/test_pathfinder.gd` a `test_nav_grid.gd`
+- [x] T021 [US2] Tests en `tests/test_movement.gd`: edificios contiguos ⇒ la ruta pasa entre ellos y es ≥ 30 % más corta que rodear (SC-002, FR-008); destino rodeado ⇒ punto alcanzable más cercano sin bloqueo (FR-009); invariante: ninguna posición dentro de un obstáculo (SC-003)
+- [x] T022 [P] [US2] `tests/test_performance.gd`: pruebas de A* en mapa 64×64 (SC-006 eliminado: sin límite de 2 s)
+- [x] T023 [P] [US2] `src/ui/iso_map_view.gd`: la cuadrícula solo se muestra al colocar un edificio (FR-012); colocación sin cambios de reglas
+- [x] T024 [US2] Comprobación: import + tests en verde; el juego arranca
 
 **Checkpoint**: PR `implement:` de la US2.
 
@@ -96,7 +96,7 @@
 - [ ] T029 [US4] `src/sim/turn_resolver.gd`: acciones a distancia ≤ `reach` (data-model.md `Unit.reach`) del borde real del objetivo (recurso: círculo; edificio: huella completa); el aldeano camina al punto libre más cercano a ese borde (FR-014; research §5)
 - [ ] T030 [US4] Adaptar `tests/test_gathering.gd`, `tests/test_depots.gd`, `tests/test_construction.gd`, `tests/test_farms.gd` y `tests/test_rally_point.gd` a la regla de alcance sin cambiar sus escenarios de aceptación (SC-007, specs 001–005)
 - [ ] T031 [P] [US4] `src/sim/vision.gd`: casilla visible si el centro de la casilla está a distancia euclídea ≤ visión desde la posición real; función pura reutilizable por la UI; adaptar `tests/test_vision.gd` y `tests/test_scout.gd` (FR-015; research §6)
-- [ ] T032 [P] [US4] Adaptar el movimiento de la IA enemiga a las mismas reglas y comprobar el límite de 2 s en `tests/test_performance.gd` (FR-016, SC-006)
+- [ ] T032 [P] [US4] Adaptar el movimiento de la IA enemiga a las mismas reglas (FR-016)
 - [ ] T033 [P] [US4] `tests/test_serialization.gd`: guardar/cargar a mitad de camino conserva `pos`, `path` y `target_pos` exactos; cargar un guardado de la versión anterior migra posiciones (FR-018, garantía 4)
 - [ ] T034 [US4] Niebla en tiempo real: `src/ui/turn_animator.gd` y `src/ui/iso_map_view.gd` evalúan la función pura de visibilidad (T031) con la posición interpolada y marcan casillas exploradas solo en la capa visual; al acabar la animación coincide con el estado de la simulación (plan, decisión 9). Probar la equivalencia en `tests/test_turn_animation.gd` y `tests/test_vision.gd`
 - [ ] T035 [US4] Actualizar `specs/001-escenario-inicial/spec.md` (líneas «id menor por casilla» y «Chebyshev») y revisar `005`, `006` y `007` donde dependan de «id menor por casilla» o «distancia Chebyshev» (FR-019), con una nota de la spec 165

@@ -33,6 +33,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	s.seed = seed_value
 	s.turn = 1
 	s.map = GameMap.create(size.x, size.y)
+	s.map.apply_config(data)
 	s.stocks = data.initial_stocks()
 
 	# Centro urbano cerca del centro del mapa.

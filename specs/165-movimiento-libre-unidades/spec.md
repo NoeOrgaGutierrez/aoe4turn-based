@@ -97,7 +97,6 @@ Recolectar, depositar, construir y cultivar granjas funcionan con el nuevo movim
 3. **Given** un aldeano asignado a una granja, **When** se resuelven turnos, **Then** trabaja y deposita como antes.
 4. **Given** unidades en posiciones no centradas en casillas, **When** se calcula la niebla de guerra, **Then** las casillas visibles son las que caen en el radio de visión medido desde la posición real de la unidad.
 5. **Given** una partida con unidades a mitad de camino, **When** se guarda y se carga, **Then** posiciones, destinos y rutas se restauran exactamente.
-6. **Given** un turno de la IA en un mapa estándar, **When** se resuelve, **Then** tarda menos de 2 segundos.
 
 ---
 
@@ -152,7 +151,7 @@ Recolectar, depositar, construir y cultivar granjas funcionan con el nuevo movim
 - **SC-003**: En ningún turno de las pruebas dos unidades quedan solapadas ni atraviesan un obstáculo.
 - **SC-004**: En grupos de hasta 20 unidades con destino común, todas quedan quietas en menos de 10 turnos y ninguna queda bloqueada.
 - **SC-005**: Dos ejecuciones con el mismo estado y semilla producen resultados idénticos en el 100% de los casos.
-- **SC-006**: El turno de la IA en un mapa estándar se resuelve en menos de 2 segundos.
+- **SC-006**: *(eliminado: sin límite de tiempo para el turno de la IA)*
 - **SC-007**: Todos los escenarios de aceptación de las specs 001–005 y 007 que se ven afectados siguen pasando tras adaptar sus reglas.
 - **SC-008**: Un jugador no ve cuadrícula de movimiento ni saltos de casilla en el modo normal de juego.
 

@@ -7,6 +7,11 @@ extends RefCounted
 ## `move_per_turn` pasos y puede extraer una vez por turno.
 
 
+## Mejora mínima (en casillas) para que un destino inalcanzable se sustituya por el punto
+## alcanzable más cercano en vez de cancelar la orden.
+const REACHABLE_GAIN := 0.5
+
+
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
 static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
@@ -188,30 +193,42 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
 		return {}
 	var map: GameMap = state.map
+	var nav: NavGrid = map.nav(u.radius)
 	o.status = Order.STATUS_IN_PROGRESS
 	u.state = Unit.State.MOVING_TO_TARGET
 	var start: Vector2 = u.pos
 	var traveled: Array[Vector2] = []
-	if u.pos.distance_to(o.target_pos) > Pathfinder.ARRIVE_EPS:
+	if u.pos.distance_to(o.target_pos) > NavGrid.ARRIVE_EPS:
 		# Destino ocupado por otra unidad (o no transitable): punto libre más cercano.
-		var free: Vector2 = Pathfinder.nearest_free_point(map, o.target_pos, _others(state, u.id), u.radius)
-		if free == Pathfinder.NO_POINT:
+		var free: Vector2 = nav.nearest_free(o.target_pos, _circles(state, u.id))
+		if free == NavGrid.NO_POINT:
 			_cancel(u)
 			return {}
 		if free != o.target_pos:
 			o.target_pos = free
 			u.path.clear()
-		# Ruta guardada que ya no es transitable (obstáculo nuevo): se recalcula.
-		if not u.path.is_empty() and Pathfinder.point_clear(map, u.pos, u.radius) \
-				and not Pathfinder.line_clear(map, u.pos, u.path[0], u.radius):
+		# La ruta guardada solo se revalida si cambiaron los obstáculos desde que se calculó.
+		if not u.path.is_empty() and u.nav_version != map.nav_version \
+				and not _path_clear(nav, u):
 			u.path.clear()
+		u.nav_version = map.nav_version
 		if u.path.is_empty():
-			u.path = Pathfinder.find_path_points(map, u.pos, o.target_pos, u.radius)
+			u.path = nav.find_path(u.pos, o.target_pos)
 			if u.path.is_empty():
-				_cancel(u)
-				return {}
+				# Destino encerrado o rodeado: se va al punto alcanzable más cercano (FR-009); si no
+				# se puede acercar de forma apreciable, la orden se cancela sin bloquear a la unidad.
+				var near: Vector2 = nav.nearest_reachable(u.pos, o.target_pos)
+				if near == NavGrid.NO_POINT or u.pos.distance_to(o.target_pos) \
+						- near.distance_to(o.target_pos) < REACHABLE_GAIN:
+					_cancel(u)
+					return {}
+				o.target_pos = near
+				u.path = nav.find_path(u.pos, near)
+				if u.path.is_empty():
+					_cancel(u)
+					return {}
 		_follow(state, u, occupied, u.move_per_turn, traveled)
-	if u.order != null and o.is_active() and u.pos.distance_to(o.target_pos) <= Pathfinder.ARRIVE_EPS:
+	if u.order != null and o.is_active() and u.pos.distance_to(o.target_pos) <= NavGrid.ARRIVE_EPS:
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
 		u.state = Unit.State.IDLE
@@ -220,15 +237,26 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
 
 
-## Posiciones de las demás unidades.
-static func _others(state: GameState, uid: int) -> Array[Vector2]:
-	var out: Array[Vector2] = []
+## Las demás unidades como círculos `Vector3(x, y, radio)` (id ascendente).
+static func _circles(state: GameState, uid: int) -> Array:
+	var out: Array = []
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
 		if id != uid:
-			out.append((state.units[id] as Unit).pos)
+			var o: Unit = state.units[id]
+			out.append(Vector3(o.pos.x, o.pos.y, o.radius))
 	return out
+
+
+## ¿Sigue libre la ruta guardada de `u` (desde su posición por todos sus puntos)?
+static func _path_clear(nav: NavGrid, u: Unit) -> bool:
+	var cur: Vector2 = u.pos
+	for p in u.path:
+		if not nav.sweep_clear(cur, p):
+			return false
+		cur = p
+	return true
 
 
 ## Recorre `u.path` hasta `budget` de longitud. Añade a `traveled` cada punto alcanzado (el último
@@ -317,7 +345,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			"resource_type": res.type, "amount": amount, "pos": u.cell()})
 		if res.remaining <= 0:
 			state.resources.erase(res.id)
-			state.map.blocked.erase(res.pos)
+			state.map.release_resource(res.pos)
 			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
@@ -459,17 +487,27 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 		budget: float, traveled: Array[Vector2]) -> float:
 	if budget <= 0.0:
 		return 0.0
+	var nav: NavGrid = state.map.nav(u.radius)
+	var extras: Array = _circles(state, u.id)
 	var blocked: Dictionary = occupied.duplicate()
 	blocked.erase(u.cell())
+	# Metas por distancia en línea recta (empate: menor y, luego x): la ruta nunca es más corta
+	# que la recta, así que se deja de buscar al llegar a una meta más lejos que la mejor ruta.
+	var cands: Array = []
+	for g in goals:
+		if not blocked.has(g):
+			cands.append([u.pos.distance_to(_center(g)), g.y, g.x])
+	cands.sort()
 	var best: Array[Vector2] = []
 	var best_len: float = 0.0
-	for g in goals:
-		if blocked.has(g):
-			continue
-		var p: Array[Vector2] = Pathfinder.find_path_points(state.map, u.pos, _center(g), u.radius, blocked)
+	for cand in cands:
+		if not best.is_empty() and float(cand[0]) >= best_len:
+			break
+		var goal := Vector2i(cand[2], cand[1])
+		var p: Array[Vector2] = nav.find_path(u.pos, _center(goal), extras)
 		if p.is_empty():
 			continue
-		var l: float = Pathfinder.path_length(u.pos, p)
+		var l: float = NavGrid.path_length(u.pos, p)
 		if best.is_empty() or l < best_len:
 			best = p
 			best_len = l

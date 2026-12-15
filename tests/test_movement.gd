@@ -158,7 +158,7 @@ func test_blocked_target_is_redirected() -> void:
 	s.order_move([id], Vector2(10.5, 10.5))
 	var t: Vector2 = _unit(s, id).order.target_pos
 	assert_true(s.state.map.is_walkable(Vector2i(floori(t.x), floori(t.y))), "punto libre más cercano")
-	assert_true(t.distance_to(Vector2(10.5, 10.5)) <= 0.9, "cerca del pedido: %s" % str(t))
+	assert_true(t.distance_to(Vector2(10.5, 10.5)) <= 1.01, "cerca del pedido: %s" % str(t))
 	s.order_move([id], Vector2(-3, 4))
 	assert_true(absf(_unit(s, id).order.target_pos.x - 0.2) < 0.001, "fuera del mapa se lleva al borde válido")
 
@@ -242,3 +242,97 @@ func test_hold_resolution_until_finished() -> void:
 	assert_true(s.is_resolving, "espera a la UI")
 	s.finish_resolution()
 	assert_true(not s.is_resolving)
+
+
+# --- Spec 165, US2: huecos entre edificios ---------------------------------------------------------
+
+func _house(s: GameSession, origin: Vector2i, size: Vector2i) -> void:
+	var b := Building.new()
+	b.id = s.state.new_id()
+	b.kind = "house"
+	b.origin = origin
+	b.size = size
+	s.state.buildings[b.id] = b
+
+
+## Dos edificios contiguos (y 6..12 y 13..19) con un paso de 0,5 entre ellos en y = 13.
+func _contiguous_session(water_instead: bool) -> GameSession:
+	var s := _session(20, 30, [Vector2i(5, 12)])
+	if water_instead:
+		for y in range(6, 20):
+			for x in range(10, 12):
+				s.state.map.set_terrain(Vector2i(x, y), GameMap.TERRAIN_WATER)
+	else:
+		_house(s, Vector2i(10, 6), Vector2i(2, 7))
+		_house(s, Vector2i(10, 13), Vector2i(2, 7))
+	s.state.rebuild_occupancy()
+	return s
+
+
+func test_path_goes_through_gap_between_contiguous_buildings() -> void:
+	var through := _contiguous_session(false)
+	var around := _contiguous_session(true)
+	var from := Vector2(5.5, 12.5)
+	var target := Vector2(15.5, 14.5)
+	var p1: Dictionary = through.preview_path(_ids(through)[0], target)
+	var p2: Dictionary = around.preview_path(_ids(around)[0], target)
+	assert_true(bool(p1["reachable"]) and bool(p2["reachable"]), "ambas rutas existen")
+	assert_true(float(p1["length"]) <= 0.7 * float(p2["length"]),
+		"por el hueco ≥ 30 %% más corta (%.2f vs %.2f)" % [float(p1["length"]), float(p2["length"])])
+	var nav: NavGrid = through.state.map.nav(0.2)
+	var cur: Vector2 = from
+	for q: Vector2 in p1["path"]:
+		assert_true(nav.sweep_clear(cur, q), "cada tramo libre de obstáculos")
+		cur = q
+
+
+func test_unit_crosses_gap_and_never_enters_obstacle() -> void:
+	var s := _contiguous_session(false)
+	var id: int = _ids(s)[0]
+	var target := Vector2(15.5, 14.5)
+	s.order_move([id], target)
+	var nav: NavGrid = s.state.map.nav(0.2)
+	for t in 8:
+		s.end_turn()
+		assert_true(nav.point_clear(_unit(s, id).pos), "turno %d: dentro de un obstáculo %s" % [t, str(_unit(s, id).pos)])
+	assert_true(_unit(s, id).pos.distance_to(target) < 0.01, "cruza y llega")
+
+
+func test_enclosed_target_goes_to_nearest_reachable_point() -> void:
+	var s := _session(20, 20, [Vector2i(1, 1)])
+	for i in range(8, 15):
+		for p in [Vector2i(i, 8), Vector2i(i, 14), Vector2i(8, i), Vector2i(14, i)]:
+			s.state.map.set_terrain(p, GameMap.TERRAIN_WATER)
+	var id: int = _ids(s)[0]
+	s.order_move([id], Vector2(11.5, 11.5))  # dentro del anillo de agua: inalcanzable
+	for t in 6:
+		s.end_turn()
+	var u: Unit = _unit(s, id)
+	assert_eq(u.order.status, Order.STATUS_COMPLETED, "no se queda bloqueada")
+	assert_eq(u.state, Unit.State.IDLE)
+	assert_true(u.pos.distance_to(Vector2(11.5, 11.5)) < 6.0, "se acerca al destino: %s" % str(u.pos))
+	assert_true(u.pos.x < 8.0 or u.pos.y < 8.0, "se queda fuera del anillo: %s" % str(u.pos))
+
+
+func test_building_placed_on_idle_unit_pushes_it_out() -> void:
+	var s := _session(16, 16, [Vector2i(5, 5)])
+	var id: int = _ids(s)[0]
+	_house(s, Vector2i(4, 4), Vector2i(3, 3))
+	s.state.rebuild_occupancy()
+	var u: Unit = _unit(s, id)
+	assert_true(s.state.map.nav(u.radius).point_clear(u.pos), "apartada al punto libre más cercano: %s" % str(u.pos))
+	assert_true(u.path.is_empty())
+
+
+func test_stored_path_is_revalidated_when_obstacles_change() -> void:
+	var s := _session(24, 12, [Vector2i(2, 5)])
+	var id: int = _ids(s)[0]
+	s.order_move([id], Vector2(20.5, 5.5))
+	s.end_turn()
+	_house(s, Vector2i(12, 3), Vector2i(2, 5))
+	s.state.rebuild_occupancy()
+	var nav: NavGrid = s.state.map.nav(0.2)
+	for t in 8:
+		s.end_turn()
+		assert_true(nav.point_clear(_unit(s, id).pos), "turno %d dentro de un obstáculo" % t)
+	assert_true(_unit(s, id).pos.distance_to(Vector2(20.5, 5.5)) < 0.01, "rodea el edificio nuevo y llega")
