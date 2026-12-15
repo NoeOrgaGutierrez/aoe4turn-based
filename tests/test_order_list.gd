@@ -1,0 +1,203 @@
+extends "res://tests/base_test.gd"
+## Parte 4 de #182: órdenes disponibles de la selección (botones, coste, motivo de desactivado) y textos de `data/`.
+
+
+func _session() -> GameSession:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	assert_true(s.data.load_all(), "datos cargados")
+	s.state = GameState.new()
+	s.state.map = GameMap.create(40, 40)
+	s.state.stocks = {"food": 500, "wood": 500, "gold": 0, "stone": 0}
+	return s
+
+
+func _unit(s: GameSession, kind: String) -> int:
+	var u: Unit = Unit.create(s.state.new_id(), kind, Vector2i(5, 5), s.data)
+	s.state.units[u.id] = u
+	return u.id
+
+
+func _building(s: GameSession, kind: String, complete: bool = true) -> Building:
+	var b := Building.new()
+	b.id = s.state.new_id()
+	b.kind = kind
+	b.complete = complete
+	s.state.buildings[b.id] = b
+	return b
+
+
+func _orders(s: GameSession, ids: Array[int], building: int = -1, resolving: bool = false) -> Array[Dictionary]:
+	return OrderList.for_selection(s.state, s.data, ids, building, resolving)
+
+
+func _find(list: Array[Dictionary], id: String) -> Dictionary:
+	for e in list:
+		if e["id"] == id:
+			return e
+	return {}
+
+
+func test_empty_selection_has_no_orders() -> void:
+	var s := _session()
+	assert_eq(_orders(s, [] as Array[int]).size(), 0)
+
+
+func test_villager_has_move_and_every_buildable() -> void:
+	var s := _session()
+	var list := _orders(s, [_unit(s, "villager")] as Array[int])
+	assert_eq(list[0]["id"], "move")
+	assert_eq(list.size(), 1 + s.data.buildable_kinds().size())
+	for k in s.data.buildable_kinds():
+		assert_true(not _find(list, "build:" + k).is_empty(), "construir " + k)
+
+
+func test_scout_only_moves() -> void:
+	var s := _session()
+	var list := _orders(s, [_unit(s, "scout")] as Array[int])
+	assert_eq(list.size(), 1)
+	assert_eq(list[0]["id"], "move")
+
+
+func test_mixed_selection_keeps_build_orders() -> void:
+	var s := _session()
+	var list := _orders(s, [_unit(s, "scout"), _unit(s, "villager")] as Array[int])
+	assert_true(not _find(list, "build:house").is_empty())
+
+
+func test_build_disabled_without_resources_with_reason_and_missing() -> void:
+	var s := _session()
+	s.state.stocks["wood"] = 10
+	var e := _find(_orders(s, [_unit(s, "villager")] as Array[int]), "build:house")
+	assert_true(not e["enabled"], "sin madera no se puede")
+	assert_eq(e["reason"], OrderList.REASONS["no_resources"])
+	assert_eq(e["missing"], ["wood"] as Array[String])
+	assert_eq(e["cost"], {"wood": 50})
+	s.state.stocks["wood"] = 50
+	e = _find(_orders(s, [_unit(s, "villager")] as Array[int]), "build:house")
+	assert_true(e["enabled"], "con 50 madera sí")
+	assert_eq(e["reason"], "")
+	assert_true(String(e["description"]) != "", "la descripción sale de data/")
+
+
+func test_orders_disabled_while_resolving() -> void:
+	var s := _session()
+	var list := _orders(s, [_unit(s, "villager")] as Array[int], -1, true)
+	assert_true(not list[0]["enabled"])
+	assert_eq(list[0]["reason"], OrderList.REASONS["resolving"])
+
+
+func test_town_center_train_rally_and_queue() -> void:
+	var s := _session()
+	var tc := _building(s, "town_center")
+	s.state.stocks["food"] = 100
+	var list := _orders(s, [] as Array[int], tc.id)
+	assert_eq(list[0]["id"], "train:villager")
+	assert_true(list[0]["enabled"])
+	assert_eq(list[0]["cost"], {"food": 50})
+	assert_eq(list[1]["id"], "rally")
+	assert_true(String(list[1]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
+	tc.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
+	assert_true(String(_find(_orders(s, [] as Array[int], tc.id), "rally")["description"]).contains("(3, 4)"))
+	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
+	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
+	list = _orders(s, [] as Array[int], tc.id)
+	assert_eq(list.size(), 4)
+	assert_eq(list[2]["id"], "queue:0")
+	assert_eq(list[3]["id"], "queue:1")
+	assert_true(list[2]["enabled"], "cancelar encargo")
+
+
+func test_train_disabled_reasons() -> void:
+	var s := _session()
+	var tc := _building(s, "town_center")
+	s.state.stocks["food"] = 10
+	var e := _find(_orders(s, [] as Array[int], tc.id), "train:villager")
+	assert_true(not e["enabled"])
+	assert_eq(e["reason"], OrderList.REASONS["no_resources"])
+	assert_eq(e["missing"], ["food"] as Array[String])
+	s.state.stocks["food"] = 500
+	for i in s.data.queue_capacity("town_center"):
+		tc.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 2})
+	e = _find(_orders(s, [] as Array[int], tc.id), "train:villager")
+	assert_eq(e["reason"], OrderList.REASONS["queue_full"])
+	tc.queue.clear()
+	e = _find(_orders(s, [] as Array[int], tc.id), "train:villager")
+	assert_true(e["enabled"] or e["reason"] == OrderList.REASONS["population_cap"], "motivo válido")
+	e = _find(_orders(s, [] as Array[int], tc.id, true), "train:villager")
+	assert_eq(e["reason"], OrderList.REASONS["resolving"])
+
+
+func test_site_only_offers_cancel() -> void:
+	var s := _session()
+	var site := _building(s, "house", false)
+	site.effort = 6
+	var list := _orders(s, [] as Array[int], site.id)
+	assert_eq(list.size(), 1)
+	assert_eq(list[0]["id"], "cancel_site")
+	assert_true(String(list[0]["description"]).contains("devuelve"), "reembolso sin progreso")
+	site.progress = 2
+	assert_true(not String(_orders(s, [] as Array[int], site.id)[0]["description"]).contains("sin empezar"))
+
+
+func test_finished_house_has_no_orders() -> void:
+	var s := _session()
+	assert_eq(_orders(s, [] as Array[int], _building(s, "house").id).size(), 0)
+
+
+func test_every_order_icon_exists_in_catalog() -> void:
+	var art := ArtCatalog.load_default()
+	var s := _session()
+	for id in s.data.orders:
+		var icon: String = String(s.data.orders[id].get("icon", ""))
+		assert_true(icon == "" or art.has_entry(icon), "icono de " + id)
+	for k in s.data.buildable_kinds():
+		assert_true(art.has_entry("ui/" + k), "icono de " + k)
+	for k in s.data.units:
+		assert_true(art.has_entry("ui/" + k) or String(s.data.units[k].get("icon", "")) == "" , "icono de " + k)
+		assert_true(s.data.description(k) != "", "descripción de " + k)
+	for k in s.data.buildings:
+		assert_true(s.data.description(k) != "", "descripción de " + k)
+
+
+func test_cursor_art_in_catalog() -> void:
+	var art := ArtCatalog.load_default()
+	for k in ["ui/cursor", "ui/cursor_wait"]:
+		assert_true(art.has_entry(k), k)
+		assert_eq(Vector2i(art.get_entry(k)["frame_size"][0], art.get_entry(k)["frame_size"][1]), Vector2i(32, 32))
+
+
+func test_grid_reuses_buttons_when_ids_same() -> void:
+	var s := _session()
+	var list := _orders(s, [_unit(s, "villager")] as Array[int])
+	var grid := OrderGrid.new()
+	grid.show_orders(list)
+	var first: Node = grid.get_child(0)
+	assert_eq(grid.get_child_count(), list.size())
+	grid.show_orders(list)
+	assert_true(grid.get_child(0) == first, "mismos botones")
+	grid.show_orders(_orders(s, [_unit(s, "scout")] as Array[int]))
+	assert_eq(grid.get_child_count(), 1)
+	grid.show_orders([] as Array[Dictionary])
+	assert_true(not grid.visible, "sin órdenes se oculta")
+	grid.free()
+
+
+## Los botones emiten su id (salvo el punto de reunión, que solo informa) y el cuadro emergente se construye.
+func test_grid_emits_ids_and_tooltip_builds() -> void:
+	var s := _session()
+	var tc := _building(s, "town_center")
+	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
+	var grid := OrderGrid.new()
+	grid.show_orders(_orders(s, [] as Array[int], tc.id))
+	var emitted: Array[String] = []
+	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
+	for c in grid.get_children():
+		(c as OrderButton).pressed.emit()
+	assert_eq(emitted, ["train:villager", "queue:0"] as Array[String], "el punto de reunión no emite")
+	var btn := grid.get_child(0) as OrderButton
+	assert_eq(btn.tooltip_text, "Entrenar aldeano")
+	var tip: Control = btn._make_custom_tooltip("") as Control
+	assert_true(tip != null, "cuadro emergente")
+	tip.free()
+	grid.free()

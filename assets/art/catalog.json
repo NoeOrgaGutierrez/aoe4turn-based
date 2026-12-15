@@ -450,6 +450,36 @@
     "loop": false,
     "sheet": "res://assets/art/ui/cancel.png"
   },
+  "ui/cursor": {
+    "anchor": [
+      16,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/cursor.png"
+  },
+  "ui/cursor_wait": {
+    "anchor": [
+      16,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      32,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/cursor_wait.png"
+  },
   "ui/farm": {
     "anchor": [
       12,

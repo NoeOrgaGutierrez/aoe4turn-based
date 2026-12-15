@@ -1,0 +1,116 @@
+class_name OrderList
+extends RefCounted
+## Órdenes disponibles para la selección (#182, parte 4). Sin nodos: lee el estado y `data/` y devuelve una lista de
+## entradas que el panel de órdenes solo pinta como botones con icono.
+##
+## Cada entrada:
+##   "id": "move" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
+##   "icon": clave del catálogo de arte ("" si no tiene),
+##   "name", "description": textos de `data/`,
+##   "cost": {recurso: cantidad} ({} si no cuesta),
+##   "missing": recursos que faltan para pagar el coste,
+##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
+##   "reason": por qué está desactivado ("" si no lo está).
+## Aldeanos: Mover y un botón por edificio construible. Explorador: solo Mover. Centro urbano: entrenar, punto de
+## reunión y un botón por encargo en cola. Obra: cancelar.
+
+const REASONS := {
+	"no_resources": "Faltan recursos",
+	"queue_full": "Cola llena",
+	"population_cap": "Población al máximo: construye casas",
+	"resolving": "Resolviendo turno",
+	"not_producible": "No disponible",
+}
+const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
+
+
+## Texto de coste "50 comida, 20 madera".
+static func cost_text(cost: Dictionary) -> String:
+	var parts: Array[String] = []
+	for t in cost:
+		parts.append("%d %s" % [cost[t], TYPE_NAMES.get(t, t)])
+	return ", ".join(parts)
+
+
+static func for_selection(state: GameState, data: GameData, unit_ids: Array[int], building_id: int, resolving: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state == null or data == null:
+		return out
+	if building_id >= 0 and state.buildings.has(building_id):
+		return _building_orders(state, data, state.buildings[building_id], resolving)
+	var any_unit: bool = false
+	var any_worker: bool = false
+	for id in unit_ids:
+		if state.units.has(id):
+			any_unit = true
+			if data.can_work(state.units[id].kind):
+				any_worker = true
+	if not any_unit:
+		return out
+	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
+	if any_worker:
+		for kind in data.buildable_kinds():
+			out.append(_build(state, data, kind, resolving))
+	return out
+
+
+static func _building_orders(state: GameState, data: GameData, b: Building, resolving: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not b.complete:
+		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)
+		if b.progress == 0:
+			e["description"] += " Con la obra sin empezar se devuelve todo el coste."
+		out.append(e)
+		return out
+	if not data.buildings[b.kind].has("produces"):
+		return out
+	for unit_kind: String in data.buildings[b.kind]["produces"]:
+		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
+		out.append(_entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data))
+	var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
+	if not b.rally.is_empty():
+		rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
+			int(b.rally["pos"][0]), int(b.rally["pos"][1])]
+	out.append(rally)
+	for i in b.queue.size():
+		var q: Dictionary = b.queue[i]
+		var kind: String = String(q["unit_kind"])
+		var e: Dictionary = _entry("queue:%d" % i, "cancel_queue", kind, {}, state, resolving, "", data)
+		e["name"] = "%s (en cola)" % data.display_name(kind)
+		e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+		out.append(e)
+	return out
+
+
+static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:
+	var cost: Dictionary = data.building_cost(kind)
+	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, "", data)
+	e["name"] = data.display_name(kind)
+	e["description"] = data.description(kind)
+	return e
+
+
+## Entrada base de la orden `order` (de `data/orders.json`); `kind` es la unidad o edificio que nombra, si hay.
+static func _entry(id: String, order: String, kind: String, cost: Dictionary, state: GameState, resolving: bool,
+		reason: String, data: GameData) -> Dictionary:
+	var info: Dictionary = data.orders.get(order, {})
+	var missing: Array[String] = []
+	for t in cost:
+		if int(state.stocks.get(t, 0)) < int(cost[t]):
+			missing.append(String(t))
+	if reason == "" and resolving:
+		reason = "resolving"
+	if reason == "" and not missing.is_empty() and order == "build":
+		reason = "no_resources"
+	var icon: String = String(info.get("icon", ""))
+	var entry_name: String = String(info.get("name", id))
+	var description: String = String(info.get("description", ""))
+	if kind != "":
+		icon = "ui/" + kind
+		if order == "train":
+			entry_name = "%s %s" % [entry_name, data.display_name(kind).to_lower()]
+			description = data.description(kind)
+	return {
+		"id": id, "icon": icon, "name": entry_name, "description": description, "cost": cost, "missing": missing,
+		"enabled": reason == "", "reason": String(REASONS.get(reason, reason)),
+	}

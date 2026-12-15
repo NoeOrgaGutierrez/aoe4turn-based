@@ -24,6 +24,15 @@ const STATE_NAMES := {
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
 
+## Estado del edificio: avance de la obra o cola de producción.
+static func status_text(b: Building, queue_capacity: int) -> String:
+	if not b.complete:
+		return "En obras %d/%d" % [b.progress, b.effort]
+	if b.queue.is_empty():
+		return "Inactivo"
+	return "Produciendo (cola %d/%d)" % [b.queue.size(), queue_capacity]
+
+
 static func empty() -> Dictionary:
 	return {"mode": "empty", "title": "", "detail": "", "portrait": "", "count": 0, "groups": [], "progress": {}}
 
@@ -50,7 +59,7 @@ static func _building(b: Building, data: GameData) -> Dictionary:
 	out["title"] = data.display_name(b.kind)
 	out["portrait"] = data.portrait_key(b.kind)
 	var produces: bool = data.buildings[b.kind].has("produces")
-	out["detail"] = BuildingPanel.status_text(b, data.queue_capacity(b.kind) if produces else 0)
+	out["detail"] = status_text(b, data.queue_capacity(b.kind) if produces else 0)
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif not b.queue.is_empty():

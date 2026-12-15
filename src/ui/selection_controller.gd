@@ -294,6 +294,12 @@ func _resource_at(world: Vector2) -> int:
 	return best
 
 
+## Selecciona una sola unidad (p. ej. desde el icono de inactivos).
+func select_unit(id: int) -> void:
+	_select_building(-1)
+	_set_selected([id] as Array[int])
+
+
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	selected = ids

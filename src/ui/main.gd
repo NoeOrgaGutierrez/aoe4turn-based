@@ -5,12 +5,16 @@ extends Node2D
 @onready var camera: CameraController = $Camera
 @onready var hud: Hud = $Hud
 @onready var selection: SelectionController = $Selection
-@onready var building_panel: BuildingPanel = $PanelLayer/BuildingPanel
+
+## Punto activo (punta) de la flecha dibujada en `ui/cursor`; el reloj lo tiene en el centro.
+const ARROW_HOTSPOT := Vector2(5, 4)
+const WAIT_HOTSPOT := Vector2(16, 16)
 
 var session: GameSession = GameSession.new()
 
 
 func _ready() -> void:
+	_set_cursors()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_game(int(Time.get_unix_time_from_system()))
 	view.bind(session)
@@ -18,14 +22,13 @@ func _ready() -> void:
 	selection.bind(session, view)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
-	hud.adopt_building_panel(building_panel)
-	building_panel.bind(session)
 	hud.minimap.bind(session, view, camera)
 	hud.minimap.view_requested.connect(camera.center_on)
 	selection.selection_changed.connect(_on_selection_changed)
 	selection.building_selected.connect(_on_building_selected)
 	hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
+	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.move_requested.connect(selection.start_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
@@ -38,10 +41,27 @@ func _on_selection_changed(ids: Array[int]) -> void:
 	hud.set_selection(ids)
 
 
+## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.
+func _on_idle_villager_pressed() -> void:
+	var current: int = selection.selected[0] if selection.selected.size() == 1 else -1
+	var id: int = Hud.next_idle_villager(session.state, current)
+	if id < 0:
+		return
+	selection.select_unit(id)
+	camera.center_on(view.unit_world_pos(session.state.units[id]))
+
+
 func _on_building_selected(id: int) -> void:
 	view.set_selected_building(id)
 	hud.set_building(id)
-	building_panel.set_building(id)
+
+
+## Cursores propios (pixel art): flecha normal y reloj de espera, en lugar de los del sistema.
+func _set_cursors() -> void:
+	var art: ArtCatalog = ArtCatalog.load_default()
+	for c: Array in [["ui/cursor", Input.CURSOR_ARROW, ARROW_HOTSPOT], ["ui/cursor_wait", Input.CURSOR_WAIT, WAIT_HOTSPOT]]:
+		if art.has_entry(c[0]):
+			Input.set_custom_mouse_cursor(art.get_texture(c[0]), c[1], c[2])
 
 
 ## Bloquea la interfaz (botón y cursor de espera) mientras se resuelve el turno.

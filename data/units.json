@@ -1,6 +1,7 @@
 {
   "villager": {
     "name": "Aldeano",
+    "description": "Trabaja: recoge recursos, construye y cultiva.",
     "plural": "aldeanos",
     "portrait": "ui/portrait_villager",
     "move_per_turn": 4.0,
@@ -15,6 +16,7 @@
   },
   "scout": {
     "name": "Explorador",
+    "description": "Rápido y con mucha vista. Descubre el mapa; no trabaja.",
     "plural": "exploradores",
     "portrait": "ui/portrait_scout",
     "move_per_turn": 8.0,

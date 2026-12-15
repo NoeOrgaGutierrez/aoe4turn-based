@@ -35,8 +35,18 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
   como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
-  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
-- Siguen en partes posteriores: órdenes en cuadrícula, cursor.
+  `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
+  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover y un botón por edificio
+  construible; explorador: solo Mover; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
+  y un botón por encargo en cola (clic = cancelar y recuperar el coste); obra: cancelar. Ya no existe `BuildingPanel`: todo vive
+  en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
+  que falta) y, si el botón está desactivado, el motivo (faltan recursos, cola llena, población al máximo, resolviendo turno). Nombres,
+  iconos y descripciones salen de `data/`: `description` en `units.json` y `buildings.json`, y `data/orders.json` para las órdenes
+  genéricas (mover, entrenar, punto de reunión, cancelar).
+- Cursor (parte 4): flecha dorada de pixel art (`ui/cursor`, punto activo en la punta) y reloj de arena durante la resolución del turno
+  (`ui/cursor_wait`), dibujados con `art/codigo/interfaz/cursor.gd` y puestos con `Input.set_custom_mouse_cursor` al arrancar.
 
 ## Hoy
 
@@ -44,8 +54,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
   (`turn_animation` en `data/visual_states.json`).
-- Panel de la selección: con aldeanos, los botones de construir (con coste, desactivados si no alcanza); con el
-  explorador, sin acciones de trabajo; con el centro urbano, la producción con su cola y el punto de reunión.
+- Órdenes de la selección: ver «Panel de órdenes en cuadrícula» arriba.
 - `Esc` cancela la colocación o la selección.
 - Las obras muestran barra de progreso; los botones desactivados dicen el motivo (sin recursos, cola llena,
   población al máximo).

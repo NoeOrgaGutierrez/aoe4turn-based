@@ -226,11 +226,11 @@ func test_deposit_popup_has_amount_name_and_icon() -> void:
 func test_built_popup_names_the_building() -> void:
 	var data := GameData.new()
 	assert_true(data.load_all(), "datos cargados")
-	for kind: String in Hud.BUILD_NAMES:
+	for kind in data.buildable_kinds():
 		var a := _anim([{"type": "built", "building_id": 1, "kind": kind, "pos": Vector2i(2, 2)}])
 		a.skip()
 		var text: String = a.active_popups()[0]["text"]
-		assert_true(text.to_lower().contains(String(Hud.BUILD_NAMES[kind])), "%s: %s" % [kind, text])
+		assert_true(text.to_lower().contains(data.display_name(kind).to_lower()), "%s: %s" % [kind, text])
 	for kind in data.buildable_kinds():
 		assert_true(TurnAnimator.BUILT_TEXTS.has(kind), "%s tiene texto al terminar" % kind)
 

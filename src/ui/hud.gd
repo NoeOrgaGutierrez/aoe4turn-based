@@ -5,13 +5,13 @@ extends CanvasLayer
 signal end_turn_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
+## El jugador pulsó el icono de aldeanos inactivos (la vista salta al siguiente).
+signal idle_villager_pressed
 
 @onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var minimap: Minimap = $Minimap
 @onready var selection_panel: SelectionPanel = $SelectionPanel
-
-const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
 var selected_ids: Array[int] = []
 
@@ -20,20 +20,10 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 
-const BUILD_NAMES := {
-	"house": "casa",
-	"lumber_camp": "campamento maderero",
-	"mill": "molino",
-	"farm": "granja",
-	"mining_camp": "campamento minero",
-}
-
-var build_buttons: Dictionary = {} # kind -> Button
-var build_box: GridContainer
+var order_grid: OrderGrid
 var orders_box: VBoxContainer
 var selected_building: int = -1
 var orders_panel: PanelContainer
-var move_button: Button
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -92,11 +82,28 @@ static func gatherer_counts(state: GameState) -> Dictionary:
 
 ## Aldeanos inactivos: sin ninguna orden activa (ni recolectar, ni construir, ni mover).
 static func idle_villager_count(state: GameState) -> int:
-	var n: int = 0
+	return idle_villager_ids(state).size()
+
+
+## Ids de los aldeanos inactivos, ordenados.
+static func idle_villager_ids(state: GameState) -> Array[int]:
+	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.kind == "villager" and (u.order == null or not u.order.is_active()):
-			n += 1
-	return n
+			ids.append(u.id)
+	ids.sort()
+	return ids
+
+
+## Siguiente aldeano inactivo tras `current` (cíclico); -1 si no hay.
+static func next_idle_villager(state: GameState, current: int) -> int:
+	var ids: Array[int] = idle_villager_ids(state)
+	if ids.is_empty():
+		return -1
+	for id: int in ids:
+		if id > current:
+			return id
+	return ids[0]
 
 
 ## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
@@ -131,16 +138,18 @@ func _build_resource_column() -> void:
 		if key == "population":
 			var idle_row := HBoxContainer.new()
 			idle_row.add_theme_constant_override("separation", 6)
-			idle_row.tooltip_text = "Aldeanos inactivos (sin hacer nada)"
-			var idle_icon := TextureRect.new()
-			idle_icon.texture = art.get_texture("ui/villager")
-			idle_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			idle_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			idle_icon.custom_minimum_size = Vector2(24, 24)
-			idle_icon.mouse_filter = Control.MOUSE_FILTER_PASS
-			idle_row.add_child(idle_icon)
+			var idle_btn := TextureButton.new()
+			idle_btn.texture_normal = art.get_texture("ui/villager")
+			idle_btn.ignore_texture_size = true
+			idle_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+			idle_btn.custom_minimum_size = Vector2(24, 24)
+			idle_btn.tooltip_text = "Aldeanos inactivos: clic para ir saltando de uno a otro"
+			idle_btn.pressed.connect(func() -> void: idle_villager_pressed.emit())
+			idle_row.add_child(idle_btn)
 			idle_label = Label.new()
 			idle_label.text = "0 inactivos"
+			idle_label.mouse_filter = Control.MOUSE_FILTER_PASS
+			idle_label.tooltip_text = idle_btn.tooltip_text
 			idle_row.add_child(idle_label)
 			resources_box.add_child(idle_row)
 		match key:
@@ -178,17 +187,11 @@ func _ready() -> void:
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	orders_box.add_child(selection_panel)
-	build_box = GridContainer.new()
-	build_box.columns = 5
-	build_box.add_theme_constant_override("h_separation", 4)
-	build_box.add_theme_constant_override("v_separation", 4)
-	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	build_box.visible = false
-	build_box.theme = UI_THEME
-	orders_box.add_child(build_box)
-	move_button = _icon_button("ui/move", "Mover: pulsa y luego elige el destino en el mapa (un recurso u obra hace su acción)")
-	move_button.pressed.connect(func() -> void: move_requested.emit())
-	build_box.add_child(move_button)
+	order_grid = OrderGrid.new()
+	order_grid.theme = UI_THEME
+	order_grid.visible = false
+	order_grid.order_pressed.connect(_on_order_pressed)
+	orders_box.add_child(order_grid)
 	message_label = Label.new()
 	message_label.position = Vector2(16, 16)
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
@@ -201,66 +204,27 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
-## Botón cuadrado solo con icono (el desglose sale al pasar el ratón).
-func _icon_button(key: String, tooltip: String) -> Button:
-	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(44, 44)
-	btn.icon = art.get_texture(key) if art.has_entry(key) else null
-	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	btn.expand_icon = false
-	btn.tooltip_text = tooltip
-	UiAnim.hook_press(btn)
-	return btn
-
-
-## Mete en el panel de la derecha el panel del edificio (lo llama la escena principal).
-func adopt_building_panel(panel: Control) -> void:
-	panel.get_parent().remove_child(panel)
-	orders_box.add_child(panel)
-
-
-func _ensure_build_buttons() -> void:
-	for kind in session.buildable_kinds():
-		if build_buttons.has(kind):
-			continue
-		var btn := _icon_button("ui/" + kind, "")
-		btn.pressed.connect(func() -> void: build_requested.emit(kind))
-		build_box.add_child(btn)
-		build_buttons[kind] = btn
+## Acción de un botón de la cuadrícula de órdenes (la lista y sus reglas salen de `OrderList`).
+func _on_order_pressed(id: String) -> void:
+	var parts: PackedStringArray = id.split(":")
+	match parts[0]:
+		"move":
+			move_requested.emit()
+		"build":
+			build_requested.emit(parts[1])
+		"train":
+			session.queue_unit(selected_building, parts[1])
+		"queue":
+			session.cancel_queued(selected_building, int(parts[1]))
+		"cancel_site":
+			session.cancel_construction(selected_building)
 
 
 func _refresh_build_button() -> void:
 	if session == null or session.state == null:
 		return
 	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
-	if selected_ids.is_empty():
-		build_box.visible = false
-		return
-	move_button.disabled = session.is_resolving
-	_ensure_build_buttons()
-	# El explorador solo se mueve: sin botones de construir (FR-010).
-	var any_worker: bool = false
-	for id in selected_ids:
-		var su: Unit = session.state.units.get(id)
-		if su != null and session.data.can_work(su.kind):
-			any_worker = true
-	build_box.visible = true
-	for kind: String in build_buttons:
-		build_buttons[kind].visible = any_worker
-	for kind: String in build_buttons:
-		var btn: Button = build_buttons[kind]
-		var cost: Dictionary = session.data.building_cost(kind)
-		var parts: Array[String] = []
-		var affordable: bool = true
-		for t in cost:
-			parts.append("%d %s" % [cost[t], TYPE_NAMES.get(t, t)])
-			if int(session.state.stocks.get(t, 0)) < int(cost[t]):
-				affordable = false
-		btn.disabled = not affordable or session.is_resolving
-		var tip: String = "Construir %s — %s" % [BUILD_NAMES.get(kind, kind), ", ".join(parts)]
-		if not affordable:
-			tip += " (recursos insuficientes)"
-		btn.tooltip_text = tip
+	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving))
 
 
 func bind(game_session: GameSession) -> void:
