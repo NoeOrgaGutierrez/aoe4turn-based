@@ -92,6 +92,8 @@ ver `edificios.md`, Construcción).
 
 **Estado (#205):** la parte 3 (movimiento inmediato en la simulación, casilla de inicio de turno, marca de movida,
 guardado y visión desde la casilla de inicio) está hecha; faltan cancelar (parte 4) y la línea del turno siguiente (parte 5).
+El movimiento inmediato no teletransporta: la unidad ya está en su casilla en la simulación, pero la pantalla la
+anima andando casilla a casilla desde donde estaba (con la velocidad de animación elegida; con "saltar", sin animar).
 Si una unidad va a depositar antes de recolectar (carga llena o de otro tipo), no se previsualiza ese viaje.
 
 - **Qué cuenta como manual:** la orden de mover dada por el jugador (botón "Mover" o clic derecho en el suelo) y el

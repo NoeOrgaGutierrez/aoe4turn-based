@@ -583,47 +583,60 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 ## Movimiento manual inmediato (#205): aplica ya el movimiento de este turno de las órdenes manuales de mover,
 ## recolectar, construir o cultivar (por id ascendente, con las reglas de siempre) y marca a la unidad como
 ## movida; la resolución del turno no la vuelve a mover. Exploración y viaje a depositar no se previsualizan.
-static func manual_moves(state: GameState, data: GameData, unit_ids: Array[int]) -> void:
+## Devuelve los eventos `moved` de lo que se ha andado, para que la pantalla lo anime (no se teletransportan).
+static func manual_moves(state: GameState, data: GameData, unit_ids: Array[int]) -> Array[Dictionary]:
 	_capacity = data.tile_capacity()
 	var occupied: Dictionary = _occupancy(state)
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
+	var out: Array[Dictionary] = []
 	for id in ids:
 		if state.units.has(id):
-			_manual_move(state, state.units[id], occupied)
+			var u: Unit = state.units[id]
+			var start: Vector2i = u.pos
+			var ev: Dictionary = _manual_move(state, u, occupied)
+			if ev.is_empty() and u.pos != start:
+				ev = {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": [u.pos]}
+			if not ev.is_empty():
+				out.append(ev)
+	return out
 
 
-static func _manual_move(state: GameState, u: Unit, occupied: Dictionary) -> void:
+static func _manual_move(state: GameState, u: Unit, occupied: Dictionary) -> Dictionary:
 	var o: Order = u.order
 	if o == null or not o.is_active() or u.moved:
-		return
+		return {}
 	var traveled: Array[Vector2i] = []
+	var start: Vector2i = u.pos
 	if o.type == Order.TYPE_MOVE:
-		_move_unit(state, u, occupied)
+		var ev: Dictionary = _move_unit(state, u, occupied)
 		u.moved = true
-		return
+		return ev
 	var goals: Array[Vector2i] = []
 	if o.type == Order.TYPE_GATHER:
 		var res: ResourceNode = state.resources.get(o.target_resource_id)
 		if res == null or _touching(u.pos, res.pos):
-			return
+			return {}
 		if u.carry_amount > 0 and (u.carry_amount >= u.carry_capacity or u.carry_type != o.resource_type):
-			return # primero va a depositar (automático): no se previsualiza
+			return {} # primero va a depositar (automático): no se previsualiza
 		goals = _free_neighbors(state.map, res.pos)
 	elif o.type == Order.TYPE_BUILD:
 		var site: Building = state.buildings.get(o.target_building_id)
 		if site == null or site.complete or site.is_adjacent(u.pos):
-			return
+			return {}
 		goals = site.adjacent_cells()
 	elif o.type == Order.TYPE_FARM:
 		var farm: Building = state.buildings.get(o.target_building_id)
 		if farm == null or not farm.complete or farm.occupies(u.pos):
-			return
+			return {}
 		goals = farm.cells()
 	else:
-		return
+		return {}
 	_walk(state, u, goals, occupied, u.move_per_turn, traveled)
 	u.moved = true
+	if traveled.is_empty():
+		return {}
+	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
 
 
 ## Devuelve una unidad movida a su casilla de inicio de turno (o a la más cercana con hueco), sin marca ni ruta;

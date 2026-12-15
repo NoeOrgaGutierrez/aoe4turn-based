@@ -57,6 +57,8 @@ var animator: TurnAnimator = null
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
+## La animación en curso es la de un movimiento manual (#205): al acabar no avisa de fin de resolución.
+var _manual_anim: bool = false
 ## Marcadores de orden temporales (FR-026) y casilla bajo el ratón (FR-024).
 var markers := WorldMarkers.new()
 var hover_cell := Vector2i(-1, -1)
@@ -99,6 +101,7 @@ func bind(game_session: GameSession) -> void:
 	show_final_state() # al cargar una partida no hay transición (edge case)
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
+	session.manual_moved.connect(_on_manual_moved)
 	refresh()
 
 
@@ -219,7 +222,34 @@ func _work_target(u: Unit) -> Variant:
 	return null
 
 
+## Anima el movimiento manual recién ordenado: la unidad ya está en su casilla nueva en la simulación, pero se
+## ve andar hasta ella. Si ya se anima otro movimiento, se cierra antes.
+func _on_manual_moved(events: Array[Dictionary]) -> void:
+	if _animating and not _manual_anim:
+		return # la resolución del turno manda
+	var all: Array[Dictionary] = []
+	if animator != null:
+		# No se corta a otra unidad que sigue andando: se conservan sus tramos pendientes.
+		for st in animator.steps:
+			var uid: int = int(st["unit_id"])
+			var cells: Array = st["cells"]
+			if not events.any(func(e: Dictionary) -> bool: return int(e["unit_id"]) == uid) and cells.size() > 1:
+				all.append({"type": "moved", "unit_id": uid, "from": cells[0], "to": cells[-1], "path": cells.slice(1)})
+	all.append_array(events)
+	var a: TurnAnimator = TurnAnimator.build(all, cell_to_world, anim_speed, visual.turn_duration(anim_speed), {})
+	if a.duration <= 0.0:
+		animator = null
+		_animating = false
+		_manual_anim = false
+		drawer.queue_redraw()
+		return
+	animator = a
+	_animating = true
+	_manual_anim = true
+
+
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
+	_manual_anim = false
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
 	for u: Unit in session.state.units.values():
@@ -238,6 +268,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 func _finish_animation() -> void:
 	animator = null
 	_animating = false
+	if _manual_anim:
+		_manual_anim = false
+		drawer.queue_redraw()
+		return
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 	animation_finished.emit()
 	drawer.queue_redraw()

@@ -4,6 +4,8 @@ extends RefCounted
 
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
+## Movimiento manual inmediato (#205): eventos `moved` que la pantalla anima (la simulación ya los ha aplicado).
+signal manual_moved(events: Array[Dictionary])
 signal turn_started(turn: int)
 
 var state: GameState = null
@@ -57,8 +59,14 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		unit.state = Unit.State.MOVING_TO_TARGET
 		changed = true
 	if changed:
-		TurnResolver.manual_moves(state, data, ids)
+		_manual_moves(ids)
 		state_changed.emit()
+
+
+func _manual_moves(ids: Array[int]) -> void:
+	var events: Array[Dictionary] = TurnResolver.manual_moves(state, data, ids)
+	if not events.is_empty():
+		manual_moved.emit(events)
 
 
 ## Devuelve a su casilla de inicio de turno a las unidades ya movidas de `ids` (una orden nueva equivale a
@@ -123,7 +131,7 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 		unit.state = Unit.State.RETURNING if other else Unit.State.GATHERING
 		changed = true
 	if changed:
-		TurnResolver.manual_moves(state, data, ids)
+		_manual_moves(ids)
 		state_changed.emit()
 	return {"ok": true, "reason": ""}
 
@@ -275,7 +283,7 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i) -> Dictio
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
-	TurnResolver.manual_moves(state, data, ids)
+	_manual_moves(ids)
 	state_changed.emit()
 	return {"ok": true, "reason": "", "building_id": site.id}
 
@@ -318,7 +326,7 @@ func order_help_build(unit_ids: Array[int], building_id: int) -> Dictionary:
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
-	TurnResolver.manual_moves(state, data, ids)
+	_manual_moves(ids)
 	state_changed.emit()
 	return {"ok": true, "reason": ""}
 
@@ -373,7 +381,7 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 	unit.order = order
 	unit.path.clear()
 	unit.state = Unit.State.GATHERING
-	TurnResolver.manual_moves(state, data, farm_ids)
+	_manual_moves(farm_ids)
 	state_changed.emit()
 	return {"ok": true, "reason": "", "assigned_id": unit.id}
 

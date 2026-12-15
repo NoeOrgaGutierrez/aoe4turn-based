@@ -133,3 +133,14 @@ func test_gather_order_moves_toward_resource() -> void:
 	s.order_gather([1], res.id)
 	assert_eq(s.state.units[1].pos.x, 6, "avanza ya hacia el recurso")
 	assert_eq(s.state.units[1].carry_amount, 0, "no recolecta hasta resolver")
+
+
+func test_manual_move_emits_event_to_animate_walk() -> void:
+	var s := _session([Vector2i(2, 2)])
+	var got: Array = []
+	s.manual_moved.connect(func(ev: Array[Dictionary]) -> void: got.append_array(ev))
+	s.order_move([1], Vector2i(20, 2))
+	assert_eq(got.size(), 1, "un evento de movimiento")
+	assert_eq(got[0]["from"], Vector2i(2, 2), "sale de la casilla de inicio")
+	assert_eq(got[0]["to"], Vector2i(6, 2), "llega a la casilla de este turno")
+	assert_eq((got[0]["path"] as Array).size(), 4, "con la ruta casilla a casilla")
