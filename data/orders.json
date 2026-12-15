@@ -1,0 +1,8 @@
+{
+  "move": { "name": "Mover", "icon": "ui/move", "description": "Elige el destino en el mapa. Un recurso, una obra o una granja hace su acción." },
+  "build": { "name": "Construir", "description": "Elige dónde colocarlo en el mapa." },
+  "train": { "name": "Entrenar", "description": "Añade la unidad a la cola de producción." },
+  "rally": { "name": "Punto de reunión", "icon": "ui/rally", "description": "Las unidades nuevas van allí. Clic derecho en el mapa para fijarlo." },
+  "cancel_queue": { "name": "Cancelar encargo", "description": "Quita el encargo de la cola y devuelve su coste." },
+  "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." }
+}

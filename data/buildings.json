@@ -1,8 +1,8 @@
 {
-  "town_center": { "name": "Centro urbano", "portrait": "ui/portrait_town_center", "size": [3, 3], "vision": 8, "produces": ["villager"], "queue_capacity": 5, "population": 5, "accepts": ["food", "wood", "gold", "stone"] },
-  "house": { "name": "Casa", "portrait": "ui/portrait_house", "size": [2, 2], "vision": 3, "cost": { "wood": 50 }, "effort": 6, "population": 5, "buildable": true },
-  "lumber_camp": { "name": "Campamento maderero", "portrait": "ui/portrait_lumber_camp", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["wood"] },
-  "mill": { "name": "Molino", "portrait": "ui/portrait_mill", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["food"] },
-  "mining_camp": { "name": "Campamento minero", "portrait": "ui/portrait_mining_camp", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["gold", "stone"] },
-  "farm": { "name": "Granja", "portrait": "ui/portrait_farm", "size": [3, 3], "vision": 3, "cost": { "wood": 60 }, "effort": 3, "population": 0, "buildable": true, "walkable": true, "food_rate": 2, "workers": 1 }
+  "town_center": { "name": "Centro urbano", "description": "Centro de la aldea: produce aldeanos y recibe todos los recursos.", "portrait": "ui/portrait_town_center", "size": [3, 3], "vision": 8, "produces": ["villager"], "queue_capacity": 5, "population": 5, "accepts": ["food", "wood", "gold", "stone"] },
+  "house": { "name": "Casa", "description": "Aumenta la población máxima.", "portrait": "ui/portrait_house", "size": [2, 2], "vision": 3, "cost": { "wood": 50 }, "effort": 6, "population": 5, "buildable": true },
+  "lumber_camp": { "name": "Campamento maderero", "description": "Los leñadores dejan aquí la madera.", "portrait": "ui/portrait_lumber_camp", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["wood"] },
+  "mill": { "name": "Molino", "description": "Punto de entrega de la comida, cerca de las bayas.", "portrait": "ui/portrait_mill", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["food"] },
+  "mining_camp": { "name": "Campamento minero", "description": "Los mineros dejan aquí el oro y la piedra.", "portrait": "ui/portrait_mining_camp", "size": [2, 2], "vision": 3, "cost": { "wood": 100 }, "effort": 4, "population": 0, "buildable": true, "accepts": ["gold", "stone"] },
+  "farm": { "name": "Granja", "description": "Da comida sin parar a un aldeano.", "portrait": "ui/portrait_farm", "size": [3, 3], "vision": 3, "cost": { "wood": 60 }, "effort": 3, "population": 0, "buildable": true, "walkable": true, "food_rate": 2, "workers": 1 }
 }

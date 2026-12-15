@@ -41,7 +41,7 @@ func test_theme_has_wood_panel_and_stone_buttons() -> void:
 
 
 func test_scenes_use_theme() -> void:
-	for path in ["res://src/ui/hud.tscn", "res://src/ui/building_panel.tscn"]:
+	for path in ["res://src/ui/hud.tscn"]:
 		var node: Node = (load(path) as PackedScene).instantiate()
 		var themed: bool = false
 		var stack: Array[Node] = [node]
@@ -70,19 +70,15 @@ func test_changed_stocks_detects_only_changes() -> void:
 
 
 func test_panel_texts() -> void:
-	assert_eq(BuildingPanel.cost_text({"food": 50}), "50 comida")
+	assert_eq(OrderList.cost_text({"food": 50}), "50 comida")
 	var b := Building.new()
-	assert_eq(BuildingPanel.status_text(b, 5), "Inactivo")
+	assert_eq(SelectionSummary.status_text(b, 5), "Inactivo")
 	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 2})
-	assert_eq(BuildingPanel.status_text(b, 5), "Produciendo (cola 1/5)")
+	assert_eq(SelectionSummary.status_text(b, 5), "Produciendo (cola 1/5)")
 	b.complete = false
 	b.effort = 10
 	b.progress = 4
-	assert_eq(BuildingPanel.status_text(b, 0), "En obras 4/10")
-	var r := Building.new()
-	assert_true(BuildingPanel.rally_text(r).contains("clic derecho"))
-	r.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
-	assert_eq(BuildingPanel.rally_text(r), "Punto de reunión: (3, 4)")
+	assert_eq(SelectionSummary.status_text(b, 0), "En obras 4/10")
 
 
 func test_build_reasons_cover_unexplored() -> void:

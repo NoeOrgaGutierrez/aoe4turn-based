@@ -11,8 +11,6 @@ signal move_requested
 @onready var minimap: Minimap = $Minimap
 @onready var selection_panel: SelectionPanel = $SelectionPanel
 
-const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
-
 var selected_ids: Array[int] = []
 
 var session: GameSession = null
@@ -20,20 +18,10 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 
-const BUILD_NAMES := {
-	"house": "casa",
-	"lumber_camp": "campamento maderero",
-	"mill": "molino",
-	"farm": "granja",
-	"mining_camp": "campamento minero",
-}
-
-var build_buttons: Dictionary = {} # kind -> Button
-var build_box: GridContainer
+var order_grid: OrderGrid
 var orders_box: VBoxContainer
 var selected_building: int = -1
 var orders_panel: PanelContainer
-var move_button: Button
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -178,17 +166,11 @@ func _ready() -> void:
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	orders_box.add_child(selection_panel)
-	build_box = GridContainer.new()
-	build_box.columns = 5
-	build_box.add_theme_constant_override("h_separation", 4)
-	build_box.add_theme_constant_override("v_separation", 4)
-	build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	build_box.visible = false
-	build_box.theme = UI_THEME
-	orders_box.add_child(build_box)
-	move_button = _icon_button("ui/move", "Mover: pulsa y luego elige el destino en el mapa (un recurso u obra hace su acción)")
-	move_button.pressed.connect(func() -> void: move_requested.emit())
-	build_box.add_child(move_button)
+	order_grid = OrderGrid.new()
+	order_grid.theme = UI_THEME
+	order_grid.visible = false
+	order_grid.order_pressed.connect(_on_order_pressed)
+	orders_box.add_child(order_grid)
 	message_label = Label.new()
 	message_label.position = Vector2(16, 16)
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
@@ -201,66 +183,27 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
-## Botón cuadrado solo con icono (el desglose sale al pasar el ratón).
-func _icon_button(key: String, tooltip: String) -> Button:
-	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(44, 44)
-	btn.icon = art.get_texture(key) if art.has_entry(key) else null
-	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	btn.expand_icon = false
-	btn.tooltip_text = tooltip
-	UiAnim.hook_press(btn)
-	return btn
-
-
-## Mete en el panel de la derecha el panel del edificio (lo llama la escena principal).
-func adopt_building_panel(panel: Control) -> void:
-	panel.get_parent().remove_child(panel)
-	orders_box.add_child(panel)
-
-
-func _ensure_build_buttons() -> void:
-	for kind in session.buildable_kinds():
-		if build_buttons.has(kind):
-			continue
-		var btn := _icon_button("ui/" + kind, "")
-		btn.pressed.connect(func() -> void: build_requested.emit(kind))
-		build_box.add_child(btn)
-		build_buttons[kind] = btn
+## Acción de un botón de la cuadrícula de órdenes (la lista y sus reglas salen de `OrderList`).
+func _on_order_pressed(id: String) -> void:
+	var parts: PackedStringArray = id.split(":")
+	match parts[0]:
+		"move":
+			move_requested.emit()
+		"build":
+			build_requested.emit(parts[1])
+		"train":
+			session.queue_unit(selected_building, parts[1])
+		"queue":
+			session.cancel_queued(selected_building, int(parts[1]))
+		"cancel_site":
+			session.cancel_construction(selected_building)
 
 
 func _refresh_build_button() -> void:
 	if session == null or session.state == null:
 		return
 	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
-	if selected_ids.is_empty():
-		build_box.visible = false
-		return
-	move_button.disabled = session.is_resolving
-	_ensure_build_buttons()
-	# El explorador solo se mueve: sin botones de construir (FR-010).
-	var any_worker: bool = false
-	for id in selected_ids:
-		var su: Unit = session.state.units.get(id)
-		if su != null and session.data.can_work(su.kind):
-			any_worker = true
-	build_box.visible = true
-	for kind: String in build_buttons:
-		build_buttons[kind].visible = any_worker
-	for kind: String in build_buttons:
-		var btn: Button = build_buttons[kind]
-		var cost: Dictionary = session.data.building_cost(kind)
-		var parts: Array[String] = []
-		var affordable: bool = true
-		for t in cost:
-			parts.append("%d %s" % [cost[t], TYPE_NAMES.get(t, t)])
-			if int(session.state.stocks.get(t, 0)) < int(cost[t]):
-				affordable = false
-		btn.disabled = not affordable or session.is_resolving
-		var tip: String = "Construir %s — %s" % [BUILD_NAMES.get(kind, kind), ", ".join(parts)]
-		if not affordable:
-			tip += " (recursos insuficientes)"
-		btn.tooltip_text = tip
+	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving))
 
 
 func bind(game_session: GameSession) -> void:

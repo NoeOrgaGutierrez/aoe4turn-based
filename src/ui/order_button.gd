@@ -1,0 +1,82 @@
+class_name OrderButton
+extends Button
+## Botón cuadrado solo con icono para una entrada de `OrderList`. Al pasar el ratón muestra un cuadro con el nombre
+## (dorado), la descripción, el coste (en rojo lo que falta) y, si está desactivado, el motivo.
+
+const SIZE := Vector2(44, 44)
+const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
+const DIM_COLOR := Color(0.9, 0.87, 0.78, 0.75)
+const BAD_COLOR := Color(1.0, 0.45, 0.4)
+const TIP_WIDTH := 240.0
+
+var order_id: String = ""
+var entry: Dictionary = {}
+var art: ArtCatalog = null
+
+
+func _init() -> void:
+	custom_minimum_size = SIZE
+	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	expand_icon = false
+	UiAnim.hook_press(self)
+
+
+func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
+	entry = e
+	art = catalog
+	order_id = String(e["id"])
+	var key: String = String(e["icon"])
+	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
+	disabled = not bool(e["enabled"])
+	tooltip_text = String(e["name"]) # el texto real lo pinta _make_custom_tooltip
+
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	return build_tooltip(entry, art)
+
+
+## Cuadro emergente de una entrada de `OrderList`.
+static func build_tooltip(e: Dictionary, catalog: ArtCatalog) -> Control:
+	var panel := PanelContainer.new()
+	panel.theme = load("res://assets/ui/theme.tres")
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = String(e.get("name", ""))
+	title.add_theme_color_override("font_color", ACCENT_COLOR)
+	box.add_child(title)
+	var description := String(e.get("description", ""))
+	if description != "":
+		var d := Label.new()
+		d.text = description
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(TIP_WIDTH, 0)
+		d.add_theme_color_override("font_color", DIM_COLOR)
+		box.add_child(d)
+	var cost: Dictionary = e.get("cost", {})
+	if not cost.is_empty():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		var missing: Array = e.get("missing", [])
+		for t: String in cost:
+			var key := "ui/" + t
+			if catalog != null and catalog.has_entry(key):
+				var ic := TextureRect.new()
+				ic.texture = catalog.get_texture(key)
+				ic.custom_minimum_size = Vector2(24, 24)
+				ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+				row.add_child(ic)
+			var n := Label.new()
+			n.text = "%d" % int(cost[t])
+			if t in missing:
+				n.add_theme_color_override("font_color", BAD_COLOR)
+			row.add_child(n)
+		box.add_child(row)
+	var reason := String(e.get("reason", ""))
+	if reason != "":
+		var r := Label.new()
+		r.text = reason
+		r.add_theme_color_override("font_color", BAD_COLOR)
+		box.add_child(r)
+	return panel

@@ -8,6 +8,8 @@ var units: Dictionary = {}
 var resources: Dictionary = {}
 var buildings: Dictionary = {}
 var config: Dictionary = {}
+## Órdenes de la interfaz (`data/orders.json`): nombre, icono y descripción de cada una.
+var orders: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -18,6 +20,7 @@ func load_all(dir: String = "res://data") -> bool:
 	resources = _read(dir + "/resources.json")
 	buildings = _read(dir + "/buildings.json")
 	config = _read(dir + "/game_config.json")
+	orders = _read(dir + "/orders.json")
 	_validate()
 	return errors.is_empty()
 
@@ -61,6 +64,12 @@ func display_name(kind: String) -> String:
 ## Nombre en plural de una unidad (para "3 aldeanos").
 func plural_name(kind: String) -> String:
 	return String(units.get(kind, {}).get("plural", display_name(kind)))
+
+
+## Descripción corta de una unidad o edificio ("" si no tiene).
+func description(kind: String) -> String:
+	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
+	return String(d.get("description", ""))
 
 
 ## Clave del catálogo de arte del retrato de una unidad o edificio ("" si no tiene).
