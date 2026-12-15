@@ -406,3 +406,25 @@ func test_interpolated_visibility_matches_simulation_at_end() -> void:
 			if s.vision.is_visible(Vector2i(x, y)):
 				count += 1
 	assert_eq(count, Vision.cells_seen_from(u.pos, float(d.vision_radius("villager")), 40, 40).size())
+
+
+func test_live_update_with_final_positions_equals_update() -> void:
+	var s := GameState.new()
+	var d := GameData.new()
+	assert_true(d.load_all())
+	s.map = GameMap.create(40, 40)
+	var u := Unit.create(s.new_id(), "villager", Vector2i(10, 10), d)
+	u.pos = Vector2(15.25, 12.75)
+	s.units[u.id] = u
+	s.vision = Vision.create(40, 40)
+	var live: Vision = s.vision.duplicate_visual()
+	live.live_update(s, d, {u.id: u.pos})
+	s.vision.update(s, d)
+	assert_eq(live.visible, s.vision.visible, "visible coincide al acabar la animación")
+	assert_eq(live.explored, s.vision.explored, "explorado coincide al acabar la animación")
+	# A mitad de camino solo se explora lo que se ha visto, y lo explorado nunca se pierde.
+	var mid: Vision = s.vision.duplicate_visual()
+	mid.visible.fill(0)
+	mid.live_update(s, d, {u.id: Vector2(11.0, 10.5)})
+	assert_true(mid.is_visible(Vector2i(11, 10)))
+	assert_true(not mid.is_visible(Vector2i(19, 10)), "aún lejos")

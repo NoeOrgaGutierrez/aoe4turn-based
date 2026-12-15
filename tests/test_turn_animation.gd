@@ -46,6 +46,39 @@ func _moved(uid: int, from: Vector2i, cells: Array[Vector2i]) -> Dictionary:
 	return {"type": "moved", "unit_id": uid, "from": from, "to": cells[cells.size() - 1], "path": cells}
 
 
+## Spec 165 T034: al acabar la animación la posición interpolada coincide con la de la simulación,
+## así que la niebla en vivo (misma función pura de visión) queda igual que el estado.
+func test_live_fog_matches_simulation_at_end() -> void:
+	var d := GameData.new()
+	assert_true(d.load_all())
+	var s := GameState.new()
+	s.map = GameMap.create(40, 40)
+	var u := Unit.create(s.new_id(), "villager", Vector2i(5, 5), d)
+	s.units[u.id] = u
+	s.vision = Vision.create(40, 40)
+	var prev: Vision = s.vision.duplicate_visual()
+	var start: Vector2 = u.pos
+	u.pos = Vector2(9.25, 6.75)
+	var path: Array[Vector2] = [u.pos]
+	var ev: Dictionary = {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": path}
+	var a := _anim([ev] as Array[Dictionary])
+	var guard: int = 0
+	while not a.is_finished() and guard < 1000:
+		a.advance(0.05)
+		guard += 1
+	var w: Vector2 = a.position_of(u.id)
+	# Inversa de `_w`: x - y = w.x / 32, x + y = w.y / 16.
+	var sum: float = w.y / 16.0
+	var diff: float = w.x / 32.0
+	var p := Vector2((sum + diff) / 2.0, (sum - diff) / 2.0)
+	assert_true(p.distance_to(u.pos) < 0.01, "la animación acaba en la posición de la simulación")
+	var live: Vision = prev.duplicate_visual()
+	live.live_update(s, d, {u.id: p})
+	s.vision.update(s, d)
+	assert_eq(live.visible, s.vision.visible, "visibles iguales al terminar")
+	assert_eq(live.explored, s.vision.explored, "exploradas iguales al terminar")
+
+
 func _anim(events: Array[Dictionary], speed: String = "normal", hints: Dictionary = {}) -> TurnAnimator:
 	var v := VisualState.load_default()
 	return TurnAnimator.build(events, _w, speed, v.turn_duration(speed), hints)

@@ -70,15 +70,34 @@ func footprint_explored(origin: Vector2i, size: Vector2i) -> bool:
 
 ## Recalcula `visible` desde las unidades y edificios y actualiza lo explorado y la memoria.
 func update(state: GameState, data: GameData) -> void:
+	_compute_visible(state, data, {})
+	_update_memory(state)
+
+
+## Copia solo visual (casillas visibles y exploradas, sin memoria) para la niebla en tiempo real.
+func duplicate_visual() -> Vision:
+	var v := Vision.create(width, height)
+	v.explored = explored.duplicate()
+	v.visible = visible.duplicate()
+	return v
+
+
+## Visibilidad con posiciones interpoladas `unit_pos` (id -> Vector2 en casillas) en vez de las
+## del estado; marca explorado lo visible. No toca la memoria. Con las posiciones finales da lo
+## mismo que `update` (spec 165, plan decisión 9): solo la capa visual la usa mientras se anima.
+func live_update(state: GameState, data: GameData, unit_pos: Dictionary) -> void:
+	_compute_visible(state, data, unit_pos)
+
+
+func _compute_visible(state: GameState, data: GameData, unit_pos: Dictionary) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		_reveal_from(u.pos, data.vision_radius(u.kind))
+		_reveal_from(unit_pos.get(id, u.pos), data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		_reveal(b.origin, b.size, r)
-	_update_memory(state)
 
 
 ## Casillas visibles desde la posición real `pos` con visión `r`: las que tienen su centro a
