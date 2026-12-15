@@ -78,14 +78,30 @@ jobs:
           test -f build/web/index.wasm
 
       - name: Publicar en gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: build/web
-          destination_dir: ${{ steps.dest.outputs.dir }}
-          keep_files: true
-          commit_message: "preview: ${{ steps.dest.outputs.dir }} @ ${{ github.sha }}"
+        # Varios workflows escriben en gh-pages a la vez (otras previews, su limpieza, las fotos del arte):
+        # si el push pierde la carrera, se trae lo último de gh-pages, se vuelve a copiar y se reintenta.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEST: ${{ steps.dest.outputs.dir }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          W="$RUNNER_TEMP/pages"
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
+          for i in 1 2 3 4 5 6; do
+            mkdir -p "$W/$DEST"
+            cp -r build/web/. "$W/$DEST/"
+            touch "$W/.nojekyll"
+            git -C "$W" add -A
+            git -C "$W" diff --cached --quiet && { echo "Sin cambios."; exit 0; }
+            git -C "$W" commit -qm "preview: $DEST @ $GITHUB_SHA"
+            git -C "$W" push -q origin gh-pages && exit 0
+            echo "gh-pages ha cambiado mientras tanto; reintento ($i)."
+            sleep $((i * 5))
+            git -C "$W" fetch -q --depth 1 origin gh-pages
+            git -C "$W" reset -q --hard origin/gh-pages
+          done
+          echo "No he podido publicar en gh-pages tras 6 intentos."; exit 1
 
       - name: Enlace en el PR
         if: github.event.pull_request.number
@@ -116,4 +132,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -rq "$D"
           git commit -qm "preview: borrar $D"
-          git push
+          for i in 1 2 3 4 5 6; do
+            git push -q && exit 0
+            sleep $((i * 5)); git pull -q --rebase origin gh-pages
+          done
+          exit 1
