@@ -211,6 +211,10 @@ jobs:
             - No fusiones nada ni cambies etiquetas.
             - Esta sesión se destruye al terminar y se pierde lo que no esté subido: comandos largos en primer plano,
               uno por llamada; commit y push después de cada paso. Si un comando se deniega, busca otra forma.
+            - Para escribir o cambiar la descripción de un PR: escribe el texto entero con la herramienta Write en un
+              archivo (p. ej. `.pr-body.md`, sin hacer commit de él) y luego `gh pr edit N --body-file .pr-body.md`
+              (o `gh pr create ... --body-file`). Nada de `$(...)`, heredocs (`<<EOF`) ni tuberías en esos comandos:
+              aquí se deniegan.
             - Si debías abrir un PR, no termines sin abrirlo: si algo te bloquea, ábrelo con lo que tengas y di al
               principio qué falta.
           claude_args: |
@@ -249,6 +253,20 @@ jobs:
             No fusiones nada.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # Los comandos denegados no salen en el log de la acción: se apuntan en el resumen del run para saber por qué.
+      - name: Comandos denegados
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' }}
+        env:
+          F1: ${{ steps.claude1.outputs.execution_file }}
+          F2: ${{ steps.claude2.outputs.execution_file }}
+        run: |
+          for f in "$F1" "$F2"; do
+            [ -f "$f" ] || continue
+            jq -r '[.. | objects | select(.type? == "result") | .permission_denials // [] | .[]]
+                   | if length == 0 then empty else .[] | "- `\(.tool_name)`: `\(.tool_input.command // (.tool_input | tostring) | gsub("\n"; " ") | .[0:300])`" end' "$f" \
+              | tee -a "$GITHUB_STEP_SUMMARY" || true
+          done
 
       # La respuesta de Claude va al panel. Avisa a Noe ya o, en un PR de código, cuando la prueba en el navegador
       # esté publicada. Un plan avisa para que lo revise; si faltaba un PR y no lo hay, avisa del fallo.
