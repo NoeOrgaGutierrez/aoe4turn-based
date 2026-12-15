@@ -27,7 +27,7 @@ jobs:
         if: steps.check.outputs.exists == 'true'
         run: |
           cd "$RUNNER_TEMP"
-          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
 
@@ -60,9 +60,10 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: |
           case "$HEAD" in
-            feature/*|bugfix/*) [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a develop"; exit 1; } ;;
+            # ci/, chore/ y docs/ son ramas de mantenimiento (PR `ci:`, `chore:`, `docs:`), como feature/.
+            feature/*|bugfix/*|ci/*|chore/*|docs/*) [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a develop"; exit 1; } ;;
             release/*|hotfix/*) [ "$BASE" = "main" ] || [ "$BASE" = "develop" ] || { echo "::error::$HEAD debe ir a main o develop"; exit 1; } ;;
-            develop) [ "$BASE" = "main" ] || exit 1 ;;
+            develop) [ "$BASE" = "main" ] || { echo "::error::develop solo va a main"; exit 1; } ;;
             main) [ "$BASE" = "develop" ] || { echo "::error::main solo vuelve a develop (back-merge)"; exit 1; } ;;
-            *) echo "::error::Nombre de rama '$HEAD' no sigue GitFlow"; exit 1 ;;
+            *) echo "::error::Nombre de rama '$HEAD' no sigue GitFlow (feature/, bugfix/, ci/, chore/, docs/, release/, hotfix/)"; exit 1 ;;
           esac

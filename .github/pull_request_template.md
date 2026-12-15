@@ -13,6 +13,7 @@
 
 - [ ] feature/* → develop
 - [ ] bugfix/* → develop
+- [ ] ci/*, chore/*, docs/* → develop (mantenimiento)
 - [ ] release/* → main + develop
 - [ ] hotfix/* → main + develop
 

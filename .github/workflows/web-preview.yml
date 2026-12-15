@@ -48,7 +48,7 @@ jobs:
       - name: Instalar Godot
         run: |
           cd "$RUNNER_TEMP"
-          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip && rm godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
 
@@ -64,7 +64,7 @@ jobs:
         run: |
           T=~/.local/share/godot/export_templates/$TEMPLATES_DIR
           mkdir -p "$T"
-          curl -sL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/t.tpz"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/t.tpz"
           unzip -j -o "$RUNNER_TEMP/t.tpz" 'templates/web_nothreads_*' 'templates/version.txt' -d "$T"
           rm "$RUNNER_TEMP/t.tpz"
           ls -la "$T"
@@ -101,7 +101,7 @@ jobs:
             git -C "$W" fetch -q --depth 1 origin gh-pages
             git -C "$W" reset -q --hard origin/gh-pages
           done
-          echo "No he podido publicar en gh-pages tras 6 intentos."; exit 1
+          echo "::error::No he podido publicar en gh-pages tras 6 intentos."; exit 1
 
       - name: Enlace en el PR
         if: github.event.pull_request.number
@@ -121,19 +121,24 @@ jobs:
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: gh-pages
       - name: Borrar la preview del PR
+        # Mismo reintento que al publicar: otro workflow puede haber escrito en gh-pages mientras tanto.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          D: pr-${{ github.event.pull_request.number }}
         run: |
-          D="pr-${{ github.event.pull_request.number }}"
-          [ -d "$D" ] || { echo "No hay preview que borrar."; exit 0; }
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -rq "$D"
-          git commit -qm "preview: borrar $D"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          W="$RUNNER_TEMP/pages"
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
           for i in 1 2 3 4 5 6; do
-            git push -q && exit 0
-            sleep $((i * 5)); git pull -q --rebase origin gh-pages
+            [ -d "$W/$D" ] || { echo "No hay preview que borrar."; exit 0; }
+            git -C "$W" rm -rq "$D"
+            git -C "$W" commit -qm "preview: borrar $D"
+            git -C "$W" push -q origin gh-pages && exit 0
+            echo "gh-pages ha cambiado mientras tanto; reintento ($i)."
+            sleep $((i * 5))
+            git -C "$W" fetch -q --depth 1 origin gh-pages
+            git -C "$W" reset -q --hard origin/gh-pages
           done
-          exit 1
+          echo "::error::No he podido borrar $D de gh-pages tras 6 intentos."; exit 1

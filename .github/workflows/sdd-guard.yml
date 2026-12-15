@@ -40,7 +40,8 @@ jobs:
           ok "Tipo de PR: $TYPE"
 
           # 2. Archivos tocados
-          FILES=$(gh pr diff "$PR" --repo "$REPO" --name-only)
+          # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300 (PRs de mucho arte).
+          FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
           # art/ son las herramientas de dibujo, no el juego; lo que dibujan va a assets/ y sí cuenta.
           CODE=$(echo "$FILES" | grep -v '^art/' | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
           if [ -n "$CODE" ] && [ "$TYPE" != "implement" ] && [ "$TYPE" != "fix" ]; then
@@ -51,7 +52,7 @@ jobs:
           case "$TYPE" in docs|ci|chore) ok "PR de mantenimiento: no requiere fase SDD."; exit 0 ;; esac
 
           # 3. Issue enlazado
-          ISSUE=$(echo "$BODY" | grep -oiE '(closes|fixes|resolves) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          ISSUE=$(echo "$BODY" | grep -oiE '\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           [ -n "$ISSUE" ] || fail "La descripción debe enlazar el issue con 'Closes #N' (con 'Refs' no aparece en Development del issue)."
           LABELS=$(gh issue view "$ISSUE" --repo "$REPO" --json labels -q '.labels[].name')
           ok "Issue enlazado: #$ISSUE ($(echo $LABELS | tr '\n' ' '))"
@@ -67,7 +68,10 @@ jobs:
           ok "El issue está en la fase sdd:$TYPE."
 
           # 5. Artefactos de la fase anterior ya fusionados en develop
-          DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
+          # La carpeta de la spec: la del archivo de la fase que cambia el PR (si toca varias, esa manda).
+          case "$TYPE" in spec) WANT=spec.md ;; plan) WANT=plan.md ;; *) WANT=tasks.md ;; esac
+          DIR=$(echo "$FILES" | grep -E "^specs/[0-9]{3}-[^/]+/$WANT\$" | cut -d/ -f1-2 | head -1)
+          [ -n "$DIR" ] || DIR=$(echo "$FILES" | grep -oE '^specs/[0-9]{3}-[^/]+' | sort -u | head -1)
           [ -n "$DIR" ] || DIR=$(echo "$BODY" | grep -oE 'specs/[0-9]{3}-[A-Za-z0-9._-]+' | head -1)
           [ -n "$DIR" ] || fail "No encuentro la carpeta de la spec: el PR debe tocar specs/NNN-* o citarla en la descripción."
           need() { [ -f "$DIR/$1" ] || fail "Falta $DIR/$1 en develop: fusiona antes la fase '$2'."; ok "$DIR/$1 existe en develop."; }
