@@ -23,12 +23,12 @@ func _ids(s: GameSession) -> Array[int]:
 	return out
 
 
-func _distinct(s: GameSession, msg: String) -> void:
+func _capacity_ok(s: GameSession, msg: String) -> void:
 	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		assert_true(not seen.has(u.pos), "%s: dos unidades en %s" % [msg, str(u.pos)])
+		seen[u.pos] = int(seen.get(u.pos, 0)) + 1
+		assert_true(seen[u.pos] <= 4, "%s: más de 4 unidades en %s" % [msg, str(u.pos)])
 		assert_true(s.state.map.is_walkable(u.pos), "%s: unidad en casilla no transitable" % msg)
-		seen[u.pos] = true
 
 
 func test_max_four_steps_and_continues() -> void:
@@ -56,21 +56,65 @@ func test_diagonal_steps_cost_one() -> void:
 	assert_eq(s.state.units[id].pos, Vector2i(10, 10))
 
 
-func test_tile_conflict_lower_id_wins() -> void:
-	var s := _session(32, 32, [Vector2i(0, 2), Vector2i(8, 2)])
+## #190 parte 2: hasta 4 unidades acaban en la misma casilla; la 5.ª, en la de hueco más cercana.
+func test_tile_holds_four_and_fifth_goes_to_nearest_room() -> void:
+	var start: Array[Vector2i] = []
+	for i in 5:
+		start.append(Vector2i(0, 2 + i))
+	var s := _session(32, 32, start)
 	var ids := _ids(s)
-	s.order_move([ids[0]], Vector2i(4, 2))
-	s.order_move([ids[1]], Vector2i(4, 2))
+	for id in ids:
+		s.state.units[id].order = _move_order(Vector2i(4, 4))
 	s.end_turn()
-	assert_eq(s.state.units[ids[0]].pos, Vector2i(4, 2), "gana el id menor")
-	assert_true(s.state.units[ids[1]].pos != Vector2i(4, 2), "el otro no entra")
-	_distinct(s, "turno 1")
-	s.end_turn()
-	assert_eq(s.state.units[ids[1]].pos, Vector2i(3, 1), "se redirige a la casilla libre más cercana")
-	_distinct(s, "turno 2")
+	var at_target: int = 0
+	for id in ids:
+		if s.state.units[id].pos == Vector2i(4, 4):
+			at_target += 1
+	assert_eq(at_target, 4, "caben 4")
+	assert_true(s.state.units[ids[4]].pos != Vector2i(4, 4), "la 5.ª no entra")
+	assert_eq(maxi(absi(s.state.units[ids[4]].pos.x - 4), absi(s.state.units[ids[4]].pos.y - 4)), 1,
+			"queda en una casilla vecina con hueco")
+	assert_eq(s.state.units[ids[4]].order.status, Order.STATUS_COMPLETED, "se da por llegada")
+	_capacity_ok(s, "turno 1")
 
 
-func test_group_order_distinct_targets() -> void:
+func _move_order(target: Vector2i) -> Order:
+	var o := Order.new()
+	o.type = Order.TYPE_MOVE
+	o.target_pos = target
+	return o
+
+
+## Las casillas llenas se atraviesan sin bloquearse ni empujar a nadie.
+func test_full_tile_can_be_crossed() -> void:
+	var s := _session(32, 32, [Vector2i(4, 4), Vector2i(4, 4), Vector2i(4, 4), Vector2i(4, 4), Vector2i(2, 4)])
+	var ids := _ids(s)
+	s.state.units[ids[4]].order = _move_order(Vector2i(6, 4))
+	var before: Array = []
+	for i in 4:
+		before.append(s.state.units[ids[i]].pos)
+	s.end_turn()
+	assert_eq(s.state.units[ids[4]].pos, Vector2i(6, 4), "atraviesa la casilla llena sin parar")
+	for i in 4:
+		assert_eq(s.state.units[ids[i]].pos, before[i], "los demás no se mueven")
+
+
+## Si el turno acabaría a medio camino en una casilla llena, retrocede a la última con hueco de la ruta.
+func test_stops_before_full_tile_mid_route() -> void:
+	var corridor: Array[Vector2i] = []
+	for x in 32:
+		corridor.append(Vector2i(x, 1))
+		corridor.append(Vector2i(x, 3))
+	var s := _session(32, 32, [Vector2i(4, 2), Vector2i(4, 2), Vector2i(4, 2), Vector2i(4, 2), Vector2i(0, 2)], corridor)
+	var ids := _ids(s)
+	s.state.units[ids[4]].order = _move_order(Vector2i(12, 2))
+	s.end_turn()
+	assert_eq(s.state.units[ids[4]].pos, Vector2i(3, 2), "no acaba en la casilla llena")
+	s.end_turn()
+	assert_eq(s.state.units[ids[4]].pos, Vector2i(7, 2), "sigue su camino")
+
+
+func test_group_order_shares_target_up_to_four() -> void:
 	var start: Array[Vector2i] = []
 	for i in 6:
 		start.append(Vector2i(i, 0))
@@ -80,24 +124,50 @@ func test_group_order_distinct_targets() -> void:
 	var targets: Dictionary = {}
 	for id in ids:
 		var t: Vector2i = s.state.units[id].order.target_pos
-		assert_true(not targets.has(t), "destinos distintos")
-		targets[t] = true
+		targets[t] = int(targets.get(t, 0)) + 1
+	assert_eq(targets[Vector2i(15, 15)], 4, "4 en el destino")
+	assert_eq(targets.size(), 2, "el resto, junto en la casilla con hueco más cercana")
 	for i in 10:
 		s.end_turn()
-		_distinct(s, "turno %d" % i)
+		_capacity_ok(s, "turno %d" % i)
 	for id in ids:
-		assert_eq(s.state.units[id].pos, s.state.units[id].order.target_pos, "llegan a su casilla")
+		assert_eq(s.state.units[id].pos, s.state.units[id].order.target_pos, "llegan y quedan quietas")
 
 
-func test_random_orders_never_overlap_for_100_turns() -> void:
+func test_group_with_same_target_ends_still_in_finite_turns() -> void:
+	var start: Array[Vector2i] = []
+	for i in 10:
+		start.append(Vector2i(i % 5, i / 5))
+	var s := _session(32, 32, start)
+	var ids := _ids(s)
+	# Cada unidad con el mismo destino (sin reparto previo): el reparto lo hace la resolución.
+	for id in ids:
+		s.state.units[id].order = _move_order(Vector2i(12, 12))
+	for i in 8:
+		s.end_turn()
+		_capacity_ok(s, "turno %d" % i)
+	var at_target: int = 0
+	var snapshot: Dictionary = {}
+	for id in ids:
+		snapshot[id] = s.state.units[id].pos
+		assert_eq(s.state.units[id].order.status, Order.STATUS_COMPLETED, "sin órdenes pendientes")
+		if s.state.units[id].pos == Vector2i(12, 12):
+			at_target += 1
+	assert_eq(at_target, 4, "4 en el destino")
+	s.end_turn()
+	for id in ids:
+		assert_eq(s.state.units[id].pos, snapshot[id], "quietas")
+
+
+func test_random_orders_never_exceed_capacity_for_100_turns() -> void:
 	var blocked: Array[Vector2i] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 40:
 		blocked.append(Vector2i(rng.randi_range(0, 19), rng.randi_range(0, 19)))
 	var start: Array[Vector2i] = []
-	for i in 8:
-		start.append(Vector2i(i, 19))
+	for i in 12:
+		start.append(Vector2i(i % 8, 19))
 	for b in start:
 		blocked.erase(b)
 	var s := _session(20, 20, start, blocked)
@@ -110,7 +180,32 @@ func test_random_orders_never_overlap_for_100_turns() -> void:
 					group.append(id)
 			s.order_move(group, Vector2i(rng.randi_range(0, 19), rng.randi_range(0, 19)))
 		s.end_turn()
-		_distinct(s, "turno %d" % turn)
+		_capacity_ok(s, "turno %d" % turn)
+
+
+func test_same_state_same_result_with_crowds() -> void:
+	var results: Array = []
+	for k in 2:
+		var start: Array[Vector2i] = []
+		for i in 9:
+			start.append(Vector2i(i, 1))
+		var s := _session(24, 24, start, [Vector2i(10, 10)])
+		s.order_move(_ids(s), Vector2i(10, 10))
+		for i in 6:
+			s.end_turn()
+		results.append(s.state.to_dict())
+	assert_eq(results[0], results[1], "determinista")
+
+
+func test_unit_slots_give_four_distinct_offsets() -> void:
+	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(5, 5)])
+	var ids := _ids(s)
+	var seen: Dictionary = {}
+	for i in 4:
+		var off: Vector2 = UnitSlots.offset_of(s.state.units, ids[i])
+		assert_true(off != Vector2.ZERO and not seen.has(off), "puesto distinto")
+		seen[off] = true
+	assert_eq(UnitSlots.offset_of(s.state.units, ids[4]), Vector2.ZERO, "sola: centrada")
 
 
 func test_blocked_target_is_redirected() -> void:

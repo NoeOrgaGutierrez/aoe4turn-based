@@ -27,8 +27,9 @@ func new_game(seed_value: int) -> void:
 	turn_started.emit(state.turn)
 
 
-## Orden de mover. Cada unidad (por id) recibe una casilla libre distinta, la más cercana al
-## destino. Ignorada durante la resolución.
+## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
+## el destino admite hasta `tile_capacity` unidades y el resto del grupo va a las siguientes. Ignorada
+## durante la resolución.
 func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 	if state == null or is_resolving or not state.map.in_bounds(target):
 		return
@@ -37,15 +38,15 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 	var taken: Dictionary = {}
 	for u: Unit in state.units.values():
 		if not ids.has(u.id):
-			taken[u.pos] = true
+			taken[u.pos] = int(taken.get(u.pos, 0)) + 1
 	var changed: bool = false
 	for id in ids:
 		if not state.units.has(id):
 			continue
-		var cell: Vector2i = Pathfinder.nearest_free(state.map, target, taken)
+		var cell: Vector2i = Pathfinder.nearest_with_room(state.map, target, taken, data.tile_capacity())
 		if cell == Pathfinder.NO_CELL:
 			continue
-		taken[cell] = true
+		taken[cell] = int(taken.get(cell, 0)) + 1
 		var unit: Unit = state.units[id]
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
@@ -205,8 +206,8 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var others: Dictionary = {}
 	for u: Unit in state.units.values():
 		if u.id != unit_id:
-			others[u.pos] = true
-	var cell: Vector2i = Pathfinder.nearest_free(state.map, target, others)
+			others[u.pos] = int(others.get(u.pos, 0)) + 1
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, target, others, data.tile_capacity())
 	if cell == Pathfinder.NO_CELL:
 		return result
 	var path: Array[Vector2i] = Pathfinder.find_path(state.map, unit.pos, cell)
