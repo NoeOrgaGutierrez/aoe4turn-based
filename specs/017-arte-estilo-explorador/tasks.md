@@ -150,12 +150,12 @@
 
 ## Phase 12: User Story 10 - Terreno (P3)
 
-- [ ] T048 [US10] Ampliar `art/codigo/lib/texturas.gd` si hace falta (ruido determinista de semilla fija, recorte de orillas)
-- [ ] T049 [P] [US10] Crear `art/codigo/terreno/hierba.gd`: `terrain/grass_0..2` (64×32, ancla 32,16)
-- [ ] T050 [P] [US10] Crear `art/codigo/terreno/tierra.gd`: `terrain/dirt`
-- [ ] T051 [P] [US10] Crear `art/codigo/terreno/agua.gd`: `terrain/water` (16 fotogramas, bucle sin saltos)
-- [ ] T052 [US10] Bucle de arte (≥ 2 rondas) sobre un mapa grande: sin repetición evidente, bordes encajan, agua sin saltos
-- [ ] T053 [US10] Cierre: import, `tests/run_tests.gd` (incluye `test_art_determinism`) y `validar.gd` global en verde; commit y push
+- [x] T048 [US10] Ampliar `art/codigo/lib/texturas.gd` si hace falta (ruido determinista de semilla fija, recorte de orillas)
+- [x] T049 [P] [US10] Crear `art/codigo/terreno/hierba.gd`: `terrain/grass_0..2` (64×32, ancla 32,16)
+- [x] T050 [P] [US10] Crear `art/codigo/terreno/tierra.gd`: `terrain/dirt`
+- [x] T051 [P] [US10] Crear `art/codigo/terreno/agua.gd`: `terrain/water` (16 fotogramas, bucle sin saltos)
+- [x] T052 [US10] Bucle de arte (≥ 2 rondas) sobre un mapa grande: sin repetición evidente, bordes encajan, agua sin saltos
+- [x] T053 [US10] Cierre: import, `tests/run_tests.gd` (incluye `test_art_determinism`) y `validar.gd` global en verde; commit y push
 
 ---
 

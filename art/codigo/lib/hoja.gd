@@ -17,8 +17,8 @@ static func dibujar(modelo: RefCounted, clave: String) -> Dictionary:
 	var maximos := {}
 	for d in dirs:
 		for i in n:
-			var l: Lienzo = modelo.fotograma(clave, d, i)
-			var r := l.resolver()
+			var l: Variant = modelo.fotograma(clave, d, i) # `Lienzo` o `Losa` (terreno)
+			var r: Array[Image] = l.resolver()
 			hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, t), Vector2i(i * t.x, d * t.y))
 			mascara.blit_rect(r[1], Rect2i(Vector2i.ZERO, t), Vector2i(i * t.x, d * t.y))
 			for g: String in l.visibles:
