@@ -163,9 +163,9 @@
 
 **Depende de**: US10 (encajar con el terreno).
 
-- [ ] T054 [US11] Crear `art/codigo/terreno/niebla.gd`: `terrain/fog` (32 fotogramas) con bordes recortados por código
-- [ ] T055 [US11] Bucle de arte (≥ 2 rondas): zonas exploradas y no exploradas, borde que encaja con el terreno
-- [ ] T056 [US11] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T054 [US11] Crear `art/codigo/terreno/niebla.gd`: `terrain/fog` (32 fotogramas) con bordes recortados por código
+- [x] T055 [US11] Bucle de arte (≥ 2 rondas): zonas exploradas y no exploradas, borde que encaja con el terreno
+- [x] T056 [US11] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
