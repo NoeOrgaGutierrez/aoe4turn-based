@@ -190,6 +190,11 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
+## Unidades que caben en una casilla al terminar el turno (#190).
+func tile_capacity() -> int:
+	return int(config.get("tile_capacity", 4))
+
+
 ## Radio de visión (casillas) de una unidad o edificio terminado.
 func vision_radius(kind: String) -> int:
 	if units.has(kind):
@@ -356,6 +361,8 @@ func _validate_vision() -> void:
 			errors.append("buildings.json: %s no puede producir 'scout' en esta versión" % kind)
 	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
 		errors.append("game_config.json: site_vision debe ser un entero >= 1")
+	if config.has("tile_capacity") and (not _is_int(config["tile_capacity"]) or int(config["tile_capacity"]) < 1):
+		errors.append("game_config.json: tile_capacity debe ser un entero >= 1")
 	if config.has("initial_scouts") and (not _is_int(config["initial_scouts"]) or int(config["initial_scouts"]) < 0):
 		errors.append("game_config.json: initial_scouts debe ser un entero >= 0")
 	if units.has("scout") and units.has("villager"):

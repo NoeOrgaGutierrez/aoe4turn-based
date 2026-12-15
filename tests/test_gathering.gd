@@ -176,7 +176,9 @@ func test_partial_load_of_other_type_is_deposited_first() -> void:
 
 
 func test_waits_when_no_free_adjacent_tile() -> void:
-	var s := _session([Vector2i(19, 20), Vector2i(15, 20)], [["wood", Vector2i(20, 20), 100]])
+	# La única casilla libre junto al árbol ya tiene 4 unidades (capacidad llena): la 5.ª espera.
+	var s := _session([Vector2i(19, 20), Vector2i(19, 20), Vector2i(19, 20), Vector2i(19, 20), Vector2i(15, 20)],
+			[["wood", Vector2i(20, 20), 100]])
 	for p: Vector2i in [Vector2i(19, 19), Vector2i(19, 21), Vector2i(20, 19), Vector2i(20, 21),
 			Vector2i(21, 19), Vector2i(21, 20), Vector2i(21, 21)]:
 		s.state.map.blocked[p] = true
@@ -184,8 +186,8 @@ func test_waits_when_no_free_adjacent_tile() -> void:
 	s.order_gather(ids, _res_ids(s)[0])
 	s.end_turn()
 	assert_eq(s.state.units[ids[0]].carry_amount, 5)
-	assert_eq(s.state.units[ids[1]].pos, Vector2i(15, 20), "espera en su sitio")
-	assert_eq(s.state.units[ids[1]].carry_amount, 0)
+	assert_eq(s.state.units[ids[4]].pos, Vector2i(15, 20), "espera en su sitio")
+	assert_eq(s.state.units[ids[4]].carry_amount, 0)
 
 
 func test_order_gather_ignored_while_resolving_or_invalid() -> void:

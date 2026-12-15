@@ -81,6 +81,24 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 	return NO_CELL
 
 
+## Casilla con hueco (`counts[casilla] < capacity`) más cercana por ruta a `from` (BFS de 8 vecinos);
+## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
+static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int) -> Vector2i:
+	var field: PackedInt32Array = distance_field(map, from)
+	var best: Vector2i = NO_CELL
+	var best_d: int = -1
+	for y in map.height:
+		for x in map.width:
+			var d: int = field[y * map.width + x]
+			if d < 0 or (best_d >= 0 and d >= best_d):
+				continue
+			var p := Vector2i(x, y)
+			if map.is_walkable(p) and int(counts.get(p, 0)) < capacity:
+				best = p
+				best_d = d
+	return best
+
+
 ## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
 ## inalcanzable. Índice `y * ancho + x`.
 static func distance_field(map: GameMap, from: Vector2i) -> PackedInt32Array:

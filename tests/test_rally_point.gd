@@ -140,5 +140,6 @@ func test_varios_nacidos_casillas_distintas() -> void:
 		TurnResolver.resolve(s.state, s.data)
 	var cells: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		cells[u.pos] = true
-	assert_eq(cells.size(), s.state.units.size())
+		cells[u.pos] = int(cells.get(u.pos, 0)) + 1
+	for c: int in cells.values():
+		assert_true(c <= s.data.tile_capacity(), "como mucho 4 por casilla")

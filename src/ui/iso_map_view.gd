@@ -134,8 +134,8 @@ func unit_world_pos(u: Unit) -> Vector2:
 	if animator != null:
 		var p: Vector2 = animator.position_of(u.id)
 		if p != Vector2.INF:
-			return p
-	return cell_to_world(u.pos)
+			return p + UnitSlots.offset_of(session.state.units, u.id)
+	return cell_to_world(u.pos) + UnitSlots.offset_of(session.state.units, u.id)
 
 
 ## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.

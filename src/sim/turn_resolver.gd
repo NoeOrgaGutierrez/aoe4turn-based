@@ -7,12 +7,28 @@ extends RefCounted
 ## `move_per_turn` pasos y puede extraer una vez por turno.
 
 
+## Unidades por casilla al terminar el turno (`tile_capacity` de `data/game_config.json`); se fija en `resolve`.
+static var _capacity: int = 4
+
+
+## Casilla sin hueco (con `_capacity` unidades o más). `occupied` es casilla -> nº de unidades.
+static func _full(occupied: Dictionary, cell: Vector2i) -> bool:
+	return int(occupied.get(cell, 0)) >= _capacity
+
+
+## Cambia de casilla a una unidad en el recuento `occupied`.
+static func _relocate(occupied: Dictionary, from: Vector2i, to: Vector2i) -> void:
+	occupied[from] = int(occupied.get(from, 0)) - 1
+	occupied[to] = int(occupied.get(to, 0)) + 1
+
+
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
 static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	_capacity = data.tile_capacity()
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
-		occupied[u.pos] = u.id
+		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -110,7 +126,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 			continue # sin sitio: conserva el progreso y reintenta el turno siguiente
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
 		state.units[u.id] = u
-		occupied[cell] = u.id
+		occupied[cell] = int(occupied.get(cell, 0)) + 1
 		u.order = _rally_order(state, b, u, occupied)
 		b.queue.remove_at(0)
 		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
@@ -134,8 +150,8 @@ static func _rally_order(state: GameState, b: Building, u: Unit, occupied: Dicti
 		u.state = Unit.State.GATHERING
 		return o
 	var taken: Dictionary = occupied.duplicate()
-	taken.erase(u.pos)
-	var cell: Vector2i = Pathfinder.nearest_free(state.map, pos, taken)
+	taken[u.pos] = int(taken.get(u.pos, 0)) - 1
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, pos, taken, _capacity)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return null
 	o.type = Order.TYPE_MOVE
@@ -144,7 +160,7 @@ static func _rally_order(state: GameState, b: Building, u: Unit, occupied: Dicti
 	return o
 
 
-## Casilla adyacente libre y transitable más cercana (Chebyshev) al punto de reunión; sin él,
+## Casilla adyacente con hueco y transitable más cercana (Chebyshev) al punto de reunión; sin él,
 ## menor y y luego menor x. Empate: menor y, luego menor x. NO_CELL si no hay ninguna.
 static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> Vector2i:
 	var has_ref: bool = not b.rally.is_empty()
@@ -154,7 +170,7 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 	var best: Vector2i = Pathfinder.NO_CELL
 	var best_d: int = 0
 	for p in b.adjacent_cells():
-		if not state.map.is_walkable(p) or occupied.has(p):
+		if not state.map.is_walkable(p) or _full(occupied, p):
 			continue
 		var d: int = maxi(absi(p.x - ref.x), absi(p.y - ref.y)) if has_ref else 0
 		if best == Pathfinder.NO_CELL or d < best_d \
@@ -229,49 +245,54 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	u.state = Unit.State.MOVING_TO_TARGET
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
-	var steps: int = u.move_per_turn
-	var replans: int = 0
-	while steps > 0 and u.pos != o.target_pos:
-		# Destino ocupado por otra unidad: se redirige a la casilla libre más cercana.
-		if occupied.has(o.target_pos) and int(occupied[o.target_pos]) != u.id:
-			var t: Vector2i = Pathfinder.nearest_free(map, o.target_pos, occupied)
-			if t == Pathfinder.NO_CELL:
-				_cancel(u)
+	if u.pos != o.target_pos:
+		# Las unidades no se estorban: la ruta solo tiene en cuenta el terreno y los edificios.
+		var n: int = mini(u.move_per_turn, u.path.size())
+		for i in n:
+			if not map.is_walkable(u.path[i]):
+				u.path.clear() # el mapa cambió (obra nueva): se vuelve a calcular
 				break
-			o.target_pos = t
-			u.path.clear()
-			continue
 		if u.path.is_empty():
 			u.path = Pathfinder.find_path(map, u.pos, o.target_pos)
 			if u.path.is_empty():
 				_cancel(u)
-				break
-		var next: Vector2i = u.path[0]
-		if occupied.has(next):
-			# Casilla del camino ocupada: se busca un rodeo; si no lo hay, espera.
-			if replans >= 2:
-				break
-			replans += 1
-			var blocked: Dictionary = occupied.duplicate()
-			blocked.erase(u.pos)
-			var detour: Array[Vector2i] = Pathfinder.find_path(map, u.pos, o.target_pos, blocked)
-			if detour.is_empty():
-				break
-			u.path = detour
-			continue
-		occupied.erase(u.pos)
-		u.pos = next
-		occupied[u.pos] = u.id
-		u.path.remove_at(0)
-		traveled.append(next)
-		steps -= 1
-	if u.order != null and o.is_active() and u.pos == o.target_pos:
+				return {}
+		n = mini(u.move_per_turn, u.path.size())
+		var reaches: bool = n == u.path.size()
+		if not reaches:
+			# Acabar el turno solo en casillas con hueco: se retrocede por la ruta hasta una.
+			while n > 0 and _full(occupied, u.path[n - 1]):
+				n -= 1
+		for i in n:
+			traveled.append(u.path[i])
+		if n > 0:
+			_relocate(occupied, u.pos, traveled[n - 1])
+			u.pos = traveled[n - 1]
+			u.path = u.path.slice(n)
+		if u.pos == o.target_pos and int(occupied.get(u.pos, 0)) > _capacity:
+			_settle_full_target(state, u, occupied, traveled)
+	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
 		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return {}
 	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
+
+
+## Destino con más de `_capacity` unidades (la unidad ya cuenta): pasa a la casilla con hueco más cercana por
+## ruta (desempate: menor y, menor x) y se da por llegada; los pasos de más se suman a la ruta del evento.
+static func _settle_full_target(state: GameState, u: Unit, occupied: Dictionary, traveled: Array[Vector2i]) -> void:
+	var counts: Dictionary = occupied.duplicate()
+	counts[u.pos] = int(counts[u.pos]) - 1
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, u.pos, counts, _capacity)
+	if cell == Pathfinder.NO_CELL or cell == u.pos:
+		return
+	traveled.append_array(Pathfinder.find_path(state.map, u.pos, cell))
+	_relocate(occupied, u.pos, cell)
+	u.pos = cell
+	u.order.target_pos = cell
+	u.order.status = Order.STATUS_COMPLETED
 
 
 static func _cancel(u: Unit) -> void:
@@ -460,25 +481,27 @@ static func _free_neighbors(map: GameMap, p: Vector2i) -> Array[Vector2i]:
 	return out
 
 
-## Avanza hacia la más cercana (por ruta) de las casillas `goals`, sin entrar en casillas
-## ocupadas. Devuelve los pasos usados; si no hay ruta, el aldeano espera en su sitio.
+## Avanza hacia la más cercana (por ruta) de las casillas `goals` con hueco; las unidades no estorban
+## (se atraviesan casillas ocupadas). Si se queda a medio camino, retrocede hasta una casilla con hueco.
+## Devuelve los pasos usados; si no hay ruta, el aldeano espera en su sitio.
 static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: Dictionary,
 		steps: int, traveled: Array[Vector2i]) -> int:
 	if steps <= 0:
 		return 0
-	var blocked: Dictionary = occupied.duplicate()
-	blocked.erase(u.pos)
 	var best: Array[Vector2i] = []
 	for g in goals:
-		if blocked.has(g):
+		if _full(occupied, g) and g != u.pos:
 			continue
-		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.pos, g, blocked)
+		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.pos, g)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	var n: int = mini(steps, best.size())
+	if n < best.size():
+		while n > 0 and _full(occupied, best[n - 1]):
+			n -= 1
 	for i in n:
-		occupied.erase(u.pos)
-		u.pos = best[i]
-		occupied[u.pos] = u.id
 		traveled.append(best[i])
+	if n > 0:
+		_relocate(occupied, u.pos, best[n - 1])
+		u.pos = best[n - 1]
 	return n

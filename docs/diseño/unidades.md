@@ -33,10 +33,11 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 
 (Vuelve el movimiento por casillas, revirtiendo el movimiento libre de #165; issue #190.)
 
-**Estado de la implementación** (#190, por partes): la parte 1 está hecha (casillas enteras, 8 direcciones, A* sin
-esquinas cortadas, pasos por turno, sprite suave, guardado versión 3 y exploración/acciones sobre casillas). Hasta
-la parte 2, el límite sigue siendo **una unidad por casilla** con espera/rodeo (como antes de #165); la capacidad
-de 4, el cruce sin bloqueo, el reparto del destino lleno y el dibujo de 4 unidades llegan en la parte 2.
+**Estado de la implementación** (#190, por partes): la parte 1 (casillas enteras, 8 direcciones, A* sin esquinas
+cortadas, pasos por turno, sprite suave, guardado versión 3) y la parte 2 (capacidad de 4 por casilla, sin
+colisión, reparto del destino lleno y dibujo de hasta 4 unidades) están hechas. Las acciones (recolectar,
+depositar, construir, cultivar) y el nacimiento ya respetan el límite de 4 al terminar el turno, pero su
+alcance y sus rechazos por unidades en medio se revisan en la parte 3.
 
 - Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
   Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
@@ -51,12 +52,15 @@ de 4, el cruce sin bloqueo, el reparto del destino lleno y el dibujo de 4 unidad
 - **Capacidad**: hasta **4 unidades por casilla** (`tile_capacity` 4 en `data/game_config.json`), de cualquier
   tipo mezclado (aldeanos y exploradores). Sin colisión entre unidades: se atraviesan casillas ocupadas, incluso
   llenas, sin bloquearse ni empujarse. El límite solo cuenta **al terminar el turno**.
-- **Fin del turno en casilla llena**: si la casilla donde acabaría el movimiento del turno ya tiene 4 unidades,
-  la unidad se queda en la casilla con hueco más cercana por ruta (desempate: menor y, menor x). Las unidades se
-  resuelven por id ascendente, así que la de id menor ocupa antes el hueco.
-- **Destino común**: un grupo con el mismo destino acaba en él hasta 4 (las de id menor) y el resto en las
-  casillas con hueco más cercanas al destino, por ruta. Una unidad desplazada por estar llena se da por llegada
-  (no reintenta cada turno): el grupo queda quieto en un número finito de turnos, sin bloqueos.
+- **Fin del turno en casilla llena**: si el movimiento del turno acabaría a medio camino en una casilla con 4
+  unidades, la unidad **retrocede por su ruta** hasta la última casilla con hueco (puede ser la que ya ocupa) y
+  sigue el turno siguiente. Las unidades se resuelven por id ascendente, así que la de id menor ocupa antes el hueco.
+- **Destino común**: un grupo con el mismo destino acaba en él hasta 4 (las de id menor) y el resto en la
+  casilla con hueco más cercana al destino, por ruta (desempate: menor y, menor x). Una unidad que llega al
+  destino y lo encuentra lleno pasa a esa casilla en el mismo turno (esos pasos de más cuentan como llegada) y
+  se da por llegada: no reintenta, así que el grupo queda quieto en un número finito de turnos, sin bloqueos.
+  Al dar la orden, el reparto se hace igual (las primeras 4 al destino, el resto a la casilla con hueco más
+  cercana), contando las unidades que no reciben la orden.
 - **Alcance para actuar** (recolectar, depositar, construir, cultivar): la unidad debe estar en la casilla del
   objetivo (granja) o en una **adyacente (8 vecinas)** a la huella del objetivo. Recursos y edificios bloquean su
   casilla, así que es siempre una adyacente. `reach` y `radius` desaparecen de `data/units.json`. Si la casilla
@@ -64,7 +68,8 @@ de 4, el cruce sin bloqueo, el reparto del destino lleno y el dibujo de 4 unidad
 - **Nacer**: una unidad producida aparece en la casilla con hueco más próxima al edificio.
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
-  se dibuja en un desplazamiento fijo distinto dentro del rombo (4 posiciones, por orden de id), para que se vean
+  se dibuja en un desplazamiento fijo distinto dentro del rombo (4 posiciones, por orden de id; una unidad sola va
+  centrada; `UnitSlots`), para que se vean
   las 4 sin taparse del todo. Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
 - Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).

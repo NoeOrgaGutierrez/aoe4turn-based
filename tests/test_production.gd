@@ -185,8 +185,9 @@ func test_cola_aparece_de_uno_en_uno_y_en_orden() -> void:
 	assert_eq(ids.size(), 3)
 	var cells: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		cells[u.pos] = true
-	assert_eq(cells.size(), 3, "casillas distintas")
+		cells[u.pos] = int(cells.get(u.pos, 0)) + 1
+	for c: int in cells.values():
+		assert_true(c <= s.data.tile_capacity(), "como mucho 4 por casilla")
 
 
 func test_el_nacido_no_actua_en_su_turno() -> void:
@@ -236,8 +237,8 @@ func test_no_comparte_casilla_con_unidad_que_se_mueve() -> void:
 	assert_eq(s.state.units.size(), 2)
 	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		assert_true(not seen.has(u.pos), "casilla duplicada %s" % str(u.pos))
-		seen[u.pos] = true
+		seen[u.pos] = int(seen.get(u.pos, 0)) + 1
+		assert_true(seen[u.pos] <= s.data.tile_capacity(), "casilla con más de 4 en %s" % str(u.pos))
 
 
 # --- US1 (003): límite de población (FR-002, FR-003, SC-002) ---
