@@ -108,8 +108,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T037 [P] Ejecutar el quickstart completo (escenarios 1–11 y comprobación visual) y anotar el resultado en la descripción del PR final
-- [ ] T038 [P] Revisar `docs/` y `README` por menciones a «8 direcciones»/«casilla a casilla» y actualizarlas
+- [x] T037 [P] Ejecutar el quickstart completo (escenarios 1–11 y comprobación visual) y anotar el resultado en la descripción del PR final
+- [x] T038 [P] Revisar `docs/` y `README` por menciones a «8 direcciones»/«casilla a casilla» y actualizarlas
 
 ---
 
