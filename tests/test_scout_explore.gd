@@ -178,3 +178,51 @@ func _run(seed_value: int) -> Array:
 
 func test_same_seed_same_route() -> void:
 	assert_eq(_run(11), _run(11))
+
+
+func test_reach_is_measured_in_route_steps_around_obstacles() -> void:
+	var s := _session()
+	var u := _scout(s, Vector2i(10, 24))
+	# Muro de agua con un único paso lejos: lo del otro lado queda a más de 8 pasos de ruta.
+	for y in range(0, 48):
+		if y != 2:
+			s.state.map.terrain[y * 48 + 14] = GameMap.TERRAIN_WATER
+	s.state.rebuild_occupancy()
+	s.state.vision.explored.fill(1)
+	for y in 48:
+		for x in range(20, 48):
+			s.state.vision.explored[y * 48 + x] = 0
+	var pick: Dictionary = ScoutExplorer.choose(s.state, s.data, u)
+	var field: PackedInt32Array = Pathfinder.distance_field(s.state.map, u.pos)
+	var t: Vector2i = pick["target"]
+	assert_true(field[t.y * 48 + t.x] >= 0, "alcanzable")
+	assert_true(field[t.y * 48 + t.x] <= u.move_per_turn, "a su alcance en pasos de ruta")
+	assert_true(t.x < 14, "no atraviesa el muro: se queda de su lado hasta rodearlo")
+
+
+func test_explorers_never_exceed_four_per_tile() -> void:
+	var s := _session()
+	_town_center(s, Vector2i(2, 2))
+	var ids: Array[int] = []
+	for i in 6:
+		ids.append(_scout(s, Vector2i(30, 30)).id)
+	s.state.vision.update(s.state, s.data)
+	s.order_explore(ids)
+	for t in 3:
+		_turn(s)
+		var counts: Dictionary = {}
+		for id in ids:
+			var p: Vector2i = s.state.units[id].pos
+			counts[p] = int(counts.get(p, 0)) + 1
+		for p in counts:
+			assert_true(int(counts[p]) <= 4, "máx. 4 por casilla")
+
+
+func test_vision_of_stacked_units_does_not_change() -> void:
+	var s := _session()
+	_scout(s, Vector2i(20, 20))
+	s.state.vision.update(s.state, s.data)
+	var n: int = s.state.vision.explored.count(1)
+	_scout(s, Vector2i(20, 20))
+	s.state.vision.update(s.state, s.data)
+	assert_eq(s.state.vision.explored.count(1), n)

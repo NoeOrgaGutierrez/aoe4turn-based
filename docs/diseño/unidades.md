@@ -21,7 +21,7 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 - Al dar una orden de mover se ve la ruta prevista y los turnos estimados.
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
-  antes de moverse, elige el punto al que llega dentro de su movimiento (8 casillas de ruta) desde el que su
+  antes de moverse, elige el punto al que llega dentro de su movimiento (`move_per_turn` pasos de ruta: 8 casillas de ruta, 8 vecinas, sin cortar esquinas) desde el que su
   visión descubre más casillas nunca vistas (`explored == 0`); a igualdad, el más cercano y luego el de menor
   índice. Si a su alcance no hay nada nuevo, avanza hacia la casilla nunca vista más cercana por ruta. Las
   casillas inalcanzables (agua, cercadas) no cuentan. Cuando no queda nada alcanzable por descubrir, vuelve al
@@ -37,8 +37,10 @@ motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeano
 cortadas, pasos por turno, sprite suave, guardado versión 3) y la parte 2 (capacidad de 4 por casilla, sin
 colisión, reparto del destino lleno y dibujo de hasta 4 unidades) están hechas. La parte 3 deja cerradas las
 acciones (recolectar, depositar, construir, cultivar) con alcance por casilla adyacente y el nacimiento en la
-casilla con hueco más próxima (con tests en `tests/test_action_tiles.gd`). Quedan para la parte 4 la exploración
-automática, la niebla y la limpieza de datos.
+casilla con hueco más próxima (con tests en `tests/test_action_tiles.gd`). La parte 4 cierra la exploración
+automática (alcance en pasos de ruta, varios exploradores por casilla), la niebla (la visión parte de la casilla de
+cada unidad; apilar unidades no cambia lo visto) y la limpieza de datos: `radius`, `reach`, `resource_radius`,
+`obstacle_inset` y `nav_subdivision` ya no existen en `data/` ni en el código.
 
 - Cada unidad está siempre **en una casilla** (posición entera): acaba el turno en una casilla, nunca entre dos.
   Viaja de casilla en casilla en **8 direcciones** (4 ortogonales y 4 diagonales).
