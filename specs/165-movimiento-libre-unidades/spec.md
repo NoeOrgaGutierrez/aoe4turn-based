@@ -17,7 +17,7 @@
 - Las unidades tienen una **posición continua** (no están ligadas al centro de una casilla). La cuadrícula sigue existiendo para colocar edificios y para saber qué terreno y recursos hay, pero el jugador no la ve al mover unidades.
 - **Alcance por turno**: se mantiene el mismo número que hoy (aldeano 4, explorador 8, valores como datos), pero medido como **distancia real** recorrida (en unidades de casilla), no como número de casillas. Un movimiento en diagonal ya no cuesta "1 casilla": cuesta lo que mide de verdad.
 - **Tamaño de las unidades**: todas las unidades actuales tienen el mismo radio pequeño (dato ajustable, menor que media casilla). Ese radio decide si una unidad cabe por un hueco.
-- **Obstáculos**: un edificio o recurso bloquea solo la parte que ocupa realmente, no una casilla "entera" a efectos de paso. Dos edificios pegados sin hueco forman una pared infranqueable; solo se puede pasar si queda un hueco libre mayor que el diámetro de la unidad.
+- **Obstáculos**: un edificio o recurso bloquea solo la parte que ocupa realmente, no una casilla "entera" a efectos de paso. **Las unidades SIEMPRE pueden pasar entre edificios** (decisión de Noe): el arte ya dibuja los edificios separados, así que incluso dos edificios en casillas contiguas dejan entre sí un paso libre por el que cabe una unidad. La zona que bloquea cada edificio es su forma real, algo más pequeña que su casilla, de modo que nunca hay paredes infranqueables formadas solo por edificios contiguos. El paso mínimo garantizado entre dos obstáculos (dato ajustable) es al menos el diámetro de la unidad.
 - **Colisión entre unidades**: las unidades se tratan como círculos que no pueden solaparse. Si dos van al mismo punto, la primera en llegar se queda en el punto y la otra se detiene pegada a ella. El orden de llegada es determinista (desempate: id menor).
 - **Enemigos de la IA**: se mueven con las mismas reglas que las unidades del jugador.
 - **Destino ocupado o no transitable**: la orden no se rechaza; la unidad llega al punto libre alcanzable más cercano al destino pedido (como hoy, pero sin encajar en casillas).
@@ -53,13 +53,13 @@ La unidad pasa por entre obstáculos cuando físicamente cabe, en lugar de dar t
 
 **Why this priority**: Es la queja concreta del jugador: con muchos edificios juntos, hoy hay que rodearlos por completo. Depende de la historia 1.
 
-**Independent Test**: Colocar dos edificios con un hueco mayor que el diámetro de una unidad y ordenar cruzar al otro lado; comprobar que la ruta pasa por el hueco. Repetir con edificios pegados y con un hueco más estrecho que la unidad.
+**Independent Test**: Colocar dos edificios en casillas contiguas y ordenar cruzar al otro lado; comprobar que la ruta pasa por el paso entre ellos y no los rodea. Repetir con edificios separados por una o más casillas.
 
 **Acceptance Scenarios**:
 
 1. **Given** dos edificios separados por un hueco por el que cabe físicamente una unidad, **When** se ordena a la unidad cruzar al otro lado, **Then** pasa por el hueco sin rodear los edificios.
-2. **Given** edificios pegados sin hueco, **When** se ordena cruzar, **Then** la unidad los rodea por el camino más corto (no los atraviesa).
-3. **Given** un hueco más estrecho que el tamaño de la unidad, **When** se ordena cruzar, **Then** la unidad no pasa por él y busca otro camino.
+2. **Given** edificios en casillas contiguas, **When** se ordena cruzar, **Then** la unidad pasa por el paso que queda entre ellos (nunca los atraviesa ni los trata como una pared).
+3. **Given** cualquier par de edificios, **When** se ordena cruzar entre ellos, **Then** el paso entre ambos nunca es más estrecho que el diámetro de la unidad, así que siempre cabe.
 4. **Given** un destino completamente rodeado de obstáculos sin camino, **When** se da la orden, **Then** la unidad llega al punto alcanzable más cercano y no se queda bloqueada.
 5. **Given** la colocación de un edificio, **When** el jugador lo coloca, **Then** sigue haciéndolo sobre casillas de una cuadrícula visible solo en ese momento.
 
@@ -122,7 +122,7 @@ Recolectar, depositar, construir y cultivar granjas funcionan con el nuevo movim
 - **FR-005**: Al llegar, la unidad MUST quedarse en la posición pedida, salvo que esté ocupada por otra unidad u obstáculo, en cuyo caso se queda en el punto libre alcanzable más cercano.
 - **FR-006**: Las unidades MUST tener un radio de colisión (dato, igual para todas las actuales) y MUST NOT solaparse entre sí ni con obstáculos.
 - **FR-007**: Un edificio o recurso MUST bloquear el paso solo en la parte que ocupa realmente.
-- **FR-008**: Una unidad MUST poder pasar por un hueco entre obstáculos si su ancho libre es mayor que el diámetro de la unidad, y MUST NOT pasar por huecos más estrechos ni atravesar edificios pegados.
+- **FR-008**: Una unidad MUST poder pasar siempre entre dos edificios, incluso en casillas contiguas: la forma que bloquea cada edificio se define de modo que el paso entre ambos sea al menos el diámetro de la unidad. MUST NOT atravesar el cuerpo de un edificio.
 - **FR-009**: Si no hay camino al destino, la unidad MUST ir al punto alcanzable más cercano y no quedarse bloqueada.
 - **FR-010**: Si varias unidades van al mismo sitio, la primera en llegar MUST quedarse en el punto y las demás MUST quedarse pegadas a ella; el desempate es por id menor.
 - **FR-011**: Un grupo de unidades con destino común MUST acabar quieto sin solaparse en un número finito de turnos.
