@@ -1,5 +1,6 @@
 {
   "move": { "name": "Mover", "icon": "ui/move", "description": "Elige el destino en el mapa. Un recurso, una obra o una granja hace su acción." },
+  "explore": { "name": "Exploración automática", "icon": "ui/explore", "description": "El explorador recorre solo el mapa hacia lo que aún no ha visto. Cualquier otra orden la cancela." },
   "build": { "name": "Construir", "description": "Elige dónde colocarlo en el mapa." },
   "train": { "name": "Entrenar", "description": "Añade la unidad a la cola de producción." },
   "rally": { "name": "Punto de reunión", "icon": "ui/rally", "description": "Las unidades nuevas van allí. Clic derecho en el mapa para fijarlo." },

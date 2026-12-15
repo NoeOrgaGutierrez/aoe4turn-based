@@ -59,6 +59,30 @@ func order_move(unit_ids: Array[int], target: Vector2) -> void:
 		state_changed.emit()
 
 
+## Orden de exploración automática (#187): solo para exploradores (los demás se ignoran). El destino lo
+## elige el resolutor cada turno. Ignorada durante la resolución.
+func order_explore(unit_ids: Array[int]) -> bool:
+	if state == null or data == null or is_resolving:
+		return false
+	var ids: Array[int] = unit_ids.duplicate()
+	ids.sort()
+	var changed: bool = false
+	for id in ids:
+		if not state.units.has(id) or not data.can_explore(state.units[id].kind):
+			continue
+		var unit: Unit = state.units[id]
+		var order := Order.new()
+		order.type = Order.TYPE_EXPLORE
+		order.target_pos = unit.pos
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+		changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:

@@ -228,6 +228,11 @@ func can_work(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("can_work", true))
 
 
+## true si la unidad puede recibir la orden de exploración automática (#187; solo el explorador).
+func can_explore(kind: String) -> bool:
+	return bool(units.get(kind, {}).get("can_explore", false))
+
+
 func initial_stocks() -> Dictionary:
 	var out: Dictionary = {}
 	for t in RESOURCE_TYPES:

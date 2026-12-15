@@ -149,7 +149,7 @@ const REQUIRED_KEYS: Array[String] = [
 	"icon/villager", "resource/berry_bush", "resource/gold_mine", "resource/stone_mine",
 	"resource/tree_0", "resource/tree_1", "resource/tree_2",
 	"terrain/dirt", "terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/water",
-	"ui/cancel", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
+	"ui/cancel", "ui/explore", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
 	"ui/mining_camp", "ui/panel_stone", "ui/panel_wood", "ui/population", "ui/portrait_farm",
 	"ui/portrait_house", "ui/portrait_lumber_camp", "ui/portrait_mill", "ui/portrait_mining_camp",
 	"ui/portrait_town_center", "ui/portrait_villager", "ui/rally", "ui/stone", "ui/town_center",

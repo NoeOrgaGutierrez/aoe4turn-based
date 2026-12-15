@@ -480,6 +480,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/cursor_wait.png"
   },
+  "ui/explore": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/explore.png"
+  },
   "ui/farm": {
     "anchor": [
       12,

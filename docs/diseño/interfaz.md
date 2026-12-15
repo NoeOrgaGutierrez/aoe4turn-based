@@ -27,7 +27,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
   seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
   el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
-- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, un icono por encargo en cola (clic = cancelar) y cancelar obra. El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Seleccionar unidades
+- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, un icono por encargo en cola (clic = cancelar) y cancelar obra. El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Seleccionar unidades
   **no** dibuja la ruta: hay que pulsar "Mover"; entonces el cursor muestra la ruta prevista y el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
@@ -38,7 +38,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   `Hud.idle_villager_count`, con test), en ámbar si hay alguno. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover y un botón por edificio
-  construible; explorador: solo Mover; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
+  construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
   y un botón por encargo en cola (clic = cancelar y recuperar el coste); obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
