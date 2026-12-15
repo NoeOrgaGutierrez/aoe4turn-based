@@ -27,15 +27,14 @@ concurrency:
 
 jobs:
   start:
-    # Un issue cerrado con etiqueta sdd:* es un cierre por "Closes #N" a mitad del flujo
-    # (sdd-next-step lo reabre): no cuenta para la release.
+    # Un issue cerrado con etiqueta fase:* es un cierre por "Closes #N" a mitad del flujo: flujo-fusion.yml
+    # lo reabre si le quedan partes y, si ha terminado, quita la etiqueta y lanza este workflow él mismo.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.issue.milestone != null &&
-       !contains(github.event.issue.labels.*.name, 'sdd:spec') &&
-       !contains(github.event.issue.labels.*.name, 'sdd:plan') &&
-       !contains(github.event.issue.labels.*.name, 'sdd:tasks') &&
-       !contains(github.event.issue.labels.*.name, 'sdd:implement'))
+       !contains(github.event.issue.labels.*.name, 'fase:plan') &&
+       !contains(github.event.issue.labels.*.name, 'fase:diseño') &&
+       !contains(github.event.issue.labels.*.name, 'fase:código'))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

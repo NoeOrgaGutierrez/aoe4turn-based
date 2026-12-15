@@ -1,69 +1,45 @@
 # Barreras del flujo
 
-Para no perderse ni saltarse pasos, el repositorio impone el flujo de `docs/WORKFLOW.md` con checks
-automáticos. Si algo no cumple, el PR sale en rojo y explica qué falta.
+El flujo de `docs/WORKFLOW.md` se apoya en checks automáticos. Si algo no cumple, el PR sale en rojo y
+explica qué falta.
 
-## 1. Check `sdd-guard` (en cada PR a `develop`)
+## 1. Check `guardia` (en cada PR a `develop`)
 
 | Regla | Ejemplo de error |
 |---|---|
-| El título empieza por un tipo: `spec:`, `plan:`, `tasks:`, `implement:`, `fix:`, `docs:`, `ci:`, `chore:` | `El título debe empezar por spec:, plan:...` |
-| Solo `implement:` y `fix:` pueden cambiar código del juego (`src/`, `tests/`, `data/`, escenas) | `Un PR 'plan:' no puede cambiar código del juego` |
-| Los PR de fase enlazan su issue con `Closes #N` (así salen en "Development" del issue) | `La descripción debe enlazar el issue` |
-| El tipo del PR coincide con la fase del issue (`sdd:*`) | `El issue #18 no está en la fase sdd:implement` |
-| La fase anterior ya está fusionada en `develop` (spec → plan → tasks → implement) | `Falta specs/002-.../plan.md en develop` |
-| Cada PR de fase solo toca los archivos de su fase | `Un PR 'spec:' solo debe cambiar los archivos de su fase` |
-| `fix:` enlaza un issue con `type:bug` | `Un PR 'fix:' debe enlazar un issue con la etiqueta type:bug` |
+| El título empieza por un tipo: `feat:`, `fix:`, `diseño:`, `docs:`, `ci:`, `chore:` | `El título debe empezar por feat:...` |
+| `docs:`, `ci:` y `chore:` no cambian código del juego (`src/`, `tests/`, `data/`, `assets/`, escenas) | `Un PR 'docs:' no puede cambiar código del juego` |
+| `diseño:` solo cambia `docs/diseño/` y trae la lista `## Partes` | `Un PR 'diseño:' solo cambia docs/diseño/` |
+| `feat:`, `fix:` y `diseño:` enlazan su issue con `Closes #N` | `La descripción debe enlazar el issue` |
+| En un pedido `modo:grande`, el código llega después de fusionar el diseño (`fase:código`) | `su diseño aún no está fusionado` |
+| Aviso (no bloquea): cambia `src/` o `data/` sin tocar `docs/diseño/` | ⚠️ también en el panel del issue |
 
-`docs:`, `ci:` y `chore:` no necesitan issue, pero tampoco pueden tocar código del juego.
 Los PR de `main`, `release/*` y `hotfix/*` están exentos.
 
-## 2. Piloto automático (al fusionar un PR de fase)
+## 2. CI (`godot`, obligatorio en `develop` y `main`)
 
-El workflow `sdd-next-step` cambia la etiqueta del issue a la siguiente fase y **lanza a Claude
-directamente** con el siguiente paso: spec → plan → tareas → User Story 1 → User Story 2 → …
-(lee `tasks.md` para saber qué historia toca; las que dibujan modelos van juntas en un PR y se dibujan a la vez). Claude abre el PR y su resumen aparece en el panel del issue.
+Importa el proyecto, pasa los tests en headless y valida el arte. Check `gitflow-branch-name`: cada tipo de
+rama solo puede ir a su destino.
 
-Tu único trabajo es **revisar y fusionar** (o pedir cambios con `@claude ...` en el PR). Fusionar es la
-validación: nada avanza sin tu merge.
+## 3. Panel del issue (un solo comentario)
 
-- Para la primera fase (spec) sigue haciendo falta `@claude ejecuta /speckit-specify para este issue`.
-- Si Claude termina sin abrir el PR, se reintenta una vez. Si tampoco lo abre, el run sale en rojo y el
-  panel del issue te avisa con la forma de relanzarlo.
-- Para pausarlo en un issue, ponle la etiqueta `auto:off`: entonces el panel te avisa con el comando a usar.
+Todo lo automático va a un único comentario "🧭 Panel del issue" (`scripts/panel_issue.py`) que se edita en el
+sitio, sin avisar: qué está pasando, la última respuesta de Claude (las anteriores, plegadas), el resumen
+"📋 Revisión" de cada PR abierto (con el enlace al navegador cuando ya está publicado), las fotos del arte, el
+historial y los comandos. Ni Claude ni los workflows dejan comentarios sueltos en el issue.
 
-## 3. Todo desde el issue
+**Solo te avisa cuando te toca:** el panel se vuelve a publicar al final del issue (y GitHub te notifica)
+cuando tienes que hacer algo: revisar un plan o un diseño, probar un PR en cuanto su prueba en el navegador
+está publicada, leer una respuesta de Claude, resolver un `/aprobar` que no ha podido fusionar, o tras
+`/estado`. Arriba pone **🔔 Te toca:** y qué hacer.
 
-No hace falta abrir los `.md` ni el PR:
+## 4. Piloto automático
 
-- **Panel del issue (un solo comentario):** todo lo automático va a un único comentario "🧭 Panel del
-  issue" (`scripts/panel_issue.py`) que se edita en el sitio, sin avisar: qué está pasando ahora, la
-  última respuesta de Claude (las anteriores, plegadas), el resumen "📋 Revisión" de cada PR abierto
-  (spec, plan, tareas o archivos cambiados y cómo probarlo, con el enlace al navegador cuando ya está
-  publicado), las fotos del arte, el historial de fusiones y los comandos. Ni Claude ni los workflows
-  dejan comentarios sueltos en el issue.
-- **Solo te avisa cuando te toca:** el panel se borra y se vuelve a publicar al final del issue (y GitHub
-  te notifica) cuando tienes que hacer algo: revisar un PR de spec, plan o tareas en cuanto Claude
-  termina; probar un PR de código en cuanto su prueba en el navegador está publicada; leer una respuesta
-  de Claude; resolver un `/aprobar` que no ha podido fusionar; o tras `/estado`. Arriba del todo pone
-  **🔔 Te toca:** y qué hacer.
-- **`@claude <cambio>`** en el issue: si hay un PR abierto de la fase actual, Claude corrige ese mismo PR.
-- **`/aprobar`** en el issue: fusiona el PR abierto del issue (si el CI está en verde) y arranca la
-  siguiente fase. Con varios PR abiertos, `/aprobar N`.
-- **`/estado`**: trae el panel al final con la fase actual, el PR abierto con sus checks y el progreso de tareas.
+Tras fusionar una parte de un pedido grande, *Flujo · tras fusionar* marca la parte como hecha en el issue y
+lanza a Claude con la siguiente; con la última, cierra el issue. Si Claude termina sin abrir el PR, se
+reintenta una vez; si tampoco, el panel te avisa (`/aprobar` lo vuelve a intentar). Con la etiqueta
+`auto:off`, en vez de empezar sola, el panel te avisa para que escribas `/aprobar`.
 
-## 4. Claude respeta la fase
+## 5. Claude no fusiona ni cambia etiquetas
 
-`CLAUDE.md` le indica que compruebe la etiqueta `sdd:*` antes de actuar y que, si se le pide algo de
-otra fase, conteste qué falta en lugar de hacerlo.
-
-## 5. GitFlow
-
-- Check `gitflow-branch-name`: cada tipo de rama solo puede ir a su destino.
-- `main` y `develop` protegidas: sin force push y con CI obligatorio.
-
-## Hacerlo obligatorio
-
-Para que un PR en rojo **no se pueda fusionar**, añade `sdd-guard` a los checks requeridos de `develop`:
-Settings → Branches → regla de `develop` → *Require status checks* → añadir `sdd-guard`
-(y `gitflow-branch-name`).
+Lo dicen `CLAUDE.md` y los prompts; la fusión la hace `/aprobar` (solo Noe puede usarlo) o Noe en GitHub.

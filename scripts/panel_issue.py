@@ -12,6 +12,10 @@ Uso (GH_TOKEN y REPO en el entorno):
   panel_issue.py fin-claude ISSUE [--exec F] [--sha-antes SHA] [--pedido T] [--run-url URL]
   panel_issue.py issue-de-pr PR          → imprime el issue del PR ("Closes #N"; si no, "Refs #N")
   panel_issue.py preview-fallida PR --run-url URL
+  panel_issue.py respuesta ISSUE        → imprime la última respuesta de Claude (sin la cita ni la hora)
+  panel_issue.py cuerpo ISSUE "## Título" ARCHIVO   → pone (o sustituye) esa sección en la descripción del issue
+  panel_issue.py parte-siguiente ISSUE  → "K|texto" de la primera parte sin hacer de `## Partes` (vacío si no hay)
+  panel_issue.py marcar-parte ISSUE [K] → marca hecha la parte K (o la primera sin hacer); imprime las que quedan
 
 Cada parte va entre `<!-- s:nombre -->` y `<!-- /s:nombre -->`; quien escribe una parte no toca las demás.
 """
@@ -37,7 +41,7 @@ LIMITE = 64000  # GitHub corta los comentarios a 65536 caracteres
 MAX_RESPUESTAS = 4  # respuestas anteriores de Claude que se guardan plegadas
 SEP = "\n<!-- r -->\n"
 REPO = os.environ.get("REPO") or os.environ.get("GITHUB_REPOSITORY", "")
-TIPOS_CON_PREVIEW = ("implement", "fix")
+TIPOS_CON_PREVIEW = ("feat", "fix", "implement")
 
 
 def ahora():
@@ -93,7 +97,7 @@ def pr_abierto(issue):
 
 
 def tipo_pr(titulo):
-    m = re.match(r"^(spec|plan|tasks|implement|fix)(\([^)]*\))?:", titulo or "")
+    m = re.match(r"^(diseño|feat|fix|implement)(\([^)]*\))?:", titulo or "")
     return m.group(1) if m else ""
 
 
@@ -130,9 +134,10 @@ def orden(nombre):
 
 AYUDA = """---
 **Qué puedes escribir en el issue:**
-- `/aprobar` → fusiona el PR abierto (si el CI está en verde) y arranca la siguiente fase.
-- `@claude <cambio o pregunta>` → Claude modifica el PR abierto (o empieza, si no hay ninguno) y contesta aquí.
-- `/estado` → trae este panel al final con la fase, los checks y el progreso.
+- `/aprobar` → das el visto bueno a lo que tengas delante: que Claude empiece, el plan propuesto o el PR abierto
+  (lo fusiona si el CI está en verde y sigue con lo siguiente).
+- `@claude <cambio o pregunta>` → Claude cambia el plan o el PR abierto (o empieza, si no hay nada) y contesta aquí.
+- `/estado` → trae este panel al final con el modo, el PR abierto, sus checks y las partes hechas.
 
 <sub>Este panel se actualiza solo y sin avisar. Solo vuelve a aparecer al final del issue (con notificación) cuando te toca hacer algo.</sub>"""
 
@@ -277,7 +282,8 @@ def cmd_fin_claude(a):
     pr = pr_abierto(a.issue)
     espera = None
     if not pr:
-        estado, avisar = "🔔 **Te toca:** lee la respuesta de Claude (abajo) y contesta con `@claude` si hace falta.", True
+        estado = a.estado_sin_pr or "🔔 **Te toca:** lee la respuesta de Claude (abajo) y contesta con `@claude` si hace falta."
+        avisar = True
     else:
         n, sha, tipo = pr["number"], pr["head"]["sha"], tipo_pr(pr["title"])
         cambio = sha != (a.sha_antes or "")
@@ -312,6 +318,74 @@ def cmd_preview_fallida(a):
     escribir(issue, aplicar, avisar=True)
 
 
+# ---------------------------------------------------------------- descripción del issue (plan y partes)
+def cuerpo_issue(issue):
+    return gh(f"repos/{REPO}/issues/{issue}").get("body") or ""
+
+
+def guardar_cuerpo(issue, body):
+    gh("-X", "PATCH", f"repos/{REPO}/issues/{issue}", data={"body": body})
+
+
+def seccion_re(titulo):
+    # Desde el título hasta el siguiente título del mismo nivel o menor (o el final).
+    nivel = len(titulo) - len(titulo.lstrip("#"))
+    return re.compile(r"(?ms)^" + re.escape(titulo) + r"[ \t]*\n.*?(?=^#{1," + str(nivel) + r"} |\Z)")
+
+
+def poner_seccion(issue, titulo, texto):
+    body = cuerpo_issue(issue).rstrip()
+    nueva = f"{titulo}\n\n{texto.strip()}\n\n"
+    pat = seccion_re(titulo)
+    body = pat.sub(lambda _: nueva, body, count=1) if pat.search(body) else f"{body}\n\n{nueva}"
+    guardar_cuerpo(issue, body.rstrip() + "\n")
+
+
+PARTE = re.compile(r"^- \[( |x|X)\] *(?:(\d+)[.)] *)?(.*)$")
+
+
+def partes_de(body):
+    """[(k, hecha, texto, nº de línea)] de la sección `## Partes` de la descripción."""
+    m = seccion_re("## Partes").search(body)
+    if not m:
+        return []
+    inicio = body[: m.start()].count("\n")
+    out, k = [], 0
+    for i, linea in enumerate(m.group(0).splitlines()):
+        p = PARTE.match(linea.strip())
+        if p:
+            k += 1
+            out.append((int(p.group(2) or k), p.group(1) != " ", p.group(3).strip(), inicio + i))
+    return out
+
+
+def siguiente_parte(body):
+    for k, hecha, texto, _ in partes_de(body):
+        if not hecha:
+            return k, texto
+    return None, ""
+
+
+def cmd_marcar_parte(a):
+    body = cuerpo_issue(a.issue)
+    partes = partes_de(body)
+    pend = [p for p in partes if not p[1]]
+    elegida = next((p for p in pend if str(p[0]) == a.k), pend[0] if pend else None)
+    if elegida:
+        lineas = body.split("\n")
+        lineas[elegida[3]] = re.sub(r"\[ \]", "[x]", lineas[elegida[3]], count=1)
+        guardar_cuerpo(a.issue, "\n".join(lineas))
+    print(len(pend) - (1 if elegida else 0))
+
+
+def cmd_respuesta(a):
+    existentes = paneles(a.issue)
+    texto = partes(existentes[-1]["body"]).get("respuesta", "") if existentes else ""
+    texto = re.sub(r"(?s)^> \*\*Le pediste:\*\*.*?\n\n", "", texto)
+    texto = re.sub(r"\n*<sub>[^<]*</sub>\s*$", "", texto)
+    print(texto.strip())
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -334,6 +408,18 @@ def main():
     f.add_argument("--sha-antes", default="")
     f.add_argument("--pedido", default="")
     f.add_argument("--run-url", default="")
+    f.add_argument("--estado-sin-pr", default="")
+    r = sub.add_parser("respuesta")
+    r.add_argument("issue")
+    c = sub.add_parser("cuerpo")
+    c.add_argument("issue")
+    c.add_argument("titulo")
+    c.add_argument("archivo")
+    ps = sub.add_parser("parte-siguiente")
+    ps.add_argument("issue")
+    mp = sub.add_parser("marcar-parte")
+    mp.add_argument("issue")
+    mp.add_argument("k", nargs="?", default="")
     i = sub.add_parser("issue-de-pr")
     i.add_argument("pr")
     pf = sub.add_parser("preview-fallida")
@@ -348,6 +434,15 @@ def main():
         cmd_fin_claude(a)
     elif a.cmd == "issue-de-pr":
         print(issue_de_pr(a.pr))
+    elif a.cmd == "respuesta":
+        cmd_respuesta(a)
+    elif a.cmd == "cuerpo":
+        poner_seccion(a.issue, a.titulo, open(a.archivo, encoding="utf-8").read())
+    elif a.cmd == "parte-siguiente":
+        k, texto = siguiente_parte(cuerpo_issue(a.issue))
+        print(f"{k}|{texto}" if k else "")
+    elif a.cmd == "marcar-parte":
+        cmd_marcar_parte(a)
     else:
         cmd_preview_fallida(a)
 

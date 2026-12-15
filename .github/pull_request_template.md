@@ -1,26 +1,29 @@
-<!-- Título: spec: / plan: / tasks: / implement: / fix: / docs: / ci: / chore:  (ver docs/GUARDRAILS.md) -->
+<!-- Título: feat: / fix: / diseño: / docs: / ci: / chore:  (ver docs/GUARDRAILS.md) -->
 
 ## Resumen
 
 <!-- Qué cambia y por qué -->
 
-## Spec relacionada
+<!-- Decisiones que ha tomado Claude por su cuenta y que Noe debería revisar -->
 
-- Spec: `specs/NNN-nombre/`
+## Issue y diseño
+
 - Issue: closes #
+- Diseño vivo: `docs/diseño/...` (o "sin cambios de reglas ni comportamiento")
+<!-- Parte: K   (solo en un pedido grande: la parte de la lista `## Partes` del issue) -->
+<!-- ## Partes  (solo en un PR `diseño:`: lista `- [ ] 1. ...` de partes jugables, en orden) -->
 
 ## Tipo de rama (GitFlow)
 
-- [ ] feature/* → develop
+- [ ] feature/* → develop (pedidos: diseño y código)
 - [ ] bugfix/* → develop
 - [ ] ci/*, chore/*, docs/* → develop (mantenimiento)
 - [ ] release/* → main + develop
 - [ ] hotfix/* → main + develop
 
-## Checklist SDD
+## Checklist
 
-- [ ] La spec (`spec.md`) está actualizada con lo implementado
-- [ ] `plan.md` y `tasks.md` reflejan el trabajo hecho
-- [ ] Las tareas completadas están marcadas en `tasks.md`
-- [ ] Tests añadidos o actualizados y pasando en CI
-- [ ] Probado en el editor de Godot
+- [ ] El diseño vivo (`docs/diseño/`) refleja lo que cambia (reglas, números, comportamiento)
+- [ ] Cada regla nueva o cambiada tiene su test y el CI pasa
+- [ ] Encaja con lo que ya hay (nombres, datos en `data/`, constitución)
+- [ ] Probado en el navegador o en Godot

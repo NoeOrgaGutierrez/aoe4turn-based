@@ -1,5 +1,5 @@
 name: "Bug"
-description: Algo no funciona como dice la spec
+description: Algo no funciona como dice el diseño o como se espera (Claude lo arregla directamente)
 title: "[Bug] "
 labels: ["type:bug"]
 body:
@@ -21,7 +21,7 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: ¿Qué debería pasar? (enlaza la spec si aplica)
+      label: ¿Qué debería pasar? (enlaza el diseño, docs/diseño/, si aplica)
     validations:
       required: true
   - type: input

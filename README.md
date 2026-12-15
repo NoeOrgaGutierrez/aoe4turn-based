@@ -31,6 +31,6 @@ El apartado gráfico (isométrico, sprites propios) está descrito en [specs/006
 
 ## Cómo trabajamos
 
-Guía completa del flujo (SDD + GitFlow + Claude en GitHub): [docs/WORKFLOW.md](docs/WORKFLOW.md)
+Guía completa del flujo (pedidos según su tamaño + GitFlow + Claude en GitHub; diseño vivo en [docs/diseño](docs/diseño/README.md)): [docs/WORKFLOW.md](docs/WORKFLOW.md)
 
 Barreras automáticas que impiden saltarse pasos: [docs/GUARDRAILS.md](docs/GUARDRAILS.md)

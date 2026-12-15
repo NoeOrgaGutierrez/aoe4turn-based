@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configura el repo de GitHub para SDD + GitFlow. Requiere `gh auth login`
+# Configura el repo de GitHub para el flujo de pedidos (docs/WORKFLOW.md) + GitFlow. Requiere `gh auth login`
 # con los scopes repo y project (gh auth refresh -s project).
 set -euo pipefail
 REPO="${REPO:-NoeOrgaGutierrez/aoe4turn-based}"
@@ -12,11 +12,14 @@ label "type:feature" 1f883d "Nueva funcionalidad"
 label "type:bug"     d73a4a "Algo no funciona"
 label "type:task"    0e8a16 "Tarea de una spec"
 label "type:docs"    0075ca "Documentación"
-# Fase SDD
-label "sdd:spec"      c5def5 "Escribiendo spec.md"
-label "sdd:plan"      bfd4f2 "Escribiendo plan.md"
-label "sdd:tasks"     a2b9f0 "Generando tasks.md"
-label "sdd:implement" 7e9ce8 "Implementando"
+# Tamaño del pedido y en qué está (la fase la pone el flujo)
+label "modo:directo"  5319e7 "Tamaño del pedido: un PR"
+label "modo:plan"     5319e7 "Tamaño del pedido: plan corto y luego un PR"
+label "modo:grande"   5319e7 "Tamaño del pedido: diseño y un PR por parte"
+label "fase:plan"     c5def5 "Plan propuesto, esperando /aprobar"
+label "fase:diseño"   bfd4f2 "Escribiendo el diseño"
+label "fase:código"   7e9ce8 "Implementando"
+label "auto:off"      ededed "Claude no empieza sola la siguiente parte"
 # Área
 for a in mapa unidades economia edificios combate ia ui turnos; do
   label "area:$a" fbca04 "Área: $a"

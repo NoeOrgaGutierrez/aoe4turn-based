@@ -1,0 +1,145 @@
+name: Panel · resumen del PR
+
+# Muestra en el panel del issue (scripts/panel_issue.py: un único comentario que se edita en el sitio)
+# todo lo que trae cada PR de un pedido (diseño, código o arreglo), actualizado con cada push,
+# para poder revisar sin salir del issue. Editar el panel no avisa; solo avisa cuando Web preview
+# lo relanza con `avisar` y Noe estaba esperando esa prueba.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Número del PR a sincronizar"
+        required: true
+      avisar:
+        description: "Avisar a Noe si estaba esperando la prueba en el navegador de este PR"
+        required: false
+        default: "no"
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: sdd-sync-${{ github.event.pull_request.number || github.event.inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+    steps:
+      - name: Datos del PR
+        id: pr
+        run: |
+          gh pr view "$PR" --repo "$REPO" --json title,body,headRefOid,url,state > "$RUNNER_TEMP/pr.json"
+          TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json"); BODY=$(jq -r .body "$RUNNER_TEMP/pr.json")
+          TYPE=$(echo "$TITLE" | grep -oE '^(diseño|feat|fix)(\([^)]*\))?:' | sed -E 's/(\(.*\))?:$//' || true)
+          # El issue es el de "Closes #N"; "Refs #N" solo si no hay ninguno (puede citar otro issue de contexto).
+          ISSUE=$(echo "$BODY" | grep -oiE '\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$ISSUE" ] || ISSUE=$(echo "$BODY" | grep -oiE '\brefs? #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          if [ -z "$TYPE" ] || [ -z "$ISSUE" ] || [ "$(jq -r .state "$RUNNER_TEMP/pr.json")" != "OPEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
+          echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
+          echo "sha=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+
+      - name: Publicar resumen en el issue
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          TYPE: ${{ steps.pr.outputs.type }}
+          ISSUE: ${{ steps.pr.outputs.issue }}
+        run: |
+          URL=$(jq -r .url "$RUNNER_TEMP/pr.json"); TITLE=$(jq -r .title "$RUNNER_TEMP/pr.json")
+          SHA=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")
+          # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300.
+          FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
+          # Comentario "📋 Revisión" suelto de antes del panel: su contenido pasa al panel.
+          OLD=$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate -q ".[] | select(.body | startswith(\"<!-- sdd-sync:pr-$PR -->\")) | .id")
+          DISENO=$(echo "$FILES" | grep -E '^docs/diseño/.*\.md$' || true)
+
+          {
+            echo "### 📋 Revisión: [$TITLE]($URL)"
+            echo
+            if [ "$TYPE" = "diseño" ]; then
+              echo "**Partes propuestas** (al fusionar pasan a la descripción del issue y Claude las hace una a una):"
+              echo
+              jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | awk '/^## Partes/{f=1; next} /^#{1,2} /{f=0} f' | grep -E '^- \[' || echo "_(el PR no trae la lista)_"
+              echo
+              for d in $DISENO; do
+                [ -f "$d" ] || continue
+                echo "<details open><summary><b>Diseño</b> · <code>$d</code></summary>"
+                echo
+                cat "$d"
+                echo
+                echo "</details>"
+                echo
+              done
+            else
+              B=$(gh issue view "$ISSUE" --repo "$REPO" --json body -q .body)
+              if echo "$B" | grep -q '^## Partes'; then
+                L=$(echo "$B" | awk '/^## Partes/{f=1; next} /^#{1,2} /{f=0} f')
+                echo "**Partes del pedido:** $(echo "$L" | grep -cE '^- \[[xX]\]' || true) hechas · $(echo "$L" | grep -cE '^- \[ \]' || true) pendientes"
+                echo
+              fi
+              if [ -n "$(echo "$FILES" | grep -E '^(src/|data/)' || true)" ] && [ -z "$DISENO" ]; then
+                echo "⚠️ **Cambia el juego sin actualizar el diseño vivo** (\`docs/diseño/\`). Si cambia reglas o comportamiento, pídeselo a Claude."
+                echo
+              fi
+              echo "<details><summary><b>Archivos cambiados</b> ($(echo "$FILES" | grep -c .))</summary>"
+              echo
+              echo "$FILES" | sed 's/^/- `/; s/$/`/'
+              echo
+              echo "</details>"
+              echo
+              for d in $DISENO; do
+                [ -f "$d" ] && echo "📐 Actualiza el diseño: [\`$d\`]($GITHUB_SERVER_URL/$REPO/blob/$SHA/$d)"
+              done
+              [ -z "$DISENO" ] || echo
+              if echo "$FILES" | grep -qE '^assets/art/.*\.png$'; then
+                echo "🎨 **Arte:** las fotos en color aparecen justo debajo de este resumen."
+                echo
+              fi
+              # El enlace solo aparece cuando GitHub Pages ya sirve este commit (lo comprueba su version.txt);
+              # Web preview vuelve a lanzar este resumen en cuanto lo publica.
+              OWNER=${REPO%/*}
+              PAGE="https://${OWNER,,}.github.io/${REPO#*/}/pr-$PR/"
+              LIVE=$(curl -fsSL "${PAGE}version.txt?v=${SHA:0:8}-$RANDOM" 2>/dev/null | tr -d '[:space:]' || true)
+              if [ "$LIVE" = "$SHA" ]; then
+                echo "🎮 **Probarlo en el navegador:** $PAGE"
+              else
+                echo "🎮 **Probarlo en el navegador:** ⏳ el enlace aparecerá aquí en cuanto esté publicado (unos minutos tras cada push)."
+              fi
+              echo
+              echo "<details><summary>O en tu máquina</summary>"
+              echo
+              echo '```bash'
+              echo "cd ~/projects/aoe4turn-based && git fetch && git checkout $(gh pr view "$PR" --repo "$REPO" --json headRefName -q .headRefName) && godot --headless --import && godot"
+              echo '```'
+              echo
+              echo "</details>"
+            fi
+          } > comment.md
+
+          # Los comandos (/aprobar, @claude, /estado) ya están al pie del panel; el tamaño lo controla el script.
+          # Avisa (si Noe la estaba esperando) cuando la prueba de un PR de código ya se sirve.
+          AVISO=()
+          if [ "${{ github.event.inputs.avisar }}" = "si" ] && { [ "$TYPE" = "diseño" ] || [ "${LIVE:-}" = "$SHA" ]; }; then
+            AVISO=(--avisar-si-espera "$PR")
+          fi
+          # El script del panel se toma siempre de develop (este checkout es la rama del PR).
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" --seccion "rev-$PR=comment.md" "${AVISO[@]}"
+          for id in $OLD; do gh api -X DELETE "repos/$REPO/issues/comments/$id" >/dev/null || true; done

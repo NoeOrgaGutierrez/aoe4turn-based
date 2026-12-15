@@ -1,15 +1,8 @@
 name: "Tarea"
-description: Tarea concreta generada desde tasks.md de una spec
+description: Trabajo técnico concreto que no cambia lo que ve el jugador (refactor, rendimiento...)
 title: "[Task] "
-labels: ["type:task"]
+labels: ["type:task", "modo:directo"]
 body:
-  - type: input
-    id: spec
-    attributes:
-      label: Spec de origen
-      placeholder: specs/001-recoleccion/tasks.md – T004
-    validations:
-      required: true
   - type: textarea
     id: description
     attributes:
@@ -23,4 +16,4 @@ body:
       value: |
         - [ ] Código implementado
         - [ ] Tests pasando
-        - [ ] tasks.md actualizado
+        - [ ] Diseño vivo (`docs/diseño/`) actualizado si cambia algo

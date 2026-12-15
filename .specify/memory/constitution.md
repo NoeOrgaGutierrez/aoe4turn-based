@@ -25,8 +25,8 @@ Razón: permite tests sin interfaz, partidas guardadas, repeticiones e IA.
 ### III. Reglas probadas primero
 Toda regla de juego (coste, producción, daño, movimiento, condición de victoria) DEBE tener
 un test automático que se ejecute en modo headless en el CI.
-- Los tests se escriben a partir de los criterios de aceptación de la spec antes o junto
-  con la implementación.
+- Los tests se escriben a partir de los criterios de aceptación del pedido y del diseño vivo
+  (`docs/diseño/`), antes o junto con la implementación.
 - Un PR que cambie reglas sin tests no se fusiona.
 
 Razón: el equilibrio de un juego de estrategia se rompe fácilmente sin red de seguridad.
@@ -41,8 +41,9 @@ Razón: facilita el equilibrio, la ampliación y futuros mods.
 ### V. Incremental y simple
 Se construye por porciones jugables: cada funcionalidad fusionada en `develop` deja el juego
 en un estado que arranca y se puede probar.
-- Se empieza por la versión más simple que cumpla la spec (YAGNI).
-- Cualquier complejidad extra (patrones, capas, dependencias) DEBE justificarse en `plan.md`.
+- Se empieza por la versión más simple que cumpla el pedido (YAGNI).
+- Cualquier complejidad extra (patrones, capas, dependencias) DEBE justificarse en el plan o en
+  la descripción del PR.
 
 Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la motivación.
 
@@ -61,12 +62,15 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 
 ## Flujo de desarrollo
 
-- Spec-Driven Development con Spec Kit: issue → `/speckit-specify` → `/speckit-plan` →
-  `/speckit-tasks` → `/speckit-implement`. No se implementa sin spec aprobada.
+- Cada pedido es un issue y se hace según su tamaño: `directo` (un PR), `plan` (plan corto
+  aprobado por Noe y luego un PR) o `grande` (diseño aprobado y luego un PR por parte jugable).
+  Ningún pedido grande se programa sin su diseño aprobado.
+- El diseño vivo del juego está en `docs/diseño/`, un archivo por sistema; todo PR que cambie
+  reglas o comportamiento lo actualiza. Las specs de `specs/` son el archivo histórico del flujo
+  SDD anterior.
 - GitFlow: `feature/*` y `bugfix/*` salen de `develop` y vuelven a él por PR; `release/*` y
   `hotfix/*` llegan a `main` con etiqueta de versión SemVer.
-- Cada PR enlaza su spec y su issue, usa la plantilla de PR y DEBE pasar el CI.
-- Los commits referencian la tarea de `tasks.md` cuando aplica (`T004: ...`).
+- Cada PR enlaza su issue, usa la plantilla de PR y DEBE pasar el CI.
 - El flujo completo está descrito en `docs/WORKFLOW.md`.
 
 ## Governance
@@ -76,7 +80,11 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
   versión.
 - Versionado SemVer: MAJOR al eliminar o redefinir un principio, MINOR al añadir un principio
   o sección, PATCH para aclaraciones.
-- Cada `plan.md` incluye una comprobación de cumplimiento de la constitución; cualquier
-  excepción DEBE documentarse allí con su justificación.
+- Cada plan y cada diseño comprueban el cumplimiento de la constitución; cualquier excepción
+  DEBE documentarse allí (o en la descripción del PR) con su justificación.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 2.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+
+2.0.0: el flujo SDD con Spec Kit se sustituye por pedidos según su tamaño (directo, plan, grande)
+con diseño vivo por sistema en `docs/diseño/`; se redefine el flujo de desarrollo y lo que citaba
+`spec`, `plan.md` y `tasks.md` en los principios III y V.

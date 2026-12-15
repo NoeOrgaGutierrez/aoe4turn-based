@@ -3,9 +3,9 @@ name: Nueva issue con IA
 # Crea un issue de cualquier tipo (feature, bug, tarea o documentación) a partir de una descripción libre.
 # Actions → "Nueva issue con IA" → Run workflow: escribes lo que quieres como te salga y Claude lo
 # convierte en un issue refinado con la estructura de su plantilla (.github/ISSUE_TEMPLATE/) y sus
-# etiquetas (`type:*`, `sdd:spec` en las features, `area:*`, `prio:*`), para que las fases siguientes
-# lo interpreten bien. Claude solo lee el repo y redacta; el issue lo crea este workflow con
-# etiquetas que existen.
+# etiquetas (`type:*`, `modo:*`, `area:*`, `prio:*`), para que los pasos siguientes lo interpreten bien.
+# Claude solo lee el repo y redacta; el issue lo crea este workflow con etiquetas que existen y, si así se
+# pide, Claude empieza enseguida (claude-issue.yml).
 on:
   workflow_dispatch:
     inputs:
@@ -45,6 +45,18 @@ on:
         type: choice
         default: media
         options: [alta, media, baja]
+      modo:
+        description: "Tamaño: directo (un PR), plan (plan corto y luego PR) o grande (diseño y un PR por parte)"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options: ["que decida Claude", directo, plan, grande]
+      empezar:
+        description: "¿Que Claude empiece ya? (no = revisas el issue y escribes /aprobar)"
+        required: true
+        type: choice
+        default: "sí"
+        options: ["sí", "no"]
       arte:
         description: "¿Lleva dibujos nuevos o redibujados? (etiqueta area:arte)"
         required: true
@@ -60,6 +72,7 @@ permissions:
   contents: read
   issues: write
   id-token: write
+  actions: write
 
 jobs:
   crear:
@@ -89,8 +102,8 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
-            Repositorio ${{ github.repository }}: juego de estrategia por turnos en Godot que se desarrolla con
-            Spec-Driven Development (spec → plan → tasks → implement). Noe quiere abrir un issue y te ha
+            Repositorio ${{ github.repository }}: juego de estrategia por turnos en Godot. Cada pedido se hace según
+            su tamaño (directo, con plan o grande; ver `docs/WORKFLOW.md`). Noe quiere abrir un issue y te ha
             escrito esto, tal cual:
 
             """
@@ -102,22 +115,22 @@ jobs:
             - Área principal: ${{ inputs.area }}
             - Prioridad: ${{ inputs.prioridad }}
             - ¿Lleva arte?: ${{ inputs.arte }}
+            - Modo (tamaño): ${{ inputs.modo }}
 
             Tu trabajo es SOLO redactar el issue; no crees ramas, ni archivos fuera de `.nueva-issue/`, ni
-            issues, ni comentarios. Este issue es lo que leerá después Claude en las fases siguientes
-            (`/speckit-specify`, el arreglo de un bug...), así que tiene que ser claro, completo y sin
-            ambigüedades.
+            issues, ni comentarios. Este issue es lo que leerá después Claude para planearlo, diseñarlo o hacerlo,
+            así que tiene que ser claro, completo y sin ambigüedades.
 
             1. Lee CLAUDE.md, `.specify/memory/constitution.md`, `docs/WORKFLOW.md` y las plantillas de
-               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `specs/` para saber qué
-               existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
+               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `docs/diseño/` (y `specs/`, lo
+               más antiguo) para saber qué existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
                recientes) por si depende de otro o lo duplica (`gh issue view N` si necesitas el detalle).
-               Si es un bug, busca en `src/` y en la spec qué parte del juego toca y qué dice la spec.
+               Si es un bug, busca en `src/` y en el diseño qué parte del juego toca y qué dice el diseño.
 
             2. Decide el tipo. Si Noe lo ha elegido, ese manda. Si ha dicho "que decida Claude":
-               - `bug`: algo que ya existe no funciona como dice la spec o como se espera.
+               - `bug`: algo que ya existe no funciona como dice el diseño o como se espera.
                - `feature`: algo nuevo para el jugador o un cambio de cómo funciona o se ve el juego.
-               - `tarea`: un trabajo concreto que sale de una spec ya escrita (cita su `tasks.md`).
+               - `tarea`: un trabajo técnico concreto que no cambia lo que ve el jugador (refactor, rendimiento...).
                - `docs`: solo documentación.
 
             3. Escribe el issue en español. No añadas cosas que Noe no ha pedido ni cambies su idea; lo que
@@ -125,27 +138,26 @@ jobs:
                (omite esa sección si no hay dudas). Nada de nombres, arte ni audio de otros juegos
                (principio I de la constitución). El cuerpo, en Markdown, según el tipo:
 
-               feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan):
+               feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan o el diseño):
                  ### ¿Qué queremos conseguir?   ("Como jugador quiero ... para ..." y contexto corto)
                  ### Criterios de aceptación     (`- [ ] Dado ..., cuando ..., entonces ...`, comprobables)
-                 ### Historias, cada una en su PR (lista numerada, pequeñas, con dependencias; si es pequeña, una)
+                 ### Cómo se puede partir         (solo si es grande: partes jugables pequeñas, en orden; si no, omítela)
                  ### Alcance                     (qué entra y, sobre todo, qué NO entra)
-                 ### A tener en cuenta           (dependencias `#N`, specs que toca, riesgos; omítela si no hay)
+                 ### A tener en cuenta           (dependencias `#N`, diseño que toca, riesgos; omítela si no hay)
                  ### Preguntas abiertas
                  ### Área del juego              (Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos u Otro)
 
                bug:
                  ### ¿Qué pasa?
                  ### Pasos para reproducirlo     (lista numerada; si Noe no los da, los más probables y dilo)
-                 ### ¿Qué debería pasar?         (enlaza la spec que lo dice, `specs/NNN-*/spec.md`, si la hay)
+                 ### ¿Qué debería pasar?         (enlaza el diseño que lo dice, `docs/diseño/*.md` o `specs/...`, si lo hay)
                  ### Dónde puede estar           (pistas: escenas o scripts sospechosos; omítela si no sabes)
                  ### Preguntas abiertas
                  ### Versión / commit            (si Noe lo dice; si no, "develop")
 
                tarea:
-                 ### Spec de origen              (p. ej. `specs/001-recoleccion/tasks.md – T004`)
                  ### Descripción
-                 ### Definición de terminado     (checklist: código, tests, tasks.md actualizado...)
+                 ### Definición de terminado     (checklist: código, tests, diseño actualizado si cambia algo...)
                  ### Preguntas abiertas
 
                docs:
@@ -158,9 +170,15 @@ jobs:
                `area:arte` va si Noe ha dicho "sí"; si ha dicho "que decida Claude", ponla solo si hay que
                dibujar algo nuevo o redibujar algo; si ha dicho "no", no la pongas.
 
-            5. Escribe con la herramienta Write el archivo `.nueva-issue/issue.json` (JSON válido) con:
+            5. Decide el modo (tamaño). Si Noe lo ha elegido, ese manda. Si no:
+               - `directo`: un bug, un retoque o algo pequeño y sin dudas de diseño (un PR basta).
+               - `plan`: algo nuevo de tamaño normal, o con decisiones que Noe querrá ver antes del código.
+               - `grande`: una mecánica o sistema nuevo que no cabe en un PR revisable (varias partes jugables).
+
+            6. Escribe con la herramienta Write el archivo `.nueva-issue/issue.json` (JSON válido) con:
                {
                  "tipo": "feature" | "bug" | "tarea" | "docs",
+                 "modo": "directo" | "plan" | "grande",
                  "titulo": "<nombre corto y claro, sin prefijo>",
                  "cuerpo": "<el Markdown del paso 3>",
                  "areas": ["area:..."],
@@ -178,6 +196,8 @@ jobs:
           ARTE: ${{ inputs.arte }}
           MILESTONE: ${{ inputs.milestone }}
           DESC: ${{ inputs.descripcion }}
+          MODO_IN: ${{ inputs.modo }}
+          EMPEZAR: ${{ inputs.empezar }}
         run: |
           [ -f "$OUT" ] && jq -e '.titulo and .cuerpo' "$OUT" > /dev/null || {
             echo "::error::Claude no ha dejado un $OUT válido. Mira el paso anterior."; exit 1; }
@@ -186,15 +206,17 @@ jobs:
           TIPO="$TIPO_IN"
           [ "$TIPO" != "que decida Claude" ] || TIPO=$(jq -r '.tipo // "feature"' "$OUT")
           case "$TIPO" in
-            bug)   PREFIX="[Bug]";     LABELS="type:bug"
-                   NEXT="@claude arréglalo" ;;
-            tarea) PREFIX="[Task]";    LABELS="type:task"
-                   NEXT="@claude haz esta tarea" ;;
-            docs)  PREFIX="[Docs]";    LABELS="type:docs"
-                   NEXT="@claude hazlo" ;;
-            *)     TIPO=feature; PREFIX="[Feature]"; LABELS="type:feature,sdd:spec"
-                   NEXT="@claude ejecuta /speckit-specify para este issue" ;;
+            bug)   PREFIX="[Bug]";     LABELS="type:bug" ;;
+            tarea) PREFIX="[Task]";    LABELS="type:task" ;;
+            docs)  PREFIX="[Docs]";    LABELS="type:docs" ;;
+            *)     TIPO=feature; PREFIX="[Feature]"; LABELS="type:feature" ;;
           esac
+          # El modo elegido por Noe manda; si no, el que proponga Claude (por defecto, plan; un bug, directo).
+          MODO="$MODO_IN"
+          [ "$MODO" != "que decida Claude" ] || MODO=$(jq -r '.modo // empty' "$OUT")
+          case "$MODO" in directo|plan|grande) ;; *) [ "$TIPO" = bug ] && MODO=directo || MODO=plan ;; esac
+          gh api "repos/$REPO/labels" -f name="modo:$MODO" -f color=5319e7 -f description="Tamaño del pedido (ver docs/WORKFLOW.md)" >/dev/null 2>&1 || true
+          LABELS="$LABELS,modo:$MODO"
 
           TITLE=$(jq -r .titulo "$OUT" | sed -E 's/^\[[^]]*\] *//')
           TITLE="$PREFIX $TITLE"
@@ -220,8 +242,8 @@ jobs:
           N=${URL##*/}
 
           RESUMEN=$(jq -r '.resumen // ""' "$OUT")
-          # Nada de comentarios sueltos: el issue nace con su panel (scripts/panel_issue.py), que avisa porque
-          # Noe tiene que revisarlo y dar la orden de empezar.
+          # Nada de comentarios sueltos: el issue nace con su panel (scripts/panel_issue.py). Si Claude empieza ya,
+          # no avisa (avisará cuando haya algo que revisar); si no, avisa para que Noe lo revise y lo lance.
           {
             echo "🤖 **Issue redactado por Claude.**"
             echo
@@ -232,14 +254,22 @@ jobs:
             echo
             echo "</details>"
           } > "$DIR/comentario.md"
-          python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" --avisar \
-            --estado "🔔 **Te toca:** revisa el issue (si quieres cambiar algo, edítalo) y, cuando te convenza, comenta:
-          \`\`\`
-          $NEXT
-          \`\`\`"
+          case "$MODO" in
+            directo) PRIMERO="lo hace directamente en un PR" ;;
+            grande)  PRIMERO="escribe primero el diseño y las partes, en un PR" ;;
+            *)       PRIMERO="propone primero un plan corto aquí" ;;
+          esac
+          if [ "$EMPEZAR" = "sí" ]; then
+            python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" \
+              --estado "⏳ Modo **$MODO**: Claude $PRIMERO. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada."
+            gh workflow run claude-issue.yml --repo "$REPO" -f issue="$N"
+          else
+            python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" --avisar \
+              --estado "🔔 **Te toca:** revisa el issue (si quieres cambiar algo, edítalo; el tamaño, con la etiqueta \`modo:*\`). Modo **$MODO**: Claude $PRIMERO. Escribe \`/aprobar\` para que empiece."
+          fi
           {
             echo "### Issue creado: [#$N $TITLE]($URL)"
             echo
-            echo "Tipo: $TIPO · Etiquetas: \`$LABELS\`"
+            echo "Tipo: $TIPO · Modo: $MODO · Etiquetas: \`$LABELS\`"
             if [ -n "$RESUMEN" ]; then echo; echo "$RESUMEN"; fi
           } >> "$GITHUB_STEP_SUMMARY"

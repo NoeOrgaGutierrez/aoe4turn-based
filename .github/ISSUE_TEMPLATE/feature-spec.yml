@@ -1,13 +1,18 @@
-name: "Feature (SDD)"
-description: Nueva funcionalidad que pasará por spec → plan → tasks → implementación
+name: "Pedido"
+description: Algo nuevo o un cambio en el juego (se hará directo, con plan o con diseño según su tamaño)
 title: "[Feature] "
-labels: ["type:feature", "sdd:spec"]
+labels: ["type:feature"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Lo más cómodo es *Actions → Nueva issue con IA*. Si lo abres a mano, añade si quieres la etiqueta
+        `modo:directo`, `modo:plan` o `modo:grande` (si no, será `plan`) y escribe `/aprobar` para que Claude empiece.
   - type: textarea
     id: problem
     attributes:
       label: ¿Qué queremos conseguir?
-      description: Describe la funcionalidad desde el punto de vista del jugador (sin detalles técnicos).
+      description: Desde el punto de vista del jugador (sin detalles técnicos).
       placeholder: "Como jugador quiero recolectar madera con aldeanos para poder construir edificios."
     validations:
       required: true
@@ -18,7 +23,7 @@ body:
       placeholder: |
         - [ ] Dado ..., cuando ..., entonces ...
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: area
     attributes:
@@ -26,8 +31,3 @@ body:
       options: [Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos, Otro]
     validations:
       required: true
-  - type: input
-    id: spec
-    attributes:
-      label: Carpeta de la spec
-      description: Se rellena al ejecutar /speckit-specify (p. ej. specs/001-recoleccion)

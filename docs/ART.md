@@ -9,7 +9,7 @@ segundos. Como todos los fotogramas salen de la misma descripción, el personaje
 
 ## Desde un issue
 
-1. Abre el issue con la etiqueta `area:arte` y sigue las fases de siempre. Para un retoque, comenta `@claude ...` en el
+1. Abre el issue con la etiqueta `area:arte` y pídelo como cualquier otro pedido (`docs/WORKFLOW.md`). Para un retoque, comenta `@claude ...` en el
    issue.
 2. Claude escribe el script, dibuja, valida, mira el resultado ampliado, se critica y corrige hasta que no encuentra nada
    que mejorar. Todo ocurre en un solo runner, en su misma sesión: dibujar tarda segundos, así que repartirlo no ahorra nada.
@@ -71,7 +71,7 @@ Es obligatorio, también para un retoque. No basta con pasar la validación.
 
 1. **Genera** y **valida**.
 2. **Mira** con Read todas las vistas: la hoja ampliada y la de `_en_el_mapa`, donde sale junto a una casa y un aldeano.
-   Compáralas con la referencia y con la spec.
+   Compáralas con la referencia y con lo que pide el issue.
 3. **Critícate** como si lo hubiera dibujado otro, con la lista de abajo. Apunta en `.arte/revision.md`:
 
    ```
