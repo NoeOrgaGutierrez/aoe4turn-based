@@ -1,146 +1,107 @@
-# Flujo de trabajo: SDD + GitFlow + GitHub
+# Flujo de trabajo: pedidos según su tamaño + GitFlow + GitHub
 
-Guía de referencia para saber qué hacer en cada momento. **Noe decide y fusiona; Claude escribe.**
-Con el piloto automático (ver `docs/GUARDRAILS.md`), tras la spec cada fase arranca sola al fusionar la anterior.
-Cada fase de cada funcionalidad es un PR pequeño hacia `develop`.
+Guía de referencia para saber qué hacer en cada momento. **Noe decide, prueba y fusiona; Claude hace.**
+Cada pedido es un issue. Según su tamaño, Claude lo hace directamente, con un plan corto antes o con un diseño
+y varias partes. Todo se sigue desde el **panel del issue** (un único comentario que se actualiza solo y solo
+avisa cuando te toca hacer algo).
 
 ## Resumen rápido
 
-| Fase | Etiqueta del issue | Qué comentas | Qué entrega Claude | Qué haces tú |
-|---|---|---|---|---|
-| 0. Idea | `sdd:spec` | Actions → *Nueva issue con IA* (o la plantilla *Feature (SDD)*) | Issue redactado y etiquetado | Describir qué quieres como jugador |
-| 1. Spec | `sdd:spec` | `@claude ejecuta /speckit-specify para este issue` | PR con `spec.md` | Clarificar y fusionar |
-| 2. Plan | `sdd:plan` | Nada: se lanza solo al fusionar la spec | PR con `plan.md` | Revisar y fusionar |
-| 3. Tareas | `sdd:tasks` | Nada: se lanza solo al fusionar el plan | PR con `tasks.md` | Revisar y fusionar |
-| 4. Implementación | `sdd:implement` | Nada: cada historia se lanza sola al fusionar la anterior | PR con código y tests | Probar en Godot y fusionar |
-| 5. Release | — | Nada: se abre sola al cerrar el último issue del milestone | PR `release/x.y.z` → `main` | Fusionar |
+| Modo (`modo:*`) | Para qué | Qué hace Claude | Qué haces tú |
+|---|---|---|---|
+| `directo` | Bugs, retoques, cosas pequeñas sin dudas | PR con el cambio y sus tests | Probar en el navegador y `/aprobar` (o `@claude` y qué cambiar) |
+| `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@claude` y `/aprobar`; después probar y `/aprobar` |
+| `grande` | Una mecánica o sistema nuevo | 1) PR `diseño:` con el diseño vivo y la lista de partes. 2) Un PR por parte, una tras otra | Revisar el diseño y `/aprobar`; después probar cada parte y `/aprobar` |
 
-## Paso a paso
+Si el issue no tiene `modo:*`, Claude lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
+los bugs y `plan` para lo demás. Puedes cambiar la etiqueta cuando quieras antes de que empiece.
 
-### 0. Idea → Issue
+## Pedir algo
 
-**Lo más cómodo: que lo redacte Claude.** En GitHub ve a Actions → *Nueva issue con IA* → *Run workflow*,
-escribe la idea como te salga y elige tipo (feature, bug, tarea, docs o "que decida Claude"), área,
-prioridad, si lleva arte y la versión (opcional). Claude lee el repo y crea el issue con las secciones de la
-plantilla de su tipo (en una feature: criterios de aceptación, historias, alcance y preguntas abiertas) y las
-etiquetas `type:*`, `sdd:spec` (solo features), `area:*` y `prio:*`. El issue nace con su panel (ver abajo) y el comando
-para el siguiente paso. Revísalo, edítalo si hace falta y sigue con el paso 1. Sirve igual para los bugs.
+**Lo más cómodo:** Actions → *Nueva issue con IA* → *Run workflow*. Escribe la idea como te salga y elige
+tipo, área, prioridad, arte, modo (o "que decida Claude") y si quieres que **empiece ya**. Claude redacta
+el issue con la plantilla de su tipo y sus etiquetas, y:
+- con "empezar: sí", se pone a trabajar enseguida;
+- con "empezar: no", el panel te avisa para que lo revises; escribe `/aprobar` cuando te convenza.
 
-A mano:
+**A mano:** abre un issue con una plantilla (*Pedido*, *Bug*, *Tarea*), ponle si quieres `modo:*` y escribe
+`/aprobar` (o `@claude` con instrucciones).
 
-1. Abre un issue con la plantilla **Feature (SDD)**; pone las etiquetas `type:feature` y `sdd:spec`.
-2. Describe la funcionalidad desde el punto de vista del jugador, sin detalles técnicos.
-3. Añade una etiqueta de área (`area:*`) y de prioridad (`prio:*`).
+## Qué puedes escribir en el issue
 
-### 1. Spec (el QUÉ)
+- **`/aprobar`**: das el visto bueno a lo que tengas delante.
+  - Sin nada empezado → Claude empieza.
+  - Con un plan propuesto → el plan se copia a la descripción del issue (`## Plan aprobado`) y Claude lo implementa.
+  - Con un PR abierto → lo fusiona (si el CI está en verde) y sigue con lo siguiente (la parte siguiente o
+    cerrar el issue). Con varios PR abiertos, `/aprobar N`.
+- **`@claude <lo que quieras>`**: cambia el plan, el diseño o el PR abierto, o contesta una pregunta. La
+  respuesta aparece en el panel.
+- **`/estado`**: trae el panel al final con el modo, la fase, el PR abierto con sus checks y las partes hechas.
 
-1. En el issue comenta: `@claude ejecuta /speckit-specify para este issue`.
-2. Claude crea la rama `feature/NNN-nombre`, escribe `specs/NNN-nombre/spec.md` y abre un PR.
-3. En el PR comenta: `@claude ejecuta /speckit-clarify. Hazme como máximo 5 preguntas con opciones y tu
-   recomendación; el resto resuélvelo con valores por defecto razonables y anótalos en la spec.`
-4. Responde: `@claude Q1: A, Q2: B, Q3: personalizado - ...`.
-5. Repite comentarios (`@claude cambia X`) hasta que la spec te convenza y **fusiona el PR**.
+También puedes fusionar el PR desde GitHub: el flujo sigue igual.
 
-### 2. Plan (el CÓMO)
+## Cómo guías a Claude
 
-1. Cambia la etiqueta del issue a `sdd:plan`.
-2. Comenta: `@claude ejecuta /speckit-plan para specs/NNN-nombre`.
-3. Claude abre un PR con `plan.md` (arquitectura, escenas, modelo de datos, comprobación de la
-   constitución) y documentos de apoyo (`research.md`, `data-model.md`...).
-4. Pide cambios con `@claude ...` y **fusiona** cuando esté bien.
+- **Antes del código:** en `plan` corriges el plan; en `grande`, el diseño y la lista de partes (que también
+  puedes editar a mano en la descripción del issue: reordenar, quitar o añadir `- [ ]`).
+- **Sobre el resultado:** pruebas cada PR en el navegador (el enlace está en el panel) y pides cambios con
+  `@claude`. Claude retoca el mismo PR.
+- **Decisiones:** cada plan y cada PR dicen qué ha decidido Claude por su cuenta, para que lo revises.
+- **Piloto automático:** tras fusionar una parte, Claude empieza sola la siguiente. Con la etiqueta `auto:off`
+  espera a tu `/aprobar`.
 
-### 3. Tareas
+## Coherencia (para no programar a lo loco)
 
-1. Cambia la etiqueta a `sdd:tasks`.
-2. Comenta: `@claude ejecuta /speckit-tasks y luego /speckit-analyze`.
-3. Claude abre un PR con `tasks.md`: tareas numeradas (T001, T002...) agrupadas por historia de usuario,
-   y un informe de coherencia entre spec, plan y tareas.
-4. Revisa que el orden y el tamaño te encajen y **fusiona**.
+- **Constitución** (`docs/constitucion.md`): originalidad, reglas separadas de la presentación,
+  reglas con tests, contenido como datos, incremental y simple.
+- **Diseño vivo** (`docs/diseño/`): un archivo por sistema del juego con sus reglas, números y criterios.
+  Claude lo lee antes de planear y lo actualiza en el mismo PR cuando cambia algo. Si un PR cambia el juego
+  sin tocarlo, el panel lo marca con ⚠️.
+- **Tests y CI** en cada PR; `develop` siempre jugable.
+- **Partes jugables:** en los pedidos grandes, cada parte se puede probar en el navegador por sí sola.
 
-### 4. Implementación (una historia cada vez)
+Lo que decían las specs del flujo anterior está ahora en `docs/diseño/` (las specs siguen en el historial de git).
 
-1. Cambia la etiqueta a `sdd:implement`.
-2. Comenta: `@claude implementa solo la User Story 1 de specs/NNN-nombre con sus tests`.
-3. Claude abre un PR con código y tests; el CI tiene que pasar.
-4. Pruébalo en tu máquina:
-   ```bash
-   cd ~/projects/aoe4turn-based
-   git fetch
-   git checkout feature/NNN-nombre-us1   # la rama del PR
-   godot --headless --import             # regenera la caché de clases (.godot/)
-   godot                                 # ejecuta el juego
-   ```
-   Si salen errores `Could not find type "..."`, es que falta el paso `--import`: la carpeta `.godot/`
-   no se versiona y hay que regenerarla al cambiar de rama.
-5. Comenta lo que no te guste (`@claude ...`) y **fusiona** cuando esté bien.
-6. Repite con la User Story 2, 3...
-7. El último PR de la funcionalidad incluye `Closes #N` para cerrar el issue.
+## Probar en tu máquina
 
-### 5. Release (automática, por milestone)
+El panel trae el comando para la rama del PR. Si salen errores `Could not find type "..."`, falta
+`godot --headless --import` (la carpeta `.godot/` no se versiona).
+
+## Release (automática, por milestone)
 
 Cada versión es un **milestone** cuyo título empieza por el número (`0.2 Economía` → `0.2.0`).
 
-1. Cuando se cierra el **último issue abierto** de un milestone, el workflow *Release · iniciar*
-   crea `release/X.Y.0` desde `develop`, añade al `CHANGELOG.md` las notas generadas con los PRs
-   incluidos, abre el PR `release/X.Y.0` → `main`, lanza el CI y cierra el milestone.
-2. Tú revisas el PR (puedes editar el CHANGELOG en la propia rama) y **lo fusionas**.
-3. El workflow *Release · publicar* crea la etiqueta `vX.Y.0` y la Release de GitHub, y abre un PR
-   `main` → `develop` con auto-merge que se fusiona solo al pasar el CI.
-4. `main` siempre contiene la última versión estable.
+1. Cuando se cierra el **último issue abierto** de un milestone, *Release · iniciar* crea `release/X.Y.0`
+   desde `develop`, añade al `CHANGELOG.md` las notas de los PRs incluidos, abre el PR `release/X.Y.0` →
+   `main` y cierra el milestone.
+2. Revisas el PR (puedes editar el CHANGELOG en la propia rama) y **lo fusionas**.
+3. *Release · publicar* crea la etiqueta `vX.Y.0` y la Release de GitHub, y abre el PR `main` → `develop`,
+   que se fusiona a mano.
 
 Para una release fuera de milestone: Actions → *Release · iniciar* → *Run workflow* con la versión.
 Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 
-## Bugs
-
-1. Abre un issue con Actions → *Nueva issue con IA* (tipo `bug`) o con la plantilla **Bug** (pasos para
-   reproducir y qué debería pasar).
-2. Comenta: `@claude arréglalo`.
-3. Claude crea una rama `bugfix/...` y abre un PR a `develop`. Si el bug contradice la spec, se corrige el
-   código; si la spec estaba mal, se actualiza primero la spec.
-4. Revisas y fusionas. Un bug urgente en una versión publicada va por `hotfix/*` → `main`.
-
 ## Reglas fijas
 
 - Solo los comentarios de Noe con `@claude` activan a Claude. **Claude nunca fusiona.**
-- Un PR por fase: siempre se revisa algo pequeño.
-- No se implementa nada sin spec, plan y tareas fusionados.
-- Si cambias de opinión sobre algo ya fusionado, se abre un PR nuevo que actualiza primero la spec.
-- Todo PR usa la plantilla, enlaza su spec e issue y pasa el CI.
+- Todo PR usa la plantilla, enlaza su issue con `Closes #N` y pasa el CI.
 - Nada de nombres, arte ni audio de otros juegos (principio I de la constitución).
 
-## Qué va por GitHub y qué por el chat del proyecto
+## Workflows
 
-| GitHub (`@claude`) | Chat del proyecto con Claude |
+| Workflow | Qué hace |
 |---|---|
-| Specs, clarificaciones, planes, tareas | Problemas del entorno (WSL, Godot, herramientas) |
-| Implementación y bugs | Hotfixes y releases fuera de milestone |
-| Cambios pedidos en revisiones de PR | Configuración del repo (etiquetas, protección, Actions) |
-| | Cuando la Action de Claude falla |
-
-## Herramientas
-
-| Herramienta | Uso |
-|---|---|
-| Godot 4.7 + GDScript | Motor del juego |
-| Spec Kit (`specify`) | Spec-Driven Development: constitución, specs, planes y tareas |
-| git-flow (AVH) | Ramas `main`, `develop`, `feature/*`, `bugfix/*`, `release/*`, `hotfix/*` |
-| GitHub Issues + Projects | Backlog y tablero |
-| GitHub Actions | CI (Godot y nombres de rama) y Claude (`.github/workflows/claude.yml`, reglas en `CLAUDE.md`) |
-
-## Estructura del repositorio
-
-```
-.specify/          Plantillas, scripts y constitución de Spec Kit
-  memory/constitution.md   Principios del proyecto (no negociables)
-specs/NNN-nombre/  Una carpeta por funcionalidad
-  spec.md          QUÉ y POR QUÉ (sin tecnología)
-  plan.md          CÓMO (arquitectura, escenas, datos)
-  tasks.md         Lista de tareas ejecutables
-.github/           Plantillas de issues/PR y workflows
-docs/              Documentación general (este archivo)
-CLAUDE.md          Reglas que sigue Claude en GitHub
-```
+| `claude-issue.yml` (*Claude · pedido*) | Claude trabaja en un issue según su modo y fase |
+| `claude.yml` | `@claude` en un issue (llama al anterior) o en un PR (retoca el PR) |
+| `comandos.yml` | `/aprobar` y `/estado` |
+| `flujo-fusion.yml` | Tras fusionar: siguiente parte o cerrar el issue |
+| `panel-resumen.yml` | Resumen 📋 de cada PR en el panel del issue |
+| `arte-fotos.yml` | Fotos del arte del PR en el panel |
+| `web-preview.yml` | Versión jugable de cada PR en GitHub Pages |
+| `guard.yml` | Comprueba título, issue enlazado y diseño aprobado en los pedidos grandes |
+| `ci.yml` | Tests de Godot y nombres de rama |
+| `nueva-issue.yml` | Issue redactado por Claude |
+| `release-start.yml`, `release-finish.yml` | Releases |
 
 ## Ramas (GitFlow)
 
@@ -148,18 +109,20 @@ CLAUDE.md          Reglas que sigue Claude en GitHub
 |---|---|---|---|
 | `main` | — | — | Versiones publicadas (etiquetas `vX.Y.Z`) |
 | `develop` | — | — | Integración; siempre jugable |
-| `feature/*` | `develop` | `develop` | Specs, planes, tareas e implementación |
+| `feature/*` | `develop` | `develop` | Pedidos: diseño y código |
 | `bugfix/*` | `develop` | `develop` | Bugs en desarrollo |
-| `ci/*`, `chore/*`, `docs/*` | `develop` | `develop` | Mantenimiento (PR `ci:`, `chore:`, `docs:`; sin fase SDD) |
+| `ci/*`, `chore/*`, `docs/*` | `develop` | `develop` | Mantenimiento (PR `ci:`, `chore:`, `docs:`) |
 | `release/*` | `develop` | `main` + `develop` | Preparar una versión |
 | `hotfix/*` | `main` | `main` + `develop` | Bugs urgentes en una versión publicada |
 
 ## Etiquetas
 
 - Tipo: `type:feature`, `type:bug`, `type:task`, `type:docs`
-- Fase SDD: `sdd:spec`, `sdd:plan`, `sdd:tasks`, `sdd:implement`
+- Tamaño: `modo:directo`, `modo:plan`, `modo:grande`
+- En qué está (la pone el flujo): `fase:plan`, `fase:diseño`, `fase:código`
+- `auto:off`: Claude no empieza sola la siguiente parte
 - Área: `area:mapa`, `area:unidades`, `area:economia`, `area:edificios`, `area:combate`, `area:ia`,
-  `area:ui`, `area:turnos`
+  `area:ui`, `area:turnos`, `area:arte`
 - Prioridad: `prio:alta`, `prio:media`, `prio:baja`
 
-La configuración remota (etiquetas, tablero, protección de ramas) se aplica con `scripts/setup-github.sh`.
+La configuración remota (etiquetas, tablero) se aplica con `scripts/setup-github.sh`.

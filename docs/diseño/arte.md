@@ -1,0 +1,26 @@
+# Arte: estilo y catálogo
+
+Todo el arte es propio y se dibuja con código (`art/codigo/`), en pixel art isométrico. Cómo se hace, la librería
+y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
+
+## Reglas
+
+- Estilo único: el de `art/reference/estilo-isometrico.png` (y el explorador). Contorno oscuro de 1 píxel, rampas
+  de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales.
+- Cada dibujo sale de un script y pasa su validación; nada de PNG a mano ni de recursos de otros juegos. Se
+  versionan las imágenes generadas, así el juego y el CI no necesitan las herramientas.
+- Color de jugador en zonas concretas (ropa, tejados, banderas) con máscara, sin duplicar imágenes por jugador;
+  se ve claro en unidades y edificios.
+- Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
+- Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
+  arbusto vacío.
+- Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
+  obra avanzada sin piezas en el aire.
+- Orden de dibujo por profundidad: lo que está más abajo en pantalla tapa a lo de detrás. Las unidades tapadas por
+  un edificio se ven como silueta con contorno del color del jugador (issue #160).
+- Iconos y retratos del menú son el mismo dibujo que el del mapa. El aldeano es la misma persona en todos los
+  fotogramas y se distingue del explorador a primera vista.
+
+## Decisiones
+
+- El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja Claude con código.

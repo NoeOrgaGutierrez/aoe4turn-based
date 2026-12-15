@@ -1,0 +1,51 @@
+# Economía: recursos, recolección, depósitos, granjas y población
+
+Los aldeanos recogen comida, madera, oro y piedra y la llevan a un punto de depósito; solo entonces cuenta en las
+reservas, que se gastan en aldeanos y edificios. La población limita cuántas unidades se pueden tener.
+
+## Reglas
+
+- Reservas iniciales: 200 de cada recurso (`initial_stocks`, `data/game_config.json`). El HUD muestra siempre las
+  reservas, el turno y la población actual / máxima.
+- Recolectar: el aldeano junto al recurso recoge `gather_rate` (5) por turno hasta su capacidad `carry_capacity`
+  (10). Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
+- Si llega con movimiento sobrante al recurso o al depósito, actúa en ese mismo turno.
+- Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
+- Al agotarse un recurso, los aldeanos que lo usaban buscan el siguiente del mismo tipo más cercano (en orden de id;
+  empate por menor y, luego x).
+- Las reservas solo cambian al depositar.
+
+## Depósitos (`accepts` en `data/buildings.json`)
+
+| Edificio | Acepta |
+|---|---|
+| Centro urbano | comida, madera, oro, piedra |
+| Campamento maderero (`lumber_camp`) | madera |
+| Molino (`mill`) | comida |
+| Campamento minero (`mining_camp`) | oro y piedra |
+
+- El aldeano lleva la carga al depósito **terminado** que acepte ese recurso y esté más cerca por ruta (empate con
+  criterio determinista fijo). Si no hay ninguno accesible, conserva la carga y reintenta.
+- Un depósito nuevo es solo cuestión de datos (otra lista `accepts`).
+
+## Granjas
+
+- Edificio de 3×3 (`farm`), 60 de madera, esfuerzo 3. Se construye como cualquier edificio y en cualquier zona
+  válida, sin necesidad de molino cerca. Es transitable.
+- Admite un solo aldeano (`workers` 1); cualquier orden que supere el límite se rechaza con motivo. Ese aldeano
+  produce `food_rate` (2) de comida por turno y la deposita en el depósito de comida más cercano.
+- No se agota. Sin trabajador no produce; una granja en obra no admite trabajadores.
+
+## Población
+
+- Población actual = unidades vivas + aldeanos en cola de producción. Máxima = suma de `population` de los
+  edificios terminados (centro urbano 5, casa 5), con tope absoluto `population_cap` (200).
+- Con la población llena, producir se rechaza sin cobrar y el botón se muestra desactivado con el motivo.
+
+## Criterios de aceptación
+
+- Dado un aldeano con 10 de madera junto a un campamento maderero, cuando se resuelve el turno, entonces las
+  reservas de madera suben 10 y el aldeano vuelve al árbol.
+- Dado un aldeano con oro, entonces nunca deposita en un molino o en un campamento maderero.
+- Dada una granja con un aldeano, cuando pasan 5 turnos, entonces ha producido 10 de comida.
+- Dada la población al máximo, cuando se encarga un aldeano, entonces se rechaza y no se descuenta comida.

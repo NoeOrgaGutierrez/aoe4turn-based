@@ -1,0 +1,270 @@
+name: Claude · pedido
+
+# Claude trabaja en un issue según su tamaño (etiqueta `modo:*`, ver docs/WORKFLOW.md):
+#   - modo:directo → implementa el pedido en un PR (feat: o fix:).
+#   - modo:plan    → escribe un plan corto en el panel del issue (sin PR); con /aprobar lo implementa en un PR.
+#   - modo:grande  → PR `diseño:` con el diseño vivo y la lista de partes; luego un PR por parte.
+# Si el issue ya tiene un PR abierto, Claude retoca ese PR.
+# Lo lanzan: @claude en el issue (claude.yml), /aprobar (comandos.yml), el paso siguiente tras fusionar
+# (flujo-fusion.yml) y "Nueva issue con IA". Claude no comenta: su último mensaje va al panel del issue.
+on:
+  workflow_call:
+    inputs:
+      issue:
+        type: string
+        required: true
+      peticion:
+        type: string
+        required: false
+        default: ""
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Número del issue"
+        required: true
+      peticion:
+        description: "Qué pides (vacío = seguir con el siguiente paso)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+  actions: read
+
+jobs:
+  pedido:
+    runs-on: ubuntu-latest
+    # Dos peticiones al mismo issue no trabajan a la vez sobre la misma rama: la segunda espera.
+    concurrency:
+      group: claude-issue-${{ inputs.issue }}
+      cancel-in-progress: false
+    env:
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ inputs.issue }}
+      PETICION: ${{ inputs.peticion }}
+      # El runner es desechable y godot ya ejecuta código: estas utilidades solo evitan bloqueos.
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(godot:*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
+      CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
+    steps:
+      - name: ¿Qué toca?
+        id: d
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          panel() { python3 "$RUNNER_TEMP/panel.py" set "$ISSUE" "$@"; }
+          etiqueta() { gh api "repos/$REPO/labels" -f name="$1" -f color="$2" -f description="$3" >/dev/null 2>&1 || true; }
+          J=$(gh issue view "$ISSUE" --repo "$REPO" --json state,title,labels,body)
+          [ "$(echo "$J" | jq -r .state)" = OPEN ] || { echo "El issue #$ISSUE está cerrado."; exit 0; }
+          LABELS=$(echo "$J" | jq -r '.labels[].name')
+          TITLE=$(echo "$J" | jq -r .title)
+
+          # Solo cuenta el PR que cierra el issue: uno de mantenimiento que lo cite con "Refs #N" no es suyo.
+          P=$(gh pr list --repo "$REPO" --base develop --state open --limit 100 --json number,headRefName,body \
+              | jq -c --arg n "$ISSUE" '[.[] | select((.body // "") | test("(?i)\\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #" + $n + "\\b"))] | sort_by(.number) | last // empty')
+
+          MODO=$(echo "$LABELS" | grep -oP '^modo:\K.*' | head -1 || true)
+          if [ -z "$MODO" ]; then
+            # Sin etiqueta: un bug va directo; lo demás, con plan.
+            echo "$LABELS" | grep -qx 'type:bug' && MODO=directo || MODO=plan
+            etiqueta "modo:$MODO" 5319e7 "Tamaño del pedido (ver docs/WORKFLOW.md)"
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label "modo:$MODO" >/dev/null
+          fi
+          FASE=$(echo "$LABELS" | grep -oP '^fase:\K.*' | head -1 || true)
+          fase() {
+            etiqueta "fase:$1" c5def5 "En qué está el pedido (ver docs/WORKFLOW.md)"
+            for f in plan diseño código; do [ "$f" = "$1" ] || gh issue edit "$ISSUE" --repo "$REPO" --remove-label "fase:$f" >/dev/null 2>&1 || true; done
+            gh issue edit "$ISSUE" --repo "$REPO" --add-label "fase:$1" >/dev/null
+            FASE=$1
+          }
+          BUG=$(echo "$LABELS" | grep -qx 'type:bug' && echo si || echo no)
+          PREFIJO=feat; RAMA=feature; [ "$BUG" = si ] && { PREFIJO=fix; RAMA=bugfix; }
+          STAMP=$(date +%Y%m%d-%H%M)
+          PARTE=""; PR=""; BRANCH=""; SHA=""
+
+          if [ -n "$P" ]; then
+            PR=$(echo "$P" | jq -r .number); BRANCH=$(echo "$P" | jq -r .headRefName)
+            SHA=$(gh pr view "$PR" --repo "$REPO" --json headRefOid -q .headRefOid)
+            [ -n "$PETICION" ] || { echo "Ya hay un PR abierto (#$PR) y no hay petición nueva: nada que hacer."; exit 0; }
+            ACCION=retocar
+            QUE="tu petición sobre #$PR"
+            TAREA="Noe pide un cambio o pregunta algo sobre el PR #$PR (rama \`$BRANCH\`; ya estás en ella). Haz el cambio
+          **en ese mismo PR**: no crees ramas ni PR nuevos. Lee el PR (\`gh pr view $PR\`) para tener contexto.
+          Si toca código, \`godot --headless --import\` y los tests en verde antes del push. Si dibuja algo, el bucle de
+          arte de CLAUDE.md. Si cambian reglas o comportamiento, actualiza también el diseño vivo (\`docs/diseño/\`).
+          \`git add\`, \`git commit\` y \`git push origin $BRANCH\`. Si solo es una pregunta, contesta sin cambiar nada."
+          else
+            if [ -z "$FASE" ]; then
+              case "$MODO" in directo) fase código ;; grande) fase diseño ;; *) fase plan ;; esac
+            fi
+            # Noe ha pasado a modo:grande un pedido que estaba en plan: toca el diseño.
+            [ "$FASE" != plan ] || [ "$MODO" != grande ] || fase diseño
+            case "$FASE" in
+              plan)
+                ACCION=plan; QUE="el plan"
+                TAREA="Escribe el **plan** de este pedido. No toques el repositorio: ni ramas, ni commits, ni PR.
+          Lee el issue, el diseño vivo del sistema que toca (\`docs/diseño/\`) y el código
+          relevante. Tu último mensaje ES el plan, en español, breve (unas 30-40 líneas) y con estas secciones:
+          **Qué verás al terminar** (desde el jugador) · **Qué voy a cambiar** (sistemas y archivos) · **Reglas y tests**
+          · **Decisiones que tomo** (las que Noe podría querer distintas) · **Dudas** (cada una con tu opción recomendada).
+          Termina siempre con el plan **completo**: con \`/aprobar\` se copia tal cual al issue. Si Noe solo pregunta
+          algo, contesta primero en 1-3 líneas y después pon el plan entero.
+          Si ya propusiste un plan (es la respuesta de Claude en el comentario \"🧭 Panel del issue\"; lo ves con
+          \`gh issue view $ISSUE --comments\`) y Noe pide cambios, reescríbelo entero con ellos.
+          Si el pedido resulta ser grande (varias partes jugables, una mecánica nueva), dilo en el plan y recomienda
+          ponerle la etiqueta \`modo:grande\`." ;;
+              diseño)
+                ACCION=diseño; QUE="el diseño"
+                TAREA="Es un pedido **grande**: escribe su diseño antes del código.
+          1. Rama nueva desde develop: \`git checkout -b feature/issue-$ISSUE-diseno-$STAMP\`.
+          2. Actualiza el diseño vivo del sistema (o sistemas) que toca en \`docs/diseño/\` (lee \`docs/diseño/README.md\`;
+             si el archivo no existe, créalo a partir del código): reglas, números,
+             interacción, qué ve el jugador y criterios de aceptación de lo que pide el issue. Solo toca \`docs/diseño/\`.
+          3. Commit, \`git push -u origin <rama>\` y PR con \`gh pr create --base develop\`: título
+             \`diseño: $ISSUE <nombre corto>\`, plantilla \`.github/pull_request_template.md\`, \`Closes #$ISSUE\` y una
+             sección \`## Partes\` con la lista \`- [ ] 1. ...\` de partes jugables pequeñas, en orden, cada una probable
+             en el navegador por sí sola (ver \"Partes\" en CLAUDE.md). Dudas que Noe deba decidir, al principio." ;;
+              *)
+                PARTE=$(python3 "$RUNNER_TEMP/panel.py" parte-siguiente "$ISSUE")
+                if [ -n "$PARTE" ]; then
+                  K=${PARTE%%|*}; QUE="la parte $K: ${PARTE#*|}"
+                  ALCANCE="Implementa **solo la parte $K** de la lista \`## Partes\` del issue (\"${PARTE#*|}\"), según el diseño
+          en \`docs/diseño/\`. No adelantes otras partes."
+                  TIT="$PREFIJO(parte $K): $ISSUE <nombre corto>"; EXTRA=" y la línea \`Parte: $K\`"
+                  RAMA_N="$RAMA/issue-$ISSUE-parte$K-$STAMP"
+                else
+                  QUE="el pedido"
+                  ALCANCE="Implementa el pedido del issue."
+                  echo "$J" | jq -r .body | grep -q '^## Plan aprobado' && ALCANCE="Implementa el pedido siguiendo el
+          **plan aprobado** (sección \`## Plan aprobado\` de la descripción del issue); si algo del plan no se puede, dilo."
+                  TIT="$PREFIJO: $ISSUE <nombre corto>"; EXTRA=""
+                  RAMA_N="$RAMA/issue-$ISSUE-$STAMP"
+                fi
+                ACCION=codigo
+                TAREA="$ALCANCE
+          1. Rama nueva desde develop: \`git checkout -b $RAMA_N\`.
+          2. Código con tests de cada regla (constitución III); \`godot --headless --import\` y
+             \`godot --headless --script tests/run_tests.gd\` en verde. Si dibuja algo, el bucle de arte de CLAUDE.md.
+          3. Si cambian reglas o comportamiento del juego, actualiza en el mismo PR el diseño vivo (\`docs/diseño/\`).
+          4. Commit y push después de cada paso (\`git push -u origin <rama>\`).
+          5. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
+             \`Closes #$ISSUE\`$EXTRA. En la descripción, las decisiones que has tomado y que Noe debería revisar." ;;
+            esac
+          fi
+
+          panel --estado "⏳ Claude está con **$QUE**. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada." || true
+          {
+            echo "accion=$ACCION"; echo "modo=$MODO"; echo "pr=$PR"; echo "branch=$BRANCH"; echo "sha=$SHA"
+            echo "titulo=$TITLE"
+            echo "tarea<<EOF_TAREA"; echo "$TAREA"; echo "EOF_TAREA"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.d.outputs.accion
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.d.outputs.branch || 'develop' }}
+
+      - name: Instalar Godot
+        if: steps.d.outputs.accion == 'codigo' || steps.d.outputs.accion == 'retocar'
+        env:
+          GODOT_VERSION: 4.7.2-stable
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip && rm godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+      - name: Claude
+        id: claude1
+        if: steps.d.outputs.accion
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # /aprobar y el paso tras fusionar lo lanzan con el bot de Actions.
+          allowed_bots: "github-actions"
+          restrict_untrusted_prs: "false"
+          settings: ${{ env.CLAUDE_SETTINGS }}
+          additional_permissions: |
+            actions: read
+          prompt: |
+            Repositorio ${{ github.repository }}, issue #${{ inputs.issue }} ("${{ steps.d.outputs.titulo }}"),
+            pedido en **modo ${{ steps.d.outputs.modo }}** (ver docs/WORKFLOW.md). Lee y sigue CLAUDE.md y la
+            constitución (`docs/constitucion.md`). Lee el issue con `gh issue view ${{ inputs.issue }}`.
+
+            Lo último que te ha pedido Noe en el issue (si está vacío, sigue con la tarea; si no, manda sobre lo demás):
+            """
+            ${{ inputs.peticion }}
+            """
+
+            Tarea:
+            ${{ steps.d.outputs.tarea }}
+
+            Reglas:
+            - No comentes en el issue ni en el PR: tu **último mensaje** se publica solo en el panel del issue. Que sea
+              breve y en español: qué has hecho (con el enlace al PR) o la respuesta, y lo que Noe tenga que decidir.
+            - Si Noe solo pregunta algo, contesta sin cambiar nada.
+            - No fusiones nada ni cambies etiquetas.
+            - Esta sesión se destruye al terminar y se pierde lo que no esté subido: comandos largos en primer plano,
+              uno por llamada; commit y push después de cada paso. Si un comando se deniega, busca otra forma.
+            - Si debías abrir un PR, no termines sin abrirlo: si algo te bloquea, ábrelo con lo que tengas y di al
+              principio qué falta.
+          claude_args: |
+            --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # Claude puede acabar "bien" sin abrir el PR que tocaba: se comprueba y se reintenta una vez.
+      - name: ¿Hay PR?
+        id: check
+        if: ${{ !cancelled() && (steps.d.outputs.accion == 'codigo' || steps.d.outputs.accion == 'diseño') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh pr list --repo "$REPO" --base develop --state open --limit 100 --json number,body \
+              | jq -r --arg n "$ISSUE" '[.[] | select((.body // "") | test("(?i)\\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #" + $n + "\\b"))] | last | .number // empty')
+          echo "pr=$N" >> "$GITHUB_OUTPUT"
+          echo "PR abierto: ${N:-ninguno}"
+
+      - name: Claude termina lo que quedó a medias
+        id: claude2
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' && (steps.d.outputs.accion == 'codigo' || steps.d.outputs.accion == 'diseño') && steps.check.outputs.pr == '' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "github-actions"
+          restrict_untrusted_prs: "false"
+          settings: ${{ env.CLAUDE_SETTINGS }}
+          prompt: |
+            Repositorio ${{ github.repository }}, issue #${{ inputs.issue }}. Lee y sigue CLAUDE.md.
+            Un intento anterior, en esta misma carpeta, terminó sin abrir el PR. La tarea era:
+
+            ${{ steps.d.outputs.tarea }}
+
+            1. Mira qué hay hecho (`git status`, `git branch -a`, `git log --oneline -5`) y aprovéchalo.
+            2. Termina la tarea y abre el PR como dice. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
+            3. No comentes en el issue: tu último mensaje (breve, en español, con el enlace al PR) va a su panel.
+            No fusiones nada.
+          claude_args: |
+            --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # La respuesta de Claude va al panel. Avisa a Noe ya o, en un PR de código, cuando la prueba en el navegador
+      # esté publicada. Un plan avisa para que lo revise; si faltaba un PR y no lo hay, avisa del fallo.
+      - name: Respuesta de Claude en el panel
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' && steps.d.outputs.accion }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.claude2.outputs.execution_file || steps.claude1.outputs.execution_file }}
+          SHA: ${{ steps.d.outputs.sha }}
+          ACCION: ${{ steps.d.outputs.accion }}
+        run: |
+          RUN="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          case "$ACCION" in
+            plan) E="🔔 **Te toca:** revisa el plan (abajo). Escribe \`/aprobar\` para que lo implemente, o \`@claude\` y qué cambiar." ;;
+            codigo|diseño) E="🔔 **Te toca:** ⚠️ Claude no ha abierto el PR ni en el segundo intento ([ver la ejecución]($RUN)). Lee lo que dice abajo; \`/aprobar\` lo vuelve a intentar." ;;
+            *) E="" ;;
+          esac
+          python3 "$RUNNER_TEMP/panel.py" fin-claude "$ISSUE" --exec "$FILE" --sha-antes "$SHA" --pedido "$PETICION" \
+            --run-url "$RUN" --estado-sin-pr "$E"

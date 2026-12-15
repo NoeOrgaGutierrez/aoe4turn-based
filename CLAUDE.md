@@ -1,53 +1,35 @@
 # Instrucciones para Claude
 
 - Responde siempre en español.
-- Lee `.specify/memory/constitution.md` antes de cualquier cambio y respétala.
-- Flujo descrito en `docs/WORKFLOW.md`: SDD con Spec Kit (spec → plan → tasks → implement) y GitFlow.
+- Lee `docs/constitucion.md` antes de cualquier cambio y respétala.
+- Flujo descrito en `docs/WORKFLOW.md`: cada pedido (issue) se hace según su tamaño (`modo:directo`, `modo:plan`
+  o `modo:grande`) y GitFlow. El workflow que te lanza te dice qué toca hacer: síguelo.
 
 ## Cómo trabajar desde issues y PRs
 
-- Cada comentario de Noe con `@claude` es una indicación. Haz solo lo que pide ese comentario y la fase
-  SDD en la que está el issue (etiqueta `sdd:*`). No adelantes fases sin su aprobación.
-- Ramas: crea `feature/NNN-nombre` (o `bugfix/...`) desde `develop`. Nunca hagas commit en `main` ni en
-  `develop` directamente. Los PR van a `develop`.
-- Fases:
-  - `sdd:spec`: escribe o ajusta `specs/NNN-*/spec.md` con `/speckit-specify` o `/speckit-clarify`.
-  - `sdd:plan`: genera `plan.md` con `/speckit-plan`.
-  - `sdd:tasks`: genera `tasks.md` con `/speckit-tasks`.
-  - `sdd:implement`: implementa las tareas con `/speckit-implement`, con tests.
-  - Los scripts de Spec Kit no deducen la feature del nombre de rama de la Action: exporta siempre
-    `SPECIFY_FEATURE_DIRECTORY=specs/NNN-nombre` antes de ejecutarlos.
-- Al terminar, si no existe ya un PR para tu rama, ábrelo tú con
-  `gh pr create --base develop --title "<fase>: <NNN nombre>" --body "..."` usando la estructura de
-  `.github/pull_request_template.md` (incluye `Closes #N`). No dejes solo el enlace para crearlo.
+- Cada comentario de Noe con `@claude` es una indicación: haz lo que pide y nada más. Si solo pregunta, contesta.
+- **Coherencia antes que velocidad:** antes de planear o programar, lee el diseño vivo del sistema que tocas
+  (`docs/diseño/`, ver su README; si el sistema aún no tiene archivo, el código) y respeta la
+  constitución. Lo nuevo encaja con lo que hay: mismos nombres, mismos patrones, datos en `data/`.
+- **Diseño vivo:** si tu PR cambia reglas, números o comportamiento del juego, actualiza en el mismo PR el archivo
+  de `docs/diseño/` del sistema (créalo si no existe). Si no cambia nada de eso, no hace falta.
+- **Decisiones:** lo que decidas por tu cuenta y Noe podría querer distinto, dilo en el plan o en la descripción del
+  PR. Si algo no está claro y cambia el resultado, pregunta (en tu mensaje final) en vez de suponer.
+- **Partes** (pedidos grandes): cada parte es jugable y se prueba en el navegador por sí sola, y se revisa en un PR
+  pequeño. Un edificio o recurso con todas sus fases, o un grupo de iconos, por parte. Una unidad nueva se parte:
+  primero quieta y andando, que fija diseño y paleta; después, sus acciones.
+- Ramas desde `develop`: `feature/...` (o `bugfix/...` en un bug). Nunca hagas commit en `main` ni en `develop`.
+  Los PR van a `develop`, con la plantilla `.github/pull_request_template.md` y `Closes #N`.
+- Títulos de PR: `feat:` (código de un pedido), `fix:` (un bug), `diseño:` (solo `docs/diseño/`, en pedidos
+  grandes, con la lista `## Partes`) o `docs:`, `ci:`, `chore:` (mantenimiento, sin código del juego).
+- Si el issue ya tiene un PR abierto (el que lleva `Closes #N`), los cambios van a ese PR: no abras otro.
+- Antes de abrir o actualizar un PR con código: `godot --headless --import` y los tests en verde. Toda regla de
+  juego nueva o cambiada lleva su test (constitución III).
 - En los issues **no comentes** (`gh issue comment`): tu último mensaje se publica solo en el panel del issue
-  (un único comentario que mantienen los workflows). Que sea un resumen breve de qué hiciste, el enlace al PR
-  y qué falta. Si algo no está claro, pregunta ahí en vez de suponer.
-- Nunca fusiones PRs: los fusiona Noe.
-
-## Barreras del flujo (las comprueba el check `sdd-guard`)
-
-- Antes de actuar, mira la etiqueta `sdd:*` del issue. Si Noe pide algo de otra fase (por ejemplo
-  implementar con el issue en `sdd:plan`), **no lo hagas**: responde explicando en qué fase está, qué
-  falta fusionar y el comando exacto del siguiente paso.
-- Título del PR: `spec:`, `plan:`, `tasks:`, `implement:` (fases), `fix:` (bug con issue `type:bug`),
-  o `docs:`, `ci:`, `chore:` (mantenimiento).
-- Descripción del PR: siempre `Closes #N` (en todos los PR de fase, para que aparezcan en
-  "Development" del issue; el flujo reabre el issue si quedan fases) y la ruta `specs/NNN-nombre`.
-- Cada PR de fase solo toca los archivos de su fase:
-  - `spec:` → `spec.md`, `checklists/`
-  - `plan:` → `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`
-  - `tasks:` → `tasks.md` (y ajustes en `plan.md` o `checklists/`)
-  - `implement:` / `fix:` → código, tests, datos y `tasks.md`
-- Si Noe pide un cambio desde el **issue** y ya hay un PR abierto que enlaza ese issue en la fase
-  actual (`gh pr list --base develop --search "#N in:body"`), **no abras otro**: haz
-  `git fetch origin <rama> && git checkout <rama>`, aplica el cambio, haz push a esa rama y responde en
-  el issue con lo que has cambiado. El resumen "📋 Revisión" del issue se actualiza solo.
-- Noe aprueba escribiendo `/aprobar` en el issue (lo ejecuta un workflow, no tú).
-- Al fusionarse un PR de fase, un workflow avanza solo la etiqueta del issue y te lanza con la
-  siguiente fase (piloto automático): no cambies etiquetas tú.
-- Godot está instalado como `godot`. Antes de abrir un PR con código, ejecuta
-  `godot --headless --import` y los tests.
+  (un único comentario que mantienen los workflows). Que sea un resumen breve: qué hiciste, el enlace al PR y qué
+  tiene que decidir o probar Noe.
+- Nunca fusiones PRs ni cambies etiquetas: lo hace el flujo cuando Noe escribe `/aprobar`.
+- Godot está instalado como `godot`.
 
 ## Arte (issues con la etiqueta `area:arte`)
 
@@ -62,7 +44,7 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
   1. Genera: `godot --headless --script art/codigo/generar.gd -- <asset>`.
   2. Valida: `godot --headless --script art/codigo/validar.gd -- <asset>`.
   3. Abre con Read **todas** las vistas que lista el paso 1 (`.arte/*.png`) y compáralas con la referencia, con el arte
-     existente y con lo que pide la spec.
+     existente y con lo que pide el issue (y el diseño vivo).
   4. Critícate como si lo hubiera dibujado otro. Apunta en `.arte/revision.md`, por ronda, qué ha quedado mal o no te gusta
      (proporciones, silueta, contorno, sombreado, colores, coherencia entre fotogramas y direcciones, encaje en la casilla)
      y qué vas a cambiar.
@@ -74,6 +56,4 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
   valiendo: no lo toques si no te lo piden.
 - Si una tarea antigua habla de `art/ia/`, `pedido.txt`, Blender o una IA que dibuja, ese sistema ya no existe: haz el
   mismo dibujo con `art/codigo/` y márcala como hecha.
-- **Historias pequeñas** (al escribir la spec y `tasks.md`): un edificio o recurso con todas sus fases, o un grupo de iconos,
-  por historia. Una unidad nueva se parte: primero quieta y andando, que fija diseño y paleta; después, sus acciones.
 - Solo recursos externos gratuitos, CC0 o CC-BY, registrados en `CREDITS.md`.
