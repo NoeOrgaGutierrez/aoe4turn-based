@@ -26,9 +26,9 @@ func _ids(s: GameSession) -> Array[int]:
 func _distinct(s: GameSession, msg: String) -> void:
 	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		assert_true(not seen.has(u.pos), "%s: dos unidades en %s" % [msg, str(u.pos)])
-		assert_true(s.state.map.is_walkable(u.pos), "%s: unidad en casilla no transitable" % msg)
-		seen[u.pos] = true
+		assert_true(not seen.has(u.cell()), "%s: dos unidades en %s" % [msg, str(u.cell())])
+		assert_true(s.state.map.is_walkable(u.cell()), "%s: unidad en casilla no transitable" % msg)
+		seen[u.cell()] = true
 
 
 func test_max_four_steps_and_continues() -> void:
@@ -38,9 +38,9 @@ func test_max_four_steps_and_continues() -> void:
 	var expected: Array[int] = [6, 10, 14, 18, 20]
 	for i in expected.size():
 		s.end_turn()
-		assert_eq(s.state.units[id].pos.x, expected[i], "turno %d" % (i + 1))
+		assert_eq(s.state.units[id].cell().x, expected[i], "turno %d" % (i + 1))
 		assert_eq(s.state.turn, i + 2, "el turno sube en 1")
-	assert_eq(s.state.units[id].pos, Vector2i(20, 2), "llega al destino")
+	assert_eq(s.state.units[id].cell(), Vector2i(20, 2), "llega al destino")
 	assert_eq(s.state.units[id].state, Unit.State.IDLE, "queda inactivo")
 	assert_eq(s.state.units[id].order.status, Order.STATUS_COMPLETED)
 
@@ -50,10 +50,10 @@ func test_diagonal_steps_cost_one() -> void:
 	var id: int = _ids(s)[0]
 	s.order_move([id], Vector2i(10, 10))
 	s.end_turn()
-	assert_eq(s.state.units[id].pos, Vector2i(4, 4))
+	assert_eq(s.state.units[id].cell(), Vector2i(4, 4))
 	s.end_turn()
 	s.end_turn()
-	assert_eq(s.state.units[id].pos, Vector2i(10, 10))
+	assert_eq(s.state.units[id].cell(), Vector2i(10, 10))
 
 
 func test_tile_conflict_lower_id_wins() -> void:
@@ -62,11 +62,11 @@ func test_tile_conflict_lower_id_wins() -> void:
 	s.order_move([ids[0]], Vector2i(4, 2))
 	s.order_move([ids[1]], Vector2i(4, 2))
 	s.end_turn()
-	assert_eq(s.state.units[ids[0]].pos, Vector2i(4, 2), "gana el id menor")
-	assert_true(s.state.units[ids[1]].pos != Vector2i(4, 2), "el otro no entra")
+	assert_eq(s.state.units[ids[0]].cell(), Vector2i(4, 2), "gana el id menor")
+	assert_true(s.state.units[ids[1]].cell() != Vector2i(4, 2), "el otro no entra")
 	_distinct(s, "turno 1")
 	s.end_turn()
-	assert_eq(s.state.units[ids[1]].pos, Vector2i(3, 1), "se redirige a la casilla libre más cercana")
+	assert_eq(s.state.units[ids[1]].cell(), Vector2i(3, 1), "se redirige a la casilla libre más cercana")
 	_distinct(s, "turno 2")
 
 
@@ -79,14 +79,14 @@ func test_group_order_distinct_targets() -> void:
 	s.order_move(ids, Vector2i(15, 15))
 	var targets: Dictionary = {}
 	for id in ids:
-		var t: Vector2i = s.state.units[id].order.target_pos
+		var t: Vector2i = s.state.units[id].order.target_cell()
 		assert_true(not targets.has(t), "destinos distintos")
 		targets[t] = true
 	for i in 10:
 		s.end_turn()
 		_distinct(s, "turno %d" % i)
 	for id in ids:
-		assert_eq(s.state.units[id].pos, s.state.units[id].order.target_pos, "llegan a su casilla")
+		assert_eq(s.state.units[id].cell(), s.state.units[id].order.target_cell(), "llegan a su casilla")
 
 
 func test_random_orders_never_overlap_for_100_turns() -> void:
@@ -117,9 +117,9 @@ func test_blocked_target_is_redirected() -> void:
 	var s := _session(32, 32, [Vector2i(5, 5)], [Vector2i(10, 10)])
 	var id: int = _ids(s)[0]
 	s.order_move([id], Vector2i(10, 10))
-	assert_eq(s.state.units[id].order.target_pos, Vector2i(9, 9), "casilla libre más cercana")
+	assert_eq(s.state.units[id].order.target_cell(), Vector2i(9, 9), "casilla libre más cercana")
 	s.order_move([id], Vector2i(-3, 4))
-	assert_eq(s.state.units[id].order.target_pos, Vector2i(9, 9), "fuera del mapa se ignora")
+	assert_eq(s.state.units[id].order.target_cell(), Vector2i(9, 9), "fuera del mapa se ignora")
 
 
 func test_no_route_cancels_order() -> void:
@@ -128,7 +128,7 @@ func test_no_route_cancels_order() -> void:
 	s.order_move([id], Vector2i(10, 10))
 	s.end_turn()
 	var u: Unit = s.state.units[id]
-	assert_eq(u.pos, Vector2i(0, 0), "no se mueve")
+	assert_eq(u.cell(), Vector2i(0, 0), "no se mueve")
 	assert_eq(u.state, Unit.State.IDLE)
 	assert_eq(u.order.status, Order.STATUS_CANCELLED)
 

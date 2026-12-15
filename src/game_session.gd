@@ -37,7 +37,7 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 	var taken: Dictionary = {}
 	for u: Unit in state.units.values():
 		if not ids.has(u.id):
-			taken[u.pos] = true
+			taken[u.cell()] = true
 	var changed: bool = false
 	for id in ids:
 		if not state.units.has(id):
@@ -49,7 +49,7 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		var unit: Unit = state.units[id]
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
-		order.target_pos = cell
+		order.target_pos = Vector2(cell.x + 0.5, cell.y + 0.5)
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -181,11 +181,11 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var others: Dictionary = {}
 	for u: Unit in state.units.values():
 		if u.id != unit_id:
-			others[u.pos] = true
+			others[u.cell()] = true
 	var cell: Vector2i = Pathfinder.nearest_free(state.map, target, others)
 	if cell == Pathfinder.NO_CELL:
 		return result
-	var path: Array[Vector2i] = Pathfinder.find_path(state.map, unit.pos, cell)
+	var path: Array[Vector2i] = Pathfinder.find_path(state.map, unit.cell(), cell)
 	result["path"] = path
 	result["turns"] = ceili(float(path.size()) / float(maxi(unit.move_per_turn, 1)))
 	return result
@@ -307,14 +307,14 @@ func order_farm(unit_ids: Array[int], building_id: int) -> Dictionary:
 			workers += 1
 	if workers >= data.workers(farm.kind):
 		return {"ok": false, "reason": "farm_taken", "assigned_id": -1}
-	if not farm.occupies(unit.pos):
+	if not farm.occupies(unit.cell()):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():
 			if u.id != unit.id:
-				blocked[u.pos] = true
+				blocked[u.cell()] = true
 		var reachable: bool = false
 		for g in farm.cells():
-			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked).is_empty():
+			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.cell(), g, blocked).is_empty():
 				reachable = true
 				break
 		if not reachable:

@@ -229,9 +229,9 @@ func _refresh_info() -> void:
 	var carry: String = "sin carga" if u.carry_amount == 0 \
 		else "carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
 	if not session.data.can_work(u.kind):
-		info_label.text = "Explorador #%d (%d, %d) · %s · solo se mueve" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state]]
+		info_label.text = "Explorador #%d (%d, %d) · %s · solo se mueve" % [u.id, u.cell().x, u.cell().y, STATE_NAMES[u.state]]
 		return
-	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.pos.x, u.pos.y, STATE_NAMES[u.state], carry]
+	info_label.text = "Aldeano #%d (%d, %d) · %s · %s" % [u.id, u.cell().x, u.cell().y, STATE_NAMES[u.state], carry]
 
 
 func refresh() -> void:

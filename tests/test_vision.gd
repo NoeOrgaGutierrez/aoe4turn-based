@@ -50,7 +50,7 @@ func test_explored_is_monotonic_and_visible_subset() -> void:
 	var s := _empty_state()
 	var u := _add_unit(s, d, "villager", Vector2i(3, 3))
 	s.vision.update(s, d)
-	u.pos = Vector2i(15, 15)
+	u.set_cell(Vector2i(15, 15))
 	s.vision.update(s, d)
 	assert_eq(s.vision.cell_state(Vector2i(3, 3)), Vision.EXPLORED)
 	assert_eq(s.vision.cell_state(Vector2i(15, 15)), Vision.VISIBLE)
@@ -106,7 +106,7 @@ func test_memory_snapshot_and_removal() -> void:
 	s.vision.update(s, d)
 	assert_true(s.vision.knows_resource(r.id))
 	# Se aleja: el recurso cambia fuera de la vista y la memoria conserva lo último visto.
-	u.pos = Vector2i(19, 19)
+	u.set_cell(Vector2i(19, 19))
 	r.remaining = 40
 	s.vision.update(s, d)
 	assert_eq(s.vision.seen_resources[r.id]["remaining"], 100)
@@ -115,7 +115,7 @@ func test_memory_snapshot_and_removal() -> void:
 	s.vision.update(s, d)
 	assert_true(s.vision.knows_resource(r.id))
 	# Vuelve a verlo desaparecido: se borra.
-	u.pos = Vector2i(5, 5)
+	u.set_cell(Vector2i(5, 5))
 	s.vision.update(s, d)
 	assert_true(not s.vision.knows_resource(r.id))
 
@@ -185,7 +185,7 @@ func test_new_game_sees_only_initial_surroundings() -> void:
 			var near: bool = false
 			for u: Unit in s.units.values():
 				var ur: int = d.vision_radius(u.kind)
-				if (u.pos - p).length_squared() <= ur * ur:
+				if (u.cell() - p).length_squared() <= ur * ur:
 					near = true
 			for b: Building in s.buildings.values():
 				var dx: int = maxi(maxi(b.origin.x - x, 0), x - (b.origin.x + b.size.x - 1))
@@ -241,7 +241,7 @@ func test_fog_layer_paints_only_fogged_cells() -> void:
 	assert_true(s.vision.cell_state(edge) == Vision.UNSEEN and s.vision.is_visible(Vector2i(14, 10)))
 	assert_true(FogLayer.neighbor_mask(s.vision, edge) & ArtVariation.SHORE_NW != 0)
 	# Al alejarse, lo explorado queda oscurecido (no negro).
-	s.units.values()[0].pos = Vector2i(2, 2)
+	s.units.values()[0].set_cell(Vector2i(2, 2))
 	s.vision.update(s, d)
 	fog.update_from(s.vision)
 	var col: int = fog.get_cell_atlas_coords(Vector2i(14, 10)).x
@@ -277,14 +277,14 @@ func test_resolve_updates_vision_and_never_forgets_explored() -> void:
 	var start := Vector2i(2, 5)
 	_move(u, Vector2i(30, 5))
 	_walk_turns(s, d, 2)
-	assert_true(u.pos != start, "se ha movido")
-	assert_true(s.vision.is_visible(u.pos), "ve su casilla tras resolver")
-	var seen: Vector2i = u.pos
+	assert_true(u.cell() != start, "se ha movido")
+	assert_true(s.vision.is_visible(u.cell()), "ve su casilla tras resolver")
+	var seen: Vector2i = u.cell()
 	_walk_turns(s, d, 6)
-	assert_true(u.pos.distance_to(Vector2(seen)) > 4.0, "se ha alejado de lo explorado")
+	assert_true(u.cell().distance_to(Vector2(seen)) > 4.0, "se ha alejado de lo explorado")
 	assert_true(s.vision.is_explored(seen), "alejarse no olvida lo explorado (SC-002)")
 	assert_eq(s.vision.cell_state(start), Vision.EXPLORED)
-	assert_eq(s.vision.cell_state(u.pos), Vision.VISIBLE)
+	assert_eq(s.vision.cell_state(u.cell()), Vision.VISIBLE)
 
 
 func test_depleted_resource_out_of_sight_is_remembered() -> void:

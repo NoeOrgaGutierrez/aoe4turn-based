@@ -72,10 +72,10 @@ func test_map_size_and_start() -> void:
 		assert_eq(s.units.size(), 4, "3 aldeanos y 1 explorador seed %d" % sd)
 		var seen: Dictionary = {}
 		for u: Unit in s.units.values():
-			assert_true(tc.is_adjacent(u.pos), "aldeano adyacente al centro urbano")
-			assert_true(s.map.is_walkable(u.pos), "aldeano en casilla libre")
-			assert_true(not seen.has(u.pos), "aldeanos en casillas distintas")
-			seen[u.pos] = true
+			assert_true(tc.is_adjacent(u.cell()), "aldeano adyacente al centro urbano")
+			assert_true(s.map.is_walkable(u.cell()), "aldeano en casilla libre")
+			assert_true(not seen.has(u.cell()), "aldeanos en casillas distintas")
+			seen[u.cell()] = true
 
 
 func test_guaranteed_resources_near() -> void:

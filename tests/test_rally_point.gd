@@ -82,7 +82,7 @@ func test_nuevo_punto_solo_afecta_a_siguientes() -> void:
 	_spawn(s)
 	var first: Unit = s.state.units.values()[0]
 	s.set_rally_point(_tc(s).id, Vector2i(30, 30))
-	assert_eq(first.order.target_pos, Vector2i(20, 20))
+	assert_eq(first.order.target_cell(), Vector2i(20, 20))
 
 
 func test_nacido_con_casilla_recibe_move() -> void:
@@ -91,7 +91,7 @@ func test_nacido_con_casilla_recibe_move() -> void:
 	_spawn(s)
 	var u: Unit = s.state.units.values()[0]
 	assert_true(u.order != null and u.order.type == Order.TYPE_MOVE)
-	assert_eq(u.order.target_pos, Vector2i(20, 20))
+	assert_eq(u.order.target_cell(), Vector2i(20, 20))
 
 
 func test_nacido_con_recurso_recolecta() -> void:
@@ -140,5 +140,5 @@ func test_varios_nacidos_casillas_distintas() -> void:
 		TurnResolver.resolve(s.state, s.data)
 	var cells: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		cells[u.pos] = true
+		cells[u.cell()] = true
 	assert_eq(cells.size(), s.state.units.size())

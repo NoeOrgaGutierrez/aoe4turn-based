@@ -14,10 +14,10 @@
 
 ## Phase 1: Setup (datos y enmienda)
 
-- [ ] T001 Enmendar `.specify/memory/constitution.md`: sustituir la parte final de la restricción «Mapa» según el texto de `plan.md` («Enmienda propuesta»), subir a versión 1.1.0 y `Last Amended` (FR-020). Va en el PR de la US1
-- [ ] T002 [P] Datos de unidades en `data/units.json`: `Unit.move_per_turn`, `Unit.radius` y `Unit.reach` según data-model.md (aldeano 4.0, explorador 8.0; radius 0.2, reach 0.6)
-- [ ] T003 [P] Datos globales en `data/game_config.json`: `nav_subdivision` 4, `obstacle_inset` 0.25, `resource_radius` 0.3 (data-model «Configuración»)
-- [ ] T004 Cargar y exponer `radius(kind)`, `reach(kind)`, `nav_subdivision()`, `obstacle_inset()`, `resource_radius()` en `src/sim/game_data.gd` y validar `radius > 0`, `radius < 0.5`, `reach ≥ radius`, `move_per_turn > 0`, `obstacle_inset ≥ radius` (data-model `Unit`, «Invariante»); cubrirlo en `tests/test_game_data.gd`
+- [x] T001 Enmendar `.specify/memory/constitution.md`: sustituir la parte final de la restricción «Mapa» según el texto de `plan.md` («Enmienda propuesta»), subir a versión 1.1.0 y `Last Amended` (FR-020). Va en el PR de la US1
+- [x] T002 [P] Datos de unidades en `data/units.json`: `Unit.move_per_turn`, `Unit.radius` y `Unit.reach` según data-model.md (aldeano 4.0, explorador 8.0; radius 0.2, reach 0.6)
+- [x] T003 [P] Datos globales en `data/game_config.json`: `nav_subdivision` 4, `obstacle_inset` 0.25, `resource_radius` 0.3 (data-model «Configuración»)
+- [x] T004 Cargar y exponer `radius(kind)`, `reach(kind)`, `nav_subdivision()`, `obstacle_inset()`, `resource_radius()` en `src/sim/game_data.gd` y validar `radius > 0`, `radius < 0.5`, `reach ≥ radius`, `move_per_turn > 0`, `obstacle_inset ≥ radius` (data-model `Unit`, «Invariante»); cubrirlo en `tests/test_game_data.gd`
 
 ---
 
@@ -25,10 +25,10 @@
 
 **⚠️ Bloquea todas las historias**
 
-- [ ] T005 `src/sim/unit.gd`: `pos: Vector2` (antes `Vector2i`), `path: Array[Vector2]`, redondeo a 1/1000 tras cada paso (helper `round_pos`), `to_dict`/`from_dict` con pares `[x, y]` (data-model `Unit.pos`, `Unit.path`)
-- [ ] T006 `src/sim/order.gd`: `target_pos: Vector2` (data-model «Order»); `src/sim/building.gd`: punto de aparición continuo (centro de casilla libre adyacente)
-- [ ] T007 `src/sim/game_state.gd`: subir la versión de guardado y migrar la anterior (`pos + (0.5, 0.5)`, `path = []`, `order.target_pos + (0.5, 0.5)` en órdenes de mover) (data-model «Guardado», FR-018)
-- [ ] T008 [P] Adaptar los helpers y fixtures de `tests/base_test.gd` y los tests existentes que construyen unidades con `Vector2i` (`test_movement`, `test_gathering`, `test_construction`, `test_depots`, `test_farms`, `test_production`, `test_rally_point`, `test_scout`, `test_population`, `test_determinism`) para que compilen con `Vector2`
+- [x] T005 `src/sim/unit.gd`: `pos: Vector2` (antes `Vector2i`), `path: Array[Vector2]`, redondeo a 1/1000 tras cada paso (helper `round_pos`), `to_dict`/`from_dict` con pares `[x, y]` (data-model `Unit.pos`, `Unit.path`)
+- [x] T006 `src/sim/order.gd`: `target_pos: Vector2` (data-model «Order»); `src/sim/building.gd`: punto de aparición continuo (centro de casilla libre adyacente)
+- [x] T007 `src/sim/game_state.gd`: subir la versión de guardado y migrar la anterior (`pos + (0.5, 0.5)`, `path = []`, `order.target_pos + (0.5, 0.5)` en órdenes de mover) (data-model «Guardado», FR-018)
+- [x] T008 [P] Adaptar los helpers y fixtures de `tests/base_test.gd` y los tests existentes que construyen unidades con `Vector2i` (`test_movement`, `test_gathering`, `test_construction`, `test_depots`, `test_farms`, `test_production`, `test_rally_point`, `test_scout`, `test_population`, `test_determinism`) para que compilen con `Vector2`
 
 **Checkpoint**: el proyecto compila y los tests existentes pasan con posiciones en centro de casilla.
 

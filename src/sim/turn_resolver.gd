@@ -12,7 +12,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
-		occupied[u.pos] = u.id
+		occupied[u.cell()] = u.id
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -42,14 +42,14 @@ static func _build_walk(state: GameState, u: Unit, occupied: Dictionary) -> Arra
 		return out
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
-	if site.is_adjacent(u.pos):
+	if site.is_adjacent(u.cell()):
 		return out
 	u.state = Unit.State.MOVING_TO_TARGET
-	var start: Vector2i = u.pos
+	var start: Vector2i = u.cell()
 	var traveled: Array[Vector2i] = []
 	_walk(state, u, site.adjacent_cells(), occupied, u.move_per_turn, traveled)
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
 	return out
 
 
@@ -70,7 +70,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		var limit: int = data.max_builders(b.kind)
 		for uid in unit_ids:
 			var u: Unit = state.units[uid]
-			if _builds(u, b) and contributors < limit and b.is_adjacent(u.pos):
+			if _builds(u, b) and contributors < limit and b.is_adjacent(u.cell()):
 				contributors += 1
 		b.progress = mini(b.progress + contributors, b.effort)
 		if b.progress < b.effort:
@@ -127,19 +127,19 @@ static func _rally_order(state: GameState, b: Building, u: Unit, occupied: Dicti
 	if int(b.rally.get("resource_id", -1)) >= 0:
 		o.type = Order.TYPE_GATHER
 		o.target_resource_id = int(b.rally["resource_id"])
-		o.target_pos = pos
+		o.target_pos = Vector2(pos)
 		o.resource_type = String(b.rally.get("resource_type", ""))
 		if not state.resources.has(o.target_resource_id) and _next_resource(state, o) == null:
 			return null
 		u.state = Unit.State.GATHERING
 		return o
 	var taken: Dictionary = occupied.duplicate()
-	taken.erase(u.pos)
+	taken.erase(u.cell())
 	var cell: Vector2i = Pathfinder.nearest_free(state.map, pos, taken)
-	if cell == Pathfinder.NO_CELL or cell == u.pos:
+	if cell == Pathfinder.NO_CELL or cell == u.cell():
 		return null
 	o.type = Order.TYPE_MOVE
-	o.target_pos = cell
+	o.target_pos = _center(cell)
 	u.state = Unit.State.MOVING_TO_TARGET
 	return o
 
@@ -188,51 +188,63 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary) -> Dicti
 	var map: GameMap = state.map
 	o.status = Order.STATUS_IN_PROGRESS
 	u.state = Unit.State.MOVING_TO_TARGET
-	var start: Vector2i = u.pos
+	var start: Vector2i = u.cell()
 	var traveled: Array[Vector2i] = []
-	var steps: int = u.move_per_turn
+	var steps: int = int(u.move_per_turn)
 	var replans: int = 0
-	while steps > 0 and u.pos != o.target_pos:
+	while steps > 0 and u.cell() != o.target_cell():
 		# Destino ocupado por otra unidad: se redirige a la casilla libre más cercana.
-		if occupied.has(o.target_pos) and int(occupied[o.target_pos]) != u.id:
-			var t: Vector2i = Pathfinder.nearest_free(map, o.target_pos, occupied)
+		if occupied.has(o.target_cell()) and int(occupied[o.target_cell()]) != u.id:
+			var t: Vector2i = Pathfinder.nearest_free(map, o.target_cell(), occupied)
 			if t == Pathfinder.NO_CELL:
 				_cancel(u)
 				break
-			o.target_pos = t
+			o.target_pos = _center(t)
 			u.path.clear()
 			continue
 		if u.path.is_empty():
-			u.path = Pathfinder.find_path(map, u.pos, o.target_pos)
+			u.path = _to_centers(Pathfinder.find_path(map, u.cell(), o.target_cell()))
 			if u.path.is_empty():
 				_cancel(u)
 				break
-		var next: Vector2i = u.path[0]
+		var next: Vector2i = Vector2i(floori(u.path[0].x), floori(u.path[0].y))
 		if occupied.has(next):
 			# Casilla del camino ocupada: se busca un rodeo; si no lo hay, espera.
 			if replans >= 2:
 				break
 			replans += 1
 			var blocked: Dictionary = occupied.duplicate()
-			blocked.erase(u.pos)
-			var detour: Array[Vector2i] = Pathfinder.find_path(map, u.pos, o.target_pos, blocked)
+			blocked.erase(u.cell())
+			var detour: Array[Vector2i] = Pathfinder.find_path(map, u.cell(), o.target_cell(), blocked)
 			if detour.is_empty():
 				break
-			u.path = detour
+			u.path = _to_centers(detour)
 			continue
-		occupied.erase(u.pos)
-		u.pos = next
-		occupied[u.pos] = u.id
+		occupied.erase(u.cell())
+		u.set_cell(next)
+		occupied[u.cell()] = u.id
 		u.path.remove_at(0)
 		traveled.append(next)
 		steps -= 1
-	if u.order != null and o.is_active() and u.pos == o.target_pos:
+	if u.order != null and o.is_active() and u.cell() == o.target_cell():
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
 		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return {}
-	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
+	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled}
+
+
+## Centro de la casilla `c` en coordenadas continuas.
+static func _center(c: Vector2i) -> Vector2:
+	return Vector2(c.x + 0.5, c.y + 0.5)
+
+
+static func _to_centers(cells: Array[Vector2i]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for c in cells:
+		out.append(_center(c))
+	return out
 
 
 static func _cancel(u: Unit) -> void:
@@ -246,8 +258,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	var o: Order = u.order
 	var rest: Array[Dictionary] = []
 	var traveled: Array[Vector2i] = []
-	var start: Vector2i = u.pos
-	var steps: int = u.move_per_turn
+	var start: Vector2i = u.cell()
+	var steps: int = int(u.move_per_turn)
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -268,9 +280,9 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not _touching(u.pos, res.pos):
+		if not _touching(u.cell(), res.pos):
 			steps -= _walk(state, u, _free_neighbors(state.map, res.pos), occupied, steps, traveled)
-			if not _touching(u.pos, res.pos):
+			if not _touching(u.cell(), res.pos):
 				break
 		if gathered:
 			break
@@ -283,14 +295,14 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		res.remaining -= amount
 		gathered = true
 		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": res.id,
-			"resource_type": res.type, "amount": amount, "pos": u.pos})
+			"resource_type": res.type, "amount": amount, "pos": u.cell()})
 		if res.remaining <= 0:
 			state.resources.erase(res.id)
 			state.map.blocked.erase(res.pos)
 			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
 	out.append_array(rest)
 	return out
 
@@ -299,19 +311,19 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 ## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
 static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
 		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
-	var depot: Building = _depot(state, data, u.pos, u.carry_type)
+	var depot: Building = _depot(state, data, u.cell(), u.carry_type)
 	u.state = Unit.State.RETURNING
 	if depot == null:
 		return -1
 	var used: int = 0
-	if not depot.is_adjacent(u.pos):
+	if not depot.is_adjacent(u.cell()):
 		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
-		if not depot.is_adjacent(u.pos):
+		if not depot.is_adjacent(u.cell()):
 			return -1
 	u.state = Unit.State.DEPOSITING
 	state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
 	rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
-		"amount": u.carry_amount, "pos": u.pos})
+		"amount": u.carry_amount, "pos": u.cell()})
 	u.carry_amount = 0
 	u.carry_type = ""
 	return used
@@ -324,8 +336,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	var o: Order = u.order
 	var rest: Array[Dictionary] = []
 	var traveled: Array[Vector2i] = []
-	var start: Vector2i = u.pos
-	var steps: int = u.move_per_turn
+	var start: Vector2i = u.cell()
+	var steps: int = int(u.move_per_turn)
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
@@ -346,9 +358,9 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 			steps -= used
 			continue
 		u.state = Unit.State.GATHERING
-		if not farm.occupies(u.pos):
+		if not farm.occupies(u.cell()):
 			steps -= _walk(state, u, farm.cells(), occupied, steps, traveled)
-			if not farm.occupies(u.pos):
+			if not farm.occupies(u.cell()):
 				break
 		if produced:
 			break
@@ -359,10 +371,10 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		u.carry_amount += amount
 		produced = true
 		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": -1,
-			"resource_type": "food", "amount": amount, "pos": u.pos})
+			"resource_type": "food", "amount": amount, "pos": u.cell()})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
-		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
+		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.cell(), "path": traveled})
 	out.append_array(rest)
 	return out
 
@@ -379,14 +391,15 @@ static func _next_resource(state: GameState, o: Order) -> ResourceNode:
 			continue
 		if state.vision != null and not state.vision.knows_resource(id):
 			continue
-		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
+		var tc: Vector2i = o.target_cell()
+		var d: int = maxi(absi(r.pos.x - tc.x), absi(r.pos.y - tc.y))
 		if best == null or d < best_d \
 				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x))):
 			best = r
 			best_d = d
 	if best != null:
 		o.target_resource_id = best.id
-		o.target_pos = best.pos
+		o.target_pos = Vector2(best.pos)
 	return best
 
 
@@ -428,18 +441,18 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	if steps <= 0:
 		return 0
 	var blocked: Dictionary = occupied.duplicate()
-	blocked.erase(u.pos)
+	blocked.erase(u.cell())
 	var best: Array[Vector2i] = []
 	for g in goals:
 		if blocked.has(g):
 			continue
-		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.pos, g, blocked)
+		var p: Array[Vector2i] = Pathfinder.find_path(state.map, u.cell(), g, blocked)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	var n: int = mini(steps, best.size())
 	for i in n:
-		occupied.erase(u.pos)
-		u.pos = best[i]
-		occupied[u.pos] = u.id
+		occupied.erase(u.cell())
+		u.set_cell(best[i])
+		occupied[u.cell()] = u.id
 		traveled.append(best[i])
 	return n

@@ -2,6 +2,9 @@ class_name GameState
 extends RefCounted
 ## Estado completo de la partida. Serializable (principio II).
 
+## Versión del formato de guardado. 2: posiciones continuas (spec 165).
+const SAVE_VERSION := 2
+
 var turn: int = 1
 var seed: int = 0
 var map: GameMap = null
@@ -28,6 +31,7 @@ func rebuild_occupancy() -> void:
 
 func to_dict() -> Dictionary:
 	var out: Dictionary = {
+		"version": SAVE_VERSION,
 		"turn": turn,
 		"seed": seed,
 		"map": map.to_dict(),
@@ -48,6 +52,8 @@ func to_dict() -> Dictionary:
 
 ## `data` es opcional: si falta, se carga de res://data para recalcular la visión.
 static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
+	if int(d.get("version", 1)) < 2:
+		d = _migrate_v1(d)
 	var s := GameState.new()
 	s.turn = int(d["turn"])
 	s.seed = int(d["seed"])
@@ -74,6 +80,20 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.vision = Vision.create(s.map.width, s.map.height)
 	s.vision.update(s, data)
 	return s
+
+
+## Guardado v1 (casillas enteras) → v2 (posiciones continuas, FR-018): `pos` y el destino de
+## las órdenes de mover pasan al centro de la casilla y las rutas se recalculan.
+static func _migrate_v1(d: Dictionary) -> Dictionary:
+	var out: Dictionary = d.duplicate(true)
+	for u: Dictionary in out["units"]:
+		u["pos"] = [float(u["pos"][0]) + 0.5, float(u["pos"][1]) + 0.5]
+		u["path"] = []
+		var o: Variant = u["order"]
+		if o != null and String(o["type"]) == Order.TYPE_MOVE:
+			o["target_pos"] = [float(o["target_pos"][0]) + 0.5, float(o["target_pos"][1]) + 0.5]
+	out["version"] = SAVE_VERSION
+	return out
 
 
 static func _sorted_ids(entities: Dictionary) -> Array:

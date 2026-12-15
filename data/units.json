@@ -1,6 +1,8 @@
 {
   "villager": {
-    "move_per_turn": 4,
+    "move_per_turn": 4.0,
+    "radius": 0.2,
+    "reach": 0.6,
     "carry_capacity": 10,
     "gather_rate": { "food": 5, "wood": 5, "gold": 5, "stone": 5 },
     "cost": { "food": 50 },
@@ -9,7 +11,9 @@
     "can_work": true
   },
   "scout": {
-    "move_per_turn": 8,
+    "move_per_turn": 8.0,
+    "radius": 0.2,
+    "reach": 0.6,
     "carry_capacity": 0,
     "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
     "cost": { "food": 80 },

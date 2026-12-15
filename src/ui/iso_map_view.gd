@@ -135,7 +135,7 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = animator.position_of(u.id)
 		if p != Vector2.INF:
 			return p
-	return cell_to_world(u.pos)
+	return cell_to_world(u.cell())
 
 
 ## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.
@@ -179,15 +179,15 @@ func _rest_anim(u: Unit) -> String:
 	match u.order.type:
 		Order.TYPE_BUILD:
 			var b: Building = s.buildings.get(u.order.target_building_id)
-			if b != null and not b.complete and b.is_adjacent(u.pos):
+			if b != null and not b.complete and b.is_adjacent(u.cell()):
 				return "build"
 		Order.TYPE_FARM:
 			var f: Building = s.buildings.get(u.order.target_building_id)
-			if f != null and f.occupies(u.pos):
+			if f != null and f.occupies(u.cell()):
 				return "farm"
 		Order.TYPE_GATHER:
 			var r: ResourceNode = s.resources.get(u.order.target_resource_id)
-			if r != null and maxi(absi(r.pos.x - u.pos.x), absi(r.pos.y - u.pos.y)) <= 1:
+			if r != null and maxi(absi(r.pos.x - u.cell().x), absi(r.pos.y - u.cell().y)) <= 1:
 				return TurnAnimator.gather_action(r.type, r.id)
 	return "idle"
 
@@ -201,7 +201,7 @@ func unit_facing(u: Unit) -> int:
 			return _facing[u.id]
 	var target: Variant = _work_target(u)
 	if target != null:
-		var v: Vector2i = (target as Vector2i) - u.pos
+		var v: Vector2i = (target as Vector2i) - u.cell()
 		if v != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(v)
 	return int(_facing.get(u.id, 0))
@@ -458,7 +458,7 @@ class _EntityDrawer extends Node2D:
 			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
 		for u: Unit in s.units.values():
 			# Sin unidades donde no hay visión actual (FR-007).
-			if s.vision != null and not s.vision.is_visible(u.pos):
+			if s.vision != null and not s.vision.is_visible(u.cell()):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
 			items.append([up, 1, u, up.y])
@@ -543,7 +543,7 @@ class _EntityDrawer extends Node2D:
 		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in s.units.values():
-			if u.pos == hc and not view.selected_ids.has(u.id):
+			if u.cell() == hc and not view.selected_ids.has(u.id):
 				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
 		for b: Building in s.buildings.values():
 			if b.occupies(hc) and b.id != view.selected_building_id:
@@ -623,7 +623,7 @@ class _EntityDrawer extends Node2D:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
 		var unit: Unit = s.units[view.preview_unit_id]
-		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
+		var pts := PackedVector2Array([view.cell_to_world(unit.cell())])
 		for c in view.preview_cells:
 			pts.append(view.cell_to_world(c))
 		var col := Color(1, 1, 1, 0.85)
