@@ -53,8 +53,9 @@ ver `edificios.md`, Construcción).
 - **Bloqueo**: el agua, los edificios y obras (cada casilla de su huella) y los recursos bloquean su casilla
   entera; las unidades rodean por las casillas libres. Las granjas son transitables. Un recurso agotado libera
   su casilla. Desaparecen `resource_radius`, `obstacle_inset` y "siempre se puede pasar entre edificios".
-- **Ruta**: la más corta en pasos (8 vecinas, A* determinista); a igual coste, desempate fijo (menor y y luego
-  menor x, como en `turnos.md`). Sin rejilla fina ni `nav_subdivision`.
+- **Ruta**: la más corta en pasos (8 vecinas, A* determinista); entre rutas igual de cortas gana la de **menos giros**
+  (cambios de dirección; si la meta está en línea recta y despejada, va recta). Un giro nunca alarga la ruta: solo
+  desempata. Si aún empatan, orden fijo de vecinos. Sin rejilla fina ni `nav_subdivision`.
 - **Capacidad**: hasta **4 unidades por casilla** (`tile_capacity` 4 en `data/game_config.json`), de cualquier
   tipo mezclado (aldeanos y exploradores). Sin colisión entre unidades: se atraviesan casillas ocupadas, incluso
   llenas, sin bloquearse ni empujarse. El límite solo cuenta **al terminar el turno**.

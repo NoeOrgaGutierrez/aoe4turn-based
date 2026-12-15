@@ -3,15 +3,21 @@ extends RefCounted
 ## A* propio de 8 direcciones sobre la cuadrícula lógica (movimiento por casillas, #190).
 ## Coste 1 por paso (diagonal incluida); un paso diagonal exige las dos casillas laterales
 ## transitables (no se cortan esquinas). Desempates deterministas: orden fijo de vecinos y,
-## a igual coste, menor y y luego x.
+## a igual coste de pasos gana la ruta con menos giros y, si aún empatan, el orden de vecinos.
 
 const NO_CELL := Vector2i(-1, -1)
 const NEIGHBORS: Array[Vector2i] = [
 	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
 ]
-const _CELL_BITS := 24
-const _CELL_MASK := (1 << _CELL_BITS) - 1
+const _DIRS := 9  # 8 direcciones + "sin dirección" (casilla de salida)
+const NO_DIR := 8
+## Coste escalado: un paso vale 1024 y un giro 1, así el giro solo desempata entre rutas igual de
+## cortas (hasta 1023 giros por ruta).
+const _STEP_COST := 1024
+const _TURN_COST := 1
+const _STATE_BITS := 32
+const _STATE_MASK := (1 << _STATE_BITS) - 1
 
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
@@ -22,21 +28,27 @@ static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked:
 		return result
 	var w: int = map.width
 	var goal: int = to.y * w + to.x
-	var start: int = from.y * w + from.x
+	var start: int = (from.y * w + from.x) * _DIRS + NO_DIR
+	# Estado = casilla + dirección de llegada: así el giro se puede penalizar (_TURN_COST).
 	var g: Dictionary = {start: 0}
 	var came: Dictionary = {}
 	var closed: Dictionary = {}
 	var heap: Array[int] = []
-	_push(heap, (_h(from, to) << _CELL_BITS) | start)
+	_push(heap, ((_h(from, to) * _STEP_COST) << _STATE_BITS) | start)
+	var end: int = -1
 	while not heap.is_empty():
-		var idx: int = _pop(heap) & _CELL_MASK
-		if closed.has(idx):
+		var st: int = _pop(heap) & _STATE_MASK
+		if closed.has(st):
 			continue
-		closed[idx] = true
+		closed[st] = true
+		var idx: int = st / _DIRS
+		var dir: int = st % _DIRS
 		if idx == goal:
+			end = st
 			break
 		var cur := Vector2i(idx % w, idx / w)
-		for d in NEIGHBORS:
+		for di in NEIGHBORS.size():
+			var d: Vector2i = NEIGHBORS[di]
 			var n: Vector2i = cur + d
 			if not map.is_walkable(n) or extra_blocked.has(n):
 				continue
@@ -47,19 +59,19 @@ static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked:
 				# y los edificios cuentan; las unidades, no).
 				if not map.is_walkable(a) or not map.is_walkable(b):
 					continue
-			var ni: int = n.y * w + n.x
-			if closed.has(ni):
+			var ns: int = (n.y * w + n.x) * _DIRS + di
+			if closed.has(ns):
 				continue
-			var ng: int = int(g[idx]) + 1
-			if not g.has(ni) or ng < int(g[ni]):
-				g[ni] = ng
-				came[ni] = idx
-				_push(heap, ((ng + _h(n, to)) << _CELL_BITS) | ni)
-	if not came.has(goal):
+			var ng: int = int(g[st]) + _STEP_COST + (_TURN_COST if dir != NO_DIR and dir != di else 0)
+			if not g.has(ns) or ng < int(g[ns]):
+				g[ns] = ng
+				came[ns] = st
+				_push(heap, ((ng + _h(n, to) * _STEP_COST) << _STATE_BITS) | ns)
+	if end < 0:
 		return result
-	var c: int = goal
+	var c: int = end
 	while c != start:
-		result.append(Vector2i(c % w, c / w))
+		result.append(Vector2i((c / _DIRS) % w, (c / _DIRS) / w))
 		c = int(came[c])
 	result.reverse()
 	return result
