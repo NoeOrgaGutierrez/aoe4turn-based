@@ -188,7 +188,7 @@ func test_movement_data() -> void:
 	for k in ["villager", "scout"]:
 		assert_eq(d.radius(k), 0.2, k)
 		assert_eq(d.reach(k), 0.6, k)
-	assert_eq(d.nav_subdivision(), 4)
+	assert_eq(d.nav_subdivision(), 2)
 	assert_eq(d.obstacle_inset(), 0.25)
 	assert_eq(d.resource_radius(), 0.3)
 	assert_true(d.obstacle_inset() >= d.radius("villager"), "invariante obstacle_inset >= radius")

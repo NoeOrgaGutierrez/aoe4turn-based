@@ -98,3 +98,49 @@ func test_resolution_time_with_fog() -> void:
 		s.end_turn()
 		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
 	assert_true(worst_us < 2_000_000, "turno con niebla < 2 s (%d us)" % worst_us)
+
+
+## 165 SC-006: A* en el mapa de 64×64 con decenas de unidades que rodean edificios, turno < 2 s.
+func test_nav_astar_with_many_units() -> void:
+	var s := GameSession.new()
+	s.new_game(42)
+	for i in 8:
+		var b := Building.new()
+		b.id = s.state.new_id()
+		b.kind = "house"
+		b.complete = true
+		b.size = Vector2i(2, 6)
+		b.origin = Vector2i(20 + 4 * i, 20)
+		s.state.buildings[b.id] = b
+	s.state.rebuild_occupancy()
+	for i in 40:
+		var u := Unit.create(s.state.new_id(), "villager", Vector2i(2 + i % 20, 40 + i / 20), s.data)
+		s.state.units[u.id] = u
+	var ids: Array[int] = []
+	for id: int in s.state.units.keys():
+		ids.append(id)
+	ids.sort()
+	var worst_us: int = 0
+	for turn in 8:
+		s.order_move(ids, Vector2(60.5 - turn, 5.5 + turn))
+		var t0: int = Time.get_ticks_usec()
+		s.end_turn()
+		worst_us = maxi(worst_us, Time.get_ticks_usec() - t0)
+	print("  165 SC-006: peor turno con A* = %.1f ms" % (worst_us / 1000.0))
+	assert_true(worst_us < 2_000_000, "turno con decenas de unidades < 2 s (%d us)" % worst_us)
+
+
+## 165 SC-006: construir la rejilla y calcular rutas largas sobre el mapa generado.
+func test_nav_grid_build_and_long_paths() -> void:
+	var s := GameSession.new()
+	s.new_game(7)
+	var t0: int = Time.get_ticks_usec()
+	var nav: NavGrid = s.state.map.nav(0.2)
+	var build_us: int = Time.get_ticks_usec() - t0
+	assert_true(build_us < 2_000_000, "construir la rejilla de 64×64 < 2 s (%d us)" % build_us)
+	t0 = Time.get_ticks_usec()
+	for k in 20:
+		nav.find_path(Vector2(2.5, 2.5), Vector2(61.5 - k, 60.5))
+	var paths_us: int = Time.get_ticks_usec() - t0
+	print("  165 SC-006: rejilla %.1f ms, 20 rutas %.1f ms" % [build_us / 1000.0, paths_us / 1000.0])
+	assert_true(paths_us < 2_000_000, "20 rutas largas < 2 s (%d us)" % paths_us)

@@ -10,6 +10,8 @@ var kind: String = "villager"
 var pos: Vector2 = Vector2.ZERO
 var order: Order = null
 var path: Array[Vector2] = []
+## Versión de obstáculos con la que se validó `path` (derivado, no se serializa).
+var nav_version: int = -1
 var carry_type: String = "" # "" = sin carga; un solo tipo a la vez
 var carry_amount: int = 0
 var state: State = State.IDLE

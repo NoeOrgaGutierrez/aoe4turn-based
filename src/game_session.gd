@@ -35,19 +35,19 @@ func order_move(unit_ids: Array[int], target: Vector2) -> void:
 		return
 	var ids: Array[int] = unit_ids.duplicate()
 	ids.sort()
-	var taken: Array[Vector2] = []
+	var taken: Array = []
 	for u: Unit in state.units.values():
 		if not ids.has(u.id):
-			taken.append(u.pos)
+			taken.append(Vector3(u.pos.x, u.pos.y, u.radius))
 	var changed: bool = false
 	for id in ids:
 		if not state.units.has(id):
 			continue
 		var unit: Unit = state.units[id]
-		var point: Vector2 = Pathfinder.nearest_free_point(state.map, target, taken, unit.radius)
-		if point == Pathfinder.NO_POINT:
+		var point: Vector2 = state.map.nav(unit.radius).nearest_free(target, taken)
+		if point == NavGrid.NO_POINT:
 			continue
-		taken.append(point)
+		taken.append(Vector3(point.x, point.y, unit.radius))
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = point
@@ -179,18 +179,19 @@ func preview_path(unit_id: int, target: Vector2) -> Dictionary:
 	if state == null or not state.units.has(unit_id):
 		return result
 	var unit: Unit = state.units[unit_id]
-	var others: Array[Vector2] = []
+	var others: Array = []
 	for u: Unit in state.units.values():
 		if u.id != unit_id:
-			others.append(u.pos)
-	var point: Vector2 = Pathfinder.nearest_free_point(state.map, target, others, unit.radius)
-	if point == Pathfinder.NO_POINT:
+			others.append(Vector3(u.pos.x, u.pos.y, u.radius))
+	var nav: NavGrid = state.map.nav(unit.radius)
+	var point: Vector2 = nav.nearest_free(target, others)
+	if point == NavGrid.NO_POINT:
 		return result
-	var path: Array[Vector2] = Pathfinder.find_path_points(state.map, unit.pos, point, unit.radius)
-	var length: float = Pathfinder.path_length(unit.pos, path)
+	var path: Array[Vector2] = nav.find_path(unit.pos, point)
+	var length: float = NavGrid.path_length(unit.pos, path)
 	result["path"] = path
 	result["length"] = length
-	result["reachable"] = not path.is_empty() or unit.pos.distance_to(point) <= Pathfinder.ARRIVE_EPS
+	result["reachable"] = not path.is_empty() or unit.pos.distance_to(point) <= NavGrid.ARRIVE_EPS
 	result["turns"] = ceili(length / maxf(unit.move_per_turn, 0.001) - 1e-9)
 	return result
 

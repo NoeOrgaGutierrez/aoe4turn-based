@@ -39,7 +39,7 @@ func reach(kind: String) -> float:
 
 ## Subdivisiones por casilla de la rejilla de navegación.
 func nav_subdivision() -> int:
-	return int(config.get("nav_subdivision", 4))
+	return int(config.get("nav_subdivision", 2))
 
 
 ## Retranqueo por lado de la huella de los edificios como obstáculo.
