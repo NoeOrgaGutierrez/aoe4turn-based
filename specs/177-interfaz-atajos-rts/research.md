@@ -32,11 +32,11 @@ No quedan `NEEDS CLARIFICATION`. Decisiones tomadas tras leer `hud.gd`, `buildin
 
 ## R5. Teclas reservadas y web
 
-- **Decisión**: no se usan `Ctrl+W/T/N/R/Q`, `F5`, `F11`, `F12`, `Alt+←/→`, etc. `Ctrl+1..9` queda **en riesgo** porque
-  Chrome/Firefox lo reservan para cambiar de pestaña y `preventDefault` no lo evita. Se añade `Mayús+1..9` como alternativa
-  equivalente; la ayuda muestra ambas. Se pide confirmación a Noe (plan, «Decisiones a revisar» n.º 1).
-- **Razón**: FR-014 exige que la versión web funcione igual.
-- **Alternativas**: solo `Ctrl` (falla en web); solo `Mayús` (se aleja de la costumbre del género en escritorio).
+- **Decisión**: no se usan `Ctrl+W/T/N/R/Q`, `F5`, `F11`, `F12`, `Alt+←/→`, etc. `Ctrl+1..9` se descarta porque
+  Chrome/Firefox lo reservan para cambiar de pestaña y `preventDefault` no lo evita. Los grupos se asignan con `Mayús+1..9`
+  **en escritorio y en web**, para que las teclas sean las mismas en ambas; la ayuda muestra solo esa combinación.
+- **Razón**: FR-014 exige que la versión web funcione igual, y Noe pidió las mismas teclas en navegador y con `godot`.
+- **Alternativas**: `Ctrl` en escritorio y `Mayús` en web (teclas distintas, descartado por Noe).
 
 ## R6. Cola de producción y cancelación
 

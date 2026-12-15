@@ -23,9 +23,9 @@ Al terminar cada historia, todos los tests (los existentes y los nuevos) deben p
 ## Validación manual (escritorio y web)
 
 1. **H1**: seleccionar un aldeano, pulsar `Q` → entra en modo colocación de la primera orden; `Esc` cancela. Seleccionar el centro urbano, pulsar `Q` → encarga aldeano. `Intro` y `Espacio` terminan el turno. `F1` abre y cierra la ayuda. Flechas, `Inicio` y `Fin` mueven la cámara con suavidad sin salir del mapa.
-2. **H2**: seleccionar 3 aldeanos, `Ctrl+1` (o `Mayús+1`), deseleccionar, `1` → se recuperan; `1 1` → la cámara se centra. Doble clic sobre un aldeano → todos los aldeanos. `Mayús`+clic quita/añade. `.` recorre inactivos; `H` va al centro urbano.
+2. **H2**: seleccionar 3 aldeanos, `Mayús+1`, deseleccionar, `1` → se recuperan; `1 1` → la cámara se centra. Doble clic sobre un aldeano → todos los aldeanos. `Mayús`+clic quita/añade. `.` recorre inactivos; `H` va al centro urbano.
 3. **H3**: recursos y población arriba, minimapa abajo a la derecha, selección centrada abajo, órdenes abajo a la izquierda; tooltip con coste y atajo.
 4. **H4**: encolar 3 aldeanos, ver iconos y progreso, clic en uno → desaparece y se reembolsa.
 5. **H5**: clic/arrastre en el minimapa mueve la cámara; con niebla no aparecen unidades enemigas ocultas.
 6. **H6**: arte con el bucle de `CLAUDE.md`; comparar con `art/reference/estilo-isometrico.png` y `assets/art/`.
-7. **Web**: exportar y comprobar que `Ctrl+1..9` o su alternativa `Mayús+1..9` funcionan y que ningún atajo choca con el navegador.
+7. **Web**: exportar y comprobar que `Mayús+1..9` funcionan (las mismas teclas que en escritorio) y que ningún atajo choca con el navegador.

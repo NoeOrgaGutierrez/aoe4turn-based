@@ -58,16 +58,17 @@ fachada `GameSession` (principio II); sin teclas reservadas del navegador (FR-01
 | III. Reglas probadas primero | ✔ | Tests headless por historia (ver `quickstart.md`); FR-012. No hay reglas de simulación nuevas. |
 | IV. Contenido basado en datos | ✔ | Nombres, descripciones, casilla, icono y producibles salen de JSON; añadir una unidad/edificio no toca código del panel (FR-003, SC-007). |
 | V. Incremental y simple | ⚠ justificado | Ver Complexity Tracking. |
-| Plataformas / web | ⚠ riesgo señalado | `Ctrl+1..9` lo captura el navegador (cambia de pestaña) y no se puede bloquear. Ver Decisiones a revisar. |
+| Plataformas / web | ✔ | Mismas teclas en escritorio y web: grupos con `Mayús+1..9` (`Ctrl+1..9` lo captura el navegador). Ver Decisiones a revisar. |
 | Rendimiento IA < 2 s | ✔ | No se toca la IA ni la resolución del turno. |
 
 **Re-check post-diseño**: sin cambios; sin violaciones injustificadas.
 
 ## Decisiones a revisar por Noe
 
-1. **Grupos de control en web**: Chrome/Firefox reservan `Ctrl+1..9` (cambiar de pestaña) y el juego no lo recibe.
-   Contradice FR-014 si se usa solo `Ctrl`. Propuesta: `Ctrl+1..9` en escritorio **y** `Mayús+1..9` como
-   alternativa válida en ambas plataformas (se muestran las dos en la ayuda). Seleccionar con `1..9`.
+1. **Grupos de control, mismas teclas en web y escritorio**: Chrome/Firefox reservan `Ctrl+1..9` (cambiar de pestaña) y el
+   juego no lo recibe. Para que escritorio (`godot`) y navegador usen **las mismas teclas**, los grupos se asignan con
+   `Mayús+1..9` en ambas plataformas (no se usa `Ctrl+1..9`) y se seleccionan con `1..9`. La ayuda muestra solo esa
+   combinación. Esto concreta el `Ctrl+número` de la spec (FR-004) sustituyéndolo por `Mayús+número`.
 2. **Atajos globales concretos** (la spec fija solo algunos): cámara con flechas (ya existen) y bordes;
    `Inicio` centra en la selección; `Fin` va a la última alerta; `Mayús+T` selecciona todas las unidades del
    mismo tipo (además del doble clic); `.` aldeano inactivo; `H` centro urbano; `Intro`/`Espacio` fin de turno;
