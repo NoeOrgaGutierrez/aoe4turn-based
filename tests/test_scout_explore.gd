@@ -48,8 +48,9 @@ func test_picks_target_that_reveals_most_new_cells() -> void:
 			s.state.vision.explored[y * 48 + x] = 1
 	var pick: Dictionary = ScoutExplorer.choose(s.state, s.data, u)
 	assert_eq(pick["kind"], ScoutExplorer.KIND_VISIT)
-	assert_true((pick["target"] as Vector2).x > u.pos.x + 4.0, "va hacia lo no visto")
-	assert_true(u.pos.distance_to(pick["target"]) <= u.move_per_turn + 0.01, "a su alcance")
+	var t: Vector2i = pick["target"]
+	assert_true(t.x > u.pos.x + 4, "va hacia lo no visto")
+	assert_true(maxi(absi(t.x - u.pos.x), absi(t.y - u.pos.y)) <= u.move_per_turn, "a su alcance (pasos)")
 
 
 func test_nothing_new_in_reach_heads_to_nearest_unseen() -> void:
@@ -61,8 +62,9 @@ func test_nothing_new_in_reach_heads_to_nearest_unseen() -> void:
 			s.state.vision.explored[y * 48 + x] = 0
 	var pick: Dictionary = ScoutExplorer.choose(s.state, s.data, u)
 	assert_eq(pick["kind"], ScoutExplorer.KIND_VISIT)
-	assert_true(u.pos.distance_to(pick["target"]) > u.move_per_turn, "fuera de su alcance: se acerca")
-	assert_true((pick["target"] as Vector2).x >= 39.5 and (pick["target"] as Vector2).y >= 39.5, "casilla sin ver")
+	var t: Vector2i = pick["target"]
+	assert_true(maxi(absi(t.x - u.pos.x), absi(t.y - u.pos.y)) > u.move_per_turn, "fuera de su alcance: se acerca")
+	assert_true(t.x >= 40 and t.y >= 40, "casilla sin ver")
 
 
 func test_unreachable_unseen_cells_do_not_count() -> void:
@@ -91,8 +93,7 @@ func test_all_explored_returns_home_and_stops() -> void:
 		_turn(s)
 		guard += 1
 	assert_true(guard < 20, "la orden termina")
-	assert_true(TurnResolver.edge_dist_rect(u.pos, Rect2(Vector2(tc.origin), Vector2(tc.size))) <= u.reach + 0.01,
-		"junto al centro urbano")
+	assert_true(tc.is_adjacent(u.pos), "junto al centro urbano")
 	assert_eq(u.state, Unit.State.IDLE)
 
 
@@ -129,7 +130,7 @@ func test_other_order_cancels_explore() -> void:
 	var u := _scout(s, Vector2i(10, 10))
 	s.order_explore([u.id])
 	assert_eq(u.order.type, Order.TYPE_EXPLORE)
-	s.order_move([u.id], Vector2(20, 20))
+	s.order_move([u.id], Vector2i(20, 20))
 	assert_eq(u.order.type, Order.TYPE_MOVE)
 
 
@@ -154,7 +155,7 @@ func test_explore_order_survives_save_and_load() -> void:
 	var s2 := GameSession.new()
 	s2.data = s.data
 	s2.state = loaded
-	var before: Vector2 = lu.pos
+	var before: Vector2i = lu.pos
 	_turn(s2)
 	assert_true(lu.pos != before, "sigue explorando tras cargar")
 

@@ -145,10 +145,10 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 			var p := Vector2i(x, y)
 			if not footprint.has(p) and state.map.is_walkable(p):
 				goals.append(p)
-	if goals.has(u.cell()):
+	if goals.has(u.pos):
 		return ""
 	for g in goals:
-		if not Pathfinder.find_path(state.map, u.cell(), g, solid).is_empty():
+		if not Pathfinder.find_path(state.map, u.pos, g, solid).is_empty():
 			return ""
 	return "unreachable"
 

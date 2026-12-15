@@ -24,7 +24,7 @@ func _sample() -> GameState:
 	u.carry_type = "gold"
 	u.carry_amount = 3
 	u.state = Unit.State.MOVING_TO_TARGET
-	u.path = [Vector2(2.5, 1.5), Vector2(3.5, 1.5)] as Array[Vector2]
+	u.path = [Vector2i(2, 1), Vector2i(3, 1)] as Array[Vector2i]
 	var o := Order.new()
 	o.type = Order.TYPE_GATHER
 	o.target_resource_id = r.id
@@ -146,73 +146,6 @@ func test_camps_and_sites_roundtrip() -> void:
 	assert_eq(JSON.stringify(GameState.from_dict(JSON.parse_string(json)).to_dict()), json, "tras JSON")
 
 
-func test_unit_continuous_roundtrip() -> void:
-	var data := GameData.new()
-	data.load_all()
-	var u := Unit.create(1, "villager", Vector2i(3, 4), data)
-	assert_eq(u.pos, Vector2(3.5, 4.5), "nace en el centro de la casilla")
-	assert_eq(u.cell(), Vector2i(3, 4))
-	u.pos = Unit.round_pos(Vector2(3.123456, 4.987654))
-	assert_eq(u.pos, Vector2(3.123, 4.988), "redondeo a 1/1000")
-	u.path = [Vector2(5.25, 4.5), Vector2(6.5, 7.125)] as Array[Vector2]
-	var copy := Unit.from_dict(JSON.parse_string(JSON.stringify(u.to_dict())))
-	assert_eq(copy.pos, u.pos)
-	assert_eq(copy.path, u.path)
-	assert_eq(copy.radius, 0.2)
-	assert_eq(copy.reach, 0.6)
-
-
-## T033 (FR-018, garantía 4): guardar a mitad de camino conserva `pos`, `path` y `target_pos`
-## exactos y el turno siguiente es idéntico al de la partida sin guardar.
-func test_save_mid_route_resumes_identically() -> void:
-	var s := GameSession.new()
-	s.data = GameData.new()
-	assert_true(s.data.load_all())
-	s.state = GameState.new()
-	s.state.map = GameMap.create(40, 40)
-	var u := Unit.create(s.state.new_id(), "villager", Vector2i(3, 3), s.data)
-	s.state.units[u.id] = u
-	s.state.rebuild_occupancy()
-	s.order_move([u.id], Vector2i(30, 25))
-	s.end_turn()
-	assert_true(not u.path.is_empty(), "sigue de camino")
-	var json: String = JSON.stringify(s.state.to_dict())
-	var copy: GameState = GameState.from_dict(JSON.parse_string(json))
-	var cu: Unit = copy.units[u.id]
-	assert_eq(cu.pos, u.pos, "pos exacta")
-	assert_eq(cu.path, u.path, "ruta exacta")
-	assert_eq(cu.order.target_pos, u.order.target_pos, "destino exacto")
-	TurnResolver.resolve(s.state, s.data)
-	TurnResolver.resolve(copy, s.data)
-	assert_eq(JSON.stringify(copy.to_dict()["units"]), JSON.stringify(s.state.to_dict()["units"]), "mismo turno siguiente")
-	assert_eq(copy.turn, s.state.turn)
-
-
-func test_migrates_v1_save() -> void:
-	var d: Dictionary = JSON.parse_string(JSON.stringify(_sample().to_dict()))
-	assert_eq(int(d["version"]), GameState.SAVE_VERSION)
-	# Reconstruye un guardado v1: casillas enteras, sin versión ni radio.
-	d.erase("version")
-	for u: Dictionary in d["units"]:
-		u["pos"] = [1, 1]
-		u["path"] = [[2, 1]]
-		u.erase("radius")
-		u.erase("reach")
-		if u["order"] != null:
-			u["order"]["type"] = "move"
-			u["order"]["target_pos"] = [5, 6]
-	var loaded := GameState.from_dict(d)
-	assert_eq(loaded.units.size(), 2)
-	for u: Unit in loaded.units.values():
-		assert_eq(u.pos, Vector2(1.5, 1.5), "centro de la casilla")
-		assert_true(u.path.is_empty(), "la ruta se recalcula")
-		assert_eq(u.radius, 0.2, "valor por defecto")
-		if u.order != null:
-			assert_eq(u.order.target_pos, Vector2(5.5, 6.5))
-	var again: Dictionary = loaded.to_dict()
-	assert_eq(int(again["version"]), GameState.SAVE_VERSION)
-
-
 func test_build_order_roundtrip_and_legacy() -> void:
 	var o := Order.new()
 	o.type = Order.TYPE_BUILD
@@ -222,3 +155,14 @@ func test_build_order_roundtrip_and_legacy() -> void:
 	assert_eq(copy.target_building_id, 8)
 	var old := Order.from_dict({"type": "move", "target_pos": [1, 1], "target_resource_id": -1, "status": "pending"})
 	assert_eq(old.target_building_id, -1)
+
+
+## #190: los guardados del movimiento libre (versión < 3) no se cargan; el actual lleva su versión.
+func test_old_free_movement_saves_are_rejected() -> void:
+	var d: Dictionary = _sample().to_dict()
+	assert_eq(int(d["version"]), GameState.SAVE_VERSION)
+	assert_true(GameState.from_dict(d) != null, "la versión actual se carga")
+	d["version"] = 2
+	assert_true(GameState.from_dict(d) == null, "versión 2 (posiciones continuas) rechazada")
+	d.erase("version")
+	assert_true(GameState.from_dict(d) == null, "sin versión (1) rechazada")

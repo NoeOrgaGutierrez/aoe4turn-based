@@ -109,7 +109,7 @@ func test_aldeano_cultiva_sobre_la_granja() -> void:
 	var u := _villager(s, Vector2i(14, 3))
 	assert_true(s.order_farm([u.id], f.id)["ok"])
 	_turns(s, 1)
-	assert_true(TurnResolver.edge_dist_rect(u.pos, Rect2(Vector2(f.origin), Vector2(f.size))) <= u.reach, "trabaja al alcance de la granja")
+	assert_true(f.occupies(u.pos), "trabaja en sus casillas")
 	assert_eq(u.carry_amount, 2)
 
 
@@ -248,8 +248,7 @@ func test_camina_y_produce() -> void:
 	assert_true(r["ok"], "orden aceptada")
 	assert_eq(r["assigned_id"], u.id)
 	var ev := _turns(s, 1)
-	var centro: Vector2 = Rect2(Vector2(f.origin), Vector2(f.size)).get_center()
-	assert_true(u.pos.distance_to(centro) <= 0.05, "cultiva desde el centro de la granja")
+	assert_true(f.occupies(u.pos), "llega a la granja")
 	var food: int = 0
 	for e in ev:
 		if e["type"] == "gathered":
@@ -321,7 +320,7 @@ func test_ruta_bloqueada_unreachable() -> void:
 	var f := _farm(s)
 	var u := _villager(s, Vector2i(30, 30))
 	for d in Pathfinder.NEIGHBORS:
-		s.state.map.blocked[u.cell() + d] = true
+		s.state.map.blocked[u.pos + d] = true
 	assert_eq(s.order_farm([u.id], f.id)["reason"], "unreachable")
 	assert_true(u.order == null)
 

@@ -17,7 +17,7 @@ El mapa empieza oculto: solo se ve el entorno de las unidades y edificios. Lo ya
 
 Controles:
 - Clic o arrastre izquierdo: seleccionar aldeanos. Clic en vacío: deseleccionar.
-- Clic derecho en un punto del mapa: mover (movimiento libre; ver [diseño de unidades](docs/diseño/unidades.md)). Clic derecho en un recurso: recolectar.
+- Clic derecho en un punto del mapa: mover (por casillas en 8 direcciones; ver [diseño de unidades](docs/diseño/unidades.md)). Clic derecho en un recurso: recolectar.
 - Botón central (arrastrar), flechas, bordes de pantalla y rueda: cámara.
 - Botón "Terminar turno": resuelve el turno.
 

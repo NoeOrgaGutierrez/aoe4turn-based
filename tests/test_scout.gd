@@ -47,7 +47,7 @@ func test_scout_moves_twice_as_far() -> void:
 	s.order_move([sc.id], Vector2i(40, 10))
 	s.end_turn()
 	var dv: int = v.pos.x - 2
-	var ds: int = sc.cell().x - 2
+	var ds: int = sc.pos.x - 2
 	assert_true(ds >= 2 * dv, "explorador %d >= 2 x aldeano %d" % [ds, dv])
 
 
@@ -57,13 +57,9 @@ func test_scout_discovers_radius_at_final_position() -> void:
 	s.state.vision.update(s.state, s.data)
 	s.order_move([sc.id], Vector2i(40, 20))
 	s.end_turn()
-	assert_true(sc.cell().x > 5, "se ha movido")
-	# Visión continua (spec 165, FR-015): el centro de la casilla debe estar a ≤ 8 de la posición real.
-	assert_true(s.state.vision.is_visible(sc.cell() + Vector2i(7, 0)), "ve a 7 casillas")
-	assert_true(not s.state.vision.is_visible(sc.cell() + Vector2i(9, 0)), "no ve a 9")
-	assert_true(s.state.vision.is_explored(sc.cell() + Vector2i(0, 7)))
-	for c in Vision.cells_seen_from(sc.pos, 8.0, s.state.map.width, s.state.map.height):
-		assert_true(s.state.vision.is_visible(c), "coincide con la función pura")
+	assert_true(sc.pos.x > 5, "se ha movido")
+	assert_true(s.state.vision.is_visible(sc.pos + Vector2i(8, 0)), "ve a 8 casillas")
+	assert_true(s.state.vision.is_explored(sc.pos + Vector2i(0, 8)))
 
 
 func test_scout_rejects_economic_orders() -> void:
@@ -147,7 +143,7 @@ func test_explored_resource_without_vision_accepted() -> void:
 	var tree := _tree(s, Vector2i(8, 5))
 	s.state.vision.update(s.state, s.data)
 	assert_true(s.state.vision.knows_resource(tree.id))
-	v.set_cell(Vector2i(30, 30))
+	v.pos = Vector2i(30, 30)
 	s.state.vision.update(s.state, s.data)
 	assert_true(not s.state.vision.is_visible(tree.pos), "sin visión")
 	assert_true(s.order_gather([v.id], tree.id)["ok"])

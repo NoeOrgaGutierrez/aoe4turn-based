@@ -1,9 +1,9 @@
 class_name Pathfinder
 extends RefCounted
-## A* por casillas de 8 direcciones. Tras la spec 165 solo sirve para comprobaciones lógicas por
-## casilla (alcanzabilidad de obras y puntos de reunión); el movimiento usa `NavGrid`.
-## Coste 1 por paso (diagonal incluida), sin cortar esquinas entre dos bloqueos y con
-## desempates deterministas: orden fijo de vecinos y, a igual coste, menor y y luego x.
+## A* propio de 8 direcciones sobre la cuadrícula lógica (movimiento por casillas, #190).
+## Coste 1 por paso (diagonal incluida); un paso diagonal exige las dos casillas laterales
+## transitables (no se cortan esquinas). Desempates deterministas: orden fijo de vecinos y,
+## a igual coste, menor y y luego x.
 
 const NO_CELL := Vector2i(-1, -1)
 const NEIGHBORS: Array[Vector2i] = [
@@ -16,8 +16,7 @@ const _CELL_MASK := (1 << _CELL_BITS) - 1
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
 ## `extra_blocked` (casilla -> cualquier valor) añade bloqueos temporales, p. ej. unidades.
-static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {},
-		strict_corners: bool = false) -> Array[Vector2i]:
+static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if from == to or not map.is_walkable(to) or extra_blocked.has(to) or not map.in_bounds(from):
 		return result
@@ -44,9 +43,9 @@ static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked:
 			if d.x != 0 and d.y != 0:
 				var a := Vector2i(cur.x + d.x, cur.y)
 				var b := Vector2i(cur.x, cur.y + d.y)
-				var sa: bool = _solid(map, a, extra_blocked)
-				var sb: bool = _solid(map, b, extra_blocked)
-				if (sa or sb) if strict_corners else (sa and sb):
+				# Sin cortar esquinas: las dos casillas laterales deben ser transitables (el terreno
+				# y los edificios cuentan; las unidades, no).
+				if not map.is_walkable(a) or not map.is_walkable(b):
 					continue
 			var ni: int = n.y * w + n.x
 			if closed.has(ni):
@@ -82,8 +81,32 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 	return NO_CELL
 
 
-static func _solid(map: GameMap, p: Vector2i, extra: Dictionary) -> bool:
-	return not map.is_walkable(p) or extra.has(p)
+## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
+## inalcanzable. Índice `y * ancho + x`.
+static func distance_field(map: GameMap, from: Vector2i) -> PackedInt32Array:
+	var w: int = map.width
+	var field := PackedInt32Array()
+	field.resize(w * map.height)
+	field.fill(-1)
+	if not map.in_bounds(from):
+		return field
+	field[from.y * w + from.x] = 0
+	var queue: Array[Vector2i] = [from]
+	var head: int = 0
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		var dist: int = field[cur.y * w + cur.x]
+		for d in NEIGHBORS:
+			var n: Vector2i = cur + d
+			if not map.is_walkable(n) or field[n.y * w + n.x] >= 0:
+				continue
+			if d.x != 0 and d.y != 0 and (not map.is_walkable(Vector2i(cur.x + d.x, cur.y)) \
+					or not map.is_walkable(Vector2i(cur.x, cur.y + d.y))):
+				continue
+			field[n.y * w + n.x] = dist + 1
+			queue.append(n)
+	return field
 
 
 static func _h(a: Vector2i, b: Vector2i) -> int:

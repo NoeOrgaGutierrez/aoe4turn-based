@@ -4,9 +4,6 @@
   "initial_villagers": 3,
   "initial_scouts": 1,
   "site_vision": 2,
-  "nav_subdivision": 2,
-  "obstacle_inset": 0.25,
-  "resource_radius": 0.3,
   "population_cap": 200,
   "initial_stocks": { "food": 200, "wood": 200, "gold": 200, "stone": 200 }
 }

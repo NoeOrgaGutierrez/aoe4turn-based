@@ -52,8 +52,9 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Motor: Godot 4.7 (estable) con GDScript con tipado estático (`var x: int`, funciones tipadas).
 - Mapa: cuadrícula isométrica (rombos, estilo RTS clásico) basada en `TileMapLayer` con
   forma de tile isométrica; las casillas cuadradas lógicas se usan para colocar edificios, terreno,
-  recursos y niebla; las unidades se mueven con **posición continua** sobre el mapa, con colisión
-  circular y rutas calculadas sobre una rejilla de navegación fina y determinista.
+  recursos y niebla; las unidades se mueven **por casillas en 8 direcciones** (siempre están en una
+  casilla, con hasta 4 por casilla y sin colisión entre ellas) con rutas A* deterministas sobre esa misma
+  cuadrícula; solo el dibujo interpola entre casillas.
 - Plataformas: escritorio (Windows y Linux) y web (HTML5). Ninguna funcionalidad puede
   depender de algo que no funcione en la exportación web, salvo que se justifique en el plan.
 - Tests: un framework de tests de GDScript ejecutable en headless (se elige en el primer plan).
@@ -81,8 +82,11 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Cada plan y cada diseño comprueban el cumplimiento de la constitución; cualquier excepción
   DEBE documentarse allí (o en la descripción del PR) con su justificación.
 
-**Version**: 2.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 2.1.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
 
 2.0.0: el flujo SDD con Spec Kit se sustituye por pedidos según su tamaño (directo, plan, grande)
 con diseño vivo por sistema en `docs/diseño/`; se redefine el flujo de desarrollo y lo que citaba
 `spec`, `plan.md` y `tasks.md` en los principios III y V.
+
+2.1.1: Restricciones técnicas (Mapa): se vuelve al movimiento por casillas en 8 direcciones, con 4 unidades por
+casilla y sin colisión entre unidades, en lugar de la posición continua con colisión circular de #165 (issue #190).

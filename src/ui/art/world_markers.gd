@@ -13,7 +13,7 @@ var _items: Array[Dictionary] = []
 
 
 ## Añade un marcador del tipo dado; devuelve false (sin añadir) si el tipo es desconocido.
-func add(kind: String, cell: Variant) -> bool:
+func add(kind: String, cell: Vector2i) -> bool:
 	if not KINDS.has(kind):
 		push_error("tipo de marcador desconocido: " + kind)
 		return false

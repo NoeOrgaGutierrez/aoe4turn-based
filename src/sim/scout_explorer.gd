@@ -9,50 +9,64 @@ const KIND_VISIT := "visit"
 const KIND_HOME := "home"
 
 
-## Decisión para `u`: {"kind": KIND_VISIT, "target": Vector2} o {"kind": KIND_HOME, "target": Vector2}
+## Decisión para `u`: {"kind": KIND_VISIT, "target": Vector2i} o {"kind": KIND_HOME, "target": Vector2i}
 ## (nada alcanzable por descubrir: volver al centro urbano) o {"kind": KIND_NONE} (sin centro urbano o
-## sin niebla: la orden termina).
+## sin niebla: la orden termina). Las distancias son pasos de ruta (8 vecinas, sin cortar esquinas).
 static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	if state.vision == null:
 		return {"kind": KIND_NONE}
-	var nav: NavGrid = state.map.nav(u.radius)
-	var field: PackedFloat32Array = nav.distance_field(u.pos, INF)
+	var map: GameMap = state.map
+	var field: PackedInt32Array = Pathfinder.distance_field(map, u.pos)
 	var vision: Vision = state.vision
-	var sub: int = state.map.nav_subdivision
-	var nw: int = nav.node_width()
-	var radius: float = float(data.vision_radius(u.kind))
+	var radius: int = data.vision_radius(u.kind)
 	var best: int = -1
 	var best_gain: int = 0
-	var best_dist: float = 0.0
+	var best_dist: int = 0
 	var near: int = -1 # casilla nunca vista más cercana por ruta (si nada a alcance descubre)
-	var near_dist: float = 0.0
+	var near_dist: int = 0
 	for i in field.size():
-		var d: float = field[i]
-		if d < 0.0 or (i % nw) % sub != sub / 2 or (i / nw) % sub != sub / 2:
-			continue # solo nodos que son centro de casilla
-		var p: Vector2 = nav.node_pos(i)
-		if not vision.is_explored(Vector2i(floori(p.x), floori(p.y))) and (near < 0 or d < near_dist - 1e-6):
+		var d: int = field[i]
+		if d < 0:
+			continue
+		var p := Vector2i(i % map.width, i / map.width)
+		if not vision.is_explored(p) and (near < 0 or d < near_dist):
 			near = i
 			near_dist = d
-		if d > u.move_per_turn + 1e-6:
+		if d > u.move_per_turn:
 			continue
-		var gain: int = 0
-		for c in Vision.cells_seen_from(p, radius, vision.width, vision.height):
-			if vision.explored[c.y * vision.width + c.x] == 0:
-				gain += 1
-		if gain > best_gain or (gain == best_gain and gain > 0 and d < best_dist - 1e-6):
+		var gain: int = _unexplored_seen_from(vision, p, radius)
+		if gain > best_gain or (gain == best_gain and gain > 0 and d < best_dist):
 			best = i
 			best_gain = gain
 			best_dist = d
 	if best >= 0:
-		return {"kind": KIND_VISIT, "target": nav.node_pos(best)}
+		return {"kind": KIND_VISIT, "target": Vector2i(best % map.width, best / map.width)}
 	if near >= 0:
-		return {"kind": KIND_VISIT, "target": nav.node_pos(near)}
+		return {"kind": KIND_VISIT, "target": Vector2i(near % map.width, near / map.width)}
 	var home: Building = town_center(state)
 	if home == null:
 		return {"kind": KIND_NONE}
-	var c: Vector2 = Vector2(home.origin) + Vector2(home.size) / 2.0
-	return {"kind": KIND_HOME, "target": c}
+	# Casilla adyacente al centro urbano más cercana por ruta (empate: menor y, luego x).
+	var target: Vector2i = u.pos
+	var target_dist: int = -1
+	for c in home.adjacent_cells():
+		var d: int = field[c.y * map.width + c.x] if map.in_bounds(c) else -1
+		if d >= 0 and (target_dist < 0 or d < target_dist
+				or (d == target_dist and (c.y < target.y or (c.y == target.y and c.x < target.x)))):
+			target = c
+			target_dist = d
+	return {"kind": KIND_HOME, "target": target}
+
+
+## Casillas nunca vistas que descubriría una unidad con visión `r` desde `p`.
+static func _unexplored_seen_from(vision: Vision, p: Vector2i, r: int) -> int:
+	var gain: int = 0
+	for y in range(maxi(p.y - r, 0), mini(p.y + r, vision.height - 1) + 1):
+		for x in range(maxi(p.x - r, 0), mini(p.x + r, vision.width - 1) + 1):
+			if (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) <= r * r \
+					and vision.explored[y * vision.width + x] == 0:
+				gain += 1
+	return gain
 
 
 static func town_center(state: GameState) -> Building:
