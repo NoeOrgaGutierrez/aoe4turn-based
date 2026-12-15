@@ -67,12 +67,12 @@
 
 **Independent Test**: casa junto al explorador y un aldeano; recorrer la obra fase a fase.
 
-- [ ] T012 [US3] Anotar en `.arte/revision.md` los elementos de detalle del dibujo actual de `building/house` (textura, puertas, ventanas, objetos, vegetación) antes de reemplazarlo (SC-006)
-- [ ] T013 [US3] Crear los helpers compartidos (bloque, tejado, puerta, ventanas, barriles, matas) en `art/codigo/lib/` a partir de `art/codigo/ejemplos/cabana.gd`
-- [ ] T014 [US3] Crear `art/codigo/edificios/casa.gd`: `building/house` (128×160, ancla 64,128, 4 celdas de obra de la feature 016 con el suelo fijo) y `building/house_anim` (3 fotogramas); emitir también `ui/house` (24×24) y `ui/portrait_house` (48×48) desde el mismo dibujo (R4, FR-008)
-- [ ] T015 [US3] Bucle de arte (≥ 2 rondas): casa junto al explorador y un aldeano; comprobar huella en `data/buildings.json` y detalle ≥ T012; apuntar en `.arte/revision.md`
-- [ ] T016 [US3] Actualizar las sumas de `house` en `tests/data/building_checksums.json` (FR-013) y avisarlo en el PR
-- [ ] T017 [US3] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T012 [US3] Anotar en `.arte/revision.md` los elementos de detalle del dibujo actual de `building/house` (textura, puertas, ventanas, objetos, vegetación) antes de reemplazarlo (SC-006)
+- [x] T013 [US3] Crear los helpers compartidos (bloque, tejado, puerta, ventanas, barriles, matas) en `art/codigo/lib/` a partir de `art/codigo/ejemplos/cabana.gd`
+- [x] T014 [US3] Crear `art/codigo/edificios/casa.gd`: `building/house` (128×160, ancla 64,128, 4 celdas de obra de la feature 016 con el suelo fijo) y `building/house_anim` (3 fotogramas); emitir también `ui/house` (24×24) y `ui/portrait_house` (48×48) desde el mismo dibujo (R4, FR-008)
+- [x] T015 [US3] Bucle de arte (≥ 2 rondas): casa junto al explorador y un aldeano; comprobar huella en `data/buildings.json` y detalle ≥ T012; apuntar en `.arte/revision.md`
+- [x] T016 [US3] Actualizar las sumas de `house` en `tests/data/building_checksums.json` (FR-013) y avisarlo en el PR
+- [x] T017 [US3] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 

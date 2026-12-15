@@ -28,6 +28,15 @@ static func tejas(w: float, h: float) -> Callable:
 		return tono - (0.16 if fposmod(x, 1.0) * w < 1.0 else 0.0)
 
 
+## Paja o brezo: hebras largas siguiendo la pendiente y un atado oscuro cada `h` píxeles.
+static func paja(w: float, h: float) -> Callable:
+	return func(p: Vector2) -> float:
+		if fposmod(p.y, h) < 1.2:
+			return -0.34
+		var hebra: float = (_azar(floorf(p.x / w), floorf(p.y / (h * 2.0))) - 0.5) * 0.38
+		return hebra - (0.14 if fposmod(p.x, w) < 1.0 else 0.0)
+
+
 ## Tablas verticales de ancho `w`.
 static func tablas(w: float) -> Callable:
 	return func(p: Vector2) -> float:
