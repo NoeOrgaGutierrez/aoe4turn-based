@@ -24,16 +24,12 @@
     "portrait": "9301bfdad015f5289e7850ddcdccba4427371c2b2f826c5c1f9068b3000874ec"
   },
   "mining_camp": {
-    "banner": [
-      92,
-      100
-    ],
-    "footprint": [
-      9,
-      128,
-      116,
-      157
-    ]
+    "anim": "de8aaab1ce4408e8219821d276a644b2d401d0921366f19afdb024bf5ab5d1d9",
+    "anim_mask": "7cc6abd0c153be2383685e7ba8202ff44d832e54fb30aec8d1e5600603e6d0dd",
+    "cell3": "911119377cf61855e42364ff85d1eac2409a53fcf85ed2a8d42b32327e2ec35f",
+    "icon": "9c905320f936a84407f6ec75bc5d39ce3855db30816a99ec261319e1e89bb22c",
+    "mask3": "6db0889a44f9728bb2ae5c344d544c115e4aba7ead7897a95d7ca2930ca17ea9",
+    "portrait": "6cdd74acd0b63d71c9dc49667c33db1abd3c629062ecc9f128382eb187ef3aae"
   },
   "town_center": {
     "anim": "655989920532ac5b99722b68449e9f4ab7a4d290332501cd7dd70b66614fb20a",

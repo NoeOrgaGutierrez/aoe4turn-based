@@ -104,11 +104,11 @@
 
 **Depende de**: US3.
 
-- [ ] T028 [US6] Anotar los elementos de detalle actuales de `building/mining_camp` en `.arte/revision.md`
-- [ ] T029 [US6] Crear `art/codigo/edificios/campamento_minero.gd`: `building/mining_camp` y `_anim` (128×160, ancla 64,128), `ui/mining_camp` y `ui/portrait_mining_camp`; se ve que es de oro y de piedra con detalles dibujados en el mismo dibujo (montones de oro y de piedra), sin clave nueva en el catálogo (decisión D1 de Noe)
-- [ ] T030 [US6] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
-- [ ] T031 [US6] Actualizar las sumas de `mining_camp` en `tests/data/building_checksums.json`
-- [ ] T032 [US6] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
+- [x] T028 [US6] Anotar los elementos de detalle actuales de `building/mining_camp` en `.arte/revision.md`
+- [x] T029 [US6] Crear `art/codigo/edificios/campamento_minero.gd`: `building/mining_camp` y `_anim` (128×160, ancla 64,128), `ui/mining_camp` y `ui/portrait_mining_camp`; se ve que es de oro y de piedra con detalles dibujados en el mismo dibujo (montones de oro y de piedra), sin clave nueva en el catálogo (decisión D1 de Noe)
+- [x] T030 [US6] Bucle de arte (≥ 2 rondas) comparando con la casa; fases que anticipan el edificio
+- [x] T031 [US6] Actualizar las sumas de `mining_camp` en `tests/data/building_checksums.json`
+- [x] T032 [US6] Cierre: import, `tests/run_tests.gd` y `validar.gd` global en verde; commit y push
 
 ---
 
