@@ -4,8 +4,6 @@ extends "res://tests/base_test.gd"
 
 const CHECKSUMS := "res://tests/data/building_checksums.json"
 const ART := "res://assets/art/"
-## Margen en píxeles para la huella y el estandarte del campamento minero, que se redibuja entero.
-const REDRAWN_MARGIN := 8
 
 
 func _load(key: String) -> Image:
@@ -36,26 +34,6 @@ func _cell_bytes(img: Image, fw: int, i: int) -> PackedByteArray:
 	return out
 
 
-## Columnas y filas, ordenadas, de los píxeles opacos de la celda `i` desde la fila `y0`.
-func _opaque(img: Image, fw: int, i: int, y0: int = 0) -> Array:
-	var xs: Array[int] = []
-	var ys: Array[int] = []
-	for y in range(y0, img.get_height()):
-		for x in fw:
-			if img.get_pixel(i * fw + x, y).a8 > 0:
-				xs.append(x)
-				ys.append(y)
-	xs.sort()
-	ys.sort()
-	return [xs, ys]
-
-
-func _assert_near(got: Array, want: Array, what: String) -> void:
-	assert_eq(got.size(), want.size(), "%s: no hay nada dibujado" % what)
-	for k in got.size():
-		assert_true(absi(got[k] - int(want[k])) <= REDRAWN_MARGIN, "%s: %s, antes %s" % [what, got, want])
-
-
 func _catalog() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(ART + "catalog.json"))
 
@@ -71,15 +49,6 @@ func test_finished_buildings_are_pixel_identical() -> void:
 		var mask := _load("building/%s_mask" % kind)
 		assert_true(sheet != null and mask != null, "%s: faltan hojas" % kind)
 		if sheet == null or mask == null:
-			continue
-		if kind == "mining_camp":
-			var ay: int = int(e["anchor"][1])
-			var base: Array = _opaque(sheet, fw, 3, ay)
-			var flag: Array = _opaque(mask, fw, 3)
-			_assert_near([] if base[0].is_empty() else [base[0][0], base[1][0], base[0][-1], base[1][-1]],
-				want["footprint"], "%s, huella" % kind)
-			_assert_near([] if flag[0].is_empty() else [flag[0][flag[0].size() / 2], flag[1][flag[1].size() / 2]],
-				want["banner"], "%s, estandarte" % kind)
 			continue
 		assert_eq(_sha(_cell_bytes(sheet, fw, 3)), want["cell3"], "%s: celda 3 cambiada" % kind)
 		assert_eq(_sha(_cell_bytes(mask, fw, 3)), want["mask3"], "%s: máscara de la celda 3 cambiada" % kind)
