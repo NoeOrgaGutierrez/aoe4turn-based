@@ -1,0 +1,245 @@
+name: Nueva issue con IA
+
+# Crea un issue de cualquier tipo (feature, bug, tarea o documentación) a partir de una descripción libre.
+# Actions → "Nueva issue con IA" → Run workflow: escribes lo que quieres como te salga y Claude lo
+# convierte en un issue refinado con la estructura de su plantilla (.github/ISSUE_TEMPLATE/) y sus
+# etiquetas (`type:*`, `sdd:spec` en las features, `area:*`, `prio:*`), para que las fases siguientes
+# lo interpreten bien. Claude solo lee el repo y redacta; el issue lo crea este workflow con
+# etiquetas que existen.
+on:
+  workflow_dispatch:
+    inputs:
+      descripcion:
+        description: "¿Qué quieres o qué pasa? Escríbelo como te salga"
+        required: true
+        type: string
+      tipo:
+        description: "Tipo de issue"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options:
+          - "que decida Claude"
+          - feature
+          - bug
+          - tarea
+          - docs
+      area:
+        description: "Área principal del juego"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options:
+          - "que decida Claude"
+          - mapa
+          - unidades
+          - economia
+          - edificios
+          - combate
+          - ia
+          - ui
+          - turnos
+      prioridad:
+        description: "Prioridad"
+        required: true
+        type: choice
+        default: media
+        options: [alta, media, baja]
+      arte:
+        description: "¿Lleva dibujos nuevos o redibujados? (etiqueta area:arte)"
+        required: true
+        type: choice
+        default: "que decida Claude"
+        options: ["que decida Claude", "sí", "no"]
+      milestone:
+        description: "Versión (p. ej. 0.3). Vacío = sin milestone"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+jobs:
+  crear:
+    # Solo el dueño del repo.
+    if: github.actor == 'NoeOrgaGutierrez'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DIR: .nueva-issue
+      OUT: .nueva-issue/issue.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Contexto para Claude
+        run: |
+          mkdir -p "$DIR"
+          gh label list --repo "$REPO" --limit 200 --json name -q '.[].name' | grep -E '^area:' > "$DIR/areas.txt"
+          gh api "repos/$REPO/milestones?state=open" --jq '.[].title' > "$DIR/milestones.txt"
+          gh issue list --repo "$REPO" --state all --limit 60 --json number,title,state,labels \
+            -q '.[] | "#\(.number) [\(.state)] \(.title) (\(.labels | map(.name) | join(", ")))"' > "$DIR/issues.txt"
+
+      - name: Claude redacta el issue
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Repositorio ${{ github.repository }}: juego de estrategia por turnos en Godot que se desarrolla con
+            Spec-Driven Development (spec → plan → tasks → implement). Noe quiere abrir un issue y te ha
+            escrito esto, tal cual:
+
+            """
+            ${{ inputs.descripcion }}
+            """
+
+            Datos que ha elegido:
+            - Tipo: ${{ inputs.tipo }}
+            - Área principal: ${{ inputs.area }}
+            - Prioridad: ${{ inputs.prioridad }}
+            - ¿Lleva arte?: ${{ inputs.arte }}
+
+            Tu trabajo es SOLO redactar el issue; no crees ramas, ni archivos fuera de `.nueva-issue/`, ni
+            issues, ni comentarios. Este issue es lo que leerá después Claude en las fases siguientes
+            (`/speckit-specify`, el arreglo de un bug...), así que tiene que ser claro, completo y sin
+            ambigüedades.
+
+            1. Lee CLAUDE.md, `.specify/memory/constitution.md`, `docs/WORKFLOW.md` y las plantillas de
+               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `specs/` para saber qué
+               existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
+               recientes) por si depende de otro o lo duplica (`gh issue view N` si necesitas el detalle).
+               Si es un bug, busca en `src/` y en la spec qué parte del juego toca y qué dice la spec.
+
+            2. Decide el tipo. Si Noe lo ha elegido, ese manda. Si ha dicho "que decida Claude":
+               - `bug`: algo que ya existe no funciona como dice la spec o como se espera.
+               - `feature`: algo nuevo para el jugador o un cambio de cómo funciona o se ve el juego.
+               - `tarea`: un trabajo concreto que sale de una spec ya escrita (cita su `tasks.md`).
+               - `docs`: solo documentación.
+
+            3. Escribe el issue en español. No añadas cosas que Noe no ha pedido ni cambies su idea; lo que
+               no esté claro no lo inventes: apúntalo en "Preguntas abiertas" con tu propuesta por defecto
+               (omite esa sección si no hay dudas). Nada de nombres, arte ni audio de otros juegos
+               (principio I de la constitución). El cuerpo, en Markdown, según el tipo:
+
+               feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan):
+                 ### ¿Qué queremos conseguir?   ("Como jugador quiero ... para ..." y contexto corto)
+                 ### Criterios de aceptación     (`- [ ] Dado ..., cuando ..., entonces ...`, comprobables)
+                 ### Historias, cada una en su PR (lista numerada, pequeñas, con dependencias; si es pequeña, una)
+                 ### Alcance                     (qué entra y, sobre todo, qué NO entra)
+                 ### A tener en cuenta           (dependencias `#N`, specs que toca, riesgos; omítela si no hay)
+                 ### Preguntas abiertas
+                 ### Área del juego              (Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos u Otro)
+
+               bug:
+                 ### ¿Qué pasa?
+                 ### Pasos para reproducirlo     (lista numerada; si Noe no los da, los más probables y dilo)
+                 ### ¿Qué debería pasar?         (enlaza la spec que lo dice, `specs/NNN-*/spec.md`, si la hay)
+                 ### Dónde puede estar           (pistas: escenas o scripts sospechosos; omítela si no sabes)
+                 ### Preguntas abiertas
+                 ### Versión / commit            (si Noe lo dice; si no, "develop")
+
+               tarea:
+                 ### Spec de origen              (p. ej. `specs/001-recoleccion/tasks.md – T004`)
+                 ### Descripción
+                 ### Definición de terminado     (checklist: código, tests, tasks.md actualizado...)
+                 ### Preguntas abiertas
+
+               docs:
+                 ### Qué falta o está mal
+                 ### Qué hay que escribir o cambiar (archivos y contenido)
+                 ### Preguntas abiertas
+
+            4. Elige las etiquetas de área: si Noe ha elegido un área, esa va primero; puedes añadir otras solo
+               si el issue claramente las toca. Usa únicamente nombres de `.nueva-issue/areas.txt`.
+               `area:arte` va si Noe ha dicho "sí"; si ha dicho "que decida Claude", ponla solo si hay que
+               dibujar algo nuevo o redibujar algo; si ha dicho "no", no la pongas.
+
+            5. Escribe con la herramienta Write el archivo `.nueva-issue/issue.json` (JSON válido) con:
+               {
+                 "tipo": "feature" | "bug" | "tarea" | "docs",
+                 "titulo": "<nombre corto y claro, sin prefijo>",
+                 "cuerpo": "<el Markdown del paso 3>",
+                 "areas": ["area:..."],
+                 "resumen": "<1-2 frases para Noe: qué has entendido y qué has decidido tú>"
+               }
+               Revisa que el archivo existe y es JSON válido antes de terminar.
+          claude_args: |
+            --allowedTools "Read,Write,Glob,Grep,LS,Bash(gh issue view:*),Bash(gh issue list:*),Bash(ls:*),Bash(cat:*),Bash(jq:*)"
+
+      - name: Crear el issue
+        env:
+          TIPO_IN: ${{ inputs.tipo }}
+          AREA: ${{ inputs.area }}
+          PRIO: ${{ inputs.prioridad }}
+          ARTE: ${{ inputs.arte }}
+          MILESTONE: ${{ inputs.milestone }}
+          DESC: ${{ inputs.descripcion }}
+        run: |
+          [ -f "$OUT" ] && jq -e '.titulo and .cuerpo' "$OUT" > /dev/null || {
+            echo "::error::Claude no ha dejado un $OUT válido. Mira el paso anterior."; exit 1; }
+
+          # El tipo elegido por Noe manda; si no, el que proponga Claude (por defecto, feature).
+          TIPO="$TIPO_IN"
+          [ "$TIPO" != "que decida Claude" ] || TIPO=$(jq -r '.tipo // "feature"' "$OUT")
+          case "$TIPO" in
+            bug)   PREFIX="[Bug]";     LABELS="type:bug"
+                   NEXT="@claude arréglalo" ;;
+            tarea) PREFIX="[Task]";    LABELS="type:task"
+                   NEXT="@claude haz esta tarea" ;;
+            docs)  PREFIX="[Docs]";    LABELS="type:docs"
+                   NEXT="@claude hazlo" ;;
+            *)     TIPO=feature; PREFIX="[Feature]"; LABELS="type:feature,sdd:spec"
+                   NEXT="@claude ejecuta /speckit-specify para este issue" ;;
+          esac
+
+          TITLE=$(jq -r .titulo "$OUT" | sed -E 's/^\[[^]]*\] *//')
+          TITLE="$PREFIX $TITLE"
+          jq -r .cuerpo "$OUT" > "$DIR/body.md"
+
+          # Etiquetas: las del tipo, las elegidas y las de área que proponga Claude (solo si existen).
+          LABELS="$LABELS,prio:$PRIO"
+          [ "$AREA" = "que decida Claude" ] || LABELS="$LABELS,area:$AREA"
+          for L in $(jq -r '.areas // [] | .[]' "$OUT"); do
+            [ "$L" = "area:arte" ] && [ "$ARTE" != "que decida Claude" ] && continue
+            grep -qxF "$L" "$DIR/areas.txt" && LABELS="$LABELS,$L"
+          done
+          [ "$ARTE" = "sí" ] && LABELS="$LABELS,area:arte"
+          LABELS=$(echo "$LABELS" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)
+
+          ARGS=(--repo "$REPO" --title "$TITLE" --body-file "$DIR/body.md" --label "$LABELS" --assignee "$GITHUB_ACTOR")
+          if [ -n "$MILESTONE" ]; then
+            M=$(grep -iF -- "$MILESTONE" "$DIR/milestones.txt" | head -1 || true)
+            if [ -n "$M" ]; then ARGS+=(--milestone "$M"); else echo "::warning::No hay milestone abierto que case con '$MILESTONE'."; fi
+          fi
+          URL=$(gh issue create "${ARGS[@]}")
+          echo "Issue creado: $URL"
+          N=${URL##*/}
+
+          RESUMEN=$(jq -r '.resumen // ""' "$OUT")
+          {
+            echo "### 🤖 Issue redactado por Claude"
+            echo
+            if [ -n "$RESUMEN" ]; then echo "$RESUMEN"; echo; fi
+            echo "<details><summary>Lo que escribiste</summary>"
+            echo
+            printf '%s\n' "$DESC" | sed 's/^/> /'
+            echo
+            echo "</details>"
+            echo
+            echo "Si quieres cambiar algo, edita el issue. Cuando te convenza, comenta:"
+            echo
+            echo '```'
+            echo "$NEXT"
+            echo '```'
+          } > "$DIR/comentario.md"
+          gh issue comment "$N" --repo "$REPO" --body-file "$DIR/comentario.md"
+          {
+            echo "### Issue creado: [#$N $TITLE]($URL)"
+            echo
+            echo "Tipo: $TIPO · Etiquetas: \`$LABELS\`"
+            if [ -n "$RESUMEN" ]; then echo; echo "$RESUMEN"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
