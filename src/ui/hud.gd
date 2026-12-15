@@ -10,7 +10,7 @@ signal end_turn_pressed
 @onready var gold_label: Label = $Panel/Row/GoldLabel
 @onready var stone_label: Label = $Panel/Row/StoneLabel
 @onready var population_label: Label = $Panel/Row/PopulationLabel
-@onready var end_turn_button: Button = $EndTurnButton
+@onready var end_turn_button: Button = $Panel/Row/EndTurnButton
 @onready var info_label: Label = $InfoLabel
 
 const STATE_NAMES := {
@@ -48,8 +48,10 @@ var build_box: VBoxContainer
 var message_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
+const ACCENT_COLOR := Color(1.0, 0.82, 0.38)
 const FULL_COLOR := Color(1.0, 0.45, 0.4)
 const NORMAL_COLOR := Color(1, 0.97, 0.88)
+const BAR_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población"}
 const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
 
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -73,6 +75,11 @@ static func changed_stocks(previous: Dictionary, current: Dictionary) -> Array[S
 	return out
 
 
+## Texto de la población en la barra: solo cifras, "actual/máximo".
+static func population_text(current: int, maximum: int) -> String:
+	return "%d/%d" % [current, maximum]
+
+
 ## Pone un icono delante de cada etiqueta de la barra superior (FR-030).
 func _add_bar_icons() -> void:
 	var row: HBoxContainer = $Panel/Row
@@ -83,6 +90,8 @@ func _add_bar_icons() -> void:
 		icon.texture = art.get_texture("ui/" + String(pair[1]))
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)
+		icon.tooltip_text = String(BAR_NAMES.get(pair[1], ""))
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(icon)
 		row.move_child(icon, label.get_index())
 
@@ -90,6 +99,7 @@ func _add_bar_icons() -> void:
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
+	end_turn_button.add_theme_color_override("font_color", ACCENT_COLOR) # único acento dorado de la barra
 	_add_bar_icons()
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -105,7 +115,7 @@ func _ready() -> void:
 	add_child(build_box)
 	_build_speed_control()
 	message_label = Label.new()
-	message_label.position = Vector2(16, 40)
+	message_label.position = Vector2(16, 52)
 	message_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 	message_label.theme = UI_THEME
 	add_child(message_label)
@@ -114,13 +124,12 @@ func _ready() -> void:
 ## Selector de velocidad de la animación del turno (FR-022), junto al botón de terminar turno.
 func _build_speed_control() -> void:
 	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.offset_left = -320.0
-	row.offset_top = -100.0
+	row.offset_top = 48.0
 	row.offset_right = -16.0
-	row.offset_bottom = -64.0
+	row.offset_bottom = 80.0
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.theme = UI_THEME
 	add_child(row)
@@ -240,12 +249,12 @@ func refresh() -> void:
 	var s: GameState = session.state
 	var was_visible: bool = build_box.visible
 	turn_label.text = "Turno %d" % s.turn
-	food_label.text = "Comida: %d" % s.stocks["food"]
-	wood_label.text = "Madera: %d" % s.stocks["wood"]
-	gold_label.text = "Oro: %d" % s.stocks["gold"]
-	stone_label.text = "Piedra: %d" % s.stocks["stone"]
+	food_label.text = str(s.stocks["food"])
+	wood_label.text = str(s.stocks["wood"])
+	gold_label.text = str(s.stocks["gold"])
+	stone_label.text = str(s.stocks["stone"])
 	var pop: Dictionary = session.population()
-	population_label.text = "Población: %d/%d" % [pop["current"], pop["max"]]
+	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
 	_refresh_info()
 	if build_box.visible and not was_visible:

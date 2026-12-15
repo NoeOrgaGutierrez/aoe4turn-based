@@ -3,6 +3,15 @@
 Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de selección y de edificio, botones de
 órdenes y la animación del turno.
 
+## Principios del rediseño (#182, parte 1)
+
+- Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (piedra y madera
+  oscuras, acento dorado solo para lo importante: "Terminar turno") y una tipografía.
+- Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
+  al pasar el ratón por el icono), turno y el botón "Terminar turno" a la derecha. El selector de velocidad queda
+  justo debajo, a la derecha.
+- Siguen en partes posteriores: minimapa, panel de selección con retratos, órdenes en cuadrícula, cursor.
+
 ## Hoy
 
 - HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.

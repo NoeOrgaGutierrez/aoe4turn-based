@@ -88,3 +88,10 @@ func test_panel_texts() -> void:
 func test_build_reasons_cover_unexplored() -> void:
 	assert_true(SelectionController.BUILD_REASONS.has("unexplored"), "motivo unexplored con texto")
 	assert_true(String(SelectionController.BUILD_REASONS["unexplored"]) != "unexplored", "texto legible")
+
+
+func test_top_bar_shows_only_numbers_and_end_turn_inside() -> void:
+	assert_eq(Hud.population_text(3, 5), "3/5")
+	var hud: Hud = (load("res://src/ui/hud.tscn") as PackedScene).instantiate()
+	assert_true(hud.end_turn_button.get_parent() == hud.turn_label.get_parent(), "fin de turno en la barra superior")
+	hud.free()
