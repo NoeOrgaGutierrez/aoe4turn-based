@@ -78,11 +78,15 @@ jobs:
               echo
               jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | awk '/^## Partes/{f=1; next} /^#{1,2} /{f=0} f' | grep -E '^- \[' || echo "_(el PR no trae la lista)_"
               echo
+              # Solo las secciones que cambian (si no, un retoque de mapa.md enseña toda la niebla).
+              gh api "repos/$REPO/contents/scripts/diseno_cambios.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/diseno_cambios.py" 2>/dev/null || cp scripts/diseno_cambios.py "$RUNNER_TEMP/diseno_cambios.py"
+              gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate > "$RUNNER_TEMP/files.json"
               for d in $DISENO; do
                 [ -f "$d" ] || continue
-                echo "<details open><summary><b>Diseño</b> · <code>$d</code></summary>"
+                jq -rs --arg f "$d" '[.[][] | select(.filename == $f and .status != "added") | .patch // ""] | first // ""' "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/patch.txt"
+                echo "<details open><summary><b>Diseño</b> · <code>$d</code> · <a href=\"$GITHUB_SERVER_URL/$REPO/blob/$SHA/$d\">entero</a></summary>"
                 echo
-                cat "$d"
+                python3 -I "$RUNNER_TEMP/diseno_cambios.py" "$d" "$RUNNER_TEMP/patch.txt"
                 echo
                 echo "</details>"
                 echo
