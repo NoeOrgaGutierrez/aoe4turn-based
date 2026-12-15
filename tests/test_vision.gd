@@ -369,3 +369,40 @@ func test_same_seed_and_orders_same_explored_each_turn() -> void:
 				_move(u, Vector2i(5 + i * 3, 5 + i * 2))
 			TurnResolver.resolve(s, d)
 		assert_eq(a.vision.explored, b.vision.explored, "turno %d (SC-006)" % i)
+
+
+# --- spec 165 US4 (FR-015): visión continua desde la posición real ---
+
+func test_cells_seen_from_uses_cell_centers_and_real_position() -> void:
+	var near: Array[Vector2i] = Vision.cells_seen_from(Vector2(10.5, 10.5), 2.0, 40, 40)
+	assert_true(near.has(Vector2i(12, 10)), "centro a distancia 2")
+	assert_true(not near.has(Vector2i(12, 12)), "diagonal a 2,83")
+	var shifted: Array[Vector2i] = Vision.cells_seen_from(Vector2(10.9, 10.5), 2.0, 40, 40)
+	assert_true(not shifted.has(Vector2i(8, 10)), "el centro 8,5 queda a 2,4")
+	assert_true(shifted.has(Vector2i(12, 10)), "el centro 12,5 queda a 1,6")
+
+
+func test_cells_seen_from_clips_to_map() -> void:
+	for c in Vision.cells_seen_from(Vector2(0.5, 0.5), 4.0, 10, 10):
+		assert_true(c.x >= 0 and c.y >= 0 and c.x < 10 and c.y < 10)
+
+
+func test_interpolated_visibility_matches_simulation_at_end() -> void:
+	# T034: la capa visual evalúa la misma función con la posición final (plan, decisión 9).
+	var s := GameState.new()
+	var d := GameData.new()
+	assert_true(d.load_all())
+	s.map = GameMap.create(40, 40)
+	var u := Unit.create(s.new_id(), "villager", Vector2i(10, 10), d)
+	u.pos = Vector2(12.37, 10.81)
+	s.units[u.id] = u
+	s.vision = Vision.create(40, 40)
+	s.vision.update(s, d)
+	for c in Vision.cells_seen_from(u.pos, float(d.vision_radius("villager")), 40, 40):
+		assert_true(s.vision.is_visible(c))
+	var count: int = 0
+	for y in 40:
+		for x in 40:
+			if s.vision.is_visible(Vector2i(x, y)):
+				count += 1
+	assert_eq(count, Vision.cells_seen_from(u.pos, float(d.vision_radius("villager")), 40, 40).size())
