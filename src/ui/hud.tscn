@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1"]
 [ext_resource type="Script" path="res://src/ui/minimap.gd" id="3"]
+[ext_resource type="Script" path="res://src/ui/end_turn_icon.gd" id="4"]
 [ext_resource type="Theme" path="res://assets/ui/theme.tres" id="2"]
 
 [node name="Hud" type="CanvasLayer"]
@@ -60,14 +61,24 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -196.0
+offset_left = -340.0
 offset_top = -64.0
-offset_right = -16.0
+offset_right = -284.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 theme = ExtResource("2")
-text = "Terminar turno"
+tooltip_text = "Terminar turno"
+
+[node name="Icon" type="Control" parent="EndTurnButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
 
 [node name="Minimap" type="Control" parent="."]
 anchors_preset = 3
@@ -75,10 +86,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -216.0
-offset_top = -176.0
+offset_left = -276.0
+offset_top = -146.0
 offset_right = -16.0
-offset_bottom = -76.0
+offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 script = ExtResource("3")

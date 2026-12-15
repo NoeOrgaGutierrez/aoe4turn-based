@@ -95,7 +95,6 @@ func _add_bar_icons() -> void:
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	UiAnim.hook_press(end_turn_button)
-	end_turn_button.add_theme_color_override("font_color", ACCENT_COLOR) # único acento dorado
 	_add_bar_icons()
 	build_box = VBoxContainer.new()
 	build_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)

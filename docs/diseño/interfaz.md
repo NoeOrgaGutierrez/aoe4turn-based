@@ -8,9 +8,9 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
 - Barra superior fina: iconos propios de comida, madera, oro, piedra y población con solo cifras (el nombre sale
-  al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. El botón "Terminar turno" va abajo a la derecha.
+  al pasar el ratón por el icono), y turno, sobre un fondo de un solo color liso y opaco. "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
-- Minimapa (parte 2): abajo a la derecha, encima del botón "Terminar turno", siempre visible. Dibuja el mapa como un rombo
+- Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
   conocidos, edificios y unidades propias (unidades solo en casillas visibles) con el color del jugador, y un
   rectángulo con la vista de la cámara. Clic o arrastre con el botón izquierdo centran la cámara en ese punto
@@ -21,7 +21,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 ## Hoy
 
 - HUD siempre visible con el turno, las reservas de comida, madera, oro y piedra y la población actual / máxima.
-- Botón "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
+- Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
   (`turn_animation` en `data/visual_states.json`).
 - Panel de la selección: con aldeanos, los botones de construir (con coste, desactivados si no alcanza); con el
