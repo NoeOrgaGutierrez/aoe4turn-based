@@ -132,6 +132,7 @@ tests/
 ├── test_selection_model.gd
 ├── test_control_groups.gd
 ├── test_idle_cycler.gd
+├── test_alert_log.gd
 ├── test_minimap_projection.gd
 ├── test_help_data.gd
 └── test_ui_content_data.gd      # campos de datos presentes en todas las unidades/edificios
