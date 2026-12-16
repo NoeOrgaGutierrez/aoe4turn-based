@@ -26,6 +26,8 @@ var _image: Image = null
 var _texture: ImageTexture = null
 var _dragging: bool = false
 var _last_camera: Array = []
+## Colores de los biomas (`data/biomes.json`), en el orden de `biome_ids()`; se leen una vez.
+var _biome_colors: Array[Color] = []
 
 
 func _ready() -> void:
@@ -35,6 +37,8 @@ func _ready() -> void:
 
 func bind(game_session: GameSession, map_view: IsoMapView, cam: CameraController) -> void:
 	session = game_session
+	_biome_colors.clear()
+	_base_key = []
 	view = map_view
 	camera = cam
 	session.state_changed.connect(_rebuild)
@@ -74,14 +78,17 @@ func _rebuild() -> void:
 	var w: int = int(rect.size.x)
 	var h: int = int(rect.size.y)
 	var msize: Vector2i = _map_size()
-	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for py in h:
-		for px in w:
-			var m := Vector2(px + 0.5, py + 0.5)
-			if not MinimapMath.inside_diamond(m + rect.position, Rect2(rect.position, rect.size)):
-				continue
-			var pt: Vector2 = MinimapMath.minimap_to_point(m + rect.position, msize, rect)
-			img.set_pixel(px, py, _terrain_color(s, Vector2i(mini(int(pt.x), msize.x - 1), mini(int(pt.y), msize.y - 1))))
+	# Cada píxel toma el color de su casilla. La casilla de cada píxel solo depende del tamaño (se guarda) y el
+	# color de cada casilla se calcula una vez por repintado: mismo resultado que preguntarlo píxel a píxel.
+	var cells: PackedInt32Array = _pixel_cells(w, h, msize, rect)
+	var cell_colors: PackedInt32Array = _cell_colors(s, msize)
+	var pixels := PackedInt32Array()
+	pixels.resize(w * h)
+	for i in pixels.size():
+		var c: int = cells[i]
+		if c >= 0:
+			pixels[i] = cell_colors[c]
+	var img: Image = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, pixels.to_byte_array())
 	_paint_entities(s, img, rect, msize)
 	_image = img
 	if _texture == null or _texture.get_size() != Vector2(w, h):
@@ -91,14 +98,90 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
+## Casilla (índice `y * ancho + x`) que pinta cada píxel del minimapa, o -1 fuera del rombo. Se guarda por tamaño.
+var _cells_key: Array = []
+var _cells: PackedInt32Array = PackedInt32Array()
+
+
+func _pixel_cells(w: int, h: int, msize: Vector2i, rect: Rect2) -> PackedInt32Array:
+	var key: Array = [w, h, msize, rect]
+	if key == _cells_key:
+		return _cells
+	_cells_key = key
+	_cells = PackedInt32Array()
+	_cells.resize(w * h)
+	_cells.fill(-1)
+	for py in h:
+		for px in w:
+			var m := Vector2(px + 0.5, py + 0.5)
+			if not MinimapMath.inside_diamond(m + rect.position, Rect2(rect.position, rect.size)):
+				continue
+			var pt: Vector2 = MinimapMath.minimap_to_point(m + rect.position, msize, rect)
+			_cells[py * w + px] = mini(int(pt.y), msize.y - 1) * msize.x + mini(int(pt.x), msize.x - 1)
+	return _cells
+
+
+## Color RGBA8 (como lo guarda la imagen) de cada casilla según terreno, bioma y niebla: lo mismo que
+## `_terrain_color`, pero con los colores de terreno de cada casilla guardados mientras el mapa no cambie.
+var _base_key: Array = []
+var _base_rgba: PackedInt32Array = PackedInt32Array()
+var _dim_rgba: PackedInt32Array = PackedInt32Array()
+
+
+func _cell_colors(s: GameState, msize: Vector2i) -> PackedInt32Array:
+	var m: GameMap = s.map
+	var key: Array = [m.get_instance_id(), m.terrain, m.biome]
+	if key != _base_key:
+		_base_key = key
+		_base_rgba.resize(msize.x * msize.y)
+		_dim_rgba.resize(msize.x * msize.y)
+		var packed: Dictionary = {} # Color -> entero RGBA8; hay pocos colores distintos
+		for y in msize.y:
+			for x in msize.x:
+				var c := Vector2i(x, y)
+				var col: Color = WATER if m.get_terrain(c) == GameMap.TERRAIN_WATER else _biome_color(m.get_biome(c))
+				var dim: Color = col.darkened(REMEMBERED_SHADE)
+				if not packed.has(col):
+					packed[col] = _rgba8(col)
+				if not packed.has(dim):
+					packed[dim] = _rgba8(dim)
+				_base_rgba[y * msize.x + x] = packed[col]
+				_dim_rgba[y * msize.x + x] = packed[dim]
+	var v: Vision = s.vision
+	if v == null:
+		return _base_rgba
+	var out := PackedInt32Array()
+	out.resize(msize.x * msize.y)
+	var unseen: int = _rgba8(UNSEEN)
+	var vis: PackedByteArray = v.visible
+	var exp: PackedByteArray = v.explored
+	for i in out.size():
+		if vis[i] == 1:
+			out[i] = _base_rgba[i]
+		elif exp[i] == 1:
+			out[i] = _dim_rgba[i]
+		else:
+			out[i] = unseen
+	return out
+
+
+## Entero RGBA8 de un color convertido exactamente como lo hace `Image.set_pixel`.
+static func _rgba8(col: Color) -> int:
+	var one := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	one.set_pixel(0, 0, col)
+	return one.get_data().decode_u32(0)
+
+
 ## Color del bioma de una casilla (`data/biomes.json`); sin datos, el de la hierba.
 func _biome_color(biome_index: int) -> Color:
 	if session == null or session.data == null:
 		return GRASS
-	var ids: Array[String] = session.data.biome_ids()
-	if biome_index < 0 or biome_index >= ids.size():
+	if _biome_colors.is_empty():
+		for id: String in session.data.biome_ids():
+			_biome_colors.append(Color.html(String(session.data.biome(id).get("color", "#3d6133"))))
+	if biome_index < 0 or biome_index >= _biome_colors.size():
 		return GRASS
-	return Color.html(String(session.data.biome(ids[biome_index]).get("color", "#3d6133")))
+	return _biome_colors[biome_index]
 
 
 func _terrain_color(s: GameState, c: Vector2i) -> Color:

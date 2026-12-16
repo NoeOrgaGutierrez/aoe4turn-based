@@ -129,16 +129,33 @@ func update_from(vision: Vision) -> void:
 		_painted.fill(255)
 		_painted_mask.resize(_width * _height)
 		_painted_mask.fill(255)
+	# Estado de cada casilla de una vez (como Vision.cell_state): así la máscara de vecinos se lee por
+	# índice, sin llamadas por casilla.
+	var states := PackedByteArray()
+	states.resize(_width * _height)
+	var vis: PackedByteArray = vision.visible
+	var exp: PackedByteArray = vision.explored
+	for i in states.size():
+		states[i] = Vision.VISIBLE if vis[i] == 1 else (Vision.EXPLORED if exp[i] == 1 else Vision.UNSEEN)
 	for y in _height:
 		for x in _width:
-			var p := Vector2i(x, y)
-			var st: int = vision.cell_state(p)
-			var mask: int = neighbor_mask(vision, p)
 			var i: int = y * _width + x
+			var st: int = states[i]
+			# Misma máscara que neighbor_mask: bit por vecino cardinal (+x, +y, -x, -y) más visible.
+			var mask: int = 0
+			if x + 1 < _width and states[i + 1] > st:
+				mask |= 1
+			if y + 1 < _height and states[i + _width] > st:
+				mask |= 2
+			if x > 0 and states[i - 1] > st:
+				mask |= 4
+			if y > 0 and states[i - _width] > st:
+				mask |= 8
 			if _painted[i] == st and _painted_mask[i] == mask:
 				continue
 			_painted[i] = st
 			_painted_mask[i] = mask
+			var p := Vector2i(x, y)
 			var col: int = atlas_column(st, mask)
 			if col == NONE:
 				erase_cell(p)
