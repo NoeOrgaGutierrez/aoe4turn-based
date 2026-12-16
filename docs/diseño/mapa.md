@@ -31,7 +31,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (partes 1-2 de #210): zonas de inicio y biomas; relieve y más árboles llegan en las partes 3-6.
+- Estado actual (partes 1-3 de #210): zonas de inicio, biomas y relieve en pantalla (todo aún transitable); las reglas de paso y de
+  construcción con el relieve llegan en la parte 4, más árboles en la 5 y los cimientos en la 6.
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
@@ -62,6 +63,17 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Relieve (#210)
 
+- **Estado (parte 3):** las alturas se generan, se guardan y se **dibujan** (laderas, paredes, orden, clic, cámara, niebla y
+  minimapa), pero **todavía no cambian el paso ni la construcción**: las unidades cruzan acantilados y se puede construir en
+  pendiente hasta la parte 4. Los números de abajo (`ReliefGenerator`, `data/biomes.json` → `relief`) ya son los reales.
+- **Generación** (`ReliefGenerator`, solo hash de la semilla): ruido de valores de `relief.scale` (18) casillas para colinas
+  (`hill_threshold` 0,56) y otro de `plateau_scale` (12) para mesetas (`plateau_threshold` 0,66), con valores iniciales que Noe
+  ajustará al probar. Las zonas de inicio más `relief.start_margin` (8) casillas son llanas, con un degradado de `start_fade`
+  (8). Las mesetas de menos de 8 casillas se bajan a colina y las colinas de una casilla se quitan. Las mesetas pueden tocar
+  el llano (acantilado); cada una lleva **rampas**: junto a una casilla de su borde cada `ramp_spacing` (24) casillas y al
+  menos una, las casillas llanas vecinas suben a colina. Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
+- Guardado: `GameMap.elevation` va en el guardado; uno anterior se carga todo llano.
+
 - Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las alturas se generan por
   semilla en manchas (colinas de 6-20 casillas, mesetas más pequeñas dentro o junto a ellas) y las zonas de inicio
   y sus recursos son siempre altura 0 (llano). El agua es siempre altura 0.
@@ -91,17 +103,26 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Dibujo del relieve (#210)
 
-- Cada casilla se dibuja desplazada hacia arriba `16 px × altura` y, donde la casilla de delante (abajo en pantalla) es
-  más baja, se dibuja la **pared del acantilado/ladera** con el material del bioma (roca), sin huecos. Las pendientes
-  (diferencia 1) se dibujan como ladera inclinada visible; los acantilados (2) como pared vertical.
-- Orden de dibujo: por profundidad (`x + y`) y, a igual profundidad, por altura; edificios, recursos y unidades se
-  dibujan a la altura de su casilla (una unidad que anda una pendiente sube o baja suavemente). Lo que tapa el relieve
-  se trata como un edificio (unidades como silueta con contorno de color, issue #160).
-- El clic sobre el mapa elige la casilla visible más alta bajo el cursor; la cámara, los límites, el minimapa
-  (sigue siendo plano, con el color del bioma) y la niebla (que se desplaza igual con la altura) siguen funcionando.
-- Rendimiento: el mapa se dibuja por trozos de 16×16 casillas y solo los visibles; la niebla, la ruta A* y la
-  exploración automática deben mantener la resolución de turno y el dibujo fluidos en 128 × 128 (test de tiempo
-  de resolución de turno con margen amplio).
+- Cada casilla se dibuja desplazada hacia arriba `16 px × altura` (`ReliefShape.LEVEL_PX`). El mapa se dibuja en un nodo por
+  altura (llano, colina, meseta), de abajo arriba; cada nivel lleva su suelo, sus bordes de terreno y sus paredes. Pintar un nivel
+  entero sobre el anterior da el orden correcto del terreno sin ordenar casilla a casilla.
+- **Paredes**: donde la casilla de delante (+x abajo a la derecha, +y abajo a la izquierda) es más baja, la casilla enseña pared
+  por ese lado, con el material de su terreno: un desnivel de 1 es una **ladera** (suelo inclinado, 1 losa) y uno de 2 un
+  **acantilado** de roca (2 losas, la de abajo con contorno oscuro). Sin huecos con la cara de arriba (test).
+- **Orden de dibujo** de edificios, recursos y unidades: por la profundidad de su casilla a ras del llano (`x + y`) y, a igual
+  profundidad, por altura; se dibujan a la altura de su casilla (el movimiento entre casillas interpola también la altura, así
+  una unidad sube y baja suave las pendientes). Una unidad del llano con una **meseta justo delante** (casilla `(+1, +1)` 2
+  alturas más alta, que le cubre los pies) se dibuja además como **silueta con contorno de color** (como con los edificios, #160).
+  Con una colina delante no se tapa: con 16 px por nivel su cara de arriba apenas toca los pies.
+- **Clic**: se prueba de la meseta al llano y gana la casilla cuya altura coincide con el nivel probado, es decir, la visible
+  más alta bajo el cursor (lo que tapa una meseta no se elige; la pared cuenta como la casilla de abajo).
+- **Cámara**: los límites ceden por arriba lo que sube la altura máxima del mapa (16 px por nivel).
+- **Niebla**: sube con la casilla (una capa por altura) y cubre también sus paredes (negro nunca vista, oscurecida explorada).
+- **Minimapa**: sigue siendo plano con el color del bioma; el rectángulo de cámara ignora la altura (error de como mucho una
+  casilla) y el clic en el minimapa centra la cámara a la altura de la casilla.
+- Rendimiento: el suelo solo se vuelve a pintar si cambia el mapa o las minas (huella en `refresh`), no en cada cambio de estado.
+  Pendiente para la parte 4 si hace falta: dibujo por trozos de 16×16 casillas; la niebla, la ruta A* y la exploración
+  mantienen la resolución de turno en 128 × 128 (test de tiempo existente).
 
 ## Niebla de guerra
 
@@ -132,6 +153,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
+- (#210, parte 3) Dada una semilla, entonces hay llano, colinas y mesetas, las zonas de inicio y sus recursos son llanos, toda meseta
+  tiene al menos una rampa, y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
+  donde la de delante es más baja, el clic elige la casilla visible más alta y la niebla y la cámara siguen la altura.
 - (#210) Dadas dos casillas vecinas con diferencia de altura 0 o 1, entonces se puede pasar; con 2, no, y la ruta
   rodea o usa una rampa. Una diagonal junto a un acantilado no corta la esquina.
 - (#210) Dado un intento de construir con la huella en agua, con diferentes alturas o en niebla, entonces no se
@@ -142,6 +166,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y altura por casilla).
 
 ## Decisiones
+
+- (#210, parte 3) 16 px por nivel de altura; paredes con el material del terreno de la casilla elevada; unidades tapadas solo
+  por una meseta justo delante; el minimapa se queda plano. Los umbrales de `relief` son iniciales: Noe los ajustará al probar.
 
 - (#210) Mapa 128 × 128, cuatro biomas, tres alturas y alturas solo visuales y de paso: propuestas del issue, pendientes
   de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.

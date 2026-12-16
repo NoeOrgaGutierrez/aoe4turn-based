@@ -14,6 +14,12 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
+- Paredes del relieve (parte 3 de #210, hecho): `terrain/pared_grass|sand|snow|leaf` (un asset cada una, `art/codigo/terreno/pared_*.gd`
+  sobre `art/codigo/lib/pared.gd`): 15 losas de 64×32 por terreno que cubren la banda de 16 px bajo las dos aristas inferiores de una
+  casilla elevada. Fotograma `tipo_SW * 4 + tipo_SE - 1`, con tipo 0 nada, 1 ladera (suelo inclinado del terreno), 2 acantilado
+  (parte alta, con labio de suelo) y 3 base del acantilado (contorno oscuro). Un desnivel de 2 pone una losa de tipo 2 y otra
+  de tipo 3 debajo. Sillares de roca de 8 px y texturas periódicas a lo largo de la cara (enlazan con la casilla vecina); cara
+  izquierda a la luz, derecha en sombra. La validación comprueba la banda y un test la cruza con `ReliefShape`.
 - Biomas y relieve (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
   evidente) con transiciones entre ellos; losas de ladera y paredes de acantilado con material de roca por bioma,
   que casan con la casilla de 64×32 sin huecos; altura de 16 px por nivel. Árboles con variante por bioma. Los cimientos
