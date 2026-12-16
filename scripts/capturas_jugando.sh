@@ -14,7 +14,7 @@ FOTOS=(.jugar/*.png)
 SHA=$(gh api "repos/$REPO/pulls/$PR" -q .head.sha)
 DEST="jugar/pr-$PR/${SHA:0:8}"
 TMP="${RUNNER_TEMP:-/tmp}/fotos-jugar"
-URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+URL="https://${GH_TOKEN:+x-access-token:${GH_TOKEN}@}github.com/${REPO}.git"
 git config --global user.name "github-actions[bot]"
 git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 rm -rf "$TMP"
@@ -69,7 +69,8 @@ PY
 gh api -X PATCH "repos/$REPO/pulls/$PR" -F "body=@${TMP}-body.md" > /dev/null
 echo "Capturas puestas en la descripción del PR #$PR."
 
-# Panel del issue (sin avisar: el aviso lo da quien toca).
+# Panel del issue (sin avisar: el aviso lo da quien toca). Es de github-actions: solo desde un workflow.
+[ "${GITHUB_ACTIONS:-}" = true ] || exit 0
 DIR=$(cd "$(dirname "$0")" && pwd)
 ISSUE=$(python3 "$DIR/panel_issue.py" issue-de-pr "$PR" || true)
 if [ -n "$ISSUE" ]; then
