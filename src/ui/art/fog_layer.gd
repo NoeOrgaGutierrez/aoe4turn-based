@@ -21,6 +21,8 @@ var _height: int = 0
 ## Relieve (#210): la niebla de una casilla elevada sube con ella. Esta capa es la del llano; las colinas tienen la suya
 ## (altura -> capa).
 var _level_layers: Dictionary = {}
+## Casillas repintadas en la última `update_from` (la vista usa esto para ocultar el arte de las rampas no vistas).
+var repainted: Array[Vector2i] = []
 
 
 func _init() -> void:
@@ -69,7 +71,27 @@ static func tile_set_from_texture(tex: Texture2D) -> TileSet:
 	for i in MASKS * 2:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
+	var strip := TileSetAtlasSource.new()
+	strip.texture = ImageTexture.create_from_image(make_ramp_strip())
+	strip.texture_region_size = TILE_SIZE
+	strip.create_tile(Vector2i.ZERO)
+	ts.add_source(strip, 1)
 	return ts
+
+
+## Velo oscurecido de la parte del rombo de una rampa que no tapa el rombo subido una altura (el de la capa de arriba).
+static func make_ramp_strip() -> Image:
+	var img := Image.create(TILE_SIZE.x, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+	var hw: float = TILE_SIZE.x / 2.0
+	var hh: float = TILE_SIZE.y / 2.0
+	for py in TILE_SIZE.y:
+		for px in TILE_SIZE.x:
+			var u: float = (px + 0.5 - hw) / hw
+			var v: float = (py + 0.5 - hh) / hh
+			var vu: float = (py + 0.5 - hh + ReliefShape.LEVEL_PX) / hh
+			if absf(u) + absf(v) <= 1.0 and absf(u) + absf(vu) > 1.0:
+				img.set_pixel(px, py, DIM_COLOR)
+	return img
 
 
 ## ¿Trae el catálogo una hoja de niebla utilizable (32 fotogramas de 64×32 y la imagen presente)?
@@ -143,6 +165,7 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 		_clear_all()
 		_painted = PackedByteArray()
 		return
+	repainted.clear()
 	if _width != vision.width or _height != vision.height or _painted.is_empty():
 		_clear_all()
 		_width = vision.width
@@ -164,14 +187,19 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 			var col: int = atlas_column(st, mask)
 			var lv: int = map.get_elevation(p) if map != null else 0
 			var layer_here: TileMapLayer = _layer_at(lv)
+			var is_ramp: bool = map != null and lv < ReliefShape.MAX_LEVEL and map.get_ramp(p) > 0
+			repainted.append(p)
+			if is_ramp:
+				_layer_at(lv + 1).erase_cell(p)
+			if is_ramp and st == Vision.EXPLORED:
+				# El suelo inclinado de una rampa recordada sube una altura: su velo también, en dos piezas que no se
+				# solapan (el rombo de arriba y la franja que le falta al de abajo) para no oscurecer el doble.
+				layer_here.set_cell(p, 1, Vector2i.ZERO)
+				_layer_at(lv + 1).set_cell(p, 0, Vector2i(col, 0))
+				continue
+			# Lo no visto es un rombo plano también en las rampas (sin arte de rampa debajo: ver `IsoMapView`),
+			# así que la niebla no delata dónde hay una.
 			if col == NONE:
 				layer_here.erase_cell(p)
 			else:
 				layer_here.set_cell(p, 0, Vector2i(col, 0))
-			if map != null and lv < ReliefShape.MAX_LEVEL and map.get_ramp(p) > 0:
-				# El suelo inclinado de una rampa sube una altura: su niebla también, o asomaría por arriba.
-				var up_layer: TileMapLayer = _layer_at(lv + 1)
-				if col == NONE:
-					up_layer.erase_cell(p)
-				else:
-					up_layer.set_cell(p, 0, Vector2i(col, 0))

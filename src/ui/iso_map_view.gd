@@ -437,6 +437,11 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision, session.state.map)
+	var fm: GameMap = session.state.map
+	if fm != null and session.state.vision != null:
+		for fp: Vector2i in fog.repainted:
+			if fm.get_ramp(fp) > 0:
+				_set_ramp(fm, fp, clampi(fm.get_elevation(fp), 0, LEVELS - 1))
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
@@ -489,6 +494,11 @@ func _set_fringes(m: GameMap, p: Vector2i, level: int) -> void:
 func _set_ramp(m: GameMap, p: Vector2i, level: int) -> void:
 	var r: int = m.get_ramp(p)
 	if r <= 0 or not ramp_layers.has(level):
+		return
+	# Lo nunca visto se queda como suelo llano: la niebla no debe delatar dónde hay rampas.
+	var v: Vision = session.state.vision if session != null and session.state != null else null
+	if v != null and v.cell_state(p) == Vision.UNSEEN:
+		(ramp_layers[level] as TileMapLayer).erase_cell(p)
 		return
 	var order: int = RAMP_ART.keys().find(m.get_terrain(p))
 	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0))
