@@ -935,13 +935,15 @@ class _EntityDrawer extends Node2D:
 	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
 	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
 	func _draw_production(_s: GameState) -> void:
-		var icon := "icon/villager"
 		for b: Building in view.known_buildings():
 			if not b.complete or b.queue.is_empty() or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
+			var icon := "icon/" + String(item["unit_kind"])
+			if not view.art.has_entry(icon):
+				icon = "icon/villager"
 			var total: int = maxi(view.session.data.train_turns(String(item["unit_kind"])), 1)
 			var ratio: float = clampf(1.0 - float(item["remaining"]) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))

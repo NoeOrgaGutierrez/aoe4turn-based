@@ -328,20 +328,21 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
 		state.units[u.id] = u
 		occupied[cell] = int(occupied.get(cell, 0)) + 1
-		u.order = _rally_order(state, b, u, occupied)
+		u.order = _rally_order(state, data, b, u, occupied)
 		b.queue.remove_at(0)
 		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
 	return out
 
 
 ## Orden inicial del nacido según el punto de reunión: gather (recurso, o el más cercano del
-## mismo tipo si ya no existe), move (casilla libre más cercana) o ninguna.
-static func _rally_order(state: GameState, b: Building, u: Unit, occupied: Dictionary) -> Order:
+## mismo tipo si ya no existe; los soldados no), move (casilla libre más cercana) o ninguna.
+static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit, occupied: Dictionary) -> Order:
 	if b.rally.is_empty():
 		return null
 	var pos := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	var o := Order.new()
-	if int(b.rally.get("resource_id", -1)) >= 0:
+	# Un soldado (no trabaja) con el punto sobre un recurso simplemente va hasta allí.
+	if int(b.rally.get("resource_id", -1)) >= 0 and data.can_work(u.kind):
 		o.type = Order.TYPE_GATHER
 		o.target_resource_id = int(b.rally["resource_id"])
 		o.target_pos = pos
