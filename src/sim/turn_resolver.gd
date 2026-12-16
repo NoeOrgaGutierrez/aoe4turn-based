@@ -81,6 +81,7 @@ static func _dist2_to_building(p: Vector2i, b: Building) -> int:
 ## da la fase de combate. No cambia sus órdenes. Evento: moved.
 static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var r2: int = data.vision_radius(u.kind) * data.vision_radius(u.kind)
+	u.state = Unit.State.IDLE
 	var best_unit: Unit = null
 	var best_len: int = 0
 	var ids: Array = state.units.keys()
@@ -102,6 +103,7 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 	if best_unit != null:
 		u.attack_unit_id = best_unit.id
 		if _unit_reach(u.pos, best_unit.pos):
+			u.state = Unit.State.IDLE
 			return []
 		goals = _free_neighbors(state.map, best_unit.pos)
 	else:
@@ -121,6 +123,7 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 			return []
 		u.attack_building_id = best_b.id
 		if best_b.is_adjacent(u.pos):
+			u.state = Unit.State.IDLE
 			return []
 		for c in best_b.adjacent_cells():
 			if state.map.is_walkable(c):

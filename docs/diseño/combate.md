@@ -1,6 +1,14 @@
 # Combate: vida, ataque, daño y muerte
 
-(Diseño de #220, aún sin implementar; se irá marcando por partes. Es la base de todo lo militar.)
+(Diseño de #220; se marca por partes. Es la base de todo lo militar.)
+
+**Estado de implementación**
+- ✅ Parte 1: `hp`/`armor`/`attack` en `data/`, bando (`owner`), daño simultáneo, muerte, ruinas, ataque automático
+  de las unidades militares, barras de vida y vida en el panel de selección. El saqueador (`raider`) existe como
+  unidad provisional con el sprite del aldeano teñido de rojo; solo se coloca desde el guion de prueba
+  (`crear_unidad raider X Y neutral`), no hay campamentos en el mapa todavía.
+- ⏳ Partes 2-5: cuartel, lancero, orden `attack` y plan del turno, campamentos y `leash`. En la parte 1 el
+  saqueador no vuelve a su sitio (no hay `leash`) y los jugadores no pueden dar la orden `attack`.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -99,6 +107,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
 - Aldeanos atacados: siguen trabajando (no huyen); refugiarse en el centro urbano sería otro pedido.
 - Los aldeanos pueden atacar (ataque 3), solo si se les manda.
+- Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
+  los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
+  ruinas se dibujan oscurecidas (sin arte de escombros todavía). Los neutrales no se pueden seleccionar.
 - Los edificios solo reciben daño de unidades enemigas y nadie se los ataca aún (no hay rival): las ruinas se
   prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
 
