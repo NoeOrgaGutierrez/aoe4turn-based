@@ -19,5 +19,5 @@ func test_catalog_covers_initial_map_entities() -> void:
 	for b: Building in s.state.buildings.values():
 		assert_true(cat.has_entry("building/" + b.kind), "sprite de " + b.kind)
 	for rs: ResourceNode in s.state.resources.values():
-		var key: String = ArtVariation.resource_art_key(rs.type, s.state.seed, rs.pos)
+		var key: String = ArtVariation.resource_art_key(rs.type, s.state.seed, rs.pos, s.data.biome_ids()[s.state.map.get_biome(rs.pos)])
 		assert_true(cat.has_entry(key), "sprite de recurso " + key)

@@ -4,7 +4,8 @@ extends RefCounted
 ## depende solo de la semilla de la partida y de la casilla, nunca de un RNG global.
 
 const GRASS_VARIANTS := 3
-const TREE_VARIANTS := 3
+## Seis árboles por bioma (#210): `resource/tree_0..5` en la pradera y `resource/tree_<bioma>_0..5` en los demás.
+const TREE_VARIANTS := 6
 
 ## Columna de la hoja de recurso para cada etapa (`VisualState.resource_stage`).
 const STAGE_FRAME := {"full": 0, "half": 1, "low": 2, "depleted": 3, "stump": 3}
@@ -37,11 +38,19 @@ static func tree_variant(seed_value: int, p: Vector2i) -> int:
 	return hash_cell(seed_value + 101, p.x, p.y) % TREE_VARIANTS
 
 
-## Clave de catálogo del sprite de un recurso (`wood` usa una de las variantes de árbol).
-static func resource_art_key(resource_type: String, seed_value: int, p: Vector2i) -> String:
+## Clave de catálogo del árbol de una casilla según su bioma (`meadow` es la pradera).
+static func tree_art_key(seed_value: int, p: Vector2i, biome: String = "meadow") -> String:
+	var v: int = tree_variant(seed_value, p)
+	if biome == "meadow":
+		return "resource/tree_%d" % v
+	return "resource/tree_%s_%d" % [biome, v]
+
+
+## Clave de catálogo del sprite de un recurso (`wood` usa una de las variantes de árbol de su bioma).
+static func resource_art_key(resource_type: String, seed_value: int, p: Vector2i, biome: String = "meadow") -> String:
 	match resource_type:
 		"wood":
-			return "resource/tree_%d" % tree_variant(seed_value, p)
+			return tree_art_key(seed_value, p, biome)
 		"food":
 			return "resource/berry_bush"
 		"gold":

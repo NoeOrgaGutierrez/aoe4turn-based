@@ -356,6 +356,16 @@ func unit_shown(u: Unit) -> bool:
 	return v == null or v.is_visible(u.pos)
 
 
+## Id del bioma de una casilla (`meadow`, `forest`, `desert`, `snow`): elige el árbol que se dibuja.
+func biome_id_at(p: Vector2i) -> String:
+	var m: GameMap = session.state.map
+	var ids: Array[String] = session.data.biome_ids()
+	if m == null or not m.in_bounds(p):
+		return "meadow"
+	var i: int = m.get_biome(p)
+	return ids[i] if i >= 0 and i < ids.size() else "meadow"
+
+
 func _knows_resource(id: int) -> bool:
 	var v: Vision = _drawn_vision()
 	return v == null or v.knows_resource(id)
@@ -614,7 +624,7 @@ class _EntityDrawer extends Node2D:
 		if e is Building:
 			key = "building/" + (e as Building).kind
 		else:
-			key = ArtVariation.resource_art_key(e["type"], view.session.state.seed, e["pos"])
+			key = ArtVariation.resource_art_key(e["type"], view.session.state.seed, e["pos"], view.biome_id_at(e["pos"]))
 		if not view.art.has_entry(key):
 			return Rect2()
 		var ent: Dictionary = view.art.get_entry(key)
@@ -789,7 +799,7 @@ class _EntityDrawer extends Node2D:
 	## Sprite del recurso con su etapa (`VisualState.resource_stage`): columna de la hoja.
 	func _draw_resource(pos: Vector2, rs: Dictionary, tint: Color = Color(1, 1, 1)) -> void:
 		var type: String = rs["type"]
-		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"])
+		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"], view.biome_id_at(rs["pos"]))
 		var tex: Texture2D = view.art.get_texture(key)
 		if tex == null:
 			return

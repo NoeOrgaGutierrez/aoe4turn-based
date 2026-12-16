@@ -81,8 +81,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   (son terreno abierto).
 - Nunca hay árboles sueltos en las zonas de inicio (radio `start_radius` + 2 = 16 casillas; solo su bosque garantizado),
   ni en la casilla de centro urbano reservada, ni sobre otro recurso o edificio.
-- El árbol sigue valiendo 100 de madera y bloqueando su casilla. Todos los biomas usan por ahora los mismos tres dibujos
-  de árbol: las variantes por bioma (`tree_kind`: roble, seco, pino) quedan pendientes de un pedido de arte.
+- El árbol sigue valiendo 100 de madera y bloqueando su casilla. Cada bioma tiene **seis dibujos de árbol propios**
+  (elegidos por hash de la casilla, `ArtVariation.tree_art_key`): pradera `tree_0..5` (robles, abedul, manzano); bosque
+  `tree_forest_0..5` (robles oscuros, otoño naranja y rojo, abeto y pino); desierto `tree_desert_0..5` (acacia, árbol muerto,
+  palmera, cactus, arbusto, baobab); nieve `tree_snow_0..5` (abetos y pinos con nieve, árbol muerto y arbusto nevado). Cada
+  uno con sus cuatro etapas (lleno, clareado, casi pelado, tocón). Se dibujan con `art/codigo/recursos/arboles_*.gd`.
 
 ## Niebla de guerra
 
