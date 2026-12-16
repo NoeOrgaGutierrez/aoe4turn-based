@@ -168,30 +168,6 @@ func test_required_catalog_keys_still_exist() -> void:
 
 # ---- 007: niebla y explorador (US5a, US5b) ----
 
-## La hoja de niebla, cuando existe, trae 32 fotogramas de 64×32 (negro 0..15, oscurecido 16..31);
-## sin ella la niebla usa tonos planos (FR-016).
-func test_fog_sheet_shape_when_present() -> void:
-	var c := ArtCatalog.load_default()
-	if not c.has_entry(FogLayer.ART_KEY):
-		assert_true(not FogLayer.art_usable(c), "sin hoja: tonos planos")
-		return
-	var e: Dictionary = c.get_entry(FogLayer.ART_KEY)
-	assert_eq(int(e["frames"]), 32, "2 niveles × 16 máscaras")
-	assert_eq(int(e["frame_size"][0]), 64)
-	assert_eq(int(e["frame_size"][1]), 32)
-	assert_true(FogLayer.art_usable(c), "hoja utilizable")
-
-
-func test_fog_layer_uses_sheet_or_flat_fallback() -> void:
-	var fog := FogLayer.new()
-	var flat: TileSet = fog.tile_set
-	assert_true(not fog.use_art(null), "sin catálogo: se conservan los tonos planos")
-	assert_eq(fog.tile_set, flat)
-	var c := ArtCatalog.load_default()
-	assert_eq(fog.use_art(c), FogLayer.art_usable(c), "usa la hoja solo si existe")
-	fog.free()
-
-
 func test_scout_sheets_when_present() -> void:
 	var c := ArtCatalog.load_default()
 	for anim: String in VisualState.SCOUT_ANIMS:

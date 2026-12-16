@@ -275,6 +275,12 @@ func biome_start_fade() -> int:
 	return int(biomes_data.get("start_fade", 10))
 
 
+## Parámetros del relieve (`relief` en `data/biomes.json`, #210).
+func relief(key: String) -> float:
+	var defaults: Dictionary = {"scale": 18, "hill_threshold": 0.58, "start_margin": 8, "start_fade": 8}
+	return float(biomes_data.get("relief", {}).get(key, defaults.get(key, 0)))
+
+
 ## Id numérico de un terreno por nombre (`data/biomes.json`, `terrains`); -1 si no existe.
 func terrain_id(name: String) -> int:
 	var t: Dictionary = biomes_data.get("terrains", {}).get(name, {})
@@ -568,3 +574,7 @@ func _validate_biomes() -> void:
 				errors.append("biomes.json: %s.terrains.%s debe ser > 0" % [b, t])
 	if biome_scale() < 4:
 		errors.append("biomes.json: biome_scale debe ser >= 4")
+	if relief("scale") < 4:
+		errors.append("biomes.json: relief.scale debe ser >= 4")
+	if relief("hill_threshold") <= 0.0 or relief("hill_threshold") >= 1.0:
+		errors.append("biomes.json: relief.hill_threshold debe estar entre 0 y 1")

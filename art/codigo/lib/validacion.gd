@@ -4,6 +4,7 @@ extends RefCounted
 
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
+const ReliefShape := preload("res://src/ui/art/relief_shape.gd")
 const CATALOGO := "res://assets/art/catalog.json"
 const MAX_COLORES := 32
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
@@ -63,6 +64,17 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				fallos.append("%s: vacío" % donde)
 				continue
 			alturas.append(caja.size.y)
+			if String(e["sheet"]).contains("/terrain/rampa_"):
+				# Las rampas llenan la parte inclinada, sin pasarse de la arista inferior del rombo ni de la subida (16 píxeles).
+				var fuera_r := 0
+				for y in t.y:
+					for x in t.x:
+						var px: Color = cel.get_pixel(x, y)
+						if px.a > 0.0 and (px.a < 1.0 or y > ReliefShape.edge_row(x) + 16 or y < 0):
+							fuera_r += 1
+				if fuera_r > 0:
+					fallos.append("%s: %d píxeles bajo el rombo o semitransparentes" % [donde, fuera_r])
+				continue
 			if String(e["sheet"]).contains("/terrain/"):
 				# Las losas de terreno llenan su rombo entero y nada más: así encajan con las vecinas.
 				var mal := 0

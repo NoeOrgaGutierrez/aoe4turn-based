@@ -10,6 +10,12 @@
   "biome_scale": 36,
   "start_margin": 8,
   "start_fade": 10,
+  "relief": {
+    "scale": 18,
+    "hill_threshold": 0.58,
+    "start_margin": 8,
+    "start_fade": 8
+  },
   "biomes": {
     "meadow": {
       "name": "Pradera",

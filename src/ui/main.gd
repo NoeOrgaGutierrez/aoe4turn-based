@@ -16,7 +16,9 @@ var session: GameSession = GameSession.new()
 func _ready() -> void:
 	_set_cursors()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(int(Time.get_unix_time_from_system()))
+	# `JUGAR_SEMILLA` fija el mapa para probar jugando (ver docs/PROBAR.md).
+	var semilla: String = OS.get_environment("JUGAR_SEMILLA")
+	session.new_game(int(semilla) if semilla != "" else int(Time.get_unix_time_from_system()))
 	view.bind(session)
 	hud.bind(session)
 	selection.bind(session, view)
