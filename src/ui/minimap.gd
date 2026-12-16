@@ -38,6 +38,8 @@ func bind(game_session: GameSession, map_view: IsoMapView, cam: CameraController
 	view = map_view
 	camera = cam
 	session.state_changed.connect(_rebuild)
+	if view != null:
+		view.animation_finished.connect(_rebuild)
 	_rebuild()
 
 
@@ -63,6 +65,9 @@ func _process(_delta: float) -> void:
 ## Repinta la imagen del mapa (terreno, niebla y entidades) a la resolución del control.
 func _rebuild() -> void:
 	if session == null or session.state == null or size.x < 8 or size.y < 8:
+		return
+	# Durante la animación del turno el minimapa se queda como estaba; se repinta con `animation_finished`.
+	if view != null and view._animating and _image != null:
 		return
 	var s: GameState = session.state
 	var rect: Rect2 = _rect()

@@ -130,3 +130,5 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
+
+- **Visión congelada durante la animación** (decisión de Noe, #210): toda la visión que se dibuja (niebla, sombreado de árboles y edificios recordados, unidades, minimapa) solo cambia cuando empieza el turno siguiente, al acabar la animación. Durante ella la vista usa una copia de la visión del turno anterior (`Vision.duplicate()`, incluye las casillas visibles). Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.

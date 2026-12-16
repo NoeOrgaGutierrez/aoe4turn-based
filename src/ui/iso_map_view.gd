@@ -335,13 +335,34 @@ func refresh() -> void:
 	drawer.queue_redraw()
 
 
+## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
+## real al terminar. Toda la visión (niebla, árboles, edificios, unidades, minimapa) cambia al empezar el turno siguiente.
+var _shown_vision: Vision = null
+
+
+func _drawn_vision() -> Vision:
+	if _animating and _shown_vision != null:
+		return _shown_vision
+	return session.state.vision
+
+
+## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
+## Durante la animación las unidades propias se siguen dibujando aunque salgan del radio congelado: se ven caminar
+## sobre la niebla sin revelar casillas nuevas, que se descubren al empezar el turno siguiente.
+func unit_shown(u: Unit) -> bool:
+	if _animating:
+		return true
+	var v: Vision = _drawn_vision()
+	return v == null or v.is_visible(u.pos)
+
+
 func _knows_resource(id: int) -> bool:
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	return v == null or v.knows_resource(id)
 
 
 func _knows_building(id: int) -> bool:
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	return v == null or v.knows_building(id)
 
 
@@ -349,7 +370,7 @@ func _knows_building(id: int) -> bool:
 ## (FR-007). Sin visión (tests antiguos) se muestra todo el estado.
 func known_buildings() -> Array[Building]:
 	var out: Array[Building] = []
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	if v == null:
 		for b: Building in session.state.buildings.values():
 			out.append(b)
@@ -383,6 +404,7 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision)
+	_shown_vision = session.state.vision.duplicate() if session.state.vision != null else null
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
@@ -544,7 +566,7 @@ class _EntityDrawer extends Node2D:
 			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
 		for u: Unit in s.units.values():
 			# Sin unidades donde no hay visión actual (FR-007).
-			if s.vision != null and not s.vision.is_visible(u.pos):
+			if not view.unit_shown(u):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
 			items.append([up, 1, u, up.y])
@@ -580,7 +602,7 @@ class _EntityDrawer extends Node2D:
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
-		var v: Vision = view.session.state.vision
+		var v: Vision = view._drawn_vision()
 		if v == null or v._any_visible(origin, size):
 			return Color(1, 1, 1)
 		return IsoMapView.REMEMBERED_TINT
