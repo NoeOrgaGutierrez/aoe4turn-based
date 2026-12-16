@@ -83,7 +83,6 @@ func _materiales(l: Lienzo) -> void:
 func _casa(l: Lienzo, fase: int, humo_fase: float, bolas_humo: int, con_bandera: bool) -> void:
 	_materiales(l)
 	# Suelo: igual en todas las fases.
-	Edificio.bloque(l, -0.88, 0.88, 0.0, 2.0, _m["tierra"], "suelo")
 	match fase:
 		0:
 			_solar(l)

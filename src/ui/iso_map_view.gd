@@ -356,6 +356,11 @@ func unit_shown(u: Unit) -> bool:
 	return v == null or v.is_visible(u.pos)
 
 
+## Clave de arte del cimiento de un bioma (`meadow`, `forest`, `desert`, `snow`).
+static func foundation_key(biome: String) -> String:
+	return "terrain/foundation_" + biome
+
+
 ## Id del bioma de una casilla (`meadow`, `forest`, `desert`, `snow`): elige el árbol que se dibuja.
 func biome_id_at(p: Vector2i) -> String:
 	var m: GameMap = session.state.map
@@ -564,6 +569,10 @@ class _EntityDrawer extends Node2D:
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		var known: Array[Building] = view.known_buildings()
+		# Cimientos (#210): una losa por casilla de la huella, según el bioma de esa casilla, bajo todo lo demás.
+		for b: Building in known:
+			if b.kind != "farm":
+				_draw_foundation(b)
 		for b: Building in known:
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
@@ -857,6 +866,15 @@ class _EntityDrawer extends Node2D:
 		if view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
+
+	## Losa de cimiento bajo cada casilla de la huella (`terrain/foundation_<bioma>`), para que la base encaje en cualquier suelo.
+	func _draw_foundation(b: Building) -> void:
+		for dy in b.size.y:
+			for dx in b.size.x:
+				var cell: Vector2i = b.origin + Vector2i(dx, dy)
+				var key: String = IsoMapView.foundation_key(view.biome_id_at(cell))
+				if view.art.has_entry(key):
+					_draw_frame(view.art.get_texture(key), view.art.get_entry(key), view.cell_to_world(cell), 0, _tint_for(cell, Vector2i.ONE))
 
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
 		if view.art.has_entry("building/" + b.kind):

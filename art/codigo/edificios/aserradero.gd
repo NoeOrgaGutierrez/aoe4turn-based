@@ -82,7 +82,6 @@ func _materiales(l: Lienzo) -> void:
 ## `fase` 0..3 (solar, postes, armazón, terminado); `t` (0..1) mueve la sierra y el serrín en la animación.
 func _campamento(l: Lienzo, fase: int, t: float, con_bandera: bool) -> void:
 	_materiales(l)
-	Edificio.bloque(l, -0.88, 0.88, 0.0, 2.0, _m["tierra"], "suelo")
 	match fase:
 		0:
 			_solar(l)

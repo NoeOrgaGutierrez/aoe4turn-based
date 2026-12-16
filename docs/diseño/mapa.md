@@ -31,7 +31,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y quedan los cimientos (parte 6).
+- Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y los cimientos de edificios por bioma son la parte 6 (ver `edificios.md`).
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)

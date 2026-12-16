@@ -90,7 +90,6 @@ func _materiales(l: Lienzo) -> void:
 ## -1 = sin humo (iconos).
 func _centro(l: Lienzo, fase: int, humo_fase: float, bolas_humo: int, con_bandera: bool) -> void:
 	_materiales(l)
-	Edificio.bloque(l, -SUELO, SUELO, 0.0, 2.0, _m["tierra"], "suelo")
 	match fase:
 		0:
 			_solar(l)

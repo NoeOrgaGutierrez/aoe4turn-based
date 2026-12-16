@@ -96,7 +96,6 @@ func _materiales(l: Lienzo) -> void:
 ## `fase` 0..3 (solar, zócalo y andamio, torre con armazón, terminado); `t` (0..1) gira las aspas en la animación.
 func _molino(l: Lienzo, fase: int, t: float, con_bandera: bool) -> void:
 	_materiales(l)
-	Edificio.bloque(l, -0.88, 0.88, 0.0, 2.0, _m["tierra"], "suelo")
 	match fase:
 		0:
 			_solar(l)

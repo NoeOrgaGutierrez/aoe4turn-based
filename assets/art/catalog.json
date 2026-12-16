@@ -690,6 +690,66 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/fog.png"
   },
+  "terrain/foundation_desert": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/foundation_desert.png"
+  },
+  "terrain/foundation_forest": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/foundation_forest.png"
+  },
+  "terrain/foundation_meadow": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/foundation_meadow.png"
+  },
+  "terrain/foundation_snow": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/foundation_snow.png"
+  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
