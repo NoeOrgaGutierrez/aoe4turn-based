@@ -12,7 +12,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   iniciales (`initial_villagers`, 3) y un explorador (`initial_scouts`, 1). Siempre hay al menos un bosque, un grupo
   de bayas, una mina de oro y una de piedra a una distancia razonable del centro urbano.
 - Terreno: hierba (varias variaciones), tierra y agua con orilla; el agua no es transitable. Con #210 el terreno
-  pasa a depender del bioma y de la altura (secciones siguientes).
+  pasa a depender del bioma (secciones siguientes). El mapa es plano: sin relieve.
 - Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
   piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
   en su casilla entera.
@@ -25,13 +25,13 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   de más de 100 casillas de ruta.
 - Solo la zona 1 la usa el jugador (centro urbano, aldeanos y explorador como hoy). La zona 2 queda **vacía pero
   preparada** (su casilla de centro urbano reservada y despejada): el rival y un segundo jugador no entran en #210.
-- Cada zona (radio `start_radius`, 14) es de **pradera, en terreno llano (altura 0), sin agua**, y lleva los mismos
+- Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (partes 1-2 de #210): zonas de inicio y biomas; relieve y más árboles llegan en las partes 3-6.
+- Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y quedan los cimientos (parte 6).
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
@@ -44,7 +44,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   casilla a casilla). La pradera ocupa siempre las zonas de inicio y rodea al resto; las fronteras entre biomas
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
 - Los biomas son solo visuales y de reparto de recursos y árboles: **sin efectos de juego** (ni bonificaciones ni
-  clima). Todos se pueden andar y construir igual (salvo lo que diga el relieve).
+  clima). Todos se pueden andar y construir igual.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos
   y biomas están en `data/biomes.json`; el guardado incluye el bioma de cada casilla y uno anterior a #210 se carga como pradera.
@@ -60,24 +60,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   El minimapa usa el `color` de cada bioma.
 - Aún no hay lagos: el agua solo existe si una partida la trae (la parte 2 no la genera).
 
-## Relieve (#210)
+## Relieve (#210) — retirado
 
-- Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las alturas se generan por
-  semilla en manchas (colinas de 6-20 casillas, mesetas más pequeñas dentro o junto a ellas) y las zonas de inicio
-  y sus recursos son siempre altura 0 (llano). El agua es siempre altura 0.
-- **Paso entre casillas vecinas** (8 direcciones, la regla de no cortar esquinas sigue igual): misma altura o
-  **diferencia de 1 = pendiente, se cruza** (cuesta lo mismo que un paso llano; el relieve no cambia los números de
-  movimiento ni de visión). **Diferencia de 2 = acantilado, no se cruza.** Una diagonal solo vale si sus dos casillas
-  laterales tampoco forman acantilado con las de la diagonal (misma regla que la de esquinas bloqueadas).
-- Para subir a una meseta desde el llano hay que pasar por una colina (1): el generador deja **rampas** (al menos una
-  cada 24 casillas de borde de meseta) y nunca encierra una zona: todo lo que no es agua ni acantilado cerrado es
-  alcanzable desde las dos zonas de inicio (test de conectividad).
-- **Construir**: toda la huella debe estar a la **misma altura** (sin pendiente dentro de la huella), sin agua y
-  con las demás reglas de `edificios.md`. Se puede construir en cualquier bioma y altura. Si no se puede, el juego
-  dice por qué: "terreno inclinado", "agua", "no explorado", etc.
-- Los recursos nunca se colocan donde queden inalcanzables: un recurso en una casilla cuya vecindad esté toda en
-  acantilado se mueve o se descarta al generar.
-- Las alturas no dan ventajas de visión ni de combate (la visión sigue sin bloqueo por terreno).
+- **No hay relieve.** Noe pidió (#210) quitarlo todo: el mapa es **plano**, sin alturas, rampas, paredes ni orden de
+  dibujo por altura. Las casillas se dibujan a ras del suelo y se puede andar y construir en cualquiera (salvo agua,
+  niebla u ocupada). La parte 3 (relieve) se revirtió y la 4 ya estaba descartada.
 
 ## Árboles (#210)
 
@@ -88,20 +75,6 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   garantizado, la casilla de centro urbano reservada, ni en una **banda de paso**: se garantiza que entre zonas del
   mapa (regiones de ≥ 400 casillas) quede al menos un paso libre de 2 casillas de ancho, comprobado por flood fill.
 - El árbol sigue valiendo 100 de madera y bloqueando su casilla; cambia solo su aspecto según el bioma.
-
-## Dibujo del relieve (#210)
-
-- Cada casilla se dibuja desplazada hacia arriba `16 px × altura` y, donde la casilla de delante (abajo en pantalla) es
-  más baja, se dibuja la **pared del acantilado/ladera** con el material del bioma (roca), sin huecos. Las pendientes
-  (diferencia 1) se dibujan como ladera inclinada visible; los acantilados (2) como pared vertical.
-- Orden de dibujo: por profundidad (`x + y`) y, a igual profundidad, por altura; edificios, recursos y unidades se
-  dibujan a la altura de su casilla (una unidad que anda una pendiente sube o baja suavemente). Lo que tapa el relieve
-  se trata como un edificio (unidades como silueta con contorno de color, issue #160).
-- El clic sobre el mapa elige la casilla visible más alta bajo el cursor; la cámara, los límites, el minimapa
-  (sigue siendo plano, con el color del bioma) y la niebla (que se desplaza igual con la altura) siguen funcionando.
-- Rendimiento: el mapa se dibuja por trozos de 16×16 casillas y solo los visibles; la niebla, la ruta A* y la
-  exploración automática deben mantener la resolución de turno y el dibujo fluidos en 128 × 128 (test de tiempo
-  de resolución de turno con margen amplio).
 
 ## Niebla de guerra
 
@@ -127,29 +100,25 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Dado un edificio enemigo o un recurso agotado fuera de la vista, entonces se sigue viendo como estaba hasta que
   una unidad vuelva a verlo.
 
-- (#210) Dada la misma semilla, entonces el mapa (biomas, alturas, árboles, recursos) sale idéntico; con otra, distinto.
-- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, llana, sin agua y tiene su bosque,
+- (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
+- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, sin agua y tiene su bosque,
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
-- (#210) Dadas dos casillas vecinas con diferencia de altura 0 o 1, entonces se puede pasar; con 2, no, y la ruta
-  rodea o usa una rampa. Una diagonal junto a un acantilado no corta la esquina.
-- (#210) Dado un intento de construir con la huella en agua, con diferentes alturas o en niebla, entonces no se
-  permite y se muestra el motivo; en cualquier bioma y altura uniforme, sí.
+- (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.
-- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 con relieve, entonces
-  funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y altura por casilla).
+- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 entonces
+  funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y terreno por casilla).
 
 ## Decisiones
 
-- (#210) Mapa 128 × 128, cuatro biomas, tres alturas y alturas solo visuales y de paso: propuestas del issue, pendientes
-  de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210) Mapa 128 × 128, cuatro biomas y mapa plano (Noe retiró el relieve): lo demás son propuestas del issue. Los datos van en `data/biomes.json` y `data/game_config.json`.
 - (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
-  (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos pero se usan en la parte 5.
+  (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos y se usan en la parte 5.
 - (#210) La zona 2 se prepara pero no se puebla (el rival llega en otro pedido). Un guardado anterior a #210 (64 × 64,
-  sin biomas ni alturas) se carga con su tamaño, como pradera llana.
+  sin biomas) se carga con su tamaño, como pradera llana.
 
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).

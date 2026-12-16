@@ -53,10 +53,6 @@ ver `edificios.md`, Construcción).
 - **Coste de un paso**: ortogonal y diagonal cuestan 1. El movimiento por turno (aldeano 4, explorador 8) son
   pasos de casilla; si no llega, sigue en los turnos siguientes.
 - **Esquinas**: un paso diagonal exige que las dos casillas laterales sean transitables (no se cortan esquinas).
-- **Relieve** (#210): entre casillas vecinas la diferencia de altura 0 o 1 se cruza al mismo coste; 2 (acantilado) bloquea
-  el paso, y las diagonales no cortan esquinas junto a un acantilado (ver `mapa.md`). Vale para A*, plan, apartado de
-  unidades y exploración automática (las casillas inalcanzables por relieve no cuentan). La unidad se dibuja a la
-  altura de su casilla.
 - **Bloqueo**: el agua, los edificios y obras (cada casilla de su huella) y los recursos bloquean su casilla
   entera; las unidades rodean por las casillas libres. Las granjas son transitables. Un recurso agotado libera
   su casilla. Desaparecen `resource_radius`, `obstacle_inset` y "siempre se puede pasar entre edificios".
