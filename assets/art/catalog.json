@@ -360,21 +360,6 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/dirt.png"
   },
-  "terrain/fog": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 32,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fog.png"
-  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
