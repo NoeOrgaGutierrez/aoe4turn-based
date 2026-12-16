@@ -1,0 +1,108 @@
+# Combate: vida, ataque, daño y muerte
+
+(Diseño de #220, aún sin implementar; se irá marcando por partes. Es la base de todo lo militar.)
+
+Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
+(el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
+simultánea. Aún no hay rival con IA, ni victoria/derrota, ni ventajas entre tipos de tropa.
+
+## Datos (constitución IV: todo en `data/`)
+
+Cada unidad (`data/units.json`) y edificio (`data/buildings.json`) lleva `hp` y `armor`; las unidades que atacan,
+además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_damage` (1).
+
+| Quién | Vida | Ataque | Armadura |
+|---|---|---|---|
+| Aldeano | 25 | 3 | 0 |
+| Explorador | 30 | 0 (no ataca) | 0 |
+| Lancero (`spearman`) | 45 | 8 | 1 |
+| Saqueador (`raider`, neutral) | 40 | 6 | 0 |
+| Centro urbano | 2000 | — | 3 |
+| Cuartel | 800 | — | 3 |
+| Resto de edificios | casa 300, campamentos y molino 400, granja 200 | — | 3 (granja 0) |
+
+Los números son propuestas de partida, afinables en `data/` sin tocar código.
+
+## Reglas
+
+- **Bandos**: cada unidad tiene `owner`: `player` o `neutral` (saqueadores). Son enemigos entre sí. Las unidades
+  neutrales no cuentan para la población, no ven por el jugador y solo se ven si caen en su visión (niebla normal).
+  Nunca se ataca a un propio.
+- **Alcance**: cuerpo a cuerpo. Se ataca a una unidad en la misma casilla o en una adyacente (8 vecinas) y a un
+  edificio desde una casilla adyacente a su huella (igual que el alcance de trabajar, ver `unidades.md`).
+  Un ataque por unidad y turno.
+- **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra saqueador:
+  8 − 0 = 8; saqueador contra lancero: 6 − 1 = 5; aldeano contra aldeano: 3.
+- **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
+  casilla de alcance y, **en el mismo turno si le sobra movimiento**, ataca. Es persistente: sigue turno tras turno
+  hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se
+  aleja, sigue hacia su última casilla conocida. Los aldeanos pueden recibir la orden pero solo si se les manda.
+  Un explorador la rechaza con un motivo (`attack` 0).
+- **Resolución simultánea** (ver `turnos.md`): 1) todas las unidades se mueven (por id); 2) todas las que están en
+  alcance de su objetivo atacan **calculando el daño con la vida del inicio de la fase de ataque** y se aplica de
+  golpe; así dos unidades pueden matarse a la vez y el orden por id no da ventaja. Una unidad que muere en este
+  turno **sí** ataca en él.
+- **Atacar es quedarse**: la unidad que ataca no gasta movimiento en otra cosa; una unidad que recibe daño no
+  cambia de orden sola (los aldeanos atacados siguen trabajando; no huyen).
+- **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, saqueador; no el aldeano) e
+  **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
+  edificios solo si no hay unidades a la vista. No cambia las órdenes que ya tenga. Un saqueador guarda su sitio:
+  persigue hasta `leash` (8) casillas de su campamento y, si pierde al enemigo o se pasa, vuelve y queda quieto.
+- **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
+  población, visión ni objetivos, y suelta lo que lleve. Al empezar el turno siguiente se reproduce su animación
+  de muerte y desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
+  de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
+  como obstáculo.
+- No hay curación en este pedido. La vida se guarda con la partida.
+- Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
+  anteriores se cargan con vida al máximo, si es factible, o no se cargan).
+
+## Saqueadores y campamentos
+
+- Al crear el mapa (semilla fija, determinista) se colocan **3 campamentos** (`raider_camps` en `data/game_config.json`)
+  con **3 saqueadores** cada uno, quietos, en terreno transitable, a no menos de 20 casillas de las zonas de inicio y
+  entre sí. No hay edificio: solo las unidades (y un adorno si el arte lo permite).
+- Defienden su sitio con la regla de ataque automático. Si te acercas con un lancero, te atacan al entrar en su visión (5).
+- Derrotarlos no da nada todavía (botín queda como idea, ver Pendiente).
+
+## Qué ve el jugador
+
+- **Barra de vida** sobre unidades y edificios: se ve al **seleccionar** y siempre que la vida **no esté al máximo**; verde
+  (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
+- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en uno (visible) con
+  unidades propias seleccionadas da la orden `attack`; el cursor lo indica. Un edificio dañado cambia de aspecto
+  por debajo del 50 % y en ruinas se dibuja como escombros.
+- **Plan del turno siguiente** (#205): al seleccionar una unidad con `attack`, el rastro llega hasta la casilla desde
+  la que atacará y se marca al objetivo con un círculo rojo y una línea. Si ya está en alcance, solo el marcado.
+- Animaciones: atacar (golpe hacia el objetivo) y morir, 4 direcciones como el resto. Con la **visión congelada**
+  durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
+
+## Criterios de aceptación
+
+- Dada cualquier unidad o edificio, entonces tiene `hp` y `armor` en `data/`; se ve su barra al seleccionarlo o si está dañado.
+- Dado un ataque de 8 contra armadura 1, entonces el daño es 7; con ataque ≤ armadura, el daño es `min_damage`.
+- Dados un lancero y un saqueador en alcance, cuando se resuelve el turno, entonces los dos se golpean con la
+  vida del inicio de la fase; si los dos tienen vida ≤ el daño, los dos mueren en ese turno.
+- Dado un lancero con `attack` a un enemigo lejano, cuando pasan turnos, entonces se acerca y ataca hasta matarlo y
+  queda inactivo; con otra orden deja de atacar.
+- Dada una unidad con vida 0, entonces queda muerta, deja de contar y desaparece al empezar el siguiente turno.
+- Dado un edificio con vida 0, entonces queda en ruinas y deja de producir, de aportar población y de aceptar depósitos.
+- Dada una unidad militar inactiva con un enemigo en su visión, cuando se resuelve el turno, entonces le ataca sola;
+  un aldeano no; las órdenes existentes no se alteran.
+- Dado un saqueador que persigue más allá de `leash` o pierde al enemigo, entonces vuelve a su campamento.
+- Dado un explorador, cuando se le ordena atacar, entonces se rechaza con un motivo y el estado no cambia.
+- Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
+- Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
+
+## Decisiones (propuestas de #220, a confirmar por Noe)
+
+- Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
+- Aldeanos atacados: siguen trabajando (no huyen); refugiarse en el centro urbano sería otro pedido.
+- Los aldeanos pueden atacar (ataque 3), solo si se les manda.
+- Los edificios solo reciben daño de unidades enemigas y nadie se los ataca aún (no hay rival): las ruinas se
+  prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
+
+## Pendiente
+
+- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA;
+  victoria/derrota; refugio de aldeanos.

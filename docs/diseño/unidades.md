@@ -5,19 +5,25 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 
 ## Unidades (`data/units.json`)
 
-| Unidad | Movimiento/turno | Visión | Carga | Recolecta | Coste | Turnos |
-|---|---|---|---|---|---|---|
-| Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 |
-| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 |
+| Unidad | Movimiento/turno | Visión | Carga | Recolecta | Coste | Turnos | Vida/ataque/armadura |
+|---|---|---|---|---|---|---|---|
+| Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 25 / 3 / 0 |
+| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
+| Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
+| Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
+
+Vida, ataque, daño y muerte: ver `combate.md`. El lancero y el saqueador son soldados (`military: true`): no
+recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel.
 
 Se mueven por casillas (ver "Movimiento por casillas"). El explorador no puede
 recolectar, construir, trabajar en granjas ni depositar (`can_work: false`): esas órdenes se rechazan con un
-motivo y el HUD no las ofrece. Hoy solo el centro urbano produce, y solo aldeanos.
+motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, el cuartel (lanceros).
 
 ## Selección y órdenes
 
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.
 - Clic derecho en un punto: mover. En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
+  En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
 - Al dar una orden de mover se ve la ruta prevista y los turnos estimados.
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
@@ -103,7 +109,12 @@ ver `edificios.md`, Construcción).
   siguiente irá a construirla.
 - **Construir sobre unidades:** las unidades de la huella de un edificio se apartan solas (ver `edificios.md`).
 
+- **Atacar en el plan** (#220): el rastro de una unidad con `attack` termina junto al objetivo, que se marca (ver `combate.md`).
+
 ## Criterios de aceptación
+
+- (#220) Dado un lancero seleccionado, cuando se hace clic derecho en un enemigo visible, entonces recibe la orden
+  `attack` y se ve en su plan; un explorador la rechaza con un motivo.
 
 - (#205) Dado un explorador con exploración activa, cuando se selecciona, entonces el botón está activado; sin la
   orden, desactivado; si se le da otra orden, pasa a desactivado.
