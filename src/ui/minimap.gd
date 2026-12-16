@@ -86,9 +86,19 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
+## Color del bioma de una casilla (`data/biomes.json`); sin datos, el de la hierba.
+func _biome_color(biome_index: int) -> Color:
+	if session == null or session.data == null:
+		return GRASS
+	var ids: Array[String] = session.data.biome_ids()
+	if biome_index < 0 or biome_index >= ids.size():
+		return GRASS
+	return Color.html(String(session.data.biome(ids[biome_index]).get("color", "#3d6133")))
+
+
 func _terrain_color(s: GameState, c: Vector2i) -> Color:
 	var v: Vision = s.vision
-	var col: Color = WATER if s.map.get_terrain(c) == GameMap.TERRAIN_WATER else GRASS
+	var col: Color = WATER if s.map.get_terrain(c) == GameMap.TERRAIN_WATER else _biome_color(s.map.get_biome(c))
 	if v == null:
 		return col
 	match v.cell_state(c):

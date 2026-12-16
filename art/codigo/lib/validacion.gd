@@ -66,9 +66,12 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 			if String(e["sheet"]).contains("/terrain/"):
 				# Las losas de terreno llenan su rombo entero y nada más: así encajan con las vecinas.
 				var mal := 0
+				var parcial: bool = String(e["sheet"]).contains("/terrain/fringe_")
 				for y in t.y:
 					for x in t.x:
-						if (cel.get_pixel(x, y).a > 0.0) != Losa.dentro(x, y):
+						var opaco: bool = cel.get_pixel(x, y).a > 0.0
+						# Los bordes entre terrenos (`fringe_`) solo cubren parte del rombo, pero nunca se salen.
+						if opaco != Losa.dentro(x, y) and (opaco or not parcial):
 							mal += 1
 				if mal > 0:
 					fallos.append("%s: %d píxeles no encajan con el rombo de la casilla" % [donde, mal])

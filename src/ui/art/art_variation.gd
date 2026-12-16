@@ -28,6 +28,11 @@ static func grass_variant(seed_value: int, p: Vector2i) -> int:
 	return hash_cell(seed_value, p.x, p.y) % GRASS_VARIANTS
 
 
+## Variante (0..count-1) del suelo de una casilla de arena, nieve u hojarasca.
+static func ground_variant(seed_value: int, p: Vector2i, count: int) -> int:
+	return hash_cell(seed_value + 211, p.x, p.y) % count
+
+
 static func tree_variant(seed_value: int, p: Vector2i) -> int:
 	return hash_cell(seed_value + 101, p.x, p.y) % TREE_VARIANTS
 

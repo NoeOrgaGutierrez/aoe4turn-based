@@ -8,6 +8,16 @@ const TILE_SIZE := Vector2i(64, 32)
 const ATLAS_DIRT := Vector2i(3, 0)
 const ATLAS_WATER_BASE := 4
 const WATER_MASKS := 16
+## Suelos de los biomas (#210): dos variantes por terreno, y 15 losas de borde (máscaras 1..15) por terreno que se funde.
+const GROUND_VARIANTS := 2
+const FRINGE_MASKS := 15
+## terreno -> [clave de suelo (se le añade _0, _1), clave de borde, columna del atlas del suelo, columna del primer borde].
+const GROUND_ART := {
+	GameMap.TERRAIN_SAND: ["terrain/sand", "terrain/fringe_sand", 20, 26],
+	GameMap.TERRAIN_SNOW: ["terrain/snow", "terrain/fringe_snow", 22, 41],
+	GameMap.TERRAIN_LEAF: ["terrain/leaf", "terrain/fringe_leaf", 24, 56],
+}
+const ATLAS_COLUMNS := 71
 
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.45, 0.15),
@@ -39,6 +49,8 @@ signal animation_finished
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 
 var layer: TileMapLayer
+## Bordes entre terrenos, encima del suelo (una capa por terreno que se funde sobre el vecino; #210).
+var fringe_layers: Dictionary = {}
 ## Niebla de guerra entre el terreno y las entidades (spec 007).
 var fog: FogLayer
 var art: ArtCatalog
@@ -85,6 +97,11 @@ func _ready() -> void:
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tile_set()
 	add_child(layer)
+	for t: int in GROUND_ART:
+		var fl := TileMapLayer.new()
+		fl.tile_set = layer.tile_set
+		add_child(fl)
+		fringe_layers[t] = fl
 	# Capas, de abajo arriba: terreno → niebla → edificios, recursos y unidades.
 	fog = FogLayer.new()
 	fog.use_art(art)
@@ -298,6 +315,8 @@ func _process(delta: float) -> void:
 
 func refresh() -> void:
 	layer.clear()
+	for fl: TileMapLayer in fringe_layers.values():
+		fl.clear()
 	if session == null or session.state == null:
 		return
 	var m: GameMap = session.state.map
@@ -309,6 +328,7 @@ func refresh() -> void:
 		for x in m.width:
 			var p := Vector2i(x, y)
 			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
+			_set_fringes(m, p)
 	if not _animating:
 		_sync_shown_resources()
 	_update_plans()
@@ -384,7 +404,31 @@ func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p), 0)
 	if dirt:
 		return ATLAS_DIRT
+	var t: int = m.get_terrain(p)
+	if GROUND_ART.has(t):
+		return Vector2i(int(GROUND_ART[t][2]) + ArtVariation.ground_variant(session.state.seed, p, GROUND_VARIANTS), 0)
 	return Vector2i(ArtVariation.grass_variant(session.state.seed, p), 0)
+
+
+## Bordes de una casilla: por cada terreno de más prioridad que el suyo y que toque por un lado, la losa de borde con
+## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`).
+func _set_fringes(m: GameMap, p: Vector2i) -> void:
+	var own: int = m.get_terrain(p)
+	if own == GameMap.TERRAIN_WATER:
+		return
+	var own_priority: int = session.data.terrain_priority(own)
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	var masks: Dictionary = {}
+	for i in dirs.size():
+		var q: Vector2i = p + dirs[i]
+		if not m.in_bounds(q):
+			continue
+		var t: int = m.get_terrain(q)
+		if t != own and GROUND_ART.has(t) and session.data.terrain_priority(t) > own_priority:
+			masks[t] = int(masks.get(t, 0)) | (1 << i)
+	for t: int in masks:
+		var fl: TileMapLayer = fringe_layers[t]
+		fl.set_cell(p, 0, Vector2i(int(GROUND_ART[t][3]) + int(masks[t]) - 1, 0))
 
 
 func cell_to_world(p: Vector2i) -> Vector2:
@@ -440,12 +484,17 @@ func _build_tile_set() -> TileSet:
 	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	ts.tile_size = TILE_SIZE
-	var cols: int = ATLAS_WATER_BASE + WATER_MASKS
+	var cols: int = ATLAS_COLUMNS
 	var img := Image.create(TILE_SIZE.x * cols, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
 	var keys: Array[String] = ["terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/dirt"]
 	for i in keys.size():
 		_blit_sheet(img, keys[i], i, 1)
 	_blit_sheet(img, "terrain/water", ATLAS_WATER_BASE, WATER_MASKS)
+	for t: int in GROUND_ART:
+		var info: Array = GROUND_ART[t]
+		for v in GROUND_VARIANTS:
+			_blit_sheet(img, "%s_%d" % [info[0], v], int(info[2]) + v, 1)
+		_blit_sheet(img, String(info[1]), int(info[3]), FRINGE_MASKS)
 	var src := TileSetAtlasSource.new()
 	src.texture = ImageTexture.create_from_image(img)
 	src.texture_region_size = TILE_SIZE

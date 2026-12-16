@@ -31,7 +31,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (parte 1 de #210): solo existe lo de esta sección; biomas, relieve y más árboles llegan en las partes 2-6.
+- Estado actual (partes 1-2 de #210): zonas de inicio y biomas; relieve y más árboles llegan en las partes 3-6.
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
@@ -45,7 +45,20 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
 - Los biomas son solo visuales y de reparto de recursos y árboles: **sin efectos de juego** (ni bonificaciones ni
   clima). Todos se pueden andar y construir igual (salvo lo que diga el relieve).
-- Cada casilla guarda su bioma y su terreno (hierba, arena, nieve, tierra, agua...). Los terrenos están en `data/`.
+- Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
+  y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos
+  y biomas están en `data/biomes.json`; el guardado incluye el bioma de cada casilla y uno anterior a #210 se carga como pradera.
+- **Cómo se reparte** (`BiomeGenerator`, parte 2): **todos los biomas, pradera incluida**, tienen su ruido de valores en manchas de
+  `biome_scale` (36) casillas, mezclado con otro más fino que irregulariza las fronteras. Gana el de mayor puntuación
+  (ruido × `weight`); con los cuatro pesos iguales (1,0) todos son igual de prioritarios. Alrededor de cada zona de inicio hay `start_margin` (8) casillas de
+  pradera obligada más `start_fade` (10) de degradado suave. Solo usa un hash de la semilla (no gasta el RNG del generador).
+  Resultado típico: cada bioma ronda el 25 % (más pradera por las zonas de inicio), en manchas de cientos de casillas.
+- **Terreno de cada bioma**: pradera solo hierba; bosque 85 % hojarasca y 15 % hierba en parches; desierto arena; nevado nieve.
+- **Dibujo** (parte 2): suelo con 2 variantes por terreno (`art/codigo/terreno/arena.gd`, `nieve.gd`, `hojarasca.gd`) y
+  **bordes punteados** (`bordes.gd`, 15 losas por terreno según qué lados tocan): el terreno de mayor `priority`
+  (hierba 0 < hojarasca 1 < arena 2 < nieve 3) se funde sobre la casilla vecina de menor prioridad, de 1 a 2 casillas.
+  El minimapa usa el `color` de cada bioma.
+- Aún no hay lagos: el agua solo existe si una partida la trae (la parte 2 no la genera).
 
 ## Relieve (#210)
 
@@ -132,6 +145,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - (#210) Mapa 128 × 128, cuatro biomas, tres alturas y alturas solo visuales y de paso: propuestas del issue, pendientes
   de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
+  números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
+  (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos pero se usan en la parte 5.
 - (#210) La zona 2 se prepara pero no se puebla (el rival llega en otro pedido). Un guardado anterior a #210 (64 × 64,
   sin biomas ni alturas) se carga con su tamaño, como pradera llana.
 
