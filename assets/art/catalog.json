@@ -360,6 +360,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/dirt.png"
   },
+  "terrain/fog": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 32,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fog.png"
+  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
@@ -479,66 +494,6 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
-  },
-  "terrain/rampa_grass": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_grass.png"
-  },
-  "terrain/rampa_leaf": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_leaf.png"
-  },
-  "terrain/rampa_sand": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_sand.png"
-  },
-  "terrain/rampa_snow": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_snow.png"
   },
   "terrain/sand_0": {
     "anchor": [

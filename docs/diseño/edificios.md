@@ -27,9 +27,10 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   libre, **no se permite colocar**: no se cobra ni se aparta a nadie (motivo "sin sitio para apartar las unidades").
   El apartado es inmediato, no gasta movimiento del turno y no se cancela. Sigue sin poder colocarse sobre recursos,
   agua, otros edificios u obras, ni en niebla.
-- **Terreno** (#210): la huella no puede estar en agua; se puede en cualquier bioma y **a cualquier altura** (el relieve es solo
-  visual, ver `mapa.md`). El edificio se dibuja con un **cimiento** (parte 6) que adapta su base al suelo del bioma (hierba,
-  arena, nieve) y a la altura, sin huecos ni partes colgando fuera de la huella.
+- **Terreno** (#210): la huella debe estar en terreno que no sea agua y **a una sola altura** (ver `mapa.md`); se puede
+  en cualquier bioma. Si no, no se permite y se explica el motivo ("agua", "terreno inclinado"...). El edificio se dibuja
+  con un **cimiento** que adapta su base al suelo del bioma (hierba, arena, nieve) y a la altura, sin huecos ni
+  partes colgando fuera de la huella.
 - Al colocar se cobra el coste y aparece una obra que ocupa la huella. Los constructores van junto a la obra y cada
   uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
   aldeano puede seguirla.

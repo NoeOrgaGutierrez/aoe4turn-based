@@ -15,8 +15,8 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
 - Biomas y relieve (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
-  evidente) con transiciones entre ellos; rampas de suelo inclinado por bioma, sin paredes;
-  altura de 16 px por nivel. Árboles con variante por bioma. Los cimientos
+  evidente) con transiciones entre ellos; losas de ladera y paredes de acantilado con material de roca por bioma,
+  que casan con la casilla de 64×32 sin huecos; altura de 16 px por nivel. Árboles con variante por bioma. Los cimientos
   de los edificios adaptan su base a cada suelo. Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
@@ -30,4 +30,3 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 ## Decisiones
 
 - El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja Claude con código.
-- Rampas del relieve (#210): `terrain/rampa_{grass,sand,snow,leaf}` (`art/codigo/lib/rampa.gd`), 14 fotogramas de 64×64 por terreno (uno por máscara de esquinas altas, ver `mapa.md`: las 8 direcciones de subida, esquinas entrantes y sillas); la superficie se dibuja punto a punto con altura bilineal, con la textura de la losa llana en el mismo punto (enlaza con las vecinas), sombreado por pendiente, curvas de nivel suaves y pie oscuro. Las paredes (`terrain/pared_*`) se eliminaron.

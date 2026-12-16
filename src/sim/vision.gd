@@ -131,16 +131,6 @@ static func _sorted(entities: Dictionary) -> Array:
 	return ids
 
 
-## Copia completa, incluida `visible` (que `to_dict` no guarda). La UI la usa para congelar la visión durante la animación.
-func duplicate() -> Vision:
-	var v := Vision.create(width, height)
-	v.explored = explored.duplicate()
-	v.visible = visible.duplicate()
-	v.seen_resources = seen_resources.duplicate(true)
-	v.seen_buildings = seen_buildings.duplicate(true)
-	return v
-
-
 func to_dict() -> Dictionary:
 	var res: Array = []
 	for id in _sorted(seen_resources):

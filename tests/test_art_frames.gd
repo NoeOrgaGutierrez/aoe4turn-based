@@ -14,8 +14,8 @@ const LEGACY_PREFIXES: Array[String] = []
 const MAX_COLORS := 32
 ## Categorías a las que se exige pixel art estricto (alfa binario).
 const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
-## Claves exentas del alfa binario (ninguna desde que la niebla se pinta en el suelo, #210).
-const ALPHA_EXEMPT: Array[String] = []
+## Claves exentas del alfa binario: la niebla es un velo con opacidad parcial (007, US5a).
+const ALPHA_EXEMPT: Array[String] = ["terrain/fog"]
 ## Hojas del aldeano con el dibujo anterior, que usa otra paleta: no cuentan para el tope de colores del personaje
 ## hasta que la 017 (US2) las redibuje. Quitar esta lista entonces.
 const LEGACY_COLOR_KEYS: Array[String] = [
@@ -198,5 +198,6 @@ func test_pixel_art_detector() -> void:
 	assert_true(_pixel_art_checked("unit/villager_idle"), "el aldeano ya es pixel art")
 	assert_true(_pixel_art_checked("unit/scout_walk"), "el explorador es pixel art")
 	assert_eq(_character("unit/scout_walk"), "unit/scout", "personaje del explorador")
+	assert_true(not _pixel_art_checked("terrain/fog"), "la niebla es un velo semitransparente")
 	assert_true(_pixel_art_checked("building/house"), "los edificios ya son pixel art")
 	assert_true(not _pixel_art_checked("ui/flag"), "la interfaz queda fuera")
