@@ -13,6 +13,8 @@ const BERRY_COUNT: int = 6
 const EXTRA_FORESTS: int = 80
 const EXTRA_FOREST_MIN: int = 8
 const EXTRA_FOREST_MAX: int = 16
+## Densidad de referencia: un bioma con esta `tree_density` (bosque) recibe todos los bosques extra que le tocan.
+const EXTRA_FOREST_DENSITY_REF: float = 0.30
 
 
 static func generate(seed_value: int, data: GameData) -> GameState:
@@ -76,6 +78,9 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		var n: int = rng.randi_range(EXTRA_FOREST_MIN, EXTRA_FOREST_MAX)
 		_place_cluster(s, tc, rng, data, "wood", n, used, false, zones, data.start_radius() + 2)
 
+	# Árboles sueltos y arboledas por bioma, sin tapar las bandas de paso ni las zonas de inicio (parte 5 de #210).
+	TreeGenerator.fill(s, data, used)
+
 	# Aldeanos en casillas libres adyacentes al centro urbano.
 	var ring: Array[Vector2i] = []
 	for c in tc.adjacent_cells():
@@ -107,7 +112,11 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 				rng.randi_range(tc.origin.y - NEAR_MAX, tc.origin.y + tc.size.y - 1 + NEAR_MAX))
 		else:
 			anchor = Vector2i(rng.randi_range(0, s.map.width - 1), rng.randi_range(0, s.map.height - 1))
-		if not _cell_ok(s, tc, anchor, used, near, zones, radius):
+		if not _cell_ok(s, tc, anchor, used, near, zones, radius, data):
+			continue
+		# Los bosques extra siguen la densidad del bioma: casi ninguno en el desierto, más en el bosque (parte 5).
+		if not near and type == "wood" \
+				and rng.randf() * EXTRA_FOREST_DENSITY_REF >= data.biome_tree_density(s.map.get_biome(anchor)):
 			continue
 		var cells: Array[Vector2i] = [anchor]
 		var taken: Dictionary = {anchor: true}
@@ -121,7 +130,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 						if taken.has(q) or seen.has(q):
 							continue
 						seen[q] = true
-						if _cell_ok(s, tc, q, used, near, zones, radius):
+						if _cell_ok(s, tc, q, used, near, zones, radius, data):
 							frontier.append(q)
 			if frontier.is_empty():
 				break
@@ -143,8 +152,10 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 
 
 static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool,
-		zones: Array[Vector2i], radius: int) -> bool:
+		zones: Array[Vector2i], radius: int, data: GameData) -> bool:
 	if not s.map.in_bounds(p) or used.has(p) or not s.map.is_walkable(p):
+		return false
+	if not near and TreeGenerator.in_band(p, s.seed, data):
 		return false
 	for z in zones:
 		if maxi(absi(p.x - z.x), absi(p.y - z.y)) <= radius:

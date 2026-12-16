@@ -75,6 +75,12 @@ func test_resolution_time_with_camps() -> void:
 func test_resolution_time_with_fog() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
+	# Con los árboles de #210 pueden caer sobre las casillas del guion: se quitan para que las rutas existan.
+	for rid: int in s.state.resources.keys():
+		var rp: Vector2i = s.state.resources[rid].pos
+		if rp.y == 3 or rp.y == 63 or rp.y == 50 or rp.y == 51:
+			s.state.resources.erase(rid)
+	s.state.rebuild_occupancy()
 	for i in 26:
 		var u := Unit.create(s.state.new_id(), "villager", Vector2i(2 + i, 3), s.data)
 		s.state.units[u.id] = u

@@ -68,13 +68,21 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Árboles (#210)
 
-- Más árboles, por densidad de bioma (`data/biomes.json`, `tree_density`: fracción de casillas libres con árbol
-  dentro de bosques/arboledas): valores iniciales pradera 0,04, bosque 0,30, desierto 0,01, nevado 0,10. Noe los
-  ajustará tras probar.
-- Se agrupan en **bosques y arboledas** (manchas con ruido), no uniformes. Nunca en: zonas de inicio fuera de su bosque
-  garantizado, la casilla de centro urbano reservada, ni en una **banda de paso**: se garantiza que entre zonas del
-  mapa (regiones de ≥ 400 casillas) quede al menos un paso libre de 2 casillas de ancho, comprobado por flood fill.
-- El árbol sigue valiendo 100 de madera y bloqueando su casilla; cambia solo su aspecto según el bioma.
+- Más árboles, por densidad de bioma (`data/biomes.json`, `tree_density`: fracción de casillas libres con árbol):
+  pradera 0,04, bosque 0,30, desierto 0,01, nevado 0,10. Son valores iniciales que Noe ajustará tras probar.
+- `TreeGenerator` (parte 5), por hash de la semilla (no gasta el RNG): se agrupan en **arboledas** (ruido de manchas de
+  `trees.grove_scale` = 9 casillas; solo dentro de las manchas con ruido ≥ `grove_threshold` = 0,5 y con probabilidad
+  `tree_density` / 0,5, así el total ronda la densidad). Hay claros y arboledas densas, no un reparto uniforme.
+- Los **bosques extra** (80 grupos de 8-16) se siguen colocando, pero su ancla se acepta con probabilidad
+  proporcional a la `tree_density` de su bioma (casi ninguno en el desierto).
+- **Bandas de paso libres**: cada `band_spacing` (32) casillas hay una banda vertical y otra horizontal de
+  `band_width` (2) casillas que ondula hasta `band_wobble` (4); forman una rejilla conectada sin árboles ni bosques extra,
+  así siempre queda un paso de 2 casillas entre las regiones del mapa. Dentro de las zonas de inicio no hay bandas
+  (son terreno abierto).
+- Nunca hay árboles sueltos en las zonas de inicio (radio `start_radius` + 2 = 16 casillas; solo su bosque garantizado),
+  ni en la casilla de centro urbano reservada, ni sobre otro recurso o edificio.
+- El árbol sigue valiendo 100 de madera y bloqueando su casilla. Todos los biomas usan por ahora los mismos tres dibujos
+  de árbol: las variantes por bioma (`tree_kind`: roble, seco, pino) quedan pendientes de un pedido de arte.
 
 ## Niebla de guerra
 

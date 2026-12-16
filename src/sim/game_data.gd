@@ -275,6 +275,17 @@ func biome_start_fade() -> int:
 	return int(biomes_data.get("start_fade", 10))
 
 
+## `tree_density` del bioma con ese índice de `biome_ids()`.
+func biome_tree_density(index: int) -> float:
+	var ids: Array[String] = biome_ids()
+	return float(biome(ids[clampi(index, 0, ids.size() - 1)]).get("tree_density", 0.0))
+
+
+## Parámetros de arboledas y bandas de paso (`data/biomes.json`, `trees`).
+func tree_param(key: String, default_value: float) -> float:
+	return float(biomes_data.get("trees", {}).get(key, default_value))
+
+
 ## Id numérico de un terreno por nombre (`data/biomes.json`, `terrains`); -1 si no existe.
 func terrain_id(name: String) -> int:
 	var t: Dictionary = biomes_data.get("terrains", {}).get(name, {})
@@ -568,3 +579,8 @@ func _validate_biomes() -> void:
 				errors.append("biomes.json: %s.terrains.%s debe ser > 0" % [b, t])
 	if biome_scale() < 4:
 		errors.append("biomes.json: biome_scale debe ser >= 4")
+	if tree_param("grove_scale", 9.0) < 2.0:
+		errors.append("biomes.json: trees.grove_scale debe ser >= 2")
+	if tree_param("band_spacing", 32.0) < 8.0 or tree_param("band_width", 2.0) < 2.0 \
+			or tree_param("band_wobble", 4.0) < 0.0 or tree_param("band_wobble", 4.0) * 2.0 >= tree_param("band_spacing", 32.0):
+		errors.append("biomes.json: trees.band_spacing >= 8, band_width >= 2 y band_wobble < band_spacing / 2")
