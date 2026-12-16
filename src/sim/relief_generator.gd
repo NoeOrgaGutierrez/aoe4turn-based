@@ -100,29 +100,66 @@ static func components(map: GameMap, level: int) -> Array:
 	return out
 
 
-## Rampas: en el borde de cada meseta que toca el llano, una cada `spacing` casillas (distancia de cuadrícula) y como mínimo
-## una. Una rampa sube a colina las casillas llanas pegadas a una casilla del borde.
+## Rampas: casillas de suelo inclinado (`GameMap.ramp`) que suben hasta una casilla elevada. Cada meseta lleva rampas, una cada
+## `spacing` casillas (distancia de cuadrícula) de su borde y como mínimo una si cabe; también cada colina. Una rampa a una colina
+## es una casilla; a una meseta son dos seguidas (la de abajo sube de llano a colina y la de arriba de colina a meseta).
 static func _ramps(map: GameMap, spacing: int, factor: PackedFloat32Array) -> void:
-	for comp: Array in components(map, 2):
-		var edge: Array[Vector2i] = []
-		for c: Vector2i in comp:
-			for d in DIRS8:
-				if map.in_bounds(c + d) and map.get_elevation(c + d) == 0:
-					edge.append(c)
-					break
-		edge.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
-		var ramps: Array[Vector2i] = []
-		for c in edge:
-			var near: bool = false
-			for r in ramps:
-				if maxi(absi(c.x - r.x), absi(c.y - r.y)) < spacing:
-					near = true
-					break
-			if near:
-				continue
-			ramps.append(c)
-			for d in DIRS8:
-				var q: Vector2i = c + d
-				if map.in_bounds(q) and map.get_elevation(q) == 0 and map.get_terrain(q) != GameMap.TERRAIN_WATER \
-						and factor[q.y * map.width + q.x] > 0.0:
-					map.set_elevation(q, 1)
+	for level in [2, 1]:
+		for comp: Array in components(map, level):
+			comp.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+			var placed: Array[Vector2i] = []
+			var fallback: Array = []
+			for t: Vector2i in comp:
+				for di in 4:
+					if not _can_ramp(map, t, di, level, factor, true):
+						continue
+					if fallback.is_empty():
+						fallback = [t, di]
+					var near: bool = false
+					for r in placed:
+						if maxi(absi(t.x - r.x), absi(t.y - r.y)) < spacing:
+							near = true
+							break
+					if not near:
+						_carve(map, t, di, level)
+						placed.append(t)
+						break
+			if placed.is_empty() and not fallback.is_empty():
+				_carve(map, fallback[0], fallback[1], level)
+			elif placed.is_empty() and level == 2:
+				_carve_loose(map, comp, factor)
+
+
+## Sin sitio con entrada llana detrás: vale cualquiera aunque detrás haya una colina (queda un escalón visual).
+static func _carve_loose(map: GameMap, comp: Array, factor: PackedFloat32Array) -> void:
+	for t: Vector2i in comp:
+		for di in 4:
+			if _can_ramp(map, t, di, 2, factor, false):
+				_carve(map, t, di, 2)
+				return
+
+
+## ¿Cabe una rampa que suba hacia la casilla `t` (de altura `level`) en la dirección `di`? Las casillas de abajo (`level` seguidas)
+## tienen que ser más bajas que `t`, secas, fuera de la zona de inicio y sin otra rampa, y la que viene detrás tiene que ser llana.
+static func _can_ramp(map: GameMap, t: Vector2i, di: int, level: int, factor: PackedFloat32Array, strict: bool) -> bool:
+	if map.get_ramp(t) != 0:
+		return false
+	var d: Vector2i = GameMap.RAMP_DIRS[di]
+	for k in range(1, level + (2 if strict else 1)):
+		var r: Vector2i = t - d * k
+		if not map.in_bounds(r) or map.get_terrain(r) == GameMap.TERRAIN_WATER or map.get_ramp(r) != 0 \
+				or factor[r.y * map.width + r.x] <= 0.0:
+			return false
+		if k <= level and map.get_elevation(r) >= level:
+			return false
+		if k == level + 1 and map.get_elevation(r) != 0:
+			return false
+	return true
+
+
+static func _carve(map: GameMap, t: Vector2i, di: int, level: int) -> void:
+	var d: Vector2i = GameMap.RAMP_DIRS[di]
+	for k in range(1, level + 1):
+		var r: Vector2i = t - d * k
+		map.set_elevation(r, level - k)
+		map.set_ramp(r, di + 1)

@@ -57,10 +57,45 @@ func test_cada_meseta_tiene_rampa() -> void:
 		for comp: Array in ReliefGenerator.components(m, 2):
 			var ramp: bool = false
 			for c: Vector2i in comp:
-				for dir in ReliefGenerator.DIRS4:
-					if m.elevation_or_flat(c + dir) == 1:
+				for di in 4:
+					var r: Vector2i = c - GameMap.RAMP_DIRS[di]
+					if m.get_ramp(r) == di + 1:
 						ramp = true
-			assert_true(ramp, "semilla %d: la meseta con %s tiene una colina pegada" % [seed_value, str(comp[0])])
+			assert_true(ramp, "semilla %d: la meseta con %s tiene una rampa que sube a ella" % [seed_value, str(comp[0])])
+
+
+func test_las_rampas_son_suelo_inclinado_coherente() -> void:
+	var d := _data()
+	for seed_value in SEEDS:
+		var m: GameMap = MapGenerator.generate(seed_value, d).map
+		var n: int = 0
+		for y in m.height:
+			for x in m.width:
+				var p := Vector2i(x, y)
+				var r: int = m.get_ramp(p)
+				if r == 0:
+					continue
+				n += 1
+				var up: Vector2i = p + GameMap.RAMP_DIRS[r - 1]
+				# Sube justo una altura hacia su lado alto: o la casilla de arriba, o otra rampa que empieza a esa altura.
+				assert_eq(m.get_elevation(up), m.get_elevation(p) + 1, "semilla %d: la rampa %s sube una altura" % [seed_value, str(p)])
+				assert_eq(m.get_terrain(p) == GameMap.TERRAIN_WATER, false, "la rampa no está en agua")
+		assert_true(n > 0, "semilla %d tiene rampas" % seed_value)
+
+
+func test_altura_continua_en_una_rampa() -> void:
+	var m := GameMap.create(6, 6)
+	m.set_elevation(Vector2i(3, 2), 1)
+	m.set_elevation(Vector2i(2, 2), 0)
+	m.set_ramp(Vector2i(2, 2), 1) # sube hacia +x
+	assert_true(absf(m.height_at(Vector2(2.0, 2.5)) - 0.0) < 0.001, "lado bajo")
+	assert_true(absf(m.height_at(Vector2(2.5, 2.5)) - 0.5) < 0.001, "mitad de la rampa")
+	assert_true(absf(m.height_at(Vector2(2.99, 2.5)) - 0.99) < 0.001, "lado alto")
+	assert_true(absf(m.height_at(Vector2(3.5, 2.5)) - 1.0) < 0.001, "la casilla de arriba")
+	m.set_ramp(Vector2i(2, 2), 4) # sube hacia -y
+	assert_true(absf(m.height_at(Vector2(2.5, 2.25)) - 0.75) < 0.001, "hacia -y")
+	var back: GameMap = GameMap.from_dict(m.to_dict())
+	assert_eq(back.get_ramp(Vector2i(2, 2)), 4, "el guardado conserva las rampas")
 
 
 func test_el_agua_es_llana() -> void:

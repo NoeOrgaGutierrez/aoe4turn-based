@@ -16,6 +16,9 @@ var biome: PackedInt32Array = PackedInt32Array()
 ## Altura de cada casilla (#210): 0 llano, 1 colina, 2 meseta. En la parte 3 es solo visual; el paso y la
 ## construcción la usan desde la parte 4.
 var elevation: PackedInt32Array = PackedInt32Array()
+## Rampas (#210): 0 = casilla normal; 1..4 = suelo inclinado que sube hacia +x, +y, -x o -y (`RAMP_DIRS`). La altura de la casilla
+## es la de su lado bajo; el otro lado queda una altura más arriba.
+var ramp: PackedByteArray = PackedByteArray()
 ## Casillas bloqueadas por recursos y edificios (derivado, no se serializa).
 var blocked: Dictionary = {}
 
@@ -30,6 +33,7 @@ static func create(w: int, h: int) -> GameMap:
 	m.biome.fill(0)
 	m.elevation.resize(w * h)
 	m.elevation.fill(0)
+	m.ramp.resize(w * h)
 	return m
 
 
@@ -59,6 +63,34 @@ func get_elevation(p: Vector2i) -> int:
 
 func set_elevation(p: Vector2i, e: int) -> void:
 	elevation[p.y * width + p.x] = e
+
+
+## Hacia dónde sube cada rampa (índice del byte - 1).
+const RAMP_DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+
+
+func get_ramp(p: Vector2i) -> int:
+	return ramp[p.y * width + p.x] if in_bounds(p) else 0
+
+
+func set_ramp(p: Vector2i, r: int) -> void:
+	ramp[p.y * width + p.x] = r
+
+
+## Altura continua en un punto del mapa en casillas (el centro de la casilla (x, y) es (x + 0.5, y + 0.5)): la de la casilla, más
+## lo que sube una rampa a lo largo de su casilla (de 0 en el lado bajo a 1 en el alto). Fuera del mapa, 0.
+func height_at(pt: Vector2) -> float:
+	var c := Vector2i(floori(pt.x), floori(pt.y))
+	if not in_bounds(c):
+		return 0.0
+	var h: float = float(get_elevation(c))
+	var r: int = get_ramp(c)
+	if r > 0:
+		var d: Vector2i = RAMP_DIRS[r - 1]
+		var f := Vector2(pt.x - c.x, pt.y - c.y)
+		var along: float = f.x if d.x > 0 else (1.0 - f.x if d.x < 0 else (f.y if d.y > 0 else 1.0 - f.y))
+		h += clampf(along, 0.0, 1.0)
+	return h
 
 
 ## Altura de la casilla, o 0 fuera del mapa.
@@ -92,7 +124,7 @@ func rebuild_occupancy(resources: Dictionary, buildings: Dictionary) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"width": width, "height": height, "terrain": Array(terrain), "biome": Array(biome), "elevation": Array(elevation)}
+	return {"width": width, "height": height, "terrain": Array(terrain), "biome": Array(biome), "elevation": Array(elevation), "ramp": Array(ramp)}
 
 
 static func from_dict(d: Dictionary) -> GameMap:
@@ -115,4 +147,8 @@ static func from_dict(d: Dictionary) -> GameMap:
 	var el: Array = d.get("elevation", [])
 	for i in mini(el.size(), m.elevation.size()):
 		m.elevation[i] = int(el[i])
+	m.ramp.resize(m.width * m.height)
+	var rp: Array = d.get("ramp", [])
+	for i in mini(rp.size(), m.ramp.size()):
+		m.ramp[i] = int(rp[i])
 	return m
