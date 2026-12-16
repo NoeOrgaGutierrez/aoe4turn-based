@@ -66,8 +66,7 @@ func _process(_delta: float) -> void:
 func _rebuild() -> void:
 	if session == null or session.state == null or size.x < 8 or size.y < 8:
 		return
-	# Durante la animación del turno el minimapa se queda como estaba (visión del turno anterior): todo
-	# cambio de visión se ve al empezar el turno siguiente, cuando se repinta con `animation_finished`.
+	# Durante la animación del turno el minimapa se queda como estaba; se repinta con `animation_finished`.
 	if view != null and view._animating and _image != null:
 		return
 	var s: GameState = session.state

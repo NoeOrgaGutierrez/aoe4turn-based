@@ -12,7 +12,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   iniciales (`initial_villagers`, 3) y un explorador (`initial_scouts`, 1). Siempre hay al menos un bosque, un grupo
   de bayas, una mina de oro y una de piedra a una distancia razonable del centro urbano.
 - Terreno: hierba (varias variaciones), tierra y agua con orilla; el agua no es transitable. Con #210 el terreno
-  pasa a depender del bioma y de la altura (secciones siguientes).
+  pasa a depender del bioma (secciones siguientes). El mapa es plano: sin relieve.
 - Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
   piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
   en su casilla entera.
@@ -25,14 +25,13 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   de más de 100 casillas de ruta.
 - Solo la zona 1 la usa el jugador (centro urbano, aldeanos y explorador como hoy). La zona 2 queda **vacía pero
   preparada** (su casilla de centro urbano reservada y despejada): el rival y un segundo jugador no entran en #210.
-- Cada zona (radio `start_radius`, 14) es de **pradera, en terreno llano (altura 0), sin agua**, y lleva los mismos
+- Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (partes 1-3 de #210): zonas de inicio, biomas y relieve (solo visual, ver abajo); quedan los árboles (parte 5)
-  y los cimientos de los edificios (parte 6). La parte 4 (reglas de paso y construcción con el relieve) se descartó.
+- Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y quedan los cimientos (parte 6).
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
@@ -61,67 +60,32 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   El minimapa usa el `color` de cada bioma.
 - Aún no hay lagos: el agua solo existe si una partida la trae (la parte 2 no la genera).
 
-## Relieve (#210)
+## Relieve (#210) — retirado
 
-- **El relieve es solo visual (decisión de Noe en #210):** las alturas no cambian nada del juego. Las unidades andan por
-  cualquier casilla, entre cualquier par de alturas, con las mismas rutas y costes; se puede construir igual en cualquier
-  casilla; no hay ventajas de visión ni de combate. Solo hacen que el mapa no se vea plano. Las alturas se generan, se guardan
-  y se **dibujan** (rampas, orden, clic, cámara, niebla y minimapa).
-- **Generación** (`ReliefGenerator`, solo hash de la semilla), **sutil** (pedido de Noe): solo hay **colinas** de una altura, sin mesetas ni
-  paredes ni acantilados. Ruido de valores de `relief.scale` (18) casillas con `hill_threshold` 0,58; las zonas de inicio más
-  `relief.start_margin` (8) casillas son llanas, con un degradado de `start_fade` (8).
-- **Rampas en 8 direcciones** (casillas de suelo inclinado, no muros; `GameMap.ramp`): el suelo se define por las **esquinas** de las
-  casillas. Una esquina es alta si las 4 casillas que la tocan son de colina (y se baja si no cae junto a ninguna casilla llana, así
-  desaparecen las colinas de menos de 3×3). Una casilla con sus 4 esquinas altas es colina llana (altura 1); con alguna esquina alta y
-  no todas es una **rampa** y `ramp` guarda la máscara de sus esquinas altas (1 noroeste, 2 noreste, 4 sureste, 8 suroeste; 1..14).
-  El suelo de la rampa une sus esquinas en pendiente continua (interpolación bilineal): el suelo es continuo en todas las aristas, sin
-  escalones. De ahí las **8 direcciones de subida**: 4 rectas (dos esquinas contiguas: sube hacia +x, +y, -x o -y) y 4 en diagonal
-  (una sola esquina alta: sube hacia el sureste, suroeste, noroeste o noreste), con las que una colina queda **rodeada de rampas por
-  todos lados**, también en sus esquinas. Además salen las esquinas entrantes (3 esquinas altas: un rincón de la colina) y las sillas
-  (2 opuestas) donde las colinas tienen entrantes. Sigue siendo solo visual: se anda igual por cualquier casilla.
-- Guardado: `GameMap.elevation` y `GameMap.ramp` van en el guardado; uno anterior se carga todo llano y sin rampas.
-
-- Cada casilla tiene una **altura** de 0 a 1: **0 llano**, **1 colina** (una rampa guarda la de su lado bajo, 0). Las zonas de inicio y sus recursos son
-  siempre altura 0 (llano) y el agua también.
-- **Sin efecto en el juego**: el paso (A*, 8 direcciones, esquinas) y la construcción (huella libre, sin agua ni niebla) ignoran
-  la altura; un edificio puede quedar sobre una pendiente y se dibuja a la altura de su
-  casilla ancla (los cimientos de la parte 6 tapan lo que cuelgue). Los recursos pueden caer en colina.
+- **No hay relieve.** Noe pidió (#210) quitarlo todo: el mapa es **plano**, sin alturas, rampas, paredes ni orden de
+  dibujo por altura. Las casillas se dibujan a ras del suelo y se puede andar y construir en cualquiera (salvo agua,
+  niebla u ocupada). La parte 3 (relieve) se revirtió y la 4 ya estaba descartada.
 
 ## Árboles (#210)
 
-- Más árboles, por densidad de bioma (`data/biomes.json`, `tree_density`: fracción de casillas libres con árbol
-  dentro de bosques/arboledas): valores iniciales pradera 0,04, bosque 0,30, desierto 0,01, nevado 0,10. Noe los
-  ajustará tras probar.
-- Se agrupan en **bosques y arboledas** (manchas con ruido), no uniformes. Nunca en: zonas de inicio fuera de su bosque
-  garantizado, la casilla de centro urbano reservada, ni en una **banda de paso**: se garantiza que entre zonas del
-  mapa (regiones de ≥ 400 casillas) quede al menos un paso libre de 2 casillas de ancho, comprobado por flood fill.
-- El árbol sigue valiendo 100 de madera y bloqueando su casilla; cambia solo su aspecto según el bioma.
-
-## Dibujo del relieve (#210)
-
-- Cada casilla se dibuja desplazada hacia arriba `16 px × altura` (`ReliefShape.LEVEL_PX`). El mapa se dibuja en un nodo por
-  altura (llano, colina), de abajo arriba; cada nivel lleva su suelo, sus bordes de terreno y sus rampas. Pintar un nivel
-  entero sobre el anterior da el orden correcto del terreno sin ordenar casilla a casilla. **No hay paredes**: el desnivel lo salva
-  siempre una rampa (se quitaron las paredes y el arte `pared_*`).
-- **Rampas en pantalla**: cada rampa es un suelo inclinado de 64×64 con un fotograma por máscara (14 por terreno,
-  `art/codigo/lib/rampa.gd`): sus esquinas altas suben 16 px y el suelo une las esquinas en pendiente, con sombreado según hacia dónde
-  mira la cuesta, curvas de nivel suaves y un pie algo más oscuro. La textura es la del suelo llano en el mismo punto, así que enlaza con
-  las casillas de al lado. La altura de un punto es continua (`GameMap.height_at`, bilineal): el centro de una rampa recta queda a media
-  subida (8 px), el de una esquina que sobresale a un cuarto (4 px) y el de una entrante a tres cuartos; **una unidad que la cruza sube (o
-  baja) poco a poco** con la animación del movimiento, también los edificios y recursos sobre ella. Lo nunca visto se dibuja **llano y sin rampas** (colinas a ras del llano, sin arte de rampa) y se apunta como llano: ni la niebla, ni el cursor, ni una unidad que entra en ello delatan el relieve. Al descubrirse, la casilla sube a su altura y su rampa aparece. Bajo cada casilla elevada se dibuja además su mismo suelo en el llano, para que no asome el fondo si la de delante no se ha visto.
-- **Orden de dibujo** de edificios, recursos y unidades: por la profundidad de su casilla a ras del llano (`x + y`) y, a igual
-  profundidad, por altura; se dibujan a la altura de su casilla (el movimiento entre casillas interpola también la altura, así
-  una unidad sube y baja suave las pendientes). Una unidad tapada por algo dibujado delante (un edificio) se dibuja además como
-  **silueta con contorno de color** (como con los edificios, #160); el relieve no tapa unidades (16 px de colina no cubren los pies).
-- **Clic**: se prueba de la colina al llano en cuartos de altura y gana la casilla cuya altura en el centro coincide con la probada, es
-  decir, la visible más alta bajo el cursor.
-- **Cámara**: los límites ceden por arriba lo que sube la altura máxima del mapa (16 px por nivel).
-- **Niebla**: va pintada en el propio suelo (ver «Niebla de guerra»), así que sigue el relieve sin capas.
-- **Minimapa**: sigue siendo plano con el color del bioma; el rectángulo de cámara ignora la altura (error de como mucho una
-  casilla) y el clic en el minimapa centra la cámara a la altura de la casilla.
-- Rendimiento: el suelo solo se vuelve a pintar si cambia el mapa o las minas (huella en `refresh`), no en cada cambio de estado.
-  Pendiente para la parte 4 si hace falta: dibujo por trozos de 16×16 casillas; la niebla, la ruta A* y la exploración
-  mantienen la resolución de turno en 128 × 128 (test de tiempo existente).
+- Más árboles, por densidad de bioma (`data/biomes.json`, `tree_density`: fracción de casillas libres con árbol):
+  pradera 0,04, bosque 0,30, desierto 0,01, nevado 0,10. Son valores iniciales que Noe ajustará tras probar.
+- `TreeGenerator` (parte 5), por hash de la semilla (no gasta el RNG): se agrupan en **arboledas** (ruido de manchas de
+  `trees.grove_scale` = 9 casillas; solo dentro de las manchas con ruido ≥ `grove_threshold` = 0,5 y con probabilidad
+  `tree_density` / 0,5, así el total ronda la densidad). Hay claros y arboledas densas, no un reparto uniforme.
+- Los **bosques extra** (80 grupos de 8-16) se siguen colocando, pero su ancla se acepta con probabilidad
+  proporcional a la `tree_density` de su bioma (casi ninguno en el desierto).
+- **Bandas de paso libres**: cada `band_spacing` (32) casillas hay una banda vertical y otra horizontal de
+  `band_width` (2) casillas que ondula hasta `band_wobble` (4); forman una rejilla conectada sin árboles ni bosques extra,
+  así siempre queda un paso de 2 casillas entre las regiones del mapa. Dentro de las zonas de inicio no hay bandas
+  (son terreno abierto).
+- Nunca hay árboles sueltos en las zonas de inicio (radio `start_radius` + 2 = 16 casillas; solo su bosque garantizado),
+  ni en la casilla de centro urbano reservada, ni sobre otro recurso o edificio.
+- El árbol sigue valiendo 100 de madera y bloqueando su casilla. Cada bioma tiene **seis dibujos de árbol propios**
+  (elegidos por hash de la casilla, `ArtVariation.tree_art_key`): pradera `tree_0..5` (robles, abedul, manzano); bosque
+  `tree_forest_0..5` (robles oscuros, otoño naranja y rojo, abeto y pino); desierto `tree_desert_0..5` (acacia, árbol muerto,
+  palmera, cactus, arbusto, baobab); nieve `tree_snow_0..5` (abetos y pinos con nieve, árbol muerto y arbusto nevado). Cada
+  uno con sus cuatro etapas (lleno, clareado, casi pelado, tocón). Se dibujan con `art/codigo/recursos/arboles_*.gd`.
 
 ## Niebla de guerra
 
@@ -130,13 +94,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   edificios 3, obra `site_vision` 2), medido desde el centro de su casilla, sin bloqueo por terreno y recortado al mapa.
   Se recalcula al final de cada turno y, en la pantalla, en tiempo real mientras las unidades se mueven.
 - Una casilla explorada nunca vuelve a nunca vista.
-- **Cómo se ve** (#210, como en los juegos con relieve: 0 A.D., Civ, Age of Empires): no hay capa de niebla encima. La
-  visión se guarda en una textura de un píxel por casilla (`FogLayer`, R = conocida, G = visible) y el shader del suelo
-  (`src/ui/art/terrain_fog.gdshader`) la lee en cada píxel, en la casilla de ese píxel con la altura de su capa descontada.
-  Nunca vista: gris azulado muy oscuro opaco (`#171924`, también el fondo fuera del mapa). Explorada: el suelo al 55 % de
-  brillo y algo apagado (45 % hacia gris); árboles y edificios recordados con su tinte oscuro. El borde se funde suave (filtrado
-  lineal), siempre del lado de lo conocido: lo nunca visto es opaco hasta el límite de la casilla y no deja ver nada debajo.
-- Nunca vista: sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
+- Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
   terreno, los recursos y los edificios **como se vieron la última vez**, sin unidades. Visible: todo, al día.
 - No se puede construir si alguna casilla de la huella es nunca vista. Recolectar o trabajar exige un objetivo
   visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
@@ -153,41 +111,27 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Dado un edificio enemigo o un recurso agotado fuera de la vista, entonces se sigue viendo como estaba hasta que
   una unidad vuelva a verlo.
 
-- (#210) Dada la misma semilla, entonces el mapa (biomas, alturas, árboles, recursos) sale idéntico; con otra, distinto.
-- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, llana, sin agua y tiene su bosque,
+- (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
+- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, sin agua y tiene su bosque,
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
-- (#210, parte 3) Dada una semilla, entonces hay llano, colinas y rampas, las zonas de inicio y sus recursos son llanos y sin rampa, el
-  suelo es continuo en todas las aristas (ningún escalón: sin paredes), una colina cuadrada lleva las 8 direcciones de rampa, las colinas
-  pequeñas desaparecen y el guardado conserva alturas y rampas; en pantalla cada casilla sube 16 px por nivel, el clic elige la casilla
-  visible más alta y la niebla y la cámara siguen la altura.
-- (#210) Dadas dos casillas vecinas con cualquier diferencia de altura, entonces se puede pasar igual
-  que en llano, con el mismo coste de ruta.
-- (#210) Dado un intento de construir en cualquier bioma y altura, entonces solo importan el agua, la niebla y lo ya ocupado,
-  como siempre.
+- (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.
-- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 con relieve, entonces
-  funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y altura por casilla).
+- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 entonces
+  funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y terreno por casilla).
 
 ## Decisiones
 
-- (#210, parte 3) 16 px por nivel de altura; solo llano y colina, sin paredes (Noe pidió quitarlas) y con rampas por esquinas (8
-  direcciones de subida, más esquinas entrantes y sillas); el minimapa se queda plano. Los umbrales de `relief` son iniciales: Noe los ajustará al probar.
-
-- (#210) Mapa 128 × 128, cuatro biomas y tres alturas **solo visuales** (Noe lo confirmó; sin reglas de paso ni construcción).
-  El resto son propuestas del issue pendientes de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210) Mapa 128 × 128, cuatro biomas y mapa plano (Noe retiró el relieve): lo demás son propuestas del issue. Los datos van en `data/biomes.json` y `data/game_config.json`.
 - (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
-  (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos pero se usan en la parte 5.
+  (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos y se usan en la parte 5.
 - (#210) La zona 2 se prepara pero no se puebla (el rival llega en otro pedido). Un guardado anterior a #210 (64 × 64,
-  sin biomas ni alturas) se carga con su tamaño, como pradera llana.
+  sin biomas) se carga con su tamaño, como pradera llana.
 
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
-- (#210) La niebla va pintada en el suelo con un shader, no como losas encima: con relieve, las losas por altura dejaban ver las
-  colinas y las rampas sin descubrir (una capa por altura, huecos grises). Noe descartó un manto plano, nubes, pergamino y borde de
-  tinta; eligió esta, la técnica habitual de los juegos con relieve. Lo nunca visto se dibuja llano para no delatar nada.
 
-- La visión que se dibuja (sombreado de árboles y edificios recordados, niebla) se actualiza cuando acaban las animaciones del turno, no al pulsar finalizar: durante la animación la vista usa una copia de la visión del turno anterior. La copia incluye las casillas visibles (`Vision.duplicate()`): sin ellas todo parecía «explorado, sin nadie cerca» y los props se ponían grises al caminar. Nada cambia en la visión ni al finalizar ni durante la animación. Esto vale para todo lo que se ve (decisión de Noe, #210): niebla, árboles, edificios, unidades y minimapa usan la visión congelada hasta que empieza el turno siguiente. Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.
+- **Visión congelada durante la animación** (decisión de Noe, #210): toda la visión que se dibuja (niebla, sombreado de árboles y edificios recordados, unidades, minimapa) solo cambia cuando empieza el turno siguiente, al acabar la animación. Durante ella la vista usa una copia de la visión del turno anterior (`Vision.duplicate()`, incluye las casillas visibles). Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.

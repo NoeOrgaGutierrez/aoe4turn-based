@@ -345,6 +345,321 @@
     "loop": false,
     "sheet": "res://assets/art/resource/tree_2.png"
   },
+  "resource/tree_3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_3.png"
+  },
+  "resource/tree_4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_4.png"
+  },
+  "resource/tree_5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_5.png"
+  },
+  "resource/tree_desert_0": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_0.png"
+  },
+  "resource/tree_desert_1": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_1.png"
+  },
+  "resource/tree_desert_2": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_2.png"
+  },
+  "resource/tree_desert_3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_3.png"
+  },
+  "resource/tree_desert_4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_4.png"
+  },
+  "resource/tree_desert_5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_desert_5.png"
+  },
+  "resource/tree_forest_0": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_0.png"
+  },
+  "resource/tree_forest_1": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_1.png"
+  },
+  "resource/tree_forest_2": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_2.png"
+  },
+  "resource/tree_forest_3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_3.png"
+  },
+  "resource/tree_forest_4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_4.png"
+  },
+  "resource/tree_forest_5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_forest_5.png"
+  },
+  "resource/tree_snow_0": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_0.png"
+  },
+  "resource/tree_snow_1": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_1.png"
+  },
+  "resource/tree_snow_2": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_2.png"
+  },
+  "resource/tree_snow_3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_3.png"
+  },
+  "resource/tree_snow_4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_4.png"
+  },
+  "resource/tree_snow_5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/tree_snow_5.png"
+  },
   "terrain/dirt": {
     "anchor": [
       32,
@@ -359,6 +674,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/dirt.png"
+  },
+  "terrain/fog": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 32,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fog.png"
   },
   "terrain/fringe_leaf": {
     "anchor": [
@@ -479,66 +809,6 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
-  },
-  "terrain/rampa_grass": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_grass.png"
-  },
-  "terrain/rampa_leaf": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_leaf.png"
-  },
-  "terrain/rampa_sand": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_sand.png"
-  },
-  "terrain/rampa_snow": {
-    "anchor": [
-      32,
-      32
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      64
-    ],
-    "frames": 14,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/rampa_snow.png"
   },
   "terrain/sand_0": {
     "anchor": [

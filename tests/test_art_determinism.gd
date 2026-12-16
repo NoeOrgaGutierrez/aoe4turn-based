@@ -91,3 +91,18 @@ func test_shore_mask_marks_land_neighbours() -> void:
 	m.set_terrain(Vector2i(1, 0), GameMap.TERRAIN_GRASS) # -y del (1,1)
 	assert_eq(ArtVariation.shore_mask(m, Vector2i(1, 1)), ArtVariation.SHORE_SE | ArtVariation.SHORE_NE)
 	assert_eq(ArtVariation.shore_mask(m, Vector2i(3, 3)), 0, "sin tierra cerca ni fuera del mapa")
+
+
+func test_cada_bioma_tiene_seis_arboles_en_el_catalogo() -> void:
+	var c := ArtCatalog.load_default()
+	var data := GameData.new()
+	assert_true(data.load_all(), "datos cargados")
+	assert_true(ArtVariation.TREE_VARIANTS >= 6, "al menos 6 árboles por bioma")
+	for b: String in data.biome_ids():
+		var keys: Dictionary = {}
+		for v in ArtVariation.TREE_VARIANTS:
+			for x in 40:
+				var k: String = ArtVariation.tree_art_key(3, Vector2i(x, v * 7 + x), b)
+				assert_true(c.has_entry(k), "árbol %s en el catálogo" % k)
+				keys[k] = true
+		assert_true(keys.size() >= 6, "%s usa al menos 6 árboles distintos (%d)" % [b, keys.size()])

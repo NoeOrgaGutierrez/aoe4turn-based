@@ -19,10 +19,7 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
-##   terminar_turno_sin_esperar   pulsa "Terminar turno" y sigue (para capturar a mitad de animación con `esperar N`)
-##   relieve X Y                  colinas y rampas más cercanas a la casilla (X, Y) (para probar cerca del relieve)
 ##   fin                          termina
-## Con la variable de entorno `JUGAR_SEMILLA=N` el mapa es siempre el mismo.
 
 const SALIDA := "res://.jugar"
 const MAX_ESPERA_TURNO := 60 * 120
@@ -86,20 +83,6 @@ func _orden(p: PackedStringArray) -> bool:
 			root.get_texture().get_image().save_png(ruta)
 			print("CAPTURA ", ProjectSettings.globalize_path(ruta))
 			return true
-		"relieve":
-			# relieve X Y: casillas de colina y rampa más cercanas a (X, Y) (para probar la niebla cerca del relieve)
-			var c0 := Vector2i(int(p[1]), int(p[2]))
-			var m: GameMap = s.state.map
-			var hits: Array = []
-			for y in m.height:
-				for x in m.width:
-					var q := Vector2i(x, y)
-					if m.get_ramp(q) > 0 or m.get_elevation(q) > 0:
-						hits.append([(q - c0).length(), q, m.get_elevation(q), m.get_ramp(q)])
-			hits.sort_custom(func(a, b): return a[0] < b[0])
-			for h in hits.slice(0, 12):
-				print("  %s altura %d rampa %d dist %.1f" % [h[1], h[2], h[3], h[0]])
-			return true
 		"esperar":
 			await _frames(int(p[1]) if p.size() > 1 else 30)
 			return true
@@ -155,10 +138,6 @@ func _orden(p: PackedStringArray) -> bool:
 				ev.pressed = down
 				Input.parse_input_event(ev)
 				await _frames(2)
-			return true
-		"terminar_turno_sin_esperar":
-			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
-				s.end_turn()
 			return true
 		"terminar_turno":
 			var turno: int = s.state.turn

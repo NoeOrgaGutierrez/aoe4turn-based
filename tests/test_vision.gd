@@ -139,18 +139,6 @@ func test_vision_roundtrip() -> void:
 	assert_eq(JSON.stringify(back.to_dict()), json)
 
 
-func test_duplicate_keeps_visible() -> void:
-	var d := _data()
-	var s := _empty_state()
-	_add_unit(s, d, "villager", Vector2i(5, 5))
-	s.vision.update(s, d)
-	var copy: Vision = s.vision.duplicate()
-	assert_true(copy.is_visible(Vector2i(5, 5)))
-	assert_eq(copy.visible, s.vision.visible)
-	s.vision.visible.fill(0)
-	assert_true(copy.is_visible(Vector2i(5, 5)), "la copia es independiente")
-
-
 func test_state_roundtrip_recomputes_visible() -> void:
 	var d := _data()
 	var s := _empty_state()
@@ -238,34 +226,26 @@ func test_overlapping_sources_are_idempotent() -> void:
 	assert_eq(s.vision.visible, once)
 
 
-func test_la_textura_de_niebla_guarda_conocida_y_visible() -> void:
-	assert_eq(FogLayer.mask_value(Vision.UNSEEN), Color(0, 0, 0), "nunca vista: ni conocida ni visible")
-	assert_eq(FogLayer.mask_value(Vision.EXPLORED), Color(1, 0, 0), "explorada: conocida")
-	assert_eq(FogLayer.mask_value(Vision.VISIBLE), Color(1, 1, 0), "visible: conocida y visible")
-
-
-func test_fog_layer_escribe_solo_lo_que_cambia() -> void:
+func test_fog_layer_paints_only_fogged_cells() -> void:
 	var d := _data()
 	var s := _empty_state()
 	_add_unit(s, d, "villager", Vector2i(10, 10))
 	s.vision.update(s, d)
 	var fog := FogLayer.new()
 	fog.update_from(s.vision)
-	var img: Image = fog.mask_image()
-	assert_eq(img.get_size(), Vector2i(s.map.width, s.map.height), "un píxel por casilla")
-	assert_true(img.get_pixel(10, 10).g > 0.5, "visible")
-	assert_true(img.get_pixel(0, 0).r < 0.5, "nunca vista")
-	assert_eq(fog.repainted.size(), s.map.width * s.map.height, "la primera vez se escribe todo")
-	fog.update_from(s.vision)
-	assert_true(fog.repainted.is_empty(), "sin cambios no se reescribe nada")
-	# Al alejarse, lo explorado queda conocido pero sin visión.
+	assert_eq(fog.get_cell_source_id(Vector2i(10, 10)), -1, "visible: sin niebla")
+	assert_true(fog.get_cell_source_id(Vector2i(0, 0)) != -1, "nunca vista: negro")
+	assert_eq(fog.get_cell_atlas_coords(Vector2i(0, 0)), Vector2i(0, 0))
+	# La frontera usa máscara: la casilla negra junto a la explorada lleva bits.
+	var edge := Vector2i(15, 10)
+	assert_true(s.vision.cell_state(edge) == Vision.UNSEEN and s.vision.is_visible(Vector2i(14, 10)))
+	assert_true(FogLayer.neighbor_mask(s.vision, edge) & ArtVariation.SHORE_NW != 0)
+	# Al alejarse, lo explorado queda oscurecido (no negro).
 	s.units.values()[0].pos = Vector2i(2, 2)
 	s.vision.update(s, d)
 	fog.update_from(s.vision)
-	img = fog.mask_image()
-	assert_true(img.get_pixel(14, 10).r > 0.5 and img.get_pixel(14, 10).g < 0.5, "explorada: conocida, sin visión")
-	assert_true(fog.repainted.has(Vector2i(14, 10)), "se anota lo que cambia")
-	assert_true(not fog.repainted.has(Vector2i(30, 30)), "y no lo que sigue igual")
+	var col: int = fog.get_cell_atlas_coords(Vector2i(14, 10)).x
+	assert_true(col >= FogLayer.DIM_BASE, "explorada: oscurecida")
 	fog.free()
 
 

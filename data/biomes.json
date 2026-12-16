@@ -7,15 +7,16 @@
     "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "art": ["terrain/leaf_0", "terrain/leaf_1"], "priority": 1 }
   },
   "default_biome": "meadow",
+  "trees": {
+    "grove_scale": 9,
+    "grove_threshold": 0.5,
+    "band_spacing": 32,
+    "band_width": 2,
+    "band_wobble": 4
+  },
   "biome_scale": 36,
   "start_margin": 8,
   "start_fade": 10,
-  "relief": {
-    "scale": 18,
-    "hill_threshold": 0.58,
-    "start_margin": 8,
-    "start_fade": 8
-  },
   "biomes": {
     "meadow": {
       "name": "Pradera",
