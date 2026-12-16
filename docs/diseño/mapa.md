@@ -31,8 +31,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
-- Estado actual (partes 1-3 de #210): zonas de inicio, biomas y relieve en pantalla (todo aún transitable); las reglas de paso y de
-  construcción con el relieve llegan en la parte 4, más árboles en la 5 y los cimientos en la 6.
+- Estado actual (partes 1-3 de #210): zonas de inicio, biomas y relieve (solo visual, ver abajo); quedan los árboles (parte 5)
+  y los cimientos de los edificios (parte 6). La parte 4 (reglas de paso y construcción con el relieve) se descartó.
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
@@ -45,7 +45,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   casilla a casilla). La pradera ocupa siempre las zonas de inicio y rodea al resto; las fronteras entre biomas
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
 - Los biomas son solo visuales y de reparto de recursos y árboles: **sin efectos de juego** (ni bonificaciones ni
-  clima). Todos se pueden andar y construir igual (salvo lo que diga el relieve).
+  clima). Todos se pueden andar y construir igual.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos
   y biomas están en `data/biomes.json`; el guardado incluye el bioma de cada casilla y uno anterior a #210 se carga como pradera.
@@ -63,33 +63,23 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Relieve (#210)
 
-- **Estado (parte 3):** las alturas se generan, se guardan y se **dibujan** (laderas, paredes, orden, clic, cámara, niebla y
-  minimapa), pero **todavía no cambian el paso ni la construcción**: las unidades cruzan acantilados y se puede construir en
-  pendiente hasta la parte 4. Los números de abajo (`ReliefGenerator`, `data/biomes.json` → `relief`) ya son los reales.
+- **El relieve es solo visual (decisión de Noe en #210):** las alturas no cambian nada del juego. Las unidades andan por
+  cualquier casilla, entre cualquier par de alturas, con las mismas rutas y costes; se puede construir igual en cualquier
+  casilla; no hay ventajas de visión ni de combate. Solo hacen que el mapa no se vea plano. Las alturas se generan, se guardan
+  y se **dibujan** (laderas, paredes, orden, clic, cámara, niebla y minimapa).
 - **Generación** (`ReliefGenerator`, solo hash de la semilla): ruido de valores de `relief.scale` (18) casillas para colinas
   (`hill_threshold` 0,56) y otro de `plateau_scale` (12) para mesetas (`plateau_threshold` 0,66), con valores iniciales que Noe
   ajustará al probar. Las zonas de inicio más `relief.start_margin` (8) casillas son llanas, con un degradado de `start_fade`
   (8). Las mesetas de menos de 8 casillas se bajan a colina y las colinas de una casilla se quitan. Las mesetas pueden tocar
-  el llano (acantilado); cada una lleva **rampas**: junto a una casilla de su borde cada `ramp_spacing` (24) casillas y al
-  menos una, las casillas llanas vecinas suben a colina. Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
+  el llano (acantilado); cada una lleva **rampas** (solo estética: laderas suaves en vez de un muro continuo): junto a una casilla de su borde cada
+  `ramp_spacing` (24) casillas y al menos una, las casillas llanas vecinas suben a colina. Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
 - Guardado: `GameMap.elevation` va en el guardado; uno anterior se carga todo llano.
 
-- Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las alturas se generan por
-  semilla en manchas (colinas de 6-20 casillas, mesetas más pequeñas dentro o junto a ellas) y las zonas de inicio
-  y sus recursos son siempre altura 0 (llano). El agua es siempre altura 0.
-- **Paso entre casillas vecinas** (8 direcciones, la regla de no cortar esquinas sigue igual): misma altura o
-  **diferencia de 1 = pendiente, se cruza** (cuesta lo mismo que un paso llano; el relieve no cambia los números de
-  movimiento ni de visión). **Diferencia de 2 = acantilado, no se cruza.** Una diagonal solo vale si sus dos casillas
-  laterales tampoco forman acantilado con las de la diagonal (misma regla que la de esquinas bloqueadas).
-- Para subir a una meseta desde el llano hay que pasar por una colina (1): el generador deja **rampas** (al menos una
-  cada 24 casillas de borde de meseta) y nunca encierra una zona: todo lo que no es agua ni acantilado cerrado es
-  alcanzable desde las dos zonas de inicio (test de conectividad).
-- **Construir**: toda la huella debe estar a la **misma altura** (sin pendiente dentro de la huella), sin agua y
-  con las demás reglas de `edificios.md`. Se puede construir en cualquier bioma y altura. Si no se puede, el juego
-  dice por qué: "terreno inclinado", "agua", "no explorado", etc.
-- Los recursos nunca se colocan donde queden inalcanzables: un recurso en una casilla cuya vecindad esté toda en
-  acantilado se mueve o se descarta al generar.
-- Las alturas no dan ventajas de visión ni de combate (la visión sigue sin bloqueo por terreno).
+- Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las zonas de inicio y sus recursos son
+  siempre altura 0 (llano) y el agua también.
+- **Sin efecto en el juego**: el paso (A*, 8 direcciones, esquinas) y la construcción (huella libre, sin agua ni niebla) ignoran
+  la altura, también el acantilado entre dos alturas; un edificio puede quedar sobre una pendiente y se dibuja a la altura de su
+  casilla ancla (los cimientos de la parte 6 tapan lo que cuelgue). Los recursos pueden caer en colina o meseta.
 
 ## Árboles (#210)
 
@@ -156,10 +146,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - (#210, parte 3) Dada una semilla, entonces hay llano, colinas y mesetas, las zonas de inicio y sus recursos son llanos, toda meseta
   tiene al menos una rampa, y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
   donde la de delante es más baja, el clic elige la casilla visible más alta y la niebla y la cámara siguen la altura.
-- (#210) Dadas dos casillas vecinas con diferencia de altura 0 o 1, entonces se puede pasar; con 2, no, y la ruta
-  rodea o usa una rampa. Una diagonal junto a un acantilado no corta la esquina.
-- (#210) Dado un intento de construir con la huella en agua, con diferentes alturas o en niebla, entonces no se
-  permite y se muestra el motivo; en cualquier bioma y altura uniforme, sí.
+- (#210) Dadas dos casillas vecinas con cualquier diferencia de altura (también un acantilado), entonces se puede pasar igual
+  que en llano, con el mismo coste de ruta.
+- (#210) Dado un intento de construir en cualquier bioma y altura, entonces solo importan el agua, la niebla y lo ya ocupado,
+  como siempre.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.
 - (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 con relieve, entonces
@@ -170,8 +160,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - (#210, parte 3) 16 px por nivel de altura; paredes con el material del terreno de la casilla elevada; unidades tapadas solo
   por una meseta justo delante; el minimapa se queda plano. Los umbrales de `relief` son iniciales: Noe los ajustará al probar.
 
-- (#210) Mapa 128 × 128, cuatro biomas, tres alturas y alturas solo visuales y de paso: propuestas del issue, pendientes
-  de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210) Mapa 128 × 128, cuatro biomas y tres alturas **solo visuales** (Noe lo confirmó; sin reglas de paso ni construcción).
+  El resto son propuestas del issue pendientes de que Noe las confirme. Los datos van en `data/biomes.json` y `data/game_config.json`.
 - (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
   (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos pero se usan en la parte 5.
