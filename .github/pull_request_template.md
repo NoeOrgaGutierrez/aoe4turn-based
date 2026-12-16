@@ -13,6 +13,11 @@
 <!-- Parte: K   (solo en un pedido grande: la parte de la lista `## Partes` del issue) -->
 <!-- ## Partes  (solo en un PR `diseño:`: lista `- [ ] 1. ...` de partes jugables, en orden) -->
 
+## Prueba jugando
+
+<!-- docs/PROBAR.md: qué hizo Claude jugando (guion), qué vio en las capturas y qué no se pudo probar.
+     "No aplica" si el PR no cambia el juego. -->
+
 ## Tipo de rama (GitFlow)
 
 - [ ] feature/* → develop (pedidos: diseño y código)
@@ -26,4 +31,4 @@
 - [ ] El diseño vivo (`docs/diseño/`) refleja lo que cambia (reglas, números, comportamiento)
 - [ ] Cada regla nueva o cambiada tiene su test y el CI pasa
 - [ ] Encaja con lo que ya hay (nombres, datos en `data/`, constitución)
-- [ ] Probado en el navegador o en Godot
+- [ ] Probado jugando (`docs/PROBAR.md`) y, si hace falta, en el navegador

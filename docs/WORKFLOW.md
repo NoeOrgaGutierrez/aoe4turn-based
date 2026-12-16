@@ -1,6 +1,6 @@
 # Flujo de trabajo: pedidos según su tamaño + GitFlow + GitHub
 
-Guía de referencia para saber qué hacer en cada momento. **Noe decide, prueba y fusiona; Claude hace.**
+Guía de referencia para saber qué hacer en cada momento. **Noe decide y prueba; Claude hace** (fusionar lo hace `/aprobar`, o Claude si se lo pides).
 Cada pedido es un issue. Según su tamaño, Claude lo hace directamente, con un plan corto antes o con un diseño
 y varias partes. Todo se sigue desde el **panel del issue** (un único comentario que se actualiza solo y solo
 avisa cuando te toca hacer algo).
@@ -83,7 +83,7 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 
 ## Reglas fijas
 
-- Solo los comentarios con `@claude` de Noe o de un colaborador del repo activan a Claude (lo mismo con `/aprobar`, `/estado` y "Nueva issue con IA"). **Claude nunca fusiona.**
+- Solo los comentarios con `@claude` de Noe o de un colaborador del repo activan a Claude (lo mismo con `/aprobar`, `/estado` y "Nueva issue con IA"). Claude fusiona solo si se lo pides expresamente; lo normal es `/aprobar`.
 - Todo PR usa la plantilla, enlaza su issue con `Closes #N` y pasa el CI.
 - Nada de nombres, arte ni audio de otros juegos (principio I de la constitución).
 

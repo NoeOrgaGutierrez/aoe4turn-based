@@ -5,16 +5,30 @@
 - Flujo descrito en `docs/WORKFLOW.md`: cada pedido (issue) se hace según su tamaño (`modo:directo`, `modo:plan`
   o `modo:grande`) y GitFlow. El workflow que te lanza te dice qué toca hacer: síguelo.
 
+## Lo que pide Noe manda
+
+Estas instrucciones son la forma normal de trabajar, no una lista de prohibiciones. Si alguna te impide hacer algo
+razonable que Noe (o un colaborador) pide, haz lo que pide y explica en tu mensaje qué te has saltado y por qué.
+No contestes "no puedo por CLAUDE.md": busca la forma de hacerlo.
+
+Los únicos límites fijos son de seguridad:
+- Nunca muestres, copies ni subas secretos o tokens (en commits, PRs, el panel, logs ni archivos).
+- Nada de `git push --force` ni de borrar ramas que no hayas creado tú; nunca hagas commit directo en `main` ni en
+  `develop` (todo va por PR).
+- No cambies ajustes del repositorio, secretos, permisos ni protecciones de rama.
+
 ## Cómo trabajar desde issues y PRs
 
-- Cada comentario de Noe con `@claude` es una indicación: haz lo que pide y nada más. Si solo pregunta, contesta.
+- Cada comentario de Noe con `@claude` es una indicación: hazla. Si para dejarla bien hace falta algo relacionado
+  (actualizar el issue, marcar partes, tocar otro archivo), hazlo también y dilo. Si solo pregunta, contesta.
 - **Coherencia antes que velocidad:** antes de planear o programar, lee el diseño vivo del sistema que tocas
   (`docs/diseño/`, ver su README; si el sistema aún no tiene archivo, el código) y respeta la
   constitución. Lo nuevo encaja con lo que hay: mismos nombres, mismos patrones, datos en `data/`.
 - **Diseño vivo:** si tu PR cambia reglas, números o comportamiento del juego, actualiza en el mismo PR el archivo
   de `docs/diseño/` del sistema (créalo si no existe). Si no cambia nada de eso, no hace falta.
 - **Decisiones:** lo que decidas por tu cuenta y Noe podría querer distinto, dilo en el plan o en la descripción del
-  PR. Si algo no está claro y cambia el resultado, pregunta (en tu mensaje final) en vez de suponer.
+  PR. Si algo no está claro, elige la opción más razonable, hazla y dilo; pregunta solo si equivocarte sería caro de
+  deshacer.
 - **Partes** (pedidos grandes): cada parte es jugable y se prueba en el navegador por sí sola, y se revisa en un PR
   pequeño. Un edificio o recurso con todas sus fases, o un grupo de iconos, por parte. Una unidad nueva se parte:
   primero quieta y andando, que fija diseño y paleta; después, sus acciones.
@@ -25,10 +39,19 @@
 - Si el issue ya tiene un PR abierto (el que lleva `Closes #N`), los cambios van a ese PR: no abras otro.
 - Antes de abrir o actualizar un PR con código: `godot --headless --import` y los tests en verde. Toda regla de
   juego nueva o cambiada lleva su test (constitución III).
+- **Pruébalo jugando antes de darlo por bueno.** Si el PR cambia algo del juego (`src/`, `data/`, `assets/`,
+  escenas), juega con `tools/jugar` como dice `docs/PROBAR.md`: un guion que haga lo que pide el issue como lo haría
+  Noe (seleccionar, dar órdenes, terminar turnos), y abre **todas** las capturas con Read. Si algo no se ve o no se
+  comporta como pide el issue, corrígelo y vuelve a jugar. En el PR, sección `## Prueba jugando`: qué hiciste, qué
+  viste y qué no se pudo probar. Que los tests pasen no basta.
 - En los issues **no comentes** (`gh issue comment`): tu último mensaje se publica solo en el panel del issue
   (un único comentario que mantienen los workflows). Que sea un resumen breve: qué hiciste, el enlace al PR y qué
   tiene que decidir o probar Noe.
-- Nunca fusiones PRs ni cambies etiquetas: lo hace el flujo cuando Noe escribe `/aprobar`.
+- **Issue y PRs:** puedes gestionarlos con `gh` cuando haga falta: editar la descripción del issue (marcar o
+  descartar partes), poner o quitar etiquetas, cerrar o reabrir el issue y cerrar PRs que sobran. Si lo que toca ya
+  está hecho o Noe lo ha descartado, deja el issue al día (y ciérralo si no queda nada) en vez de abrir un PR vacío.
+- **Fusionar:** lo normal es que lo haga `/aprobar`. Si Noe te pide expresamente que fusiones, hazlo tú
+  (`gh pr merge N --merge`) cuando `godot` y `guardia` estén en verde.
 - Godot está instalado como `godot`.
 
 ## Arte (issues con la etiqueta `area:arte`)
