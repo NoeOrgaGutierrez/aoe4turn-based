@@ -173,6 +173,29 @@ jobs:
           fetch-depth: 0
           ref: ${{ steps.d.outputs.branch || 'develop' }}
 
+      # Las fotos pegadas en el issue o el PR piden sesión iniciada: se bajan aquí para que Claude las vea.
+      - name: Fotos del issue
+        id: fotos
+        if: steps.d.outputs.accion
+        # Si falla, Claude trabaja igual (sin fotos).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.d.outputs.pr }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/fotos_github.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/fotos.py"
+          L=$(python3 "$RUNNER_TEMP/fotos.py" "$ISSUE" $PR --dir .fotos || true)
+          echo "${L:-Sin fotos.}"
+          {
+            echo "texto<<EOF_FOTOS"
+            if [ -n "$L" ]; then
+              echo "Fotos que han pegado en el issue o el PR, ya descargadas (las más recientes al final). Ábrelas"
+              echo "**todas** con Read antes de empezar: son parte del pedido. No hagas commit de \`.fotos/\`."
+              echo "$L"
+            fi
+            echo "EOF_FOTOS"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Instalar Godot
         if: steps.d.outputs.accion == 'codigo' || steps.d.outputs.accion == 'retocar'
         env:
@@ -209,6 +232,8 @@ jobs:
 
             Tarea:
             ${{ steps.d.outputs.tarea }}
+
+            ${{ steps.fotos.outputs.texto }}
 
             Reglas:
             - No comentes en el issue ni en el PR: tu **último mensaje** se publica solo en el panel del issue. Que sea
@@ -262,6 +287,8 @@ jobs:
             Un intento anterior, en esta misma carpeta, terminó sin abrir el PR. La tarea era:
 
             ${{ steps.d.outputs.tarea }}
+
+            ${{ steps.fotos.outputs.texto }}
 
             1. Mira qué hay hecho (`git status`, `git branch -a`, `git log --oneline -5`) y aprovéchalo.
             2. Termina la tarea y abre el PR como dice. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
