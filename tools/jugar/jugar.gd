@@ -18,6 +18,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
+##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
 ##   fin                          termina
 
@@ -139,6 +140,14 @@ func _orden(p: PackedStringArray) -> bool:
 				Input.parse_input_event(ev)
 				await _frames(2)
 			return true
+		"crear_unidad":
+			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
+			u.owner = p[4] if p.size() > 4 else Unit.OWNER_PLAYER
+			s.state.units[u.id] = u
+			s.state.vision.update(s.state, _main.session.data)
+			_main.session.state_changed.emit()
+			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
+			return true
 		"terminar_turno":
 			var turno: int = s.state.turn
 			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
@@ -174,12 +183,13 @@ func _info() -> void:
 	for id: int in s.units:
 		var u: Unit = s.units[id]
 		var sp: Vector2 = _a_pantalla(_main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET)
-		print("  unidad %d %s en %s · estado %s · orden %s · carga %s %d%s" % [id, u.kind, u.pos,
-			Unit.State.keys()[u.state], _orden_txt(u.order), u.carry_type, u.carry_amount,
+		print("  unidad %d %s en %s · estado %s · orden %s · carga %s %d · vida %d/%d · %s%s%s" % [id, u.kind, u.pos,
+			Unit.State.keys()[u.state], _orden_txt(u.order), u.carry_type, u.carry_amount, u.hp, u.max_hp, u.owner,
+			" · MUERTA" if u.dead else "",
 			" · pantalla %s" % sp.round() if vp.has_point(sp) else ""])
 	for id: int in s.buildings:
 		var b: Object = s.buildings[id]
-		print("  edificio %d %s" % [id, _campos(b, ["kind", "origin", "pos", "progress", "complete", "built"])])
+		print("  edificio %d %s" % [id, _campos(b, ["kind", "origin", "pos", "progress", "complete", "built", "hp"])])
 
 
 func _orden_txt(o: Order) -> String:

@@ -18,6 +18,7 @@ extends RefCounted
 const REASONS := {
 	"no_resources": "Faltan recursos",
 	"queue_full": "Cola llena",
+	"ruined": "En ruinas",
 	"population_cap": "Población al máximo: construye casas",
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",

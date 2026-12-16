@@ -222,7 +222,10 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 		var u: Unit = s.units[id]
 		if v != null and not v.is_visible(u.pos):
 			continue
-		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), IsoMapView.TEAM_COLOR.lightened(0.35), 0)
+		if u.dead:
+			continue
+		var ucol: Color = IsoMapView.TEAM_COLOR.lightened(0.35) if u.is_player() else Color(0.9, 0.2, 0.15)
+		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
 
 
 ## Esquinas de la pantalla en puntos del mapa.
