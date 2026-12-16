@@ -15,8 +15,8 @@ segundos. Como todos los fotogramas salen de la misma descripción, el personaje
    que mejorar. Todo ocurre en un solo runner, en su misma sesión: dibujar tarda segundos, así que repartirlo no ahorra nada.
 3. Te avisa cuando está terminado. El PR cuenta qué vio y qué corrigió en cada ronda.
 4. Con cada push que cambia hojas de `assets/art/`, *Arte · fotos* (`arte-fotos.yml`) pone en el panel del issue, debajo
-   del resumen del PR, las fotos de todos los dibujos del PR (🆕 marca los del último push): la hoja ampliada y el asset en el mapa junto a una casa y un aldeano, con el
-   color de equipo puesto (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama `fotos-arte`, que no es parte del
+   del resumen del PR, las fotos de todos los dibujos del PR (🆕 marca los del último push): la hoja ampliada con el
+   color de equipo puesto (la vista en el mapa junto a una casa y un aldeano no se publica) (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama `fotos-arte`, que no es parte del
    juego. Míralas ahí o pruébalo en el navegador, y escribe `/aprobar`.
 
 ## Estilo
