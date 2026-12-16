@@ -134,11 +134,12 @@ static func _place_raider_camps(s: GameState, data: GameData) -> void:
 ## Casillas libres y transitables junto a `c` (la propia y sus 8 vecinas, en orden fijo) para colocar un campamento.
 static func _camp_cells(s: GameState, c: Vector2i, count: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var p := c + Vector2i(dx, dy)
-			if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count:
-				out.append(p)
+	# Del centro hacia fuera, para que formen un grupo y no una fila.
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1),
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
+		var p: Vector2i = c + d
+		if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count:
+			out.append(p)
 	return out
 
 

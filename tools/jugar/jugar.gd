@@ -19,6 +19,7 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
+##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
 ##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
@@ -149,6 +150,20 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.vision.update(s.state, _main.session.data)
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
+			return true
+		"crear_junto_a":
+			# crear_junto_a TIPO UNIDAD DX DY [bando]: como crear_unidad, pero relativo a otra unidad (p. ej. `raider`)
+			var ref: int = _unidad(p[2])
+			if ref < 0:
+				push_error("No encuentro la unidad %s" % p[2])
+				return false
+			var at: Vector2i = s.state.units[ref].pos + Vector2i(int(p[3]), int(p[4]))
+			var nu: Unit = Unit.create(s.state.new_id(), p[1], at, _main.session.data)
+			nu.owner = p[5] if p.size() > 5 else Unit.OWNER_PLAYER
+			s.state.units[nu.id] = nu
+			s.state.vision.update(s.state, _main.session.data)
+			_main.session.state_changed.emit()
+			print("  creada unidad %d %s en %s (%s)" % [nu.id, nu.kind, at, nu.owner])
 			return true
 		"iniciar_turno":
 			if not await _orden(PackedStringArray(["boton", "EndTurn"])):

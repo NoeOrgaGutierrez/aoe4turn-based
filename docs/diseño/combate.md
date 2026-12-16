@@ -12,8 +12,10 @@
   casilla (no recolecta).
 - ✅ Parte 4: orden `attack` (clic derecho en un enemigo visible), objetivo en el plan del turno (#205), animación
   de golpe y de muerte del lancero (`unit/spearman_attack`, `unit/spearman_die`) y desvanecido del resto.
-- ⏳ Parte 5: campamentos de saqueadores en el mapa (y su arte) y `leash`. Mientras tanto el saqueador no vuelve a
-  su sitio (no hay `leash`).
+- ✅ Parte 5: 3 campamentos de saqueadores generados con el mapa (`raider_camps` en `data/game_config.json`), arte
+  propio del saqueador (`unit/raider_*`, retrato y iconos) y `leash`: el saqueador no persigue más allá de 8 casillas
+  de su puesto y vuelve a él. El ataque automático de las tropas inactivas ya estaba desde la parte 1 y se prueba
+  ahora contra los campamentos.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -77,9 +79,16 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 ## Saqueadores y campamentos
 
-- Al crear el mapa (semilla fija, determinista) se colocan **3 campamentos** (`raider_camps` en `data/game_config.json`)
-  con **3 saqueadores** cada uno, quietos, en terreno transitable, a no menos de 20 casillas de las zonas de inicio y
-  entre sí. No hay edificio: solo las unidades (y un adorno si el arte lo permite).
+- Al crear el mapa (semilla fija, determinista) se colocan **3 campamentos** (`raider_camps` en `data/game_config.json`:
+  `count`, `units`, `min_start_distance`, `min_camp_distance`, `leash`) con **3 saqueadores** cada uno, quietos, en
+  terreno transitable y libre, a no menos de 20 casillas (Chebyshev) de las zonas de inicio y entre sí. No hay edificio:
+  solo las unidades. Se colocan con un generador aparte sembrado con la semilla (no mueven recursos ni árboles).
+- Cada saqueador guarda su **puesto** (`Unit.home`, la casilla donde nació, junto a los otros dos del grupo). Persigue a
+  un enemigo solo si este está a `leash` (8) casillas o menos de su puesto; si no hay nadie a la vista o se ha pasado,
+  vuelve a su puesto andando (con su movimiento) y queda quieto. Cada uno decide con su propia visión (5): si te acercas
+  a un campamento solo reaccionan los que te ven; no hay alarma de grupo.
+- Arte propio: capucha parda con pañuelo rojo, túnica rojiza (color fijo, no de equipo) y hacha. Tiene las 4 animaciones
+  del lancero (quieto, andar, golpe, caída), retrato e iconos. Ya no lleva el tinte rojizo del sprite provisional.
 - Defienden su sitio con la regla de ataque automático. Si te acercas con un lancero, te atacan al entrar en su visión (5).
 - Derrotarlos no da nada todavía (botín queda como idea, ver Pendiente).
 
@@ -132,6 +141,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones) y, si la unidad llega con todo el movimiento
   gastado, golpea al turno siguiente (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
   bando se desvanecen en vez de caer (arte del saqueador, parte 5).
+- Parte 5: la correa se mide desde el puesto de cada saqueador (no desde el centro del campamento) para que no se
+  amontonen en una casilla; el saqueador usa el mismo esqueleto que el lancero con hacha, así que su golpe es una
+  estocada con el hacha. Un saqueador derrotado no da botín.
 - Los edificios solo reciben daño de unidades enemigas y nadie se los ataca aún (no hay rival): las ruinas se
   prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
 
