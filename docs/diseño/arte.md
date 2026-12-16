@@ -12,6 +12,10 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Color de jugador en zonas concretas (ropa, tejados, banderas) con máscara, sin duplicar imágenes por jugador;
   se ve claro en unidades y edificios.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
+- Biomas y relieve (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
+  evidente) con transiciones entre ellos; losas de ladera y paredes de acantilado con material de roca por bioma,
+  que casan con la casilla de 64×32 sin huecos; altura de 16 px por nivel. Árboles con variante por bioma. Los cimientos
+  de los edificios adaptan su base a cada suelo. Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
 - Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
