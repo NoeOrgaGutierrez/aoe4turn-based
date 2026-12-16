@@ -10,6 +10,9 @@ const NEIGHBORS: Array[Vector2i] = [
 	Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1),
 ]
+## NEIGHBORS separados en x e y, para el bucle de find_path.
+const _DX: PackedInt32Array = [0, 1, 1, 1, 0, -1, -1, -1]
+const _DY: PackedInt32Array = [-1, -1, 0, 1, 1, 1, 0, -1]
 const _DIRS := 9  # 8 direcciones + "sin dirección" (casilla de salida)
 const NO_DIR := 8
 ## Coste escalado: un paso vale 1024 y un giro 1, así el giro solo desempata entre rutas igual de
@@ -27,52 +30,72 @@ static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked:
 	if from == to or not map.is_walkable(to) or extra_blocked.has(to) or not map.in_bounds(from):
 		return result
 	var w: int = map.width
+	var h: int = map.height
+	# Arrays empaquetados en vez de diccionarios y consultas al mapa: mismo algoritmo y mismos
+	# desempates (mismas rutas), varias veces más rápido. `terrain_ok`: el mapa (terreno y edificios);
+	# `walk`: además sin `extra_blocked`.
+	var terrain_ok: PackedByteArray = map.walkable_grid()
+	var walk: PackedByteArray = terrain_ok
+	if not extra_blocked.is_empty():
+		walk = terrain_ok.duplicate()
+		for c in extra_blocked:
+			if c is Vector2i and map.in_bounds(c):
+				walk[c.y * w + c.x] = 0
 	var goal: int = to.y * w + to.x
 	var start: int = (from.y * w + from.x) * _DIRS + NO_DIR
 	# Estado = casilla + dirección de llegada: así el giro se puede penalizar (_TURN_COST).
-	var g: Dictionary = {start: 0}
-	var came: Dictionary = {}
-	var closed: Dictionary = {}
+	var states: int = w * h * _DIRS
+	var g := PackedInt64Array()
+	g.resize(states)
+	g.fill(-1)
+	var came := PackedInt32Array()
+	came.resize(states)
+	var closed := PackedByteArray()
+	closed.resize(states)
+	g[start] = 0
 	var heap: Array[int] = []
 	_push(heap, ((_h(from, to) * _STEP_COST) << _STATE_BITS) | start)
 	var end: int = -1
 	while not heap.is_empty():
 		var st: int = _pop(heap) & _STATE_MASK
-		if closed.has(st):
+		if closed[st] == 1:
 			continue
-		closed[st] = true
+		closed[st] = 1
 		var idx: int = st / _DIRS
 		var dir: int = st % _DIRS
 		if idx == goal:
 			end = st
 			break
-		var cur := Vector2i(idx % w, idx / w)
-		for di in NEIGHBORS.size():
-			var d: Vector2i = NEIGHBORS[di]
-			var n: Vector2i = cur + d
-			if not map.is_walkable(n) or extra_blocked.has(n):
+		var cx: int = idx % w
+		var cy: int = idx / w
+		var gst: int = g[st]
+		for di in 8:
+			var dx: int = _DX[di]
+			var dy: int = _DY[di]
+			var nx: int = cx + dx
+			var ny: int = cy + dy
+			if nx < 0 or ny < 0 or nx >= w or ny >= h or walk[ny * w + nx] == 0:
 				continue
-			if d.x != 0 and d.y != 0:
-				var a := Vector2i(cur.x + d.x, cur.y)
-				var b := Vector2i(cur.x, cur.y + d.y)
-				# Sin cortar esquinas: las dos casillas laterales deben ser transitables (el terreno
-				# y los edificios cuentan; las unidades, no).
-				if not map.is_walkable(a) or not map.is_walkable(b):
-					continue
-			var ns: int = (n.y * w + n.x) * _DIRS + di
-			if closed.has(ns):
+			# Sin cortar esquinas: las dos casillas laterales deben ser transitables (el terreno
+			# y los edificios cuentan; las unidades, no).
+			if dx != 0 and dy != 0 and (terrain_ok[cy * w + nx] == 0 or terrain_ok[ny * w + cx] == 0):
 				continue
-			var ng: int = int(g[st]) + _STEP_COST + (_TURN_COST if dir != NO_DIR and dir != di else 0)
-			if not g.has(ns) or ng < int(g[ns]):
+			var ns: int = (ny * w + nx) * _DIRS + di
+			if closed[ns] == 1:
+				continue
+			var ng: int = gst + _STEP_COST + (_TURN_COST if dir != NO_DIR and dir != di else 0)
+			var old: int = g[ns]
+			if old < 0 or ng < old:
 				g[ns] = ng
 				came[ns] = st
-				_push(heap, ((ng + _h(n, to) * _STEP_COST) << _STATE_BITS) | ns)
+				var hn: int = maxi(absi(nx - to.x), absi(ny - to.y))
+				_push(heap, ((ng + hn * _STEP_COST) << _STATE_BITS) | ns)
 	if end < 0:
 		return result
 	var c: int = end
 	while c != start:
 		result.append(Vector2i((c / _DIRS) % w, (c / _DIRS) / w))
-		c = int(came[c])
+		c = came[c]
 	result.reverse()
 	return result
 
@@ -96,16 +119,18 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 ## Casilla con hueco (`counts[casilla] < capacity`) más cercana por ruta a `from` (BFS de 8 vecinos);
 ## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
 static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int) -> Vector2i:
-	var field: PackedInt32Array = distance_field(map, from)
+	var walk: PackedByteArray = map.walkable_grid()
+	var field: PackedInt32Array = _distance_field(map, from, walk)
+	var w: int = map.width
 	var best: Vector2i = NO_CELL
 	var best_d: int = -1
 	for y in map.height:
-		for x in map.width:
-			var d: int = field[y * map.width + x]
-			if d < 0 or (best_d >= 0 and d >= best_d):
+		for x in w:
+			var d: int = field[y * w + x]
+			if d < 0 or (best_d >= 0 and d >= best_d) or walk[y * w + x] == 0:
 				continue
 			var p := Vector2i(x, y)
-			if map.is_walkable(p) and int(counts.get(p, 0)) < capacity:
+			if int(counts.get(p, 0)) < capacity:
 				best = p
 				best_d = d
 	return best
@@ -114,28 +139,44 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, 
 ## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
 ## inalcanzable. Índice `y * ancho + x`.
 static func distance_field(map: GameMap, from: Vector2i) -> PackedInt32Array:
+	return _distance_field(map, from, map.walkable_grid())
+
+
+static func _distance_field(map: GameMap, from: Vector2i, walk: PackedByteArray) -> PackedInt32Array:
 	var w: int = map.width
+	var h: int = map.height
 	var field := PackedInt32Array()
-	field.resize(w * map.height)
+	field.resize(w * h)
 	field.fill(-1)
 	if not map.in_bounds(from):
 		return field
 	field[from.y * w + from.x] = 0
-	var queue: Array[Vector2i] = [from]
+	var queue := PackedInt32Array()
+	queue.resize(w * h)
+	queue[0] = from.y * w + from.x
+	var tail: int = 1
 	var head: int = 0
-	while head < queue.size():
-		var cur: Vector2i = queue[head]
+	while head < tail:
+		var ci: int = queue[head]
 		head += 1
-		var dist: int = field[cur.y * w + cur.x]
-		for d in NEIGHBORS:
-			var n: Vector2i = cur + d
-			if not map.is_walkable(n) or field[n.y * w + n.x] >= 0:
+		var cx: int = ci % w
+		var cy: int = ci / w
+		var dist: int = field[ci]
+		for di in 8:
+			var dx: int = _DX[di]
+			var dy: int = _DY[di]
+			var nx: int = cx + dx
+			var ny: int = cy + dy
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
 				continue
-			if d.x != 0 and d.y != 0 and (not map.is_walkable(Vector2i(cur.x + d.x, cur.y)) \
-					or not map.is_walkable(Vector2i(cur.x, cur.y + d.y))):
+			var ni: int = ny * w + nx
+			if walk[ni] == 0 or field[ni] >= 0:
 				continue
-			field[n.y * w + n.x] = dist + 1
-			queue.append(n)
+			if dx != 0 and dy != 0 and (walk[cy * w + nx] == 0 or walk[ny * w + cx] == 0):
+				continue
+			field[ni] = dist + 1
+			queue[tail] = ni
+			tail += 1
 	return field
 
 
