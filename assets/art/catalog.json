@@ -271,6 +271,22 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "icon/spearman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/spearman_mask.png",
+    "sheet": "res://assets/art/icon/spearman.png"
+  },
   "icon/villager": {
     "anchor": [
       12,
@@ -1323,6 +1339,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_scout.png"
   },
+  "ui/portrait_spearman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_spearman.png"
+  },
   "ui/portrait_town_center": {
     "anchor": [
       24,
@@ -1367,6 +1398,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
+  },
+  "ui/spearman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/spearman.png"
   },
   "ui/stone": {
     "anchor": [
@@ -1459,6 +1505,38 @@
     "loop": true,
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
+  },
+  "unit/spearman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_mask.png",
+    "sheet": "res://assets/art/unit/spearman_idle.png"
+  },
+  "unit/spearman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_mask.png",
+    "sheet": "res://assets/art/unit/spearman_walk.png"
   },
   "unit/villager_berries": {
     "anchor": [

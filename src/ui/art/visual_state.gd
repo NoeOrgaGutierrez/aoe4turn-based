@@ -77,13 +77,15 @@ static func _check_thresholds(t: Variant) -> String:
 
 ## Animaciones que tiene el explorador (no trabaja ni carga: solo quieto y andando).
 const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
+## Unidades con hojas propias (quieto y andando): clave de hoja = `unit/<tipo>_<animación>`.
+const OWN_SHEETS: Array[String] = ["scout", "spearman"]
 
 
 ## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
 ## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
 static func unit_sheet(kind: String, anim: String, art: ArtCatalog) -> String:
-	if kind == "scout":
-		var key: String = "unit/scout_" + (anim if anim in SCOUT_ANIMS else "idle")
+	if kind in OWN_SHEETS:
+		var key: String = "unit/%s_%s" % [kind, anim if anim in SCOUT_ANIMS else "idle"]
 		if art.has_entry(key):
 			return key
 	return "unit/villager_" + anim

@@ -32,6 +32,23 @@
     "armor": 0,
     "attack": 0
   },
+  "spearman": {
+    "name": "Lancero",
+    "description": "Soldado con lanza: resistente y de ataque cuerpo a cuerpo. No trabaja.",
+    "plural": "lanceros",
+    "portrait": "ui/portrait_spearman",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "cost": { "food": 60, "wood": 20 },
+    "train_turns": 3,
+    "vision": 5,
+    "can_work": false,
+    "military": true,
+    "hp": 45,
+    "armor": 1,
+    "attack": 8
+  },
   "raider": {
     "name": "Saqueador",
     "description": "Guerrero neutral que defiende su campamento.",

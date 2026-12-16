@@ -157,6 +157,7 @@ const REQUIRED_KEYS: Array[String] = [
 	"unit/villager_berries", "unit/villager_build", "unit/villager_chop", "unit/villager_farm",
 	"unit/villager_idle", "unit/villager_mine", "unit/villager_walk", "unit/villager_walk_food",
 	"unit/villager_walk_gold", "unit/villager_walk_stone", "unit/villager_walk_wood",
+	"icon/spearman", "ui/spearman", "ui/portrait_spearman", "unit/spearman_idle", "unit/spearman_walk",
 ]
 
 
@@ -214,7 +215,10 @@ func test_unit_sheet_selection() -> void:
 	assert_eq(VisualState.unit_sheet("scout", "walk", c), "unit/villager_walk", "sin hoja de explorador")
 	assert_eq(VisualState.unit_sheet("villager", "walk", c), "unit/villager_walk")
 	assert_true(c.load_entries({"unit/villager_idle": entry, "unit/villager_walk": entry,
-		"unit/scout_idle": entry, "unit/scout_walk": entry}))
+		"unit/scout_idle": entry, "unit/scout_walk": entry, "unit/spearman_idle": entry, "unit/spearman_walk": entry}))
 	assert_eq(VisualState.unit_sheet("scout", "walk", c), "unit/scout_walk")
+	assert_eq(VisualState.unit_sheet("spearman", "walk", c), "unit/spearman_walk")
+	assert_eq(VisualState.unit_sheet("spearman", "idle", c), "unit/spearman_idle")
+	assert_eq(VisualState.unit_sheet("spearman", "chop", c), "unit/spearman_idle", "no trabaja: quieto")
 	assert_eq(VisualState.unit_sheet("scout", "chop", c), "unit/scout_idle", "sin animaciones de trabajo")
 	assert_eq(VisualState.unit_sheet("villager", "idle", c), "unit/villager_idle")

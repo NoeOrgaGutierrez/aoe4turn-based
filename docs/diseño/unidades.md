@@ -13,7 +13,9 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. El lancero y el saqueador son soldados (`military: true`): no
-recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel.
+recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel (cola y punto de reunión como el centro urbano). Arte (parte 3): casco de hierro
+con cresta, sobreveste del color del jugador sobre cuero, calzas pardas y lanza de asta de madera con punta de hierro;
+solo tiene hojas de quieto y andando (`unit/spearman_idle`/`_walk`); ataque y muerte llegan en la parte 4.
 
 Se mueven por casillas (ver "Movimiento por casillas"). El explorador no puede
 recolectar, construir, trabajar en granjas ni depositar (`can_work: false`): esas órdenes se rechazan con un

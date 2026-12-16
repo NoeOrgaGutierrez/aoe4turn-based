@@ -7,7 +7,10 @@
   de las unidades militares, barras de vida y vida en el panel de selección. El saqueador (`raider`) existe como
   unidad provisional con el sprite del aldeano teñido de rojo; solo se coloca desde el guion de prueba
   (`crear_unidad raider X Y neutral`), no hay campamentos en el mapa todavía.
-- ⏳ Partes 2-5: cuartel, lancero, orden `attack` y plan del turno, campamentos y `leash`. En la parte 1 el
+- ✅ Parte 2: cuartel con fases de obra y vida. ✅ Parte 3: lancero (`spearman`, arte quieto y andando) y cola de
+  producción del cuartel con punto de reunión. Un soldado nacido con el punto de reunión sobre un recurso va a su
+  casilla (no recolecta).
+- ⏳ Partes 4-5: orden `attack` y plan del turno, campamentos y `leash`. En la parte 1 el
   saqueador no vuelve a su sitio (no hay `leash`) y los jugadores no pueden dar la orden `attack`.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
