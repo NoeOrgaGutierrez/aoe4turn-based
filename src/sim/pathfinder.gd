@@ -120,7 +120,13 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 ## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
 static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int) -> Vector2i:
 	var walk: PackedByteArray = map.walkable_grid()
-	var field: PackedInt32Array = _distance_field(map, from, walk)
+	return nearest_with_room_in(map, walk, _distance_field(map, from, walk), counts, capacity)
+
+
+## Como `nearest_with_room`, con la rejilla (`GameMap.walkable_grid`) y el campo de distancias (`distance_field`)
+## ya calculados: para preguntar varias veces desde la misma casilla con recuentos distintos.
+static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: PackedInt32Array, counts: Dictionary,
+		capacity: int) -> Vector2i:
 	var w: int = map.width
 	var best: Vector2i = NO_CELL
 	var best_d: int = -1

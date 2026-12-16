@@ -40,10 +40,13 @@ func order_move(unit_ids: Array[int], target: Vector2i) -> void:
 		if not ids.has(u.id):
 			taken[u.pos] = int(taken.get(u.pos, 0)) + 1
 	var changed: bool = false
+	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
+	var walk: PackedByteArray = state.map.walkable_grid()
+	var field: PackedInt32Array = Pathfinder.distance_field(state.map, target)
 	for id in ids:
 		if not state.units.has(id):
 			continue
-		var cell: Vector2i = Pathfinder.nearest_with_room(state.map, target, taken, data.tile_capacity())
+		var cell: Vector2i = Pathfinder.nearest_with_room_in(state.map, walk, field, taken, data.tile_capacity())
 		if cell == Pathfinder.NO_CELL:
 			continue
 		taken[cell] = int(taken.get(cell, 0)) + 1
