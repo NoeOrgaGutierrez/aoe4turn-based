@@ -19,6 +19,7 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
+##   terminar_turno_sin_esperar   pulsa "Terminar turno" y sigue (para capturar a mitad de animación con `esperar N`)
 ##   fin                          termina
 
 const SALIDA := "res://.jugar"
@@ -138,6 +139,10 @@ func _orden(p: PackedStringArray) -> bool:
 				ev.pressed = down
 				Input.parse_input_event(ev)
 				await _frames(2)
+			return true
+		"terminar_turno_sin_esperar":
+			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
+				s.end_turn()
 			return true
 		"terminar_turno":
 			var turno: int = s.state.turn

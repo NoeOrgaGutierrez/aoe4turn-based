@@ -400,6 +400,17 @@ func _drawn_vision() -> Vision:
 	return session.state.vision
 
 
+## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
+## Durante la animación la visión está congelada (la del turno anterior), pero las unidades propias se siguen
+## dibujando aunque salgan de ese radio: se ven caminar sobre la niebla sin revelar casillas nuevas, que se
+## descubren al empezar el turno siguiente. Hoy todas las unidades son del jugador.
+func unit_shown(u: Unit) -> bool:
+	if _animating:
+		return true
+	var v: Vision = _drawn_vision()
+	return v == null or v.is_visible(u.pos)
+
+
 func _knows_resource(id: int) -> bool:
 	var v: Vision = _drawn_vision()
 	return v == null or v.knows_resource(id)
@@ -508,7 +519,7 @@ func _set_ramp(m: GameMap, p: Vector2i, level: int) -> void:
 	if r <= 0 or not ramp_layers.has(level):
 		return
 	# Lo nunca visto se queda como suelo llano: la niebla no debe delatar dónde hay rampas.
-	var v: Vision = session.state.vision if session != null and session.state != null else null
+	var v: Vision = _drawn_vision() if session != null and session.state != null else null
 	if v != null and v.cell_state(p) == Vision.UNSEEN:
 		(ramp_layers[level] as TileMapLayer).erase_cell(p)
 		return
@@ -694,8 +705,8 @@ class _EntityDrawer extends Node2D:
 			# Origen de profundidad: la casilla más baja de la huella.
 			items.append([center, 0, b, view.depth_y(b.origin + b.size - Vector2i.ONE)])
 		for u: Unit in s.units.values():
-			# Sin unidades donde no hay visión actual (FR-007).
-			if s.vision != null and not s.vision.is_visible(u.pos):
+			# Sin unidades donde no hay visión actual (FR-007); las propias sí durante la animación.
+			if not view.unit_shown(u):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
 			items.append([up, 1, u, up.y + float(ReliefShape.LEVEL_PX) * view.cell_height(u.pos)])
