@@ -313,26 +313,45 @@ func _process(delta: float) -> void:
 	drawer.queue_redraw()
 
 
+## Lo que decide el suelo pintado (mapa, semilla, terreno, biomas y casillas de mina): si no cambia, `refresh`
+## no vuelve a pintar las casillas (con cada orden se emite `state_changed` y repintar el mapa entero es lo caro).
+var _ground_key: Array = []
+
+
 func refresh() -> void:
-	layer.clear()
-	for fl: TileMapLayer in fringe_layers.values():
-		fl.clear()
 	if session == null or session.state == null:
+		_ground_key = []
+		layer.clear()
+		for fl: TileMapLayer in fringe_layers.values():
+			fl.clear()
 		return
 	var m: GameMap = session.state.map
 	var mines: Dictionary = {}
 	for r: ResourceNode in session.state.resources.values():
 		if r.type == "gold" or r.type == "stone":
 			mines[r.pos] = true
+	var mine_cells: Array = mines.keys()
+	mine_cells.sort()
+	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome,
+		mine_cells]
+	if key != _ground_key:
+		_ground_key = key
+		_paint_ground(m, mines)
+	if not _animating:
+		_sync_shown_resources()
+	_update_plans()
+	drawer.queue_redraw()
+
+
+func _paint_ground(m: GameMap, mines: Dictionary) -> void:
+	layer.clear()
+	for fl: TileMapLayer in fringe_layers.values():
+		fl.clear()
 	for y in m.height:
 		for x in m.width:
 			var p := Vector2i(x, y)
 			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
 			_set_fringes(m, p)
-	if not _animating:
-		_sync_shown_resources()
-	_update_plans()
-	drawer.queue_redraw()
 
 
 ## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
@@ -553,22 +572,35 @@ func _blit_sheet(atlas: Image, key: String, col: int, count: int) -> void:
 
 ## Dibuja recursos, centro urbano y aldeanos con el arte del catálogo (sin formas provisionales, SC-001).
 class _EntityDrawer extends Node2D:
+	## Margen (px) alrededor de la pantalla al descartar lo que no se ve: más que el sprite más grande (192 px).
+	const CULL_MARGIN := 256.0
+
 	var view: IsoMapView
 
 	func _draw() -> void:
 		if view == null or view.session == null or view.session.state == null:
 			return
 		var s: GameState = view.session.state
+		# Solo lo que cae en pantalla (con margen de sobra para el sprite más grande): fuera no se ve y dibujarlo
+		# todo, con el mapa explorado, cuesta mucho en cada fotograma.
+		var screen: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+		screen = screen.grow(CULL_MARGIN)
 		# Orden de profundidad (FR-012): de fondo a frente según la parte inferior de la huella
 		# (cuarto elemento). Los recursos salen de lo que se muestra (`_shown_resources`).
 		var items: Array = []
 		for id: int in view._shown_resources:
 			var rs: Dictionary = view._shown_resources[id]
 			var rp: Vector2 = view.cell_to_world(rs["pos"])
+			if not screen.has_point(rp):
+				continue
 			items.append([rp, 0, rs, rp.y])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
-		var known: Array[Building] = view.known_buildings()
+		var known: Array[Building] = []
+		for b: Building in view.known_buildings():
+			var bc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+			if screen.has_point(bc):
+				known.append(b)
 		# Cimientos (#210): una losa por casilla de la huella, según el bioma de esa casilla, bajo todo lo demás.
 		for b: Building in known:
 			if b.kind != "farm":
@@ -588,6 +620,8 @@ class _EntityDrawer extends Node2D:
 			if not view.unit_shown(u):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
+			if not screen.has_point(up):
+				continue
 			items.append([up, 1, u, up.y])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:

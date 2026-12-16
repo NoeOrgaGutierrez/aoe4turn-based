@@ -53,6 +53,20 @@ func is_walkable(p: Vector2i) -> bool:
 	return in_bounds(p) and get_terrain(p) != TERRAIN_WATER and not blocked.has(p)
 
 
+## Rejilla de transitabilidad (índice `y * width + x`; 1 = `is_walkable`). Se calcula en cada llamada,
+## así siempre refleja `terrain` y `blocked` aunque se cambien directamente.
+func walkable_grid() -> PackedByteArray:
+	var grid := PackedByteArray()
+	grid.resize(width * height)
+	for i in grid.size():
+		if terrain[i] != TERRAIN_WATER:
+			grid[i] = 1
+	for c in blocked:
+		if c is Vector2i and in_bounds(c):
+			grid[c.y * width + c.x] = 0
+	return grid
+
+
 ## Recalcula la ocupación a partir de recursos y edificios.
 func rebuild_occupancy(resources: Dictionary, buildings: Dictionary) -> void:
 	blocked.clear()
