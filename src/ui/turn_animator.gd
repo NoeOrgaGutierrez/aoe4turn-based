@@ -43,7 +43,7 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 	var order: Array[int] = []
 	var raw: Dictionary = {}
 	for ev in events:
-		var uid: int = int(ev.get("unit_id", -1))
+		var uid: int = event_unit(ev)
 		if not raw.has(uid):
 			raw[uid] = _new_step(uid)
 			order.append(uid)
@@ -59,6 +59,16 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 		a._by_unit[uid] = st
 	a._schedule(maxf(total_seconds, 0.0))
 	return a
+
+
+## Unidad a la que anima un evento: la que se mueve, la que golpea (`attacked`) o la que muere (`died`).
+static func event_unit(ev: Dictionary) -> int:
+	match String(ev["type"]):
+		"attacked":
+			return int(ev["attacker_id"])
+		"died":
+			return int(ev["victim_id"])
+	return int(ev.get("unit_id", -1))
 
 
 static func _new_step(uid: int) -> Dictionary:
@@ -91,6 +101,16 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": BUILT_TEXTS.get(String(ev.get("kind", "")), "¡Obra terminada!"),
 				"color": Color(1.0, 0.9, 0.5)})
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
+		"attacked":
+			st["_work"] = true
+			st["action"] = "attack"
+			st["face"] = (ev["to"] as Vector2i) - (ev["from"] as Vector2i)
+			st["popups"].append({"pos": cell_to_world.call(ev["to"]), "text": "-%d" % int(ev["damage"]),
+				"color": Color(1.0, 0.4, 0.35)})
+		"died":
+			st["_work"] = true
+			st["action"] = "die"
+			st["cells"] = [ev["pos"]]
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
@@ -200,6 +220,19 @@ func facing_of(uid: int) -> Vector2i:
 		return Vector2i.ZERO
 	var d: Vector2i = (cells[seg + 1] as Vector2i) - (cells[seg] as Vector2i)
 	return Vector2i(signi(d.x), signi(d.y))
+
+
+## Hacia dónde mira un golpe (vector de casilla hacia su objetivo); cero si no golpea.
+func strike_facing_of(uid: int) -> Vector2i:
+	var f: Vector2i = _by_unit.get(uid, {}).get("face", Vector2i.ZERO)
+	return Vector2i(signi(f.x), signi(f.y))
+
+
+## Progreso 0..1 de la fase de acción (golpe, muerte): para animaciones que no se repiten.
+func work_progress() -> float:
+	if time < move_phase:
+		return 0.0
+	return clampf((time - move_phase) / maxf(work_time(), 0.0001), 0.0, 1.0)
 
 
 ## Animación a mostrar ahora: caminar (con carga si la hay) durante la marcha y la acción después.

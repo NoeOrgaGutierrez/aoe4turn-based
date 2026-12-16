@@ -3,7 +3,7 @@ extends RefCounted
 ## Marcadores de orden con vida limitada y textos de depósito (FR-026/027). Lógica pura:
 ## no dibuja ni toca la simulación; la vista consulta `active()` y los dibuja.
 
-const KINDS: Array[String] = ["move", "gather", "build", "rally"]
+const KINDS: Array[String] = ["move", "gather", "build", "rally", "attack"]
 ## Segundos que dura cada marcador antes de eliminarse solo.
 const LIFETIME := 1.2
 const RESOURCE_NAMES := {"wood": "Madera", "food": "Comida", "gold": "Oro", "stone": "Piedra"}

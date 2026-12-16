@@ -68,6 +68,8 @@ var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
+## Unidades que mueren al empezar este turno (#220): ya no están en el estado, pero se dibujan su animación de muerte.
+var ghosts: Dictionary = {}
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
@@ -228,6 +230,8 @@ func _rest_anim(u: Unit) -> String:
 func unit_facing(u: Unit) -> int:
 	if animator != null:
 		var d: Vector2i = animator.facing_of(u.id)
+		if animator.anim_of(u.id) == "attack" and animator.strike_facing_of(u.id) != Vector2i.ZERO:
+			d = animator.strike_facing_of(u.id)
 		if d != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(d)
 			return _facing[u.id]
@@ -254,12 +258,23 @@ func _work_target(u: Unit) -> Variant:
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
+	ghosts.clear()
+	for ev: Dictionary in events:
+		if String(ev["type"]) == "died":
+			var g := Unit.new()
+			g.id = int(ev["victim_id"])
+			g.kind = String(ev["kind"])
+			g.pos = ev["pos"]
+			g.owner = String(ev.get("owner", Unit.OWNER_PLAYER))
+			g.dead = true
+			ghosts[g.id] = g
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
 	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
 		animator = null
+		ghosts.clear()
 		_animating = false
 		_sync_shown_resources()
 		animation_finished.emit.call_deferred()
@@ -269,6 +284,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 
 func _finish_animation() -> void:
 	animator = null
+	ghosts.clear()
 	_animating = false
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 	animation_finished.emit()
@@ -632,6 +648,10 @@ class _EntityDrawer extends Node2D:
 			if not screen.has_point(up):
 				continue
 			items.append([up, 1, u, up.y])
+		for g: Unit in view.ghosts.values():
+			var gp: Vector2 = view.unit_world_pos(g)
+			if screen.has_point(gp) and view.unit_shown(g):
+				items.append([gp, 1, g, gp.y])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:
 				return a[3] < c[3]
@@ -736,6 +756,11 @@ class _EntityDrawer extends Node2D:
 				"gather":
 					var d: PackedVector2Array = view._diamond(p, 22.0 - 8.0 * t, 11.0 - 4.0 * t)
 					draw_polyline(d + PackedVector2Array([d[0]]), Color(1.0, 0.9, 0.3, a), 2.5)
+				"attack":
+					var r: float = 24.0 - 8.0 * t
+					_draw_ellipse(p, r, r / 2.0, Color(1.0, 0.25, 0.2, a), 2.5)
+					draw_line(p + Vector2(-r, -r / 2.0), p + Vector2(r, r / 2.0), Color(1.0, 0.25, 0.2, a), 2.0)
+					draw_line(p + Vector2(-r, r / 2.0), p + Vector2(r, -r / 2.0), Color(1.0, 0.25, 0.2, a), 2.0)
 				"build":
 					var o: Vector2 = p + Vector2(0, -14 - absf(sin(t * TAU * 2.0)) * 8.0)
 					draw_rect(Rect2(o + Vector2(-8, -3), Vector2(16, 6)), Color(1.0, 0.7, 0.2, a))
@@ -776,10 +801,23 @@ class _EntityDrawer extends Node2D:
 				draw_polyline(pts, col, 3.0)
 				var edge: PackedVector2Array = view._diamond(pts[pts.size() - 1], 30, 15)
 				draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.0)
+			if plan.get("target") != null:
+				_draw_plan_target(pts[pts.size() - 1], plan["target"])
 			if u.order.type == Order.TYPE_BUILD:
 				var site: Building = s.buildings.get(u.order.target_building_id)
 				if site != null and not site.complete and not view._knows_building(site.id):
 					_draw_site_ghost(site)
+
+	## Objetivo del ataque en el plan (#220): círculo rojo en el enemigo y una línea desde donde acabará la unidad
+	## (continua si le golpeará este turno, discontinua si aún no llega).
+	func _draw_plan_target(from: Vector2, target: Dictionary) -> void:
+		var red := Color(1.0, 0.25, 0.2, 0.95)
+		var p: Vector2 = view.cell_to_world(target["pos"])
+		_draw_ellipse(p, 20.0, 10.0, red, 2.5)
+		if bool(target["hits"]):
+			draw_line(from + Vector2(0, -14), p + Vector2(0, -14), red, 2.0)
+		else:
+			draw_dashed_line(from + Vector2(0, -14), p + Vector2(0, -14), Color(red, 0.6), 2.0, 6.0)
 
 	## Obra aún no vista, en su fase más temprana y semitransparente.
 	func _draw_site_ghost(site: Building) -> void:
@@ -1045,6 +1083,11 @@ class _EntityDrawer extends Node2D:
 			var anchor: Array = e["anchor"]
 			var t: float = view.animator.time if view.animator != null else view._clock
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
+			if view.animator != null and anim in ["attack", "die"]:
+				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
+				frame = mini(int(view.animator.work_progress() * float(e["frames"])), int(e["frames"]) - 1)
+			if anim == "die" and not key.ends_with("_die"):
+				tint.a *= 1.0 - view.animator.work_progress() if view.animator != null else 1.0
 			var row: int = view.unit_facing(u)
 			var tex: Texture2D = view.art.team_texture(key, IsoMapView.TEAM_COLOR)
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))

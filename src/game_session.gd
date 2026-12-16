@@ -117,6 +117,38 @@ func order_gather(unit_ids: Array[int], resource_id: int) -> Dictionary:
 	return {"ok": true, "reason": ""}
 
 
+## Orden de atacar (#220): las unidades con ataque (`attack` > 0) persiguen y golpean a la unidad enemiga
+## `target_id` hasta matarla o recibir otra orden. Los que no atacan (explorador) se ignoran; si ninguno puede,
+## se rechaza con motivo y el estado no cambia. Solo se puede atacar lo que se ve ahora.
+func order_attack(unit_ids: Array[int], target_id: int) -> Dictionary:
+	if state == null or data == null or is_resolving or not state.units.has(target_id):
+		return {"ok": false, "reason": "not_found"}
+	var target: Unit = state.units[target_id]
+	if target.dead or target.is_player():
+		return {"ok": false, "reason": "not_enemy"}
+	if state.vision != null and not state.vision.is_visible(target.pos):
+		return {"ok": false, "reason": "unexplored"}
+	var ids: Array[int] = unit_ids.duplicate()
+	ids.sort()
+	var changed: bool = false
+	for id in ids:
+		var unit: Unit = state.units.get(id)
+		if unit == null or unit.dead or unit.attack <= 0 or unit.owner == target.owner:
+			continue
+		var order := Order.new()
+		order.type = Order.TYPE_ATTACK
+		order.target_unit_id = target_id
+		order.target_pos = target.pos
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+		changed = true
+	if not changed:
+		return {"ok": false, "reason": "cannot_attack"}
+	state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
 ## Sin niebla (vision nula) todo se conoce.
 func _knows_resource(id: int) -> bool:
 	return state.vision == null or state.vision.knows_resource(id)

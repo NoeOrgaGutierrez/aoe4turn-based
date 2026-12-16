@@ -79,15 +79,22 @@ static func _check_thresholds(t: Variant) -> String:
 const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
 ## Unidades con hojas propias (quieto y andando): clave de hoja = `unit/<tipo>_<animación>`.
 const OWN_SHEETS: Array[String] = ["scout", "spearman"]
+## Golpe y muerte (#220): solo las tropas con hojas propias las tienen; el resto (aldeano, saqueador) se queda quieto
+## en su pose de reposo durante el golpe y se desvanece al morir.
+const FIGHT_ANIMS: Array[String] = ["attack", "die"]
 
 
 ## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
 ## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
 static func unit_sheet(kind: String, anim: String, art: ArtCatalog) -> String:
 	if kind in OWN_SHEETS:
-		var key: String = "unit/%s_%s" % [kind, anim if anim in SCOUT_ANIMS else "idle"]
+		var key: String = "unit/%s_%s" % [kind, anim if anim in SCOUT_ANIMS or anim in FIGHT_ANIMS else "idle"]
+		if not art.has_entry(key):
+			key = "unit/%s_idle" % kind
 		if art.has_entry(key):
 			return key
+	if anim in FIGHT_ANIMS:
+		return "unit/villager_idle"
 	return "unit/villager_" + anim
 
 
