@@ -80,8 +80,9 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 			var llena: bool = String(e["sheet"]).contains("/ui/panel_") or String(e["sheet"]).contains("/ui/portrait_villager") or String(e["sheet"]).contains("/ui/portrait_scout")
 			if not llena and (caja.position.x < 1 or caja.position.y < 1 or caja.end.x > t.x - 1 or caja.end.y > t.y - 1):
 				fallos.append("%s: toca el borde de la celda" % donde)
+			# Los edificios no llevan suelo propio (lo pone el cimiento del bioma, #210): matas, estacas y barriles pueden ir sueltos.
 			var sueltos := trozos(cel) - 1
-			if sueltos > 0:
+			if sueltos > 0 and not String(e["sheet"]).contains("/building/"):
 				fallos.append("%s: %d trozos sueltos" % [donde, sueltos])
 			var equipo := 0
 			for y in t.y:
