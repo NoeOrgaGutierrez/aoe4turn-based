@@ -13,7 +13,7 @@
   "biomes": {
     "meadow": {
       "name": "Pradera",
-      "weight": 0.0,
+      "weight": 1.0,
       "terrains": { "grass": 1.0 },
       "tree_density": 0.04,
       "tree_kind": "oak",
@@ -29,7 +29,7 @@
     },
     "desert": {
       "name": "Desierto",
-      "weight": 0.9,
+      "weight": 1.0,
       "terrains": { "sand": 1.0 },
       "tree_density": 0.01,
       "tree_kind": "dry",
@@ -37,7 +37,7 @@
     },
     "snow": {
       "name": "Nevado",
-      "weight": 0.9,
+      "weight": 1.0,
       "terrains": { "snow": 1.0 },
       "tree_density": 0.10,
       "tree_kind": "pine",

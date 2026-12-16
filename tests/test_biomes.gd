@@ -55,7 +55,7 @@ func test_hay_varios_biomas_con_terreno_propio() -> void:
 			var allowed: Dictionary = d.biome(ids[m.biome[i]])["terrains"]
 			assert_true(allowed.has(names[m.terrain[i]]), "el terreno de la casilla %d es de su bioma" % i)
 		assert_true(counts.size() >= 3, "semilla %d: al menos 3 biomas (hay %d)" % [seed_value, counts.size()])
-		assert_true(int(counts.get(0, 0)) > m.biome.size() / 5, "semilla %d: la pradera es una parte grande" % seed_value)
+		assert_true(int(counts.get(0, 0)) > m.biome.size() / 10, "semilla %d: la pradera es una parte grande" % seed_value)
 
 
 func test_zonas_de_inicio_son_pradera() -> void:

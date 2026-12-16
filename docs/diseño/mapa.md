@@ -48,11 +48,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos
   y biomas están en `data/biomes.json`; el guardado incluye el bioma de cada casilla y uno anterior a #210 se carga como pradera.
-- **Cómo se reparte** (`BiomeGenerator`, parte 2): cada bioma distinto de la pradera tiene su ruido de valores en manchas de
+- **Cómo se reparte** (`BiomeGenerator`, parte 2): **todos los biomas, pradera incluida**, tienen su ruido de valores en manchas de
   `biome_scale` (36) casillas, mezclado con otro más fino que irregulariza las fronteras. Gana el de mayor puntuación
-  (ruido × `weight`) si supera 0,54; si no, pradera. Alrededor de cada zona de inicio hay `start_margin` (8) casillas de
+  (ruido × `weight`); con los cuatro pesos iguales (1,0) todos son igual de prioritarios. Alrededor de cada zona de inicio hay `start_margin` (8) casillas de
   pradera obligada más `start_fade` (10) de degradado suave. Solo usa un hash de la semilla (no gasta el RNG del generador).
-  Resultado típico: pradera 50-75 %, y los otros tres el resto en manchas de cientos de casillas.
+  Resultado típico: cada bioma ronda el 25 % (más pradera por las zonas de inicio), en manchas de cientos de casillas.
 - **Terreno de cada bioma**: pradera solo hierba; bosque 85 % hojarasca y 15 % hierba en parches; desierto arena; nevado nieve.
 - **Dibujo** (parte 2): suelo con 2 variantes por terreno (`art/codigo/terreno/arena.gd`, `nieve.gd`, `hojarasca.gd`) y
   **bordes punteados** (`bordes.gd`, 15 losas por terreno según qué lados tocan): el terreno de mayor `priority`

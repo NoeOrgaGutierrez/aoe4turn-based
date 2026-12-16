@@ -3,12 +3,10 @@ extends RefCounted
 ## Reparto de biomas y terreno del suelo (#210, parte 2). Determinista por semilla y sin RNG global: todo sale de un hash
 ## entero de (semilla, casilla), así que no cambia la secuencia aleatoria del resto del generador.
 ##
-## Cada bioma distinto del de por defecto (pradera) tiene su propio campo de ruido de valores en manchas grandes
-## (`biome_scale` casillas); gana el de mayor puntuación (ruido × peso) si supera UMBRAL, y si no, pradera. Alrededor de las
-## zonas de inicio la pradera es obligatoria y se desvanece a lo largo de `start_fade` casillas.
+## Todos los biomas (pradera incluida) tienen su propio campo de ruido de valores en manchas grandes (`biome_scale`
+## casillas); gana el de mayor puntuación (ruido × peso). Con pesos iguales, todos son igual de prioritarios. Alrededor de las
+## zonas de inicio la pradera es obligatoria: la puntuación de los demás se multiplica por 0..1 a lo largo de `start_fade`.
 
-## Puntuación mínima para que un bioma distinto de la pradera gane una casilla.
-const THRESHOLD: float = 0.54
 ## Reparto del ruido: manchas grandes + irregularidad de las fronteras.
 const COARSE_WEIGHT: float = 0.72
 const FINE_DIVISOR: int = 3
@@ -42,12 +40,12 @@ static func fill(map: GameMap, seed_value: int, data: GameData) -> void:
 ## Índice del bioma "natural" de una casilla, sin tener en cuenta las zonas de inicio.
 static func _biome_at(p: Vector2i, seed_value: int, ids: Array[String], data: GameData, scale: int, factor: float) -> int:
 	var best: int = 0
-	var best_score: float = THRESHOLD
-	for i in range(1, ids.size()):
+	var best_score: float = -1.0
+	for i in range(ids.size()):
 		var w: float = float(data.biome(ids[i]).get("weight", 1.0))
 		var n: float = COARSE_WEIGHT * _noise(seed_value + i * 977, p, scale) \
 			+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + i * 977 + 31, p, maxi(scale / FINE_DIVISOR, 2))
-		var score: float = n * w * factor
+		var score: float = n * w * (factor if i != 0 else 1.0)
 		if score > best_score:
 			best_score = score
 			best = i
