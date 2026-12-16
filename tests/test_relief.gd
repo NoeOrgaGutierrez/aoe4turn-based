@@ -29,7 +29,22 @@ func test_hay_tres_alturas_y_todas_entre_0_y_2() -> void:
 			counts[clampi(e, 0, 2)] += 1
 		assert_true(counts[0] > m.elevation.size() / 3, "semilla %d: el llano es lo más común (%s)" % [seed_value, str(counts)])
 		assert_true(counts[1] > 100, "semilla %d: hay colinas (%s)" % [seed_value, str(counts)])
-		assert_true(counts[2] > 30, "semilla %d: hay mesetas (%s)" % [seed_value, str(counts)])
+		assert_eq(counts[2], 0, "semilla %d: sin mesetas, el relieve es sutil (%s)" % [seed_value, str(counts)])
+
+
+func test_ninguna_colina_sin_rampa_alrededor() -> void:
+	var d := _data()
+	for seed_value in SEEDS:
+		var m: GameMap = MapGenerator.generate(seed_value, d).map
+		for y in m.height:
+			for x in m.width:
+				var p := Vector2i(x, y)
+				if m.get_elevation(p) != 1 or m.get_ramp(p) != 0:
+					continue
+				for dd in ReliefGenerator.DIRS4:
+					var q: Vector2i = p + dd
+					if m.in_bounds(q):
+						assert_true(m.get_elevation(q) == 1 or m.get_ramp(q) != 0, "semilla %d: %s no cae en seco a %s" % [seed_value, str(p), str(q)])
 
 
 func test_zonas_de_inicio_y_recursos_garantizados_son_llanos() -> void:

@@ -52,6 +52,7 @@ static func fill(map: GameMap, seed_value: int, data: GameData) -> void:
 					e = 1
 			map.set_elevation(p, e)
 	_remove_specks(map)
+	_rim_ramps(map)
 	_ramps(map, int(data.relief("ramp_spacing")), factor)
 
 
@@ -100,11 +101,40 @@ static func components(map: GameMap, level: int) -> Array:
 	return out
 
 
+## Colinas suaves: toda colina queda rodeada de rampas, sin desniveles sueltos. El núcleo son las casillas de colina con sus 8 vecinas
+## también de colina; el resto (el borde) se convierte en rampa que sube hacia un núcleo vecino (por un lado, no en diagonal). Las
+## casillas de borde sin núcleo al lado se bajan al llano; las colinas pequeñas desaparecen.
+static func _rim_ramps(map: GameMap) -> void:
+	var core: Dictionary = {}
+	for y in map.height:
+		for x in map.width:
+			var p := Vector2i(x, y)
+			if map.get_elevation(p) != 1:
+				continue
+			var all: bool = true
+			for d in DIRS8:
+				if not map.in_bounds(p + d) or map.get_elevation(p + d) != 1:
+					all = false
+					break
+			if all:
+				core[p] = true
+	for y in map.height:
+		for x in map.width:
+			var p := Vector2i(x, y)
+			if map.get_elevation(p) != 1 or core.has(p):
+				continue
+			map.set_elevation(p, 0)
+			for di in 4:
+				if core.has(p + GameMap.RAMP_DIRS[di]):
+					map.set_ramp(p, di + 1)
+					break
+
+
 ## Rampas: casillas de suelo inclinado (`GameMap.ramp`) que suben hasta una casilla elevada. Cada meseta lleva rampas, una cada
 ## `spacing` casillas (distancia de cuadrícula) de su borde y como mínimo una si cabe; también cada colina. Una rampa a una colina
 ## es una casilla; a una meseta son dos seguidas (la de abajo sube de llano a colina y la de arriba de colina a meseta).
 static func _ramps(map: GameMap, spacing: int, factor: PackedFloat32Array) -> void:
-	for level in [2, 1]:
+	for level in [2]:
 		for comp: Array in components(map, level):
 			comp.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 			var placed: Array[Vector2i] = []

@@ -12,9 +12,9 @@
   "start_fade": 10,
   "relief": {
     "scale": 18,
-    "hill_threshold": 0.56,
+    "hill_threshold": 0.58,
     "plateau_scale": 12,
-    "plateau_threshold": 0.66,
+    "plateau_threshold": 0.99,
     "start_margin": 8,
     "start_fade": 8,
     "ramp_spacing": 24

@@ -67,16 +67,15 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   cualquier casilla, entre cualquier par de alturas, con las mismas rutas y costes; se puede construir igual en cualquier
   casilla; no hay ventajas de visión ni de combate. Solo hacen que el mapa no se vea plano. Las alturas se generan, se guardan
   y se **dibujan** (laderas, paredes, orden, clic, cámara, niebla y minimapa).
-- **Generación** (`ReliefGenerator`, solo hash de la semilla): ruido de valores de `relief.scale` (18) casillas para colinas
-  (`hill_threshold` 0,56) y otro de `plateau_scale` (12) para mesetas (`plateau_threshold` 0,66), con valores iniciales que Noe
-  ajustará al probar. Las zonas de inicio más `relief.start_margin` (8) casillas son llanas, con un degradado de `start_fade`
-  (8). Las mesetas de menos de 8 casillas se bajan a colina y las colinas de una casilla se quitan. Las mesetas pueden tocar
-  el llano (acantilado); cada meseta y cada colina lleva **rampas** (ver abajo). Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
+- **Generación** (`ReliefGenerator`, solo hash de la semilla), **sutil** (pedido de Noe): solo hay **colinas** de una altura (el relieve
+  de dos alturas con acantilados se descartó; el código de mesetas sigue, pero `plateau_threshold` 0,99 no genera ninguna). Ruido de
+  valores de `relief.scale` (18) casillas con `hill_threshold` 0,58; las zonas de inicio más `relief.start_margin` (8) casillas son
+  llanas, con un degradado de `start_fade` (8). Las colinas de una casilla se quitan.
 - **Rampas** (casillas de suelo inclinado, no muros; `GameMap.ramp`: 0 ninguna, 1..4 = sube hacia +x, +y, -x o -y): la altura de la
-  casilla es la de su lado bajo y el otro lado queda una altura más arriba, así que el suelo sube de verdad a lo largo de la casilla.
-  Una rampa a una colina es 1 casilla; a una meseta son 2 seguidas (llano → colina → meseta). Cada meseta y cada colina lleva una cada
-  `ramp_spacing` (24) casillas de su borde y como mínimo una si cabe (detrás de la rampa tiene que haber llano; fuera de las zonas de
-  inicio y del agua). Sigue siendo solo visual: se anda igual por cualquier casilla.
+  casilla es la de su lado bajo y el otro lado queda una altura más arriba. **Toda colina está rodeada de rampas**, sin desniveles en
+  seco: el núcleo son las casillas de colina con sus 8 vecinas también de colina; todo el borde de la colina se convierte en rampa que sube
+  hacia el núcleo, y lo que no tiene núcleo a un lado se baja al llano. Por eso las colinas pequeñas desaparecen y las que quedan son
+  suaves. Sigue siendo solo visual: se anda igual por cualquier casilla.
 - Guardado: `GameMap.elevation` y `GameMap.ramp` van en el guardado; uno anterior se carga todo llano y sin rampas.
 
 - Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las zonas de inicio y sus recursos son
@@ -152,8 +151,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
-- (#210, parte 3) Dada una semilla, entonces hay llano, colinas y mesetas, las zonas de inicio y sus recursos son llanos, toda meseta
-  tiene al menos una rampa (suelo inclinado que sube una altura hacia ella), y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
+- (#210, parte 3) Dada una semilla, entonces hay llano y colinas (sin mesetas), las zonas de inicio y sus recursos son llanos, ninguna colina cae en seco a una
+  casilla más baja (siempre hay una rampa en medio), y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
   donde la de delante es más baja, el clic elige la casilla visible más alta y la niebla y la cámara siguen la altura.
 - (#210) Dadas dos casillas vecinas con cualquier diferencia de altura (también un acantilado), entonces se puede pasar igual
   que en llano, con el mismo coste de ruta.
