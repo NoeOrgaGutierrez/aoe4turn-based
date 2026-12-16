@@ -495,6 +495,66 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
   },
+  "terrain/pared_grass": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/pared_grass.png"
+  },
+  "terrain/pared_leaf": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/pared_leaf.png"
+  },
+  "terrain/pared_sand": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/pared_sand.png"
+  },
+  "terrain/pared_snow": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/pared_snow.png"
+  },
   "terrain/sand_0": {
     "anchor": [
       32,
