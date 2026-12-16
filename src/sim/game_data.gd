@@ -277,8 +277,7 @@ func biome_start_fade() -> int:
 
 ## Parámetros del relieve (`relief` en `data/biomes.json`, #210).
 func relief(key: String) -> float:
-	var defaults: Dictionary = {"scale": 18, "hill_threshold": 0.56, "plateau_scale": 12, "plateau_threshold": 0.66,
-		"start_margin": 8, "start_fade": 8, "ramp_spacing": 24}
+	var defaults: Dictionary = {"scale": 18, "hill_threshold": 0.58, "start_margin": 8, "start_fade": 8}
 	return float(biomes_data.get("relief", {}).get(key, defaults.get(key, 0)))
 
 
@@ -575,10 +574,7 @@ func _validate_biomes() -> void:
 				errors.append("biomes.json: %s.terrains.%s debe ser > 0" % [b, t])
 	if biome_scale() < 4:
 		errors.append("biomes.json: biome_scale debe ser >= 4")
-	if relief("scale") < 4 or relief("plateau_scale") < 4:
-		errors.append("biomes.json: relief.scale y relief.plateau_scale deben ser >= 4")
-	if relief("hill_threshold") <= 0.0 or relief("hill_threshold") >= 1.0 \
-			or relief("plateau_threshold") <= 0.0 or relief("plateau_threshold") >= 1.0:
-		errors.append("biomes.json: relief.hill_threshold y relief.plateau_threshold deben estar entre 0 y 1")
-	if relief("ramp_spacing") < 2:
-		errors.append("biomes.json: relief.ramp_spacing debe ser >= 2")
+	if relief("scale") < 4:
+		errors.append("biomes.json: relief.scale debe ser >= 4")
+	if relief("hill_threshold") <= 0.0 or relief("hill_threshold") >= 1.0:
+		errors.append("biomes.json: relief.hill_threshold debe estar entre 0 y 1")

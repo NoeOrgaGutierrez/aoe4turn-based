@@ -18,18 +18,10 @@ const GROUND_ART := {
 	GameMap.TERRAIN_LEAF: ["terrain/leaf", "terrain/fringe_leaf", 24, 56],
 }
 const ATLAS_COLUMNS := 71
-## Alturas dibujables (0 llano, 1 colina, 2 meseta) y tramos de pared (un desnivel de 2 usa dos).
-const LEVELS := 3 ## = ReliefShape.MAX_LEVEL + 1
-const WALL_SEGMENTS := 2
-## Terrenos con pared: terreno -> [clave de la hoja]. La columna del atlas de paredes es `orden * 15 + fotograma`.
-const WALL_ART := {
-	GameMap.TERRAIN_GRASS: "terrain/pared_grass",
-	GameMap.TERRAIN_SAND: "terrain/pared_sand",
-	GameMap.TERRAIN_SNOW: "terrain/pared_snow",
-	GameMap.TERRAIN_LEAF: "terrain/pared_leaf",
-}
+## Alturas dibujables (0 llano, 1 colina).
+const LEVELS := 2 ## = ReliefShape.MAX_LEVEL + 1
 
-## Rampas: terreno -> hoja (4 fotogramas, uno por dirección de subida). La columna del atlas es `orden * 4 + dirección`.
+## Rampas: terreno -> hoja (14 fotogramas, uno por máscara de esquinas altas). La columna del atlas es `orden * 14 + máscara - 1`.
 const RAMP_ART := {
 	GameMap.TERRAIN_GRASS: "terrain/rampa_grass",
 	GameMap.TERRAIN_SAND: "terrain/rampa_sand",
@@ -68,7 +60,7 @@ const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 
 ## Suelo del nivel 0 (llano). Sirve también para convertir casillas y puntos del mundo.
 var layer: TileMapLayer
-## Un nodo por altura (0 llano, 1 colina, 2 meseta; #210), de abajo arriba. Cada uno lleva su suelo, sus bordes y sus paredes,
+## Un nodo por altura (0 llano, 1 colina; #210), de abajo arriba. Cada uno lleva su suelo, sus bordes y sus rampas,
 ## ya desplazados `ReliefShape.LEVEL_PX` píxeles por altura: un nivel se dibuja entero sobre el anterior.
 var levels: Array[Node2D] = []
 ## Suelo de cada altura: altura -> capa.
@@ -77,8 +69,6 @@ var ground_layers: Dictionary = {}
 var fringe_layers: Dictionary = {}
 ## Rampas (suelo inclinado): altura de su lado bajo -> capa.
 var ramp_layers: Dictionary = {}
-## Paredes del relieve: altura * 10 + tramo (1 = el de arriba, 2 = el de debajo) -> capa.
-var wall_layers: Dictionary = {}
 ## Niebla de guerra entre el terreno y las entidades (spec 007).
 var fog: FogLayer
 var art: ArtCatalog
@@ -125,7 +115,6 @@ func _ready() -> void:
 	# Orden de profundidad (FR-012): el dibujante ordena por la parte inferior de la huella.
 	y_sort_enabled = true
 	var ground_set: TileSet = _build_tile_set()
-	var wall_set: TileSet = _build_wall_tile_set()
 	var ramp_set: TileSet = _build_ramp_tile_set()
 	for h in LEVELS:
 		var level := Node2D.new()
@@ -150,13 +139,6 @@ func _ready() -> void:
 			rl.position = ReliefShape.lift(h)
 			level.add_child(rl)
 			ramp_layers[h] = rl
-		if h > 0:
-			for seg in range(1, mini(h, WALL_SEGMENTS) + 1):
-				var wl := TileMapLayer.new()
-				wl.tile_set = wall_set
-				wl.position = ReliefShape.lift(h) + Vector2(0, ReliefShape.WALL_SHIFT + ReliefShape.LEVEL_PX * (seg - 1))
-				level.add_child(wl)
-				wall_layers[h * 10 + seg] = wl
 	layer = ground_layers[0]
 	# Capas, de abajo arriba: terreno (por alturas) → niebla → edificios, recursos y unidades.
 	fog = FogLayer.new()
@@ -389,7 +371,6 @@ func refresh() -> void:
 				var h: int = clampi(m.get_elevation(p), 0, LEVELS - 1)
 				(ground_layers[h] as TileMapLayer).set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
 				_set_fringes(m, p, h)
-				_set_walls(m, p, h)
 				_set_ramp(m, p, h)
 	if not _animating:
 		_sync_shown_resources()
@@ -404,8 +385,6 @@ func _clear_terrain() -> void:
 	for fls: Dictionary in fringe_layers.values():
 		for fl: TileMapLayer in fls.values():
 			fl.clear()
-	for wl: TileMapLayer in wall_layers.values():
-		wl.clear()
 	for rl: TileMapLayer in ramp_layers.values():
 		rl.clear()
 
@@ -504,17 +483,6 @@ func _set_fringes(m: GameMap, p: Vector2i, level: int) -> void:
 	for t: int in masks:
 		var fl: TileMapLayer = fringe_layers[level][t]
 		fl.set_cell(p, 0, Vector2i(int(GROUND_ART[t][3]) + int(masks[t]) - 1, 0))
-
-
-## Paredes de una casilla elevada: una losa por tramo y terreno con las caras que dan a un desnivel (ver `ReliefShape`).
-func _set_walls(m: GameMap, p: Vector2i, level: int) -> void:
-	if level <= 0 or m.get_terrain(p) == GameMap.TERRAIN_WATER:
-		return
-	var order: int = WALL_ART.keys().find(m.get_terrain(p))
-	for seg in range(1, mini(level, WALL_SEGMENTS) + 1):
-		var f: int = ReliefShape.wall_frame(m, p, seg)
-		if f >= 0:
-			(wall_layers[level * 10 + seg] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.FRAMES + f, 0))
 
 
 ## Rampa de una casilla: el suelo inclinado se pone encima del suelo llano de su altura baja.
@@ -633,7 +601,7 @@ func _build_tile_set() -> TileSet:
 	return ts
 
 
-## Atlas de rampas: 4 fotogramas de 64×64 por terreno, en el orden de `RAMP_ART`. El centro del rombo cae en el centro de la casilla.
+## Atlas de rampas: 14 fotogramas de 64×64 por terreno, en el orden de `RAMP_ART`. El centro del rombo cae en el centro de la casilla.
 func _build_ramp_tile_set() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
@@ -652,27 +620,6 @@ func _build_ramp_tile_set() -> TileSet:
 	var src := TileSetAtlasSource.new()
 	src.texture = ImageTexture.create_from_image(img)
 	src.texture_region_size = ReliefShape.RAMP_TILE
-	for c in cols:
-		src.create_tile(Vector2i(c, 0))
-	ts.add_source(src, 0)
-	return ts
-
-
-## Atlas de paredes: 15 fotogramas por terreno con pared, en el orden de `WALL_ART`.
-func _build_wall_tile_set() -> TileSet:
-	var ts := TileSet.new()
-	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	ts.tile_size = TILE_SIZE
-	var cols: int = ReliefShape.FRAMES * WALL_ART.size()
-	var img := Image.create(TILE_SIZE.x * cols, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	var i: int = 0
-	for t: int in WALL_ART:
-		_blit_sheet(img, String(WALL_ART[t]), i * ReliefShape.FRAMES, ReliefShape.FRAMES)
-		i += 1
-	var src := TileSetAtlasSource.new()
-	src.texture = ImageTexture.create_from_image(img)
-	src.texture_region_size = TILE_SIZE
 	for c in cols:
 		src.create_tile(Vector2i(c, 0))
 	ts.add_source(src, 0)
@@ -738,9 +685,9 @@ class _EntityDrawer extends Node2D:
 				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
 					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
-		# Unidad tapada por el relieve (un acantilado delante) o por algo dibujado delante: silueta encima para poder localizarla.
+		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
-			if it[1] == 1 and (ReliefShape.covers(s.map, (it[2] as Unit).pos) or _is_occluded(it, items)):
+			if it[1] == 1 and _is_occluded(it, items):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
 		_draw_hover(s)
 		_draw_preview(s)

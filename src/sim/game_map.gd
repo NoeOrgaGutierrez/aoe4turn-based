@@ -13,11 +13,13 @@ var height: int = 0
 var terrain: PackedInt32Array = PackedInt32Array()
 ## Bioma de cada casilla: índice en `GameData.biome_ids()` (0 = pradera). Solo visual y de reparto (#210).
 var biome: PackedInt32Array = PackedInt32Array()
-## Altura de cada casilla (#210): 0 llano, 1 colina, 2 meseta. En la parte 3 es solo visual; el paso y la
-## construcción la usan desde la parte 4.
+## Altura de cada casilla (#210): 0 llano, 1 colina. Es solo visual (el paso y la construcción la ignoran). En una rampa es la
+## altura de su lado bajo (0).
 var elevation: PackedInt32Array = PackedInt32Array()
-## Rampas (#210): 0 = casilla normal; 1..4 = suelo inclinado que sube hacia +x, +y, -x o -y (`RAMP_DIRS`). La altura de la casilla
-## es la de su lado bajo; el otro lado queda una altura más arriba.
+## Rampas (#210): 0 = casilla normal; 1..14 = suelo inclinado, la máscara de sus esquinas altas (`RAMP_NW` | `RAMP_NE` | `RAMP_SE` |
+## `RAMP_SW`; ni vacía ni completa). Las esquinas altas están una altura más arriba que la elevación de la casilla y el suelo las une
+## en pendiente (interpolación bilineal): 2 esquinas contiguas = rampa recta en 4 sentidos, 1 esquina = esquina que sobresale
+## en 4 diagonales, 3 esquinas = esquina entrante, y 2 opuestas = silla. Así el suelo enlaza con el de las casillas vecinas.
 var ramp: PackedByteArray = PackedByteArray()
 ## Casillas bloqueadas por recursos y edificios (derivado, no se serializa).
 var blocked: Dictionary = {}
@@ -65,8 +67,13 @@ func set_elevation(p: Vector2i, e: int) -> void:
 	elevation[p.y * width + p.x] = e
 
 
-## Hacia dónde sube cada rampa (índice del byte - 1).
-const RAMP_DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+## Bits de las esquinas altas de una rampa: noroeste (x, y), noreste (x + 1, y), sureste (x + 1, y + 1) y suroeste (x, y + 1) de la casilla.
+const RAMP_NW := 1
+const RAMP_NE := 2
+const RAMP_SE := 4
+const RAMP_SW := 8
+## Máscaras de las 8 direcciones de subida: +x, +x+y, +y, -x+y, -x, -x-y, -y, +x-y (las cuatro rectas y las cuatro esquinas).
+const RAMP_8: Array[int] = [RAMP_NE | RAMP_SE, RAMP_SE, RAMP_SE | RAMP_SW, RAMP_SW, RAMP_SW | RAMP_NW, RAMP_NW, RAMP_NW | RAMP_NE, RAMP_NE]
 
 
 func get_ramp(p: Vector2i) -> int:
@@ -78,7 +85,7 @@ func set_ramp(p: Vector2i, r: int) -> void:
 
 
 ## Altura continua en un punto del mapa en casillas (el centro de la casilla (x, y) es (x + 0.5, y + 0.5)): la de la casilla, más
-## lo que sube una rampa a lo largo de su casilla (de 0 en el lado bajo a 1 en el alto). Fuera del mapa, 0.
+## lo que sube una rampa (interpolación bilineal de las esquinas altas: 0 en las bajas, 1 en las altas). Fuera del mapa, 0.
 func height_at(pt: Vector2) -> float:
 	var c := Vector2i(floori(pt.x), floori(pt.y))
 	if not in_bounds(c):
@@ -86,11 +93,14 @@ func height_at(pt: Vector2) -> float:
 	var h: float = float(get_elevation(c))
 	var r: int = get_ramp(c)
 	if r > 0:
-		var d: Vector2i = RAMP_DIRS[r - 1]
-		var f := Vector2(pt.x - c.x, pt.y - c.y)
-		var along: float = f.x if d.x > 0 else (1.0 - f.x if d.x < 0 else (f.y if d.y > 0 else 1.0 - f.y))
-		h += clampf(along, 0.0, 1.0)
+		h += ramp_rise(r, clampf(pt.x - c.x, 0.0, 1.0), clampf(pt.y - c.y, 0.0, 1.0))
 	return h
+
+
+## Lo que sube (0..1) una rampa de máscara `r` en el punto (fx, fy) de su casilla (0..1 en cada eje).
+static func ramp_rise(r: int, fx: float, fy: float) -> float:
+	return float(r & RAMP_NW) * (1.0 - fx) * (1.0 - fy) + float((r & RAMP_NE) >> 1) * fx * (1.0 - fy) \
+		+ float((r & RAMP_SE) >> 2) * fx * fy + float((r & RAMP_SW) >> 3) * (1.0 - fx) * fy
 
 
 ## Altura de la casilla, o 0 fuera del mapa.

@@ -64,21 +64,8 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				fallos.append("%s: vacío" % donde)
 				continue
 			alturas.append(caja.size.y)
-			if String(e["sheet"]).contains("/terrain/pared_"):
-				# Las paredes del relieve ocupan solo la banda bajo las aristas inferiores de su casilla (ver `pared.gd`).
-				var fuera := 0
-				for y in t.y:
-					for x in t.x:
-						var op: bool = cel.get_pixel(x, y).a > 0.0
-						if op and not (ReliefShape.wall_pixel(ReliefShape.FACE_SW, x, y) or ReliefShape.wall_pixel(ReliefShape.FACE_SE, x, y)):
-							fuera += 1
-						if op and cel.get_pixel(x, y).a < 1.0:
-							fuera += 1
-				if fuera > 0:
-					fallos.append("%s: %d píxeles fuera de la banda de pared o semitransparentes" % [donde, fuera])
-				continue
 			if String(e["sheet"]).contains("/terrain/rampa_"):
-				# Las rampas llenan la parte inclinada y sus cuñas, sin pasarse de la arista inferior del rombo ni de la subida (16 píxeles).
+				# Las rampas llenan la parte inclinada, sin pasarse de la arista inferior del rombo ni de la subida (16 píxeles).
 				var fuera_r := 0
 				for y in t.y:
 					for x in t.x:

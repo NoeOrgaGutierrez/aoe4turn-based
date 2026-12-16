@@ -18,51 +18,19 @@ var _painted: PackedByteArray = PackedByteArray()
 var _painted_mask: PackedByteArray = PackedByteArray()
 var _width: int = 0
 var _height: int = 0
-## Relieve (#210): la niebla de una casilla elevada sube con ella. Esta capa es la del llano; las colinas y mesetas tienen
-## la suya (altura -> capa) y las paredes, otra por tramo (altura * 10 + tramo -> capa) con losas de pared generadas en código.
+## Relieve (#210): la niebla de una casilla elevada sube con ella. Esta capa es la del llano; las colinas tienen la suya
+## (altura -> capa).
 var _level_layers: Dictionary = {}
-var _wall_layers: Dictionary = {}
 
 
 func _init() -> void:
 	tile_set = build_tile_set()
-	var wall_set: TileSet = build_wall_tile_set()
 	for h in range(1, ReliefShape.MAX_LEVEL + 1):
 		var lv := TileMapLayer.new()
 		lv.tile_set = tile_set
 		lv.position = ReliefShape.lift(h)
 		add_child(lv)
 		_level_layers[h] = lv
-		for seg in range(1, mini(h, 2) + 1):
-			var wl := TileMapLayer.new()
-			wl.tile_set = wall_set
-			wl.position = ReliefShape.lift(h) + Vector2(0, ReliefShape.WALL_SHIFT + ReliefShape.LEVEL_PX * (seg - 1))
-			add_child(wl)
-			_wall_layers[h * 10 + seg] = wl
-
-
-## Atlas de las paredes: negro (columnas 0..2) y oscurecido (3..5) para las caras SW, SE y ambas (máscara - 1).
-static func build_wall_tile_set() -> TileSet:
-	var img := Image.create(TILE_SIZE.x * 6, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	for mask in range(1, 4):
-		for k in 2:
-			var col: Color = BLACK_COLOR if k == 0 else DIM_COLOR
-			for y in TILE_SIZE.y:
-				for x in TILE_SIZE.x:
-					if (mask & ReliefShape.FACE_SW and ReliefShape.wall_pixel(ReliefShape.FACE_SW, x, y)) \
-							or (mask & ReliefShape.FACE_SE and ReliefShape.wall_pixel(ReliefShape.FACE_SE, x, y)):
-						img.set_pixel(k * 3 * TILE_SIZE.x + (mask - 1) * TILE_SIZE.x + x, y, col)
-	var ts := TileSet.new()
-	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
-	ts.tile_size = TILE_SIZE
-	var src := TileSetAtlasSource.new()
-	src.texture = ImageTexture.create_from_image(img)
-	src.texture_region_size = TILE_SIZE
-	for i in 6:
-		src.create_tile(Vector2i(i, 0))
-	ts.add_source(src, 0)
-	return ts
 
 
 ## Capa que lleva la niebla de las casillas de la altura `h`.
@@ -73,8 +41,6 @@ func _layer_at(h: int) -> TileMapLayer:
 func _clear_all() -> void:
 	clear()
 	for l: TileMapLayer in _level_layers.values():
-		l.clear()
-	for l: TileMapLayer in _wall_layers.values():
 		l.clear()
 
 
@@ -202,8 +168,6 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 				layer_here.erase_cell(p)
 			else:
 				layer_here.set_cell(p, 0, Vector2i(col, 0))
-			if lv > 0:
-				_paint_walls(map, p, lv, st)
 			if map != null and lv < ReliefShape.MAX_LEVEL and map.get_ramp(p) > 0:
 				# El suelo inclinado de una rampa sube una altura: su niebla también, o asomaría por arriba.
 				var up_layer: TileMapLayer = _layer_at(lv + 1)
@@ -211,18 +175,3 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 					up_layer.erase_cell(p)
 				else:
 					up_layer.set_cell(p, 0, Vector2i(col, 0))
-
-
-## Niebla sobre las paredes de una casilla elevada (negro si nunca vista, oscurecido si explorada, nada si visible).
-func _paint_walls(map: GameMap, p: Vector2i, lv: int, state: int) -> void:
-	for seg in range(1, mini(lv, 2) + 1):
-		var wl: TileMapLayer = _wall_layers[mini(lv, ReliefShape.MAX_LEVEL) * 10 + seg]
-		var mask: int = 0
-		if ReliefShape.drop_of(map, p, ReliefShape.FACE_SW) >= seg:
-			mask |= ReliefShape.FACE_SW
-		if ReliefShape.drop_of(map, p, ReliefShape.FACE_SE) >= seg:
-			mask |= ReliefShape.FACE_SE
-		if mask == 0 or state == Vision.VISIBLE:
-			wl.erase_cell(p)
-		else:
-			wl.set_cell(p, 0, Vector2i((0 if state == Vision.UNSEEN else 3) + mask - 1, 0))
