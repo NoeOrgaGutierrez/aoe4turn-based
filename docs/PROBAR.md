@@ -40,8 +40,10 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
    hasta estar seguro.
 
 4. En el PR, sección `## Prueba jugando`: qué has hecho, qué has visto y qué no se ha podido probar (p. ej. algo
-   que solo pasa tras muchos turnos). En los workflows las capturas se suben como artefacto del run
-   (`prueba-jugando-issue-N`).
+   que solo pasa tras muchos turnos). En los workflows, al terminar, todas las `.jugar/*.png` se ponen como
+   imágenes en la sección `## Capturas de la prueba jugando` del PR y en el panel del issue
+   (`scripts/capturas_jugando.sh`, guardadas en la rama `fotos-arte`). Dales nombres que se entiendan
+   (`2_saqueador_ataca`): es lo que verá Noe. No borres `.jugar/` al acabar.
 
 Si `tools/jugar` no sabe hacer algo que necesitas (una tecla rara, arrastrar con el botón derecho...), amplíalo en
 el mismo PR.

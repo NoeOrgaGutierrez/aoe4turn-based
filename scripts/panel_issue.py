@@ -126,9 +126,9 @@ def orden(nombre):
             "historial": (8,), "ayuda": (9,), "meta": (10,)}
     if nombre in fijo:
         return fijo[nombre]
-    m = re.match(r"(rev|arte)-(\d+)$", nombre)
-    if m:  # cada PR con su resumen y justo debajo sus fotos
-        return (5, int(m.group(2)), 0 if m.group(1) == "rev" else 1)
+    m = re.match(r"(rev|arte|jugar)-(\d+)$", nombre)
+    if m:  # cada PR con su resumen y justo debajo sus fotos (arte y prueba jugando)
+        return (5, int(m.group(2)), ("rev", "arte", "jugar").index(m.group(1)))
     return (7, nombre)
 
 
@@ -247,6 +247,7 @@ def cmd_set(a):
         if a.quitar_pr:  # PR fusionado o cerrado: su resumen y sus fotos ya no hacen falta
             p.pop(f"rev-{a.quitar_pr}", None)
             p.pop(f"arte-{a.quitar_pr}", None)
+            p.pop(f"jugar-{a.quitar_pr}", None)
         if a.historial:
             lineas = [x for x in p.get("historial", "").splitlines() if x.strip()]
             if not any(a.historial in x for x in lineas):

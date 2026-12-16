@@ -297,13 +297,31 @@ jobs:
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
 
-      # Capturas de la prueba jugando (docs/PROBAR.md): se pueden descargar desde el run.
+      # Capturas de la prueba jugando (docs/PROBAR.md): como imágenes en la descripción del PR y en el panel del
+      # issue (scripts/capturas_jugando.sh), y también como artefacto del run.
       - name: Capturas de la prueba jugando
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.check.outputs.pr || steps.d.outputs.pr }}
+        run: |
+          ls .jugar/*.png 2>/dev/null || { echo "Claude no ha dejado capturas en .jugar/."; exit 0; }
+          case "$PR" in ''|cerrado) echo "No hay PR donde ponerlas."; exit 0 ;; esac
+          mkdir -p "$RUNNER_TEMP/capt"
+          for f in capturas_jugando.sh panel_issue.py; do
+            gh api "repos/$REPO/contents/scripts/$f?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/capt/$f"
+          done
+          bash "$RUNNER_TEMP/capt/capturas_jugando.sh" "$PR"
+
+      - name: Capturas de la prueba jugando (artefacto)
         if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
           name: prueba-jugando-issue-${{ inputs.issue }}
           path: .jugar/*.png
+          # `.jugar/` es una carpeta oculta: sin esto upload-artifact no sube nada.
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
 
