@@ -66,6 +66,14 @@ func elevation_or_flat(p: Vector2i) -> int:
 	return elevation[p.y * width + p.x] if in_bounds(p) else 0
 
 
+## Altura máxima del mapa (0 si es llano).
+func max_elevation() -> int:
+	var m: int = 0
+	for e in elevation:
+		m = maxi(m, e)
+	return m
+
+
 ## Transitable = dentro del mapa, terreno transitable y sin recurso ni edificio.
 func is_walkable(p: Vector2i) -> bool:
 	return in_bounds(p) and get_terrain(p) != TERRAIN_WATER and not blocked.has(p)

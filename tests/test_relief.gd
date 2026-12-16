@@ -99,3 +99,150 @@ func test_alturas_invalidas_en_datos_se_detectan() -> void:
 	var d := _data()
 	d.biomes_data["relief"]["hill_threshold"] = 1.5
 	assert_true(not d.validate(), "umbral fuera de rango")
+
+
+# --- Dibujo del relieve ---
+
+func _flat_map(w: int = 12, h: int = 12) -> GameMap:
+	return GameMap.create(w, h)
+
+
+func test_desnivel_y_tipo_de_pared() -> void:
+	var m := _flat_map()
+	m.set_elevation(Vector2i(5, 5), 1)
+	assert_eq(ReliefShape.drop_of(m, Vector2i(5, 5), ReliefShape.FACE_SE), 1, "colina sobre el llano de delante (+x)")
+	assert_eq(ReliefShape.drop_of(m, Vector2i(5, 5), ReliefShape.FACE_SW), 1, "y por +y")
+	assert_eq(ReliefShape.drop_of(m, Vector2i(4, 5), ReliefShape.FACE_SE), 0, "la casilla baja no enseña pared")
+	assert_eq(ReliefShape.drop_of(m, Vector2i(11, 11), ReliefShape.FACE_SE), 0, "fuera del mapa, sin pared")
+	assert_eq(ReliefShape.wall_frame(m, Vector2i(5, 5), 1), ReliefShape.frame_of(ReliefShape.KIND_SLOPE, ReliefShape.KIND_SLOPE), "ladera")
+	assert_eq(ReliefShape.wall_frame(m, Vector2i(5, 5), 2), -1, "un desnivel de 1 no usa el segundo tramo")
+	assert_eq(ReliefShape.wall_frame(m, Vector2i(4, 4), 1), -1, "sin desnivel, sin pared")
+	m.set_elevation(Vector2i(8, 8), 2)
+	assert_eq(ReliefShape.wall_frame(m, Vector2i(8, 8), 1), ReliefShape.frame_of(ReliefShape.KIND_CLIFF_TOP, ReliefShape.KIND_CLIFF_TOP), "acantilado, tramo alto")
+	assert_eq(ReliefShape.wall_frame(m, Vector2i(8, 8), 2), ReliefShape.frame_of(ReliefShape.KIND_CLIFF_BASE, ReliefShape.KIND_CLIFF_BASE), "acantilado, base")
+
+
+func test_la_pared_cubre_el_desnivel_sin_huecos() -> void:
+	# Cada columna de la losa de pared arranca justo bajo el rombo de la casilla: sin huecos ni solapes con su cara de arriba.
+	for x in 64:
+		var face: int = ReliefShape.FACE_SW if x < 32 else ReliefShape.FACE_SE
+		var rows: int = 0
+		for y in 32:
+			if ReliefShape.wall_pixel(face, x, y):
+				rows += 1
+			assert_true(not ReliefShape.wall_pixel(ReliefShape.FACE_SE if x < 32 else ReliefShape.FACE_SW, x, y), "una columna es de una sola cara")
+		assert_eq(rows, ReliefShape.LEVEL_PX, "la banda mide 16 píxeles en la columna %d" % x)
+		# Justo encima de la banda cae el rombo de la casilla (en las columnas que lo tocan), desplazado como la losa.
+		var top: int = ReliefShape.diamond_bottom(x)
+		if top >= 0:
+			assert_true(ReliefShape.wall_pixel(face, x, top - ReliefShape.WALL_SHIFT + 1), "la banda empieza pegada al rombo (columna %d)" % x)
+			assert_true(not ReliefShape.wall_pixel(face, x, top - ReliefShape.WALL_SHIFT), "y no lo pisa (columna %d)" % x)
+
+
+func test_el_arte_de_paredes_ocupa_la_banda() -> void:
+	var c := ArtCatalog.load_default()
+	for key in ["terrain/pared_grass", "terrain/pared_sand", "terrain/pared_snow", "terrain/pared_leaf"]:
+		assert_true(c.has_entry(key), "hay arte de %s" % key)
+		var e: Dictionary = c.get_entry(key)
+		assert_eq(int(e["frames"]), ReliefShape.FRAMES, "15 fotogramas")
+		var img: Image = c.get_texture(key).get_image()
+		for f in ReliefShape.FRAMES:
+			var kinds: Array[int] = [(f + 1) / 4, (f + 1) % 4]
+			for y in 32:
+				for x in 64:
+					var want: bool = kinds[0 if x < 32 else 1] != 0 and ReliefShape.wall_pixel(
+						ReliefShape.FACE_SW if x < 32 else ReliefShape.FACE_SE, x, y)
+					assert_eq(img.get_pixel(f * 64 + x, y).a > 0.0, want, "%s fotograma %d pixel %d,%d" % [key, f, x, y])
+
+
+func test_ocultacion_por_acantilado() -> void:
+	var m := _flat_map()
+	m.set_elevation(Vector2i(6, 6), 2)
+	assert_true(ReliefShape.covers(m, Vector2i(5, 5)), "la meseta delante tapa a una unidad del llano")
+	m.set_elevation(Vector2i(6, 6), 1)
+	assert_true(not ReliefShape.covers(m, Vector2i(5, 5)), "una colina delante no tapa")
+	assert_true(not ReliefShape.covers(m, Vector2i(6, 6)), "ni a la misma altura")
+
+
+func _view(m: GameMap) -> IsoMapView:
+	var session := GameSession.new()
+	session.new_game(11)
+	var s: GameState = session.state
+	s.map = m
+	s.vision = null
+	s.resources.clear()
+	s.units.clear()
+	s.buildings.clear()
+	var v := IsoMapView.new()
+	v._ready()
+	v.session = session
+	return v
+
+
+func test_clic_elige_la_casilla_visible_mas_alta() -> void:
+	var m := _flat_map(16, 16)
+	m.set_elevation(Vector2i(8, 8), 2)
+	var v := _view(m)
+	var top: Vector2 = v.cell_to_world(Vector2i(8, 8))
+	assert_eq(top, v.layer.map_to_local(Vector2i(8, 8)) + Vector2(0, -32), "la casilla se dibuja 32 px más arriba")
+	assert_eq(v.world_to_cell(top), Vector2i(8, 8), "clic en la cara de arriba de la meseta")
+	# El punto donde el suelo llano de (8, 8) estaría sin alturas pertenece ahora a una casilla de delante: la meseta ya no está ahí.
+	var flat_spot: Vector2 = v.layer.map_to_local(Vector2i(8, 8)) + Vector2(0, 14)
+	assert_true(v.world_to_cell(flat_spot) != Vector2i(8, 8) or m.get_elevation(v.world_to_cell(flat_spot)) == 2)
+	# Una casilla llana lejos de la meseta se elige como siempre.
+	assert_eq(v.world_to_cell(v.cell_to_world(Vector2i(3, 12))), Vector2i(3, 12))
+	# La colina (9, 8) y la meseta se eligen por su cara de arriba.
+	m.set_elevation(Vector2i(9, 8), 1)
+	assert_eq(v.world_to_cell(v.cell_to_world(Vector2i(9, 8))), Vector2i(9, 8), "clic en la colina")
+	assert_eq(v.world_to_cell(v.cell_to_world(Vector2i(8, 8))), Vector2i(8, 8), "clic en la meseta")
+	# La meseta tapa la casilla llana que tiene detrás (7, 7): ahí gana lo más alto.
+	assert_eq(v.world_to_cell(v.cell_to_world(Vector2i(7, 7))), Vector2i(8, 8), "lo que tapa la meseta no se elige")
+	# En un mapa llano la conversión es la de siempre.
+	var flat := _view(_flat_map(16, 16))
+	for y in 16:
+		for x in 16:
+			assert_eq(flat.world_to_cell(flat.cell_to_world(Vector2i(x, y))), Vector2i(x, y))
+	flat.free()
+	v.free()
+
+
+func test_limites_de_camara_incluyen_la_altura() -> void:
+	var flat: GameMap = _flat_map(16, 16)
+	var vf := _view(flat)
+	var rf: Rect2 = vf.world_bounds()
+	vf.free()
+	var tall: GameMap = _flat_map(16, 16)
+	tall.set_elevation(Vector2i(0, 0), 2)
+	var vt := _view(tall)
+	var rt: Rect2 = vt.world_bounds()
+	vt.free()
+	assert_eq(rt.position.y, rf.position.y - 32.0, "el borde de arriba cede lo que sube la meseta")
+	assert_eq(rt.end.y, rf.end.y, "el de abajo no cambia")
+
+
+func test_el_terreno_se_reparte_por_alturas_y_lleva_paredes() -> void:
+	var m := _flat_map(16, 16)
+	m.set_elevation(Vector2i(8, 8), 1)
+	m.set_elevation(Vector2i(4, 4), 2)
+	var v := _view(m)
+	v.refresh()
+	assert_true(v.ground_layers[1].get_cell_source_id(Vector2i(8, 8)) != -1, "la colina está en su capa")
+	assert_eq(v.ground_layers[0].get_cell_source_id(Vector2i(8, 8)), -1, "y no en la del llano")
+	assert_true(v.ground_layers[2].get_cell_source_id(Vector2i(4, 4)) != -1, "la meseta, en la suya")
+	assert_true(v.wall_layers[11].get_cell_source_id(Vector2i(8, 8)) != -1, "la colina lleva ladera")
+	assert_true(v.wall_layers[21].get_cell_source_id(Vector2i(4, 4)) != -1 and v.wall_layers[22].get_cell_source_id(Vector2i(4, 4)) != -1, "la meseta lleva dos tramos de acantilado")
+	assert_eq(v.ground_layers[0].get_cell_source_id(Vector2i(0, 0)) != -1, true, "el llano sigue en la capa 0")
+	v.free()
+
+
+func test_la_niebla_sube_con_la_altura() -> void:
+	var m := _flat_map(16, 16)
+	m.set_elevation(Vector2i(8, 8), 2)
+	var vis := Vision.create(16, 16)
+	var fog := FogLayer.new()
+	fog.update_from(vis, m)
+	assert_true(fog._level_layers[2].get_cell_source_id(Vector2i(8, 8)) != -1, "la niebla de la meseta está en su capa, elevada")
+	assert_eq(fog.get_cell_source_id(Vector2i(8, 8)), -1, "no en la del llano")
+	assert_eq(fog._level_layers[2].position, Vector2(0, -32), "y sube 32 px")
+	assert_true(fog._wall_layers[21].get_cell_source_id(Vector2i(8, 8)) != -1, "la pared de la meseta lleva niebla")
+	fog.free()

@@ -18,6 +18,16 @@ const GROUND_ART := {
 	GameMap.TERRAIN_LEAF: ["terrain/leaf", "terrain/fringe_leaf", 24, 56],
 }
 const ATLAS_COLUMNS := 71
+## Alturas dibujables (0 llano, 1 colina, 2 meseta) y tramos de pared (un desnivel de 2 usa dos).
+const LEVELS := 3 ## = ReliefShape.MAX_LEVEL + 1
+const WALL_SEGMENTS := 2
+## Terrenos con pared: terreno -> [clave de la hoja]. La columna del atlas de paredes es `orden * 15 + fotograma`.
+const WALL_ART := {
+	GameMap.TERRAIN_GRASS: "terrain/pared_grass",
+	GameMap.TERRAIN_SAND: "terrain/pared_sand",
+	GameMap.TERRAIN_SNOW: "terrain/pared_snow",
+	GameMap.TERRAIN_LEAF: "terrain/pared_leaf",
+}
 
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.45, 0.15),
@@ -48,9 +58,17 @@ signal animation_finished
 ## Color de la elipse de selección: el del jugador (FR-024).
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 
+## Suelo del nivel 0 (llano). Sirve también para convertir casillas y puntos del mundo.
 var layer: TileMapLayer
-## Bordes entre terrenos, encima del suelo (una capa por terreno que se funde sobre el vecino; #210).
+## Un nodo por altura (0 llano, 1 colina, 2 meseta; #210), de abajo arriba. Cada uno lleva su suelo, sus bordes y sus paredes,
+## ya desplazados `ReliefShape.LEVEL_PX` píxeles por altura: un nivel se dibuja entero sobre el anterior.
+var levels: Array[Node2D] = []
+## Suelo de cada altura: altura -> capa.
+var ground_layers: Dictionary = {}
+## Bordes entre terrenos, encima del suelo: altura -> {terreno -> capa} (una capa por terreno que se funde sobre el vecino).
 var fringe_layers: Dictionary = {}
+## Paredes del relieve: altura * 10 + tramo (1 = el de arriba, 2 = el de debajo) -> capa.
+var wall_layers: Dictionary = {}
 ## Niebla de guerra entre el terreno y las entidades (spec 007).
 var fog: FogLayer
 var art: ArtCatalog
@@ -87,6 +105,8 @@ var _shown_resources: Dictionary = {}
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
 var _unit_frame: int = 0
+# Huella del último suelo pintado (mapa y minas): evita repintar 16 mil casillas en cada cambio de estado.
+var _terrain_key: String = ""
 
 
 func _ready() -> void:
@@ -94,15 +114,34 @@ func _ready() -> void:
 	visual = VisualState.load_default()
 	# Orden de profundidad (FR-012): el dibujante ordena por la parte inferior de la huella.
 	y_sort_enabled = true
-	layer = TileMapLayer.new()
-	layer.tile_set = _build_tile_set()
-	add_child(layer)
-	for t: int in GROUND_ART:
-		var fl := TileMapLayer.new()
-		fl.tile_set = layer.tile_set
-		add_child(fl)
-		fringe_layers[t] = fl
-	# Capas, de abajo arriba: terreno → niebla → edificios, recursos y unidades.
+	var ground_set: TileSet = _build_tile_set()
+	var wall_set: TileSet = _build_wall_tile_set()
+	for h in LEVELS:
+		var level := Node2D.new()
+		add_child(level)
+		levels.append(level)
+		var gl := TileMapLayer.new()
+		gl.tile_set = ground_set
+		gl.position = ReliefShape.lift(h)
+		level.add_child(gl)
+		ground_layers[h] = gl
+		var fls: Dictionary = {}
+		for t: int in GROUND_ART:
+			var fl := TileMapLayer.new()
+			fl.tile_set = ground_set
+			fl.position = ReliefShape.lift(h)
+			level.add_child(fl)
+			fls[t] = fl
+		fringe_layers[h] = fls
+		if h > 0:
+			for seg in range(1, mini(h, WALL_SEGMENTS) + 1):
+				var wl := TileMapLayer.new()
+				wl.tile_set = wall_set
+				wl.position = ReliefShape.lift(h) + Vector2(0, ReliefShape.WALL_SHIFT + ReliefShape.LEVEL_PX * (seg - 1))
+				level.add_child(wl)
+				wall_layers[h * 10 + seg] = wl
+	layer = ground_layers[0]
+	# Capas, de abajo arriba: terreno (por alturas) → niebla → edificios, recursos y unidades.
 	fog = FogLayer.new()
 	fog.use_art(art)
 	add_child(fog)
@@ -314,25 +353,41 @@ func _process(delta: float) -> void:
 
 
 func refresh() -> void:
-	layer.clear()
-	for fl: TileMapLayer in fringe_layers.values():
-		fl.clear()
 	if session == null or session.state == null:
+		_clear_terrain()
 		return
 	var m: GameMap = session.state.map
 	var mines: Dictionary = {}
 	for r: ResourceNode in session.state.resources.values():
 		if r.type == "gold" or r.type == "stone":
 			mines[r.pos] = true
-	for y in m.height:
-		for x in m.width:
-			var p := Vector2i(x, y)
-			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
-			_set_fringes(m, p)
+	# El suelo solo se vuelve a pintar si cambia el mapa o las casillas de mina (16 mil casillas por vez en 128 × 128).
+	var key: String = "%d:%d:%d" % [m.get_instance_id(), session.state.seed, mines.keys().hash()]
+	if key != _terrain_key:
+		_terrain_key = key
+		_clear_terrain()
+		for y in m.height:
+			for x in m.width:
+				var p := Vector2i(x, y)
+				var h: int = clampi(m.get_elevation(p), 0, LEVELS - 1)
+				(ground_layers[h] as TileMapLayer).set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
+				_set_fringes(m, p, h)
+				_set_walls(m, p, h)
 	if not _animating:
 		_sync_shown_resources()
 	_update_plans()
 	drawer.queue_redraw()
+
+
+func _clear_terrain() -> void:
+	_terrain_key = ""
+	for gl: TileMapLayer in ground_layers.values():
+		gl.clear()
+	for fls: Dictionary in fringe_layers.values():
+		for fl: TileMapLayer in fls.values():
+			fl.clear()
+	for wl: TileMapLayer in wall_layers.values():
+		wl.clear()
 
 
 func _knows_resource(id: int) -> bool:
@@ -382,7 +437,7 @@ func _sync_shown_resources() -> void:
 	if session == null or session.state == null:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
-	fog.update_from(session.state.vision)
+	fog.update_from(session.state.vision, session.state.map)
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
@@ -412,7 +467,7 @@ func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 
 ## Bordes de una casilla: por cada terreno de más prioridad que el suyo y que toque por un lado, la losa de borde con
 ## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`).
-func _set_fringes(m: GameMap, p: Vector2i) -> void:
+func _set_fringes(m: GameMap, p: Vector2i, level: int) -> void:
 	var own: int = m.get_terrain(p)
 	if own == GameMap.TERRAIN_WATER:
 		return
@@ -427,16 +482,46 @@ func _set_fringes(m: GameMap, p: Vector2i) -> void:
 		if t != own and GROUND_ART.has(t) and session.data.terrain_priority(t) > own_priority:
 			masks[t] = int(masks.get(t, 0)) | (1 << i)
 	for t: int in masks:
-		var fl: TileMapLayer = fringe_layers[t]
+		var fl: TileMapLayer = fringe_layers[level][t]
 		fl.set_cell(p, 0, Vector2i(int(GROUND_ART[t][3]) + int(masks[t]) - 1, 0))
 
 
+## Paredes de una casilla elevada: una losa por tramo y terreno con las caras que dan a un desnivel (ver `ReliefShape`).
+func _set_walls(m: GameMap, p: Vector2i, level: int) -> void:
+	if level <= 0 or m.get_terrain(p) == GameMap.TERRAIN_WATER:
+		return
+	var order: int = WALL_ART.keys().find(m.get_terrain(p))
+	for seg in range(1, mini(level, WALL_SEGMENTS) + 1):
+		var f: int = ReliefShape.wall_frame(m, p, seg)
+		if f >= 0:
+			(wall_layers[level * 10 + seg] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.FRAMES + f, 0))
+
+
+## Posición en pantalla del centro de la casilla, a la altura de su terreno (#210).
 func cell_to_world(p: Vector2i) -> Vector2:
-	return layer.map_to_local(p)
+	var w: Vector2 = layer.map_to_local(p)
+	if session != null and session.state != null:
+		w += ReliefShape.lift(session.state.map.elevation_or_flat(p))
+	return w
 
 
+## Posición de la casilla a ras del llano: define la profundidad de dibujo (a igual `x + y`, igual profundidad).
+func depth_y(p: Vector2i) -> float:
+	return layer.map_to_local(p).y
+
+
+## Casilla visible más alta bajo un punto del mundo: se prueba de la meseta al llano y gana la primera casilla cuya altura
+## coincide con el nivel probado (lo más alto tapa lo que tiene detrás).
 func world_to_cell(world: Vector2) -> Vector2i:
-	return layer.local_to_map(layer.to_local(world))
+	var local: Vector2 = layer.to_local(world)
+	if session == null or session.state == null:
+		return layer.local_to_map(local)
+	var m: GameMap = session.state.map
+	for h in range(LEVELS - 1, -1, -1):
+		var c: Vector2i = layer.local_to_map(local - ReliefShape.lift(h))
+		if m.in_bounds(c) and m.get_elevation(c) == h:
+			return c
+	return layer.local_to_map(local)
 
 
 ## Punto del mundo de un punto continuo del mapa en casillas (el centro de la casilla (x, y) es
@@ -445,7 +530,10 @@ func point_to_world(p: Vector2) -> Vector2:
 	var o: Vector2 = layer.map_to_local(Vector2i.ZERO)
 	var ax: Vector2 = layer.map_to_local(Vector2i(1, 0)) - o
 	var ay: Vector2 = layer.map_to_local(Vector2i(0, 1)) - o
-	return o + ax * (p.x - 0.5) + ay * (p.y - 0.5)
+	var w: Vector2 = o + ax * (p.x - 0.5) + ay * (p.y - 0.5)
+	if session != null and session.state != null:
+		w += ReliefShape.lift(session.state.map.elevation_or_flat(Vector2i(floori(p.x), floori(p.y))))
+	return w
 
 
 ## Punto continuo del mapa bajo una posición del mundo (inversa de `point_to_world`).
@@ -464,13 +552,15 @@ func world_to_point(world: Vector2) -> Vector2:
 func world_bounds() -> Rect2:
 	var m: GameMap = session.state.map
 	var pts: Array[Vector2] = [
-		cell_to_world(Vector2i(0, 0)), cell_to_world(Vector2i(m.width - 1, 0)),
-		cell_to_world(Vector2i(0, m.height - 1)), cell_to_world(Vector2i(m.width - 1, m.height - 1)),
+		layer.map_to_local(Vector2i(0, 0)), layer.map_to_local(Vector2i(m.width - 1, 0)),
+		layer.map_to_local(Vector2i(0, m.height - 1)), layer.map_to_local(Vector2i(m.width - 1, m.height - 1)),
 	]
 	var r := Rect2(pts[0], Vector2.ZERO)
 	for p in pts:
 		r = r.expand(p)
-	return r.grow_individual(TILE_SIZE.x / 2.0, TILE_SIZE.y / 2.0, TILE_SIZE.x / 2.0, TILE_SIZE.y / 2.0)
+	# Las casillas elevadas suben en pantalla: el borde de arriba cede lo que sube la altura máxima del mapa.
+	var top: float = float(ReliefShape.LEVEL_PX * m.max_elevation())
+	return r.grow_individual(TILE_SIZE.x / 2.0, TILE_SIZE.y / 2.0 + top, TILE_SIZE.x / 2.0, TILE_SIZE.y / 2.0)
 
 
 func _diamond(center: Vector2, half_w: float, half_h: float) -> PackedVector2Array:
@@ -504,6 +594,27 @@ func _build_tile_set() -> TileSet:
 	return ts
 
 
+## Atlas de paredes: 15 fotogramas por terreno con pared, en el orden de `WALL_ART`.
+func _build_wall_tile_set() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	ts.tile_size = TILE_SIZE
+	var cols: int = ReliefShape.FRAMES * WALL_ART.size()
+	var img := Image.create(TILE_SIZE.x * cols, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
+	var i: int = 0
+	for t: int in WALL_ART:
+		_blit_sheet(img, String(WALL_ART[t]), i * ReliefShape.FRAMES, ReliefShape.FRAMES)
+		i += 1
+	var src := TileSetAtlasSource.new()
+	src.texture = ImageTexture.create_from_image(img)
+	src.texture_region_size = TILE_SIZE
+	for c in cols:
+		src.create_tile(Vector2i(c, 0))
+	ts.add_source(src, 0)
+	return ts
+
+
 ## Copia `count` fotogramas de la hoja `key` en el atlas, desde la columna `col`.
 func _blit_sheet(atlas: Image, key: String, col: int, count: int) -> void:
 	var tex: Texture2D = art.get_texture(key)
@@ -528,7 +639,7 @@ class _EntityDrawer extends Node2D:
 		for id: int in view._shown_resources:
 			var rs: Dictionary = view._shown_resources[id]
 			var rp: Vector2 = view.cell_to_world(rs["pos"])
-			items.append([rp, 0, rs, rp.y])
+			items.append([rp, 0, rs, view.depth_y(rs["pos"])])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		var known: Array[Building] = view.known_buildings()
@@ -541,13 +652,13 @@ class _EntityDrawer extends Node2D:
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			# Origen de profundidad: la casilla más baja de la huella.
-			items.append([center, 0, b, view.cell_to_world(b.origin + b.size - Vector2i.ONE).y])
+			items.append([center, 0, b, view.depth_y(b.origin + b.size - Vector2i.ONE)])
 		for u: Unit in s.units.values():
 			# Sin unidades donde no hay visión actual (FR-007).
 			if s.vision != null and not s.vision.is_visible(u.pos):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
-			items.append([up, 1, u, up.y])
+			items.append([up, 1, u, up.y + float(ReliefShape.LEVEL_PX * s.map.elevation_or_flat(u.pos))])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:
 				return a[3] < c[3]
@@ -563,9 +674,9 @@ class _EntityDrawer extends Node2D:
 				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
 					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
-		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
+		# Unidad tapada por el relieve (un acantilado delante) o por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
-			if it[1] == 1 and _is_occluded(it, items):
+			if it[1] == 1 and (ReliefShape.covers(s.map, (it[2] as Unit).pos) or _is_occluded(it, items)):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
 		_draw_hover(s)
 		_draw_preview(s)

@@ -9,6 +9,8 @@ extends RefCounted
 ## inferiores; un desnivel de 2 usa dos losas, una bajo la otra.
 
 const LEVEL_PX: int = 16
+## Altura máxima (meseta).
+const MAX_LEVEL: int = 2
 const TILE: Vector2i = Vector2i(64, 32)
 ## La losa de pared se coloca este número de píxeles por debajo del rombo de la casilla.
 const WALL_SHIFT: int = 16
@@ -90,3 +92,10 @@ static func wall_pixel(face: int, x: int, y: int) -> bool:
 ## Profundidad (0..15) bajo el borde superior de la pared del píxel (x, y), para texturas.
 static func wall_depth(x: int, y: int) -> int:
 	return y - (edge_row(x) - WALL_SHIFT) - 1
+
+
+## ¿Tapa el relieve a una unidad de la casilla `p`? Pasa cuando la casilla de delante (+1, +1, justo debajo en pantalla) es 2 alturas
+## más alta (un acantilado): su cara de arriba sube 32 píxeles y cubre los pies de la unidad. Con una sola altura de diferencia la
+## casilla de delante apenas toca los pies, así que no tapa.
+static func covers(m: GameMap, p: Vector2i) -> bool:
+	return m.elevation_or_flat(p + Vector2i(1, 1)) - m.elevation_or_flat(p) >= 2
