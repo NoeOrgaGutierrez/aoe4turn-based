@@ -292,11 +292,11 @@ func test_la_niebla_sube_con_la_altura() -> void:
 	var fog := FogLayer.new()
 	fog.update_from(vis, m)
 	assert_true(fog._level_layers[1].get_cell_source_id(Vector2i(6, 6)) != -1, "la niebla de la colina está en su capa, elevada")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 6)), -1, "no en la del llano")
+	assert_eq(fog.get_cell_source_id(Vector2i(6, 6)), 1, "y su sitio del llano va tapado (negro macizo), sin que asome el fondo")
 	assert_eq(fog._level_layers[1].position, Vector2(0, -16), "y sube 16 px")
 	# Lo no visto: una rampa se tapa como una casilla llana (la niebla no delata dónde están).
 	assert_eq(fog._level_layers[1].get_cell_source_id(Vector2i(6, 3)), -1, "una rampa no vista no sube su niebla")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), 0, "y se tapa con el rombo plano")
+	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), 1, "y se tapa con el rombo plano")
 	# Lo explorado: velo en dos piezas que no se solapan (rombo de arriba + franja de abajo).
 	vis.explored[3 * 16 + 6] = 1
 	fog.update_from(vis, m)

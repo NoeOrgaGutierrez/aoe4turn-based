@@ -46,6 +46,25 @@ func _clear_all() -> void:
 		l.clear()
 
 
+## Losa de negro macizo (fuente 1 del TileSet): el rombo de la casilla ensanchado `SOLID_PAD` píxeles por lado.
+const SOLID_PAD := 2
+const SOLID_SIZE := Vector2i(TILE_SIZE.x + 2 * SOLID_PAD, TILE_SIZE.y + 2 * SOLID_PAD)
+static var SOLID_TEXTURE: Texture2D = _make_solid_texture()
+
+
+static func _make_solid_texture() -> Texture2D:
+	var img := Image.create(SOLID_SIZE.x, SOLID_SIZE.y, false, Image.FORMAT_RGBA8)
+	var hw: float = TILE_SIZE.x / 2.0
+	var hh: float = TILE_SIZE.y / 2.0
+	for py in SOLID_SIZE.y:
+		for px in SOLID_SIZE.x:
+			var u: float = (px + 0.5 - SOLID_SIZE.x / 2.0) / hw
+			var v: float = (py + 0.5 - SOLID_SIZE.y / 2.0) / hh
+			if absf(u) + absf(v) <= 1.0 + 2.0 * SOLID_PAD / hw:
+				img.set_pixel(px, py, BLACK_COLOR)
+	return ImageTexture.create_from_image(img)
+
+
 ## Clave de la hoja de arte de la niebla (32 fotogramas: negro 0..15, oscurecido 16..31).
 const ART_KEY := "terrain/fog"
 
@@ -71,6 +90,13 @@ static func tile_set_from_texture(tex: Texture2D) -> TileSet:
 	for i in MASKS * 2:
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
+	# Fuente 1: negro macizo y un píxel más ancho que el rombo, para lo nunca visto. Así no se cuela el terreno ni el fondo por
+	# las juntas entre losas (la rejilla de colores que se veía en la niebla).
+	var solid := TileSetAtlasSource.new()
+	solid.texture = SOLID_TEXTURE
+	solid.texture_region_size = SOLID_SIZE
+	solid.create_tile(Vector2i.ZERO)
+	ts.add_source(solid, 1)
 	return ts
 
 
@@ -181,5 +207,13 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 			# así que la niebla no delata dónde hay una.
 			if col == NONE:
 				layer_here.erase_cell(p)
+			elif st == Vision.UNSEEN:
+				layer_here.set_cell(p, 1, Vector2i.ZERO)
 			else:
 				layer_here.set_cell(p, 0, Vector2i(col, 0))
+			# En una colina la casilla sube y deja su sitio del llano sin suelo (asoma el fondo gris): se tapa también.
+			if lv > 0:
+				if st == Vision.UNSEEN:
+					set_cell(p, 1, Vector2i.ZERO)
+				else:
+					erase_cell(p)
