@@ -139,6 +139,18 @@ func test_vision_roundtrip() -> void:
 	assert_eq(JSON.stringify(back.to_dict()), json)
 
 
+func test_duplicate_keeps_visible() -> void:
+	var d := _data()
+	var s := _empty_state()
+	_add_unit(s, d, "villager", Vector2i(5, 5))
+	s.vision.update(s, d)
+	var copy: Vision = s.vision.duplicate()
+	assert_true(copy.is_visible(Vector2i(5, 5)))
+	assert_eq(copy.visible, s.vision.visible)
+	s.vision.visible.fill(0)
+	assert_true(copy.is_visible(Vector2i(5, 5)), "la copia es independiente")
+
+
 func test_state_roundtrip_recomputes_visible() -> void:
 	var d := _data()
 	var s := _empty_state()

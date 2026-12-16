@@ -181,4 +181,4 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
 
-- La visión que se dibuja (sombreado de árboles y edificios recordados, niebla) se actualiza cuando acaban las animaciones del turno, no al pulsar finalizar: durante la animación la vista usa una copia de la visión del turno anterior.
+- La visión que se dibuja (sombreado de árboles y edificios recordados, niebla) se actualiza cuando acaban las animaciones del turno, no al pulsar finalizar: durante la animación la vista usa una copia de la visión del turno anterior. La copia incluye las casillas visibles (`Vision.duplicate()`): sin ellas todo parecía «explorado, sin nadie cerca» y los props se ponían grises al caminar. Nada cambia en la visión ni al finalizar ni durante la animación.

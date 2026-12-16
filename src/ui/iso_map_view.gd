@@ -448,7 +448,7 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision, session.state.map)
-	_shown_vision = Vision.from_dict(session.state.vision.to_dict()) if session.state.vision != null else null
+	_shown_vision = session.state.vision.duplicate() if session.state.vision != null else null
 	var fm: GameMap = session.state.map
 	if fm != null and session.state.vision != null:
 		for fp: Vector2i in fog.repainted:
