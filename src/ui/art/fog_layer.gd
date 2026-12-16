@@ -10,7 +10,8 @@ const MASKS := 16
 const NONE := -1
 ## Columnas del atlas: negro 0..15, oscurecido 16..31.
 const DIM_BASE := MASKS
-const BLACK_COLOR := Color(0, 0, 0, 1.0)
+## Lo nunca visto: un gris azulado muy oscuro, opaco, no negro puro.
+const BLACK_COLOR := Color(0.09, 0.10, 0.14, 1.0)
 const DIM_COLOR := Color(0, 0, 0, 0.45)
 
 ## Estado pintado de cada casilla (`Vision.UNSEEN|EXPLORED|VISIBLE`); evita reescribir lo igual.

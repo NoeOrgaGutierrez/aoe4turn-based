@@ -389,13 +389,24 @@ func _clear_terrain() -> void:
 		rl.clear()
 
 
+## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
+## real al terminar. Así árboles, edificios y sombreado no cambian hasta que las unidades han acabado de moverse.
+var _shown_vision: Vision = null
+
+
+func _drawn_vision() -> Vision:
+	if _animating and _shown_vision != null:
+		return _shown_vision
+	return session.state.vision
+
+
 func _knows_resource(id: int) -> bool:
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	return v == null or v.knows_resource(id)
 
 
 func _knows_building(id: int) -> bool:
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	return v == null or v.knows_building(id)
 
 
@@ -403,7 +414,7 @@ func _knows_building(id: int) -> bool:
 ## (FR-007). Sin visión (tests antiguos) se muestra todo el estado.
 func known_buildings() -> Array[Building]:
 	var out: Array[Building] = []
-	var v: Vision = session.state.vision
+	var v: Vision = _drawn_vision()
 	if v == null:
 		for b: Building in session.state.buildings.values():
 			out.append(b)
@@ -437,6 +448,7 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	fog.update_from(session.state.vision, session.state.map)
+	_shown_vision = Vision.from_dict(session.state.vision.to_dict()) if session.state.vision != null else null
 	var fm: GameMap = session.state.map
 	if fm != null and session.state.vision != null:
 		for fp: Vector2i in fog.repainted:
@@ -719,7 +731,7 @@ class _EntityDrawer extends Node2D:
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
-		var v: Vision = view.session.state.vision
+		var v: Vision = view._drawn_vision()
 		if v == null or v._any_visible(origin, size):
 			return Color(1, 1, 1)
 		return IsoMapView.REMEMBERED_TINT
