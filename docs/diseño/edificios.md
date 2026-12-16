@@ -12,7 +12,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
-| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Produce lanceros (cola 5); vida 800 |
+| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 800, armadura 3, visión 4. Parte 2: se construye, sin producción aún; la cola de lanceros llega en la parte 3 |
 
 Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
@@ -65,6 +65,10 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   recolectarlo. Se ve mientras el centro urbano está seleccionado.
 
 ## Producción en el cuartel (#220)
+
+*Estado: la parte 2 solo trae el edificio (datos, 4 fases de obra, animación del estandarte, iconos). Las acciones de
+producción llegan con el lancero (parte 3).* Arte: sala de sillería gris con entramado, tejado de pizarra azulada,
+portón con herrajes, escudos de equipo, armero de lanzas y muñeco de paja.
 
 Igual que el centro urbano: un aldeano lo construye con madera (con sus fases de obra, con arte propio) y, al
 seleccionarlo, ofrece la acción "Lancero" (60 comida + 20 madera, 3 turnos; desactivada sin recursos, con la cola

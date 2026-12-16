@@ -62,7 +62,7 @@ func test_finished_buildings_are_pixel_identical() -> void:
 
 func test_build_phase_cells_stay_inside_their_cell() -> void:
 	var cat := _catalog()
-	for kind: String in ["house", "lumber_camp", "mining_camp", "mill", "town_center"]:
+	for kind: String in ["house", "lumber_camp", "mining_camp", "mill", "town_center", "barracks"]:
 		var e: Dictionary = cat["building/" + kind]
 		var fw: int = int(e["frame_size"][0])
 		var fh: int = int(e["frame_size"][1])

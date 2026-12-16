@@ -22,6 +22,7 @@ const BUILT_TEXTS := {
 	"mill": "¡Molino terminado!",
 	"farm": "¡Granja terminada!",
 	"mining_camp": "¡Campamento minero terminado!",
+	"barracks": "¡Cuartel terminado!",
 }
 
 var steps: Array[Dictionary] = []

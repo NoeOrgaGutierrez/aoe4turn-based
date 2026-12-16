@@ -1,4 +1,36 @@
 {
+  "building/barracks": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mask.png",
+    "sheet": "res://assets/art/building/barracks.png"
+  },
+  "building/barracks_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/barracks_anim_mask.png",
+    "sheet": "res://assets/art/building/barracks_anim.png"
+  },
   "building/farm": {
     "anchor": [
       96,
@@ -945,6 +977,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/water.png"
   },
+  "ui/barracks": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/barracks.png"
+  },
   "ui/cancel": {
     "anchor": [
       12,
@@ -1169,6 +1216,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/population.png"
+  },
+  "ui/portrait_barracks": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_barracks_mask.png",
+    "sheet": "res://assets/art/ui/portrait_barracks.png"
   },
   "ui/portrait_farm": {
     "anchor": [
