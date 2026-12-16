@@ -1,0 +1,261 @@
+extends SceneTree
+## Juega una partida de verdad a partir de un guion y guarda capturas, para que Claude pruebe lo que ha hecho.
+## Arranca `src/ui/main.tscn` con ventana (hace falta pantalla: en el runner, xvfb-run) y manda clics y teclas
+## reales, como un jugador. Ver docs/PROBAR.md.
+##
+##     xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
+##         --script tools/jugar/jugar.gd -- .jugar/guion.txt
+##
+## El guion tiene una orden por línea (`#` comenta). Las capturas van a `.jugar/<nombre>.png`.
+##   info                         turno, recursos, unidades (id, tipo, casilla, orden, posición en pantalla) y edificios
+##   botones                      botones visibles del HUD (nombre, texto, ayuda, centro en pantalla)
+##   captura NOMBRE               guarda la pantalla
+##   esperar N                    deja pasar N fotogramas (60 ≈ 1 s)
+##   (ID de unidad: su número, o `explorador`, `aldeano`, `aldeano2`... por orden de id; los números cambian en cada partida)
+##   centrar_unidad ID | centrar_casilla X Y
+##   clic X Y | clic_der X Y      clic en un punto de la pantalla
+##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
+##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
+##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
+##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
+##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
+##   fin                          termina
+
+const SALIDA := "res://.jugar"
+const MAX_ESPERA_TURNO := 60 * 120
+
+var _main: Node = null
+var _errores: int = 0
+
+
+func _initialize() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.is_empty():
+		push_error("Falta el guion: -- ruta/guion.txt")
+		quit(2)
+		return
+	var texto: String = FileAccess.get_file_as_string(args[0])
+	if texto == "":
+		push_error("No se puede leer el guion %s" % args[0])
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
+	_main = (load("res://src/ui/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	_jugar(texto.split("\n"))
+
+
+func _jugar(lineas: PackedStringArray) -> void:
+	await _frames(30)
+	print("SEMILLA %d" % _main.session.state.seed)
+	for n in lineas.size():
+		var l: String = lineas[n].strip_edges()
+		if l == "" or l.begins_with("#"):
+			continue
+		print("> ", l)
+		var p: PackedStringArray = l.split(" ", false)
+		var ok: bool = await _orden(p)
+		if not ok:
+			_errores += 1
+			print("  ⚠️ línea %d: no se ha podido hacer «%s»" % [n + 1, l])
+		if p[0] == "fin":
+			break
+	print("FIN (%d órdenes fallidas)" % _errores)
+	quit(1 if _errores > 0 else 0)
+
+
+func _orden(p: PackedStringArray) -> bool:
+	var s: GameSession = _main.session
+	match p[0]:
+		"fin":
+			return true
+		"info":
+			_info()
+			return true
+		"botones":
+			for b: BaseButton in _botones():
+				print("  %s · \"%s\" · ayuda \"%s\" · %s%s" % [b.name, _texto(b), b.tooltip_text,
+					_centro(b).round(), " (desactivado)" if b.disabled else ""])
+			return true
+		"captura":
+			await _frames(2)
+			var ruta: String = "%s/%s.png" % [SALIDA, p[1] if p.size() > 1 else "captura"]
+			root.get_texture().get_image().save_png(ruta)
+			print("CAPTURA ", ProjectSettings.globalize_path(ruta))
+			return true
+		"esperar":
+			await _frames(int(p[1]) if p.size() > 1 else 30)
+			return true
+		"centrar_unidad":
+			var idc: int = _unidad(p[1])
+			if idc < 0:
+				return false
+			_main.camera.center_on(_main.view.unit_world_pos(s.state.units[idc]))
+			await _frames(5)
+			return true
+		"centrar_casilla":
+			_main.camera.center_on(_main.view.cell_to_world(Vector2i(int(p[1]), int(p[2]))))
+			await _frames(5)
+			return true
+		"clic", "clic_der":
+			await _clic(Vector2(float(p[1]), float(p[2])), p[0] == "clic_der")
+			return true
+		"arrastrar":
+			await _arrastrar(Vector2(float(p[1]), float(p[2])), Vector2(float(p[3]), float(p[4])))
+			return true
+		"clic_unidad", "clic_der_unidad":
+			var idu: int = _unidad(p[1])
+			if idu < 0:
+				return false
+			var u: Unit = s.state.units[idu]
+			_main.camera.center_on(_main.view.unit_world_pos(u))
+			await _frames(5)
+			# El clic va al cuerpo de la unidad, no a sus pies.
+			var w: Vector2 = _main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET
+			await _clic(_a_pantalla(w), p[0] == "clic_der_unidad")
+			return true
+		"clic_casilla", "clic_der_casilla":
+			var w2: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
+			_main.camera.center_on(w2)
+			await _frames(5)
+			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			return true
+		"boton":
+			var buscado: String = " ".join(p.slice(1)).to_lower()
+			for b: BaseButton in _botones():
+				if buscado in b.name.to_lower() or buscado in _texto(b).to_lower() or buscado in b.tooltip_text.to_lower():
+					await _clic(_centro(b), false)
+					return true
+			return false
+		"tecla":
+			var k: Key = OS.find_keycode_from_string(p[1])
+			if k == KEY_NONE:
+				return false
+			for down in [true, false]:
+				var ev := InputEventKey.new()
+				ev.keycode = k
+				ev.physical_keycode = k
+				ev.pressed = down
+				Input.parse_input_event(ev)
+				await _frames(2)
+			return true
+		"terminar_turno":
+			var turno: int = s.state.turn
+			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
+				s.end_turn() # por si el botón cambia de nombre
+			var esperado: int = 0
+			while (s.is_resolving or s.state.turn == turno) and esperado < MAX_ESPERA_TURNO:
+				await _frames(10)
+				esperado += 10
+			print("  turno %d" % s.state.turn)
+			return not s.is_resolving
+	push_error("Orden desconocida: %s" % p[0])
+	return false
+
+
+## Unidad por id (`967`) o por tipo y orden (`explorador`, `aldeano2`: el segundo aldeano por id). -1 si no hay.
+func _unidad(ref: String) -> int:
+	var s: GameState = _main.session.state
+	if ref.is_valid_int():
+		return int(ref) if s.units.has(int(ref)) else -1
+	var tipos := {"aldeano": "villager", "explorador": "scout"}
+	var nombre: String = ref.rstrip("0123456789")
+	var n: int = int(ref.substr(nombre.length())) if ref.length() > nombre.length() else 1
+	var kind: String = tipos.get(nombre, nombre)
+	var ids: Array = s.units.keys().filter(func(i: int) -> bool: return s.units[i].kind == kind)
+	ids.sort()
+	return ids[n - 1] if n >= 1 and n <= ids.size() else -1
+
+
+func _info() -> void:
+	var s: GameState = _main.session.state
+	print("  turno %d · recursos %s" % [s.turn, s.stocks])
+	var vp := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	for id: int in s.units:
+		var u: Unit = s.units[id]
+		var sp: Vector2 = _a_pantalla(_main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET)
+		print("  unidad %d %s en %s · estado %s · orden %s · carga %s %d%s" % [id, u.kind, u.pos,
+			Unit.State.keys()[u.state], _orden_txt(u.order), u.carry_type, u.carry_amount,
+			" · pantalla %s" % sp.round() if vp.has_point(sp) else ""])
+	for id: int in s.buildings:
+		var b: Object = s.buildings[id]
+		print("  edificio %d %s" % [id, _campos(b, ["kind", "origin", "pos", "progress", "complete", "built"])])
+
+
+func _orden_txt(o: Order) -> String:
+	if o == null:
+		return "-"
+	return _campos(o, ["type", "target_pos", "target_resource_id", "target_building_id", "status"])
+
+
+## Resume las propiedades que tenga el objeto (sin fallar si alguna no existe).
+func _campos(o: Object, nombres: Array) -> String:
+	var r: PackedStringArray = []
+	for n: String in nombres:
+		if n in o:
+			r.append("%s=%s" % [n, o.get(n)])
+	return " ".join(r)
+
+
+func _botones() -> Array[BaseButton]:
+	var r: Array[BaseButton] = []
+	for n: Node in _main.hud.find_children("*", "BaseButton", true, false):
+		var b := n as BaseButton
+		if b.is_visible_in_tree():
+			r.append(b)
+	return r
+
+
+func _texto(b: BaseButton) -> String:
+	return (b as Button).text if b is Button else ""
+
+
+func _centro(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+
+func _a_pantalla(w: Vector2) -> Vector2:
+	return root.get_canvas_transform() * w
+
+
+func _mover_raton(pos: Vector2, mascara: int = 0) -> void:
+	Input.warp_mouse(pos)
+	var m := InputEventMouseMotion.new()
+	m.position = pos
+	m.global_position = pos
+	m.button_mask = mascara
+	Input.parse_input_event(m)
+	await _frames(2)
+
+
+func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.position = pos
+	ev.global_position = pos
+	ev.button_index = boton
+	ev.pressed = pulsado
+	ev.button_mask = (MOUSE_BUTTON_MASK_LEFT if boton == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if pulsado else 0
+	Input.parse_input_event(ev)
+	await _frames(2)
+
+
+func _clic(pos: Vector2, derecho: bool) -> void:
+	var b: MouseButton = MOUSE_BUTTON_RIGHT if derecho else MOUSE_BUTTON_LEFT
+	await _mover_raton(pos)
+	await _boton_raton(pos, b, true)
+	await _boton_raton(pos, b, false)
+	await _frames(3)
+
+
+func _arrastrar(desde: Vector2, hasta: Vector2) -> void:
+	await _mover_raton(desde)
+	await _boton_raton(desde, MOUSE_BUTTON_LEFT, true)
+	for i in range(1, 9):
+		await _mover_raton(desde.lerp(hasta, i / 8.0), MOUSE_BUTTON_MASK_LEFT)
+	await _boton_raton(hasta, MOUSE_BUTTON_LEFT, false)
+	await _frames(3)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame

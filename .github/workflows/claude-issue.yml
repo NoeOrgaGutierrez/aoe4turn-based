@@ -95,7 +95,8 @@ jobs:
             QUE="tu petición sobre #$PR"
             TAREA="Noe pide un cambio o pregunta algo sobre el PR #$PR (rama \`$BRANCH\`; ya estás en ella). Haz el cambio
           **en ese mismo PR**: no crees ramas ni PR nuevos. Lee el PR (\`gh pr view $PR\`) para tener contexto.
-          Si toca código, \`godot --headless --import\` y los tests en verde antes del push. Si dibuja algo, el bucle de
+          Si toca código, \`godot --headless --import\`, los tests en verde y **pruébalo jugando** (\`docs/PROBAR.md\`)
+          antes del push. Si dibuja algo, el bucle de
           arte de CLAUDE.md. Si cambian reglas o comportamiento, actualiza también el diseño vivo (\`docs/diseño/\`).
           \`git add\`, \`git commit\` y \`git push origin $BRANCH\`. Si solo es una pregunta, contesta sin cambiar nada."
           else
@@ -151,8 +152,10 @@ jobs:
           2. Código con tests de cada regla (constitución III); \`godot --headless --import\` y
              \`godot --headless --script tests/run_tests.gd\` en verde. Si dibuja algo, el bucle de arte de CLAUDE.md.
           3. Si cambian reglas o comportamiento del juego, actualiza en el mismo PR el diseño vivo (\`docs/diseño/\`).
-          4. Commit y push después de cada paso (\`git push -u origin <rama>\`).
-          5. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
+          4. **Pruébalo jugando** (\`docs/PROBAR.md\`): un guion que haga lo que pide el issue, mira las capturas y
+             corrige lo que no esté bien antes de darlo por bueno. Cuéntalo en la sección \`## Prueba jugando\` del PR.
+          5. Commit y push después de cada paso (\`git push -u origin <rama>\`).
+          6. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
              \`Closes #$ISSUE\`$EXTRA. En la descripción, las decisiones que has tomado y que Noe debería revisar." ;;
             esac
           fi
@@ -179,6 +182,8 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip && rm godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          # Para jugar al juego con ventana (tools/jugar, docs/PROBAR.md).
+          dpkg -s xvfb libgl1-mesa-dri >/dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri; }
 
       - name: Claude
         id: claude1
@@ -264,6 +269,16 @@ jobs:
             Si al mirarlo ves que no hace falta PR (ya estaba hecho o se descartó), deja el issue al día y dilo.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # Capturas de la prueba jugando (docs/PROBAR.md): se pueden descargar desde el run.
+      - name: Capturas de la prueba jugando
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-jugando-issue-${{ inputs.issue }}
+          path: .jugar/*.png
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Los comandos denegados no salen en el log de la acción: se apuntan en el resumen del run para saber por qué.
       - name: Comandos denegados

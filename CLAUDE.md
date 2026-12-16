@@ -39,6 +39,11 @@ Los únicos límites fijos son de seguridad:
 - Si el issue ya tiene un PR abierto (el que lleva `Closes #N`), los cambios van a ese PR: no abras otro.
 - Antes de abrir o actualizar un PR con código: `godot --headless --import` y los tests en verde. Toda regla de
   juego nueva o cambiada lleva su test (constitución III).
+- **Pruébalo jugando antes de darlo por bueno.** Si el PR cambia algo del juego (`src/`, `data/`, `assets/`,
+  escenas), juega con `tools/jugar` como dice `docs/PROBAR.md`: un guion que haga lo que pide el issue como lo haría
+  Noe (seleccionar, dar órdenes, terminar turnos), y abre **todas** las capturas con Read. Si algo no se ve o no se
+  comporta como pide el issue, corrígelo y vuelve a jugar. En el PR, sección `## Prueba jugando`: qué hiciste, qué
+  viste y qué no se pudo probar. Que los tests pasen no basta.
 - En los issues **no comentes** (`gh issue comment`): tu último mensaje se publica solo en el panel del issue
   (un único comentario que mantienen los workflows). Que sea un resumen breve: qué hiciste, el enlace al PR y qué
   tiene que decidir o probar Noe.

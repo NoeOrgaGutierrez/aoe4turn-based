@@ -66,6 +66,8 @@ jobs:
           unzip -q godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           rm godot.zip
+          # Para jugar al juego con ventana (tools/jugar, docs/PROBAR.md).
+          dpkg -s xvfb libgl1-mesa-dri >/dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri; }
 
       - name: Claude (en el PR)
         uses: anthropics/claude-code-action@v1

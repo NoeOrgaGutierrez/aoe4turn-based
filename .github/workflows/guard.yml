@@ -39,8 +39,9 @@ jobs:
           # 2. Archivos tocados
           # La API lista hasta 3000 archivos; `gh pr diff` falla con más de 300 (PRs de mucho arte).
           FILES=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate -q '.[].filename')
-          # art/ son las herramientas de dibujo, no el juego; lo que dibujan va a assets/ y sí cuenta.
-          CODE=$(echo "$FILES" | grep -v '^art/' | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
+          # art/ (herramientas de dibujo) y tools/ (herramientas de prueba) no son el juego; lo que dibujan va a
+          # assets/ y sí cuenta.
+          CODE=$(echo "$FILES" | grep -vE '^(art|tools)/' | grep -E '^(src/|tests/|data/|assets/|project\.godot|.*\.tscn$|.*\.gd$)' || true)
           case "$TYPE" in
             docs|ci|chore)
               [ -z "$CODE" ] || fail "Un PR '$TYPE:' no puede cambiar código del juego: usa feat: o fix:. Archivos: $(echo $CODE | tr '\n' ' ')"

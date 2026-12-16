@@ -8,7 +8,7 @@ explica qué falta.
 | Regla | Ejemplo de error |
 |---|---|
 | El título empieza por un tipo: `feat:`, `fix:`, `diseño:`, `docs:`, `ci:`, `chore:` | `El título debe empezar por feat:...` |
-| `docs:`, `ci:` y `chore:` no cambian código del juego (`src/`, `tests/`, `data/`, `assets/`, escenas) | `Un PR 'docs:' no puede cambiar código del juego` |
+| `docs:`, `ci:` y `chore:` no cambian código del juego (`art/` y `tools/` son herramientas, no cuentan) (`src/`, `tests/`, `data/`, `assets/`, escenas) | `Un PR 'docs:' no puede cambiar código del juego` |
 | `diseño:` solo cambia `docs/` (sin código del juego) y trae la lista `## Partes` | `Un PR 'diseño:' solo cambia docs/` |
 | `feat:`, `fix:` y `diseño:` enlazan su issue con `Closes #N` | `La descripción debe enlazar el issue` |
 | En un pedido `modo:grande`, el código llega después de fusionar el diseño (`fase:código`) | `su diseño aún no está fusionado` |
