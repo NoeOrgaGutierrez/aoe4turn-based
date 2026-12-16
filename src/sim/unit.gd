@@ -27,9 +27,13 @@ var dead: bool = false
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
 var attack_building_id: int = -1
+## Campamento de origen de un saqueador (#220, parte 5): no persigue más allá de `leash` casillas de él y vuelve si
+## no ve enemigos. (-1, -1) = sin campamento (el resto de unidades).
+var home: Vector2i = NO_HOME
 
 const OWNER_PLAYER := "player"
 const OWNER_NEUTRAL := "neutral"
+const NO_HOME := Vector2i(-1, -1)
 
 
 static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData) -> Unit:
@@ -72,6 +76,7 @@ func to_dict() -> Dictionary:
 		"dead": dead,
 		"attack_unit_id": attack_unit_id,
 		"attack_building_id": attack_building_id,
+		"home": [home.x, home.y],
 	}
 
 
@@ -99,6 +104,8 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.dead = bool(d["dead"])
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])
+	var h: Array = d.get("home", [-1, -1])
+	u.home = Vector2i(int(h[0]), int(h[1]))
 	return u
 
 

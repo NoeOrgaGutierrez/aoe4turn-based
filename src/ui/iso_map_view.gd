@@ -1071,8 +1071,8 @@ class _EntityDrawer extends Node2D:
 		# golpes), y el que ya se está cayendo (fantasma) también.
 		if u.dead and not view.ghosts.has(u.id) and not view._animating:
 			return Color(0.6, 0.6, 0.6, 0.4)
-		if not u.is_player():
-			return Color(1.0, 0.55, 0.5)
+		if not u.is_player() and not VisualState.OWN_SHEETS.has(u.kind):
+			return Color(1.0, 0.55, 0.5) # sin arte propio, el enemigo se distingue con un tinte rojizo
 		return Color(1, 1, 1)
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).

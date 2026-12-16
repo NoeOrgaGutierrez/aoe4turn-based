@@ -271,6 +271,21 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "icon/raider": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/icon/raider.png"
+  },
   "icon/spearman": {
     "anchor": [
       12,
@@ -1324,6 +1339,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
   },
+  "ui/portrait_raider": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_raider.png"
+  },
   "ui/portrait_scout": {
     "anchor": [
       24,
@@ -1383,6 +1413,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_villager.png"
+  },
+  "ui/raider": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/raider.png"
   },
   "ui/rally": {
     "anchor": [
@@ -1473,6 +1518,66 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/wood.png"
+  },
+  "unit/raider_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/unit/raider_attack.png"
+  },
+  "unit/raider_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "sheet": "res://assets/art/unit/raider_die.png"
+  },
+  "unit/raider_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "sheet": "res://assets/art/unit/raider_idle.png"
+  },
+  "unit/raider_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "sheet": "res://assets/art/unit/raider_walk.png"
   },
   "unit/scout_idle": {
     "anchor": [

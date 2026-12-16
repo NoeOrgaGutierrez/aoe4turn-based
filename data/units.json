@@ -53,7 +53,7 @@
     "name": "Saqueador",
     "description": "Guerrero neutral que defiende su campamento.",
     "plural": "saqueadores",
-    "portrait": "ui/portrait_villager",
+    "portrait": "ui/portrait_raider",
     "move_per_turn": 4,
     "carry_capacity": 0,
     "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },

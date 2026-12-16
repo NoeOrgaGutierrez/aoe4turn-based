@@ -56,7 +56,7 @@ func test_new_units_and_buildings_start_at_full_hp() -> void:
 	s.new_game(5)
 	for u: Unit in s.state.units.values():
 		assert_eq(u.hp, u.max_hp)
-		assert_eq(u.owner, "player")
+		assert_eq(u.owner, "neutral" if u.kind == "raider" else "player")
 	for b: Building in s.state.buildings.values():
 		assert_eq(b.hp, s.data.max_hp(b.kind))
 
@@ -291,3 +291,75 @@ func test_combat_is_deterministic_and_survives_save_load() -> void:
 	assert_eq(JSON.stringify(b.state.to_dict()), JSON.stringify(copy.to_dict()), "guardar y cargar no cambia el combate")
 	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()), "mismo resultado")
 	assert_eq(a.state.units[2].hp, b.state.units[2].hp)
+
+
+# --- Parte 5: campamentos y correa (leash) ---
+
+func _camp_raider(s: GameSession, at: Vector2i) -> Unit:
+	var r := _add(s, "raider", at, "neutral")
+	r.home = at
+	return r
+
+
+func test_raider_idle_at_camp_stays_still_without_enemies() -> void:
+	var s := _session()
+	var r := _camp_raider(s, Vector2i(20, 20))
+	TurnResolver.resolve(s.state, s.data)
+	assert_eq(r.pos, Vector2i(20, 20))
+
+
+func test_raider_attacks_enemy_that_enters_its_vision() -> void:
+	var s := _session()
+	var r := _camp_raider(s, Vector2i(20, 20))
+	var l := _add(s, "spearman", Vector2i(20, 24))
+	TurnResolver.resolve(s.state, s.data)
+	assert_true(r.pos != Vector2i(20, 20), "sale a por el lancero")
+	assert_true(l.hp < l.max_hp or r.hp < r.max_hp or maxi(absi(r.pos.x - l.pos.x), absi(r.pos.y - l.pos.y)) <= 1,
+		"se acerca y golpea")
+
+
+func test_raider_does_not_chase_beyond_leash_and_goes_back() -> void:
+	var s := _session()
+	var leash: int = int(s.data.raider_camps()["leash"])
+	var r := _camp_raider(s, Vector2i(10, 10))
+	# Un aldeano fuera de la correa pero dentro de la visión: se ignora.
+	var v := _add(s, "villager", Vector2i(10 + leash + 1, 10))
+	r.pos = Vector2i(10 + leash, 10)
+	TurnResolver.resolve(s.state, s.data)
+	assert_eq(v.hp, v.max_hp, "no le ataca fuera de la correa")
+	assert_true(r.pos.x < 10 + leash, "vuelve hacia su puesto")
+	for i in 4:
+		TurnResolver.resolve(s.state, s.data)
+	assert_eq(r.pos, Vector2i(10, 10), "acaba en su puesto, quieto")
+
+
+func test_raider_returns_when_enemy_is_gone() -> void:
+	var s := _session()
+	var r := _camp_raider(s, Vector2i(10, 10))
+	var l := _add(s, "spearman", Vector2i(14, 10))
+	TurnResolver.resolve(s.state, s.data)
+	l.dead = true
+	TurnResolver.resolve(s.state, s.data)
+	for i in 3:
+		TurnResolver.resolve(s.state, s.data)
+	assert_eq(r.pos, Vector2i(10, 10), "vuelve al puesto al perder al enemigo")
+
+
+func test_idle_player_spearman_attacks_raider_in_vision_but_villager_does_not() -> void:
+	var s := _session()
+	var r := _camp_raider(s, Vector2i(20, 20))
+	var l := _add(s, "spearman", Vector2i(20, 25))
+	var v := _add(s, "villager", Vector2i(30, 30))
+	_add(s, "raider", Vector2i(32, 30), "neutral").home = Vector2i(40, 40) # lejos de su puesto, no ataca
+	var before: Vector2i = v.pos
+	TurnResolver.resolve(s.state, s.data)
+	assert_true(r.hp < r.max_hp, "el lancero inactivo golpea al saqueador sin recibir orden")
+	assert_true(l.order == null or not l.order.is_active(), "y no se le cambia la orden")
+	assert_eq(v.pos, before, "el aldeano inactivo no ataca ni huye")
+
+
+func test_home_roundtrips_in_save() -> void:
+	var s := _session()
+	var r := _camp_raider(s, Vector2i(20, 21))
+	var copy: GameState = GameState.from_dict(s.state.to_dict(), s.data)
+	assert_eq((copy.units[r.id] as Unit).home, Vector2i(20, 21))
