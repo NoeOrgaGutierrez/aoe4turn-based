@@ -133,7 +133,8 @@ static func neighbor_mask(vision: Vision, p: Vector2i) -> int:
 static func atlas_column(state: int, mask: int) -> int:
 	match state:
 		Vision.UNSEEN:
-			return mask
+			# Lo nunca visto es negro opaco sin degradado en la frontera: no deja ver nada del terreno de debajo.
+			return 0
 		Vision.EXPLORED:
 			return DIM_BASE + mask
 	return NONE
