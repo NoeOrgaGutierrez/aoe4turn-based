@@ -29,6 +29,14 @@ const WALL_ART := {
 	GameMap.TERRAIN_LEAF: "terrain/pared_leaf",
 }
 
+## Rampas: terreno -> hoja (4 fotogramas, uno por dirección de subida). La columna del atlas es `orden * 4 + dirección`.
+const RAMP_ART := {
+	GameMap.TERRAIN_GRASS: "terrain/rampa_grass",
+	GameMap.TERRAIN_SAND: "terrain/rampa_sand",
+	GameMap.TERRAIN_SNOW: "terrain/rampa_snow",
+	GameMap.TERRAIN_LEAF: "terrain/rampa_leaf",
+}
+
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.45, 0.15),
 	"food": Color(0.8, 0.2, 0.35),
@@ -67,6 +75,8 @@ var levels: Array[Node2D] = []
 var ground_layers: Dictionary = {}
 ## Bordes entre terrenos, encima del suelo: altura -> {terreno -> capa} (una capa por terreno que se funde sobre el vecino).
 var fringe_layers: Dictionary = {}
+## Rampas (suelo inclinado): altura de su lado bajo -> capa.
+var ramp_layers: Dictionary = {}
 ## Paredes del relieve: altura * 10 + tramo (1 = el de arriba, 2 = el de debajo) -> capa.
 var wall_layers: Dictionary = {}
 ## Niebla de guerra entre el terreno y las entidades (spec 007).
@@ -116,6 +126,7 @@ func _ready() -> void:
 	y_sort_enabled = true
 	var ground_set: TileSet = _build_tile_set()
 	var wall_set: TileSet = _build_wall_tile_set()
+	var ramp_set: TileSet = _build_ramp_tile_set()
 	for h in LEVELS:
 		var level := Node2D.new()
 		add_child(level)
@@ -133,6 +144,12 @@ func _ready() -> void:
 			level.add_child(fl)
 			fls[t] = fl
 		fringe_layers[h] = fls
+		if h < LEVELS - 1:
+			var rl := TileMapLayer.new()
+			rl.tile_set = ramp_set
+			rl.position = ReliefShape.lift(h)
+			level.add_child(rl)
+			ramp_layers[h] = rl
 		if h > 0:
 			for seg in range(1, mini(h, WALL_SEGMENTS) + 1):
 				var wl := TileMapLayer.new()
@@ -373,6 +390,7 @@ func refresh() -> void:
 				(ground_layers[h] as TileMapLayer).set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
 				_set_fringes(m, p, h)
 				_set_walls(m, p, h)
+				_set_ramp(m, p, h)
 	if not _animating:
 		_sync_shown_resources()
 	_update_plans()
@@ -388,6 +406,8 @@ func _clear_terrain() -> void:
 			fl.clear()
 	for wl: TileMapLayer in wall_layers.values():
 		wl.clear()
+	for rl: TileMapLayer in ramp_layers.values():
+		rl.clear()
 
 
 func _knows_resource(id: int) -> bool:
@@ -497,12 +517,25 @@ func _set_walls(m: GameMap, p: Vector2i, level: int) -> void:
 			(wall_layers[level * 10 + seg] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.FRAMES + f, 0))
 
 
-## Posición en pantalla del centro de la casilla, a la altura de su terreno (#210).
+## Rampa de una casilla: el suelo inclinado se pone encima del suelo llano de su altura baja.
+func _set_ramp(m: GameMap, p: Vector2i, level: int) -> void:
+	var r: int = m.get_ramp(p)
+	if r <= 0 or not ramp_layers.has(level):
+		return
+	var order: int = RAMP_ART.keys().find(m.get_terrain(p))
+	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0))
+
+
+## Altura (en alturas, con decimales en las rampas) del centro de la casilla.
+func cell_height(p: Vector2i) -> float:
+	if session == null or session.state == null:
+		return 0.0
+	return session.state.map.height_at(Vector2(p) + Vector2(0.5, 0.5))
+
+
+## Posición en pantalla del centro de la casilla, a la altura de su terreno (#210): el centro de una rampa queda a media subida.
 func cell_to_world(p: Vector2i) -> Vector2:
-	var w: Vector2 = layer.map_to_local(p)
-	if session != null and session.state != null:
-		w += ReliefShape.lift(session.state.map.elevation_or_flat(p))
-	return w
+	return layer.map_to_local(p) + ReliefShape.lift_f(cell_height(p))
 
 
 ## Posición de la casilla a ras del llano: define la profundidad de dibujo (a igual `x + y`, igual profundidad).
@@ -517,9 +550,15 @@ func world_to_cell(world: Vector2) -> Vector2i:
 	if session == null or session.state == null:
 		return layer.local_to_map(local)
 	var m: GameMap = session.state.map
-	for h in range(LEVELS - 1, -1, -1):
-		var c: Vector2i = layer.local_to_map(local - ReliefShape.lift(h))
-		if m.in_bounds(c) and m.get_elevation(c) == h:
+	# Se prueba de arriba abajo en medias alturas: las pares son casillas normales y las impares, rampas (su suelo sube hasta la
+	# altura siguiente, así que se prueban a media subida).
+	for half in range(LEVELS * 2 - 2, -1, -1):
+		var c: Vector2i = layer.local_to_map(local - ReliefShape.lift_f(half * 0.5))
+		if not m.in_bounds(c):
+			continue
+		if half % 2 == 0 and m.get_elevation(c) == half / 2 and m.get_ramp(c) == 0:
+			return c
+		if half % 2 == 1 and m.get_elevation(c) == half / 2 and m.get_ramp(c) > 0:
 			return c
 	return layer.local_to_map(local)
 
@@ -532,7 +571,7 @@ func point_to_world(p: Vector2) -> Vector2:
 	var ay: Vector2 = layer.map_to_local(Vector2i(0, 1)) - o
 	var w: Vector2 = o + ax * (p.x - 0.5) + ay * (p.y - 0.5)
 	if session != null and session.state != null:
-		w += ReliefShape.lift(session.state.map.elevation_or_flat(Vector2i(floori(p.x), floori(p.y))))
+		w += ReliefShape.lift_f(session.state.map.height_at(p))
 	return w
 
 
@@ -590,6 +629,31 @@ func _build_tile_set() -> TileSet:
 	src.texture_region_size = TILE_SIZE
 	for i in cols:
 		src.create_tile(Vector2i(i, 0))
+	ts.add_source(src, 0)
+	return ts
+
+
+## Atlas de rampas: 4 fotogramas de 64×64 por terreno, en el orden de `RAMP_ART`. El centro del rombo cae en el centro de la casilla.
+func _build_ramp_tile_set() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
+	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
+	ts.tile_size = TILE_SIZE
+	var cols: int = ReliefShape.RAMP_FRAMES * RAMP_ART.size()
+	var img := Image.create(ReliefShape.RAMP_TILE.x * cols, ReliefShape.RAMP_TILE.y, false, Image.FORMAT_RGBA8)
+	var i: int = 0
+	for t: int in RAMP_ART:
+		var tex: Texture2D = art.get_texture(String(RAMP_ART[t]))
+		if tex != null:
+			var src_img: Image = tex.get_image()
+			src_img.convert(Image.FORMAT_RGBA8)
+			img.blit_rect(src_img, Rect2i(Vector2i.ZERO, src_img.get_size()), Vector2i(i * ReliefShape.RAMP_FRAMES * ReliefShape.RAMP_TILE.x, 0))
+		i += 1
+	var src := TileSetAtlasSource.new()
+	src.texture = ImageTexture.create_from_image(img)
+	src.texture_region_size = ReliefShape.RAMP_TILE
+	for c in cols:
+		src.create_tile(Vector2i(c, 0))
 	ts.add_source(src, 0)
 	return ts
 
@@ -658,7 +722,7 @@ class _EntityDrawer extends Node2D:
 			if s.vision != null and not s.vision.is_visible(u.pos):
 				continue
 			var up: Vector2 = view.unit_world_pos(u)
-			items.append([up, 1, u, up.y + float(ReliefShape.LEVEL_PX * s.map.elevation_or_flat(u.pos))])
+			items.append([up, 1, u, up.y + float(ReliefShape.LEVEL_PX) * view.cell_height(u.pos)])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:
 				return a[3] < c[3]

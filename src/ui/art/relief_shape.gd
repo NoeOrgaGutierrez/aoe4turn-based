@@ -24,11 +24,19 @@ const KIND_CLIFF_TOP: int = 2
 const KIND_CLIFF_BASE: int = 3
 ## Fotogramas por hoja de pared: combinaciones (cara SW, cara SE) de 4 tipos, menos la vacía.
 const FRAMES: int = 15
+## Fotogramas por hoja de rampa: uno por dirección de subida (`GameMap.RAMP_DIRS`), de 64×64 con el centro del rombo en la fila 32.
+const RAMP_FRAMES: int = 4
+const RAMP_TILE: Vector2i = Vector2i(64, 64)
 
 
 ## Desplazamiento en pantalla (hacia arriba) de una casilla de altura `h`.
 static func lift(h: int) -> Vector2:
 	return Vector2(0, -float(h * LEVEL_PX))
+
+
+## Lo mismo para una altura continua (la de un punto de una rampa, ver `GameMap.height_at`).
+static func lift_f(h: float) -> Vector2:
+	return Vector2(0, -h * float(LEVEL_PX))
 
 
 ## Tipo de pared de una cara con un desnivel `drop` (altura propia menos la de delante) en el tramo `segment` (1 = el de arriba,
@@ -52,6 +60,10 @@ static func frame_of(kind_sw: int, kind_se: int) -> int:
 static func drop_of(m: GameMap, p: Vector2i, face: int) -> int:
 	var q: Vector2i = p + (Vector2i(0, 1) if face == FACE_SW else Vector2i(1, 0))
 	if not m.in_bounds(q):
+		return 0
+	# Una rampa que sube hacia `p` enlaza con su suelo: sin pared entre las dos.
+	var r: int = m.get_ramp(q)
+	if r > 0 and q + GameMap.RAMP_DIRS[r - 1] == p:
 		return 0
 	return maxi(m.get_elevation(p) - m.get_elevation(q), 0)
 

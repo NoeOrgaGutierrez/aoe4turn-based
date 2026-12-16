@@ -36,3 +36,4 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 ## Decisiones
 
 - El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja Claude con código.
+- Rampas del relieve (#210): `terrain/rampa_{grass,sand,snow,leaf}` (`art/codigo/lib/rampa.gd`), 4 fotogramas de 64×64 por terreno (uno por sentido de subida); la textura es la de la losa llana remuestreada sobre un plano que sube 16 px.

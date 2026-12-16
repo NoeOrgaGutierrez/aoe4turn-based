@@ -71,9 +71,13 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   (`hill_threshold` 0,56) y otro de `plateau_scale` (12) para mesetas (`plateau_threshold` 0,66), con valores iniciales que Noe
   ajustará al probar. Las zonas de inicio más `relief.start_margin` (8) casillas son llanas, con un degradado de `start_fade`
   (8). Las mesetas de menos de 8 casillas se bajan a colina y las colinas de una casilla se quitan. Las mesetas pueden tocar
-  el llano (acantilado); cada una lleva **rampas** (solo estética: laderas suaves en vez de un muro continuo): junto a una casilla de su borde cada
-  `ramp_spacing` (24) casillas y al menos una, las casillas llanas vecinas suben a colina. Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
-- Guardado: `GameMap.elevation` va en el guardado; uno anterior se carga todo llano.
+  el llano (acantilado); cada meseta y cada colina lleva **rampas** (ver abajo). Resultado típico: ~70 % llano, ~20 % colina, ~10 % meseta.
+- **Rampas** (casillas de suelo inclinado, no muros; `GameMap.ramp`: 0 ninguna, 1..4 = sube hacia +x, +y, -x o -y): la altura de la
+  casilla es la de su lado bajo y el otro lado queda una altura más arriba, así que el suelo sube de verdad a lo largo de la casilla.
+  Una rampa a una colina es 1 casilla; a una meseta son 2 seguidas (llano → colina → meseta). Cada meseta y cada colina lleva una cada
+  `ramp_spacing` (24) casillas de su borde y como mínimo una si cabe (detrás de la rampa tiene que haber llano; fuera de las zonas de
+  inicio y del agua). Sigue siendo solo visual: se anda igual por cualquier casilla.
+- Guardado: `GameMap.elevation` y `GameMap.ramp` van en el guardado; uno anterior se carga todo llano y sin rampas.
 
 - Cada casilla tiene una **altura** de 0 a 2: **0 llano**, **1 colina**, **2 meseta**. Las zonas de inicio y sus recursos son
   siempre altura 0 (llano) y el agua también.
@@ -99,6 +103,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - **Paredes**: donde la casilla de delante (+x abajo a la derecha, +y abajo a la izquierda) es más baja, la casilla enseña pared
   por ese lado, con el material de su terreno: un desnivel de 1 es una **ladera** (suelo inclinado, 1 losa) y uno de 2 un
   **acantilado** de roca (2 losas, la de abajo con contorno oscuro). Sin huecos con la cara de arriba (test).
+- **Rampas en pantalla**: cada rampa es un suelo inclinado de 64×64 (4 sentidos por terreno, `art/codigo/lib/rampa.gd`): sube 16 px a lo
+  largo de la casilla, con contorno en los costados, peldaños suaves y una cuña de ladera en los lados que dan al jugador. La casilla
+  de arriba no enseña pared hacia la rampa que llega a ella. La altura de un punto es continua (`GameMap.height_at`): el centro de una
+  rampa queda a media subida (8 px) y **una unidad que la cruza sube (o baja) poco a poco** con la animación del movimiento; también
+  los edificios y recursos que haya sobre ella. El clic y la niebla la siguen (la niebla de una rampa se pinta a las dos alturas).
 - **Orden de dibujo** de edificios, recursos y unidades: por la profundidad de su casilla a ras del llano (`x + y`) y, a igual
   profundidad, por altura; se dibujan a la altura de su casilla (el movimiento entre casillas interpola también la altura, así
   una unidad sube y baja suave las pendientes). Una unidad del llano con una **meseta justo delante** (casilla `(+1, +1)` 2
@@ -144,7 +153,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
 - (#210, parte 3) Dada una semilla, entonces hay llano, colinas y mesetas, las zonas de inicio y sus recursos son llanos, toda meseta
-  tiene al menos una rampa, y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
+  tiene al menos una rampa (suelo inclinado que sube una altura hacia ella), y el guardado conserva las alturas; en pantalla cada casilla sube 16 px por nivel, tiene pared sin huecos
   donde la de delante es más baja, el clic elige la casilla visible más alta y la niebla y la cámara siguen la altura.
 - (#210) Dadas dos casillas vecinas con cualquier diferencia de altura (también un acantilado), entonces se puede pasar igual
   que en llano, con el mismo coste de ruta.

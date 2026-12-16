@@ -77,6 +77,17 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				if fuera > 0:
 					fallos.append("%s: %d píxeles fuera de la banda de pared o semitransparentes" % [donde, fuera])
 				continue
+			if String(e["sheet"]).contains("/terrain/rampa_"):
+				# Las rampas llenan la parte inclinada y sus cuñas, sin pasarse de la arista inferior del rombo ni de la subida (16 píxeles).
+				var fuera_r := 0
+				for y in t.y:
+					for x in t.x:
+						var px: Color = cel.get_pixel(x, y)
+						if px.a > 0.0 and (px.a < 1.0 or y > ReliefShape.edge_row(x) + 16 or y < 0):
+							fuera_r += 1
+				if fuera_r > 0:
+					fallos.append("%s: %d píxeles bajo el rombo o semitransparentes" % [donde, fuera_r])
+				continue
 			if String(e["sheet"]).contains("/terrain/"):
 				# Las losas de terreno llenan su rombo entero y nada más: así encajan con las vecinas.
 				var mal := 0

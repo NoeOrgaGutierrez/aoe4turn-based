@@ -204,6 +204,13 @@ func update_from(vision: Vision, map: GameMap = null) -> void:
 				layer_here.set_cell(p, 0, Vector2i(col, 0))
 			if lv > 0:
 				_paint_walls(map, p, lv, st)
+			if map != null and lv < ReliefShape.MAX_LEVEL and map.get_ramp(p) > 0:
+				# El suelo inclinado de una rampa sube una altura: su niebla también, o asomaría por arriba.
+				var up_layer: TileMapLayer = _layer_at(lv + 1)
+				if col == NONE:
+					up_layer.erase_cell(p)
+				else:
+					up_layer.set_cell(p, 0, Vector2i(col, 0))
 
 
 ## Niebla sobre las paredes de una casilla elevada (negro si nunca vista, oscurecido si explorada, nada si visible).

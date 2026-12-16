@@ -241,6 +241,40 @@ func test_clic_elige_la_casilla_visible_mas_alta() -> void:
 	v.free()
 
 
+func test_rampa_sin_pared_hacia_su_lado_alto_y_unidad_a_media_altura() -> void:
+	var m := _flat_map(16, 16)
+	# Meseta de 1 en (8, 8) con una rampa en (7, 8) que sube hacia +x, y otra en (8, 9)... que sube hacia -y.
+	m.set_elevation(Vector2i(8, 8), 1)
+	assert_eq(ReliefShape.drop_of(m, Vector2i(8, 8), ReliefShape.FACE_SE), 1, "sin rampa, pared hacia (9, 8)")
+	m.set_ramp(Vector2i(9, 8), 3) # sube hacia -x, es decir, hacia (8, 8)
+	assert_eq(ReliefShape.drop_of(m, Vector2i(8, 8), ReliefShape.FACE_SE), 0, "con rampa que sube hasta ella, no hay pared")
+	assert_eq(ReliefShape.drop_of(m, Vector2i(8, 8), ReliefShape.FACE_SW), 1, "la otra cara sigue con pared")
+	var v := _view(m)
+	var flat_c: Vector2 = v.layer.map_to_local(Vector2i(9, 8))
+	assert_eq(v.cell_to_world(Vector2i(9, 8)), flat_c + Vector2(0, -8), "el centro de la rampa queda a media subida (8 px)")
+	assert_eq(v.world_to_cell(v.cell_to_world(Vector2i(9, 8))), Vector2i(9, 8), "clic en la rampa")
+	v.refresh()
+	assert_true(v.ramp_layers[0].get_cell_source_id(Vector2i(9, 8)) != -1, "la rampa se dibuja en su capa")
+	# El punto continuo sube con la rampa: lo usan el minimapa y la cámara.
+	var lo: Vector2 = v.point_to_world(Vector2(9.9, 8.5))
+	var hi: Vector2 = v.point_to_world(Vector2(9.1, 8.5))
+	assert_true(hi.y < lo.y - 10.0, "más arriba en pantalla en el lado alto de la rampa que en el bajo (resto de la diagonal aparte)")
+	v.free()
+
+
+func test_el_arte_de_rampas_tiene_cuatro_fotogramas() -> void:
+	var c := ArtCatalog.load_default()
+	for key in ["terrain/rampa_grass", "terrain/rampa_sand", "terrain/rampa_snow", "terrain/rampa_leaf"]:
+		assert_true(c.has_entry(key), "hay arte de %s" % key)
+		assert_eq(int(c.get_entry(key)["frames"]), ReliefShape.RAMP_FRAMES, "un fotograma por dirección")
+		var img: Image = c.get_texture(key).get_image()
+		assert_eq(img.get_size(), Vector2i(ReliefShape.RAMP_TILE.x * ReliefShape.RAMP_FRAMES, ReliefShape.RAMP_TILE.y))
+		for f in ReliefShape.RAMP_FRAMES:
+			# La cara inclinada llega más arriba del rombo (fila 16) solo cuando la rampa sube hacia atrás (-x o -y).
+			var top: int = img.get_region(Rect2i(f * 64, 0, 64, 64)).get_used_rect().position.y
+			assert_eq(top < 16, f >= 2, "%s fotograma %d sube por encima del rombo solo si sube hacia atrás" % [key, f])
+
+
 func test_limites_de_camara_incluyen_la_altura() -> void:
 	var flat: GameMap = _flat_map(16, 16)
 	var vf := _view(flat)
