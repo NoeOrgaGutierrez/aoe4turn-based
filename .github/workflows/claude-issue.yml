@@ -45,8 +45,9 @@ jobs:
       REPO: ${{ github.repository }}
       ISSUE: ${{ inputs.issue }}
       PETICION: ${{ inputs.peticion }}
-      # El runner es desechable y godot ya ejecuta código: estas utilidades solo evitan bloqueos.
-      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(git:*),Bash(gh pr create:*),Bash(gh pr edit:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(godot:*),Bash(date:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(python3:*),Bash(chmod:*),Bash(cp:*),Bash(mv:*),Bash(rm:*),Bash(grep:*),Bash(find:*),Bash(sed:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(sort:*),Bash(diff:*),Bash(echo:*),Bash(test:*),Bash(which:*),Bash(timeout:*),Bash(sha256sum:*),Bash(du:*)"
+      # El runner es desechable y godot ya ejecuta código: Claude puede usar cualquier comando (git, gh, scripts...).
+      # Los límites que importan (secretos, force push, ajustes del repo) están en CLAUDE.md.
+      CLAUDE_TOOLS: "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash"
       # Renders y tests largos: sin esto, un comando de más de 2 minutos se corta.
       CLAUDE_SETTINGS: '{"env":{"BASH_DEFAULT_TIMEOUT_MS":"600000","BASH_MAX_TIMEOUT_MS":"1800000"}}'
     steps:
@@ -94,7 +95,8 @@ jobs:
             QUE="tu petición sobre #$PR"
             TAREA="Noe pide un cambio o pregunta algo sobre el PR #$PR (rama \`$BRANCH\`; ya estás en ella). Haz el cambio
           **en ese mismo PR**: no crees ramas ni PR nuevos. Lee el PR (\`gh pr view $PR\`) para tener contexto.
-          Si toca código, \`godot --headless --import\` y los tests en verde antes del push. Si dibuja algo, el bucle de
+          Si toca código, \`godot --headless --import\`, los tests en verde y **pruébalo jugando** (\`docs/PROBAR.md\`)
+          antes del push. Si dibuja algo, el bucle de
           arte de CLAUDE.md. Si cambian reglas o comportamiento, actualiza también el diseño vivo (\`docs/diseño/\`).
           \`git add\`, \`git commit\` y \`git push origin $BRANCH\`. Si solo es una pregunta, contesta sin cambiar nada."
           else
@@ -150,8 +152,10 @@ jobs:
           2. Código con tests de cada regla (constitución III); \`godot --headless --import\` y
              \`godot --headless --script tests/run_tests.gd\` en verde. Si dibuja algo, el bucle de arte de CLAUDE.md.
           3. Si cambian reglas o comportamiento del juego, actualiza en el mismo PR el diseño vivo (\`docs/diseño/\`).
-          4. Commit y push después de cada paso (\`git push -u origin <rama>\`).
-          5. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
+          4. **Pruébalo jugando** (\`docs/PROBAR.md\`): un guion que haga lo que pide el issue, mira las capturas y
+             corrige lo que no esté bien antes de darlo por bueno. Cuéntalo en la sección \`## Prueba jugando\` del PR.
+          5. Commit y push después de cada paso (\`git push -u origin <rama>\`).
+          6. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
              \`Closes #$ISSUE\`$EXTRA. En la descripción, las decisiones que has tomado y que Noe debería revisar." ;;
             esac
           fi
@@ -178,6 +182,8 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip && rm godot.zip
           sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          # Para jugar al juego con ventana (tools/jugar, docs/PROBAR.md).
+          dpkg -s xvfb libgl1-mesa-dri >/dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri; }
 
       - name: Claude
         id: claude1
@@ -208,18 +214,21 @@ jobs:
             - No comentes en el issue ni en el PR: tu **último mensaje** se publica solo en el panel del issue. Que sea
               breve y en español: qué has hecho (con el enlace al PR) o la respuesta, y lo que Noe tenga que decidir.
             - Si Noe solo pregunta algo, contesta sin cambiar nada.
-            - No fusiones nada ni cambies etiquetas.
-            - Esta sesión se destruye al terminar y se pierde lo que no esté subido: comandos largos en primer plano,
-              uno por llamada; commit y push después de cada paso. Si un comando se deniega, busca otra forma.
-            - Para escribir o cambiar la descripción de un PR: escribe el texto entero con la herramienta Write en un
-              archivo (p. ej. `.pr-body.md`, sin hacer commit de él) y luego `gh pr edit N --body-file .pr-body.md`
-              (o `gh pr create ... --body-file`). Nada de `$(...)`, heredocs (`<<EOF`) ni tuberías en esos comandos:
-              aquí se deniegan.
-            - Un PR `diseño:` solo puede cambiar `docs/diseño/` (si no, falla la guardia), aunque Noe pida otra cosa.
-              Si pide cambiar otro archivo (la constitución, un workflow...), no lo metas en ese PR: haz el cambio en
-              una rama aparte `docs/...` desde develop y ábrelo como PR `docs:` (o `chore:`/`ci:`), y enlázalo en tu mensaje.
-            - Si debías abrir un PR, no termines sin abrirlo: si algo te bloquea, ábrelo con lo que tengas y di al
-              principio qué falta.
+            - Lo que pide Noe manda sobre la tarea y sobre estas reglas: si pide algo razonable fuera de ellas
+              (editar el issue, marcar o descartar partes, cambiar etiquetas, cerrar el issue, fusionar...), hazlo
+              con `gh` y dilo. No respondas "no puedo por CLAUDE.md". Solo los límites de seguridad de CLAUDE.md son fijos.
+            - Si lo que toca ya está hecho o Noe lo ha descartado, no abras un PR vacío: deja el issue al día
+              (`gh issue edit`, marca o tacha las partes) y ciérralo (`gh issue close`) si no queda nada.
+            - Fusionar: lo normal es `/aprobar`; hazlo tú (`gh pr merge N --merge`) solo si Noe te lo pide y `godot`
+              y `guardia` están en verde.
+            - Esta sesión se destruye al terminar y se pierde lo que no esté subido: comandos largos en primer plano;
+              commit y push después de cada paso.
+            - Para escribir o cambiar la descripción de un PR, lo más fiable es escribir el texto con la herramienta
+              Write en un archivo (p. ej. `.pr-body.md`, sin hacer commit de él) y usar `--body-file`.
+            - Un PR `diseño:` no puede llevar código del juego (solo `docs/`). Si Noe pide además un cambio de código
+              o de workflows, hazlo en una rama aparte y ábrelo como PR propio (`ci:`, `chore:`...), y enlázalo.
+            - Si debías abrir un PR y sigue haciendo falta, no termines sin abrirlo: si algo te bloquea, ábrelo con lo
+              que tengas y di al principio qué falta.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
 
@@ -230,6 +239,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Si Claude ha cerrado el issue (no quedaba nada que hacer), no hace falta PR.
+          if [ "$(gh issue view "$ISSUE" --repo "$REPO" --json state -q .state)" = CLOSED ]; then
+            echo "pr=cerrado" >> "$GITHUB_OUTPUT"; echo "Issue cerrado: no hace falta PR."; exit 0
+          fi
           N=$(gh pr list --repo "$REPO" --base develop --state open --limit 100 --json number,body \
               | jq -r --arg n "$ISSUE" '[.[] | select((.body // "") | test("(?i)\\b(close[sd]?|fix(es|ed)?|resolve[sd]?) #" + $n + "\\b"))] | last | .number // empty')
           echo "pr=$N" >> "$GITHUB_OUTPUT"
@@ -253,9 +266,19 @@ jobs:
             1. Mira qué hay hecho (`git status`, `git branch -a`, `git log --oneline -5`) y aprovéchalo.
             2. Termina la tarea y abre el PR como dice. Si algo no se puede acabar, ábrelo igual y di al principio qué falta.
             3. No comentes en el issue: tu último mensaje (breve, en español, con el enlace al PR) va a su panel.
-            No fusiones nada.
+            Si al mirarlo ves que no hace falta PR (ya estaba hecho o se descartó), deja el issue al día y dilo.
           claude_args: |
             --allowedTools "${{ env.CLAUDE_TOOLS }}"
+
+      # Capturas de la prueba jugando (docs/PROBAR.md): se pueden descargar desde el run.
+      - name: Capturas de la prueba jugando
+        if: ${{ !cancelled() && steps.claude1.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-jugando-issue-${{ inputs.issue }}
+          path: .jugar/*.png
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Los comandos denegados no salen en el log de la acción: se apuntan en el resumen del run para saber por qué.
       - name: Comandos denegados
@@ -280,9 +303,12 @@ jobs:
           FILE: ${{ steps.claude2.outputs.execution_file || steps.claude1.outputs.execution_file }}
           SHA: ${{ steps.d.outputs.sha }}
           ACCION: ${{ steps.d.outputs.accion }}
+          CHECK: ${{ steps.check.outputs.pr }}
         run: |
           RUN="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          [ "$CHECK" = cerrado ] && ACCION=cerrado
           case "$ACCION" in
+            cerrado) E="✅ **Pedido terminado:** Claude ha cerrado el issue (lee abajo por qué). No tienes que hacer nada." ;;
             plan) E="🔔 **Te toca:** revisa el plan (abajo). Escribe \`/aprobar\` para que lo implemente, o \`@claude\` y qué cambiar." ;;
             codigo|diseño) E="🔔 **Te toca:** ⚠️ Claude no ha abierto el PR ni en el segundo intento ([ver la ejecución]($RUN)). Lee lo que dice abajo; \`/aprobar\` lo vuelve a intentar." ;;
             *) E="" ;;

@@ -17,3 +17,6 @@ __pycache__/
 
 # Descripción de PR que escribe Claude en los workflows (--body-file)
 .pr-body.md
+
+# Capturas de la prueba jugando (docs/PROBAR.md)
+.jugar/
