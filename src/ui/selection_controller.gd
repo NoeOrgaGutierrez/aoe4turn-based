@@ -23,6 +23,9 @@ const BUILD_REASONS := {
 	"not_a_builder": "El explorador no puede construir",
 	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
 	"unexplored": "No has explorado esa zona",
+	"cannot_attack": "Esas unidades no pueden atacar",
+	"not_enemy": "Eso no es un enemigo",
+	"not_found": "Ese objetivo ya no está",
 }
 
 const CLICK_RADIUS := 16.0
@@ -89,11 +92,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			_order_at(get_global_mouse_position())
 			cancel_move()
 	elif event is InputEventMouseMotion:
+		_update_cursor()
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
 			queue_redraw()
 		elif not _pressing and move_mode and not selected.is_empty():
 			_update_preview()
+
+
+## Cursor de mira sobre un enemigo visible cuando hay unidades propias con ataque seleccionadas (#220).
+func _update_cursor() -> void:
+	var aim: bool = false
+	if not selected.is_empty() and not move_mode and build_kind == "":
+		for id in selected:
+			var u: Unit = session.state.units.get(id)
+			if u != null and u.attack > 0:
+				aim = _enemy_at(get_global_mouse_position()) >= 0
+				break
+	Input.set_default_cursor_shape(Input.CURSOR_CROSS if aim else Input.CURSOR_ARROW)
 
 
 ## Activa el modo "Mover" con las unidades seleccionadas.
@@ -248,6 +264,20 @@ func _unit_seen(u: Unit) -> bool:
 	return u.is_player() and not u.dead and view.unit_shown(u)
 
 
+## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220).
+func _enemy_at(world: Vector2) -> int:
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS
+	for u: Unit in session.state.units.values():
+		if u.is_player() or u.dead or not view.unit_shown(u):
+			continue
+		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
+		if d < best_d or (d == best_d and best >= 0 and u.id < best):
+			best = u.id
+			best_d = d
+	return best
+
+
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
 func _site_at(world: Vector2) -> int:
 	var id: int = _building_at(world)
@@ -313,7 +343,13 @@ func _order_at(mouse: Vector2) -> void:
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var site_id: int = _site_at(mouse)
 	var farm_id: int = _farm_at(mouse)
-	if farm_id >= 0:
+	var enemy_id: int = _enemy_at(mouse)
+	if enemy_id >= 0:
+		var attacked: Dictionary = session.order_attack(selected, enemy_id)
+		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
+		if attacked["ok"]:
+			view.add_marker("attack", session.state.units[enemy_id].pos)
+	elif farm_id >= 0:
 		var tilled: Dictionary = session.order_farm(selected, farm_id)
 		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
 		if tilled["ok"]:

@@ -77,8 +77,10 @@ static func _single(u: Unit, data: GameData) -> Dictionary:
 	out["count"] = 1
 	out["groups"] = [_group_entry(u.kind, 1, data)]
 	var detail: String = String(STATE_NAMES.get(u.state, ""))
+	if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK:
+		detail = "atacando"
 	if not data.can_work(u.kind):
-		detail += " · solo se mueve"
+		detail += (" · ataque %d" % u.attack) if u.attack > 0 else " · solo se mueve"
 	elif u.carry_amount > 0:
 		detail += " · carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
 	else:

@@ -54,7 +54,7 @@ static func _remove_dead(state: GameState) -> Array[Dictionary]:
 		u.attack_unit_id = -1
 		u.attack_building_id = -1
 		if u.dead:
-			out.append({"type": "died", "victim_id": u.id, "kind": u.kind, "pos": u.pos})
+			out.append({"type": "died", "victim_id": u.id, "kind": u.kind, "pos": u.pos, "owner": u.owner})
 			state.units.erase(id)
 	return out
 
@@ -184,6 +184,12 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			if u.order != null and u.order.is_active():
 				u.order.status = Order.STATUS_CANCELLED
 			out.append({"type": "killed", "victim_id": u.id, "pos": u.pos})
+			for other: Unit in state.units.values():
+				# Quien le atacaba da por cumplida su orden y queda inactivo.
+				if other.order != null and other.order.is_active() and other.order.type == Order.TYPE_ATTACK \
+						and other.order.target_unit_id == u.id:
+					other.order.status = Order.STATUS_COMPLETED
+					other.state = Unit.State.IDLE
 		u.attack_unit_id = -1
 		u.attack_building_id = -1
 	return out
@@ -414,10 +420,42 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return _build_walk(state, u, occupied)
 	if o.type == Order.TYPE_EXPLORE:
 		return _explore_unit(state, data, u, occupied)
+	if o.type == Order.TYPE_ATTACK:
+		return _attack_unit(state, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
 	if not ev.is_empty():
 		out.append(ev)
 	return out
+
+
+## Orden attack (#220): se acerca por la ruta más corta a una casilla de alcance del objetivo y, si le sobra
+## movimiento (o ya estaba en alcance), lo marca para que la fase de combate le golpee. Persistente: sigue turno
+## tras turno hasta que el objetivo muere o desaparece (la orden se completa). Persigue su posición real.
+## Evento: moved.
+static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var o: Order = u.order
+	var t: Unit = state.units.get(o.target_unit_id)
+	if t == null or t.dead or t.owner == u.owner or u.attack <= 0:
+		o.status = Order.STATUS_COMPLETED
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return []
+	o.status = Order.STATUS_IN_PROGRESS
+	o.target_pos = t.pos
+	if _unit_reach(u.pos, t.pos):
+		u.attack_unit_id = t.id
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return []
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	u.state = Unit.State.MOVING_TO_TARGET
+	var used: int = _walk(state, u, _free_neighbors(state.map, t.pos), occupied, u.move_per_turn, traveled)
+	if used < u.move_per_turn and _unit_reach(u.pos, t.pos):
+		u.attack_unit_id = t.id
+	if traveled.is_empty():
+		return []
+	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
 
 
 ## Exploración automática (#187): cada turno elige destino (`ScoutExplorer`) y se mueve con el movimiento
@@ -734,7 +772,7 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dictionary:
 	var turn: Array[Vector2i] = []
 	var rest: Array[Vector2i] = []
-	var out: Dictionary = {"turn": turn, "rest": rest}
+	var out: Dictionary = {"turn": turn, "rest": rest, "target": null}
 	if not state.units.has(unit_id):
 		return out
 	var copy: GameState = GameState.from_dict(state.to_dict(), data)
@@ -752,4 +790,9 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	if unit.order != null and unit.order.is_active():
 		for cell: Vector2i in unit.path:
 			rest.append(cell)
+	var o: Order = state.units[unit_id].order
+	if o != null and o.is_active() and o.type == Order.TYPE_ATTACK and state.units.has(o.target_unit_id):
+		# Objetivo del plan (#220): su casilla y si lo golpeará ya este turno.
+		out["target"] = {"unit_id": o.target_unit_id, "pos": state.units[o.target_unit_id].pos,
+			"hits": copy.units[unit_id].attack_unit_id == o.target_unit_id}
 	return out

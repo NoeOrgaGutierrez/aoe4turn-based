@@ -20,6 +20,8 @@ extends SceneTree
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
+##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
+##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   fin                          termina
 
 const SALIDA := "res://.jugar"
@@ -148,6 +150,17 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
 			return true
+		"iniciar_turno":
+			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
+				s.end_turn()
+			return true
+		"esperar_turno":
+			var espera: int = 0
+			while s.is_resolving and espera < MAX_ESPERA_TURNO:
+				await _frames(10)
+				espera += 10
+			print("  turno %d" % s.state.turn)
+			return not s.is_resolving
 		"terminar_turno":
 			var turno: int = s.state.turn
 			if not await _orden(PackedStringArray(["boton", "EndTurn"])):

@@ -7,7 +7,21 @@ const PIEZAS := {"casco": 10, "cara": 5, "sobreveste": 20, "manga": 6, "calza": 
 const HOJAS := {
 	"unit/spearman_idle": {"fotogramas": 2, "fps": 2.0, "bucle": true, "piezas": PIEZAS},
 	"unit/spearman_walk": {"fotogramas": 6, "fps": 10.0, "bucle": true, "piezas": PIEZAS},
+	# Estocada (#220, parte 4): se ve entera una vez por golpe. Muerte: cae hacia atrás y queda tumbado; cae del todo
+	# y no tiene piezas mínimas (al tumbarse la cara y la sobreveste miran al cielo y la altura cambia mucho).
+	"unit/spearman_attack": {"fotogramas": 4, "fps": 8.0, "bucle": false, "piezas": PIEZAS, "vaiven": 10},
+	"unit/spearman_die": {"fotogramas": 5, "fps": 8.0, "bucle": false, "vaiven": 60},
 }
+## Estocada: por fotograma [ángulo y codo de la mano de atrás, ángulo y codo de la de delante, inclinación del tronco,
+## cuánto se adelanta la lanza (px)]. La de atrás sostiene el cabo; la de delante guía el asta.
+const ESTOCADA := [
+	[0.80, 1.20, 1.10, 0.70, -0.10, -9.0],
+	[1.20, 0.60, 1.30, 0.25, 0.22, -5.0],
+	[1.30, 0.30, 1.42, 0.10, 0.30, -3.0],
+	[1.00, 0.90, 1.20, 0.50, 0.10, -6.0],
+]
+## Caída: ángulo del cuerpo (0 de pie, 1,5 tumbado).
+const CAIDA := [0.0, 0.40, 0.90, 1.35, 1.52]
 ## Dibujos para la interfaz: icono del indicador de producción (con color de equipo), icono del botón y retrato. Estos
 ## dos con la sobreveste azul fija porque la interfaz no tiñe. Miran de frente.
 const VISTAS := {
@@ -19,6 +33,7 @@ const VISTAS := {
 const AZUL := [Color8(24, 52, 130), Color8(36, 92, 200), Color8(88, 150, 240)]
 var _fijo := false
 var _busto := false
+var _dir_lanza := ARRIBA
 var _largo := 52.0 # largo del asta: más corta en los iconos para que quepan en su casilla
 
 
@@ -36,6 +51,10 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	orientar(d)
 	var l := Lienzo.new(TAMANO.x, TAMANO.y, ANCLA)
 	l.escala = 0.9
+	if clave.ends_with("attack"):
+		return _estocada(l, i)
+	if clave.ends_with("die"):
+		return _caer(l, i)
 	var anda: bool = clave.ends_with("walk")
 	var fase: float = float(i) / HOJAS[clave]["fotogramas"]
 	var e: Dictionary = andar(fase, 0.46) if anda else reposo(float(i))
@@ -50,6 +69,68 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	return l
 
 
+## Mano que lleva la lanza: la más alejada de la cabeza en pantalla (con la pose en reposo, para no cambiar de mano).
+func _lado_lanza() -> int:
+	var ref: Dictionary = reposo(0.0)
+	return -1 if absf(brazo(ref, 1, 0.5, 0.75, 0.55)[2].x - ref["cabeza"].x) < 6.0 else 1
+
+
+func _estocada(l: Lienzo, i: int) -> Lienzo:
+	var f: Array = ESTOCADA[i]
+	var lado: int = _lado_lanza()
+	# Postura de combate: pierna de delante flexionada y la de atrás estirada, firmes en todos los fotogramas.
+	var base := {
+		1: {"muslo": 0.55 * lado, "rodilla": 0.55 if lado == 1 else 0.10, "brazo": 0.0, "codo": 0.0},
+		-1: {"muslo": -0.45 * lado, "rodilla": 0.10 if lado == 1 else 0.55, "brazo": 0.0, "codo": 0.0},
+	}
+	var e: Dictionary = _montar(base, f[4], 0.0)
+	e["brazo"][lado] = brazo(e, lado, f[0], f[1], 0.10)
+	e["brazo"][-lado] = brazo(e, -lado, f[2], f[3], 0.30)
+	_largo = 34.0
+	_dir_lanza = (frente * cos(0.05) + ARRIBA * sin(0.05)).normalized()
+	_vestir(l, e, 0.0, lado, f[5])
+	_dir_lanza = ARRIBA
+	_largo = 52.0
+	return l
+
+
+func _caer(l: Lienzo, i: int) -> Lienzo:
+	var a: float = CAIDA[i]
+	var lado: int = _lado_lanza()
+	# Cae hacia atrás: gira todo el cuerpo alrededor de los pies; las rodillas ceden y los brazos se sueltan.
+	var rot := Basis(diestra, a)
+	if (rot * ARRIBA).dot(frente) > 0.0:
+		rot = Basis(diestra, -a)
+	var k: float = minf(a / 0.9, 1.0)
+	var base := {
+		1: {"muslo": 0.04 + 0.35 * k, "rodilla": 0.04 + 0.7 * k, "brazo": 0.05 + 0.5 * k, "codo": 0.25 + 0.2 * k},
+		-1: {"muslo": -0.04 + 0.1 * k, "rodilla": 0.02 + 0.5 * k, "brazo": -0.02 + 0.3 * k, "codo": 0.25 + 0.3 * k},
+	}
+	var e: Dictionary = _girar(_montar(base, 0.02 - 0.1 * k, 0.0), rot, ARRIBA * (4.0 * sin(a)) + frente * (18.0 * sin(a)))
+	# La lanza se suelta y cae con él, hasta quedar en el suelo junto al cuerpo.
+	_dir_lanza = rot * ARRIBA
+	_largo = 30.0
+	_vestir(l, e, 0.0, lado, 0.0, a > 0.0)
+	_dir_lanza = ARRIBA
+	_largo = 52.0
+	return l
+
+
+## Gira el esqueleto con `rot` (alrededor de los pies) y lo sube `sube`; `columna` es una dirección y solo gira.
+func _girar(v: Variant, rot: Basis, sube: Vector3, clave: String = "") -> Variant:
+	if v is Vector3:
+		return rot * (v as Vector3) if clave == "columna" else rot * (v as Vector3) + sube
+	if v is Array:
+		var r: Array = []
+		for x: Variant in v:
+			r.append(_girar(x, rot, sube, clave))
+		return r
+	var d := {}
+	for k: Variant in v:
+		d[k] = _girar(v[k], rot, sube, String(k) if k is String else clave)
+	return d
+
+
 func _vista(clave: String) -> Lienzo:
 	var v: Dictionary = VISTAS[clave]
 	orientar(7)
@@ -58,7 +139,7 @@ func _vista(clave: String) -> Lienzo:
 	l.escala = 0.9 * float(v["escala"])
 	_fijo = not v["equipo"]
 	_busto = v.get("busto", false)
-	_largo = 32.0
+	_largo = 30.0
 	_vestir(l, reposo(0.0), 0.0, 1)
 	_fijo = false
 	_busto = false
@@ -66,7 +147,7 @@ func _vista(clave: String) -> Lienzo:
 	return l
 
 
-func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_lanza: int) -> void:
+func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_lanza: int, adelanto: float = 0.0, suelta: bool = false) -> void:
 	var equipo: int = l.material(AZUL) if _fijo else l.material_equipo()
 	var cuero: int = l.material([Color8(46, 29, 21), Color8(78, 49, 31), Color8(112, 73, 45)])
 	var calza: int = l.material([Color8(40, 31, 29), Color8(62, 48, 42), Color8(86, 68, 56)])
@@ -115,6 +196,12 @@ func _vestir(l: Lienzo, e: Dictionary, fase: float, lado_lanza: int) -> void:
 	if _busto:
 		return
 	var mano: Vector3 = e["brazo"][lado_lanza][2]
-	var pie := l.encajar(Vector3(mano.x, mano.y, 0.6))
-	l.capsula(pie, pie + ARRIBA * _largo, 1.05, 1.05, madera, "asta")
-	l.capsula(pie + ARRIBA * (_largo - 1.0), pie + ARRIBA * (_largo + 8.0), 1.9, 0.25, hierro, "punta")
+	var pie: Vector3
+	if _dir_lanza == ARRIBA:
+		pie = l.encajar(Vector3(mano.x, mano.y, 0.6))
+	elif suelta:
+		pie = Vector3(mano.x, mano.y, 1.2) - Vector3(_dir_lanza.x, _dir_lanza.y, 0.0) * 12.0 # caída: arranca a ras de suelo bajo la mano
+	else:
+		pie = mano - _dir_lanza * 20.0 + _dir_lanza * adelanto # estocada: el cabo queda tras la mano de atrás
+	l.capsula(pie, pie + _dir_lanza * _largo, 1.05, 1.05, madera, "asta")
+	l.capsula(pie + _dir_lanza * (_largo - 1.0), pie + _dir_lanza * (_largo + 8.0), 1.9, 0.25, hierro, "punta")

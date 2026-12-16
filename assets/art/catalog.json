@@ -1506,6 +1506,38 @@
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
   },
+  "unit/spearman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_mask.png",
+    "sheet": "res://assets/art/unit/spearman_attack.png"
+  },
+  "unit/spearman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_mask.png",
+    "sheet": "res://assets/art/unit/spearman_die.png"
+  },
   "unit/spearman_idle": {
     "anchor": [
       32,
