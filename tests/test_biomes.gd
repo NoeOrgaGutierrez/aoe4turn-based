@@ -116,3 +116,13 @@ func test_guardado_antiguo_sin_biomas_es_pradera() -> void:
 	assert_eq(m.biome.size(), 12, "un bioma por casilla")
 	assert_eq(m.get_biome(Vector2i(1, 1)), 0, "pradera")
 	assert_eq(m.get_terrain(Vector2i(1, 1)), GameMap.TERRAIN_WATER, "el agua se conserva")
+
+
+func test_arte_de_suelo_en_el_catalogo() -> void:
+	var c := ArtCatalog.load_default()
+	var d := _data()
+	for n in d.biomes_data["terrains"]:
+		for key in d.biomes_data["terrains"][n]["art"]:
+			assert_true(c.has_entry(String(key)), "el catálogo tiene %s" % key)
+	for f in ["sand", "snow", "leaf"]:
+		assert_eq(int(c.entries["terrain/fringe_%s" % f]["frames"]), 15, "borde %s: 15 máscaras" % f)

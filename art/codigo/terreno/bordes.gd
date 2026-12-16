@@ -18,7 +18,7 @@ const HOJAS := {
 	"terrain/fringe_leaf": {"fotogramas": 15, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": ANCLA},
 }
 ## Hasta dónde llega el borde, medido desde el lado de la losa (0..1).
-const PROFUNDIDAD := 0.34
+const PROFUNDIDAD := 0.42
 
 
 func hojas() -> Dictionary:

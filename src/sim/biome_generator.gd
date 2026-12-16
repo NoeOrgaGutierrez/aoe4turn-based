@@ -27,30 +27,27 @@ static func fill(map: GameMap, seed_value: int, data: GameData) -> void:
 	for y in map.height:
 		for x in map.width:
 			var p := Vector2i(x, y)
-			var k: int = _biome_at(p, seed_value, ids, data, scale)
-			# Pradera obligada junto a las zonas de inicio, con degradado hacia fuera.
+			# Pradera obligada junto a las zonas de inicio, con degradado suave hacia fuera: la puntuación de los
+			# demás biomas se multiplica por 0..1, así sus manchas crecen poco a poco y no salen motas sueltas.
 			var d: int = 1000000
 			for s in starts:
 				d = mini(d, maxi(absi(x - s.x), absi(y - s.y)))
-			var out: int = d - radius - margin
-			if k != 0 and out <= 0:
-				k = 0
-			elif k != 0 and out < fade and _unit(seed_value, x, y, 7) > float(out) / fade:
-				k = 0
+			var factor: float = clampf(float(d - radius - margin) / fade, 0.0, 1.0)
+			var k: int = _biome_at(p, seed_value, ids, data, scale, factor)
 			map.set_biome(p, k)
 			if map.get_terrain(p) != GameMap.TERRAIN_WATER:
 				map.set_terrain(p, _pick_terrain(terrain_ids[k], seed_value, p))
 
 
 ## Índice del bioma "natural" de una casilla, sin tener en cuenta las zonas de inicio.
-static func _biome_at(p: Vector2i, seed_value: int, ids: Array[String], data: GameData, scale: int) -> int:
+static func _biome_at(p: Vector2i, seed_value: int, ids: Array[String], data: GameData, scale: int, factor: float) -> int:
 	var best: int = 0
 	var best_score: float = THRESHOLD
 	for i in range(1, ids.size()):
 		var w: float = float(data.biome(ids[i]).get("weight", 1.0))
 		var n: float = COARSE_WEIGHT * _noise(seed_value + i * 977, p, scale) \
 			+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + i * 977 + 31, p, maxi(scale / FINE_DIVISOR, 2))
-		var score: float = n * w
+		var score: float = n * w * factor
 		if score > best_score:
 			best_score = score
 			best = i
