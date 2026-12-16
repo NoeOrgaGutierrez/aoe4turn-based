@@ -26,7 +26,7 @@ func test_resource_amounts() -> void:
 func test_building_and_config() -> void:
 	var d := _data()
 	assert_eq(d.building_size("town_center"), Vector2i(3, 3))
-	assert_eq(d.map_size(), Vector2i(64, 64))
+	assert_eq(d.map_size(), Vector2i(128, 128))
 	assert_eq(d.initial_villagers(), 3)
 	for t in GameData.RESOURCE_TYPES:
 		assert_eq(d.initial_stocks()[t], 200, t)

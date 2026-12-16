@@ -5,7 +5,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Reglas
 
-- Mapa de `map_width` × `map_height` casillas (**128 × 128**, `data/game_config.json`; hoy 64 × 64 hasta la parte 1 de #210), en rombos isométricos de 64×32 px.
+- Mapa de `map_width` × `map_height` casillas (**128 × 128**, `data/game_config.json`), en rombos isométricos de 64×32 px.
   La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven de
   casilla en casilla, en 8 direcciones y hasta 4 por casilla (ver `unidades.md`).
 - Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano del jugador, los aldeanos
@@ -29,7 +29,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
-- La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan.
+- La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
+  bosques extra (48, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
+- Estado actual (parte 1 de #210): solo existe lo de esta sección; biomas, relieve y más árboles llegan en las partes 2-6.
+  Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
 ## Biomas (#210)
 

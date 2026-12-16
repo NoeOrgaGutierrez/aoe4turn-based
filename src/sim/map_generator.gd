@@ -5,12 +5,12 @@ extends RefCounted
 
 const MAX_ATTEMPTS: int = 50
 ## Distancia máxima (desde el borde del centro urbano) de los recursos garantizados.
-const NEAR_MAX: int = 10
+const NEAR_MAX: int = 14
 ## Distancia mínima al centro urbano: deja libre el anillo de aldeanos.
-const NEAR_MIN: int = 3
+const NEAR_MIN: int = 6
 const FOREST_SIZE: int = 10
 const BERRY_COUNT: int = 6
-const EXTRA_FORESTS: int = 12
+const EXTRA_FORESTS: int = 48
 const EXTRA_FOREST_MIN: int = 8
 const EXTRA_FOREST_MAX: int = 16
 
@@ -35,16 +35,17 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	s.map = GameMap.create(size.x, size.y)
 	s.stocks = data.initial_stocks()
 
-	# Centro urbano cerca del centro del mapa.
+	# Zonas de inicio: la 0 es del jugador (centro urbano) y la 1 es su espejo exacto por giro de 180°.
+	var starts: Array[Vector2i] = data.start_positions()
 	var tc := Building.new()
 	tc.id = s.new_id()
 	tc.kind = "town_center"
 	tc.size = data.building_size("town_center")
-	tc.origin = Vector2i(size.x / 2 - tc.size.x / 2, size.y / 2 - tc.size.y / 2)
+	tc.origin = starts[0] - tc.size / 2
 	s.buildings[tc.id] = tc
 	s.rebuild_occupancy()
 
-	# Recursos garantizados (FR-003).
+	# Recursos garantizados (FR-003) de la zona 0; luego se copian espejados a la zona 1.
 	var used: Dictionary = {}
 	if not _place_cluster(s, tc, rng, data, "wood", FOREST_SIZE, used, true):
 		return null
@@ -54,11 +55,24 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		return null
 	if not _place_cluster(s, tc, rng, data, "stone", 1, used, true):
 		return null
+	var guaranteed: Array = s.resources.values().duplicate()
+	for r: ResourceNode in guaranteed:
+		var m := ResourceNode.new()
+		m.id = s.new_id()
+		m.type = r.type
+		m.pos = mirror(r.pos, size)
+		m.remaining = r.remaining
+		s.resources[m.id] = m
+		used[m.pos] = true
+	# Casilla del centro urbano de la zona 1: reservada y despejada (el rival llega en otro pedido).
+	for c in reserved_town_center_cells(data):
+		used[c] = true
 
-	# Bosques extra repartidos por el mapa (pueden fallar sin invalidar el mapa).
+	# Bosques extra repartidos por el mapa, fuera de las zonas de inicio (con 2 casillas de margen) (pueden fallar sin invalidar el mapa).
+	var zones: Array[Vector2i] = starts
 	for i in EXTRA_FORESTS:
 		var n: int = rng.randi_range(EXTRA_FOREST_MIN, EXTRA_FOREST_MAX)
-		_place_cluster(s, tc, rng, data, "wood", n, used, false)
+		_place_cluster(s, tc, rng, data, "wood", n, used, false, zones, data.start_radius() + 2)
 
 	# Aldeanos en casillas libres adyacentes al centro urbano.
 	var ring: Array[Vector2i] = []
@@ -82,7 +96,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 
 ## Coloca un grupo de `count` recursos conectados por 8 vecinos. `near`: dentro de NEAR_MAX.
 static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerator, data: GameData,
-		type: String, count: int, used: Dictionary, near: bool) -> bool:
+		type: String, count: int, used: Dictionary, near: bool, zones: Array[Vector2i] = [], radius: int = 14) -> bool:
 	for attempt in 40:
 		var anchor: Vector2i
 		if near:
@@ -91,7 +105,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 				rng.randi_range(tc.origin.y - NEAR_MAX, tc.origin.y + tc.size.y - 1 + NEAR_MAX))
 		else:
 			anchor = Vector2i(rng.randi_range(0, s.map.width - 1), rng.randi_range(0, s.map.height - 1))
-		if not _cell_ok(s, tc, anchor, used, near):
+		if not _cell_ok(s, tc, anchor, used, near, zones, radius):
 			continue
 		var cells: Array[Vector2i] = [anchor]
 		var taken: Dictionary = {anchor: true}
@@ -105,7 +119,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 						if taken.has(q) or seen.has(q):
 							continue
 						seen[q] = true
-						if _cell_ok(s, tc, q, used, near):
+						if _cell_ok(s, tc, q, used, near, zones, radius):
 							frontier.append(q)
 			if frontier.is_empty():
 				break
@@ -126,13 +140,34 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 	return false
 
 
-static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool) -> bool:
+static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool,
+		zones: Array[Vector2i], radius: int) -> bool:
 	if not s.map.in_bounds(p) or used.has(p) or not s.map.is_walkable(p):
 		return false
+	for z in zones:
+		if maxi(absi(p.x - z.x), absi(p.y - z.y)) <= radius:
+			return false
 	var d: int = _dist_to_building(tc, p)
 	if d < NEAR_MIN:
 		return false
 	return d <= NEAR_MAX if near else true
+
+
+## Casilla espejo por giro de 180° del mapa.
+static func mirror(p: Vector2i, size: Vector2i) -> Vector2i:
+	return Vector2i(size.x - 1 - p.x, size.y - 1 - p.y)
+
+
+## Casillas del centro urbano reservado de la zona 1 (espejo de las del centro urbano del jugador).
+static func reserved_town_center_cells(data: GameData) -> Array[Vector2i]:
+	var size: Vector2i = data.map_size()
+	var tsize: Vector2i = data.building_size("town_center")
+	var o: Vector2i = data.start_positions()[0] - tsize / 2
+	var out: Array[Vector2i] = []
+	for dy in tsize.y:
+		for dx in tsize.x:
+			out.append(mirror(o + Vector2i(dx, dy), size))
+	return out
 
 
 ## Distancia en casillas (Chebyshev) desde el borde del edificio hasta `p`.
