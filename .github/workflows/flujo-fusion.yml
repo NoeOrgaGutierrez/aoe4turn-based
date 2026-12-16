@@ -1,7 +1,7 @@
 name: Flujo · tras fusionar
 
 # Al fusionar en develop el PR de un pedido (diseño:, feat:, fix:), avanza el issue y, si queda algo, lanza a
-# Claude con lo siguiente (piloto automático). Fusionar es la validación de Noe; Claude nunca fusiona.
+# Claude con lo siguiente (piloto automático). Fusionar es la validación de Noe (con /aprobar, en GitHub o pidiéndoselo a Claude).
 #   - diseño:  copia la lista `## Partes` del PR a la descripción del issue y empieza la parte 1.
 #   - parte K: la marca hecha en el issue y empieza la siguiente; si no queda ninguna, cierra el issue.
 #   - feat:/fix: sin partes → el pedido está hecho: cierra el issue.

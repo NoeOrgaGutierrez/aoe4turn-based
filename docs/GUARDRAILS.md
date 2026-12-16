@@ -9,7 +9,7 @@ explica qué falta.
 |---|---|
 | El título empieza por un tipo: `feat:`, `fix:`, `diseño:`, `docs:`, `ci:`, `chore:` | `El título debe empezar por feat:...` |
 | `docs:`, `ci:` y `chore:` no cambian código del juego (`src/`, `tests/`, `data/`, `assets/`, escenas) | `Un PR 'docs:' no puede cambiar código del juego` |
-| `diseño:` solo cambia `docs/diseño/` y trae la lista `## Partes` | `Un PR 'diseño:' solo cambia docs/diseño/` |
+| `diseño:` solo cambia `docs/` (sin código del juego) y trae la lista `## Partes` | `Un PR 'diseño:' solo cambia docs/` |
 | `feat:`, `fix:` y `diseño:` enlazan su issue con `Closes #N` | `La descripción debe enlazar el issue` |
 | En un pedido `modo:grande`, el código llega después de fusionar el diseño (`fase:código`) | `su diseño aún no está fusionado` |
 | Aviso (no bloquea): cambia `src/` o `data/` sin tocar `docs/diseño/` | ⚠️ también en el panel del issue |
@@ -40,6 +40,9 @@ lanza a Claude con la siguiente; con la última, cierra el issue. Si Claude term
 reintenta una vez; si tampoco, el panel te avisa (`/aprobar` lo vuelve a intentar). Con la etiqueta
 `auto:off`, en vez de empezar sola, el panel te avisa para que escribas `/aprobar`.
 
-## 5. Claude no fusiona ni cambia etiquetas
+## 5. Qué puede hacer Claude
 
-Lo dicen `CLAUDE.md` y los prompts; la fusión la hace `/aprobar` (solo Noe puede usarlo) o Noe en GitHub.
+Claude puede gestionar el issue y sus PR (descripción, partes, etiquetas, cerrar) cuando lo pide la tarea. Fusionar
+lo hace normalmente `/aprobar` o Noe en GitHub; Claude solo fusiona si se le pide expresamente y con los checks en
+verde. Los únicos límites fijos son de seguridad (secretos, `push --force`, commits directos en `main`/`develop`,
+ajustes del repo): ver `CLAUDE.md`.

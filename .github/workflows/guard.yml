@@ -46,10 +46,11 @@ jobs:
               [ -z "$CODE" ] || fail "Un PR '$TYPE:' no puede cambiar código del juego: usa feat: o fix:. Archivos: $(echo $CODE | tr '\n' ' ')"
               ok "PR de mantenimiento: no necesita issue."; exit 0 ;;
             diseño)
-              OTHER=$(echo "$FILES" | grep -vE '^docs/diseño/' || true)
-              [ -z "$OTHER" ] || fail "Un PR 'diseño:' solo cambia docs/diseño/. Sobran: $(echo $OTHER | tr '\n' ' ')"
+              # Puede llevar también otros docs (p. ej. la constitución), pero no código del juego.
+              OTHER=$(echo "$FILES" | grep -vE '^docs/' || true)
+              [ -z "$OTHER" ] || fail "Un PR 'diseño:' solo cambia docs/ (el código va en las partes). Sobran: $(echo $OTHER | tr '\n' ' ')"
               echo "$BODY" | grep -qE '^## Partes' || fail "Un PR 'diseño:' lleva en la descripción una sección '## Partes' con la lista '- [ ] 1. ...'."
-              ok "Solo cambia el diseño y trae la lista de partes." ;;
+              ok "Solo cambia documentación y trae la lista de partes." ;;
           esac
 
           # 3. Issue enlazado
