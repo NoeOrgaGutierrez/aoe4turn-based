@@ -300,7 +300,7 @@ func test_la_niebla_sube_con_la_altura() -> void:
 	# Lo explorado: velo en dos piezas que no se solapan (rombo de arriba + franja de abajo).
 	vis.explored[3 * 16 + 6] = 1
 	fog.update_from(vis, m)
-	assert_eq(fog._level_layers[1].get_cell_source_id(Vector2i(6, 3)), 0, "una rampa explorada lleva velo a la altura de arriba")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), 1, "y la franja de abajo, sin solaparse")
+	assert_eq(fog._level_layers[1].get_cell_source_id(Vector2i(6, 3)), -1, "una rampa explorada no lleva velo: se oscurece su arte")
+	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), -1, "ni abajo")
 	assert_true(fog.repainted.has(Vector2i(6, 3)), "la casilla repintada se anota")
 	fog.free()

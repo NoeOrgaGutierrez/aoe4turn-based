@@ -501,7 +501,9 @@ func _set_ramp(m: GameMap, p: Vector2i, level: int) -> void:
 		(ramp_layers[level] as TileMapLayer).erase_cell(p)
 		return
 	var order: int = RAMP_ART.keys().find(m.get_terrain(p))
-	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0))
+	# Recordada (explorada sin visión): la alternativa oscurecida, que ocupa el lugar del velo de la niebla.
+	var alt: int = 1 if v != null and v.cell_state(p) == Vision.EXPLORED else 0
+	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0), alt)
 
 
 ## Altura (en alturas, con decimales en las rampas) del centro de la casilla.
@@ -632,6 +634,11 @@ func _build_ramp_tile_set() -> TileSet:
 	src.texture_region_size = ReliefShape.RAMP_TILE
 	for c in cols:
 		src.create_tile(Vector2i(c, 0))
+		# Alternativa 1: la rampa bajo el velo de lo explorado (negro al `FogLayer.DIM_COLOR.a` sobre el arte).
+		src.create_alternative_tile(Vector2i(c, 0), 1)
+		var td: TileData = src.get_tile_data(Vector2i(c, 0), 1)
+		var k: float = 1.0 - FogLayer.DIM_COLOR.a
+		td.modulate = Color(k, k, k, 1.0)
 	ts.add_source(src, 0)
 	return ts
 
