@@ -10,7 +10,7 @@ const NEAR_MAX: int = 14
 const NEAR_MIN: int = 6
 const FOREST_SIZE: int = 10
 const BERRY_COUNT: int = 6
-const EXTRA_FORESTS: int = 48
+const EXTRA_FORESTS: int = 80
 const EXTRA_FOREST_MIN: int = 8
 const EXTRA_FOREST_MAX: int = 16
 

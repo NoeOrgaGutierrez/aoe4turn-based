@@ -30,7 +30,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
-  bosques extra (48, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
+  bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
 - Estado actual (parte 1 de #210): solo existe lo de esta sección; biomas, relieve y más árboles llegan en las partes 2-6.
   Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 
