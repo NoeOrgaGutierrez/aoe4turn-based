@@ -102,3 +102,19 @@ jobs:
           claude_args: |
             --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash"
             ${{ steps.fotos.outputs.hay == 'si' && '--append-system-prompt "Han pegado fotos en este PR o en su issue y ya están descargadas: la lista, con de dónde sale cada una (las más recientes al final), está en .fotos/lista.md. Ábrelas todas con Read antes de empezar: son parte de lo que te piden. No hagas commit de .fotos/."' || '' }}
+
+      # Capturas de la prueba jugando (docs/PROBAR.md): como imágenes en la descripción del PR y en el panel.
+      - name: Capturas de la prueba jugando
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: |
+          ls .jugar/*.png 2>/dev/null || { echo "Claude no ha dejado capturas en .jugar/."; exit 0; }
+          mkdir -p "$RUNNER_TEMP/capt"
+          for f in capturas_jugando.sh panel_issue.py; do
+            gh api "repos/$REPO/contents/scripts/$f?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/capt/$f"
+          done
+          bash "$RUNNER_TEMP/capt/capturas_jugando.sh" "$PR"
