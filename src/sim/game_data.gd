@@ -187,6 +187,19 @@ func map_size() -> Vector2i:
 	return Vector2i(int(config["map_width"]), int(config["map_height"]))
 
 
+## Centros de las zonas de inicio (la 0 es la del jugador; la 1 es su espejo por giro de 180°).
+func start_positions() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for p in config.get("start_positions", []):
+		out.append(Vector2i(int(p[0]), int(p[1])))
+	return out
+
+
+## Radio (Chebyshev) de cada zona de inicio.
+func start_radius() -> int:
+	return int(config.get("start_radius", 14))
+
+
 func initial_villagers() -> int:
 	return int(config["initial_villagers"])
 
@@ -383,6 +396,7 @@ func _validate_vision() -> void:
 			errors.append("buildings.json: %s.vision debe ser un entero >= 1" % kind)
 		if b.has("produces") and typeof(b["produces"]) == TYPE_ARRAY and "scout" in b["produces"]:
 			errors.append("buildings.json: %s no puede producir 'scout' en esta versión" % kind)
+	_validate_start_zones()
 	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
 		errors.append("game_config.json: site_vision debe ser un entero >= 1")
 	if config.has("tile_capacity") and (not _is_int(config["tile_capacity"]) or int(config["tile_capacity"]) < 1):
@@ -399,6 +413,26 @@ func _validate_vision() -> void:
 			errors.append("units.json: scout.can_work debe ser false")
 	elif config.has("initial_scouts") and int(config["initial_scouts"]) > 0:
 		errors.append("game_config.json: initial_scouts > 0 requiere la unidad 'scout'")
+
+
+func _validate_start_zones() -> void:
+	if not config.has("start_positions"):
+		return
+	var sp: Variant = config["start_positions"]
+	if typeof(sp) != TYPE_ARRAY or sp.size() != 2:
+		errors.append("game_config.json: start_positions debe tener 2 posiciones")
+		return
+	var w: int = int(config["map_width"])
+	var h: int = int(config["map_height"])
+	var r: int = int(config.get("start_radius", 14))
+	for p in sp:
+		if typeof(p) != TYPE_ARRAY or p.size() != 2 or not _is_int(p[0]) or not _is_int(p[1]):
+			errors.append("game_config.json: cada start_positions es [x, y] enteros")
+			return
+		if int(p[0]) - r < 0 or int(p[1]) - r < 0 or int(p[0]) + r >= w or int(p[1]) + r >= h:
+			errors.append("game_config.json: una zona de inicio se sale del mapa")
+	if int(sp[0][0]) + int(sp[1][0]) != w - 1 or int(sp[0][1]) + int(sp[1][1]) != h - 1:
+		errors.append("game_config.json: start_positions deben ser espejo por giro de 180° del mapa")
 
 
 func _validate() -> void:

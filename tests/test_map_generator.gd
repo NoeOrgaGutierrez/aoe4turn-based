@@ -26,12 +26,12 @@ func _dist(b: Building, p: Vector2i) -> int:
 func _nodes_near(s: GameState, tc: Building, type: String) -> Array[ResourceNode]:
 	var out: Array[ResourceNode] = []
 	for r: ResourceNode in s.resources.values():
-		if r.type == type and _dist(tc, r.pos) <= 10:
+		if r.type == type and _dist(tc, r.pos) <= 14:
 			out.append(r)
 	return out
 
 
-## Mayor componente conexa (8 vecinos) de `nodes` que contiene alguna casilla a <=10.
+## Mayor componente conexa (8 vecinos) de `nodes` que contiene alguna casilla a <=14.
 func _largest_cluster(nodes: Array[ResourceNode]) -> int:
 	var cells: Dictionary = {}
 	for n in nodes:
@@ -61,8 +61,8 @@ func test_map_size_and_start() -> void:
 	var data := _data()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		assert_eq(s.map.width, 64, "ancho seed %d" % sd)
-		assert_eq(s.map.height, 64, "alto seed %d" % sd)
+		assert_eq(s.map.width, 128, "ancho seed %d" % sd)
+		assert_eq(s.map.height, 128, "alto seed %d" % sd)
 		assert_eq(s.turn, 1)
 		assert_eq(s.seed, sd)
 		assert_eq(s.stocks, {"food": 200, "wood": 200, "gold": 200, "stone": 200}, "reservas")
@@ -121,3 +121,107 @@ func test_different_seed_different_map() -> void:
 	var a: GameState = MapGenerator.generate(1, data)
 	var b: GameState = MapGenerator.generate(2, data)
 	assert_true(a.to_dict() != b.to_dict(), "semillas distintas dan mapas distintos")
+
+
+## Recursos garantizados de la zona `z` (0 = jugador, 1 = espejo), por tipo.
+func _zone_nodes(s: GameState, data: GameData, z: int) -> Array[ResourceNode]:
+	var c: Vector2i = data.start_positions()[z]
+	var out: Array[ResourceNode] = []
+	for r: ResourceNode in s.resources.values():
+		if maxi(absi(r.pos.x - c.x), absi(r.pos.y - c.y)) <= 15:
+			out.append(r)
+	return out
+
+
+func test_start_zones_are_mirrored() -> void:
+	var data := _data()
+	var size := data.map_size()
+	var starts := data.start_positions()
+	assert_eq(starts.size(), 2)
+	assert_eq(MapGenerator.mirror(starts[0], size), starts[1], "zona 1 = giro de 180° de la 0")
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		var a: Array[Vector2i] = []
+		var b: Array[Vector2i] = []
+		for r in _zone_nodes(s, data, 0):
+			a.append(MapGenerator.mirror(r.pos, size))
+		for r in _zone_nodes(s, data, 1):
+			b.append(r.pos)
+		a.sort()
+		b.sort()
+		assert_eq(a, b, "recursos de la zona 1 = espejo de los de la 0, seed %d" % sd)
+		assert_true(a.size() >= 18, "zona con sus recursos seed %d" % sd)
+
+
+func test_both_zones_have_guaranteed_resources_at_6_to_14() -> void:
+	var data := _data()
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		var tc: Building = _town_center(s)
+		var tsize := data.building_size("town_center")
+		var mirror_tc := Building.new()
+		mirror_tc.size = tsize
+		mirror_tc.origin = MapGenerator.mirror(tc.origin + tsize - Vector2i.ONE, data.map_size())
+		for b: Building in [tc, mirror_tc]:
+			var counts := {"wood": 0, "food": 0, "gold": 0, "stone": 0}
+			var wood: Array[ResourceNode] = []
+			for r: ResourceNode in s.resources.values():
+				var d := _dist(b, r.pos)
+				if d <= 14:
+					counts[r.type] += 1
+					assert_true(d >= 6, "recurso garantizado a >= 6 seed %d" % sd)
+					if r.type == "wood":
+						wood.append(r)
+			assert_true(_largest_cluster(wood) >= 8, "bosque >= 8 seed %d" % sd)
+			assert_true(counts["food"] >= 5, "bayas >= 5 seed %d" % sd)
+			assert_eq(counts["gold"], 1, "oro seed %d" % sd)
+			assert_eq(counts["stone"], 1, "piedra seed %d" % sd)
+
+
+func test_second_zone_is_empty_and_reserved() -> void:
+	var data := _data()
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		assert_eq(s.buildings.size(), 1, "solo el centro urbano del jugador")
+		var res_cells: Dictionary = {}
+		for r: ResourceNode in s.resources.values():
+			res_cells[r.pos] = true
+		for c in MapGenerator.reserved_town_center_cells(data):
+			assert_true(s.map.is_walkable(c), "casilla reservada libre")
+			assert_true(not res_cells.has(c), "casilla reservada sin recursos")
+		for u: Unit in s.units.values():
+			var d: Vector2i = u.pos - data.start_positions()[0]
+			assert_true(maxi(absi(d.x), absi(d.y)) <= data.start_radius(), "unidades en la zona 0")
+
+
+func test_extra_forests_stay_out_of_start_zones() -> void:
+	var data := _data()
+	var keep: Dictionary = {}
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		var near := _zone_nodes(s, data, 0).size() + _zone_nodes(s, data, 1).size()
+		# Solo los garantizados: 2 zonas x (10 árboles + 6 bayas + oro + piedra).
+		assert_eq(near, 36, "sin bosques extra dentro de las zonas seed %d" % sd)
+		assert_true(s.resources.size() > 300, "más recursos que en 64x64 seed %d" % sd)
+		keep[sd] = true
+
+
+## Conectividad: desde la zona 0 se llega a la zona 1 y a todos los recursos garantizados de ambas.
+func test_connectivity_between_zones_and_resources() -> void:
+	var data := _data()
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		var tc: Building = _town_center(s)
+		var field: PackedInt32Array = Pathfinder.distance_field(s.map, s.units.values()[0].pos)
+		var reach := func(p: Vector2i) -> bool:
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var q := p + Vector2i(dx, dy)
+					if s.map.in_bounds(q) and field[q.y * s.map.width + q.x] >= 0:
+						return true
+			return false
+		for c in MapGenerator.reserved_town_center_cells(data):
+			assert_true(reach.call(c), "zona 1 alcanzable seed %d" % sd)
+		for r: ResourceNode in _zone_nodes(s, data, 0) + _zone_nodes(s, data, 1):
+			assert_true(reach.call(r.pos), "recurso alcanzable %s seed %d" % [r.type, sd])
+		assert_true(tc != null)
