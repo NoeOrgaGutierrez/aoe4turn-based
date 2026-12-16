@@ -10,7 +10,10 @@
     "cost": { "food": 50 },
     "train_turns": 2,
     "vision": 4,
-    "can_work": true
+    "can_work": true,
+    "hp": 25,
+    "armor": 0,
+    "attack": 3
   },
   "scout": {
     "name": "Explorador",
@@ -24,6 +27,24 @@
     "train_turns": 3,
     "vision": 8,
     "can_work": false,
-    "can_explore": true
+    "can_explore": true,
+    "hp": 30,
+    "armor": 0,
+    "attack": 0
+  },
+  "raider": {
+    "name": "Saqueador",
+    "description": "Guerrero neutral que defiende su campamento.",
+    "plural": "saqueadores",
+    "portrait": "ui/portrait_villager",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "vision": 5,
+    "can_work": false,
+    "military": true,
+    "hp": 40,
+    "armor": 0,
+    "attack": 6
   }
 }

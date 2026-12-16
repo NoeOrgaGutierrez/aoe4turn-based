@@ -46,6 +46,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	tc.kind = "town_center"
 	tc.size = data.building_size("town_center")
 	tc.origin = starts[0] - tc.size / 2
+	tc.init_hp(data)
 	s.buildings[tc.id] = tc
 	s.rebuild_occupancy()
 

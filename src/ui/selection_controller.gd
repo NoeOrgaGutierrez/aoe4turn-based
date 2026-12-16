@@ -245,7 +245,7 @@ func _building_at(world: Vector2) -> int:
 
 ## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return view.unit_shown(u)
+	return u.is_player() and not u.dead and view.unit_shown(u)
 
 
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.

@@ -85,6 +85,8 @@ func refresh() -> void:
 	_portrait.texture = art.get_texture(key) if key != "" and art.has_entry(key) else null
 	_title.text = String(summary["title"])
 	_detail.text = String(summary["detail"])
+	if summary.has("life"):
+		_detail.text += ("\n" if _detail.text != "" else "") + String(summary["life"])
 	_detail.visible = _detail.text != ""
 	var progress: Dictionary = summary["progress"]
 	_bar.visible = not progress.is_empty()

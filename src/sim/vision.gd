@@ -73,6 +73,8 @@ func update(state: GameState, data: GameData) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
+		if not u.is_player() or u.dead:
+			continue # los neutrales y los muertos no ven por el jugador
 		_reveal(u.pos, Vector2i.ONE, data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]

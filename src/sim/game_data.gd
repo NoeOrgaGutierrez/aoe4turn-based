@@ -221,6 +221,40 @@ func tile_capacity() -> int:
 	return int(config.get("tile_capacity", 4))
 
 
+## Vida máxima de una unidad o edificio (de `data/`).
+func max_hp(kind: String) -> int:
+	if units.has(kind):
+		return int(units[kind].get("hp", 1))
+	return int(buildings.get(kind, {}).get("hp", 1))
+
+
+## Armadura de una unidad o edificio (0 si no tiene).
+func armor(kind: String) -> int:
+	if units.has(kind):
+		return int(units[kind].get("armor", 0))
+	return int(buildings.get(kind, {}).get("armor", 0))
+
+
+## Ataque de una unidad (0 = no ataca).
+func attack(kind: String) -> int:
+	return int(units.get(kind, {}).get("attack", 0))
+
+
+## true si la unidad es militar: ataca sola a los enemigos que ve estando inactiva (no el aldeano).
+func is_military(kind: String) -> bool:
+	return bool(units.get(kind, {}).get("military", false))
+
+
+## Daño mínimo de un golpe (`min_damage` de `game_config.json`).
+func min_damage() -> int:
+	return int(config.get("min_damage", 1))
+
+
+## Daño de un golpe: `max(min_damage, ataque − armadura)`, entero y sin azar.
+func damage(attack_value: int, armor_value: int) -> int:
+	return maxi(min_damage(), attack_value - armor_value)
+
+
 ## Radio de visión (casillas) de una unidad o edificio terminado.
 func vision_radius(kind: String) -> int:
 	if units.has(kind):
@@ -538,6 +572,12 @@ func _validate() -> void:
 		for t in RESOURCE_TYPES:
 			if not config["initial_stocks"].has(t):
 				errors.append("game_config.json: falta initial_stocks.%s" % t)
+	for k in units:
+		if int(units[k].get("hp", 0)) <= 0:
+			errors.append("units.json: %s.hp debe ser > 0" % k)
+	for k in buildings:
+		if int(buildings[k].get("hp", 0)) <= 0:
+			errors.append("buildings.json: %s.hp debe ser > 0" % k)
 	if errors.is_empty():
 		_validate_buildings()
 		_validate_population()

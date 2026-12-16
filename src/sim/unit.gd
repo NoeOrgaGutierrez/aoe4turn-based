@@ -16,6 +16,20 @@ var state: State = State.IDLE
 var move_per_turn: int = 0
 var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
+## Bando: "player" o "neutral" (saqueadores). Son enemigos entre sí.
+var owner: String = OWNER_PLAYER
+## Vida actual y máxima, armadura y ataque (de `data/`). `dead`: vida 0, desaparece al empezar el turno siguiente.
+var hp: int = 1
+var max_hp: int = 1
+var armor: int = 0
+var attack: int = 0
+var dead: bool = false
+## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
+var attack_unit_id: int = -1
+var attack_building_id: int = -1
+
+const OWNER_PLAYER := "player"
+const OWNER_NEUTRAL := "neutral"
 
 
 static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData) -> Unit:
@@ -25,6 +39,10 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.pos = at
 	u.move_per_turn = data.move_per_turn(unit_kind)
 	u.carry_capacity = data.carry_capacity(unit_kind)
+	u.max_hp = data.max_hp(unit_kind)
+	u.hp = u.max_hp
+	u.armor = data.armor(unit_kind)
+	u.attack = data.attack(unit_kind)
 	for t in GameData.RESOURCE_TYPES:
 		u.gather_rate[t] = data.gather_rate(unit_kind, t)
 	return u
@@ -46,6 +64,14 @@ func to_dict() -> Dictionary:
 		"move_per_turn": move_per_turn,
 		"carry_capacity": carry_capacity,
 		"gather_rate": gather_rate.duplicate(),
+		"owner": owner,
+		"hp": hp,
+		"max_hp": max_hp,
+		"armor": armor,
+		"attack": attack,
+		"dead": dead,
+		"attack_unit_id": attack_unit_id,
+		"attack_building_id": attack_building_id,
 	}
 
 
@@ -65,4 +91,21 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.carry_capacity = int(d["carry_capacity"])
 	for t in d["gather_rate"]:
 		u.gather_rate[t] = int(d["gather_rate"][t])
+	u.owner = String(d["owner"])
+	u.hp = int(d["hp"])
+	u.max_hp = int(d["max_hp"])
+	u.armor = int(d["armor"])
+	u.attack = int(d["attack"])
+	u.dead = bool(d["dead"])
+	u.attack_unit_id = int(d["attack_unit_id"])
+	u.attack_building_id = int(d["attack_building_id"])
 	return u
+
+
+## Unidad viva y del jugador (cuenta para población, visión y selección).
+func is_player() -> bool:
+	return owner == OWNER_PLAYER
+
+
+func is_alive() -> bool:
+	return not dead

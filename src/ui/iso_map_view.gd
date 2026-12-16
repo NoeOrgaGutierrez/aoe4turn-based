@@ -349,10 +349,19 @@ func _drawn_vision() -> Vision:
 ## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
 ## Durante la animación las unidades propias se siguen dibujando aunque salgan del radio congelado: se ven caminar
 ## sobre la niebla sin revelar casillas nuevas, que se descubren al empezar el turno siguiente.
+## Color de la barra de vida: verde (> 50 %), amarillo (> 25 %) o rojo.
+static func hp_color(ratio: float) -> Color:
+	if ratio > 0.5:
+		return Color(0.3, 0.85, 0.3)
+	if ratio > 0.25:
+		return Color(0.95, 0.8, 0.2)
+	return Color(0.9, 0.2, 0.2)
+
+
 func unit_shown(u: Unit) -> bool:
-	if _animating:
-		return true
 	var v: Vision = _drawn_vision()
+	if _animating and u.is_player():
+		return true
 	return v == null or v.is_visible(u.pos)
 
 
@@ -601,7 +610,7 @@ class _EntityDrawer extends Node2D:
 			elif e is Building:
 				_draw_building(pos, e, _tint_for(e.origin, e.size))
 			else:
-				_draw_unit(pos, e as Unit)
+				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
 					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
@@ -609,6 +618,7 @@ class _EntityDrawer extends Node2D:
 			if it[1] == 1 and _is_occluded(it, items):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
 		_draw_hover(s)
+		_draw_health_bars(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
 		_draw_production(s)
@@ -877,6 +887,8 @@ class _EntityDrawer extends Node2D:
 					_draw_frame(view.art.get_texture(key), view.art.get_entry(key), view.cell_to_world(cell), 0, _tint_for(cell, Vector2i.ONE))
 
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
+		if b.is_ruined():
+			tint = tint * Color(0.3, 0.27, 0.27) # ruinas: oscuro hasta que haya arte de escombros
 		if view.art.has_entry("building/" + b.kind):
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
@@ -905,6 +917,29 @@ class _EntityDrawer extends Node2D:
 			draw_rect(bar, Color(0, 0, 0, 0.7))
 			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(38 * ratio, 4)), Color(0.5, 0.9, 0.4))
 			draw_rect(bar, Color(1, 1, 1), false, 1.0)
+
+	## Barras de vida (#220): de unidades y edificios seleccionados o dañados. Verde > 50 %, amarilla > 25 %, roja.
+	## Los muertos y las ruinas no la llevan.
+	func _draw_health_bars(s: GameState) -> void:
+		for u: Unit in s.units.values():
+			if u.dead or not view.unit_shown(u):
+				continue
+			if u.hp < u.max_hp or view.selected_ids.has(u.id):
+				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, u.hp, u.max_hp)
+		for b: Building in view.known_buildings():
+			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
+				continue
+			if b.hp < b.max_hp or b.id == view.selected_building_id:
+				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+				var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 2.0
+				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
+
+	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int) -> void:
+		var ratio: float = clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
+		var bar := Rect2(top_center - Vector2(width / 2.0, 0), Vector2(width, 5))
+		draw_rect(bar, Color(0, 0, 0, 0.8))
+		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((width - 2.0) * ratio, 3)), IsoMapView.hp_color(ratio))
+		draw_rect(bar, Color(1, 1, 1, 0.9), false, 1.0)
 
 	## Barra de avance de una obra, sobre el sprite (sin tapar unidades; FR-028).
 	func _draw_site_bars(_s: GameState) -> void:
@@ -955,6 +990,14 @@ class _EntityDrawer extends Node2D:
 							break
 			_outline_cache[key] = ImageTexture.create_from_image(out)
 		return _outline_cache[key]
+
+	## Tinte de una unidad: los saqueadores (neutrales) rojizos y los muertos casi transparentes.
+	func _unit_tint(u: Unit) -> Color:
+		if u.dead:
+			return Color(0.6, 0.6, 0.6, 0.4)
+		if not u.is_player():
+			return Color(1.0, 0.55, 0.5)
+		return Color(1, 1, 1)
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:

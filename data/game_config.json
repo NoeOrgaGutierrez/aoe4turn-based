@@ -7,6 +7,7 @@
   "initial_scouts": 1,
   "site_vision": 2,
   "tile_capacity": 4,
+  "min_damage": 1,
   "population_cap": 200,
   "initial_stocks": { "food": 200, "wood": 200, "gold": 200, "stone": 200 }
 }

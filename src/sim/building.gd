@@ -17,6 +17,10 @@ var progress: int = 0
 var complete: bool = true
 ## true = los aldeanos pueden pisar su huella (granja); no bloquea el movimiento.
 var walkable: bool = false
+## Vida actual y máxima y armadura (de `data/`). Con vida 0 queda en ruinas: deja de funcionar.
+var hp: int = 1
+var max_hp: int = 1
+var armor: int = 0
 
 
 ## Casillas ocupadas por el edificio.
@@ -26,6 +30,18 @@ func cells() -> Array[Vector2i]:
 		for x in size.x:
 			out.append(origin + Vector2i(x, y))
 	return out
+
+
+## En ruinas (vida 0): sin población, depósito ni producción; sigue ocupando su huella.
+func is_ruined() -> bool:
+	return hp <= 0
+
+
+## Pone la vida de los datos (llamar al crear el edificio).
+func init_hp(data: GameData) -> void:
+	max_hp = data.max_hp(kind)
+	hp = max_hp
+	armor = data.armor(kind)
 
 
 func occupies(p: Vector2i) -> bool:
@@ -56,7 +72,8 @@ func to_dict() -> Dictionary:
 		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
 	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
-		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable}
+		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable,
+		"hp": hp, "max_hp": max_hp, "armor": armor}
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
@@ -64,6 +81,8 @@ func to_dict() -> Dictionary:
 static func can_queue(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
+	if b.is_ruined():
+		return "ruined"
 	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
 		return "not_producible"
 	if b.queue.size() >= data.queue_capacity(b.kind):
@@ -172,6 +191,7 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.effort = data.build_effort(kind)
 	b.progress = 0
 	b.complete = false
+	b.init_hp(data)
 	state.buildings[b.id] = b
 	state.rebuild_occupancy()
 	return b
@@ -294,6 +314,9 @@ static func from_dict(d: Dictionary) -> Building:
 	b.progress = int(d.get("progress", 0))
 	b.complete = bool(d.get("complete", true))
 	b.walkable = bool(d.get("walkable", false))
+	b.hp = int(d.get("hp", 1))
+	b.max_hp = int(d.get("max_hp", b.hp))
+	b.armor = int(d.get("armor", 0))
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

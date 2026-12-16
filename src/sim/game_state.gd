@@ -2,9 +2,8 @@ class_name GameState
 extends RefCounted
 ## Estado completo de la partida. Serializable (principio II).
 
-## Versión del formato de guardado. 3: unidades por casillas (#190). Los guardados 1-2 (movimiento
-## libre, posiciones continuas) no se cargan.
-const SAVE_VERSION := 3
+## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220). Los guardados anteriores no se cargan.
+const SAVE_VERSION := 4
 
 var turn: int = 1
 var seed: int = 0

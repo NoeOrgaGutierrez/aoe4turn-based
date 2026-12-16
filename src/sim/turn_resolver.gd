@@ -26,6 +26,7 @@ static func _relocate(occupied: Dictionary, from: Vector2i, to: Vector2i) -> voi
 static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	_capacity = data.tile_capacity()
+	events.append_array(_remove_dead(state))
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
@@ -33,6 +34,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	ids.sort()
 	for id in ids:
 		events.append_array(_process_unit(state, data, state.units[id], occupied))
+	events.append_array(_combat(state, data))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
@@ -40,6 +42,148 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		state.vision.update(state, data)
 	state.turn += 1
 	return events
+
+
+## Quita del estado las unidades muertas el turno anterior (su vida llegó a 0). Evento: died.
+static func _remove_dead(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var u: Unit = state.units[id]
+		u.attack_unit_id = -1
+		u.attack_building_id = -1
+		if u.dead:
+			out.append({"type": "died", "victim_id": u.id, "kind": u.kind, "pos": u.pos})
+			state.units.erase(id)
+	return out
+
+
+## Distancia de Chebyshev entre dos casillas.
+static func _cheb(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+## ¿Está `to` al alcance cuerpo a cuerpo de `from` (misma casilla o una de las 8 vecinas)?
+static func _unit_reach(from: Vector2i, to: Vector2i) -> bool:
+	return _cheb(from, to) <= 1
+
+
+## Distancia euclídea² de una casilla a la huella de un edificio (como la visión).
+static func _dist2_to_building(p: Vector2i, b: Building) -> int:
+	var dx: int = maxi(maxi(b.origin.x - p.x, 0), p.x - (b.origin.x + b.size.x - 1))
+	var dy: int = maxi(maxi(b.origin.y - p.y, 0), p.y - (b.origin.y + b.size.y - 1))
+	return dx * dx + dy * dy
+
+
+## Ataque automático (#220): una unidad militar inactiva elige al enemigo más cercano por ruta (empate: id
+## menor) dentro de su visión (unidades antes que edificios), se le acerca y lo marca como objetivo; el golpe lo
+## da la fase de combate. No cambia sus órdenes. Evento: moved.
+static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var r2: int = data.vision_radius(u.kind) * data.vision_radius(u.kind)
+	var best_unit: Unit = null
+	var best_len: int = 0
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var t: Unit = state.units[id]
+		if t.dead or t.owner == u.owner:
+			continue
+		var d: Vector2i = t.pos - u.pos
+		if d.x * d.x + d.y * d.y > r2:
+			continue
+		var n: int = 0 if _unit_reach(u.pos, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
+		if n == 0 and not _unit_reach(u.pos, t.pos):
+			continue # sin ruta
+		if best_unit == null or n < best_len:
+			best_unit = t
+			best_len = n
+	var goals: Array[Vector2i] = []
+	if best_unit != null:
+		u.attack_unit_id = best_unit.id
+		if _unit_reach(u.pos, best_unit.pos):
+			return []
+		goals = _free_neighbors(state.map, best_unit.pos)
+	else:
+		var best_b: Building = null
+		var best_d: int = 0
+		var bids: Array = state.buildings.keys()
+		bids.sort()
+		for bid in bids:
+			var b: Building = state.buildings[bid]
+			if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL:
+				continue # solo los neutrales atacan edificios (del jugador)
+			var d2: int = _dist2_to_building(u.pos, b)
+			if d2 <= r2 and (best_b == null or d2 < best_d):
+				best_b = b
+				best_d = d2
+		if best_b == null:
+			return []
+		u.attack_building_id = best_b.id
+		if best_b.is_adjacent(u.pos):
+			return []
+		for c in best_b.adjacent_cells():
+			if state.map.is_walkable(c):
+				goals.append(c)
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	u.state = Unit.State.MOVING_TO_TARGET
+	_walk(state, u, goals, occupied, u.move_per_turn, traveled)
+	if traveled.is_empty():
+		return []
+	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
+
+
+## Fase de combate (#220), tras todos los movimientos: cada unidad viva con objetivo a su alcance golpea con el
+## daño `max(min_damage, ataque − armadura)`. Todos los golpes se calculan antes de aplicar ninguno, así que
+## dos unidades pueden matarse a la vez y el orden por id no da ventaja. Eventos: attacked, killed, ruined.
+static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var hits: Array[Dictionary] = []
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var a: Unit = state.units[id]
+		if a.dead or a.attack <= 0:
+			continue
+		if a.attack_unit_id >= 0:
+			var t: Unit = state.units.get(a.attack_unit_id)
+			if t != null and not t.dead and t.owner != a.owner and _unit_reach(a.pos, t.pos):
+				hits.append({"a": a, "unit": t, "damage": data.damage(a.attack, t.armor)})
+		elif a.attack_building_id >= 0:
+			var tb: Building = state.buildings.get(a.attack_building_id)
+			if tb != null and not tb.is_ruined() and tb.is_adjacent(a.pos):
+				hits.append({"a": a, "building": tb, "damage": data.damage(a.attack, tb.armor)})
+	for h in hits:
+		var a: Unit = h["a"]
+		if h.has("unit"):
+			var t: Unit = h["unit"]
+			t.hp = maxi(t.hp - int(h["damage"]), 0)
+			out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
+				"from": a.pos, "to": t.pos, "hp": t.hp})
+		else:
+			var tb: Building = h["building"]
+			var was_standing: bool = tb.hp > 0
+			tb.hp = maxi(tb.hp - int(h["damage"]), 0)
+			out.append({"type": "attacked", "attacker_id": a.id, "building_id": tb.id, "damage": h["damage"],
+				"from": a.pos, "to": tb.origin, "hp": tb.hp})
+			if was_standing and tb.hp <= 0:
+				tb.queue.clear() # en ruinas la cola se pierde
+				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin})
+	for id in ids:
+		var u: Unit = state.units[id]
+		if u.hp <= 0 and not u.dead:
+			u.dead = true
+			u.carry_amount = 0
+			u.carry_type = ""
+			u.path.clear()
+			u.state = Unit.State.IDLE
+			if u.order != null and u.order.is_active():
+				u.order.status = Order.STATUS_CANCELLED
+			out.append({"type": "killed", "victim_id": u.id, "pos": u.pos})
+		u.attack_unit_id = -1
+		u.attack_building_id = -1
+	return out
 
 
 ## Orden build: el aldeano camina a una casilla adyacente a la obra. Si la obra ya no existe
@@ -80,7 +224,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 	site_ids.sort()
 	for sid in site_ids:
 		var b: Building = state.buildings[sid]
-		if b.complete:
+		if b.complete or b.is_ruined():
 			continue
 		var contributors: int = 0
 		var limit: int = data.max_builders(b.kind)
@@ -158,7 +302,7 @@ static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> 
 
 static func _builds(u: Unit, b: Building) -> bool:
 	var o: Order = u.order
-	return o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == b.id
+	return not u.dead and o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == b.id
 
 
 ## Avanza la cola de cada edificio (por id ascendente). El nacido aparece tras mover a todas
@@ -169,7 +313,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.queue.is_empty():
+		if b.queue.is_empty() or b.is_ruined():
 			continue
 		var job: Dictionary = b.queue[0]
 		job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
@@ -252,6 +396,10 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var o: Order = u.order
+	if u.dead:
+		return out
+	if (o == null or not o.is_active()) and u.attack > 0 and data.is_military(u.kind):
+		return _auto_attack(state, data, u, occupied)
 	if o == null or not o.is_active():
 		return out
 	if o.type == Order.TYPE_GATHER:
@@ -527,7 +675,7 @@ static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if not b.complete or not data.accepts_type(b.kind, type):
+		if not b.complete or b.is_ruined() or not data.accepts_type(b.kind, type):
 			continue
 		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
 		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))
