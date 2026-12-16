@@ -1,10 +1,11 @@
 name: Arte · fotos
 
 # Cuando un PR de fase cambia hojas de `assets/art/`, pone en el panel de su issue (scripts/panel_issue.py,
-# justo debajo del resumen del PR) las vistas de revisión de todas las hojas que cambia el PR: ampliadas,
-# con el color de equipo puesto y en el mapa junto a una casa y un aldeano (`art/codigo/vistas.gd`); las del
-# último push van marcadas con 🆕. Edita el panel sin avisar: el aviso llega cuando la prueba en el
-# navegador está lista. Las imágenes se guardan en la rama `fotos-arte` (solo imágenes, fuera del juego).
+# justo debajo del resumen del PR) las vistas de revisión de todas las hojas que cambia el PR: ampliadas y
+# con el color de equipo puesto (`art/codigo/vistas.gd`); las del último push van marcadas con 🆕. La vista
+# `_en_el_mapa` (junto a una casa y un aldeano) no se publica: Noe no la quiere en el panel (Claude sí la usa
+# al dibujar). Edita el panel sin avisar: el aviso llega cuando la prueba en el navegador está lista. Las
+# imágenes se guardan en la rama `fotos-arte` (solo imágenes, fuera del juego).
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -92,6 +93,8 @@ jobs:
         run: |
           godot --headless --import > /dev/null 2>&1 || true
           godot --headless --script art/codigo/vistas.gd -- ${{ steps.hojas.outputs.lista }} | tee vistas.txt
+          # La vista en el mapa (junto a una casa y un aldeano) no va al panel: Noe no la quiere.
+          sed -i '/_en_el_mapa\.png$/d' vistas.txt
           grep -q '^VISTA ' vistas.txt || { echo "Ninguna hoja del catálogo"; exit 0; }
 
       - name: Subir y ponerlas en el panel del issue
@@ -141,10 +144,7 @@ jobs:
             echo
             sed -n 's/^VISTA //p' vistas.txt | while read -r v; do
               f=$(basename "$v")
-              case "$f" in
-                *_en_el_mapa.png) n=${f%_en_el_mapa.png}; t="En el mapa" ;;
-                *) n=${f%.png}; t="Hoja" ;;
-              esac
+              n=${f%.png}; t="Hoja"
               NUEVO=""
               # Las vistas se llaman como la hoja (building/farm → building_farm, con _2… si son varias páginas).
               for x in $NUEVAS; do [[ "$n" =~ ^${x}(_[0-9]+)?$ ]] && NUEVO="🆕 "; done
