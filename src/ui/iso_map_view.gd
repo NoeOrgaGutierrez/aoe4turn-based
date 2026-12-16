@@ -1067,7 +1067,9 @@ class _EntityDrawer extends Node2D:
 
 	## Tinte de una unidad: los saqueadores (neutrales) rojizos y los muertos casi transparentes.
 	func _unit_tint(u: Unit) -> Color:
-		if u.dead:
+		# Un muerto espera apagado a desaparecer; mientras se anima el turno en que cae se ve entero (da sus últimos
+		# golpes), y el que ya se está cayendo (fantasma) también.
+		if u.dead and not view.ghosts.has(u.id) and not view._animating:
 			return Color(0.6, 0.6, 0.6, 0.4)
 		if not u.is_player():
 			return Color(1.0, 0.55, 0.5)

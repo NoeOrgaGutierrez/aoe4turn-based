@@ -131,6 +131,7 @@ func test_attacks_until_the_target_dies_then_goes_idle() -> void:
 		turns += 1
 	assert_true(r.dead, "el saqueador muere")
 	assert_eq(turns, 5, "40 de vida a 8 por turno")
+	assert_true(not sp.order.is_active(), "la orden se da por cumplida en cuanto muere")
 	_tick(s)
 	assert_true(not sp.order.is_active(), "orden completada")
 	assert_eq(sp.state, Unit.State.IDLE)

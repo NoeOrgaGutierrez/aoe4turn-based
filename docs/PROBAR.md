@@ -45,5 +45,8 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
    (`scripts/capturas_jugando.sh`, guardadas en la rama `fotos-arte`). Dales nombres que se entiendan
    (`2_saqueador_ataca`): es lo que verá Noe. No borres `.jugar/` al acabar.
 
+Para ver algo **a mitad de la animación** de un turno (un golpe, una caída) usa `iniciar_turno` (pulsa el botón sin
+esperar), `esperar N` (fotogramas), `captura` y al final `esperar_turno`. Cada fotograma avanza ~0,02 s de animación.
+
 Si `tools/jugar` no sabe hacer algo que necesitas (una tecla rara, arrastrar con el botón derecho...), amplíalo en
 el mismo PR.

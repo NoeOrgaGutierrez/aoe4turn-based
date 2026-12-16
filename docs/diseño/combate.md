@@ -10,8 +10,10 @@
 - ✅ Parte 2: cuartel con fases de obra y vida. ✅ Parte 3: lancero (`spearman`, arte quieto y andando) y cola de
   producción del cuartel con punto de reunión. Un soldado nacido con el punto de reunión sobre un recurso va a su
   casilla (no recolecta).
-- ⏳ Partes 4-5: orden `attack` y plan del turno, campamentos y `leash`. En la parte 1 el
-  saqueador no vuelve a su sitio (no hay `leash`) y los jugadores no pueden dar la orden `attack`.
+- ✅ Parte 4: orden `attack` (clic derecho en un enemigo visible), objetivo en el plan del turno (#205), animación
+  de golpe y de muerte del lancero (`unit/spearman_attack`, `unit/spearman_die`) y desvanecido del resto.
+- ⏳ Parte 5: campamentos de saqueadores en el mapa (y su arte) y `leash`. Mientras tanto el saqueador no vuelve a
+  su sitio (no hay `leash`).
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -48,7 +50,12 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   casilla de alcance y, **en el mismo turno si le sobra movimiento**, ataca. Es persistente: sigue turno tras turno
   hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se
   aleja, sigue hacia su última casilla conocida. Los aldeanos pueden recibir la orden pero solo si se les manda.
-  Un explorador la rechaza con un motivo (`attack` 0).
+  Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
+  Implementada en la parte 4 (`GameSession.order_attack`, `TurnResolver._attack_unit`) solo contra **unidades**
+  enemigas **visibles al ordenarla** (motivos de rechazo: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`);
+  los edificios enemigos llegan con el rival. Simplificación: la unidad persigue la posición real del objetivo
+  aunque se le pierda de vista (no hay "última casilla conocida"). Al matar al objetivo (en la fase de ataque) la
+  orden se completa y la unidad queda inactiva en ese mismo momento; si el objetivo desaparece, también.
 - **Resolución simultánea** (ver `turnos.md`): 1) todas las unidades se mueven (por id); 2) todas las que están en
   alcance de su objetivo atacan **calculando el daño con la vida del inicio de la fase de ataque** y se aplica de
   golpe; así dos unidades pueden matarse a la vez y el orden por id no da ventaja. Una unidad que muere en este
@@ -83,9 +90,18 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en uno (visible) con
   unidades propias seleccionadas da la orden `attack`; el cursor lo indica. Un edificio dañado cambia de aspecto
   por debajo del 50 % y en ruinas se dibuja como escombros.
-- **Plan del turno siguiente** (#205): al seleccionar una unidad con `attack`, el rastro llega hasta la casilla desde
-  la que atacará y se marca al objetivo con un círculo rojo y una línea. Si ya está en alcance, solo el marcado.
-- Animaciones: atacar (golpe hacia el objetivo) y morir, 4 direcciones como el resto. Con la **visión congelada**
+- **Plan del turno siguiente** (#205): al seleccionar una unidad con orden `attack`, el rastro llega hasta la casilla
+  desde la que atacará y se marca al objetivo con un círculo rojo y una línea desde donde acabará: continua si le
+  golpeará este turno, discontinua si aún no llega. Si ya está en alcance, solo el marcado
+  (`TurnResolver.preview_unit` devuelve `target: {unit_id, pos, hits}`).
+- **Orden**: clic derecho sobre un enemigo visible con unidades propias seleccionadas; marcador rojo en el objetivo,
+  cursor en cruz sobre el enemigo y "atacando" en el panel de selección (con "ataque N").
+- Animaciones: atacar (golpe hacia el objetivo) y morir, 8 direcciones como el resto. El lancero tiene hojas propias
+  (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
+  fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
+  en su pose de reposo al golpear y se desvanecen al morir. Cada golpe muestra su daño (`-8`) sobre la víctima.
+  Un muerto se ve entero durante la animación del turno en que cae (da sus últimos golpes) y apagado después hasta
+  que su animación de muerte se reproduce y desaparece al empezar el turno siguiente. Con la **visión congelada**
   durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
 
 ## Criterios de aceptación
@@ -113,6 +129,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
   ruinas se dibujan oscurecidas (sin arte de escombros todavía). Los neutrales no se pueden seleccionar.
+- Parte 4: el golpe se anima tras caminar (como las demás acciones) y, si la unidad llega con todo el movimiento
+  gastado, golpea al turno siguiente (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
+  bando se desvanecen en vez de caer (arte del saqueador, parte 5).
 - Los edificios solo reciben daño de unidades enemigas y nadie se los ataca aún (no hay rival): las ruinas se
   prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
 

@@ -184,6 +184,12 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			if u.order != null and u.order.is_active():
 				u.order.status = Order.STATUS_CANCELLED
 			out.append({"type": "killed", "victim_id": u.id, "pos": u.pos})
+			for other: Unit in state.units.values():
+				# Quien le atacaba da por cumplida su orden y queda inactivo.
+				if other.order != null and other.order.is_active() and other.order.type == Order.TYPE_ATTACK \
+						and other.order.target_unit_id == u.id:
+					other.order.status = Order.STATUS_COMPLETED
+					other.state = Unit.State.IDLE
 		u.attack_unit_id = -1
 		u.attack_building_id = -1
 	return out
