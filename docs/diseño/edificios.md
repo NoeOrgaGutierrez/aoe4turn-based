@@ -12,6 +12,10 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
+| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Produce lanceros (cola 5); vida 800 |
+
+Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
+dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
@@ -60,7 +64,21 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - Punto de reunión: clic derecho con el centro urbano seleccionado; el aldeano nuevo va allí o, si es un recurso, a
   recolectarlo. Se ve mientras el centro urbano está seleccionado.
 
+## Producción en el cuartel (#220)
+
+Igual que el centro urbano: un aldeano lo construye con madera (con sus fases de obra, con arte propio) y, al
+seleccionarlo, ofrece la acción "Lancero" (60 comida + 20 madera, 3 turnos; desactivada sin recursos, con la cola
+llena o con la población al máximo). Cobra al encargar, cola de 5, el primero avanza 1 por turno, cancelar
+devuelve todo, nace en una casilla adyacente (espera sin perder progreso si no hay sitio), el lancero ocupa 1 de
+población y hay punto de reunión (clic derecho). Con el cuartel en ruinas la cola se detiene y se pierde.
+Sin `auto_work`: los constructores quedan inactivos al terminar.
+
 ## Criterios de aceptación
+
+- (#220) Dado un aldeano con 150 madera, cuando construye el cuartel, entonces al acabar ofrece "Lancero" y, tras 3
+  turnos, aparece un lancero junto al cuartel y va al punto de reunión; coste, cola, población y cancelación como el
+  centro urbano.
+- (#220) Dado un cuartel con vida 0, entonces queda en ruinas y deja de producir.
 
 - (#205) Dada una unidad en la huella de un edificio que se coloca, cuando se confirma, entonces la obra se crea y la
   unidad pasa a una casilla adyacente libre de la huella y continúa con su ruta y orden originales.

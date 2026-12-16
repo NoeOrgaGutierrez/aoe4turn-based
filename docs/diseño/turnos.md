@@ -13,16 +13,23 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - La visión (niebla) se recalcula solo al terminar el turno.
 - Orden de resolución dentro del turno: las unidades por id ascendente (el orden decide quién ocupa los huecos de una casilla llena); cada una se mueve y actúa (recolecta,
   deposita, construye, cultiva). Después avanzan la producción y las obras, y al final se recalcula la visión.
+  Con combate (#220) el orden es: 1) se eliminan las unidades muertas del turno anterior; 2) cada unidad (id
+  ascendente) elige objetivo si está inactiva y es militar (ataque automático), se mueve y actúa; 3) **fase de ataque
+  simultánea**: se calcula todo el daño con la vida de ese instante y se aplica de golpe; 4) las de vida 0 quedan
+  muertas y los edificios con vida 0, en ruinas; 5) producción y obras; 6) visión. Ver `combate.md`.
   Una unidad que nace en un turno puede recibir órdenes desde el siguiente.
 - La resolución es determinista: el mismo estado y la misma semilla dan siempre el mismo resultado. Los desempates
   son fijos (id menor; en casillas, menor y y luego menor x).
 - Todo el estado de la partida (mapa, recursos, unidades con su casilla, destino y ruta (lista de casillas), edificios, obras, colas,
-  puntos de reunión, granjas, población, niebla y turno) se puede guardar y restaurar exactamente: una partida
+  puntos de reunión, granjas, población, vida, bando, objetivos de ataque, niebla y turno) se puede guardar y restaurar exactamente: una partida
   guardada a mitad de camino continúa idéntica.
 - La simulación (`src/sim/`) no depende de escenas ni de la interfaz (constitución II); la pantalla solo lee el
   estado y envía órdenes.
 
 ## Criterios de aceptación
+
+- (#220) Dados dos unidades que se pueden matar, cuando se resuelve el turno, entonces el resultado no depende del
+  orden de id y el combate es idéntico con la misma semilla, también tras guardar y cargar a mitad.
 
 - (#205) Dada una unidad con una orden, cuando se pide su plan del turno siguiente, entonces el estado no cambia y,
   al terminar el turno, la unidad acaba en la última casilla del plan.
