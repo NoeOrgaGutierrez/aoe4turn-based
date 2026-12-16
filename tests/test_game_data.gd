@@ -104,9 +104,21 @@ func test_camp_data() -> void:
 		assert_true(d.is_buildable(k), k)
 
 
+func test_barracks_data() -> void:
+	var d := _data()
+	assert_eq(d.building_size("barracks"), Vector2i(3, 3))
+	assert_eq(d.building_cost("barracks"), {"wood": 150})
+	assert_eq(d.build_effort("barracks"), 8)
+	assert_eq(d.building_population("barracks"), 0)
+	assert_eq(d.max_hp("barracks"), 800)
+	assert_eq(d.armor("barracks"), 3)
+	assert_true(d.is_buildable("barracks"))
+	assert_true(not d.can_produce("barracks", "villager"), "sin producción hasta la parte 3")
+
+
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
-	assert_eq(d.buildable_kinds(), ["farm", "house", "lumber_camp", "mill", "mining_camp"])
+	assert_eq(d.buildable_kinds(), ["barracks", "farm", "house", "lumber_camp", "mill", "mining_camp"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d
