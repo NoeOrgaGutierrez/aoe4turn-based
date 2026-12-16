@@ -1,0 +1,47 @@
+{
+  "terrains": {
+    "grass": { "id": 0, "name": "Hierba", "walkable": true, "art": ["terrain/grass_0", "terrain/grass_1", "terrain/grass_2"], "priority": 0 },
+    "water": { "id": 1, "name": "Agua", "walkable": false, "art": ["terrain/water"], "priority": 0 },
+    "sand": { "id": 2, "name": "Arena", "walkable": true, "art": ["terrain/sand_0", "terrain/sand_1"], "priority": 2 },
+    "snow": { "id": 3, "name": "Nieve", "walkable": true, "art": ["terrain/snow_0", "terrain/snow_1"], "priority": 3 },
+    "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "art": ["terrain/leaf_0", "terrain/leaf_1"], "priority": 1 }
+  },
+  "default_biome": "meadow",
+  "biome_scale": 36,
+  "start_margin": 8,
+  "start_fade": 10,
+  "biomes": {
+    "meadow": {
+      "name": "Pradera",
+      "weight": 0.0,
+      "terrains": { "grass": 1.0 },
+      "tree_density": 0.04,
+      "tree_kind": "oak",
+      "color": "#6e9f46"
+    },
+    "forest": {
+      "name": "Bosque",
+      "weight": 1.0,
+      "terrains": { "leaf": 0.85, "grass": 0.15 },
+      "tree_density": 0.30,
+      "tree_kind": "oak",
+      "color": "#3f6a34"
+    },
+    "desert": {
+      "name": "Desierto",
+      "weight": 0.9,
+      "terrains": { "sand": 1.0 },
+      "tree_density": 0.01,
+      "tree_kind": "dry",
+      "color": "#d2b46e"
+    },
+    "snow": {
+      "name": "Nevado",
+      "weight": 0.9,
+      "terrains": { "snow": 1.0 },
+      "tree_density": 0.10,
+      "tree_kind": "pine",
+      "color": "#dce6f0"
+    }
+  }
+}

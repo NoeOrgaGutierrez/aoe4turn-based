@@ -10,6 +10,8 @@ var buildings: Dictionary = {}
 var config: Dictionary = {}
 ## Órdenes de la interfaz (`data/orders.json`): nombre, icono y descripción de cada una.
 var orders: Dictionary = {}
+## Terrenos y biomas (`data/biomes.json`, #210).
+var biomes_data: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -21,6 +23,7 @@ func load_all(dir: String = "res://data") -> bool:
 	buildings = _read(dir + "/buildings.json")
 	config = _read(dir + "/game_config.json")
 	orders = _read(dir + "/orders.json")
+	biomes_data = _read(dir + "/biomes.json")
 	_validate()
 	return errors.is_empty()
 
@@ -235,6 +238,65 @@ func can_explore(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("can_explore", false))
 
 
+## Ids de bioma en orden estable: el del bioma por defecto primero y luego los demás por nombre. El índice
+## es lo que guarda cada casilla (`GameMap.biome`).
+func biome_ids() -> Array[String]:
+	var out: Array[String] = []
+	var def: String = default_biome()
+	out.append(def)
+	var rest: Array = biomes_data.get("biomes", {}).keys()
+	rest.sort()
+	for id in rest:
+		if id != def:
+			out.append(String(id))
+	return out
+
+
+func default_biome() -> String:
+	return String(biomes_data.get("default_biome", "meadow"))
+
+
+## Datos de un bioma (nombre, peso, terrenos, densidad de árboles...).
+func biome(id: String) -> Dictionary:
+	return biomes_data.get("biomes", {}).get(id, {})
+
+
+## Escala del ruido que reparte los biomas (casillas por mancha).
+func biome_scale() -> int:
+	return int(biomes_data.get("biome_scale", 36))
+
+
+## Casillas de pradera obligada alrededor de cada zona de inicio (más allá del radio) y casillas de degradado.
+func biome_start_margin() -> int:
+	return int(biomes_data.get("start_margin", 8))
+
+
+func biome_start_fade() -> int:
+	return int(biomes_data.get("start_fade", 10))
+
+
+## Id numérico de un terreno por nombre (`data/biomes.json`, `terrains`); -1 si no existe.
+func terrain_id(name: String) -> int:
+	var t: Dictionary = biomes_data.get("terrains", {}).get(name, {})
+	return int(t["id"]) if t.has("id") else -1
+
+
+## Prioridad de un terreno al dibujar los bordes entre terrenos: el de mayor prioridad se funde sobre el vecino.
+func terrain_priority(id: int) -> int:
+	for n in biomes_data.get("terrains", {}):
+		if int(biomes_data["terrains"][n]["id"]) == id:
+			return int(biomes_data["terrains"][n].get("priority", 0))
+	return 0
+
+
+## Nombres de terreno por id.
+func terrain_names() -> Dictionary:
+	var out: Dictionary = {}
+	for n in biomes_data.get("terrains", {}):
+		out[int(biomes_data["terrains"][n]["id"])] = String(n)
+	return out
+
+
 func initial_stocks() -> Dictionary:
 	var out: Dictionary = {}
 	for t in RESOURCE_TYPES:
@@ -438,6 +500,7 @@ func _validate_start_zones() -> void:
 func _validate() -> void:
 	if not errors.is_empty():
 		return
+	_validate_biomes()
 	if not units.has("villager"):
 		errors.append("units.json: falta 'villager'")
 	else:
@@ -468,3 +531,40 @@ func _validate() -> void:
 		_validate_buildings()
 		_validate_population()
 		_validate_vision()
+
+
+func _validate_biomes() -> void:
+	var terrains: Dictionary = biomes_data.get("terrains", {})
+	var bio: Dictionary = biomes_data.get("biomes", {})
+	if terrains.is_empty():
+		errors.append("biomes.json: falta 'terrains'")
+		return
+	var ids: Dictionary = {}
+	for n in terrains:
+		var t: Dictionary = terrains[n]
+		if not t.has("id") or not _is_num(t["id"]) or ids.has(int(t["id"])):
+			errors.append("biomes.json: terrains.%s.id falta o está repetido" % n)
+		else:
+			ids[int(t["id"])] = true
+	if bio.is_empty() or not bio.has(default_biome()):
+		errors.append("biomes.json: falta el bioma por defecto '%s'" % default_biome())
+		return
+	for b in bio:
+		var d: Dictionary = bio[b]
+		if not _is_num(d.get("weight", null)) or float(d["weight"]) < 0.0:
+			errors.append("biomes.json: %s.weight debe ser >= 0" % b)
+		if not _is_num(d.get("tree_density", null)) or float(d["tree_density"]) < 0.0 or float(d["tree_density"]) > 1.0:
+			errors.append("biomes.json: %s.tree_density debe estar entre 0 y 1" % b)
+		var ts: Variant = d.get("terrains")
+		if typeof(ts) != TYPE_DICTIONARY or ts.is_empty():
+			errors.append("biomes.json: %s.terrains no puede estar vacío" % b)
+			continue
+		for t in ts:
+			if not terrains.has(t):
+				errors.append("biomes.json: %s.terrains usa un terreno desconocido (%s)" % [b, t])
+			elif not bool(terrains[t].get("walkable", true)):
+				errors.append("biomes.json: %s.terrains: '%s' no es transitable y no puede ser suelo de bioma" % [b, t])
+			elif not _is_num(ts[t]) or float(ts[t]) <= 0.0:
+				errors.append("biomes.json: %s.terrains.%s debe ser > 0" % [b, t])
+	if biome_scale() < 4:
+		errors.append("biomes.json: biome_scale debe ser >= 4")

@@ -34,6 +34,8 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	s.turn = 1
 	s.map = GameMap.create(size.x, size.y)
 	s.stocks = data.initial_stocks()
+	# Biomas y terreno del suelo (parte 2 de #210): por hash de la semilla, sin gastar números del `rng`.
+	BiomeGenerator.fill(s.map, seed_value, data)
 
 	# Zonas de inicio: la 0 es del jugador (centro urbano) y la 1 es su espejo exacto por giro de 180°.
 	var starts: Array[Vector2i] = data.start_positions()
