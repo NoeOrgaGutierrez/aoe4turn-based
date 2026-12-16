@@ -140,10 +140,20 @@ func _ready() -> void:
 			level.add_child(rl)
 			ramp_layers[h] = rl
 	layer = ground_layers[0]
-	# Capas, de abajo arriba: terreno (por alturas) → niebla → edificios, recursos y unidades.
+	# La niebla va pintada en el propio suelo (#210): cada capa lleva el shader que lee la visión, con lo que sube su altura.
 	fog = FogLayer.new()
-	fog.use_art(art)
 	add_child(fog)
+	for h in LEVELS:
+		var lift: float = -ReliefShape.lift(h).y
+		(ground_layers[h] as TileMapLayer).material = fog.make_material(lift)
+		for fl: TileMapLayer in (fringe_layers[h] as Dictionary).values():
+			fl.material = fog.make_material(lift)
+		if ramp_layers.has(h):
+			# El suelo de una rampa sube hasta media altura de media: se mira la casilla a esa altura.
+			(ramp_layers[h] as TileMapLayer).material = fog.make_material(lift + ReliefShape.LEVEL_PX / 2.0)
+	# Fuera del mapa, el mismo color que lo nunca visto.
+	RenderingServer.set_default_clear_color(FogLayer.BLACK_COLOR)
+	# Capas, de abajo arriba: terreno (por alturas, con la niebla) → edificios, recursos y unidades.
 	drawer = _EntityDrawer.new()
 	drawer.view = self
 	drawer.y_sort_enabled = true
@@ -369,8 +379,7 @@ func refresh() -> void:
 			for x in m.width:
 				var p := Vector2i(x, y)
 				var h: int = clampi(m.get_elevation(p), 0, LEVELS - 1)
-				(ground_layers[h] as TileMapLayer).set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
-				_set_fringes(m, p, h)
+				_set_ground(m, p, h, mines.has(p))
 				_set_ramp(m, p, h)
 	if not _animating:
 		_sync_shown_resources()
@@ -458,13 +467,17 @@ func _sync_shown_resources() -> void:
 	if session == null or session.state == null:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
-	fog.update_from(session.state.vision, session.state.map)
+	fog.update_from(session.state.vision)
 	_shown_vision = session.state.vision.duplicate() if session.state.vision != null else null
 	var fm: GameMap = session.state.map
 	if fm != null and session.state.vision != null:
+		# Lo que se descubre deja de ser llano: su colina y su rampa aparecen.
 		for fp: Vector2i in fog.repainted:
+			var fh: int = clampi(fm.get_elevation(fp), 0, LEVELS - 1)
+			if fh > 0:
+				_set_ground(fm, fp, fh, _is_mine(fp))
 			if fm.get_ramp(fp) > 0:
-				_set_ramp(fm, fp, clampi(fm.get_elevation(fp), 0, LEVELS - 1))
+				_set_ramp(fm, fp, fh)
 	var v: Vision = session.state.vision
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
@@ -524,14 +537,15 @@ func _set_ramp(m: GameMap, p: Vector2i, level: int) -> void:
 		(ramp_layers[level] as TileMapLayer).erase_cell(p)
 		return
 	var order: int = RAMP_ART.keys().find(m.get_terrain(p))
-	# Recordada (explorada sin visión): la alternativa oscurecida, que ocupa el lugar del velo de la niebla.
-	var alt: int = 1 if v != null and v.cell_state(p) == Vision.EXPLORED else 0
-	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0), alt)
+	# Lo recordado lo oscurece el shader de la niebla, como el resto del suelo.
+	(ramp_layers[level] as TileMapLayer).set_cell(p, 0, Vector2i(maxi(order, 0) * ReliefShape.RAMP_FRAMES + r - 1, 0))
 
 
 ## Altura (en alturas, con decimales en las rampas) del centro de la casilla.
 func cell_height(p: Vector2i) -> float:
 	if session == null or session.state == null:
+		return 0.0
+	if _unseen(p):
 		return 0.0
 	return session.state.map.height_at(Vector2(p) + Vector2(0.5, 0.5))
 
@@ -559,9 +573,12 @@ func world_to_cell(world: Vector2) -> Vector2i:
 		var c: Vector2i = layer.local_to_map(local - ReliefShape.lift_f(half * 0.5))
 		if not m.in_bounds(c):
 			continue
-		if half % 2 == 0 and m.get_elevation(c) == half / 2 and m.get_ramp(c) == 0:
+		# Lo nunca visto se dibuja llano: cuenta como llano también al apuntar (si no, el cursor delataría la colina).
+		var el: int = 0 if _unseen(c) else m.get_elevation(c)
+		var rp: int = 0 if _unseen(c) else m.get_ramp(c)
+		if half % 2 == 0 and el == half / 2 and rp == 0:
 			return c
-		if half % 2 == 1 and m.get_elevation(c) == half / 2 and m.get_ramp(c) > 0:
+		if half % 2 == 1 and el == half / 2 and rp > 0:
 			return c
 	return layer.local_to_map(local)
 
@@ -573,7 +590,7 @@ func point_to_world(p: Vector2) -> Vector2:
 	var ax: Vector2 = layer.map_to_local(Vector2i(1, 0)) - o
 	var ay: Vector2 = layer.map_to_local(Vector2i(0, 1)) - o
 	var w: Vector2 = o + ax * (p.x - 0.5) + ay * (p.y - 0.5)
-	if session != null and session.state != null:
+	if session != null and session.state != null and not _unseen(Vector2i(floori(p.x), floori(p.y))):
 		w += ReliefShape.lift_f(session.state.map.height_at(p))
 	return w
 
@@ -657,11 +674,6 @@ func _build_ramp_tile_set() -> TileSet:
 	src.texture_region_size = ReliefShape.RAMP_TILE
 	for c in cols:
 		src.create_tile(Vector2i(c, 0))
-		# Alternativa 1: la rampa bajo el velo de lo explorado (negro al `FogLayer.DIM_COLOR.a` sobre el arte).
-		src.create_alternative_tile(Vector2i(c, 0), 1)
-		var td: TileData = src.get_tile_data(Vector2i(c, 0), 1)
-		var k: float = 1.0 - FogLayer.DIM_COLOR.a
-		td.modulate = Color(k, k, k, 1.0)
 	ts.add_source(src, 0)
 	return ts
 
@@ -1088,3 +1100,32 @@ class _EntityDrawer extends Node2D:
 					draw_texture_rect_region(otex, dest, src)
 			draw_texture_rect_region(tex, dest, src, tint)
 			return
+
+
+## ¿Está la casilla sin ver en la visión dibujada? Lo nunca visto se dibuja (y se apunta) como llano y sin rampas.
+func _unseen(p: Vector2i) -> bool:
+	if session == null or session.state == null or session.state.vision == null:
+		return false
+	return _drawn_vision().cell_state(p) == Vision.UNSEEN
+
+
+## Suelo de una casilla en su altura. Una casilla elevada lleva además su mismo suelo en el llano, debajo: si la de delante
+## no se ha visto (y se dibuja llana), no asoma el fondo por el hueco. Si la casilla no se ha visto, solo queda la del llano.
+func _set_ground(m: GameMap, p: Vector2i, h: int, mine: bool) -> void:
+	var atlas: Vector2i = _terrain_atlas(m, p, mine)
+	if h > 0:
+		(ground_layers[0] as TileMapLayer).set_cell(p, 0, atlas)
+		if _unseen(p):
+			(ground_layers[h] as TileMapLayer).erase_cell(p)
+			for fl: TileMapLayer in (fringe_layers[h] as Dictionary).values():
+				fl.erase_cell(p)
+			return
+	(ground_layers[h] as TileMapLayer).set_cell(p, 0, atlas)
+	_set_fringes(m, p, h)
+
+
+func _is_mine(p: Vector2i) -> bool:
+	for r: ResourceNode in session.state.resources.values():
+		if (r.type == "gold" or r.type == "stone") and r.pos == p:
+			return true
+	return false

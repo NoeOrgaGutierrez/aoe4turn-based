@@ -247,7 +247,8 @@ func test_unidad_a_media_altura_en_rampa_y_se_dibuja_en_su_capa() -> void:
 	assert_true(v.ramp_layers[0].get_cell_source_id(Vector2i(6, 3)) != -1, "la rampa se dibuja en su capa")
 	assert_true(v.ramp_layers[0].get_cell_source_id(Vector2i(3, 3)) != -1, "también la de esquina")
 	assert_true(v.ground_layers[1].get_cell_source_id(Vector2i(6, 6)) != -1, "la colina está en su capa")
-	assert_eq(v.ground_layers[0].get_cell_source_id(Vector2i(6, 6)), -1, "y no en la del llano")
+	assert_true(v.ground_layers[0].get_cell_source_id(Vector2i(6, 6)) != -1,
+		"y debajo, su mismo suelo en el llano (tapado por la colina; asoma si la de delante no se ha visto)")
 	v.free()
 
 
@@ -286,21 +287,27 @@ func test_limites_de_camara_incluyen_la_altura() -> void:
 	assert_eq(rt.end.y, rf.end.y, "el de abajo no cambia")
 
 
-func test_la_niebla_sube_con_la_altura() -> void:
+func test_lo_no_visto_se_dibuja_llano_y_sin_rampas() -> void:
 	var m := _hill_map(_square(3, 3, 9, 9), 16, 16)
-	var vis := Vision.create(16, 16)
-	var fog := FogLayer.new()
-	fog.update_from(vis, m)
-	assert_true(fog._level_layers[1].get_cell_source_id(Vector2i(6, 6)) != -1, "la niebla de la colina está en su capa, elevada")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 6)), 1, "y su sitio del llano va tapado (negro macizo), sin que asome el fondo")
-	assert_eq(fog._level_layers[1].position, Vector2(0, -16), "y sube 16 px")
-	# Lo no visto: una rampa se tapa como una casilla llana (la niebla no delata dónde están).
-	assert_eq(fog._level_layers[1].get_cell_source_id(Vector2i(6, 3)), -1, "una rampa no vista no sube su niebla")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), 1, "y se tapa con el rombo plano")
-	# Lo explorado: velo en dos piezas que no se solapan (rombo de arriba + franja de abajo).
-	vis.explored[3 * 16 + 6] = 1
-	fog.update_from(vis, m)
-	assert_eq(fog._level_layers[1].get_cell_source_id(Vector2i(6, 3)), -1, "una rampa explorada no lleva velo: se oscurece su arte")
-	assert_eq(fog.get_cell_source_id(Vector2i(6, 3)), -1, "ni abajo")
-	assert_true(fog.repainted.has(Vector2i(6, 3)), "la casilla repintada se anota")
-	fog.free()
+	var v := _view(m)
+	v.session.state.vision = Vision.create(16, 16)
+	v.refresh()
+	var top: TileMapLayer = v.ground_layers[1]
+	var flat: TileMapLayer = v.ground_layers[0]
+	var ramp_layer: TileMapLayer = v.ramp_layers[0]
+	var hill := Vector2i(6, 6)
+	var ramp := Vector2i(6, 3)
+	assert_eq(top.get_cell_source_id(hill), -1, "una colina no vista no sube: no delata el relieve")
+	assert_true(flat.get_cell_source_id(hill) != -1, "se dibuja en el llano, oscurecida por la niebla")
+	assert_eq(ramp_layer.get_cell_source_id(ramp), -1, "una rampa no vista no se dibuja")
+	assert_eq(v.cell_to_world(hill), flat.map_to_local(hill), "la casilla no vista está a ras del llano")
+	assert_eq(v.world_to_cell(flat.map_to_local(hill)), hill, "y se apunta como llana")
+	# Al descubrirla aparece su relieve.
+	for p in [hill, ramp]:
+		v.session.state.vision.explored[p.y * 16 + p.x] = 1
+	v._sync_shown_resources()
+	assert_true(top.get_cell_source_id(hill) != -1, "explorada: la colina sube")
+	assert_true(flat.get_cell_source_id(hill) != -1, "y deja su suelo debajo, para que no asome el fondo")
+	assert_true(ramp_layer.get_cell_source_id(ramp) != -1, "y la rampa aparece")
+	assert_eq(v.cell_to_world(hill), flat.map_to_local(hill) + ReliefShape.lift(1), "y se dibuja a su altura")
+	v.free()

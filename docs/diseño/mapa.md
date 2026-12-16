@@ -108,7 +108,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   mira la cuesta, curvas de nivel suaves y un pie algo más oscuro. La textura es la del suelo llano en el mismo punto, así que enlaza con
   las casillas de al lado. La altura de un punto es continua (`GameMap.height_at`, bilineal): el centro de una rampa recta queda a media
   subida (8 px), el de una esquina que sobresale a un cuarto (4 px) y el de una entrante a tres cuartos; **una unidad que la cruza sube (o
-  baja) poco a poco** con la animación del movimiento, también los edificios y recursos sobre ella. La niebla de lo no visto trata una rampa como casilla llana (sin arte de rampa debajo), para que no delate dónde están; una rampa explorada no lleva velo de niebla: se dibuja su propio arte oscurecido por igual que el velo (alternativa del tile con el mismo factor), sin doble capa que la delate. Lo nunca visto es un gris azulado muy oscuro (`#171924`) opaco, no negro puro, sin degradado ni transparencia en la frontera (no deja ver bioma, bordes ni rampas debajo): es una losa de negro macizo un poco más ancha que la casilla, para que no se cuele nada por las juntas, y en una colina tapa también el sitio del llano que la casilla deja libre al subir (si no asomaba el fondo gris). El velo de lo explorado es liso (sin degradado por casilla), para que no se vea una cuadrícula en la niebla.
+  baja) poco a poco** con la animación del movimiento, también los edificios y recursos sobre ella. Lo nunca visto se dibuja **llano y sin rampas** (colinas a ras del llano, sin arte de rampa) y se apunta como llano: ni la niebla, ni el cursor, ni una unidad que entra en ello delatan el relieve. Al descubrirse, la casilla sube a su altura y su rampa aparece. Bajo cada casilla elevada se dibuja además su mismo suelo en el llano, para que no asome el fondo si la de delante no se ha visto.
 - **Orden de dibujo** de edificios, recursos y unidades: por la profundidad de su casilla a ras del llano (`x + y`) y, a igual
   profundidad, por altura; se dibujan a la altura de su casilla (el movimiento entre casillas interpola también la altura, así
   una unidad sube y baja suave las pendientes). Una unidad tapada por algo dibujado delante (un edificio) se dibuja además como
@@ -116,7 +116,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - **Clic**: se prueba de la colina al llano en cuartos de altura y gana la casilla cuya altura en el centro coincide con la probada, es
   decir, la visible más alta bajo el cursor.
 - **Cámara**: los límites ceden por arriba lo que sube la altura máxima del mapa (16 px por nivel).
-- **Niebla**: sube con la casilla (una capa por altura; negro nunca vista, oscurecida explorada).
+- **Niebla**: va pintada en el propio suelo (ver «Niebla de guerra»), así que sigue el relieve sin capas.
 - **Minimapa**: sigue siendo plano con el color del bioma; el rectángulo de cámara ignora la altura (error de como mucho una
   casilla) y el clic en el minimapa centra la cámara a la altura de la casilla.
 - Rendimiento: el suelo solo se vuelve a pintar si cambia el mapa o las minas (huella en `refresh`), no en cada cambio de estado.
@@ -130,7 +130,13 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   edificios 3, obra `site_vision` 2), medido desde el centro de su casilla, sin bloqueo por terreno y recortado al mapa.
   Se recalcula al final de cada turno y, en la pantalla, en tiempo real mientras las unidades se mueven.
 - Una casilla explorada nunca vuelve a nunca vista.
-- Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
+- **Cómo se ve** (#210, como en los juegos con relieve: 0 A.D., Civ, Age of Empires): no hay capa de niebla encima. La
+  visión se guarda en una textura de un píxel por casilla (`FogLayer`, R = conocida, G = visible) y el shader del suelo
+  (`src/ui/art/terrain_fog.gdshader`) la lee en cada píxel, en la casilla de ese píxel con la altura de su capa descontada.
+  Nunca vista: gris azulado muy oscuro opaco (`#171924`, también el fondo fuera del mapa). Explorada: el suelo al 55 % de
+  brillo y algo apagado (45 % hacia gris); árboles y edificios recordados con su tinte oscuro. El borde se funde suave (filtrado
+  lineal), siempre del lado de lo conocido: lo nunca visto es opaco hasta el límite de la casilla y no deja ver nada debajo.
+- Nunca vista: sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
   terreno, los recursos y los edificios **como se vieron la última vez**, sin unidades. Visible: todo, al día.
 - No se puede construir si alguna casilla de la huella es nunca vista. Recolectar o trabajar exige un objetivo
   visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
@@ -180,5 +186,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
+- (#210) La niebla va pintada en el suelo con un shader, no como losas encima: con relieve, las losas por altura dejaban ver las
+  colinas y las rampas sin descubrir (una capa por altura, huecos grises). Noe descartó un manto plano, nubes, pergamino y borde de
+  tinta; eligió esta, la técnica habitual de los juegos con relieve. Lo nunca visto se dibuja llano para no delatar nada.
 
 - La visión que se dibuja (sombreado de árboles y edificios recordados, niebla) se actualiza cuando acaban las animaciones del turno, no al pulsar finalizar: durante la animación la vista usa una copia de la visión del turno anterior. La copia incluye las casillas visibles (`Vision.duplicate()`): sin ellas todo parecía «explorado, sin nadie cerca» y los props se ponían grises al caminar. Nada cambia en la visión ni al finalizar ni durante la animación. Esto vale para todo lo que se ve (decisión de Noe, #210): niebla, árboles, edificios, unidades y minimapa usan la visión congelada hasta que empieza el turno siguiente. Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.
