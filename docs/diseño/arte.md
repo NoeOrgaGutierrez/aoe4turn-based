@@ -16,7 +16,7 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
 - Biomas (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
   evidente) con transiciones entre ellos. Árboles con variante por bioma. Los cimientos
-  de los edificios adaptan su base a cada suelo. Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
+  de los edificios adaptan su base a cada suelo (parte 6, hecho: `terrain/foundation_meadow|desert|snow|forest`, `art/codigo/terreno/cimientos.gd`). Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
 - Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
