@@ -75,6 +75,66 @@ static func _dist2_to_building(p: Vector2i, b: Building) -> int:
 	return dx * dx + dy * dy
 
 
+## Casilla de la huella de `b` más cercana a `p`.
+static func _nearest_cell(p: Vector2i, b: Building) -> Vector2i:
+	return Vector2i(clampi(p.x, b.origin.x, b.origin.x + b.size.x - 1), clampi(p.y, b.origin.y, b.origin.y + b.size.y - 1))
+
+
+## ¿Ve el bando `owner` la casilla `cell` ahora mismo? Con las posiciones ya movidas (no usa la niebla guardada, que
+## se recalcula al acabar el turno): alguna unidad viva o edificio suyo la tiene dentro de su visión.
+static func _sees(state: GameState, data: GameData, owner: String, cell: Vector2i) -> bool:
+	for u: Unit in state.units.values():
+		if u.owner != owner or u.dead:
+			continue
+		var r: int = data.vision_radius(u.kind)
+		var d: Vector2i = cell - u.pos
+		if d.x * d.x + d.y * d.y <= r * r:
+			return true
+	for b: Building in state.buildings.values():
+		if b.owner != owner:
+			continue
+		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
+		if _dist2_to_building(cell, b) <= r * r:
+			return true
+	return false
+
+
+## ¿Puede `u` golpear ahora a una unidad en `to`? Cuerpo a cuerpo (`range` 1): misma casilla o vecina. A distancia:
+## a `range` casillas (Chebyshev) como mucho y, con `ranged_needs_sight`, solo si su bando ve la casilla (#221).
+static func _can_hit(state: GameState, data: GameData, u: Unit, to: Vector2i) -> bool:
+	var r: int = data.attack_range(u.kind)
+	if r <= 1:
+		return _unit_reach(u.pos, to)
+	return _cheb(u.pos, to) <= r and (not data.ranged_needs_sight() or _sees(state, data, u.owner, to))
+
+
+## Como `_can_hit`, contra un edificio: desde una casilla adyacente a su huella o, a distancia, a `range` de ella.
+static func _can_hit_building(state: GameState, data: GameData, u: Unit, b: Building) -> bool:
+	var r: int = data.attack_range(u.kind)
+	if r <= 1:
+		return b.is_adjacent(u.pos)
+	var near: Vector2i = _nearest_cell(u.pos, b)
+	return _cheb(u.pos, near) <= r and (not data.ranged_needs_sight() or _sees(state, data, u.owner, near))
+
+
+## Casillas desde las que una unidad con alcance `r` golpea a quien está en `center` (huella `size`): las del anillo
+## más lejano, `r` casillas de ella (la primera de su ruta), y, si no hay ninguna libre, las de más cerca. Sin las
+## llenas ni las no transitables. Para `r` = 1 son las vecinas de siempre.
+static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r: int, occupied: Dictionary) -> Array[Vector2i]:
+	for ring in range(r, 0, -1):
+		var out: Array[Vector2i] = []
+		for y in range(center.y - ring, center.y + size.y + ring):
+			for x in range(center.x - ring, center.x + size.x + ring):
+				var c := Vector2i(x, y)
+				var dx: int = maxi(maxi(center.x - x, 0), x - (center.x + size.x - 1))
+				var dy: int = maxi(maxi(center.y - y, 0), y - (center.y + size.y - 1))
+				if maxi(dx, dy) == ring and state.map.is_walkable(c) and not _full(occupied, c):
+					out.append(c)
+		if not out.is_empty():
+			return out
+	return []
+
+
 ## Ataque automático (#220): una unidad militar inactiva elige al enemigo más cercano por ruta (empate: id
 ## menor) dentro de su visión (unidades antes que edificios), se le acerca y lo marca como objetivo; el golpe lo
 ## da la fase de combate. No cambia sus órdenes. Evento: moved.
@@ -95,8 +155,8 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 			continue
 		if u.home != Unit.NO_HOME and _cheb(t.pos, u.home) > leash:
 			continue # un saqueador no persigue más allá de su correa
-		var n: int = 0 if _unit_reach(u.pos, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
-		if n == 0 and not _unit_reach(u.pos, t.pos):
+		var n: int = 0 if _can_hit(state, data, u, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
+		if n == 0 and not _can_hit(state, data, u, t.pos):
 			continue # sin ruta
 		if best_unit == null or n < best_len:
 			best_unit = t
@@ -104,10 +164,10 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 	var goals: Array[Vector2i] = []
 	if best_unit != null:
 		u.attack_unit_id = best_unit.id
-		if _unit_reach(u.pos, best_unit.pos):
+		if _can_hit(state, data, u, best_unit.pos):
 			u.state = Unit.State.IDLE
 			return []
-		goals = _free_neighbors(state.map, best_unit.pos)
+		goals = _goals_for_unit(state, data, u, best_unit.pos, occupied)
 	else:
 		var best_b: Building = null
 		var best_d: int = 0
@@ -170,11 +230,11 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			continue
 		if a.attack_unit_id >= 0:
 			var t: Unit = state.units.get(a.attack_unit_id)
-			if t != null and not t.dead and t.owner != a.owner and _unit_reach(a.pos, t.pos):
+			if t != null and not t.dead and t.owner != a.owner and _can_hit(state, data, a, t.pos):
 				hits.append({"a": a, "unit": t, "damage": data.damage(a.attack, t.armor)})
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
-			if tb != null and not tb.is_ruined() and tb.is_adjacent(a.pos):
+			if tb != null and not tb.is_ruined() and _can_hit_building(state, data, a, tb):
 				hits.append({"a": a, "building": tb, "damage": data.damage(a.attack, tb.armor)})
 	for h in hits:
 		var a: Unit = h["a"]
@@ -182,13 +242,13 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			var t: Unit = h["unit"]
 			t.hp = maxi(t.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
-				"from": a.pos, "to": t.pos, "hp": t.hp})
+				"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1})
 		else:
 			var tb: Building = h["building"]
 			var was_standing: bool = tb.hp > 0
 			tb.hp = maxi(tb.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "building_id": tb.id, "damage": h["damage"],
-				"from": a.pos, "to": tb.origin, "hp": tb.hp})
+				"from": a.pos, "to": tb.origin, "hp": tb.hp, "ranged": data.attack_range(a.kind) > 1})
 			if was_standing and tb.hp <= 0:
 				tb.queue.clear() # en ruinas la cola se pierde
 				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin})
@@ -447,7 +507,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 	if o.type == Order.TYPE_EXPLORE:
 		return _explore_unit(state, data, u, occupied)
 	if o.type == Order.TYPE_ATTACK:
-		return _attack_unit(state, u, occupied)
+		return _attack_unit(state, data, u, occupied)
 	var ev: Dictionary = _move_unit(state, u, occupied)
 	if not ev.is_empty():
 		out.append(ev)
@@ -458,10 +518,10 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 ## movimiento (o ya estaba en alcance), lo marca para que la fase de combate le golpee. Persistente: sigue turno
 ## tras turno hasta que el objetivo muere o desaparece (la orden se completa). Persigue su posición real.
 ## Evento: moved.
-static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+static func _attack_unit(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
 	if o.target_unit_id < 0 and o.target_building_id >= 0:
-		return _attack_building(state, u, occupied)
+		return _attack_building(state, data, u, occupied)
 	var t: Unit = state.units.get(o.target_unit_id)
 	if t == null or t.dead or t.owner == u.owner or u.attack <= 0:
 		o.status = Order.STATUS_COMPLETED
@@ -470,7 +530,7 @@ static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Arr
 		return []
 	o.status = Order.STATUS_IN_PROGRESS
 	o.target_pos = t.pos
-	if _unit_reach(u.pos, t.pos):
+	if _can_hit(state, data, u, t.pos):
 		u.attack_unit_id = t.id
 		u.path.clear()
 		u.state = Unit.State.IDLE
@@ -478,8 +538,8 @@ static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Arr
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
 	u.state = Unit.State.MOVING_TO_TARGET
-	var used: int = _walk(state, u, _free_neighbors(state.map, t.pos), occupied, u.move_per_turn, traveled)
-	if used < u.move_per_turn and _unit_reach(u.pos, t.pos):
+	var used: int = _walk(state, u, _goals_for_unit(state, data, u, t.pos, occupied), occupied, u.move_per_turn, traveled)
+	if used < u.move_per_turn and _can_hit(state, data, u, t.pos):
 		u.attack_unit_id = t.id
 	if traveled.is_empty():
 		return []
@@ -488,7 +548,7 @@ static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Arr
 
 ## Orden attack contra un edificio (#222, parte 4): camina a una casilla adyacente a su huella y lo marca para
 ## golpearlo. Se completa si el edificio ya no está o está en ruinas. Evento: moved.
-static func _attack_building(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+static func _attack_building(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
 	var b: Building = state.buildings.get(o.target_building_id)
 	if b == null or b.is_ruined() or b.owner == u.owner or u.attack <= 0:
@@ -497,20 +557,23 @@ static func _attack_building(state: GameState, u: Unit, occupied: Dictionary) ->
 		u.state = Unit.State.IDLE
 		return []
 	o.status = Order.STATUS_IN_PROGRESS
-	if b.is_adjacent(u.pos):
+	if _can_hit_building(state, data, u, b):
 		u.attack_building_id = b.id
 		u.path.clear()
 		u.state = Unit.State.IDLE
 		return []
 	var goals: Array[Vector2i] = []
-	for c in b.adjacent_cells():
-		if state.map.is_walkable(c):
-			goals.append(c)
+	if data.attack_range(u.kind) > 1:
+		goals = _firing_cells(state, b.origin, b.size, data.attack_range(u.kind), occupied)
+	if goals.is_empty():
+		for c in b.adjacent_cells():
+			if state.map.is_walkable(c):
+				goals.append(c)
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
 	u.state = Unit.State.MOVING_TO_TARGET
 	var used: int = _walk(state, u, goals, occupied, u.move_per_turn, traveled)
-	if used < u.move_per_turn and b.is_adjacent(u.pos):
+	if used < u.move_per_turn and _can_hit_building(state, data, u, b):
 		u.attack_building_id = b.id
 	if traveled.is_empty():
 		return []
@@ -795,6 +858,17 @@ static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String
 	return best
 
 
+## Casillas a las que ir para golpear a la unidad en `at`: las vecinas (cuerpo a cuerpo) o las del anillo de su
+## alcance. Si está en alcance pero no la ve (niebla), se acerca como un cuerpo a cuerpo hasta verla.
+static func _goals_for_unit(state: GameState, data: GameData, u: Unit, at: Vector2i, occupied: Dictionary) -> Array[Vector2i]:
+	var r: int = data.attack_range(u.kind)
+	if r > 1 and _cheb(u.pos, at) > r:
+		var cells: Array[Vector2i] = _firing_cells(state, at, Vector2i.ONE, r, occupied)
+		if not cells.is_empty():
+			return cells
+	return _free_neighbors(state.map, at)
+
+
 static func _touching(a: Vector2i, b: Vector2i) -> bool:
 	return a != b and absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
 
@@ -861,5 +935,6 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	if o != null and o.is_active() and o.type == Order.TYPE_ATTACK and state.units.has(o.target_unit_id):
 		# Objetivo del plan (#220): su casilla y si lo golpeará ya este turno.
 		out["target"] = {"unit_id": o.target_unit_id, "pos": state.units[o.target_unit_id].pos,
-			"hits": copy.units[unit_id].attack_unit_id == o.target_unit_id}
+			"hits": copy.units[unit_id].attack_unit_id == o.target_unit_id,
+			"range": data.attack_range(unit.kind)}
 	return out

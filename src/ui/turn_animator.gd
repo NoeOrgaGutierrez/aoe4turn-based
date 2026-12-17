@@ -89,6 +89,9 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "attack"
 			st["face"] = (ev["to"] as Vector2i) - (ev["from"] as Vector2i)
+			if bool(ev.get("ranged", false)):
+				# Disparo (#221): una flecha de la casilla del tirador a la del objetivo.
+				st["shot"] = {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])}
 		"died":
 			st["_work"] = true
 			st["action"] = "die"
@@ -238,6 +241,35 @@ func active_effects() -> Array[Dictionary]:
 	for st in steps:
 		for e: Dictionary in st["effects"]:
 			out.append({"type": e["type"], "pos": e["pos"], "t": t})
+	return out
+
+
+## Parte de la fase de acción en que la flecha está en el aire: sale al soltar la cuerda (fotograma 3 de 4 del
+## disparo) y llega justo antes de acabar la animación.
+const SHOT_START := 0.45
+const SHOT_END := 0.95
+const SHOT_ARC := 0.18
+
+
+## Flechas en el aire ahora: `{from, to, t}` (0..1 del vuelo), con `from`/`to` en el mundo y la posición actual
+## (`pos`, con arco bajo) y su dirección (`dir`, unitaria).
+func active_shots() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if time < move_phase:
+		return out
+	var p: float = work_progress()
+	if p < SHOT_START or p > SHOT_END:
+		return out
+	var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
+	for st in steps:
+		if not st.has("shot"):
+			continue
+		var a: Vector2 = (st["shot"]["from"] as Vector2) + Vector2(0, -22)
+		var b: Vector2 = (st["shot"]["to"] as Vector2) + Vector2(0, -14)
+		var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
+		out.append({"from": st["shot"]["from"], "to": st["shot"]["to"], "t": t,
+			"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
+			"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
 	return out
 
 

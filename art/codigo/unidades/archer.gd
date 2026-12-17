@@ -7,7 +7,21 @@ const PIEZAS := {"capucha": 12, "cara": 5, "jubon": 14, "manga": 6, "calza": 10,
 const HOJAS := {
 	"unit/archer_idle": {"fotogramas": 2, "fps": 2.0, "bucle": true, "piezas": PIEZAS},
 	"unit/archer_walk": {"fotogramas": 6, "fps": 10.0, "bucle": true, "piezas": PIEZAS},
+	# Disparo (#221, parte 3): tensa, suelta y recoge; se ve entero una vez por flecha. Muerte: cae hacia atrás y queda
+	# tumbado (sin piezas mínimas: al tumbarse la figura cambia mucho de altura).
+	"unit/archer_attack": {"fotogramas": 4, "fps": 8.0, "bucle": false, "piezas": PIEZAS, "vaiven": 10},
+	"unit/archer_die": {"fotogramas": 5, "fps": 8.0, "bucle": false, "vaiven": 60},
 }
+## Disparo: por fotograma [ángulo y codo del brazo del arco, ángulo y codo del brazo de la cuerda, separación del codo
+## de la cuerda, inclinación del tronco, cuánto se estira la cuerda (px), con flecha].
+const DISPARO := [
+	[1.45, 0.10, 1.30, -2.50, 0.55, -0.02, 4.0, true],
+	[1.52, 0.04, 1.50, -3.35, 0.75, -0.06, 8.5, true],
+	[1.52, 0.04, 1.30, -2.30, 0.95, -0.02, 0.0, false],
+	[1.20, 0.25, 0.90, 0.60, 0.40, 0.02, 0.0, false],
+]
+## Caída: ángulo del cuerpo (0 de pie, 1,5 tumbado).
+const CAIDA := [0.0, 0.40, 0.7, 1.35, 1.52]
 ## Dibujos para la interfaz: icono del indicador de producción (con color de equipo), icono del botón y retrato. Estos
 ## dos con el jubón azul fijo porque la interfaz no tiñe. Miran de frente.
 const VISTAS := {
@@ -36,6 +50,10 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	orientar(d)
 	var l := Lienzo.new(TAMANO.x, TAMANO.y, ANCLA)
 	l.escala = 0.9
+	if clave.ends_with("attack"):
+		return _disparar(l, i)
+	if clave.ends_with("die"):
+		return _caer(l, i)
 	var anda: bool = clave.ends_with("walk")
 	var fase: float = float(i) / HOJAS[clave]["fotogramas"]
 	var e: Dictionary = andar(fase, 0.46) if anda else reposo(float(i))
@@ -46,6 +64,60 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 	e["brazo"][lado] = brazo(e, lado, ang, 0.75, 0.55)
 	_vestir(l, e, lado)
 	return l
+
+
+## Mano del arco: la más alejada de la cabeza en pantalla (con la pose en reposo, para no cambiar de mano).
+func _lado_arco() -> int:
+	var ref: Dictionary = reposo(0.0)
+	return -1 if absf(brazo(ref, 1, 0.5, 0.75, 0.55)[2].x - ref["cabeza"].x) < 6.0 else 1
+
+
+func _disparar(l: Lienzo, i: int) -> Lienzo:
+	var f: Array = DISPARO[i]
+	var lado: int = _lado_arco()
+	# Postura de tirador: pies abiertos, pierna de atrás estirada y la de delante algo flexionada.
+	var base := {
+		1: {"muslo": 0.30 * lado, "rodilla": 0.30 if lado == 1 else 0.06, "brazo": 0.0, "codo": 0.0},
+		-1: {"muslo": -0.30 * lado, "rodilla": 0.06 if lado == 1 else 0.30, "brazo": 0.0, "codo": 0.0},
+	}
+	var e: Dictionary = _montar(base, f[5], 0.0)
+	e["brazo"][lado] = brazo(e, lado, f[0], f[1], 0.10)
+	e["brazo"][-lado] = brazo(e, -lado, f[2], f[3], f[4])
+	_vestir(l, e, lado, f[6], f[7])
+	return l
+
+
+func _caer(l: Lienzo, i: int) -> Lienzo:
+	var a: float = CAIDA[i]
+	var lado: int = _lado_arco()
+	# Cae hacia atrás: gira todo el cuerpo alrededor de los pies; las rodillas ceden y los brazos se sueltan.
+	var rot := Basis(diestra, a)
+	if (rot * ARRIBA).dot(frente) > 0.0:
+		rot = Basis(diestra, -a)
+	var k: float = minf(a / 0.9, 1.0)
+	var base := {
+		1: {"muslo": 0.04 + 0.35 * k, "rodilla": 0.04 + 0.7 * k, "brazo": 0.05 + 0.5 * k, "codo": 0.25 + 0.2 * k},
+		-1: {"muslo": -0.04 + 0.1 * k, "rodilla": 0.02 + 0.5 * k, "brazo": -0.02 + 0.3 * k, "codo": 0.25 + 0.3 * k},
+	}
+	var e: Dictionary = _girar(_montar(base, 0.02 - 0.1 * k, 0.0), rot, ARRIBA * (4.0 * sin(a)) + frente * (18.0 * sin(a)))
+	# El arco se suelta y cae con él: queda en el suelo junto al cuerpo.
+	_vestir(l, e, lado, 0.0, false, a > 0.0)
+	return l
+
+
+## Gira el esqueleto con `rot` (alrededor de los pies) y lo sube `sube`; `columna` es una dirección y solo gira.
+func _girar(v: Variant, rot: Basis, sube: Vector3, clave: String = "") -> Variant:
+	if v is Vector3:
+		return rot * (v as Vector3) if clave == "columna" else rot * (v as Vector3) + sube
+	if v is Array:
+		var r: Array = []
+		for x: Variant in v:
+			r.append(_girar(x, rot, sube, clave))
+		return r
+	var d := {}
+	for k: Variant in v:
+		d[k] = _girar(v[k], rot, sube, String(k) if k is String else clave)
+	return d
 
 
 func _vista(clave: String) -> Lienzo:
@@ -64,7 +136,9 @@ func _vista(clave: String) -> Lienzo:
 	return l
 
 
-func _vestir(l: Lienzo, e: Dictionary, lado_arco: int) -> void:
+## `tira`: cuánto se estira la cuerda hacia la mano de atrás (px, 0 = recta); `flecha`: lleva una flecha en la cuerda;
+## `suelto`: el arco no está en la mano (muerto): yace en el suelo.
+func _vestir(l: Lienzo, e: Dictionary, lado_arco: int, tira: float = 0.0, flecha: bool = false, suelto: bool = false) -> void:
 	var equipo: int = l.material(AZUL) if _fijo else l.material_equipo()
 	var cuero: int = l.material([Color8(46, 29, 21), Color8(78, 49, 31), Color8(112, 73, 45)])
 	var calza: int = l.material([Color8(40, 31, 29), Color8(62, 48, 42), Color8(86, 68, 56)])
@@ -118,12 +192,32 @@ func _vestir(l: Lienzo, e: Dictionary, lado_arco: int) -> void:
 	if _busto:
 		return
 	var mano: Vector3 = e["brazo"][lado_arco][2]
-	var agarre: Vector3 = l.encajar(Vector3(mano.x, mano.y, maxf(mano.z, _alto + 2.0)))
 	var vientre: Vector3 = (frente + diestra * float(lado_arco) * 0.8).normalized() * 3.4
-	var punta_a: Vector3 = agarre + ARRIBA * _alto - vientre * 0.4
-	var punta_b: Vector3 = agarre - ARRIBA * _alto - vientre * 0.4
-	l.capsula(agarre, agarre + ARRIBA * (_alto * 0.5) + vientre, 1.1, 1.0, madera, "arco")
-	l.capsula(agarre, agarre - ARRIBA * (_alto * 0.5) + vientre, 1.1, 1.0, madera, "arco")
-	l.capsula(agarre + ARRIBA * (_alto * 0.5) + vientre, punta_a, 1.0, 0.7, madera, "arco")
-	l.capsula(agarre - ARRIBA * (_alto * 0.5) + vientre, punta_b, 1.0, 0.7, madera, "arco")
-	l.capsula(punta_a, punta_b, 0.35, 0.35, cuerda, "cuerda")
+	var eje := ARRIBA
+	var agarre: Vector3
+	if suelto:
+		# Caído: tumbado en el suelo, de lado respecto a la caída, junto a la mano.
+		eje = diestra
+		agarre = Vector3(mano.x, mano.y, 1.2) + diestra * float(lado_arco) * 1.0
+		vientre = frente * -1.6
+	else:
+		agarre = l.encajar(Vector3(mano.x, mano.y, maxf(mano.z, _alto + 2.0)))
+	var punta_a: Vector3 = agarre + eje * _alto - vientre * 0.4
+	var punta_b: Vector3 = agarre - eje * _alto - vientre * 0.4
+	l.capsula(agarre, agarre + eje * (_alto * 0.5) + vientre, 1.1, 1.0, madera, "arco")
+	l.capsula(agarre, agarre - eje * (_alto * 0.5) + vientre, 1.1, 1.0, madera, "arco")
+	l.capsula(agarre + eje * (_alto * 0.5) + vientre, punta_a, 1.0, 0.7, madera, "arco")
+	l.capsula(agarre - eje * (_alto * 0.5) + vientre, punta_b, 1.0, 0.7, madera, "arco")
+	if tira > 0.0 and not suelto:
+		# Cuerda tirada hasta la mano de atrás (con la flecha puesta, si la lleva).
+		var atras: Vector3 = e["brazo"][-lado_arco][2]
+		var nudo: Vector3 = (punta_a + punta_b) * 0.5 - frente * tira
+		nudo = nudo.lerp(atras, 0.5)
+		l.capsula(punta_a, nudo, 0.35, 0.35, cuerda, "cuerda")
+		l.capsula(nudo, punta_b, 0.35, 0.35, cuerda, "cuerda")
+		if flecha:
+			var punta: Vector3 = agarre + frente * 5.0
+			l.capsula(nudo, punta, 0.55, 0.55, madera, "flecha")
+			l.capsula(punta, punta + frente * 3.0, 1.0, 0.2, cuerda, "flecha")
+	else:
+		l.capsula(punta_a, punta_b, 0.35, 0.35, cuerda, "cuerda")

@@ -692,6 +692,7 @@ class _EntityDrawer extends Node2D:
 		_draw_targets(s)
 		_draw_markers()
 		_draw_effects()
+		_draw_shots()
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
@@ -819,6 +820,12 @@ class _EntityDrawer extends Node2D:
 		var red := Color(1.0, 0.25, 0.2, 0.95)
 		var p: Vector2 = view.cell_to_world(target["pos"])
 		_draw_ellipse(p, 20.0, 10.0, red, 2.5)
+		var reach: int = int(target.get("range", 1))
+		if reach > 1:
+			# Arquero (#221): se marca su alcance alrededor del punto de disparo.
+			var n: float = float(2 * reach + 1)
+			var edge: PackedVector2Array = view._diamond(from, 32.0 * n, 16.0 * n)
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(red, 0.35), 1.5)
 		if bool(target["hits"]):
 			draw_line(from + Vector2(0, -14), p + Vector2(0, -14), red, 2.0)
 		else:
@@ -866,6 +873,26 @@ class _EntityDrawer extends Node2D:
 				continue
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
 				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
+
+	## Flechas en vuelo (#221): una línea de madera con punta clara y plumas, que sigue el arco del disparo. Solo
+	## donde hay visión actual (en la niebla no se ve ni el disparo).
+	func _draw_shots() -> void:
+		if view.animator == null:
+			return
+		var v: Vision = view._drawn_vision()
+		for sh in view.animator.active_shots():
+			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
+					and not v.is_visible(view.layer.local_to_map(sh["to"] as Vector2)):
+				continue
+			var tip: Vector2 = sh["pos"]
+			var dir: Vector2 = sh["dir"]
+			var tail: Vector2 = tip - dir * 14.0
+			draw_line(tail + Vector2(1, 1), tip + Vector2(1, 1), Color(0.1, 0.07, 0.05, 0.6), 3.0)
+			draw_line(tail, tip, Color(0.72, 0.52, 0.3), 2.0)
+			var side := Vector2(-dir.y, dir.x)
+			draw_colored_polygon(PackedVector2Array([tip + dir * 4.0, tip + side * 2.0, tip - side * 2.0]), Color(0.85, 0.87, 0.9))
+			draw_line(tail, tail - dir * 3.0 + side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
+			draw_line(tail, tail - dir * 3.0 - side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
 
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):

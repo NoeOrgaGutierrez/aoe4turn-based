@@ -1628,6 +1628,38 @@
     "loop": false,
     "sheet": "res://assets/art/ui/wood.png"
   },
+  "unit/archer_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_mask.png",
+    "sheet": "res://assets/art/unit/archer_attack.png"
+  },
+  "unit/archer_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_mask.png",
+    "sheet": "res://assets/art/unit/archer_die.png"
+  },
   "unit/archer_idle": {
     "anchor": [
       32,
