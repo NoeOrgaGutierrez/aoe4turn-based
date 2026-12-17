@@ -128,3 +128,24 @@ func test_no_actua_con_el_flag_apagado() -> void:
 	s.rival_ai_enabled = false
 	_play(s, 5)
 	assert_eq(_villagers(s, "rival"), 3, "sin IA no produce")
+
+
+func test_el_hud_no_cuenta_los_aldeanos_del_rival() -> void:
+	var s := _game()
+	_play(s, 3)
+	assert_eq(Hud.idle_villager_count(s.state) + _own_working(s), 3, "solo los 3 aldeanos del jugador")
+	var sum: int = 0
+	var counts: Dictionary = Hud.gatherer_counts(s.state)
+	for t in counts:
+		sum += int(counts[t])
+	assert_eq(sum, 0, "el jugador no ha dado órdenes: nadie recolecta")
+	for id in Hud.idle_villager_ids(s.state):
+		assert_eq(s.state.units[id].owner, "player", "solo se salta a aldeanos propios")
+
+
+func _own_working(s: GameSession) -> int:
+	var n: int = 0
+	for u: Unit in s.state.units.values():
+		if u.owner == "player" and u.kind == "villager" and u.order != null and u.order.is_active():
+			n += 1
+	return n

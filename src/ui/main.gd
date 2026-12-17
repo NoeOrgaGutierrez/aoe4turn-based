@@ -22,6 +22,7 @@ func _ready() -> void:
 	selection.bind(session, view)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
+	_center_on_start()
 	hud.minimap.bind(session, view, camera)
 	hud.minimap.view_requested.connect(camera.center_on)
 	selection.selection_changed.connect(_on_selection_changed)
@@ -34,6 +35,16 @@ func _ready() -> void:
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+
+
+## La cámara empieza sobre la base del jugador (no en el centro del mapa, que está en la niebla).
+func _center_on_start() -> void:
+	var ids: Array = session.state.units.keys()
+	ids.sort()
+	for id: int in ids:
+		if session.state.units[id].owner == Unit.OWNER_PLAYER:
+			camera.center_on(view.unit_world_pos(session.state.units[id]))
+			return
 
 
 func _on_selection_changed(ids: Array[int]) -> void:

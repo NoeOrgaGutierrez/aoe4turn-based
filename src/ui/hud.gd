@@ -71,7 +71,7 @@ static func gatherer_counts(state: GameState) -> Dictionary:
 	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	for u: Unit in state.units.values():
 		var o: Order = u.order
-		if o == null or not o.is_active():
+		if u.owner != Unit.OWNER_PLAYER or o == null or not o.is_active():
 			continue
 		if o.type == Order.TYPE_FARM:
 			out["food"] += 1
@@ -89,7 +89,7 @@ static func idle_villager_count(state: GameState) -> int:
 static func idle_villager_ids(state: GameState) -> Array[int]:
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
-		if u.kind == "villager" and (u.order == null or not u.order.is_active()):
+		if u.owner == Unit.OWNER_PLAYER and u.kind == "villager" and (u.order == null or not u.order.is_active()):
 			ids.append(u.id)
 	ids.sort()
 	return ids
