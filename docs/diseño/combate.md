@@ -19,7 +19,7 @@
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
-simultánea. Aún no hay rival con IA, ni victoria/derrota, ni ventajas entre tipos de tropa.
+simultánea. Aún no hay victoria/derrota. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
 
 ## Datos (constitución IV: todo en `data/`)
 
@@ -130,6 +130,79 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 
+## Arqueros, jinetes y ventajas entre tropas (diseño de #221, aún sin construir; se marca por partes)
+
+Tres tropas se ganan entre sí, para que elegir ejército sea una decisión. Todo son datos en `data/units.json` salvo
+dos mecánicas nuevas: el **ataque a distancia** y el **bonus de daño por clase**.
+
+### Datos nuevos (constitución IV)
+
+Cada unidad militar lleva `class` (`spear`, `archer`, `cavalry`; el saqueador y el aldeano, `infantry`), `range`
+(casillas; 1 = cuerpo a cuerpo, como hasta ahora) y `bonus` (opcional): `{"cavalry": 1.5}` = ×1,5 de ataque contra esa
+clase. Constante en `data/game_config.json`: `ranged_needs_sight` (true, ver Alcance).
+
+| Quién | Vida | Ataque | Armadura | Alcance | Mov. | Coste | Turnos | Bonus |
+|---|---|---|---|---|---|---|---|---|
+| Lancero | 45 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | ×1,5 contra `cavalry` |
+| Arquero (`archer`) | 30 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | ×1,5 contra `spear` |
+| Jinete (`horseman`) | 100 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | ×1,5 contra `archer` |
+
+Son las propuestas del issue (afinables en `data/`); armadura del jinete, turnos de producción y visión (arquero 6,
+jinete 6) las he puesto yo.
+
+Triángulo: **lancero > jinete > arquero > lancero**. Daño con bonus:
+`daño = max(min_damage, floor(ataque × bonus) − armadura)`, sin azar. Ejemplos: lancero contra jinete
+floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 3 golpes); arquero contra lancero floor(7,5)−1 = 6;
+arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Contra edificios no hay bonus.
+
+### Reglas
+
+- **Alcance a distancia**: una unidad con `range` > 1 puede atacar a un objetivo a distancia de Chebyshev ≤ `range`
+  (para un edificio, a su casilla de huella más cercana). Con `range` 1 sigue valiendo la regla de arriba.
+- **Solo lo que ve**: un ataque a distancia exige que el objetivo esté en una casilla **visible** para su bando en
+  ese momento (visión de la fase de movimiento ya resuelta). No dispara a ciegas contra la niebla ni contra recuerdos.
+  No hay línea de visión por obstáculos (árboles, edificios no tapan): simple y fiable.
+- **Sin azar**: el arquero nunca falla ni se desvía (decisión propuesta en el issue), para que el plan del turno sea fiable.
+- **Sin castigo cuerpo a cuerpo**: un arquero con un enemigo pegado dispara con normalidad (sin alcance mínimo).
+- **Colocarse a su alcance**: la orden `attack` lleva a cada unidad a la **primera casilla de su ruta desde la que
+  alcanza al objetivo** (a `range` casillas como mucho), no a una adyacente. En un **grupo mixto**, cada uno se para
+  donde le toca: los lanceros y jinetes se meten en el cuerpo a cuerpo y los arqueros se quedan detrás. Cabe la regla
+  de 4 por casilla (si está llena, la más cercana con hueco que siga a su alcance).
+- **Resolución**: igual que el resto (ver Resolución simultánea): mover, y luego todos los que están en alcance golpean
+  con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
+- **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se
+  acerca solo lo justo para alcanzarlo (los arqueros dejan de avanzar al tener alcance).
+- **Saqueadores y rival**: no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) podrá producir las
+  tropas nuevas en un pedido aparte; no entra aquí.
+- Guardado: sin campos nuevos de estado (`class`, `range`, `bonus` son datos); no sube la versión.
+
+### Qué ve el jugador
+
+- **Proyectil**: al disparar el arquero se ve una **flecha** que vuela de él al objetivo durante la fase de acción
+  del turno, en arco bajo, y el golpe (barra de vida, caída) se aplica al llegar. Una flecha por disparo.
+- **Panel de selección**: ataque, armadura y alcance (`ataque 5 · armadura 0 · alcance 4`); con bonus, `+50 % contra
+  lanceros`. En varias unidades, el resumen por tipo ya existente.
+- **Botón de producción**: el tooltip dice contra qué es fuerte y contra qué débil (p. ej. «Arquero — fuerte contra
+  lanceros, débil contra jinetes. 30 comida, 40 madera»). Se genera a partir de `bonus` en los datos.
+- **Plan del turno**: la línea de ataque (#205) parte del punto de disparo y, para un arquero, se marca el alcance.
+- Arte: arquero (capucha verde, arco y carcaj), jinete (caballo pardo con jinete de armadura ligera y lanza corta),
+  cada uno con quieto, andar, golpe/disparo y caída en 8 direcciones, retrato e iconos.
+
+### Criterios de aceptación
+
+- Dado un arquero y un enemigo visible a 4 casillas, cuando se resuelve el turno, entonces dispara sin acercarse más
+  y se ve la flecha; a 5 casillas se acerca primero lo justo.
+- Dado un enemigo a 3 casillas dentro de la niebla (no visible), cuando se ordena atacar, entonces el arquero no
+  dispara hasta verlo.
+- Dado un grupo con lanceros y arqueros al que se ordena atacar a un enemigo, entonces los lanceros acaban adyacentes
+  y los arqueros a su alcance sin pegarse (si pueden).
+- Dados lancero, jinete y arquero, entonces el daño es: lancero→jinete 11, jinete→arquero 13, arquero→lancero 6;
+  y sin ventaja: arquero→jinete 4, jinete→lancero 8, lancero→arquero 7.
+- Dado un arquero y un lancero con vida suficiente, entonces ambos se golpean con la vida del inicio de la fase.
+- Dado el mismo estado y semilla, entonces el combate con arqueros y jinetes da el mismo resultado; guardar y cargar
+  a mitad no lo cambia.
+- Dada una unidad nueva con `range`, `class` y `bonus` en `data/` y sin código, entonces funciona (constitución IV).
+
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 
 - Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
@@ -149,5 +222,5 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 ## Pendiente
 
-- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
+- Torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
   victoria/derrota; refugio de aldeanos.

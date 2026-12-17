@@ -163,6 +163,29 @@ la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, 
 `ai_memory.threat_since` (turno en que empezó la amenaza actual). La recolección del rival (`TurnResolver`, también
 granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `tests/test_ai_difficulty.gd`.
 
+### Arqueros y jinetes (#221, diseñado; entra con cada parte del pedido)
+
+La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con las mismas órdenes (`order_build`, `queue_unit`,
+`order_attack`...). Parámetros en `data/ai.json` (nada en el código):
+
+- **Campo de tiro** (parte 1): como el cuartel, con `archery_after_pop` (14) de población y madera para él, junto a su centro
+  urbano hacia la zona del jugador (`max_archery_ranges`: fácil 0, normal 1, difícil 2). Mantiene `archery_queue` (1) arqueros
+  en cola si hay recursos y población.
+- **Establo** (parte 4): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
+  `stable_queue` (1) jinetes en cola.
+- **Composición** (parte 6): `composition` en `data/ai.json` da el peso base de cada tropa (lancero/arquero/jinete: 50/30/20).
+  Cada turno, entre los edificios de producción que pueden entrenar, elige la tropa con más déficit respecto a esos pesos entre
+  sus soldados vivos + en cola. **Contraataque sin trampas**: si ha visto (niebla propia) soldados enemigos, el peso de la tropa
+  que los vence sube `counter_bonus` (+30) según la clase que más ha visto (jinetes → lanceros; arqueros → jinetes; lanceros →
+  arqueros). Sin ver nada, solo pesos base.
+- **Oleadas y defensa**: los arqueros y jinetes cuentan como soldados para `wave_size` y la retirada. Las órdenes de ataque
+  son las mismas: el resolvedor coloca a cada uno a su alcance (arqueros a distancia). Los arqueros no se
+  quedan pegados a un enemigo si pueden dispararle; el resto de reglas de la parte 4 no cambia.
+- **Ahorro**: como con el primer cuartel, mientras ahorra para el campo de tiro o el establo esperan depósitos y granjas, pero
+  nunca las casas ni los aldeanos hasta `villager_target`.
+- **Pruebas** (en cada parte): la IA construye y entrena la tropa nueva con la semilla de prueba; mismas órdenes con la misma
+  semilla; el contraataque cambia con lo que ve y no con lo que no ve. Se actualiza `ia.md` en cada parte.
+
 ## Datos (constitución IV)
 
 - `data/players.json`: jugadores (`player`, `rival`) con `color` y zona de inicio (índice en `start_positions`).
@@ -209,9 +232,9 @@ granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `te
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
 - Sin victoria ni derrota en este pedido: se puede destruir el centro urbano rival y la partida sigue (idea en Pendiente).
 - Los saqueadores no son un jugador: por simplicidad (YAGNI) siguen siendo un bando neutral sin reservas.
-- Solo lanceros (con o sin #221): cuando haya más tropas, los pesos de composición entran en `data/ai.json`.
+- Con #221 la IA usa lanceros, arqueros y jinetes (ver arriba); los pesos de composición están en `data/ai.json`. Pedido de Noe: la IA se implementa parte a parte, no al final.
 
 ## Pendiente
 
-- Victoria y derrota; más de un rival; tropas distintas y composición del ejército (con #221); tecnologías;
+- Victoria y derrota; más de un rival; tecnologías;
   rival que reconstruye tras un ataque, murallas y torres; refugio de aldeanos; mensajes de aviso afinados.
