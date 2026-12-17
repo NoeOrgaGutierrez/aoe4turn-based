@@ -80,6 +80,7 @@ static func _dist2_to_building(p: Vector2i, b: Building) -> int:
 ## menor) dentro de su visión (unidades antes que edificios), se le acerca y lo marca como objetivo; el golpe lo
 ## da la fase de combate. No cambia sus órdenes. Evento: moved.
 static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var leash: int = int(data.raider_camps()["leash"])
 	var r2: int = data.vision_radius(u.kind) * data.vision_radius(u.kind)
 	u.state = Unit.State.IDLE
 	var best_unit: Unit = null
@@ -93,6 +94,8 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 		var d: Vector2i = t.pos - u.pos
 		if d.x * d.x + d.y * d.y > r2:
 			continue
+		if u.home != Unit.NO_HOME and _cheb(t.pos, u.home) > leash:
+			continue # un saqueador no persigue más allá de su correa
 		var n: int = 0 if _unit_reach(u.pos, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
 		if n == 0 and not _unit_reach(u.pos, t.pos):
 			continue # sin ruta
@@ -116,11 +119,13 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 			if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL:
 				continue # solo los neutrales atacan edificios (del jugador)
 			var d2: int = _dist2_to_building(u.pos, b)
+			if u.home != Unit.NO_HOME and _cheb(b.origin, u.home) > leash:
+				continue
 			if d2 <= r2 and (best_b == null or d2 < best_d):
 				best_b = b
 				best_d = d2
 		if best_b == null:
-			return []
+			return _return_home(state, u, occupied)
 		u.attack_building_id = best_b.id
 		if best_b.is_adjacent(u.pos):
 			u.state = Unit.State.IDLE
@@ -132,6 +137,21 @@ static func _auto_attack(state: GameState, data: GameData, u: Unit, occupied: Di
 	var traveled: Array[Vector2i] = []
 	u.state = Unit.State.MOVING_TO_TARGET
 	_walk(state, u, goals, occupied, u.move_per_turn, traveled)
+	if traveled.is_empty():
+		return []
+	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
+
+
+## Un saqueador sin enemigos a la vista (o que se ha pasado de su correa) vuelve a su campamento y queda quieto.
+static func _return_home(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	if u.home == Unit.NO_HOME or u.pos == u.home:
+		return []
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	u.state = Unit.State.MOVING_TO_TARGET
+	_walk(state, u, [u.home], occupied, u.move_per_turn, traveled)
+	if u.pos == u.home:
+		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return []
 	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]

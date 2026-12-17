@@ -97,9 +97,57 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		s.units[u.id] = u
 
 	s.rebuild_occupancy()
+	_place_raider_camps(s, data)
 	s.vision = Vision.create(size.x, size.y)
 	s.vision.update(s, data)
 	return s
+
+
+## Campamentos de saqueadores neutrales (#220, parte 5). Usa su propio generador sembrado con la semilla (no gasta
+## números del `rng` del mapa, así recursos y árboles siguen siendo los mismos). Cada campamento es un grupo de
+## `units` saqueadores quietos en terreno transitable y libre, a `min_start_distance` de las zonas de inicio y a
+## `min_camp_distance` de los otros campamentos.
+static func _place_raider_camps(s: GameState, data: GameData) -> void:
+	var cfg: Dictionary = data.raider_camps()
+	if int(cfg["count"]) <= 0 or not data.units.has("raider"):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([s.seed, "raider_camps"])
+	var centers: Array[Vector2i] = []
+	var starts: Array[Vector2i] = data.start_positions()
+	for attempt in 2000:
+		if centers.size() >= int(cfg["count"]):
+			break
+		var c := Vector2i(rng.randi_range(2, s.map.width - 3), rng.randi_range(2, s.map.height - 3))
+		if _far_from(c, starts, int(cfg["min_start_distance"])) and _far_from(c, centers, int(cfg["min_camp_distance"])) \
+				and _camp_cells(s, c, int(cfg["units"])).size() >= int(cfg["units"]):
+			centers.append(c)
+	for c in centers:
+		var cells: Array[Vector2i] = _camp_cells(s, c, int(cfg["units"]))
+		for i in int(cfg["units"]):
+			var u := Unit.create(s.new_id(), "raider", cells[i], data)
+			u.owner = Unit.OWNER_NEUTRAL
+			u.home = cells[i] # cada uno guarda su puesto
+			s.units[u.id] = u
+
+
+## Casillas libres y transitables junto a `c` (la propia y sus 8 vecinas, en orden fijo) para colocar un campamento.
+static func _camp_cells(s: GameState, c: Vector2i, count: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	# Del centro hacia fuera, para que formen un grupo y no una fila.
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1),
+			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
+		var p: Vector2i = c + d
+		if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count:
+			out.append(p)
+	return out
+
+
+static func _far_from(c: Vector2i, others: Array[Vector2i], dist: int) -> bool:
+	for o in others:
+		if maxi(absi(c.x - o.x), absi(c.y - o.y)) < dist:
+			return false
+	return true
 
 
 ## Coloca un grupo de `count` recursos conectados por 8 vecinos. `near`: dentro de NEAR_MAX.

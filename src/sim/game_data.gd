@@ -216,6 +216,19 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
+## Campamentos de saqueadores (#220, parte 5): `count`, `units` por campamento, distancias mínimas (Chebyshev) a las
+## zonas de inicio y entre campamentos, y `leash` (hasta dónde persiguen desde su campamento).
+func raider_camps() -> Dictionary:
+	var c: Dictionary = config.get("raider_camps", {})
+	return {
+		"count": int(c.get("count", 0)),
+		"units": int(c.get("units", 3)),
+		"min_start_distance": int(c.get("min_start_distance", 20)),
+		"min_camp_distance": int(c.get("min_camp_distance", 20)),
+		"leash": int(c.get("leash", 8)),
+	}
+
+
 ## Unidades que caben en una casilla al terminar el turno (#190).
 func tile_capacity() -> int:
 	return int(config.get("tile_capacity", 4))

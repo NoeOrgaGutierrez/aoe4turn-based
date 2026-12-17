@@ -9,6 +9,22 @@ func _data() -> GameData:
 	return d
 
 
+func _player_units(s: GameState) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in s.units.values():
+		if u.is_player():
+			out.append(u)
+	return out
+
+
+func _raiders(s: GameState) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in s.units.values():
+		if u.kind == "raider":
+			out.append(u)
+	return out
+
+
 func _town_center(s: GameState) -> Building:
 	for b: Building in s.buildings.values():
 		if b.kind == "town_center":
@@ -69,9 +85,9 @@ func test_map_size_and_start() -> void:
 		var tc: Building = _town_center(s)
 		assert_true(tc != null, "hay centro urbano")
 		assert_eq(tc.size, Vector2i(3, 3))
-		assert_eq(s.units.size(), 4, "3 aldeanos y 1 explorador seed %d" % sd)
+		assert_eq(_player_units(s).size(), 4, "3 aldeanos y 1 explorador seed %d" % sd)
 		var seen: Dictionary = {}
-		for u: Unit in s.units.values():
+		for u: Unit in _player_units(s):
 			assert_true(tc.is_adjacent(u.pos), "aldeano adyacente al centro urbano")
 			assert_true(s.map.is_walkable(u.pos), "aldeano en casilla libre")
 			assert_true(not seen.has(u.pos), "aldeanos en casillas distintas")
@@ -189,7 +205,7 @@ func test_second_zone_is_empty_and_reserved() -> void:
 		for c in MapGenerator.reserved_town_center_cells(data):
 			assert_true(s.map.is_walkable(c), "casilla reservada libre")
 			assert_true(not res_cells.has(c), "casilla reservada sin recursos")
-		for u: Unit in s.units.values():
+		for u: Unit in _player_units(s):
 			var d: Vector2i = u.pos - data.start_positions()[0]
 			assert_true(maxi(absi(d.x), absi(d.y)) <= data.start_radius(), "unidades en la zona 0")
 
@@ -225,3 +241,37 @@ func test_connectivity_between_zones_and_resources() -> void:
 		for r: ResourceNode in _zone_nodes(s, data, 0) + _zone_nodes(s, data, 1):
 			assert_true(reach.call(r.pos), "recurso alcanzable %s seed %d" % [r.type, sd])
 		assert_true(tc != null)
+
+
+func test_raider_camps_are_placed_away_from_starts() -> void:
+	var data := _data()
+	var cfg: Dictionary = data.raider_camps()
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		var raiders: Array[Unit] = _raiders(s)
+		assert_eq(raiders.size(), int(cfg["count"]) * int(cfg["units"]), "3 campamentos de 3 saqueadores seed %d" % sd)
+		for u in raiders:
+			assert_eq(u.owner, "neutral")
+			assert_true(s.map.is_walkable(u.pos), "saqueador en casilla transitable")
+			assert_eq(u.home, u.pos, "cada saqueador guarda su puesto")
+			for st in data.start_positions():
+				var d: Vector2i = u.pos - st
+				assert_true(maxi(absi(d.x), absi(d.y)) >= int(cfg["min_start_distance"]) - 1, "lejos de las zonas de inicio")
+		for a in raiders:
+			for b in raiders:
+				if a.id < b.id:
+					var d: Vector2i = a.pos - b.pos
+					var far: bool = maxi(absi(d.x), absi(d.y)) >= int(cfg["min_camp_distance"]) - 2
+					assert_true(far or maxi(absi(d.x), absi(d.y)) <= 2, "o del mismo campamento o lejos de otros")
+
+
+func test_raider_camps_are_deterministic_and_do_not_change_the_rest() -> void:
+	var data := _data()
+	var a: GameState = MapGenerator.generate(7, data)
+	var b: GameState = MapGenerator.generate(7, data)
+	assert_eq(a.to_dict(), b.to_dict(), "misma semilla, mismo mapa con campamentos")
+	var cfg: Dictionary = data.raider_camps()
+	data.config["raider_camps"] = {"count": 0}
+	var c: GameState = MapGenerator.generate(7, data)
+	assert_eq(c.resources.size(), a.resources.size(), "los campamentos no mueven los recursos")
+	assert_eq(c.units.size() + int(cfg["count"]) * int(cfg["units"]), a.units.size())
