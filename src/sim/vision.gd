@@ -7,6 +7,8 @@ const UNSEEN: int = 0
 const EXPLORED: int = 1
 const VISIBLE: int = 2
 
+## Jugador al que pertenece esta niebla (#222): solo sus unidades y edificios ven por ella.
+var owner: String = Unit.OWNER_PLAYER
 var width: int = 0
 var height: int = 0
 ## 1 = alguna vez visible. Monótono: nunca vuelve a 0.
@@ -19,8 +21,9 @@ var seen_resources: Dictionary = {}
 var seen_buildings: Dictionary = {}
 
 
-static func create(w: int, h: int) -> Vision:
+static func create(w: int, h: int, for_owner: String = Unit.OWNER_PLAYER) -> Vision:
 	var v := Vision.new()
+	v.owner = for_owner
 	v.width = w
 	v.height = h
 	v.explored.resize(w * h)
@@ -73,11 +76,13 @@ func update(state: GameState, data: GameData) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		if not u.is_player() or u.dead:
-			continue # los neutrales y los muertos no ven por el jugador
+		if u.owner != owner or u.dead:
+			continue # solo ven las unidades vivas de su dueño
 		_reveal(u.pos, Vector2i.ONE, data.vision_radius(u.kind))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
+		if b.owner != owner:
+			continue
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		_reveal(b.origin, b.size, r)
 	_update_memory(state)
@@ -111,7 +116,7 @@ func _update_memory(state: GameState) -> void:
 	for id in state.buildings:
 		var b: Building = state.buildings[id]
 		if _any_visible(b.origin, b.size):
-			seen_buildings[id] = {"kind": b.kind, "origin": b.origin, "size": b.size,
+			seen_buildings[id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
 				"complete": b.complete, "progress": b.progress, "effort": b.effort}
 	for id in seen_buildings.keys():
 		if not state.buildings.has(id) \
@@ -135,7 +140,7 @@ static func _sorted(entities: Dictionary) -> Array:
 
 ## Copia completa, incluida `visible` (que `to_dict` no guarda). La UI la usa para congelar la visión durante la animación.
 func duplicate() -> Vision:
-	var v := Vision.create(width, height)
+	var v := Vision.create(width, height, owner)
 	v.explored = explored.duplicate()
 	v.visible = visible.duplicate()
 	v.seen_resources = seen_resources.duplicate(true)
@@ -152,10 +157,11 @@ func to_dict() -> Dictionary:
 	var blds: Array = []
 	for id in _sorted(seen_buildings):
 		var s: Dictionary = seen_buildings[id]
-		blds.append({"id": id, "kind": s["kind"], "origin": [s["origin"].x, s["origin"].y],
+		blds.append({"id": id, "kind": s["kind"], "owner": s.get("owner", Unit.OWNER_PLAYER), "origin": [s["origin"].x, s["origin"].y],
 			"size": [s["size"].x, s["size"].y], "complete": s["complete"],
 			"progress": s["progress"], "effort": s["effort"]})
 	return {
+		"owner": owner,
 		"width": width,
 		"height": height,
 		"explored": Marshalls.raw_to_base64(explored),
@@ -165,7 +171,7 @@ func to_dict() -> Dictionary:
 
 
 static func from_dict(d: Dictionary) -> Vision:
-	var v := Vision.create(int(d["width"]), int(d["height"]))
+	var v := Vision.create(int(d["width"]), int(d["height"]), String(d.get("owner", Unit.OWNER_PLAYER)))
 	var raw: PackedByteArray = Marshalls.base64_to_raw(String(d["explored"]))
 	if raw.size() == v.explored.size():
 		v.explored = raw
@@ -173,7 +179,7 @@ static func from_dict(d: Dictionary) -> Vision:
 		v.seen_resources[int(r["id"])] = {"type": String(r["type"]),
 			"pos": Vector2i(int(r["pos"][0]), int(r["pos"][1])), "remaining": int(r["remaining"])}
 	for b in d.get("seen_buildings", []):
-		v.seen_buildings[int(b["id"])] = {"kind": String(b["kind"]),
+		v.seen_buildings[int(b["id"])] = {"kind": String(b["kind"]), "owner": String(b.get("owner", Unit.OWNER_PLAYER)),
 			"origin": Vector2i(int(b["origin"][0]), int(b["origin"][1])),
 			"size": Vector2i(int(b["size"][0]), int(b["size"][1])),
 			"complete": bool(b["complete"]), "progress": int(b["progress"]),

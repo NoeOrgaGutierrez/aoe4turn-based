@@ -2,14 +2,17 @@ class_name GameState
 extends RefCounted
 ## Estado completo de la partida. Serializable (principio II).
 
-## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220). Los guardados anteriores no se cargan.
-const SAVE_VERSION := 4
+## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
+## 5: segundo jugador (#222): dueño de los edificios, reservas y niebla del rival. Los guardados anteriores no se cargan.
+const SAVE_VERSION := 5
 
 var turn: int = 1
 var seed: int = 0
 var map: GameMap = null
 ## Reservas del jugador por tipo (solo cambian al depositar, FR-012).
 var stocks: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+## Reservas del rival (#222), con las mismas reglas.
+var rival_stocks: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 var next_id: int = 1
 # Entidades por id.
 var units: Dictionary = {}
@@ -17,12 +20,40 @@ var buildings: Dictionary = {}
 var resources: Dictionary = {}
 ## Niebla de guerra y memoria de lo visto (spec 007). null en estados armados a mano.
 var vision: Vision = null
+## Niebla del rival (#222): lo que ve y recuerda él, nunca lo que ve el jugador. null en estados armados a mano.
+var rival_vision: Vision = null
 
 
 func new_id() -> int:
 	var i: int = next_id
 	next_id += 1
 	return i
+
+
+## Reservas del jugador `owner` ("player" o "rival"); vacías para quien no es jugador (neutrales).
+func stocks_of(owner: String) -> Dictionary:
+	if owner == Unit.OWNER_PLAYER:
+		return stocks
+	if owner == Unit.OWNER_RIVAL:
+		return rival_stocks
+	return {}
+
+
+## Niebla del jugador `owner`; null si no tiene (neutrales o estados sin niebla).
+func vision_of(owner: String) -> Vision:
+	if owner == Unit.OWNER_PLAYER:
+		return vision
+	if owner == Unit.OWNER_RIVAL:
+		return rival_vision
+	return null
+
+
+## Recalcula la niebla de cada jugador que la tiene.
+func update_visions(data: GameData) -> void:
+	if vision != null:
+		vision.update(self, data)
+	if rival_vision != null:
+		rival_vision.update(self, data)
 
 
 func rebuild_occupancy() -> void:
@@ -40,6 +71,7 @@ func to_dict() -> Dictionary:
 			"unit_ids": _sorted_ids(units),
 			"building_ids": _sorted_ids(buildings),
 		},
+		"rival": {"stocks": rival_stocks.duplicate()},
 		"next_id": next_id,
 		"units": _dicts(units),
 		"buildings": _dicts(buildings),
@@ -47,6 +79,8 @@ func to_dict() -> Dictionary:
 	}
 	if vision != null:
 		out["vision"] = vision.to_dict()
+	if rival_vision != null:
+		out["rival_vision"] = rival_vision.to_dict()
 	return out
 
 
@@ -61,6 +95,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.map = GameMap.from_dict(d["map"])
 	for t in d["player"]["stocks"]:
 		s.stocks[t] = int(d["player"]["stocks"][t])
+	for t in d.get("rival", {}).get("stocks", {}):
+		s.rival_stocks[t] = int(d["rival"]["stocks"][t])
 	s.next_id = int(d["next_id"])
 	for u in d["units"]:
 		var unit: Unit = Unit.from_dict(u)
@@ -79,7 +115,9 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.vision = Vision.from_dict(d["vision"])
 	else:
 		s.vision = Vision.create(s.map.width, s.map.height)
-	s.vision.update(s, data)
+	if d.has("rival_vision"):
+		s.rival_vision = Vision.from_dict(d["rival_vision"])
+	s.update_visions(data)
 	return s
 
 

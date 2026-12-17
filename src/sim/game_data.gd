@@ -12,6 +12,8 @@ var config: Dictionary = {}
 var orders: Dictionary = {}
 ## Terrenos y biomas (`data/biomes.json`, #210).
 var biomes_data: Dictionary = {}
+## Jugadores (`data/players.json`, #222): id -> {name, color, start}. `start` es el índice en `start_positions`.
+var players_data: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -24,6 +26,7 @@ func load_all(dir: String = "res://data") -> bool:
 	config = _read(dir + "/game_config.json")
 	orders = _read(dir + "/orders.json")
 	biomes_data = _read(dir + "/biomes.json")
+	players_data = _read(dir + "/players.json")
 	_validate()
 	return errors.is_empty()
 
@@ -184,6 +187,29 @@ func buildable_kinds() -> Array[String]:
 
 func population_cap() -> int:
 	return int(config["population_cap"])
+
+
+## Color de equipo del jugador `owner` (`data/players.json`); blanco si no existe.
+func player_color(owner: String) -> Color:
+	return Color.html(String(players_data.get(owner, {}).get("color", "#ffffff")))
+
+
+## Índice en `start_positions` de la zona de inicio de `owner` (-1 si no tiene).
+func player_start(owner: String) -> int:
+	return int(players_data.get(owner, {}).get("start", -1))
+
+
+func _validate_players() -> void:
+	for owner in ["player", "rival"]:
+		var p: Dictionary = players_data.get(owner, {})
+		if p.is_empty():
+			errors.append("players.json: falta el jugador '%s'" % owner)
+			continue
+		if not String(p.get("color", "")).is_valid_html_color():
+			errors.append("players.json: %s.color no es un color válido" % owner)
+		if not _is_int(p.get("start", null)) or int(p["start"]) < 0 \
+				or int(p["start"]) >= config.get("start_positions", []).size():
+			errors.append("players.json: %s.start debe ser un índice de start_positions" % owner)
 
 
 func map_size() -> Vector2i:
@@ -595,6 +621,7 @@ func _validate() -> void:
 		_validate_buildings()
 		_validate_population()
 		_validate_vision()
+		_validate_players()
 
 
 func _validate_biomes() -> void:

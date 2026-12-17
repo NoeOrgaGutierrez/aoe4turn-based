@@ -21,6 +21,8 @@ var walkable: bool = false
 var hp: int = 1
 var max_hp: int = 1
 var armor: int = 0
+## Dueño: "player" o "rival" (#222). Solo el dueño lo usa: produce, deposita y le da visión y población.
+var owner: String = Unit.OWNER_PLAYER
 
 
 ## Casillas ocupadas por el edificio.
@@ -73,7 +75,7 @@ func to_dict() -> Dictionary:
 	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
 		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable,
-		"hp": hp, "max_hp": max_hp, "armor": armor}
+		"hp": hp, "max_hp": max_hp, "armor": armor, "owner": owner}
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
@@ -87,11 +89,12 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "not_producible"
 	if b.queue.size() >= data.queue_capacity(b.kind):
 		return "queue_full"
-	if Population.current(state) >= Population.maximum(state, data):
+	if Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
 		return "population_cap"
 	var cost: Dictionary = data.unit_cost(kind)
+	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
-		if int(state.stocks.get(t, 0)) < int(cost[t]):
+		if int(stocks.get(t, 0)) < int(cost[t]):
 			return "no_resources"
 	return ""
 
@@ -101,8 +104,9 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 	if can_queue(state, data, b, kind, resolving) != "":
 		return false
 	var cost: Dictionary = data.unit_cost(kind)
+	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
-		state.stocks[t] = int(state.stocks[t]) - int(cost[t])
+		stocks[t] = int(stocks[t]) - int(cost[t])
 	b.queue.append({"unit_kind": kind, "cost": cost, "remaining": data.train_turns(kind)})
 	return true
 
@@ -112,8 +116,9 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 	if resolving or index < 0 or index >= b.queue.size():
 		return false
 	var cost: Dictionary = b.queue[index]["cost"]
+	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
-		state.stocks[t] = int(state.stocks.get(t, 0)) + int(cost[t])
+		stocks[t] = int(stocks.get(t, 0)) + int(cost[t])
 	b.queue.remove_at(index)
 	return true
 
@@ -127,17 +132,20 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 		return "resolving"
 	if not data.is_buildable(kind) or not state.units.has(unit_id):
 		return "not_buildable"
+	var owner: String = state.units[unit_id].owner
 	var cost: Dictionary = data.building_cost(kind)
+	var stocks: Dictionary = state.stocks_of(owner)
 	for t in cost:
-		if int(state.stocks.get(t, 0)) < int(cost[t]):
+		if int(stocks.get(t, 0)) < int(cost[t]):
 			return "no_resources"
 	var footprint: Array[Vector2i] = _footprint(origin, data.building_size(kind))
 	for p in footprint:
 		if not state.map.in_bounds(p):
 			return "out_of_bounds"
-	if state.vision != null:
+	var vision: Vision = state.vision_of(owner)
+	if vision != null:
 		for p in footprint:
-			if not state.vision.is_explored(p):
+			if not vision.is_explored(p):
 				return "unexplored"
 	for p in footprint:
 		if not state.map.is_walkable(p):
@@ -152,7 +160,7 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	var moves: Dictionary = displacement(state, data, footprint)
 	if moves.has(-1):
 		return "no_room_to_displace"
-	if not _near_required(state, data, kind, origin):
+	if not _near_required(state, data, kind, origin, owner):
 		return "not_near_dropoff"
 	var solid: Dictionary = {}
 	if not data.is_walkable_building(kind):
@@ -178,13 +186,16 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 		resolving: bool = false) -> Building:
 	if can_build(state, data, unit_id, kind, origin, resolving) != "":
 		return null
+	var owner: String = state.units[unit_id].owner
 	var cost: Dictionary = data.building_cost(kind)
+	var stocks: Dictionary = state.stocks_of(owner)
 	for t in cost:
-		state.stocks[t] = int(state.stocks[t]) - int(cost[t])
+		stocks[t] = int(stocks[t]) - int(cost[t])
 	_displace_units(state, data, displacement(state, data, _footprint(origin, data.building_size(kind))))
 	var b := Building.new()
 	b.id = state.new_id()
 	b.kind = kind
+	b.owner = owner
 	b.origin = origin
 	b.size = data.building_size(kind)
 	b.walkable = data.is_walkable_building(kind)
@@ -261,8 +272,9 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 		return false
 	if b.progress == 0:
 		var cost: Dictionary = data.building_cost(b.kind)
+		var stocks: Dictionary = state.stocks_of(b.owner)
 		for t in cost:
-			state.stocks[t] = int(state.stocks.get(t, 0)) + int(cost[t])
+			stocks[t] = int(stocks.get(t, 0)) + int(cost[t])
 	for u: Unit in state.units.values():
 		var o: Order = u.order
 		if o != null and o.type == Order.TYPE_BUILD and o.target_building_id == building_id and o.is_active():
@@ -276,13 +288,14 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 
 ## true si `kind` no exige vecindad (`place_near` vacío) o hay un edificio terminado de esos tipos
 ## a distancia Chebyshev ≤ 1 entre huellas (adyacencia, diagonal incluida).
-static func _near_required(state: GameState, data: GameData, kind: String, origin: Vector2i) -> bool:
+static func _near_required(state: GameState, data: GameData, kind: String, origin: Vector2i,
+		owner: String) -> bool:
 	var near: Array[String] = data.place_near(kind)
 	if near.is_empty():
 		return true
 	var size: Vector2i = data.building_size(kind)
 	for b: Building in state.buildings.values():
-		if not b.complete or not near.has(b.kind):
+		if not b.complete or b.owner != owner or not near.has(b.kind):
 			continue
 		var dx: int = maxi(b.origin.x - (origin.x + size.x - 1), origin.x - (b.origin.x + b.size.x - 1))
 		var dy: int = maxi(b.origin.y - (origin.y + size.y - 1), origin.y - (b.origin.y + b.size.y - 1))
@@ -317,6 +330,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))
+	b.owner = String(d.get("owner", Unit.OWNER_PLAYER))
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

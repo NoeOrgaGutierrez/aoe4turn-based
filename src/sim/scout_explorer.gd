@@ -13,11 +13,11 @@ const KIND_HOME := "home"
 ## (nada alcanzable por descubrir: volver al centro urbano) o {"kind": KIND_NONE} (sin centro urbano o
 ## sin niebla: la orden termina). Las distancias son pasos de ruta (8 vecinas, sin cortar esquinas).
 static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
-	if state.vision == null:
+	var vision: Vision = state.vision_of(u.owner)
+	if vision == null:
 		return {"kind": KIND_NONE}
 	var map: GameMap = state.map
 	var field: PackedInt32Array = Pathfinder.distance_field(map, u.pos)
-	var vision: Vision = state.vision
 	var radius: int = data.vision_radius(u.kind)
 	var best: int = -1
 	var best_gain: int = 0
@@ -43,7 +43,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {"kind": KIND_VISIT, "target": Vector2i(best % map.width, best / map.width)}
 	if near >= 0:
 		return {"kind": KIND_VISIT, "target": Vector2i(near % map.width, near / map.width)}
-	var home: Building = town_center(state)
+	var home: Building = town_center(state, u.owner)
 	if home == null:
 		return {"kind": KIND_NONE}
 	# Casilla adyacente al centro urbano más cercana por ruta (empate: menor y, luego x).
@@ -69,10 +69,11 @@ static func _unexplored_seen_from(vision: Vision, p: Vector2i, r: int) -> int:
 	return gain
 
 
-static func town_center(state: GameState) -> Building:
+## Centro urbano del jugador `owner` (el de menor id).
+static func town_center(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Building:
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
-		if state.buildings[id].kind == "town_center":
+		if state.buildings[id].kind == "town_center" and state.buildings[id].owner == owner:
 			return state.buildings[id]
 	return null

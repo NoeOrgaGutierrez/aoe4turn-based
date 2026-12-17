@@ -27,7 +27,14 @@ func _raiders(s: GameState) -> Array[Unit]:
 
 func _town_center(s: GameState) -> Building:
 	for b: Building in s.buildings.values():
-		if b.kind == "town_center":
+		if b.kind == "town_center" and b.owner == Unit.OWNER_PLAYER:
+			return b
+	return null
+
+
+func _rival_town_center(s: GameState) -> Building:
+	for b: Building in s.buildings.values():
+		if b.kind == "town_center" and b.owner == Unit.OWNER_RIVAL:
 			return b
 	return null
 
@@ -198,12 +205,11 @@ func test_second_zone_is_empty_and_reserved() -> void:
 	var data := _data()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		assert_eq(s.buildings.size(), 1, "solo el centro urbano del jugador")
+		assert_eq(s.buildings.size(), 2, "un centro urbano por jugador")
 		var res_cells: Dictionary = {}
 		for r: ResourceNode in s.resources.values():
 			res_cells[r.pos] = true
 		for c in MapGenerator.reserved_town_center_cells(data):
-			assert_true(s.map.is_walkable(c), "casilla reservada libre")
 			assert_true(not res_cells.has(c), "casilla reservada sin recursos")
 		for u: Unit in _player_units(s):
 			var d: Vector2i = u.pos - data.start_positions()[0]
@@ -236,8 +242,12 @@ func test_connectivity_between_zones_and_resources() -> void:
 					if s.map.in_bounds(q) and field[q.y * s.map.width + q.x] >= 0:
 						return true
 			return false
-		for c in MapGenerator.reserved_town_center_cells(data):
-			assert_true(reach.call(c), "zona 1 alcanzable seed %d" % sd)
+		for c in _rival_town_center(s).adjacent_cells():
+			if s.map.is_walkable(c):
+				assert_true(reach.call(c), "zona 1 alcanzable seed %d" % sd)
+		for u: Unit in s.units.values():
+			if u.owner == Unit.OWNER_RIVAL:
+				assert_true(field[u.pos.y * s.map.width + u.pos.x] >= 0, "unidad del rival alcanzable seed %d" % sd)
 		for r: ResourceNode in _zone_nodes(s, data, 0) + _zone_nodes(s, data, 1):
 			assert_true(reach.call(r.pos), "recurso alcanzable %s seed %d" % [r.type, sd])
 		assert_true(tc != null)

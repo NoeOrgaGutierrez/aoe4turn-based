@@ -33,7 +33,7 @@ func test_initial_scout_in_new_game() -> void:
 	s.new_game(7)
 	var scouts: int = 0
 	for u: Unit in s.state.units.values():
-		if u.kind == "scout":
+		if u.kind == "scout" and u.is_player():
 			scouts += 1
 	assert_eq(scouts, s.data.initial_scouts())
 	assert_true(scouts >= 1, "hay un explorador inicial")
