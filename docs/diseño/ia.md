@@ -1,7 +1,7 @@
 # IA: rival controlado por la máquina
 
-(Diseño de #222. Se marca por partes: **partes 1 y 2 hechas** (segundo jugador y IA económica); la IA militar, atacante y las
-dificultades (partes 3 a 5) **aún no existen**. Depende de #220, combate.)
+(Diseño de #222. Se marca por partes: **partes 1 a 3 hechas** (segundo jugador, IA económica y militar); la IA atacante y las
+dificultades (partes 4 y 5) **aún no existen**. Depende de #220, combate.)
 
 Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
@@ -91,16 +91,28 @@ casa y esperan a que el explorador descubra árboles. Sin trampas por construcci
 **Coste**: una pasada por sus unidades y edificios por orden; los picos (~0,1-0,3 s en headless) vienen de validar y calcular
 la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos en que construye.
 
-### Militar (parte 3)
+### Militar (parte 3, hecha)
 
-- Con `barracks_after_pop` (10) de población y madera suficiente, construye un **cuartel** junto a su base; con más
-  economía, un segundo cuartel (hasta `max_barracks`).
-- Entrena **lanceros** en cola de cada cuartel mientras tenga recursos y población, sin dejar de producir aldeanos
-  hasta `villager_target`. Los soldados se reúnen en el punto de reunión del cuartel, entre su centro urbano y la
-  salida hacia la zona del jugador.
-- **Defensa**: si un enemigo visible (jugador o saqueador) está dentro de `defend_radius` (12) de cualquier edificio
-  suyo, los soldados inactivos y los de reunión reciben `attack` sobre el más cercano; los aldeanos no luchan
-  (siguen como en `combate.md`). Cuando no queda ninguno, vuelven al punto de reunión. Si no hay soldados, no pasa nada.
+**Cómo está hecho** (`src/sim/rival_ai.gd`, mismos `order_*`/`queue_unit` con `who = "rival"`; sin memoria propia). Parámetros en
+`data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
+
+- **Cuartel**: con `barracks_after_pop` (10) de población y madera para él, construye el primero junto a su centro urbano,
+  desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
+  los depósitos y granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
+  (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
+- **Lanceros**: cada cuartel terminado mantiene `barracks_queue` (2) lanceros en cola mientras haya recursos y población.
+  Mientras falten aldeanos para `villager_target`, no gasta la comida del siguiente aldeano.
+- **Reunión**: el punto de reunión de cada cuartel está `rally_distance` (8) casillas del centro urbano hacia la zona del
+  jugador.
+- **Defensa**: si un enemigo **visible** para el rival (jugador o saqueador) está a `defend_radius` (12) o menos de cualquier
+  edificio suyo, los soldados **inactivos** reciben `order_attack` sobre el que más cerca esté de ellos (el más cercano a su
+  base si empatan); los que ya tienen orden no se tocan, y los aldeanos no luchan. Sin amenazas, los inactivos a más de 3
+  casillas de la reunión vuelven a ella. Sin soldados, no hace nada.
+- **Ajuste de economía** (necesario para poder pagar soldados): cuando hay granjas libres y menos comida que el reparto
+  objetivo, un recolector del recurso más sobrado (madera/oro/piedra) pasa a cultivar, uno por turno.
+
+Con la semilla de prueba, en normal el primer cuartel llega sobre el turno 32 y los primeros lanceros sobre el 70: la comida
+es el límite (los aldeanos y los lanceros comen de la misma reserva). Se afinará con la oleada (parte 4).
 
 ### Ataque (parte 4)
 

@@ -599,7 +599,8 @@ func _validate() -> void:
 		return
 	_validate_biomes()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
-			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers"]:
+			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
+			"max_barracks", "second_barracks_villagers", "barracks_queue", "defend_radius", "rally_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	if not ai.has("share") or not ai["share"] is Dictionary:

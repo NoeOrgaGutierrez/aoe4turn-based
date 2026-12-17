@@ -8,5 +8,11 @@
   "farm_wait_turns": 10,
   "max_farms": 8,
   "gold_after_villagers": 8,
+  "barracks_after_pop": 10,
+  "max_barracks": 2,
+  "second_barracks_villagers": 18,
+  "barracks_queue": 2,
+  "defend_radius": 12,
+  "rally_distance": 8,
   "share": { "food": 50, "wood": 40, "gold": 10, "stone": 0 }
 }

@@ -1,6 +1,6 @@
 class_name RivalAI
 extends RefCounted
-## IA económica del rival (#222, parte 2). Es una función del estado: cada turno, antes de resolver, lee solo lo suyo
+## IA del rival (#222, partes 2 y 3: economía y militar). Es una función del estado: cada turno, antes de resolver, lee solo lo suyo
 ## (reservas, unidades, edificios y su niebla) y da órdenes por las mismas funciones de `GameSession` que usa la
 ## interfaz, así que costes, población, niebla y alcance los valida el juego. No guarda memoria: todo sale del estado
 ## (guardar y cargar no cambia lo que hace) y no usa azar. Desempates fijos: id menor, luego y menor, luego x menor.
@@ -34,9 +34,13 @@ func _run() -> void:
 	_train_villagers()
 	_build_house()
 	_help_sites()
+	_build_barracks()
 	_build_depots()
 	_build_farms()
+	_train_soldiers()
+	_set_rally()
 	_assign_idle()
+	_military()
 	_explore()
 
 
@@ -235,6 +239,8 @@ func _help_sites() -> void:
 # --- 4. Depósitos ---
 
 func _build_depots() -> void:
+	if _saving_for_barracks():
+		return
 	for type in ["wood", "food", "gold", "stone"]:
 		if int(_data.ai_share()[type]) <= 0 and type != "food":
 			continue
@@ -318,6 +324,8 @@ func _food_workers_target() -> int:
 
 
 func _build_farms() -> void:
+	if _saving_for_barracks():
+		return
 	if not _farm_phase() or _count_sites("farm") > 0 or not _can_pay("farm"):
 		return
 	if _own_buildings("farm").size() >= _food_workers_target():
@@ -356,6 +364,30 @@ func _assign_idle() -> void:
 			continue
 		if _send(u, type):
 			count[type] += 1
+	_rebalance_to_farms(share, count, villagers)
+
+
+## Granjas libres y poca comida: pasa a un recolector del recurso que más se pasa del reparto a cultivar (uno por turno).
+func _rebalance_to_farms(share: Dictionary, count: Dictionary, villagers: int) -> void:
+	var farm: Building = _free_farm()
+	if farm == null or float(count["food"]) >= float(villagers * int(share["food"])) / 100.0:
+		return
+	var over: String = ""
+	var over_gap: float = 0.0
+	for type in ["wood", "gold", "stone"]:
+		var gap: float = float(count[type]) - float(villagers * int(share[type])) / 100.0
+		if gap > over_gap:
+			over = type
+			over_gap = gap
+	if over == "":
+		return
+	for u in _villagers():
+		if _busy.has(u.id) or u.order == null or not u.order.is_active() or u.order.type != Order.TYPE_GATHER \
+				or u.order.resource_type != over:
+			continue
+		if _s.order_farm([u.id] as Array[int], farm.id, WHO)["ok"]:
+			_busy[u.id] = true
+		return
 
 
 ## Recurso con más déficit respecto al reparto objetivo y que se puede conseguir; "" si ninguno.
@@ -428,3 +460,127 @@ func _explore() -> void:
 			ids.append(id)
 	if not ids.is_empty():
 		_s.order_explore(ids, WHO)
+
+
+# --- 8. Cuartel y soldados (parte 3) ---
+
+func _soldiers() -> Array[Unit]:
+	var out: Array[Unit] = []
+	var ids: Array = _state.units.keys()
+	ids.sort()
+	for id in ids:
+		var u: Unit = _state.units[id]
+		if u.owner == WHO and not u.dead and u.attack > 0 and _data.is_military(u.kind):
+			out.append(u)
+	return out
+
+
+## Cuartel nuevo cuando la población llega a `barracks_after_pop` (el primero) o hay `second_barracks_villagers`
+## aldeanos (los siguientes, hasta `max_barracks`), si hay madera y no hay otro cuartel en obra.
+func _build_barracks() -> void:
+	var have: int = _own_buildings("barracks").size()
+	if not _wants_barracks() or not _can_pay("barracks"):
+		return
+	_place("barracks", _tc.origin + _tc.size / 2 + _toward_enemy(4), false)
+
+
+## ¿Toca ahorrar madera para el primer cuartel? Mientras falte, los depósitos y granjas esperan (las casas no).
+func _saving_for_barracks() -> bool:
+	return _own_buildings("barracks").is_empty() and _wants_barracks()
+
+
+func _wants_barracks() -> bool:
+	var have: int = _own_buildings("barracks").size()
+	if have >= _data.ai_param("max_barracks") or _count_sites("barracks") > 0:
+		return false
+	if have == 0:
+		return Population.current(_state, WHO) >= _data.ai_param("barracks_after_pop")
+	return _villagers().size() >= _data.ai_param("second_barracks_villagers")
+
+
+## Paso de `n` casillas desde el centro urbano hacia la zona del otro jugador (por simetría del mapa, sin ver nada).
+func _toward_enemy(n: int) -> Vector2i:
+	var starts: Array[Vector2i] = _data.start_positions()
+	var mine: int = _data.player_start(WHO)
+	if mine < 0 or starts.size() < 2:
+		return Vector2i.ZERO
+	var d: Vector2 = Vector2(starts[0 if mine != 0 else 1] - starts[mine])
+	if d == Vector2.ZERO:
+		return Vector2i.ZERO
+	return Vector2i((d.normalized() * float(n)).round())
+
+
+## Entrena lanceros en cada cuartel terminado, hasta `barracks_queue` en cola, sin quitar sitio a los aldeanos
+## (la cola de aldeanos va antes en el turno, y los lanceros solo gastan lo que sobra).
+func _train_soldiers() -> void:
+	for b in _own_buildings("barracks"):
+		if not b.complete:
+			continue
+		while b.queue.size() < _data.ai_param("barracks_queue"):
+			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
+			if _villagers().size() < _data.ai_param("villager_target") \
+					and _stock("food") < int(_data.unit_cost("spearman").get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):
+				break
+			if not _s.queue_unit(b.id, "spearman", WHO):
+				break
+
+
+## Punto de reunión de cada cuartel: entre su centro urbano y la salida hacia la zona del jugador.
+func _set_rally() -> void:
+	var target: Vector2i = _tc.origin + _tc.size / 2 + _toward_enemy(_data.ai_param("rally_distance"))
+	for b in _own_buildings("barracks"):
+		if b.complete and b.rally.is_empty():
+			_s.set_rally_point(b.id, target, -1, WHO)
+
+
+## Enemigos visibles (del bando contrario) a `defend_radius` de algún edificio propio, el más cercano primero.
+func _threats() -> Array[Unit]:
+	var radius: int = _data.ai_param("defend_radius")
+	var found: Array = []
+	var ids: Array = _state.units.keys()
+	ids.sort()
+	var mine: Array[Building] = _own_buildings()
+	for id in ids:
+		var t: Unit = _state.units[id]
+		if t.dead or t.owner == WHO or (_vision != null and not _vision.is_visible(t.pos)):
+			continue
+		var best: int = 1000000
+		for b in mine:
+			best = mini(best, _dist_to(b, t.pos))
+		if best <= radius:
+			found.append([best, t.id])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out: Array[Unit] = []
+	for f in found:
+		out.append(_state.units[f[1]])
+	return out
+
+
+## Defensa: los soldados libres atacan al enemigo más cercano a su base; sin amenazas, vuelven a la reunión.
+func _military() -> void:
+	var soldiers: Array[Unit] = _soldiers()
+	if soldiers.is_empty():
+		return
+	var threats: Array[Unit] = _threats()
+	var rally: Vector2i = _rally_pos()
+	for u in soldiers:
+		if not _idle(u):
+			continue
+		if not threats.is_empty():
+			var best: Unit = threats[0]
+			var best_d: int = _cheb(u.pos, best.pos)
+			for t in threats:
+				var d: int = _cheb(u.pos, t.pos)
+				if d < best_d:
+					best = t
+					best_d = d
+			_s.order_attack([u.id] as Array[int], best.id, WHO)
+		elif _cheb(u.pos, rally) > 3:
+			_s.order_move([u.id] as Array[int], rally, WHO)
+
+
+func _rally_pos() -> Vector2i:
+	for b in _own_buildings("barracks"):
+		if not b.rally.is_empty():
+			return Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+	return _tc.origin + _tc.size / 2 + _toward_enemy(_data.ai_param("rally_distance"))
