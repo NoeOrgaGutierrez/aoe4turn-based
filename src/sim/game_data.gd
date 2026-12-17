@@ -293,6 +293,11 @@ func attack_range(kind: String) -> int:
 	return maxi(int(units.get(kind, {}).get("range", 1)), 1)
 
 
+## ¿Un ataque a distancia exige que el bando vea el objetivo? (`ranged_needs_sight` de `game_config.json`; sí por defecto.)
+func ranged_needs_sight() -> bool:
+	return bool(config.get("ranged_needs_sight", true))
+
+
 ## true si la unidad es militar: ataca sola a los enemigos que ve estando inactiva (no el aldeano).
 func is_military(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("military", false))

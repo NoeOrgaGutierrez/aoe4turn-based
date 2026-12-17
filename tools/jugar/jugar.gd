@@ -17,10 +17,12 @@ extends SceneTree
 ##   centrar_unidad ID | centrar_casilla X Y
 ##   clic X Y | clic_der X Y      clic en un punto de la pantalla
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
+##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
+##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
 ##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
@@ -111,6 +113,24 @@ func _orden(p: PackedStringArray) -> bool:
 		"arrastrar":
 			await _arrastrar(Vector2(float(p[1]), float(p[2])), Vector2(float(p[3]), float(p[4])))
 			return true
+		"arrastrar_unidades":
+			# arrastrar_unidades ID1 ID2 ...: caja de selección que rodea a esas unidades (centra la cámara en la primera)
+			var box := Rect2()
+			var first_unit: bool = true
+			for n in range(1, p.size()):
+				var idn: int = _unidad(p[n])
+				if idn < 0:
+					return false
+				var un: Unit = s.state.units[idn]
+				if first_unit:
+					_main.camera.center_on(_main.view.unit_world_pos(un))
+					await _frames(5)
+				var sp: Vector2 = _a_pantalla(_main.view.unit_world_pos(un) + SelectionController.BODY_OFFSET)
+				box = Rect2(sp, Vector2.ZERO) if first_unit else box.expand(sp)
+				first_unit = false
+			box = box.grow(30.0)
+			await _arrastrar(box.position, box.end)
+			return true
 		"clic_unidad", "clic_der_unidad":
 			var idu: int = _unidad(p[1])
 			if idu < 0:
@@ -154,6 +174,14 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.update_visions(_main.session.data)
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
+			return true
+		"sin_ataque":
+			# sin_ataque ID: la unidad deja de atacar (un blanco quieto que no se defiende; solo para probar disparos)
+			var dummy: int = _unidad(p[1])
+			if dummy < 0:
+				push_error("No encuentro la unidad %s" % p[1])
+				return false
+			s.state.units[dummy].attack = 0
 			return true
 		"crear_junto_a":
 			# crear_junto_a TIPO UNIDAD DX DY [bando]: como crear_unidad, pero relativo a otra unidad (p. ej. `raider`)

@@ -51,7 +51,7 @@
   },
   "archer": {
     "name": "Arquero",
-    "description": "Soldado con arco, frágil. Ataca a distancia (alcance 4; el disparo llega en otra parte).",
+    "description": "Soldado con arco, frágil. Ataca a distancia (alcance 4) a lo que ve.",
     "plural": "arqueros",
     "portrait": "ui/portrait_archer",
     "move_per_turn": 4,
