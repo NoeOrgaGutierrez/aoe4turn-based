@@ -1,7 +1,6 @@
 # IA: rival controlado por la máquina
 
-(Diseño de #222. Se marca por partes: **partes 1 a 4 hechas** (segundo jugador, IA económica, militar y atacante); las
-dificultades (parte 5) **aún no existen**. Depende de #220, combate.)
+(Diseño de #222. Se marca por partes: **partes 1 a 5 hechas** (segundo jugador, IA económica, militar, atacante y dificultades). Depende de #220, combate.)
 
 Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
@@ -140,9 +139,10 @@ es el límite (los aldeanos y los lanceros comen de la misma reserva). Se afinar
   se atacan desde una casilla adyacente (`TurnResolver._attack_building`). El ataque automático sigue sin hacer que las
   tropas del jugador y del rival ataquen edificios solas: solo lo hacen con orden (y los saqueadores, como antes).
 
-### Dificultad (parte 5)
+### Dificultad (parte 5, hecha)
 
-Tres niveles en `data/ai.json` (el mismo archivo con una entrada por nivel): `easy`, `normal` (por defecto) y `hard`.
+Tres niveles en `data/ai.json` (`difficulties`, una entrada por nivel; `default_difficulty`): `easy`, `normal` (por defecto) y `hard`.
+Cada nivel solo escribe lo que cambia; lo demás es el valor común del archivo (`GameData.ai_param(clave, nivel)`).
 Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 
 | Parámetro | Fácil | Normal | Difícil |
@@ -152,13 +152,16 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `wave_size` (primera oleada) | 4 | 6 | 8 |
 | `wave_growth` | 1 | 2 | 3 |
 | `max_barracks` | 1 | 2 | 3 |
-| Retraso al reaccionar (turnos) | 3 | 1 | 0 |
-| Multiplicador de recolección | 1,0 | 1,0 | 1,15 |
+| `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
+| `gather_pct` (recolección, %) | 100 | 100 | 115 |
 
 El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
 rival recoge un 15 % más por turno (redondeado hacia abajo, mínimo la tasa base). Ve lo mismo y paga lo mismo.
-Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida (selector en el menú o
-`ai_difficulty` en `data/game_config.json` hasta que haya menú); se guarda con la partida.
+Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con un selector (`src/ui/difficulty_picker.gd`: Fácil / Normal / Difícil) o, sin él, con
+`--dificultad=easy|normal|hard` en la línea de órdenes (y `JUGAR_DIFICULTAD` en `tools/jugar`). `GameSession.new_game(semilla, nivel)`
+la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, normal). El retraso al reaccionar usa
+`ai_memory.threat_since` (turno en que empezó la amenaza actual). La recolección del rival (`TurnResolver`, también
+granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `tests/test_ai_difficulty.gd`.
 
 ## Datos (constitución IV)
 
