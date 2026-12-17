@@ -14,7 +14,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 800, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
-| Establo (`stable`, #221, diseñado) | 3×3 | 200 madera | 10 | 0 | Vida 800, armadura 3, visión 4. Produce jinetes (cola de 5) |
+| Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 800, armadura 3, visión 4. Produce jinetes (cola de 5) |
 
 Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
@@ -79,7 +79,7 @@ devuelve todo, nace en una casilla adyacente (espera sin perder progreso si no h
 población y hay punto de reunión (clic derecho). Con el cuartel en ruinas la cola se detiene y se pierde.
 Sin `auto_work`: los constructores quedan inactivos al terminar.
 
-## Producción en el campo de tiro y el establo (#221; campo de tiro hecho en la parte 1, establo diseñado)
+## Producción en el campo de tiro y el establo (#221; campo de tiro hecho en la parte 1, establo en la parte 4)
 
 Igual que el cuartel (cola de 5, cobra al encargar, cancelar devuelve todo, nace adyacente, punto de reunión, ruinas
 paran la cola, sin `auto_work`), con su propia acción: «Arquero» (campo de tiro) y «Jinete» (establo), cada una con
@@ -93,6 +93,13 @@ No hay requisito de tener un cuartel.
 con aros de equipo en el muro y una de pie, rastrillo de arcos y carcaj). El arquero (`archer`) usa por ahora el dibujo, el icono y el
 retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2; desde las partes 2-3 tiene arte
 propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 30, ataque 5, armadura 0, visión 6.
+
+**Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 10, vida 800,
+armadura 3, visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
+zócalo de piedra, tejado de paja dorada, portón ancho con la hoja de abajo cerrada, herraduras de hierro en el muro, pesebre con agua,
+balas de heno y valla baja). El jinete (`horseman`) usa por ahora el dibujo, el icono y el retrato del lancero
+(`"sprite": "spearman"`) hasta la parte 5. Datos: 80 comida + 60 oro, 4 turnos, vida 100, ataque 9, armadura 1, 7 casillas por turno,
+visión 6; sin `range` (cuerpo a cuerpo). Aún sin bonus del triángulo (parte 6). Pruebas: `tests/test_stable.gd`.
 
 ## Criterios de aceptación
 
