@@ -10,7 +10,7 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 25 / 3 / 0 |
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
-| Arquero (`archer`, #221, diseñado) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
+| Arquero (`archer`, #221, parte 1: datos y producción; arte provisional del lancero, sin disparo a distancia aún) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
 | Jinete (`horseman`, #221, diseñado) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 

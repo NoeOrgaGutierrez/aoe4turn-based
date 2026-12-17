@@ -979,7 +979,7 @@ class _EntityDrawer extends Node2D:
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
-			var icon := "icon/" + String(item["unit_kind"])
+			var icon := "icon/" + view.session.data.sprite_kind(String(item["unit_kind"]))
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
 			var total: int = maxi(view.session.data.train_turns(String(item["unit_kind"])), 1)
@@ -1071,14 +1071,14 @@ class _EntityDrawer extends Node2D:
 		# golpes), y el que ya se está cayendo (fantasma) también.
 		if u.dead and not view.ghosts.has(u.id) and not view._animating:
 			return Color(0.6, 0.6, 0.6, 0.4)
-		if u.owner == Unit.OWNER_NEUTRAL and not VisualState.OWN_SHEETS.has(u.kind):
+		if u.owner == Unit.OWNER_NEUTRAL and not VisualState.OWN_SHEETS.has(view.session.data.sprite_kind(u.kind)):
 			return Color(1.0, 0.55, 0.5) # sin arte propio, el enemigo se distingue con un tinte rojizo
 		return Color(1, 1, 1)
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
 		var anim: String = view.unit_anim(u)
-		var key: String = VisualState.unit_sheet(u.kind, anim, view.art)
+		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

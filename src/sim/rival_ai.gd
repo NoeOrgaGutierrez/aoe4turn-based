@@ -40,6 +40,7 @@ func _run() -> void:
 	_build_house()
 	_help_sites()
 	_build_barracks()
+	_build_archery_range()
 	_build_depots()
 	_build_farms()
 	_train_soldiers()
@@ -245,7 +246,7 @@ func _help_sites() -> void:
 # --- 4. Depósitos ---
 
 func _build_depots() -> void:
-	if _saving_for_barracks():
+	if _saving_for_barracks() or _saving_for_archery():
 		return
 	for type in ["wood", "food", "gold", "stone"]:
 		if int(_data.ai_share()[type]) <= 0 and type != "food":
@@ -495,6 +496,25 @@ func _saving_for_barracks() -> bool:
 	return _own_buildings("barracks").is_empty() and _wants_barracks()
 
 
+## Lo mismo para el primer campo de tiro: espera depósitos, pero no las granjas (la comida manda).
+func _saving_for_archery() -> bool:
+	return _own_buildings("archery_range").is_empty() and _wants_archery_range()
+
+
+## Campo de tiro (#221) con la misma idea que el cuartel: al llegar a `archery_after_pop` de población, hasta
+## `max_archery_ranges`, si hay madera y no hay otro en obra.
+func _build_archery_range() -> void:
+	if not _wants_archery_range() or not _can_pay("archery_range"):
+		return
+	_place("archery_range", _tc.origin + _tc.size / 2 + _toward_enemy(7), false)
+
+
+func _wants_archery_range() -> bool:
+	if _own_buildings("archery_range").size() >= _p("max_archery_ranges") or _count_sites("archery_range") > 0:
+		return false
+	return Population.current(_state, WHO) >= _p("archery_after_pop")
+
+
 func _wants_barracks() -> bool:
 	var have: int = _own_buildings("barracks").size()
 	if have >= _p("max_barracks") or _count_sites("barracks") > 0:
@@ -516,25 +536,34 @@ func _toward_enemy(n: int) -> Vector2i:
 	return Vector2i((d.normalized() * float(n)).round())
 
 
-## Entrena lanceros en cada cuartel terminado, hasta `barracks_queue` en cola, sin quitar sitio a los aldeanos
+## Cuarteles y campos de tiro propios (los edificios donde entrena tropas), en orden de id.
+func _military_buildings() -> Array[Building]:
+	var out: Array[Building] = []
+	out.append_array(_own_buildings("barracks"))
+	out.append_array(_own_buildings("archery_range"))
+	return out
+
+
+## Entrena la tropa de cada cuartel (lanceros) y campo de tiro (arqueros) terminado, hasta `barracks_queue` en cola, sin quitar sitio a los aldeanos
 ## (la cola de aldeanos va antes en el turno, y los lanceros solo gastan lo que sobra).
 func _train_soldiers() -> void:
-	for b in _own_buildings("barracks"):
+	for b in _military_buildings():
 		if not b.complete:
 			continue
-		while b.queue.size() < _p("barracks_queue"):
+		var unit_kind: String = String(_data.buildings[b.kind]["produces"][0])
+		while b.queue.size() < _p("barracks_queue" if b.kind == "barracks" else "archery_queue"):
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
 			if _villagers().size() < _p("villager_target") \
-					and _stock("food") < int(_data.unit_cost("spearman").get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):
+					and _stock("food") < int(_data.unit_cost(unit_kind).get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):
 				break
-			if not _s.queue_unit(b.id, "spearman", WHO):
+			if not _s.queue_unit(b.id, unit_kind, WHO):
 				break
 
 
 ## Punto de reunión de cada cuartel: entre su centro urbano y la salida hacia la zona del jugador.
 func _set_rally() -> void:
 	var target: Vector2i = _tc.origin + _tc.size / 2 + _toward_enemy(_p("rally_distance"))
-	for b in _own_buildings("barracks"):
+	for b in _military_buildings():
 		if b.complete and b.rally.is_empty():
 			_s.set_rally_point(b.id, target, -1, WHO)
 
@@ -595,7 +624,7 @@ func _military() -> void:
 
 
 func _rally_pos() -> Vector2i:
-	for b in _own_buildings("barracks"):
+	for b in _military_buildings():
 		if not b.rally.is_empty():
 			return Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	return _tc.origin + _tc.size / 2 + _toward_enemy(_p("rally_distance"))

@@ -1,4 +1,36 @@
 {
+  "building/archery_range": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mask.png",
+    "sheet": "res://assets/art/building/archery_range.png"
+  },
+  "building/archery_range_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/archery_range_anim_mask.png",
+    "sheet": "res://assets/art/building/archery_range_anim.png"
+  },
   "building/barracks": {
     "anchor": [
       96,
@@ -1008,6 +1040,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/water.png"
   },
+  "ui/archery_range": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/archery_range.png"
+  },
   "ui/barracks": {
     "anchor": [
       12,
@@ -1247,6 +1294,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/population.png"
+  },
+  "ui/portrait_archery_range": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archery_range_mask.png",
+    "sheet": "res://assets/art/ui/portrait_archery_range.png"
   },
   "ui/portrait_barracks": {
     "anchor": [

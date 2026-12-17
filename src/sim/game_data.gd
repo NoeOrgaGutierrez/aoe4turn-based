@@ -55,6 +55,12 @@ func description(kind: String) -> String:
 	return String(d.get("description", ""))
 
 
+## Tipo cuyo arte usa una unidad (`sprite` en `data/units.json`): una tropa sin dibujo propio todavía usa
+## uno provisional de otra. Sin `sprite`, el suyo.
+func sprite_kind(kind: String) -> String:
+	return String(units.get(kind, {}).get("sprite", kind))
+
+
 ## Clave del catálogo de arte del retrato de una unidad o edificio ("" si no tiene).
 func portrait_key(kind: String) -> String:
 	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
@@ -619,7 +625,7 @@ func _validate() -> void:
 	_validate_biomes()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
-			"max_barracks", "second_barracks_villagers", "barracks_queue", "defend_radius", "rally_distance"]:
+			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "defend_radius", "rally_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	var diffs: Variant = ai.get("difficulties")

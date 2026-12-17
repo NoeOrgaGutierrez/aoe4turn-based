@@ -143,13 +143,13 @@ func test_team_texture_tints_only_masked_pixels() -> void:
 ## Claves de arte que el juego usa hoy: el arte nuevo las conserva todas (se pueden añadir, no quitar).
 const REQUIRED_KEYS: Array[String] = [
 	"building/farm", "building/farm_depleted", "building/farm_growing", "building/farm_planted",
-	"building/barracks", "building/farm_ready", "building/house", "building/house_anim", "building/lumber_camp",
+	"building/barracks", "building/archery_range", "building/farm_ready", "building/house", "building/house_anim", "building/lumber_camp",
 	"building/lumber_camp_anim", "building/mill", "building/mill_anim", "building/mining_camp",
 	"building/mining_camp_anim", "building/town_center", "building/town_center_anim",
 	"icon/villager", "resource/berry_bush", "resource/gold_mine", "resource/stone_mine",
 	"resource/tree_0", "resource/tree_1", "resource/tree_2",
 	"terrain/dirt", "terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/water",
-	"ui/barracks", "ui/portrait_barracks", "ui/cancel", "ui/explore", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
+	"ui/barracks", "ui/portrait_barracks", "ui/archery_range", "ui/portrait_archery_range", "ui/cancel", "ui/explore", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
 	"ui/mining_camp", "ui/panel_stone", "ui/panel_wood", "ui/population", "ui/portrait_farm",
 	"ui/portrait_house", "ui/portrait_lumber_camp", "ui/portrait_mill", "ui/portrait_mining_camp",
 	"ui/portrait_town_center", "ui/portrait_villager", "ui/rally", "ui/stone", "ui/town_center",
