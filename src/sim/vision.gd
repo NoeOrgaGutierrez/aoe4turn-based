@@ -117,7 +117,7 @@ func _update_memory(state: GameState) -> void:
 		var b: Building = state.buildings[id]
 		if _any_visible(b.origin, b.size):
 			seen_buildings[id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
-				"complete": b.complete, "progress": b.progress, "effort": b.effort}
+				"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined()}
 	for id in seen_buildings.keys():
 		if not state.buildings.has(id) \
 				and _any_visible(seen_buildings[id]["origin"], seen_buildings[id]["size"]):
@@ -159,7 +159,7 @@ func to_dict() -> Dictionary:
 		var s: Dictionary = seen_buildings[id]
 		blds.append({"id": id, "kind": s["kind"], "owner": s.get("owner", Unit.OWNER_PLAYER), "origin": [s["origin"].x, s["origin"].y],
 			"size": [s["size"].x, s["size"].y], "complete": s["complete"],
-			"progress": s["progress"], "effort": s["effort"]})
+			"progress": s["progress"], "effort": s["effort"], "ruined": bool(s.get("ruined", false))})
 	return {
 		"owner": owner,
 		"width": width,
@@ -183,5 +183,5 @@ static func from_dict(d: Dictionary) -> Vision:
 			"origin": Vector2i(int(b["origin"][0]), int(b["origin"][1])),
 			"size": Vector2i(int(b["size"][0]), int(b["size"][1])),
 			"complete": bool(b["complete"]), "progress": int(b["progress"]),
-			"effort": int(b["effort"])}
+			"effort": int(b["effort"]), "ruined": bool(b.get("ruined", false))}
 	return v

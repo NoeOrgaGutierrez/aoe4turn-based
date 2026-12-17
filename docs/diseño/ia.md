@@ -1,7 +1,7 @@
 # IA: rival controlado por la máquina
 
-(Diseño de #222. Se marca por partes: **partes 1 a 3 hechas** (segundo jugador, IA económica y militar); la IA atacante y las
-dificultades (partes 4 y 5) **aún no existen**. Depende de #220, combate.)
+(Diseño de #222. Se marca por partes: **partes 1 a 4 hechas** (segundo jugador, IA económica, militar y atacante); las
+dificultades (parte 5) **aún no existen**. Depende de #220, combate.)
 
 Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
@@ -114,23 +114,31 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 Con la semilla de prueba, en normal el primer cuartel llega sobre el turno 32 y los primeros lanceros sobre el 70: la comida
 es el límite (los aldeanos y los lanceros comen de la misma reserva). Se afinará con la oleada (parte 4).
 
-### Ataque (parte 4)
+### Ataque (parte 4, hecha)
 
-- **Oleadas**: el ejército en reserva se acumula hasta `wave_size` soldados (por dificultad) y no antes del turno
-  `first_attack_turn`; entonces todos reciben la orden de ir al objetivo y atacar. Después pasa a reunir la siguiente
-  oleada (tamaño `wave_size` + `wave_growth`).
-- **Objetivo**: la última base del jugador que **haya visto** (edificio en su memoria de niebla; el más cercano a su
-  centro urbano, empate por id). Si aún no la ha visto, **explora** con el explorador y con la oleada marchando hacia
-  la zona 1 (`start_positions[0]`; la IA sabe que existe la zona del otro lado por simetría del mapa, no su contenido).
-  No ataca una base que no ha encontrado ni conoce lo que hay.
-- **Combate**: la oleada ataca a los soldados y aldeanos visibles que encuentre por el camino (ataque automático, ver
-  `combate.md`) y después a los edificios del jugador, empezando por los que le atacan o los más cercanos. **Hace falta
-  que `order_attack` admita edificios enemigos** (hoy solo unidades; ver `combate.md`) y que las unidades inactivas
-  ataquen edificios cuando no hay unidades a la vista (ya está en el ataque automático).
-- **Retirada**: una oleada a la que le queda menos de la mitad de sus soldados vuelve a su reunión y espera a reunir
-  otra. Si la base del jugador desaparece del recuerdo (ruinas vistas), busca la siguiente.
-- La IA vuelve a defender si atacan su base mientras la oleada está fuera: los soldados nuevos y los de reunión
-  defienden; la oleada en marcha no vuelve salvo que el centro urbano esté dañado a menos del 50 % de su vida.
+**Cómo está hecho** (`RivalAI._attack_waves`, parámetros en `data/ai.json`). Es lo único que guarda memoria: `GameState.ai_memory`
+(`wave_active`, `wave_ids`, `wave_start`, `wave_number`), que se guarda con la partida.
+
+- **Oleadas**: desde el turno `first_attack_turn` (40), si el rival tiene al menos `wave_size` (6) + `wave_growth` (2) × oleadas ya
+  lanzadas soldados vivos, **todos** salen en una oleada (la lista de sus ids queda en la memoria). Después de la
+  oleada, la siguiente necesita 2 soldados más. Con la semilla de prueba, la primera sale sobre el turno 85-90 (la comida
+  limita los lanceros) y tarda ~25 turnos en cruzar el mapa.
+- **Objetivo**: los edificios del jugador **que el rival ha visto** (su memoria de niebla; los que sabe en ruinas no
+  cuentan). Cada soldado va al más cercano a él, con `order_attack_building`. Sin ninguno conocido, la oleada **marcha
+  a la zona 1** (junto a `start_positions[0]`, 5 casillas antes, por simetría del mapa) con órdenes de mover, y el explorador sigue buscando.
+  Si la mitad llega a la zona y sigue sin ver nada, la oleada se da por terminada y vuelve. No ataca lo que no ha visto.
+- **Combate**: en marcha o atacando un edificio, un soldado libre (o que ataca un edificio con un enemigo a 3 casillas o
+  menos) pasa a atacar a la unidad **visible** enemiga más cercana a `engage_radius` (8) o menos; si no hay unidades a
+  la vista, sigue con los edificios. Un edificio en ruinas completa la orden y el soldado elige el siguiente.
+- **Retirada**: con menos de la mitad de los soldados con los que salió, los que quedan vuelven a la reunión, la oleada
+  termina (cuenta como lanzada) y hay que reunir la siguiente.
+- **Defensa**: los soldados de una oleada en marcha **no** defienden la base (solo los de reunión y los nuevos, ver
+  Militar), salvo que el centro urbano esté a menos de `recall_hp_pct` (50 %) de su vida: entonces se les deja libres y
+  la defensa los usa.
+- **`order_attack_building`** (`GameSession`): como `order_attack`, contra un edificio enemigo que ve o recuerda quien
+  ordena y que no está en ruinas (rechazos: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`). Los edificios
+  se atacan desde una casilla adyacente (`TurnResolver._attack_building`). El ataque automático sigue sin hacer que las
+  tropas del jugador y del rival ataquen edificios solas: solo lo hacen con orden (y los saqueadores, como antes).
 
 ### Dificultad (parte 5)
 
@@ -178,6 +186,7 @@ Son números de partida afinables en `data/` sin tocar código. Se elige al empe
 - Dado el fin de turno del jugador, entonces la IA da sus órdenes antes de resolver y todas se resuelven a la vez.
 - Dada la IA sin jugador (solo turnos), cuando pasan 30 turnos, entonces tiene más aldeanos, casas, depósito, granjas o
   recolecta (parte 2, probado en `tests/test_rival_ai.gd`) y ha construido un cuartel (parte 3).
+  La oleada de la parte 4 se prueba en `tests/test_rival_attack.gd` (118 turnos sin jugador: llega a dañar el centro urbano).
 - Dado el rival, entonces las órdenes que da pasan por las mismas validaciones que las del jugador (costes, población,
   alcance, niebla): ninguna orden "imposible" modifica el estado.
 - Dado un rival sin ver nada del jugador, entonces no manda a sus unidades hacia la base del jugador con conocimiento

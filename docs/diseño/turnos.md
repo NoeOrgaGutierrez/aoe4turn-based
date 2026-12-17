@@ -21,7 +21,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   Con combate (#220) el orden es: 1) se eliminan las unidades muertas del turno anterior; 2) cada unidad (id
   ascendente) elige objetivo si está inactiva y es militar (ataque automático), se mueve y actúa; 3) **fase de ataque
   simultánea**: se calcula todo el daño con la vida de ese instante y se aplica de golpe; 4) las de vida 0 quedan
-  muertas y los edificios con vida 0, en ruinas; 5) producción y obras; 6) visión. Ver `combate.md`. La orden `attack` (parte 4) se procesa en el paso 2: la unidad camina hacia su objetivo y, si le sobra movimiento, lo marca para la fase de ataque; el plan del turno (#205) la muestra.
+  muertas y los edificios con vida 0, en ruinas; 5) producción y obras; 6) visión. Ver `combate.md`. La orden `attack` (parte 4; también contra edificios, #222) se procesa en el paso 2: la unidad camina hacia su objetivo y, si le sobra movimiento, lo marca para la fase de ataque; el plan del turno (#205) la muestra.
   Una unidad que nace en un turno puede recibir órdenes desde el siguiente.
 - La resolución es determinista: el mismo estado y la misma semilla dan siempre el mismo resultado. Los desempates
   son fijos (id menor; en casillas, menor y y luego menor x).

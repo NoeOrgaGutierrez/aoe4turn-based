@@ -23,6 +23,7 @@ extends SceneTree
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
 ##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
+##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
 ##   fin                          termina
 
 const SALIDA := "res://.jugar"
@@ -176,6 +177,14 @@ func _orden(p: PackedStringArray) -> bool:
 				espera += 10
 			print("  turno %d" % s.state.turn)
 			return not s.is_resolving
+		"saltar_turnos":
+			s.hold_resolution = false
+			for i in int(p[1]):
+				s.end_turn()
+			s.hold_resolution = true
+			s.state_changed.emit()
+			print("  turno %d" % s.state.turn)
+			return true
 		"terminar_turno":
 			var turno: int = s.state.turn
 			if not await _orden(PackedStringArray(["boton", "EndTurn"])):
