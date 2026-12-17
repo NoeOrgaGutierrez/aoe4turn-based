@@ -53,6 +53,8 @@ signal animation_finished
 
 ## Color de la elipse de selección: el del jugador (FR-024).
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
+## Selección de algo que no es del jugador local (rival o neutral): rojo, nunca verde (parece aliado).
+const ENEMY_SELECT_COLOR := Color(0.95, 0.25, 0.25)
 
 var layer: TileMapLayer
 ## Bordes entre terrenos, encima del suelo (una capa por terreno que se funde sobre el vecino; #210).
@@ -673,7 +675,8 @@ class _EntityDrawer extends Node2D:
 			else:
 				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
-					_draw_ellipse(pos, 14.0, 7.0, IsoMapView.SELECT_COLOR)
+					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == Unit.OWNER_PLAYER else IsoMapView.ENEMY_SELECT_COLOR
+					_draw_ellipse(pos, 14.0, 7.0, sel)
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, items):
@@ -975,7 +978,7 @@ class _EntityDrawer extends Node2D:
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4), 3.0)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == Unit.OWNER_PLAYER else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
 
 	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
 	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).

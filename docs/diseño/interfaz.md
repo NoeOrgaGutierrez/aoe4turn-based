@@ -80,3 +80,4 @@ Diseño acordado en su día, por si se retoma:
   con descripción, coste y atajo al pasar el ratón.
 - Ningún atajo reservado por el navegador. La lógica (grupos, selección por tipo, inactivos) fuera de las escenas
   y con tests. Marcos, iconos, retratos y cursor dibujados con `art/codigo/`.
+- Selección de lo que no es tuyo (#222): la elipse de unidad y el contorno de edificio son **rojos** si son del rival o neutrales (los propios siguen azul/verde), para que nunca parezca un aliado.
