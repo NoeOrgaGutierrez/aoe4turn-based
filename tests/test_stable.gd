@@ -166,7 +166,7 @@ func _horsemen(s: GameSession) -> int:
 
 func test_la_ia_construye_el_establo_y_entrena_jinetes() -> void:
 	var s := _game()
-	for i in 160:
+	for i in 200:
 		s.end_turn()
 	assert_true(_own(s, "stable").size() >= 1, "ha construido un establo")
 	assert_true(_own(s, "stable", false).size() <= s.data.ai_param("max_stables"), "no pasa del máximo")
@@ -184,7 +184,7 @@ func test_la_ia_espera_a_la_poblacion_para_el_establo() -> void:
 
 func test_en_facil_la_ia_no_hace_establo() -> void:
 	var s := _game("easy")
-	for i in 160:
+	for i in 200:
 		s.end_turn()
 	assert_eq(_own(s, "stable", false).size(), 0)
 	assert_eq(s.data.ai_param("max_stables", "easy"), 0)

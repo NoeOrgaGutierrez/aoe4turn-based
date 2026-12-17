@@ -561,9 +561,10 @@ func _toward_enemy(n: int) -> Vector2i:
 ## Cuarteles, campos de tiro y establos propios (los edificios donde entrena tropas), en orden de id.
 func _military_buildings() -> Array[Building]:
 	var out: Array[Building] = []
+	# El establo va primero: sus jinetes cuestan 80 de comida y, si antes entrenan los demás, la comida nunca llega.
+	out.append_array(_own_buildings("stable"))
 	out.append_array(_own_buildings("barracks"))
 	out.append_array(_own_buildings("archery_range"))
-	out.append_array(_own_buildings("stable"))
 	return out
 
 
@@ -575,12 +576,30 @@ func _train_soldiers() -> void:
 			continue
 		var unit_kind: String = String(_data.buildings[b.kind]["produces"][0])
 		while b.queue.size() < _p(QUEUE_PARAM[b.kind]):
+			# Con el establo libre, los demás esperan a que la comida llegue al jinete (si no, nunca pasa de 30-60).
+			if b.kind != "stable" and _stable_waits_for_food():
+				break
+			# Ahorrando para el primer establo, una vez con `stable_min_soldiers` soldados, las tropas que cuestan madera esperan
+			# (si no, la madera nunca llega a 200).
+			if _saving_for_stable() and _soldiers().size() >= _p("stable_min_soldiers") and int(_data.unit_cost(unit_kind).get("wood", 0)) > 0:
+				break
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
 			if _villagers().size() < _p("villager_target") \
 					and _stock("food") < int(_data.unit_cost(unit_kind).get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):
 				break
 			if not _s.queue_unit(b.id, unit_kind, WHO):
 				break
+
+
+## ¿Hay un establo terminado sin cola al que solo le falta comida para entrenar un jinete (hay oro y población)?
+func _stable_waits_for_food() -> bool:
+	var cost: Dictionary = _data.unit_cost("horseman")
+	if _stock("food") >= int(cost.get("food", 0)) or _stock("gold") < int(cost.get("gold", 0)):
+		return false
+	for b in _own_buildings("stable"):
+		if b.complete and b.queue.is_empty() and b.hp > 0:
+			return true
+	return false
 
 
 ## Punto de reunión de cada cuartel: entre su centro urbano y la salida hacia la zona del jugador.

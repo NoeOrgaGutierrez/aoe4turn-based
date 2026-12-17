@@ -18,6 +18,7 @@
   "stable_after_pop": 20,
   "max_stables": 1,
   "stable_queue": 1,
+  "stable_min_soldiers": 4,
   "defend_radius": 12,
   "rally_distance": 8,
   "first_attack_turn": 40,
