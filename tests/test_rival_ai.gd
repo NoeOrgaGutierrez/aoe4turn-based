@@ -149,3 +149,86 @@ func _own_working(s: GameSession) -> int:
 		if u.owner == "player" and u.kind == "villager" and u.order != null and u.order.is_active():
 			n += 1
 	return n
+
+
+# --- Parte 3: IA militar ---
+
+func _soldiers(s: GameSession, owner: String) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in s.state.units.values():
+		if u.owner == owner and u.kind == "spearman" and not u.dead:
+			out.append(u)
+	return out
+
+
+func test_construye_cuartel_y_entrena_lanceros() -> void:
+	var s := _game()
+	_play(s, 80)
+	assert_true(_count(s, "rival", "barracks") >= 1, "ha construido un cuartel")
+	assert_true(_count(s, "rival", "barracks") <= s.data.ai_param("max_barracks"), "no pasa de max_barracks")
+	assert_true(_soldiers(s, "rival").size() >= 1, "tiene lanceros: %d" % _soldiers(s, "rival").size())
+	assert_eq(_count(s, "player", "barracks", false), 0, "no toca lo del jugador")
+
+
+func test_el_cuartel_espera_a_la_poblacion() -> void:
+	var s := _game()
+	_play(s, 2)
+	assert_eq(_count(s, "rival", "barracks", false), 0, "con población baja no hay cuartel")
+
+
+func test_los_lanceros_se_reunen_hacia_el_jugador() -> void:
+	var s := _game()
+	_play(s, 80)
+	var b: Building = null
+	for x: Building in s.state.buildings.values():
+		if x.owner == "rival" and x.kind == "barracks" and x.complete:
+			b = x
+	assert_true(b != null and not b.rally.is_empty(), "el cuartel tiene punto de reunión")
+	var rally := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+	var tc: Building = null
+	for x: Building in s.state.buildings.values():
+		if x.owner == "rival" and x.kind == "town_center":
+			tc = x
+	var starts: Array[Vector2i] = s.data.start_positions()
+	assert_true(rally.distance_to(Vector2(starts[0])) < tc.origin.distance_to(Vector2(starts[0])),
+		"la reunión está más cerca de la zona del jugador que el centro urbano")
+
+
+func test_defiende_su_base_de_un_enemigo_visible() -> void:
+	var s := _game()
+	_play(s, 80)
+	var soldiers := _soldiers(s, "rival")
+	assert_true(soldiers.size() >= 1, "hay soldados")
+	var tc: Building = null
+	for x: Building in s.state.buildings.values():
+		if x.owner == "rival" and x.kind == "town_center":
+			tc = x
+	# Un saqueador pegado al centro urbano: lo ve el rival y está dentro de defend_radius.
+	var inv := Unit.create(s.state.new_id(), "raider", tc.origin + Vector2i(-2, -2), s.data)
+	inv.owner = Unit.OWNER_NEUTRAL
+	s.state.units[inv.id] = inv
+	s.state.update_visions(s.data)
+	for u in soldiers:
+		u.order = null
+	s.rival_ai_enabled = true
+	RivalAI.play(s)
+	var attacking: int = 0
+	for u in soldiers:
+		if u.order != null and u.order.type == Order.TYPE_ATTACK and u.order.target_unit_id == inv.id:
+			attacking += 1
+	assert_eq(attacking, soldiers.size(), "todos los soldados libres atacan al intruso")
+
+
+func test_no_ataca_lo_que_no_ve() -> void:
+	var s := _game()
+	_play(s, 80)
+	var soldiers := _soldiers(s, "rival")
+	# Fuera de su visión: la esquina de la zona del jugador.
+	var inv := Unit.create(s.state.new_id(), "raider", Vector2i(2, 2), s.data)
+	inv.owner = Unit.OWNER_NEUTRAL
+	s.state.units[inv.id] = inv
+	for u in soldiers:
+		u.order = null
+	RivalAI.play(s)
+	for u in soldiers:
+		assert_true(u.order == null or u.order.type != Order.TYPE_ATTACK, "no persigue lo que no ve")
