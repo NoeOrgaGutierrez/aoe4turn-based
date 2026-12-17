@@ -635,7 +635,7 @@ func _validate() -> void:
 	_validate_biomes()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
-			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "defend_radius", "rally_distance"]:
+			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "defend_radius", "rally_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	var diffs: Variant = ai.get("difficulties")

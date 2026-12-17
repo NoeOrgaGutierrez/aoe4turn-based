@@ -15,6 +15,9 @@
   "archery_after_pop": 14,
   "max_archery_ranges": 1,
   "archery_queue": 1,
+  "stable_after_pop": 20,
+  "max_stables": 1,
+  "stable_queue": 1,
   "defend_radius": 12,
   "rally_distance": 8,
   "first_attack_turn": 40,
@@ -37,6 +40,7 @@
       "wave_growth": 1,
       "max_barracks": 1,
       "max_archery_ranges": 0,
+      "max_stables": 0,
       "react_delay": 3,
       "gather_pct": 100
     },

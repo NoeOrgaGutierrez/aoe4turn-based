@@ -6,6 +6,8 @@ extends RefCounted
 ## (guardar y cargar no cambia lo que hace) y no usa azar. Desempates fijos: id menor, luego y menor, luego x menor.
 
 const WHO := Unit.OWNER_RIVAL
+## Parámetro de `data/ai.json` con la cola máxima de cada edificio militar.
+const QUEUE_PARAM := {"barracks": "barracks_queue", "archery_range": "archery_queue", "stable": "stable_queue"}
 
 var _s: GameSession
 var _state: GameState
@@ -41,6 +43,7 @@ func _run() -> void:
 	_help_sites()
 	_build_barracks()
 	_build_archery_range()
+	_build_stable()
 	_build_depots()
 	_build_farms()
 	_train_soldiers()
@@ -246,7 +249,7 @@ func _help_sites() -> void:
 # --- 4. Depósitos ---
 
 func _build_depots() -> void:
-	if _saving_for_barracks() or _saving_for_archery():
+	if _saving_for_barracks() or _saving_for_archery() or _saving_for_stable():
 		return
 	for type in ["wood", "food", "gold", "stone"]:
 		if int(_data.ai_share()[type]) <= 0 and type != "food":
@@ -515,6 +518,25 @@ func _wants_archery_range() -> bool:
 	return Population.current(_state, WHO) >= _p("archery_after_pop")
 
 
+## Lo mismo para el primer establo (#221 parte 4): espera depósitos, pero no las granjas.
+func _saving_for_stable() -> bool:
+	return _own_buildings("stable").is_empty() and _wants_stable()
+
+
+## Establo con la misma idea: al llegar a `stable_after_pop` de población, hasta `max_stables`, si hay madera y no hay
+## otro en obra. Va junto a su centro urbano hacia la zona del jugador, a otra distancia que el cuartel y el campo de tiro.
+func _build_stable() -> void:
+	if not _wants_stable() or not _can_pay("stable"):
+		return
+	_place("stable", _tc.origin + _tc.size / 2 + _toward_enemy(10), false)
+
+
+func _wants_stable() -> bool:
+	if _own_buildings("stable").size() >= _p("max_stables") or _count_sites("stable") > 0:
+		return false
+	return Population.current(_state, WHO) >= _p("stable_after_pop")
+
+
 func _wants_barracks() -> bool:
 	var have: int = _own_buildings("barracks").size()
 	if have >= _p("max_barracks") or _count_sites("barracks") > 0:
@@ -536,11 +558,12 @@ func _toward_enemy(n: int) -> Vector2i:
 	return Vector2i((d.normalized() * float(n)).round())
 
 
-## Cuarteles y campos de tiro propios (los edificios donde entrena tropas), en orden de id.
+## Cuarteles, campos de tiro y establos propios (los edificios donde entrena tropas), en orden de id.
 func _military_buildings() -> Array[Building]:
 	var out: Array[Building] = []
 	out.append_array(_own_buildings("barracks"))
 	out.append_array(_own_buildings("archery_range"))
+	out.append_array(_own_buildings("stable"))
 	return out
 
 
@@ -551,7 +574,7 @@ func _train_soldiers() -> void:
 		if not b.complete:
 			continue
 		var unit_kind: String = String(_data.buildings[b.kind]["produces"][0])
-		while b.queue.size() < _p("barracks_queue" if b.kind == "barracks" else "archery_queue"):
+		while b.queue.size() < _p(QUEUE_PARAM[b.kind]):
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
 			if _villagers().size() < _p("villager_target") \
 					and _stock("food") < int(_data.unit_cost(unit_kind).get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):

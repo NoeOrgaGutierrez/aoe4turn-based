@@ -67,6 +67,24 @@
     "attack": 5,
     "range": 4
   },
+  "horseman": {
+    "name": "Jinete",
+    "description": "Soldado a caballo: rápido y con mucha vida, pero caro (comida y oro). De momento usa el dibujo del lancero.",
+    "plural": "jinetes",
+    "portrait": "ui/portrait_spearman",
+    "sprite": "spearman",
+    "move_per_turn": 7,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "cost": { "food": 80, "gold": 60 },
+    "train_turns": 4,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 100,
+    "armor": 1,
+    "attack": 9
+  },
   "raider": {
     "name": "Saqueador",
     "description": "Guerrero neutral que defiende su campamento.",
