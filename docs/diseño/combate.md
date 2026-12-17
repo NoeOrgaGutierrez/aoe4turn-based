@@ -149,5 +149,5 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 ## Pendiente
 
-- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA;
+- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222; necesita atacar edificios enemigos con `order_attack`);
   victoria/derrota; refugio de aldeanos.

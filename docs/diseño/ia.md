@@ -1,0 +1,165 @@
+# IA: rival controlado por la máquina
+
+(Diseño de #222; **aún no existe en el juego**. Se marca por partes. Depende de #220, combate.)
+
+Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
+ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
+jugador y **sin trampas**: solo usa lo que ve su propia niebla.
+
+## Alcance
+
+- Entra: un rival con IA en mapas de dos jugadores; tres dificultades en los datos.
+- No entra: varios rivales, alianzas, multijugador en red, diplomacia, y **victoria/derrota** (la partida no acaba
+  al destruir el centro urbano de nadie; queda como idea en Pendiente).
+
+## Segundo jugador (parte 1)
+
+- Hay dos **jugadores**: `player` (humano, zona 1) y `rival` (IA, zona 2). Los saqueadores siguen siendo `neutral`
+  (no son jugador: no tienen reservas, población ni visión propia). Son enemigos entre sí los tres bandos.
+- Cada jugador tiene **su propio estado**: reservas de los 4 recursos (`initial_stocks`, iguales), población actual y
+  máxima (el tope `population_cap` es por jugador), y **su visión**: casillas visibles, exploradas y memoria de
+  edificios. Una unidad o edificio ve para su dueño, nunca para el otro.
+- Cada unidad, edificio y obra lleva su `owner`. Una orden solo vale sobre lo propio; depositar, construir y
+  producir solo con lo propio (un aldeano no deposita en un depósito rival). Los recursos del mapa son de todos.
+- Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
+  (3) aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
+  recursos garantizados. Mismas reservas iniciales: sin ventaja.
+- **Color**: cada jugador tiene el suyo en `data/players.json` (jugador azul, rival rojo anaranjado distinto del
+  rojo de los saqueadores). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
+- Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
+  como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales
+  se pueden seleccionar para ver su vida, pero sin acciones. La niebla que se dibuja es la del jugador.
+- La visión congelada durante la animación (#210) sigue igual: los rivales nuevos se ven al empezar el turno siguiente.
+
+## Cómo piensa la IA
+
+- **Cuándo**: cuando el jugador pulsa "Terminar turno", y **antes** de resolver, la IA da sus órdenes y después se
+  resuelve todo a la vez (ver `turnos.md`). Las órdenes del rival se aplican como las del jugador, y no se ven antes.
+- **Dónde vive**: `src/sim/` (constitución II), sin escenas. Es una función del estado: `(estado del rival, su
+  visión, semilla, turno) → lista de órdenes`. Solo emite órdenes con las **mismas funciones que usa la interfaz**
+  (`order_move`, `order_gather`, `order_build`, `queue_unit`, `order_attack`...), así que las reglas (costes,
+  población, alcance, niebla, motivos de rechazo) las aplica el juego, no la IA. Una orden rechazada se descarta.
+- **Sin trampas**: lee solo reservas propias, sus unidades y edificios, y la niebla del rival (casillas visibles y
+  memoria). No conoce dónde está el jugador hasta que lo ve o lo encuentra explorando. La IA no recolecta más rápido,
+  ni cuesta menos, ni ve más (ni siquiera en difícil: ver Dificultad).
+- **Determinista**: sin `randi()` global; si necesita azar usa el RNG de la partida con la semilla (misma semilla y
+  mismas órdenes del jugador → mismas órdenes del rival). Desempates fijos: id menor, luego y menor, luego x menor.
+  Su memoria (qué ha planeado, oleada en marcha, última base enemiga vista) se **guarda con la partida**.
+- **Coste**: a lo sumo una pasada por sus unidades y edificios por turno, sin búsquedas globales repetidas (las rutas
+  ya las calcula el resolvedor). No hay límite de tiempo, pero no debe notarse al terminar el turno en el navegador.
+
+### Economía (parte 2)
+
+Cada turno, por orden de prioridad (todo con sus reservas; si no llega, espera):
+
+1. **Aldeanos**: el centro urbano siempre tiene un aldeano en cola mientras haya comida y población; objetivo
+   `villager_target` (ver datos).
+2. **Casas**: si la población máxima − actual ≤ `house_margin` (4) y no hay una casa en obra, construye otra junto a
+   su base (en casillas visibles, libres, dentro de `build_radius` del centro urbano; la primera libre por y, x).
+3. **Reparto de aldeanos** (los inactivos reciben tarea; los ocupados no se mueven sin motivo): proporciones objetivo
+   comida/madera/oro/piedra por fase (p. ej. 50/40/10/0 al principio; con cuartel más oro y madera), recolectando del
+   recurso **visible o recordado** más cercano a su base.
+4. **Depósitos**: si un recurso explotado queda a más de `deposit_distance` (6) del depósito más cercano, construye
+   el campamento correspondiente (maderero, minero o molino) junto a él.
+5. **Granjas**: cuando las bayas visibles se agotan (o a partir de `farm_after_turn`), construye granjas junto al centro
+   urbano o al molino, una por aldeano de comida (un aldeano por granja).
+6. **Explorador**: explora (exploración automática) para descubrir recursos y, más tarde, la base del jugador.
+7. Los aldeanos de **construcción**: los inactivos más cercanos a la obra; hasta `builders_per_site` (2) por obra.
+
+### Militar (parte 3)
+
+- Con `barracks_after_pop` (10) de población y madera suficiente, construye un **cuartel** junto a su base; con más
+  economía, un segundo cuartel (hasta `max_barracks`).
+- Entrena **lanceros** en cola de cada cuartel mientras tenga recursos y población, sin dejar de producir aldeanos
+  hasta `villager_target`. Los soldados se reúnen en el punto de reunión del cuartel, entre su centro urbano y la
+  salida hacia la zona del jugador.
+- **Defensa**: si un enemigo visible (jugador o saqueador) está dentro de `defend_radius` (12) de cualquier edificio
+  suyo, los soldados inactivos y los de reunión reciben `attack` sobre el más cercano; los aldeanos no luchan
+  (siguen como en `combate.md`). Cuando no queda ninguno, vuelven al punto de reunión. Si no hay soldados, no pasa nada.
+
+### Ataque (parte 4)
+
+- **Oleadas**: el ejército en reserva se acumula hasta `wave_size` soldados (por dificultad) y no antes del turno
+  `first_attack_turn`; entonces todos reciben la orden de ir al objetivo y atacar. Después pasa a reunir la siguiente
+  oleada (tamaño `wave_size` + `wave_growth`).
+- **Objetivo**: la última base del jugador que **haya visto** (edificio en su memoria de niebla; el más cercano a su
+  centro urbano, empate por id). Si aún no la ha visto, **explora** con el explorador y con la oleada marchando hacia
+  la zona 1 (`start_positions[0]`; la IA sabe que existe la zona del otro lado por simetría del mapa, no su contenido).
+  No ataca una base que no ha encontrado ni conoce lo que hay.
+- **Combate**: la oleada ataca a los soldados y aldeanos visibles que encuentre por el camino (ataque automático, ver
+  `combate.md`) y después a los edificios del jugador, empezando por los que le atacan o los más cercanos. **Hace falta
+  que `order_attack` admita edificios enemigos** (hoy solo unidades; ver `combate.md`) y que las unidades inactivas
+  ataquen edificios cuando no hay unidades a la vista (ya está en el ataque automático).
+- **Retirada**: una oleada a la que le queda menos de la mitad de sus soldados vuelve a su reunión y espera a reunir
+  otra. Si la base del jugador desaparece del recuerdo (ruinas vistas), busca la siguiente.
+- La IA vuelve a defender si atacan su base mientras la oleada está fuera: los soldados nuevos y los de reunión
+  defienden; la oleada en marcha no vuelve salvo que el centro urbano esté dañado a menos del 50 % de su vida.
+
+### Dificultad (parte 5)
+
+Tres niveles en `data/ai.json` (el mismo archivo con una entrada por nivel): `easy`, `normal` (por defecto) y `hard`.
+Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
+
+| Parámetro | Fácil | Normal | Difícil |
+|---|---|---|---|
+| `villager_target` | 12 | 20 | 28 |
+| `first_attack_turn` | 60 | 40 | 30 |
+| `wave_size` (primera oleada) | 4 | 6 | 8 |
+| `wave_growth` | 1 | 2 | 3 |
+| `max_barracks` | 1 | 2 | 3 |
+| Retraso al reaccionar (turnos) | 3 | 1 | 0 |
+| Multiplicador de recolección | 1,0 | 1,0 | 1,15 |
+
+El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
+rival recoge un 15 % más por turno (redondeado hacia abajo, mínimo la tasa base). Ve lo mismo y paga lo mismo.
+Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida (selector en el menú o
+`ai_difficulty` en `data/game_config.json` hasta que haya menú); se guarda con la partida.
+
+## Datos (constitución IV)
+
+- `data/players.json`: jugadores (`player`, `rival`) con `color` y zona de inicio (índice en `start_positions`).
+- `data/ai.json`: parámetros de comportamiento por dificultad (arriba) y comunes (`house_margin`, `build_radius`,
+  `deposit_distance`, `defend_radius`, `builders_per_site`...). Ninguna constante de la IA va en el código.
+
+## Qué ve el jugador
+
+- El rival aparece con su color; sus unidades y edificios solo en casillas visibles (o recordados, los edificios).
+- No hay panel ni mensajes del rival: se nota por lo que se ve. Un aviso discreto en el HUD cuando una oleada rival
+  entra en la visión del jugador ("¡Enemigos!", con el sitio para centrar la cámara) como ayuda, no como trampa:
+  solo dispara con unidades que el jugador ya ve.
+- Al terminar el turno la resolución es la misma: sin esperas visibles de la IA.
+
+## Criterios de aceptación
+
+- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 3 aldeanos y un explorador, con su color,
+  y las reservas iniciales iguales a las del jugador.
+- Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
+  y gastar o depositar de uno no cambia al otro.
+- Dado el fin de turno del jugador, entonces la IA da sus órdenes antes de resolver y todas se resuelven a la vez.
+- Dada la IA sin jugador (solo turnos), cuando pasan 30 turnos, entonces tiene más aldeanos, casas, depósito, granjas o
+  recolecta (reservas > 0 y subiendo) y ha construido un cuartel (parte 3).
+- Dado el rival, entonces las órdenes que da pasan por las mismas validaciones que las del jugador (costes, población,
+  alcance, niebla): ninguna orden "imposible" modifica el estado.
+- Dado un rival sin ver nada del jugador, entonces no manda a sus unidades hacia la base del jugador con conocimiento
+  del mapa (solo explora o marcha hacia la zona 1 por simetría, ver Ataque); sus decisiones no cambian si se cambia lo
+  que hay fuera de su visión (test: mismo rival, distinto jugador oculto, mismas órdenes).
+- Dado un ejército de `wave_size` soldados después de `first_attack_turn`, entonces la oleada marcha y ataca la base del jugador.
+- Dado un enemigo visible dentro de `defend_radius` de un edificio del rival, entonces sus soldados lo atacan.
+- Dados N turnos sin jugador (p. ej. 80 en normal), entonces el rival crece y su primera oleada llega a atacar a la base del jugador.
+- Dado el mismo estado y semilla, entonces la IA da las mismas órdenes; guardar y cargar a mitad no cambia lo que hace después.
+- Dadas las tres dificultades, entonces los parámetros salen de `data/ai.json` y solo difícil recolecta más.
+- Dadas unidades y edificios del rival fuera de la vista del jugador, entonces no se dibujan (los edificios sí, recordados).
+
+## Decisiones (propuestas de #222, a confirmar por Noe)
+
+- Dificultad por defecto **normal**; difícil solo recolecta un 15 % más (propuesta del issue). Primer ataque no antes del
+  turno 40 en normal (propuesta del issue).
+- La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
+- Sin victoria ni derrota en este pedido: se puede destruir el centro urbano rival y la partida sigue (idea en Pendiente).
+- Los saqueadores no son un jugador: por simplicidad (YAGNI) siguen siendo un bando neutral sin reservas.
+- Solo lanceros (con o sin #221): cuando haya más tropas, los pesos de composición entran en `data/ai.json`.
+
+## Pendiente
+
+- Victoria y derrota; más de un rival; tropas distintas y composición del ejército (con #221); tecnologías;
+  rival que reconstruye tras un ataque, murallas y torres; refugio de aldeanos; mensajes de aviso afinados.
