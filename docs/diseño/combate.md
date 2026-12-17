@@ -108,7 +108,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Animaciones: atacar (golpe hacia el objetivo) y morir, 8 direcciones como el resto. El lancero tiene hojas propias
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
-  en su pose de reposo al golpear y se desvanecen al morir. Cada golpe muestra su daño (`-8`) sobre la víctima.
+  en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
   Un muerto se ve entero durante la animación del turno en que cae (da sus últimos golpes) y apagado después hasta
   que su animación de muerte se reproduce y desaparece al empezar el turno siguiente. Con la **visión congelada**
   durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
