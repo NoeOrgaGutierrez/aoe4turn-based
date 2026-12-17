@@ -29,6 +29,12 @@ const RESOURCE_COLORS := {
 ## Color de equipo del jugador local (el mismo tono azul que sus aldeanos).
 const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 
+## Color de equipo de `owner` (`data/players.json`, #222); sin datos o sin jugador (neutrales), el del jugador local.
+func team_color(owner: String) -> Color:
+	if session == null or session.data == null or not session.data.players_data.has(owner):
+		return TEAM_COLOR
+	return session.data.player_color(owner)
+
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
 
@@ -445,6 +451,7 @@ func known_buildings() -> Array[Building]:
 		var g := Building.new()
 		g.id = id
 		g.kind = snap["kind"]
+		g.owner = String(snap.get("owner", Unit.OWNER_PLAYER))
 		g.origin = snap["origin"]
 		g.size = snap["size"]
 		g.complete = snap["complete"]
@@ -826,7 +833,7 @@ class _EntityDrawer extends Node2D:
 			return
 		var first: Vector2 = view.cell_to_world(site.origin)
 		var last: Vector2 = view.cell_to_world(site.origin + site.size - Vector2i.ONE)
-		_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key),
+		_draw_frame(view.art.team_texture(key, view.team_color(site.owner)), view.art.get_entry(key),
 			(first + last) / 2.0, 0, Color(1, 1, 1, 0.55))
 
 	## Marca el recurso que están recolectando los aldeanos seleccionados.
@@ -964,7 +971,7 @@ class _EntityDrawer extends Node2D:
 		if view.art.has_entry("building/" + b.kind):
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
-			_draw_frame(view.art.team_texture(key, IsoMapView.TEAM_COLOR), view.art.get_entry(key), pos, int(spr[1]), tint)
+			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), view.art.get_entry(key), pos, int(spr[1]), tint)
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
@@ -974,8 +981,9 @@ class _EntityDrawer extends Node2D:
 	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
 	func _draw_production(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
-			if not b.complete or b.queue.is_empty() or not view.art.has_entry("building/" + b.kind):
-				continue
+			if b.owner != Unit.OWNER_PLAYER or not b.complete or b.queue.is_empty() \
+					or not view.art.has_entry("building/" + b.kind):
+				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
@@ -1071,7 +1079,7 @@ class _EntityDrawer extends Node2D:
 		# golpes), y el que ya se está cayendo (fantasma) también.
 		if u.dead and not view.ghosts.has(u.id) and not view._animating:
 			return Color(0.6, 0.6, 0.6, 0.4)
-		if not u.is_player() and not VisualState.OWN_SHEETS.has(u.kind):
+		if u.owner == Unit.OWNER_NEUTRAL and not VisualState.OWN_SHEETS.has(u.kind):
 			return Color(1.0, 0.55, 0.5) # sin arte propio, el enemigo se distingue con un tinte rojizo
 		return Color(1, 1, 1)
 
@@ -1091,7 +1099,7 @@ class _EntityDrawer extends Node2D:
 			if anim == "die" and not key.ends_with("_die"):
 				tint.a *= 1.0 - view.animator.work_progress() if view.animator != null else 1.0
 			var row: int = view.unit_facing(u)
-			var tex: Texture2D = view.art.team_texture(key, IsoMapView.TEAM_COLOR)
+			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))
 			if outlined:

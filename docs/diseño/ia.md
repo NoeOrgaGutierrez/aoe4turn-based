@@ -1,6 +1,7 @@
 # IA: rival controlado por la máquina
 
-(Diseño de #222; **aún no existe en el juego**. Se marca por partes. Depende de #220, combate.)
+(Diseño de #222. Se marca por partes: **parte 1 hecha** (segundo jugador quieto, ver "Segundo jugador"); la IA que da órdenes
+(partes 2 a 5) **aún no existe**. Depende de #220, combate.)
 
 Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
@@ -12,7 +13,16 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 - No entra: varios rivales, alianzas, multijugador en red, diplomacia, y **victoria/derrota** (la partida no acaba
   al destruir el centro urbano de nadie; queda como idea en Pendiente).
 
-## Segundo jugador (parte 1)
+## Segundo jugador (parte 1, hecha)
+
+**Cómo está hecho** (`src/sim/`): `Unit.owner` y `Building.owner` valen `player`, `rival` o `neutral` (solo unidades).
+`GameState` guarda `stocks` y `rival_stocks`, y `vision` y `rival_vision` (cada `Vision` lleva su `owner`: solo ven por
+ella las unidades y edificios de su dueño); `stocks_of(owner)`, `vision_of(owner)` y `update_visions(data)` son el acceso
+común. `Population.current/maximum(state, owner)` cuenta por jugador. `GameSession` lleva un parámetro final
+`who` (por defecto el humano) en todas las órdenes (`order_move`, `order_gather`, `order_build`, `queue_unit`...): solo
+valen sobre lo propio, y es **por donde dará órdenes la IA** de la parte 2. Guardado: versión 5 (los anteriores no se cargan).
+En la parte 1 el rival está **quieto**: nadie le da órdenes, pero sí se resuelve (produce lo que se le encargue,
+ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan entre sí y al jugador por las reglas de combate.
 
 - Hay dos **jugadores**: `player` (humano, zona 1) y `rival` (IA, zona 2). Los saqueadores siguen siendo `neutral`
   (no son jugador: no tienen reservas, población ni visión propia). Son enemigos entre sí los tres bandos.
@@ -24,7 +34,7 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 - Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
   (3) aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
   recursos garantizados. Mismas reservas iniciales: sin ventaja.
-- **Color**: cada jugador tiene el suyo en `data/players.json` (jugador azul, rival rojo anaranjado distinto del
+- **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (jugador azul, rival rojo anaranjado distinto del
   rojo de los saqueadores). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales

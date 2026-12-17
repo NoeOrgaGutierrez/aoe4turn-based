@@ -69,6 +69,8 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 
 static func _building_orders(state: GameState, data: GameData, b: Building, resolving: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if b.owner != Unit.OWNER_PLAYER:
+		return out # los edificios del rival solo se miran
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)
 		if b.progress == 0:

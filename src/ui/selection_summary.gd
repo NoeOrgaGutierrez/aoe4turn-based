@@ -61,6 +61,9 @@ static func _building(b: Building, data: GameData) -> Dictionary:
 	var produces: bool = data.buildings[b.kind].has("produces")
 	out["detail"] = status_text(b, data.queue_capacity(b.kind) if produces else 0)
 	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
+	if b.owner != Unit.OWNER_PLAYER:
+		out["detail"] = "Del rival" # lo que hace por dentro (cola, reservas) no se ve
+		return out
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif not b.queue.is_empty():

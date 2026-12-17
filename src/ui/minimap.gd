@@ -216,7 +216,10 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 		_plot(img, rect, msize, Vector2(r.pos) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(r.type, Color.WHITE), 0)
 	for id in s.buildings:
 		var b: Building = s.buildings[id]
-		var col: Color = IsoMapView.TEAM_COLOR if b.complete else IsoMapView.TEAM_COLOR.darkened(0.4)
+		if v != null and not v.knows_building(id):
+			continue # un edificio que el jugador nunca ha visto no aparece
+		var team: Color = _team(b.owner)
+		var col: Color = team if b.complete else team.darkened(0.4)
 		_plot(img, rect, msize, Vector2(b.origin) + Vector2(b.size) * 0.5, col, 1)
 	for id in s.units:
 		var u: Unit = s.units[id]
@@ -224,8 +227,12 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 			continue
 		if u.dead:
 			continue
-		var ucol: Color = IsoMapView.TEAM_COLOR.lightened(0.35) if u.is_player() else Color(0.9, 0.2, 0.15)
+		var ucol: Color = Color(0.9, 0.2, 0.15) if u.owner == Unit.OWNER_NEUTRAL else _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
+
+
+func _team(owner: String) -> Color:
+	return view.team_color(owner) if view != null else IsoMapView.TEAM_COLOR
 
 
 ## Esquinas de la pantalla en puntos del mapa.
