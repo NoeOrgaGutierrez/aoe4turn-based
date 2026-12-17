@@ -13,10 +13,29 @@ const WAIT_HOTSPOT := Vector2(16, 16)
 var session: GameSession = GameSession.new()
 
 
+## Dificultad de la IA al empezar (#222): `--dificultad=easy|normal|hard` en la línea de órdenes, o el metadato
+## `dificultad` de este nodo (lo usan los scripts como `tools/jugar`). Sin ninguno, se pregunta con el selector.
 func _ready() -> void:
 	_set_cursors()
+	var level: String = String(get_meta("dificultad", ""))
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--dificultad="):
+			level = a.substr("--dificultad=".length())
+	if level != "":
+		_start(level)
+		return
+	hud.visible = false
+	var picker := DifficultyPicker.new()
+	add_child(picker)
+	picker.chosen.connect(func(l: String) -> void:
+		picker.queue_free()
+		hud.visible = true
+		_start(l))
+
+
+func _start(level: String) -> void:
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(int(Time.get_unix_time_from_system()))
+	session.new_game(int(Time.get_unix_time_from_system()), level)
 	view.bind(session)
 	hud.bind(session)
 	selection.bind(session, view)

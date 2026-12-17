@@ -653,6 +653,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		if gathered:
 			break
 		var rate: int = int(u.gather_rate.get(res.type, 0))
+		if u.owner == Unit.OWNER_RIVAL:
+			rate = data.ai_gather(rate, state.ai_difficulty)
 		var amount: int = mini(mini(rate, u.carry_capacity - u.carry_amount), res.remaining)
 		if amount <= 0:
 			break
@@ -731,7 +733,10 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 				break
 		if produced:
 			break
-		var amount: int = mini(data.food_rate(farm.kind), u.carry_capacity - u.carry_amount)
+		var food: int = data.food_rate(farm.kind)
+		if u.owner == Unit.OWNER_RIVAL:
+			food = data.ai_gather(food, state.ai_difficulty)
+		var amount: int = mini(food, u.carry_capacity - u.carry_amount)
 		if amount <= 0:
 			break
 		u.carry_type = "food"

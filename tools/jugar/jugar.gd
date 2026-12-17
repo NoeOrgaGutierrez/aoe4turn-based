@@ -6,6 +6,8 @@ extends SceneTree
 ##     xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
 ##         --script tools/jugar/jugar.gd -- .jugar/guion.txt
 ##
+## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia.
+##
 ## El guion tiene una orden por línea (`#` comenta). Las capturas van a `.jugar/<nombre>.png`.
 ##   info                         turno, recursos, unidades (id, tipo, casilla, orden, posición en pantalla) y edificios
 ##   botones                      botones visibles del HUD (nombre, texto, ayuda, centro en pantalla)
@@ -46,6 +48,7 @@ func _initialize() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
 	_main = (load("res://src/ui/main.tscn") as PackedScene).instantiate()
+	_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
 	root.add_child(_main)
 	_jugar(texto.split("\n"))
 

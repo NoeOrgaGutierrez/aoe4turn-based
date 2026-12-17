@@ -17,13 +17,15 @@ var rival_ai_enabled: bool = true
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1.
-func new_game(seed_value: int) -> void:
+## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard"); vacío = la de `data/ai.json`.
+func new_game(seed_value: int, difficulty: String = "") -> void:
 	if data == null:
 		data = GameData.new()
 		if not data.load_all():
 			push_error("GameSession: datos inválidos: %s" % str(data.errors))
 			return
 	state = MapGenerator.generate(seed_value, data)
+	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
 	is_resolving = false
 	state_changed.emit()
 	turn_started.emit(state.turn)

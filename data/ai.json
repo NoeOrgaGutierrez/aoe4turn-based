@@ -19,5 +19,40 @@
   "wave_growth": 2,
   "engage_radius": 8,
   "recall_hp_pct": 50,
-  "share": { "food": 50, "wood": 40, "gold": 10, "stone": 0 }
+  "share": {
+    "food": 50,
+    "wood": 40,
+    "gold": 10,
+    "stone": 0
+  },
+  "default_difficulty": "normal",
+  "difficulties": {
+    "easy": {
+      "villager_target": 12,
+      "first_attack_turn": 60,
+      "wave_size": 4,
+      "wave_growth": 1,
+      "max_barracks": 1,
+      "react_delay": 3,
+      "gather_pct": 100
+    },
+    "normal": {
+      "gather_pct": 100,
+      "react_delay": 0,
+      "villager_target": 20,
+      "first_attack_turn": 40,
+      "wave_size": 6,
+      "wave_growth": 2,
+      "max_barracks": 2
+    },
+    "hard": {
+      "villager_target": 28,
+      "first_attack_turn": 30,
+      "wave_size": 8,
+      "wave_growth": 3,
+      "max_barracks": 3,
+      "react_delay": 0,
+      "gather_pct": 115
+    }
+  }
 }
