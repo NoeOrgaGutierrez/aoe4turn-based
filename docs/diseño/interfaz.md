@@ -66,6 +66,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Las obras muestran barra de progreso; los botones desactivados dicen el motivo (sin recursos, cola llena,
   población al máximo).
 - Lo que está en niebla no aparece en el HUD (ver `mapa.md`).
+- Los efectos de trabajo (astillas, polvo, chispas) solo se dibujan en casillas con visión actual, nunca sobre la niebla.
 
 ## Pendiente: interfaz y atajos estilo RTS clásico (issue #177, se cerró sin implementar)
 

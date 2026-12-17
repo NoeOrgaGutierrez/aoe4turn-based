@@ -859,7 +859,11 @@ class _EntityDrawer extends Node2D:
 		if view.animator == null:
 			return
 		# Polvo, astillas y chispas (FR-029); en web con menos partículas.
+		var v: Vision = view._drawn_vision()
 		for e in view.animator.active_effects():
+			# Nada de efectos sobre la niebla: solo donde hay visión actual.
+			if v != null and not v.is_visible(view.layer.local_to_map(e["pos"] as Vector2)):
+				continue
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
 				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
 
