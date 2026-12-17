@@ -51,10 +51,9 @@
   },
   "archer": {
     "name": "Arquero",
-    "description": "Soldado con arco, frágil. De momento pelea cuerpo a cuerpo (el disparo a distancia llega en otra parte).",
+    "description": "Soldado con arco, frágil. Ataca a distancia (alcance 4; el disparo llega en otra parte).",
     "plural": "arqueros",
-    "portrait": "ui/portrait_spearman",
-    "sprite": "spearman",
+    "portrait": "ui/portrait_archer",
     "move_per_turn": 4,
     "carry_capacity": 0,
     "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
@@ -65,7 +64,8 @@
     "military": true,
     "hp": 30,
     "armor": 0,
-    "attack": 5
+    "attack": 5,
+    "range": 4
   },
   "raider": {
     "name": "Saqueador",

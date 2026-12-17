@@ -288,6 +288,11 @@ func attack(kind: String) -> int:
 	return int(units.get(kind, {}).get("attack", 0))
 
 
+## Alcance de ataque en casillas (1 = cuerpo a cuerpo; `range` en `data/units.json`).
+func attack_range(kind: String) -> int:
+	return maxi(int(units.get(kind, {}).get("range", 1)), 1)
+
+
 ## true si la unidad es militar: ataca sola a los enemigos que ve estando inactiva (no el aldeano).
 func is_military(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("military", false))

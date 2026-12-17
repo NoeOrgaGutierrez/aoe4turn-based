@@ -303,6 +303,22 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "icon/archer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/archer_mask.png",
+    "sheet": "res://assets/art/icon/archer.png"
+  },
   "icon/raider": {
     "anchor": [
       12,
@@ -1040,6 +1056,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/water.png"
   },
+  "ui/archer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/archer.png"
+  },
   "ui/archery_range": {
     "anchor": [
       12,
@@ -1294,6 +1325,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/population.png"
+  },
+  "ui/portrait_archer": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_archer.png"
   },
   "ui/portrait_archery_range": {
     "anchor": [
@@ -1581,6 +1627,38 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/wood.png"
+  },
+  "unit/archer_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_mask.png",
+    "sheet": "res://assets/art/unit/archer_idle.png"
+  },
+  "unit/archer_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_mask.png",
+    "sheet": "res://assets/art/unit/archer_walk.png"
   },
   "unit/raider_attack": {
     "anchor": [
