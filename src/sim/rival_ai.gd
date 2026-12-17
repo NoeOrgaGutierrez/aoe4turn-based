@@ -1,0 +1,430 @@
+class_name RivalAI
+extends RefCounted
+## IA económica del rival (#222, parte 2). Es una función del estado: cada turno, antes de resolver, lee solo lo suyo
+## (reservas, unidades, edificios y su niebla) y da órdenes por las mismas funciones de `GameSession` que usa la
+## interfaz, así que costes, población, niebla y alcance los valida el juego. No guarda memoria: todo sale del estado
+## (guardar y cargar no cambia lo que hace) y no usa azar. Desempates fijos: id menor, luego y menor, luego x menor.
+
+const WHO := Unit.OWNER_RIVAL
+
+var _s: GameSession
+var _state: GameState
+var _data: GameData
+var _vision: Vision
+## Aldeanos que ya han recibido orden este turno.
+var _busy: Dictionary = {}
+var _tc: Building = null
+
+
+static func play(session: GameSession) -> void:
+	if session.state == null or session.data == null or session.is_resolving:
+		return
+	var ai := RivalAI.new()
+	ai._s = session
+	ai._state = session.state
+	ai._data = session.data
+	ai._vision = session.state.vision_of(WHO)
+	ai._run()
+
+
+func _run() -> void:
+	_tc = _find_tc()
+	if _tc == null:
+		return
+	_train_villagers()
+	_build_house()
+	_help_sites()
+	_build_depots()
+	_build_farms()
+	_assign_idle()
+	_explore()
+
+
+# --- Consulta del propio estado ---
+
+func _find_tc() -> Building:
+	var ids: Array = _state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = _state.buildings[id]
+		if b.owner == WHO and b.kind == "town_center" and b.complete and not b.is_ruined():
+			return b
+	return null
+
+
+func _own_buildings(kind: String = "") -> Array[Building]:
+	var out: Array[Building] = []
+	var ids: Array = _state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = _state.buildings[id]
+		if b.owner == WHO and not b.is_ruined() and (kind == "" or b.kind == kind):
+			out.append(b)
+	return out
+
+
+func _villagers() -> Array[Unit]:
+	var out: Array[Unit] = []
+	var ids: Array = _state.units.keys()
+	ids.sort()
+	for id in ids:
+		var u: Unit = _state.units[id]
+		if u.owner == WHO and not u.dead and _data.can_work(u.kind):
+			out.append(u)
+	return out
+
+
+static func _idle(u: Unit) -> bool:
+	return u.order == null or not u.order.is_active()
+
+
+func _stock(type: String) -> int:
+	return int(_state.stocks_of(WHO).get(type, 0))
+
+
+func _can_pay(kind: String) -> bool:
+	var cost: Dictionary = _data.building_cost(kind)
+	for t in cost:
+		if _stock(t) < int(cost[t]):
+			return false
+	return true
+
+
+func _known_resources(type: String) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	var ids: Array = _state.resources.keys()
+	ids.sort()
+	for id in ids:
+		var r: ResourceNode = _state.resources[id]
+		if r.type == type and (_vision == null or _vision.knows_resource(id)):
+			out.append(r)
+	return out
+
+
+static func _dist_to(b: Building, p: Vector2i) -> int:
+	var dx: int = maxi(b.origin.x - p.x, maxi(p.x - (b.origin.x + b.size.x - 1), 0))
+	var dy: int = maxi(b.origin.y - p.y, maxi(p.y - (b.origin.y + b.size.y - 1), 0))
+	return maxi(dx, dy)
+
+
+static func _cheb(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+## Aldeano libre (sin orden este turno) más cercano a `p`; los inactivos antes que los ocupados si `idle_only` es falso.
+func _nearest_worker(p: Vector2i, idle_only: bool, exclude_building_id: int = -1) -> Unit:
+	var best: Unit = null
+	var best_key: int = 0
+	for u in _villagers():
+		if _busy.has(u.id):
+			continue
+		var idle: bool = _idle(u)
+		if idle_only and not idle:
+			continue
+		# Quien ya construye otra obra no se interrumpe.
+		if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_BUILD \
+				and u.order.target_building_id != exclude_building_id:
+			continue
+		var key: int = _cheb(u.pos, p) + (0 if idle else 1000)
+		if best == null or key < best_key:
+			best = u
+			best_key = key
+	return best
+
+
+func _count_sites(kind: String) -> int:
+	var n: int = 0
+	for b in _own_buildings(kind):
+		if not b.complete:
+			n += 1
+	return n
+
+
+# --- 1. Aldeanos ---
+
+func _train_villagers() -> void:
+	var count: int = 0
+	for u in _villagers():
+		count += 1
+	for b in _own_buildings():
+		for e in b.queue:
+			if e["unit_kind"] == "villager":
+				count += 1
+	if count >= _data.ai_param("villager_target") or not _tc.queue.is_empty():
+		return
+	_s.queue_unit(_tc.id, "villager", WHO)
+
+
+# --- 2. Casas ---
+
+func _build_house() -> void:
+	var room: int = Population.maximum(_state, _data, WHO) - Population.current(_state, WHO)
+	if room > _data.ai_param("house_margin") or _count_sites("house") > 0 or not _can_pay("house"):
+		return
+	_place("house", _tc.origin + _tc.size / 2, false)
+
+
+## Pone una obra de `kind` en la primera casilla libre (y, x) más cercana a `center`, dentro de `build_radius`, con
+## un aldeano. `walkable_ok`: puede tocar otros edificios (granjas). Devuelve el id de la obra o -1.
+func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
+	var worker: Unit = _nearest_worker(center, false)
+	if worker == null:
+		return -1
+	var size: Vector2i = _data.building_size(kind)
+	var radius: int = _data.ai_param("build_radius")
+	var cells: Array[Vector2i] = []
+	for y in range(center.y - radius, center.y + radius + 1):
+		for x in range(center.x - radius, center.x + radius + 1):
+			cells.append(Vector2i(x, y))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: int = _cheb(a, center)
+		var db: int = _cheb(b, center)
+		if da != db:
+			return da < db
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	for origin in cells:
+		if not _free_spot(origin, size, walkable_ok):
+			continue
+		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, WHO)
+		if r["ok"]:
+			_busy[worker.id] = true
+			return int(r["building_id"])
+	return -1
+
+
+## Hueco cómodo: huella dentro del mapa y libre, y (salvo granjas) con una casilla libre alrededor para pasar.
+func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
+	var m: int = 0 if walkable_ok else 1
+	for y in range(origin.y - m, origin.y + size.y + m):
+		for x in range(origin.x - m, origin.x + size.x + m):
+			var p := Vector2i(x, y)
+			if not _state.map.in_bounds(p) or not _state.map.is_walkable(p):
+				return false
+			if _vision != null and not _vision.is_explored(p):
+				return false
+			var inside: bool = p.x >= origin.x and p.x < origin.x + size.x and p.y >= origin.y and p.y < origin.y + size.y
+			for b: Building in _state.buildings.values():
+				if b.occupies(p) and (inside or not b.walkable):
+					return false
+	return true
+
+
+# --- 7. Obras: constructores ---
+
+func _help_sites() -> void:
+	var per_site: int = _data.ai_param("builders_per_site")
+	for site in _own_buildings():
+		if site.complete:
+			continue
+		var have: int = 0
+		for u in _villagers():
+			var o: Order = u.order
+			if o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == site.id:
+				have += 1
+		while have < per_site:
+			var w: Unit = _nearest_worker(site.origin, true)
+			if w == null:
+				break
+			var r: Dictionary = _s.order_help_build([w.id] as Array[int], site.id, WHO)
+			_busy[w.id] = true
+			if not r["ok"]:
+				break
+			have += 1
+
+
+# --- 4. Depósitos ---
+
+func _build_depots() -> void:
+	for type in ["wood", "food", "gold", "stone"]:
+		if int(_data.ai_share()[type]) <= 0 and type != "food":
+			continue
+		var res: ResourceNode = _target_resource(type)
+		if res == null or (type == "food" and _farm_phase()):
+			continue
+		var camp: String = _camp_for(type)
+		if camp == "" or _count_sites(camp) > 0 or not _can_pay(camp):
+			continue
+		if _depot_distance(type, res.pos) <= _data.ai_param("deposit_distance"):
+			continue
+		_place_camp(camp, res)
+
+
+func _camp_for(type: String) -> String:
+	for kind in _data.buildable_kinds():
+		if kind != "farm" and _data.accepts_type(kind, type) and _data.auto_work(kind) == "gather":
+			return kind
+	return ""
+
+
+## Distancia del punto al depósito propio terminado más cercano que acepta el recurso.
+func _depot_distance(type: String, p: Vector2i) -> int:
+	var best: int = 1000000
+	for b in _own_buildings():
+		if b.complete and _data.accepts_type(b.kind, type):
+			best = mini(best, _dist_to(b, p))
+	return best
+
+
+## Recurso conocido de `type` más cercano al centro urbano; empate por id.
+func _target_resource(type: String) -> ResourceNode:
+	var best: ResourceNode = null
+	var best_d: int = 0
+	for r in _known_resources(type):
+		var d: int = _dist_to(_tc, r.pos)
+		if best == null or d < best_d:
+			best = r
+			best_d = d
+	return best
+
+
+func _place_camp(kind: String, res: ResourceNode) -> void:
+	var worker: Unit = _nearest_worker(res.pos, false)
+	if worker == null:
+		return
+	var size: Vector2i = _data.building_size(kind)
+	var cells: Array[Vector2i] = []
+	for y in range(res.pos.y - size.y - 1, res.pos.y + 3):
+		for x in range(res.pos.x - size.x - 1, res.pos.x + 3):
+			cells.append(Vector2i(x, y))
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: int = _cheb(a + size / 2, res.pos)
+		var db: int = _cheb(b + size / 2, res.pos)
+		if da != db:
+			return da < db
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	for origin in cells:
+		if not _free_spot(origin, size, false):
+			continue
+		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, WHO)
+		if r["ok"]:
+			_busy[worker.id] = true
+			return
+
+
+# --- 5. Granjas ---
+
+## ¿Toca cultivar? Cuando ya no hay comida silvestre conocida o a partir de `farm_after_turn`.
+func _farm_phase() -> bool:
+	if _state.turn >= _data.ai_param("farm_after_turn"):
+		return true
+	# Sin comida silvestre conocida: espera a que el explorador la encuentre antes de rendirse a las granjas.
+	return _known_resources("food").is_empty() and _state.turn >= _data.ai_param("farm_wait_turns")
+
+
+func _food_workers_target() -> int:
+	var total: int = _villagers().size()
+	var share: int = int(_data.ai_share()["food"])
+	return mini(_data.ai_param("max_farms"), maxi(1, int(ceil(float(total * share) / 100.0))))
+
+
+func _build_farms() -> void:
+	if not _farm_phase() or _count_sites("farm") > 0 or not _can_pay("farm"):
+		return
+	if _own_buildings("farm").size() >= _food_workers_target():
+		return
+	# Junto al molino si lo hay, si no junto al centro urbano.
+	var anchor: Building = _tc
+	var mills: Array[Building] = _own_buildings("mill")
+	if not mills.is_empty() and mills[0].complete:
+		anchor = mills[0]
+	_place("farm", anchor.origin + anchor.size / 2, true)
+
+
+# --- 3. Reparto de aldeanos ---
+
+func _assign_idle() -> void:
+	var share: Dictionary = _data.ai_share()
+	var count: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+	var total: int = 0
+	var idle: Array[Unit] = []
+	for u in _villagers():
+		var o: Order = u.order
+		if _busy.has(u.id):
+			continue
+		if _idle(u):
+			idle.append(u)
+		elif o.type == Order.TYPE_GATHER and count.has(o.resource_type):
+			count[o.resource_type] += 1
+			total += 1
+		elif o.type == Order.TYPE_FARM:
+			count["food"] += 1
+			total += 1
+	var villagers: int = _villagers().size()
+	for u in idle:
+		var type: String = _pick_type(share, count, villagers, u)
+		if type == "":
+			continue
+		if _send(u, type):
+			count[type] += 1
+
+
+## Recurso con más déficit respecto al reparto objetivo y que se puede conseguir; "" si ninguno.
+func _pick_type(share: Dictionary, count: Dictionary, villagers: int, _u: Unit) -> String:
+	var best: String = ""
+	var best_gap: float = -1000000.0
+	for type in ["food", "wood", "gold", "stone"]:
+		var pct: int = int(share[type])
+		if pct <= 0:
+			continue
+		if type == "gold" and villagers < _data.ai_param("gold_after_villagers"):
+			continue
+		if not _available(type):
+			continue
+		var gap: float = float(villagers * pct) / 100.0 - float(count[type])
+		if gap > best_gap:
+			best = type
+			best_gap = gap
+	return best
+
+
+func _available(type: String) -> bool:
+	if type == "food" and (_free_farm() != null or _farm_phase()):
+		return _free_farm() != null or not _known_resources("food").is_empty()
+	return _target_resource(type) != null
+
+
+func _free_farm() -> Building:
+	for f in _own_buildings("farm"):
+		if not f.complete:
+			continue
+		var taken: bool = false
+		for u in _villagers():
+			if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_FARM \
+					and u.order.target_building_id == f.id:
+				taken = true
+				break
+		if not taken:
+			return f
+	return null
+
+
+func _send(u: Unit, type: String) -> bool:
+	if type == "food":
+		var farm: Building = _free_farm()
+		if farm != null:
+			var r: Dictionary = _s.order_farm([u.id] as Array[int], farm.id, WHO)
+			if r["ok"]:
+				_busy[u.id] = true
+				return true
+	var res: ResourceNode = _target_resource(type)
+	if res == null:
+		return false
+	var r2: Dictionary = _s.order_gather([u.id] as Array[int], res.id, WHO)
+	if r2["ok"]:
+		_busy[u.id] = true
+	return bool(r2["ok"])
+
+
+# --- 6. Explorador ---
+
+func _explore() -> void:
+	var ids: Array[int] = []
+	var all: Array = _state.units.keys()
+	all.sort()
+	for id in all:
+		var u: Unit = _state.units[id]
+		if u.owner == WHO and not u.dead and _data.can_explore(u.kind) \
+				and (u.order == null or u.order.type != Order.TYPE_EXPLORE or not u.order.is_active()):
+			ids.append(id)
+	if not ids.is_empty():
+		_s.order_explore(ids, WHO)

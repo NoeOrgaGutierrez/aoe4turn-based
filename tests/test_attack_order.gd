@@ -241,8 +241,6 @@ func test_animator_plays_strike_facing_the_target() -> void:
 	a.advance(a.duration)
 	assert_eq(a.anim_of(id), "attack")
 	assert_eq(a.strike_facing_of(id), Vector2i(1, 0), "mira hacia el saqueador")
-	var pops: Array = a.active_popups().filter(func(p: Dictionary) -> bool: return String(p["text"]) == "-8")
-	assert_true(not pops.is_empty(), "se ve el daño")
 
 
 func test_animator_plays_death_of_the_unit_removed_this_turn() -> void:

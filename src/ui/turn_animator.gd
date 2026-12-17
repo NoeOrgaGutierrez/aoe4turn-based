@@ -5,7 +5,7 @@ extends RefCounted
 ## su ruta hacen su acción y muestran textos y efectos. No toca la simulación ni el árbol de
 ## escenas: la posición del mundo se obtiene con un `Callable` (casilla -> Vector2).
 ##
-## Cada paso: `{unit_id, cells, path_points, length, move_time, action, carry, effects[], popups[]}`.
+## Cada paso: `{unit_id, cells, path_points, length, move_time, action, carry, effects[]}`.
 ## `unit_id = -1` agrupa textos de eventos sin unidad.
 
 const SPEEDS: Array[String] = ["normal", "fast", "skip"]
@@ -15,15 +15,6 @@ const WALK_SPEED := 150.0
 const WORK_FRACTION := 0.3
 ## Tope de la fase de acción/textos en segundos.
 const WORK_MAX := 0.6
-## Texto al terminar cada edificio (mismos nombres que los botones de construir).
-const BUILT_TEXTS := {
-	"house": "¡Casa terminada!",
-	"lumber_camp": "¡Campamento maderero terminado!",
-	"mill": "¡Molino terminado!",
-	"farm": "¡Granja terminada!",
-	"mining_camp": "¡Campamento minero terminado!",
-	"barracks": "¡Cuartel terminado!",
-}
 
 var steps: Array[Dictionary] = []
 var speed: String = "normal"
@@ -73,7 +64,7 @@ static func event_unit(ev: Dictionary) -> int:
 
 static func _new_step(uid: int) -> Dictionary:
 	return {"unit_id": uid, "cells": [], "path_points": [], "length": 0.0, "move_time": 0.0,
-		"action": "walk", "carry": "", "effects": [], "popups": [], "_work": false}
+		"action": "walk", "carry": "", "effects": [], "_work": false}
 
 
 static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable) -> void:
@@ -85,8 +76,6 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 		"gathered":
 			st["_work"] = true
 			st["action"] = gather_action(String(ev["resource_type"]), int(ev.get("resource_id", 0)))
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "+%d" % int(ev["amount"]),
-				"color": IsoMapView.RESOURCE_COLORS[String(ev["resource_type"])].lightened(0.4)})
 			var fx: String = WorldEffects.type_for_action(String(st["action"]))
 			if fx != "":
 				st["effects"].append({"type": fx, "pos": cell_to_world.call(ev["pos"])})
@@ -94,19 +83,12 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "deposit"
 			st["carry"] = String(ev["resource_type"])
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": WorldMarkers.deposit_text(String(ev["resource_type"]), int(ev["amount"])),
-				"color": Color(1, 1, 1), "icon": "icon/" + String(ev["resource_type"]),
-				"resource_type": String(ev["resource_type"])})
 		"built":
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": BUILT_TEXTS.get(String(ev.get("kind", "")), "¡Obra terminada!"),
-				"color": Color(1.0, 0.9, 0.5)})
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 		"attacked":
 			st["_work"] = true
 			st["action"] = "attack"
 			st["face"] = (ev["to"] as Vector2i) - (ev["from"] as Vector2i)
-			st["popups"].append({"pos": cell_to_world.call(ev["to"]), "text": "-%d" % int(ev["damage"]),
-				"color": Color(1.0, 0.4, 0.35)})
 		"died":
 			st["_work"] = true
 			st["action"] = "die"
@@ -114,8 +96,6 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "¡Nuevo aldeano!",
-				"color": Color(0.6, 1.0, 0.6)})
 
 
 ## Animación de trabajo según el recurso (id -1 = granja).
@@ -153,7 +133,7 @@ func _schedule(total: float) -> void:
 	var any_work: bool = false
 	for st in steps:
 		longest = maxf(longest, float(st["length"]))
-		any_work = any_work or not (st["popups"] as Array).is_empty() or not (st["effects"] as Array).is_empty() \
+		any_work = any_work or not (st["effects"] as Array).is_empty() \
 			or bool(st["_work"])
 	var v: float = WALK_SPEED
 	if longest > 0.0:
@@ -258,20 +238,6 @@ func active_effects() -> Array[Dictionary]:
 	for st in steps:
 		for e: Dictionary in st["effects"]:
 			out.append({"type": e["type"], "pos": e["pos"], "t": t})
-	return out
-
-
-## Textos activos con progreso 0..1 (solo en la fase de trabajo).
-func active_popups() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if time < move_phase:
-		return out
-	var wt: float = maxf(work_time(), 0.0001)
-	var t: float = clampf((time - move_phase) / wt, 0.0, 1.0)
-	for st in steps:
-		for p: Dictionary in st["popups"]:
-			out.append({"pos": p["pos"], "text": p["text"], "color": p["color"], "t": t,
-				"icon": p.get("icon", ""), "resource_type": p.get("resource_type", "")})
 	return out
 
 

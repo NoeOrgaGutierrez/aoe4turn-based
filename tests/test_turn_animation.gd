@@ -142,31 +142,7 @@ func test_deposit_walks_with_load_and_spawn_has_dust() -> void:
 	a.skip()
 	assert_eq(a.active_effects().size(), 1, "polvo del aldeano nuevo")
 	assert_eq(a.active_effects()[0]["type"], "dust")
-	assert_eq(a.active_popups().size(), 2, "textos de depósito y de nacimiento")
 	assert_eq(a.position_of(5), _w(Vector2i(4, 4)))
-
-
-func test_deposit_popup_has_amount_name_and_icon() -> void:
-	var path: Array[Vector2i] = [Vector2i(1, 0)]
-	var a := _anim([_moved(1, Vector2i(0, 0), path),
-		{"type": "deposited", "unit_id": 1, "resource_type": "gold", "amount": 30, "pos": Vector2i(1, 0)}])
-	a.skip()
-	var p: Dictionary = a.active_popups()[0]
-	assert_eq(p["text"], "30 Oro", "cantidad y nombre del recurso")
-	assert_eq(p["icon"], "icon/gold", "icono del recurso")
-	assert_eq(p["resource_type"], "gold")
-
-
-func test_built_popup_names_the_building() -> void:
-	var data := GameData.new()
-	assert_true(data.load_all(), "datos cargados")
-	for kind in data.buildable_kinds():
-		var a := _anim([{"type": "built", "building_id": 1, "kind": kind, "pos": Vector2i(2, 2)}])
-		a.skip()
-		var text: String = a.active_popups()[0]["text"]
-		assert_true(text.to_lower().contains(data.display_name(kind).to_lower()), "%s: %s" % [kind, text])
-	for kind in data.buildable_kinds():
-		assert_true(TurnAnimator.BUILT_TEXTS.has(kind), "%s tiene texto al terminar" % kind)
 
 
 func test_empty_events_have_no_duration() -> void:

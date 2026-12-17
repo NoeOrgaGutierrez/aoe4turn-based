@@ -12,6 +12,8 @@ var data: GameData = null
 ## Si es true (lo activa la UI), `is_resolving` sigue activo tras `end_turn` hasta que la UI
 ## llama a `finish_resolution()` al terminar las animaciones. Sin UI se libera al instante.
 var hold_resolution: bool = false
+## Si es true, el rival (#222) da sus órdenes con `RivalAI` al terminar el turno del jugador, antes de resolver.
+var rival_ai_enabled: bool = true
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1.
@@ -410,6 +412,8 @@ func cancel_construction(building_id: int, who: String = HUMAN) -> bool:
 func end_turn() -> void:
 	if state == null or is_resolving:
 		return
+	if rival_ai_enabled:
+		RivalAI.play(self)
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 	turn_resolved.emit(events)

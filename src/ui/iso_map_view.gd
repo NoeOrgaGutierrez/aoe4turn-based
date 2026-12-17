@@ -691,7 +691,7 @@ class _EntityDrawer extends Node2D:
 		_draw_rally(s)
 		_draw_targets(s)
 		_draw_markers()
-		_draw_popups()
+		_draw_effects()
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
@@ -782,11 +782,6 @@ class _EntityDrawer extends Node2D:
 					draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25 + wave),
 						p + Vector2(0, -20)]), col)
 
-	## Icono del recurso: el del catálogo (sin forma provisional, SC-001).
-	func _draw_resource_icon(c: Vector2, key: String, type: String, alpha: float) -> void:
-		if view.art.has_entry(key):
-			_draw_frame(view.art.get_texture(key), view.art.get_entry(key), c, 0, Color(1, 1, 1, alpha))
-
 	## Plan de las unidades seleccionadas (#205): rastro hasta la casilla a la que llegarán el turno siguiente
 	## (el resto de la ruta, atenuado) y, si van a construir una obra aún no vista, la obra en su primera
 	## etapa semitransparente.
@@ -860,21 +855,15 @@ class _EntityDrawer extends Node2D:
 		draw_line(p, p + Vector2(0, -30), col, 2.0)
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)
 
-	func _draw_popups() -> void:
+	func _draw_effects() -> void:
 		if view.animator == null:
 			return
-		for p in view.animator.active_popups():
-			var t: float = p["t"]
-			var col: Color = p["color"]
-			col.a = 1.0 - 0.6 * t
-			var at: Vector2 = (p["pos"] as Vector2) + Vector2(0, -36 - 20 * t)
-			var has_icon: bool = String(p["resource_type"]) != ""
-			draw_string(ThemeDB.fallback_font, at + Vector2(-130 + (10.0 if has_icon else 0.0), 0),
-				p["text"], HORIZONTAL_ALIGNMENT_CENTER, 260, 14, col)
-			if has_icon:
-				_draw_resource_icon(at + Vector2(-40, -5), String(p["icon"]), String(p["resource_type"]), col.a)
 		# Polvo, astillas y chispas (FR-029); en web con menos partículas.
+		var v: Vision = view._drawn_vision()
 		for e in view.animator.active_effects():
+			# Nada de efectos sobre la niebla: solo donde hay visión actual.
+			if v != null and not v.is_visible(view.layer.local_to_map(e["pos"] as Vector2)):
+				continue
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
 				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
 

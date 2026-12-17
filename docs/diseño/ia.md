@@ -1,7 +1,7 @@
 # IA: rival controlado por la máquina
 
-(Diseño de #222. Se marca por partes: **parte 1 hecha** (segundo jugador quieto, ver "Segundo jugador"); la IA que da órdenes
-(partes 2 a 5) **aún no existe**. Depende de #220, combate.)
+(Diseño de #222. Se marca por partes: **partes 1 y 2 hechas** (segundo jugador y IA económica); la IA militar, atacante y las
+dificultades (partes 3 a 5) **aún no existen**. Depende de #220, combate.)
 
 Un segundo jugador, controlado por la máquina, empieza en la zona 2 del mapa, crece (recolecta, construye, entrena) y
 ataca la base del jugador. Para poder jugar una partida entera uno solo. Juega con **las mismas reglas** que el
@@ -58,23 +58,38 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 - **Coste**: a lo sumo una pasada por sus unidades y edificios por turno, sin búsquedas globales repetidas (las rutas
   ya las calcula el resolvedor). No hay límite de tiempo, pero no debe notarse al terminar el turno en el navegador.
 
-### Economía (parte 2)
+### Economía (parte 2, hecha)
 
-Cada turno, por orden de prioridad (todo con sus reservas; si no llega, espera):
+**Cómo está hecho**: `src/sim/rival_ai.gd` (`RivalAI.play(session)`). `GameSession.end_turn` la llama antes de resolver
+(si `rival_ai_enabled`, por defecto sí; los tests de reglas ajenas la apagan). Usa solo `order_*`/`queue_unit` con
+`who = "rival"`. **No guarda memoria**: todo sale del estado (qué obras hay, qué ordena cada aldeano), así que guardar y
+cargar no cambia lo que hace. Parámetros en `data/ai.json`. Cada turno, en este orden (con sus reservas; si no llega, espera):
 
-1. **Aldeanos**: el centro urbano siempre tiene un aldeano en cola mientras haya comida y población; objetivo
-   `villager_target` (ver datos).
-2. **Casas**: si la población máxima − actual ≤ `house_margin` (4) y no hay una casa en obra, construye otra junto a
-   su base (en casillas visibles, libres, dentro de `build_radius` del centro urbano; la primera libre por y, x).
-3. **Reparto de aldeanos** (los inactivos reciben tarea; los ocupados no se mueven sin motivo): proporciones objetivo
-   comida/madera/oro/piedra por fase (p. ej. 50/40/10/0 al principio; con cuartel más oro y madera), recolectando del
-   recurso **visible o recordado** más cercano a su base.
-4. **Depósitos**: si un recurso explotado queda a más de `deposit_distance` (6) del depósito más cercano, construye
-   el campamento correspondiente (maderero, minero o molino) junto a él.
-5. **Granjas**: cuando las bayas visibles se agotan (o a partir de `farm_after_turn`), construye granjas junto al centro
-   urbano o al molino, una por aldeano de comida (un aldeano por granja).
-6. **Explorador**: explora (exploración automática) para descubrir recursos y, más tarde, la base del jugador.
-7. Los aldeanos de **construcción**: los inactivos más cercanos a la obra; hasta `builders_per_site` (2) por obra.
+1. **Aldeanos**: el centro urbano tiene siempre uno en cola hasta `villager_target` (20) aldeanos (vivos + en cola).
+2. **Casas**: si población máxima − actual ≤ `house_margin` (4), no hay otra casa en obra y hay madera, construye una.
+   Hueco: la casilla más cercana al centro urbano (empate y menor, x menor), dentro de `build_radius` (14), explorada y
+   con una casilla libre alrededor para pasar. El constructor es el aldeano más cercano (inactivo antes que ocupado;
+   nunca uno que construye otra obra).
+3. **Constructores**: cada obra recibe hasta `builders_per_site` (2) aldeanos inactivos, los más cercanos.
+4. **Depósitos**: para madera, comida, oro y piedra (los de reparto > 0), si el recurso **conocido** más cercano al centro
+   urbano queda a más de `deposit_distance` (6) del depósito propio más cercano, construye el campamento que lo acepta
+   (maderero, molino, minero) pegado a ese recurso; al terminar, los constructores recolectan solos (`auto_work`).
+5. **Granjas**: la "fase de granjas" empieza en `farm_after_turn` (25) o cuando no queda comida silvestre conocida pasados
+   `farm_wait_turns` (10, para que el explorador encuentre bayas). Entonces construye granjas (una a la vez, junto al
+   molino o al centro urbano) hasta tantas como aldeanos de comida objetivo (`share.food`, máx. `max_farms` 8).
+6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 50 / madera 40 / oro 10 / piedra 0; el oro solo con
+   `gold_after_villagers` (8) aldeanos). Cada inactivo va al recurso con más déficit que **se pueda conseguir**: comida =
+   granja libre (`order_farm`) o bayas conocidas; los demás, el recurso conocido más cercano al centro urbano. Los
+   ocupados no se tocan.
+7. **Explorador**: exploración automática continua.
+
+Un recurso solo cuenta si está en la memoria de la niebla del rival (`knows_resource`): al empezar solo conoce lo que ve
+(las bayas, el oro y la piedra de su zona quedan a ~14 casillas), así que al principio sus aldeanos construyen la primera
+casa y esperan a que el explorador descubra árboles. Sin trampas por construcción, y las validaciones son las del juego
+(`order_build` rechaza falta de recursos, huella ocupada o sin explorar...).
+
+**Coste**: una pasada por sus unidades y edificios por orden; los picos (~0,1-0,3 s en headless) vienen de validar y calcular
+la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos en que construye.
 
 ### Militar (parte 3)
 
@@ -133,6 +148,9 @@ Son números de partida afinables en `data/` sin tocar código. Se elige al empe
 
 ## Qué ve el jugador
 
+- El HUD del jugador (reparto de aldeanos por recurso, "inactivos" y el salto al siguiente inactivo) cuenta **solo sus
+  aldeanos**, nunca los del rival.
+
 - El rival aparece con su color; sus unidades y edificios solo en casillas visibles (o recordados, los edificios).
 - No hay panel ni mensajes del rival: se nota por lo que se ve. Un aviso discreto en el HUD cuando una oleada rival
   entra en la visión del jugador ("¡Enemigos!", con el sitio para centrar la cámara) como ayuda, no como trampa:
@@ -147,7 +165,7 @@ Son números de partida afinables en `data/` sin tocar código. Se elige al empe
   y gastar o depositar de uno no cambia al otro.
 - Dado el fin de turno del jugador, entonces la IA da sus órdenes antes de resolver y todas se resuelven a la vez.
 - Dada la IA sin jugador (solo turnos), cuando pasan 30 turnos, entonces tiene más aldeanos, casas, depósito, granjas o
-  recolecta (reservas > 0 y subiendo) y ha construido un cuartel (parte 3).
+  recolecta (parte 2, probado en `tests/test_rival_ai.gd`) y ha construido un cuartel (parte 3).
 - Dado el rival, entonces las órdenes que da pasan por las mismas validaciones que las del jugador (costes, población,
   alcance, niebla): ninguna orden "imposible" modifica el estado.
 - Dado un rival sin ver nada del jugador, entonces no manda a sus unidades hacia la base del jugador con conocimiento
