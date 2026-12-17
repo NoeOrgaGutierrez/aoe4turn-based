@@ -200,8 +200,11 @@ func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 			var p := Vector2i(x, y)
 			if not _state.map.in_bounds(p) or not _state.map.is_walkable(p):
 				return false
+			if _vision != null and not _vision.is_explored(p):
+				return false
+			var inside: bool = p.x >= origin.x and p.x < origin.x + size.x and p.y >= origin.y and p.y < origin.y + size.y
 			for b: Building in _state.buildings.values():
-				if b.occupies(p) and not (b.walkable and walkable_ok):
+				if b.occupies(p) and (inside or not b.walkable):
 					return false
 	return true
 
