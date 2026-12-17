@@ -385,8 +385,27 @@ func terrain_names() -> Dictionary:
 
 
 ## Parámetro numérico de la IA (`data/ai.json`).
-func ai_param(key: String) -> int:
-	return int(ai[key])
+## `level` ("easy", "normal", "hard"): si la dificultad define el parámetro, manda; si no, el valor común.
+func ai_param(key: String, level: String = "normal") -> int:
+	var over: Dictionary = ai.get("difficulties", {}).get(level, {})
+	return int(over[key]) if over.has(key) else int(ai[key])
+
+
+## Dificultades de la IA, en el orden del archivo (fácil, normal, difícil).
+func ai_difficulties() -> Array[String]:
+	var out: Array[String] = []
+	for k in ai.get("difficulties", {}):
+		out.append(String(k))
+	return out
+
+
+func ai_default_difficulty() -> String:
+	return String(ai.get("default_difficulty", "normal"))
+
+
+## Lo que recoge un aldeano del rival por turno con la dificultad `level`: `rate` × `gather_pct` / 100 (abajo, mínimo `rate`).
+func ai_gather(rate: int, level: String) -> int:
+	return maxi(rate, rate * ai_param("gather_pct", level) / 100)
 
 
 ## Reparto objetivo de aldeanos de la IA por recurso (porcentajes).
@@ -603,6 +622,18 @@ func _validate() -> void:
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "defend_radius", "rally_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
+	var diffs: Variant = ai.get("difficulties")
+	if not diffs is Dictionary or diffs.is_empty():
+		errors.append("ai.json: falta 'difficulties'")
+	else:
+		if not diffs.has(ai.get("default_difficulty", "")):
+			errors.append("ai.json: default_difficulty no es una dificultad")
+		for lv in diffs:
+			for k in diffs[lv]:
+				if not _is_num(diffs[lv][k]):
+					errors.append("ai.json: difficulties.%s.%s debe ser un número" % [lv, k])
+			if not diffs[lv].has("gather_pct") or int(diffs[lv]["gather_pct"]) < 100:
+				errors.append("ai.json: difficulties.%s.gather_pct debe ser >= 100" % lv)
 	if not ai.has("share") or not ai["share"] is Dictionary:
 		errors.append("ai.json: falta 'share'")
 	else:

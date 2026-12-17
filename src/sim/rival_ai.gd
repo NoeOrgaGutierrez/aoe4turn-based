@@ -27,6 +27,11 @@ static func play(session: GameSession) -> void:
 	ai._run()
 
 
+## Parámetro de la IA con la dificultad de la partida.
+func _p(key: String) -> int:
+	return _data.ai_param(key, _state.ai_difficulty)
+
+
 func _run() -> void:
 	_tc = _find_tc()
 	if _tc == null:
@@ -155,7 +160,7 @@ func _train_villagers() -> void:
 		for e in b.queue:
 			if e["unit_kind"] == "villager":
 				count += 1
-	if count >= _data.ai_param("villager_target") or not _tc.queue.is_empty():
+	if count >= _p("villager_target") or not _tc.queue.is_empty():
 		return
 	_s.queue_unit(_tc.id, "villager", WHO)
 
@@ -164,7 +169,7 @@ func _train_villagers() -> void:
 
 func _build_house() -> void:
 	var room: int = Population.maximum(_state, _data, WHO) - Population.current(_state, WHO)
-	if room > _data.ai_param("house_margin") or _count_sites("house") > 0 or not _can_pay("house"):
+	if room > _p("house_margin") or _count_sites("house") > 0 or not _can_pay("house"):
 		return
 	_place("house", _tc.origin + _tc.size / 2, false)
 
@@ -176,7 +181,7 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 	if worker == null:
 		return -1
 	var size: Vector2i = _data.building_size(kind)
-	var radius: int = _data.ai_param("build_radius")
+	var radius: int = _p("build_radius")
 	var cells: Array[Vector2i] = []
 	for y in range(center.y - radius, center.y + radius + 1):
 		for x in range(center.x - radius, center.x + radius + 1):
@@ -217,7 +222,7 @@ func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 # --- 7. Obras: constructores ---
 
 func _help_sites() -> void:
-	var per_site: int = _data.ai_param("builders_per_site")
+	var per_site: int = _p("builders_per_site")
 	for site in _own_buildings():
 		if site.complete:
 			continue
@@ -251,7 +256,7 @@ func _build_depots() -> void:
 		var camp: String = _camp_for(type)
 		if camp == "" or _count_sites(camp) > 0 or not _can_pay(camp):
 			continue
-		if _depot_distance(type, res.pos) <= _data.ai_param("deposit_distance"):
+		if _depot_distance(type, res.pos) <= _p("deposit_distance"):
 			continue
 		_place_camp(camp, res)
 
@@ -312,16 +317,16 @@ func _place_camp(kind: String, res: ResourceNode) -> void:
 
 ## ¿Toca cultivar? Cuando ya no hay comida silvestre conocida o a partir de `farm_after_turn`.
 func _farm_phase() -> bool:
-	if _state.turn >= _data.ai_param("farm_after_turn"):
+	if _state.turn >= _p("farm_after_turn"):
 		return true
 	# Sin comida silvestre conocida: espera a que el explorador la encuentre antes de rendirse a las granjas.
-	return _known_resources("food").is_empty() and _state.turn >= _data.ai_param("farm_wait_turns")
+	return _known_resources("food").is_empty() and _state.turn >= _p("farm_wait_turns")
 
 
 func _food_workers_target() -> int:
 	var total: int = _villagers().size()
 	var share: int = int(_data.ai_share()["food"])
-	return mini(_data.ai_param("max_farms"), maxi(1, int(ceil(float(total * share) / 100.0))))
+	return mini(_p("max_farms"), maxi(1, int(ceil(float(total * share) / 100.0))))
 
 
 func _build_farms() -> void:
@@ -399,7 +404,7 @@ func _pick_type(share: Dictionary, count: Dictionary, villagers: int, _u: Unit) 
 		var pct: int = int(share[type])
 		if pct <= 0:
 			continue
-		if type == "gold" and villagers < _data.ai_param("gold_after_villagers"):
+		if type == "gold" and villagers < _p("gold_after_villagers"):
 			continue
 		if not _available(type):
 			continue
@@ -492,11 +497,11 @@ func _saving_for_barracks() -> bool:
 
 func _wants_barracks() -> bool:
 	var have: int = _own_buildings("barracks").size()
-	if have >= _data.ai_param("max_barracks") or _count_sites("barracks") > 0:
+	if have >= _p("max_barracks") or _count_sites("barracks") > 0:
 		return false
 	if have == 0:
-		return Population.current(_state, WHO) >= _data.ai_param("barracks_after_pop")
-	return _villagers().size() >= _data.ai_param("second_barracks_villagers")
+		return Population.current(_state, WHO) >= _p("barracks_after_pop")
+	return _villagers().size() >= _p("second_barracks_villagers")
 
 
 ## Paso de `n` casillas desde el centro urbano hacia la zona del otro jugador (por simetría del mapa, sin ver nada).
@@ -517,9 +522,9 @@ func _train_soldiers() -> void:
 	for b in _own_buildings("barracks"):
 		if not b.complete:
 			continue
-		while b.queue.size() < _data.ai_param("barracks_queue"):
+		while b.queue.size() < _p("barracks_queue"):
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
-			if _villagers().size() < _data.ai_param("villager_target") \
+			if _villagers().size() < _p("villager_target") \
 					and _stock("food") < int(_data.unit_cost("spearman").get("food", 0)) + int(_data.unit_cost("villager").get("food", 0)):
 				break
 			if not _s.queue_unit(b.id, "spearman", WHO):
@@ -528,7 +533,7 @@ func _train_soldiers() -> void:
 
 ## Punto de reunión de cada cuartel: entre su centro urbano y la salida hacia la zona del jugador.
 func _set_rally() -> void:
-	var target: Vector2i = _tc.origin + _tc.size / 2 + _toward_enemy(_data.ai_param("rally_distance"))
+	var target: Vector2i = _tc.origin + _tc.size / 2 + _toward_enemy(_p("rally_distance"))
 	for b in _own_buildings("barracks"):
 		if b.complete and b.rally.is_empty():
 			_s.set_rally_point(b.id, target, -1, WHO)
@@ -536,7 +541,7 @@ func _set_rally() -> void:
 
 ## Enemigos visibles (del bando contrario) a `defend_radius` de algún edificio propio, el más cercano primero.
 func _threats() -> Array[Unit]:
-	var radius: int = _data.ai_param("defend_radius")
+	var radius: int = _p("defend_radius")
 	var found: Array = []
 	var ids: Array = _state.units.keys()
 	ids.sort()
@@ -563,6 +568,14 @@ func _military() -> void:
 	if soldiers.is_empty():
 		return
 	var threats: Array[Unit] = _threats()
+	# Retraso al reaccionar (dificultad): la amenaza debe llevar `react_delay` turnos a la vista antes de defender.
+	var mem: Dictionary = _mem()
+	if threats.is_empty():
+		mem.erase("threat_since")
+	elif not mem.has("threat_since"):
+		mem["threat_since"] = _state.turn
+	if not threats.is_empty() and _state.turn - int(mem["threat_since"]) < _p("react_delay"):
+		return
 	var rally: Vector2i = _rally_pos()
 	var wave: Array = _wave_ids() if not _tc_in_danger() else []
 	for u in soldiers:
@@ -585,7 +598,7 @@ func _rally_pos() -> Vector2i:
 	for b in _own_buildings("barracks"):
 		if not b.rally.is_empty():
 			return Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
-	return _tc.origin + _tc.size / 2 + _toward_enemy(_data.ai_param("rally_distance"))
+	return _tc.origin + _tc.size / 2 + _toward_enemy(_p("rally_distance"))
 
 
 # --- 9. Oleadas (parte 4) ---
@@ -600,7 +613,7 @@ func _wave_ids() -> Array:
 
 ## El centro urbano está dañado por debajo de `recall_hp_pct`: la oleada en marcha vuelve a defender.
 func _tc_in_danger() -> bool:
-	return _tc.hp * 100 < _tc.max_hp * _data.ai_param("recall_hp_pct")
+	return _tc.hp * 100 < _tc.max_hp * _p("recall_hp_pct")
 
 
 ## Edificios del jugador que el rival ha visto y no sabe en ruinas, del más cercano a su centro urbano al más lejano.
@@ -648,8 +661,8 @@ func _attack_waves() -> void:
 	var mem: Dictionary = _mem()
 	var soldiers: Array[Unit] = _soldiers()
 	if not mem.get("wave_active", false):
-		var need: int = _data.ai_param("wave_size") + _data.ai_param("wave_growth") * int(mem.get("wave_number", 0))
-		if _state.turn < _data.ai_param("first_attack_turn") or soldiers.size() < need:
+		var need: int = _p("wave_size") + _p("wave_growth") * int(mem.get("wave_number", 0))
+		if _state.turn < _p("first_attack_turn") or soldiers.size() < need:
 			return
 		var ids: Array = []
 		for u in soldiers:
@@ -684,7 +697,7 @@ func _attack_waves() -> void:
 			_end_wave(members)
 			return
 		for u in members:
-			var foe: Unit = _visible_enemy_near(u.pos, _data.ai_param("engage_radius"))
+			var foe: Unit = _visible_enemy_near(u.pos, _p("engage_radius"))
 			var o: Order = u.order
 			var active: bool = o != null and o.is_active()
 			if foe != null and (not active or o.type == Order.TYPE_MOVE):
@@ -693,7 +706,7 @@ func _attack_waves() -> void:
 				_s.order_move([u.id] as Array[int], zone, WHO)
 		return
 	for u in members:
-		var foe: Unit = _visible_enemy_near(u.pos, _data.ai_param("engage_radius"))
+		var foe: Unit = _visible_enemy_near(u.pos, _p("engage_radius"))
 		var o: Order = u.order
 		var active: bool = o != null and o.is_active()
 		if foe != null and (not active or (o.type == Order.TYPE_ATTACK and o.target_unit_id < 0
@@ -720,5 +733,8 @@ func _end_wave(members: Array[Unit]) -> void:
 	var rally: Vector2i = _rally_pos()
 	for u in members:
 		_s.order_move([u.id] as Array[int], rally, WHO)
-	_state.ai_memory = {"wave_active": false, "wave_ids": [], "wave_start": 0,
-		"wave_number": int(_mem().get("wave_number", 0)) + 1}
+	var mem: Dictionary = _mem()
+	mem["wave_active"] = false
+	mem["wave_ids"] = []
+	mem["wave_start"] = 0
+	mem["wave_number"] = int(mem.get("wave_number", 0)) + 1
