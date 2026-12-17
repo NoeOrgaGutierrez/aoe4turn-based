@@ -142,19 +142,17 @@ func test_deposit_walks_with_load_and_spawn_has_dust() -> void:
 	a.skip()
 	assert_eq(a.active_effects().size(), 1, "polvo del aldeano nuevo")
 	assert_eq(a.active_effects()[0]["type"], "dust")
-	assert_eq(a.active_popups().size(), 2, "textos de depósito y de nacimiento")
+	assert_eq(a.active_popups().size(), 1, "solo el texto de nacimiento (sin avisos de recursos)")
 	assert_eq(a.position_of(5), _w(Vector2i(4, 4)))
 
 
-func test_deposit_popup_has_amount_name_and_icon() -> void:
+func test_resource_events_have_no_popups() -> void:
 	var path: Array[Vector2i] = [Vector2i(1, 0)]
 	var a := _anim([_moved(1, Vector2i(0, 0), path),
+		{"type": "gathered", "unit_id": 1, "resource_type": "gold", "resource_id": 1, "amount": 10, "pos": Vector2i(1, 0)},
 		{"type": "deposited", "unit_id": 1, "resource_type": "gold", "amount": 30, "pos": Vector2i(1, 0)}])
 	a.skip()
-	var p: Dictionary = a.active_popups()[0]
-	assert_eq(p["text"], "30 Oro", "cantidad y nombre del recurso")
-	assert_eq(p["icon"], "icon/gold", "icono del recurso")
-	assert_eq(p["resource_type"], "gold")
+	assert_eq(a.active_popups().size(), 0, "sin avisos flotantes de recursos")
 
 
 func test_built_popup_names_the_building() -> void:

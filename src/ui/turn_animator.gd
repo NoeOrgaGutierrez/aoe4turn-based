@@ -85,8 +85,6 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 		"gathered":
 			st["_work"] = true
 			st["action"] = gather_action(String(ev["resource_type"]), int(ev.get("resource_id", 0)))
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "+%d" % int(ev["amount"]),
-				"color": IsoMapView.RESOURCE_COLORS[String(ev["resource_type"])].lightened(0.4)})
 			var fx: String = WorldEffects.type_for_action(String(st["action"]))
 			if fx != "":
 				st["effects"].append({"type": fx, "pos": cell_to_world.call(ev["pos"])})
@@ -94,9 +92,6 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "deposit"
 			st["carry"] = String(ev["resource_type"])
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": WorldMarkers.deposit_text(String(ev["resource_type"]), int(ev["amount"])),
-				"color": Color(1, 1, 1), "icon": "icon/" + String(ev["resource_type"]),
-				"resource_type": String(ev["resource_type"])})
 		"built":
 			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": BUILT_TEXTS.get(String(ev.get("kind", "")), "¡Obra terminada!"),
 				"color": Color(1.0, 0.9, 0.5)})

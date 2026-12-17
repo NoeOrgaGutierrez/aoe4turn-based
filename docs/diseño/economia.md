@@ -14,6 +14,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Al agotarse un recurso, los aldeanos que lo usaban buscan el siguiente del mismo tipo más cercano (en orden de id;
   empate por menor y, luego x).
 - Las reservas solo cambian al depositar.
+- No hay avisos flotantes de recursos (ni "+N" al recolectar ni "N Oro" al depositar); la reserva del HUD ya lo muestra.
 
 ## Depósitos (`accepts` en `data/buildings.json`)
 
