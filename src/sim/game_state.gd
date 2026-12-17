@@ -22,6 +22,9 @@ var resources: Dictionary = {}
 var vision: Vision = null
 ## Niebla del rival (#222): lo que ve y recuerda él, nunca lo que ve el jugador. null en estados armados a mano.
 var rival_vision: Vision = null
+## Memoria de la IA del rival (#222, parte 4): oleada en marcha (`wave_active`, `wave_ids`, `wave_start`) y cuántas
+## ha lanzado (`wave_number`). Vacío = ninguna. Se guarda con la partida.
+var ai_memory: Dictionary = {}
 
 
 func new_id() -> int:
@@ -77,6 +80,8 @@ func to_dict() -> Dictionary:
 		"buildings": _dicts(buildings),
 		"resources": _dicts(resources),
 	}
+	if not ai_memory.is_empty():
+		out["ai_memory"] = ai_memory.duplicate(true)
 	if vision != null:
 		out["vision"] = vision.to_dict()
 	if rival_vision != null:
@@ -98,6 +103,13 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	for t in d.get("rival", {}).get("stocks", {}):
 		s.rival_stocks[t] = int(d["rival"]["stocks"][t])
 	s.next_id = int(d["next_id"])
+	var mem: Dictionary = d.get("ai_memory", {})
+	if not mem.is_empty():
+		var ids: Array = []
+		for i in mem.get("wave_ids", []):
+			ids.append(int(i))
+		s.ai_memory = {"wave_active": bool(mem.get("wave_active", false)), "wave_ids": ids,
+			"wave_start": int(mem.get("wave_start", 0)), "wave_number": int(mem.get("wave_number", 0))}
 	for u in d["units"]:
 		var unit: Unit = Unit.from_dict(u)
 		s.units[unit.id] = unit

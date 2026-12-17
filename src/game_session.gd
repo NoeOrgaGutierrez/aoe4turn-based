@@ -152,6 +152,35 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = HUMAN) -> 
 	return {"ok": true, "reason": ""}
 
 
+## Orden de atacar un edificio enemigo (#222, parte 4): como `order_attack`, pero contra un edificio que el que
+## ordena ve o recuerda (su niebla) y que no está en ruinas. Las unidades persiguen hasta una casilla adyacente.
+func order_attack_building(unit_ids: Array[int], building_id: int, who: String = HUMAN) -> Dictionary:
+	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
+		return {"ok": false, "reason": "not_found"}
+	var target: Building = state.buildings[building_id]
+	if target.is_ruined() or target.owner == who:
+		return {"ok": false, "reason": "not_enemy"}
+	if not _knows_building(building_id, who):
+		return {"ok": false, "reason": "unexplored"}
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var unit: Unit = state.units.get(id)
+		if unit == null or unit.dead or unit.attack <= 0:
+			continue
+		var order := Order.new()
+		order.type = Order.TYPE_ATTACK
+		order.target_building_id = building_id
+		order.target_pos = target.origin
+		unit.order = order
+		unit.path.clear()
+		unit.state = Unit.State.MOVING_TO_TARGET
+		changed = true
+	if not changed:
+		return {"ok": false, "reason": "cannot_attack"}
+	state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
 ## Sin niebla (vision nula) todo se conoce.
 func _knows_resource(id: int, who: String = HUMAN) -> bool:
 	var v: Vision = state.vision_of(who)

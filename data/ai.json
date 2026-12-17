@@ -14,5 +14,10 @@
   "barracks_queue": 2,
   "defend_radius": 12,
   "rally_distance": 8,
+  "first_attack_turn": 40,
+  "wave_size": 6,
+  "wave_growth": 2,
+  "engage_radius": 8,
+  "recall_hp_pct": 50,
   "share": { "food": 50, "wood": 40, "gold": 10, "stone": 0 }
 }

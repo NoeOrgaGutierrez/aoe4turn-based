@@ -1,6 +1,6 @@
 class_name RivalAI
 extends RefCounted
-## IA del rival (#222, partes 2 y 3: economía y militar). Es una función del estado: cada turno, antes de resolver, lee solo lo suyo
+## IA del rival (#222, partes 2 a 4: economía, militar y ataque). Es una función del estado: cada turno, antes de resolver, lee solo lo suyo
 ## (reservas, unidades, edificios y su niebla) y da órdenes por las mismas funciones de `GameSession` que usa la
 ## interfaz, así que costes, población, niebla y alcance los valida el juego. No guarda memoria: todo sale del estado
 ## (guardar y cargar no cambia lo que hace) y no usa azar. Desempates fijos: id menor, luego y menor, luego x menor.
@@ -40,6 +40,7 @@ func _run() -> void:
 	_train_soldiers()
 	_set_rally()
 	_assign_idle()
+	_attack_waves()
 	_military()
 	_explore()
 
@@ -563,8 +564,9 @@ func _military() -> void:
 		return
 	var threats: Array[Unit] = _threats()
 	var rally: Vector2i = _rally_pos()
+	var wave: Array = _wave_ids() if not _tc_in_danger() else []
 	for u in soldiers:
-		if not _idle(u):
+		if not _idle(u) or wave.has(u.id):
 			continue
 		if not threats.is_empty():
 			var best: Unit = threats[0]
@@ -584,3 +586,139 @@ func _rally_pos() -> Vector2i:
 		if not b.rally.is_empty():
 			return Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	return _tc.origin + _tc.size / 2 + _toward_enemy(_data.ai_param("rally_distance"))
+
+
+# --- 9. Oleadas (parte 4) ---
+
+func _mem() -> Dictionary:
+	return _state.ai_memory
+
+
+func _wave_ids() -> Array:
+	return _mem().get("wave_ids", []) if _mem().get("wave_active", false) else []
+
+
+## El centro urbano está dañado por debajo de `recall_hp_pct`: la oleada en marcha vuelve a defender.
+func _tc_in_danger() -> bool:
+	return _tc.hp * 100 < _tc.max_hp * _data.ai_param("recall_hp_pct")
+
+
+## Edificios del jugador que el rival ha visto y no sabe en ruinas, del más cercano a su centro urbano al más lejano.
+func _known_enemy_buildings() -> Array[int]:
+	var found: Array = []
+	if _vision != null:
+		for id in _vision.seen_buildings:
+			var s: Dictionary = _vision.seen_buildings[id]
+			if s["owner"] == WHO or s.get("ruined", false):
+				continue
+			found.append([_cheb(_tc.origin, s["origin"]), int(id)])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out: Array[int] = []
+	for f in found:
+		out.append(f[1])
+	return out
+
+
+## Enemigos visibles (unidades del otro bando) a `radius` o menos de `p`; el más cercano primero.
+func _visible_enemy_near(p: Vector2i, radius: int) -> Unit:
+	var best: Unit = null
+	var best_d: int = radius + 1
+	var ids: Array = _state.units.keys()
+	ids.sort()
+	for id in ids:
+		var t: Unit = _state.units[id]
+		if t.dead or t.owner == WHO or (_vision != null and not _vision.is_visible(t.pos)):
+			continue
+		var d: int = _cheb(p, t.pos)
+		if d < best_d:
+			best = t
+			best_d = d
+	return best
+
+
+## Casilla a la que marcha una oleada que aún no ha visto la base: junto a la zona del otro lado (el centro urbano
+## que hay allí ocupa la casilla de inicio, así que se queda 5 casillas antes, hacia su propia base).
+func _zone_target() -> Vector2i:
+	var starts: Array[Vector2i] = _data.start_positions()
+	var mine: int = _data.player_start(WHO)
+	return starts[0 if mine != 0 else 1] - _toward_enemy(5)
+
+
+func _attack_waves() -> void:
+	var mem: Dictionary = _mem()
+	var soldiers: Array[Unit] = _soldiers()
+	if not mem.get("wave_active", false):
+		var need: int = _data.ai_param("wave_size") + _data.ai_param("wave_growth") * int(mem.get("wave_number", 0))
+		if _state.turn < _data.ai_param("first_attack_turn") or soldiers.size() < need:
+			return
+		var ids: Array = []
+		for u in soldiers:
+			ids.append(u.id)
+		mem["wave_active"] = true
+		mem["wave_ids"] = ids
+		mem["wave_start"] = ids.size()
+		mem["wave_number"] = int(mem.get("wave_number", 0))
+	var members: Array[Unit] = []
+	for u in soldiers:
+		if _wave_ids().has(u.id):
+			members.append(u)
+	var alive: Array = []
+	for u in members:
+		alive.append(u.id)
+	mem["wave_ids"] = alive
+	# Retirada: menos de la mitad de los que salieron (o ninguno) vuelve a la reunión y espera otra oleada.
+	if members.size() * 2 < int(mem["wave_start"]):
+		_end_wave(members)
+		return
+	if _tc_in_danger():
+		return # la defensa los usa
+	var targets: Array[int] = _known_enemy_buildings()
+	if targets.is_empty():
+		# Sin base conocida: marchan hacia la zona del otro lado; si llegan y no hay nada, vuelven.
+		var zone: Vector2i = _zone_target()
+		var arrived: int = 0
+		for u in members:
+			if _cheb(u.pos, zone) <= 4:
+				arrived += 1
+		if arrived * 2 >= members.size():
+			_end_wave(members)
+			return
+		for u in members:
+			var foe: Unit = _visible_enemy_near(u.pos, _data.ai_param("engage_radius"))
+			var o: Order = u.order
+			var active: bool = o != null and o.is_active()
+			if foe != null and (not active or o.type == Order.TYPE_MOVE):
+				_s.order_attack([u.id] as Array[int], foe.id, WHO)
+			elif not active or (o.type == Order.TYPE_MOVE and _cheb(o.target_pos, zone) > 4):
+				_s.order_move([u.id] as Array[int], zone, WHO)
+		return
+	for u in members:
+		var foe: Unit = _visible_enemy_near(u.pos, _data.ai_param("engage_radius"))
+		var o: Order = u.order
+		var active: bool = o != null and o.is_active()
+		if foe != null and (not active or (o.type == Order.TYPE_ATTACK and o.target_unit_id < 0
+				and _cheb(u.pos, foe.pos) <= 3)):
+			_s.order_attack([u.id] as Array[int], foe.id, WHO)
+		elif not active or o.type == Order.TYPE_MOVE:
+			_s.order_attack_building([u.id] as Array[int], _nearest_target(u.pos, targets), WHO)
+
+
+## Del edificio objetivo más cercano a la unidad (entre los conocidos; empate por id).
+func _nearest_target(p: Vector2i, targets: Array[int]) -> int:
+	var best: int = targets[0]
+	var best_d: int = 1000000
+	for id in targets:
+		var s: Dictionary = _vision.seen_buildings[id]
+		var d: int = _cheb(p, s["origin"])
+		if d < best_d:
+			best = id
+			best_d = d
+	return best
+
+
+func _end_wave(members: Array[Unit]) -> void:
+	var rally: Vector2i = _rally_pos()
+	for u in members:
+		_s.order_move([u.id] as Array[int], rally, WHO)
+	_state.ai_memory = {"wave_active": false, "wave_ids": [], "wave_start": 0,
+		"wave_number": int(_mem().get("wave_number", 0)) + 1}

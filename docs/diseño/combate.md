@@ -55,7 +55,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
   Implementada en la parte 4 (`GameSession.order_attack`, `TurnResolver._attack_unit`) solo contra **unidades**
   enemigas **visibles al ordenarla** (motivos de rechazo: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`);
-  los edificios enemigos llegan con el rival. Simplificación: la unidad persigue la posición real del objetivo
+  los edificios enemigos se atacan con `GameSession.order_attack_building` (#222, parte 4: la unidad camina a una casilla adyacente a la huella y la orden se completa cuando el edificio queda en ruinas; solo contra edificios que el que ordena ve o recuerda). Simplificación: la unidad persigue la posición real del objetivo
   aunque se le pierda de vista (no hay "última casilla conocida"). Al matar al objetivo (en la fase de ataque) la
   orden se completa y la unidad queda inactiva en ese mismo momento; si el objetivo desaparece, también.
 - **Resolución simultánea** (ver `turnos.md`): 1) todas las unidades se mueven (por id); 2) todas las que están en
@@ -144,10 +144,10 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Parte 5: la correa se mide desde el puesto de cada saqueador (no desde el centro del campamento) para que no se
   amontonen en una casilla; el saqueador usa el mismo esqueleto que el lancero con hacha, así que su golpe es una
   estocada con el hacha. Un saqueador derrotado no da botín.
-- Los edificios solo reciben daño de unidades enemigas y nadie se los ataca aún (no hay rival): las ruinas se
+- Los edificios solo reciben daño de unidades enemigas y el rival los ataca con órdenes de `attack` contra edificios (#222, parte 4): las ruinas se
   prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
 
 ## Pendiente
 
-- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222; necesita atacar edificios enemigos con `order_attack`);
+- Arqueros, caballería y ventajas entre tropas; torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
   victoria/derrota; refugio de aldeanos.

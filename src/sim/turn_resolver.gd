@@ -192,6 +192,11 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			if was_standing and tb.hp <= 0:
 				tb.queue.clear() # en ruinas la cola se pierde
 				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin})
+				for other: Unit in state.units.values():
+					if other.order != null and other.order.is_active() and other.order.type == Order.TYPE_ATTACK \
+							and other.order.target_unit_id < 0 and other.order.target_building_id == tb.id:
+						other.order.status = Order.STATUS_COMPLETED
+						other.state = Unit.State.IDLE
 	for id in ids:
 		var u: Unit = state.units[id]
 		if u.hp <= 0 and not u.dead:
@@ -455,6 +460,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 ## Evento: moved.
 static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
 	var o: Order = u.order
+	if o.target_unit_id < 0 and o.target_building_id >= 0:
+		return _attack_building(state, u, occupied)
 	var t: Unit = state.units.get(o.target_unit_id)
 	if t == null or t.dead or t.owner == u.owner or u.attack <= 0:
 		o.status = Order.STATUS_COMPLETED
@@ -474,6 +481,37 @@ static func _attack_unit(state: GameState, u: Unit, occupied: Dictionary) -> Arr
 	var used: int = _walk(state, u, _free_neighbors(state.map, t.pos), occupied, u.move_per_turn, traveled)
 	if used < u.move_per_turn and _unit_reach(u.pos, t.pos):
 		u.attack_unit_id = t.id
+	if traveled.is_empty():
+		return []
+	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
+
+
+## Orden attack contra un edificio (#222, parte 4): camina a una casilla adyacente a su huella y lo marca para
+## golpearlo. Se completa si el edificio ya no está o está en ruinas. Evento: moved.
+static func _attack_building(state: GameState, u: Unit, occupied: Dictionary) -> Array[Dictionary]:
+	var o: Order = u.order
+	var b: Building = state.buildings.get(o.target_building_id)
+	if b == null or b.is_ruined() or b.owner == u.owner or u.attack <= 0:
+		o.status = Order.STATUS_COMPLETED
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return []
+	o.status = Order.STATUS_IN_PROGRESS
+	if b.is_adjacent(u.pos):
+		u.attack_building_id = b.id
+		u.path.clear()
+		u.state = Unit.State.IDLE
+		return []
+	var goals: Array[Vector2i] = []
+	for c in b.adjacent_cells():
+		if state.map.is_walkable(c):
+			goals.append(c)
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	u.state = Unit.State.MOVING_TO_TARGET
+	var used: int = _walk(state, u, goals, occupied, u.move_per_turn, traveled)
+	if used < u.move_per_turn and b.is_adjacent(u.pos):
+		u.attack_building_id = b.id
 	if traveled.is_empty():
 		return []
 	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
