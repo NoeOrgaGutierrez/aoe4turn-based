@@ -16,7 +16,7 @@ var state: State = State.IDLE
 var move_per_turn: int = 0
 var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
-## Bando: "player" o "neutral" (saqueadores). Son enemigos entre sí.
+## Bando: "player", "rival" (IA) o "neutral" (saqueadores). Son enemigos entre sí.
 var owner: String = OWNER_PLAYER
 ## Vida actual y máxima, armadura y ataque (de `data/`). `dead`: vida 0, desaparece al empezar el turno siguiente.
 var hp: int = 1
@@ -32,6 +32,7 @@ var attack_building_id: int = -1
 var home: Vector2i = NO_HOME
 
 const OWNER_PLAYER := "player"
+const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
 const NO_HOME := Vector2i(-1, -1)
 
@@ -109,7 +110,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	return u
 
 
-## Unidad viva y del jugador (cuenta para población, visión y selección).
+## Unidad del jugador humano (selección y órdenes de la interfaz).
 func is_player() -> bool:
 	return owner == OWNER_PLAYER
 

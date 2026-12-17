@@ -1,0 +1,4 @@
+{
+  "player": { "name": "Jugador", "color": "#3359cc", "start": 0 },
+  "rival": { "name": "Rival", "color": "#e8731c", "start": 1 }
+}

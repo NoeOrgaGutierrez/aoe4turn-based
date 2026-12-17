@@ -36,6 +36,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	s.turn = 1
 	s.map = GameMap.create(size.x, size.y)
 	s.stocks = data.initial_stocks()
+	s.rival_stocks = data.initial_stocks()
 	# Biomas y terreno del suelo (parte 2 de #210): por hash de la semilla, sin gastar números del `rng`.
 	BiomeGenerator.fill(s.map, seed_value, data)
 
@@ -97,10 +98,46 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		s.units[u.id] = u
 
 	s.rebuild_occupancy()
+	_place_rival(s, data, tc)
 	_place_raider_camps(s, data)
 	s.vision = Vision.create(size.x, size.y)
-	s.vision.update(s, data)
+	s.rival_vision = Vision.create(size.x, size.y, Unit.OWNER_RIVAL)
+	s.update_visions(data)
 	return s
+
+
+## Segundo jugador (#222, parte 1): centro urbano, aldeanos y explorador en la zona 2, espejo exacto (giro de 180°) del
+## centro urbano y de las unidades del jugador. Si alguna casilla espejada no estuviera libre usa la libre más cercana
+## junto al centro urbano rival. No gasta números del `rng` del mapa.
+static func _place_rival(s: GameState, data: GameData, tc: Building) -> void:
+	var size: Vector2i = data.map_size()
+	var rtc := Building.new()
+	rtc.id = s.new_id()
+	rtc.kind = "town_center"
+	rtc.owner = Unit.OWNER_RIVAL
+	rtc.size = tc.size
+	rtc.origin = mirror(tc.origin + tc.size - Vector2i.ONE, size)
+	rtc.init_hp(data)
+	s.buildings[rtc.id] = rtc
+	s.rebuild_occupancy()
+	var taken: Dictionary = {}
+	var mine: Array = s.units.keys()
+	mine.sort()
+	for id in mine:
+		var pu: Unit = s.units[id]
+		if pu.owner != Unit.OWNER_PLAYER:
+			continue
+		var cell: Vector2i = mirror(pu.pos, size)
+		if not s.map.is_walkable(cell) or taken.has(cell):
+			cell = Pathfinder.NO_CELL
+			for c in rtc.adjacent_cells():
+				if s.map.in_bounds(c) and s.map.is_walkable(c) and not taken.has(c):
+					cell = c
+					break
+		var u := Unit.create(s.new_id(), pu.kind, cell, data)
+		u.owner = Unit.OWNER_RIVAL
+		s.units[u.id] = u
+		taken[cell] = true
 
 
 ## Campamentos de saqueadores neutrales (#220, parte 5). Usa su propio generador sembrado con la semilla (no gasta

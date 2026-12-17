@@ -25,7 +25,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   de más de 100 casillas de ruta.
 - Solo la zona 1 la usa el jugador (centro urbano, aldeanos y explorador como hoy). La zona 2 queda **vacía pero
   preparada** (su casilla de centro urbano reservada y despejada): el rival y un segundo jugador no entran en #210.
-  **(#222)** El rival con IA (ver `ia.md`) ocupa la zona 2 con un centro urbano, `initial_villagers` aldeanos y
+  **(#222, parte 1, hecho)** El rival con IA (ver `ia.md`) ocupa la zona 2 con un centro urbano, `initial_villagers` aldeanos y
   `initial_scouts` explorador, en las posiciones espejo de los del jugador y con las mismas reservas.
 - Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de

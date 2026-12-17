@@ -38,8 +38,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
-	if state.vision != null:
-		state.vision.update(state, data)
+	state.update_visions(data)
 	state.turn += 1
 	return events
 
@@ -317,7 +316,8 @@ static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> 
 		var r: ResourceNode = state.resources[id]
 		if not data.accepts_type(b.kind, r.type):
 			continue
-		if state.vision != null and not state.vision.knows_resource(id):
+		var vision: Vision = state.vision_of(b.owner)
+		if vision != null and not vision.knows_resource(id):
 			continue
 		var dx: int = maxi(b.origin.x - r.pos.x, maxi(r.pos.x - (b.origin.x + b.size.x - 1), 0))
 		var dy: int = maxi(b.origin.y - r.pos.y, maxi(r.pos.y - (b.origin.y + b.size.y - 1), 0))
@@ -352,6 +352,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		if cell == Pathfinder.NO_CELL:
 			continue # sin sitio: conserva el progreso y reintenta el turno siguiente
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
+		u.owner = b.owner
 		state.units[u.id] = u
 		occupied[cell] = int(occupied.get(cell, 0)) + 1
 		u.order = _rally_order(state, data, b, u, occupied)
@@ -373,7 +374,7 @@ static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit,
 		o.target_resource_id = int(b.rally["resource_id"])
 		o.target_pos = pos
 		o.resource_type = String(b.rally.get("resource_type", ""))
-		if not state.resources.has(o.target_resource_id) and _next_resource(state, o) == null:
+		if not state.resources.has(o.target_resource_id) and _next_resource(state, o, u.owner) == null:
 			return null
 		u.state = Unit.State.GATHERING
 		return o
@@ -495,7 +496,7 @@ static func _explore_unit(state: GameState, data: GameData, u: Unit, occupied: D
 	o.target_pos = target
 	var ev: Dictionary = {}
 	if pick["kind"] == ScoutExplorer.KIND_HOME:
-		if ScoutExplorer.town_center(state).is_adjacent(u.pos):
+		if ScoutExplorer.town_center(state, u.owner).is_adjacent(u.pos):
 			o.status = Order.STATUS_COMPLETED
 			u.path.clear()
 			u.state = Unit.State.IDLE
@@ -593,7 +594,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	for _i in 64:
 		var res: ResourceNode = state.resources.get(o.target_resource_id)
 		if res == null:
-			res = _next_resource(state, o)
+			res = _next_resource(state, o, u.owner)
 			if res == null and u.carry_amount == 0:
 				o.status = Order.STATUS_COMPLETED
 				u.state = Unit.State.IDLE
@@ -638,7 +639,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 ## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
 static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
 		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
-	var depot: Building = _depot(state, data, u.pos, u.carry_type)
+	var depot: Building = _depot(state, data, u.pos, u.carry_type, u.owner)
 	u.state = Unit.State.RETURNING
 	if depot == null:
 		return -1
@@ -648,7 +649,8 @@ static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: D
 		if not depot.is_adjacent(u.pos):
 			return -1
 	u.state = Unit.State.DEPOSITING
-	state.stocks[u.carry_type] = int(state.stocks[u.carry_type]) + u.carry_amount
+	var stocks: Dictionary = state.stocks_of(u.owner)
+	stocks[u.carry_type] = int(stocks[u.carry_type]) + u.carry_amount
 	rest.append({"type": "deposited", "unit_id": u.id, "resource_type": u.carry_type,
 		"amount": u.carry_amount, "pos": u.pos})
 	u.carry_amount = 0
@@ -707,7 +709,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 
 
 ## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).
-static func _next_resource(state: GameState, o: Order) -> ResourceNode:
+static func _next_resource(state: GameState, o: Order, owner: String = Unit.OWNER_PLAYER) -> ResourceNode:
+	var vision: Vision = state.vision_of(owner)
 	var best: ResourceNode = null
 	var best_d: int = 0
 	var ids: Array = state.resources.keys()
@@ -716,7 +719,7 @@ static func _next_resource(state: GameState, o: Order) -> ResourceNode:
 		var r: ResourceNode = state.resources[id]
 		if r.type != o.resource_type:
 			continue
-		if state.vision != null and not state.vision.knows_resource(id):
+		if vision != null and not vision.knows_resource(id):
 			continue
 		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
 		if best == null or d < best_d \
@@ -730,14 +733,15 @@ static func _next_resource(state: GameState, o: Order) -> ResourceNode:
 
 
 ## Edificio terminado más cercano a `pos` que acepta `type` (empate: id menor); null si no hay.
-static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String) -> Building:
+static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String,
+		owner: String = Unit.OWNER_PLAYER) -> Building:
 	var best: Building = null
 	var best_d: int = 0
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if not b.complete or b.is_ruined() or not data.accepts_type(b.kind, type):
+		if b.owner != owner or not b.complete or b.is_ruined() or not data.accepts_type(b.kind, type):
 			continue
 		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
 		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))

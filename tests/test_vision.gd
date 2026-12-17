@@ -201,7 +201,7 @@ func test_new_game_has_initial_scout_and_unseen_far_cells() -> void:
 	var s := MapGenerator.generate(42, d)
 	var scouts: int = 0
 	for u: Unit in s.units.values():
-		if u.kind == "scout":
+		if u.kind == "scout" and u.is_player():
 			scouts += 1
 	assert_eq(scouts, d.initial_scouts())
 	assert_eq(s.vision.cell_state(Vector2i(0, 0)), Vision.UNSEEN)

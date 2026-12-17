@@ -147,7 +147,7 @@ func _orden(p: PackedStringArray) -> bool:
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
 			u.owner = p[4] if p.size() > 4 else Unit.OWNER_PLAYER
 			s.state.units[u.id] = u
-			s.state.vision.update(s.state, _main.session.data)
+			s.state.update_visions(_main.session.data)
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
 			return true
@@ -161,7 +161,7 @@ func _orden(p: PackedStringArray) -> bool:
 			var nu: Unit = Unit.create(s.state.new_id(), p[1], at, _main.session.data)
 			nu.owner = p[5] if p.size() > 5 else Unit.OWNER_PLAYER
 			s.state.units[nu.id] = nu
-			s.state.vision.update(s.state, _main.session.data)
+			s.state.update_visions(_main.session.data)
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s en %s (%s)" % [nu.id, nu.kind, at, nu.owner])
 			return true
@@ -206,7 +206,7 @@ func _unidad(ref: String) -> int:
 
 func _info() -> void:
 	var s: GameState = _main.session.state
-	print("  turno %d · recursos %s" % [s.turn, s.stocks])
+	print("  turno %d · recursos %s · (rival, solo depuración) %s" % [s.turn, s.stocks, s.rival_stocks])
 	var vp := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	for id: int in s.units:
 		var u: Unit = s.units[id]
@@ -217,7 +217,7 @@ func _info() -> void:
 			" · pantalla %s" % sp.round() if vp.has_point(sp) else ""])
 	for id: int in s.buildings:
 		var b: Object = s.buildings[id]
-		print("  edificio %d %s" % [id, _campos(b, ["kind", "origin", "pos", "progress", "complete", "built", "hp"])])
+		print("  edificio %d %s" % [id, _campos(b, ["kind", "owner", "origin", "pos", "progress", "complete", "built", "hp"])])
 
 
 func _orden_txt(o: Order) -> String:

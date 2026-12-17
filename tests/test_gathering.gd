@@ -29,7 +29,8 @@ func _session(units: Array[Vector2i], nodes: Array) -> GameSession:
 func _unit_ids(s: GameSession) -> Array[int]:
 	var out: Array[int] = []
 	for id: int in s.state.units.keys():
-		out.append(id)
+		if s.state.units[id].is_player():
+			out.append(id)
 	out.sort()
 	return out
 
