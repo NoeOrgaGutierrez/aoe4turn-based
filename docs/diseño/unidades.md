@@ -10,9 +10,15 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 25 / 3 / 0 |
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
+| Arquero (`archer`, #221, diseñado) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
+| Jinete (`horseman`, #221, diseñado) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 
-Vida, ataque, daño y muerte: ver `combate.md`. El lancero y el saqueador son soldados (`military: true`): no
+Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
+(`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
+(7 casillas por turno, caro en comida y oro). El triángulo lancero > jinete > arquero > lancero y el ataque a
+distancia están en `combate.md`. En un grupo mixto con orden `attack` cada unidad se coloca a su alcance. El panel de selección muestra ataque,
+armadura y alcance. El lancero y el saqueador son soldados (`military: true`): no
 recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel (cola y punto de reunión como el centro urbano). Arte (parte 3): casco de hierro
 con cresta, sobreveste del color del jugador sobre cuero, calzas pardas y lanza de asta de madera con punta de hierro;
 tiene hojas de quieto, andando, golpe y muerte (`unit/spearman_idle`/`_walk`/`_attack`/`_die`).
@@ -115,6 +121,9 @@ ver `edificios.md`, Construcción).
 
 ## Criterios de aceptación
 
+- (#221) Dado un grupo mixto seleccionado, cuando se hace clic derecho en un enemigo visible, entonces todos reciben
+  `attack` y en el plan cada uno acaba a su alcance (arqueros a distancia).
+- (#221) Dado un arquero o jinete seleccionado, entonces el panel muestra ataque, armadura y alcance.
 - (#220) Dado un lancero seleccionado, cuando se hace clic derecho en un enemigo visible, entonces recibe la orden
   `attack` y se ve en su plan; un explorador la rechaza con un motivo.
 
