@@ -109,8 +109,6 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
-			st["popups"].append({"pos": cell_to_world.call(ev["pos"]), "text": "¡Nuevo aldeano!",
-				"color": Color(0.6, 1.0, 0.6)})
 
 
 ## Animación de trabajo según el recurso (id -1 = granja).

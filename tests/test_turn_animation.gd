@@ -142,7 +142,7 @@ func test_deposit_walks_with_load_and_spawn_has_dust() -> void:
 	a.skip()
 	assert_eq(a.active_effects().size(), 1, "polvo del aldeano nuevo")
 	assert_eq(a.active_effects()[0]["type"], "dust")
-	assert_eq(a.active_popups().size(), 1, "solo el texto de nacimiento (sin avisos de recursos)")
+	assert_eq(a.active_popups().size(), 0, "sin textos flotantes al nacer")
 	assert_eq(a.position_of(5), _w(Vector2i(4, 4)))
 
 
