@@ -17,6 +17,9 @@
   de su puesto y vuelve a él. El ataque automático de las tropas inactivas ya estaba desde la parte 1 y se prueba
   ahora contra los campamentos.
 
+- ✅ #221 parte 3: arquero atacando a distancia (`range`, solo lo que ve, colocación a su alcance también en grupos mixtos,
+  flecha y animación de disparo y de caída). Lo demás de #221 (jinete, `class`/`bonus`) sigue sin hacer.
+
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
 simultánea. Aún no hay victoria/derrota. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
@@ -130,7 +133,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 
-## Arqueros, jinetes y ventajas entre tropas (diseño de #221, aún sin construir; se marca por partes)
+## Arqueros, jinetes y ventajas entre tropas (diseño de #221; se construye por partes: ✅ ataque a distancia del arquero (parte 3); pendiente el triángulo `class`/`bonus` (parte 6))
 
 Tres tropas se ganan entre sí, para que elegir ejército sea una decisión. Todo son datos en `data/units.json` salvo
 dos mecánicas nuevas: el **ataque a distancia** y el **bonus de daño por clase**.
@@ -154,6 +157,25 @@ Triángulo: **lancero > jinete > arquero > lancero**. Daño con bonus:
 `daño = max(min_damage, floor(ataque × bonus) − armadura)`, sin azar. Ejemplos: lancero contra jinete
 floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 3 golpes); arquero contra lancero floor(7,5)−1 = 6;
 arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Contra edificios no hay bonus.
+
+### Cómo quedó el ataque a distancia (parte 3, hecho)
+
+- `range` ya se lee de `data/units.json` (`GameData.attack_range`; sin `range`, 1) y `ranged_needs_sight` de `data/game_config.json`.
+  Solo el arquero tiene `range` 4; `class` y `bonus` aún no existen (parte 6): el daño sigue siendo `max(min_damage, ataque − armadura)`.
+- Código: `TurnResolver._can_hit` / `_can_hit_building` (alcance + vista), `_firing_cells` (casillas de disparo) y `_goals_for_unit`.
+  **Vista**: `_sees` mira con las posiciones ya movidas si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla
+  en su visión (no la niebla guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta.
+- **Colocación**: el arquero va al **anillo exacto de su alcance** (Chebyshev = `range`) alrededor del objetivo; si no hay casilla libre
+  y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de 4 por casilla). Con el mismo coste de ruta, la
+  elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
+  alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno si le sobra
+  movimiento). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
+- El evento `attacked` lleva `ranged: true` si el que golpea tiene `range` > 1; el animador (`TurnAnimator.active_shots`) crea de ahí
+  una flecha: sale al soltar la cuerda (40 % de la fase de acción) y llega al final, en arco bajo, y solo se dibuja donde hay visión.
+  La barra de vida se actualiza con el estado final del turno (como el cuerpo a cuerpo), no justo al llegar la flecha.
+- **Plan del turno**: `preview_unit` añade `range` al objetivo; para un arquero se dibuja un rombo tenue con su alcance centrado en el
+  punto de disparo, además de la línea de ataque (que ya salía de ahí).
+- Pruebas: `tests/test_ranged_combat.gd`.
 
 ### Reglas
 

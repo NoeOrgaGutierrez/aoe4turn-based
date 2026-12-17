@@ -886,11 +886,11 @@ class _EntityDrawer extends Node2D:
 				continue
 			var tip: Vector2 = sh["pos"]
 			var dir: Vector2 = sh["dir"]
-			var tail: Vector2 = tip - dir * 14.0
-			draw_line(tail + Vector2(1, 1), tip + Vector2(1, 1), Color(0.1, 0.07, 0.05, 0.6), 3.0)
-			draw_line(tail, tip, Color(0.72, 0.52, 0.3), 2.0)
+			var tail: Vector2 = tip - dir * 20.0
+			draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.9), 4.0)
+			draw_line(tail, tip, Color(0.86, 0.66, 0.4), 2.0)
 			var side := Vector2(-dir.y, dir.x)
-			draw_colored_polygon(PackedVector2Array([tip + dir * 4.0, tip + side * 2.0, tip - side * 2.0]), Color(0.85, 0.87, 0.9))
+			draw_colored_polygon(PackedVector2Array([tip + dir * 5.0, tip + side * 2.5, tip - side * 2.5]), Color(0.92, 0.94, 0.96))
 			draw_line(tail, tail - dir * 3.0 + side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
 			draw_line(tail, tail - dir * 3.0 - side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
 

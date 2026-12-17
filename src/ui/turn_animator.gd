@@ -246,8 +246,8 @@ func active_effects() -> Array[Dictionary]:
 
 ## Parte de la fase de acción en que la flecha está en el aire: sale al soltar la cuerda (fotograma 3 de 4 del
 ## disparo) y llega justo antes de acabar la animación.
-const SHOT_START := 0.45
-const SHOT_END := 0.95
+const SHOT_START := 0.40
+const SHOT_END := 1.0
 const SHOT_ARC := 0.18
 
 

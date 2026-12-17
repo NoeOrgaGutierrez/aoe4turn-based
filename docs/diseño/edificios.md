@@ -91,8 +91,8 @@ No hay requisito de tener un cuartel.
 **Parte 1 (hecha, campo de tiro)**: `archery_range` en `data/buildings.json` (`produces: ["archer"]`), con 4 fases de obra y arte propio
 (`art/codigo/edificios/archery_range.gd`: tablones claros sobre zócalo de piedra, tejado de paja verdosa, portón, dianas de paja
 con aros de equipo en el muro y una de pie, rastrillo de arcos y carcaj). El arquero (`archer`) usa por ahora el dibujo, el icono y el
-retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2, y pelea cuerpo a cuerpo
-hasta la parte 3 (`range` aún no existe). Datos: 30 comida + 40 madera, 3 turnos, vida 30, ataque 5, armadura 0, visión 6.
+retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2; desde las partes 2-3 tiene arte
+propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 30, ataque 5, armadura 0, visión 6.
 
 ## Criterios de aceptación
 
