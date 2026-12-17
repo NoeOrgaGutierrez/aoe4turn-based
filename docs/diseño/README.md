@@ -11,7 +11,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `economia.md` | Recursos, recolección, campamentos, granjas y población | `area:economia` |
 | `edificios.md` | Construcción, fases de obra, producción y colas | `area:edificios` |
 | `combate.md` | Vida, ataque, daño, muerte y saqueadores (diseño de #220, en construcción) | `area:combate` |
-| `ia.md` | Rival controlado por la máquina (aún no existe en el juego) | `area:ia` |
+| `ia.md` | Rival controlado por la máquina (diseño de #222, en construcción) | `area:ia` |
 | `interfaz.md` | HUD, paneles, atajos y respuesta visual | `area:ui` |
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
 | `arte.md` | Estilo y catálogo visual (detalle técnico en `docs/ART.md`) | `area:arte` |

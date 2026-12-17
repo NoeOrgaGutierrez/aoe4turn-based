@@ -25,6 +25,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   de más de 100 casillas de ruta.
 - Solo la zona 1 la usa el jugador (centro urbano, aldeanos y explorador como hoy). La zona 2 queda **vacía pero
   preparada** (su casilla de centro urbano reservada y despejada): el rival y un segundo jugador no entran en #210.
+  **(#222)** El rival con IA (ver `ia.md`) ocupa la zona 2 con un centro urbano, `initial_villagers` aldeanos y
+  `initial_scouts` explorador, en las posiciones espejo de los del jugador y con las mismas reservas.
 - Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
@@ -100,7 +102,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
   elige sus destinos entre las casillas nunca vistas con ese mismo mapa real.
 - La niebla solo se resuelve al terminar el turno (#205): dar órdenes ni previsualizarlas la cambia.
-- La niebla es solo del jugador humano. Su estado (exploradas, memoria y visibles) se guarda con la partida.
+- La niebla que se dibuja es la del jugador humano. **(#222)** El rival con IA tiene **su propia niebla** (visibles,
+  exploradas y memoria de edificios, con las mismas reglas) y solo decide con ella: no ve lo que no ve. Todas las
+  nieblas se guardan con la partida. Las unidades y edificios del rival solo se dibujan en casillas visibles para el
+  jugador (los edificios, también recordados como se vieron); nunca se dibuja la visión del rival.
 
 ## Criterios de aceptación
 
@@ -135,3 +140,6 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
 
 - **Visión congelada durante la animación** (decisión de Noe, #210): toda la visión que se dibuja (niebla, sombreado de árboles y edificios recordados, unidades, minimapa) solo cambia cuando empieza el turno siguiente, al acabar la animación. Durante ella la vista usa una copia de la visión del turno anterior (`Vision.duplicate()`, incluye las casillas visibles). Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.
+
+- (#222) Dado el rival, entonces su visión y su niebla son propias: una casilla que ve el rival no se revela al jugador ni al revés.
+- (#222) Dada una partida nueva, entonces la zona 2 tiene el centro urbano, los aldeanos y el explorador del rival y la zona 1, los del jugador, en posiciones espejo.
