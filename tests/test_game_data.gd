@@ -118,7 +118,7 @@ func test_barracks_data() -> void:
 
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
-	assert_eq(d.buildable_kinds(), ["barracks", "farm", "house", "lumber_camp", "mill", "mining_camp"])
+	assert_eq(d.buildable_kinds(), ["archery_range", "barracks", "farm", "house", "lumber_camp", "mill", "mining_camp"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d

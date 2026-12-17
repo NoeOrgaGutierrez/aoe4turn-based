@@ -12,6 +12,9 @@
   "max_barracks": 2,
   "second_barracks_villagers": 18,
   "barracks_queue": 2,
+  "archery_after_pop": 14,
+  "max_archery_ranges": 1,
+  "archery_queue": 1,
   "defend_radius": 12,
   "rally_distance": 8,
   "first_attack_turn": 40,
@@ -33,6 +36,7 @@
       "wave_size": 4,
       "wave_growth": 1,
       "max_barracks": 1,
+      "max_archery_ranges": 0,
       "react_delay": 3,
       "gather_pct": 100
     },
@@ -51,6 +55,7 @@
       "wave_size": 8,
       "wave_growth": 3,
       "max_barracks": 3,
+      "max_archery_ranges": 2,
       "react_delay": 0,
       "gather_pct": 115
     }

@@ -13,7 +13,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 800, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
-| Campo de tiro (`archery_range`, #221, diseñado) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
+| Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, diseñado) | 3×3 | 200 madera | 10 | 0 | Vida 800, armadura 3, visión 4. Produce jinetes (cola de 5) |
 
 Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
@@ -79,7 +79,7 @@ devuelve todo, nace en una casilla adyacente (espera sin perder progreso si no h
 población y hay punto de reunión (clic derecho). Con el cuartel en ruinas la cola se detiene y se pierde.
 Sin `auto_work`: los constructores quedan inactivos al terminar.
 
-## Producción en el campo de tiro y el establo (#221, diseñado)
+## Producción en el campo de tiro y el establo (#221; campo de tiro hecho en la parte 1, establo diseñado)
 
 Igual que el cuartel (cola de 5, cobra al encargar, cancelar devuelve todo, nace adyacente, punto de reunión, ruinas
 paran la cola, sin `auto_work`), con su propia acción: «Arquero» (campo de tiro) y «Jinete» (establo), cada una con
@@ -87,6 +87,12 @@ tooltip de coste, turnos y contra qué es fuerte/débil. Cada edificio tiene 4 f
 tiro: cobertizo de madera con dianas de paja y rastrillo de arcos; establo: cuadra abierta con tejado de paja, pesebre
 y valla). Costes y vida son propuestas. Las épocas (#224) podrán bloquear el establo hasta la segunda; aquí funciona sin épocas.
 No hay requisito de tener un cuartel.
+
+**Parte 1 (hecha, campo de tiro)**: `archery_range` en `data/buildings.json` (`produces: ["archer"]`), con 4 fases de obra y arte propio
+(`art/codigo/edificios/archery_range.gd`: tablones claros sobre zócalo de piedra, tejado de paja verdosa, portón, dianas de paja
+con aros de equipo en el muro y una de pie, rastrillo de arcos y carcaj). El arquero (`archer`) usa por ahora el dibujo, el icono y el
+retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2, y pelea cuerpo a cuerpo
+hasta la parte 3 (`range` aún no existe). Datos: 30 comida + 40 madera, 3 turnos, vida 30, ataque 5, armadura 0, visión 6.
 
 ## Criterios de aceptación
 

@@ -121,7 +121,7 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 	var entry_name: String = String(info.get("name", id))
 	var description: String = String(info.get("description", ""))
 	if kind != "":
-		icon = "ui/" + kind
+		icon = "ui/" + data.sprite_kind(kind)
 		if order == "train":
 			entry_name = "%s %s" % [entry_name, data.display_name(kind).to_lower()]
 			description = data.description(kind)
