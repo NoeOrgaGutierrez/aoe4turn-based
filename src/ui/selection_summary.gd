@@ -83,7 +83,8 @@ static func _single(u: Unit, data: GameData) -> Dictionary:
 	if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK:
 		detail = "atacando"
 	if not data.can_work(u.kind):
-		detail += (" · ataque %d" % u.attack) if u.attack > 0 else " · solo se mueve"
+		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
+				if u.attack > 0 else " · solo se mueve"
 	elif u.carry_amount > 0:
 		detail += " · carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
 	else:

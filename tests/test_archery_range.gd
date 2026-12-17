@@ -49,12 +49,35 @@ func test_datos_del_campo_de_tiro_y_el_arquero() -> void:
 	assert_true(d.queue_capacity("archery_range") > 0)
 
 
-func test_arquero_con_arte_provisional_del_lancero() -> void:
+func test_arquero_con_arte_propio() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(d.sprite_kind("archer"), "spearman", "sprite provisional")
+	assert_eq(d.sprite_kind("archer"), "archer", "el arquero ya tiene su dibujo")
+	assert_eq(d.portrait_key("archer"), "ui/portrait_archer")
 	assert_eq(d.sprite_kind("spearman"), "spearman")
 	assert_eq(d.sprite_kind("archery_range"), "archery_range")
+	assert_eq(d.attack_range("archer"), 4)
+	assert_eq(d.attack_range("spearman"), 1, "sin `range`: cuerpo a cuerpo")
+
+
+func test_panel_muestra_ataque_armadura_y_alcance() -> void:
+	var s := _session()
+	var a := Unit.create(s.state.new_id(), "archer", Vector2i(20, 20), s.data)
+	s.state.units[a.id] = a
+	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(21, 20), s.data)
+	s.state.units[sp.id] = sp
+	var ids_a: Array[int] = [a.id]
+	var ids_s: Array[int] = [sp.id]
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["detail"]).contains("ataque 5 · armadura 0 · alcance 4"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["detail"]).contains("ataque 8 · armadura 1 · alcance 1"))
+
+
+func test_hojas_e_iconos_del_arquero_en_el_catalogo() -> void:
+	var c := ArtCatalog.load_default()
+	for k in ["unit/archer_idle", "unit/archer_walk", "icon/archer", "ui/archer", "ui/portrait_archer"]:
+		assert_true(c.has_entry(k), "falta %s" % k)
+	assert_eq(VisualState.unit_sheet("archer", "walk", c), "unit/archer_walk")
+	assert_eq(VisualState.unit_sheet("archer", "idle", c), "unit/archer_idle")
 
 
 func test_encargar_cobra_coste() -> void:

@@ -10,7 +10,7 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 25 / 3 / 0 |
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
-| Arquero (`archer`, #221, parte 1: datos y producción; arte provisional del lancero, sin disparo a distancia aún) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
+| Arquero (`archer`, #221, partes 1-2: datos, producción y arte propio; `range` 4 ya en los datos y en el panel, sin disparo a distancia aún) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
 | Jinete (`horseman`, #221, diseñado) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 
@@ -18,7 +18,9 @@ Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son s
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
 (7 casillas por turno, caro en comida y oro). El triángulo lancero > jinete > arquero > lancero y el ataque a
 distancia están en `combate.md`. En un grupo mixto con orden `attack` cada unidad se coloca a su alcance. El panel de selección muestra ataque,
-armadura y alcance. El lancero y el saqueador son soldados (`military: true`): no
+armadura y alcance (`ataque 5 · armadura 0 · alcance 4`; hecho en la parte 2 de #221, para toda unidad militar).
+Arte del arquero (parte 2): capucha verde, jubón corto del color del jugador sobre cuero, calzas pardas, carcaj a la espalda
+y arco largo en la mano; hojas quieto y andando (`unit/archer_idle`/`_walk`), retrato e iconos (`ui/portrait_archer`, `icon/archer`, `ui/archer`). El lancero y el saqueador son soldados (`military: true`): no
 recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel (cola y punto de reunión como el centro urbano). Arte (parte 3): casco de hierro
 con cresta, sobreveste del color del jugador sobre cuero, calzas pardas y lanza de asta de madera con punta de hierro;
 tiene hojas de quieto, andando, golpe y muerte (`unit/spearman_idle`/`_walk`/`_attack`/`_die`).
