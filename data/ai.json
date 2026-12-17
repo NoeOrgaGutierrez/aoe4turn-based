@@ -1,0 +1,12 @@
+{
+  "villager_target": 20,
+  "house_margin": 4,
+  "build_radius": 14,
+  "deposit_distance": 6,
+  "builders_per_site": 2,
+  "farm_after_turn": 25,
+  "farm_wait_turns": 10,
+  "max_farms": 8,
+  "gold_after_villagers": 8,
+  "share": { "food": 50, "wood": 40, "gold": 10, "stone": 0 }
+}

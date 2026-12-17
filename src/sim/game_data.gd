@@ -14,6 +14,8 @@ var orders: Dictionary = {}
 var biomes_data: Dictionary = {}
 ## Jugadores (`data/players.json`, #222): id -> {name, color, start}. `start` es el índice en `start_positions`.
 var players_data: Dictionary = {}
+## Parámetros de la IA del rival (`data/ai.json`, #222).
+var ai: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -27,6 +29,7 @@ func load_all(dir: String = "res://data") -> bool:
 	orders = _read(dir + "/orders.json")
 	biomes_data = _read(dir + "/biomes.json")
 	players_data = _read(dir + "/players.json")
+	ai = _read(dir + "/ai.json")
 	_validate()
 	return errors.is_empty()
 
@@ -381,6 +384,16 @@ func terrain_names() -> Dictionary:
 	return out
 
 
+## Parámetro numérico de la IA (`data/ai.json`).
+func ai_param(key: String) -> int:
+	return int(ai[key])
+
+
+## Reparto objetivo de aldeanos de la IA por recurso (porcentajes).
+func ai_share() -> Dictionary:
+	return ai["share"]
+
+
 func initial_stocks() -> Dictionary:
 	var out: Dictionary = {}
 	for t in RESOURCE_TYPES:
@@ -585,6 +598,16 @@ func _validate() -> void:
 	if not errors.is_empty():
 		return
 	_validate_biomes()
+	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
+			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers"]:
+		if not ai.has(k) or not _is_num(ai[k]):
+			errors.append("ai.json: falta el número '%s'" % k)
+	if not ai.has("share") or not ai["share"] is Dictionary:
+		errors.append("ai.json: falta 'share'")
+	else:
+		for t in RESOURCE_TYPES:
+			if not ai["share"].has(t):
+				errors.append("ai.json: share.%s falta" % t)
 	if not units.has("villager"):
 		errors.append("units.json: falta 'villager'")
 	else:

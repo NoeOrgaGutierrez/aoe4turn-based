@@ -215,6 +215,7 @@ func test_resolution_is_serializable_mid_gathering() -> void:
 func test_ten_turns_conservation() -> void:
 	var s := GameSession.new()
 	s.new_game(11)
+	s.rival_ai_enabled = false # el rival también recolectaría y cambiaría los totales
 	var total_before: int = 0
 	for r: ResourceNode in s.state.resources.values():
 		total_before += r.remaining

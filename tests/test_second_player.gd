@@ -45,6 +45,7 @@ func test_partida_nueva_tiene_rival_en_la_zona_2() -> void:
 
 func test_unidades_del_rival_estan_quietas() -> void:
 	var s := _game()
+	s.rival_ai_enabled = false
 	var before: Dictionary = {}
 	for u in _units_of(s, "rival"):
 		before[u.id] = u.pos
