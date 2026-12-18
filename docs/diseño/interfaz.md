@@ -85,3 +85,13 @@ Diseño acordado en su día, por si se retoma:
 - Ningún atajo reservado por el navegador. La lógica (grupos, selección por tipo, inactivos) fuera de las escenas
   y con tests. Marcos, iconos, retratos y cursor dibujados con `art/codigo/`.
 - Selección de lo que no es tuyo (#222): la elipse de unidad y el contorno de edificio son **rojos** si son del rival o neutrales (los propios siguen azul/verde), para que nunca parezca un aliado.
+
+## Pantalla final y rendirse (#223)
+
+- Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
+  «Derrota» o «Empate» y una tabla con una columna por jugador (Tú / Rival): turnos jugados, comida, madera, oro y piedra
+  recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
+- Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
+  partida» reinicia y vuelve al selector de dificultad. «Menú» se añadirá cuando exista #225.
+- «Rendirse» es un botón arriba a la derecha (también `Esc` cuando no hay otra cosa que cancelar) con confirmación;
+  lleva a la pantalla de Derrota. Si llega un menú de pausa (#225), se moverá allí.

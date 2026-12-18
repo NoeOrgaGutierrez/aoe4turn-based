@@ -9,8 +9,7 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 ## Alcance
 
 - Entra: un rival con IA en mapas de dos jugadores; tres dificultades en los datos.
-- No entra: varios rivales, alianzas, multijugador en red, diplomacia, y **victoria/derrota** (la partida no acaba
-  al destruir el centro urbano de nadie; queda como idea en Pendiente).
+- No entra: varios rivales, alianzas, multijugador en red, diplomacia, y otras victorias (la conquista llegó con #223, ver `turnos.md`).
 
 ## Segundo jugador (parte 1, hecha)
 
@@ -237,11 +236,11 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - Dificultad por defecto **normal**; difícil solo recolecta un 15 % más (propuesta del issue). Primer ataque no antes del
   turno 40 en normal (propuesta del issue).
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
-- Sin victoria ni derrota en este pedido: se puede destruir el centro urbano rival y la partida sigue (idea en Pendiente).
+- Victoria y derrota llegaron con #223 (ver `turnos.md`). La IA nunca se rinde.
 - Los saqueadores no son un jugador: por simplicidad (YAGNI) siguen siendo un bando neutral sin reservas.
 - Con #221 la IA usa lanceros, arqueros y jinetes (ver arriba); los pesos de composición están en `data/ai.json`. Pedido de Noe: la IA se implementa parte a parte, no al final.
 
 ## Pendiente
 
-- Victoria y derrota; más de un rival; tecnologías;
+- Más de un rival; tecnologías;
   rival que reconstruye tras un ataque, murallas y torres; refugio de aldeanos; mensajes de aviso afinados.

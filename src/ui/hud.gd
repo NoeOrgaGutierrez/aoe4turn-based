@@ -8,6 +8,8 @@ signal move_requested
 signal attack_move_requested
 ## El jugador pulsó el icono de aldeanos inactivos (la vista salta al siguiente).
 signal idle_villager_pressed
+## El jugador confirmó que se rinde (#223).
+signal surrender_confirmed
 
 @onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
@@ -198,6 +200,75 @@ func _ready() -> void:
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	message_label.theme = UI_THEME
 	add_child(message_label)
+	_build_surrender()
+
+
+var surrender_button: Button
+var surrender_confirm: PanelContainer
+
+
+## Botón «Rendirse» (arriba a la derecha, también con Esc) con su confirmación (#223).
+func _build_surrender() -> void:
+	surrender_button = Button.new()
+	surrender_button.name = "SurrenderButton"
+	surrender_button.text = "Rendirse"
+	surrender_button.theme = UI_THEME
+	surrender_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	surrender_button.offset_left = -110.0
+	surrender_button.offset_right = -12.0
+	surrender_button.offset_top = 12.0
+	surrender_button.offset_bottom = 40.0
+	surrender_button.focus_mode = Control.FOCUS_NONE
+	surrender_button.pressed.connect(func() -> void: surrender_confirm.visible = true)
+	add_child(surrender_button)
+	surrender_confirm = PanelContainer.new()
+	surrender_confirm.name = "SurrenderConfirm"
+	surrender_confirm.theme = UI_THEME
+	surrender_confirm.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	surrender_confirm.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	surrender_confirm.grow_vertical = Control.GROW_DIRECTION_BOTH
+	surrender_confirm.visible = false
+	add_child(surrender_confirm)
+	var m := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 16)
+	surrender_confirm.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+	var q := Label.new()
+	q.text = "¿Rendirte? Perderás la partida."
+	v.add_child(q)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	var yes := Button.new()
+	yes.text = "Sí, rendirme"
+	yes.pressed.connect(func() -> void:
+		surrender_confirm.visible = false
+		surrender_confirmed.emit())
+	h.add_child(yes)
+	var no := Button.new()
+	no.text = "Seguir jugando"
+	no.pressed.connect(func() -> void: surrender_confirm.visible = false)
+	h.add_child(no)
+
+
+## Esc abre o cierra la confirmación de rendirse (#223), salvo que otra cosa lo use antes (colocar, mover).
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE and surrender_button.visible \
+			and session != null and not session.is_resolving:
+		surrender_confirm.visible = not surrender_confirm.visible
+		get_viewport().set_input_as_handled()
+
+
+## Partida acabada (#223): fuera el botón de rendirse y el de terminar turno.
+func set_game_over() -> void:
+	surrender_button.visible = false
+	surrender_confirm.visible = false
+	end_turn_button.disabled = true
 
 
 ## Mensaje temporal (rechazos y avisos de construcción); "" lo borra.

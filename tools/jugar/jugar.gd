@@ -29,6 +29,7 @@ extends SceneTree
 ##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
+##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   fin                          termina
 
 const SALIDA := "res://.jugar"
@@ -243,12 +244,28 @@ func _orden(p: PackedStringArray) -> bool:
 				s.end_turn() # por si el botón cambia de nombre
 			var esperado: int = 0
 			while (s.is_resolving or s.state.turn == turno) and esperado < MAX_ESPERA_TURNO:
+				if s.is_over() and _pantalla_final():
+					break # partida acabada (#223): se queda congelada y sale la pantalla final
 				await _frames(10)
 				esperado += 10
 			print("  turno %d" % s.state.turn)
-			return not s.is_resolving
+			return not s.is_resolving or s.is_over()
+		"derrotar_rival":
+			# Deja al rival sin centro urbano (en ruinas) y sin aldeanos: pierde al acabar el turno (#223)
+			for b: Building in s.state.buildings.values():
+				if b.kind == "town_center" and b.owner == Unit.OWNER_RIVAL:
+					b.hp = 0
+			for id: int in s.state.units.keys():
+				if s.state.units[id].owner == Unit.OWNER_RIVAL and s.state.units[id].kind == "villager":
+					s.state.units.erase(id)
+			s.state_changed.emit()
+			return true
 	push_error("Orden desconocida: %s" % p[0])
 	return false
+
+
+func _pantalla_final() -> bool:
+	return not _main.find_children("*", "EndScreen", false, false).is_empty()
 
 
 ## Unidad por id (`967`) o por tipo y orden (`explorador`, `aldeano2`: el segundo aldeano por id). -1 si no hay.
@@ -298,7 +315,12 @@ func _campos(o: Object, nombres: Array) -> String:
 
 func _botones() -> Array[BaseButton]:
 	var r: Array[BaseButton] = []
-	for n: Node in _main.hud.find_children("*", "BaseButton", true, false):
+	var raices: Array[Node] = [_main.hud]
+	raices.append_array(_main.find_children("*", "EndScreen", false, false)) # pantalla final (#223)
+	var nodos: Array[Node] = []
+	for raiz: Node in raices:
+		nodos.append_array(raiz.find_children("*", "BaseButton", true, false))
+	for n: Node in nodos:
 		var b := n as BaseButton
 		if b.is_visible_in_tree():
 			r.append(b)

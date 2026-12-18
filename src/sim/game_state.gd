@@ -3,8 +3,9 @@ extends RefCounted
 ## Estado completo de la partida. Serializable (principio II).
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
-## 5: segundo jugador (#222): dueño de los edificios, reservas y niebla del rival. Los guardados anteriores no se cargan.
-const SAVE_VERSION := 5
+## 5: segundo jugador (#222): dueño de los edificios, reservas y niebla del rival. 6: ganador y estadísticas (#223).
+## Los guardados anteriores no se cargan.
+const SAVE_VERSION := 6
 
 var turn: int = 1
 var seed: int = 0
@@ -27,6 +28,18 @@ var rival_vision: Vision = null
 var ai_memory: Dictionary = {}
 ## Dificultad de la IA del rival (#222, parte 5): clave de `data/ai.json` (`difficulties`). Se guarda con la partida.
 var ai_difficulty: String = "normal"
+## Resultado de la partida (#223): "" = en juego, "player", "rival" o "draw" (los dos eliminados a la vez).
+var winner: String = ""
+## Estadísticas por jugador (#223): `gathered` (por tipo), `produced`, `lost` y `killed`. Se guardan con la partida.
+var stats: Dictionary = {}
+
+
+func _init() -> void:
+	stats = {"player": GameState.new_stats(), "rival": GameState.new_stats()}
+
+
+static func new_stats() -> Dictionary:
+	return {"gathered": {"food": 0, "wood": 0, "gold": 0, "stone": 0}, "produced": 0, "lost": 0, "killed": 0}
 
 
 func new_id() -> int:
@@ -83,6 +96,8 @@ func to_dict() -> Dictionary:
 		"resources": _dicts(resources),
 	}
 	out["ai_difficulty"] = ai_difficulty
+	out["winner"] = winner
+	out["stats"] = stats.duplicate(true)
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
 	if vision != null:
@@ -107,6 +122,13 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.rival_stocks[t] = int(d["rival"]["stocks"][t])
 	s.next_id = int(d["next_id"])
 	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
+	s.winner = String(d.get("winner", ""))
+	for who in ["player", "rival"]:
+		var st: Dictionary = d.get("stats", {}).get(who, {})
+		for k in ["produced", "lost", "killed"]:
+			s.stats[who][k] = int(st.get(k, 0))
+		for t in st.get("gathered", {}):
+			s.stats[who]["gathered"][t] = int(st["gathered"][t])
 	var mem: Dictionary = d.get("ai_memory", {})
 	if not mem.is_empty():
 		var ids: Array = []
