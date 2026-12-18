@@ -82,11 +82,12 @@ func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
 	var s: GameSession = d[0]
 	s.order_attack([d[1].id], d[2].id)
 	_tick(s)
-	assert_eq(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos), 1, "queda adyacente")
+	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance (se acercan los dos)")
 	assert_eq((d[2] as Unit).hp, 40 - 8, "lancero 8 − armadura 0")
 
 
-func test_arriving_with_no_movement_left_strikes_next_turn() -> void:
+func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
+	# #243: se acabó "golpea solo si le sobra movimiento": llegar con 4 de 4 casillas golpea igual.
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
 	var r := _add(s, "raider", Vector2i(15, 10), "neutral")
@@ -95,9 +96,7 @@ func test_arriving_with_no_movement_left_strikes_next_turn() -> void:
 	r.attack = 0 # el saqueador no se mueve ni golpea: solo importa el lancero
 	_tick(s)
 	assert_eq(TurnResolver._cheb(sp.pos, r.pos), 1, "4 pasos y queda adyacente")
-	assert_eq(r.hp, 40, "sin movimiento de sobra no golpea este turno")
-	_tick(s)
-	assert_eq(r.hp, 40 - 8, "y golpea al siguiente")
+	assert_eq(r.hp, 40 - 8, "y golpea en el turno en que entra a alcance")
 
 
 func test_chases_far_target_over_several_turns() -> void:
