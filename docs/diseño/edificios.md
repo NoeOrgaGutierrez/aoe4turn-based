@@ -97,8 +97,7 @@ propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 4
 **Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 10, vida 800,
 armadura 3, visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
 zócalo de piedra, tejado de paja dorada, portón ancho con la hoja de abajo cerrada, herraduras de hierro en el muro, pesebre con agua,
-balas de heno y valla baja). El jinete (`horseman`) usa por ahora el dibujo, el icono y el retrato del lancero
-(`"sprite": "spearman"`) hasta la parte 5. Datos: 80 comida + 60 oro, 4 turnos, vida 100, ataque 9, armadura 1, 7 casillas por turno,
+balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 100, ataque 9, armadura 1, 7 casillas por turno,
 visión 6; sin `range` (cuerpo a cuerpo). Aún sin bonus del triángulo (parte 6). Pruebas: `tests/test_stable.gd`.
 
 ## Criterios de aceptación

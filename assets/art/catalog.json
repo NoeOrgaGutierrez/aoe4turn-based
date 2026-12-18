@@ -351,6 +351,22 @@
     "mask": "res://assets/art/icon/archer_mask.png",
     "sheet": "res://assets/art/icon/archer.png"
   },
+  "icon/horseman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/horseman_mask.png",
+    "sheet": "res://assets/art/icon/horseman.png"
+  },
   "icon/raider": {
     "anchor": [
       12,
@@ -1238,6 +1254,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/gold.png"
   },
+  "ui/horseman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/horseman.png"
+  },
   "ui/house": {
     "anchor": [
       12,
@@ -1419,6 +1450,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_farm.png"
+  },
+  "ui/portrait_horseman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_horseman.png"
   },
   "ui/portrait_house": {
     "anchor": [
@@ -1754,6 +1800,38 @@
     "loop": true,
     "mask": "res://assets/art/unit/archer_walk_mask.png",
     "sheet": "res://assets/art/unit/archer_walk.png"
+  },
+  "unit/horseman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_mask.png",
+    "sheet": "res://assets/art/unit/horseman_idle.png"
+  },
+  "unit/horseman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_mask.png",
+    "sheet": "res://assets/art/unit/horseman_walk.png"
   },
   "unit/raider_attack": {
     "anchor": [
