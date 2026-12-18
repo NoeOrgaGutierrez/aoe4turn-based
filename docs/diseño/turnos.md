@@ -1,7 +1,7 @@
 # Turnos, determinismo y guardado
 
-> **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**) y la animación por pasos
-> (**parte 2**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)" y "Animación por pasos (parte 2 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
+> **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**), con todas las unidades andando
+> en los pasos y la visión del paso anterior para disparar, y la animación por pasos (**parte 2**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)" y "Animación por pasos (parte 2 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
 > diseño al final de este archivo.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
@@ -20,8 +20,9 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   unidades de los dos jugadores por id ascendente, sin ventaja para nadie en la fase de ataque). Recursos, población y
   visión son **por jugador** y la resolución calcula la visión de cada uno al final. Las órdenes del rival son
   deterministas (sin `randi()` global: RNG de la partida con su semilla) y no se ven hasta que se resuelven.
-- Orden de resolución dentro del turno: ver "Resolución por pasos (parte 1 de #243)" (los perseguidores van por pasos simultáneos; el resto de unidades, por prioridad rotatoria entre bandos y luego id, que decide quién ocupa los huecos de una casilla llena); cada una se mueve y actúa (recolecta,
-  deposita, construye, cultiva). Después avanzan la producción y las obras, y al final se recalcula la visión.
+- Orden de resolución dentro del turno: ver "Resolución por pasos (parte 1 de #243)" (todas las unidades andan por pasos
+  simultáneos; después, las acciones de economía por prioridad rotatoria entre bandos y luego id, que decide también quién
+  ocupa los huecos de una casilla llena): recolecta, deposita, construye, cultiva. Después avanzan la producción y las obras, y al final se recalcula la visión.
   Con combate (#220) el orden es: 1) se eliminan las unidades muertas del turno anterior; 2) cada unidad (id
   ascendente) elige objetivo si está inactiva y es militar (ataque automático), se mueve y actúa; 3) **fase de ataque
   simultánea**: se calcula todo el daño con la vida de ese instante y se aplica de golpe; 4) las de vida 0 quedan
@@ -60,13 +61,23 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
 1. Se quitan los muertos. Cada unidad con **orden `attack`** o **ataque automático** (soldado inactivo) es un *perseguidor*.
 2. **Paso 0**: el perseguidor que ya tiene a su objetivo a alcance **apunta su golpe** y no se mueve (huir de un enemigo
    pegado cuesta el golpe).
-3. Las demás unidades (mover, recolectar, construir, explorar, volver a casa) hacen su turno entero como antes y guardan su
-   recorrido casilla a casilla; en los pasos aparecen donde estarían en cada paso.
-4. **Pasos 1 a N** (N = el mayor `move_per_turn` entre perseguidores): todos los perseguidores avanzan **una casilla a la
-   vez** decidiendo con las posiciones del final del paso anterior (el resultado no depende de los ids). Recalculan la ruta
+3. Las demás unidades (mover, recolectar, cultivar, construir, explorar, volver a casa; aldeanos incluidos) **planean** su
+   recorrido del turno sobre una copia del estado (`_plan_walks`, no cambia nada), por prioridad rotatoria.
+4. **Pasos 1 a N** (N = el mayor movimiento de las que andan): **todas** avanzan **una casilla a la vez** decidiendo con las
+   posiciones del final del paso anterior (el resultado no depende de los ids): las de economía, por su recorrido; los
+   perseguidores, hacia su objetivo. Recalculan la ruta
    hacia donde está su objetivo en ese paso solo si el objetivo se ha movido. Tras cada paso, quien tiene a su objetivo a
    alcance **apunta su golpe y se para**. El golpe se aplica en la fase de golpes aunque el objetivo se aleje después.
    Se acabó «golpea solo si le sobra movimiento»: llegar con 4 de 4 casillas golpea igual.
+   **Visión para disparar** (a distancia): en el paso 0, con las posiciones del inicio del turno; en los pasos 1 a N, con las
+   del **final del paso anterior** (`_sight_pos`): el arquero que entra a alcance y a la vista en el mismo paso dispara en
+   el siguiente. La niebla guardada sigue recalculándose solo al acabar el turno.
+4b. **Acciones de economía** (recolectar, depositar, construir, cultivar), **después de los pasos** y antes de los golpes,
+   por prioridad (bando rotatorio, luego id): cada unidad repite su turno desde su casilla de inicio con las casillas que ha
+   andado en los pasos (si nada la ha parado, su turno entero), así que acaba donde se paró y el **ritmo de recolección no
+   cambia** (lo comprueba `test_gathering_rhythm_does_not_change_with_steps` contra el turno de antes). Con la zona de
+   control (parte 3), quien se pare antes solo hará lo que le dé tiempo con lo andado. Rendimiento: las rutas de planear se
+   reutilizan al actuar (caché de la fase, `_route`).
 5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla con 4 retrocede por su recorrido hasta la
    última con hueco. La prioridad **rota cada turno entre bandos** (`(turno) mod n` sobre los bandos ordenados por nombre;
    dentro del bando, id menor) y se usa también para el resto de unidades.
@@ -114,15 +125,17 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
    (o se vio por última vez) su objetivo en ese paso. Al terminar cada paso, para cada unidad que se ha movido:
    - si ha entrado en una casilla **vecina (8) a un soldado enemigo, o en la misma casilla que uno**, se detiene el resto del turno (**zona de control**);
    - si tiene a su objetivo a alcance, **apunta su golpe** y se detiene.
-   **Todas** las unidades con movimiento, aldeanos incluidos, andan dentro de estos pasos: sufren la zona de control y el
-   golpe del paso 0 como cualquiera.
+   **Todas** las unidades con movimiento, aldeanos incluidos, andan dentro de estos pasos (✅ hecho): sufren la zona de
+   control y el golpe del paso 0 como cualquiera.
    Una unidad detenida no gasta más movimiento ese turno ni se mueve en los pasos siguientes.
 5. **Golpes.** Todo el daño apuntado se aplica a la vez con la vida del inicio de esta fase (dos unidades pueden matarse a la
    vez; una unidad que muere en este turno sí golpea). Un ataque por unidad y turno.
 6. **Contraataque.** Segunda ola simultánea: ver `combate.md`.
-7. Muertes y ruinas; acciones de economía (recolectar, depositar, construir, cultivar), producción, obras y visión, como hoy.
-   Los aldeanos **andan en los pasos** (como el resto); solo sus **acciones de economía** se siguen resolviendo por id
-   ascendente **después** de los pasos, con el aldeano en la casilla donde haya acabado (no cambia el reparto de recursos). La visión sigue congelada durante la animación (#210).
+7. Muertes y ruinas; producción, obras y visión, como hoy.
+   Los aldeanos **andan en los pasos** (como el resto); solo sus **acciones de economía** (recolectar, depositar, construir,
+   cultivar) se resuelven por prioridad (bando rotatorio, luego id) **después** de los pasos y **antes de los golpes** (✅ hecho),
+   con el aldeano en la casilla donde haya acabado (no cambia el reparto ni el ritmo de recursos; un aldeano que muere en el
+   turno aún entrega lo que llevaba, como antes). La visión sigue congelada durante la animación (#210).
 
 ### Reglas del paso
 
@@ -149,7 +162,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   bandos** (jugador, rival y neutral): el bando que va primero es `(turno + k) mod n`, con los bandos ordenados por número
   y n = bandos con unidades; los demás siguen en ese orden circular; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado
   (el número de turno forma parte del estado, ya guardado).
-- **Visión para atacar a distancia**: en el **paso 0** cuenta la visión de cada bando al **empezar el turno** (la ya
+- **Visión para atacar a distancia** (✅ hecho, ver arriba): en el **paso 0** cuenta la visión de cada bando al **empezar el turno** (la ya
   calculada). En los **pasos 1 a N** cuenta la visión del bando calculada con las posiciones del **final del paso anterior**
   (todos deciden con lo mismo, sin depender de ids). Un compañero que ve al objetivo basta. Solo se recalcula para los
   bandos que tienen unidades a distancia con objetivo; la niebla guardada sigue recalculándose solo al acabar el turno.

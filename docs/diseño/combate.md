@@ -165,8 +165,10 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - `range` ya se lee de `data/units.json` (`GameData.attack_range`; sin `range`, 1) y `ranged_needs_sight` de `data/game_config.json`.
   Solo el arquero tiene `range` 4; `class` y `bonus` aún no existen (parte 6): el daño sigue siendo `max(min_damage, ataque − armadura)`.
 - Código: `TurnResolver._can_hit` / `_can_hit_building` (alcance + vista), `_firing_cells` (casillas de disparo) y `_goals_for_unit`.
-  **Vista**: `_sees` mira con las posiciones ya movidas si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla
-  en su visión (no la niebla guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta.
+  **Vista**: `_sees` mira si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla en su visión (no la niebla
+  guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta. Con los pasos de #243: en el paso 0, con
+  las posiciones del inicio del turno; en los pasos 1 a N, con las del **final del paso anterior** (`_sight_pos`), así que el
+  arquero que entra a alcance y a la vista en el mismo paso dispara en el siguiente.
 - **Colocación**: el arquero va al **anillo exacto de su alcance** (Chebyshev = `range`) alrededor del objetivo; si no hay casilla libre
   y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de 4 por casilla). Con el mismo coste de ruta, la
   elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
