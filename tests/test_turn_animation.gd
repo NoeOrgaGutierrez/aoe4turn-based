@@ -71,7 +71,7 @@ func test_step_cells_match_simulation() -> void:
 			assert_eq(a.position_of(u.id), _w(u.pos), "acaba donde la simulación")
 
 
-## Lancero propio y saqueador a 6 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
+## Lancero propio y saqueador a 4 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
 func _chase_duel() -> Array:
 	var s := GameSession.new()
 	s.data = GameData.new()
@@ -81,7 +81,7 @@ func _chase_duel() -> Array:
 	s.state.vision = Vision.create(48, 48)
 	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(10, 10), s.data)
 	s.state.units[sp.id] = sp
-	var r := Unit.create(s.state.new_id(), "raider", Vector2i(16, 10), s.data)
+	var r := Unit.create(s.state.new_id(), "raider", Vector2i(14, 10), s.data)
 	r.owner = "neutral"
 	s.state.units[r.id] = r
 	s.state.vision.update(s.state, s.data)
