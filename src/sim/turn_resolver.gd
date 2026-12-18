@@ -844,6 +844,25 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 
 ## Casilla desde la que cada unidad apuntó su golpe este turno (id -> casilla), para el evento `attacked`.
 static var _aim_from: Dictionary = {}
+## Unidades paradas por zona de control este turno (id -> casilla), para el plan del turno (#243, parte 3).
+static var _zoc_stopped: Dictionary = {}
+
+
+## Soldados que crean zona de control (#243): unidades vivas, militares y con ataque. Lista de [bando, casilla].
+static func _zoc_sources(state: GameState, data: GameData) -> Array:
+	var out: Array = []
+	for t: Unit in state.units.values():
+		if not t.dead and t.attack > 0 and data.is_military(t.kind):
+			out.append([t.owner, t.pos])
+	return out
+
+
+## ¿Está `cell` en la zona de control de un soldado enemigo de `owner` (su casilla o una de las 8 vecinas)?
+static func _in_zoc(sources: Array, owner: String, cell: Vector2i) -> bool:
+	for src in sources:
+		if src[0] != owner and _cheb(src[1], cell) <= 1:
+			return true
+	return false
 ## Paso en que cada unidad apuntó su golpe este turno (id -> paso; 0 = paso 0), para animarlo en su paso (#243).
 static var _aim_step: Dictionary = {}
 
@@ -1049,6 +1068,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	var out: Array[Dictionary] = []
 	_aim_from.clear()
 	_aim_step.clear()
+	_zoc_stopped.clear()
 	_sight_pos.clear()
 	_route_memo.clear()
 	_route_freed.clear()
@@ -1111,20 +1131,34 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 				c["done"] = true # sin ruta: se queda donde está
 				continue
 			moves.append([c, path[0]])
+		var stepped: Array = [] # ids de las de economía que han andado en este paso
 		for id in traces:
 			var trace: Array[Vector2i] = traces[id]
-			if k <= trace.size():
+			if k <= trace.size() and not _zoc_stopped.has(id):
 				(state.units[id] as Unit).pos = trace[k - 1]
 				walked[id] = k
+				stepped.append(id)
 		for m in moves:
 			var c: Dictionary = m[0]
 			var u: Unit = c["u"]
 			u.pos = m[1]
 			(c["traveled"] as Array[Vector2i]).append(u.pos)
 			(c["path"] as Array[Vector2i]).remove_at(0)
+		# Tras el paso: quien tiene a su objetivo a alcance apunta y se para; si no, quien ha entrado en la zona de
+		# control de un soldado enemigo (su casilla o una vecina, con las posiciones de final de este paso) se para.
+		var sources: Array = _zoc_sources(state, data)
 		for m in moves:
-			if _chase_in_reach(state, data, m[0]):
-				_chase_aim(m[0])
+			var c: Dictionary = m[0]
+			var u: Unit = c["u"]
+			if _chase_in_reach(state, data, c):
+				_chase_aim(c)
+			elif _in_zoc(sources, u.owner, u.pos):
+				c["done"] = true
+				_zoc_stopped[u.id] = u.pos
+		for id in stepped:
+			var u: Unit = state.units[id]
+			if _in_zoc(sources, u.owner, u.pos):
+				_zoc_stopped[id] = u.pos
 	_sight_pos.clear()
 	# Acciones de economía por prioridad, desde el inicio del turno, con lo andado en los pasos. Los perseguidores
 	# vuelven a su casilla de inicio mientras tanto (como al planear) y `occupied` sigue con las de inicio.
@@ -1198,6 +1232,9 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 		if ev.get("type", "") == "moved":
 			for cell: Vector2i in ev["path"]:
 				turn.append(cell)
+	# Zona de control (#243, parte 3): dónde se parará este turno por un soldado enemigo.
+	if _zoc_stopped.has(unit_id):
+		out["zoc_stop"] = _zoc_stopped[unit_id]
 	if unit.order != null and unit.order.is_active():
 		for cell: Vector2i in unit.path:
 			rest.append(cell)

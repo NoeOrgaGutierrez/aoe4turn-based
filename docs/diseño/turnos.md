@@ -1,7 +1,7 @@
 # Turnos, determinismo y guardado
 
 > **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**), con todas las unidades andando
-> en los pasos y la visión del paso anterior para disparar, y la animación por pasos (**parte 2**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)" y "Animación por pasos (parte 2 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
+> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) y la zona de control (**parte 3**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". La persecución sin información oculta y el resto siguen como
 > diseño al final de este archivo.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
@@ -85,7 +85,11 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
    la que se apuntó el golpe.
 7. **Plan del turno** (`preview_unit`): ejecuta esta misma fase sobre una copia con **solo esa unidad moviéndose** (el resto,
    quieto donde está); la parte de no revelar lo oculto llega con la parte 4.
-8. Sin zona de control todavía: dos bandos que se acercan pueden acabar en la misma casilla (cuenta como alcance).
+8. **Zona de control** (parte 3, hecha; reglas en "Reglas del paso"): tras cada paso, quien no ha apuntado golpe y ha
+   entrado en la casilla de un soldado enemigo o en una vecina se para (`_zoc_stopped`); las de economía hacen después
+   solo lo que les dio tiempo con lo andado. El plan del turno devuelve `zoc_stop` (la casilla) y la pantalla la marca con
+   un rombo naranja con una barra. Dos soldados que avanzan uno contra otro a distancia par entran a la vez en la misma
+   casilla y se paran ahí (cuenta como zona y como alcance); a distancia impar, frente a frente.
 
 ## Animación por pasos (parte 2 de #243, hecha)
 
@@ -146,7 +150,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   resultado no depende de los ids. Dos perseguidores de bandos distintos dan el mismo resultado si se intercambian sus ids.
 - **Perseguir**: un perseguidor con más movimiento que su objetivo lo alcanza y golpea en el turno en que entra a alcance,
   aunque gaste todo su movimiento.
-- **Zona de control** (decisiones propuestas, a confirmar por Noe):
+- **Zona de control** (✅ hecha, parte 3; `TurnResolver._in_zoc`):
   - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete, saqueador); los
     aldeanos y los exploradores no. Los edificios no (pregunta abierta con las torres, #227);
   - la **sufre** cualquier unidad que **entra** en una casilla vecina **o en la misma casilla** que un soldado enemigo

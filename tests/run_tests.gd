@@ -40,8 +40,10 @@ func _discover() -> Array[String]:
 	var dir: DirAccess = DirAccess.open(TESTS_DIR)
 	if dir == null:
 		return found
+	# TESTS=texto ejecuta solo los archivos cuyo nombre lo contiene (para probar rápido en local).
+	var only: String = OS.get_environment("TESTS")
 	for f in dir.get_files():
-		if f.begins_with("test_") and f.ends_with(".gd"):
+		if f.begins_with("test_") and f.ends_with(".gd") and (only.is_empty() or f.contains(only)):
 			found.append(f)
 	found.sort()
 	return found

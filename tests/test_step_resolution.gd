@@ -98,10 +98,10 @@ func test_fleeing_from_an_adjacent_enemy_costs_the_hit() -> void:
 	assert_true(s.order_attack([sp.id], v.id)["ok"])
 	v.order = Order.new()
 	v.order.type = Order.TYPE_MOVE
-	v.order.target_pos = Vector2i(11, 20)
+	v.order.target_pos = Vector2i(20, 10)
 	var before: int = v.hp
 	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(v.pos, Vector2i(11, 14), "el aldeano huye")
+	assert_eq(v.pos, Vector2i(15, 10), "el aldeano huye alejándose (salir de la zona de control no para)")
 	assert_eq(sp.pos, Vector2i(10, 10), "el lancero ya tenía alcance (paso 0): no se mueve")
 	assert_true(v.hp < before, "recibe el golpe del paso 0")
 	var hit: Dictionary = {}
@@ -250,7 +250,7 @@ func test_villager_walks_in_the_steps_and_is_hit_while_passing() -> void:
 	v.order.target_pos = Vector2i(30, 10)
 	var before: int = v.hp
 	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(v.pos, Vector2i(14, 10), "el aldeano sigue andando todo su movimiento")
+	assert_eq(v.pos, Vector2i(12, 10), "zona de control (parte 3): se para al entrar junto al lancero")
 	assert_true(v.hp < before, "le golpean al pasar")
 	for e in ev:
 		if e["type"] == "attacked":
@@ -313,3 +313,57 @@ func test_archer_fires_with_the_sight_of_the_previous_step() -> void:
 	assert_eq(int(hit["step"]), expected, "dispara en el primer paso a alcance en que lo veía al final del anterior")
 	assert_eq(hit["from"], cells[expected])
 	assert_true(old_rule < expected, "con la visión del mismo paso habría disparado antes (paso %d)" % old_rule)
+
+
+# --- Zona de control (#243, parte 3) ---
+
+func _move(u: Unit, to: Vector2i) -> void:
+	u.order = Order.new()
+	u.order.type = Order.TYPE_MOVE
+	u.order.target_pos = to
+
+
+func test_zone_of_control_stops_whoever_enters_next_to_an_enemy_soldier() -> void:
+	var s := _session()
+	var sp := _add(s, "spearman", Vector2i(14, 9), "rival")
+	sp.order = null
+	s.data.units["spearman"]["vision"] = 0 # que no ataque solo: solo crea la zona
+	var v := _add(s, "villager", Vector2i(10, 10))
+	var mine := _add(s, "spearman", Vector2i(10, 11))
+	var rv := _add(s, "villager", Vector2i(10, 12), "rival")
+	_move(v, Vector2i(20, 10))
+	var p: Dictionary = TurnResolver.preview_unit(s.state, s.data, v.id)
+	assert_eq(p.get("zoc_stop"), Vector2i(13, 10), "el plan marca dónde se parará")
+	_tick(s)
+	assert_eq(v.pos, Vector2i(13, 10), "se para en la primera casilla vecina al lancero enemigo")
+	assert_true(v.order.is_active(), "conserva su orden y sigue el turno siguiente")
+	# Las propias no paran y los aldeanos enemigos no crean zona: el lancero propio pasa junto al aldeano rival.
+	assert_eq(mine.pos, Vector2i(10, 11), "sin orden, quieto")
+	_move(mine, Vector2i(10, 16))
+	_tick(s)
+	assert_eq(mine.pos, Vector2i(10, 15), "anda sus 4 casillas junto al aldeano rival sin pararse")
+	assert_eq(rv.pos, Vector2i(10, 12))
+
+
+func test_zone_of_control_counts_the_same_tile() -> void:
+	var s := _session()
+	s.data.units["spearman"]["vision"] = 0
+	var sp := _add(s, "spearman", Vector2i(12, 10), "rival")
+	var v := _add(s, "villager", Vector2i(12, 10))
+	_move(v, Vector2i(12, 20))
+	_tick(s)
+	assert_eq(v.pos, Vector2i(12, 11), "empezar dentro no impide moverse, pero la vecina también es zona")
+	assert_eq(sp.pos, Vector2i(12, 10))
+
+
+func test_armies_marching_into_each_other_stop_on_contact() -> void:
+	var s := _session()
+	s.data.units["spearman"]["vision"] = 0 # sin ataque automático: solo andan
+	var a := _add(s, "spearman", Vector2i(10, 10))
+	var b := _add(s, "spearman", Vector2i(16, 10), "rival")
+	_move(a, Vector2i(20, 10))
+	_move(b, Vector2i(6, 10))
+	_tick(s)
+	assert_true(a.pos.x <= b.pos.x, "no se cruzan: ninguno acaba detrás del otro")
+	assert_true(TurnResolver._cheb(a.pos, b.pos) <= 1, "se paran al contactar (a distancia par, en la misma casilla)")
+	assert_eq(a.pos.x, 13)
