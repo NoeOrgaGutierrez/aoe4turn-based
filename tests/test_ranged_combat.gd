@@ -83,6 +83,7 @@ func test_lejos_camina_y_se_para_a_alcance_no_pegado() -> void:
 	(d[1] as Unit).order = Order.new()
 	(d[1] as Unit).order.type = Order.TYPE_ATTACK
 	(d[1] as Unit).order.target_unit_id = (d[2] as Unit).id
+	(d[1] as Unit).order.target_pos = (d[2] as Unit).pos # como `order_attack`: donde se le vio
 	for i in 3:
 		_tick(s)
 	var dist: int = maxi(absi((d[1] as Unit).pos.x - (d[2] as Unit).pos.x), absi((d[1] as Unit).pos.y - (d[2] as Unit).pos.y))
@@ -98,6 +99,7 @@ func test_sin_ver_al_objetivo_no_dispara_y_se_acerca_hasta_verlo() -> void:
 	a.order = Order.new()
 	a.order.type = Order.TYPE_ATTACK
 	a.order.target_unit_id = r.id
+	a.order.target_pos = r.pos # como `order_attack`: donde se le vio
 	assert_true(not TurnResolver._can_hit(s.state, s.data, a, r.pos), "a 3 casillas pero en la niebla")
 	var ev: Array[Dictionary] = _tick(s)
 	assert_true(a.pos.x > 10, "se acerca para verlo")
