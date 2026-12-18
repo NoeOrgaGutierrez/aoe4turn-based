@@ -55,6 +55,19 @@ func _start(level: String) -> void:
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+	hud.surrender_confirmed.connect(session.surrender)
+	session.game_over.connect(_on_game_over)
+
+
+## Partida acabada (#223): pantalla final con el resumen. «Seguir mirando» la cierra (el mapa queda congelado) y
+## «Nueva partida» vuelve al selector de dificultad.
+func _on_game_over(_winner: String) -> void:
+	_set_busy(false)
+	hud.set_game_over()
+	var screen := EndScreen.new(session.state)
+	add_child(screen)
+	screen.keep_watching.connect(screen.queue_free)
+	screen.new_game_requested.connect(func() -> void: get_tree().reload_current_scene())
 
 
 ## La cámara empieza sobre la base del jugador (no en el centro del mapa, que está en la niebla).

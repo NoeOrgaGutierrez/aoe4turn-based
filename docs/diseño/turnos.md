@@ -54,6 +54,21 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - (#222) Dados dos jugadores, cuando se resuelve el turno, entonces el resultado no depende de quién tiene el id menor
   en la fase de ataque y la visión de cada uno se calcula con sus propias unidades.
 
+## Victoria, derrota y resumen (#223)
+
+- **Eliminado** = sin centro urbano en pie (los arruinados no cuentan) y sin aldeanos vivos, aunque queden soldados.
+  Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo en partidas de dos jugadores
+  (cada uno tiene o tuvo un centro urbano). Si cae uno, gana el otro (`state.winner` = "player" o "rival"); si caen los
+  dos a la vez, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
+- Con ganador, la partida queda congelada: `resolve` no cambia nada, `end_turn` se ignora y no se aceptan órdenes
+  (`GameSession.is_resolving` se queda activo). La señal `GameSession.game_over(winner)` sale al acabar las
+  animaciones del turno (`finish_resolution`), no antes.
+- **Rendirse**: `GameSession.surrender()` da la victoria al rival al instante, sin resolver. La IA no se rinde nunca.
+- **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
+  eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
+  Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 6: los guardados anteriores no se cargan).
+- Tests en `tests/test_victory.gd`.
+
 ## Resolución por pasos (parte 1 de #243, hecha)
 
 Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño de abajo sigue pendiente):

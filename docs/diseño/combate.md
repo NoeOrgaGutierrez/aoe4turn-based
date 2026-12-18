@@ -24,7 +24,7 @@
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
-simultánea. Aún no hay victoria/derrota. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
+simultánea. La victoria y la derrota (#223) están en `turnos.md`. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
 
 ## Datos (constitución IV: todo en `data/`)
 
@@ -323,4 +323,4 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 ## Pendiente
 
 - Torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
-  victoria/derrota; refugio de aldeanos.
+  refugio de aldeanos.

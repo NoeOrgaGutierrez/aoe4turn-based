@@ -25,6 +25,8 @@ static func _relocate(occupied: Dictionary, from: Vector2i, to: Vector2i) -> voi
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
 static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	if state.winner != "":
+		return events # partida acabada (#223): congelada
 	_capacity = data.tile_capacity()
 	events.append_array(_remove_dead(state))
 	var occupied: Dictionary = {}
@@ -36,8 +38,67 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_produce(state, data, occupied))
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
+	_count_stats(state, events)
 	state.turn += 1
+	events.append_array(_check_victory(state))
 	return events
+
+
+## Suma a `state.stats` lo que cuentan los eventos del turno (#223): recogido, producido, perdido y matado.
+static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
+	for ev in events:
+		match String(ev["type"]):
+			"gathered":
+				var u: Unit = state.units.get(int(ev["unit_id"]))
+				if u != null and state.stats.has(u.owner):
+					var g: Dictionary = state.stats[u.owner]["gathered"]
+					var t: String = String(ev["resource_type"])
+					g[t] = int(g.get(t, 0)) + int(ev["amount"])
+			"spawned":
+				var u: Unit = state.units.get(int(ev["unit_id"]))
+				if u != null and state.stats.has(u.owner):
+					state.stats[u.owner]["produced"] += 1
+			"killed":
+				var v: Unit = state.units.get(int(ev["victim_id"]))
+				if v != null and state.stats.has(v.owner):
+					state.stats[v.owner]["lost"] += 1
+					var other: String = Unit.OWNER_RIVAL if v.owner == Unit.OWNER_PLAYER else Unit.OWNER_PLAYER
+					state.stats[other]["killed"] += 1
+
+
+## Eliminado (#223): sin centro urbano en pie (las ruinas no cuentan) y sin aldeanos vivos, aunque queden soldados.
+static func is_eliminated(state: GameState, owner: String) -> bool:
+	for b: Building in state.buildings.values():
+		if b.owner == owner and b.kind == "town_center" and not b.is_ruined():
+			return false
+	for u: Unit in state.units.values():
+		if u.owner == owner and u.kind == "villager" and not u.dead:
+			return false
+	return true
+
+
+## true si es una partida de dos jugadores: cada uno tiene o tuvo un centro urbano (también en ruinas). Los estados
+## armados a mano para probar otras reglas no la tienen, y así no acaban sin querer.
+static func _is_duel(state: GameState) -> bool:
+	var seen: Dictionary = {}
+	for b: Building in state.buildings.values():
+		if b.kind == "town_center":
+			seen[b.owner] = true
+	return seen.has(Unit.OWNER_PLAYER) and seen.has(Unit.OWNER_RIVAL)
+
+
+## Comprobación de victoria al final del turno (#223). Evento game_over si la partida acaba.
+static func _check_victory(state: GameState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not _is_duel(state):
+		return out
+	var me: bool = is_eliminated(state, Unit.OWNER_PLAYER)
+	var rv: bool = is_eliminated(state, Unit.OWNER_RIVAL)
+	if not me and not rv:
+		return out
+	state.winner = "draw" if me and rv else (Unit.OWNER_RIVAL if me else Unit.OWNER_PLAYER)
+	out.append({"type": "game_over", "winner": state.winner})
+	return out
 
 
 ## Quita del estado las unidades muertas el turno anterior (su vida llegó a 0). Evento: died.

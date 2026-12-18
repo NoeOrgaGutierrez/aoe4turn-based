@@ -5,6 +5,9 @@ extends RefCounted
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
 signal turn_started(turn: int)
+## La partida ha acabado (#223): "player", "rival" o "draw". Se emite al acabar la resolución del turno (tras las
+## animaciones) o al instante al rendirse.
+signal game_over(winner: String)
 
 var state: GameState = null
 var is_resolving: bool = false
@@ -480,7 +483,7 @@ func cancel_construction(building_id: int, who: String = HUMAN) -> bool:
 
 ## Resuelve el turno. Ignorada durante la resolución.
 func end_turn() -> void:
-	if state == null or is_resolving:
+	if state == null or is_resolving or is_over():
 		return
 	if rival_ai_enabled:
 		RivalAI.play(self)
@@ -496,5 +499,24 @@ func end_turn() -> void:
 func finish_resolution() -> void:
 	if not is_resolving:
 		return
+	if state.winner != "":
+		game_over.emit(state.winner) # `is_resolving` se queda activo: congelada, sin más órdenes
+		return
 	is_resolving = false
 	turn_started.emit(state.turn)
+
+
+## true si la partida ya tiene resultado (#223): no se aceptan más turnos.
+func is_over() -> bool:
+	return state != null and state.winner != ""
+
+
+## El jugador se rinde (#223): el rival gana sin pasar por la resolución. Ignorado si la partida ya acabó o si se
+## está resolviendo un turno.
+func surrender() -> void:
+	if state == null or is_resolving or is_over():
+		return
+	state.winner = Unit.OWNER_RIVAL
+	is_resolving = true # congelada: sin más órdenes
+	state_changed.emit()
+	game_over.emit(state.winner)
