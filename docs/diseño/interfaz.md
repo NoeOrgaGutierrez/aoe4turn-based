@@ -92,6 +92,35 @@ Diseño acordado en su día, por si se retoma:
   «Derrota» o «Empate» y una tabla con una columna por jugador (Tú / Rival): turnos jugados, comida, madera, oro y piedra
   recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
 - Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
-  partida» reinicia y vuelve al selector de dificultad. «Menú» se añadirá cuando exista #225.
-- «Rendirse» es un botón arriba a la derecha (también `Esc` cuando no hay otra cosa que cancelar) con confirmación;
-  lleva a la pantalla de Derrota. Si llega un menú de pausa (#225), se moverá allí.
+  partida» vuelve al menú principal con el panel «Nueva partida» abierto y «Menú» al menú principal.
+- «Rendirse» es un botón arriba a la derecha, con confirmación (`Esc` cierra la confirmación si está abierta);
+  lleva a la pantalla de Derrota. `Esc` en partida abre la pausa (#225).
+
+## Menú principal, pausa y guardado (#225)
+
+Todos los menús son `MenuLayer` (`src/ui/menu_layer.gd`): fondo oscuro, panel con `assets/ui/theme.tres` y una columna.
+Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arriba.
+
+- **Arranque**: `main.gd` abre el **menú principal** (`MainMenu`) sobre un mapa de fondo (semilla fija `BG_SEED`, sin
+  unidades ni niebla, cámara quieta; sin arte nuevo). Entradas: Nueva partida, Continuar, Cargar, Opciones y Salir
+  (Salir no se muestra en la web). Continuar y Cargar se desactivan si no hay guardados legibles.
+  `--dificultad=` y el metadato `dificultad` se saltan el menú y empiezan ya (lo usa `tools/jugar`; con `JUGAR_MENU=1`
+  arranca en el menú).
+- **Nueva partida** (`NewGamePanel`): semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la
+  misma palabra da el mismo mapa) y dificultad del rival (Fácil / Normal / Difícil, con su descripción). Sustituye al
+  antiguo selector de dificultad.
+- **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
+  antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No
+  se abre mientras se resuelve el turno. Con la partida acabada, Guardar está desactivado.
+  Un botón del HUD bajo el ratón con ayuda emergente abierta se come el primer `Esc` (Godot cierra la ayuda): se vuelve a pulsar.
+- **Ranuras** (`SaveSlotsPanel`, modos Guardar y Cargar): 5 manuales y 1 automática. Cada fila muestra nombre, fecha y
+  turno. Al guardar se puede editar el nombre (por defecto «Partida · Turno N»). Sobrescribir y borrar piden confirmación
+  (`ConfirmDialog`). Un guardado ilegible o de otra versión sale como «incompatible», no se puede cargar y se puede borrar.
+- **Cargar desde la pausa** recrea la escena con la ranura elegida; desde el menú principal carga en la misma escena.
+- **Salir al menú** con cambios sin guardar (el estado ya no coincide con el último guardado, manual o automático)
+  pregunta: Guardar y salir (en la primera ranura libre, o la más antigua), Salir sin guardar, Cancelar.
+- **Opciones** (`OptionsPanel`): volumen (bus Master; aún no hay sonido) y velocidad de la animación (Normal, Rápida, Sin
+  animación). Se guardan aparte de las partidas, en `user://opciones.cfg`, y se aplican al arrancar.
+- La pantalla final suma el botón «Menú».
+- Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:
+  `tests/test_save_manager.gd` y `tests/test_menus.gd`.

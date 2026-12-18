@@ -13,29 +13,101 @@ const WAIT_HOTSPOT := Vector2(16, 16)
 var session: GameSession = GameSession.new()
 
 
-## Dificultad de la IA al empezar (#222): `--dificultad=easy|normal|hard` en la línea de órdenes, o el metadato
-## `dificultad` de este nodo (lo usan los scripts como `tools/jugar`). Sin ninguno, se pregunta con el selector.
+## Semilla del mapa de fondo del menú (sin unidades ni niebla).
+const BG_SEED := 20250101
+
+var _menu: MainMenu = null
+var _started: bool = false
+## Estado de la última vez que se guardó (a mano o solo): sirve para avisar de cambios sin guardar al salir al menú.
+var _saved_hash: int = 0
+
+
+## Arranque (#225): menú principal sobre un mapa de fondo. `--dificultad=easy|normal|hard` en la línea de órdenes, o
+## el metadato `dificultad` de este nodo (lo usan scripts como `tools/jugar`), se saltan el menú y empiezan ya.
+## Si se vuelve a cargar la escena desde la pausa con una ranura elegida (`SaveManager.pending_load`), carga esa.
 func _ready() -> void:
+	add_to_group("main")
 	_set_cursors()
+	var opts: Dictionary = SaveManager.load_options()
+	SaveManager.apply_volume(float(opts["volume"]))
+	view.set_anim_speed(String(opts["anim_speed"]))
 	var level: String = String(get_meta("dificultad", ""))
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--dificultad="):
 			level = a.substr("--dificultad=".length())
 	if level != "":
-		_start(level)
+		_start_new(int(Time.get_unix_time_from_system()), level)
 		return
+	var slot: int = SaveManager.pending_load
+	SaveManager.pending_load = -1
+	if slot >= 0 and _start_loaded(slot):
+		return
+	_show_menu()
+	if SaveManager.pending_new_game:
+		SaveManager.pending_new_game = false
+		_open_new_game()
+
+
+## Menú principal con el mapa de fondo.
+func _show_menu() -> void:
+	_show_background()
 	hud.visible = false
-	var picker := DifficultyPicker.new()
-	add_child(picker)
-	picker.chosen.connect(func(l: String) -> void:
-		picker.queue_free()
-		hud.visible = true
-		_start(l))
+	_menu = MainMenu.new()
+	add_child(_menu)
+	_menu.new_game_pressed.connect(_open_new_game)
+	_menu.continue_pressed.connect(func() -> void: _start_loaded(SaveManager.latest()))
+	_menu.load_pressed.connect(func() -> void: _open_slots("load"))
+	_menu.options_pressed.connect(_open_options)
 
 
-func _start(level: String) -> void:
+## Vista del mapa generado con una semilla fija, sin unidades ni niebla; la cámara queda quieta.
+func _show_background() -> void:
+	var bg := GameSession.new()
+	bg.new_game(BG_SEED, "normal")
+	bg.state.units.clear()
+	bg.state.vision = null
+	bg.state.rival_vision = null
+	view.bind(bg)
+	camera.set_bounds(view.world_bounds())
+	camera.make_current()
+	camera.set_process(false)
+	camera.set_process_unhandled_input(false)
+
+
+## Cierra el menú principal (si está) y deja el HUD listo para jugar.
+func _enter_game() -> void:
+	if _menu != null:
+		_menu.queue_free()
+		_menu = null
+	camera.set_process(true)
+	camera.set_process_unhandled_input(true)
+	hud.visible = true
+
+
+func _start_new(seed_value: int, level: String) -> void:
+	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(int(Time.get_unix_time_from_system()), level)
+	session.new_game(seed_value, level)
+	_wire()
+
+
+## Carga la ranura y empieza a jugar con ella. Si no se puede (incompatible, vacía) avisa y se queda donde estaba.
+func _start_loaded(slot: int) -> bool:
+	var r: Dictionary = SaveManager.load_slot(slot)
+	if not r["ok"]:
+		_notify("No se puede cargar la ranura: guardado incompatible o vacío.")
+		return false
+	_enter_game()
+	session.hold_resolution = true
+	if not session.load_game(r["state"]):
+		return false
+	_wire()
+	_saved_hash = _state_hash()
+	return true
+
+
+func _wire() -> void:
+	_started = true
 	view.bind(session)
 	hud.bind(session)
 	selection.bind(session, view)
@@ -55,19 +127,150 @@ func _start(level: String) -> void:
 	view.animation_finished.connect(session.finish_resolution)
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
+	session.turn_started.connect(_autosave)
 	hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
 
 
+## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.
+func _autosave(_turn: int) -> void:
+	if session.is_over():
+		return
+	if SaveManager.autosave(session.state):
+		_saved_hash = _state_hash()
+
+
+func _state_hash() -> int:
+	return JSON.stringify(session.state.to_dict()).hash()
+
+
+# --- Menús ---
+
+func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
+	(parent if parent != null else self).add_child(m)
+	m.closed.connect(m.queue_free)
+	return m
+
+
+func _open_new_game() -> void:
+	var p := NewGamePanel.new()
+	_add_menu(p)
+	p.start_requested.connect(func(seed_value: int, level: String) -> void:
+		p.queue_free()
+		_start_new(seed_value, level))
+
+
+func _open_options() -> void:
+	var p := OptionsPanel.new()
+	_add_menu(p)
+	p.changed.connect(func(o: Dictionary) -> void: view.set_anim_speed(String(o["anim_speed"])))
+
+
+## Panel de ranuras. Desde el menú principal carga en esta misma escena; desde la pausa recarga la escena con la ranura.
+func _open_slots(mode: String) -> void:
+	var p := SaveSlotsPanel.new(mode, session.state if _started else null)
+	_add_menu(p)
+	p.saved.connect(func(_slot: int) -> void:
+		_saved_hash = _state_hash()
+		for m: Node in find_children("*", "MenuLayer", false, false): # cierra también la pausa
+			m.queue_free()
+		hud.show_message("Partida guardada."))
+	p.load_requested.connect(func(slot: int) -> void:
+		if _started:
+			SaveManager.pending_load = slot
+			_reload()
+		elif _start_loaded(slot):
+			p.queue_free())
+
+
+func _open_pause() -> void:
+	var p := PauseMenu.new(session.is_over())
+	_add_menu(p)
+	p.save_pressed.connect(func() -> void: _open_slots("save"))
+	p.load_pressed.connect(func() -> void: _open_slots("load"))
+	p.options_pressed.connect(_open_options)
+	p.menu_pressed.connect(_on_menu_pressed)
+
+
+## «Salir al menú»: si hay cambios sin guardar, pregunta.
+func _on_menu_pressed() -> void:
+	if session.is_over() or _state_hash() == _saved_hash:
+		_reload()
+		return
+	var d := ConfirmDialog.new("Hay cambios sin guardar. ¿Salir al menú?",
+			[["Guardar y salir", "save"], ["Salir sin guardar", "quit"], ["Cancelar", "cancel"]])
+	add_child(d)
+	d.answered.connect(func(id: String) -> void:
+		d.queue_free()
+		if id == "quit":
+			_reload()
+		elif id == "save":
+			if SaveManager.save(_first_free_slot(), session.state):
+				_reload()
+			else:
+				hud.show_message("No se ha podido guardar."))
+
+
+## Primera ranura manual vacía; si están todas llenas, la más antigua.
+func _first_free_slot() -> int:
+	var oldest: int = 1
+	var oldest_time: int = 1 << 60
+	for i in range(1, SaveManager.MANUAL_SLOTS + 1):
+		var info: Dictionary = SaveManager.slot_info(i)
+		if info["status"] == "empty":
+			return i
+		if int(info["time"]) < oldest_time:
+			oldest = i
+			oldest_time = int(info["time"])
+	return oldest
+
+
+## Esc en partida abre la pausa (si antes no lo gastó otra cosa: colocar, mover, rendirse). Con un menú abierto,
+## los menús se quedan las teclas.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k == null or not k.pressed or k.echo or k.keycode != KEY_ESCAPE or not _started:
+		return
+	if session.is_resolving and not session.is_over():
+		return
+	if not find_children("*", "MenuLayer", false, false).is_empty() or not find_children("*", "EndScreen", false, false).is_empty():
+		return
+	_open_pause()
+	get_viewport().set_input_as_handled()
+
+
+func _notify(text: String) -> void:
+	if hud.visible:
+		hud.show_message(text)
+		return
+	var d := ConfirmDialog.new(text, [["Aceptar", "ok"]])
+	add_child(d)
+	d.answered.connect(func(_id: String) -> void: d.queue_free())
+
+
+## Vuelve al menú principal: sustituye esta escena por una nueva (también vale si no es la escena actual).
+func _reload() -> void:
+	remove_from_group("main")
+	var fresh: Node = (load(scene_file_path) as PackedScene).instantiate()
+	var was_current: bool = get_tree().current_scene == self
+	get_parent().add_child.call_deferred(fresh)
+	if was_current:
+		get_tree().set_deferred("current_scene", fresh)
+	queue_free()
+
+
 ## Partida acabada (#223): pantalla final con el resumen. «Seguir mirando» la cierra (el mapa queda congelado) y
-## «Nueva partida» vuelve al selector de dificultad.
+## «Nueva partida» y «Menú» vuelven al menú principal (la primera, con el panel de nueva partida abierto).
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
 	var screen := EndScreen.new(session.state)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
-	screen.new_game_requested.connect(func() -> void: get_tree().reload_current_scene())
+	screen.new_game_requested.connect(func() -> void:
+		SaveManager.pending_new_game = true
+		_reload())
+	screen.menu_requested.connect(_reload)
 
 
 ## La cámara empieza sobre la base del jugador (no en el centro del mapa, que está en la niebla).

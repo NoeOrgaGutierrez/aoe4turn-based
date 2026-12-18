@@ -34,6 +34,23 @@ func new_game(seed_value: int, difficulty: String = "") -> void:
 	turn_started.emit(state.turn)
 
 
+## Carga una partida guardada (#225): sustituye el estado y sigue desde ahí, idéntica. Con la partida ya acabada queda
+## congelada. Devuelve false si faltan los datos del juego.
+func load_game(loaded: GameState) -> bool:
+	if loaded == null:
+		return false
+	if data == null:
+		data = GameData.new()
+		if not data.load_all():
+			push_error("GameSession: datos inválidos: %s" % str(data.errors))
+			return false
+	state = loaded
+	is_resolving = loaded.winner != ""
+	state_changed.emit()
+	turn_started.emit(state.turn)
+	return true
+
+
 ## Jugador que da las órdenes por defecto: el humano. La IA del rival (#222) pasa `Unit.OWNER_RIVAL` en `who`: las
 ## órdenes solo valen sobre lo propio y pasan por las mismas validaciones.
 const HUMAN := Unit.OWNER_PLAYER

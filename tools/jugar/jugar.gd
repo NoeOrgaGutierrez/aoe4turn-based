@@ -30,7 +30,13 @@ extends SceneTree
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
+##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
+##   borrar_guardados             borra todas las ranuras de guardado (para empezar limpio)
 ##   fin                          termina
+##
+## Con JUGAR_MENU=1 la partida arranca en el menú principal (#225) en vez de empezar directamente: `boton Nueva partida`,
+## `boton Empezar`, `tecla ESCAPE` (pausa), `boton Guardar`, `boton Continuar`... Al volver al menú o cargar desde la
+## pausa la escena se recrea; el guion sigue con la nueva.
 
 const SALIDA := "res://.jugar"
 const MAX_ESPERA_TURNO := 60 * 120
@@ -52,14 +58,16 @@ func _initialize() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
 	_main = (load("res://src/ui/main.tscn") as PackedScene).instantiate()
-	_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
+	if OS.get_environment("JUGAR_MENU") != "1":
+		_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
 	root.add_child(_main)
 	_jugar(texto.split("\n"))
 
 
 func _jugar(lineas: PackedStringArray) -> void:
 	await _frames(30)
-	print("SEMILLA %d" % _main.session.state.seed)
+	if _main.session.state != null:
+		print("SEMILLA %d" % _main.session.state.seed)
 	for n in lineas.size():
 		var l: String = lineas[n].strip_edges()
 		if l == "" or l.begins_with("#"):
@@ -77,6 +85,9 @@ func _jugar(lineas: PackedStringArray) -> void:
 
 
 func _orden(p: PackedStringArray) -> bool:
+	var nuevo: Node = get_first_node_in_group("main") # la escena se recrea al volver al menú o cargar desde la pausa
+	if nuevo != null and nuevo != _main:
+		_main = nuevo
 	var s: GameSession = _main.session
 	match p[0]:
 		"fin":
@@ -177,6 +188,17 @@ func _orden(p: PackedStringArray) -> bool:
 					await _clic(_centro(b), false)
 					return true
 			return false
+		"escribir":
+			for e: Node in _main.find_children("*", "LineEdit", true, false):
+				if (e as LineEdit).is_visible_in_tree():
+					(e as LineEdit).text = " ".join(p.slice(1))
+					(e as LineEdit).text_changed.emit((e as LineEdit).text)
+					return true
+			return false
+		"borrar_guardados":
+			for slot in SaveManager.slots():
+				SaveManager.delete(slot)
+			return true
 		"tecla":
 			var k: Key = OS.find_keycode_from_string(p[1])
 			if k == KEY_NONE:
@@ -284,6 +306,9 @@ func _unidad(ref: String) -> int:
 
 func _info() -> void:
 	var s: GameState = _main.session.state
+	if s == null:
+		print("  (sin partida: menú)")
+		return
 	print("  turno %d · recursos %s · (rival, solo depuración) %s" % [s.turn, s.stocks, s.rival_stocks])
 	var vp := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	for id: int in s.units:
@@ -315,8 +340,13 @@ func _campos(o: Object, nombres: Array) -> String:
 
 func _botones() -> Array[BaseButton]:
 	var r: Array[BaseButton] = []
-	var raices: Array[Node] = [_main.hud]
+	var raices: Array[Node] = []
+	var menus: Array[Node] = _main.find_children("*", "MenuLayer", true, false) # menús (#225), el de más arriba primero
+	menus.reverse()
+	raices.append_array(menus)
 	raices.append_array(_main.find_children("*", "EndScreen", false, false)) # pantalla final (#223)
+	if _main.hud.visible:
+		raices.append(_main.hud)
 	var nodos: Array[Node] = []
 	for raiz: Node in raices:
 		nodos.append_array(raiz.find_children("*", "BaseButton", true, false))
