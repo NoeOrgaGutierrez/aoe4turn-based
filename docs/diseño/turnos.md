@@ -1,7 +1,7 @@
 # Turnos, determinismo y guardado
 
 > **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**), con todas las unidades andando
-> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) y la zona de control (**parte 3**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". La persecución sin información oculta y el resto siguen como
+> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) la zona de control (**parte 3**) y la persecución sin información oculta (**parte 4**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". Las posturas, el contraataque y avanzar atacando siguen como
 > diseño al final de este archivo.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
@@ -84,7 +84,9 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
 6. El evento `moved` conserva su forma (una casilla por paso en `path`); el evento `attacked` lleva en `from` la casilla desde
    la que se apuntó el golpe.
 7. **Plan del turno** (`preview_unit`): ejecuta esta misma fase sobre una copia con **solo esa unidad moviéndose** (el resto,
-   quieto donde está); la parte de no revelar lo oculto llega con la parte 4.
+   quieto donde está). **Sin trampas** (parte 4, hecha): en la copia desaparecen las unidades de otros bandos que el bando
+   de la unidad no ve (niebla guardada); su objetivo, si está oculto, se pone en la última casilla donde se vio. El círculo
+   del objetivo se dibuja ahí. Así el plan nunca revela posiciones de la niebla (puede no coincidir con el resultado).
 8. **Zona de control** (parte 3, hecha; reglas en "Reglas del paso"): tras cada paso, quien no ha apuntado golpe y ha
    entrado en la casilla de un soldado enemigo o en una vecina se para (`_zoc_stopped`); las de economía hacen después
    solo lo que les dio tiempo con lo andado. El plan del turno devuelve `zoc_stop` (la casilla) y la pantalla la marca con

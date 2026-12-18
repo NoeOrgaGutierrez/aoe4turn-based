@@ -879,7 +879,20 @@ static func _aimed_step(a: Unit) -> int:
 ## Registro de persecución de una unidad hacia una unidad `tu` o un edificio `tb` (uno de los dos).
 static func _chase(u: Unit, tu: Unit, tb: Building) -> Dictionary:
 	return {"u": u, "tu": tu, "tb": tb, "start": u.pos, "traveled": [] as Array[Vector2i], "done": false,
-		"path": [] as Array[Vector2i], "path_for": Vector2i(-9999, -9999)}
+		"path": [] as Array[Vector2i], "path_for": Vector2i(-9999, -9999),
+		"seen": tu.pos if tu != null else Vector2i(-1, -1)}
+
+
+## Casilla hacia la que va quien persigue a una unidad (#243, parte 4): la del objetivo si su bando lo ve (con las
+## posiciones del final del paso anterior); si no, la última donde lo vio. Actualiza esa última casilla vista.
+static func _chase_goal(state: GameState, data: GameData, c: Dictionary) -> Vector2i:
+	var u: Unit = c["u"]
+	var tu: Unit = c["tu"]
+	if _sees(state, data, u.owner, tu.pos):
+		c["seen"] = tu.pos
+		if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK:
+			u.order.target_pos = tu.pos
+	return c["seen"]
 
 
 ## Orden de prioridad de las unidades para los empates de casilla llena (#243): los bandos rotan cada turno
@@ -962,8 +975,19 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {}
 	o.status = Order.STATUS_IN_PROGRESS
 	if tu != null:
-		o.target_pos = tu.pos
-	return _chase(u, tu, tb)
+		# Perseguir sin hacer trampa (#243, parte 4): `target_pos` es la última casilla donde su bando vio al objetivo.
+		if _sees(state, data, u.owner, tu.pos):
+			o.target_pos = tu.pos
+		elif _cheb(u.pos, o.target_pos) <= 1:
+			# Ha llegado a donde lo vio por última vez y no está: lo da por perdido y queda inactiva.
+			o.status = Order.STATUS_COMPLETED
+			u.path.clear()
+			u.state = Unit.State.IDLE
+			return {}
+	var c: Dictionary = _chase(u, tu, tb)
+	if tu != null:
+		c["seen"] = o.target_pos
+	return c
 
 
 ## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
@@ -1116,7 +1140,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			var u: Unit = c["u"]
 			if c["done"] or k > u.move_per_turn:
 				continue
-			var tpos: Vector2i = (c["tu"] as Unit).pos if c["tu"] != null else Vector2i(-1, -1)
+			var tpos: Vector2i = _chase_goal(state, data, c) if c["tu"] != null else Vector2i(-1, -1)
 			var path: Array[Vector2i] = c["path"]
 			if path.is_empty() or c["path_for"] != tpos:
 				var goals: Array[Vector2i]
@@ -1227,6 +1251,21 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	for c: Unit in copy.units.values():
 		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
 	var unit: Unit = copy.units[unit_id]
+	# Plan sin trampas (#243, parte 4): las unidades de otros bandos que su bando no ve no existen para el plan.
+	var fog: Vision = state.vision_of(unit.owner)
+	if fog != null:
+		var chased: int = unit.order.target_unit_id if unit.order != null and unit.order.is_active() \
+				and unit.order.type == Order.TYPE_ATTACK else -1
+		for other: Unit in copy.units.values().duplicate():
+			if other.owner == unit.owner or fog.is_visible(other.pos):
+				continue
+			occupied[other.pos] = int(occupied.get(other.pos, 1)) - 1
+			if other.id == chased:
+				# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
+				other.pos = unit.order.target_pos
+				occupied[other.pos] = int(occupied.get(other.pos, 0)) + 1
+			else:
+				copy.units.erase(other.id)
 	# Misma resolución por pasos que el turno, con el resto quieto donde está (#243).
 	for ev: Dictionary in _move_phase(copy, data, occupied, unit_id):
 		if ev.get("type", "") == "moved":
@@ -1240,8 +1279,11 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 			rest.append(cell)
 	var o: Order = state.units[unit_id].order
 	if o != null and o.is_active() and o.type == Order.TYPE_ATTACK and state.units.has(o.target_unit_id):
-		# Objetivo del plan (#220): su casilla y si lo golpeará ya este turno.
-		out["target"] = {"unit_id": o.target_unit_id, "pos": state.units[o.target_unit_id].pos,
+		# Objetivo del plan (#220): su casilla (o, si no se ve, la última donde se vio) y si lo golpeará ya este turno.
+		var tpos: Vector2i = state.units[o.target_unit_id].pos
+		if fog != null and not fog.is_visible(tpos):
+			tpos = o.target_pos
+		out["target"] = {"unit_id": o.target_unit_id, "pos": tpos,
 			"hits": copy.units[unit_id].attack_unit_id == o.target_unit_id,
 			"range": data.attack_range(unit.kind)}
 	return out

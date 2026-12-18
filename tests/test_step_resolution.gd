@@ -42,6 +42,7 @@ func _chase_duel(swap: bool) -> Array:
 	s.state.vision.explored.fill(1)
 	s.order_attack([a.id], b.id)
 	s.state.units[b.id].order = _attack_order(a.id)
+	s.state.units[b.id].order.target_pos = a.pos
 	return [s, a, b]
 
 
@@ -289,6 +290,7 @@ func test_archer_fires_with_the_sight_of_the_previous_step() -> void:
 	var a := _add(s, "archer", Vector2i(10, 10))
 	var v := _add(s, "villager", Vector2i(16, 10), "rival")
 	a.order = _attack_order(v.id)
+	a.order.target_pos = v.pos
 	var ev: Array[Dictionary] = _tick(s)
 	var hit: Dictionary = {}
 	var path: Array[Vector2i] = []
@@ -332,6 +334,7 @@ func test_zone_of_control_stops_whoever_enters_next_to_an_enemy_soldier() -> voi
 	var mine := _add(s, "spearman", Vector2i(10, 11))
 	var rv := _add(s, "villager", Vector2i(10, 12), "rival")
 	_move(v, Vector2i(20, 10))
+	s.state.vision.visible.fill(1) # el jugador ve al lancero
 	var p: Dictionary = TurnResolver.preview_unit(s.state, s.data, v.id)
 	assert_eq(p.get("zoc_stop"), Vector2i(13, 10), "el plan marca dónde se parará")
 	_tick(s)
@@ -367,3 +370,39 @@ func test_armies_marching_into_each_other_stop_on_contact() -> void:
 	assert_true(a.pos.x <= b.pos.x, "no se cruzan: ninguno acaba detrás del otro")
 	assert_true(TurnResolver._cheb(a.pos, b.pos) <= 1, "se paran al contactar (a distancia par, en la misma casilla)")
 	assert_eq(a.pos.x, 13)
+
+
+# --- Persecución sin información oculta (#243, parte 4) ---
+
+func test_chaser_goes_to_last_seen_tile_and_gives_up_if_not_there() -> void:
+	var s := _session()
+	s.data.units["spearman"]["vision"] = 3
+	s.data.units["villager"]["vision"] = 0
+	var sp := _add(s, "spearman", Vector2i(10, 10))
+	var v := _add(s, "villager", Vector2i(13, 10), "rival")
+	s.state.vision.update(s.state, s.data)
+	assert_true(s.order_attack([sp.id], v.id)["ok"], "lo ve al ordenar")
+	# El aldeano se esconde lejos (fuera de la visión del lancero) antes de resolver.
+	v.pos = Vector2i(13, 30)
+	_tick(s)
+	assert_eq(sp.order.target_pos, Vector2i(13, 10), "recuerda la última casilla donde lo vio")
+	assert_true(TurnResolver._cheb(sp.pos, Vector2i(13, 10)) <= 1, "va allí, no a la posición real")
+	_tick(s)
+	assert_true(not sp.order.is_active(), "al llegar y no verlo, lo da por perdido")
+	assert_eq(sp.state, Unit.State.IDLE)
+
+
+func test_preview_does_not_use_or_reveal_hidden_units() -> void:
+	var s := _session()
+	s.data.units["spearman"]["vision"] = 0
+	var v := _add(s, "villager", Vector2i(10, 10))
+	var hidden := _add(s, "spearman", Vector2i(13, 11), "rival")
+	s.state.vision.update(s.state, s.data)
+	s.state.vision.visible.fill(0) # el lancero rival está en la niebla
+	_move(v, Vector2i(20, 10))
+	var p: Dictionary = TurnResolver.preview_unit(s.state, s.data, v.id)
+	assert_true(not p.has("zoc_stop"), "el plan no sabe del lancero oculto")
+	assert_eq((p["turn"] as Array).size(), 4, "plan de 4 casillas")
+	_tick(s)
+	assert_eq(v.pos, Vector2i(12, 10), "pero en la resolución el lancero sí lo para")
+	assert_eq(hidden.pos, Vector2i(13, 11))

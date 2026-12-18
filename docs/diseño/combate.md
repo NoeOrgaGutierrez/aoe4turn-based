@@ -60,8 +60,10 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
   Implementada en la parte 4 (`GameSession.order_attack`, `TurnResolver._attack_unit`) solo contra **unidades**
   enemigas **visibles al ordenarla** (motivos de rechazo: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`);
-  los edificios enemigos se atacan con `GameSession.order_attack_building` (#222, parte 4: la unidad camina a una casilla adyacente a la huella y la orden se completa cuando el edificio queda en ruinas; solo contra edificios que el que ordena ve o recuerda). Simplificación: la unidad persigue la posición real del objetivo
-  aunque se le pierda de vista (no hay "última casilla conocida"). Al matar al objetivo (en la fase de ataque) la
+  los edificios enemigos se atacan con `GameSession.order_attack_building` (#222, parte 4: la unidad camina a una casilla adyacente a la huella y la orden se completa cuando el edificio queda en ruinas; solo contra edificios que el que ordena ve o recuerda). Persecución sin trampas (#243, parte 4): la unidad va
+  hacia el objetivo mientras su bando lo ve (`TurnResolver._sees`, con las posiciones del final del paso anterior) y, si
+  lo pierde, a la **última casilla donde se vio** (`Order.target_pos`, ya guardada); si al llegar a ella (o al lado) no lo
+  ve, la orden se completa y queda inactiva. Al matar al objetivo (en la fase de ataque) la
   orden se completa y la unidad queda inactiva en ese mismo momento; si el objetivo desaparece, también.
 - **Resolución simultánea** (ver `turnos.md`): 1) todas las unidades se mueven (por id); 2) todas las que están en
   alcance de su objetivo atacan **calculando el daño con la vida del inicio de la fase de ataque** y se aplica de
@@ -250,7 +252,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 
 - **Alcance y golpe**: se golpea desde el paso en que el objetivo entra a alcance (`range`, con vista si es a distancia),
   llegues con el movimiento que llegues. El golpe apuntado se aplica aunque el objetivo se aleje después.
-- **Perseguir sin hacer trampa**: la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
+- **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
   se da por terminada). El saqueador mantiene su `leash` (8). Los edificios no se mueven: sin cambios.
 - **Posturas** (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
