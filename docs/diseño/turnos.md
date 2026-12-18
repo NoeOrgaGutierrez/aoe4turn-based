@@ -1,6 +1,8 @@
 # Turnos, determinismo y guardado
 
-> **En cambio (#243):** la resolución pasará a pasos simultáneos con zona de control; el diseño está al final de este archivo.
+> **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**) ya están hechos y descritos en
+> "Resolución por pasos (parte 1 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
+> diseño al final de este archivo.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
 
@@ -18,12 +20,12 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   unidades de los dos jugadores por id ascendente, sin ventaja para nadie en la fase de ataque). Recursos, población y
   visión son **por jugador** y la resolución calcula la visión de cada uno al final. Las órdenes del rival son
   deterministas (sin `randi()` global: RNG de la partida con su semilla) y no se ven hasta que se resuelven.
-- Orden de resolución dentro del turno: las unidades por id ascendente (el orden decide quién ocupa los huecos de una casilla llena); cada una se mueve y actúa (recolecta,
+- Orden de resolución dentro del turno: ver "Resolución por pasos (parte 1 de #243)" (los perseguidores van por pasos simultáneos; el resto de unidades, por prioridad rotatoria entre bandos y luego id, que decide quién ocupa los huecos de una casilla llena); cada una se mueve y actúa (recolecta,
   deposita, construye, cultiva). Después avanzan la producción y las obras, y al final se recalcula la visión.
   Con combate (#220) el orden es: 1) se eliminan las unidades muertas del turno anterior; 2) cada unidad (id
   ascendente) elige objetivo si está inactiva y es militar (ataque automático), se mueve y actúa; 3) **fase de ataque
   simultánea**: se calcula todo el daño con la vida de ese instante y se aplica de golpe; 4) las de vida 0 quedan
-  muertas y los edificios con vida 0, en ruinas; 5) producción y obras; 6) visión. Ver `combate.md`. La orden `attack` (parte 4; también contra edificios, #222) se procesa en el paso 2: la unidad camina hacia su objetivo y, si le sobra movimiento, lo marca para la fase de ataque; el plan del turno (#205) la muestra.
+  muertas y los edificios con vida 0, en ruinas; 5) producción y obras; 6) visión. Ver `combate.md`. La orden `attack` (parte 4; también contra edificios, #222) se procesa por pasos (ver abajo): la unidad avanza hacia su objetivo y lo marca para la fase de ataque en el paso en que lo tiene a alcance; el plan del turno (#205) la muestra.
   Una unidad que nace en un turno puede recibir órdenes desde el siguiente.
 - La resolución es determinista: el mismo estado y la misma semilla dan siempre el mismo resultado. Los desempates
   son fijos (id menor; en casillas, menor y y luego menor x).
@@ -51,7 +53,30 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - (#222) Dados dos jugadores, cuando se resuelve el turno, entonces el resultado no depende de quién tiene el id menor
   en la fase de ataque y la visión de cada uno se calcula con sus propias unidades.
 
-## Resolución por pasos simultáneos (diseño de #243; pendiente, se marca por partes)
+## Resolución por pasos (parte 1 de #243, hecha)
+
+Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño de abajo sigue pendiente):
+
+1. Se quitan los muertos. Cada unidad con **orden `attack`** o **ataque automático** (soldado inactivo) es un *perseguidor*.
+2. **Paso 0**: el perseguidor que ya tiene a su objetivo a alcance **apunta su golpe** y no se mueve (huir de un enemigo
+   pegado cuesta el golpe).
+3. Las demás unidades (mover, recolectar, construir, explorar, volver a casa) hacen su turno entero como antes y guardan su
+   recorrido casilla a casilla; en los pasos aparecen donde estarían en cada paso.
+4. **Pasos 1 a N** (N = el mayor `move_per_turn` entre perseguidores): todos los perseguidores avanzan **una casilla a la
+   vez** decidiendo con las posiciones del final del paso anterior (el resultado no depende de los ids). Recalculan la ruta
+   hacia donde está su objetivo en ese paso solo si el objetivo se ha movido. Tras cada paso, quien tiene a su objetivo a
+   alcance **apunta su golpe y se para**. El golpe se aplica en la fase de golpes aunque el objetivo se aleje después.
+   Se acabó «golpea solo si le sobra movimiento»: llegar con 4 de 4 casillas golpea igual.
+5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla con 4 retrocede por su recorrido hasta la
+   última con hueco. La prioridad **rota cada turno entre bandos** (`(turno) mod n` sobre los bandos ordenados por nombre;
+   dentro del bando, id menor) y se usa también para el resto de unidades.
+6. El evento `moved` conserva su forma (una casilla por paso en `path`); el evento `attacked` lleva en `from` la casilla desde
+   la que se apuntó el golpe.
+7. **Plan del turno** (`preview_unit`): ejecuta esta misma fase sobre una copia con **solo esa unidad moviéndose** (el resto,
+   quieto donde está); la parte de no revelar lo oculto llega con la parte 4.
+8. Sin zona de control todavía: dos bandos que se acercan pueden acabar en la misma casilla (cuenta como alcance).
+
+## Resolución por pasos simultáneos (diseño de #243; resto pendiente, se marca por partes)
 
 **Estado:** ⏳ diseño. Hasta que se haga cada parte, vale lo de arriba ("Orden de resolución dentro del turno"). Al hacerse una
 parte, se actualiza arriba y se borra de aquí. Sustituye a "cada unidad se mueve entera, una tras otra por id".

@@ -89,7 +89,7 @@ ver `edificios.md`, Construcción).
   llenas, sin bloquearse ni empujarse. El límite solo cuenta **al terminar el turno**.
 - **Fin del turno en casilla llena**: si el movimiento del turno acabaría a medio camino en una casilla con 4
   unidades, la unidad **retrocede por su ruta** hasta la última casilla con hueco (puede ser la que ya ocupa) y
-  sigue el turno siguiente. Las unidades se resuelven por id ascendente, así que la de id menor ocupa antes el hueco.
+  sigue el turno siguiente. Las unidades se resuelven por prioridad rotatoria entre bandos (#243: cada turno va primero otro bando) y, dentro de un bando, por id ascendente, así que ese bando ocupa antes el hueco.
 - **Destino común**: un grupo con el mismo destino acaba en él hasta 4 (las de id menor) y el resto en la
   casilla con hueco más cercana al destino, por ruta (desempate: menor y, menor x). Una unidad que llega al
   destino y lo encuentra lleno pasa a esa casilla en el mismo turno (esos pasos de más cuentan como llegada) y

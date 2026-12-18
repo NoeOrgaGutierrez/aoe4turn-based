@@ -54,7 +54,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra saqueador:
   8 − 0 = 8; saqueador contra lancero: 6 − 1 = 5; aldeano contra aldeano: 3.
 - **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
-  casilla de alcance y, **en el mismo turno si le sobra movimiento**, ataca. Es persistente: sigue turno tras turno
+  casilla de alcance y ataca **en el turno en que lo tiene a alcance** (#243, parte 1: por pasos simultáneos, aunque gaste todo su movimiento; el golpe se aplica aunque el objetivo se aleje después). Es persistente: sigue turno tras turno
   hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se
   aleja, sigue hacia su última casilla conocida. Los aldeanos pueden recibir la orden pero solo si se les manda.
   Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
@@ -170,8 +170,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - **Colocación**: el arquero va al **anillo exacto de su alcance** (Chebyshev = `range`) alrededor del objetivo; si no hay casilla libre
   y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de 4 por casilla). Con el mismo coste de ruta, la
   elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
-  alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno si le sobra
-  movimiento). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
+  alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
 - El evento `attacked` lleva `ranged: true` si el que golpea tiene `range` > 1; el animador (`TurnAnimator.active_shots`) crea de ahí
   una flecha: sale al soltar la cuerda (40 % de la fase de acción) y llega al final, en arco bajo, y solo se dibuja donde hay visión.
   La barra de vida se actualiza con el estado final del turno (como el cuerpo a cuerpo), no justo al llegar la flecha.
@@ -241,7 +240,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 
 ## Pasos simultáneos, zona de control, posturas y avanzar atacando (diseño de #243; pendiente, por partes)
 
-**Estado:** ⏳ diseño. Cómo se resuelve el turno (pasos, golpe al primer alcance, zona de control, plan) está en `turnos.md`.
+**Estado:** ⏳ diseño (la parte 1, pasos y golpe al primer alcance, ya está hecha: ver `turnos.md`). Cómo se resuelve el turno (pasos, golpe al primer alcance, zona de control, plan) está en `turnos.md`.
 Aquí, lo propio del combate. Al hacerse cada parte, se actualizan las reglas de arriba y se borra de aquí. Cambia respecto a
 lo de arriba: «en el mismo turno si le sobra movimiento» y «sigue hacia su última casilla conocida / persigue la posición
 real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los golpes a la vez».
@@ -300,8 +299,8 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
   ruinas se dibujan oscurecidas (sin arte de escombros todavía). Los neutrales no se pueden seleccionar.
-- Parte 4: el golpe se anima tras caminar (como las demás acciones) y, si la unidad llega con todo el movimiento
-  gastado, golpea al turno siguiente (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
+- Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
+  llegue con todo el movimiento gastado (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
   bando se desvanecen en vez de caer (arte del saqueador, parte 5).
 - Parte 5: la correa se mide desde el puesto de cada saqueador (no desde el centro del campamento) para que no se
   amontonen en una casilla; el saqueador usa el mismo esqueleto que el lancero con hacha, así que su golpe es una
