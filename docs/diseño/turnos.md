@@ -1,8 +1,8 @@
 # Turnos, determinismo y guardado
 
 > **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**), con todas las unidades andando
-> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) la zona de control (**parte 3**) y la persecución sin información oculta (**parte 4**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". Las posturas, el contraataque y avanzar atacando siguen como
-> diseño al final de este archivo.
+> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) la zona de control (**parte 3**) y la persecución sin información oculta (**parte 4**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". Las posturas, el contraataque (parte 5) y avanzar atacando (parte 6) están en `combate.md`. #243 está
+> completo; lo que queda abajo es el diseño original como referencia.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
 

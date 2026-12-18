@@ -270,10 +270,12 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
   atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
   cambiar de orden. Es simultáneo entre los que contraatacan; los muertos en la primera ola no contraatacan; un
   contraataque no provoca otro. Los aldeanos y exploradores no contraatacan.
-- **Avanzar atacando** (orden `attack_move`, destino: una casilla): la unidad camina hacia ella y, por el camino,
+- **Avanzar atacando** (✅ hecha, parte 6; `Order.TYPE_ATTACK_MOVE`, `GameSession.order_attack_move`, que reparte destinos como
+  Mover) (orden `attack_move`, destino: una casilla): la unidad camina hacia ella y, por el camino,
   **ataca como una agresiva** a los enemigos que ve (el más cercano; persigue con la regla de arriba); al acabar con ellos
   (o al perderlos de vista) **sigue hacia la casilla**. La zona de control la para como a cualquiera. Solo militares
-  (los demás la rechazan con motivo, como `attack`). Orden persistente hasta llegar o recibir otra. La IA puede usarla.
+  (los demás la rechazan con motivo, como `attack`). Orden persistente hasta llegar o recibir otra. La IA del rival la usa
+  cuando su oleada marcha hacia la zona del jugador sin conocer su base (antes era Mover).
 - Guardado: `stance` y `post` en cada unidad (con valores por defecto si faltan: no hace falta subir la versión); la última
   casilla vista es `Order.target_pos`, que ya se guardaba; el destino de `attack_move` también va en `target_pos`.
 
@@ -282,8 +284,9 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Panel de órdenes** (✅ parte 5; unidades militares): tres botones de postura (iconos `ui/stance_*`: espada, escudo, estaca) (agresiva por defecto, defensiva, quieta) con la
   activa resaltada y tooltip con una frase; en una selección mixta se aplica a las que son militares. Sin postura en
   aldeanos ni exploradores.
-- **Avanzar atacando**: botón en el panel de órdenes y tecla **A**; después, clic izquierdo en la casilla (como Mover). El
-  plan del turno marca el camino y dónde se parará por zona de control.
+- **Avanzar atacando** (✅ parte 6): botón en el panel de órdenes (icono `ui/attack_move`, flecha roja con lanza) y tecla **A**;
+  después, clic izquierdo en la casilla (como Mover; clic derecho o Esc cancela). El plan del turno marca el camino y dónde
+  se parará por zona de control; el panel de selección dice «avanzando al ataque».
 - **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
 - **Animación**: golpe en el paso en que se apunta (✅ parte 2, ver `turnos.md`); el contraataque, tras los golpes.
 

@@ -614,7 +614,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 	var o: Order = u.order
 	if steps < 0:
 		steps = u.move_per_turn
-	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
+	if o == null or not o.is_active() or (o.type != Order.TYPE_MOVE and o.type != Order.TYPE_ATTACK_MOVE):
 		return {}
 	var map: GameMap = state.map
 	o.status = Order.STATUS_IN_PROGRESS
@@ -1045,6 +1045,14 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {}
 	if u.stance == Unit.STANCE_DEFENSIVE:
 		u.post = Unit.NO_HOME # con una orden, el puesto será donde vuelva a quedar inactiva
+	if o.type == Order.TYPE_ATTACK_MOVE:
+		# Avanzar atacando (#243, parte 6): como una agresiva, persigue al enemigo más cercano que ve; sin ninguno,
+		# sigue hacia su casilla (como mover, en `_process_unit`).
+		o.status = Order.STATUS_IN_PROGRESS
+		var am: Dictionary = _auto_target(state, data, u) if u.attack > 0 else {}
+		if not am.is_empty():
+			u.path.clear() # al volver a avanzar recalcula la ruta desde donde esté
+		return am
 	if o.type != Order.TYPE_ATTACK:
 		return {}
 	var tb: Building = null

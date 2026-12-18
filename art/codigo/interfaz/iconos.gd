@@ -8,7 +8,7 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
-	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold"]
+	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -55,6 +55,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/explore":
 			l.escala = 0.88
 			_brujula(l)
+		"ui/attack_move":
+			l.escala = 0.85
+			_avanzar_atacando(l)
 		"ui/stance_aggressive":
 			l.escala = 0.88
 			_espada(l)
@@ -167,3 +170,11 @@ func _estaca(l: Lienzo) -> void:
 	l.elipsoide(Vector3(0, 1.0, -8.0), Basis(Vector3(8.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 3.0)), _m["roca"], "base")
 	l.capsula(Vector3(0, 0, -7.0), Vector3(0, 0, 9.0), 2.6, 2.6, _m["madera"], "estaca")
 	l.elipsoide(Vector3(0, 0.6, 4.0), Basis(Vector3(3.2, 0, 0), Vector3(0, 3.2, 0), Vector3(0, 0, 1.3)), _m["rojo"], "cinta")
+
+
+## Avanzar atacando (#243): la flecha de Mover en rojo con una lanza encima, las dos hacia la derecha.
+func _avanzar_atacando(l: Lienzo) -> void:
+	l.capsula(Vector3(-9.0, 0, -3.0), Vector3(2.0, 0, -3.0), 2.4, 2.4, _m["rojo"], "asta")
+	l.cara([Vector3(1.0, 0, 5.0), Vector3(11.5, 0, -3.0), Vector3(1.0, 0, -11.0)], _m["rojo"], "punta")
+	l.capsula(Vector3(-10.0, 1.0, 8.0), Vector3(3.0, 1.0, 8.0), 1.0, 1.0, _m["asta"], "lanza")
+	l.cara([Vector3(3.0, 2.0, 11.0), Vector3(11.0, 2.0, 8.0), Vector3(3.0, 2.0, 5.0)], _m["roca"], "hierro")

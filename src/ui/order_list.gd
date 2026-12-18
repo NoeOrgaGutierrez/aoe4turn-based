@@ -69,6 +69,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		for kind in data.buildable_kinds():
 			out.append(_build(state, data, kind, resolving))
 	if not stances.is_empty():
+		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
 		for st: String in Unit.STANCES:
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)

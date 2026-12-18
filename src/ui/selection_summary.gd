@@ -82,6 +82,8 @@ static func _single(u: Unit, data: GameData) -> Dictionary:
 	var detail: String = String(STATE_NAMES.get(u.state, ""))
 	if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK:
 		detail = "atacando"
+	elif u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK_MOVE:
+		detail = "avanzando al ataque"
 	if not data.can_work(u.kind):
 		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
 				if u.attack > 0 else " · solo se mueve"
