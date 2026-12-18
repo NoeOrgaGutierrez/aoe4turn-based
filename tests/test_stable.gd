@@ -49,7 +49,8 @@ func test_datos_del_establo_y_el_jinete() -> void:
 	assert_true(not d.can_produce("barracks", "horseman"), "el cuartel no entrena jinetes")
 	assert_true(not d.can_produce("archery_range", "horseman"))
 	assert_true(d.queue_capacity("stable") > 0)
-	assert_eq(d.sprite_kind("horseman"), "spearman", "sprite provisional")
+	assert_eq(d.sprite_kind("horseman"), "horseman", "el jinete ya tiene su dibujo")
+	assert_eq(d.portrait_key("horseman"), "ui/portrait_horseman")
 
 
 func test_encargar_cobra_comida_y_oro() -> void:
@@ -199,3 +200,21 @@ func test_la_ia_con_establo_es_determinista() -> void:
 		a.end_turn()
 		b.end_turn()
 	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()))
+
+
+func test_hojas_e_iconos_del_jinete_en_el_catalogo() -> void:
+	var c := ArtCatalog.load_default()
+	for k in ["unit/horseman_idle", "unit/horseman_walk", "icon/horseman", "ui/horseman", "ui/portrait_horseman"]:
+		assert_true(c.has_entry(k), "falta %s" % k)
+	assert_eq(VisualState.unit_sheet("horseman", "walk", c), "unit/horseman_walk")
+	assert_eq(VisualState.unit_sheet("horseman", "idle", c), "unit/horseman_idle")
+	# Sin hojas de golpe ni caída (parte 6): vuelve a la de quieto.
+	assert_eq(VisualState.unit_sheet("horseman", "attack", c), "unit/horseman_idle")
+
+
+func test_panel_del_jinete_muestra_ataque_armadura_y_alcance() -> void:
+	var s := _session()
+	var u := Unit.create(s.state.new_id(), "horseman", Vector2i(20, 20), s.data)
+	s.state.units[u.id] = u
+	var ids: Array[int] = [u.id]
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["detail"]).contains("ataque 9 · armadura 1 · alcance 1"))

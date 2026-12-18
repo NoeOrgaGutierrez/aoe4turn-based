@@ -11,7 +11,7 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
-| Jinete (`horseman`, #221, parte 4: datos y producción; arte provisional del lancero) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
+| Jinete (`horseman`, #221, partes 4-5: datos, producción y arte propio; sin golpe ni caída aún) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
@@ -19,6 +19,11 @@ Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son s
 (7 casillas por turno, caro en comida y oro). El triángulo lancero > jinete > arquero > lancero y el ataque a
 distancia están en `combate.md`. En un grupo mixto con orden `attack` cada unidad se coloca a su alcance. El panel de selección muestra ataque,
 armadura y alcance (`ataque 5 · armadura 0 · alcance 4`; hecho en la parte 2 de #221, para toda unidad militar).
+Arte del jinete (parte 5, `art/codigo/unidades/horseman.gd`): caballo pardo de crines y cola oscuras con manta del color del
+jugador bajo la silla; jinete con casco de hierro, casaca del color del jugador sobre cuero, capa corta y lanza corta. Mide
+como el aldeano de alto y casi el doble de largo. Hojas quieto (cola y respiración) y andando (paso en diagonal)
+(`unit/horseman_idle`/`_walk`), retrato e iconos de perfil (`ui/portrait_horseman`, `icon/horseman`, `ui/horseman`). Hasta la
+parte 6 no tiene hojas de golpe ni caída: al atacar se queda en su pose quieta.
 Arte del arquero (parte 2): capucha verde, jubón corto del color del jugador sobre cuero, calzas pardas, carcaj a la espalda
 y arco largo en la mano; hojas quieto y andando (`unit/archer_idle`/`_walk`), disparo (`unit/archer_attack`, 4 fotogramas: tensa con la flecha
 puesta, tira a fondo, suelta y recoge; no se repite) y caída hacia atrás con el arco soltado en el suelo (`unit/archer_die`, 5 fotogramas; parte 3), retrato e iconos (`ui/portrait_archer`, `icon/archer`, `ui/archer`). El lancero y el saqueador son soldados (`military: true`): no

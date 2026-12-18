@@ -69,10 +69,9 @@
   },
   "horseman": {
     "name": "Jinete",
-    "description": "Soldado a caballo: rápido y con mucha vida, pero caro (comida y oro). De momento usa el dibujo del lancero.",
+    "description": "Soldado a caballo: rápido y con mucha vida, pero caro (comida y oro).",
     "plural": "jinetes",
-    "portrait": "ui/portrait_spearman",
-    "sprite": "spearman",
+    "portrait": "ui/portrait_horseman",
     "move_per_turn": 7,
     "carry_capacity": 0,
     "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
