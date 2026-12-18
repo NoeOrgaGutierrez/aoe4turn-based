@@ -208,8 +208,9 @@ func test_hojas_e_iconos_del_jinete_en_el_catalogo() -> void:
 		assert_true(c.has_entry(k), "falta %s" % k)
 	assert_eq(VisualState.unit_sheet("horseman", "walk", c), "unit/horseman_walk")
 	assert_eq(VisualState.unit_sheet("horseman", "idle", c), "unit/horseman_idle")
-	# Sin hojas de golpe ni caída (parte 6): vuelve a la de quieto.
-	assert_eq(VisualState.unit_sheet("horseman", "attack", c), "unit/horseman_idle")
+	# Golpe y caída propios (parte 6).
+	assert_eq(VisualState.unit_sheet("horseman", "attack", c), "unit/horseman_attack")
+	assert_eq(VisualState.unit_sheet("horseman", "die", c), "unit/horseman_die")
 
 
 func test_panel_del_jinete_muestra_ataque_armadura_y_alcance() -> void:

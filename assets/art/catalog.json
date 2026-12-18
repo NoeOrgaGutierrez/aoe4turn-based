@@ -1801,6 +1801,38 @@
     "mask": "res://assets/art/unit/archer_walk_mask.png",
     "sheet": "res://assets/art/unit/archer_walk.png"
   },
+  "unit/horseman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_mask.png",
+    "sheet": "res://assets/art/unit/horseman_attack.png"
+  },
+  "unit/horseman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_mask.png",
+    "sheet": "res://assets/art/unit/horseman_die.png"
+  },
   "unit/horseman_idle": {
     "anchor": [
       32,

@@ -81,7 +81,11 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		return out
 	for unit_kind: String in data.buildings[b.kind]["produces"]:
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
-		out.append(_entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data))
+		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data)
+		var matchup: String = matchup_text(data, unit_kind)
+		if matchup != "":
+			te["description"] += " " + matchup
+		out.append(te)
 	var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
 	if not b.rally.is_empty():
 		rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
@@ -95,6 +99,25 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		out.append(e)
 	return out
+
+
+## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
+static func matchup_text(data: GameData, unit_kind: String) -> String:
+	var parts: Array[String] = []
+	var strong: Array[String] = data.strong_against(unit_kind)
+	if not strong.is_empty():
+		var names: Array[String] = []
+		for k in strong:
+			names.append(data.plural_name(k))
+		var mult: float = data.bonus_vs(unit_kind, data.unit_class(strong[0]))
+		parts.append("Fuerte contra %s (×%s)." % [" y ".join(names), String.num(mult).replace(".", ",")])
+	var weak: Array[String] = data.weak_against(unit_kind)
+	if not weak.is_empty():
+		var names2: Array[String] = []
+		for k in weak:
+			names2.append(data.plural_name(k))
+		parts.append("Débil contra %s." % " y ".join(names2))
+	return " ".join(parts)
 
 
 static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:

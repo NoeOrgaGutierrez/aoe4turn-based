@@ -11,7 +11,7 @@ Las órdenes se dan durante el turno y se ejecutan al terminarlo.
 | Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
-| Jinete (`horseman`, #221, partes 4-5: datos, producción y arte propio; sin golpe ni caída aún) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
+| Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
@@ -22,8 +22,11 @@ armadura y alcance (`ataque 5 · armadura 0 · alcance 4`; hecho en la parte 2 d
 Arte del jinete (parte 5, `art/codigo/unidades/horseman.gd`): caballo pardo de crines y cola oscuras con manta del color del
 jugador bajo la silla; jinete con casco de hierro, casaca del color del jugador sobre cuero, capa corta y lanza corta. Mide
 un poco más que el aldeano de alto (escala 1,1) y casi el doble de largo. Hojas quieto (cola y respiración) y andando (paso en diagonal)
-(`unit/horseman_idle`/`_walk`), retrato e iconos de perfil (`ui/portrait_horseman`, `icon/horseman`, `ui/horseman`). Hasta la
-parte 6 no tiene hojas de golpe ni caída: al atacar se queda en su pose quieta.
+(`unit/horseman_idle`/`_walk`), retrato e iconos de perfil (`ui/portrait_horseman`, `icon/horseman`, `ui/horseman`). Parte 6: hoja de golpe
+(`unit/horseman_attack`, 4 fotogramas: alza la lanza, la baja al frente, embiste con el caballo encabritado y recoge; no se repite) y de
+caída (`unit/horseman_die`, 5 fotogramas: vuelca de costado con el jinete, hacia el lado que mira al jugador, y la lanza queda en el suelo).
+Triángulo (parte 6): `class` en `data/units.json` (`spear` lancero, `archer`, `cavalry`; el resto `infantry`) y `bonus` (lancero ×1,5 contra
+`cavalry`, arquero contra `spear`, jinete contra `archer`). Ver `combate.md`.
 Arte del arquero (parte 2): capucha verde, jubón corto del color del jugador sobre cuero, calzas pardas, carcaj a la espalda
 y arco largo en la mano; hojas quieto y andando (`unit/archer_idle`/`_walk`), disparo (`unit/archer_attack`, 4 fotogramas: tensa con la flecha
 puesta, tira a fondo, suelta y recoge; no se repite) y caída hacia atrás con el arco soltado en el suelo (`unit/archer_die`, 5 fotogramas; parte 3), retrato e iconos (`ui/portrait_archer`, `icon/archer`, `ui/archer`). El lancero y el saqueador son soldados (`military: true`): no

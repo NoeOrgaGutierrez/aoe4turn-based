@@ -161,7 +161,7 @@ func test_dano_simultaneo_arquero_y_lancero() -> void:
 	var a := _add(s, "archer", Vector2i(10, 10))
 	var sp := _add(s, "spearman", Vector2i(14, 10), "neutral")
 	a.hp = 6
-	sp.hp = 6
+	sp.hp = 8
 	a.order = Order.new()
 	a.order.type = Order.TYPE_ATTACK
 	a.order.target_unit_id = sp.id
@@ -170,8 +170,8 @@ func test_dano_simultaneo_arquero_y_lancero() -> void:
 	sp.order.type = Order.TYPE_ATTACK
 	sp.order.target_unit_id = a.id
 	_tick(s)
-	# Arquero → lancero: 5 − 1 = 4; el lancero avanza 3 casillas y queda a 1: golpea 8 − 0 = 8 ≥ 6.
-	assert_eq(sp.hp, 2, "recibe 4")
+	# Arquero → lancero: floor(5 × 1,5) − 1 = 6 (bonus del triángulo, parte 6); el lancero avanza 3 casillas y queda a 1: golpea 8 − 0 = 8 ≥ 6.
+	assert_eq(sp.hp, 2, "recibe 6")
 	assert_true(a.dead, "murió pero disparó en el mismo turno")
 
 

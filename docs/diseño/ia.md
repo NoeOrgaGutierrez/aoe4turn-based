@@ -163,7 +163,7 @@ la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, 
 `ai_memory.threat_since` (turno en que empezó la amenaza actual). La recolección del rival (`TurnResolver`, también
 granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `tests/test_ai_difficulty.gd`.
 
-### Arqueros y jinetes (#221, diseñado; entra con cada parte del pedido)
+### Arqueros y jinetes (#221, hecho en las partes 1, 4 y 6)
 
 La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con las mismas órdenes (`order_build`, `queue_unit`,
 `order_attack`...). Parámetros en `data/ai.json` (nada en el código):
@@ -174,11 +174,17 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
   `stable_queue` (1) jinetes en cola. Lo coloca a 10 casillas de su centro urbano hacia el jugador. Como con el campo de tiro,
   mientras ahorra para él solo esperan los depósitos (no las granjas, para no frenar la comida). Además, con `stable_min_soldiers` (4) soldados ya vivos, los edificios militares no entrenan tropas que cuesten madera hasta tener el establo (si no, la madera nunca llega a 200). El establo entrena el primero de todos, y mientras tiene la cola vacía y solo le falta comida para un jinete (80), los demás edificios esperan (si no, la comida se gasta cada turno antes de llegar a 80). Hasta la parte 6 (`composition`) eso hace que salgan más jinetes que otras tropas.
-- **Composición** (parte 6): `composition` en `data/ai.json` da el peso base de cada tropa (lancero/arquero/jinete: 50/30/20).
-  Cada turno, entre los edificios de producción que pueden entrenar, elige la tropa con más déficit respecto a esos pesos entre
-  sus soldados vivos + en cola. **Contraataque sin trampas**: si ha visto (niebla propia) soldados enemigos, el peso de la tropa
-  que los vence sube `counter_bonus` (+30) según la clase que más ha visto (jinetes → lanceros; arqueros → jinetes; lanceros →
-  arqueros). Sin ver nada, solo pesos base.
+- **Composición** (parte 6, hecha: `_dominant_enemy` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_matchups.gd`):
+  sin trampas, solo con lo que **ve ahora** (su niebla propia). Cuenta las tropas enemigas visibles y toma el tipo más numeroso
+  (empate: la unidad de id menor). Si tiene terminado un edificio que entrena la tropa que lo vence (`GameData.weak_against`, sacado
+  de `bonus` en los datos), ese edificio entrena primero y **deja de entrenar** las tropas que ese grueso vence (`strong_against`):
+  contra lanceros, arqueros y no jinetes; contra arqueros, jinetes y no lanceros; contra jinetes, lanceros y no arqueros. Si no ve
+  tropas enemigas, o no tiene el edificio contrario, entrena como siempre (el establo primero). Propuesta simple en vez de pesos
+  (`composition`): sin parámetros nuevos; afinable si Noe quiere otra mezcla.
+- **Contraataque** (parte 6): en la defensa, cada soldado libre elige entre los enemigos visibles que amenazan el que más daño
+  le hace por golpe (con bonus), entre los que no están a más de 3 casillas de más que el más cercano (empate: el más cercano, id
+  menor). Lanceros a por jinetes, jinetes a por arqueros, arqueros a por lanceros. Las oleadas siguen eligiendo el enemigo
+  más cercano.
 - **Oleadas y defensa**: los arqueros y jinetes cuentan como soldados para `wave_size` y la retirada. Las órdenes de ataque
   son las mismas: el resolvedor coloca a cada uno a su alcance (arqueros a distancia). Los arqueros no se
   quedan pegados a un enemigo si pueden dispararle; el resto de reglas de la parte 4 no cambia.
