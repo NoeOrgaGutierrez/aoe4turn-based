@@ -1,16 +1,18 @@
 class_name TurnAnimator
 extends RefCounted
 ## Animación de un turno resuelto (FR-021/022/033). Cola PURA construida desde los eventos de
-## `turn_resolved`: todas las unidades se mueven a la vez, a velocidad constante, y al terminar
-## su ruta hacen su acción y muestran textos y efectos. No toca la simulación ni el árbol de
-## escenas: la posición del mundo se obtiene con un `Callable` (casilla -> Vector2).
+## `turn_resolved`: todas las unidades se mueven a la vez **por pasos** (#243, parte 2): cada paso de la
+## simulación dura lo mismo para todas, así que en el instante `k · step_time` cada unidad está en la casilla
+## del paso `k` (`cells[k]`), igual que en la resolución. El golpe sale en el paso en que se apuntó (evento
+## `attacked` con `step`); el resto de acciones, textos y efectos, al acabar de andar. No toca la simulación
+## ni el árbol de escenas: la posición del mundo se obtiene con un `Callable` (casilla -> Vector2).
 ##
-## Cada paso: `{unit_id, cells, path_points, length, move_time, action, carry, effects[]}`.
-## `unit_id = -1` agrupa textos de eventos sin unidad.
+## Cada entrada: `{unit_id, cells, path_points, length, move_time, action, carry, effects[]}` y, si golpea,
+## `strike_step` (paso del golpe), `face` y `shot`. `unit_id = -1` agrupa textos de eventos sin unidad.
 
 const SPEEDS: Array[String] = ["normal", "fast", "skip"]
-## Velocidad de marcha en px/s cuando hay tiempo de sobra (4 casillas ≈ 144 px).
-const WALK_SPEED := 150.0
+## Duración de un paso (una casilla) cuando hay tiempo de sobra; con muchos pasos se acorta para caber.
+const STEP_TIME := 0.25
 ## Parte del tiempo total reservada a la acción y a los textos tras caminar.
 const WORK_FRACTION := 0.3
 ## Tope de la fase de acción/textos en segundos.
@@ -21,6 +23,10 @@ var speed: String = "normal"
 ## Duración total de la animación (0 con `skip`).
 var duration: float = 0.0
 var move_phase: float = 0.0
+## Segundos que dura cada paso (todas las unidades a la vez).
+var step_time: float = 0.0
+## Segundos que dura una acción (golpe, muerte, trabajo).
+var action_time: float = 0.0
 var time: float = 0.0
 var _by_unit: Dictionary = {}
 
@@ -48,6 +54,8 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 		_finish_step(st, cell_to_world)
 		a.steps.append(st)
 		a._by_unit[uid] = st
+	for st in a.steps:
+		a._place_strike(st, cell_to_world)
 	a._schedule(maxf(total_seconds, 0.0))
 	return a
 
@@ -70,7 +78,10 @@ static func _new_step(uid: int) -> Dictionary:
 static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable) -> void:
 	match String(ev["type"]):
 		"moved":
-			var cells: Array = [ev["from"]]
+			# Una casilla por paso; si la unidad tiene varios tramos, se encadenan.
+			var cells: Array = st["cells"]
+			if cells.is_empty() or st.has("_died") or cells[cells.size() - 1] != ev["from"]:
+				cells = [ev["from"]]
 			cells.append_array(ev["path"])
 			st["cells"] = cells
 		"gathered":
@@ -89,6 +100,10 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "attack"
 			st["face"] = (ev["to"] as Vector2i) - (ev["from"] as Vector2i)
+			st["strike_step"] = int(ev.get("step", -1))
+			st["strike_from"] = ev["from"]
+			st["strike_to"] = ev["to"]
+			st["victim"] = int(ev.get("victim_id", -1))
 			if bool(ev.get("ranged", false)):
 				# Disparo (#221): una flecha de la casilla del tirador a la del objetivo.
 				st["shot"] = {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])}
@@ -96,6 +111,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["_work"] = true
 			st["action"] = "die"
 			st["cells"] = [ev["pos"]]
+			st["_died"] = true
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
@@ -123,29 +139,52 @@ static func _finish_step(st: Dictionary, cell_to_world: Callable) -> void:
 	st["length"] = len_px
 
 
-## Reparte el tiempo: ruta más larga a velocidad v (no menor que WALK_SPEED) de modo que
-## movimiento + acción ≤ `total`. Todas las unidades arrancan en t=0 y comparten v.
+## Paso del golpe de `st` (sin `step` en el evento, al acabar de andar) y casilla en la que está su víctima
+## en ese paso, para mirar y disparar hacia donde está entonces y no hacia donde acaba el turno.
+func _place_strike(st: Dictionary, cell_to_world: Callable) -> void:
+	if not st.has("strike_from"):
+		return
+	var own: Array = st["cells"]
+	var k: int = int(st["strike_step"])
+	if k < 0:
+		k = maxi(own.size() - 1, 0)
+	st["strike_step"] = k
+	var from: Vector2i = st["strike_from"]
+	var to: Vector2i = st["strike_to"]
+	var victim: Dictionary = _by_unit.get(int(st["victim"]), {})
+	var vcells: Array = victim.get("cells", [])
+	if not vcells.is_empty() and not victim.has("_died"):
+		to = vcells[mini(k, vcells.size() - 1)]
+	st["face"] = to - from
+	if st.has("shot"):
+		st["shot"]["to"] = cell_to_world.call(to)
+
+
+## Reparte el tiempo por pasos: todos los pasos duran `step_time` (como mucho STEP_TIME) de modo que
+## pasos + acción ≤ `total`. Todas las unidades arrancan en t=0; la del paso `k` está en `cells[k]` en
+## `k · step_time`. El golpe del paso `k` empieza en `k · step_time` y dura `action_time`.
 func _schedule(total: float) -> void:
 	duration = 0.0
+	step_time = 0.0
+	action_time = 0.0
 	if total <= 0.0 or steps.is_empty():
 		for st in steps:
 			st["move_time"] = 0.0
 		return
 	var work: float = minf(total * WORK_FRACTION, WORK_MAX)
-	var longest: float = 0.0
+	var most: int = 0
 	var any_work: bool = false
 	for st in steps:
-		longest = maxf(longest, float(st["length"]))
+		most = maxi(most, (st["cells"] as Array).size() - 1)
 		any_work = any_work or not (st["effects"] as Array).is_empty() \
 			or bool(st["_work"])
-	var v: float = WALK_SPEED
-	if longest > 0.0:
-		v = maxf(WALK_SPEED, longest / (total - work))
-	move_phase = longest / v if longest > 0.0 else 0.0
+	if most > 0:
+		step_time = minf(STEP_TIME, (total - work) / float(most))
+	move_phase = step_time * float(most)
 	for st in steps:
-		st["move_time"] = float(st["length"]) / v
-	duration = move_phase + (work if any_work else 0.0)
-	duration = minf(duration, total)
+		st["move_time"] = step_time * float(maxi((st["cells"] as Array).size() - 1, 0))
+	action_time = work if any_work else 0.0
+	duration = minf(move_phase + action_time, total)
 	move_phase = minf(move_phase, duration)
 
 
@@ -174,8 +213,23 @@ func step_of(uid: int) -> Dictionary:
 	return _by_unit.get(uid, {})
 
 
-## Posición en el mundo de la unidad en el instante actual: interpola su ruta a velocidad
-## constante y se queda en la última casilla al llegar. `Vector2.INF` si no tiene ruta.
+## Paso (0..N) en el que va la animación ahora, con decimales: 2,5 = a medio camino del paso 2 al 3.
+func step_now() -> float:
+	if step_time <= 0.0:
+		return 0.0
+	return minf(time, move_phase) / step_time
+
+
+## Casilla de la unidad en el paso `k` (la última si ya ha acabado de andar); (-1,-1) si no tiene ruta.
+func cell_at_step(uid: int, k: int) -> Vector2i:
+	var cells: Array = _by_unit.get(uid, {}).get("cells", [])
+	if cells.is_empty():
+		return Vector2i(-1, -1)
+	return cells[clampi(k, 0, cells.size() - 1)]
+
+
+## Posición en el mundo de la unidad en el instante actual: cada paso (una casilla) dura lo mismo y se
+## queda en la última casilla al llegar. `Vector2.INF` si no tiene ruta.
 func position_of(uid: int) -> Vector2:
 	var st: Dictionary = _by_unit.get(uid, {})
 	if st.is_empty() or (st["path_points"] as Array).is_empty():
@@ -184,8 +238,9 @@ func position_of(uid: int) -> Vector2:
 	var mt: float = float(st["move_time"])
 	if mt <= 0.0 or time >= mt:
 		return pts[pts.size() - 1]
-	var dist: float = float(st["length"]) * (time / mt)
-	return _point_at(pts, dist)[0]
+	var s: float = step_now()
+	var i: int = mini(int(s), pts.size() - 2)
+	return (pts[i] as Vector2).lerp(pts[i + 1], clampf(s - float(i), 0.0, 1.0))
 
 
 ## Vector lógico de casilla (-1..1 por eje) del tramo que recorre la unidad ahora (cero si parada).
@@ -198,7 +253,7 @@ func facing_of(uid: int) -> Vector2i:
 	var mt: float = float(st["move_time"])
 	var seg: int = pts.size() - 2
 	if mt > 0.0 and time < mt:
-		seg = _point_at(pts, float(st["length"]) * (time / mt))[1]
+		seg = mini(int(step_now()), pts.size() - 2)
 	elif mt <= 0.0:
 		return Vector2i.ZERO
 	var d: Vector2i = (cells[seg + 1] as Vector2i) - (cells[seg] as Vector2i)
@@ -218,6 +273,30 @@ func work_progress() -> float:
 	return clampf((time - move_phase) / maxf(work_time(), 0.0001), 0.0, 1.0)
 
 
+## Instante en que empieza la acción de la unidad: el golpe, en su paso; el resto, al acabar de andar todos.
+func action_start(uid: int) -> float:
+	var st: Dictionary = _by_unit.get(uid, {})
+	if st.has("strike_step") and String(st["action"]) == "attack":
+		return step_time * float(st["strike_step"])
+	return move_phase
+
+
+## ¿Está golpeando ya la unidad (su paso de golpe ha llegado)?
+func is_striking(uid: int) -> bool:
+	var st: Dictionary = _by_unit.get(uid, {})
+	return String(st.get("action", "")) == "attack" and st.has("strike_step") and time >= action_start(uid)
+
+
+## Progreso 0..1 de la acción de la unidad (golpe en su paso; muerte y trabajo al acabar de andar), para las
+## animaciones que no se repiten.
+func action_progress(uid: int) -> float:
+	var start: float = action_start(uid)
+	if time < start:
+		return 0.0
+	var length: float = action_time if action_time > 0.0 else work_time()
+	return clampf((time - start) / maxf(length, 0.0001), 0.0, 1.0)
+
+
 ## Animación a mostrar ahora: caminar (con carga si la hay) durante la marcha y la acción después.
 func anim_of(uid: int) -> String:
 	var st: Dictionary = _by_unit.get(uid, {})
@@ -226,6 +305,8 @@ func anim_of(uid: int) -> String:
 	var walking: bool = float(st["move_time"]) > 0.0 and time < float(st["move_time"])
 	if walking:
 		return "walk_" + String(st["carry"]) if String(st["carry"]) != "" else "walk"
+	if String(st["action"]) == "attack":
+		return "attack" if is_striking(uid) else "idle" # el golpe sale en su paso
 	if bool(st["_work"]) and String(st["action"]) != "deposit":
 		return String(st["action"])
 	return "idle"
@@ -255,15 +336,13 @@ const SHOT_ARC := 0.18
 ## (`pos`, con arco bajo) y su dirección (`dir`, unitaria).
 func active_shots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if time < move_phase:
-		return out
-	var p: float = work_progress()
-	if p < SHOT_START or p > SHOT_END:
-		return out
-	var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
 	for st in steps:
-		if not st.has("shot"):
+		if not st.has("shot") or not is_striking(int(st["unit_id"])):
 			continue
+		var p: float = action_progress(int(st["unit_id"]))
+		if p < SHOT_START or p > SHOT_END:
+			continue
+		var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
 		var a: Vector2 = (st["shot"]["from"] as Vector2) + Vector2(0, -22)
 		var b: Vector2 = (st["shot"]["to"] as Vector2) + Vector2(0, -14)
 		var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
@@ -271,15 +350,3 @@ func active_shots() -> Array[Dictionary]:
 			"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
 			"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
 	return out
-
-
-## Punto a `dist` px del inicio y índice del tramo.
-static func _point_at(pts: Array, dist: float) -> Array:
-	var left: float = dist
-	for i in range(1, pts.size()):
-		var seg: float = (pts[i - 1] as Vector2).distance_to(pts[i])
-		if left <= seg or i == pts.size() - 1:
-			var f: float = 0.0 if seg <= 0.0 else clampf(left / seg, 0.0, 1.0)
-			return [(pts[i - 1] as Vector2).lerp(pts[i], f), i - 1]
-		left -= seg
-	return [pts[0], 0]

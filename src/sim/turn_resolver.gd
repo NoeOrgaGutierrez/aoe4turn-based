@@ -212,25 +212,27 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			var t: Unit = state.units.get(a.attack_unit_id)
 			if t != null and not t.dead and t.owner != a.owner:
 				hits.append({"a": a, "unit": t, "damage": data.damage_vs(a.kind, a.attack, t.kind, t.armor),
-					"from": _aimed_from(a), "to": t.pos})
+					"from": _aimed_from(a), "to": t.pos, "step": _aimed_step(a)})
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
 			if tb != null and not tb.is_ruined():
 				hits.append({"a": a, "building": tb, "damage": data.damage(a.attack, tb.armor),
-					"from": _aimed_from(a), "to": tb.origin})
+					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	for h in hits:
 		var a: Unit = h["a"]
 		if h.has("unit"):
 			var t: Unit = h["unit"]
 			t.hp = maxi(t.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
-				"from": h["from"], "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1})
+				"from": h["from"], "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1,
+				"step": h["step"]})
 		else:
 			var tb: Building = h["building"]
 			var was_standing: bool = tb.hp > 0
 			tb.hp = maxi(tb.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "building_id": tb.id, "damage": h["damage"],
-				"from": h["from"], "to": tb.origin, "hp": tb.hp, "ranged": data.attack_range(a.kind) > 1})
+				"from": h["from"], "to": tb.origin, "hp": tb.hp, "ranged": data.attack_range(a.kind) > 1,
+				"step": h["step"]})
 			if was_standing and tb.hp <= 0:
 				tb.queue.clear() # en ruinas la cola se pierde
 				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin})
@@ -825,10 +827,17 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 
 ## Casilla desde la que cada unidad apuntó su golpe este turno (id -> casilla), para el evento `attacked`.
 static var _aim_from: Dictionary = {}
+## Paso en que cada unidad apuntó su golpe este turno (id -> paso; 0 = paso 0), para animarlo en su paso (#243).
+static var _aim_step: Dictionary = {}
 
 
 static func _aimed_from(a: Unit) -> Vector2i:
 	return _aim_from.get(a.id, a.pos)
+
+
+## Paso del golpe de `a` (sin registro, el de después de su movimiento: -1 deja que la animación lo decida).
+static func _aimed_step(a: Unit) -> int:
+	return int(_aim_step.get(a.id, -1))
 
 
 ## Registro de persecución de una unidad hacia una unidad `tu` o un edificio `tb` (uno de los dos).
@@ -873,6 +882,7 @@ static func _chase_aim(c: Dictionary) -> void:
 	else:
 		u.attack_building_id = (c["tb"] as Building).id
 	_aim_from[u.id] = u.pos
+	_aim_step[u.id] = (c["traveled"] as Array).size()
 	c["done"] = true
 	u.path.clear()
 	u.state = Unit.State.IDLE
@@ -944,6 +954,7 @@ static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i],
 static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, only_id: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	_aim_from.clear()
+	_aim_step.clear()
 	var order_ids: Array = _priority_ids(state)
 	# Paso 0 (posiciones de inicio): registros de persecución y golpes ya a alcance.
 	var chasers: Array[Dictionary] = []

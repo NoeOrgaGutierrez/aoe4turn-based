@@ -39,12 +39,108 @@ func test_routes_of_different_length_start_together() -> void:
 	assert_true(a.position_of(3) != _w(Vector2i(5, 4)), "la tercera también")
 
 
-func test_constant_speed_between_routes() -> void:
+func test_same_step_time_for_every_unit() -> void:
+	# #243 parte 2: cada paso dura lo mismo para todas, aunque en pantalla una diagonal sea más larga.
 	var a := _anim(_events_mixed())
-	a.advance(0.2)
-	var d1: float = a.position_of(1).distance_to(_w(Vector2i(2, 2)))
-	var d2: float = a.position_of(2).distance_to(_w(Vector2i(10, 10)))
-	assert_true(absf(d1 - d2) < 0.01 or d2 >= float(a.step_of(2)["length"]) - 0.01, "misma velocidad en px/s")
+	assert_true(a.step_time > 0.0)
+	assert_true(absf(a.move_phase - a.step_time * 4.0) < 0.0001, "4 pasos de la ruta más larga")
+	for k in range(0, 5):
+		a.time = a.step_time * float(k)
+		for uid in [1, 2, 3]:
+			assert_eq(a.position_of(uid), _w(a.cell_at_step(uid, k)), "unidad %d en la casilla del paso %d" % [uid, k])
+	assert_eq(a.cell_at_step(2, 3), Vector2i(10, 11), "la ruta corta se queda en su última casilla")
+
+
+func test_step_cells_match_simulation() -> void:
+	# La animación pone a cada unidad, en cada paso, en la casilla que tenía en la resolución por pasos.
+	var d := _chase_duel()
+	var s: GameSession = d[0]
+	var events: Array[Dictionary] = d[1]
+	var a := _anim(events)
+	for ev in events:
+		if String(ev["type"]) != "moved":
+			continue
+		var uid: int = int(ev["unit_id"])
+		var path: Array = ev["path"]
+		for k in path.size():
+			a.time = a.step_time * float(k + 1)
+			assert_eq(a.position_of(uid), _w(path[k]), "unidad %d en la casilla del paso %d" % [uid, k + 1])
+	a.skip()
+	for u: Unit in s.state.units.values():
+		if a.has_unit(u.id) and not u.dead:
+			assert_eq(a.position_of(u.id), _w(u.pos), "acaba donde la simulación")
+
+
+## Lancero propio y saqueador a 6 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
+func _chase_duel() -> Array:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	assert_true(s.data.load_all(), "datos cargados")
+	s.state = GameState.new()
+	s.state.map = GameMap.create(48, 48)
+	s.state.vision = Vision.create(48, 48)
+	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(10, 10), s.data)
+	s.state.units[sp.id] = sp
+	var r := Unit.create(s.state.new_id(), "raider", Vector2i(16, 10), s.data)
+	r.owner = "neutral"
+	s.state.units[r.id] = r
+	s.state.vision.update(s.state, s.data)
+	assert_true(s.order_attack([sp.id], r.id)["ok"])
+	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
+	return [s, events, sp, r]
+
+
+func test_attacked_event_carries_the_step_it_was_aimed() -> void:
+	var d := _chase_duel()
+	var events: Array[Dictionary] = d[1]
+	var walked: Dictionary = {}
+	for ev in events:
+		if String(ev["type"]) == "moved":
+			walked[int(ev["unit_id"])] = (ev["path"] as Array).size()
+	var hits: int = 0
+	for ev in events:
+		if String(ev["type"]) == "attacked":
+			hits += 1
+			assert_eq(int(ev["step"]), int(walked.get(int(ev["attacker_id"]), 0)),
+				"golpe apuntado en el paso en que llegó (%d)" % int(ev["attacker_id"]))
+			assert_true(int(ev["step"]) > 0 and int(ev["step"]) < 4, "antes de gastar todo el movimiento")
+	assert_eq(hits, 2, "los dos se alcanzan y golpean")
+
+
+func test_strike_plays_on_its_step() -> void:
+	var walk: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0)]
+	var flee: Array[Vector2i] = [Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0), Vector2i(9, 0)]
+	var events: Array[Dictionary] = [_moved(1, Vector2i(0, 0), walk), _moved(2, Vector2i(5, 0), flee),
+		{"type": "attacked", "attacker_id": 1, "victim_id": 9, "damage": 5, "from": Vector2i(2, 0),
+			"to": Vector2i(3, 0), "hp": 10, "ranged": false, "step": 2},
+		{"type": "attacked", "attacker_id": 3, "victim_id": 2, "damage": 5, "from": Vector2i(4, 0),
+			"to": Vector2i(9, 0), "hp": 10, "ranged": false, "step": 0}]
+	var a := _anim(events)
+	a.time = 0.0
+	assert_eq(a.anim_of(3), "attack", "paso 0: golpea desde el principio")
+	assert_eq(a.strike_facing_of(3), Vector2i(1, 0), "mira a donde estaba la víctima en el paso 0")
+	a.time = a.step_time * 1.5
+	assert_eq(a.anim_of(1), "walk", "aún anda hacia su objetivo")
+	assert_true(a.action_progress(3) > 0.0, "el golpe del paso 0 ya avanza")
+	a.time = a.step_time * 2.0 + 0.001
+	assert_eq(a.anim_of(1), "attack", "golpea en el paso 2, no al final del turno")
+	assert_true(a.time < a.move_phase, "antes de que acaben de andar los demás")
+	assert_eq(a.anim_of(2), "walk", "la víctima del paso 0 sigue huyendo")
+	assert_true(a.action_progress(1) < 0.1, "su golpe acaba de empezar")
+	a.skip()
+	assert_eq(a.action_progress(1), 1.0, "acaba el golpe dentro de la animación")
+	assert_eq(a.action_progress(3), 1.0)
+
+
+func test_shot_flies_on_its_step_to_where_the_victim_was() -> void:
+	var flee: Array[Vector2i] = [Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0), Vector2i(9, 0)]
+	var events: Array[Dictionary] = [_moved(2, Vector2i(5, 0), flee),
+		{"type": "attacked", "attacker_id": 1, "victim_id": 2, "damage": 5, "from": Vector2i(2, 0),
+			"to": Vector2i(9, 0), "hp": 10, "ranged": true, "step": 0}]
+	var a := _anim(events)
+	assert_eq((a.step_of(1)["shot"] as Dictionary)["to"], _w(Vector2i(5, 0)), "a la casilla de la víctima en el paso 0")
+	a.time = a.action_time * 0.7
+	assert_eq(a.active_shots().size(), 1, "la flecha vuela al principio del turno")
 
 
 func test_total_duration_within_limit_normal() -> void:
