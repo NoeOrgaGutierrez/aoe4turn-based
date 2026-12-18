@@ -196,7 +196,8 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - **Alcance a distancia**: una unidad con `range` > 1 puede atacar a un objetivo a distancia de Chebyshev ≤ `range`
   (para un edificio, a su casilla de huella más cercana). Con `range` 1 sigue valiendo la regla de arriba.
 - **Solo lo que ve**: un ataque a distancia exige que el objetivo esté en una casilla **visible** para su bando en
-  ese momento (visión de la fase de movimiento ya resuelta). No dispara a ciegas contra la niebla ni contra recuerdos.
+  ese momento (visión de la fase de movimiento ya resuelta; con pasos simultáneos, la del inicio del turno en el paso 0 y
+  la de las posiciones del paso anterior en los demás: ver `turnos.md`). No dispara a ciegas contra la niebla ni contra recuerdos.
   No hay línea de visión por obstáculos (árboles, edificios no tapan): simple y fiable.
 - **Sin azar**: el arquero nunca falla ni se desvía (decisión propuesta en el issue), para que el plan del turno sea fiable.
 - **Sin castigo cuerpo a cuerpo**: un arquero con un enemigo pegado dispara con normalidad (sin alcance mínimo).

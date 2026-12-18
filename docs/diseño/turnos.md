@@ -71,15 +71,17 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 4. **Pasos 1 a N** (N = el mayor movimiento por turno de las unidades que se mueven; hoy 8). En cada paso **todas** las
    unidades con movimiento pendiente avanzan **una casilla a la vez**. Quien persigue recalcula su ruta hacia donde está
    (o se vio por última vez) su objetivo en ese paso. Al terminar cada paso, para cada unidad que se ha movido:
-   - si ha entrado en una casilla **vecina (8) a un soldado enemigo**, se detiene el resto del turno (**zona de control**);
+   - si ha entrado en una casilla **vecina (8) a un soldado enemigo, o en la misma casilla que uno**, se detiene el resto del turno (**zona de control**);
    - si tiene a su objetivo a alcance, **apunta su golpe** y se detiene.
+   **Todas** las unidades con movimiento, aldeanos incluidos, andan dentro de estos pasos: sufren la zona de control y el
+   golpe del paso 0 como cualquiera.
    Una unidad detenida no gasta más movimiento ese turno ni se mueve en los pasos siguientes.
 5. **Golpes.** Todo el daño apuntado se aplica a la vez con la vida del inicio de esta fase (dos unidades pueden matarse a la
    vez; una unidad que muere en este turno sí golpea). Un ataque por unidad y turno.
 6. **Contraataque.** Segunda ola simultánea: ver `combate.md`.
 7. Muertes y ruinas; acciones de economía (recolectar, depositar, construir, cultivar), producción, obras y visión, como hoy.
-   Las acciones de economía se siguen resolviendo por id ascendente **después** de los pasos (no cambia el reparto de
-   recursos). La visión sigue congelada durante la animación (#210).
+   Los aldeanos **andan en los pasos** (como el resto); solo sus **acciones de economía** se siguen resolviendo por id
+   ascendente **después** de los pasos, con el aldeano en la casilla donde haya acabado (no cambia el reparto de recursos). La visión sigue congelada durante la animación (#210).
 
 ### Reglas del paso
 
@@ -93,7 +95,8 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - **Zona de control** (decisiones propuestas, a confirmar por Noe):
   - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete, saqueador); los
     aldeanos y los exploradores no. Los edificios no (pregunta abierta con las torres, #227);
-  - la **sufre** cualquier unidad que **entra** en una casilla vecina (aldeanos y exploradores también);
+  - la **sufre** cualquier unidad que **entra** en una casilla vecina **o en la misma casilla** que un soldado enemigo
+    (aldeanos y exploradores también; compartir casilla con un soldado enemigo cuenta igual que estar a su lado);
   - empezar el turno dentro de una zona **no impide moverse**: solo parar al **entrar** en una casilla de zona. Salir de la
     zona hacia fuera es posible, pero con el golpe del paso 0 si el enemigo te tiene como objetivo (**huir cuesta**); salir
     a otra casilla vecina al enemigo te para tras ese paso;
@@ -101,9 +104,14 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
     amplía la constitución (sigue sin colisión entre unidades);
   - la unidad detenida conserva su orden y su ruta y sigue el turno siguiente.
 - **Casilla llena y empates** (cap. 4 por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
-  la última casilla con hueco). El orden de quien se queda con el hueco **alterna cada turno**: en turnos pares va primero el
-  bando de menor número y en impares el otro; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado
+  la última casilla con hueco). El orden de quien se queda con el hueco **rota cada turno entre todos los
+  bandos** (jugador, rival y neutral): el bando que va primero es `(turno + k) mod n`, con los bandos ordenados por número
+  y n = bandos con unidades; los demás siguen en ese orden circular; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado
   (el número de turno forma parte del estado, ya guardado).
+- **Visión para atacar a distancia**: en el **paso 0** cuenta la visión de cada bando al **empezar el turno** (la ya
+  calculada). En los **pasos 1 a N** cuenta la visión del bando calculada con las posiciones del **final del paso anterior**
+  (todos deciden con lo mismo, sin depender de ids). Un compañero que ve al objetivo basta. Solo se recalcula para los
+  bandos que tienen unidades a distancia con objetivo; la niebla guardada sigue recalculándose solo al acabar el turno.
 - **Rendimiento**: solo se recalcula ruta en un paso a quien persigue a una unidad que se ha movido (ver `rendimiento.md`).
 - **Guardado** (sube la versión; los guardados antiguos se cargan con valores por defecto): última casilla vista del
   objetivo, postura y destino de "avanzar atacando" (ver `combate.md`).
@@ -134,7 +142,12 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - Dados dos grupos que avanzan uno contra otro, cuando se cruzan, entonces se paran al contactar y no acaban uno
   detrás del otro.
 - Dada una casilla con una sola plaza para dos unidades de bandos distintos, entonces la plaza depende del número de
-  turno y no del id.
+  turno y no del id; con tres bandos (jugador, rival y neutral) la prioridad rota entre los tres.
+- Dado un aldeano que anda, cuando pasa junto a un soldado enemigo, entonces se para por zona de control y sus acciones de
+  economía se resuelven después, por id, desde donde se ha parado.
+- Dada una unidad que entra en la casilla de un soldado enemigo, entonces se detiene igual que si entrara a su lado.
+- Dado un arquero que apunta a una unidad que solo ve en un paso intermedio, entonces dispara según la visión del paso
+  anterior, no la del final del turno.
 - Dado el plan del turno, entonces no usa ni revela unidades que el jugador no ve, y marca dónde se para por zona de control.
 - La animación coincide con la simulación paso a paso.
 - Mismo estado y semilla dan el mismo resultado, también tras guardar y cargar a mitad; los tests de determinismo
