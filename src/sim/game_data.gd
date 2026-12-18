@@ -313,6 +313,46 @@ func damage(attack_value: int, armor_value: int) -> int:
 	return maxi(min_damage(), attack_value - armor_value)
 
 
+## Clase de una unidad (`class` de `data/units.json`: `spear`, `archer`, `cavalry`; sin ella, `infantry`).
+func unit_class(kind: String) -> String:
+	return String(units.get(kind, {}).get("class", "infantry"))
+
+
+## Multiplicador de ataque de `kind` contra la clase `target_class` (`bonus` de `data/units.json`; 1.0 si no hay).
+func bonus_vs(kind: String, target_class: String) -> float:
+	return float(units.get(kind, {}).get("bonus", {}).get(target_class, 1.0))
+
+
+## Daño de un golpe de `attacker_kind` (con ataque `attack_value`) a una unidad de tipo `target_kind` con armadura
+## `armor_value`: `max(min_damage, floor(ataque × bonus de clase) − armadura)`, entero y sin azar.
+func damage_vs(attacker_kind: String, attack_value: int, target_kind: String, armor_value: int) -> int:
+	var boosted: int = int(floor(float(attack_value) * bonus_vs(attacker_kind, unit_class(target_kind))))
+	return damage(boosted, armor_value)
+
+
+## Tipos de unidad contra los que `kind` tiene bonus (en orden de datos).
+func strong_against(kind: String) -> Array[String]:
+	return _by_class(units.get(kind, {}).get("bonus", {}).keys())
+
+
+## Tipos de unidad que tienen bonus contra `kind` (su clase).
+func weak_against(kind: String) -> Array[String]:
+	var out: Array[String] = []
+	var cls: String = unit_class(kind)
+	for k: String in units:
+		if units[k].get("bonus", {}).has(cls) and k != kind:
+			out.append(k)
+	return out
+
+
+func _by_class(classes: Array) -> Array[String]:
+	var out: Array[String] = []
+	for k: String in units:
+		if units[k].get("military", false) and unit_class(k) in classes:
+			out.append(k)
+	return out
+
+
 ## Radio de visión (casillas) de una unidad o edificio terminado.
 func vision_radius(kind: String) -> int:
 	if units.has(kind):

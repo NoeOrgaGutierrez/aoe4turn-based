@@ -13,7 +13,8 @@
     "can_work": true,
     "hp": 25,
     "armor": 0,
-    "attack": 3
+    "attack": 3,
+    "class": "infantry"
   },
   "scout": {
     "name": "Explorador",
@@ -47,7 +48,9 @@
     "military": true,
     "hp": 45,
     "armor": 1,
-    "attack": 8
+    "attack": 8,
+    "class": "spear",
+    "bonus": { "cavalry": 1.5 }
   },
   "archer": {
     "name": "Arquero",
@@ -65,7 +68,9 @@
     "hp": 30,
     "armor": 0,
     "attack": 5,
-    "range": 4
+    "range": 4,
+    "class": "archer",
+    "bonus": { "spear": 1.5 }
   },
   "horseman": {
     "name": "Jinete",
@@ -82,7 +87,9 @@
     "military": true,
     "hp": 100,
     "armor": 1,
-    "attack": 9
+    "attack": 9,
+    "class": "cavalry",
+    "bonus": { "archer": 1.5 }
   },
   "raider": {
     "name": "Saqueador",
@@ -97,6 +104,7 @@
     "military": true,
     "hp": 40,
     "armor": 0,
-    "attack": 6
+    "attack": 6,
+    "class": "infantry"
   }
 }

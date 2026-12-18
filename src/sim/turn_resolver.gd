@@ -231,7 +231,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 		if a.attack_unit_id >= 0:
 			var t: Unit = state.units.get(a.attack_unit_id)
 			if t != null and not t.dead and t.owner != a.owner and _can_hit(state, data, a, t.pos):
-				hits.append({"a": a, "unit": t, "damage": data.damage(a.attack, t.armor)})
+				hits.append({"a": a, "unit": t, "damage": data.damage_vs(a.kind, a.attack, t.kind, t.armor)})
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
 			if tb != null and not tb.is_ruined() and _can_hit_building(state, data, a, tb):

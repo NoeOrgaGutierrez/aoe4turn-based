@@ -98,7 +98,7 @@ propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 4
 armadura 3, visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
 zócalo de piedra, tejado de paja dorada, portón ancho con la hoja de abajo cerrada, herraduras de hierro en el muro, pesebre con agua,
 balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 100, ataque 9, armadura 1, 7 casillas por turno,
-visión 6; sin `range` (cuerpo a cuerpo). Aún sin bonus del triángulo (parte 6). Pruebas: `tests/test_stable.gd`.
+visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `cavalry`, parte 6; ver `combate.md`). Los botones de entrenar de cuartel, campo de tiro y establo dicen contra qué son fuertes y débiles. Pruebas: `tests/test_stable.gd`.
 
 ## Criterios de aceptación
 

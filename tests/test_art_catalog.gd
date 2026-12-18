@@ -158,7 +158,7 @@ const REQUIRED_KEYS: Array[String] = [
 	"unit/villager_idle", "unit/villager_mine", "unit/villager_walk", "unit/villager_walk_food",
 	"unit/villager_walk_gold", "unit/villager_walk_stone", "unit/villager_walk_wood",
 	"icon/archer", "ui/archer", "ui/portrait_archer", "unit/archer_idle", "unit/archer_walk",
-	"icon/horseman", "ui/horseman", "ui/portrait_horseman", "unit/horseman_idle", "unit/horseman_walk", "unit/archer_attack", "unit/archer_die",
+	"icon/horseman", "ui/horseman", "ui/portrait_horseman", "unit/horseman_idle", "unit/horseman_walk", "unit/horseman_attack", "unit/horseman_die", "unit/archer_attack", "unit/archer_die",
 	"icon/spearman", "ui/spearman", "ui/portrait_spearman", "unit/spearman_idle", "unit/spearman_walk", "unit/spearman_attack", "unit/spearman_die",
 ]
 

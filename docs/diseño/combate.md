@@ -18,7 +18,9 @@
   ahora contra los campamentos.
 
 - ✅ #221 parte 3: arquero atacando a distancia (`range`, solo lo que ve, colocación a su alcance también en grupos mixtos,
-  flecha y animación de disparo y de caída). Lo demás de #221 (jinete, `class`/`bonus`) sigue sin hacer.
+  flecha y animación de disparo y de caída). 
+- ✅ #221 parte 6: `class`/`bonus` (triángulo lancero > jinete > arquero > lancero), jinete atacando y cayendo, tooltips «fuerte contra…»
+  y la IA que elige composición y contraataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -133,7 +135,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 
-## Arqueros, jinetes y ventajas entre tropas (diseño de #221; se construye por partes: ✅ ataque a distancia del arquero (parte 3); pendiente el triángulo `class`/`bonus` (parte 6))
+## Arqueros, jinetes y ventajas entre tropas (diseño de #221; ✅ ataque a distancia del arquero (parte 3) y triángulo `class`/`bonus` (parte 6))
 
 Tres tropas se ganan entre sí, para que elegir ejército sea una decisión. Todo son datos en `data/units.json` salvo
 dos mecánicas nuevas: el **ataque a distancia** y el **bonus de daño por clase**.
@@ -177,6 +179,18 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   punto de disparo, además de la línea de ataque (que ya salía de ahí).
 - Pruebas: `tests/test_ranged_combat.gd`.
 
+### Triángulo (parte 6, hecho)
+
+- Datos: `class` y `bonus` en `data/units.json` (tabla de arriba). `GameData.unit_class`, `bonus_vs(kind, clase)` y
+  `damage_vs(kind_atacante, ataque, kind_objetivo, armadura)` = `max(min_damage, floor(ataque × bonus) − armadura)`; la usa
+  `TurnResolver._combat` contra **unidades**. Contra edificios no hay bonus. Sin azar, sin campos nuevos de estado (no sube la versión).
+  Saqueador, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
+- Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 3 golpes).
+- Tooltip del botón de entrenar (`OrderList.matchup_text`): «Fuerte contra jinetes (×1,5). Débil contra arqueros.», sacado de los datos
+  (`GameData.strong_against` / `weak_against`: «débil» = las tropas que tienen bonus contra su clase).
+- Arte: jinete con golpe y caída (`unit/horseman_attack`, `unit/horseman_die`; ver `unidades.md`).
+- IA: composición y contraataque según lo que ve (ver `ia.md`). Pruebas: `tests/test_matchups.gd`.
+
 ### Reglas
 
 - **Alcance a distancia**: una unidad con `range` > 1 puede atacar a un objetivo a distancia de Chebyshev ≤ `range`
@@ -194,8 +208,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
 - **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se
   acerca solo lo justo para alcanzarlo (los arqueros dejan de avanzar al tener alcance).
-- **Saqueadores y rival**: no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) podrá producir las
-  tropas nuevas en un pedido aparte; no entra aquí.
+- **Saqueadores y rival**: los saqueadores no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) ya produce las tropas nuevas.
 - Guardado: sin campos nuevos de estado (`class`, `range`, `bonus` son datos); no sube la versión.
 
 ### Qué ve el jugador
