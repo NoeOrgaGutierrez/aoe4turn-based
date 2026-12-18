@@ -13,8 +13,8 @@ avisa cuando te toca hacer algo).
 | `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@claude` y `/aprobar`; después probar y `/aprobar` |
 | `grande` | Una mecánica o sistema nuevo | 1) PR `diseño:` con el diseño vivo y la lista de partes. 2) Un PR por parte, una tras otra | Revisar el diseño y `/aprobar`; después probar cada parte y `/aprobar` |
 
-En `grande`, Claude trabaja con **Opus 5.5** (`claude-opus-5-5`) tanto en el diseño como en cada parte; los demás
-modos usan el modelo por defecto.
+En `grande`, Claude trabaja siempre con **Opus 5.5** (`claude-opus-5-5`): en el diseño, en cada parte, en los
+`@claude` dentro de sus PRs y al redactar el issue si eliges ese modo. Los demás modos usan el modelo por defecto.
 
 Si el issue no tiene `modo:*`, Claude lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
 los bugs y `plan` para lo demás. Puedes cambiar la etiqueta cuando quieras antes de que empiece.
