@@ -19,6 +19,7 @@ extends SceneTree
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
+##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
@@ -147,6 +148,26 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(w2)
 			await _frames(5)
 			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			return true
+		"clic_der_recurso":
+			# Recurso conocido del tipo pedido más cercano al centro urbano del jugador.
+			var tc: Building = ScoutExplorer.town_center(s.state)
+			var best: ResourceNode = null
+			var best_d: int = 0
+			for r: ResourceNode in s.state.resources.values():
+				if r.type != p[1] or not s.state.vision.knows_resource(r.id):
+					continue
+				var d: int = (r.pos - tc.origin).length_squared()
+				if best == null or d < best_d or (d == best_d and r.id < best.id):
+					best = r
+					best_d = d
+			if best == null:
+				return false
+			print("  recurso %d %s en %s" % [best.id, best.type, best.pos])
+			var w3: Vector2 = _main.view.cell_to_world(best.pos)
+			_main.camera.center_on(w3)
+			await _frames(5)
+			await _clic(_a_pantalla(w3), true)
 			return true
 		"boton":
 			var buscado: String = " ".join(p.slice(1)).to_lower()
