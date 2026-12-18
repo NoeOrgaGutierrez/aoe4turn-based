@@ -18,7 +18,9 @@
   ahora contra los campamentos.
 
 - ✅ #221 parte 3: arquero atacando a distancia (`range`, solo lo que ve, colocación a su alcance también en grupos mixtos,
-  flecha y animación de disparo y de caída). Lo demás de #221 (jinete, `class`/`bonus`) sigue sin hacer.
+  flecha y animación de disparo y de caída). 
+- ✅ #221 parte 6: `class`/`bonus` (triángulo lancero > jinete > arquero > lancero), jinete atacando y cayendo, tooltips «fuerte contra…»
+  y la IA que elige composición y contraataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -133,7 +135,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 
-## Arqueros, jinetes y ventajas entre tropas (diseño de #221; se construye por partes: ✅ ataque a distancia del arquero (parte 3); pendiente el triángulo `class`/`bonus` (parte 6))
+## Arqueros, jinetes y ventajas entre tropas (diseño de #221; ✅ ataque a distancia del arquero (parte 3) y triángulo `class`/`bonus` (parte 6))
 
 Tres tropas se ganan entre sí, para que elegir ejército sea una decisión. Todo son datos en `data/units.json` salvo
 dos mecánicas nuevas: el **ataque a distancia** y el **bonus de daño por clase**.
@@ -177,12 +179,25 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   punto de disparo, además de la línea de ataque (que ya salía de ahí).
 - Pruebas: `tests/test_ranged_combat.gd`.
 
+### Triángulo (parte 6, hecho)
+
+- Datos: `class` y `bonus` en `data/units.json` (tabla de arriba). `GameData.unit_class`, `bonus_vs(kind, clase)` y
+  `damage_vs(kind_atacante, ataque, kind_objetivo, armadura)` = `max(min_damage, floor(ataque × bonus) − armadura)`; la usa
+  `TurnResolver._combat` contra **unidades**. Contra edificios no hay bonus. Sin azar, sin campos nuevos de estado (no sube la versión).
+  Saqueador, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
+- Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 3 golpes).
+- Tooltip del botón de entrenar (`OrderList.matchup_text`): «Fuerte contra jinetes (×1,5). Débil contra arqueros.», sacado de los datos
+  (`GameData.strong_against` / `weak_against`: «débil» = las tropas que tienen bonus contra su clase).
+- Arte: jinete con golpe y caída (`unit/horseman_attack`, `unit/horseman_die`; ver `unidades.md`).
+- IA: composición y contraataque según lo que ve (ver `ia.md`). Pruebas: `tests/test_matchups.gd`.
+
 ### Reglas
 
 - **Alcance a distancia**: una unidad con `range` > 1 puede atacar a un objetivo a distancia de Chebyshev ≤ `range`
   (para un edificio, a su casilla de huella más cercana). Con `range` 1 sigue valiendo la regla de arriba.
 - **Solo lo que ve**: un ataque a distancia exige que el objetivo esté en una casilla **visible** para su bando en
-  ese momento (visión de la fase de movimiento ya resuelta). No dispara a ciegas contra la niebla ni contra recuerdos.
+  ese momento (visión de la fase de movimiento ya resuelta; con pasos simultáneos, la del inicio del turno en el paso 0 y
+  la de las posiciones del paso anterior en los demás: ver `turnos.md`). No dispara a ciegas contra la niebla ni contra recuerdos.
   No hay línea de visión por obstáculos (árboles, edificios no tapan): simple y fiable.
 - **Sin azar**: el arquero nunca falla ni se desvía (decisión propuesta en el issue), para que el plan del turno sea fiable.
 - **Sin castigo cuerpo a cuerpo**: un arquero con un enemigo pegado dispara con normalidad (sin alcance mínimo).
@@ -194,8 +209,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
 - **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se
   acerca solo lo justo para alcanzarlo (los arqueros dejan de avanzar al tener alcance).
-- **Saqueadores y rival**: no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) podrá producir las
-  tropas nuevas en un pedido aparte; no entra aquí.
+- **Saqueadores y rival**: los saqueadores no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) ya produce las tropas nuevas.
 - Guardado: sin campos nuevos de estado (`class`, `range`, `bonus` son datos); no sube la versión.
 
 ### Qué ve el jugador
@@ -224,6 +238,59 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - Dado el mismo estado y semilla, entonces el combate con arqueros y jinetes da el mismo resultado; guardar y cargar
   a mitad no lo cambia.
 - Dada una unidad nueva con `range`, `class` y `bonus` en `data/` y sin código, entonces funciona (constitución IV).
+
+## Pasos simultáneos, zona de control, posturas y avanzar atacando (diseño de #243; pendiente, por partes)
+
+**Estado:** ⏳ diseño. Cómo se resuelve el turno (pasos, golpe al primer alcance, zona de control, plan) está en `turnos.md`.
+Aquí, lo propio del combate. Al hacerse cada parte, se actualizan las reglas de arriba y se borra de aquí. Cambia respecto a
+lo de arriba: «en el mismo turno si le sobra movimiento» y «sigue hacia su última casilla conocida / persigue la posición
+real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los golpes a la vez».
+
+- **Alcance y golpe**: se golpea desde el paso en que el objetivo entra a alcance (`range`, con vista si es a distancia),
+  llegues con el movimiento que llegues. El golpe apuntado se aplica aunque el objetivo se aleje después.
+- **Perseguir sin hacer trampa**: la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
+  va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
+  se da por terminada). El saqueador mantiene su `leash` (8). Los edificios no se mueven: sin cambios.
+- **Posturas** (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
+  hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
+  - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
+  - **Defensiva**: no persigue. Golpea a quien tenga a alcance sin moverse (paso 0 o si un enemigo entra a su alcance) y
+    contraataca; si la han movido, vuelve a su **puesto** (la casilla donde se le puso la postura o acabó su última orden).
+  - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance.
+  Los saqueadores son agresivos con su `leash`. El rival con IA usa las posturas con las mismas órdenes que el jugador.
+- **Contraataque** (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
+  apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al
+  atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
+  cambiar de orden. Es simultáneo entre los que contraatacan; los muertos en la primera ola no contraatacan; un
+  contraataque no provoca otro. Los aldeanos y exploradores no contraatacan.
+- **Avanzar atacando** (orden `attack_move`, destino: una casilla): la unidad camina hacia ella y, por el camino,
+  **ataca como una agresiva** a los enemigos que ve (el más cercano; persigue con la regla de arriba); al acabar con ellos
+  (o al perderlos de vista) **sigue hacia la casilla**. La zona de control la para como a cualquiera. Solo militares
+  (los demás la rechazan con motivo, como `attack`). Orden persistente hasta llegar o recibir otra. La IA puede usarla.
+- Guardado: `stance`, `last_seen` del objetivo y el destino de `attack_move` (sube la versión).
+
+### Qué ve el jugador (#243)
+
+- **Panel de selección** (unidades militares): tres botones de postura (agresiva por defecto, defensiva, quieta) con la
+  activa resaltada y tooltip con una frase; en una selección mixta se aplica a las que son militares. Sin postura en
+  aldeanos ni exploradores.
+- **Avanzar atacando**: botón en el panel de órdenes y tecla **A**; después, clic izquierdo en la casilla (como Mover). El
+  plan del turno marca el camino y dónde se parará por zona de control.
+- **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
+- **Animación**: golpe en el paso en que se apunta; el contraataque, tras los golpes.
+
+### Criterios de aceptación (#243)
+
+- Dada una unidad con orden de atacar cuyo objetivo entra en la niebla, entonces va a la última casilla en que lo vio y, si
+  al llegar no lo ve, queda inactiva.
+- Dada la orden **avanzar atacando** a una casilla, entonces la unidad avanza, ataca a los enemigos que ve por el camino y,
+  al acabar con ellos, sigue hacia la casilla; un aldeano la rechaza con motivo.
+- Dada una unidad militar, entonces tiene postura (agresiva por defecto), se cambia en el panel y se guarda; con
+  defensiva no persigue y vuelve a su puesto; con quieta no se mueve sola.
+- Dado un soldado golpeado, vivo, sin golpe apuntado y con postura agresiva o defensiva, cuando tiene al atacante a
+  alcance, entonces devuelve el golpe en el mismo turno; con quieta, solo si ya lo tenía a alcance para apuntarle en el paso 0 (no hay
+  contraataque aparte).
+- Dado un contraataque que mata, entonces el muerto no contraataca; no hay cadenas de contraataques.
 
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 

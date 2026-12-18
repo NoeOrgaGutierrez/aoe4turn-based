@@ -571,10 +571,27 @@ func _military_buildings() -> Array[Building]:
 ## Entrena la tropa de cada cuartel (lanceros) y campo de tiro (arqueros) terminado, hasta `barracks_queue` en cola, sin quitar sitio a los aldeanos
 ## (la cola de aldeanos va antes en el turno, y los lanceros solo gastan lo que sobra).
 func _train_soldiers() -> void:
+	var dominant: String = _dominant_enemy()
+	var counters: Array[String] = []
+	var avoid: Array[String] = []
+	if dominant != "":
+		counters = _data.weak_against(dominant)
+		avoid = _data.strong_against(dominant)
+	var counter_ready: bool = false
 	for b in _military_buildings():
+		if b.complete and b.hp > 0 and String(_data.buildings[b.kind]["produces"][0]) in counters:
+			counter_ready = true
+	var order: Array[Building] = _military_buildings()
+	if counter_ready:
+		# Composición según lo que ve: primero el edificio que entrena el contrario del grueso enemigo visible (estable en el resto).
+		order.sort_custom(func(x: Building, y: Building) -> bool:
+			return (String(_data.buildings[x.kind]["produces"][0]) in counters) and not (String(_data.buildings[y.kind]["produces"][0]) in counters))
+	for b in order:
 		if not b.complete:
 			continue
 		var unit_kind: String = String(_data.buildings[b.kind]["produces"][0])
+		if counter_ready and unit_kind in avoid:
+			continue # no entrena lo que el grueso enemigo visible vence
 		while b.queue.size() < _p(QUEUE_PARAM[b.kind]):
 			# Con el establo libre, los demás esperan a que la comida llegue al jinete (si no, nunca pasa de 30-60).
 			if b.kind != "stable" and _stable_waits_for_food():
@@ -589,6 +606,49 @@ func _train_soldiers() -> void:
 				break
 			if not _s.queue_unit(b.id, unit_kind, WHO):
 				break
+
+
+## Tipo de tropa más numeroso entre las enemigas que ve ahora ("" si no ve ninguna). Empate: el tipo con la unidad de id menor.
+## Solo cuenta lo que hay en su visión: lo que no ve no cambia su decisión.
+func _dominant_enemy() -> String:
+	var count: Dictionary = {}
+	var first: Dictionary = {}
+	var ids: Array = _state.units.keys()
+	ids.sort()
+	for id in ids:
+		var t: Unit = _state.units[id]
+		if t.dead or t.owner == WHO or t.attack <= 0 or not _data.is_military(t.kind) \
+				or (_vision != null and not _vision.is_visible(t.pos)):
+			continue
+		count[t.kind] = int(count.get(t.kind, 0)) + 1
+		if not first.has(t.kind):
+			first[t.kind] = id
+	var best: String = ""
+	for k: String in count:
+		if best == "" or int(count[k]) > int(count[best]) or (int(count[k]) == int(count[best]) and int(first[k]) < int(first[best])):
+			best = k
+	return best
+
+
+## Contraataque: de los enemigos que amenazan, el que mejor castiga la unidad `u` (más daño por golpe) entre los que no están
+## mucho más lejos que el más cercano (hasta 3 casillas más); empate: el más cercano, luego id menor.
+func _best_target(u: Unit, threats: Array[Unit]) -> Unit:
+	var nearest: int = 1000000
+	for t in threats:
+		nearest = mini(nearest, _cheb(u.pos, t.pos))
+	var best: Unit = null
+	var best_dmg: int = -1
+	var best_d: int = 0
+	for t in threats:
+		var d: int = _cheb(u.pos, t.pos)
+		if d > nearest + 3:
+			continue
+		var dmg: int = _data.damage_vs(u.kind, u.attack, t.kind, t.armor)
+		if best == null or dmg > best_dmg or (dmg == best_dmg and (d < best_d or (d == best_d and t.id < best.id))):
+			best = t
+			best_dmg = dmg
+			best_d = d
+	return best
 
 
 ## ¿Hay un establo terminado sin cola al que solo le falta comida para entrenar un jinete (hay oro y población)?
@@ -653,13 +713,7 @@ func _military() -> void:
 		if not _idle(u) or wave.has(u.id):
 			continue
 		if not threats.is_empty():
-			var best: Unit = threats[0]
-			var best_d: int = _cheb(u.pos, best.pos)
-			for t in threats:
-				var d: int = _cheb(u.pos, t.pos)
-				if d < best_d:
-					best = t
-					best_d = d
+			var best: Unit = _best_target(u, threats)
 			_s.order_attack([u.id] as Array[int], best.id, WHO)
 		elif _cheb(u.pos, rally) > 3:
 			_s.order_move([u.id] as Array[int], rally, WHO)
