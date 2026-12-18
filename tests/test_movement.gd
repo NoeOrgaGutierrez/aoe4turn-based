@@ -313,3 +313,12 @@ func test_save_and_load_mid_move_is_identical() -> void:
 func test_unit_position_is_an_integer_cell() -> void:
 	var s := _session(16, 16, [Vector2i(1, 1)])
 	assert_true(typeof(s.state.units[_ids(s)[0]].pos) == TYPE_VECTOR2I, "pos es Vector2i")
+
+
+func test_horseman_takes_two_slots() -> void:
+	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)])
+	var ids := _ids(s)
+	s.state.units[ids[0]].kind = "horseman"
+	assert_eq(UnitSlots.offset_of(s.state.units, ids[0]), (UnitSlots.OFFSETS[0] + UnitSlots.OFFSETS[1]) / 2.0, "jinete: huecos 0 y 1")
+	assert_eq(UnitSlots.offset_of(s.state.units, ids[1]), UnitSlots.OFFSETS[2], "siguiente: hueco 2")
+	assert_eq(UnitSlots.offset_of(s.state.units, ids[2]), UnitSlots.OFFSETS[3], "siguiente: hueco 3")

@@ -21,7 +21,7 @@ distancia están en `combate.md`. En un grupo mixto con orden `attack` cada unid
 armadura y alcance (`ataque 5 · armadura 0 · alcance 4`; hecho en la parte 2 de #221, para toda unidad militar).
 Arte del jinete (parte 5, `art/codigo/unidades/horseman.gd`): caballo pardo de crines y cola oscuras con manta del color del
 jugador bajo la silla; jinete con casco de hierro, casaca del color del jugador sobre cuero, capa corta y lanza corta. Mide
-como el aldeano de alto y casi el doble de largo. Hojas quieto (cola y respiración) y andando (paso en diagonal)
+un poco más que el aldeano de alto (escala 1,1) y casi el doble de largo. Hojas quieto (cola y respiración) y andando (paso en diagonal)
 (`unit/horseman_idle`/`_walk`), retrato e iconos de perfil (`ui/portrait_horseman`, `icon/horseman`, `ui/horseman`). Hasta la
 parte 6 no tiene hojas de golpe ni caída: al atacar se queda en su pose quieta.
 Arte del arquero (parte 2): capucha verde, jubón corto del color del jugador sobre cuero, calzas pardas, carcaj a la espalda
@@ -103,7 +103,10 @@ ver `edificios.md`, Construcción).
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
   se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
-  derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). Sin cuadrícula visible.
+  derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). El **jinete** es largo y
+  ocupa **2 huecos seguidos** (arriba+derecha o izquierda+abajo) y se dibuja entre ellos, con el sprite a escala 1,1
+  (algo mayor que el resto). Solo es presentación: la capacidad lógica sigue siendo 4 unidades por casilla, así que
+  con jinete + 3 más el 4.º puesto se solapa. Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
 - Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).
 - Exploración automática: su alcance sigue siendo 8 pasos de ruta; se calcula con el nuevo coste de ruta.

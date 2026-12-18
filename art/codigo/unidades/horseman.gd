@@ -35,7 +35,7 @@ func fotograma(clave: String, d: int, i: int) -> Lienzo:
 		return _vista(clave)
 	orientar(d)
 	var l := Lienzo.new(TAMANO.x, TAMANO.y, ANCLA)
-	l.escala = 1.0
+	l.escala = 1.1
 	var anda: bool = clave.ends_with("walk")
 	var fase: float = float(i) / HOJAS[clave]["fotogramas"]
 	_dibujar(l, fase if anda else 0.0, anda, float(i))
@@ -56,7 +56,7 @@ func _vista(clave: String) -> Lienzo:
 
 ## Una pata: [cadera, rodilla, pezuña]. `f` es la fase del ciclo (rad), `delante` si es de las manos del caballo.
 func _pata(cadera: Vector3, f: float, delante: bool, anda: bool) -> Array:
-	var a: float = (sin(f) * 0.40) if anda else 0.0
+	var a: float = (sin(f) * 0.2) if anda else 0.0
 	var doblar: float = (maxf(0.0, cos(f)) * 0.65) if anda else 0.0
 	var s: float = 1.0 if delante else -1.0
 	# La mano (delante) dobla la caña hacia atrás; el corvejón (detrás) también, algo menos.
