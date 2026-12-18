@@ -1,6 +1,8 @@
 extends "res://tests/base_test.gd"
 ## Resolución por pasos simultáneos (#243, parte 1): persecución sin ventaja de id, golpe al primer alcance
 ## (huir cuesta), sin «golpea solo si le sobra movimiento», empate de casilla llena alterno y plan del turno.
+## Todas las unidades andan en los pasos y la economía va después (sin cambiar el ritmo de recolección); el arquero
+## dispara con la visión del final del paso anterior.
 
 
 func _session() -> GameSession:
@@ -165,3 +167,149 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 	var plan2: Dictionary = TurnResolver.preview_unit(s2.state, s2.data, sp2.id)
 	assert_true(plan2["target"]["hits"], "a 5 casillas: llega con 4 de 4 y golpea (como el turno real)")
 	assert_eq((plan2["turn"] as Array).back().x, 14)
+
+
+## Partida de verdad (semilla 42) sin saqueadores: los aldeanos de los dos jugadores recolectan madera, comida y oro
+## (el recurso más cercano a su centro urbano) y los exploradores exploran.
+func _economy_game() -> GameSession:
+	var s := GameSession.new()
+	s.new_game(42)
+	var ids: Array = s.state.units.keys()
+	ids.sort()
+	var types: Array[String] = ["wood", "food", "gold"]
+	var n: int = 0
+	for id: int in ids:
+		var u: Unit = s.state.units[id]
+		if u.owner == Unit.OWNER_NEUTRAL:
+			s.state.units.erase(id)
+			continue
+		var o := Order.new()
+		u.order = o
+		if u.kind == "scout":
+			o.type = Order.TYPE_EXPLORE
+			continue
+		var tc: Building = ScoutExplorer.town_center(s.state, u.owner)
+		var best: ResourceNode = null
+		var rids: Array = s.state.resources.keys()
+		rids.sort()
+		for rid: int in rids:
+			var r: ResourceNode = s.state.resources[rid]
+			if r.type == types[n % 3] and (best == null \
+					or TurnResolver._dist2_to_building(r.pos, tc) < TurnResolver._dist2_to_building(best.pos, tc)):
+				best = r
+		n += 1
+		o.type = Order.TYPE_GATHER
+		o.target_resource_id = best.id
+		o.target_pos = best.pos
+		o.resource_type = best.type
+		u.state = Unit.State.GATHERING
+	return s
+
+
+## Turno como antes de #243 para las unidades de economía: cada una hace su turno entero, una tras otra.
+func _reference_turn(state: GameState, data: GameData) -> void:
+	TurnResolver._capacity = data.tile_capacity()
+	var occupied: Dictionary = {}
+	for u: Unit in state.units.values():
+		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
+	for id in TurnResolver._priority_ids(state):
+		TurnResolver._process_unit(state, data, state.units[id], occupied)
+	TurnResolver._build(state, data)
+	TurnResolver._produce(state, data, occupied)
+	state.update_visions(data)
+	state.turn += 1
+
+
+func test_gathering_rhythm_does_not_change_with_steps() -> void:
+	var a := _economy_game()
+	var b := _economy_game()
+	var start: Dictionary = a.state.stocks.duplicate()
+	for t in 20:
+		TurnResolver.resolve(a.state, a.data)
+		_reference_turn(b.state, b.data)
+		assert_eq(a.state.stocks, b.state.stocks, "turno %d: mismas reservas" % t)
+		assert_eq(a.state.rival_stocks, b.state.rival_stocks, "turno %d: mismas reservas del rival" % t)
+		for id: int in a.state.units.keys():
+			var ua: Unit = a.state.units[id]
+			var ub: Unit = b.state.units[id]
+			assert_eq(ua.pos, ub.pos, "turno %d: aldeano %d en la misma casilla" % [t, id])
+			assert_eq(ua.carry_amount, ub.carry_amount, "turno %d: aldeano %d con la misma carga" % [t, id])
+	for type in ["wood", "food", "gold"]:
+		assert_true(int(a.state.stocks[type]) > int(start[type]), "se ha recolectado %s" % type)
+
+
+func test_villager_walks_in_the_steps_and_is_hit_while_passing() -> void:
+	var s := _session()
+	var v := _add(s, "villager", Vector2i(10, 10), "rival")
+	var sp := _add(s, "spearman", Vector2i(14, 12))
+	s.state.vision.update(s.state, s.data)
+	s.state.vision.visible.fill(1)
+	assert_true(s.order_attack([sp.id], v.id)["ok"])
+	v.order = Order.new()
+	v.order.type = Order.TYPE_MOVE
+	v.order.target_pos = Vector2i(30, 10)
+	var before: int = v.hp
+	var ev: Array[Dictionary] = _tick(s)
+	assert_eq(v.pos, Vector2i(14, 10), "el aldeano sigue andando todo su movimiento")
+	assert_true(v.hp < before, "le golpean al pasar")
+	for e in ev:
+		if e["type"] == "attacked":
+			assert_eq(int(e["step"]), 2, "en el paso en que el aldeano pasa a su lado (paso 2)")
+			assert_true(TurnResolver._unit_reach(e["from"], Vector2i(12, 10)), "junto a la casilla del aldeano en ese paso")
+
+
+func test_villager_stopped_in_the_steps_only_does_what_it_walked() -> void:
+	# Lo que usará la zona de control (parte 3): con menos casillas que su movimiento, el aldeano no llega al recurso
+	# y no recolecta.
+	var s := _session()
+	var tree := ResourceNode.new()
+	tree.id = s.state.new_id()
+	tree.type = "wood"
+	tree.pos = Vector2i(16, 10)
+	tree.remaining = 100
+	s.state.resources[tree.id] = tree
+	s.state.rebuild_occupancy()
+	var v := _add(s, "villager", Vector2i(10, 10))
+	v.order = Order.new()
+	v.order.type = Order.TYPE_GATHER
+	v.order.target_resource_id = tree.id
+	v.order.target_pos = tree.pos
+	v.order.resource_type = "wood"
+	var ev: Array[Dictionary] = TurnResolver._process_unit(s.state, s.data, v, {}, 2)
+	assert_eq(TurnResolver._cheb(v.pos, Vector2i(10, 10)), 2, "anda solo 2 casillas")
+	assert_eq(v.carry_amount, 0, "no llega al árbol: no recolecta")
+	assert_eq(ev.size(), 1, "solo el evento moved")
+	TurnResolver._process_unit(s.state, s.data, v, {})
+	assert_true(v.carry_amount > 0, "al turno siguiente llega y recolecta")
+
+
+func test_archer_fires_with_the_sight_of_the_previous_step() -> void:
+	var s := _session()
+	s.data.units["archer"]["vision"] = 4
+	var a := _add(s, "archer", Vector2i(10, 10))
+	var v := _add(s, "villager", Vector2i(16, 10), "rival")
+	a.order = _attack_order(v.id)
+	var ev: Array[Dictionary] = _tick(s)
+	var hit: Dictionary = {}
+	var path: Array[Vector2i] = []
+	for e in ev:
+		if e["type"] == "attacked":
+			hit = e
+		elif e["type"] == "moved" and int(e["unit_id"]) == a.id:
+			path = e["path"]
+	assert_true(not hit.is_empty(), "dispara este turno")
+	# Casilla del arquero al final de cada paso (0 = inicio) y si desde ella ve al aldeano (radio 4).
+	var cells: Array[Vector2i] = [Vector2i(10, 10)]
+	cells.append_array(path)
+	var sees := func(c: Vector2i) -> bool: return (c - v.pos).length_squared() <= 16
+	var in_range := func(c: Vector2i) -> bool: return maxi(absi(c.x - v.pos.x), absi(c.y - v.pos.y)) <= 4
+	var expected: int = -1
+	var old_rule: int = -1
+	for k in range(1, cells.size()):
+		if old_rule < 0 and in_range.call(cells[k]) and sees.call(cells[k]):
+			old_rule = k
+		if expected < 0 and in_range.call(cells[k]) and sees.call(cells[k - 1]):
+			expected = k
+	assert_eq(int(hit["step"]), expected, "dispara en el primer paso a alcance en que lo veía al final del anterior")
+	assert_eq(hit["from"], cells[expected])
+	assert_true(old_rule < expected, "con la visión del mismo paso habría disparado antes (paso %d)" % old_rule)

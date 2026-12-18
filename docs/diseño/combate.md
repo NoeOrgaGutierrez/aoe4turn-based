@@ -165,14 +165,17 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - `range` ya se lee de `data/units.json` (`GameData.attack_range`; sin `range`, 1) y `ranged_needs_sight` de `data/game_config.json`.
   Solo el arquero tiene `range` 4; `class` y `bonus` aún no existen (parte 6): el daño sigue siendo `max(min_damage, ataque − armadura)`.
 - Código: `TurnResolver._can_hit` / `_can_hit_building` (alcance + vista), `_firing_cells` (casillas de disparo) y `_goals_for_unit`.
-  **Vista**: `_sees` mira con las posiciones ya movidas si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla
-  en su visión (no la niebla guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta.
+  **Vista**: `_sees` mira si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla en su visión (no la niebla
+  guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta. Con los pasos de #243: en el paso 0, con
+  las posiciones del inicio del turno; en los pasos 1 a N, con las del **final del paso anterior** (`_sight_pos`), así que el
+  arquero que entra a alcance y a la vista en el mismo paso dispara en el siguiente.
 - **Colocación**: el arquero va al **anillo exacto de su alcance** (Chebyshev = `range`) alrededor del objetivo; si no hay casilla libre
   y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de 4 por casilla). Con el mismo coste de ruta, la
   elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
   alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
 - El evento `attacked` lleva `ranged: true` si el que golpea tiene `range` > 1; el animador (`TurnAnimator.active_shots`) crea de ahí
-  una flecha: sale al soltar la cuerda (40 % de la fase de acción) y llega al final, en arco bajo, y solo se dibuja donde hay visión.
+  una flecha: sale al soltar la cuerda (40 % de su golpe) y llega al final, en arco bajo, y solo se dibuja donde hay visión. Desde
+  #243 (parte 2) el disparo sale en el paso en que se apuntó y vuela hacia la casilla de la víctima en ese paso.
   La barra de vida se actualiza con el estado final del turno (como el cuerpo a cuerpo), no justo al llegar la flecha.
 - **Plan del turno**: `preview_unit` añade `range` al objetivo; para un arquero se dibuja un rombo tenue con su alcance centrado en el
   punto de disparo, además de la línea de ataque (que ya salía de ahí).
@@ -276,7 +279,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Avanzar atacando**: botón en el panel de órdenes y tecla **A**; después, clic izquierdo en la casilla (como Mover). El
   plan del turno marca el camino y dónde se parará por zona de control.
 - **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
-- **Animación**: golpe en el paso en que se apunta; el contraataque, tras los golpes.
+- **Animación**: golpe en el paso en que se apunta (✅ parte 2, ver `turnos.md`); el contraataque, tras los golpes.
 
 ### Criterios de aceptación (#243)
 

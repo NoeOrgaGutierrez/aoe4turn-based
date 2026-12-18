@@ -1114,9 +1114,9 @@ class _EntityDrawer extends Node2D:
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
 			if view.animator != null and anim in ["attack", "die"]:
 				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
-				frame = mini(int(view.animator.work_progress() * float(e["frames"])), int(e["frames"]) - 1)
+				frame = mini(int(view.animator.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)
 			if anim == "die" and not key.ends_with("_die"):
-				tint.a *= 1.0 - view.animator.work_progress() if view.animator != null else 1.0
+				tint.a *= 1.0 - view.animator.action_progress(u.id) if view.animator != null else 1.0
 			var row: int = view.unit_facing(u)
 			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
