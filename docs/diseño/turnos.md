@@ -1,5 +1,7 @@
 # Turnos, determinismo y guardado
 
+> **En cambio (#243):** la resolución pasará a pasos simultáneos con zona de control; el diseño está al final de este archivo.
+
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
 
 ## Reglas
@@ -48,3 +50,105 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   guardar y cargar a mitad (incluida la memoria de la IA).
 - (#222) Dados dos jugadores, cuando se resuelve el turno, entonces el resultado no depende de quién tiene el id menor
   en la fase de ataque y la visión de cada uno se calcula con sus propias unidades.
+
+## Resolución por pasos simultáneos (diseño de #243; pendiente, se marca por partes)
+
+**Estado:** ⏳ diseño. Hasta que se haga cada parte, vale lo de arriba ("Orden de resolución dentro del turno"). Al hacerse una
+parte, se actualiza arriba y se borra de aquí. Sustituye a "cada unidad se mueve entera, una tras otra por id".
+
+Problemas que arregla: perseguir dependía del id; los ejércitos se atravesaban; huir de un enemigo pegado no costaba nada;
+"golpea solo si le sobra movimiento" era poco intuitivo; la persecución usaba la posición real de un objetivo en la niebla (y
+el plan la dibujaba); la última plaza de una casilla llena la ganaba siempre el id menor. Sigue siendo **WEGO** (los dos
+bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acción: movimiento + un ataque por turno).
+
+### Cómo se resuelve un turno
+
+1. Los bandos dan órdenes a la vez (el rival con su IA antes de resolver, como hoy).
+2. Se quitan los muertos del turno anterior.
+3. **Paso 0.** Cada unidad que ya tiene a su objetivo **a alcance** (con vista, si es a distancia) **apunta su golpe** y no se
+   mueve este turno. Las unidades inactivas eligen objetivo según su postura (ver `combate.md`) y, si lo tienen a alcance,
+   también apuntan.
+4. **Pasos 1 a N** (N = el mayor movimiento por turno de las unidades que se mueven; hoy 8). En cada paso **todas** las
+   unidades con movimiento pendiente avanzan **una casilla a la vez**. Quien persigue recalcula su ruta hacia donde está
+   (o se vio por última vez) su objetivo en ese paso. Al terminar cada paso, para cada unidad que se ha movido:
+   - si ha entrado en una casilla **vecina (8) a un soldado enemigo, o en la misma casilla que uno**, se detiene el resto del turno (**zona de control**);
+   - si tiene a su objetivo a alcance, **apunta su golpe** y se detiene.
+   **Todas** las unidades con movimiento, aldeanos incluidos, andan dentro de estos pasos: sufren la zona de control y el
+   golpe del paso 0 como cualquiera.
+   Una unidad detenida no gasta más movimiento ese turno ni se mueve en los pasos siguientes.
+5. **Golpes.** Todo el daño apuntado se aplica a la vez con la vida del inicio de esta fase (dos unidades pueden matarse a la
+   vez; una unidad que muere en este turno sí golpea). Un ataque por unidad y turno.
+6. **Contraataque.** Segunda ola simultánea: ver `combate.md`.
+7. Muertes y ruinas; acciones de economía (recolectar, depositar, construir, cultivar), producción, obras y visión, como hoy.
+   Los aldeanos **andan en los pasos** (como el resto); solo sus **acciones de economía** se siguen resolviendo por id
+   ascendente **después** de los pasos, con el aldeano en la casilla donde haya acabado (no cambia el reparto de recursos). La visión sigue congelada durante la animación (#210).
+
+### Reglas del paso
+
+- **Golpe al primer alcance**: el golpe se apunta en el paso en que el objetivo entra a alcance y **se aplica aunque el
+  objetivo se aleje después en ese mismo turno** (si no, huir de un enemigo pegado seguiría siendo gratis). Se acabó
+  "golpea solo si le sobra movimiento": llegar con 4 de 4 casillas golpea igual que con 3 de 4.
+- **Simultaneidad real**: en cada paso todos deciden con las posiciones del final del paso anterior y se mueven a la vez; el
+  resultado no depende de los ids. Dos perseguidores de bandos distintos dan el mismo resultado si se intercambian sus ids.
+- **Perseguir**: un perseguidor con más movimiento que su objetivo lo alcanza y golpea en el turno en que entra a alcance,
+  aunque gaste todo su movimiento.
+- **Zona de control** (decisiones propuestas, a confirmar por Noe):
+  - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete, saqueador); los
+    aldeanos y los exploradores no. Los edificios no (pregunta abierta con las torres, #227);
+  - la **sufre** cualquier unidad que **entra** en una casilla vecina **o en la misma casilla** que un soldado enemigo
+    (aldeanos y exploradores también; compartir casilla con un soldado enemigo cuenta igual que estar a su lado);
+  - empezar el turno dentro de una zona **no impide moverse**: solo parar al **entrar** en una casilla de zona. Salir de la
+    zona hacia fuera es posible, pero con el golpe del paso 0 si el enemigo te tiene como objetivo (**huir cuesta**); salir
+    a otra casilla vecina al enemigo te para tras ese paso;
+  - las unidades propias se atraviesan como hoy (4 por casilla, sin bloquear); la zona **para**, no **bloquea**: no se
+    amplía la constitución (sigue sin colisión entre unidades);
+  - la unidad detenida conserva su orden y su ruta y sigue el turno siguiente.
+- **Casilla llena y empates** (cap. 4 por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
+  la última casilla con hueco). El orden de quien se queda con el hueco **rota cada turno entre todos los
+  bandos** (jugador, rival y neutral): el bando que va primero es `(turno + k) mod n`, con los bandos ordenados por número
+  y n = bandos con unidades; los demás siguen en ese orden circular; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado
+  (el número de turno forma parte del estado, ya guardado).
+- **Visión para atacar a distancia**: en el **paso 0** cuenta la visión de cada bando al **empezar el turno** (la ya
+  calculada). En los **pasos 1 a N** cuenta la visión del bando calculada con las posiciones del **final del paso anterior**
+  (todos deciden con lo mismo, sin depender de ids). Un compañero que ve al objetivo basta. Solo se recalcula para los
+  bandos que tienen unidades a distancia con objetivo; la niebla guardada sigue recalculándose solo al acabar el turno.
+- **Rendimiento**: solo se recalcula ruta en un paso a quien persigue a una unidad que se ha movido (ver `rendimiento.md`).
+- **Guardado** (sube la versión; los guardados antiguos se cargan con valores por defecto): última casilla vista del
+  objetivo, postura y destino de "avanzar atacando" (ver `combate.md`).
+
+### Plan del turno (#205) con pasos
+
+- Se calcula **solo con lo que ve el jugador**: las unidades enemigas visibles se suponen **quietas donde se ven** y las
+  ocultas no existen para el plan. Nunca revela posiciones de la niebla (en multijugador sería trampa, #230).
+- Usa la misma resolución por pasos sobre una copia (`TurnResolver.preview_unit`), así que **muestra dónde se parará por zona
+  de control** (marcador distinto del de fin de ruta). Puede no coincidir con el resultado real si el enemigo se mueve:
+  es un plan, no una promesa.
+
+### Animación
+
+- Cada unidad se dibuja en la casilla de cada paso (coincide con la simulación) y el golpe sale en el paso en que se
+  apunta. Dos que se juntan se paran frente a frente, no una detrás de otra.
+
+### Criterios de aceptación (#243)
+
+- Dadas dos unidades de bandos distintos que se persiguen, cuando se resuelve el turno, entonces el resultado es el mismo
+  si se intercambian sus ids.
+- Dado un perseguidor más rápido que su objetivo, cuando este huye, entonces lo alcanza y le golpea en el turno en que
+  entra en alcance, aunque gaste todo su movimiento.
+- Dada una unidad que empieza el turno junto a un enemigo que la tiene como objetivo, cuando se aleja, entonces recibe el
+  golpe (paso 0).
+- Dada una unidad que se mueve, cuando entra en una casilla vecina a un soldado enemigo, entonces se detiene ese turno;
+  las propias se atraviesan y los aldeanos y exploradores enemigos no crean zona.
+- Dados dos grupos que avanzan uno contra otro, cuando se cruzan, entonces se paran al contactar y no acaban uno
+  detrás del otro.
+- Dada una casilla con una sola plaza para dos unidades de bandos distintos, entonces la plaza depende del número de
+  turno y no del id; con tres bandos (jugador, rival y neutral) la prioridad rota entre los tres.
+- Dado un aldeano que anda, cuando pasa junto a un soldado enemigo, entonces se para por zona de control y sus acciones de
+  economía se resuelven después, por id, desde donde se ha parado.
+- Dada una unidad que entra en la casilla de un soldado enemigo, entonces se detiene igual que si entrara a su lado.
+- Dado un arquero que apunta a una unidad que solo ve en un paso intermedio, entonces dispara según la visión del paso
+  anterior, no la del final del turno.
+- Dado el plan del turno, entonces no usa ni revela unidades que el jugador no ve, y marca dónde se para por zona de control.
+- La animación coincide con la simulación paso a paso.
+- Mismo estado y semilla dan el mismo resultado, también tras guardar y cargar a mitad; los tests de determinismo
+  existentes siguen pasando o se adaptan.
