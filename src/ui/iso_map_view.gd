@@ -809,6 +809,8 @@ class _EntityDrawer extends Node2D:
 				draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.0)
 			if plan.get("target") != null:
 				_draw_plan_target(pts[pts.size() - 1], plan["target"])
+			if plan.has("zoc_stop"):
+				_draw_zoc_stop(view.cell_to_world(plan["zoc_stop"]))
 			if u.order.type == Order.TYPE_BUILD:
 				var site: Building = s.buildings.get(u.order.target_building_id)
 				if site != null and not site.complete and not view._knows_building(site.id):
@@ -830,6 +832,15 @@ class _EntityDrawer extends Node2D:
 			draw_line(from + Vector2(0, -14), p + Vector2(0, -14), red, 2.0)
 		else:
 			draw_dashed_line(from + Vector2(0, -14), p + Vector2(0, -14), Color(red, 0.6), 2.0, 6.0)
+
+	## «Aquí te paras» (#243, parte 3): la unidad entra en la zona de control de un soldado enemigo y se detiene en
+	## esa casilla este turno. Rombo naranja con una barra, distinto del final de ruta.
+	func _draw_zoc_stop(p: Vector2) -> void:
+		var orange := Color(1.0, 0.55, 0.1, 0.95)
+		var edge: PackedVector2Array = view._diamond(p, 22, 11)
+		draw_colored_polygon(edge, Color(orange, 0.35))
+		draw_polyline(edge + PackedVector2Array([edge[0]]), orange, 2.5)
+		draw_line(p + Vector2(-8, 0), p + Vector2(8, 0), Color(1, 1, 1, 0.95), 3.0)
 
 	## Obra aún no vista, en su fase más temprana y semitransparente.
 	func _draw_site_ghost(site: Building) -> void:
