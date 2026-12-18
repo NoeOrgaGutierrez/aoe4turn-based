@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -44,9 +44,13 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var any_worker: bool = false
 	var any_scout: bool = false
 	var exploring: bool = false
+	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
 			any_unit = true
+			var su: Unit = state.units[id]
+			if su.attack > 0 and data.is_military(su.kind):
+				stances[su.stance] = true
 			if data.can_explore(state.units[id].kind):
 				any_scout = true
 				var o: Order = state.units[id].order
@@ -64,6 +68,12 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if any_worker:
 		for kind in data.buildable_kinds():
 			out.append(_build(state, data, kind, resolving))
+	if not stances.is_empty():
+		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
+		for st: String in Unit.STANCES:
+			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
+			e["active"] = stances.size() == 1 and stances.has(st)
+			out.append(e)
 	return out
 
 

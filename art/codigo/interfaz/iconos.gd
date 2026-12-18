@@ -7,7 +7,8 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
-const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore"]
+const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
+	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -54,6 +55,15 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/explore":
 			l.escala = 0.88
 			_brujula(l)
+		"ui/stance_aggressive":
+			l.escala = 0.88
+			_espada(l)
+		"ui/stance_defensive":
+			l.escala = 0.88
+			_escudo(l)
+		"ui/stance_hold":
+			l.escala = 0.88
+			_estaca(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -134,3 +144,26 @@ func _brujula(l: Lienzo) -> void:
 	l.elipsoide(Vector3(0, 1.5, 0), Basis(Vector3(8.4, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 8.4)), _m["roca"], "esfera")
 	l.cara([Vector3(2.8, 5.0, -2.8), Vector3(-2.8, 5.0, 2.8), Vector3(7.4, 5.0, 7.4)], _m["rojo"], "norte")
 	l.cara([Vector3(2.8, 5.0, -2.8), Vector3(-2.8, 5.0, 2.8), Vector3(-7.4, 5.0, -7.4)], _m["azul"], "sur")
+
+
+## Postura agresiva (#243): espada en diagonal con la punta arriba a la derecha y gavilán dorado.
+func _espada(l: Lienzo) -> void:
+	l.capsula(Vector3(-3.0, 0, -3.0), Vector3(9.0, 0, 9.0), 1.6, 0.6, _m["roca"], "hoja")
+	l.capsula(Vector3(-6.4, 0, 0.4), Vector3(0.4, 0, -6.4), 1.3, 1.3, _m["oro"], "gavilan")
+	l.capsula(Vector3(-4.0, 0, -4.0), Vector3(-9.0, 0, -9.0), 1.4, 1.4, _m["rojo"], "puno")
+
+
+## Postura defensiva (#243): escudo azul alargado con borde dorado, cruz clara y umbo dorado delante.
+func _escudo(l: Lienzo) -> void:
+	l.elipsoide(Vector3(0, -0.6, 0.4), Basis(Vector3(8.6, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 11.0)), _m["oro"], "borde")
+	l.elipsoide(Vector3(0, 0.6, 0.4), Basis(Vector3(7.2, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 9.6)), _m["azul"], "escudo")
+	l.capsula(Vector3(0, 2.6, -7.0), Vector3(0, 2.6, 8.0), 1.0, 1.0, _m["roca"], "cruz")
+	l.capsula(Vector3(-5.8, 2.6, 1.6), Vector3(5.8, 2.6, 1.6), 1.0, 1.0, _m["roca"], "cruz")
+	_esfera(l, Vector3(0, 3.4, 1.6), 2.4, "oro", "umbo")
+
+
+## Postura quieta (#243): estaca de madera clavada en un montón de piedras.
+func _estaca(l: Lienzo) -> void:
+	l.elipsoide(Vector3(0, 1.0, -8.0), Basis(Vector3(8.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 3.0)), _m["roca"], "base")
+	l.capsula(Vector3(0, 0, -7.0), Vector3(0, 0, 9.0), 2.6, 2.6, _m["madera"], "estaca")
+	l.elipsoide(Vector3(0, 0.6, 4.0), Basis(Vector3(3.2, 0, 0), Vector3(0, 3.2, 0), Vector3(0, 0, 1.3)), _m["rojo"], "cinta")

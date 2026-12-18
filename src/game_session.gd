@@ -93,6 +93,24 @@ func order_explore(unit_ids: Array[int], who: String = HUMAN) -> bool:
 	return changed
 
 
+## Postura de las unidades militares seleccionadas (#243, parte 5): agresiva, defensiva o quieta. No es una orden:
+## no cambia lo que estén haciendo; manda sobre lo que hacen cuando quedan inactivas. Devuelve si cambió alguna.
+func set_stance(unit_ids: Array[int], stance: String, who: String = HUMAN) -> bool:
+	if state == null or data == null or is_resolving or not Unit.STANCES.has(stance):
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u == null or u.attack <= 0 or not data.is_military(u.kind) or u.stance == stance:
+			continue
+		u.stance = stance
+		u.post = Unit.NO_HOME # la defensiva toma como puesto donde esté al quedar inactiva
+		changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int, who: String = HUMAN) -> Dictionary:

@@ -142,7 +142,8 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 ## menor) dentro de su visión (unidades antes que edificios) y lo persigue. Devuelve su registro de persecución
 ## (`_chase`) o `{}` si no hay objetivo (entonces vuelve a casa). No cambia sus órdenes.
 static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionary:
-	var leash: int = int(data.raider_camps()["leash"])
+	var anchor: Vector2i = _anchor(u)
+	var leash: int = _leash(data, u)
 	var r2: int = data.vision_radius(u.kind) * data.vision_radius(u.kind)
 	u.state = Unit.State.IDLE
 	var best_unit: Unit = null
@@ -156,8 +157,8 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 		var d: Vector2i = t.pos - u.pos
 		if d.x * d.x + d.y * d.y > r2:
 			continue
-		if u.home != Unit.NO_HOME and _cheb(t.pos, u.home) > leash:
-			continue # un saqueador no persigue más allá de su correa
+		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
+			continue # un saqueador (o una defensiva) no persigue más allá de su correa
 		var n: int = 0 if _can_hit(state, data, u, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
 		if n == 0 and not _can_hit(state, data, u, t.pos):
 			continue # sin ruta
@@ -175,7 +176,7 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 		if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL:
 			continue # solo los neutrales atacan edificios (del jugador)
 		var d2: int = _dist2_to_building(u.pos, b)
-		if u.home != Unit.NO_HOME and _cheb(b.origin, u.home) > leash:
+		if anchor != Unit.NO_HOME and _cheb(b.origin, anchor) > leash:
 			continue
 		if d2 <= r2 and (best_b == null or d2 < best_d):
 			best_b = b
@@ -185,15 +186,33 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	return _chase(u, null, best_b)
 
 
-## Un saqueador sin enemigos a la vista (o que se ha pasado de su correa) vuelve a su campamento y queda quieto.
+## Punto del que no se aleja una unidad inactiva: el campamento de un saqueador o el puesto de una defensiva (#243,
+## parte 5). NO_HOME = sin correa (agresiva del jugador o del rival).
+static func _anchor(u: Unit) -> Vector2i:
+	if u.home != Unit.NO_HOME:
+		return u.home
+	if u.stance == Unit.STANCE_DEFENSIVE:
+		return u.post
+	return Unit.NO_HOME
+
+
+static func _leash(data: GameData, u: Unit) -> int:
+	if u.home != Unit.NO_HOME:
+		return int(data.raider_camps()["leash"])
+	return data.defensive_leash()
+
+
+## Una unidad inactiva sin enemigos a la vista (o que se ha pasado de su correa) vuelve a su campamento o a su puesto
+## (defensiva) y queda quieta.
 static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps: int) -> Array[Dictionary]:
-	if u.home == Unit.NO_HOME or u.pos == u.home:
+	var anchor: Vector2i = _anchor(u)
+	if anchor == Unit.NO_HOME or u.pos == anchor:
 		return []
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
 	u.state = Unit.State.MOVING_TO_TARGET
-	_walk(state, u, [u.home], occupied, steps, traveled)
-	if u.pos == u.home:
+	_walk(state, u, [anchor], occupied, steps, traveled)
+	if u.pos == anchor:
 		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return []
@@ -247,6 +266,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 							and other.order.target_unit_id < 0 and other.order.target_building_id == tb.id:
 						other.order.status = Order.STATUS_COMPLETED
 						other.state = Unit.State.IDLE
+	out.append_array(_counterattack(state, data, hits))
 	for id in ids:
 		var u: Unit = state.units[id]
 		if u.hp <= 0 and not u.dead:
@@ -266,6 +286,50 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 					other.state = Unit.State.IDLE
 		u.attack_unit_id = -1
 		u.attack_building_id = -1
+	return out
+
+
+## Contraataque (#243, parte 5), segunda ola tras los golpes: un soldado que ha recibido daño, sigue vivo, no ha
+## apuntado golpe este turno, no tiene orden de atacar y su postura es agresiva o defensiva devuelve un golpe al
+## atacante que más daño le hizo (empate: id menor) si lo tiene a alcance sin moverse. Simultáneo entre todos; un
+## contraataque no provoca otro. Eventos `attacked` con `counter: true`.
+static func _counterattack(state: GameState, data: GameData, hits: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var dealt: Dictionary = {} # víctima -> {atacante -> daño}
+	for h in hits:
+		if h.has("unit"):
+			var by: Dictionary = dealt.get_or_add((h["unit"] as Unit).id, {})
+			var aid: int = (h["a"] as Unit).id
+			by[aid] = int(by.get(aid, 0)) + int(h["damage"])
+	var counters: Array[Dictionary] = []
+	var vids: Array = dealt.keys()
+	vids.sort()
+	for vid in vids:
+		var v: Unit = state.units[vid]
+		if v.hp <= 0 or v.dead or v.attack <= 0 or not data.is_military(v.kind) or v.stance == Unit.STANCE_HOLD:
+			continue
+		if v.attack_unit_id >= 0 or v.attack_building_id >= 0:
+			continue # ya golpeó este turno
+		if v.order != null and v.order.is_active() and v.order.type == Order.TYPE_ATTACK:
+			continue
+		var best: Unit = null
+		var best_dmg: int = 0
+		var by: Dictionary = dealt[vid]
+		var aids: Array = by.keys()
+		aids.sort()
+		for aid in aids:
+			var a: Unit = state.units[aid]
+			if a.hp > 0 and int(by[aid]) > best_dmg and _can_hit(state, data, v, a.pos):
+				best = a
+				best_dmg = int(by[aid])
+		if best != null:
+			counters.append({"a": v, "unit": best, "damage": data.damage_vs(v.kind, v.attack, best.kind, best.armor)})
+	for h in counters:
+		var a: Unit = h["a"]
+		var t: Unit = h["unit"]
+		t.hp = maxi(t.hp - int(h["damage"]), 0)
+		out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
+			"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1, "counter": true})
 	return out
 
 
@@ -923,6 +987,20 @@ static func _chase_in_reach(state: GameState, data: GameData, c: Dictionary) -> 
 	return _can_hit_building(state, data, u, c["tb"])
 
 
+## Unidad quieta (postura `hold`): elige al enemigo que pueda golpear ya sin moverse (el de id menor) y apunta.
+static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int = 0) -> void:
+	var u: Unit = c["u"]
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var t: Unit = state.units[id]
+		if not t.dead and t.owner != u.owner and _can_hit(state, data, u, t.pos):
+			c["tu"] = t
+			_chase_aim(c)
+			_aim_step[u.id] = step
+			return
+
+
 ## Apunta el golpe de `c` (se aplicará en la fase de golpes) y la detiene este turno.
 static func _chase_aim(c: Dictionary) -> void:
 	var u: Unit = c["u"]
@@ -955,8 +1033,18 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var o: Order = u.order
 	if o == null or not o.is_active():
 		if u.attack > 0 and data.is_military(u.kind):
+			# Posturas (#243, parte 5): quieta no se mueve (golpea lo que tenga a alcance en cualquier paso);
+			# defensiva persigue poco desde su puesto (donde quedó inactiva) y vuelve; agresiva, como siempre.
+			if u.stance == Unit.STANCE_HOLD:
+				var h: Dictionary = _chase(u, null, null)
+				h["hold"] = true
+				return h
+			if u.stance == Unit.STANCE_DEFENSIVE and u.post == Unit.NO_HOME:
+				u.post = u.pos
 			return _auto_target(state, data, u)
 		return {}
+	if u.stance == Unit.STANCE_DEFENSIVE:
+		u.post = Unit.NO_HOME # con una orden, el puesto será donde vuelva a quedar inactiva
 	if o.type != Order.TYPE_ATTACK:
 		return {}
 	var tb: Building = null
@@ -1113,7 +1201,9 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		chasers.append(c)
 		chasing[id] = true
 	for c in chasers:
-		if _chase_in_reach(state, data, c):
+		if c.get("hold", false):
+			_hold_aim(state, data, c)
+		elif _chase_in_reach(state, data, c):
 			_chase_aim(c)
 	# Recorrido planeado de las demás (no cambia el estado).
 	var traces: Dictionary = _plan_walks(state, data, walkers, occupied)
@@ -1124,7 +1214,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	# Pasos 1..N.
 	var max_steps: int = 0
 	for c in chasers:
-		if not c["done"]:
+		if not c["done"] and not c.get("hold", false):
 			max_steps = maxi(max_steps, (c["u"] as Unit).move_per_turn)
 	for id in traces:
 		max_steps = maxi(max_steps, (traces[id] as Array).size())
@@ -1138,7 +1228,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		var moves: Array = [] # [registro, casilla]
 		for c in chasers:
 			var u: Unit = c["u"]
-			if c["done"] or k > u.move_per_turn:
+			if c["done"] or c.get("hold", false) or k > u.move_per_turn:
 				continue
 			var tpos: Vector2i = _chase_goal(state, data, c) if c["tu"] != null else Vector2i(-1, -1)
 			var path: Array[Vector2i] = c["path"]
@@ -1183,6 +1273,10 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			var u: Unit = state.units[id]
 			if _in_zoc(sources, u.owner, u.pos):
 				_zoc_stopped[id] = u.pos
+		# Las quietas golpean a quien entre a su alcance en este paso.
+		for c in chasers:
+			if c.get("hold", false) and not c["done"]:
+				_hold_aim(state, data, c, k)
 	_sight_pos.clear()
 	# Acciones de economía por prioridad, desde el inicio del turno, con lo andado en los pasos. Los perseguidores
 	# vuelven a su casilla de inicio mientras tanto (como al planear) y `occupied` sigue con las de inicio.
@@ -1224,7 +1318,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		settled[u.pos] = int(settled.get(u.pos, 0)) + 1
 		traveled.resize(n)
 		u.path.clear()
-		if u.attack_unit_id < 0 and u.attack_building_id < 0:
+		if u.attack_unit_id < 0 and u.attack_building_id < 0 and not c.get("hold", false):
 			u.state = Unit.State.MOVING_TO_TARGET
 		if not traveled.is_empty():
 			out.append({"type": "moved", "unit_id": u.id, "from": c["start"], "to": u.pos, "path": traveled})

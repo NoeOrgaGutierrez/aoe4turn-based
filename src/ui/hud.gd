@@ -212,6 +212,8 @@ func _on_order_pressed(id: String) -> void:
 			move_requested.emit()
 		"explore":
 			session.order_explore(selected_ids)
+		"stance":
+			session.set_stance(selected_ids, parts[1])
 		"build":
 			build_requested.emit(parts[1])
 		"train":

@@ -5,5 +5,8 @@
   "train": { "name": "Entrenar", "description": "Añade la unidad a la cola de producción." },
   "rally": { "name": "Punto de reunión", "icon": "ui/rally", "description": "Las unidades nuevas van allí. Clic derecho en el mapa para fijarlo." },
   "cancel_queue": { "name": "Cancelar encargo", "description": "Quita el encargo de la cola y devuelve su coste." },
+  "stance_aggressive": { "name": "Postura agresiva", "icon": "ui/stance_aggressive", "description": "Sin órdenes, persigue y ataca a cualquier enemigo que vea. Devuelve los golpes." },
+  "stance_defensive": { "name": "Postura defensiva", "icon": "ui/stance_defensive", "description": "Sin órdenes, defiende su sitio: persigue solo a los enemigos cercanos (3 casillas) y vuelve. Devuelve los golpes." },
+  "stance_hold": { "name": "Postura quieta", "icon": "ui/stance_hold", "description": "Sin órdenes, no se mueve nunca: solo golpea a quien tenga a su alcance. No devuelve golpes aparte." },
   "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." }
 }

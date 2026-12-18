@@ -30,11 +30,19 @@ var attack_building_id: int = -1
 ## Campamento de origen de un saqueador (#220, parte 5): no persigue más allá de `leash` casillas de él y vuelve si
 ## no ve enemigos. (-1, -1) = sin campamento (el resto de unidades).
 var home: Vector2i = NO_HOME
+## Postura de una unidad militar (#243, parte 5): qué hace cuando está inactiva. `post` es el puesto de una defensiva
+## (donde quedó inactiva; NO_HOME = aún sin fijar): persigue como mucho `defensive_leash` casillas de él y vuelve.
+var stance: String = STANCE_AGGRESSIVE
+var post: Vector2i = NO_HOME
 
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
 const NO_HOME := Vector2i(-1, -1)
+const STANCE_AGGRESSIVE := "aggressive"
+const STANCE_DEFENSIVE := "defensive"
+const STANCE_HOLD := "hold"
+const STANCES := [STANCE_AGGRESSIVE, STANCE_DEFENSIVE, STANCE_HOLD]
 
 
 static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData) -> Unit:
@@ -78,6 +86,8 @@ func to_dict() -> Dictionary:
 		"attack_unit_id": attack_unit_id,
 		"attack_building_id": attack_building_id,
 		"home": [home.x, home.y],
+		"stance": stance,
+		"post": [post.x, post.y],
 	}
 
 
@@ -107,6 +117,9 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.attack_building_id = int(d["attack_building_id"])
 	var h: Array = d.get("home", [-1, -1])
 	u.home = Vector2i(int(h[0]), int(h[1]))
+	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
+	var ps: Array = d.get("post", [-1, -1])
+	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	return u
 
 
