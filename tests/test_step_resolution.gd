@@ -406,3 +406,71 @@ func test_preview_does_not_use_or_reveal_hidden_units() -> void:
 	_tick(s)
 	assert_eq(v.pos, Vector2i(12, 10), "pero en la resolución el lancero sí lo para")
 	assert_eq(hidden.pos, Vector2i(13, 11))
+
+
+# --- Posturas y contraataque (#243, parte 5) ---
+
+func test_hold_stance_never_moves_and_hits_whoever_comes_into_reach() -> void:
+	var s := _session()
+	var sp := _add(s, "spearman", Vector2i(10, 10))
+	var r := _add(s, "raider", Vector2i(14, 10), "neutral")
+	r.home = r.pos
+	assert_true(s.set_stance([sp.id], Unit.STANCE_HOLD))
+	sp.order = null
+	r.home = Unit.NO_HOME # el saqueador persigue sin correa
+	var hp0: int = r.hp
+	_tick(s)
+	assert_eq(sp.pos, Vector2i(10, 10), "quieta: no sale a por él")
+	assert_true(r.hp < hp0, "pero golpea cuando entra a su alcance")
+
+
+func test_defensive_stance_chases_only_near_its_post_and_returns() -> void:
+	var s := _session()
+	var sp := _add(s, "spearman", Vector2i(10, 10))
+	s.set_stance([sp.id], Unit.STANCE_DEFENSIVE)
+	var far := _add(s, "villager", Vector2i(15, 10), "rival")
+	_tick(s)
+	assert_eq(sp.pos, Vector2i(10, 10), "un enemigo a 5 de su puesto: no lo persigue (correa 3)")
+	assert_eq(sp.post, Vector2i(10, 10), "su puesto es donde quedó inactiva")
+	far.pos = Vector2i(12, 10)
+	_tick(s)
+	assert_true(sp.pos != Vector2i(10, 10), "a 2 de su puesto sí va a por él")
+	far.dead = true
+	far.hp = 0
+	for i in 3:
+		_tick(s)
+	assert_eq(sp.pos, Vector2i(10, 10), "sin enemigos vuelve a su puesto")
+
+
+func test_counterattack_hits_back_once_and_not_for_hold() -> void:
+	for st in [Unit.STANCE_AGGRESSIVE, Unit.STANCE_HOLD]:
+		var s := _session()
+		var a := _add(s, "spearman", Vector2i(10, 10))
+		var b := _add(s, "spearman", Vector2i(11, 10), "rival")
+		s.state.vision.visible.fill(1)
+		assert_true(s.order_attack([a.id], b.id)["ok"])
+		b.stance = st
+		_move(b, Vector2i(11, 11)) # b tiene orden de mover (no apunta): le golpean al irse
+		b.order.target_pos = Vector2i(11, 10)
+		var hp_a: int = a.hp
+		var ev: Array[Dictionary] = _tick(s)
+		var counters: int = 0
+		for e in ev:
+			if e["type"] == "attacked" and e.get("counter", false):
+				counters += 1
+		if st == Unit.STANCE_AGGRESSIVE:
+			assert_eq(counters, 1, "la agresiva devuelve un golpe")
+			assert_true(a.hp < hp_a, "al que le golpeó")
+		else:
+			assert_eq(counters, 0, "la quieta no contraataca")
+			assert_eq(a.hp, hp_a)
+
+
+func test_stance_is_saved() -> void:
+	var s := _session()
+	var sp := _add(s, "spearman", Vector2i(10, 10))
+	s.set_stance([sp.id], Unit.STANCE_DEFENSIVE)
+	var v := _add(s, "villager", Vector2i(12, 10))
+	assert_true(not s.set_stance([v.id], Unit.STANCE_HOLD), "un aldeano no tiene postura")
+	var back: Unit = Unit.from_dict(sp.to_dict())
+	assert_eq(back.stance, Unit.STANCE_DEFENSIVE)

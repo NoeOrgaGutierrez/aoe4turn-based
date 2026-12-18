@@ -265,6 +265,11 @@ func raider_camps() -> Dictionary:
 
 
 ## Unidades que caben en una casilla al terminar el turno (#190).
+## Casillas que persigue una unidad con postura defensiva desde su puesto (#243, parte 5).
+func defensive_leash() -> int:
+	return int(config.get("defensive_leash", 3))
+
+
 func tile_capacity() -> int:
 	return int(config.get("tile_capacity", 4))
 

@@ -10,6 +10,7 @@
   "min_damage": 1,
   "ranged_needs_sight": true,
   "raider_camps": { "count": 3, "units": 3, "min_start_distance": 20, "min_camp_distance": 20, "leash": 8 },
+  "defensive_leash": 3,
   "population_cap": 200,
   "initial_stocks": { "food": 200, "wood": 200, "gold": 200, "stone": 200 }
 }

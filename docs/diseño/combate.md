@@ -255,14 +255,17 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
   se da por terminada). El saqueador mantiene su `leash` (8). Los edificios no se mueven: sin cambios.
-- **Posturas** (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
+- **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
   hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
   - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
-  - **Defensiva**: no persigue. Golpea a quien tenga a alcance sin moverse (paso 0 o si un enemigo entra a su alcance) y
-    contraataca; si la han movido, vuelve a su **puesto** (la casilla donde se le puso la postura o acabó su última orden).
-  - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance.
+  - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su
+    **puesto** (`Unit.post`: la casilla donde quedó inactiva tras ponerle la postura o acabar su última orden), igual que la
+    correa del saqueador; contraataca y, sin enemigos cerca, vuelve a su puesto. (Decisión: sin esa correa corta sería
+    igual que la quieta.)
+  - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance (en el paso 0 o
+    en el paso en que un enemigo entra a su alcance; el de id menor).
   Los saqueadores son agresivos con su `leash`. El rival con IA usa las posturas con las mismas órdenes que el jugador.
-- **Contraataque** (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
+- **Contraataque** (✅ hecho, parte 5; `TurnResolver._counterattack`, eventos `attacked` con `counter: true`) (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
   apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al
   atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
   cambiar de orden. Es simultáneo entre los que contraatacan; los muertos en la primera ola no contraatacan; un
@@ -271,11 +274,12 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
   **ataca como una agresiva** a los enemigos que ve (el más cercano; persigue con la regla de arriba); al acabar con ellos
   (o al perderlos de vista) **sigue hacia la casilla**. La zona de control la para como a cualquiera. Solo militares
   (los demás la rechazan con motivo, como `attack`). Orden persistente hasta llegar o recibir otra. La IA puede usarla.
-- Guardado: `stance`, `last_seen` del objetivo y el destino de `attack_move` (sube la versión).
+- Guardado: `stance` y `post` en cada unidad (con valores por defecto si faltan: no hace falta subir la versión); la última
+  casilla vista es `Order.target_pos`, que ya se guardaba; el destino de `attack_move` también va en `target_pos`.
 
 ### Qué ve el jugador (#243)
 
-- **Panel de selección** (unidades militares): tres botones de postura (agresiva por defecto, defensiva, quieta) con la
+- **Panel de órdenes** (✅ parte 5; unidades militares): tres botones de postura (iconos `ui/stance_*`: espada, escudo, estaca) (agresiva por defecto, defensiva, quieta) con la
   activa resaltada y tooltip con una frase; en una selección mixta se aplica a las que son militares. Sin postura en
   aldeanos ni exploradores.
 - **Avanzar atacando**: botón en el panel de órdenes y tecla **A**; después, clic izquierdo en la casilla (como Mover). El

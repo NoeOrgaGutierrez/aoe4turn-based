@@ -1677,6 +1677,51 @@
     "loop": false,
     "sheet": "res://assets/art/ui/stable.png"
   },
+  "ui/stance_aggressive": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/stance_aggressive.png"
+  },
+  "ui/stance_defensive": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/stance_defensive.png"
+  },
+  "ui/stance_hold": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/stance_hold.png"
+  },
   "ui/stone": {
     "anchor": [
       12,
