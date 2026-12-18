@@ -271,6 +271,38 @@
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
   },
+  "building/stable": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mask.png",
+    "sheet": "res://assets/art/building/stable.png"
+  },
+  "building/stable_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/stable_anim_mask.png",
+    "sheet": "res://assets/art/building/stable_anim.png"
+  },
   "building/town_center": {
     "anchor": [
       96,
@@ -1493,6 +1525,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_spearman.png"
   },
+  "ui/portrait_stable": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_stable_mask.png",
+    "sheet": "res://assets/art/ui/portrait_stable.png"
+  },
   "ui/portrait_town_center": {
     "anchor": [
       24,
@@ -1567,6 +1615,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/spearman.png"
+  },
+  "ui/stable": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/stable.png"
   },
   "ui/stone": {
     "anchor": [

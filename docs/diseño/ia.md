@@ -171,8 +171,9 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - **Campo de tiro** (parte 1, hecha: `_build_archery_range` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_archery_range.gd`): como el cuartel, con `archery_after_pop` (14) de población y madera para él, junto a su centro
   urbano hacia la zona del jugador (`max_archery_ranges`: fácil 0, normal 1, difícil 2). Mantiene `archery_queue` (1) arqueros
   en cola si hay recursos y población.
-- **Establo** (parte 4): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
-  `stable_queue` (1) jinetes en cola.
+- **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
+  `stable_queue` (1) jinetes en cola. Lo coloca a 10 casillas de su centro urbano hacia el jugador. Como con el campo de tiro,
+  mientras ahorra para él solo esperan los depósitos (no las granjas, para no frenar la comida). Además, con `stable_min_soldiers` (4) soldados ya vivos, los edificios militares no entrenan tropas que cuesten madera hasta tener el establo (si no, la madera nunca llega a 200). El establo entrena el primero de todos, y mientras tiene la cola vacía y solo le falta comida para un jinete (80), los demás edificios esperan (si no, la comida se gasta cada turno antes de llegar a 80). Hasta la parte 6 (`composition`) eso hace que salgan más jinetes que otras tropas.
 - **Composición** (parte 6): `composition` en `data/ai.json` da el peso base de cada tropa (lancero/arquero/jinete: 50/30/20).
   Cada turno, entre los edificios de producción que pueden entrenar, elige la tropa con más déficit respecto a esos pesos entre
   sus soldados vivos + en cola. **Contraataque sin trampas**: si ha visto (niebla propia) soldados enemigos, el peso de la tropa

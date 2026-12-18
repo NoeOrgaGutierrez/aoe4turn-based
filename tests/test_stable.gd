@@ -1,0 +1,201 @@
+extends "res://tests/base_test.gd"
+## #221 parte 4: el establo produce jinetes en cola (como el cuartel con lanceros; cuestan comida y oro) y la IA lo usa.
+
+
+func _session() -> GameSession:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	assert_true(s.data.load_all(), "datos cargados")
+	s.state = GameState.new()
+	s.state.map = GameMap.create(40, 40)
+	var b := Building.new()
+	b.id = s.state.new_id()
+	b.kind = "stable"
+	b.origin = Vector2i(10, 10)
+	b.size = s.data.building_size("stable")
+	b.complete = true
+	b.init_hp(s.data)
+	s.state.buildings[b.id] = b
+	s.state.stocks["food"] = 500
+	s.state.stocks["wood"] = 500
+	s.state.stocks["gold"] = 500
+	add_finished_houses(s.state, 2)
+	return s
+
+
+func _stable(s: GameSession) -> Building:
+	return s.state.buildings.values()[0]
+
+
+func _run(s: GameSession, turns: int) -> void:
+	for i in turns:
+		TurnResolver.resolve(s.state, s.data)
+
+
+func test_datos_del_establo_y_el_jinete() -> void:
+	var d := GameData.new()
+	assert_true(d.load_all())
+	assert_eq(d.building_size("stable"), Vector2i(3, 3))
+	assert_eq(d.building_cost("stable"), {"wood": 200})
+	assert_eq(d.build_effort("stable"), 10)
+	assert_eq(d.max_hp("stable"), 800)
+	assert_eq(d.armor("stable"), 3)
+	assert_true(d.is_buildable("stable"))
+	assert_eq(d.unit_cost("horseman"), {"food": 80, "gold": 60})
+	assert_eq(d.train_turns("horseman"), 4)
+	assert_true(d.is_military("horseman") and not d.can_work("horseman"))
+	assert_true(d.can_produce("stable", "horseman"))
+	assert_true(not d.can_produce("stable", "spearman"), "el establo solo entrena jinetes")
+	assert_true(not d.can_produce("barracks", "horseman"), "el cuartel no entrena jinetes")
+	assert_true(not d.can_produce("archery_range", "horseman"))
+	assert_true(d.queue_capacity("stable") > 0)
+	assert_eq(d.sprite_kind("horseman"), "spearman", "sprite provisional")
+
+
+func test_encargar_cobra_comida_y_oro() -> void:
+	var s := _session()
+	assert_true(s.queue_unit(_stable(s).id, "horseman"))
+	assert_eq(s.state.stocks["food"], 420)
+	assert_eq(s.state.stocks["gold"], 440)
+	assert_eq(s.state.stocks["wood"], 500)
+	assert_eq(_stable(s).queue.size(), 1)
+
+
+func test_sin_oro_no_se_puede_encargar() -> void:
+	var s := _session()
+	s.state.stocks["gold"] = 59
+	assert_eq(s.can_queue(_stable(s).id, "horseman")["reason"], "no_resources")
+	s.state.stocks["gold"] = 60
+	assert_true(s.can_queue(_stable(s).id, "horseman")["ok"])
+
+
+func test_cola_llena_y_tropa_ajena() -> void:
+	var s := _session()
+	var b := _stable(s)
+	s.state.stocks["food"] = 5000
+	s.state.stocks["gold"] = 5000
+	add_finished_houses(s.state, 4)
+	for i in s.data.queue_capacity("stable"):
+		assert_true(s.queue_unit(b.id, "horseman"))
+	assert_eq(s.can_queue(b.id, "horseman")["reason"], "queue_full")
+	assert_eq(s.can_queue(b.id, "spearman")["reason"], "not_producible")
+
+
+func test_cancelar_reembolsa() -> void:
+	var s := _session()
+	var b := _stable(s)
+	assert_true(s.queue_unit(b.id, "horseman"))
+	assert_true(s.cancel_queued(b.id, 0))
+	assert_eq(s.state.stocks["food"], 500)
+	assert_eq(s.state.stocks["gold"], 500)
+	assert_true(b.queue.is_empty())
+
+
+func test_nace_a_los_4_turnos_con_sus_datos() -> void:
+	var s := _session()
+	var b := _stable(s)
+	assert_true(s.queue_unit(b.id, "horseman"))
+	_run(s, 3)
+	assert_eq(s.state.units.size(), 0, "aún no ha nacido")
+	_run(s, 1)
+	assert_eq(s.state.units.size(), 1)
+	var u: Unit = s.state.units.values()[0]
+	assert_eq(u.kind, "horseman")
+	assert_eq(u.hp, 100)
+	assert_eq(u.armor, 1)
+	assert_eq(u.attack, 9)
+	assert_eq(s.data.move_per_turn("horseman"), 7.0)
+	assert_true(u.is_player())
+	assert_true(b.is_adjacent(u.pos), "nace junto al establo")
+
+
+func test_la_cola_cuenta_para_la_poblacion() -> void:
+	var s := _session()
+	var antes: int = Population.current(s.state)
+	assert_true(s.queue_unit(_stable(s).id, "horseman"))
+	assert_eq(Population.current(s.state), antes + 1)
+
+
+func test_punto_de_reunion() -> void:
+	var s := _session()
+	var b := _stable(s)
+	assert_true(s.set_rally_point(b.id, Vector2i(25, 25)))
+	assert_true(s.queue_unit(b.id, "horseman"))
+	_run(s, 9)
+	var u: Unit = s.state.units.values()[0]
+	assert_eq(u.pos, Vector2i(25, 25), "el jinete (7 casillas por turno) llega")
+
+
+func test_establo_en_ruinas_no_produce() -> void:
+	var s := _session()
+	var b := _stable(s)
+	assert_true(s.queue_unit(b.id, "horseman"))
+	b.hp = 0
+	_run(s, 5)
+	assert_eq(s.state.units.size(), 0, "las ruinas no entrenan")
+
+
+# --- IA del rival ---
+
+func _game(difficulty: String = "") -> GameSession:
+	var s := GameSession.new()
+	if difficulty == "":
+		s.new_game(7)
+	else:
+		s.new_game(7, difficulty)
+	return s
+
+
+func _own(s: GameSession, kind: String, only_complete: bool = true) -> Array[Building]:
+	var out: Array[Building] = []
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival" and b.kind == kind and (b.complete or not only_complete):
+			out.append(b)
+	return out
+
+
+func _horsemen(s: GameSession) -> int:
+	var n: int = 0
+	for u: Unit in s.state.units.values():
+		if u.owner == "rival" and u.kind == "horseman" and not u.dead:
+			n += 1
+	for b in _own(s, "stable"):
+		n += b.queue.size()
+	return n
+
+
+func test_la_ia_construye_el_establo_y_entrena_jinetes() -> void:
+	var s := _game()
+	for i in 200:
+		s.end_turn()
+	assert_true(_own(s, "stable").size() >= 1, "ha construido un establo")
+	assert_true(_own(s, "stable", false).size() <= s.data.ai_param("max_stables"), "no pasa del máximo")
+	assert_true(_horsemen(s) >= 1, "tiene o entrena jinetes")
+	assert_true(not s.state.buildings.values().any(func(b: Building) -> bool:
+		return b.owner == "player" and b.kind == "stable"), "no toca lo del jugador")
+
+
+func test_la_ia_espera_a_la_poblacion_para_el_establo() -> void:
+	var s := _game()
+	for i in 2:
+		s.end_turn()
+	assert_eq(_own(s, "stable", false).size(), 0)
+
+
+func test_en_facil_la_ia_no_hace_establo() -> void:
+	var s := _game("easy")
+	for i in 200:
+		s.end_turn()
+	assert_eq(_own(s, "stable", false).size(), 0)
+	assert_eq(s.data.ai_param("max_stables", "easy"), 0)
+	assert_eq(s.data.ai_param("max_stables", "normal"), 1)
+	assert_eq(s.data.ai_param("max_stables", "hard"), 1)
+
+
+func test_la_ia_con_establo_es_determinista() -> void:
+	var a := _game()
+	var b := _game()
+	for i in 90:
+		a.end_turn()
+		b.end_turn()
+	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()))
