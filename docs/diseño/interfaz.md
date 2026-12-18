@@ -61,7 +61,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
-  mueven a la vez, a velocidad constante y sin saltos. Animación siempre a ritmo normal
+  mueven a la vez y sin saltos, **por pasos**: cada paso (una casilla) dura lo mismo para todas y en cada paso están en la casilla
+  de la simulación; el golpe sale en su paso (#243, ver `turnos.md`). Animación siempre a ritmo normal
   (`turn_animation` en `data/visual_states.json`).
 - Órdenes de la selección: ver «Panel de órdenes en cuadrícula» arriba.
 - `Esc` cancela la colocación o la selección.

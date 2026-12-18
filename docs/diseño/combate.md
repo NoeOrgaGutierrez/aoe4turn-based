@@ -172,7 +172,8 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
   alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
 - El evento `attacked` lleva `ranged: true` si el que golpea tiene `range` > 1; el animador (`TurnAnimator.active_shots`) crea de ahí
-  una flecha: sale al soltar la cuerda (40 % de la fase de acción) y llega al final, en arco bajo, y solo se dibuja donde hay visión.
+  una flecha: sale al soltar la cuerda (40 % de su golpe) y llega al final, en arco bajo, y solo se dibuja donde hay visión. Desde
+  #243 (parte 2) el disparo sale en el paso en que se apuntó y vuela hacia la casilla de la víctima en ese paso.
   La barra de vida se actualiza con el estado final del turno (como el cuerpo a cuerpo), no justo al llegar la flecha.
 - **Plan del turno**: `preview_unit` añade `range` al objetivo; para un arquero se dibuja un rombo tenue con su alcance centrado en el
   punto de disparo, además de la línea de ataque (que ya salía de ahí).
@@ -276,7 +277,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Avanzar atacando**: botón en el panel de órdenes y tecla **A**; después, clic izquierdo en la casilla (como Mover). El
   plan del turno marca el camino y dónde se parará por zona de control.
 - **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
-- **Animación**: golpe en el paso en que se apunta; el contraataque, tras los golpes.
+- **Animación**: golpe en el paso en que se apunta (✅ parte 2, ver `turnos.md`); el contraataque, tras los golpes.
 
 ### Criterios de aceptación (#243)
 

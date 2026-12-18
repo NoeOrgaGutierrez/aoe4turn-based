@@ -1,7 +1,7 @@
 # Turnos, determinismo y guardado
 
-> **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**) ya están hechos y descritos en
-> "Resolución por pasos (parte 1 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
+> **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**) y la animación por pasos
+> (**parte 2**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)" y "Animación por pasos (parte 2 de #243)". La zona de control, la persecución sin información oculta y el resto siguen como
 > diseño al final de este archivo.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
@@ -75,6 +75,22 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
 7. **Plan del turno** (`preview_unit`): ejecuta esta misma fase sobre una copia con **solo esa unidad moviéndose** (el resto,
    quieto donde está); la parte de no revelar lo oculto llega con la parte 4.
 8. Sin zona de control todavía: dos bandos que se acercan pueden acabar en la misma casilla (cuenta como alcance).
+
+## Animación por pasos (parte 2 de #243, hecha)
+
+Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (no toca el estado):
+
+- **Cada paso dura lo mismo para todas las unidades** (`step_time`: 0,25 s; si el turno tiene muchos pasos se acorta para
+  que pasos + acción quepan en `turn_animation` de `data/visual_states.json`). En el instante `k · step_time` cada unidad
+  está en la casilla de su paso `k` (la del evento `moved`, que trae una casilla por paso), igual que en la simulación; la que
+  ya ha acabado de andar espera en su última casilla. Antes, todas iban a la misma velocidad en píxeles y una diagonal
+  (más corta o más larga en pantalla) las desfasaba de los pasos.
+- **El golpe sale en su paso**: el evento `attacked` lleva `step` (0 = paso 0; k = tras el paso k) y el golpe (y la flecha
+  del arquero) empieza en `k · step_time` y dura lo mismo que la fase de acción. La unidad mira, y la flecha vuela, hacia la
+  casilla en que estaba la víctima en ese paso, aunque luego siga andando (huir de un enemigo pegado se ve: el golpe sale al
+  principio y la víctima se va). Sin `step` (eventos antiguos), golpea al acabar de andar.
+- La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
+  aplica a la vez en la fase de golpes (barras de vida con el estado final).
 
 ## Resolución por pasos simultáneos (diseño de #243; resto pendiente, se marca por partes)
 
@@ -151,8 +167,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 
 ### Animación
 
-- Cada unidad se dibuja en la casilla de cada paso (coincide con la simulación) y el golpe sale en el paso en que se
-  apunta. Dos que se juntan se paran frente a frente, no una detrás de otra.
+- ✅ Hecha (parte 2, ver arriba). Que dos que se juntan se paren frente a frente llega con la zona de control (parte 3).
 
 ### Criterios de aceptación (#243)
 
