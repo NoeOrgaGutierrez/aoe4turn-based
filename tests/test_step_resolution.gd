@@ -474,3 +474,23 @@ func test_stance_is_saved() -> void:
 	assert_true(not s.set_stance([v.id], Unit.STANCE_HOLD), "un aldeano no tiene postura")
 	var back: Unit = Unit.from_dict(sp.to_dict())
 	assert_eq(back.stance, Unit.STANCE_DEFENSIVE)
+
+
+# --- Avanzar atacando (#243, parte 6) ---
+
+func test_attack_move_fights_on_the_way_and_then_goes_on() -> void:
+	var s := _session()
+	var sp := _add(s, "spearman", Vector2i(10, 10))
+	var v := _add(s, "villager", Vector2i(13, 12), "rival")
+	v.hp = 8 # cae de un golpe
+	var vil := _add(s, "villager", Vector2i(10, 12))
+	assert_eq(s.order_attack_move([vil.id], Vector2i(20, 10))["reason"], "cannot_attack", "un aldeano la rechaza")
+	assert_true(s.order_attack_move([sp.id], Vector2i(20, 10))["ok"])
+	assert_eq(sp.order.type, Order.TYPE_ATTACK_MOVE)
+	_tick(s)
+	assert_true(v.dead, "ataca al enemigo que ve por el camino")
+	assert_true(sp.order.is_active(), "y sigue con su orden")
+	for i in 4:
+		_tick(s)
+	assert_eq(sp.pos, Vector2i(20, 10), "acaba llegando a su casilla")
+	assert_true(not sp.order.is_active())

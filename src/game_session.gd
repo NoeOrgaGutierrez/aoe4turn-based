@@ -70,6 +70,27 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = HUMAN) -> 
 		state_changed.emit()
 
 
+## Avanzar atacando (#243, parte 6): las unidades militares van hacia `target` (repartidas como con Mover) atacando
+## por el camino a los enemigos que vean. Las que no atacan se ignoran; si no queda ninguna, `cannot_attack`.
+func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = HUMAN) -> Dictionary:
+	if state == null or data == null or is_resolving or not state.map.in_bounds(target):
+		return {"ok": false, "reason": "not_found"}
+	var ids: Array[int] = []
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u != null and u.attack > 0 and data.is_military(u.kind):
+			ids.append(id)
+	if ids.is_empty():
+		return {"ok": false, "reason": "cannot_attack"}
+	order_move(ids, target, who)
+	for id in ids:
+		var o: Order = state.units[id].order
+		if o != null and o.type == Order.TYPE_MOVE:
+			o.type = Order.TYPE_ATTACK_MOVE
+	state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
 ## Orden de exploración automática (#187): solo para exploradores (los demás se ignoran). El destino lo
 ## elige el resolutor cada turno. Ignorada durante la resolución.
 func order_explore(unit_ids: Array[int], who: String = HUMAN) -> bool:

@@ -103,7 +103,7 @@ func test_sin_base_vista_marcha_a_la_zona_sin_atacar_lo_que_no_conoce() -> void:
 	RivalAI.play(s)
 	var zone: Vector2i = s.data.start_positions()[0] + Vector2i(4, 4)
 	for u in units:
-		assert_true(u.order != null and u.order.type == Order.TYPE_MOVE, "marcha, no ataca")
+		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK_MOVE, "marcha avanzando al ataque (#243)")
 		assert_true(maxi(absi(u.order.target_pos.x - zone.x), absi(u.order.target_pos.y - zone.y)) <= 4,
 			"hacia la zona del jugador")
 

@@ -10,6 +10,8 @@ const TYPE_FARM := "farm"
 const TYPE_EXPLORE := "explore"
 ## Atacar a una unidad enemiga (#220): `target_unit_id`. Persistente hasta que el objetivo muere o se da otra orden.
 const TYPE_ATTACK := "attack"
+## Avanzar atacando (#243, parte 6): ir a `target_pos` atacando por el camino a los enemigos que se vean.
+const TYPE_ATTACK_MOVE := "attack_move"
 const STATUS_PENDING := "pending"
 const STATUS_IN_PROGRESS := "in_progress"
 const STATUS_COMPLETED := "completed"

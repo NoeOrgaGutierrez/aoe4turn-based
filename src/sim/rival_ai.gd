@@ -825,10 +825,12 @@ func _attack_waves() -> void:
 			var foe: Unit = _visible_enemy_near(u.pos, _p("engage_radius"))
 			var o: Order = u.order
 			var active: bool = o != null and o.is_active()
-			if foe != null and (not active or o.type == Order.TYPE_MOVE):
+			var marching: bool = active and (o.type == Order.TYPE_MOVE or o.type == Order.TYPE_ATTACK_MOVE)
+			if foe != null and (not active or marching):
 				_s.order_attack([u.id] as Array[int], foe.id, WHO)
-			elif not active or (o.type == Order.TYPE_MOVE and _cheb(o.target_pos, zone) > 4):
-				_s.order_move([u.id] as Array[int], zone, WHO)
+			elif not active or (marching and _cheb(o.target_pos, zone) > 4):
+				# Avanzar atacando (#243, parte 6): por el camino atacan a lo que vean.
+				_s.order_attack_move([u.id] as Array[int], zone, WHO)
 		return
 	for u in members:
 		var foe: Unit = _visible_enemy_near(u.pos, _p("engage_radius"))

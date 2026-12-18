@@ -40,6 +40,8 @@ var selected_building: int = -1
 var build_kind: String = ""
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
 var move_mode: bool = false
+## Con `move_mode`, el clic da la orden «avanzar atacando» (#243, parte 6) en vez de Mover.
+var attack_move: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
@@ -65,6 +67,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if move_mode:
 		if _move_input(event):
 			return
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_A and not move_mode:
+		start_attack_move()
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -120,7 +126,24 @@ func start_move() -> void:
 	message.emit("Pulsa en el mapa para mover (clic derecho o Esc cancela)")
 
 
+## Modo «avanzar atacando» (botón o tecla A): el siguiente clic izquierdo en el mapa da la orden a los soldados.
+func start_attack_move() -> void:
+	if session == null or selected.is_empty() or session.is_resolving:
+		return
+	var any: bool = false
+	for id in selected:
+		var u: Unit = session.state.units.get(id)
+		if u != null and u.attack > 0 and session.data.is_military(u.kind):
+			any = true
+	if not any:
+		return
+	move_mode = true
+	attack_move = true
+	message.emit("Pulsa en el mapa para avanzar atacando (clic derecho o Esc cancela)")
+
+
 func cancel_move() -> void:
+	attack_move = false
 	if not move_mode:
 		return
 	move_mode = false
@@ -133,7 +156,12 @@ func _move_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var button: int = (event as InputEventMouseButton).button_index
 		if button == MOUSE_BUTTON_LEFT:
-			_order_at(get_global_mouse_position())
+			if attack_move:
+				var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
+				if session.order_attack_move(selected, cell)["ok"]:
+					view.add_marker("attack", cell)
+			else:
+				_order_at(get_global_mouse_position())
 			cancel_move()
 			return true
 		if button == MOUSE_BUTTON_RIGHT:
@@ -331,6 +359,7 @@ func select_unit(id: int) -> void:
 
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
+	attack_move = false
 	selected = ids
 	view.set_preview(-1, [] as Array[Vector2i], 0)
 	selection_changed.emit(selected)

@@ -5,6 +5,7 @@ extends CanvasLayer
 signal end_turn_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
+signal attack_move_requested
 ## El jugador pulsó el icono de aldeanos inactivos (la vista salta al siguiente).
 signal idle_villager_pressed
 
@@ -212,6 +213,8 @@ func _on_order_pressed(id: String) -> void:
 			move_requested.emit()
 		"explore":
 			session.order_explore(selected_ids)
+		"attack_move":
+			attack_move_requested.emit()
 		"stance":
 			session.set_stance(selected_ids, parts[1])
 		"build":
