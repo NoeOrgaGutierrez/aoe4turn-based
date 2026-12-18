@@ -186,7 +186,7 @@ jobs:
                Revisa que el archivo existe y es JSON válido antes de terminar.
           claude_args: |
             --allowedTools "Read,Write,Glob,Grep,LS,Bash(gh issue view:*),Bash(gh issue list:*),Bash(ls:*),Bash(cat:*),Bash(jq:*)"
-            ${{ inputs.modo == 'grande' && '--model claude-opus-5-5' || '' }}
+            --model claude-opus-5-5
 
       - name: Crear el issue
         env:
