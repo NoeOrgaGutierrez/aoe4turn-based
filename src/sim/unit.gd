@@ -9,6 +9,9 @@ var kind: String = "villager"
 var pos: Vector2i = Vector2i.ZERO
 var order: Order = null
 var path: Array[Vector2i] = []
+## Versión de `GameMap` con la que se validó `path` (derivado, no se serializa): si el mapa cambió, la ruta se
+## comprueba entera y se recalcula si ya no vale (obra de muralla nueva, puerta cerrada...).
+var path_version: int = -1
 var carry_type: String = "" # "" = sin carga; un solo tipo a la vez
 var carry_amount: int = 0
 var state: State = State.IDLE

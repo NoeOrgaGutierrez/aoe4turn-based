@@ -25,9 +25,11 @@ const _STATE_MASK := (1 << _STATE_BITS) - 1
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
 ## `extra_blocked` (casilla -> cualquier valor) añade bloqueos temporales, p. ej. unidades.
-static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
+## `who` (dueño de la unidad que anda): sus puertas cuentan como transitables; sin él, todas están cerradas.
+static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {},
+		who: String = "") -> Array[Vector2i]:
 	var _t0: int = Time.get_ticks_usec()
-	var _r: Array[Vector2i] = _find_path(map, from, to, extra_blocked)
+	var _r: Array[Vector2i] = _find_path(map, from, to, extra_blocked, who)
 	prof_calls += 1
 	prof_us += Time.get_ticks_usec() - _t0
 	var _k := Vector4i(from.x, from.y, to.x, to.y)
@@ -42,16 +44,17 @@ static var prof_calls: int = 0
 static var prof_us: int = 0
 
 
-static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
+static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {},
+		who: String = "") -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	if from == to or not map.is_walkable(to) or extra_blocked.has(to) or not map.in_bounds(from):
+	if from == to or not map.is_walkable_for(to, who) or extra_blocked.has(to) or not map.in_bounds(from):
 		return result
 	var w: int = map.width
 	var h: int = map.height
 	# Arrays empaquetados en vez de diccionarios y consultas al mapa: mismo algoritmo y mismos
 	# desempates (mismas rutas), varias veces más rápido. `terrain_ok`: el mapa (terreno y edificios);
 	# `walk`: además sin `extra_blocked`.
-	var terrain_ok: PackedByteArray = map.walkable_grid()
+	var terrain_ok: PackedByteArray = map.walkable_grid_for(who)
 	var walk: PackedByteArray = terrain_ok
 	if not extra_blocked.is_empty():
 		walk = terrain_ok.duplicate()
@@ -119,7 +122,7 @@ static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked
 
 ## Casilla transitable y no ocupada más cercana a `target` (distancia de Chebyshev; empate:
 ## menor y y luego x). `occupied` es casilla -> cualquier valor. NO_CELL si no hay ninguna.
-static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = {}) -> Vector2i:
+static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = {}, who: String = "") -> Vector2i:
 	var max_d: int = maxi(map.width, map.height)
 	for d in range(0, max_d + 1):
 		for y in range(target.y - d, target.y + d + 1):
@@ -127,19 +130,21 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 			var x: int = target.x - d
 			while x <= target.x + d:
 				var p := Vector2i(x, y)
-				if map.is_walkable(p) and not occupied.has(p):
+				if map.is_walkable_for(p, who) and not occupied.has(p):
 					return p
 				x += 1 if edge_row else maxi(2 * d, 1)
 	return NO_CELL
 
 
 ## Casilla con hueco (`counts[casilla] < capacity`) más cercana por ruta a `from` (BFS de 8 vecinos);
-## empate: menor y y luego x. NO_CELL si no hay ninguna. Mismo resultado que `nearest_with_room_in` sobre
-## `distance_field`, pero el BFS se para al acabar el primer nivel que tiene una casilla con hueco.
-static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int) -> Vector2i:
+## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
+## `who`: las puertas de ese dueño se cruzan al andar, pero nunca son casilla de destino.
+static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int,
+		who: String = "") -> Vector2i:
 	if not map.in_bounds(from):
 		return NO_CELL
 	var walk: PackedByteArray = map.walkable_grid()
+	var travel: PackedByteArray = map.walkable_grid_for(who)
 	var w: int = map.width
 	var h: int = map.height
 	var start: int = from.y * w + from.x
@@ -169,14 +174,15 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, 
 				if nx < 0 or ny < 0 or nx >= w or ny >= h:
 					continue
 				var ni: int = ny * w + nx
-				if walk[ni] == 0 or seen[ni] == 1:
+				if travel[ni] == 0 or seen[ni] == 1:
 					continue
-				if dx != 0 and dy != 0 and (walk[cy * w + nx] == 0 or walk[ny * w + cx] == 0):
+				if dx != 0 and dy != 0 and (travel[cy * w + nx] == 0 or travel[ny * w + cx] == 0):
 					continue
 				seen[ni] = 1
 				queue[tail] = ni
 				tail += 1
-				if (best < 0 or ni < best) and int(counts.get(Vector2i(nx, ny), 0)) < capacity:
+				if walk[ni] != 0 and (best < 0 or ni < best) \
+						and int(counts.get(Vector2i(nx, ny), 0)) < capacity:
 					best = ni
 		if best >= 0:
 			return Vector2i(best % w, best / w)
@@ -203,9 +209,25 @@ static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: Pac
 
 
 ## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
-## inalcanzable. Índice `y * ancho + x`.
-static func distance_field(map: GameMap, from: Vector2i) -> PackedInt32Array:
-	return _distance_field(map, from, map.walkable_grid())
+## inalcanzable. Índice `y * ancho + x`. `who`: dueño cuyas puertas se cruzan (sin él, todas cerradas).
+static func distance_field(map: GameMap, from: Vector2i, who: String = "") -> PackedInt32Array:
+	return _distance_field(map, from, map.walkable_grid_for(who))
+
+
+## ¿Sigue valiendo `path` (casillas tras `from`) para las unidades de `who`? Cada casilla transitable para él y
+## sin cortar esquinas en los pasos diagonales; no mira las unidades.
+static func path_is_clear(map: GameMap, from: Vector2i, path: Array[Vector2i], who: String = "") -> bool:
+	var grid: PackedByteArray = map.walkable_grid_for(who)
+	var w: int = map.width
+	var prev: Vector2i = from
+	for c in path:
+		if not map.in_bounds(c) or grid[c.y * w + c.x] == 0:
+			return false
+		if c.x != prev.x and c.y != prev.y and map.in_bounds(prev) \
+				and (grid[prev.y * w + c.x] == 0 or grid[c.y * w + prev.x] == 0):
+			return false
+		prev = c
+	return true
 
 
 static func _distance_field(map: GameMap, from: Vector2i, walk: PackedByteArray) -> PackedInt32Array:

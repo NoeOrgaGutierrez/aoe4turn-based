@@ -11,6 +11,7 @@ signal message(text: String)
 const BUILD_REASONS := {
 	"resolving": "Resolviendo turno",
 	"not_buildable": "No se puede construir eso",
+	"age": "Necesitas avanzar de edad",
 	"no_resources": "Sin recursos suficientes",
 	"out_of_bounds": "Fuera del mapa",
 	"blocked": "Zona ocupada o no transitable",
@@ -45,6 +46,8 @@ var attack_move: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
+var _wall_dragging: bool = false
+var _wall_start: Vector2i = Vector2i.ZERO
 
 
 func bind(game_session: GameSession, map_view: IsoMapView) -> void:
@@ -59,6 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if session.is_resolving:
 		_pressing = false
 		_dragging = false
+		_wall_dragging = false
 		queue_redraw()
 		return
 	if build_kind != "":
@@ -181,24 +185,38 @@ func start_build(kind: String) -> void:
 		return
 	cancel_move()
 	build_kind = kind
-	message.emit("Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
+	message.emit("Arrastra para trazar la muralla (clic derecho o Esc cancela)" if kind == "wall"
+		else "Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
 	_update_ghost()
 
 
 func cancel_build_mode() -> void:
 	build_kind = ""
+	_wall_dragging = false
 	view.set_build_preview([] as Array[Vector2i], true)
 
 
 func _build_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_update_ghost()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		if build_kind == "wall" and _wall_dragging:
+			_update_wall_ghost(view.world_to_cell(get_global_mouse_position()))
+		else:
+			_update_ghost()
+	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			cancel_build_mode()
 			message.emit("")
-		elif mb.button_index == MOUSE_BUTTON_LEFT:
+		elif mb.button_index == MOUSE_BUTTON_LEFT and build_kind == "wall":
+			if mb.pressed:
+				_wall_start = view.world_to_cell(get_global_mouse_position())
+				_wall_dragging = true
+				_update_wall_ghost(_wall_start)
+			elif _wall_dragging:
+				var finish: Vector2i = view.world_to_cell(get_global_mouse_position())
+				_wall_dragging = false
+				_place_wall_line(_wall_start, finish)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_place_build(view.world_to_cell(get_global_mouse_position()))
 	elif event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
@@ -224,17 +242,55 @@ func _place_build(origin: Vector2i) -> void:
 		message.emit("")
 
 
+func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
+	var result: Dictionary = session.build_wall_line(selected, from, to)
+	if not result["ok"]:
+		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
+		_show_wall_ghost(from, to)
+		return
+	for id: int in result["building_ids"]:
+		var site: Building = session.state.buildings.get(id)
+		if site != null:
+			view.add_marker("build", site.origin)
+	var skipped: int = result["skipped"].size()
+	cancel_build_mode()
+	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
+
+
 func _update_ghost() -> void:
 	if selected.is_empty():
 		cancel_build_mode()
 		return
 	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
+	if build_kind == "wall":
+		_update_wall_ghost(origin)
+		return
 	var size: Vector2i = session.data.building_size(build_kind)
 	var cells: Array[Vector2i] = []
 	for y in size.y:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
 	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"], build_kind)
+
+
+func _update_wall_ghost(to: Vector2i) -> void:
+	_show_wall_ghost(_wall_start if _wall_dragging else to, to)
+
+
+func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
+	var builder_id: int = -1
+	for id: int in selected:
+		var unit: Unit = session.state.units.get(id)
+		if unit != null and session.data.can_work(unit.kind):
+			builder_id = id
+			break
+	var preview: Dictionary = session.preview_wall_line(builder_id, from, to)
+	var cells: Array[Vector2i] = preview["cells"]
+	var reasons: Array[String] = preview["reasons"]
+	var valid: Array[bool] = []
+	for reason: String in reasons:
+		valid.append(reason == "")
+	view.set_wall_preview(cells, valid)
 
 
 func _draw() -> void:

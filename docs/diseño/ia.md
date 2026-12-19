@@ -192,11 +192,23 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - **Pruebas** (en cada parte): la IA construye y entrena la tropa nueva con la semilla de prueba; mismas órdenes con la misma
   semilla; el contraataque cambia con lo que ve y no con lo que no ve. Se actualiza `ia.md` en cada parte.
 
+### Defensas (#227, hechas)
+
+Con el primer cuartel en pie y sin estar ahorrando para el campo de tiro o el establo, la IA puede construir torres y
+una muralla corta con puerta. Respeta las edades y los costes mediante las mismas órdenes de construcción que el jugador.
+Las coloca por simetría respecto a la base del rival, sin consultar casillas ocultas: una torre cada vez, hasta
+`max_towers`; cuando tiene piedra suficiente, construye una puerta central y los tramos laterales con `build_wall_line`.
+La muralla se intenta una sola vez. Parámetros comunes en `data/ai.json`: `tower_after_pop` 24, `wall_half_length` 3,
+`wall_after_pop` 26, `wall_distance` 13; fácil desactiva torres y muralla, difícil permite 2 torres y usa media longitud
+4. `stone_share` aumenta el porcentaje de piedra en normal-difícil, para que las defensas no dependan de los recursos
+iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
+
 ## Datos (constitución IV)
 
 - `data/players.json`: jugadores (`player`, `rival`) con `color` y zona de inicio (índice en `start_positions`).
 - `data/ai.json`: parámetros de comportamiento por dificultad (arriba) y comunes (`house_margin`, `build_radius`,
-  `deposit_distance`, `defend_radius`, `builders_per_site`...). Ninguna constante de la IA va en el código.
+  `deposit_distance`, `defend_radius`, `builders_per_site`, `max_towers`, `tower_after_pop`, `wall_half_length`,
+  `wall_after_pop`, `wall_distance`, `stone_share`...). Ninguna constante de la IA va en el código.
 
 ## Qué ve el jugador
 
@@ -229,6 +241,8 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - Dados N turnos sin jugador (p. ej. 80 en normal), entonces el rival crece y su primera oleada llega a atacar a la base del jugador.
 - Dado el mismo estado y semilla, entonces la IA da las mismas órdenes; guardar y cargar a mitad no cambia lo que hace después.
 - Dadas las tres dificultades, entonces los parámetros salen de `data/ai.json` y solo difícil recolecta más.
+- (#227) Dada una partida normal o difícil con suficiente población, piedra y un cuartel, entonces la IA intenta
+  construir sus defensas usando las mismas validaciones; fácil no las construye.
 - Dadas unidades y edificios del rival fuera de la vista del jugador, entonces no se dibujan (los edificios sí, recordados).
 
 ## Decisiones (propuestas de #222, a confirmar por Noe)
@@ -242,5 +256,4 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 
 ## Pendiente
 
-- Más de un rival; tecnologías;
-  rival que reconstruye tras un ataque, murallas y torres; refugio de aldeanos; mensajes de aviso afinados.
+- Más de un rival; tecnologías; rival que reconstruye tras un ataque; refugio de aldeanos; mensajes de aviso afinados.

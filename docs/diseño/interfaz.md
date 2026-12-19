@@ -41,6 +41,9 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
   y un botón por encargo en cola (clic = cancelar y recuperar el coste); obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
+  puede construir o en rojo si no; al soltar se levantan los tramos posibles. Las barreras y torres enseñan su coste y
+  requisito de edad en el cuadro emergente. Clic derecho o `Esc` cancela el modo.
 - **Exploración activada/desactivada** (#205): el botón `ui/explore` tiene dos aspectos: **activado** (fondo resaltado y
   marco dorado) cuando la selección tiene la orden `explore`, y **desactivado** (normal) si no; se actualiza al cambiar
   la orden. `OrderList` calcula el estado leyendo la simulación (con test); el icono es el mismo.
@@ -68,6 +71,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - `Esc` cancela la colocación o la selección.
 - Las obras muestran barra de progreso; los botones desactivados dicen el motivo (sin recursos, cola llena,
   población al máximo).
+- El modo de muralla permite colocar una línea con un arrastre; su previsualización indica por tramo los obstáculos y
+  los recursos disponibles.
 - Lo que está en niebla no aparece en el HUD (ver `mapa.md`).
 - Los efectos de trabajo (astillas, polvo, chispas) solo se dibujan en casillas con visión actual, nunca sobre la niebla.
 

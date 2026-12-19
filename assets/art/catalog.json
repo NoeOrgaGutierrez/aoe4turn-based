@@ -175,6 +175,38 @@
     "mask": "res://assets/art/building/farm_ready_mask.png",
     "sheet": "res://assets/art/building/farm_ready.png"
   },
+  "building/gate": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mask.png",
+    "sheet": "res://assets/art/building/gate.png"
+  },
+  "building/gate_anim": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 256,
+    "loop": true,
+    "mask": "res://assets/art/building/gate_anim_mask.png",
+    "sheet": "res://assets/art/building/gate_anim.png"
+  },
   "building/house": {
     "anchor": [
       64,
@@ -430,6 +462,38 @@
     "loop": true,
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
+  },
+  "building/wall": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mask.png",
+    "sheet": "res://assets/art/building/wall.png"
+  },
+  "building/wall_anim": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 256,
+    "loop": true,
+    "mask": "res://assets/art/building/wall_anim_mask.png",
+    "sheet": "res://assets/art/building/wall_anim.png"
   },
   "icon/archer": {
     "anchor": [
@@ -1808,6 +1872,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/food.png"
   },
+  "ui/gate": {
+    "anchor": [
+      12,
+      20
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/gate_mask.png",
+    "sheet": "res://assets/art/ui/gate.png"
+  },
   "ui/gold": {
     "anchor": [
       12,
@@ -2081,6 +2161,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_farm.png"
   },
+  "ui/portrait_gate": {
+    "anchor": [
+      24,
+      42
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_gate_mask.png",
+    "sheet": "res://assets/art/ui/portrait_gate.png"
+  },
   "ui/portrait_horseman": {
     "anchor": [
       24,
@@ -2338,6 +2434,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_villager.png"
   },
+  "ui/portrait_wall": {
+    "anchor": [
+      24,
+      42
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_wall_mask.png",
+    "sheet": "res://assets/art/ui/portrait_wall.png"
+  },
   "ui/raider": {
     "anchor": [
       12,
@@ -2563,6 +2675,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/villager.png"
+  },
+  "ui/wall": {
+    "anchor": [
+      12,
+      20
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/wall_mask.png",
+    "sheet": "res://assets/art/ui/wall.png"
   },
   "ui/wood": {
     "anchor": [

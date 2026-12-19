@@ -141,7 +141,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 	var changed: bool = false
 	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
 	var walk: PackedByteArray = known.walkable_grid()
-	var field: PackedInt32Array = Pathfinder.distance_field(known, target)
+	var field: PackedInt32Array = Pathfinder.distance_field(known, target, who)
 	for id in ids:
 		if not state.units.has(id):
 			continue
@@ -603,8 +603,9 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 		cell = Flight.landing_cell(known, target, others, data.tile_capacity())
 		path = Flight.path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	else:
-		cell = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity())
-		path = Pathfinder.find_path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
+		cell = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity(), unit.owner)
+		path = Pathfinder.find_path(known, unit.pos, cell, {}, unit.owner) \
+			if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	if cell == Pathfinder.NO_CELL:
 		return result
 	result["path"] = path
@@ -672,6 +673,38 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: Stri
 		unit.state = Unit.State.MOVING_TO_TARGET
 	state_changed.emit()
 	return {"ok": true, "reason": "", "building_id": site.id}
+
+
+## Línea de muralla con un arrastre (#227): crea una obra de `wall` en cada casilla de `WallBuilder.line(desde, hasta)`
+## (paga cada tramo; salta las casillas que no se pueden levantar y se detiene si faltan recursos) y reparte a los
+## aldeanos a lo largo de la línea; al acabar un tramo pasan solos al siguiente. Devuelve
+## `{ok, reason, building_ids, skipped}`: `ok` si hay al menos un tramo (`reason` "" entonces); si no, el motivo de
+## `can_build`, "cannot_work" o "not_buildable".
+func build_wall_line(unit_ids: Array[int], desde: Vector2i, hasta: Vector2i, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("build_wall_line", [unit_ids, desde, hasta], who)
+	var none: Dictionary = {"ok": false, "reason": "not_buildable", "building_ids": [] as Array[int],
+		"skipped": [] as Array[Vector2i]}
+	if state == null or data == null:
+		return none
+	var ids: Array[int] = _own_units(unit_ids, who)
+	if ids.is_empty():
+		return none
+	ids = _workers(ids)
+	if ids.is_empty():
+		none["reason"] = "cannot_work"
+		return none
+	var result: Dictionary = WallBuilder.place_line(state, data, ids, desde, hasta, is_resolving)
+	if result["ok"]:
+		state_changed.emit()
+	return result
+
+
+## Previsión de la línea de muralla que dibujaría el arrastre (sin cambiar el estado): ver `WallBuilder.preview`.
+func preview_wall_line(unit_id: int, desde: Vector2i, hasta: Vector2i) -> Dictionary:
+	if state == null or data == null:
+		return {"cells": WallBuilder.line(desde, hasta), "reasons": [] as Array[String], "cost": {}}
+	return WallBuilder.preview(state, data, unit_id, desde, hasta)
 
 
 ## Ordena a los aldeanos ayudar en una obra existente. `site_full` si ya hay `max_builders`
@@ -747,7 +780,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 				blocked[u.pos] = true
 		var reachable: bool = false
 		for g in farm.cells():
-			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked).is_empty():
+			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked, who).is_empty():
 				reachable = true
 				break
 		if not reachable:

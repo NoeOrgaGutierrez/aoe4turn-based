@@ -21,6 +21,8 @@
   flecha y animación de disparo y de caída). 
 - ✅ #221 parte 6: `class`/`bonus` (triángulo lancero > jinete > arquero > lancero), jinete atacando y cayendo, tooltips «fuerte contra…»
   y la IA que elige composición y contraataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
+- ✅ #227: torres con disparo automático, murallas y puertas que afectan a las rutas, ataques a barreras que cierran
+  el paso y su retirada al destruirse. La IA construye defensas según dificultad.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -39,6 +41,8 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 | Saqueador (`raider`, neutral) | 40 | 6 | 0 |
 | Centro urbano | 2000 | — | 3 |
 | Cuartel | 800 | — | 3 |
+| Torre (`tower`) | 600 | 6 (alcance 6) | 5 |
+| Muralla y puerta (`wall`, `gate`) | 400 | — | 8 |
 | Resto de edificios | casa 300, campamentos y molino 400, granja 200 | — | 3 (granja 0) |
 
 Los números son propuestas de partida, afinables en `data/` sin tocar código.
@@ -75,6 +79,16 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
   edificios solo si no hay unidades a la vista. No cambia las órdenes que ya tenga. Un saqueador guarda su sitio:
   persigue hasta `leash` (8) casillas de su campamento y, si pierde al enemigo o se pasa, vuelve y queda quieto.
+- **Torres (#227)**: una torre completa y no arruinada elige una unidad viva enemiga dentro de `defense.range` (6),
+  usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
+  `defense.attack` (6) y la armadura del objetivo. El objetivo se elige con las posiciones finales del movimiento y
+  todos los disparos se planean antes de aplicarlos, así que una torre destruida durante el turno también dispara.
+  La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
+  `data/buildings.json`. La visibilidad del rival no limita el disparo.
+- **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
+  enemigas no, y una puerta en obra no se abre. Si avanzar atacando o una orden de ataque no encuentra ruta por una
+  barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
+  destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
 - **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
   población, visión ni objetivos, y suelta lo que lleve. Al empezar el turno siguiente se reproduce su animación
   de muerte y desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
@@ -136,6 +150,10 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un explorador, cuando se le ordena atacar, entonces se rechaza con un motivo y el estado no cambia.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
+- (#227) Dada una torre en pie y una unidad enemiga a 6 casillas o menos, entonces recibe un disparo por turno;
+  la torre en obra o en ruinas no dispara, y el disparo cuenta aunque la torre caiga ese turno.
+- (#227) Dada una barrera enemiga que impide una ruta de avanzar atacando, entonces la unidad la ataca; al destruirse,
+  desaparece y vuelve a haber ruta.
 
 ## Arqueros, jinetes y ventajas entre tropas (diseño de #221; ✅ ataque a distancia del arquero (parte 3) y triángulo `class`/`bonus` (parte 6))
 
@@ -322,5 +340,4 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 
 ## Pendiente
 
-- Torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
-  refugio de aldeanos.
+- Curar; botín de los campamentos; refugio de aldeanos.

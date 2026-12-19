@@ -92,6 +92,20 @@ func test_build_disabled_without_resources_with_reason_and_missing() -> void:
 	assert_true(String(e["description"]) != "", "la descripción sale de data/")
 
 
+func test_build_disabled_until_required_age() -> void:
+	var s := _session()
+	var id: int = _unit(s, "villager")
+	s.state.stocks["wood"] = 50
+	s.state.stocks["stone"] = 125
+	var e := _find(_orders(s, [id] as Array[int]), "build:tower")
+	assert_true(not e["enabled"], "age=%d, required=%d, reason=%s" % [
+		s.state.age_of("player"), s.data.kind_age("tower"), e["reason"]])
+	assert_eq(e["reason"], "Requiere edad 3")
+	s.state.ages["player"] = 3
+	e = _find(_orders(s, [id] as Array[int]), "build:tower")
+	assert_true(e["enabled"])
+
+
 func test_orders_disabled_while_resolving() -> void:
 	var s := _session()
 	var list := _orders(s, [_unit(s, "villager")] as Array[int], -1, true)

@@ -74,6 +74,7 @@ var preview_turns: int = 0
 var plans: Dictionary = {}
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
+var build_cell_validity: Array[bool] = []
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
 ## Unidades que mueren al empezar este turno (#220): ya no están en el estado, pero se dibujan su animación de muerte.
@@ -167,7 +168,21 @@ func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
 func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -> void:
 	build_cells = cells.duplicate()
 	build_valid = valid
+	build_cell_validity.clear()
 	build_kind = kind
+	drawer.queue_redraw()
+
+
+## Previsualización por tramo de una línea de muralla; las casillas inválidas se marcan en rojo.
+func set_wall_preview(cells: Array[Vector2i], validity: Array[bool]) -> void:
+	build_cells = cells.duplicate()
+	build_cell_validity = validity.duplicate()
+	build_valid = true
+	for valid: bool in validity:
+		if not valid:
+			build_valid = false
+			break
+	build_kind = "wall"
 	drawer.queue_redraw()
 
 
@@ -1024,6 +1039,9 @@ class _EntityDrawer extends Node2D:
 	func _draw_build_ghost() -> void:
 		if view.build_cells.is_empty():
 			return
+		if view.build_kind == "wall":
+			_draw_wall_ghost()
+			return
 		var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if view.build_valid else Color(1.0, 0.35, 0.35, 0.55)
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
@@ -1039,6 +1057,21 @@ class _EntityDrawer extends Node2D:
 		var hw: float = float(e["frame_size"][0]) / 2.0
 		var base: PackedVector2Array = view._diamond(center, hw, hw / 2.0)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
+
+	func _draw_wall_ghost() -> void:
+		var key: String = "building/wall"
+		var has_art: bool = view.art.has_entry(key)
+		var e: Dictionary = view.art.get_entry(key) if has_art else {}
+		for i in view.build_cells.size():
+			var valid: bool = view.build_cell_validity[i] if i < view.build_cell_validity.size() else view.build_valid
+			var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if valid else Color(1.0, 0.35, 0.35, 0.55)
+			var pos: Vector2 = view.cell_to_world(view.build_cells[i])
+			if has_art:
+				_draw_frame(view.art.get_texture(key), e, pos, int(e["frames"]) - 1, tint)
+			else:
+				draw_colored_polygon(view._diamond(pos, 32, 16), Color(tint, 0.45))
+			var edge: PackedVector2Array = view._diamond(pos, 32, 16)
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(tint, 0.9), 2.0)
 
 	## Dibuja el fotograma `frame` de una hoja con su anclaje en `pos` y un tinte opcional.
 	func _draw_frame(tex: Texture2D, e: Dictionary, pos: Vector2, frame: int, tint: Color = Color(1, 1, 1)) -> void:
@@ -1057,6 +1090,8 @@ class _EntityDrawer extends Node2D:
 		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
 		if not b.complete:
 			return [key, mini(stage, frames - 1)]
+		if b.barrier != "" and view.art.has_entry(key + "_anim"):
+			return [key + "_anim", b.wall_neighbours(view.session.state.buildings, view.session.data)]
 		if b.kind == "farm":
 			# La simulación no guarda crecimiento: libre = sembrada, con aldeano = creciendo.
 			return ["building/farm_" + view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0), 0]

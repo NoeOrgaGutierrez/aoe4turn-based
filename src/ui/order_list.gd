@@ -22,6 +22,7 @@ const REASONS := {
 	"population_cap": "Población al máximo: construye casas",
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
+	"age": "Edad insuficiente",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -139,7 +140,12 @@ static func matchup_text(data: GameData, unit_kind: String) -> String:
 
 static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:
 	var cost: Dictionary = data.building_cost(kind)
-	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, "", data)
+	var reason: String = ""
+	if not resolving and data.kind_age(kind) > state.age_of(_viewer):
+		reason = "age"
+	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
+	if reason == "age":
+		e["reason"] = "Requiere edad %d" % data.kind_age(kind)
 	e["name"] = data.display_name(kind)
 	e["description"] = data.description(kind)
 	return e

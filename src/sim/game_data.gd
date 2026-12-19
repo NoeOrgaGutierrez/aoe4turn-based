@@ -208,6 +208,36 @@ func is_walkable_building(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("walkable", false))
 
 
+## Defensa de un edificio que dispara solo (torre): `{range, attack, bonus}` (`defense` de `data/buildings.json`);
+## `{}` si no dispara.
+func defense(kind: String) -> Dictionary:
+	var d: Variant = buildings.get(kind, {}).get("defense")
+	return (d as Dictionary).duplicate(true) if d is Dictionary else {}
+
+
+func is_defensive(kind: String) -> bool:
+	return buildings.get(kind, {}).get("defense") is Dictionary
+
+
+## Daño de un disparo del edificio `kind` a una unidad de tipo `target_kind` con armadura `armor_value`:
+## `max(min_damage, floor(ataque × bonus de clase) − armadura)`, entero y sin azar.
+func defense_damage(kind: String, target_kind: String, armor_value: int) -> int:
+	var d: Dictionary = buildings.get(kind, {}).get("defense", {})
+	var bonus: float = float(d.get("bonus", {}).get(unit_class(target_kind), 1.0))
+	return damage(int(floor(float(d.get("attack", 0)) * bonus)), armor_value)
+
+
+## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
+## aliados) o "" (no es una barrera).
+func barrier(kind: String) -> String:
+	return String(buildings.get(kind, {}).get("barrier", ""))
+
+
+## true si el edificio forma parte de una muralla (muralla o puerta): se une a las vecinas.
+func is_barrier(kind: String) -> bool:
+	return barrier(kind) != ""
+
+
 func is_farm(kind: String) -> bool:
 	return buildings.has(kind) and buildings[kind].has("food_rate")
 
@@ -873,6 +903,7 @@ func _validate_buildings() -> void:
 			_validate_place_near(kind, b["place_near"])
 		_validate_farm_fields(kind, b)
 		_validate_auto_work(kind, b)
+		_validate_defense_fields(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -923,6 +954,32 @@ func _validate_auto_work(kind: String, b: Dictionary) -> void:
 		errors.append("buildings.json: %s.auto_work_range debe ser >= 1" % kind)
 
 
+func _validate_defense_fields(kind: String, b: Dictionary) -> void:
+	if b.has("barrier"):
+		if b["barrier"] != "wall" and b["barrier"] != "gate":
+			errors.append("buildings.json: %s.barrier debe ser 'wall' o 'gate'" % kind)
+		elif bool(b.get("walkable", false)):
+			errors.append("buildings.json: %s.barrier no puede ser walkable" % kind)
+		elif not _is_size_one(b.get("size")):
+			errors.append("buildings.json: %s.barrier exige size [1, 1]" % kind)
+	if not b.has("defense"):
+		return
+	var d: Variant = b["defense"]
+	if typeof(d) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense debe ser un objeto" % kind)
+		return
+	for k in ["range", "attack"]:
+		if not d.has(k) or not _is_int(d[k]) or int(d[k]) < 1:
+			errors.append("buildings.json: %s.defense.%s debe ser un entero >= 1" % [kind, k])
+	var bonus: Variant = d.get("bonus", {})
+	if typeof(bonus) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense.bonus debe ser un objeto" % kind)
+		return
+	for c in bonus:
+		if not _is_num(bonus[c]) or float(bonus[c]) <= 0.0:
+			errors.append("buildings.json: %s.defense.bonus.%s debe ser un número > 0" % [kind, c])
+
+
 func _validate_accepts(kind: String, acc: Variant) -> void:
 	if typeof(acc) != TYPE_ARRAY:
 		errors.append("buildings.json: %s.accepts debe ser un array" % kind)
@@ -950,6 +1007,24 @@ func _validate_population() -> void:
 
 func _is_int(v: Variant) -> bool:
 	return _is_num(v) and float(v) == float(int(v))
+
+
+func _is_size_one(v: Variant) -> bool:
+	return typeof(v) == TYPE_ARRAY and v.size() == 2 and _is_num(v[0]) and _is_num(v[1]) \
+		and int(v[0]) == 1 and int(v[1]) == 1
+
+
+## Parámetros de la IA de defensas (#227): enteros >= 0 (la muralla se apaga con `wall_half_length` 0) y
+## `wall_distance` >= 1, en el valor común y en cada dificultad que lo cambie.
+func _validate_ai_defenses() -> void:
+	for k in ["max_towers", "tower_after_pop", "wall_half_length", "wall_after_pop", "wall_distance", "stone_share"]:
+		var min_value: int = 1 if k == "wall_distance" else 0
+		if not ai.has(k) or not _is_int(ai[k]) or int(ai[k]) < min_value:
+			errors.append("ai.json: falta el entero >= %d '%s'" % [min_value, k])
+		for lv in ai.get("difficulties", {}):
+			var over: Dictionary = ai["difficulties"][lv]
+			if over.has(k) and (not _is_int(over[k]) or int(over[k]) < min_value):
+				errors.append("ai.json: difficulties.%s.%s debe ser un entero >= %d" % [lv, k, min_value])
 
 
 func _validate_vision() -> void:
@@ -1070,6 +1145,7 @@ func _validate() -> void:
 		_validate_vision()
 		_validate_players()
 		errors.append_array(ProgressData.validate(self))
+		_validate_ai_defenses()
 
 
 func _validate_biomes() -> void:
