@@ -103,17 +103,17 @@ func _vestir(l: Lienzo, e: Dictionary, c: Dictionary) -> void:
 	l.elipsoide(cadera + arriba * 1.2 + tr.y * 4.2, ejes(1.5, 0.9, 1.4), bronce, "cinto")
 	l.capsula(e["cuello"] - arriba * 1.6 + diestra * lado * 3.4 + tr.y * 2.8,
 		cadera + arriba * 1.4 - diestra * lado * 3.6 + tr.y * 3.2, 0.9, 0.9, cuero, "cinto")
-	l.torno(e["cuello"] - arriba * 2.6, tr, [[0.0, 4.9, 4.0], [2.2, 4.4, 3.7]], verde, "capucha")
-	_capa(l, e, verde, 9.0, 0.0, 4.6)
+	l.torno(e["cuello"] - arriba * 2.0, tr, [[0.0, 4.7, 3.8], [1.8, 4.1, 3.4]], verde, "capucha")
 
-	# Cabeza: capucha verde echada atrás con la cara asomando, la punta cae por detrás y una pluma.
+	# Cabeza: capucha verde echada atrás con la cara asomando, la punta cae por detrás y una pluma del color del jugador.
 	var cab: Vector3 = _cara(l, e, piel)
 	l.elipsoide(cab + ARRIBA * 2.6 - frente * 1.7, ejes(4.3, 4.4, 3.5), verde, "capucha")
 	for s: int in [1, -1]:
 		l.elipsoide(cab + diestra * 3.5 * s - frente * 0.6 - ARRIBA * 0.2, ejes(1.3, 2.6, 3.5), verde, "capucha")
-	l.capsula(cab - frente * 3.4 + ARRIBA * 3.0, cab - frente * 6.0 + ARRIBA * 0.2, 1.6, 0.8, verde, "capucha")
+	l.capsula(cab - frente * 3.2 + ARRIBA * 3.4, cab - frente * 6.2 + ARRIBA * 1.0, 1.9, 1.0, verde, "capucha")
+	l.capsula(cab - frente * 6.0 + ARRIBA * 1.2, cab - frente * 7.4 - ARRIBA * 1.4, 1.0, 0.6, verde, "capucha")
 	l.capsula(cab + diestra * 2.6 * lado - frente * 1.2 + ARRIBA * 4.0, cab + diestra * 3.4 * lado - frente * 4.4 + ARRIBA * 7.0,
-		0.7, 0.4, lino, "capucha")
+		0.9, 0.6, equipo, "capucha")
 
 	if not _busto:
 		_arco(l, e, c, cuero, lino, bronce)
