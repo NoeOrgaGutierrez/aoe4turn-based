@@ -1,0 +1,36 @@
+{
+  "exclude_from_requirements": ["town_center", "house", "farm", "wall"],
+  "ages": {
+    "1": { "id": "stone", "name": "Edad de Piedra", "short": "de Piedra" },
+    "2": {
+      "id": "bronze", "name": "Edad del Bronce", "short": "del Bronce",
+      "cost": { "food": 300, "wood": 150 }, "turns": 4,
+      "requires": { "buildings": 2, "min_age": 1 },
+      "effects": []
+    },
+    "3": {
+      "id": "iron", "name": "Edad del Hierro", "short": "del Hierro",
+      "cost": { "food": 500, "gold": 300 }, "turns": 6,
+      "requires": { "buildings": 2, "min_age": 2 },
+      "effects": []
+    },
+    "4": {
+      "id": "gunpowder", "name": "Edad de la Pólvora", "short": "de la Pólvora",
+      "cost": { "food": 700, "gold": 500, "stone": 200 }, "turns": 8,
+      "requires": { "buildings": 2, "min_age": 2 },
+      "effects": []
+    },
+    "5": {
+      "id": "industrial", "name": "Edad Industrial", "short": "Industrial",
+      "cost": { "food": 900, "gold": 700, "stone": 400 }, "turns": 10,
+      "requires": { "buildings": 2, "min_age": 2 },
+      "effects": []
+    },
+    "6": {
+      "id": "modern", "name": "Edad Moderna", "short": "Moderna",
+      "cost": { "food": 1200, "gold": 1000, "stone": 600 }, "turns": 12,
+      "requires": { "buildings": 2, "min_age": 2 },
+      "effects": []
+    }
+  }
+}

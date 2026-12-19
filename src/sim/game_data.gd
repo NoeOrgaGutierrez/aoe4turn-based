@@ -16,6 +16,10 @@ var biomes_data: Dictionary = {}
 var players_data: Dictionary = {}
 ## Parámetros de la IA del rival (`data/ai.json`, #222).
 var ai: Dictionary = {}
+## Edades (`data/ages.json`), mejoras (`data/techs.json`) y civilizaciones (`data/civilizations.json`): ver `epocas.md`.
+var ages_data: Dictionary = {}
+var techs_data: Dictionary = {}
+var civs_data: Dictionary = {}
 var errors: Array[String] = []
 
 
@@ -30,6 +34,9 @@ func load_all(dir: String = "res://data") -> bool:
 	biomes_data = _read(dir + "/biomes.json")
 	players_data = _read(dir + "/players.json")
 	ai = _read(dir + "/ai.json")
+	ages_data = _read(dir + "/ages.json")
+	techs_data = _read(dir + "/techs.json")
+	civs_data = _read(dir + "/civilizations.json")
 	_validate()
 	return errors.is_empty()
 
@@ -194,6 +201,202 @@ func buildable_kinds() -> Array[String]:
 	return out
 
 
+## Edad mínima (1-6) para fabricar una unidad o construir un edificio (`age` en `data/`; 1 si no lo dice).
+func kind_age(kind: String) -> int:
+	if units.has(kind):
+		return int(units[kind].get("age", 1))
+	return int(buildings.get(kind, {}).get("age", 1))
+
+
+## Unidad que sustituye a `kind` cuando se desbloquea (`replaced_by`); "" si no lo sustituye ninguna.
+func replaced_by(kind: String) -> String:
+	return String(units.get(kind, {}).get("replaced_by", ""))
+
+
+## true si la unidad vuela: se mueve en línea recta por encima de terreno, edificios y recursos (`flying`).
+func is_flying(kind: String) -> bool:
+	return bool(units.get(kind, {}).get("flying", false))
+
+
+## Multiplicador de daño de la unidad contra edificios (`building_bonus`; 1.0 si no tiene). Solo el asedio lo tiene.
+func building_bonus(kind: String) -> float:
+	return float(units.get(kind, {}).get("building_bonus", 1.0))
+
+
+## true si el edificio es militar (`military`): lo afecta, p. ej., el bono de coste de una civilización.
+func is_military_building(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("military", false))
+
+
+## Nombre de la edad (1-6), p. ej. «Edad del Bronce».
+func age_name(age: int) -> String:
+	return String(ages_data.get("ages", {}).get(str(age), {}).get("name", "Edad %d" % age))
+
+
+## Identificador de la edad (`stone`, `bronze`...; clave de arte `<clave>_age<N>`).
+func age_id(age: int) -> String:
+	return String(ages_data.get("ages", {}).get(str(age), {}).get("id", ""))
+
+
+## Número de edades (6).
+func age_count() -> int:
+	return ages_data.get("ages", {}).size()
+
+
+## Coste (copia) de avanzar a la edad `age`; vacío para la 1.
+func age_cost(age: int) -> Dictionary:
+	var out: Dictionary = {}
+	var c: Dictionary = ages_data.get("ages", {}).get(str(age), {}).get("cost", {})
+	for t in c:
+		out[String(t)] = int(c[t])
+	return out
+
+
+## Turnos base de avanzar a la edad `age`.
+func age_turns(age: int) -> int:
+	return int(ages_data.get("ages", {}).get(str(age), {}).get("turns", 0))
+
+
+## Requisito para avanzar a la edad `age`: `{"buildings": N, "min_age": M}` (N edificios terminados de edad >= M).
+func age_requirement(age: int) -> Dictionary:
+	var r: Dictionary = ages_data.get("ages", {}).get(str(age), {}).get("requires", {})
+	return {"buildings": int(r.get("buildings", 0)), "min_age": int(r.get("min_age", 1))}
+
+
+## Edificios que no cuentan para el requisito de avanzar de edad (centro urbano, casas, granjas, muros).
+func age_requirement_excluded() -> Array[String]:
+	var out: Array[String] = []
+	for k in ages_data.get("exclude_from_requirements", []):
+		out.append(String(k))
+	return out
+
+
+## Efectos que da alcanzar la edad `age` (se suman a los de la civilización y las mejoras).
+func age_effects(age: int) -> Array:
+	return ages_data.get("ages", {}).get(str(age), {}).get("effects", [])
+
+
+## Texto de lo que falta para usar algo de la edad `age`: «Requiere Edad del Bronce».
+func lock_text(age: int) -> String:
+	return "Requiere %s" % age_name(age)
+
+
+## Unidades que `building_kind` ofrece con la edad `age`: las de su lista `produces` ya desbloqueadas y no sustituidas
+## por otra ya desbloqueada (cada edificio solo ofrece la mejor tropa de cada hueco). En el orden de datos.
+func producible_kinds(building_kind: String, age: int) -> Array[String]:
+	var out: Array[String] = []
+	for k in buildings.get(building_kind, {}).get("produces", []):
+		var kind: String = String(k)
+		if kind_age(kind) > age:
+			continue
+		if _superseded(kind, age):
+			continue
+		out.append(kind)
+	return out
+
+
+## ¿Hay una unidad que sustituya a `kind` (directa o en cadena) ya desbloqueada con la edad `age`?
+func _superseded(kind: String, age: int) -> bool:
+	var next: String = replaced_by(kind)
+	var guard: int = 0
+	while next != "" and units.has(next) and guard < 16:
+		if kind_age(next) <= age:
+			return true
+		next = replaced_by(next)
+		guard += 1
+	return false
+
+
+## Ids de las mejoras, en el orden de `data/techs.json`.
+func tech_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k in techs_data:
+		out.append(String(k))
+	return out
+
+
+func has_tech(id: String) -> bool:
+	return techs_data.has(id)
+
+
+func tech_name(id: String) -> String:
+	return String(techs_data.get(id, {}).get("name", id))
+
+
+func tech_description(id: String) -> String:
+	return String(techs_data.get(id, {}).get("description", ""))
+
+
+## Edificio que investiga la mejora.
+func tech_building(id: String) -> String:
+	return String(techs_data.get(id, {}).get("building", ""))
+
+
+func tech_age(id: String) -> int:
+	return int(techs_data.get(id, {}).get("age", 1))
+
+
+func tech_turns(id: String) -> int:
+	return int(techs_data.get(id, {}).get("turns", 1))
+
+
+## Mejora que hay que tener investigada antes ("" si ninguna).
+func tech_requires(id: String) -> String:
+	return String(techs_data.get(id, {}).get("requires", ""))
+
+
+## Coste (copia) de una mejora.
+func tech_cost(id: String) -> Dictionary:
+	var out: Dictionary = {}
+	var c: Dictionary = techs_data.get(id, {}).get("cost", {})
+	for t in c:
+		out[String(t)] = int(c[t])
+	return out
+
+
+func tech_effects(id: String) -> Array:
+	return techs_data.get(id, {}).get("effects", [])
+
+
+## Mejoras que investiga un edificio de tipo `building_kind`, en el orden de datos.
+func techs_of(building_kind: String) -> Array[String]:
+	var out: Array[String] = []
+	for k in techs_data:
+		if String(techs_data[k].get("building", "")) == building_kind:
+			out.append(String(k))
+	return out
+
+
+## Ids de las civilizaciones, en el orden de `data/civilizations.json`.
+func civ_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k in civs_data:
+		if civs_data[k] is Dictionary:
+			out.append(String(k))
+	return out
+
+
+func has_civ(id: String) -> bool:
+	return civs_data.get(id) is Dictionary
+
+
+func civ_name(id: String) -> String:
+	return String(civs_data.get(id, {}).get("name", id))
+
+
+func civ_description(id: String) -> String:
+	return String(civs_data.get(id, {}).get("description", ""))
+
+
+func civ_effects(id: String) -> Array:
+	return civs_data.get(id, {}).get("effects", []) if civs_data.get(id) is Dictionary else []
+
+
+## Civilización del jugador humano por defecto.
+func default_player_civ() -> String:
+	return String(civs_data.get("default_player", "valle"))
+
+
 func population_cap() -> int:
 	return int(config["population_cap"])
 
@@ -298,6 +501,11 @@ func attack_range(kind: String) -> int:
 	return maxi(int(units.get(kind, {}).get("range", 1)), 1)
 
 
+## Alcance de ataque de una unidad concreta: el de su tipo más el extra de mejoras y civilización.
+func unit_range(u: Unit) -> int:
+	return attack_range(u.kind) + u.range_bonus
+
+
 ## ¿Un ataque a distancia exige que el bando vea el objetivo? (`ranged_needs_sight` de `game_config.json`; sí por defecto.)
 func ranged_needs_sight() -> bool:
 	return bool(config.get("ranged_needs_sight", true))
@@ -334,6 +542,17 @@ func damage_vs(attacker_kind: String, attack_value: int, target_kind: String, ar
 	var boosted: int = int(floor(float(attack_value) * bonus_vs(attacker_kind, unit_class(target_kind))))
 	return damage(boosted, armor_value)
 
+
+## ¿Puede `attacker` golpear a `target`? Todo lo que anda sí; a un volador (el caza) solo quien tiene alcance 2 o más o
+## un `bonus` contra la clase `air` (el soldado).
+func can_target(attacker: Unit, target: Unit) -> bool:
+	return not target.flying or unit_range(attacker) >= 2 or bonus_vs(attacker.kind, "air") > 1.0
+
+
+## Daño de un golpe de `attacker_kind` a un edificio con armadura `armor_value`: como `damage`, pero el ataque se
+## multiplica por el `building_bonus` del atacante (el asedio, ×3).
+func damage_vs_building(attacker_kind: String, attack_value: int, armor_value: int) -> int:
+	return damage(int(floor(float(attack_value) * building_bonus(attacker_kind))), armor_value)
 
 ## Tipos de unidad contra los que `kind` tiene bonus (en orden de datos).
 func strong_against(kind: String) -> Array[String]:
@@ -738,6 +957,7 @@ func _validate() -> void:
 		_validate_population()
 		_validate_vision()
 		_validate_players()
+		errors.append_array(ProgressData.validate(self))
 
 
 func _validate_biomes() -> void:
