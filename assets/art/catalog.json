@@ -351,6 +351,22 @@
     "mask": "res://assets/art/icon/archer_mask.png",
     "sheet": "res://assets/art/icon/archer.png"
   },
+  "icon/clubman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/clubman_mask.png",
+    "sheet": "res://assets/art/icon/clubman.png"
+  },
   "icon/horseman": {
     "anchor": [
       12,
@@ -381,6 +397,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/icon/raider.png"
+  },
+  "icon/slinger": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/slinger_mask.png",
+    "sheet": "res://assets/art/icon/slinger.png"
   },
   "icon/spearman": {
     "anchor": [
@@ -1179,6 +1211,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/cancel.png"
   },
+  "ui/clubman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/clubman.png"
+  },
   "ui/cursor": {
     "anchor": [
       16,
@@ -1451,6 +1498,21 @@
     "mask": "res://assets/art/ui/portrait_barracks_mask.png",
     "sheet": "res://assets/art/ui/portrait_barracks.png"
   },
+  "ui/portrait_clubman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_clubman.png"
+  },
   "ui/portrait_farm": {
     "anchor": [
       24,
@@ -1571,6 +1633,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_scout.png"
   },
+  "ui/portrait_slinger": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_slinger.png"
+  },
   "ui/portrait_spearman": {
     "anchor": [
       24,
@@ -1661,6 +1738,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
+  },
+  "ui/slinger": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/slinger.png"
   },
   "ui/spearman": {
     "anchor": [
@@ -1861,6 +1953,70 @@
     "mask": "res://assets/art/unit/archer_walk_mask.png",
     "sheet": "res://assets/art/unit/archer_walk.png"
   },
+  "unit/clubman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_attack_mask.png",
+    "sheet": "res://assets/art/unit/clubman_attack.png"
+  },
+  "unit/clubman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_die_mask.png",
+    "sheet": "res://assets/art/unit/clubman_die.png"
+  },
+  "unit/clubman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_idle_mask.png",
+    "sheet": "res://assets/art/unit/clubman_idle.png"
+  },
+  "unit/clubman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_walk_mask.png",
+    "sheet": "res://assets/art/unit/clubman_walk.png"
+  },
   "unit/horseman_attack": {
     "anchor": [
       32,
@@ -2016,6 +2172,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
+  },
+  "unit/slinger_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_attack_mask.png",
+    "sheet": "res://assets/art/unit/slinger_attack.png"
+  },
+  "unit/slinger_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_die_mask.png",
+    "sheet": "res://assets/art/unit/slinger_die.png"
+  },
+  "unit/slinger_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_idle_mask.png",
+    "sheet": "res://assets/art/unit/slinger_idle.png"
+  },
+  "unit/slinger_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_walk_mask.png",
+    "sheet": "res://assets/art/unit/slinger_walk.png"
   },
   "unit/spearman_attack": {
     "anchor": [
