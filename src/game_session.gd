@@ -17,6 +17,13 @@ var data: GameData = null
 var hold_resolution: bool = false
 ## Si es true, el rival (#222) da sus órdenes con `RivalAI` al terminar el turno del jugador, antes de resolver.
 var rival_ai_enabled: bool = true
+## Multijugador (#230, parte 3): jugador cuyas órdenes se apuntan en `order_log` ("" = no se apuntan). Con él puesto,
+## cada turno empieza guardando una copia del estado (`turn_start`) para resolver en red desde ahí.
+var log_owner: String = ""
+var order_log: OrderLog = null
+var turn_start: Dictionary = {}
+## >0 mientras una orden llama a otra (p. ej. avanzar atacando usa mover): solo se apunta la de fuera.
+var _log_muted: int = 0
 
 
 ## Genera mapa, centro urbano y aldeanos; turno 1.
@@ -30,6 +37,7 @@ func new_game(seed_value: int, difficulty: String = "") -> void:
 	state = MapGenerator.generate(seed_value, data)
 	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
 	is_resolving = false
+	_begin_turn_log()
 	state_changed.emit()
 	turn_started.emit(state.turn)
 
@@ -46,9 +54,53 @@ func load_game(loaded: GameState) -> bool:
 			return false
 	state = loaded
 	is_resolving = loaded.winner != ""
+	_begin_turn_log()
 	state_changed.emit()
 	turn_started.emit(state.turn)
 	return true
+
+
+## Multijugador (#230): copia del estado al empezar el turno y registro vacío para las órdenes de `log_owner`.
+func _begin_turn_log() -> void:
+	if log_owner == "" or state == null:
+		return
+	order_log = OrderLog.new()
+	turn_start = state.to_dict()
+
+
+## Apunta una orden de `who` si es la de `log_owner` (y no se está resolviendo, que la ignora).
+func _rec(f: String, args: Array, who: String) -> void:
+	if order_log != null and who == log_owner and _log_muted == 0 and state != null and not is_resolving:
+		order_log.add(f, args)
+
+
+## Resuelve un turno en red (#230): vuelve al estado del inicio del turno, aplica las órdenes de `player` y después las
+## de `rival` (listas como las de `OrderLog.entries`, vengan de la pantalla o de la red) y resuelve, sin IA. Así los dos
+## navegadores llegan al mismo estado aunque cada uno haya visto antes solo sus propias órdenes.
+func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
+	if state == null or is_resolving or is_over():
+		return
+	if not turn_start.is_empty():
+		var restored: GameState = GameState.from_dict(turn_start, data)
+		if restored != null:
+			state = restored
+	var saved_owner: String = log_owner
+	log_owner = "" # lo que se aplica ahora no se vuelve a apuntar
+	order_log = null
+	OrderLog.from_variant(player_orders).apply(self, Unit.OWNER_PLAYER)
+	OrderLog.from_variant(rival_orders).apply(self, Unit.OWNER_RIVAL)
+	log_owner = saved_owner
+	is_resolving = true
+	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
+	turn_resolved.emit(events)
+	state_changed.emit()
+	if not hold_resolution:
+		finish_resolution()
+
+
+## Suma de control del estado actual (#230): igual en los dos navegadores si la partida va sincronizada.
+func checksum() -> String:
+	return OrderLog.checksum(state)
 
 
 ## Jugador que da las órdenes por defecto: el humano. La IA del rival (#222) pasa `Unit.OWNER_RIVAL` en `who`: las
@@ -60,6 +112,7 @@ const HUMAN := Unit.OWNER_PLAYER
 ## el destino admite hasta `tile_capacity` unidades y el resto del grupo va a las siguientes. Ignorada
 ## durante la resolución.
 func order_move(unit_ids: Array[int], target: Vector2i, who: String = HUMAN) -> void:
+	_rec("order_move", [unit_ids, target], who)
 	if state == null or is_resolving or not state.map.in_bounds(target):
 		return
 	var ids: Array[int] = _own_units(unit_ids, who)
@@ -93,6 +146,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = HUMAN) -> 
 ## Avanzar atacando (#243, parte 6): las unidades militares van hacia `target` (repartidas como con Mover) atacando
 ## por el camino a los enemigos que vean. Las que no atacan se ignoran; si no queda ninguna, `cannot_attack`.
 func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = HUMAN) -> Dictionary:
+	_rec("order_attack_move", [unit_ids, target], who)
 	if state == null or data == null or is_resolving or not state.map.in_bounds(target):
 		return {"ok": false, "reason": "not_found"}
 	var ids: Array[int] = []
@@ -102,7 +156,9 @@ func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = HUM
 			ids.append(id)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_attack"}
+	_log_muted += 1
 	order_move(ids, target, who)
+	_log_muted -= 1
 	for id in ids:
 		var o: Order = state.units[id].order
 		if o != null and o.type == Order.TYPE_MOVE:
@@ -114,6 +170,7 @@ func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = HUM
 ## Orden de exploración automática (#187): solo para exploradores (los demás se ignoran). El destino lo
 ## elige el resolutor cada turno. Ignorada durante la resolución.
 func order_explore(unit_ids: Array[int], who: String = HUMAN) -> bool:
+	_rec("order_explore", [unit_ids], who)
 	if state == null or data == null or is_resolving:
 		return false
 	var ids: Array[int] = _own_units(unit_ids, who)
@@ -137,6 +194,7 @@ func order_explore(unit_ids: Array[int], who: String = HUMAN) -> bool:
 ## Postura de las unidades militares seleccionadas (#243, parte 5): agresiva, defensiva o quieta. No es una orden:
 ## no cambia lo que estén haciendo; manda sobre lo que hacen cuando quedan inactivas. Devuelve si cambió alguna.
 func set_stance(unit_ids: Array[int], stance: String, who: String = HUMAN) -> bool:
+	_rec("set_stance", [unit_ids, stance], who)
 	if state == null or data == null or is_resolving or not Unit.STANCES.has(stance):
 		return false
 	var changed: bool = false
@@ -155,6 +213,7 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = HUMAN) -> bo
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int, who: String = HUMAN) -> Dictionary:
+	_rec("order_gather", [unit_ids, resource_id], who)
 	if state == null or data == null or is_resolving or not state.resources.has(resource_id):
 		return {"ok": false, "reason": "not_found"}
 	if not _knows_resource(resource_id, who):
@@ -185,6 +244,7 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = HUMAN) -
 ## `target_id` hasta matarla o recibir otra orden. Los que no atacan (explorador) se ignoran; si ninguno puede,
 ## se rechaza con motivo y el estado no cambia. Solo se puede atacar lo que se ve ahora.
 func order_attack(unit_ids: Array[int], target_id: int, who: String = HUMAN) -> Dictionary:
+	_rec("order_attack", [unit_ids, target_id], who)
 	if state == null or data == null or is_resolving or not state.units.has(target_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Unit = state.units[target_id]
@@ -216,6 +276,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = HUMAN) -> 
 ## Orden de atacar un edificio enemigo (#222, parte 4): como `order_attack`, pero contra un edificio que el que
 ## ordena ve o recuerda (su niebla) y que no está en ruinas. Las unidades persiguen hasta una casilla adyacente.
 func order_attack_building(unit_ids: Array[int], building_id: int, who: String = HUMAN) -> Dictionary:
+	_rec("order_attack_building", [unit_ids, building_id], who)
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Building = state.buildings[building_id]
@@ -294,6 +355,7 @@ func can_queue(building_id: int, unit_kind: String, who: String = HUMAN) -> Dict
 
 ## Encarga una unidad (paga al instante). false y sin cambios si no se puede.
 func queue_unit(building_id: int, unit_kind: String, who: String = HUMAN) -> bool:
+	_rec("queue_unit", [building_id, unit_kind], who)
 	if state == null or not _own_building(building_id, who):
 		return false
 	if not Building.queue_unit(state, data, state.buildings[building_id], unit_kind, is_resolving):
@@ -304,6 +366,7 @@ func queue_unit(building_id: int, unit_kind: String, who: String = HUMAN) -> boo
 
 ## Cancela el encargo `index` con reembolso íntegro.
 func cancel_queued(building_id: int, index: int, who: String = HUMAN) -> bool:
+	_rec("cancel_queued", [building_id, index], who)
 	if state == null or not _own_building(building_id, who):
 		return false
 	if not Building.cancel(state, state.buildings[building_id], index, is_resolving):
@@ -315,6 +378,7 @@ func cancel_queued(building_id: int, index: int, who: String = HUMAN) -> bool:
 ## Fija el punto de reunión del edificio. Con `resource_id` existente apunta al recurso; si no,
 ## a una casilla (no transitable -> la libre más cercana). Falso si no es posible.
 func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, who: String = HUMAN) -> bool:
+	_rec("set_rally_point", [building_id, target, resource_id], who)
 	if state == null or is_resolving or not _own_building(building_id, who) \
 			or not state.map.in_bounds(target):
 		return false
@@ -333,6 +397,7 @@ func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, 
 
 ## Elimina el punto de reunión del edificio.
 func clear_rally_point(building_id: int, who: String = HUMAN) -> void:
+	_rec("clear_rally_point", [building_id], who)
 	if state == null or is_resolving or not _own_building(building_id, who):
 		return
 	var b: Building = state.buildings[building_id]
@@ -378,6 +443,7 @@ func can_build(unit_id: int, kind: String, origin: Vector2i, who: String = HUMAN
 
 ## Ordena construir: valida con el primer aldeano, paga, crea la obra y da orden build a todos.
 func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = HUMAN) -> Dictionary:
+	_rec("order_build", [unit_ids, kind, origin], who)
 	if state == null or data == null:
 		return {"ok": false, "reason": "not_buildable", "building_id": -1}
 	var ids: Array[int] = _own_units(unit_ids, who)
@@ -406,6 +472,7 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: Stri
 ## Ordena a los aldeanos ayudar en una obra existente. `site_full` si ya hay `max_builders`
 ## aldeanos con orden activa sobre ella (sin contar los que reciben ahora la orden).
 func order_help_build(unit_ids: Array[int], building_id: int, who: String = HUMAN) -> Dictionary:
+	_rec("order_help_build", [unit_ids, building_id], who)
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_a_site"}
 	if not _knows_building(building_id, who):
@@ -444,6 +511,7 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = HUMA
 ## conservan su orden. Una granja solo admite un cultivador: farm_taken si otro ya la trabaja.
 ## Razones: resolving, not_a_farm, farm_taken, unreachable.
 func order_farm(unit_ids: Array[int], building_id: int, who: String = HUMAN) -> Dictionary:
+	_rec("order_farm", [unit_ids, building_id], who)
 	if state == null or data == null or is_resolving:
 		return {"ok": false, "reason": "resolving", "assigned_id": -1}
 	if state.buildings.has(building_id) and not _knows_building(building_id, who):
@@ -490,6 +558,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = HUMAN) -> 
 
 ## Cancela una obra (reembolso íntegro solo sin progreso). false si no es una obra.
 func cancel_construction(building_id: int, who: String = HUMAN) -> bool:
+	_rec("cancel_construction", [building_id], who)
 	if state == null or data == null or not _own_building(building_id, who):
 		return false
 	if not Building.cancel_site(state, data, building_id, is_resolving):
@@ -520,6 +589,7 @@ func finish_resolution() -> void:
 		game_over.emit(state.winner) # `is_resolving` se queda activo: congelada, sin más órdenes
 		return
 	is_resolving = false
+	_begin_turn_log()
 	turn_started.emit(state.turn)
 
 

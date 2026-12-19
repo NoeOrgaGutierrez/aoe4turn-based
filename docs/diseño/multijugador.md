@@ -30,8 +30,16 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
 - Cada orden que da un jugador pasa por las funciones de `GameSession` (`order_move`, `order_build`, `queue_unit`,
   `cancel_queued`, `set_rally_point`, `set_stance`...). En multijugador la sesión **apunta cada llamada** en el
   **registro de órdenes del turno** (`OrderLog`): `{"f": nombre, "a": [argumentos]}` en el orden en que se dieron.
-  Las casillas van como `[x, y]`; todo es texto JSON. Las llamadas rechazadas no se apuntan. El plan del turno
-  (`preview_*`) no es una orden y no se apunta.
+  Las casillas van como `[x, y]`; todo es texto JSON. Se apuntan **todas** las llamadas, también las rechazadas: al
+  reaplicarlas sobre el mismo estado dan el mismo rechazo. No se apunta lo que se ordena mientras se resuelve (se
+  ignora), ni las llamadas que una orden hace por dentro (avanzar atacando usa mover: se apunta una vez), ni el plan
+  del turno (`preview_*`).
+- **Hecho (parte 3)**: `OrderLog` (`src/red/order_log.gd`) con la lista cerrada de órdenes que se pueden apuntar y
+  aplicar (`FUNCS`, con el tipo de cada argumento; lo que llega de la red con otro nombre o argumentos mal formados se
+  ignora; como mucho 2000 órdenes por turno y 500 ids por orden). En `GameSession`: `log_owner` (jugador cuyas órdenes se
+  apuntan; vacío contra la IA), `order_log`, `turn_start` (copia del estado al empezar cada turno),
+  `resolve_with_orders(de_player, de_rival)` y `checksum()`. Tests en `tests/test_order_log.gd`. Coste medido en
+  escritorio: copia del inicio del turno ~5 ms, volver a ella ~16 ms, suma de control ~20 ms.
 - Durante el turno cada jugador ve sus órdenes aplicadas como hoy (plan del turno, obra semitransparente, cola).
 - **Al resolver**, cada navegador vuelve al estado del **inicio del turno** (copia guardada al empezarlo), aplica el
   registro de `player` y después el de `rival` (siempre en ese orden, también en el navegador del invitado) y resuelve.
