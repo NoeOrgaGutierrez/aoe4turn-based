@@ -147,7 +147,7 @@ func _cell_colors(s: GameState, msize: Vector2i) -> PackedInt32Array:
 					packed[dim] = _rgba8(dim)
 				_base_rgba[y * msize.x + x] = packed[col]
 				_dim_rgba[y * msize.x + x] = packed[dim]
-	var v: Vision = s.vision
+	var v: Vision = s.vision_of(_me())
 	if v == null:
 		return _base_rgba
 	var out := PackedInt32Array()
@@ -185,7 +185,7 @@ func _biome_color(biome_index: int) -> Color:
 
 
 func _terrain_color(s: GameState, c: Vector2i) -> Color:
-	var v: Vision = s.vision
+	var v: Vision = s.vision_of(_me())
 	var col: Color = WATER if s.map.get_terrain(c) == GameMap.TERRAIN_WATER else _biome_color(s.map.get_biome(c))
 	if v == null:
 		return col
@@ -208,7 +208,7 @@ func _plot(img: Image, rect: Rect2, msize: Vector2i, p: Vector2, col: Color, r: 
 
 
 func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> void:
-	var v: Vision = s.vision
+	var v: Vision = s.vision_of(_me())
 	for id in s.resources:
 		var r: ResourceNode = s.resources[id]
 		if v != null and not v.knows_resource(id):
@@ -229,6 +229,11 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 			continue
 		var ucol: Color = Color(0.9, 0.2, 0.15) if u.owner == Unit.OWNER_NEUTRAL else _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
+
+
+## Jugador de la pantalla (#230): su niebla es la que se dibuja.
+func _me() -> String:
+	return session.me if session != null else Unit.OWNER_PLAYER
 
 
 func _team(owner: String) -> Color:

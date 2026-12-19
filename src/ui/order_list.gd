@@ -34,7 +34,13 @@ static func cost_text(cost: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-static func for_selection(state: GameState, data: GameData, unit_ids: Array[int], building_id: int, resolving: bool) -> Array[Dictionary]:
+## Jugador de la pantalla (#230): el de `for_selection` mientras se calcula la lista (sus reservas y sus edificios).
+static var _viewer: String = Unit.OWNER_PLAYER
+
+
+static func for_selection(state: GameState, data: GameData, unit_ids: Array[int], building_id: int, resolving: bool,
+		viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
+	_viewer = viewer
 	var out: Array[Dictionary] = []
 	if state == null or data == null:
 		return out
@@ -80,7 +86,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 
 static func _building_orders(state: GameState, data: GameData, b: Building, resolving: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if b.owner != Unit.OWNER_PLAYER:
+	if b.owner != _viewer:
 		return out # los edificios del rival solo se miran
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)
@@ -145,7 +151,7 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 	var info: Dictionary = data.orders.get(order, {})
 	var missing: Array[String] = []
 	for t in cost:
-		if int(state.stocks.get(t, 0)) < int(cost[t]):
+		if int(state.stocks_of(_viewer).get(t, 0)) < int(cost[t]):
 			missing.append(String(t))
 	if reason == "" and resolving:
 		reason = "resolving"

@@ -70,11 +70,11 @@ static func population_text(current: int, maximum: int) -> String:
 
 
 ## Trabajadores que recogen cada recurso (aldeanos con orden de recolectar, o de granja = comida).
-static func gatherer_counts(state: GameState) -> Dictionary:
+static func gatherer_counts(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Dictionary:
 	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	for u: Unit in state.units.values():
 		var o: Order = u.order
-		if u.owner != Unit.OWNER_PLAYER or o == null or not o.is_active():
+		if u.owner != owner or o == null or not o.is_active():
 			continue
 		if o.type == Order.TYPE_FARM:
 			out["food"] += 1
@@ -84,23 +84,23 @@ static func gatherer_counts(state: GameState) -> Dictionary:
 
 
 ## Aldeanos inactivos: sin ninguna orden activa (ni recolectar, ni construir, ni mover).
-static func idle_villager_count(state: GameState) -> int:
-	return idle_villager_ids(state).size()
+static func idle_villager_count(state: GameState, owner: String = Unit.OWNER_PLAYER) -> int:
+	return idle_villager_ids(state, owner).size()
 
 
 ## Ids de los aldeanos inactivos, ordenados.
-static func idle_villager_ids(state: GameState) -> Array[int]:
+static func idle_villager_ids(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Array[int]:
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
-		if u.owner == Unit.OWNER_PLAYER and u.kind == "villager" and (u.order == null or not u.order.is_active()):
+		if u.owner == owner and u.kind == "villager" and (u.order == null or not u.order.is_active()):
 			ids.append(u.id)
 	ids.sort()
 	return ids
 
 
 ## Siguiente aldeano inactivo tras `current` (cíclico); -1 si no hay.
-static func next_idle_villager(state: GameState, current: int) -> int:
-	var ids: Array[int] = idle_villager_ids(state)
+static func next_idle_villager(state: GameState, current: int, owner: String = Unit.OWNER_PLAYER) -> int:
+	var ids: Array[int] = idle_villager_ids(state, owner)
 	if ids.is_empty():
 		return -1
 	for id: int in ids:
@@ -301,7 +301,8 @@ func _refresh_build_button() -> void:
 	if session == null or session.state == null:
 		return
 	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
-	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving))
+	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving,
+			session.me))
 
 
 func bind(game_session: GameSession) -> void:
@@ -336,14 +337,15 @@ func refresh() -> void:
 		return
 	var s: GameState = session.state
 	var was_visible: bool = orders_panel.visible
-	food_label.text = str(s.stocks["food"])
-	wood_label.text = str(s.stocks["wood"])
-	gold_label.text = str(s.stocks["gold"])
-	stone_label.text = str(s.stocks["stone"])
-	var counts: Dictionary = gatherer_counts(s)
+	var stocks: Dictionary = s.stocks_of(session.me)
+	food_label.text = str(stocks["food"])
+	wood_label.text = str(stocks["wood"])
+	gold_label.text = str(stocks["gold"])
+	stone_label.text = str(stocks["stone"])
+	var counts: Dictionary = gatherer_counts(s, session.me)
 	for k: String in _worker_labels:
 		(_worker_labels[k] as Label).text = str(counts[k])
-	var idle: int = idle_villager_count(s)
+	var idle: int = idle_villager_count(s, session.me)
 	idle_label.text = "%d inactivo%s" % [idle, "" if idle == 1 else "s"]
 	idle_label.modulate = Color(1, 0.8, 0.3) if idle > 0 else Color(1, 1, 1, 0.6)
 	var pop: Dictionary = session.population()
@@ -357,9 +359,10 @@ func refresh() -> void:
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).
 func _update_bar_effects(s: GameState, pop: Dictionary) -> void:
 	var labels: Dictionary = {"food": food_label, "wood": wood_label, "gold": gold_label, "stone": stone_label}
-	for k in changed_stocks(_last_stocks, s.stocks):
+	var stocks: Dictionary = s.stocks_of(session.me)
+	for k in changed_stocks(_last_stocks, stocks):
 		UiAnim.flash(labels[k])
-	_last_stocks = s.stocks.duplicate()
+	_last_stocks = stocks.duplicate()
 	var full: bool = is_population_full(int(pop["current"]), int(pop["max"]))
 	population_label.add_theme_color_override("font_color", FULL_COLOR if full else NORMAL_COLOR)
 	if full and not _population_full:

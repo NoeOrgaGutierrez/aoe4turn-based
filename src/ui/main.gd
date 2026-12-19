@@ -35,6 +35,15 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--dificultad="):
 			level = a.substr("--dificultad=".length())
+	# `--como=rival` (o el metadato `como`): la pantalla juega como el segundo jugador, sin IA (#230, parte 4; lo usa
+	# `tools/jugar` para probar lo que verá el invitado en red).
+	var como: String = String(get_meta("como", ""))
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--como="):
+			como = a.substr("--como=".length())
+	if como == Unit.OWNER_RIVAL:
+		session.me = Unit.OWNER_RIVAL
+		session.rival_ai_enabled = false
 	if level != "":
 		_start_new(int(Time.get_unix_time_from_system()), level)
 		return
@@ -264,7 +273,7 @@ func _reload() -> void:
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
-	var screen := EndScreen.new(session.state)
+	var screen := EndScreen.new(session.state, session.me)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
 	screen.new_game_requested.connect(func() -> void:
@@ -278,7 +287,7 @@ func _center_on_start() -> void:
 	var ids: Array = session.state.units.keys()
 	ids.sort()
 	for id: int in ids:
-		if session.state.units[id].owner == Unit.OWNER_PLAYER:
+		if session.state.units[id].owner == session.me:
 			camera.center_on(view.unit_world_pos(session.state.units[id]))
 			return
 
@@ -291,7 +300,7 @@ func _on_selection_changed(ids: Array[int]) -> void:
 ## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.
 func _on_idle_villager_pressed() -> void:
 	var current: int = selection.selected[0] if selection.selected.size() == 1 else -1
-	var id: int = Hud.next_idle_villager(session.state, current)
+	var id: int = Hud.next_idle_villager(session.state, current, session.me)
 	if id < 0:
 		return
 	selection.select_unit(id)

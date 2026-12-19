@@ -386,7 +386,7 @@ var _shown_vision: Vision = null
 func _drawn_vision() -> Vision:
 	if _animating and _shown_vision != null:
 		return _shown_vision
-	return session.state.vision
+	return session.state.vision_of(session.me)
 
 
 ## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
@@ -403,7 +403,7 @@ static func hp_color(ratio: float) -> Color:
 
 func unit_shown(u: Unit) -> bool:
 	var v: Vision = _drawn_vision()
-	if _animating and u.is_player():
+	if _animating and u.owner == session.me:
 		return true
 	return v == null or v.is_visible(u.pos)
 
@@ -471,9 +471,10 @@ func _sync_shown_resources() -> void:
 	if session == null or session.state == null:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
-	fog.update_from(session.state.vision)
-	_shown_vision = session.state.vision.duplicate() if session.state.vision != null else null
-	var v: Vision = session.state.vision
+	var mine: Vision = session.state.vision_of(session.me)
+	fog.update_from(mine)
+	_shown_vision = mine.duplicate() if mine != null else null
+	var v: Vision = mine
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
 			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
@@ -675,7 +676,7 @@ class _EntityDrawer extends Node2D:
 			else:
 				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
-					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == Unit.OWNER_PLAYER else IsoMapView.ENEMY_SELECT_COLOR
+					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR
 					_draw_ellipse(pos, 14.0, 7.0, sel)
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
@@ -1005,13 +1006,13 @@ class _EntityDrawer extends Node2D:
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == Unit.OWNER_PLAYER else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
 
 	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
 	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
 	func _draw_production(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
-			if b.owner != Unit.OWNER_PLAYER or not b.complete or b.queue.is_empty() \
+			if b.owner != view.session.me or not b.complete or b.queue.is_empty() \
 					or not view.art.has_entry("building/" + b.kind):
 				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
