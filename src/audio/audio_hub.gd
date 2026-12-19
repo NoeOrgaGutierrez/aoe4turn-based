@@ -63,6 +63,13 @@ static func reproducir(nombre: StringName, posicion_mundo: Variant = null, volum
 	return hub.sonar(nombre, posicion_mundo, volumen_db)
 
 
+## Aplica las opciones de audio (claves de `SaveManager.load_options`) al hub, si hay uno. Lo llama el panel de opciones.
+static func aplicar(opts: Dictionary) -> void:
+	var hub: AudioHub = instancia
+	if hub != null and is_instance_valid(hub):
+		hub.aplicar_opciones(opts)
+
+
 ## Crea los buses `Efectos` y `Musica` (cuelgan de Master) si no existen. Se puede llamar las veces que haga falta.
 static func asegurar_buses() -> void:
 	for nombre: String in [BUS_EFECTOS, BUS_MUSICA]:

@@ -1,6 +1,7 @@
 class_name OptionsPanel
 extends MenuLayer
-## Opciones básicas (#225): volumen y velocidad de la animación. Se guardan aparte de las partidas (`user://opciones.cfg`).
+## Opciones básicas (#225, #229): volúmenes (general, efectos y música), música de fondo y velocidad de la animación.
+## Se guardan aparte de las partidas (`user://opciones.cfg`).
 
 signal changed(options: Dictionary)
 
@@ -8,12 +9,13 @@ const SPEED_NAMES := {"normal": "Normal", "fast": "Rápida", "skip": "Sin animac
 
 var options: Dictionary
 var _speed_buttons: Dictionary = {}
+var _music_button: Button
 
 
 func _init() -> void:
 	super._init("Opciones", 0.7, 340.0)
 	options = SaveManager.load_options()
-	var vol_label := add_label("Volumen: %d %%" % roundi(float(options["volume"]) * 100.0))
+	var vol_label := add_label("Volumen general: %d %%" % roundi(float(options["volume"]) * 100.0))
 	var slider := HSlider.new()
 	slider.name = "VolumeSlider"
 	slider.min_value = 0.0
@@ -22,9 +24,14 @@ func _init() -> void:
 	slider.value = float(options["volume"])
 	slider.value_changed.connect(func(v: float) -> void:
 		options["volume"] = v
-		vol_label.text = "Volumen: %d %%" % roundi(v * 100.0)
+		vol_label.text = "Volumen general: %d %%" % roundi(v * 100.0)
 		_apply())
 	box.add_child(slider)
+	_add_volume("SfxSlider", "Efectos", "sfx_volume")
+	_add_volume("MusicSlider", "Música", "music_volume")
+	_music_button = add_button("", func() -> void: _set_music(not bool(options["music_on"])))
+	_music_button.name = "MusicToggle"
+	_set_music(bool(options["music_on"]), false)
 	add_label("Velocidad de la animación del turno")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -47,7 +54,31 @@ func _set_speed(sp: String) -> void:
 	_apply()
 
 
+## Deslizador de volumen 0..1 de `options[clave]` con su etiqueta.
+func _add_volume(nombre: String, texto: String, clave: String) -> void:
+	var label := add_label("%s: %d %%" % [texto, roundi(float(options[clave]) * 100.0)])
+	var s := HSlider.new()
+	s.name = nombre
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.value = float(options[clave])
+	s.value_changed.connect(func(v: float) -> void:
+		options[clave] = v
+		label.text = "%s: %d %%" % [texto, roundi(v * 100.0)]
+		_apply())
+	box.add_child(s)
+
+
+func _set_music(on: bool, aplicar: bool = true) -> void:
+	options["music_on"] = on
+	_music_button.text = "Música de fondo: " + ("sí" if on else "no")
+	if aplicar:
+		_apply()
+
+
 func _apply() -> void:
 	SaveManager.save_options(options)
 	SaveManager.apply_volume(float(options["volume"]))
+	AudioHub.aplicar(options)
 	changed.emit(options)
