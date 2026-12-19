@@ -220,7 +220,7 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 			continue
 		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
 			continue # un saqueador (o una defensiva) no persigue más allá de su correa
-		var n: int = 0 if _can_hit(state, data, u, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
+		var n: int = 0 if _can_hit(state, data, u, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos, {}, u.owner).size()
 		if n == 0 and not _can_hit(state, data, u, t.pos):
 			continue # sin ruta
 		if best_unit == null or n < best_len:
@@ -282,10 +282,12 @@ static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps:
 
 ## Fase de combate (#220), tras todos los movimientos: cada unidad viva con objetivo a su alcance golpea con el
 ## daño `max(min_damage, ataque − armadura)`. Todos los golpes se calculan antes de aplicar ninguno, así que
-## dos unidades pueden matarse a la vez y el orden por id no da ventaja. Eventos: attacked, killed, ruined.
+## dos unidades pueden matarse a la vez y el orden por id no da ventaja. Las torres disparan en la misma tanda
+## (`Defensas`). Eventos: attacked, defense_shot, killed, ruined.
 static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var hits: Array[Dictionary] = []
+	var shots: Array[Dictionary] = Defensas.plan_shots(state, data) # las torres apuntan con las posiciones finales
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -321,13 +323,16 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 				"step": h["step"]})
 			if was_standing and tb.hp <= 0:
 				tb.queue.clear() # en ruinas la cola se pierde
-				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin})
+				out.append({"type": "ruined", "building_id": tb.id, "pos": tb.origin, "kind": tb.kind,
+					"removed": tb.barrier != ""})
 				for other: Unit in state.units.values():
 					if other.order != null and other.order.is_active() and other.order.type == Order.TYPE_ATTACK \
 							and other.order.target_unit_id < 0 and other.order.target_building_id == tb.id:
 						other.order.status = Order.STATUS_COMPLETED
 						other.state = Unit.State.IDLE
 	out.append_array(_counterattack(state, data, hits))
+	out.append_array(Defensas.apply_shots(shots))
+	Defensas.take_down_barriers(state) # los muros y puertas caídos desaparecen y dejan el paso libre
 	for id in ids:
 		var u: Unit = state.units[id]
 		if u.hp <= 0 and not u.dead:
@@ -454,6 +459,10 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 				if data.can_work(u.kind):
 					builders.append(u)
 		_auto_work(state, data, b, builders)
+		if b.barrier == "gate":
+			state.rebuild_occupancy() # la puerta terminada se abre a su dueño
+			Defensas.reset_paths(state)
+		Defensas.chain_builders(state, data, b, builders)
 		out.append({"type": "built", "building_id": b.id, "kind": b.kind, "pos": b.origin})
 	return out
 
@@ -560,7 +569,7 @@ static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit,
 		return o
 	var taken: Dictionary = occupied.duplicate()
 	taken[u.pos] = int(taken.get(u.pos, 0)) - 1
-	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, pos, taken, _capacity)
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, pos, taken, _capacity, u.owner)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return null
 	o.type = Order.TYPE_MOVE
@@ -594,10 +603,10 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 	for p in b.adjacent_cells():
 		if not state.map.is_walkable(p):
 			continue
-		var q: Vector2i = Pathfinder.nearest_with_room(state.map, p, occupied, _capacity)
+		var q: Vector2i = Pathfinder.nearest_with_room(state.map, p, occupied, _capacity, b.owner)
 		if q == Pathfinder.NO_CELL:
 			continue
-		var n: int = Pathfinder.find_path(state.map, p, q).size()
+		var n: int = Pathfinder.find_path(state.map, p, q, {}, b.owner).size()
 		if best_len < 0 or n < best_len:
 			best = q
 			best_len = n
@@ -686,11 +695,17 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		# Las unidades no se estorban: la ruta solo tiene en cuenta el terreno y los edificios.
 		var n: int = mini(steps, u.path.size())
 		for i in n:
-			if not map.is_walkable(u.path[i]):
+			if not map.is_walkable_for(u.path[i], u.owner):
 				u.path.clear() # el mapa cambió (obra nueva): se vuelve a calcular
 				break
+		# Una muralla o puerta nueva o abierta puede cortar la ruta más adelante: si el mapa cambió desde que se
+		# guardó, se comprueba entera y, si ya no vale, se recalcula (sin recalcular las que siguen valiendo).
+		if not u.path.is_empty() and u.path_version != map.version \
+				and not Pathfinder.path_is_clear(map, u.pos, u.path, u.owner):
+			u.path.clear()
+		u.path_version = map.version
 		if u.path.is_empty():
-			u.path = _route(map, u.pos, o.target_pos)
+			u.path = _route(map, u.pos, o.target_pos, u.owner)
 			if u.path.is_empty():
 				_cancel(u)
 				return {}
@@ -722,10 +737,10 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 static func _settle_full_target(state: GameState, u: Unit, occupied: Dictionary, traveled: Array[Vector2i]) -> void:
 	var counts: Dictionary = occupied.duplicate()
 	counts[u.pos] = int(counts[u.pos]) - 1
-	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, u.pos, counts, _capacity)
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, u.pos, counts, _capacity, u.owner)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return
-	traveled.append_array(_route(state.map, u.pos, cell))
+	traveled.append_array(_route(state.map, u.pos, cell, u.owner))
 	_relocate(occupied, u.pos, cell)
 	u.pos = cell
 	u.order.target_pos = cell
@@ -952,7 +967,7 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	for g in goals:
 		if _full(occupied, g) and g != u.pos:
 			continue
-		var p: Array[Vector2i] = _route(state.map, u.pos, g)
+		var p: Array[Vector2i] = _route(state.map, u.pos, g, u.owner)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	var n: int = mini(steps, best.size())
@@ -1088,6 +1103,35 @@ static func _goals_for_building(state: GameState, data: GameData, u: Unit, b: Bu
 	return goals
 
 
+## Avanzar atacando sin ruta (muralla o puerta enemiga que cierra el paso): ataca el tramo que le cierra el camino
+## (`Defensas.blocking_barrier`) hasta abrirlo; luego sigue hacia su casilla. `{}` si tiene ruta o no hay tramo.
+static func _blocked_chase(state: GameState, u: Unit, o: Order) -> Dictionary:
+	if u.pos == o.target_pos or (not u.path.is_empty() and u.path_version == state.map.version):
+		return {}
+	if not _route(state.map, u.pos, o.target_pos, u.owner).is_empty():
+		return {}
+	var wall: Building = Defensas.blocking_barrier(state, u, o.target_pos)
+	if wall == null:
+		return {}
+	u.path.clear()
+	return _chase(u, null, wall)
+
+
+## Atacar un edificio sin ruta hasta él (una muralla o puerta enemiga cierra el paso): ataca el tramo que le cierra el
+## camino; la orden sigue siendo la misma y, al abrirse el paso, vuelve a ir al edificio. `{}` si tiene ruta o no hay tramo.
+static func _blocked_building_chase(state: GameState, data: GameData, u: Unit, tb: Building) -> Dictionary:
+	if tb.barrier != "" or not Defensas.has_enemy_barrier(state, u.owner):
+		return {}
+	var goals: Array[Vector2i] = _goals_for_building(state, data, u, tb, {})
+	if goals.is_empty() or goals.has(u.pos) or not _best_path(state, u.pos, goals, {}, u.owner).is_empty():
+		return {}
+	var wall: Building = Defensas.blocking_barrier_to(state, u, goals)
+	if wall == null:
+		return {}
+	u.path.clear()
+	return _chase(u, null, wall)
+
+
 ## Registro de persecución de `u` según su orden de atacar o, sin orden, su ataque automático. `{}` si no persigue
 ## (la orden no vale y se completa, o no hay objetivo).
 static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
@@ -1113,6 +1157,8 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		var am: Dictionary = _auto_target(state, data, u) if u.attack > 0 else {}
 		if not am.is_empty():
 			u.path.clear() # al volver a avanzar recalcula la ruta desde donde esté
+		elif u.attack > 0 and data.is_military(u.kind):
+			am = _blocked_chase(state, u, o)
 		return am
 	if o.type != Order.TYPE_ATTACK:
 		return {}
@@ -1144,16 +1190,21 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var c: Dictionary = _chase(u, tu, tb)
 	if tu != null:
 		c["seen"] = o.target_pos
+	elif tb != null and u.attack > 0:
+		var behind: Dictionary = _blocked_building_chase(state, data, u, tb)
+		if not behind.is_empty():
+			return behind
 	return c
 
 
 ## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
-static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary) -> Array[Vector2i]:
+static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
+		who: String = "") -> Array[Vector2i]:
 	var best: Array[Vector2i] = []
 	for g in goals:
 		if _full(counts, g) and g != from:
 			continue
-		var p: Array[Vector2i] = Pathfinder.find_path(state.map, from, g)
+		var p: Array[Vector2i] = Pathfinder.find_path(state.map, from, g, {}, who)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	return best
@@ -1168,14 +1219,15 @@ static var _route_freed: Dictionary = {}
 static var _route_memo_on: bool = false
 
 
-## `Pathfinder.find_path` con la caché de la fase de movimiento (devuelve siempre una copia).
-static func _route(map: GameMap, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+## `Pathfinder.find_path` con la caché de la fase de movimiento (devuelve siempre una copia). `who`: dueño de quien
+## anda (sus puertas se abren); forma parte de la clave de la caché.
+static func _route(map: GameMap, from: Vector2i, to: Vector2i, who: String = "") -> Array[Vector2i]:
 	if not _route_memo_on:
-		return Pathfinder.find_path(map, from, to)
-	var by_map: Dictionary = _route_memo.get_or_add(String(_route_freed.get(map.get_instance_id(), "")), {})
+		return Pathfinder.find_path(map, from, to, {}, who)
+	var by_map: Dictionary = _route_memo.get_or_add(who + "|" + String(_route_freed.get(map.get_instance_id(), "")), {})
 	var key := Vector4i(from.x, from.y, to.x, to.y)
 	if not by_map.has(key):
-		by_map[key] = Pathfinder.find_path(map, from, to)
+		by_map[key] = Pathfinder.find_path(map, from, to, {}, who)
 	return (by_map[key] as Array[Vector2i]).duplicate()
 
 
@@ -1202,10 +1254,14 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.map.terrain = state.map.terrain
 	c.map.biome = state.map.biome
 	c.map.blocked = state.map.blocked.duplicate()
+	c.map.gates = state.map.gates
+	c.map.version = state.map.version
 	c.stocks = state.stocks.duplicate()
 	c.rival_stocks = state.rival_stocks.duplicate()
 	for u: Unit in state.units.values():
-		c.units[u.id] = Unit.from_dict(u.to_dict())
+		var copy: Unit = Unit.from_dict(u.to_dict())
+		copy.path_version = u.path_version
+		c.units[u.id] = copy
 	for r: ResourceNode in state.resources.values():
 		c.resources[r.id] = ResourceNode.from_dict(r.to_dict())
 	c.buildings = state.buildings
@@ -1307,7 +1363,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 					goals = _goals_for_unit(state, data, u, tpos, counts)
 				else:
 					goals = _goals_for_building(state, data, u, c["tb"], counts)
-				path = _best_path(state, u.pos, goals, counts)
+				path = _best_path(state, u.pos, goals, counts, u.owner)
 				c["path"] = path
 				c["path_for"] = tpos
 			if path.is_empty():

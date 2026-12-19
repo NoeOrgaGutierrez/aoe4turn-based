@@ -17,6 +17,8 @@ var progress: int = 0
 var complete: bool = true
 ## true = los aldeanos pueden pisar su huella (granja); no bloquea el movimiento.
 var walkable: bool = false
+## "wall" (muralla), "gate" (puerta) o "" (de `data/`, `barrier`): bloquea el paso; la puerta se abre a su dueño.
+var barrier: String = ""
 ## Vida actual y máxima y armadura (de `data/`). Con vida 0 queda en ruinas: deja de funcionar.
 var hp: int = 1
 var max_hp: int = 1
@@ -72,10 +74,18 @@ func to_dict() -> Dictionary:
 	var q: Array = []
 	for e in queue:
 		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
-	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
+	var d: Dictionary = {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
 		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable,
 		"hp": hp, "max_hp": max_hp, "armor": armor, "owner": owner}
+	if barrier != "":
+		d["barrier"] = barrier # opcional: los guardados anteriores no lo traen
+	return d
+
+
+## Máscara de uniones con las piezas defensivas vecinas del mismo dueño (ver `Defensas.wall_neighbours`).
+func wall_neighbours(buildings: Dictionary, data: GameData) -> int:
+	return Defensas.wall_neighbours(buildings, data, self)
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
@@ -176,7 +186,7 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	if goals.has(from):
 		return ""
 	for g in goals:
-		if not Pathfinder.find_path(state.map, from, g, solid).is_empty():
+		if not Pathfinder.find_path(state.map, from, g, solid, owner).is_empty():
 			return ""
 	return "unreachable"
 
@@ -199,7 +209,7 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.origin = origin
 	b.size = data.building_size(kind)
 	b.walkable = data.is_walkable_building(kind)
-	b.effort = data.build_effort(kind)
+	b.barrier = data.barrier(kind)
 	b.progress = 0
 	b.complete = false
 	b.init_hp(data)
@@ -233,7 +243,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 	var capacity: int = data.tile_capacity()
 	for id in ids:
 		var u: Unit = state.units[id]
-		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos)
+		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
 		var best: Vector2i = Pathfinder.NO_CELL
 		var best_d: int = -1
 		for p in ring:
@@ -259,7 +269,7 @@ static func _displace_units(state: GameState, _data: GameData, moves: Dictionary
 		u.path.clear()
 		var o: Order = u.order
 		if o != null and o.is_active() and o.type == Order.TYPE_MOVE and u.pos != o.target_pos:
-			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos)
+			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos, {}, u.owner)
 
 
 ## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella y cancela las
@@ -327,6 +337,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.progress = int(d.get("progress", 0))
 	b.complete = bool(d.get("complete", true))
 	b.walkable = bool(d.get("walkable", false))
+	b.barrier = String(d.get("barrier", ""))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))

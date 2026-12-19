@@ -26,6 +26,12 @@
   "wave_growth": 2,
   "engage_radius": 8,
   "recall_hp_pct": 50,
+  "max_towers": 1,
+  "tower_after_pop": 24,
+  "wall_half_length": 3,
+  "wall_after_pop": 26,
+  "wall_distance": 13,
+  "stone_share": 0,
   "share": {
     "food": 50,
     "wood": 40,
@@ -42,6 +48,8 @@
       "max_barracks": 1,
       "max_archery_ranges": 0,
       "max_stables": 0,
+      "max_towers": 0,
+      "wall_half_length": 0,
       "react_delay": 3,
       "gather_pct": 100
     },
@@ -61,6 +69,9 @@
       "wave_growth": 3,
       "max_barracks": 3,
       "max_archery_ranges": 2,
+      "max_towers": 2,
+      "wall_half_length": 4,
+      "stone_share": 10,
       "react_delay": 0,
       "gather_pct": 115
     }

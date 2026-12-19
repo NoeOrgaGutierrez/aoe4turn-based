@@ -22,6 +22,7 @@ const FUNCS := {
 	"set_rally_point": ["int", "cell", "int"],
 	"clear_rally_point": ["int"],
 	"order_build": ["ids", "str", "cell"],
+	"build_wall_line": ["ids", "cell", "cell"],
 	"order_help_build": ["ids", "int"],
 	"order_farm": ["ids", "int"],
 	"cancel_construction": ["int"],
@@ -145,6 +146,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
 		"clear_rally_point": s.clear_rally_point(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)
+		"build_wall_line": s.build_wall_line(a[0], a[1], a[2], who)
 		"order_help_build": s.order_help_build(a[0], a[1], who)
 		"order_farm": s.order_farm(a[0], a[1], who)
 		"cancel_construction": s.cancel_construction(a[0], who)

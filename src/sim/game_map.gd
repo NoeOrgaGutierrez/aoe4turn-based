@@ -15,6 +15,12 @@ var terrain: PackedInt32Array = PackedInt32Array()
 var biome: PackedInt32Array = PackedInt32Array()
 ## Casillas bloqueadas por recursos y edificios (derivado, no se serializa).
 var blocked: Dictionary = {}
+## Puertas completas y vivas: casilla -> dueño (derivado, no se serializa). Su casilla está también en `blocked`
+## (cerrada para todos); `is_walkable_for` y `walkable_grid_for` la abren para el dueño y sus aliados.
+var gates: Dictionary = {}
+## Contador de cambios de la ocupación (cada `rebuild_occupancy`; derivado, no se serializa): quien guarda rutas
+## lo compara para saber si debe volver a comprobarlas.
+var version: int = 0
 
 
 static func create(w: int, h: int) -> GameMap:
@@ -67,9 +73,49 @@ func walkable_grid() -> PackedByteArray:
 	return grid
 
 
+## ¿Pueden pasar las unidades de `who` por la puerta de `gate_owner`? Su dueño y sus aliados (por ahora solo el
+## propio dueño; punto único para los equipos). Los neutrales nunca.
+static func gate_allows(gate_owner: String, who: String) -> bool:
+	return who != "" and who != Unit.OWNER_NEUTRAL and gate_owner == who
+
+
+## Como `is_walkable`, pero las puertas completas de `who` (o de sus aliados) cuentan como transitables.
+func is_walkable_for(p: Vector2i, who: String) -> bool:
+	if is_walkable(p):
+		return true
+	return gates.has(p) and gate_allows(String(gates[p]), who) and in_bounds(p) and get_terrain(p) != TERRAIN_WATER
+
+
+## Como `walkable_grid`, con las puertas de `who` abiertas. Sin puertas o sin dueño, es la misma rejilla;
+## si no, una copia (la de `walkable_grid` nunca se modifica).
+func walkable_grid_for(who: String) -> PackedByteArray:
+	var grid: PackedByteArray = walkable_grid()
+	if who == "" or gates.is_empty():
+		return grid
+	var copied: bool = false
+	for c in gates:
+		if c is Vector2i and in_bounds(c) and gate_allows(String(gates[c]), who) and get_terrain(c) != TERRAIN_WATER:
+			if not copied:
+				grid = grid.duplicate()
+				copied = true
+			grid[c.y * width + c.x] = 1
+	return grid
+
+
+## Casillas de puerta (completa y viva) que `who` puede cruzar.
+func gate_cells_for(who: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for c in gates:
+		if gate_allows(String(gates[c]), who):
+			out.append(c)
+	return out
+
+
 ## Recalcula la ocupación a partir de recursos y edificios.
 func rebuild_occupancy(resources: Dictionary, buildings: Dictionary) -> void:
 	blocked.clear()
+	gates.clear()
+	version += 1
 	for r: ResourceNode in resources.values():
 		blocked[r.pos] = true
 	for b: Building in buildings.values():
@@ -77,6 +123,8 @@ func rebuild_occupancy(resources: Dictionary, buildings: Dictionary) -> void:
 			continue
 		for c in b.cells():
 			blocked[c] = true
+		if b.barrier == "gate" and b.complete and not b.is_ruined():
+			gates[b.origin] = b.owner
 
 
 func to_dict() -> Dictionary:

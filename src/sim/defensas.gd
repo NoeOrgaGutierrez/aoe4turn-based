@@ -1,0 +1,214 @@
+class_name Defensas
+extends RefCounted
+## Torres, murallas y puertas (#227). Lógica del resolutor de turnos que no es del movimiento general:
+## disparos de las torres, retirada de los tramos de muralla destruidos, qué muro cierra el paso a una unidad,
+## continuación de las obras de una línea de muralla y la máscara de uniones para dibujar cada tramo.
+## Todo es determinista (ids ascendentes, sin azar). Los números salen de `data/buildings.json` (`defense`, `barrier`).
+
+## Máscara de uniones (`wall_neighbours`): un bit por dirección, en el orden de `Pathfinder.NEIGHBORS`.
+const BIT_N := 1
+const BIT_NE := 2
+const BIT_E := 4
+const BIT_SE := 8
+const BIT_S := 16
+const BIT_SW := 32
+const BIT_W := 64
+const BIT_NW := 128
+
+## Radio (Chebyshev) en el que un constructor que acaba un tramo busca otro tramo por hacer de su línea.
+const CHAIN_RADIUS := 4
+
+
+## Distancia de Chebyshev de una casilla a la huella de un edificio (0 = dentro).
+static func footprint_distance(p: Vector2i, b: Building) -> int:
+	var dx: int = maxi(maxi(b.origin.x - p.x, p.x - (b.origin.x + b.size.x - 1)), 0)
+	var dy: int = maxi(maxi(b.origin.y - p.y, p.y - (b.origin.y + b.size.y - 1)), 0)
+	return maxi(dx, dy)
+
+
+## Casilla de la huella más cercana a `p` (desde donde se dibuja el disparo).
+static func footprint_cell_toward(p: Vector2i, b: Building) -> Vector2i:
+	return Vector2i(clampi(p.x, b.origin.x, b.origin.x + b.size.x - 1), clampi(p.y, b.origin.y, b.origin.y + b.size.y - 1))
+
+
+## Disparos de las torres de este turno: cada torre completa y en pie (de un jugador) apunta a la unidad viva enemiga
+## más cercana dentro de su `defense.range` (empate: id menor), aunque su bando no la vea. Una torre dispara
+## una vez por turno. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
+## Cada disparo: {"b": torre, "unit": objetivo, "damage": daño}.
+static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
+	var shots: Array[Dictionary] = []
+	var bids: Array = state.buildings.keys()
+	bids.sort()
+	var uids: Array = state.units.keys()
+	uids.sort()
+	for bid in bids:
+		var b: Building = state.buildings[bid]
+		if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or not data.is_defensive(b.kind):
+			continue
+		var reach: int = int(data.defense(b.kind)["range"])
+		var best: Unit = null
+		var best_d: int = 0
+		for uid in uids:
+			var u: Unit = state.units[uid]
+			if u.dead or u.owner == b.owner:
+				continue
+			var d: int = footprint_distance(u.pos, b)
+			if d <= reach and (best == null or d < best_d):
+				best = u
+				best_d = d
+		if best != null:
+			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, best.armor)})
+	return shots
+
+
+## Aplica los disparos de `plan_shots` y devuelve sus eventos `defense_shot` (ver docs/diseño/combate.md):
+## {"type", "building_id", "victim_id", "damage", "from", "to", "hp", "owner"}. La muerte la marca el resolutor.
+static func apply_shots(shots: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in shots:
+		var b: Building = s["b"]
+		var t: Unit = s["unit"]
+		t.hp = maxi(t.hp - int(s["damage"]), 0)
+		out.append({"type": "defense_shot", "building_id": b.id, "victim_id": t.id, "damage": s["damage"],
+			"from": footprint_cell_toward(t.pos, b), "to": t.pos, "hp": t.hp, "owner": b.owner})
+	return out
+
+
+## Muros y puertas destruidos (hp 0) este turno: desaparecen del estado (una muralla caída deja el paso libre y la
+## casilla se puede volver a construir). Devuelve los ids retirados, ordenados.
+static func take_down_barriers(state: GameState) -> Array[int]:
+	var gone: Array[int] = []
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = state.buildings[id]
+		if b.barrier != "" and b.is_ruined():
+			gone.append(int(id))
+	for id in gone:
+		state.buildings.erase(id)
+	if not gone.is_empty():
+		state.rebuild_occupancy()
+		reset_paths(state)
+	return gone
+
+
+## Las unidades con una orden de andar vuelven a calcular su ruta en su próximo turno (se abrió un paso).
+static func reset_paths(state: GameState) -> void:
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if o != null and o.is_active() and (o.type == Order.TYPE_MOVE or o.type == Order.TYPE_ATTACK_MOVE \
+				or o.type == Order.TYPE_EXPLORE):
+			u.path.clear()
+
+
+## ¿Hay alguna muralla o puerta de otro bando (en pie o en obra)?
+static func has_enemy_barrier(state: GameState, who: String) -> bool:
+	for b: Building in state.buildings.values():
+		if b.barrier != "" and b.owner != who and not b.is_ruined():
+			return true
+	return false
+
+
+## Muro o puerta enemigos que cierran el paso a `u` hacia `target`: el primero de la ruta más corta que atraviesa las
+## barreras de otros bandos. Null si no hay ninguno (no hay barreras enemigas o ni abriéndolas se llega). Solo se
+## llama cuando no hay ruta normal: el soldado ataca ese tramo (`attack_move` y la IA) en vez de quedarse quieto.
+static func blocking_barrier(state: GameState, u: Unit, target: Vector2i) -> Building:
+	return blocking_barrier_to(state, u, [target] as Array[Vector2i])
+
+
+## Como `blocking_barrier`, hacia la más cercana de varias casillas de destino (las que rodean a un objetivo).
+static func blocking_barrier_to(state: GameState, u: Unit, goals: Array[Vector2i]) -> Building:
+	var enemy: Dictionary = {} # casilla -> barrera enemiga
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var b: Building = state.buildings[id]
+		if b.barrier != "" and b.owner != u.owner and not b.is_ruined():
+			for c in b.cells():
+				enemy[c] = b
+	if enemy.is_empty() or goals.is_empty():
+		return null
+	var open := GameMap.new()
+	open.width = state.map.width
+	open.height = state.map.height
+	open.terrain = state.map.terrain
+	open.blocked = state.map.blocked.duplicate()
+	open.gates = state.map.gates
+	for c in enemy:
+		open.blocked.erase(c)
+	var best: Array[Vector2i] = []
+	for g in goals:
+		var p: Array[Vector2i] = Pathfinder.find_path(open, u.pos, g, {}, u.owner)
+		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+			best = p
+	for c in best:
+		if enemy.has(c):
+			return enemy[c]
+	return null
+
+
+## Al acabar un tramo de muralla o puerta, los constructores que lo levantaban pasan al tramo por hacer más cercano
+## (mismo dueño, a `CHAIN_RADIUS` o menos de ellos, con hueco de constructores; empate: id menor). Así una línea
+## pedida con un arrastre se levanta sola con pocos aldeanos. Las obras ya las pagó la orden de la línea.
+static func chain_builders(state: GameState, data: GameData, done: Building, builders: Array[Unit]) -> void:
+	if done.barrier == "":
+		return
+	var sids: Array = state.buildings.keys()
+	sids.sort()
+	for u in builders:
+		var best: Building = null
+		var best_d: int = 0
+		for sid in sids:
+			var s: Building = state.buildings[sid]
+			if s.complete or s.is_ruined() or s.owner != done.owner or s.barrier == "":
+				continue
+			var d: int = footprint_distance(u.pos, s)
+			if d > CHAIN_RADIUS or _active_builders(state, s) >= data.max_builders(s.kind):
+				continue
+			if best == null or d < best_d:
+				best = s
+				best_d = d
+		if best == null:
+			continue
+		var o := Order.new()
+		o.type = Order.TYPE_BUILD
+		o.target_building_id = best.id
+		o.target_pos = best.origin
+		u.order = o
+		u.path.clear()
+		u.state = Unit.State.MOVING_TO_TARGET
+
+
+static func _active_builders(state: GameState, site: Building) -> int:
+	var n: int = 0
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if not u.dead and o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == site.id:
+			n += 1
+	return n
+
+
+## Máscara de uniones de un edificio con las piezas defensivas (muralla, puerta, torre) de su dueño que le rodean,
+## para que la UI dibuje el tramo correcto: un bit por dirección (`BIT_N`... en el orden de `Pathfinder.NEIGHBORS`:
+## N, NE, E, SE, S, SO, O, NO) con la casilla vecina ocupada por una pieza defensiva del mismo dueño (obras incluidas,
+## ruinas no). Para edificios de más de una casilla (la torre) se miran las casillas vecinas a su huella.
+## Pura: solo lee los edificios.
+static func wall_neighbours(buildings: Dictionary, data: GameData, b: Building) -> int:
+	var joined: Dictionary = {}
+	for other: Building in buildings.values():
+		if other.id != b.id and other.owner == b.owner and not other.is_ruined() \
+				and (other.barrier != "" or data.is_defensive(other.kind)):
+			for c in other.cells():
+				joined[c] = true
+	return mask_from_cells(b.cells(), joined)
+
+
+## Máscara de 8 bits de las casillas de `joined` (casilla -> cualquier valor) vecinas de la huella `footprint`.
+static func mask_from_cells(footprint: Array[Vector2i], joined: Dictionary) -> int:
+	var mask: int = 0
+	for c in footprint:
+		for i in Pathfinder.NEIGHBORS.size():
+			var n: Vector2i = c + Pathfinder.NEIGHBORS[i]
+			if not footprint.has(n) and joined.has(n):
+				mask |= 1 << i
+	return mask

@@ -34,6 +34,17 @@ func _p(key: String) -> int:
 	return _data.ai_param(key, _state.ai_difficulty)
 
 
+## Reparto de aldeanos por recurso: el de `ai.json` y, con la dificultad, `stone_share` puntos más de piedra (los
+## quita de la madera) para poder pagar torres y murallas.
+func _share() -> Dictionary:
+	var out: Dictionary = _data.ai_share().duplicate()
+	var stone: int = mini(_p("stone_share"), int(out["wood"]))
+	if stone > 0:
+		out["stone"] = int(out["stone"]) + stone
+		out["wood"] = int(out["wood"]) - stone
+	return out
+
+
 func _run() -> void:
 	_tc = _find_tc()
 	if _tc == null:
@@ -44,6 +55,7 @@ func _run() -> void:
 	_build_barracks()
 	_build_archery_range()
 	_build_stable()
+	RivalAIDefensas.run(self)
 	_build_depots()
 	_build_farms()
 	_train_soldiers()
@@ -203,6 +215,8 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 		if r["ok"]:
 			_busy[worker.id] = true
 			return int(r["building_id"])
+		if r["reason"] in ["not_buildable", "cannot_work", "resolving"]:
+			break # no depende de la casilla (p. ej. edificio aún no disponible): no sigue probando
 	return -1
 
 
@@ -228,8 +242,8 @@ func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 func _help_sites() -> void:
 	var per_site: int = _p("builders_per_site")
 	for site in _own_buildings():
-		if site.complete:
-			continue
+		if site.complete or site.barrier != "":
+			continue # los tramos de muralla los levantan encadenados los de su línea
 		var have: int = 0
 		for u in _villagers():
 			var o: Order = u.order
@@ -252,7 +266,7 @@ func _build_depots() -> void:
 	if _saving_for_barracks() or _saving_for_archery() or _saving_for_stable():
 		return
 	for type in ["wood", "food", "gold", "stone"]:
-		if int(_data.ai_share()[type]) <= 0 and type != "food":
+		if int(_share()[type]) <= 0 and type != "food":
 			continue
 		var res: ResourceNode = _target_resource(type)
 		if res == null or (type == "food" and _farm_phase()):
@@ -329,7 +343,7 @@ func _farm_phase() -> bool:
 
 func _food_workers_target() -> int:
 	var total: int = _villagers().size()
-	var share: int = int(_data.ai_share()["food"])
+	var share: int = int(_share()["food"])
 	return mini(_p("max_farms"), maxi(1, int(ceil(float(total * share) / 100.0))))
 
 
@@ -351,7 +365,7 @@ func _build_farms() -> void:
 # --- 3. Reparto de aldeanos ---
 
 func _assign_idle() -> void:
-	var share: Dictionary = _data.ai_share()
+	var share: Dictionary = _share()
 	var count: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	var total: int = 0
 	var idle: Array[Unit] = []
@@ -742,14 +756,22 @@ func _tc_in_danger() -> bool:
 
 
 ## Edificios del jugador que el rival ha visto y no sabe en ruinas, del más cercano a su centro urbano al más lejano.
+## Las murallas y puertas solo cuentan si no conoce otra cosa: si le cierran el paso, las ataca al ir a por lo demás.
 func _known_enemy_buildings() -> Array[int]:
 	var found: Array = []
+	var barriers: Array = []
 	if _vision != null:
 		for id in _vision.seen_buildings:
 			var s: Dictionary = _vision.seen_buildings[id]
 			if s["owner"] == WHO or s.get("ruined", false):
 				continue
-			found.append([_cheb(_tc.origin, s["origin"]), int(id)])
+			var entry: Array = [_cheb(_tc.origin, s["origin"]), int(id)]
+			if _data.is_barrier(String(s["kind"])):
+				barriers.append(entry)
+			else:
+				found.append(entry)
+	if found.is_empty():
+		found = barriers
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	var out: Array[int] = []
 	for f in found:
