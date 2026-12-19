@@ -19,6 +19,8 @@ const FUNCS := {
 	"order_attack_building": ["ids", "int"],
 	"queue_unit": ["int", "str"],
 	"cancel_queued": ["int", "int"],
+	"advance_age": ["int"],
+	"research_tech": ["int", "str"],
 	"set_rally_point": ["int", "cell", "int"],
 	"clear_rally_point": ["int"],
 	"order_build": ["ids", "str", "cell"],
@@ -142,6 +144,8 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)
 		"queue_unit": s.queue_unit(a[0], a[1], who)
 		"cancel_queued": s.cancel_queued(a[0], a[1], who)
+		"advance_age": s.advance_age(a[0], who)
+		"research_tech": s.research_tech(a[0], a[1], who)
 		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
 		"clear_rally_point": s.clear_rally_point(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)

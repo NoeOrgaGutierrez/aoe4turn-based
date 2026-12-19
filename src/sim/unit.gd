@@ -23,6 +23,10 @@ var hp: int = 1
 var max_hp: int = 1
 var armor: int = 0
 var attack: int = 0
+## Alcance extra sobre el de `data/units.json` por mejoras o civilización (`Modifiers`); 0 casi siempre.
+var range_bonus: int = 0
+## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
+var flying: bool = false
 var dead: bool = false
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
@@ -56,6 +60,7 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.hp = u.max_hp
 	u.armor = data.armor(unit_kind)
 	u.attack = data.attack(unit_kind)
+	u.flying = data.is_flying(unit_kind)
 	for t in GameData.RESOURCE_TYPES:
 		u.gather_rate[t] = data.gather_rate(unit_kind, t)
 	return u
@@ -65,7 +70,7 @@ func to_dict() -> Dictionary:
 	var path_arr: Array = []
 	for p in path:
 		path_arr.append([p.x, p.y])
-	return {
+	var out: Dictionary = {
 		"id": id,
 		"kind": kind,
 		"pos": [pos.x, pos.y],
@@ -89,6 +94,11 @@ func to_dict() -> Dictionary:
 		"stance": stance,
 		"post": [post.x, post.y],
 	}
+	if range_bonus != 0:
+		out["range_bonus"] = range_bonus
+	if flying:
+		out["flying"] = true
+	return out
 
 
 static func from_dict(d: Dictionary) -> Unit:
@@ -112,6 +122,8 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.max_hp = int(d["max_hp"])
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
+	u.range_bonus = int(d.get("range_bonus", 0))
+	u.flying = bool(d.get("flying", false))
 	u.dead = bool(d["dead"])
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])

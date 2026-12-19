@@ -28,13 +28,16 @@ var _log_muted: int = 0
 
 ## Genera mapa, centro urbano y aldeanos; turno 1.
 ## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard"); vacío = la de `data/ai.json`.
-func new_game(seed_value: int, difficulty: String = "") -> void:
+## `player_civ` / `rival_civ`: civilización de cada jugador (`data/civilizations.json`); vacía = la del jugador por
+## defecto (`valle`) y, para el rival, una de las otras elegida por la semilla.
+func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "") -> void:
 	if data == null:
 		data = GameData.new()
 		if not data.load_all():
 			push_error("GameSession: datos inválidos: %s" % str(data.errors))
 			return
 	state = MapGenerator.generate(seed_value, data)
+	Progress.assign_civs(state, data, player_civ, rival_civ)
 	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
 	is_resolving = false
 	_begin_turn_log()
@@ -141,11 +144,15 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 	for id in ids:
 		if not state.units.has(id):
 			continue
-		var cell: Vector2i = Pathfinder.nearest_with_room_in(known, walk, field, taken, data.tile_capacity())
+		var unit: Unit = state.units[id]
+		var cell: Vector2i
+		if unit.flying:
+			cell = Flight.landing_cell(known, target, taken, data.tile_capacity())
+		else:
+			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, data.tile_capacity())
 		if cell == Pathfinder.NO_CELL:
 			continue
 		taken[cell] = int(taken.get(cell, 0)) + 1
-		var unit: Unit = state.units[id]
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
@@ -276,7 +283,8 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	var changed: bool = false
 	for id in ids:
 		var unit: Unit = state.units.get(id)
-		if unit == null or unit.dead or unit.attack <= 0 or unit.owner == target.owner:
+		if unit == null or unit.dead or unit.attack <= 0 or unit.owner == target.owner \
+				or not data.can_target(unit, target):
 			continue
 		var order := Order.new()
 		order.type = Order.TYPE_ATTACK
@@ -399,6 +407,152 @@ func cancel_queued(building_id: int, index: int, who: String = "") -> bool:
 	return true
 
 
+# --- Edades, civilizaciones y mejoras (docs/diseño/epocas.md) ---
+
+## Edad (1-6) del jugador (`who` vacío = el de esta pantalla).
+func age_of(who: String = "") -> int:
+	return state.age_of(_who(who)) if state != null else 1
+
+
+## Nombre de la edad `age` ("Edad de Piedra").
+func age_name(age: int) -> String:
+	return data.age_name(age) if data != null else ""
+
+
+## Id de la civilización del jugador ("valle", "norte", "dunas", "costa"; "" si no tiene).
+func civ_of(who: String = "") -> String:
+	return state.civ_of(_who(who)) if state != null else ""
+
+
+## Edad que se alcanzaría con el próximo avance (0 si ya está en la última).
+func next_age(who: String = "") -> int:
+	if state == null or data == null:
+		return 0
+	return Progress.next_age(state, data, _who(who))
+
+
+## ¿Puede el centro urbano encargar el avance de edad? {ok, reason, age, cost, turns}: `age` es la edad objetivo, `cost`
+## el coste efectivo (con los efectos del jugador) y `turns` los turnos efectivos. `reason`: ver `Progress.can_advance`.
+func can_advance_age(building_id: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	if state == null or data == null or not _own_building(building_id, who):
+		return {"ok": false, "reason": "not_town_center", "age": 0, "cost": {}, "turns": 0}
+	var target: int = Progress.next_age(state, data, who)
+	var mods: Modifiers = state.mods_of(who, data)
+	var reason: String = Progress.can_advance(state, data, state.buildings[building_id], is_resolving)
+	return {"ok": reason == "", "reason": reason, "age": target,
+		"cost": data.age_cost(target) if target > 0 else {},
+		"turns": mods.age_turns(target) if target > 0 else 0}
+
+
+## Encarga en el centro urbano el avance a la edad siguiente (paga al instante; solo una a la vez). false si no se puede.
+func advance_age(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("advance_age", [building_id], who)
+	if state == null or data == null or not _own_building(building_id, who):
+		return false
+	if not Progress.advance_age(state, data, state.buildings[building_id], is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
+## Mejoras que el edificio puede investigar y el dueño aún no tiene (ids, en orden de datos).
+func available_techs(building_id: int) -> Array[String]:
+	if state == null or data == null or not state.buildings.has(building_id):
+		return [] as Array[String]
+	return Progress.available_techs(state, data, state.buildings[building_id])
+
+
+## Estado de una mejora para el jugador: "researched", "researching", "locked_age", "locked_requires" o "available".
+func tech_state(tech_id: String, who: String = "") -> String:
+	if state == null or data == null:
+		return "locked_age"
+	return Progress.tech_state(state, data, _who(who), tech_id)
+
+
+## ¿Puede el edificio investigar la mejora? {ok, reason, cost, turns}; `reason`: ver `Progress.can_research`.
+func can_research(building_id: int, tech_id: String, who: String = "") -> Dictionary:
+	who = _who(who)
+	if state == null or data == null or not _own_building(building_id, who) or not data.has_tech(tech_id):
+		return {"ok": false, "reason": "unknown_tech", "cost": {}, "turns": 0}
+	var reason: String = Progress.can_research(state, data, state.buildings[building_id], tech_id, is_resolving)
+	return {"ok": reason == "", "reason": reason, "cost": data.tech_cost(tech_id), "turns": data.tech_turns(tech_id)}
+
+
+## Encarga la mejora en la cola del edificio (paga al instante). false si no se puede.
+func research_tech(building_id: int, tech_id: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("research_tech", [building_id, tech_id], who)
+	if state == null or data == null or not _own_building(building_id, who):
+		return false
+	if not Progress.research(state, data, state.buildings[building_id], tech_id, is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
+## Unidades que el edificio ofrece ahora (según la edad de su dueño y sin las ya sustituidas por otra mejor).
+func producible_kinds(building_id: int) -> Array[String]:
+	if state == null or data == null or not state.buildings.has(building_id):
+		return [] as Array[String]
+	var b: Building = state.buildings[building_id]
+	return data.producible_kinds(b.kind, state.age_of(b.owner))
+
+
+## Edad que exige usar una unidad o un edificio (1 si no exige ninguna).
+func kind_age(kind: String) -> int:
+	return data.kind_age(kind) if data != null else 1
+
+
+## "" si el tipo (unidad o edificio) está desbloqueado para el jugador; si no, el texto «Requiere Edad del X».
+func lock_reason(kind: String, who: String = "") -> String:
+	if state == null or data == null:
+		return ""
+	var needed: int = data.kind_age(kind)
+	return data.lock_text(needed) if needed > state.age_of(_who(who)) else ""
+
+
+## Coste efectivo de una unidad para el jugador (civilización, edad y mejoras aplicadas).
+func unit_cost_of(kind: String, who: String = "") -> Dictionary:
+	if state == null or data == null:
+		return {}
+	return state.mods_of(_who(who), data).unit_cost(kind)
+
+
+## Coste efectivo de un edificio para el jugador.
+func building_cost_of(kind: String, who: String = "") -> Dictionary:
+	if state == null or data == null:
+		return {}
+	return state.mods_of(_who(who), data).building_cost(kind)
+
+
+## Datos de la entrada `index` de la cola de un edificio: {kind: "unit"|"tech"|"age", id, remaining, total, cost}
+## (`id` = tipo de unidad, id de mejora o edad objetivo). Vacío si no existe.
+func queue_entry_info(building_id: int, index: int) -> Dictionary:
+	if state == null or data == null or not state.buildings.has(building_id):
+		return {}
+	var b: Building = state.buildings[building_id]
+	if index < 0 or index >= b.queue.size():
+		return {}
+	var e: Dictionary = b.queue[index]
+	var mods: Modifiers = state.mods_of(b.owner, data)
+	var out: Dictionary = {"remaining": int(e.get("remaining", 0)), "cost": e.get("cost", {})}
+	if e.has("unit_kind"):
+		out["kind"] = "unit"
+		out["id"] = String(e["unit_kind"])
+		out["total"] = mods.train_turns(String(e["unit_kind"]))
+	elif e.has("tech"):
+		out["kind"] = "tech"
+		out["id"] = String(e["tech"])
+		out["total"] = data.tech_turns(String(e["tech"]))
+	else:
+		out["kind"] = "age"
+		out["id"] = int(e.get("age", 0))
+		out["total"] = mods.age_turns(int(e.get("age", 0)))
+	return out
+
+
 ## Fija el punto de reunión del edificio. Con `resource_id` existente apunta al recurso; si no,
 ## a una casilla (no transitable -> la libre más cercana). Falso si no es posible.
 func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, who: String = "") -> bool:
@@ -442,10 +596,16 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var unit: Unit = state.units[unit_id]
 	var known: GameMap = _known_map(unit.owner)
 	var others: Dictionary = _visible_counts(unit.owner, [unit_id] as Array[int])
-	var cell: Vector2i = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity())
+	var cell: Vector2i
+	var path: Array[Vector2i]
+	if unit.flying:
+		cell = Flight.landing_cell(known, target, others, data.tile_capacity())
+		path = Flight.path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
+	else:
+		cell = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity())
+		path = Pathfinder.find_path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	if cell == Pathfinder.NO_CELL:
 		return result
-	var path: Array[Vector2i] = Pathfinder.find_path(known, unit.pos, cell)
 	result["path"] = path
 	result["turns"] = ceili(float(path.size()) / float(maxi(unit.move_per_turn, 1)))
 	return result

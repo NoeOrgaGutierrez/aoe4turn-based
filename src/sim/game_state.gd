@@ -32,7 +32,16 @@ var ai_difficulty: String = "normal"
 var winner: String = ""
 ## Estadísticas por jugador (#223): `gathered` (por tipo), `produced`, `lost` y `killed`. Se guardan con la partida.
 var stats: Dictionary = {}
-
+## Edad de cada jugador (1-6), civilización ("" = ninguna), mejoras investigadas (ids) y resto de recolección en
+## milésimas por recurso (un multiplicador fraccionario no pierde cantidades). Ver `epocas.md`. Opcionales al
+## cargar: un guardado sin ellos arranca en la edad 1, sin civilización ni mejoras.
+var ages: Dictionary = {"player": 1, "rival": 1}
+var civs: Dictionary = {"player": "", "rival": ""}
+var techs: Dictionary = {"player": [], "rival": []}
+var gather_frac: Dictionary = {"player": {}, "rival": {}}
+## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
+var _mods: Dictionary = {}
+var _neutral_mods: Modifiers = null
 
 func _init() -> void:
 	stats = {"player": GameState.new_stats(), "rival": GameState.new_stats()}
@@ -78,6 +87,97 @@ func rebuild_occupancy() -> void:
 	map.rebuild_occupancy(resources, buildings)
 
 
+## Edad (1-6) del jugador `owner`; 1 para quien no es jugador.
+func age_of(owner: String) -> int:
+	return int(ages.get(owner, 1))
+
+
+## Civilización del jugador `owner` ("" = ninguna).
+func civ_of(owner: String) -> String:
+	return String(civs.get(owner, ""))
+
+
+## Ids de las mejoras que ha investigado `owner`.
+func techs_of(owner: String) -> Array:
+	return techs.get(owner, [])
+
+
+func has_tech(owner: String, tech_id: String) -> bool:
+	return techs_of(owner).has(tech_id)
+
+
+## Efectos agregados del jugador `owner` (civilización + mejoras + edad), cacheados hasta que cambien. Quien no es
+## jugador (neutrales) no tiene ninguno.
+func mods_of(owner: String, data: GameData) -> Modifiers:
+	if not ages.has(owner):
+		if _neutral_mods == null or not _neutral_mods.is_for(data, "", 1, 0):
+			_neutral_mods = Modifiers.build(data, "", 1, [])
+		return _neutral_mods
+	var m: Modifiers = _mods.get(owner)
+	var civ: String = civ_of(owner)
+	var age: int = age_of(owner)
+	var n: int = techs_of(owner).size()
+	if m == null or not m.is_for(data, civ, age, n):
+		m = Modifiers.build(data, civ, age, techs_of(owner))
+		_mods[owner] = m
+	return m
+
+
+## Pone las estadísticas finales (civilización, mejoras y edad) a todas las unidades vivas de `owner`.
+func refresh_units(owner: String, data: GameData) -> void:
+	var m: Modifiers = mods_of(owner, data)
+	for u: Unit in units.values():
+		if u.owner == owner and not u.dead:
+			m.apply_to_unit(u)
+
+
+func progress_to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for who in ["player", "rival"]:
+		var p: Dictionary = {}
+		if age_of(who) != 1:
+			p["age"] = age_of(who)
+		if civ_of(who) != "":
+			p["civ"] = civ_of(who)
+		if not techs_of(who).is_empty():
+			p["techs"] = techs_of(who).duplicate()
+		var frac: Dictionary = gather_frac.get(who, {})
+		var nonzero: Dictionary = {}
+		for t in frac:
+			if int(frac[t]) != 0:
+				nonzero[t] = int(frac[t])
+		if not nonzero.is_empty():
+			p["gather_frac"] = nonzero
+		if not p.is_empty():
+			out[who] = p
+	return out
+
+
+func progress_from_dict(d: Dictionary) -> void:
+	for who in ["player", "rival"]:
+		var p: Dictionary = d.get(who, {})
+		ages[who] = int(p.get("age", 1))
+		civs[who] = String(p.get("civ", ""))
+		var list: Array = []
+		for t in p.get("techs", []):
+			list.append(String(t))
+		techs[who] = list
+		var frac: Dictionary = {}
+		for t in p.get("gather_frac", {}):
+			frac[String(t)] = int(p["gather_frac"][t])
+		gather_frac[who] = frac
+	_mods.clear()
+
+
+## Copia profunda del progreso de los jugadores (para el plan de resolución).
+func copy_progress_to(other: GameState) -> void:
+	other.ages = ages.duplicate()
+	other.civs = civs.duplicate()
+	other.techs = techs.duplicate(true)
+	other.gather_frac = gather_frac.duplicate(true)
+	other._mods.clear()
+
+
 func to_dict() -> Dictionary:
 	var out: Dictionary = {
 		"version": SAVE_VERSION,
@@ -100,6 +200,9 @@ func to_dict() -> Dictionary:
 	out["stats"] = stats.duplicate(true)
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
+	var progress: Dictionary = progress_to_dict()
+	if not progress.is_empty():
+		out["progress"] = progress
 	if vision != null:
 		out["vision"] = vision.to_dict()
 	if rival_vision != null:
@@ -123,6 +226,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.next_id = int(d["next_id"])
 	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
 	s.winner = String(d.get("winner", ""))
+	s.progress_from_dict(d.get("progress", {}))
 	for who in ["player", "rival"]:
 		var st: Dictionary = d.get("stats", {}).get(who, {})
 		for k in ["produced", "lost", "killed"]:

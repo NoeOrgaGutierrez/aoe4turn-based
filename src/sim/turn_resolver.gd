@@ -16,6 +16,13 @@ static func _full(occupied: Dictionary, cell: Vector2i) -> bool:
 	return int(occupied.get(cell, 0)) >= _capacity
 
 
+## Como `_full` para la unidad `u`: un volador solo comparte una casilla no transitable con nadie (`Flight.is_full`).
+static func _full_for(state: GameState, u: Unit, occupied: Dictionary, cell: Vector2i) -> bool:
+	if u.flying:
+		return Flight.is_full(state.map, occupied, cell, _capacity)
+	return _full(occupied, cell)
+
+
 ## Cambia de casilla a una unidad en el recuento `occupied`.
 static func _relocate(occupied: Dictionary, from: Vector2i, to: Vector2i) -> void:
 	occupied[from] = int(occupied.get(from, 0)) - 1
@@ -166,7 +173,7 @@ static func _sees(state: GameState, data: GameData, owner: String, cell: Vector2
 ## ¿Puede `u` golpear ahora a una unidad en `to`? Cuerpo a cuerpo (`range` 1): misma casilla o vecina. A distancia:
 ## a `range` casillas (Chebyshev) como mucho y, con `ranged_needs_sight`, solo si su bando ve la casilla (#221).
 static func _can_hit(state: GameState, data: GameData, u: Unit, to: Vector2i) -> bool:
-	var r: int = data.attack_range(u.kind)
+	var r: int = data.unit_range(u)
 	if r <= 1:
 		return _unit_reach(u.pos, to)
 	return _cheb(u.pos, to) <= r and (not data.ranged_needs_sight() or _sees(state, data, u.owner, to))
@@ -174,7 +181,7 @@ static func _can_hit(state: GameState, data: GameData, u: Unit, to: Vector2i) ->
 
 ## Como `_can_hit`, contra un edificio: desde una casilla adyacente a su huella o, a distancia, a `range` de ella.
 static func _can_hit_building(state: GameState, data: GameData, u: Unit, b: Building) -> bool:
-	var r: int = data.attack_range(u.kind)
+	var r: int = data.unit_range(u)
 	if r <= 1:
 		return b.is_adjacent(u.pos)
 	var near: Vector2i = _nearest_cell(u.pos, b)
@@ -213,14 +220,15 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	ids.sort()
 	for id in ids:
 		var t: Unit = state.units[id]
-		if t.dead or t.owner == u.owner:
+		if t.dead or t.owner == u.owner or not data.can_target(u, t):
 			continue
 		var d: Vector2i = t.pos - u.pos
 		if d.x * d.x + d.y * d.y > r2:
 			continue
 		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
 			continue # un saqueador (o una defensiva) no persigue más allá de su correa
-		var n: int = 0 if _can_hit(state, data, u, t.pos) else Pathfinder.find_path(state.map, u.pos, t.pos).size()
+		var path_len: int = Flight.line(u.pos, t.pos).size() if u.flying else Pathfinder.find_path(state.map, u.pos, t.pos).size()
+		var n: int = 0 if _can_hit(state, data, u, t.pos) else path_len
 		if n == 0 and not _can_hit(state, data, u, t.pos):
 			continue # sin ruta
 		if best_unit == null or n < best_len:
@@ -302,7 +310,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
 			if tb != null and not tb.is_ruined():
-				hits.append({"a": a, "building": tb, "damage": data.damage(a.attack, tb.armor),
+				hits.append({"a": a, "building": tb, "damage": data.damage_vs_building(a.kind, a.attack, tb.armor),
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	for h in hits:
 		var a: Unit = h["a"]
@@ -310,14 +318,14 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			var t: Unit = h["unit"]
 			t.hp = maxi(t.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
-				"from": h["from"], "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1,
+				"from": h["from"], "to": t.pos, "hp": t.hp, "ranged": data.unit_range(a) > 1,
 				"step": h["step"]})
 		else:
 			var tb: Building = h["building"]
 			var was_standing: bool = tb.hp > 0
 			tb.hp = maxi(tb.hp - int(h["damage"]), 0)
 			out.append({"type": "attacked", "attacker_id": a.id, "building_id": tb.id, "damage": h["damage"],
-				"from": h["from"], "to": tb.origin, "hp": tb.hp, "ranged": data.attack_range(a.kind) > 1,
+				"from": h["from"], "to": tb.origin, "hp": tb.hp, "ranged": data.unit_range(a) > 1,
 				"step": h["step"]})
 			if was_standing and tb.hp <= 0:
 				tb.queue.clear() # en ruinas la cola se pierde
@@ -380,7 +388,7 @@ static func _counterattack(state: GameState, data: GameData, hits: Array[Diction
 		aids.sort()
 		for aid in aids:
 			var a: Unit = state.units[aid]
-			if a.hp > 0 and int(by[aid]) > best_dmg and _can_hit(state, data, v, a.pos):
+			if a.hp > 0 and int(by[aid]) > best_dmg and data.can_target(v, a) and _can_hit(state, data, v, a.pos):
 				best = a
 				best_dmg = int(by[aid])
 		if best != null:
@@ -390,7 +398,7 @@ static func _counterattack(state: GameState, data: GameData, hits: Array[Diction
 		var t: Unit = h["unit"]
 		t.hp = maxi(t.hp - int(h["damage"]), 0)
 		out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"],
-			"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.attack_range(a.kind) > 1, "counter": true})
+			"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.unit_range(a) > 1, "counter": true})
 	return out
 
 
@@ -528,11 +536,16 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
 		if int(job["remaining"]) > 0:
 			continue
+		if not job.has("unit_kind"):
+			b.queue.remove_at(0) # mejora o avance de edad: se aplica y no ocupa casilla
+			out.append_array(Progress.complete(state, data, b, job))
+			continue
 		var cell: Vector2i = _spawn_cell(state, b, occupied)
 		if cell == Pathfinder.NO_CELL:
 			continue # sin sitio: conserva el progreso y reintenta el turno siguiente
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
 		u.owner = b.owner
+		state.mods_of(b.owner, data).apply_to_unit(u)
 		state.units[u.id] = u
 		occupied[cell] = int(occupied.get(cell, 0)) + 1
 		u.order = _rally_order(state, data, b, u, occupied)
@@ -686,12 +699,12 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		# Las unidades no se estorban: la ruta solo tiene en cuenta el terreno y los edificios.
 		var n: int = mini(steps, u.path.size())
 		for i in n:
-			if not map.is_walkable(u.path[i]):
+			if not u.flying and not map.is_walkable(u.path[i]):
 				u.path.clear() # el mapa cambió (obra nueva): se vuelve a calcular
 				break
 		if u.path.is_empty():
 			var goal: Vector2i = o.target_pos
-			if not map.is_walkable(goal):
+			if not u.flying and not map.is_walkable(goal):
 				# Un destino sin explorar que resultó estar ocupado (el jugador no podía saberlo al ordenar): va a la
 				# casilla libre más cercana y se da por llegada al alcanzarla, sin delatar antes qué hay allí.
 				var full: Dictionary = {}
@@ -702,7 +715,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 				if goal == Pathfinder.NO_CELL:
 					_cancel(u)
 					return {}
-			u.path = _route(map, u.pos, goal) if goal != u.pos else ([] as Array[Vector2i])
+			u.path = _route(map, u.pos, goal, u.flying) if goal != u.pos else ([] as Array[Vector2i])
 			if u.path.is_empty() and goal != u.pos:
 				_cancel(u)
 				return {}
@@ -710,7 +723,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		var reaches: bool = n == u.path.size()
 		if not reaches:
 			# Acabar el turno solo en casillas con hueco: se retrocede por la ruta hasta una.
-			while n > 0 and _full(occupied, u.path[n - 1]):
+			while n > 0 and _full_for(state, u, occupied, u.path[n - 1]):
 				n -= 1
 		for i in n:
 			traveled.append(u.path[i])
@@ -720,7 +733,8 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 			u.path = u.path.slice(n)
 		if u.path.is_empty() and u.pos != o.target_pos and not map.is_walkable(o.target_pos):
 			o.target_pos = u.pos
-		if u.pos == o.target_pos and int(occupied.get(u.pos, 0)) > _capacity:
+		if u.pos == o.target_pos and (int(occupied.get(u.pos, 0)) > _capacity \
+				or (u.flying and not map.is_walkable(u.pos) and int(occupied.get(u.pos, 0)) > 1)):
 			_settle_full_target(state, u, occupied, traveled)
 	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
 		o.status = Order.STATUS_COMPLETED
@@ -736,10 +750,11 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 static func _settle_full_target(state: GameState, u: Unit, occupied: Dictionary, traveled: Array[Vector2i]) -> void:
 	var counts: Dictionary = occupied.duplicate()
 	counts[u.pos] = int(counts[u.pos]) - 1
-	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, u.pos, counts, _capacity)
+	var cell: Vector2i = Flight.landing_cell(state.map, u.pos, counts, _capacity) if u.flying \
+		else Pathfinder.nearest_with_room(state.map, u.pos, counts, _capacity)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return
-	traveled.append_array(_route(state.map, u.pos, cell))
+	traveled.append_array(_route(state.map, u.pos, cell, u.flying))
 	_relocate(occupied, u.pos, cell)
 	u.pos = cell
 	u.order.target_pos = cell
@@ -790,7 +805,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		var rate: int = int(u.gather_rate.get(res.type, 0))
 		if u.owner == Unit.OWNER_RIVAL:
 			rate = data.ai_gather(rate, state.ai_difficulty)
-		var amount: int = mini(mini(rate, u.carry_capacity - u.carry_amount), res.remaining)
+		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
+			mini(u.carry_capacity - u.carry_amount, res.remaining))
 		if amount <= 0:
 			break
 		u.carry_type = res.type
@@ -873,7 +889,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		var food: int = data.food_rate(farm.kind)
 		if u.owner == Unit.OWNER_RIVAL:
 			food = data.ai_gather(food, state.ai_difficulty)
-		var amount: int = mini(food, u.carry_capacity - u.carry_amount)
+		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount)
 		if amount <= 0:
 			break
 		u.carry_type = "food"
@@ -935,7 +951,7 @@ static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String
 ## Casillas a las que ir para golpear a la unidad en `at`: las vecinas (cuerpo a cuerpo) o las del anillo de su
 ## alcance. Si está en alcance pero no la ve (niebla), se acerca como un cuerpo a cuerpo hasta verla.
 static func _goals_for_unit(state: GameState, data: GameData, u: Unit, at: Vector2i, occupied: Dictionary) -> Array[Vector2i]:
-	var r: int = data.attack_range(u.kind)
+	var r: int = data.unit_range(u)
 	if r > 1 and _cheb(u.pos, at) > r:
 		var cells: Array[Vector2i] = _firing_cells(state, at, Vector2i.ONE, r, occupied)
 		if not cells.is_empty():
@@ -966,12 +982,12 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	for g in goals:
 		if _full(occupied, g) and g != u.pos:
 			continue
-		var p: Array[Vector2i] = _route(state.map, u.pos, g)
+		var p: Array[Vector2i] = _route(state.map, u.pos, g, u.flying)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	var n: int = mini(steps, best.size())
 	if n < best.size():
-		while n > 0 and _full(occupied, best[n - 1]):
+		while n > 0 and _full_for(state, u, occupied, best[n - 1]):
 			n -= 1
 	for i in n:
 		traveled.append(best[i])
@@ -1058,7 +1074,7 @@ static func _priority_ids(state: GameState) -> Array:
 static func _chase_in_reach(state: GameState, data: GameData, c: Dictionary) -> bool:
 	var u: Unit = c["u"]
 	if c["tu"] != null:
-		return _can_hit(state, data, u, (c["tu"] as Unit).pos)
+		return data.can_target(u, c["tu"] as Unit) and _can_hit(state, data, u, (c["tu"] as Unit).pos)
 	return _can_hit_building(state, data, u, c["tb"])
 
 
@@ -1069,7 +1085,7 @@ static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int
 	ids.sort()
 	for id in ids:
 		var t: Unit = state.units[id]
-		if not t.dead and t.owner != u.owner and _can_hit(state, data, u, t.pos):
+		if not t.dead and t.owner != u.owner and data.can_target(u, t) and _can_hit(state, data, u, t.pos):
 			c["tu"] = t
 			_chase_aim(c)
 			_aim_step[u.id] = step
@@ -1093,8 +1109,8 @@ static func _chase_aim(c: Dictionary) -> void:
 ## Casillas a las que ir para golpear al edificio `b`: las del anillo de alcance (a distancia) o las adyacentes.
 static func _goals_for_building(state: GameState, data: GameData, u: Unit, b: Building, occupied: Dictionary) -> Array[Vector2i]:
 	var goals: Array[Vector2i] = []
-	if data.attack_range(u.kind) > 1:
-		goals = _firing_cells(state, b.origin, b.size, data.attack_range(u.kind), occupied)
+	if data.unit_range(u) > 1:
+		goals = _firing_cells(state, b.origin, b.size, data.unit_range(u), occupied)
 	if goals.is_empty():
 		for c in b.adjacent_cells():
 			if state.map.is_walkable(c):
@@ -1162,12 +1178,13 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 
 
 ## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
-static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary) -> Array[Vector2i]:
+static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
+		flying: bool = false) -> Array[Vector2i]:
 	var best: Array[Vector2i] = []
 	for g in goals:
 		if _full(counts, g) and g != from:
 			continue
-		var p: Array[Vector2i] = Pathfinder.find_path(state.map, from, g)
+		var p: Array[Vector2i] = Flight.path(state.map, from, g) if flying else Pathfinder.find_path(state.map, from, g)
 		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
 			best = p
 	return best
@@ -1183,7 +1200,9 @@ static var _route_memo_on: bool = false
 
 
 ## `Pathfinder.find_path` con la caché de la fase de movimiento (devuelve siempre una copia).
-static func _route(map: GameMap, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+static func _route(map: GameMap, from: Vector2i, to: Vector2i, flying: bool = false) -> Array[Vector2i]:
+	if flying:
+		return Flight.path(map, from, to)
 	if not _route_memo_on:
 		return Pathfinder.find_path(map, from, to)
 	var by_map: Dictionary = _route_memo.get_or_add(String(_route_freed.get(map.get_instance_id(), "")), {})
@@ -1218,6 +1237,7 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.map.blocked = state.map.blocked.duplicate()
 	c.stocks = state.stocks.duplicate()
 	c.rival_stocks = state.rival_stocks.duplicate()
+	state.copy_progress_to(c)
 	for u: Unit in state.units.values():
 		c.units[u.id] = Unit.from_dict(u.to_dict())
 	for r: ResourceNode in state.resources.values():
@@ -1321,7 +1341,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 					goals = _goals_for_unit(state, data, u, tpos, counts)
 				else:
 					goals = _goals_for_building(state, data, u, c["tb"], counts)
-				path = _best_path(state, u.pos, goals, counts)
+				path = _best_path(state, u.pos, goals, counts, u.flying)
 				c["path"] = path
 				c["path_for"] = tpos
 			if path.is_empty():
@@ -1395,7 +1415,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		var u: Unit = c["u"]
 		var traveled: Array[Vector2i] = c["traveled"]
 		var n: int = traveled.size()
-		while n > 0 and _full(settled, traveled[n - 1]):
+		while n > 0 and _full_for(state, u, settled, traveled[n - 1]):
 			n -= 1
 		u.pos = traveled[n - 1] if n > 0 else c["start"]
 		settled[u.pos] = int(settled.get(u.pos, 0)) + 1
@@ -1456,7 +1476,7 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 			tpos = o.target_pos
 		out["target"] = {"unit_id": o.target_unit_id, "pos": tpos,
 			"hits": unit.attack_unit_id == o.target_unit_id,
-			"range": data.attack_range(unit.kind)}
+			"range": data.unit_range(unit)}
 	return out
 
 
