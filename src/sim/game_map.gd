@@ -15,6 +15,11 @@ var terrain: PackedInt32Array = PackedInt32Array()
 var biome: PackedInt32Array = PackedInt32Array()
 ## Casillas bloqueadas por recursos y edificios (derivado, no se serializa).
 var blocked: Dictionary = {}
+## Última rejilla de `walkable_grid` y la instantánea de `terrain` y `blocked` con la que se calculó (caché).
+var _grid: PackedByteArray = PackedByteArray()
+var _grid_width: int = -1
+var _grid_terrain: PackedInt32Array = PackedInt32Array()
+var _grid_blocked: Dictionary = {}
 
 
 static func create(w: int, h: int) -> GameMap:
@@ -53,9 +58,13 @@ func is_walkable(p: Vector2i) -> bool:
 	return in_bounds(p) and get_terrain(p) != TERRAIN_WATER and not blocked.has(p)
 
 
-## Rejilla de transitabilidad (índice `y * width + x`; 1 = `is_walkable`). Se calcula en cada llamada,
-## así siempre refleja `terrain` y `blocked` aunque se cambien directamente.
+## Rejilla de transitabilidad (índice `y * width + x`; 1 = `is_walkable`). Siempre refleja `terrain` y `blocked`
+## aunque se cambien directamente: la última rejilla se guarda con una instantánea de ambos y solo se recalcula
+## si han cambiado (comparar es mucho más barato que recorrer el mapa, y A* la pide cientos de veces por turno).
 func walkable_grid() -> PackedByteArray:
+	if _grid.size() == terrain.size() and _grid_width == width and _grid_terrain == terrain \
+			and _grid_blocked == blocked:
+		return _grid
 	var grid := PackedByteArray()
 	grid.resize(width * height)
 	for i in grid.size():
@@ -64,6 +73,10 @@ func walkable_grid() -> PackedByteArray:
 	for c in blocked:
 		if c is Vector2i and in_bounds(c):
 			grid[c.y * width + c.x] = 0
+	_grid = grid
+	_grid_width = width
+	_grid_terrain = terrain
+	_grid_blocked = blocked.duplicate()
 	return grid
 
 

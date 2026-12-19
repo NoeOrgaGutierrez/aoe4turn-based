@@ -486,6 +486,25 @@ func _knows_resource(id: int) -> bool:
 	return v == null or v.knows_resource(id)
 
 
+## Unidades que se resaltan bajo el ratón en `cell` (FR-024): solo las que el jugador ve ahora. Sobre una zona sin
+## descubrir no se resalta nada.
+func hovered_units(cell: Vector2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in session.state.units.values():
+		if u.pos == cell and not selected_ids.has(u.id) and unit_shown(u):
+			out.append(u)
+	return out
+
+
+## Edificios que se resaltan bajo el ratón en `cell`: solo los que el jugador ve o recuerda.
+func hovered_buildings(cell: Vector2i) -> Array[Building]:
+	var out: Array[Building] = []
+	for b: Building in known_buildings():
+		if b.occupies(cell) and b.id != selected_building_id:
+			out.append(b)
+	return out
+
+
 func _knows_building(id: int) -> bool:
 	var v: Vision = _drawn_vision()
 	return v == null or v.knows_building(id)
@@ -743,7 +762,7 @@ class _EntityDrawer extends Node2D:
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, items):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
-		_draw_hover(s)
+		_draw_hover()
 		_draw_health_bars(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
@@ -801,20 +820,18 @@ class _EntityDrawer extends Node2D:
 		draw_polyline(pts, col, width)
 
 	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
-	func _draw_hover(s: GameState) -> void:
+	func _draw_hover() -> void:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
 		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
-		for u: Unit in s.units.values():
-			if u.pos == hc and not view.selected_ids.has(u.id):
-				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
-		for b: Building in s.buildings.values():
-			if b.occupies(hc) and b.id != view.selected_building_id:
-				var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
-				_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
+		for u: Unit in view.hovered_units(hc):
+			_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
+		for b: Building in view.hovered_buildings(hc):
+			var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
+			_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
 
 	## Marcador animado por tipo de orden: anillo que se encoge (mover), rombo (recolectar),
 	## martillo que golpea (construir) y bandera que ondea (punto de reunión) (FR-026).
@@ -1135,7 +1152,7 @@ class _EntityDrawer extends Node2D:
 			return false
 		for u: Unit in view.session.state.units.values():
 			if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_FARM \
-					and u.order.target_building_id == b.id:
+					and u.order.target_building_id == b.id and view.unit_shown(u):
 				return true
 		return false
 

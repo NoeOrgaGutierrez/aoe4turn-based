@@ -26,6 +26,23 @@ const _STATE_MASK := (1 << _STATE_BITS) - 1
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
 ## `extra_blocked` (casilla -> cualquier valor) añade bloqueos temporales, p. ej. unidades.
 static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
+	var _t0: int = Time.get_ticks_usec()
+	var _r: Array[Vector2i] = _find_path(map, from, to, extra_blocked)
+	prof_calls += 1
+	prof_us += Time.get_ticks_usec() - _t0
+	var _k := Vector4i(from.x, from.y, to.x, to.y)
+	prof_keys[_k] = int(prof_keys.get(_k, 0)) + 1
+	prof_len += _r.size()
+	return _r
+
+
+static var prof_keys: Dictionary = {}
+static var prof_len: int = 0
+static var prof_calls: int = 0
+static var prof_us: int = 0
+
+
+static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {}) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if from == to or not map.is_walkable(to) or extra_blocked.has(to) or not map.in_bounds(from):
 		return result
@@ -117,10 +134,53 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 
 
 ## Casilla con hueco (`counts[casilla] < capacity`) más cercana por ruta a `from` (BFS de 8 vecinos);
-## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
+## empate: menor y y luego x. NO_CELL si no hay ninguna. Mismo resultado que `nearest_with_room_in` sobre
+## `distance_field`, pero el BFS se para al acabar el primer nivel que tiene una casilla con hueco.
 static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int) -> Vector2i:
+	if not map.in_bounds(from):
+		return NO_CELL
 	var walk: PackedByteArray = map.walkable_grid()
-	return nearest_with_room_in(map, walk, _distance_field(map, from, walk), counts, capacity)
+	var w: int = map.width
+	var h: int = map.height
+	var start: int = from.y * w + from.x
+	if walk[start] != 0 and int(counts.get(from, 0)) < capacity:
+		return from
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	seen[start] = 1
+	var queue := PackedInt32Array()
+	queue.resize(w * h)
+	queue[0] = start
+	var tail: int = 1
+	var head: int = 0
+	while head < tail:
+		var level_end: int = tail
+		var best: int = -1
+		while head < level_end:
+			var ci: int = queue[head]
+			head += 1
+			var cx: int = ci % w
+			var cy: int = ci / w
+			for di in 8:
+				var dx: int = _DX[di]
+				var dy: int = _DY[di]
+				var nx: int = cx + dx
+				var ny: int = cy + dy
+				if nx < 0 or ny < 0 or nx >= w or ny >= h:
+					continue
+				var ni: int = ny * w + nx
+				if walk[ni] == 0 or seen[ni] == 1:
+					continue
+				if dx != 0 and dy != 0 and (walk[cy * w + nx] == 0 or walk[ny * w + cx] == 0):
+					continue
+				seen[ni] = 1
+				queue[tail] = ni
+				tail += 1
+				if (best < 0 or ni < best) and int(counts.get(Vector2i(nx, ny), 0)) < capacity:
+					best = ni
+		if best >= 0:
+			return Vector2i(best % w, best / w)
+	return NO_CELL
 
 
 ## Como `nearest_with_room`, con la rejilla (`GameMap.walkable_grid`) y el campo de distancias (`distance_field`)

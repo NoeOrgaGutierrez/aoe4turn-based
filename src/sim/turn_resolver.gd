@@ -690,8 +690,20 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 				u.path.clear() # el mapa cambió (obra nueva): se vuelve a calcular
 				break
 		if u.path.is_empty():
-			u.path = _route(map, u.pos, o.target_pos)
-			if u.path.is_empty():
+			var goal: Vector2i = o.target_pos
+			if not map.is_walkable(goal):
+				# Un destino sin explorar que resultó estar ocupado (el jugador no podía saberlo al ordenar): va a la
+				# casilla libre más cercana y se da por llegada al alcanzarla, sin delatar antes qué hay allí.
+				var full: Dictionary = {}
+				for cell: Vector2i in occupied:
+					if int(occupied[cell]) - (1 if cell == u.pos else 0) >= _capacity:
+						full[cell] = true
+				goal = Pathfinder.nearest_free(map, goal, full)
+				if goal == Pathfinder.NO_CELL:
+					_cancel(u)
+					return {}
+			u.path = _route(map, u.pos, goal) if goal != u.pos else ([] as Array[Vector2i])
+			if u.path.is_empty() and goal != u.pos:
 				_cancel(u)
 				return {}
 		n = mini(steps, u.path.size())
@@ -706,6 +718,8 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 			_relocate(occupied, u.pos, traveled[n - 1])
 			u.pos = traveled[n - 1]
 			u.path = u.path.slice(n)
+		if u.path.is_empty() and u.pos != o.target_pos and not map.is_walkable(o.target_pos):
+			o.target_pos = u.pos
 		if u.pos == o.target_pos and int(occupied.get(u.pos, 0)) > _capacity:
 			_settle_full_target(state, u, occupied, traveled)
 	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
@@ -1397,38 +1411,32 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	return out
 
 
-## Previsualización de la orden de una unidad (#205): sobre una copia del estado hace lo que haría la
-## resolución con esa unidad y devuelve las casillas que andaría este turno (`turn`) y, si le queda ruta, las
-## siguientes (`rest`). No modifica `state`.
+## Previsualización de la orden de una unidad (#205): sobre una copia de lo que sabe su dueño (`_known_copy`) hace lo
+## que haría la resolución con esa unidad y devuelve las casillas que andaría este turno (`turn`) y, si le queda ruta,
+## las siguientes (`rest`). No modifica `state` ni usa nada que su dueño no haya visto: el plan puede no coincidir con
+## el resultado si hay algo desconocido por el camino.
 static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dictionary:
 	var turn: Array[Vector2i] = []
 	var rest: Array[Vector2i] = []
 	var out: Dictionary = {"turn": turn, "rest": rest, "target": null}
 	if not state.units.has(unit_id):
 		return out
-	var copy: GameState = GameState.from_dict(state.to_dict(), data)
-	if copy == null:
-		return out
+	var real: Unit = state.units[unit_id]
+	var fog: Vision = state.vision_of(real.owner)
+	var copy: GameState = _known_copy(state, data, real.owner)
 	_capacity = data.tile_capacity()
+	var unit: Unit = copy.units[unit_id]
+	unit.path.clear() # la ruta guardada se calculó con el mapa real: el plan la recalcula con lo que se conoce
+	var chased: int = unit.order.target_unit_id if unit.order != null and unit.order.is_active() \
+			and unit.order.type == Order.TYPE_ATTACK else -1
+	if fog != null and state.units.has(chased) and not copy.units.has(chased):
+		# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
+		var last: Unit = Unit.from_dict(state.units[chased].to_dict())
+		last.pos = unit.order.target_pos
+		copy.units[chased] = last
 	var occupied: Dictionary = {}
 	for c: Unit in copy.units.values():
 		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
-	var unit: Unit = copy.units[unit_id]
-	# Plan sin trampas (#243, parte 4): las unidades de otros bandos que su bando no ve no existen para el plan.
-	var fog: Vision = state.vision_of(unit.owner)
-	if fog != null:
-		var chased: int = unit.order.target_unit_id if unit.order != null and unit.order.is_active() \
-				and unit.order.type == Order.TYPE_ATTACK else -1
-		for other: Unit in copy.units.values().duplicate():
-			if other.owner == unit.owner or fog.is_visible(other.pos):
-				continue
-			occupied[other.pos] = int(occupied.get(other.pos, 1)) - 1
-			if other.id == chased:
-				# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
-				other.pos = unit.order.target_pos
-				occupied[other.pos] = int(occupied.get(other.pos, 0)) + 1
-			else:
-				copy.units.erase(other.id)
 	# Misma resolución por pasos que el turno, con el resto quieto donde está (#243).
 	for ev: Dictionary in _move_phase(copy, data, occupied, unit_id):
 		if ev.get("type", "") == "moved":
@@ -1440,13 +1448,74 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	if unit.order != null and unit.order.is_active():
 		for cell: Vector2i in unit.path:
 			rest.append(cell)
-	var o: Order = state.units[unit_id].order
+	var o: Order = real.order
 	if o != null and o.is_active() and o.type == Order.TYPE_ATTACK and state.units.has(o.target_unit_id):
 		# Objetivo del plan (#220): su casilla (o, si no se ve, la última donde se vio) y si lo golpeará ya este turno.
 		var tpos: Vector2i = state.units[o.target_unit_id].pos
 		if fog != null and not fog.is_visible(tpos):
 			tpos = o.target_pos
 		out["target"] = {"unit_id": o.target_unit_id, "pos": tpos,
-			"hits": copy.units[unit_id].attack_unit_id == o.target_unit_id,
+			"hits": unit.attack_unit_id == o.target_unit_id,
 			"range": data.attack_range(unit.kind)}
 	return out
+
+
+## Copia de lo que `who` sabe del mundo, independiente del estado real (el plan puede modificarla): el mapa que
+## conoce (`Vision.known_map`), los recursos y edificios ajenos que recuerda, sus edificios y las unidades propias y
+## las ajenas que ve ahora. Sin niebla (estados armados a mano) se copia todo.
+static func _known_copy(state: GameState, data: GameData, who: String) -> GameState:
+	var fog: Vision = state.vision_of(who)
+	var c := GameState.new()
+	c.turn = state.turn
+	c.seed = state.seed
+	c.next_id = state.next_id
+	c.ai_difficulty = state.ai_difficulty
+	c.ai_memory = state.ai_memory
+	c.stocks = state.stocks.duplicate()
+	c.rival_stocks = state.rival_stocks.duplicate()
+	c.vision = state.vision
+	c.rival_vision = state.rival_vision
+	var source: GameMap = state.map if fog == null else fog.known_map(state.map, data)
+	c.map = GameMap.new()
+	c.map.width = source.width
+	c.map.height = source.height
+	c.map.terrain = source.terrain
+	c.map.biome = source.biome
+	c.map.blocked = source.blocked.duplicate()
+	for u: Unit in state.units.values():
+		if fog == null or u.owner == who or fog.is_visible(u.pos):
+			c.units[u.id] = Unit.from_dict(u.to_dict())
+	for b: Building in state.buildings.values():
+		if fog == null or b.owner == who:
+			c.buildings[b.id] = Building.from_dict(b.to_dict())
+	if fog == null:
+		for r: ResourceNode in state.resources.values():
+			c.resources[r.id] = ResourceNode.from_dict(r.to_dict())
+		return c
+	for id in fog.seen_resources:
+		var seen_r: Dictionary = fog.seen_resources[id]
+		var r := ResourceNode.new()
+		r.id = id
+		r.type = seen_r["type"]
+		r.pos = seen_r["pos"]
+		r.remaining = seen_r["remaining"]
+		c.resources[id] = r
+	for id in fog.seen_buildings:
+		var seen_b: Dictionary = fog.seen_buildings[id]
+		if seen_b["owner"] == who:
+			continue
+		var b := Building.new()
+		b.id = id
+		b.kind = seen_b["kind"]
+		b.owner = seen_b["owner"]
+		b.origin = seen_b["origin"]
+		b.size = seen_b["size"]
+		b.complete = seen_b["complete"]
+		b.progress = seen_b["progress"]
+		b.effort = seen_b["effort"]
+		b.walkable = data.is_walkable_building(b.kind)
+		b.init_hp(data)
+		if bool(seen_b.get("ruined", false)):
+			b.hp = 0
+		c.buildings[id] = b
+	return c

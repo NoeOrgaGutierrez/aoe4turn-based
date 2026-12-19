@@ -131,18 +131,17 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 	if state == null or is_resolving or not state.map.in_bounds(target):
 		return
 	var ids: Array[int] = _own_units(unit_ids, who)
-	var taken: Dictionary = {}
-	for u: Unit in state.units.values():
-		if not ids.has(u.id):
-			taken[u.pos] = int(taken.get(u.pos, 0)) + 1
+	# El reparto de destinos solo usa lo que `who` sabe (terreno, recursos y edificios recordados y unidades que ve).
+	var known: GameMap = _known_map(who)
+	var taken: Dictionary = _visible_counts(who, ids)
 	var changed: bool = false
 	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
-	var walk: PackedByteArray = state.map.walkable_grid()
-	var field: PackedInt32Array = Pathfinder.distance_field(state.map, target)
+	var walk: PackedByteArray = known.walkable_grid()
+	var field: PackedInt32Array = Pathfinder.distance_field(known, target)
 	for id in ids:
 		if not state.units.has(id):
 			continue
-		var cell: Vector2i = Pathfinder.nearest_with_room_in(state.map, walk, field, taken, data.tile_capacity())
+		var cell: Vector2i = Pathfinder.nearest_with_room_in(known, walk, field, taken, data.tile_capacity())
 		if cell == Pathfinder.NO_CELL:
 			continue
 		taken[cell] = int(taken.get(cell, 0)) + 1
@@ -434,23 +433,39 @@ func clear_rally_point(building_id: int, who: String = "") -> void:
 	state_changed.emit()
 
 
-## Ruta prevista y turnos estimados, sin cambiar el estado.
+## Ruta prevista y turnos estimados, sin cambiar el estado. Solo usa lo que el jugador sabe (`_known_map`): lo que no
+## ha explorado no estorba ni delata edificios, recursos o unidades ocultos.
 func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
 	if state == null or not state.units.has(unit_id) or not state.map.in_bounds(target):
 		return result
 	var unit: Unit = state.units[unit_id]
-	var others: Dictionary = {}
-	for u: Unit in state.units.values():
-		if u.id != unit_id:
-			others[u.pos] = int(others.get(u.pos, 0)) + 1
-	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, target, others, data.tile_capacity())
+	var known: GameMap = _known_map(unit.owner)
+	var others: Dictionary = _visible_counts(unit.owner, [unit_id] as Array[int])
+	var cell: Vector2i = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity())
 	if cell == Pathfinder.NO_CELL:
 		return result
-	var path: Array[Vector2i] = Pathfinder.find_path(state.map, unit.pos, cell)
+	var path: Array[Vector2i] = Pathfinder.find_path(known, unit.pos, cell)
 	result["path"] = path
 	result["turns"] = ceili(float(path.size()) / float(maxi(unit.move_per_turn, 1)))
 	return result
+
+
+## El mapa que conoce `who` (el real si no tiene niebla): ver `Vision.known_map`. De solo lectura.
+func _known_map(who: String) -> GameMap:
+	var v: Vision = state.vision_of(who)
+	return state.map if v == null else v.known_map(state.map, data)
+
+
+## Unidades por casilla que `who` conoce, sin las de `skip`: las suyas y las demás solo donde ve ahora.
+func _visible_counts(who: String, skip: Array[int]) -> Dictionary:
+	var v: Vision = state.vision_of(who)
+	var counts: Dictionary = {}
+	for u: Unit in state.units.values():
+		if skip.has(u.id) or (v != null and u.owner != who and not v.is_visible(u.pos)):
+			continue
+		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+	return counts
 
 
 ## Tipos construibles en orden estable (solo lectura).

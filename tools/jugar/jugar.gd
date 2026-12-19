@@ -20,6 +20,7 @@ extends SceneTree
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
+##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
@@ -164,6 +165,13 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(w2)
 			await _frames(5)
 			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			return true
+		"raton_casilla":
+			var w4: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
+			_main.camera.center_on(w4)
+			await _frames(5)
+			await _mover_raton(_a_pantalla(w4))
+			await _frames(3)
 			return true
 		"clic_der_recurso":
 			# Recurso conocido del tipo pedido más cercano al centro urbano del jugador.

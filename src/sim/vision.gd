@@ -19,6 +19,13 @@ var visible: PackedByteArray = PackedByteArray()
 var seen_resources: Dictionary = {}
 ## Última instantánea vista de cada edificio: id -> {kind, origin, size, complete, progress, effort}.
 var seen_buildings: Dictionary = {}
+## Cuenta las veces que se ha recalculado la memoria (`update`): invalida la caché de `known_map`. No se serializa.
+var _revision: int = 0
+var _known: GameMap = null
+var _known_map_id: int = 0
+var _known_terrain: PackedInt32Array = PackedInt32Array()
+var _known_explored: PackedByteArray = PackedByteArray()
+var _known_memory: Vector3i = Vector3i.ZERO
 
 
 static func create(w: int, h: int, for_owner: String = Unit.OWNER_PLAYER) -> Vision:
@@ -86,7 +93,7 @@ func update(state: GameState, data: GameData) -> void:
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		_reveal(b.origin, b.size, r)
 	_update_memory(state)
-
+	_revision += 1
 
 ## Marca visibles y exploradas las casillas a distancia euclídea ≤ r de la huella.
 func _reveal(origin: Vector2i, size: Vector2i, r: int) -> void:
@@ -122,6 +129,43 @@ func _update_memory(state: GameState) -> void:
 		if not state.buildings.has(id) \
 				and _any_visible(seen_buildings[id]["origin"], seen_buildings[id]["size"]):
 			seen_buildings.erase(id)
+
+
+## El mapa tal como lo conoce este jugador, para previsualizar rutas y repartir destinos sin delatar nada que no ha
+## visto: el terreno sin explorar cuenta como transitable y solo bloquean los recursos y edificios de su memoria.
+## Se reutiliza mientras no cambien la niebla, la memoria ni el terreno: es de solo lectura (quien necesite
+## modificarlo, como el plan de una unidad, debe copiarlo).
+func known_map(map: GameMap, data: GameData) -> GameMap:
+	var memory := Vector3i(_revision, seen_resources.size(), seen_buildings.size())
+	if _known != null and _known_map_id == map.get_instance_id() and _known_memory == memory \
+			and _known_explored == explored and _known_terrain == map.terrain:
+		return _known
+	var k := GameMap.new()
+	k.width = map.width
+	k.height = map.height
+	k.biome = map.biome
+	k.terrain = map.terrain.duplicate()
+	if explored.size() == k.terrain.size():
+		for i in k.terrain.size():
+			if explored[i] == 0 and k.terrain[i] == GameMap.TERRAIN_WATER:
+				k.terrain[i] = GameMap.TERRAIN_GRASS
+	for id in seen_resources:
+		k.blocked[seen_resources[id]["pos"]] = true
+	for id in seen_buildings:
+		var b: Dictionary = seen_buildings[id]
+		if data.is_walkable_building(String(b["kind"])):
+			continue
+		var origin: Vector2i = b["origin"]
+		var size: Vector2i = b["size"]
+		for y in size.y:
+			for x in size.x:
+				k.blocked[origin + Vector2i(x, y)] = true
+	_known = k
+	_known_map_id = map.get_instance_id()
+	_known_memory = memory
+	_known_explored = explored.duplicate()
+	_known_terrain = map.terrain.duplicate()
+	return k
 
 
 func _any_visible(origin: Vector2i, size: Vector2i) -> bool:
