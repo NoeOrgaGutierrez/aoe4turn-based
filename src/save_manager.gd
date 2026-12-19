@@ -53,7 +53,8 @@ static func slot_info(slot: int) -> Dictionary:
 
 
 ## Guarda `state` en la ranura. `time` = fecha unix (por defecto, ahora). Devuelve si se pudo escribir.
-static func save(slot: int, state: GameState, slot_name: String = "", time: int = -1) -> bool:
+static func save(slot: int, state: GameState, slot_name: String = "", time: int = -1,
+		ui_state: Dictionary = {}) -> bool:
 	if not is_valid_slot(slot) or state == null:
 		return false
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -63,6 +64,8 @@ static func save(slot: int, state: GameState, slot_name: String = "", time: int 
 		"turn": state.turn,
 		"state": state.to_dict(),
 	}
+	if not ui_state.is_empty():
+		env["ui_state"] = ui_state.duplicate(true)
 	var f: FileAccess = FileAccess.open(path_of(slot), FileAccess.WRITE)
 	if f == null:
 		return false
@@ -72,21 +75,23 @@ static func save(slot: int, state: GameState, slot_name: String = "", time: int 
 
 
 ## Autoguardado en su ranura propia; no pisa las manuales.
-static func autosave(state: GameState) -> bool:
-	return save(AUTO_SLOT, state, "Autoguardado")
+static func autosave(state: GameState, ui_state: Dictionary = {}) -> bool:
+	return save(AUTO_SLOT, state, "Autoguardado", -1, ui_state)
 
 
-## Carga la ranura: {ok, state, reason}. `reason`: "empty" o "incompatible" (ilegible o de otra versión).
+## Carga la ranura: {ok, state, ui_state, reason}. `reason`: "empty" o "incompatible" (ilegible o de otra versión).
 static func load_slot(slot: int, data: GameData = null) -> Dictionary:
 	var info: Dictionary = slot_info(slot)
 	if info["status"] == "empty":
-		return {"ok": false, "state": null, "reason": "empty"}
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "empty"}
 	if info["status"] != "ok":
-		return {"ok": false, "state": null, "reason": "incompatible"}
-	var state: GameState = GameState.from_dict(_read(slot)["state"], data)
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "incompatible"}
+	var env: Dictionary = _read(slot)
+	var state: GameState = GameState.from_dict(env["state"], data)
 	if state == null:
-		return {"ok": false, "state": null, "reason": "incompatible"}
-	return {"ok": true, "state": state, "reason": ""}
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "incompatible"}
+	var ui_state: Variant = env.get("ui_state", {})
+	return {"ok": true, "state": state, "ui_state": ui_state if ui_state is Dictionary else {}, "reason": ""}
 
 
 static func delete(slot: int) -> bool:

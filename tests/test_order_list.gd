@@ -268,8 +268,24 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	assert_eq(emitted, ["train:villager", "advance_age", "queue:0"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
-	assert_eq(btn.tooltip_text, "Entrenar aldeano")
+	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")
+	emitted.clear()
+	assert_true(grid.activate_hotkey("a"), "el atajo activa la orden habilitada")
+	assert_eq(emitted, ["train:villager"] as Array[String])
 	var tip: Control = btn._make_custom_tooltip("") as Control
 	assert_true(tip != null, "cuadro emergente")
 	tip.free()
 	grid.free()
+
+
+func test_hotkeys_are_unique_within_the_order_grid() -> void:
+	var entries: Array[Dictionary] = [
+		{"name": "Mover"},
+		{"name": "Muralla"},
+		{"name": "Madera"},
+	]
+	OrderList.with_hotkeys(entries)
+	var keys: Array[String] = []
+	for entry in entries:
+		keys.append(String(entry["hotkey"]))
+	assert_eq(keys, ["m", "u", "a"] as Array[String])

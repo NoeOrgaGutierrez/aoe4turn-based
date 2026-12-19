@@ -46,7 +46,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if state == null or data == null:
 		return out
 	if building_id >= 0 and state.buildings.has(building_id):
-		return _building_orders(state, data, state.buildings[building_id], resolving)
+		return with_hotkeys(_building_orders(state, data, state.buildings[building_id], resolving))
 	var any_unit: bool = false
 	var any_worker: bool = false
 	var any_scout: bool = false
@@ -66,7 +66,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			if data.can_work(state.units[id].kind):
 				any_worker = true
 	if not any_unit:
-		return out
+		return with_hotkeys(out)
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
 	if any_scout:
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
@@ -82,7 +82,30 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
 			e["active"] = stances.size() == 1 and stances.has(st)
 			out.append(e)
-	return out
+	return with_hotkeys(out)
+
+
+## Asigna a cada acción la primera letra libre de su nombre en `data`.
+static func with_hotkeys(entries: Array[Dictionary]) -> Array[Dictionary]:
+	var used: Dictionary = {}
+	for entry in entries:
+		var source: String = String(entry.get("hotkey_source", entry.get("name", ""))).to_lower()
+		var hotkey: String = ""
+		for i in source.length():
+			var character: String = source.substr(i, 1)
+			if "abcdefghijklmnopqrstuvwxyz".contains(character) and not used.has(character):
+				hotkey = character
+				break
+		if hotkey == "":
+			for i in 26:
+				var fallback_character: String = String.chr(97 + i)
+				if not used.has(fallback_character):
+					hotkey = fallback_character
+					break
+		if hotkey != "":
+			used[hotkey] = true
+			entry["hotkey"] = hotkey
+	return entries
 
 
 static func _building_orders(state: GameState, data: GameData, b: Building, resolving: bool) -> Array[Dictionary]:
@@ -224,12 +247,15 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 	var icon: String = String(info.get("icon", ""))
 	var entry_name: String = String(info.get("name", id))
 	var description: String = String(info.get("description", ""))
+	var hotkey_source: String = entry_name
 	if kind != "":
 		icon = "ui/" + data.sprite_kind(kind)
+		hotkey_source = data.display_name(kind)
 		if order == "train":
 			entry_name = "%s %s" % [entry_name, data.display_name(kind).to_lower()]
 			description = data.description(kind)
 	return {
 		"id": id, "icon": icon, "name": entry_name, "description": description, "cost": cost, "missing": missing,
 		"enabled": reason == "", "active": false, "reason": String(REASONS.get(reason, reason)),
+		"hotkey_source": hotkey_source,
 	}

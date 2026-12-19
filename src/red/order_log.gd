@@ -11,6 +11,7 @@ extends RefCounted
 ## Órdenes que se apuntan, con el tipo de cada argumento: ids (lista de enteros), cell ([x, y]), int, str.
 const FUNCS := {
 	"order_move": ["ids", "cell"],
+	"cancel_orders": ["ids"],
 	"order_attack_move": ["ids", "cell"],
 	"order_explore": ["ids"],
 	"set_stance": ["ids", "str"],
@@ -137,6 +138,7 @@ static func _is_int(v: Variant) -> bool:
 static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
 		"order_move": s.order_move(a[0], a[1], who)
+		"cancel_orders": s.cancel_orders(a[0], who)
 		"order_attack_move": s.order_attack_move(a[0], a[1], who)
 		"order_explore": s.order_explore(a[0], who)
 		"set_stance": s.set_stance(a[0], a[1], who)

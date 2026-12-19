@@ -47,6 +47,15 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - **Exploración activada/desactivada** (#205): el botón `ui/explore` tiene dos aspectos: **activado** (fondo resaltado y
   marco dorado) cuando la selección tiene la orden `explore`, y **desactivado** (normal) si no; se actualiza al cambiar
   la orden. `OrderList` calcula el estado leyendo la simulación (con test); el icono es el mismo.
+- **Atajos de órdenes (#228)**: cada botón disponible recibe una tecla única a partir del nombre localizado de la orden,
+  unidad o edificio en `data/`; si la inicial está ocupada se usa la siguiente letra libre del nombre. La tecla se ve en
+  el tooltip y activa el mismo botón que el ratón. `F1` lista las teclas globales y las órdenes disponibles.
+- **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
+  centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
+  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
+- **Atajos globales (#228)**: `Intro` termina turno, `Punto` salta al siguiente aldeano inactivo, `Inicio` centra el
+  centro urbano y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
+  `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Si va a
   construir una obra aún no vista, se ve la obra en su fase más temprana, semitransparente. Desaparece al deseleccionar.
@@ -76,20 +85,14 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - Lo que está en niebla no aparece en el HUD (ver `mapa.md`).
 - Los efectos de trabajo (astillas, polvo, chispas) solo se dibujan en casillas con visión actual, nunca sobre la niebla.
 
-## Pendiente: interfaz y atajos estilo RTS clásico (issue #177, se cerró sin implementar)
+## Decisiones de atajos (#228)
 
-Diseño acordado en su día, por si se retoma:
-- Atajo de teclado para cada orden, fin de turno, cancelar, cámara, selección rápida y ayuda (`F1` con la lista,
-  generada de los mismos datos). Atajos y botones salen de los datos de cada unidad o edificio.
-- Grupos de control: `Mayús+1..9` para asignar (`Ctrl+número` lo captura el navegador), `1..9` para seleccionar,
-  doble pulsación para centrar. Seleccionar todas las del mismo tipo (doble clic o `Mayús+T`), `Shift`+clic para
-  añadir o quitar, siguiente aldeano inactivo, centrar en el centro urbano (`Inicio` en la selección).
-- HUD: recursos y población arriba, minimapa abajo a la derecha (con niebla, colores de jugador y rectángulo de
-  vista, clic y arrastre), panel de selección abajo en el centro y órdenes en cuadrícula abajo a la izquierda,
-  con descripción, coste y atajo al pasar el ratón.
-- Ningún atajo reservado por el navegador. La lógica (grupos, selección por tipo, inactivos) fuera de las escenas
-  y con tests. Marcos, iconos, retratos y cursor dibujados con `art/codigo/`.
-- Selección de lo que no es tuyo (#222): la elipse de unidad y el contorno de edificio son **rojos** si son del rival o neutrales (los propios siguen azul/verde), para que nunca parezca un aliado.
+- Las teclas se derivan de los nombres localizados en `data/` y se desambiguan en orden con la primera letra libre;
+  no se fijan en el código ni se reservan combinaciones del navegador.
+- Los grupos de control son estado de interfaz local: se serializan en el envoltorio de guardado y no forman parte del
+  estado de simulación ni de las sumas de control de multijugador.
+- La selección por doble clic se limita a unidades propias visibles y dentro de la pantalla; las unidades que están
+  fuera de vista no se añaden accidentalmente.
 
 ## Pantalla final y rendirse (#223)
 

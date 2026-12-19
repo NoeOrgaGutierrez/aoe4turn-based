@@ -20,6 +20,7 @@ extends SceneTree
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
+##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
@@ -160,6 +161,22 @@ func _orden(p: PackedStringArray) -> bool:
 			var w: Vector2 = _main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET
 			await _clic(_a_pantalla(w), p[0] == "clic_der_unidad")
 			return true
+		"clic_shift_unidad", "doble_clic_unidad":
+			var id_multi: int = _unidad(p[1])
+			if id_multi < 0:
+				return false
+			var multi_unit: Unit = s.state.units[id_multi]
+			_main.camera.center_on(_main.view.unit_world_pos(multi_unit))
+			await _frames(5)
+			var multi_pos: Vector2 = _a_pantalla(_main.view.unit_world_pos(multi_unit) + SelectionController.BODY_OFFSET)
+			if p[0] == "clic_shift_unidad":
+				await _clic(multi_pos, false, true)
+			else:
+				await _clic(multi_pos, false)
+				await _mover_raton(multi_pos)
+				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, true, false, true)
+				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, false)
+			return true
 		"clic_casilla", "clic_der_casilla":
 			var w2: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
 			_main.camera.center_on(w2)
@@ -220,7 +237,12 @@ func _orden(p: PackedStringArray) -> bool:
 				SaveManager.delete(slot)
 			return true
 		"tecla":
-			var k: Key = OS.find_keycode_from_string(p[1])
+			var key_parts: PackedStringArray = p[1].split("+")
+			var key_name: String = key_parts[-1]
+			var shift: bool = key_parts.has("SHIFT") or key_parts.has("MAYUS")
+			var ctrl: bool = key_parts.has("CTRL") or key_parts.has("CONTROL")
+			var alt: bool = key_parts.has("ALT")
+			var k: Key = OS.find_keycode_from_string(key_name)
 			if k == KEY_NONE:
 				return false
 			for down in [true, false]:
@@ -228,6 +250,9 @@ func _orden(p: PackedStringArray) -> bool:
 				ev.keycode = k
 				ev.physical_keycode = k
 				ev.pressed = down
+				ev.shift_pressed = shift
+				ev.ctrl_pressed = ctrl
+				ev.alt_pressed = alt
 				Input.parse_input_event(ev)
 				await _frames(2)
 			return true
@@ -404,22 +429,25 @@ func _mover_raton(pos: Vector2, mascara: int = 0) -> void:
 	await _frames(2)
 
 
-func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool) -> void:
+func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool, shift: bool = false,
+		double_click: bool = false) -> void:
 	var ev := InputEventMouseButton.new()
 	ev.position = pos
 	ev.global_position = pos
 	ev.button_index = boton
 	ev.pressed = pulsado
+	ev.shift_pressed = shift
+	ev.double_click = double_click
 	ev.button_mask = (MOUSE_BUTTON_MASK_LEFT if boton == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if pulsado else 0
 	Input.parse_input_event(ev)
 	await _frames(2)
 
 
-func _clic(pos: Vector2, derecho: bool) -> void:
+func _clic(pos: Vector2, derecho: bool, shift: bool = false) -> void:
 	var b: MouseButton = MOUSE_BUTTON_RIGHT if derecho else MOUSE_BUTTON_LEFT
 	await _mover_raton(pos)
-	await _boton_raton(pos, b, true)
-	await _boton_raton(pos, b, false)
+	await _boton_raton(pos, b, true, shift)
+	await _boton_raton(pos, b, false, shift)
 	await _frames(3)
 
 

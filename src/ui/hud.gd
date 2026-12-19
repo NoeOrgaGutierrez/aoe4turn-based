@@ -25,6 +25,7 @@ signal build_requested(kind: String)
 
 var order_grid: OrderGrid
 var orders_box: VBoxContainer
+var shortcuts_dialog: AcceptDialog
 var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
@@ -298,6 +299,19 @@ func set_game_over() -> void:
 ## Mensaje temporal (rechazos y avisos de construcción); "" lo borra.
 func show_message(text: String) -> void:
 	message_label.text = text
+
+
+## Ayuda de teclado: controles globales más las órdenes disponibles para la selección actual.
+func show_shortcuts(global_shortcuts: String) -> void:
+	if shortcuts_dialog == null:
+		shortcuts_dialog = AcceptDialog.new()
+		shortcuts_dialog.title = "Atajos de teclado"
+		shortcuts_dialog.theme = UI_THEME
+		add_child(shortcuts_dialog)
+	var orders: String = order_grid.shortcuts_text()
+	shortcuts_dialog.dialog_text = "%s\n\nÓrdenes de la selección:\n%s" % [
+		global_shortcuts, orders if orders != "" else "Selecciona unidades o un edificio para ver sus órdenes."]
+	shortcuts_dialog.popup_centered(Vector2i(460, 360))
 
 
 ## Acción de un botón de la cuadrícula de órdenes (la lista y sus reglas salen de `OrderList`).

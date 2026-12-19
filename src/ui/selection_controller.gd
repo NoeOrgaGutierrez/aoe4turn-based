@@ -5,6 +5,7 @@ extends Node2D
 
 signal selection_changed(ids: Array[int])
 signal building_selected(id: int)
+signal center_selected_requested(ids: Array[int])
 ## Rechazos y avisos de construcción para mostrar en el HUD ("" borra el mensaje).
 signal message(text: String)
 
@@ -37,6 +38,7 @@ var session: GameSession = null
 var view: IsoMapView = null
 var selected: Array[int] = []
 var selected_building: int = -1
+var control_groups: ControlGroups = ControlGroups.new()
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
@@ -46,8 +48,12 @@ var attack_move: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
+var _double_click: bool = false
+var _shift_click: bool = false
 var _wall_dragging: bool = false
 var _wall_start: Vector2i = Vector2i.ZERO
+var _last_group: int = -1
+var _last_group_at: int = 0
 
 
 func bind(game_session: GameSession, map_view: IsoMapView) -> void:
@@ -65,6 +71,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_wall_dragging = false
 		queue_redraw()
 		return
+	if event is InputEventKey and _control_group_input(event as InputEventKey):
+		return
 	if build_kind != "":
 		_build_input(event)
 		return
@@ -72,7 +80,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _move_input(event):
 			return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_A and not move_mode:
+			and (event as InputEventKey).keycode == KEY_A and not (event as InputEventKey).shift_pressed \
+			and not (event as InputEventKey).ctrl_pressed and not (event as InputEventKey).alt_pressed and not move_mode:
 		start_attack_move()
 		return
 	if event is InputEventMouseButton:
@@ -81,8 +90,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if mb.pressed:
 				_pressing = true
 				_dragging = false
+				_double_click = mb.double_click
+				_shift_click = mb.shift_pressed
 				_press_pos = get_global_mouse_position()
 			elif _pressing:
+				_shift_click = _shift_click or mb.shift_pressed
 				_finish_select(get_global_mouse_position())
 				_pressing = false
 				_dragging = false
@@ -325,8 +337,16 @@ func _finish_select(release_pos: Vector2) -> void:
 				best = u
 				best_d = d
 		if best != null:
-			ids.append(best.id)
+			if _double_click:
+				ids = SelectionRules.same_kind(session.state, _visible_unit_ids(), best.id, session.me)
+			else:
+				ids.append(best.id)
+			if _shift_click:
+				_toggle_selection(ids)
+				return
 		elif ids.is_empty():
+			if _shift_click:
+				return
 			var bid: int = _building_at(release_pos)
 			if bid >= 0:
 				_select_building(bid)
@@ -334,6 +354,48 @@ func _finish_select(release_pos: Vector2) -> void:
 	ids.sort()
 	_select_building(-1)
 	_set_selected(ids)
+
+
+func _control_group_input(key: InputEventKey) -> bool:
+	if not key.pressed or key.echo or build_kind != "" or move_mode or key.ctrl_pressed or key.alt_pressed:
+		return false
+	var key_code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	if key_code < KEY_1 or key_code > KEY_9:
+		return false
+	var group: int = int(key_code - KEY_0)
+	if key.shift_pressed:
+		control_groups.assign(group, selected, session.state, session.me)
+		message.emit("Grupo %d asignado (%d unidades)" % [group, selected.size()])
+		return true
+	var ids: Array[int] = control_groups.members(group, session.state, session.me)
+	if ids.is_empty():
+		return false
+	_select_building(-1)
+	var now: int = Time.get_ticks_msec()
+	if _last_group == group and now - _last_group_at <= 500:
+		center_selected_requested.emit(ids)
+	_last_group = group
+	_last_group_at = now
+	_set_selected(ids)
+	return true
+
+
+func _toggle_selection(ids: Array[int]) -> void:
+	_select_building(-1)
+	_set_selected(SelectionRules.toggle(selected, ids))
+
+
+func _visible_unit_ids() -> Array[int]:
+	var ids: Array[int] = []
+	var bounds: Rect2 = get_viewport().get_visible_rect()
+	var canvas: Transform2D = get_viewport().get_canvas_transform()
+	for unit: Unit in session.state.units.values():
+		if not _unit_seen(unit):
+			continue
+		var screen_pos: Vector2 = canvas * (view.unit_world_pos(unit) + BODY_OFFSET)
+		if bounds.has_point(screen_pos):
+			ids.append(unit.id)
+	return ids
 
 
 ## Id del edificio cuya casilla está bajo el ratón, o -1.

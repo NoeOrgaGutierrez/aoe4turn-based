@@ -153,6 +153,22 @@ func test_solo_se_apuntan_las_ordenes_del_jugador_local() -> void:
 	assert_true(plain.order_log == null, "contra la IA no se apunta nada")
 
 
+func test_cancel_orders_se_sincroniza_entre_clientes() -> void:
+	var a := _client("player")
+	var b := _client("player")
+	var scouts: Array[int] = _ids(a, "player", "scout")
+	assert_true(a.order_explore(scouts, "player"))
+	assert_true(a.cancel_orders(scouts, "player"))
+	for id in scouts:
+		assert_eq(a.state.units[id].order, null)
+	assert_eq(a.order_log.entries.map(func(e: Dictionary) -> String: return String(e["f"])),
+		["order_explore", "cancel_orders"] as Array[String])
+	var player_orders: Variant = _wire(a)
+	a.resolve_with_orders(player_orders, [])
+	b.resolve_with_orders(player_orders, [])
+	assert_eq(a.checksum(), b.checksum(), "la cancelación se repite al reconstruir el turno en red")
+
+
 func test_registro_a_texto_y_vuelta() -> void:
 	var log := OrderLog.new()
 	log.add("order_move", [[3, 1] as Array[int], Vector2i(7, -2)])

@@ -165,6 +165,26 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		state_changed.emit()
 
 
+## Cancela las órdenes actuales de las unidades propias seleccionadas (atajo Supr).
+func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
+	who = _who(who)
+	_rec("cancel_orders", [unit_ids], who)
+	if state == null or is_resolving:
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var unit: Unit = state.units.get(id)
+		if unit == null or (unit.order == null and unit.path.is_empty()):
+			continue
+		unit.order = null
+		unit.path.clear()
+		unit.state = Unit.State.IDLE
+		changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
 ## Avanzar atacando (#243, parte 6): las unidades militares van hacia `target` (repartidas como con Mover) atacando
 ## por el camino a los enemigos que vean. Las que no atacan se ignoran; si no queda ninguna, `cannot_attack`.
 func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> Dictionary:
