@@ -5,8 +5,10 @@ extends SceneTree
 ##
 ##     godot --headless --script art/codigo/mosaico.gd -- <escena> [fase [x y ancho alto]]
 ##
-## Escenas: biomas, rio, lago, montanas, recursos. `fase` (0..3) es el fotograma de oleaje del agua profunda y el vado. Con
-## `x y ancho alto` (píxeles del mosaico ampliado) escribe `mosaico_<escena>_zoom.png`: ese recorte otra vez ×2.
+## Escenas: biomas, rio, lago, montanas, recursos (todos los recursos y sus etapas), arboles (los 24 árboles; `fase` = etapa
+## 0..3). `fase` (0..3) es también el fotograma de oleaje del agua profunda y el vado. Con
+## `x y ancho alto` (píxeles del mosaico ampliado) escribe `mosaico_<escena>_zoom.png`: ese recorte otra vez ×2 (o ×N con un
+## séptimo argumento).
 
 const Validacion := preload("res://art/codigo/lib/validacion.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
@@ -87,17 +89,9 @@ const ESCENAS := {
 		"ggggggggsssssssgg",
 		"gggggggggssssgggg",
 	],
-	"recursos": [
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-		"gggggggggggggggg",
-	],
 }
+## Escenas de recursos: un terreno llano de este lado, con los sprites puestos a mano (ver `_recursos` y `_arboles`).
+const LLANO := 30
 
 var _catalogo: Dictionary
 var _hojas: Dictionary = {}
@@ -109,7 +103,10 @@ func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var escena: String = args[0] if args.size() > 0 else "biomas"
 	_fase = int(args[1]) if args.size() > 1 else 0
-	var plano: Array = ESCENAS[escena]
+	var plano: Array = ESCENAS.get(escena, [])
+	if plano.is_empty():
+		for y in LLANO:
+			plano.append("g".repeat(LLANO))
 	var h: int = plano.size()
 	var w: int = String(plano[0]).length()
 	var ancho: int = (w + h) * 32 + 64
@@ -125,6 +122,8 @@ func _init() -> void:
 			_bordes(r, plano, x, y, origen)
 	if escena == "recursos":
 		_recursos(r, origen)
+	elif escena == "arboles":
+		_arboles(r, origen)
 	else:
 		_picos(r, plano, origen)
 	r.resize(r.get_width() * AUMENTO, r.get_height() * AUMENTO, Image.INTERPOLATE_NEAREST)
@@ -132,8 +131,9 @@ func _init() -> void:
 	if args.size() >= 6:
 		# Recorte ampliado (x y ancho alto, en píxeles del mosaico ya ampliado) para ver los detalles de cerca.
 		var zona := Rect2i(int(args[2]), int(args[3]), int(args[4]), int(args[5]))
+		var f: int = int(args[6]) if args.size() > 6 else 2
 		r = r.get_region(zona)
-		r.resize(r.get_width() * 2, r.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		r.resize(r.get_width() * f, r.get_height() * f, Image.INTERPOLATE_NEAREST)
 		nombre += "_zoom"
 	DirAccess.make_dir_recursive_absolute("res://.arte")
 	r.save_png("res://.arte/mosaico_%s.png" % nombre)
@@ -211,21 +211,24 @@ func _picos(r: Image, plano: Array, origen: Vector2i) -> void:
 				_poner(r, "resource/mountain_peak", _variante(x + 3, y + 5, 4), _pos(origen, x, y))
 
 
+## Todos los recursos que no son árboles, uno por fila y sus cuatro etapas (fotogramas 0..3) por columnas.
 func _recursos(r: Image, origen: Vector2i) -> void:
 	var claves: Array = []
 	for k: String in _catalogo:
-		if k.begins_with("resource/") and not k.begins_with("resource/tree_"):
+		if k.begins_with("resource/") and not k.begins_with("resource/tree_") and k != "resource/mountain_peak":
 			claves.append(k)
 	claves.sort()
-	var arboles: Array = ["resource/tree_0", "resource/tree_1", "resource/tree_2", "resource/tree_3"]
-	var cola: Array = []
 	for i in claves.size():
 		for etapa in 4:
-			cola.append([claves[i], etapa, i, etapa])
-	for k in cola:
-		if k[2] >= 8:
-			continue
-		_poner(r, k[0], k[1], _pos(origen, k[3] * 2 + 1, k[2]))
+			_poner(r, claves[i], etapa, origen + Vector2i(-150 + etapa * 100, 290 + i * 58))
+
+
+## Los árboles de cada bioma (pradera, bosque, desierto, nieve): una fila por bioma, una columna por variante.
+func _arboles(r: Image, origen: Vector2i) -> void:
+	var prefijos: Array = ["resource/tree_%d", "resource/tree_forest_%d", "resource/tree_desert_%d", "resource/tree_snow_%d"]
+	for b in prefijos.size():
+		for v in 6:
+			_poner(r, String(prefijos[b]) % v, _fase, origen + Vector2i(-250 + v * 100, 300 + b * 110))
 
 
 func _poner(r: Image, clave: String, marco: int, donde: Vector2i) -> void:
