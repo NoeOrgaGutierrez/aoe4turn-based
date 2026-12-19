@@ -9,7 +9,7 @@
     "continental": {
       "name": "Continental",
       "description": "Praderas, bosques, desierto y nieve en franjas anchas, con algún lago.",
-      "climate": { "gradient": 1.3, "noise": 0.45, "bias": 0.0, "cold": 0.42, "hot": 0.42, "forest": 0.47 },
+      "climate": { "gradient": 1.3, "noise": 0.45, "bias": 0.0, "cold": 0.42, "hot": 0.42, "forest": 0.42 },
       "trees": 1.0,
       "lakes": { "count": 2, "radius": [3, 5], "stretch": 1.5, "ford_chance": 0.0 },
       "fauna": { "mammoth": 2, "deer": 3, "wolf_den": 1 }
@@ -17,7 +17,7 @@
     "lagos": {
       "name": "Tierra de lagos",
       "description": "Muchos lagos que obligan a rodear; los vados son escasos.",
-      "climate": { "gradient": 1.0, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.48 },
+      "climate": { "gradient": 1.0, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.44 },
       "trees": 1.0,
       "lakes": { "count": 5, "radius": [3, 6], "stretch": 1.8, "ford_chance": 0.3 },
       "fauna": { "mammoth": 2, "deer": 3, "wolf_den": 1 }
@@ -25,7 +25,7 @@
     "rios": {
       "name": "Gran río",
       "description": "Un río separa las dos bases y solo se cruza por 2-3 vados: cuellos de botella.",
-      "climate": { "gradient": 1.1, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.49 },
+      "climate": { "gradient": 1.1, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.45 },
       "trees": 1.0,
       "river": { "width": [2, 3], "meander": 5, "fords": 3, "ford_length": 4 },
       "fauna": { "mammoth": 2, "deer": 3, "wolf_den": 1 }
@@ -33,7 +33,7 @@
     "montanas": {
       "name": "Cordillera",
       "description": "Cadenas de montañas con pasos y vetas de piedra y oro en sus bordes.",
-      "climate": { "gradient": 1.1, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.49 },
+      "climate": { "gradient": 1.1, "noise": 0.4, "bias": 0.0, "cold": 0.45, "hot": 0.45, "forest": 0.45 },
       "trees": 1.0,
       "mountains": {
         "central": true, "central_width": [3, 4], "central_meander": 4, "central_passes": 3, "pass_width": 3,
@@ -45,7 +45,7 @@
     "arido": {
       "name": "Árido",
       "description": "Casi todo desierto, con oasis y pocos árboles.",
-      "climate": { "gradient": 0.6, "noise": 0.4, "bias": 1.0, "cold": 0.75, "hot": 0.35, "forest": 0.6 },
+      "climate": { "gradient": 0.6, "noise": 0.4, "bias": 1.3, "cold": 0.75, "hot": 0.35, "forest": 0.6 },
       "trees": 0.6,
       "oases": { "count": 3, "radius": [1, 2] },
       "fauna": { "mammoth": 0, "deer": 3, "wolf_den": 1 }
@@ -53,7 +53,7 @@
     "arena": {
       "name": "Arena abierta",
       "description": "Sin obstáculos ni agua: partidas rápidas y directas.",
-      "climate": { "gradient": 0.4, "noise": 0.3, "bias": 0.0, "cold": 0.55, "hot": 0.55, "forest": 0.62 },
+      "climate": { "gradient": 0.4, "noise": 0.3, "bias": 0.0, "cold": 0.55, "hot": 0.55, "forest": 0.5 },
       "trees": 0.4,
       "fauna": { "mammoth": 1, "deer": 2, "wolf_den": 0 }
     }

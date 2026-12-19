@@ -13,6 +13,8 @@ const COARSE_WEIGHT: float = 0.65
 const FINE_DIVISOR: int = 3
 ## Variación por casilla del umbral de cada clima: las fronteras entre biomas salen deshilachadas, no rectas.
 const EDGE_JITTER: float = 0.05
+## Cuánto sube el umbral de humedad (bosque) pegado a las zonas de inicio, que se mantienen en pradera.
+const WET_START_PENALTY: float = 0.4
 const DEFAULT_CLIMATE: Dictionary = {"gradient": 0.8, "noise": 0.4, "bias": 0.0, "cold": 0.5, "hot": 0.5, "forest": 0.52}
 
 
@@ -60,7 +62,7 @@ static func fill(map: GameMap, seed_value: int, data: GameData, map_type: String
 				else:
 					var nm: float = COARSE_WEIGHT * _noise(seed_value + 1954, p, maxi(scale * 2 / 3, 2)) \
 						+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1985, p, maxi(scale / FINE_DIVISOR, 2))
-					if nm * factor > wet + jitter:
+					if nm - (1.0 - factor) * WET_START_PENALTY > wet + jitter:
 						k = int(by_climate.get("wet", mild))
 			map.set_biome(p, k)
 			if GameMap.terrain_walkable(map.get_terrain(p)):
