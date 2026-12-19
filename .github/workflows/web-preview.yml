@@ -70,6 +70,21 @@ jobs:
           rm "$RUNNER_TEMP/t.tpz"
           ls -la "$T"
 
+      # Multijugador (#230): dirección del servidor de salas, prefijo de las salas (pr-N en las previews) y versión del
+      # juego en data/red.json. Sin cuenta de Cloudflare queda vacío y el multijugador sale desactivado.
+      - name: Servidor del multijugador
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          DEST: ${{ steps.dest.outputs.dir }}
+          VERSION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          SRV=$(bash scripts/servidor_url.sh)
+          case "$DEST" in pr-*) PREFIJO="$DEST" ;; *) PREFIJO="" ;; esac
+          SRV="$SRV" PREFIJO="$PREFIJO" python3 -c 'import json, os; json.dump({"servidor": os.environ["SRV"], "prefijo": os.environ["PREFIJO"], "version": os.environ["VERSION"][:12]}, open("data/red.json", "w"), indent=2)'
+          cat data/red.json
+          [ -n "$SRV" ] || echo "⚠️ Sin servidor de salas (falta la cuenta de Cloudflare o aún no se ha desplegado): el multijugador sale desactivado en esta build." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Exportar a web
         run: |
           mkdir -p build/web
