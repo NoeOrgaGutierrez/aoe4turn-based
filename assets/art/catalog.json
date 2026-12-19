@@ -63,6 +63,38 @@
     "mask": "res://assets/art/building/barracks_anim_mask.png",
     "sheet": "res://assets/art/building/barracks_anim.png"
   },
+  "building/blacksmith": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mask.png",
+    "sheet": "res://assets/art/building/blacksmith.png"
+  },
+  "building/blacksmith_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/blacksmith_anim_mask.png",
+    "sheet": "res://assets/art/building/blacksmith_anim.png"
+  },
   "building/farm": {
     "anchor": [
       96,
@@ -302,6 +334,38 @@
     "loop": true,
     "mask": "res://assets/art/building/stable_anim_mask.png",
     "sheet": "res://assets/art/building/stable_anim.png"
+  },
+  "building/tower": {
+    "anchor": [
+      64,
+      192
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mask.png",
+    "sheet": "res://assets/art/building/tower.png"
+  },
+  "building/tower_anim": {
+    "anchor": [
+      64,
+      192
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/tower_anim_mask.png",
+    "sheet": "res://assets/art/building/tower_anim.png"
   },
   "building/town_center": {
     "anchor": [
@@ -1608,6 +1672,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/barracks.png"
   },
+  "ui/blacksmith": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/blacksmith_mask.png",
+    "sheet": "res://assets/art/ui/blacksmith.png"
+  },
   "ui/cancel": {
     "anchor": [
       12,
@@ -1940,6 +2020,22 @@
     "mask": "res://assets/art/ui/portrait_barracks_mask.png",
     "sheet": "res://assets/art/ui/portrait_barracks.png"
   },
+  "ui/portrait_blacksmith": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_blacksmith_mask.png",
+    "sheet": "res://assets/art/ui/portrait_blacksmith.png"
+  },
   "ui/portrait_clubman": {
     "anchor": [
       24,
@@ -2196,6 +2292,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_swordsman.png"
   },
+  "ui/portrait_tower": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tower_mask.png",
+    "sheet": "res://assets/art/ui/portrait_tower.png"
+  },
   "ui/portrait_town_center": {
     "anchor": [
       24,
@@ -2405,6 +2517,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/swordsman.png"
+  },
+  "ui/tower": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/tower_mask.png",
+    "sheet": "res://assets/art/ui/tower.png"
   },
   "ui/town_center": {
     "anchor": [
