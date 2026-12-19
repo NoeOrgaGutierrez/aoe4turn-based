@@ -23,6 +23,7 @@ const RAMPAS := {
 	"oso": [Color8(44, 30, 22), Color8(80, 56, 38), Color8(118, 86, 58), Color8(160, 124, 88)],
 	"hueso": [Color8(140, 122, 92), Color8(188, 170, 132), Color8(226, 212, 174), Color8(246, 238, 206)],
 	"pelo": [Color8(30, 20, 16), Color8(58, 38, 24), Color8(92, 60, 34), Color8(130, 92, 52)],
+	"verde": [Color8(22, 44, 28), Color8(38, 80, 42), Color8(68, 120, 58), Color8(110, 162, 84)],
 }
 ## Color de equipo de los iconos y del retrato, que la interfaz no tiñe.
 const AZUL := [Color8(20, 44, 112), Color8(30, 74, 168), Color8(48, 114, 218), Color8(108, 168, 246)]
