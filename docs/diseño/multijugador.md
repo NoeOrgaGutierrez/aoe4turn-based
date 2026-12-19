@@ -1,6 +1,6 @@
 # Multijugador por internet
 
-(Diseño de #230. **Estado:** ⏳ diseño; se marca por partes al hacerse.)
+(Diseño de #230. **Estado:** parte 1 (servidor de salas) hecha; el resto, ⏳ diseño. Se marca por partes al hacerse.)
 
 Dos amigos juegan una partida, cada uno en su navegador y en su casa, sin instalar nada. Uno crea la partida y le pasa
 un código o un enlace al otro. Los dos dan órdenes a la vez, pulsan "Terminar turno" y, cuando han llegado las órdenes de
@@ -61,8 +61,8 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
   la sala en su almacenamiento SQLite). Godot habla con él por **WebSocket** (`WebSocketPeer`, funciona en la web).
 - La lógica de la sala es **JavaScript puro** (`server/src/sala.js`, sin nada de Cloudflare) y el Durable Object solo la
   envuelve. Así los tests corren con `node --test`, en local y en el CI, sin cuenta ni dependencias.
-- **Código de sala**: 5 letras de un alfabeto sin letras confusas (sin I, L, O, 0, 1), p. ej. `KMTRQ`. Con 21 letras son
-  ~4 millones de códigos; si sale uno ocupado se genera otro.
+- **Código de sala**: 5 letras de un alfabeto sin letras confusas (sin I, L, O, 0, 1), p. ej. `KMTRQ`. Con 23 letras son
+  ~6,4 millones de códigos; si sale uno ocupado se genera otro.
 - **Ficha** (token secreto aleatorio por jugador): identifica la plaza (0 = `player`, 1 = `rival`). Se guarda en el
   navegador (`user://red.cfg`, por sala) y va también en el **enlace personal para volver** (ver abajo).
 - **Prefijo**: las previews `pr-N` usan el mismo servidor con salas separadas (`pr-N:KMTRQ`); `dev` y la versión publicada
@@ -70,6 +70,18 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
 - **Lo que guarda una sala**: versión, prefijo, semilla, nombre de cada jugador, fichas, turno actual, y por cada turno las
   órdenes y la suma de control de cada plaza; si alguien se rindió. Un turno ocupa unos pocos KB.
 - **Limpieza**: una sala sin actividad en 30 días se borra (alarma del Durable Object).
+
+### Rutas (parte 1, hecha)
+
+- `wss://…/ws/nueva?prefijo=P`: sala nueva. El Worker elige un código libre (si sale uno ocupado prueba otro, hasta 8) y el
+  primer mensaje debe ser `crear`.
+- `wss://…/ws/CODIGO?prefijo=P`: unirse o volver (el código se acepta en minúsculas). Si la sala no existe, el primer
+  mensaje recibe `error {no_existe}`.
+- `/salud`: texto plano para comprobar que el servidor responde.
+- Cómo está hecho: `server/src/sala.js` (la lógica, JS puro), `server/src/worker.js` (Worker y Durable Object `SalaDO`, con
+  la API de hibernación de WebSocket) y `server/wrangler.toml`. El Durable Object guarda `meta` (la sala sin los turnos
+  cerrados) y cada turno cerrado en su clave `t:N`, para que ninguna clave crezca con la partida. Tests:
+  `server/test/*.test.js` con `cd server && node --test` (también en el CI, dentro del check `godot`).
 
 ### Mensajes (JSON por WebSocket)
 
@@ -88,13 +100,21 @@ Servidor → cliente:
 | Mensaje | Cuándo |
 |---|---|
 | `sala {codigo, plaza, semilla, version, nombres, conectados, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `creada {codigo, ficha, plaza}` / `unido {ficha, plaza}` | Respuesta a `crear` / `unirse` (antes de `sala`) |
+| `entra {nombre}` | Al anfitrión, cuando se une el amigo |
 | `presencia {conectados: [bool, bool]}` | Cuando alguien entra o se va |
+| `recibidas {turno}` | Al que envía órdenes (también si las repite) |
+| `ha_terminado {turno}` | Al otro, cuando uno ha enviado sus órdenes del turno |
 | `turno {turno, ordenes: [de player, de rival]}` | Cuando ya están las dos órdenes de un turno |
 | `desincronizado {turno}` | Si las dos sumas de un turno no coinciden |
 | `rendido {plaza}` | Alguien se ha rendido |
 | `error {motivo}` | Mensaje mal formado, turno equivocado, ficha falsa... (no cambia nada) |
 
-Las salas no aceptan órdenes de un turno que no sea el actual, ni de una plaza que no es la de la ficha.
+Las salas no aceptan órdenes de un turno que no sea el actual, ni de una plaza que no es la de la ficha, ni antes de que
+entre el amigo, ni con la partida terminada. Motivos de `error`: `mensaje_invalido`, `mensaje_desconocido`,
+`codigo_ocupado`, `semilla_invalida`, `no_existe`, `llena`, `ya_en_la_sala`, `ficha_invalida`, `sin_plaza`, `terminada`,
+`esperando_rival`, `turno_equivocado`, `ordenes_invalidas`, `ordenes_grandes` (más de 64 KB), `suma_invalida`.
+Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 
 ## Despliegue
 
