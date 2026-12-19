@@ -57,6 +57,21 @@ static func disco(l: Lienzo, en_gy: bool, p: float, c: float, z: float, r: float
 		cara_x(l, p, pts, mat, grupo)
 
 
+## Bandera ondeante en el plano gy = `gy`: sale de (`gx`, altura `z`) hacia +gx, de `largo` casillas y `alto` píxeles, en
+## `n` tiras que suben y bajan según `fase` (radianes). `punta` la hace acabar en pico (0 = rectangular, 1 = triangular).
+static func bandera(l: Lienzo, gx: float, gy: float, z: float, largo: float, alto: float, fase: float, mat: int,
+		n: int = 6, amplitud: float = 2.4, punta: float = 0.45) -> void:
+	for k in n:
+		var t0: float = float(k) / n
+		var t1: float = float(k + 1) / n
+		var o0: float = amplitud * sin(fase + t0 * 5.0) * t0
+		var o1: float = amplitud * sin(fase + t1 * 5.0) * t1
+		var a0: float = alto * (1.0 - punta * t0)
+		var a1: float = alto * (1.0 - punta * t1)
+		l.cara([Lienzo.casilla(gx + largo * t0, gy, z + o0), Lienzo.casilla(gx + largo * t1, gy, z + o1),
+			Lienzo.casilla(gx + largo * t1, gy, z + o1 - a1), Lienzo.casilla(gx + largo * t0, gy, z + o0 - a0)], mat, "bandera")
+
+
 ## Almenas sobre el borde de un rectángulo a la altura `z`: merlones de `alto` píxeles cada `paso` casillas.
 static func almenas(l: Lienzo, gx0: float, gx1: float, gy0: float, gy1: float, z: float, alto: float, mat: int,
 		paso: float = 0.30, ancho: float = 0.13, grosor: float = 0.09) -> void:
