@@ -354,17 +354,16 @@ static func hoguera(l: Lienzo, m: Dictionary, gx: float, gy: float, fase: int, l
 	if llama:
 		var alto: Array = [11.0, 15.0, 9.0]
 		var h: float = alto[fase % 3] * esc
-		var lado: float = 0.06 * esc
-		l.elipsoide(Lienzo.casilla(gx - lado, gy, 8.0 + h * 0.30), Basis(Vector3(3.0, 0, 0) * esc, Vector3(0, 2.6, 0) * esc,
-			Vector3(0, 0, h * (0.70 if fase % 2 == 0 else 0.45))), m["llama_roja"], "llama")
-		l.elipsoide(Lienzo.casilla(gx + lado, gy + 0.02, 8.0 + h * 0.30), Basis(Vector3(3.0, 0, 0) * esc, Vector3(0, 2.6, 0) * esc,
-			Vector3(0, 0, h * (0.45 if fase % 2 == 0 else 0.70))), m["llama_roja"], "llama")
-		l.elipsoide(Lienzo.casilla(gx, gy, 8.0 + h * 0.5), Basis(Vector3(4.6, 0, 0) * esc, Vector3(0, 3.8, 0) * esc,
-			Vector3(0, 0, h * 1.05)), m["llama_roja"], "llama")
-		l.elipsoide(Lienzo.casilla(gx + 0.01 * (fase - 1), gy, 8.5 + h * 0.45), Basis(Vector3(3.1, 0, 0) * esc, Vector3(0, 2.7, 0) * esc,
-			Vector3(0, 0, h * 0.85)), m["llama_naranja"], "llama")
-		l.elipsoide(Lienzo.casilla(gx, gy + 0.02, 8.0 + h * 0.25), Basis(Vector3(1.8, 0, 0) * esc, Vector3(0, 1.6, 0) * esc,
-			Vector3(0, 0, h * 0.5)), m["llama_amarilla"], "llama")
+		var sway: float = 0.025 * esc * (fase - 1)
+		# Lenguas de llama que se afinan hacia arriba: la roja es la más ancha, la amarilla la del corazón.
+		for tg: Array in [[-0.07, 0.10, 0.62, 2.5], [0.07, -0.04, 0.80, 2.5], [0.0, 0.0, 1.0, 3.4]]:
+			var lh: float = h * tg[2] * (1.0 if fase % 2 == 0 or tg[0] == 0.0 else 0.75)
+			l.capsula(Lienzo.casilla(gx + tg[0] * esc, gy + tg[1] * esc, 6.0), Lienzo.casilla(gx + tg[0] * esc * 0.5 + sway, gy, 6.0 + lh),
+				tg[3] * esc, 0.3, m["llama_roja"], "llama")
+		l.capsula(Lienzo.casilla(gx, gy + 0.02, 6.0), Lienzo.casilla(gx + sway * 1.4, gy + 0.02, 6.0 + h * 0.80), 2.3 * esc, 0.3,
+			m["llama_naranja"], "llama")
+		l.capsula(Lienzo.casilla(gx, gy + 0.04, 6.0), Lienzo.casilla(gx + sway, gy + 0.04, 6.0 + h * 0.45), 1.3 * esc, 0.3,
+			m["llama_amarilla"], "llama")
 	if olla:
 		for a: float in [0.6, 2.4, 4.7]:
 			l.capsula(Lienzo.casilla(gx + cos(a) * 0.30 * esc, gy + sin(a) * 0.30 * esc, 3.0), Lienzo.casilla(gx, gy, 27.0 * esc),
