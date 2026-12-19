@@ -242,7 +242,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - Las opciones (volumen, velocidad de animación) están en `user://opciones.cfg`, fuera de las partidas.
 - Criterio: guardar, cargar y seguir jugando da el mismo resultado que sin guardar (`test_continue_same_result`).
 
-## Multijugador en red (diseño de #230, pendiente)
+## Multijugador en red (#230; registro de órdenes y suma de control hechos en la parte 3)
 
 Detalle en `multijugador.md`. Lo que cambia en los turnos:
 

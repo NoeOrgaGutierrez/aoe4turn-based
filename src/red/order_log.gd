@@ -1,0 +1,158 @@
+class_name OrderLog
+extends RefCounted
+## Órdenes de un jugador en un turno, para enviarlas por la red (#230, parte 3; ver docs/diseño/multijugador.md).
+##
+## Cada llamada de orden a `GameSession` (`order_move`, `queue_unit`...) se apunta como `{"f": nombre, "a": [args]}`
+## en el orden en que se dio; las casillas van como `[x, y]`. Para resolver un turno en red, cada navegador vuelve al
+## estado del inicio del turno y aplica con `apply` el registro de `player` y después el de `rival`: los dos aplican lo
+## mismo en el mismo orden y llegan al mismo estado. Lo que llega de la red solo puede llamar a las órdenes de la lista
+## (`FUNCS`) y con argumentos del tipo esperado; lo demás se ignora.
+
+## Órdenes que se apuntan, con el tipo de cada argumento: ids (lista de enteros), cell ([x, y]), int, str.
+const FUNCS := {
+	"order_move": ["ids", "cell"],
+	"order_attack_move": ["ids", "cell"],
+	"order_explore": ["ids"],
+	"set_stance": ["ids", "str"],
+	"order_gather": ["ids", "int"],
+	"order_attack": ["ids", "int"],
+	"order_attack_building": ["ids", "int"],
+	"queue_unit": ["int", "str"],
+	"cancel_queued": ["int", "int"],
+	"set_rally_point": ["int", "cell", "int"],
+	"clear_rally_point": ["int"],
+	"order_build": ["ids", "str", "cell"],
+	"order_help_build": ["ids", "int"],
+	"order_farm": ["ids", "int"],
+	"cancel_construction": ["int"],
+}
+
+## Como mucho estas órdenes por turno y estos ids por orden (lo que llega de la red no puede atascar el juego).
+const MAX_ENTRIES := 2000
+const MAX_IDS := 500
+
+var entries: Array = []
+
+
+func add(f: String, args: Array) -> void:
+	if not FUNCS.has(f) or entries.size() >= MAX_ENTRIES:
+		return
+	var a: Array = []
+	for v in args:
+		a.append(_to_json(v))
+	entries.append({"f": f, "a": a})
+
+
+func is_empty() -> bool:
+	return entries.is_empty()
+
+
+func to_text() -> String:
+	return JSON.stringify(entries)
+
+
+## Registro desde el texto de `to_text` (o la lista ya leída del JSON de la red). Lo mal formado se descarta.
+static func from_variant(v: Variant) -> OrderLog:
+	var log := OrderLog.new()
+	if v is String:
+		var json := JSON.new()
+		v = json.data if json.parse(v) == OK else null
+	if not v is Array:
+		return log
+	for e in v:
+		if log.entries.size() >= MAX_ENTRIES:
+			break
+		if e is Dictionary and FUNCS.has(String(e.get("f", ""))) and e.get("a") is Array:
+			log.entries.append({"f": String(e["f"]), "a": e["a"]})
+	return log
+
+
+static func _to_json(v: Variant) -> Variant:
+	if v is Vector2i:
+		return [v.x, v.y]
+	if v is Array:
+		var out: Array = []
+		for x in v:
+			out.append(_to_json(x))
+		return out
+	return v
+
+
+## Aplica las órdenes de `who` sobre la sesión, en orden, con las mismas funciones (y validaciones) que la pantalla.
+## Devuelve cuántas tenían argumentos válidos y se llamaron (que la orden se acepte lo decide el juego).
+func apply(session: GameSession, who: String) -> int:
+	var called: int = 0
+	for e in entries:
+		var f: String = e["f"]
+		var args: Array = _parse(FUNCS[f], e["a"])
+		if args.is_empty() and not (FUNCS[f] as Array).is_empty():
+			continue
+		_call(session, f, args, who)
+		called += 1
+	return called
+
+
+## Convierte los argumentos de JSON a los tipos de la orden; [] si alguno no vale.
+static func _parse(kinds: Array, raw: Array) -> Array:
+	if raw.size() != kinds.size():
+		return []
+	var out: Array = []
+	for i in kinds.size():
+		var v: Variant = raw[i]
+		match String(kinds[i]):
+			"ids":
+				if not v is Array or (v as Array).size() > MAX_IDS:
+					return []
+				var ids: Array[int] = []
+				for x in v:
+					if not _is_int(x):
+						return []
+					ids.append(int(x))
+				out.append(ids)
+			"cell":
+				if not v is Array or (v as Array).size() != 2 or not _is_int(v[0]) or not _is_int(v[1]):
+					return []
+				out.append(Vector2i(int(v[0]), int(v[1])))
+			"int":
+				if not _is_int(v):
+					return []
+				out.append(int(v))
+			"str":
+				if not v is String or (v as String).length() > 64:
+					return []
+				out.append(v)
+	return out
+
+
+static func _is_int(v: Variant) -> bool:
+	if v is int:
+		return true
+	return v is float and is_finite(v) and v == floorf(v) and absf(v) < 1e9
+
+
+## Llamada tipada a la orden (sin `callv` sobre nombres que llegan de la red).
+static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
+	match f:
+		"order_move": s.order_move(a[0], a[1], who)
+		"order_attack_move": s.order_attack_move(a[0], a[1], who)
+		"order_explore": s.order_explore(a[0], who)
+		"set_stance": s.set_stance(a[0], a[1], who)
+		"order_gather": s.order_gather(a[0], a[1], who)
+		"order_attack": s.order_attack(a[0], a[1], who)
+		"order_attack_building": s.order_attack_building(a[0], a[1], who)
+		"queue_unit": s.queue_unit(a[0], a[1], who)
+		"cancel_queued": s.cancel_queued(a[0], a[1], who)
+		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
+		"clear_rally_point": s.clear_rally_point(a[0], who)
+		"order_build": s.order_build(a[0], a[1], a[2], who)
+		"order_help_build": s.order_help_build(a[0], a[1], who)
+		"order_farm": s.order_farm(a[0], a[1], who)
+		"cancel_construction": s.cancel_construction(a[0], who)
+
+
+## Suma de control del estado (SHA-256 del JSON con las claves ordenadas): igual en los dos navegadores si la partida
+## va sincronizada.
+static func checksum(state: GameState) -> String:
+	if state == null:
+		return ""
+	return JSON.stringify(state.to_dict(), "", true).sha256_text()
