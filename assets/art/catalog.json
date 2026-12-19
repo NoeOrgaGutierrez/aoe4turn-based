@@ -398,6 +398,22 @@
     "loop": false,
     "sheet": "res://assets/art/icon/raider.png"
   },
+  "icon/rifleman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/rifleman_mask.png",
+    "sheet": "res://assets/art/icon/rifleman.png"
+  },
   "icon/spearman": {
     "anchor": [
       12,
@@ -1602,6 +1618,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_raider.png"
   },
+  "ui/portrait_rifleman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_rifleman.png"
+  },
   "ui/portrait_scout": {
     "anchor": [
       24,
@@ -1707,6 +1738,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
+  },
+  "ui/rifleman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/rifleman.png"
   },
   "ui/spearman": {
     "anchor": [
@@ -2094,6 +2140,70 @@
     "frames": 6,
     "loop": true,
     "sheet": "res://assets/art/unit/raider_walk.png"
+  },
+  "unit/rifleman_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_attack_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_attack.png"
+  },
+  "unit/rifleman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_die_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_die.png"
+  },
+  "unit/rifleman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_idle_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_idle.png"
+  },
+  "unit/rifleman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_walk_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_walk.png"
   },
   "unit/scout_idle": {
     "anchor": [
