@@ -226,3 +226,18 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - La animación coincide con la simulación paso a paso.
 - Mismo estado y semilla dan el mismo resultado, también tras guardar y cargar a mitad; los tests de determinismo
   existentes siguen pasando o se adaptan.
+
+## Guardar y cargar desde el juego (#225)
+
+- `SaveManager` (`src/save_manager.gd`, sin interfaz) guarda cada ranura como JSON en `user://saves/slotN.json` (en la web
+  `user://` persiste en el navegador). El archivo es un envoltorio `{name, time (unix), turn, state}` donde `state` es
+  `GameState.to_dict()`. Ranuras: 1 a 5 manuales y 0 = autoguardado.
+- **Autoguardado**: en cada `GameSession.turn_started` (el estado ya resuelto, nunca a mitad de resolución), en la ranura 0;
+  no pisa las manuales. No se autoguarda con la partida acabada.
+- **Cargar**: `GameSession.load_game(state)` sustituye el estado y sigue idéntico (mismo turno, órdenes, niebla y semilla).
+  Con ganador, la partida queda congelada.
+- **Continuar** = la ranura legible más reciente (autoguardado incluido; con la misma fecha gana el número mayor).
+- **Incompatibles**: JSON roto, sin los campos básicos o con `version` distinta de `SAVE_VERSION` dan `status: "incompatible"`
+  y `load_slot` devuelve `{ok: false, reason}` sin lanzar errores; la interfaz avisa y el juego sigue.
+- Las opciones (volumen, velocidad de animación) están en `user://opciones.cfg`, fuera de las partidas.
+- Criterio: guardar, cargar y seguir jugando da el mismo resultado que sin guardar (`test_continue_same_result`).

@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal keep_watching
 signal new_game_requested
+signal menu_requested
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
 const TITLES := {"player": "¡Victoria!", "rival": "Derrota", "draw": "Empate"}
@@ -83,7 +84,6 @@ func _ready() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
 	box.add_child(buttons)
-	# «Menú» no existe todavía (#225): cuando llegue se añade aquí.
 	var watch := Button.new()
 	watch.text = "Seguir mirando"
 	watch.pressed.connect(func() -> void: keep_watching.emit())
@@ -92,6 +92,10 @@ func _ready() -> void:
 	again.text = "Nueva partida"
 	again.pressed.connect(func() -> void: new_game_requested.emit())
 	buttons.add_child(again)
+	var menu := Button.new()
+	menu.text = "Menú"
+	menu.pressed.connect(func() -> void: menu_requested.emit())
+	buttons.add_child(menu)
 	again.grab_focus.call_deferred()
 
 

@@ -170,6 +170,7 @@ func _move_input(event: InputEvent) -> bool:
 	elif event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_move()
+		get_viewport().set_input_as_handled() # Esc cancela esto primero; no abre la pausa (#225)
 		return true
 	return false
 
@@ -203,6 +204,7 @@ func _build_input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_build_mode()
 		message.emit("")
+		get_viewport().set_input_as_handled() # Esc cancela esto primero; no abre la pausa (#225)
 
 
 ## La casilla pulsada es la esquina superior izquierda de la huella.

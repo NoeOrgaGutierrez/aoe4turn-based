@@ -48,5 +48,11 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
 Para ver algo **a mitad de la animación** de un turno (un golpe, una caída) usa `iniciar_turno` (pulsa el botón sin
 esperar), `esperar N` (fotogramas), `captura` y al final `esperar_turno`. Cada fotograma avanza ~0,02 s de animación.
 
+Para probar los menús y el guardado (#225): `JUGAR_MENU=1` arranca en el menú principal en vez de empezar la partida.
+Entonces `boton Nueva partida`, `escribir 4242` (semilla), `boton Empezar`, `tecla ESCAPE` (pausa; antes de la tecla
+conviene un `clic` en el mapa si el ratón estaba sobre un botón con ayuda emergente, que se come el primer Esc),
+`boton Guardar`, `boton Guardar en ranura 2`, `boton Continuar`, `boton Cargar ranura 2`... `borrar_guardados` empieza limpio.
+Los guardados van a `user://saves/` (el de la máquina que juega).
+
 Si `tools/jugar` no sabe hacer algo que necesitas (una tecla rara, arrastrar con el botón derecho...), amplíalo en
 el mismo PR.

@@ -207,7 +207,7 @@ var surrender_button: Button
 var surrender_confirm: PanelContainer
 
 
-## Botón «Rendirse» (arriba a la derecha, también con Esc) con su confirmación (#223).
+## Botón «Rendirse» (arriba a la derecha) con su confirmación (#223).
 func _build_surrender() -> void:
 	surrender_button = Button.new()
 	surrender_button.name = "SurrenderButton"
@@ -255,12 +255,11 @@ func _build_surrender() -> void:
 	h.add_child(no)
 
 
-## Esc abre o cierra la confirmación de rendirse (#223), salvo que otra cosa lo use antes (colocar, mover).
+## Esc cierra la confirmación de rendirse si está abierta (#223); si no, llega a `main.gd`, que abre la pausa (#225).
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE and surrender_button.visible \
-			and session != null and not session.is_resolving:
-		surrender_confirm.visible = not surrender_confirm.visible
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_ESCAPE and surrender_confirm.visible:
+		surrender_confirm.visible = false
 		get_viewport().set_input_as_handled()
 
 

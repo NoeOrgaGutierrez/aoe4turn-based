@@ -156,7 +156,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 
 El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
 rival recoge un 15 % más por turno (redondeado hacia abajo, mínimo la tasa base). Ve lo mismo y paga lo mismo.
-Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con un selector (`src/ui/difficulty_picker.gd`: Fácil / Normal / Difícil) o, sin él, con
+Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con el panel «Nueva partida» (`src/ui/new_game_panel.gd`: Fácil / Normal / Difícil) o, sin él, con
 `--dificultad=easy|normal|hard` en la línea de órdenes (y `JUGAR_DIFICULTAD` en `tools/jugar`). `GameSession.new_game(semilla, nivel)`
 la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, normal). El retraso al reaccionar usa
 `ai_memory.threat_since` (turno en que empezó la amenaza actual). La recolección del rival (`TurnResolver`, también
