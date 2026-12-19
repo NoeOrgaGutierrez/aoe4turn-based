@@ -129,7 +129,8 @@ func _update_cursor() -> void:
 		for id in selected:
 			var u: Unit = session.state.units.get(id)
 			if u != null and u.attack > 0:
-				aim = _enemy_at(get_global_mouse_position()) >= 0
+				var mouse: Vector2 = get_global_mouse_position()
+				aim = _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0
 				break
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS if aim else Input.CURSOR_ARROW)
 
@@ -426,6 +427,17 @@ func _enemy_at(world: Vector2) -> int:
 	return best
 
 
+## Id de un edificio enemigo visible o recordado bajo el ratón, o -1.
+func _enemy_building_at(world: Vector2) -> int:
+	var id: int = _building_at(world)
+	if id < 0:
+		return -1
+	var building: Building = session.state.buildings.get(id)
+	if building == null or building.owner == session.me or building.is_ruined():
+		return -1
+	return id
+
+
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
 func _site_at(world: Vector2) -> int:
 	var id: int = _building_at(world)
@@ -486,18 +498,24 @@ func _set_selected(ids: Array[int]) -> void:
 
 
 
-## Orden contextual sobre el punto `mouse` del mapa: cultivar, ayudar a construir, recolectar o mover.
+## Orden contextual sobre el punto `mouse` del mapa: atacar, cultivar, ayudar a construir, recolectar o mover.
 func _order_at(mouse: Vector2) -> void:
 	var res_id: int = _resource_at(mouse)
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var site_id: int = _site_at(mouse)
 	var farm_id: int = _farm_at(mouse)
 	var enemy_id: int = _enemy_at(mouse)
+	var enemy_building_id: int = _enemy_building_at(mouse)
 	if enemy_id >= 0:
 		var attacked: Dictionary = session.order_attack(selected, enemy_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
+	elif enemy_building_id >= 0:
+		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
+		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
+		if attacked["ok"]:
+			view.add_marker("attack", session.state.buildings[enemy_building_id].origin)
 	elif farm_id >= 0:
 		var tilled: Dictionary = session.order_farm(selected, farm_id)
 		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))

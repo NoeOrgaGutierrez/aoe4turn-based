@@ -117,15 +117,16 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 - **Barra de vida** sobre unidades y edificios: se ve al **seleccionar** y siempre que la vida **no esté al máximo**; verde
   (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
-- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en uno (visible) con
-  unidades propias seleccionadas da la orden `attack`; el cursor lo indica. Un edificio dañado cambia de aspecto
-  por debajo del 50 % y en ruinas se dibuja como escombros.
+- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en una unidad enemiga
+  visible o un edificio enemigo visible/recordado con unidades propias seleccionadas da la orden `attack`; el cursor
+  lo indica. Un edificio dañado cambia de aspecto por debajo del 50 % y en ruinas se dibuja como escombros.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden `attack`, el rastro llega hasta la casilla
   desde la que atacará y se marca al objetivo con un círculo rojo y una línea desde donde acabará: continua si le
   golpeará este turno, discontinua si aún no llega. Si ya está en alcance, solo el marcado
   (`TurnResolver.preview_unit` devuelve `target: {unit_id, pos, hits}`).
-- **Orden**: clic derecho sobre un enemigo visible con unidades propias seleccionadas; marcador rojo en el objetivo,
-  cursor en cruz sobre el enemigo y "atacando" en el panel de selección (con "ataque N").
+- **Orden**: clic derecho sobre una unidad enemiga visible o un edificio enemigo visible/recordado con unidades
+  propias seleccionadas; marcador rojo en el objetivo, cursor en cruz y "atacando" en el panel de selección (con
+  "ataque N").
 - Animaciones: atacar (golpe hacia el objetivo) y morir, 8 direcciones como el resto. El lancero tiene hojas propias
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan

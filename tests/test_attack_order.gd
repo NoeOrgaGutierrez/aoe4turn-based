@@ -67,6 +67,26 @@ func test_cannot_attack_own_or_missing_or_unseen() -> void:
 	assert_eq(s.order_attack([a.id], far.id)["reason"], "unexplored", "solo se ataca lo que se ve")
 
 
+func test_player_can_order_attack_against_an_enemy_building() -> void:
+	var s := _session()
+	var attacker := _add(s, "spearman", Vector2i(10, 10))
+	var target := Building.new()
+	target.id = s.state.new_id()
+	target.kind = "house"
+	target.origin = Vector2i(11, 10)
+	target.size = s.data.building_size(target.kind)
+	target.owner = Unit.OWNER_RIVAL
+	target.init_hp(s.data)
+	s.state.buildings[target.id] = target
+	s.state.update_visions(s.data)
+	var hp_before: int = target.hp
+
+	assert_true(s.order_attack_building([attacker.id] as Array[int], target.id)["ok"])
+	_tick(s)
+	assert_eq(target.hp, hp_before - s.data.damage(attacker.attack, target.armor))
+	assert_eq(attacker.order.target_building_id, target.id)
+
+
 func test_villager_can_be_ordered_to_attack() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
