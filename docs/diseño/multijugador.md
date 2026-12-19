@@ -132,6 +132,12 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - La dirección del servidor (`wss://aoe4turn-based.<subdominio>.workers.dev`) llega a la build web en
   `data/red.json` (`servidor`), que el workflow de la preview rellena con el prefijo (`pr-N`, vacío en `dev`).
   Sin servidor configurado, "Crear partida" y "Unirse" salen desactivados con el motivo.
+- **Hecho (parte 2)**: `.github/workflows/servidor.yml` (*Servidor · desplegar*: tests, comprobación de la cuenta,
+  `npx wrangler@4 deploy` y `GET /salud`; también a mano con *Run workflow*). `scripts/servidor_url.sh` pide a la API de
+  Cloudflare el subdominio `workers.dev` de la cuenta (sin imprimir el token) y da la dirección; si falla, nada.
+  `web-preview.yml` escribe `data/red.json` (`servidor`, `prefijo` = `pr-N` o vacío, `version` = 12 primeras cifras del
+  commit) antes de exportar. En el repo `data/red.json` va vacío; `RedConfig` (`src/red/red_config.gd`) lo lee (y la
+  variable de entorno `AOE_SERVIDOR` lo cambia, para probar en local con `wrangler dev`). Tests: `tests/test_red_config.gd`.
 
 ## En el juego
 
