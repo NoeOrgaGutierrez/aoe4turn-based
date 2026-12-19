@@ -784,6 +784,22 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		if res == null:
 			res = _next_resource(state, o, u.owner)
 			if res == null and u.carry_amount == 0:
+				if o.resource_type == "food":
+					var farm: Building = _nearest_free_farm(state, data, u)
+					if farm != null:
+						var farm_order := Order.new()
+						farm_order.type = Order.TYPE_FARM
+						farm_order.target_building_id = farm.id
+						farm_order.target_pos = farm.origin
+						u.order = farm_order
+						var gather_end: Vector2i = u.pos
+						var farm_events: Array[Dictionary] = _farm_unit(state, data, u, occupied, steps)
+						var out: Array[Dictionary] = []
+						if not traveled.is_empty():
+							out.append({"type": "moved", "unit_id": u.id, "from": start, "to": gather_end, "path": traveled})
+						out.append_array(rest)
+						out.append_array(farm_events)
+						return out
 				o.status = Order.STATUS_COMPLETED
 				u.state = Unit.State.IDLE
 				break
@@ -866,7 +882,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		_cancel(u)
 		return []
 	for other: Unit in state.units.values():
-		if other.id < u.id and other.order != null and other.order.type == Order.TYPE_FARM \
+		if other.owner == u.owner and other.id < u.id and other.order != null and other.order.is_active() \
+				and other.order.type == Order.TYPE_FARM \
 				and other.order.target_building_id == farm.id:
 			_cancel(u)  # una granja solo la cultiva un aldeano
 			return []
@@ -902,6 +919,39 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	out.append_array(rest)
 	return out
+
+
+## Granja terminada y libre más cercana al aldeano (empate: menor id), o null si todas están ocupadas.
+static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Building:
+	var best: Building = null
+	var best_distance: int = 0
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var farm: Building = state.buildings[id]
+		if farm.owner != u.owner or not farm.complete or farm.is_ruined() or not data.is_farm(farm.kind):
+			continue
+		var workers: int = data.workers(farm.kind)
+		var assigned: int = 0
+		for other: Unit in state.units.values():
+			if other.owner == u.owner and other.order != null and other.order.is_active() \
+					and other.order.type == Order.TYPE_FARM and other.order.target_building_id == farm.id:
+				assigned += 1
+		if assigned >= workers:
+			continue
+		var reachable: bool = farm.occupies(u.pos)
+		if not reachable:
+			for cell: Vector2i in farm.cells():
+				if not _route(state.map, u.pos, cell, u.flying).is_empty():
+					reachable = true
+					break
+		if not reachable:
+			continue
+		var distance: int = maxi(absi(u.pos.x - farm.origin.x), absi(u.pos.y - farm.origin.y))
+		if best == null or distance < best_distance:
+			best = farm
+			best_distance = distance
+	return best
 
 
 ## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).

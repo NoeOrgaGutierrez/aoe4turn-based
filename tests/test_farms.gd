@@ -7,6 +7,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.ages[Unit.OWNER_PLAYER] = 2
 	s.state.map = GameMap.create(40, 40)
 	s.state.stocks["wood"] = 500
 	var tc := Building.new()
@@ -380,6 +381,66 @@ func test_sin_granjas_las_bayas_siguen_igual() -> void:
 	_turns(s, 4)
 	assert_true(r.remaining < 100, "recolecta bayas")
 	assert_true(int(s.state.stocks["food"]) > 0, "deposita bayas")
+
+
+func test_al_agotarse_la_comida_reasigna_a_una_granja_libre() -> void:
+	var s := _session()
+	var f := _farm(s, Vector2i(12, 2))
+	var u := _villager(s, Vector2i(7, 3))
+	var berries := ResourceNode.new()
+	berries.id = s.state.new_id()
+	berries.type = "food"
+	berries.pos = Vector2i(8, 3)
+	berries.remaining = 3
+	s.state.resources[berries.id] = berries
+	s.state.rebuild_occupancy()
+	assert_true(s.order_gather([u.id], berries.id)["ok"])
+
+	var events := _turns(s, 5)
+
+	assert_eq(u.order.type, Order.TYPE_FARM)
+	assert_eq(u.order.target_building_id, f.id)
+	assert_true(u.order.is_active())
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["type"] == "depleted").size(), 1)
+	assert_true(events.any(func(e: Dictionary) -> bool:
+		return e["type"] == "deposited" and e["resource_type"] == "food" and int(e["amount"]) == 3))
+	assert_true(events.any(func(e: Dictionary) -> bool:
+		return e["type"] == "gathered" and int(e["resource_id"]) == -1))
+
+
+func test_al_agotarse_la_comida_se_inactiva_si_no_hay_granjas_libres() -> void:
+	var s := _session()
+	var f := _farm(s, Vector2i(12, 2))
+	var farmer := _villager(s, Vector2i(10, 2))
+	var farm_order := Order.new()
+	farm_order.type = Order.TYPE_FARM
+	farm_order.target_building_id = f.id
+	farm_order.target_pos = f.origin
+	farmer.order = farm_order
+	var u := _villager(s, Vector2i(7, 3))
+	var berries := ResourceNode.new()
+	berries.id = s.state.new_id()
+	berries.type = "food"
+	berries.pos = Vector2i(8, 3)
+	berries.remaining = 3
+	s.state.resources[berries.id] = berries
+	s.state.rebuild_occupancy()
+	assert_true(s.order_gather([u.id], berries.id)["ok"])
+
+	_turns(s, 6)
+
+	assert_eq(u.order.status, Order.STATUS_COMPLETED)
+	assert_eq(u.state, Unit.State.IDLE)
+	assert_eq(farmer.order.type, Order.TYPE_FARM)
+
+
+func test_granja_automatica_desempata_por_id() -> void:
+	var s := _session()
+	var first := _farm(s, Vector2i(10, 2))
+	_farm(s, Vector2i(10, 8))
+	var u := _villager(s, Vector2i(8, 5))
+
+	assert_eq(TurnResolver._nearest_free_farm(s.state, s.data, u).id, first.id)
 
 
 func test_una_granja_solo_admite_un_cultivador() -> void:
