@@ -18,7 +18,7 @@ const TERRENOS := {
 	"s": ["terrain/sand_%d", 2, 2, "terrain/fringe_sand"],
 	"n": ["terrain/snow_%d", 2, 3, "terrain/fringe_snow"],
 	"d": ["terrain/dirt", 1, 0, ""],
-	"m": ["terrain/mountain", 4, 4, "terrain/fringe_mountain"],
+	"m": ["terrain/mountain_%d", 4, 4, "terrain/fringe_mountain"],
 	"w": ["terrain/water", 1, 0, ""],
 	"D": ["terrain/deep_water", 1, 0, ""],
 	"f": ["terrain/ford", 1, 0, ""],
@@ -170,9 +170,6 @@ func _losa(r: Image, plano: Array, x: int, y: int, origen: Vector2i) -> void:
 		marco = mascara
 		if c != "w" and _fase > 0:
 			clave += "_%d" % _fase
-	elif c == "m":
-		marco = _variante(x, y, 4)
-		clave = "terrain/mountain"
 	_poner(r, clave, marco, _pos(origen, x, y))
 
 
@@ -201,14 +198,17 @@ func _bordes(r: Image, plano: Array, x: int, y: int, origen: Vector2i) -> void:
 		_poner(r, clave, int(mascaras[v]) - 1, _pos(origen, x, y))
 
 
-## Picos de montaña (si hay) y sus variantes: se dibujan de atrás hacia delante, como las entidades del mapa.
+## Picos de montaña (`resource/mountain_peak`, un fotograma por variante): se dibujan de atrás hacia delante, como las entidades.
 func _picos(r: Image, plano: Array, origen: Vector2i) -> void:
-	if not _catalogo.has("terrain/mountain_peak"):
+	if not _catalogo.has("resource/mountain_peak"):
 		return
-	for y in plano.size():
-		for x in String(plano[y]).length():
-			if _terreno(plano, x, y) == "m":
-				_poner(r, "terrain/mountain_peak", _variante(x + 3, y + 5, 6), _pos(origen, x, y))
+	var h: int = plano.size()
+	var w: int = String(plano[0]).length()
+	for suma in h + w:
+		for y in h:
+			var x: int = suma - y
+			if x >= 0 and x < w and _terreno(plano, x, y) == "m":
+				_poner(r, "resource/mountain_peak", _variante(x + 3, y + 5, 4), _pos(origen, x, y))
 
 
 func _recursos(r: Image, origen: Vector2i) -> void:

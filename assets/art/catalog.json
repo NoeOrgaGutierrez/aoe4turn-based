@@ -444,6 +444,21 @@
     "loop": false,
     "sheet": "res://assets/art/resource/gold_mine.png"
   },
+  "resource/mountain_peak": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/mountain_peak.png"
+  },
   "resource/stone_mine": {
     "anchor": [
       32,
@@ -1059,6 +1074,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_leaf.png"
   },
+  "terrain/fringe_mountain": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_mountain.png"
+  },
   "terrain/fringe_sand": {
     "anchor": [
       32,
@@ -1178,6 +1208,66 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
+  },
+  "terrain/mountain_0": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_0.png"
+  },
+  "terrain/mountain_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_1.png"
+  },
+  "terrain/mountain_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_2.png"
+  },
+  "terrain/mountain_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_3.png"
   },
   "terrain/sand_0": {
     "anchor": [
