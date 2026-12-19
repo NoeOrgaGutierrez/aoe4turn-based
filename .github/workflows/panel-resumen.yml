@@ -74,7 +74,7 @@ jobs:
             echo "### 📋 Revisión: [$TITLE]($URL)"
             echo
             if [ "$TYPE" = "diseño" ]; then
-              echo "**Partes propuestas** (al fusionar pasan a la descripción del issue y Claude las hace una a una):"
+              echo "**Partes propuestas** (al fusionar pasan a la descripción del issue y el agente las hace una a una):"
               echo
               jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | awk '/^## Partes/{f=1; next} /^#{1,2} /{f=0} f' | grep -E '^- \[' || echo "_(el PR no trae la lista)_"
               echo
@@ -99,7 +99,7 @@ jobs:
                 echo
               fi
               if [ -n "$(echo "$FILES" | grep -E '^(src/|data/)' || true)" ] && [ -z "$DISENO" ]; then
-                echo "⚠️ **Cambia el juego sin actualizar el diseño vivo** (\`docs/diseño/\`). Si cambia reglas o comportamiento, pídeselo a Claude."
+                echo "⚠️ **Cambia el juego sin actualizar el diseño vivo** (\`docs/diseño/\`). Si cambia reglas o comportamiento, pídeselo al agente."
                 echo
               fi
               echo "<details><summary><b>Archivos cambiados</b> ($(echo "$FILES" | grep -c .))</summary>"
@@ -137,7 +137,7 @@ jobs:
             fi
           } > comment.md
 
-          # Los comandos (/aprobar, @claude, /estado) ya están al pie del panel; el tamaño lo controla el script.
+          # Los comandos (/aprobar, @agente, /estado) ya están al pie del panel; el tamaño lo controla el script.
           # Avisa (si Noe la estaba esperando) cuando la prueba de un PR de código ya se sirve.
           AVISO=()
           if [ "${{ github.event.inputs.avisar }}" = "si" ] && { [ "$TYPE" = "diseño" ] || [ "${LIVE:-}" = "$SHA" ]; }; then

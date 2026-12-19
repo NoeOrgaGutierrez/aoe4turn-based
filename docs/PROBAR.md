@@ -1,6 +1,6 @@
 # Probar jugando
 
-Antes de dar por bueno un cambio del juego, Claude lo prueba **jugando**: arranca la partida de verdad (con
+Antes de dar por bueno un cambio del juego, el agente lo prueba **jugando**: arranca la partida de verdad (con
 ventana, animaciones e interfaz), hace lo que pide el issue con clics y teclas como un jugador y mira las capturas.
 Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
 

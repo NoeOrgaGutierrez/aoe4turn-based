@@ -24,25 +24,26 @@ rama solo puede ir a su destino.
 ## 3. Panel del issue (un solo comentario)
 
 Todo lo automático va a un único comentario "🧭 Panel del issue" (`scripts/panel_issue.py`) que se edita en el
-sitio, sin avisar: qué está pasando, la última respuesta de Claude (las anteriores, plegadas), el resumen
+sitio, sin avisar: qué está pasando, la última respuesta del agente (las anteriores, plegadas), el resumen
 "📋 Revisión" de cada PR abierto (con el enlace al navegador cuando ya está publicado), las fotos del arte, el
-historial y los comandos. Ni Claude ni los workflows dejan comentarios sueltos en el issue.
+historial y los comandos. Ni el agente ni los workflows dejan comentarios sueltos en el issue.
 
 **Solo te avisa cuando te toca:** el panel se vuelve a publicar al final del issue (y GitHub te notifica)
 cuando tienes que hacer algo: revisar un plan o un diseño, probar un PR en cuanto su prueba en el navegador
-está publicada, leer una respuesta de Claude, resolver un `/aprobar` que no ha podido fusionar, o tras
+está publicada, leer una respuesta del agente, resolver un `/aprobar` que no ha podido fusionar, o tras
 `/estado`. Arriba pone **🔔 Te toca:** y qué hacer.
 
 ## 4. Piloto automático
 
 Tras fusionar una parte de un pedido grande, *Flujo · tras fusionar* marca la parte como hecha en el issue y
-lanza a Claude con la siguiente; con la última, cierra el issue. Si Claude termina sin abrir el PR, se
+lanza al agente con la siguiente; con la última, cierra el issue. Si el agente termina sin abrir el PR, se
 reintenta una vez; si tampoco, el panel te avisa (`/aprobar` lo vuelve a intentar). Con la etiqueta
-`auto:off`, en vez de empezar sola, el panel te avisa para que escribas `/aprobar`.
+`auto:off`, en vez de empezar solo, el panel te avisa para que escribas `/aprobar`.
 
-## 5. Qué puede hacer Claude
+## 5. Qué puede hacer el agente
 
-Claude puede gestionar el issue y sus PR (descripción, partes, etiquetas, cerrar) cuando lo pide la tarea. Fusionar
-lo hace normalmente `/aprobar` o Noe en GitHub; Claude solo fusiona si se le pide expresamente y con los checks en
+El agente (GitHub Copilot CLI) puede gestionar el issue y sus PR (descripción, partes, etiquetas, cerrar) cuando lo pide la tarea. Fusionar
+lo hace normalmente `/aprobar` o Noe en GitHub; el agente solo fusiona si se le pide expresamente y con los checks en
 verde. Los únicos límites fijos son de seguridad (secretos, `push --force`, commits directos en `main`/`develop`,
-ajustes del repo): ver `CLAUDE.md`.
+ajustes del repo): ver `AGENTS.md`. Además, `scripts/agente.sh` le deniega esos comandos (`--deny-tool`) y quita los
+tokens de lo que se publica; solo activan al agente el dueño, los miembros y los colaboradores (`@agente`).

@@ -4,7 +4,7 @@
 
 <!-- Qué cambia y por qué -->
 
-<!-- Decisiones que ha tomado Claude por su cuenta y que Noe debería revisar -->
+<!-- Decisiones que ha tomado el agente por su cuenta y que Noe debería revisar -->
 
 ## Issue y diseño
 
@@ -15,7 +15,7 @@
 
 ## Prueba jugando
 
-<!-- docs/PROBAR.md: qué hizo Claude jugando (guion), qué vio en las capturas y qué no se pudo probar.
+<!-- docs/PROBAR.md: qué hizo el agente jugando (guion), qué vio en las capturas y qué no se pudo probar.
      "No aplica" si el PR no cambia el juego. -->
 
 ## Tipo de rama (GitFlow)
