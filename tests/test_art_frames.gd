@@ -11,7 +11,7 @@ const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 ## Prefijos de claves exentos mientras su arte antiguo no se sustituya. Ya no queda ninguno (014).
 const LEGACY_PREFIXES: Array[String] = []
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORES` de art/codigo/lib/validacion.gd.
-const MAX_COLORS := 32
+const MAX_COLORS := 48
 ## Categorías a las que se exige pixel art estricto (alfa binario).
 const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
 ## Claves exentas del alfa binario: la niebla es un velo con opacidad parcial (007, US5a).

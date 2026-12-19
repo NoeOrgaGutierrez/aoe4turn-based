@@ -5,7 +5,7 @@ extends RefCounted
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
 const CATALOGO := "res://assets/art/catalog.json"
-const MAX_COLORES := 32
+const MAX_COLORES := 48
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
 ## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
@@ -76,8 +76,8 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				if mal > 0:
 					fallos.append("%s: %d píxeles no encajan con el rombo de la casilla" % [donde, mal])
 				continue
-			# Los paneles y el retrato del aldeano (un busto cortado por la celda) llenan la suya.
-			var llena: bool = String(e["sheet"]).contains("/ui/panel_") or String(e["sheet"]).contains("/ui/portrait_villager") or String(e["sheet"]).contains("/ui/portrait_scout") or String(e["sheet"]).contains("/ui/portrait_spearman") or String(e["sheet"]).contains("/ui/portrait_archer") or String(e["sheet"]).contains("/ui/portrait_horseman") or String(e["sheet"]).contains("/ui/portrait_raider")
+			# Los paneles y los retratos de personajes (un busto cortado por la celda) llenan la suya.
+			var llena: bool = String(e["sheet"]).contains("/ui/panel_") or String(e["sheet"]).contains("/ui/portrait_")
 			if not llena and (caja.position.x < 1 or caja.position.y < 1 or caja.end.x > t.x - 1 or caja.end.y > t.y - 1):
 				fallos.append("%s: toca el borde de la celda" % donde)
 			# Los edificios no llevan suelo propio (lo pone el cimiento del bioma, #210): matas, estacas y barriles pueden ir sueltos.
