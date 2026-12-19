@@ -148,7 +148,7 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 			if not vision.is_explored(p):
 				return "unexplored"
 	for p in footprint:
-		if not state.map.is_walkable(p):
+		if not state.map.is_walkable(p) or not state.map.is_buildable_ground(p):
 			return "blocked"
 		# Los edificios transitables no bloquean el mapa: hay que descartar el solape a mano.
 		for other_b: Building in state.buildings.values():

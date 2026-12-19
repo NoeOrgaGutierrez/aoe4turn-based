@@ -106,5 +106,22 @@
     "armor": 0,
     "attack": 6,
     "class": "infantry"
+  },
+  "wolf": {
+    "_comentario": "PROVISIONAL (WP5): al fusionar con la rama de WP3 prevalece su definición del lobo.",
+    "name": "Lobo",
+    "description": "Depredador neutral que defiende su guarida.",
+    "plural": "lobos",
+    "portrait": "ui/portrait_raider",
+    "move_per_turn": 6,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "vision": 5,
+    "can_work": false,
+    "military": true,
+    "hp": 30,
+    "armor": 0,
+    "attack": 7,
+    "class": "infantry"
   }
 }

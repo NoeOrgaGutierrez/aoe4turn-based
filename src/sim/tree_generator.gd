@@ -14,7 +14,8 @@ const GROVE_FRACTION: float = 0.5
 
 
 ## Pone árboles (recursos de madera) en casillas libres. `used`: casillas ocupadas (se actualiza).
-static func fill(s: GameState, data: GameData, used: Dictionary) -> void:
+## `multiplier`: factor de densidad del tipo de mapa (`map_types.json`, `trees`).
+static func fill(s: GameState, data: GameData, used: Dictionary, multiplier: float = 1.0) -> void:
 	var starts: Array[Vector2i] = data.start_positions()
 	var radius: int = zone_radius(data)
 	var ids: Array[String] = data.biome_ids()
@@ -24,11 +25,11 @@ static func fill(s: GameState, data: GameData, used: Dictionary) -> void:
 	for y in s.map.height:
 		for x in s.map.width:
 			var p := Vector2i(x, y)
-			if used.has(p) or not s.map.is_walkable(p) or in_band(p, s.seed, data):
+			if used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p) or in_band(p, s.seed, data):
 				continue
 			if _near_start(p, starts, radius):
 				continue
-			var density: float = float(data.biome(ids[s.map.get_biome(p)]).get("tree_density", 0.0))
+			var density: float = float(data.biome(ids[s.map.get_biome(p)]).get("tree_density", 0.0)) * multiplier
 			if density <= 0.0:
 				continue
 			if BiomeGenerator._noise(s.seed + 7001, p, scale) < threshold:

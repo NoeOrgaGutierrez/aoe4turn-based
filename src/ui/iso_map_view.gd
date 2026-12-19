@@ -477,14 +477,14 @@ func _sync_shown_resources() -> void:
 	var v: Vision = mine
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
-			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
-				"amount": session.data.resource_amount(r.type)}
+			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining, "kind": r.kind,
+				"amount": session.data.resource_amount(r.type, r.kind)}
 	else:
 		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
 		for id in v.seen_resources:
 			var sr: Dictionary = v.seen_resources[id]
 			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
-				"amount": session.data.resource_amount(sr["type"])}
+				"kind": sr.get("kind", ""), "amount": session.data.resource_amount(sr["type"], sr.get("kind", ""))}
 	if drawer != null:
 		drawer.queue_redraw()
 
