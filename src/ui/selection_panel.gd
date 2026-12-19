@@ -76,7 +76,7 @@ func set_building(id: int) -> void:
 func refresh() -> void:
 	if session == null or session.state == null:
 		return
-	summary = SelectionSummary.summarize(session.state, session.data, selected_ids, selected_building)
+	summary = SelectionSummary.summarize(session.state, session.data, selected_ids, selected_building, session.me)
 	if summary["mode"] == "empty":
 		visible = false
 		_shown = false

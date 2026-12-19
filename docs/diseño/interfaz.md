@@ -132,9 +132,9 @@ Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 - Menú principal: "Jugar con un amigo" → **Crear partida** (nombre, semilla; muestra código, enlace con "Copiar" y
   "Esperando a que entre tu amigo…") o **Unirse** (nombre y código; el enlace `?sala=` lo rellena). Lista de partidas en
   red guardadas en el navegador para volver de un clic.
-- **Jugador local** (`GameSession.me`): niebla, minimapa, recursos, población, inactivos, colores de selección, órdenes,
-  plan del turno, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`. Contra la
-  IA, `me` = `player` y nada cambia.
+- **Jugador local** (`GameSession.me`, hecho en la parte 4): niebla, minimapa, recursos, población, inactivos, colores de
+  selección, órdenes, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`.
+  Contra la IA, `me` = `player` y nada cambia. `--como=rival` juega como el segundo jugador (sin IA) para probarlo.
 - Al terminar el turno en red: interfaz bloqueada y aviso arriba "Esperando a <nombre>…"; "<nombre> ya ha terminado su
   turno"; "<nombre> no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar"
   y "Salir al menú".

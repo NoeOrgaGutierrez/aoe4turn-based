@@ -1,6 +1,6 @@
 # Multijugador por internet
 
-(Diseño de #230. **Estado:** parte 1 (servidor de salas) hecha; el resto, ⏳ diseño. Se marca por partes al hacerse.)
+(Diseño de #230. **Estado:** se hace por partes; lo ya hecho lo dice cada sección con «Hecho (parte K)».)
 
 Dos amigos juegan una partida, cada uno en su navegador y en su casa, sin instalar nada. Uno crea la partida y le pasa
 un código o un enlace al otro. Los dos dan órdenes a la vez, pulsan "Terminar turno" y, cuando han llegado las órdenes de
@@ -170,6 +170,12 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - Cada jugador **solo ve lo que le deja ver su niebla**: nada del rival fuera de su visión, ni sus reservas, órdenes o
   planes. El plan del turno ya no usa información oculta (#243, parte 4).
 - Las órdenes que da la pantalla pasan `who = me`.
+- **Hecho (parte 4)**: `GameSession.me` (por defecto `player`); las órdenes con `who` vacío son de `me` y rendirse da la
+  victoria a `opponent_of(me)`. La niebla del mapa y del minimapa, las reservas, los recolectores, los inactivos, el
+  color de selección (lo de `me` azul/verde, lo demás rojo), qué edificios tienen órdenes, «Del rival» en el resumen, la
+  producción que se dibuja, la cámara inicial y la pantalla final (`EndScreen.outcome_for(winner, me)`, columnas «Tú» y
+  el otro) salen de `me`. Para probarlo sin red: `--como=rival` (metadato `como`; en `tools/jugar`,
+  `JUGAR_COMO=rival`) juega como el segundo jugador sin IA. Tests en `tests/test_viewer.gd`.
 
 ### Volver más tarde
 

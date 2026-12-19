@@ -37,11 +37,12 @@ static func empty() -> Dictionary:
 	return {"mode": "empty", "title": "", "detail": "", "portrait": "", "count": 0, "groups": [], "progress": {}}
 
 
-static func summarize(state: GameState, data: GameData, unit_ids: Array[int], building_id: int) -> Dictionary:
+static func summarize(state: GameState, data: GameData, unit_ids: Array[int], building_id: int,
+		viewer: String = Unit.OWNER_PLAYER) -> Dictionary:
 	if state == null or data == null:
 		return empty()
 	if building_id >= 0 and state.buildings.has(building_id):
-		return _building(state.buildings[building_id], data)
+		return _building(state.buildings[building_id], data, viewer)
 	var units: Array[Unit] = []
 	for id in unit_ids:
 		if state.units.has(id):
@@ -53,7 +54,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 	return _group(units, data)
 
 
-static func _building(b: Building, data: GameData) -> Dictionary:
+static func _building(b: Building, data: GameData, viewer: String = Unit.OWNER_PLAYER) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "building"
 	out["title"] = data.display_name(b.kind)
@@ -61,7 +62,7 @@ static func _building(b: Building, data: GameData) -> Dictionary:
 	var produces: bool = data.buildings[b.kind].has("produces")
 	out["detail"] = status_text(b, data.queue_capacity(b.kind) if produces else 0)
 	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
-	if b.owner != Unit.OWNER_PLAYER:
+	if b.owner != viewer:
 		out["detail"] = "Del rival" # lo que hace por dentro (cola, reservas) no se ve
 		return out
 	if not b.complete:

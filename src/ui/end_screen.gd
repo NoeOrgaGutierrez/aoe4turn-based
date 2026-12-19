@@ -7,23 +7,33 @@ signal new_game_requested
 signal menu_requested
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
-const TITLES := {"player": "¡Victoria!", "rival": "Derrota", "draw": "Empate"}
-const TITLE_COLORS := {"player": Color(0.85, 0.72, 0.42), "rival": Color(1.0, 0.45, 0.4), "draw": Color(0.9, 0.87, 0.78)}
+const TITLES := {"win": "¡Victoria!", "loss": "Derrota", "draw": "Empate"}
+const TITLE_COLORS := {"win": Color(0.85, 0.72, 0.42), "loss": Color(1.0, 0.45, 0.4), "draw": Color(0.9, 0.87, 0.78)}
 const ROW_NAMES := {
 	"turns": "Turnos jugados", "food": "Comida recogida", "wood": "Madera recogida", "gold": "Oro recogido",
 	"stone": "Piedra recogida", "produced": "Unidades producidas", "lost": "Unidades perdidas", "killed": "Unidades matadas",
 }
 
 
-## Título de la pantalla según el resultado.
-static func title_for(winner: String) -> String:
-	return String(TITLES.get(winner, ""))
+## Resultado para el jugador de la pantalla `me` (#230: en red puede ser `rival`): "win", "loss", "draw" o "".
+static func outcome_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
+	if winner == "":
+		return ""
+	if winner == "draw":
+		return "draw"
+	return "win" if winner == me else "loss"
 
 
-## Filas del resumen: [nombre, valor del jugador, valor del rival]. Los turnos jugados son los mismos para los dos.
-static func summary_rows(state: GameState) -> Array:
-	var p: Dictionary = state.stats["player"]
-	var r: Dictionary = state.stats["rival"]
+## Título de la pantalla según el resultado, visto por `me`.
+static func title_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
+	return String(TITLES.get(outcome_for(winner, me), ""))
+
+
+## Filas del resumen: [nombre, valor de `me`, valor del otro]. Los turnos jugados son los mismos para los dos.
+static func summary_rows(state: GameState, me: String = Unit.OWNER_PLAYER) -> Array:
+	var other: String = Unit.OWNER_RIVAL if me == Unit.OWNER_PLAYER else Unit.OWNER_PLAYER
+	var p: Dictionary = state.stats[me]
+	var r: Dictionary = state.stats[other]
 	var turns: int = maxi(state.turn - 1, 0)
 	var rows: Array = [[ROW_NAMES["turns"], turns, turns]]
 	for t in ["food", "wood", "gold", "stone"]:
@@ -35,10 +45,15 @@ static func summary_rows(state: GameState) -> Array:
 
 var state: GameState
 var grid: GridContainer
+## Jugador de la pantalla y nombre del otro (#230: en red, el del amigo).
+var me: String = Unit.OWNER_PLAYER
+var other_name: String = "Rival"
 
 
-func _init(game_state: GameState = null) -> void:
+func _init(game_state: GameState = null, viewer: String = Unit.OWNER_PLAYER, other: String = "Rival") -> void:
 	state = game_state
+	me = viewer
+	other_name = other
 
 
 func _ready() -> void:
@@ -62,9 +77,9 @@ func _ready() -> void:
 	margin.add_child(box)
 	var title := Label.new()
 	title.name = "Title"
-	title.text = title_for(state.winner)
+	title.text = title_for(state.winner, me)
 	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", TITLE_COLORS.get(state.winner, Color.WHITE))
+	title.add_theme_color_override("font_color", TITLE_COLORS.get(outcome_for(state.winner, me), Color.WHITE))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	grid = GridContainer.new()
@@ -72,11 +87,11 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 32)
 	grid.add_theme_constant_override("v_separation", 4)
 	box.add_child(grid)
-	for h in ["", "Tú", "Rival"]:
+	for h in ["", "Tú", other_name]:
 		var l := _cell(h, HORIZONTAL_ALIGNMENT_RIGHT if h != "" else HORIZONTAL_ALIGNMENT_LEFT)
 		l.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 		grid.add_child(l)
-	for row: Array in summary_rows(state):
+	for row: Array in summary_rows(state, me):
 		grid.add_child(_cell(String(row[0]), HORIZONTAL_ALIGNMENT_LEFT))
 		grid.add_child(_cell(str(row[1]), HORIZONTAL_ALIGNMENT_RIGHT))
 		grid.add_child(_cell(str(row[2]), HORIZONTAL_ALIGNMENT_RIGHT))

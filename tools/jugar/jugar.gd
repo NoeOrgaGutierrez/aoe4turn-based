@@ -7,6 +7,7 @@ extends SceneTree
 ##         --script tools/jugar/jugar.gd -- .jugar/guion.txt
 ##
 ## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia.
+## Con JUGAR_COMO=rival se juega como el segundo jugador (zona 2, su niebla y sus recursos; sin IA), como el invitado en red (#230).
 ##
 ## El guion tiene una orden por línea (`#` comenta). Las capturas van a `.jugar/<nombre>.png`.
 ##   info                         turno, recursos, unidades (id, tipo, casilla, orden, posición en pantalla) y edificios
@@ -60,6 +61,8 @@ func _initialize() -> void:
 	_main = (load("res://src/ui/main.tscn") as PackedScene).instantiate()
 	if OS.get_environment("JUGAR_MENU") != "1":
 		_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
+	if OS.get_environment("JUGAR_COMO") != "":
+		_main.set_meta("como", OS.get_environment("JUGAR_COMO"))
 	root.add_child(_main)
 	_jugar(texto.split("\n"))
 
@@ -290,7 +293,8 @@ func _pantalla_final() -> bool:
 	return not _main.find_children("*", "EndScreen", false, false).is_empty()
 
 
-## Unidad por id (`967`) o por tipo y orden (`explorador`, `aldeano2`: el segundo aldeano por id). -1 si no hay.
+## Unidad por id (`967`) o por tipo y orden (`explorador`, `aldeano2`: el segundo aldeano por id), primero las del
+## jugador de la pantalla. -1 si no hay.
 func _unidad(ref: String) -> int:
 	var s: GameState = _main.session.state
 	if ref.is_valid_int():
@@ -300,6 +304,10 @@ func _unidad(ref: String) -> int:
 	var n: int = int(ref.substr(nombre.length())) if ref.length() > nombre.length() else 1
 	var kind: String = tipos.get(nombre, nombre)
 	var ids: Array = s.units.keys().filter(func(i: int) -> bool: return s.units[i].kind == kind)
+	# Primero las del jugador de la pantalla (con JUGAR_COMO=rival, las del rival); si no tiene, las de todos.
+	var mias: Array = ids.filter(func(i: int) -> bool: return s.units[i].owner == _main.session.me)
+	if not mias.is_empty():
+		ids = mias
 	ids.sort()
 	return ids[n - 1] if n >= 1 and n <= ids.size() else -1
 
