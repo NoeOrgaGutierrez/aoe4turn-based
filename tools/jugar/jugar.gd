@@ -32,6 +32,7 @@ extends SceneTree
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
+##   escribir_en NOMBRE TEXTO     escribe en el campo de texto con ese nombre de nodo (NameEdit, CodeEdit, SeedEdit…)
 ##   borrar_guardados             borra todas las ranuras de guardado (para empezar limpio)
 ##   fin                          termina
 ##
@@ -195,6 +196,14 @@ func _orden(p: PackedStringArray) -> bool:
 			for e: Node in _main.find_children("*", "LineEdit", true, false):
 				if (e as LineEdit).is_visible_in_tree():
 					(e as LineEdit).text = " ".join(p.slice(1))
+					(e as LineEdit).text_changed.emit((e as LineEdit).text)
+					return true
+			return false
+		"escribir_en":
+			# Como `escribir`, pero en el campo con ese nombre de nodo (p. ej. `escribir_en CodeEdit KMTRQ`).
+			for e: Node in _main.find_children(p[1], "LineEdit", true, false):
+				if (e as LineEdit).is_visible_in_tree():
+					(e as LineEdit).text = " ".join(p.slice(2))
 					(e as LineEdit).text_changed.emit((e as LineEdit).text)
 					return true
 			return false

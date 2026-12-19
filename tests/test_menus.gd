@@ -10,11 +10,11 @@ func _texts(entries: Array[Dictionary]) -> Array:
 
 
 func test_main_menu_desktop_has_quit() -> void:
-	assert_eq(_texts(MainMenu.entries(false, true)), ["Nueva partida", "Continuar", "Cargar", "Opciones", "Salir"])
+	assert_eq(_texts(MainMenu.entries(false, true)), ["Nueva partida", "Jugar con un amigo", "Continuar", "Cargar", "Opciones", "Salir"])
 
 
 func test_main_menu_web_has_no_quit() -> void:
-	assert_eq(_texts(MainMenu.entries(true, true)), ["Nueva partida", "Continuar", "Cargar", "Opciones"])
+	assert_eq(_texts(MainMenu.entries(true, true)), ["Nueva partida", "Jugar con un amigo", "Continuar", "Cargar", "Opciones"])
 
 
 func test_continue_disabled_without_saves() -> void:

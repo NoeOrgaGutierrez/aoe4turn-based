@@ -6,12 +6,15 @@ signal new_game_pressed
 signal continue_pressed
 signal load_pressed
 signal options_pressed
+signal friend_pressed
 
 
 ## Entradas del menú: [{id, text, enabled}]. Continuar se desactiva sin guardados; Salir no existe en la web.
+## «Jugar con un amigo» (#230) sale siempre; sin servidor el panel lo explica.
 static func entries(is_web: bool, has_saves: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"id": "new", "text": "Nueva partida", "enabled": true},
+		{"id": "friend", "text": "Jugar con un amigo", "enabled": true},
 		{"id": "continue", "text": "Continuar", "enabled": has_saves},
 		{"id": "load", "text": "Cargar", "enabled": has_saves},
 		{"id": "options", "text": "Opciones", "enabled": true},
@@ -46,4 +49,6 @@ func _action(id: String) -> Callable:
 			return func() -> void: load_pressed.emit()
 		"options":
 			return func() -> void: options_pressed.emit()
+		"friend":
+			return func() -> void: friend_pressed.emit()
 	return func() -> void: get_tree().quit()
