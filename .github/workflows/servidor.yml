@@ -1,0 +1,67 @@
+name: Servidor · desplegar
+
+# Publica el servidor de salas del multijugador (#230, server/) en Cloudflare Workers al fusionar en develop o main.
+# Necesita el secreto CLOUDFLARE_API_TOKEN (permiso "Edit Cloudflare Workers") y la variable del repo
+# CLOUDFLARE_ACCOUNT_ID. Si faltan, el run falla con un aviso claro y el juego sigue sin multijugador.
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "server/**"
+      - ".github/workflows/servidor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: servidor-desplegar
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests del servidor
+        working-directory: server
+        run: node --test
+
+      - name: ¿Hay cuenta de Cloudflare?
+        id: cuenta
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            MSG="Falta el secreto CLOUDFLARE_API_TOKEN o la variable CLOUDFLARE_ACCOUNT_ID: no se despliega el servidor (el multijugador sale desactivado)."
+            echo "::error::$MSG"
+            echo "⚠️ $MSG" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Desplegar con wrangler
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+
+      - name: Comprobar que responde
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          SUB=$(bash scripts/servidor_url.sh --subdominio)
+          [ -n "$SUB" ] || { echo "::error::No he podido leer el subdominio workers.dev (¿se abrió alguna vez Workers & Pages en Cloudflare?)."; exit 1; }
+          URL="https://aoe4turn-based.$SUB.workers.dev"
+          for i in 1 2 3 4 5 6; do
+            curl -fsS "$URL/salud" && break
+            sleep 10
+          done
+          echo "Servidor: \`wss://aoe4turn-based.$SUB.workers.dev\`" >> "$GITHUB_STEP_SUMMARY"

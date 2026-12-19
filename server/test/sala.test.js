@@ -1,0 +1,219 @@
+// Tests de la sala (#230, parte 1): `node --test` en server/, sin Cloudflare.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Sala, generarCodigo, normalizarCodigo, prefijoValido, ALFABETO, CADUCIDAD_MS, MAX_ORDENES } from "../src/sala.js";
+
+let fichas = 0;
+function ctx(extra = {}) {
+  return { codigo: "KMTRQ", prefijo: "", ahora: 1000, nuevaFicha: () => `ficha${++fichas}`, conectados: [false, false], ...extra };
+}
+const de = (res, t) => res.respuestas.filter((r) => r.msg.t === t);
+const uno = (res, t) => {
+  const l = de(res, t);
+  assert.equal(l.length, 1, `se esperaba un mensaje ${t}: ${JSON.stringify(res.respuestas)}`);
+  return l[0];
+};
+
+/** Sala creada por "Ana" con el amigo "Luis" ya dentro. */
+function salaConDos() {
+  const s = new Sala(null);
+  const a = s.manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 42 }, ctx());
+  const b = s.manejar(-1, { t: "unirse", nombre: "Luis", version: "v1" }, ctx({ conectados: [true, false] }));
+  return { s, fichaA: uno(a, "creada").msg.ficha, fichaB: uno(b, "unido").msg.ficha };
+}
+
+test("el código tiene 5 letras del alfabeto sin I, L ni O", () => {
+  assert.ok(!/[ILO01]/.test(ALFABETO));
+  for (let i = 0; i < 200; i++) assert.match(generarCodigo(), /^[A-Z]{5}$/);
+  assert.ok(!generarCodigo().match(/[ILO]/));
+  assert.equal(generarCodigo(() => 0), "AAAAA");
+  assert.equal(generarCodigo(() => 0.9999), "ZZZZZ");
+});
+
+test("normalizar código acepta minúsculas y espacios y rechaza lo inválido", () => {
+  assert.equal(normalizarCodigo(" kmtrq "), "KMTRQ");
+  assert.equal(normalizarCodigo("KMTR"), "");
+  assert.equal(normalizarCodigo("KMTRO"), ""); // O no está en el alfabeto
+  assert.equal(normalizarCodigo(null), "");
+  assert.ok(prefijoValido(""));
+  assert.ok(prefijoValido("pr-265"));
+  assert.ok(!prefijoValido("PR 1"));
+  assert.ok(!prefijoValido("x".repeat(17)));
+});
+
+test("crear una sala da la plaza 0, una ficha y el estado de la sala", () => {
+  const s = new Sala(null);
+  const r = s.manejar(-1, { t: "crear", nombre: "Ana", version: "abc123", semilla: 7 }, ctx({ prefijo: "pr-3" }));
+  assert.equal(r.plaza, 0);
+  assert.ok(r.cambiado);
+  const c = uno(r, "creada");
+  assert.equal(c.para, "yo");
+  assert.equal(c.msg.codigo, "KMTRQ");
+  assert.ok(c.msg.ficha);
+  const sala = uno(r, "sala").msg;
+  assert.equal(sala.semilla, 7);
+  assert.equal(sala.prefijo, "pr-3");
+  assert.equal(sala.version, "abc123");
+  assert.deepEqual(sala.nombres, ["Ana", null]);
+  assert.deepEqual(sala.conectados, [true, false]);
+  assert.equal(sala.turno, 1);
+  assert.deepEqual(sala.turnos, []);
+});
+
+test("crear sobre una sala existente falla (código ocupado) y no la cambia", () => {
+  const { s } = salaConDos();
+  const antes = JSON.stringify(s.datos);
+  const r = s.manejar(-1, { t: "crear", nombre: "X", semilla: 1 }, ctx());
+  assert.equal(uno(r, "error").msg.motivo, "codigo_ocupado");
+  assert.equal(JSON.stringify(s.datos), antes);
+});
+
+test("la semilla debe ser un entero", () => {
+  const s = new Sala(null);
+  assert.equal(uno(s.manejar(-1, { t: "crear", semilla: "hola" }, ctx()), "error").msg.motivo, "semilla_invalida");
+  assert.ok(!s.creada);
+});
+
+test("unirse ocupa la plaza 1 y avisa al anfitrión", () => {
+  const s = new Sala(null);
+  s.manejar(-1, { t: "crear", nombre: "Ana", semilla: 1 }, ctx());
+  const r = s.manejar(-1, { t: "unirse", nombre: "Luis" }, ctx({ conectados: [true, false] }));
+  assert.equal(r.plaza, 1);
+  assert.equal(uno(r, "unido").msg.plaza, 1);
+  assert.equal(uno(r, "entra").para, "otro");
+  assert.deepEqual(uno(r, "presencia").msg.conectados, [true, true]);
+  assert.deepEqual(uno(r, "sala").msg.nombres, ["Ana", "Luis"]);
+});
+
+test("unirse a una sala que no existe o llena da error", () => {
+  assert.equal(uno(new Sala(null).manejar(-1, { t: "unirse" }, ctx()), "error").msg.motivo, "no_existe");
+  const { s } = salaConDos();
+  const r = s.manejar(-1, { t: "unirse", nombre: "Tercero" }, ctx());
+  assert.equal(uno(r, "error").msg.motivo, "llena");
+  assert.equal(r.plaza, -1);
+  assert.equal(s.datos.nombres[1], "Luis");
+});
+
+test("nombres vacíos o largos se limpian", () => {
+  const s = new Sala(null);
+  s.manejar(-1, { t: "crear", nombre: "   ", semilla: 1 }, ctx());
+  s.manejar(-1, { t: "unirse", nombre: "x".repeat(50) + "\n" }, ctx());
+  assert.equal(s.datos.nombres[0], "Jugador 1");
+  assert.equal(s.datos.nombres[1].length, 20);
+});
+
+test("las órdenes de un turno se reparten cuando han llegado las de los dos", () => {
+  const { s } = salaConDos();
+  const ra = s.manejar(0, { t: "ordenes", turno: 1, ordenes: [{ f: "order_move", a: [[1], [3, 4]] }], suma: "aaa" }, ctx());
+  assert.equal(uno(ra, "recibidas").para, "yo");
+  assert.equal(uno(ra, "ha_terminado").para, "otro");
+  assert.equal(de(ra, "turno").length, 0);
+  const rb = s.manejar(1, { t: "ordenes", turno: 1, ordenes: [], suma: "aaa" }, ctx());
+  const t = uno(rb, "turno");
+  assert.equal(t.para, "todos");
+  assert.equal(t.msg.turno, 1);
+  assert.deepEqual(t.msg.ordenes, [[{ f: "order_move", a: [[1], [3, 4]] }], []]);
+  assert.equal(de(rb, "desincronizado").length, 0);
+  assert.equal(s.datos.turno, 2);
+});
+
+test("el orden de llegada no cambia el reparto (siempre [plaza 0, plaza 1])", () => {
+  const { s } = salaConDos();
+  s.manejar(1, { t: "ordenes", turno: 1, ordenes: ["b"], suma: "x" }, ctx());
+  const r = s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a"], suma: "x" }, ctx());
+  assert.deepEqual(uno(r, "turno").msg.ordenes, [["a"], ["b"]]);
+});
+
+test("repetir las órdenes del turno no cambia nada (vale la primera)", () => {
+  const { s } = salaConDos();
+  s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a"], suma: "x" }, ctx());
+  const r = s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["otra"], suma: "y" }, ctx());
+  assert.ok(!r.cambiado);
+  assert.equal(uno(r, "recibidas").msg.turno, 1);
+  assert.deepEqual(s.datos.actual.ordenes[0], ["a"]);
+});
+
+test("órdenes de otro turno, sin plaza, sin rival o mal formadas se rechazan", () => {
+  const { s } = salaConDos();
+  const motivo = (plaza, m) => uno(s.manejar(plaza, m, ctx()), "error").msg.motivo;
+  assert.equal(motivo(0, { t: "ordenes", turno: 2, ordenes: [], suma: "x" }), "turno_equivocado");
+  assert.equal(motivo(-1, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }), "sin_plaza");
+  assert.equal(motivo(0, { t: "ordenes", turno: 1, ordenes: "no", suma: "x" }), "ordenes_invalidas");
+  assert.equal(motivo(0, { t: "ordenes", turno: 1, ordenes: [], suma: "" }), "suma_invalida");
+  assert.equal(motivo(0, { t: "ordenes", turno: 1, ordenes: ["x".repeat(MAX_ORDENES)], suma: "x" }), "ordenes_grandes");
+  const sola = new Sala(null);
+  sola.manejar(-1, { t: "crear", semilla: 1 }, ctx());
+  assert.equal(uno(sola.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx()), "error").msg.motivo, "esperando_rival");
+  assert.equal(s.datos.turno, 1);
+});
+
+test("mensajes basura responden error sin lanzar", () => {
+  const { s } = salaConDos();
+  for (const m of [null, 3, "hola", [], { t: "nada" }, {}]) {
+    const r = s.manejar(0, m, ctx());
+    assert.equal(r.respuestas[0].msg.t, "error");
+    assert.ok(!r.cambiado);
+  }
+});
+
+test("dos sumas de control distintas avisan de la desincronización", () => {
+  const { s } = salaConDos();
+  s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "aaa" }, ctx());
+  const r = s.manejar(1, { t: "ordenes", turno: 1, ordenes: [], suma: "bbb" }, ctx());
+  const d = uno(r, "desincronizado");
+  assert.equal(d.para, "todos");
+  assert.equal(d.msg.turno, 1);
+});
+
+test("rendirse termina la sala para los dos", () => {
+  const { s } = salaConDos();
+  const r = s.manejar(1, { t: "rendirse" }, ctx());
+  assert.equal(uno(r, "rendido").msg.plaza, 1);
+  assert.equal(uno(r, "rendido").para, "todos");
+  assert.equal(uno(s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx()), "error").msg.motivo, "terminada");
+  assert.equal(uno(s.manejar(0, { t: "rendirse" }, ctx()), "error").msg.motivo, "terminada");
+});
+
+test("volver con la ficha recupera la plaza, los turnos cerrados y las órdenes ya enviadas", () => {
+  const { s, fichaA, fichaB } = salaConDos();
+  s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a1"], suma: "x" }, ctx());
+  s.manejar(1, { t: "ordenes", turno: 1, ordenes: ["b1"], suma: "x" }, ctx());
+  s.manejar(1, { t: "ordenes", turno: 2, ordenes: ["b2"], suma: "y" }, ctx());
+  // Se guarda y se vuelve a cargar (como el Durable Object tras dormir).
+  const otra = new Sala(JSON.parse(JSON.stringify(s.datos)));
+  const rb = otra.manejar(-1, { t: "volver", ficha: fichaB }, ctx({ conectados: [true, false] }));
+  assert.equal(rb.plaza, 1);
+  const sb = uno(rb, "sala").msg;
+  assert.equal(sb.turno, 2);
+  assert.deepEqual(sb.turnos, [{ turno: 1, ordenes: [["a1"], ["b1"]] }]);
+  assert.ok(sb.enviadas);
+  assert.deepEqual(sb.mias, ["b2"]);
+  assert.deepEqual(uno(rb, "presencia").msg.conectados, [true, true]);
+  const sa = uno(otra.manejar(-1, { t: "volver", ficha: fichaA }, ctx()), "sala").msg;
+  assert.equal(sa.plaza, 0);
+  assert.ok(!sa.enviadas);
+  assert.equal(sa.mias, null);
+});
+
+test("una ficha falsa no da plaza", () => {
+  const { s } = salaConDos();
+  const r = s.manejar(-1, { t: "volver", ficha: "inventada" }, ctx());
+  assert.equal(uno(r, "error").msg.motivo, "ficha_invalida");
+  assert.equal(r.plaza, -1);
+  assert.equal(uno(new Sala(null).manejar(-1, { t: "volver", ficha: "x" }, ctx()), "error").msg.motivo, "no_existe");
+});
+
+test("partida por correspondencia: muchos turnos con días de diferencia", () => {
+  const { s } = salaConDos();
+  let ahora = 1000;
+  for (let n = 1; n <= 30; n++) {
+    ahora += 24 * 60 * 60 * 1000;
+    s.manejar(0, { t: "ordenes", turno: n, ordenes: [n], suma: `s${n}` }, ctx({ ahora }));
+    ahora += 60 * 60 * 1000;
+    s.manejar(1, { t: "ordenes", turno: n, ordenes: [-n], suma: `s${n}` }, ctx({ ahora }));
+  }
+  assert.equal(s.datos.turno, 31);
+  assert.equal(s.datos.turnos.length, 30);
+  assert.ok(!s.caducada(ahora + CADUCIDAD_MS - 1));
+  assert.ok(s.caducada(ahora + CADUCIDAD_MS + 1));
+});
