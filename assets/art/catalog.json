@@ -429,6 +429,21 @@
     "loop": false,
     "sheet": "res://assets/art/resource/berry_bush.png"
   },
+  "resource/cache": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/cache.png"
+  },
   "resource/deer": {
     "anchor": [
       32,

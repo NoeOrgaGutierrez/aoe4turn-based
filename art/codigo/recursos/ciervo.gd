@@ -41,13 +41,11 @@ func _materiales(l: Lienzo) -> void:
 		"pelo": l.material([Color8(58, 34, 22), Color8(116, 70, 38), Color8(170, 112, 60), Color8(214, 158, 94)], false, false,
 			Texturas.ruido(0.34, 1.3)),
 		"claro": l.material([Color8(120, 92, 62), Color8(176, 146, 104), Color8(224, 204, 164), Color8(250, 240, 214)]),
-		"pezuna": l.material([Color8(26, 20, 20), Color8(52, 42, 38), Color8(86, 72, 62)]),
 		"cuerno": l.material([Color8(70, 52, 36), Color8(130, 104, 70), Color8(184, 158, 112), Color8(230, 212, 166)]),
 		"hueso": l.material([Color8(112, 98, 76), Color8(170, 154, 122), Color8(218, 206, 174), Color8(248, 240, 212)]),
 		"hueco": l.material([Color8(30, 18, 22), Color8(58, 28, 32), Color8(90, 40, 44)]),
 		"sangre": l.material([Color8(86, 12, 20), Color8(140, 22, 30), Color8(192, 42, 46)]),
 		"madera": l.material([Color8(70, 46, 28), Color8(116, 80, 48), Color8(164, 120, 72)]),
-		"plumas": l.material([Color8(120, 116, 106), Color8(188, 182, 168), Color8(236, 232, 220)]),
 		"tierra": l.material([Color8(76, 56, 36), Color8(108, 82, 52), Color8(140, 108, 68)], false, false, Texturas.ruido(0.16)),
 	}
 
@@ -86,16 +84,16 @@ func _entero(l: Lienzo, herido: float) -> void:
 	for y: float in [-2.6, 2.8]:
 		_cap(l, _p(-7.5, y, cuerpo - 3.0), _p(-9.5, y, 8.0), 2.3, 1.5, "pelo", "pata")
 		_cap(l, _p(-9.5, y, 8.0), _p(-7.5, y, 1.2), 1.5, 1.2, "pelo", "pata")
-		_el(l, _p(-7.5, y, 1.0), 1.7, 1.5, 1.2, "pezuna", "pezuna")
+		_el(l, _p(-7.5, y, 1.0), 1.7, 1.5, 1.2, "hueco", "pezuna")
 	_cap(l, _p(6.5, -2.6, 0), _p(6.5, -2.6, cuerpo - 3.0), 1.3, 1.9, "pelo", "pata")
-	_el(l, _p(6.5, -2.6, 1.0), 1.7, 1.5, 1.2, "pezuna", "pezuna")
+	_el(l, _p(6.5, -2.6, 1.0), 1.7, 1.5, 1.2, "hueco", "pezuna")
 	if herido > 0.0:
 		_cap(l, _p(6.5, 2.8, cuerpo - 3.0), _p(9.0, 3.6, 8.0), 1.9, 1.5, "pelo", "pata")
 		_cap(l, _p(9.0, 3.6, 8.0), _p(7.0, 3.2, 4.0), 1.5, 1.2, "pelo", "pata")
-		_el(l, _p(7.0, 3.2, 3.6), 1.7, 1.5, 1.2, "pezuna", "pezuna")
+		_el(l, _p(7.0, 3.2, 3.6), 1.7, 1.5, 1.2, "hueco", "pezuna")
 	else:
 		_cap(l, _p(6.5, 2.8, 0), _p(6.5, 2.8, cuerpo - 3.0), 1.4, 1.9, "pelo", "pata")
-		_el(l, _p(6.5, 2.8, 1.0), 1.7, 1.5, 1.2, "pezuna", "pezuna")
+		_el(l, _p(6.5, 2.8, 1.0), 1.7, 1.5, 1.2, "hueco", "pezuna")
 	_el(l, _p(-1, 0, cuerpo), 10.5, 5.0, 5.6, "pelo", "cuerpo")
 	_el(l, _p(-8, 0, cuerpo + 0.5), 5.0, 4.6, 5.2, "pelo", "cuerpo")
 	_el(l, _p(6, 0, cuerpo + 1.0), 5.2, 4.4, 5.6, "pelo", "cuerpo")
@@ -107,7 +105,7 @@ func _entero(l: Lienzo, herido: float) -> void:
 	var cabeza := _p(15.5, 0, cuerpo + 12.5 - h)
 	_el(l, cabeza, 3.8, 2.5, 2.5, "pelo", "cabeza")
 	_el(l, cabeza + _p(3.6, 0, -0.8), 2.4, 1.7, 1.6, "claro", "hocico")
-	_el(l, cabeza + _p(5.6, 0, -0.4), 0.9, 1.0, 0.9, "pezuna", "nariz")
+	_el(l, cabeza + _p(5.6, 0, -0.4), 0.9, 1.0, 0.9, "hueco", "nariz")
 	_el(l, cabeza + _p(-1.6, 2.4, 1.8), 0.9, 1.1, 2.0, "pelo", "oreja")
 	l.marca(cabeza + _p(1.8, 2.2, 0.8), Color8(14, 10, 10))
 	if herido == 0.0:
@@ -120,7 +118,7 @@ func _entero(l: Lienzo, herido: float) -> void:
 		_cap(l, _p(0.5, 5.2, cuerpo - 0.5), _p(0.8, 5.4, cuerpo - 6.0), 1.0, 0.6, "sangre", "sangre")
 		_el(l, _p(6.0, 3.6, 0.6), 3.4, 1.8, 0.7, "sangre", "sangre")
 		_cap(l, _p(1, 5.0, cuerpo + 1.5), _p(-6, 11.0, cuerpo + 15.0), 0.9, 0.9, "madera", "flecha")
-		_el(l, _p(-5.4, 10.4, cuerpo + 13.8), 1.6, 1.0, 2.6, "plumas", "plumas")
+		_el(l, _p(-5.4, 10.4, cuerpo + 13.8), 1.6, 1.0, 2.6, "claro", "plumas")
 
 
 ## Caído de costado hacia la cámara: costillar a la vista sobre un hueco oscuro.

@@ -52,7 +52,6 @@ func _materiales(l: Lienzo) -> void:
 		"sangre": l.material([Color8(86, 12, 20), Color8(140, 22, 30), Color8(192, 42, 46)]),
 		"carne": l.material([Color8(96, 22, 30), Color8(146, 38, 44), Color8(194, 74, 72), Color8(226, 120, 108)]),
 		"madera": l.material([Color8(70, 46, 28), Color8(116, 80, 48), Color8(164, 120, 72)]),
-		"plumas": l.material([Color8(120, 116, 106), Color8(188, 182, 168), Color8(236, 232, 220)]),
 		"tierra": l.material([Color8(76, 56, 36), Color8(108, 82, 52), Color8(140, 108, 68)], false, false, Texturas.ruido(0.16)),
 	}
 
@@ -122,7 +121,7 @@ func _entero(l: Lienzo, herido: float) -> void:
 		_cap(l, _p(2, 11.0, cuerpo - 4.0), _p(2.5, 11.6, cuerpo - 9.0), 1.0, 0.6, "sangre", "sangre")
 		_el(l, _p(10, 6.5, 0.6), 5.0, 2.6, 0.8, "sangre", "sangre")
 		_cap(l, _p(-1, 10.5, cuerpo - 1.0), _p(-10, 18.0, cuerpo + 19.0), 1.1, 1.1, "madera", "lanza")
-		_el(l, _p(-9.2, 17.4, cuerpo + 17.5), 2.0, 1.2, 3.4, "plumas", "plumas")
+		_el(l, _p(-9.2, 17.4, cuerpo + 17.5), 2.0, 1.2, 3.4, "marfil", "plumas")
 
 
 ## Caído de costado hacia la cámara: el costillar queda a la vista sobre un hueco oscuro.
