@@ -36,6 +36,8 @@ devolviendo el coste):
 
 - Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Lo bloqueado se ve desactivado con el motivo
   «Requiere Edad del Bronce».
+- El HUD muestra la edad y la civilización. Al seleccionar el centro urbano, la acción «Avanzar a…» muestra coste,
+  duración y requisitos; durante la investigación la cola muestra el progreso y permite cancelar con reembolso.
 - Al terminar el avance se avisa y el centro urbano cambia de dibujo. El rival avanza con las mismas reglas.
 - Clave de arte por edad: `ArtCatalog` busca `<clave>_age<N>` (la mayor N ≤ edad del dueño, desde 2) y, si no existe,
   `<clave>`. Así `building/town_center_age2..6` y `building/house_age2..6` son opcionales y no piden código.

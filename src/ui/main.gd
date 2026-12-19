@@ -166,7 +166,7 @@ func _wire() -> void:
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
-	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
+	session.turn_resolved.connect(_on_turn_resolved)
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
 	if _juego_red != null:
@@ -174,6 +174,13 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
+
+
+func _on_turn_resolved(events: Array[Dictionary]) -> void:
+	_set_busy(true)
+	for event in events:
+		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
+			hud.show_message("Has avanzado a %s." % session.data.age_name(int(event["age"])))
 
 
 ## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.

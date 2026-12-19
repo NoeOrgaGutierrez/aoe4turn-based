@@ -78,6 +78,8 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 - Al seleccionarlo se ve su panel con la acción "Aldeano" (coste siempre visible; desactivada sin comida, con la
   cola llena o con la población al máximo).
+- El centro urbano también ofrece «Avanzar a…» según `data/ages.json`, con coste, duración y el motivo si faltan
+  requisitos o recursos; el progreso aparece en la cola y se cancela con reembolso.
 - Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
   completarse (`train_turns` 2) aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
 - Si no hay sitio libre al lado, espera sin perder progreso.

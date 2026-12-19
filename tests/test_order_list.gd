@@ -121,17 +121,37 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_eq(list[0]["id"], "train:villager")
 	assert_true(list[0]["enabled"])
 	assert_eq(list[0]["cost"], {"food": 50})
-	assert_eq(list[1]["id"], "rally")
-	assert_true(String(list[1]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
+	assert_eq(list[1]["id"], "advance_age")
+	assert_true(not list[1]["enabled"], "faltan edificios para avanzar")
+	assert_eq(list[2]["id"], "rally")
+	assert_true(String(list[2]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
 	tc.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
 	assert_true(String(_find(_orders(s, [] as Array[int], tc.id), "rally")["description"]).contains("(3, 4)"))
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	list = _orders(s, [] as Array[int], tc.id)
-	assert_eq(list.size(), 4)
-	assert_eq(list[2]["id"], "queue:0")
-	assert_eq(list[3]["id"], "queue:1")
-	assert_true(list[2]["enabled"], "cancelar encargo")
+	assert_eq(list.size(), 5)
+	assert_eq(list[3]["id"], "queue:0")
+	assert_eq(list[4]["id"], "queue:1")
+	assert_true(list[3]["enabled"], "cancelar encargo")
+
+
+func test_age_order_shows_requirements_cost_and_time() -> void:
+	var s := _session()
+	var town_center := _building(s, "town_center")
+	_building(s, "lumber_camp")
+	_building(s, "barracks")
+	s.state.stocks = {"food": 300, "wood": 150, "gold": 0, "stone": 0}
+	var entry: Dictionary = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
+	assert_true(entry["enabled"], "cumple requisitos y puede pagar")
+	assert_eq(entry["icon"], "ui/town_center")
+	assert_eq(entry["name"], "Avanzar a Edad del Bronce")
+	assert_eq(entry["cost"], {"food": 300, "wood": 150})
+	assert_true(String(entry["description"]).contains("Tarda 4 turnos"))
+	s.state.stocks["food"] = 299
+	entry = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
+	assert_true(not entry["enabled"], "se desactiva sin recursos")
+	assert_eq(entry["reason"], "Faltan recursos")
 
 
 func test_train_disabled_reasons() -> void:
@@ -245,7 +265,8 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "queue:0"] as Array[String], "el punto de reunión no emite")
+	assert_eq(emitted, ["train:villager", "advance_age", "queue:0"] as Array[String],
+		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_eq(btn.tooltip_text, "Entrenar aldeano")
 	var tip: Control = btn._make_custom_tooltip("") as Control

@@ -42,6 +42,7 @@ var wood_label: Label
 var gold_label: Label
 var stone_label: Label
 var population_label: Label
+var age_label: Label
 var idle_label: Label
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -112,6 +113,11 @@ static func next_idle_villager(state: GameState, current: int, owner: String = U
 
 ## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
 func _build_resource_column() -> void:
+	age_label = Label.new()
+	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	age_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	age_label.custom_minimum_size = Vector2(164, 0)
+	resources_box.add_child(age_label)
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
@@ -310,6 +316,8 @@ func _on_order_pressed(id: String) -> void:
 			build_requested.emit(parts[1])
 		"train":
 			session.queue_unit(selected_building, parts[1])
+		"advance_age":
+			session.advance_age(selected_building)
 		"queue":
 			session.cancel_queued(selected_building, int(parts[1]))
 		"cancel_site":
@@ -356,6 +364,10 @@ func refresh() -> void:
 		return
 	var s: GameState = session.state
 	var was_visible: bool = orders_panel.visible
+	var age_name: String = session.data.age_name(session.age_of())
+	var civ_name: String = session.data.civ_name(session.civ_of())
+	age_label.text = age_name if civ_name == "" else "%s · %s" % [age_name, civ_name]
+	age_label.tooltip_text = age_label.text
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])
 	wood_label.text = str(stocks["wood"])

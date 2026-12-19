@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "build:<tipo>" | "train:<unidad>" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -13,7 +13,7 @@ extends RefCounted
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Aldeanos: Mover y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
-## reunión y un botón por encargo en cola. Obra: cancelar.
+## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
 	"no_resources": "Faltan recursos",
@@ -104,6 +104,8 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		if matchup != "":
 			te["description"] += " " + matchup
 		out.append(te)
+	if b.kind == "town_center":
+		out.append(_age_order(state, data, b, resolving))
 	var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
 	if not b.rally.is_empty():
 		rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
@@ -111,12 +113,68 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	out.append(rally)
 	for i in b.queue.size():
 		var q: Dictionary = b.queue[i]
-		var kind: String = String(q["unit_kind"])
+		var kind: String = String(q.get("unit_kind", ""))
 		var e: Dictionary = _entry("queue:%d" % i, "cancel_queue", kind, {}, state, resolving, "", data)
-		e["name"] = "%s (en cola)" % data.display_name(kind)
-		e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+		if q.has("age"):
+			e["name"] = "Cancelar avance a %s" % data.age_name(int(q["age"]))
+			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+		elif q.has("tech"):
+			e["name"] = "Cancelar mejora %s" % String(q["tech"])
+			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+		else:
+			e["name"] = "%s (en cola)" % data.display_name(kind)
+			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		out.append(e)
 	return out
+
+
+static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
+	var target: int = Progress.next_age(state, data, town_center.owner)
+	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
+	var reason_code: String = Progress.can_advance(state, data, town_center, resolving)
+	var reason: String = _age_reason(state, data, town_center, target, reason_code)
+	var entry: Dictionary = _entry("advance_age", "age", "", cost, state, resolving, reason, data)
+	entry["icon"] = "ui/town_center"
+	if target == 0:
+		entry["name"] = "Edad máxima alcanzada"
+		entry["description"] = "No hay más edades disponibles."
+		return entry
+	var requirement: Dictionary = data.age_requirement(target)
+	var turns: int = state.mods_of(town_center.owner, data).age_turns(target)
+	entry["name"] = "Avanzar a %s" % data.age_name(target)
+	entry["description"] = "Requiere %d edificios terminados de edad %d o superior. Tarda %d turnos; el centro urbano no produce durante el avance." % [
+		int(requirement["buildings"]), int(requirement["min_age"]), turns]
+	return entry
+
+
+static func _age_reason(state: GameState, data: GameData, town_center: Building, target: int,
+		reason_code: String) -> String:
+	match reason_code:
+		"":
+			return ""
+		"resolving":
+			return "Resolviendo turno"
+		"ruined":
+			return "En ruinas"
+		"incomplete":
+			return "En obras"
+		"max_age":
+			return "Ya has alcanzado la última edad"
+		"in_progress":
+			return "Ya hay un avance de edad en curso"
+		"requirements":
+			var requirement: Dictionary = data.age_requirement(target)
+			var count: int = Progress.requirement_count(state, data, town_center.owner, target)
+			return "Faltan edificios: %d/%d de edad %d o superior" % [
+				count, int(requirement["buildings"]), int(requirement["min_age"])]
+		"queue_full":
+			return "Cola llena"
+		"no_resources":
+			return "Faltan recursos"
+		"not_town_center":
+			return "Solo el centro urbano puede avanzar de edad"
+		_:
+			return "No se puede avanzar: %s" % reason_code
 
 
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
