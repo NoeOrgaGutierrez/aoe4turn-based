@@ -6,6 +6,8 @@ var id: int = 0
 var type: String = "wood" # food|wood|gold|stone
 var pos: Vector2i = Vector2i.ZERO
 var remaining: int = 0
+## Variante dentro del tipo: "" = la normal (árbol, arbusto, mina); "mammoth" o "deer" = caza (`data/fauna.json`).
+var kind: String = ""
 
 
 func is_valid() -> bool:
@@ -13,7 +15,10 @@ func is_valid() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"id": id, "type": type, "pos": [pos.x, pos.y], "remaining": remaining}
+	var d: Dictionary = {"id": id, "type": type, "pos": [pos.x, pos.y], "remaining": remaining}
+	if kind != "":
+		d["kind"] = kind
+	return d
 
 
 static func from_dict(d: Dictionary) -> ResourceNode:
@@ -22,4 +27,5 @@ static func from_dict(d: Dictionary) -> ResourceNode:
 	n.type = String(d["type"])
 	n.pos = Vector2i(int(d["pos"][0]), int(d["pos"][1]))
 	n.remaining = int(d["remaining"])
+	n.kind = String(d.get("kind", ""))
 	return n

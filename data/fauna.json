@@ -1,0 +1,24 @@
+{
+  "animals": {
+    "mammoth": {
+      "name": "Mamut",
+      "type": "food",
+      "amount": 600,
+      "rate_pct": 160,
+      "herd": [2, 3],
+      "biomes": ["meadow", "snow", "forest"],
+      "art": "resource/mammoth"
+    },
+    "deer": {
+      "name": "Ciervo",
+      "type": "food",
+      "amount": 150,
+      "rate_pct": 200,
+      "herd": [3, 5],
+      "biomes": ["meadow", "forest", "snow", "desert"],
+      "art": "resource/deer"
+    }
+  },
+  "herds": { "start_margin": 3, "near_start_max": 14, "min_herd_distance": 9, "spread": 3 },
+  "wolf_den": { "unit": "wolf", "units": 2, "distance": [4, 6] }
+}

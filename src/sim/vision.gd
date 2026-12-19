@@ -116,7 +116,7 @@ func _update_memory(state: GameState) -> void:
 	for id in state.resources:
 		var r: ResourceNode = state.resources[id]
 		if is_visible(r.pos):
-			seen_resources[id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining}
+			seen_resources[id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining, "kind": r.kind}
 	for id in seen_resources.keys():
 		if not state.resources.has(id) and is_visible(seen_resources[id]["pos"]):
 			seen_resources.erase(id)
@@ -197,7 +197,7 @@ func to_dict() -> Dictionary:
 	for id in _sorted(seen_resources):
 		var s: Dictionary = seen_resources[id]
 		res.append({"id": id, "type": s["type"], "pos": [s["pos"].x, s["pos"].y],
-			"remaining": s["remaining"]})
+			"remaining": s["remaining"], "kind": String(s.get("kind", ""))})
 	var blds: Array = []
 	for id in _sorted(seen_buildings):
 		var s: Dictionary = seen_buildings[id]
@@ -221,7 +221,8 @@ static func from_dict(d: Dictionary) -> Vision:
 		v.explored = raw
 	for r in d.get("seen_resources", []):
 		v.seen_resources[int(r["id"])] = {"type": String(r["type"]),
-			"pos": Vector2i(int(r["pos"][0]), int(r["pos"][1])), "remaining": int(r["remaining"])}
+			"pos": Vector2i(int(r["pos"][0]), int(r["pos"][1])), "remaining": int(r["remaining"]),
+			"kind": String(r.get("kind", ""))}
 	for b in d.get("seen_buildings", []):
 		v.seen_buildings[int(b["id"])] = {"kind": String(b["kind"]), "owner": String(b.get("owner", Unit.OWNER_PLAYER)),
 			"origin": Vector2i(int(b["origin"][0]), int(b["origin"][1])),

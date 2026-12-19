@@ -20,7 +20,14 @@ var ai: Dictionary = {}
 var ages_data: Dictionary = {}
 var techs_data: Dictionary = {}
 var civs_data: Dictionary = {}
+## Tipos de mapa y tamaños elegibles (`data/map_types.json`).
+var map_types_data: Dictionary = {}
+## Caza y guaridas de lobos (`data/fauna.json`).
+var fauna_data: Dictionary = {}
 var errors: Array[String] = []
+## Tamaño y zonas de inicio de `game_config.json`, para volver a ellos tras `use_map_size`.
+var _base_layout: Dictionary = {}
+var _size_overridden: bool = false
 
 
 ## Carga todos los archivos de `dir`. Devuelve true si no hubo errores.
@@ -37,7 +44,14 @@ func load_all(dir: String = "res://data") -> bool:
 	ages_data = _read(dir + "/ages.json")
 	techs_data = _read(dir + "/techs.json")
 	civs_data = _read(dir + "/civilizations.json")
+	map_types_data = _read(dir + "/map_types.json")
+	fauna_data = _read(dir + "/fauna.json")
+	_base_layout = {}
+	_size_overridden = false
 	_validate()
+	if errors.is_empty():
+		_base_layout = {"map_width": config["map_width"], "map_height": config["map_height"],
+			"start_positions": config.get("start_positions", []).duplicate(true), "start_radius": config.get("start_radius", 14)}
 	return errors.is_empty()
 
 
@@ -82,8 +96,15 @@ func gather_rate(kind: String, resource_type: String) -> int:
 	return int(units[kind]["gather_rate"][resource_type])
 
 
-func resource_amount(resource_type: String) -> int:
+func resource_amount(resource_type: String, kind: String = "") -> int:
+	if kind != "" and fauna_data.get("animals", {}).has(kind):
+		return int(fauna_data["animals"][kind]["amount"])
 	return int(resources[resource_type]["amount"])
+
+
+## Ritmo de recolección de una pieza de caza respecto al de las bayas, en % (100 = igual); 100 si no es caza.
+func fauna_rate_pct(kind: String) -> int:
+	return int(fauna_data.get("animals", {}).get(kind, {}).get("rate_pct", 100))
 
 
 ## Coste (copia) de producir una unidad.
@@ -439,6 +460,50 @@ func start_positions() -> Array[Vector2i]:
 ## Radio (Chebyshev) de cada zona de inicio.
 func start_radius() -> int:
 	return int(config.get("start_radius", 14))
+
+
+## Pasa la partida a un mapa cuadrado de `size` casillas (p. ej. 56, 72 o 96): cambia en `config` el tamaño, el radio y
+## las zonas de inicio, que quedan en espejo de 180°. `size <= 0` (o el de `game_config.json`) vuelve a lo configurado.
+func use_map_size(size: int) -> void:
+	if _base_layout.is_empty():
+		return
+	var base_w: int = int(_base_layout["map_width"])
+	if size <= 0 or (size == base_w and size == int(_base_layout["map_height"])):
+		if _size_overridden:
+			config["map_width"] = _base_layout["map_width"]
+			config["map_height"] = _base_layout["map_height"]
+			config["start_positions"] = _base_layout["start_positions"].duplicate(true)
+			config["start_radius"] = _base_layout["start_radius"]
+			_size_overridden = false
+		return
+	var layout: Dictionary = MapTypes.layout(size, int(_base_layout["start_radius"]))
+	config["map_width"] = size
+	config["map_height"] = size
+	config["start_positions"] = layout["start_positions"]
+	config["start_radius"] = layout["start_radius"]
+	_size_overridden = true
+
+
+## Tipos de mapa elegibles, en el orden del archivo (el primero es el de por defecto si `default` falta).
+func map_type_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in map_types_data.get("types", {}):
+		out.append(String(id))
+	return out
+
+
+func default_map_type() -> String:
+	return String(map_types_data.get("default", "continental"))
+
+
+## Datos de un tipo de mapa (vacío si no existe).
+func map_type(id: String) -> Dictionary:
+	return map_types_data.get("types", {}).get(id, {})
+
+
+## Tamaños de mapa elegibles: [{id, name, size}] (pequeño, normal, grande).
+func map_sizes() -> Array:
+	return map_types_data.get("sizes", [])
 
 
 func initial_villagers() -> int:
@@ -943,6 +1008,7 @@ func _validate() -> void:
 	if not errors.is_empty():
 		return
 	_validate_biomes()
+	errors.append_array(MapTypes.validate(map_types_data, fauna_data, biomes_data, units))
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance"]:
@@ -1019,13 +1085,15 @@ func _validate_biomes() -> void:
 			errors.append("biomes.json: terrains.%s.id falta o está repetido" % n)
 		else:
 			ids[int(t["id"])] = true
+			var tid: int = int(t["id"])
+			if bool(t.get("walkable", true)) != GameMap.terrain_walkable(tid) \
+					or bool(t.get("buildable", true)) != GameMap.terrain_buildable(tid):
+				errors.append("biomes.json: terrains.%s: walkable/buildable no coinciden con GameMap" % n)
 	if bio.is_empty() or not bio.has(default_biome()):
 		errors.append("biomes.json: falta el bioma por defecto '%s'" % default_biome())
 		return
 	for b in bio:
 		var d: Dictionary = bio[b]
-		if not _is_num(d.get("weight", null)) or float(d["weight"]) < 0.0:
-			errors.append("biomes.json: %s.weight debe ser >= 0" % b)
 		if not _is_num(d.get("tree_density", null)) or float(d["tree_density"]) < 0.0 or float(d["tree_density"]) > 1.0:
 			errors.append("biomes.json: %s.tree_density debe estar entre 0 y 1" % b)
 		var ts: Variant = d.get("terrains")
