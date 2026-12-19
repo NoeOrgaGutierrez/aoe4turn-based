@@ -124,3 +124,19 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 - La pantalla final suma el botón «Menú».
 - Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:
   `tests/test_save_manager.gd` y `tests/test_menus.gd`.
+
+## Multijugador (diseño de #230, pendiente)
+
+Detalle en `multijugador.md`. Lo que cambia en la interfaz:
+
+- Menú principal: "Jugar con un amigo" → **Crear partida** (nombre, semilla; muestra código, enlace con "Copiar" y
+  "Esperando a que entre tu amigo…") o **Unirse** (nombre y código; el enlace `?sala=` lo rellena). Lista de partidas en
+  red guardadas en el navegador para volver de un clic.
+- **Jugador local** (`GameSession.me`): niebla, minimapa, recursos, población, inactivos, colores de selección, órdenes,
+  plan del turno, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`. Contra la
+  IA, `me` = `player` y nada cambia.
+- Al terminar el turno en red: interfaz bloqueada y aviso arriba "Esperando a <nombre>…"; "<nombre> ya ha terminado su
+  turno"; "<nombre> no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar"
+  y "Salir al menú".
+- Pausa en red: Guardar y Cargar desactivados (con el motivo); "Enlace para volver" con "Copiar"; "Salir al menú" sin
+  preguntar. Pantalla final con "Tú" y el nombre del amigo.

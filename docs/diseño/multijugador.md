@@ -1,0 +1,187 @@
+# Multijugador por internet
+
+(Diseño de #230. **Estado:** ⏳ diseño; se marca por partes al hacerse.)
+
+Dos amigos juegan una partida, cada uno en su navegador y en su casa, sin instalar nada. Uno crea la partida y le pasa
+un código o un enlace al otro. Los dos dan órdenes a la vez, pulsan "Terminar turno" y, cuando han llegado las órdenes de
+los dos, cada navegador resuelve el turno por su cuenta y llega al mismo resultado. Se puede jugar seguido o "por
+correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes de cada turno.
+
+## Alcance
+
+- Entra: partidas de 2 jugadores humanos por internet, desde el navegador, con amigos, gratis.
+- No entra: más de 2 jugadores, emparejamiento con desconocidos, chat, clasificación, cuentas de usuario, anticheat
+  (cada navegador simula la partida entera; con amigos no importa), mezclar humanos e IA, avisos fuera del juego
+  ("te toca", correo...), límite de tiempo por turno (más adelante, opcional).
+
+## Cómo funciona
+
+- **Lockstep por órdenes.** Por la red viajan solo **las órdenes de cada turno**, nunca el estado. La simulación ya es
+  determinista (`turnos.md`): mismo estado + mismas órdenes = mismo resultado en los dos navegadores.
+- **Quién es quién.** Quien crea la partida es `player` (zona 1, su color de `data/players.json`) y quien se une es
+  `rival` (zona 2, su color). La simulación no cambia: el segundo jugador es el mismo `rival` de #222, pero sin IA
+  (`rival_ai_enabled = false`) y con sus órdenes llegando por la red. Cada pantalla se dibuja **desde su jugador**
+  (ver "Ver la partida como el segundo jugador").
+- **Constitución II.** La red no entra en `src/sim/`. La simulación solo recibe órdenes, vengan de la pantalla, de la IA o
+  de la red. Lo de red vive en `src/red/` (cliente) y `server/` (servidor).
+
+### Órdenes de un turno
+
+- Cada orden que da un jugador pasa por las funciones de `GameSession` (`order_move`, `order_build`, `queue_unit`,
+  `cancel_queued`, `set_rally_point`, `set_stance`...). En multijugador la sesión **apunta cada llamada** en el
+  **registro de órdenes del turno** (`OrderLog`): `{"f": nombre, "a": [argumentos]}` en el orden en que se dieron.
+  Las casillas van como `[x, y]`; todo es texto JSON. Las llamadas rechazadas no se apuntan. El plan del turno
+  (`preview_*`) no es una orden y no se apunta.
+- Durante el turno cada jugador ve sus órdenes aplicadas como hoy (plan del turno, obra semitransparente, cola).
+- **Al resolver**, cada navegador vuelve al estado del **inicio del turno** (copia guardada al empezarlo), aplica el
+  registro de `player` y después el de `rival` (siempre en ese orden, también en el navegador del invitado) y resuelve.
+  Así los dos aplican exactamente lo mismo en el mismo orden, aunque las órdenes de uno dependan de las del otro (ids
+  nuevos, dos obras en la misma casilla).
+- **Choque**: si los dos colocan una obra en la misma casilla en el mismo turno, se queda la de `player` (va primero) y
+  la del invitado se rechaza al aplicarla (no se cobra). Es raro y no merece más reglas.
+- **Rendirse** no es una orden del turno: se envía al momento y el servidor lo reparte; los dos ven la pantalla final.
+
+### Suma de control
+
+- Al empezar cada turno (estado ya resuelto) cada navegador calcula la **suma de control** del estado: SHA-256 del JSON
+  de `GameState.to_dict()` con las claves ordenadas. La envía con sus órdenes.
+- El servidor compara las dos sumas del turno. Si no coinciden, avisa a los dos: **"La partida se ha desincronizado en el
+  turno N"**, con botones "Volver a cargar" (reconstruye desde el servidor, ver "Volver más tarde") y "Salir al menú". La
+  partida no sigue rota en silencio.
+
+### Versión del juego
+
+- La sala guarda la **versión del juego** con que se creó (el `version.txt` de la build). Si el otro jugador abre la
+  partida con otra versión (p. ej. `develop` cambió entre dos turnos), el juego avisa ("La partida se creó con otra
+  versión; puede desincronizarse") y deja seguir. Si se desincroniza, lo dice la suma de control.
+
+## Servidor de salas (`server/`)
+
+- **Cloudflare Worker + un Durable Object por sala** (plan gratuito, sin tarjeta; el Durable Object no se duerme y guarda
+  la sala en su almacenamiento SQLite). Godot habla con él por **WebSocket** (`WebSocketPeer`, funciona en la web).
+- La lógica de la sala es **JavaScript puro** (`server/src/sala.js`, sin nada de Cloudflare) y el Durable Object solo la
+  envuelve. Así los tests corren con `node --test`, en local y en el CI, sin cuenta ni dependencias.
+- **Código de sala**: 5 letras de un alfabeto sin letras confusas (sin I, L, O, 0, 1), p. ej. `KMTRQ`. Con 21 letras son
+  ~4 millones de códigos; si sale uno ocupado se genera otro.
+- **Ficha** (token secreto aleatorio por jugador): identifica la plaza (0 = `player`, 1 = `rival`). Se guarda en el
+  navegador (`user://red.cfg`, por sala) y va también en el **enlace personal para volver** (ver abajo).
+- **Prefijo**: las previews `pr-N` usan el mismo servidor con salas separadas (`pr-N:KMTRQ`); `dev` y la versión publicada
+  van sin prefijo. Una sala de una preview no se puede abrir desde otra.
+- **Lo que guarda una sala**: versión, prefijo, semilla, nombre de cada jugador, fichas, turno actual, y por cada turno las
+  órdenes y la suma de control de cada plaza; si alguien se rindió. Un turno ocupa unos pocos KB.
+- **Limpieza**: una sala sin actividad en 30 días se borra (alarma del Durable Object).
+
+### Mensajes (JSON por WebSocket)
+
+Cliente → servidor:
+
+| Mensaje | Qué hace |
+|---|---|
+| `crear {nombre, version, prefijo, semilla}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
+| `unirse {codigo, nombre, version}` | Ocupa la plaza 1; responde `unido {ficha, plaza: 1}` o `error {motivo}` (no existe, llena) |
+| `volver {codigo, ficha}` | Reconecta a su plaza; responde `sala {...}` con todo lo guardado |
+| `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; la primera vale, repetirla no cambia nada |
+| `rendirse {}` | Se rinde |
+
+Servidor → cliente:
+
+| Mensaje | Cuándo |
+|---|---|
+| `sala {codigo, plaza, semilla, version, nombres, conectados, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `presencia {conectados: [bool, bool]}` | Cuando alguien entra o se va |
+| `turno {turno, ordenes: [de player, de rival]}` | Cuando ya están las dos órdenes de un turno |
+| `desincronizado {turno}` | Si las dos sumas de un turno no coinciden |
+| `rendido {plaza}` | Alguien se ha rendido |
+| `error {motivo}` | Mensaje mal formado, turno equivocado, ficha falsa... (no cambia nada) |
+
+Las salas no aceptan órdenes de un turno que no sea el actual, ni de una plaza que no es la de la ficha.
+
+## Despliegue
+
+- Un workflow publica el Worker con `wrangler deploy` al fusionar en `develop` o `main` si cambió `server/`, con el
+  secreto `CLOUDFLARE_API_TOKEN` y la variable del repo `CLOUDFLARE_ACCOUNT_ID` (`vars.CLOUDFLARE_ACCOUNT_ID`). Ningún
+  token en el código, los logs ni el panel. Si faltan, el paso falla limpio con un aviso en el resumen del run.
+- La dirección del servidor (`wss://aoe4turn-based.<subdominio>.workers.dev`) llega a la build web en
+  `data/red.json` (`servidor`), que el workflow de la preview rellena con el prefijo (`pr-N`, vacío en `dev`).
+  Sin servidor configurado, "Crear partida" y "Unirse" salen desactivados con el motivo.
+
+## En el juego
+
+### Menú
+
+- El menú principal suma **"Jugar con un amigo"**, que abre un panel con dos opciones:
+  - **Crear partida**: nombre (por defecto "Jugador 1") y semilla (como en "Nueva partida"; sin dificultad). Al crearla
+    aparece el **código** en grande, el **enlace** (`…/?sala=KMTRQ`) con un botón "Copiar" y "Esperando a que entre tu
+    amigo…". Cuando entra, empieza la partida.
+  - **Unirse**: nombre y código (se escribe en mayúsculas; se aceptan minúsculas). Abrir el enlace `?sala=KMTRQ` lleva
+    directo aquí con el código puesto.
+- **Volver a una partida**: el menú lista las salas guardadas en este navegador ("Partida con Ana · turno 12 · te toca" /
+  "esperando a Ana") para entrar de un clic.
+
+### Turnos en red
+
+- Se juega como contra la IA: los dos dan órdenes a la vez. Al pulsar "Terminar turno" se envían las órdenes y la
+  interfaz queda bloqueada como al resolver, con el cursor de espera y un aviso arriba **"Esperando a <nombre>…"**.
+  Las órdenes enviadas ya no se pueden cambiar.
+- Cuando llegan las del rival, el turno se resuelve y se anima como siempre (visión congelada durante la animación, #210).
+- Si el rival ya terminó, se ve arriba **"<nombre> ya ha terminado su turno"**. Si no está conectado, **"<nombre> no
+  está conectado; puedes terminar tu turno y seguir otro día"**.
+- Sin conexión con el servidor: aviso "Sin conexión, reintentando…" y se reintenta solo (cada 2, 4, 8… s, hasta 30 s).
+- **Rendirse** pide confirmación como hoy; los dos ven la pantalla final (el que se rinde, Derrota).
+- La pantalla final dice "Tú" y el nombre del amigo en vez de "Rival".
+- **Guardar/Cargar** de la pausa no se usan en red (la partida vive en el servidor): salen desactivados con el motivo.
+  "Salir al menú" no pregunta: la partida sigue en el servidor.
+- En la pausa: **"Enlace para volver"** (`…/?sala=KMTRQ&ficha=…`) con "Copiar", para seguir desde otro navegador o
+  dispositivo. Es personal: quien lo tenga juega por ti.
+
+### Ver la partida como el segundo jugador
+
+- La pantalla se dibuja desde el **jugador local** (`GameSession.me`: `player` o `rival`), no siempre desde `player`:
+  niebla, minimapa, recursos, población, aldeanos inactivos, selección (lo tuyo en azul/verde, lo ajeno en rojo), órdenes
+  disponibles, plan del turno, cámara al empezar (en tu base) y pantalla final ("¡Victoria!" si gana tu bando).
+- Cada jugador **solo ve lo que le deja ver su niebla**: nada del rival fuera de su visión, ni sus reservas, órdenes o
+  planes. El plan del turno ya no usa información oculta (#243, parte 4).
+- Las órdenes que da la pantalla pasan `who = me`.
+
+### Volver más tarde
+
+- Al volver (enlace, lista de salas o al recargar la página) el servidor manda la sala con todos los turnos.
+- El navegador guarda una **copia local** de la partida por sala (`user://red/<sala>.json`, el estado del inicio del último
+  turno visto). Si la tiene y coincide su suma con la del servidor, sigue desde ahí y solo resuelve los turnos que falten;
+  si no, la reconstruye desde el turno 1 con la semilla y las órdenes guardadas (sin animar; con una barra "Recuperando
+  la partida…"). Después se juega normal.
+- Si ya había enviado las órdenes del turno actual, vuelve en "Esperando a…".
+
+## Decisiones
+
+- **Turnos a la vez** (WEGO, como con la IA) y **sin límite de tiempo**: lo proponía #230 y encaja con `turnos.md`.
+- **En directo y por correspondencia con el mismo diseño**: el servidor guarda cada turno; no hay avisos fuera del juego.
+- **Registro de llamadas en vez de copiar órdenes de unidades**: cubre todas las órdenes (colas, puntos de reunión,
+  cancelar obra, posturas) sin una lista aparte, y aplica las mismas validaciones que la pantalla y la IA.
+- **Reaplicar desde el inicio del turno** con `player` primero: el resultado no depende de quién pulsó antes.
+- **Anfitrión = `player`, invitado = `rival`**: no hace falta tocar la simulación ni los guardados; solo la pantalla.
+- **Servidor**: Cloudflare Worker + Durable Object (#230). Descartados Supabase (pausa a los 7 días), Firebase (sin SDK
+  web para Godot), Render/Fly (se duerme o pide tarjeta) y WebRTC (necesita señalización y no guarda la partida).
+- **Lógica de sala en JS puro con `node --test`**: tests sin Cloudflare ni `npm install`; `wrangler` solo para desplegar.
+- **Ficha en el enlace personal** en vez de cuentas: sin registro; con amigos basta.
+
+## Criterios de aceptación
+
+- Dado el menú, cuando un jugador elige "Crear partida", entonces recibe un código de 5 letras y un enlace para su amigo.
+- Dado un código válido, cuando el amigo elige "Unirse" (o abre el enlace), entonces los dos entran en la misma partida,
+  cada uno en su zona de inicio y con su color; un tercero recibe "La partida está llena".
+- Dado un turno, cuando los dos dan órdenes y pulsan "Terminar turno", entonces el turno se resuelve en los dos
+  navegadores al llegar las dos órdenes, y mientras tanto se ve "Esperando a <nombre>".
+- Dados dos clientes con el mismo estado y las mismas órdenes, cuando resuelven el turno, entonces sus estados (y sus sumas
+  de control) son idénticos, sea cual sea el orden en que se dieron o llegaron las órdenes de cada jugador.
+- Dadas dos sumas de control distintas en un turno, entonces los dos jugadores ven el aviso de desincronización.
+- Dado un jugador que cierra el navegador, cuando vuelve a abrir el enlace, entonces recupera la partida en el turno en
+  que estaba, también con horas de diferencia y sin copia local (reconstruida desde el servidor).
+- Dado el segundo jugador, entonces ve su niebla, sus recursos y su base, y nada del primero fuera de su visión.
+- Dados los tests del servidor, entonces cubren crear, unirse, sala llena, ficha falsa, reparto de órdenes, orden repetida,
+  turno equivocado, desincronización, rendirse y volver, y pasan con `node --test` sin Cloudflare.
+
+## Pendiente
+
+- Límite de tiempo por turno (opcional).
+- Avisar fuera del juego de que te toca.
