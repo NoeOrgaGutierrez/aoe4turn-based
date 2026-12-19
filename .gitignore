@@ -23,3 +23,6 @@ __pycache__/
 
 # Fotos de issues y PRs bajadas para el agente (scripts/fotos_github.py)
 .fotos/
+
+# Sonidos exportados para revisarlos (audio/codigo/exportar.gd)
+.audio/

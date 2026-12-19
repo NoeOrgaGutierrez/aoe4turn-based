@@ -38,6 +38,7 @@ func _ready() -> void:
 	_set_cursors()
 	var opts: Dictionary = SaveManager.load_options()
 	SaveManager.apply_volume(float(opts["volume"]))
+	AudioHub.instalar(self)
 	view.set_anim_speed(String(opts["anim_speed"]))
 	var level: String = String(get_meta("dificultad", ""))
 	for a: String in OS.get_cmdline_user_args():

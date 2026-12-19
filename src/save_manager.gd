@@ -127,22 +127,29 @@ static func _read(slot: int) -> Dictionary:
 	return env
 
 
-## Opciones (aparte de las partidas): volumen (0..1) y velocidad de la animación.
-static func load_options() -> Dictionary:
-	var out: Dictionary = {"volume": 0.8, "anim_speed": "normal"}
+## Opciones (aparte de las partidas): volúmenes general, de efectos y de música (0..1), música encendida y velocidad de
+## la animación. `path` solo lo cambian las pruebas, para no pisar las opciones reales.
+static func load_options(path: String = OPTIONS_PATH) -> Dictionary:
+	var out: Dictionary = {"volume": 0.8, "anim_speed": "normal", "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true}
 	var cfg := ConfigFile.new()
-	if cfg.load(OPTIONS_PATH) == OK:
+	if cfg.load(path) == OK:
 		out["volume"] = clampf(float(cfg.get_value("opciones", "volumen", 0.8)), 0.0, 1.0)
+		out["sfx_volume"] = clampf(float(cfg.get_value("opciones", "efectos", 0.9)), 0.0, 1.0)
+		out["music_volume"] = clampf(float(cfg.get_value("opciones", "musica", 0.6)), 0.0, 1.0)
+		out["music_on"] = bool(cfg.get_value("opciones", "musica_activa", true))
 		var sp: String = String(cfg.get_value("opciones", "animacion", "normal"))
 		out["anim_speed"] = sp if TurnAnimator.SPEEDS.has(sp) else "normal"
 	return out
 
 
-static func save_options(opts: Dictionary) -> void:
+static func save_options(opts: Dictionary, path: String = OPTIONS_PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("opciones", "volumen", float(opts.get("volume", 0.8)))
+	cfg.set_value("opciones", "efectos", float(opts.get("sfx_volume", 0.9)))
+	cfg.set_value("opciones", "musica", float(opts.get("music_volume", 0.6)))
+	cfg.set_value("opciones", "musica_activa", bool(opts.get("music_on", true)))
 	cfg.set_value("opciones", "animacion", String(opts.get("anim_speed", "normal")))
-	cfg.save(OPTIONS_PATH)
+	cfg.save(path)
 
 
 ## Aplica el volumen al bus Master.
