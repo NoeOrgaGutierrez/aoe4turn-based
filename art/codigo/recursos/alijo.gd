@@ -42,8 +42,8 @@ func _materiales(l: Lienzo) -> void:
 		"duela": l.material([Color8(60, 38, 26), Color8(112, 74, 42), Color8(160, 112, 62), Color8(204, 156, 94)], false, false,
 			Texturas.tablas(3.0)),
 		"hierro": l.material([Color8(28, 30, 38), Color8(62, 66, 78), Color8(112, 118, 132), Color8(176, 182, 194)]),
-		"lona": l.material([Color8(86, 84, 62), Color8(138, 134, 98), Color8(186, 180, 134), Color8(224, 218, 170)], false, false,
-			func(uv: Vector2) -> float: return 0.3 * sin(uv.x * 6.5 + uv.y * 1.5) + Texturas.ruido(0.14, 1.0).call(uv)),
+		"lona": l.material([Color8(66, 66, 46), Color8(108, 106, 72), Color8(150, 146, 100), Color8(190, 184, 130)], false, false,
+			func(uv: Vector2) -> float: return 0.3 * sin(uv.x * 0.9 + uv.y * 0.3) + Texturas.ruido(0.14, 1.0).call(uv)),
 		"saco": l.material([Color8(98, 78, 52), Color8(150, 120, 80), Color8(198, 166, 114), Color8(230, 204, 152)], false, false,
 			Texturas.ruido(0.30, 1.3)),
 		"cuerda": l.material([Color8(86, 62, 36), Color8(140, 108, 64), Color8(190, 156, 98)]),
@@ -87,14 +87,26 @@ func _barril(l: Lienzo, x: float, y: float, z: float, alto: float = 15.0) -> voi
 
 
 func _saco(l: Lienzo, x: float, y: float, z: float, giro: float = 0.0) -> void:
-	_el(l, _p(x, y, z + 4.2), 5.0, 4.2, 4.6, "saco", "saco", giro)
-	_el(l, _p(x, y, z + 8.6), 2.2, 2.0, 1.6, "saco", "saco", giro)
-	_el(l, _p(x, y + 0.6, z + 7.4), 2.8, 2.4, 0.7, "cuerda", "atadura", giro)
+	_el(l, _p(x, y, z + 4.0), 5.6, 4.6, 4.2, "saco", "saco", giro)
+	_el(l, _p(x, y, z + 8.0), 2.4, 2.1, 1.6, "saco", "saco", giro)
+	_el(l, _p(x, y + 0.4, z + 7.0), 3.0, 2.6, 0.7, "cuerda", "atadura", giro)
 
 
 ## Lona doblada sobre algo: elipsoide aplastada con pliegues, y un pico que cuelga de un lado.
 func _lona(l: Lienzo, c: Vector3, rx: float, ry: float, rz: float, giro: float = 0.0) -> void:
 	_el(l, c, rx, ry, rz, "lona", "lona", giro)
+
+
+## Lona tendida como un tejadillo sobre algo (`ancho` en x, `fondo` en y), girada `giro` grados: dos faldones y dos remates.
+func _toldo(l: Lienzo, c: Vector3, ancho: float, fondo: float, cumbre: float, alero: float, giro: float) -> void:
+	var g := deg_to_rad(giro)
+	var rot: Callable = func(x: float, y: float, z: float) -> Vector3:
+		return _p(c.x + x * cos(g) - y * sin(g), c.y + x * sin(g) + y * cos(g), z)
+	var m: int = _m["lona"]
+	l.cara([rot.call(-ancho, fondo, alero), rot.call(ancho, fondo, alero), rot.call(ancho, 0.0, cumbre), rot.call(-ancho, 0.0, cumbre)], m, "lona")
+	l.cara([rot.call(-ancho, -fondo, alero), rot.call(-ancho, 0.0, cumbre), rot.call(ancho, 0.0, cumbre), rot.call(ancho, -fondo, alero)], m, "lona")
+	l.cara([rot.call(-ancho, -fondo, alero), rot.call(-ancho, fondo, alero), rot.call(-ancho, 0.0, cumbre)], m, "lona")
+	l.cara([rot.call(ancho, -fondo, alero), rot.call(ancho, 0.0, cumbre), rot.call(ancho, fondo, alero)], m, "lona")
 
 
 func _etapa0(l: Lienzo) -> void:
@@ -105,10 +117,8 @@ func _etapa0(l: Lienzo) -> void:
 	_barril(l, -15, 8, 0, 13.0)
 	_saco(l, 0, 10, 0, 10.0)
 	_saco(l, -6, 13, 0, -20.0)
-	_lona(l, _p(7.6, 3.0, 8.6), 9.0, 8.2, 2.4, -18.0)
-	_el(l, _p(14.6, 9.0, 5.6), 2.2, 3.6, 4.0, "lona", "lona", -18.0)
-	_el(l, _p(2.0, 10.6, 5.2), 3.6, 1.4, 4.2, "lona", "lona", 10.0)
-	l.capsula(_p(0.5, 4.8, 8.4), _p(15.0, 8.0, 8.2), 0.8, 0.8, _m["cuerda"], "cuerda")
+	_toldo(l, _p(8, 3, 0), 9.0, 8.0, 14.0, 4.0, -18.0)
+	l.capsula(_p(0.0, 8.0, 7.0), _p(16.0, 9.0, 6.0), 0.7, 0.7, _m["cuerda"], "cuerda")
 
 
 func _etapa1(l: Lienzo) -> void:
