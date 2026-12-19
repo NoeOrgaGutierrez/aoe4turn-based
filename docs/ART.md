@@ -27,7 +27,7 @@ La referencia es `art/reference/estilo-isometrico.png`. Solo guía el estilo: no
 - Casilla de 64×32 vista en isométrico.
 - Contorno oscuro de 1 píxel por fuera y línea de sombra entre piezas. El lienzo los pone solo.
 - De 3 a 5 tonos por material, con luz arriba a la izquierda: la cara izquierda clara, la derecha en sombra.
-- Personas de proporciones normales, de unos 40 píxeles de alto. Como mucho, 32 colores entre todas sus animaciones.
+- Personas de proporciones normales, de unos 40 píxeles de alto. Como mucho, 48 colores entre todas sus animaciones.
 - Edificios con textura y vida: sillares, tejas o paja, vigas, alero en sombra, chimenea, barriles, matas.
 - Una zona clara con el color del jugador (capa, jubón, estandarte).
 
