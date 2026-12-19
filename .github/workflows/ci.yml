@@ -46,6 +46,12 @@ jobs:
         if: steps.check.outputs.exists == 'true' && hashFiles('art/codigo/validar.gd') != ''
         run: godot --headless --script art/codigo/validar.gd
 
+      # Servidor de salas del multijugador (#230): lógica en JS puro, sin Cloudflare ni dependencias.
+      - name: Tests del servidor
+        if: hashFiles('server/package.json') != ''
+        working-directory: server
+        run: node --test
+
       - name: Sin proyecto todavía
         if: steps.check.outputs.exists == 'false'
         run: echo "Aún no hay project.godot; se omite la comprobación."
