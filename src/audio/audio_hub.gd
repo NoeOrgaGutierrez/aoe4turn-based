@@ -15,16 +15,21 @@ const DB_EN_BORDE := -9.0
 const DB_SILENCIO := -40.0
 const FIN_AUDIBLE := 1.6
 const PRESUPUESTO_US := 3000
+## La música suena por debajo de los efectos (el volumen del jugador se aplica en el bus `Musica`).
+const DB_MUSICA := -6.0
 
 ## El único AudioHub; puede ser null (sin instalar) o no estar en el árbol todavía.
 static var instancia: AudioHub = null
 
 ## En la web el audio no puede empezar hasta el primer clic o tecla del jugador.
 var desbloqueado: bool = true
-## Volúmenes (0..1) que se aplicaron por última vez.
+## Volúmenes (0..1) que se aplicaron por última vez y si la música está encendida.
 var opciones: Dictionary = {"volume": 0.8, "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true}
+## Lista de reproducción de la música de fondo (la crea `preparar`).
+var lista: ListaMusica
 
 var _jugadores: Array[AudioStreamPlayer] = []
+var _musica: AudioStreamPlayer
 var _limitador: Limitador
 var _rng := RandomNumberGenerator.new()
 var _oyente_fijo: bool = false
@@ -111,6 +116,12 @@ func preparar() -> void:
 	desbloqueado = not OS.has_feature("web")
 	if not es_headless():
 		_cola_calentar = Sonidos.todos()
+	lista = ListaMusica.new()
+	_musica = AudioStreamPlayer.new()
+	_musica.bus = BUS_MUSICA
+	_musica.volume_db = DB_MUSICA
+	_musica.finished.connect(lista.al_terminar)
+	add_child(_musica)
 
 
 func _exit_tree() -> void:
@@ -128,10 +139,10 @@ func _input(event: InputEvent) -> void:
 		desbloquear()
 
 
-func _process(_delta: float) -> void:
-	if not desbloqueado:
-		return
+func _process(delta: float) -> void:
 	_calentar()
+	if _cola_calentar.is_empty() and not es_headless():
+		mover_musica(delta)
 
 
 # --- Efectos ---
@@ -215,12 +226,14 @@ func _calentar() -> void:
 
 # --- Opciones ---
 
-## Aplica las opciones de audio (claves de `SaveManager.load_options`): `volume` general, `sfx_volume` y `music_volume`.
+## Aplica las opciones de audio (claves de `SaveManager.load_options`): `volume` general, `sfx_volume`, `music_volume` y
+## `music_on` (música encendida).
 func aplicar_opciones(opts: Dictionary) -> void:
 	opciones.merge(opts, true)
 	_fijar_bus(0, float(opciones.volume))
 	_fijar_bus(AudioServer.get_bus_index(BUS_EFECTOS), float(opciones.sfx_volume))
 	_fijar_bus(AudioServer.get_bus_index(BUS_MUSICA), float(opciones.music_volume))
+	fijar_musica_activa(bool(opciones.music_on))
 
 
 func _fijar_bus(indice: int, v: float) -> void:
@@ -228,6 +241,34 @@ func _fijar_bus(indice: int, v: float) -> void:
 		return
 	AudioServer.set_bus_volume_db(indice, volumen_a_db(v))
 	AudioServer.set_bus_mute(indice, v <= 0.001)
+
+
+# --- Música ---
+
+## Enciende o apaga la música de fondo. Al apagarla calla al momento; al encenderla vuelve a empezar tras un segundo.
+func fijar_musica_activa(valor: bool) -> void:
+	opciones.music_on = valor
+	if lista == null:
+		return
+	lista.fijar_activa(valor)
+	if not valor and _musica.is_inside_tree():
+		_musica.stop()
+
+
+## Pista que suena (o sonó la última) o -1; ver `Musica.nombre`.
+func pista_actual() -> int:
+	return lista.actual if lista != null else -1
+
+
+## Mueve la lista de reproducción: sintetiza lo pendiente (nunca más de `PRESUPUESTO_US`) y arranca la pista que toque.
+## Lo llama `_process`; es público para probarlo sin árbol.
+func mover_musica(delta: float) -> void:
+	var pista: int = lista.actualizar(delta, PRESUPUESTO_US, desbloqueado)
+	if pista < 0:
+		return
+	_musica.stream = lista.stream(pista)
+	if _musica.is_inside_tree():
+		_musica.play()
 
 
 # --- Interfaz: clic, hover y paneles suenan sin tocar los archivos de la UI ---
