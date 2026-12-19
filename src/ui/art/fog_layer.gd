@@ -93,9 +93,12 @@ static func make_tile(col: Color, mask: int) -> Image:
 	return img
 
 
-## Máscara de una casilla: bit activo por cada vecino cardinal menos cubierto que ella.
+## Máscara de una casilla: bit activo por cada vecino cardinal menos cubierto que ella. Lo nunca visto no suaviza su
+## frontera: su niebla es opaca (si se transparentara dejaría ver el suelo real de una casilla no explorada).
 static func neighbor_mask(vision: Vision, p: Vector2i) -> int:
 	var mine: int = vision.cell_state(p)
+	if mine == Vision.UNSEEN:
+		return 0
 	var mask: int = 0
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 	for i in dirs.size():
@@ -141,16 +144,18 @@ func update_from(vision: Vision) -> void:
 		for x in _width:
 			var i: int = y * _width + x
 			var st: int = states[i]
-			# Misma máscara que neighbor_mask: bit por vecino cardinal (+x, +y, -x, -y) más visible.
+			# Misma máscara que neighbor_mask: bit por vecino cardinal (+x, +y, -x, -y) más visible; la niebla de
+			# lo nunca visto siempre es opaca (máscara 0).
 			var mask: int = 0
-			if x + 1 < _width and states[i + 1] > st:
-				mask |= 1
-			if y + 1 < _height and states[i + _width] > st:
-				mask |= 2
-			if x > 0 and states[i - 1] > st:
-				mask |= 4
-			if y > 0 and states[i - _width] > st:
-				mask |= 8
+			if st != Vision.UNSEEN:
+				if x + 1 < _width and states[i + 1] > st:
+					mask |= 1
+				if y + 1 < _height and states[i + _width] > st:
+					mask |= 2
+				if x > 0 and states[i - 1] > st:
+					mask |= 4
+				if y > 0 and states[i - _width] > st:
+					mask |= 8
 			if _painted[i] == st and _painted_mask[i] == mask:
 				continue
 			_painted[i] = st

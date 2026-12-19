@@ -209,18 +209,21 @@ func _plot(img: Image, rect: Rect2, msize: Vector2i, p: Vector2, col: Color, r: 
 
 func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> void:
 	var v: Vision = s.vision_of(_me())
-	for id in s.resources:
-		var r: ResourceNode = s.resources[id]
-		if v != null and not v.knows_resource(id):
-			continue
-		_plot(img, rect, msize, Vector2(r.pos) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(r.type, Color.WHITE), 0)
-	for id in s.buildings:
-		var b: Building = s.buildings[id]
-		if v != null and not v.knows_building(id):
-			continue # un edificio que el jugador nunca ha visto no aparece
-		var team: Color = _team(b.owner)
-		var col: Color = team if b.complete else team.darkened(0.4)
-		_plot(img, rect, msize, Vector2(b.origin) + Vector2(b.size) * 0.5, col, 1)
+	# Con niebla, recursos y edificios salen de la memoria del jugador (lo visto la última vez), no del estado real: así
+	# no se delata que algo recordado ya ha cambiado, se ha agotado o se ha destruido fuera de su vista.
+	if v == null:
+		for r: ResourceNode in s.resources.values():
+			_plot(img, rect, msize, Vector2(r.pos) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(r.type, Color.WHITE), 0)
+		for b: Building in s.buildings.values():
+			_plot_building(img, rect, msize, b.owner, b.origin, b.size, b.complete)
+	else:
+		for id in v.seen_resources:
+			var sr: Dictionary = v.seen_resources[id]
+			_plot(img, rect, msize, Vector2(sr["pos"]) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(sr["type"], Color.WHITE), 0)
+		for id in v.seen_buildings:
+			var sb: Dictionary = v.seen_buildings[id]
+			_plot_building(img, rect, msize, String(sb.get("owner", Unit.OWNER_PLAYER)), sb["origin"], sb["size"],
+				bool(sb["complete"]))
 	for id in s.units:
 		var u: Unit = s.units[id]
 		if v != null and not v.is_visible(u.pos):
@@ -229,6 +232,13 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 			continue
 		var ucol: Color = Color(0.9, 0.2, 0.15) if u.owner == Unit.OWNER_NEUTRAL else _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
+
+
+func _plot_building(img: Image, rect: Rect2, msize: Vector2i, owner: String, origin: Vector2i, bsize: Vector2i,
+		complete: bool) -> void:
+	var team: Color = _team(owner)
+	var col: Color = team if complete else team.darkened(0.4)
+	_plot(img, rect, msize, Vector2(origin) + Vector2(bsize) * 0.5, col, 1)
 
 
 ## Jugador de la pantalla (#230): su niebla es la que se dibuja.

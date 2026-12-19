@@ -337,45 +337,103 @@ func _process(delta: float) -> void:
 	drawer.queue_redraw()
 
 
-## Lo que decide el suelo pintado (mapa, semilla, terreno, biomas y casillas de mina): si no cambia, `refresh`
-## no vuelve a pintar las casillas (con cada orden se emite `state_changed` y repintar el mapa entero es lo caro).
+## Lo que decide el suelo pintado (mapa, semilla, terreno y biomas): si no cambia, `refresh` no reinicia el suelo. El suelo
+## se pinta casilla a casilla según se explora (`_paint_ground`): nunca se pinta nada del mapa real que el jugador no haya
+## visto.
 var _ground_key: Array = []
+## Casillas exploradas cuyo suelo ya está pintado (índice `y * ancho + x`) y minas conocidas bajo las que se pintó tierra.
+var _ground_explored: PackedByteArray = PackedByteArray()
+var _ground_mines: Dictionary = {}
 
 
 func refresh() -> void:
 	if session == null or session.state == null:
 		_ground_key = []
-		layer.clear()
-		for fl: TileMapLayer in fringe_layers.values():
-			fl.clear()
+		_reset_ground()
 		return
 	var m: GameMap = session.state.map
-	var mines: Dictionary = {}
-	for r: ResourceNode in session.state.resources.values():
-		if r.type == "gold" or r.type == "stone":
-			mines[r.pos] = true
-	var mine_cells: Array = mines.keys()
-	mine_cells.sort()
-	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome,
-		mine_cells]
+	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome]
 	if key != _ground_key:
 		_ground_key = key
-		_paint_ground(m, mines)
-	if not _animating:
+		_reset_ground()
+		_sync_shown_resources()
+	elif not _animating:
 		_sync_shown_resources()
 	_update_plans()
 	drawer.queue_redraw()
 
 
-func _paint_ground(m: GameMap, mines: Dictionary) -> void:
+func _reset_ground() -> void:
+	_ground_explored = PackedByteArray()
+	_ground_mines.clear()
 	layer.clear()
 	for fl: TileMapLayer in fringe_layers.values():
 		fl.clear()
-	for y in m.height:
-		for x in m.width:
-			var p := Vector2i(x, y)
-			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
-			_set_fringes(m, p)
+
+
+## Índices de las casillas que hay que pintar o repintar al pasar de `painted` a `explored` (1 = explorada): las
+## recién exploradas y sus vecinas cardinales ya pintadas, cuyos bordes y orillas dependían de que la nueva fuera
+## desconocida. Las no exploradas nunca salen: su suelo no se pinta.
+static func ground_cells_to_paint(explored: PackedByteArray, painted: PackedByteArray, width: int) -> PackedInt32Array:
+	var todo := {}
+	for i in explored.size():
+		if explored[i] != 1 or (i < painted.size() and painted[i] == 1):
+			continue
+		todo[i] = true
+		var x: int = i % width
+		for j in [i + 1 if x + 1 < width else -1, i - 1 if x > 0 else -1, i + width, i - width]:
+			if j >= 0 and j < explored.size() and j < painted.size() and painted[j] == 1:
+				todo[j] = true
+	var out := PackedInt32Array(todo.keys())
+	out.sort()
+	return out
+
+
+## Pinta el suelo de las casillas recién exploradas (lo explorado es monótono, así que el pintado es incremental) y
+## repinta las casillas con una mina conocida que han cambiado. Sin visión (tests antiguos) se pinta todo el mapa.
+func _paint_ground(m: GameMap, v: Vision) -> void:
+	var n: int = m.width * m.height
+	var explored := PackedByteArray()
+	var mines: Dictionary = {}
+	if v == null:
+		explored.resize(n)
+		explored.fill(1)
+		for r: ResourceNode in session.state.resources.values():
+			if r.type == "gold" or r.type == "stone":
+				mines[r.pos] = true
+	else:
+		explored = v.explored
+		for sr: Dictionary in v.seen_resources.values():
+			if sr["type"] == "gold" or sr["type"] == "stone":
+				mines[sr["pos"]] = true
+	if _ground_explored.size() != n:
+		_reset_ground()
+		_ground_explored.resize(n)
+		_ground_explored.fill(0)
+	if explored == _ground_explored and mines == _ground_mines:
+		return
+	var todo: PackedInt32Array = ground_cells_to_paint(explored, _ground_explored, m.width)
+	var changed: Array[Vector2i] = []
+	for p: Vector2i in _ground_mines:
+		if not mines.has(p):
+			changed.append(p)
+	for p: Vector2i in mines:
+		if not _ground_mines.has(p):
+			changed.append(p)
+	_ground_explored = explored.duplicate() # los PackedArray se comparten por referencia: sin copia no se vería el cambio
+	_ground_mines = mines
+	for i in todo:
+		_paint_cell(m, Vector2i(i % m.width, i / m.width))
+	for p in changed:
+		if m.in_bounds(p) and explored[p.y * m.width + p.x] == 1 and not todo.has(p.y * m.width + p.x):
+			_paint_cell(m, p)
+
+
+func _paint_cell(m: GameMap, p: Vector2i) -> void:
+	layer.set_cell(p, 0, _terrain_atlas(m, p, _ground_mines.has(p)))
+	for fl: TileMapLayer in fringe_layers.values():
+		fl.erase_cell(p)
+	_set_fringes(m, p)
 
 
 ## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
@@ -473,6 +531,7 @@ func _sync_shown_resources() -> void:
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	var mine: Vision = session.state.vision_of(session.me)
 	fog.update_from(mine)
+	_paint_ground(session.state.map, mine)
 	_shown_vision = mine.duplicate() if mine != null else null
 	var v: Vision = mine
 	if v == null:
@@ -489,10 +548,11 @@ func _sync_shown_resources() -> void:
 		drawer.queue_redraw()
 
 
-## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación.
+## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación. La orilla solo mira a los
+## vecinos ya explorados (`_ground_explored`).
 func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 	if m.get_terrain(p) == GameMap.TERRAIN_WATER:
-		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p), 0)
+		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p, _ground_explored), 0)
 	if dirt:
 		return ATLAS_DIRT
 	var t: int = m.get_terrain(p)
@@ -502,7 +562,8 @@ func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 
 
 ## Bordes de una casilla: por cada terreno de más prioridad que el suyo y que toque por un lado, la losa de borde con
-## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`).
+## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`). Solo cuentan los
+## vecinos ya explorados: el terreno de lo que no se ha visto no se insinúa en el borde.
 func _set_fringes(m: GameMap, p: Vector2i) -> void:
 	var own: int = m.get_terrain(p)
 	if own == GameMap.TERRAIN_WATER:
@@ -512,7 +573,7 @@ func _set_fringes(m: GameMap, p: Vector2i) -> void:
 	var masks: Dictionary = {}
 	for i in dirs.size():
 		var q: Vector2i = p + dirs[i]
-		if not m.in_bounds(q):
+		if not m.in_bounds(q) or _ground_explored[q.y * m.width + q.x] != 1:
 			continue
 		var t: int = m.get_terrain(q)
 		if t != own and GROUND_ART.has(t) and session.data.terrain_priority(t) > own_priority:
