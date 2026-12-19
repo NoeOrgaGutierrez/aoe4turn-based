@@ -819,6 +819,66 @@
     "loop": false,
     "sheet": "res://assets/art/resource/tree_snow_5.png"
   },
+  "terrain/deep_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water.png"
+  },
+  "terrain/deep_water_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_1.png"
+  },
+  "terrain/deep_water_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_2.png"
+  },
+  "terrain/deep_water_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_3.png"
+  },
   "terrain/dirt": {
     "anchor": [
       32,
@@ -848,6 +908,66 @@
     "frames": 32,
     "loop": false,
     "sheet": "res://assets/art/terrain/fog.png"
+  },
+  "terrain/ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford.png"
+  },
+  "terrain/ford_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_1.png"
+  },
+  "terrain/ford_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_2.png"
+  },
+  "terrain/ford_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_3.png"
   },
   "terrain/foundation_desert": {
     "anchor": [
@@ -909,6 +1029,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/foundation_snow.png"
   },
+  "terrain/fringe_ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_ford.png"
+  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
@@ -953,6 +1088,21 @@
     "frames": 15,
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_snow.png"
+  },
+  "terrain/fringe_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_water.png"
   },
   "terrain/grass_0": {
     "anchor": [
