@@ -15,6 +15,7 @@ const RAMPAS := {
 	"madera": [Color8(74, 48, 26), Color8(116, 76, 40), Color8(158, 112, 62), Color8(198, 152, 92)],
 	"roble": [Color8(36, 24, 16), Color8(70, 46, 26), Color8(108, 72, 40), Color8(150, 106, 60)],
 	"hierro": [Color8(50, 54, 62), Color8(88, 92, 100), Color8(132, 136, 140), Color8(180, 182, 180), Color8(224, 224, 216)],
+	"acero": [Color8(30, 36, 48), Color8(62, 72, 90), Color8(102, 114, 132), Color8(148, 160, 176), Color8(196, 206, 216)],
 	"bronce": [Color8(78, 50, 28), Color8(126, 88, 44), Color8(172, 128, 64), Color8(216, 174, 96)],
 	"lino": [Color8(120, 104, 80), Color8(170, 152, 114), Color8(214, 196, 154), Color8(240, 228, 190)],
 	"lana": [Color8(40, 32, 30), Color8(66, 52, 44), Color8(96, 78, 62), Color8(130, 108, 84)],

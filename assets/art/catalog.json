@@ -430,6 +430,22 @@
     "mask": "res://assets/art/icon/spearman_mask.png",
     "sheet": "res://assets/art/icon/spearman.png"
   },
+  "icon/swordsman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/swordsman_mask.png",
+    "sheet": "res://assets/art/icon/swordsman.png"
+  },
   "icon/villager": {
     "anchor": [
       12,
@@ -1679,6 +1695,21 @@
     "mask": "res://assets/art/ui/portrait_stable_mask.png",
     "sheet": "res://assets/art/ui/portrait_stable.png"
   },
+  "ui/portrait_swordsman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_swordsman.png"
+  },
   "ui/portrait_town_center": {
     "anchor": [
       24,
@@ -1843,6 +1874,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/stone.png"
+  },
+  "ui/swordsman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/swordsman.png"
   },
   "ui/town_center": {
     "anchor": [
@@ -2300,6 +2346,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/spearman_walk_mask.png",
     "sheet": "res://assets/art/unit/spearman_walk.png"
+  },
+  "unit/swordsman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_attack.png"
+  },
+  "unit/swordsman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_die.png"
+  },
+  "unit/swordsman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_idle.png"
+  },
+  "unit/swordsman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_walk.png"
   },
   "unit/villager_berries": {
     "anchor": [
