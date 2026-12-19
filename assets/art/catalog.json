@@ -414,6 +414,22 @@
     "mask": "res://assets/art/icon/rifleman_mask.png",
     "sheet": "res://assets/art/icon/rifleman.png"
   },
+  "icon/soldier": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/soldier_mask.png",
+    "sheet": "res://assets/art/icon/soldier.png"
+  },
   "icon/spearman": {
     "anchor": [
       12,
@@ -1648,6 +1664,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_scout.png"
   },
+  "ui/portrait_soldier": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_soldier.png"
+  },
   "ui/portrait_spearman": {
     "anchor": [
       24,
@@ -1753,6 +1784,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rifleman.png"
+  },
+  "ui/soldier": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/soldier.png"
   },
   "ui/spearman": {
     "anchor": [
@@ -2236,6 +2282,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
+  },
+  "unit/soldier_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_attack_mask.png",
+    "sheet": "res://assets/art/unit/soldier_attack.png"
+  },
+  "unit/soldier_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_die_mask.png",
+    "sheet": "res://assets/art/unit/soldier_die.png"
+  },
+  "unit/soldier_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_idle_mask.png",
+    "sheet": "res://assets/art/unit/soldier_idle.png"
+  },
+  "unit/soldier_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_walk_mask.png",
+    "sheet": "res://assets/art/unit/soldier_walk.png"
   },
   "unit/spearman_attack": {
     "anchor": [

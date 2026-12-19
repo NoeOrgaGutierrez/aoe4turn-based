@@ -247,7 +247,8 @@ func _caer(l: Lienzo, i: int) -> Lienzo:
 	var sube: Vector3 = ARRIBA * (4.0 * sin(a)) + frente * (18.0 * sin(a))
 	var e: Dictionary = _girar(de_pie, rot, sube)
 	# El arma gira con el cuerpo, agarrada por la mano; al final queda en el suelo junto a él.
-	var p: Dictionary = _pose("reposo", de_pie)
+	# La unidad puede dar su propia pose de arma caída ("caida"); por defecto, la de reposo.
+	var p: Dictionary = _pose("caida" if i > 0 else "reposo", de_pie)
 	var arma: Dictionary = _arma_mundo(de_pie, p)
 	var culata: Vector3 = rot * (arma["culata"] as Vector3) + sube
 	var dir: Vector3 = rot * (arma["dir"] as Vector3)
