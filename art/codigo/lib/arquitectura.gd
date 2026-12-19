@@ -635,3 +635,178 @@ static func pendon(l: Lienzo, m: Dictionary, gx: float, gy: float, z0: float, z1
 	l.cara([Lienzo.casilla(gx - ancho / 2.0 + 0.02, gy + 0.02, z1 - 2.0), Lienzo.casilla(gx + ancho / 2.0 - 0.02, gy + 0.02, z1 - 2.0),
 		Lienzo.casilla(gx + ancho / 2.0 - 0.02, gy + 0.02, z1 - 2.0 - largo), Lienzo.casilla(gx, gy + 0.02, z1 - 4.5 - largo),
 		Lienzo.casilla(gx - ancho / 2.0 + 0.02, gy + 0.02, z1 - 2.0 - largo)], m["equipo"], "bandera")
+
+
+# ---- obras, torres y modernidades ----
+
+
+## Obra de un edificio de [-mx,mx]×[-my,my] casillas y `alto` píxeles con muros de `muro` (clave de material): 0 solar con estacas,
+## cuerda y montones; 1 cimientos de piedra; 2 muros a media altura con andamio, tablones y escalera.
+static func obra(l: Lienzo, m: Dictionary, mx: float, my: float, alto: float, muro: String, fase: int) -> void:
+	var esq: Array = [Vector2(-mx, -my), Vector2(mx, -my), Vector2(mx, my), Vector2(-mx, my)]
+	var e: float = 0.14
+	if fase <= 1:
+		for i in 4:
+			var a: Vector2 = esq[i]
+			var b: Vector2 = esq[(i + 1) % 4]
+			estaca(l, a.x, a.y, 2.0, 20.0, 1.6, m["madera_fina"], "estaca_obra")
+			l.capsula(Lienzo.casilla(a.x, a.y, 17.0), Lienzo.casilla(b.x, b.y, 17.0), 0.5, 0.5, m["cuerda"], "cuerda")
+	if fase == 1:
+		Edificio.caja(l, -mx, mx, -my, my, 0.0, 7.0, m["piedra"], "cimiento")
+		Edificio.caja(l, -mx + 0.10, mx - 0.10, -my + 0.10, my - 0.10, 7.0, 7.6, m["tierra"], "zanja")
+		for k in 3:
+			var x: float = -mx * 0.6 + k * mx * 0.6
+			l.capsula(Lienzo.casilla(x, -my * 0.3, 8.0), Lienzo.casilla(x, my * 0.3, 8.0), 1.0, 1.0, m["madera_fina"], "encofrado")
+	elif fase == 2:
+		var h: float = alto * 0.58
+		var zp: float = h * 0.80
+		Edificio.caja(l, -mx, mx, -my, my, 0.0, h, m[muro], "muro")
+		Edificio.hueco(l, true, -mx * 0.35, 0.15, 2.0, minf(h - 6.0, 30.0), m["vano"], "vano", my + 0.006)
+		Edificio.hueco(l, false, my * 0.1, 0.12, h * 0.45, h - 7.0, m["vano"], "vano", mx + 0.006)
+		for x: float in [-mx * 0.85, 0.0, mx * 0.85, mx + e]:
+			poste(l, x, my + e, 0.0, alto * 0.92, 1.4, m["madera_fina"], "andamio")
+		for y: float in [-my * 0.85, 0.0, my * 0.85]:
+			poste(l, mx + e, y, 0.0, alto * 0.92, 1.4, m["madera_fina"], "andamio")
+		for z: float in [zp * 0.5, zp, alto * 0.85]:
+			l.capsula(Lienzo.casilla(-mx * 0.85, my + e, z), Lienzo.casilla(mx + e, my + e, z), 1.0, 1.0, m["madera_fina"], "andamio")
+			l.capsula(Lienzo.casilla(mx + e, -my * 0.85, z), Lienzo.casilla(mx + e, my + e, z), 1.0, 1.0, m["madera_fina"], "andamio")
+		Edificio.caja(l, -mx * 0.85, mx + e + 0.04, my + 0.02, my + e + 0.10, zp, zp + 2.0, m["madera"], "tablon")
+		Edificio.caja(l, mx + 0.02, mx + e + 0.10, -my * 0.85, my + e + 0.04, zp, zp + 2.0, m["madera"], "tablon")
+		var a0 := Vector3(-mx * 0.2, my + 0.46, 2.0)
+		var a1 := Vector3(-mx * 0.2, my + e, zp)
+		for s: float in [-0.05, 0.05]:
+			vara(l, a0 + Vector3(s, 0.0, 0.0), a1 + Vector3(s, 0.0, 0.0), 0.7, m["madera_fina"], "escalera")
+		for k in 5:
+			var p: Vector3 = a0.lerp(a1, (k + 1.0) / 6.0)
+			vara(l, p + Vector3(-0.05, 0.0, 0.0), p + Vector3(0.05, 0.0, 0.0), 0.5, m["madera_fina"], "escalera")
+	var bx: float = mx + 0.42
+	var by: float = -my * 0.5
+	for k in 3:
+		Edificio.caja(l, bx, bx + 0.16, by + k * 0.17, by + k * 0.17 + 0.15, 1.0, 7.0, m[muro], "bloques")
+	for k in 2:
+		Edificio.caja(l, bx + 0.02, bx + 0.14, by + k * 0.17 + 0.08, by + k * 0.17 + 0.22, 7.0, 13.0, m[muro], "bloques")
+	Edificio.caja(l, -mx * 0.95, -mx * 0.30, my + 0.36, my + 0.50, 1.0, 4.5, m["madera"], "tablones")
+	Edificio.caja(l, -mx * 0.85, -mx * 0.40, my + 0.38, my + 0.50, 4.5, 8.0, m["madera"], "tablones")
+	sacos(l, m, [[mx * 0.55, my + 0.42], [mx * 0.80, my + 0.36]])
+
+
+## Torre redonda de piedra con borde saliente; con `techo` (clave) remata en cono hasta `z_punta`, si no con almenas redondas.
+static func torreon(l: Lienzo, m: Dictionary, gx: float, gy: float, radio: float, z1: float, mat: String, techo: String = "",
+		z_punta: float = 0.0, lados: int = 20) -> void:
+	giro(l, gx, gy, 0.0, [[0.0, radio + 2.0], [5.0, radio + 1.0], [z1 - 5.0, radio], [z1, radio]], m[mat], "torre", lados)
+	giro(l, gx, gy, z1 - 1.0, [[0.0, radio + 0.5], [2.0, radio + 3.0], [5.0, radio + 3.0]], m["piedra_lisa"], "torre_borde", lados)
+	if techo != "":
+		var h: float = z_punta - z1 - 4.0
+		giro(l, gx, gy, z1 + 4.0, [[0.0, radio + 5.0], [h * 0.35, radio + 2.2], [h, 0.8]], m[techo], "torre_techo", lados)
+	else:
+		var c := Lienzo.casilla(gx, gy, z1 + 3.0)
+		for k in 10:
+			var a: float = TAU * k / 10.0
+			var p: Vector3 = c + Vector3(cos(a) * (radio + 1.6), sin(a) * (radio + 1.6), 0.0)
+			l.capsula(p, p + Vector3(0.0, 0.0, zw(6.0)), 1.9, 1.9, m[mat], "almena")
+
+
+## Cañón de bronce sobre su cureña, con dos ruedas y balas: la boca mira a +gx (`eje` 0) o a +gy (`eje` 1).
+static func canon(l: Lienzo, m: Dictionary, gx: float, gy: float, eje: int, esc: float = 1.0) -> void:
+	var d := Vector2(1.0, 0.0) if eje == 0 else Vector2(0.0, 1.0)
+	var n := Vector2(0.0, 1.0) if eje == 0 else Vector2(1.0, 0.0)
+	var c := Vector2(gx, gy)
+	var wd := Vector3(d.x - d.y, d.x + d.y, 0.0).normalized()
+	var wn := Vector3(n.x - n.y, n.x + n.y, 0.0).normalized()
+	var z: float = 9.0 * esc
+	var s: float = 0.17 * esc
+	var p0: Vector2 = c - d * s
+	var p1: Vector2 = c + d * s
+	l.capsula(Lienzo.casilla(p0.x, p0.y, z), Lienzo.casilla(p1.x, p1.y, z + 1.5 * esc), 3.2 * esc, 2.4 * esc, m["bronce"], "canon")
+	l.capsula(Lienzo.casilla(p1.x, p1.y, z + 1.5 * esc), Lienzo.casilla(p1.x + d.x * 0.03, p1.y + d.y * 0.03, z + 1.6 * esc),
+		2.9 * esc, 2.9 * esc, m["bronce"], "canon")
+	l.marca(Lienzo.casilla(p1.x + d.x * 0.05, p1.y + d.y * 0.05, z + 1.6 * esc), Color8(20, 16, 22))
+	for q: float in [-1.0, 1.0]:
+		var w: Vector2 = c + n * q * 0.075 * esc
+		l.elipsoide(Lienzo.casilla(w.x, w.y, 5.0 * esc), Basis(wd * 5.4 * esc, wn * 1.1 * esc, Vector3(0.0, 0.0, zw(5.4 * esc))),
+			m["madera_oscura"], "rueda")
+		l.elipsoide(Lienzo.casilla(w.x, w.y, 5.0 * esc), Basis(wd * 1.6 * esc, wn * 1.4 * esc, Vector3(0.0, 0.0, zw(1.6 * esc))),
+			m["hierro"], "cubo")
+		var q0: Vector2 = w - d * 0.11 * esc
+		l.capsula(Lienzo.casilla(q0.x, q0.y, z - 3.0 * esc), Lienzo.casilla(w.x + d.x * 0.10 * esc, w.y + d.y * 0.10 * esc, z - 2.0 * esc),
+			1.3 * esc, 1.3 * esc, m["madera"], "curena")
+	for k in 3:
+		var b: Vector2 = c - d * 0.25 * esc + n * (k - 1.0) * 0.06 * esc
+		l.elipsoide(Lienzo.casilla(b.x, b.y, 3.0), Basis(Vector3(2.0, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 2.0)), m["hierro"], "bala")
+
+
+## Reloj en la cara izquierda (`izquierda`, gy = `plano`) o derecha: aro, esfera clara, horas y dos manecillas. `r_px`: radio en píxeles.
+static func reloj(l: Lienzo, m: Dictionary, izquierda: bool, g: float, z: float, plano: float, r_px: float = 8.0) -> void:
+	var s: float = r_px / 45.0
+	var p := func(u: float, h: float, o: float) -> Vector3:
+		return Lienzo.casilla(g + u * s, plano + o, z + h * r_px) if izquierda else Lienzo.casilla(plano + o, g + u * s, z + h * r_px)
+	var aro: Array = []
+	var esfera: Array = []
+	for k in 12:
+		var a: float = TAU * k / 12.0
+		aro.append(p.call(cos(a) * 1.22, sin(a) * 1.22, 0.004))
+		esfera.append(p.call(cos(a), sin(a), 0.010))
+	l.cara(aro, m["bronce"], "reloj_aro")
+	l.cara(esfera, m["hueso"], "reloj")
+	for k in 4:
+		var a: float = TAU * k / 4.0
+		l.marca(p.call(cos(a) * 0.82, sin(a) * 0.82, 0.014), Color8(38, 26, 24))
+	l.capsula(p.call(0.0, 0.0, 0.016), p.call(0.0, 0.78, 0.016), 0.5, 0.5, m["hierro_fino"], "manecilla")
+	l.capsula(p.call(0.0, 0.0, 0.016), p.call(0.55, 0.0, 0.016), 0.5, 0.5, m["hierro_fino"], "manecilla")
+
+
+## Mástil de antena con travesaños y, si `luz`, una baliza roja arriba.
+static func antena(l: Lienzo, m: Dictionary, gx: float, gy: float, z0: float, z1: float, luz: bool = true) -> void:
+	poste(l, gx, gy, z0, z1, 1.2, m["hierro"], "antena")
+	for f: float in [0.50, 0.68, 0.84]:
+		var z: float = lerpf(z0, z1, f)
+		var w: float = 0.11 * (1.25 - f)
+		l.capsula(Lienzo.casilla(gx - w, gy, z), Lienzo.casilla(gx + w, gy, z), 0.55, 0.55, m["hierro_fino"], "antena")
+		l.capsula(Lienzo.casilla(gx, gy - w, z - 3.0), Lienzo.casilla(gx, gy + w, z - 3.0), 0.55, 0.55, m["hierro_fino"], "antena")
+	if luz:
+		l.elipsoide(Lienzo.casilla(gx, gy, z1 + 2.0), Basis(Vector3(2.2, 0, 0), Vector3(0, 2.2, 0), Vector3(0, 0, 2.4)), m["luz_roja"],
+			"baliza")
+
+
+## Radar giratorio: peana, mástil y un plato que cambia de orientación con `t` (0..2).
+static func radar(l: Lienzo, m: Dictionary, gx: float, gy: float, z: float, t: int) -> void:
+	giro(l, gx, gy, z, [[0.0, 6.5], [5.0, 5.0]], m["hormigon_oscuro"], "radar", 14)
+	poste(l, gx, gy, z + 5.0, z + 12.0, 1.4, m["hierro"], "radar")
+	var a: float = 0.5 + t * TAU / 3.0
+	var dir := Vector3(cos(a), sin(a), 0.0)
+	var c := Lienzo.casilla(gx, gy, z + 19.0)
+	l.elipsoide(c, Basis(Vector3(-sin(a), cos(a), 0.0) * 10.0, dir * 2.4, Vector3(0.0, 0.0, zw(7.5))), m["blanco"], "plato")
+	l.capsula(c, c + dir * 8.0, 0.8, 0.8, m["hierro_fino"], "plato")
+
+
+## Helipuerto sobre una losa: círculo pintado con la H, a la altura `z`.
+static func helipuerto(l: Lienzo, m: Dictionary, gx: float, gy: float, z: float, radio: float) -> void:
+	giro(l, gx, gy, z, [[0.0, radio + 1.5], [2.0, radio + 1.5]], m["hormigon"], "losa", 28)
+	giro(l, gx, gy, z + 2.0, [[0.0, radio], [0.5, radio]], m["asfalto"], "helipuerto", 28)
+	giro(l, gx, gy, z + 2.6, [[0.0, radio * 0.90], [0.4, radio * 0.90]], m["pintura"], "helipuerto_aro", 28)
+	giro(l, gx, gy, z + 3.2, [[0.0, radio * 0.80], [0.4, radio * 0.80]], m["asfalto"], "helipuerto", 28)
+	var u: float = radio / 45.0 * 0.42
+	var zz: float = z + 4.0
+	for q: Array in [[-0.55, -0.55, -0.30, 0.55], [0.30, -0.55, 0.55, 0.55], [-0.40, -0.12, 0.40, 0.12]]:
+		l.cara([Lienzo.casilla(gx + q[0] * u * 2.0, gy + q[1] * u * 2.0, zz), Lienzo.casilla(gx + q[2] * u * 2.0, gy + q[1] * u * 2.0, zz),
+			Lienzo.casilla(gx + q[2] * u * 2.0, gy + q[3] * u * 2.0, zz), Lienzo.casilla(gx + q[0] * u * 2.0, gy + q[3] * u * 2.0, zz)],
+			m["pintura"], "H")
+
+
+## Reja de hierro con puntas de lanza entre dos puntos (gx, gy).
+static func reja(l: Lienzo, m: Dictionary, a: Vector2, b: Vector2, z1: float, paso: float = 0.13) -> void:
+	var n: int = maxi(2, int(round(a.distance_to(b) / paso)))
+	for k in n + 1:
+		var p: Vector2 = a.lerp(b, float(k) / n)
+		l.capsula(Lienzo.casilla(p.x, p.y, 2.0), Lienzo.casilla(p.x, p.y, z1), 0.7, 0.6, m["hierro_fino"], "reja")
+		l.capsula(Lienzo.casilla(p.x, p.y, z1), Lienzo.casilla(p.x, p.y, z1 + 3.0), 0.9, 0.2, m["hierro_fino"], "reja")
+	for h: float in [z1 * 0.22, z1 * 0.86]:
+		l.capsula(Lienzo.casilla(a.x, a.y, h), Lienzo.casilla(b.x, b.y, h), 0.7, 0.7, m["hierro_fino"], "reja")
+
+
+## Farola de hierro con el farol encendido.
+static func farola(l: Lienzo, m: Dictionary, gx: float, gy: float, z1: float = 34.0) -> void:
+	poste(l, gx, gy, 2.0, z1, 1.0, m["hierro"], "farola")
+	l.elipsoide(Lienzo.casilla(gx, gy, z1 + 3.0), Basis(Vector3(2.6, 0, 0), Vector3(0, 2.6, 0), Vector3(0, 0, 3.0)), m["ventana_luz"],
+		"farola_luz")
+	l.capsula(Lienzo.casilla(gx, gy, z1 + 6.0), Lienzo.casilla(gx, gy, z1 + 8.0), 2.6, 0.4, m["hierro"], "farola")
