@@ -1,7 +1,7 @@
 # Diseño vivo del juego
 
 Aquí está **cómo funciona el juego hoy**, un archivo por sistema. Es la referencia para que cada pedido
-encaje con lo que ya hay: Claude lo lee antes de planear o programar y lo actualiza en el mismo PR cuando
+encaje con lo que ya hay: el agente lo lee antes de planear o programar y lo actualiza en el mismo PR cuando
 cambia una regla o un comportamiento. Si el diseño y el código no coinciden, es un bug de uno de los dos.
 
 | Archivo | Sistema | Etiqueta |

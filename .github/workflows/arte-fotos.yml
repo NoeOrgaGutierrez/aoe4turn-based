@@ -3,7 +3,7 @@ name: Arte · fotos
 # Cuando un PR de fase cambia hojas de `assets/art/`, pone en el panel de su issue (scripts/panel_issue.py,
 # justo debajo del resumen del PR) las vistas de revisión de todas las hojas que cambia el PR: ampliadas y
 # con el color de equipo puesto (`art/codigo/vistas.gd`); las del último push van marcadas con 🆕. La vista
-# `_en_el_mapa` (junto a una casa y un aldeano) no se publica: Noe no la quiere en el panel (Claude sí la usa
+# `_en_el_mapa` (junto a una casa y un aldeano) no se publica: Noe no la quiere en el panel (el agente sí la usa
 # al dibujar). Edita el panel sin avisar: el aviso llega cuando la prueba en el navegador está lista. Las
 # imágenes se guardan en la rama `fotos-arte` (solo imágenes, fuera del juego).
 on:
