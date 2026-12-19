@@ -241,3 +241,18 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   y `load_slot` devuelve `{ok: false, reason}` sin lanzar errores; la interfaz avisa y el juego sigue.
 - Las opciones (volumen, velocidad de animación) están en `user://opciones.cfg`, fuera de las partidas.
 - Criterio: guardar, cargar y seguir jugando da el mismo resultado que sin guardar (`test_continue_same_result`).
+
+## Multijugador en red (diseño de #230, pendiente)
+
+Detalle en `multijugador.md`. Lo que cambia en los turnos:
+
+- Con dos humanos no hay IA (`rival_ai_enabled = false`): las órdenes del `rival` llegan por la red. La simulación no cambia.
+- La sesión apunta cada orden aceptada en el **registro del turno** (`OrderLog`). Al resolver, se vuelve al estado del
+  **inicio del turno** y se aplican el registro de `player` y luego el de `rival`, en los dos navegadores igual; después
+  `TurnResolver.resolve` como siempre.
+- **Suma de control** por turno: SHA-256 del JSON de `GameState.to_dict()` con las claves ordenadas, al empezar cada turno.
+  Dos sumas distintas = desincronización (se avisa, no se sigue).
+- Guardar/Cargar de ranuras no se usan en red; la partida se reconstruye desde el servidor (semilla + órdenes de cada
+  turno) o desde la copia local por sala.
+- Criterio: dados dos clientes con el mismo estado y los mismos registros, cuando resuelven N turnos, entonces sus sumas
+  de control son iguales en cada turno, sea cual sea el orden en que llegaron los registros.

@@ -14,6 +14,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `ia.md` | Rival controlado por la máquina (diseño de #222; parte 1, segundo jugador, hecha) | `area:ia` |
 | `interfaz.md` | HUD, paneles, atajos y respuesta visual | `area:ui` |
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
+| `multijugador.md` | Partidas entre dos amigos por internet: salas, órdenes en red, sumas de control (diseño de #230) | `area:red` |
 | `arte.md` | Estilo y catálogo visual (detalle técnico en `docs/ART.md`) | `area:arte` |
 
 Los sistemas que aún no existen tendrán su archivo cuando un pedido los cree. Estos archivos salen de las specs
