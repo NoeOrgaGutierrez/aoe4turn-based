@@ -14,7 +14,74 @@ static func validate(d: GameData) -> Array[String]:
 	_validate_buildings(d, errs)
 	_validate_techs(d, errs)
 	_validate_civs(d, errs)
+	_validate_ai(d, errs)
 	return errs
+
+
+const AI_INT_KEYS: Array[String] = ["age2_turn", "age3_turn", "age4_turn", "age5_turn", "age6_turn", "max_age",
+	"villager_per_age", "max_filler", "max_techs", "siege_queue", "factory_queue", "airfield_queue"]
+
+
+## Plan de la IA por edades (`data/ai.json`): turnos, reparto, composición, mejoras y edificios extra.
+static func _validate_ai(d: GameData, errs: Array[String]) -> void:
+	var ai: Dictionary = d.ai
+	for k in AI_INT_KEYS:
+		if not ai.has(k) or not _is_int(ai[k]) or int(ai[k]) < 0:
+			errs.append("ai.json: '%s' debe ser un entero >= 0" % k)
+	var diffs: Dictionary = ai.get("difficulties", {})
+	for lv in diffs:
+		for k in diffs[lv]:
+			if k in AI_INT_KEYS and not _is_int(diffs[lv][k]):
+				errs.append("ai.json: difficulties.%s.%s debe ser un entero" % [lv, k])
+	var by_age: Variant = ai.get("share_by_age", {})
+	if not by_age is Dictionary:
+		errs.append("ai.json: share_by_age debe ser un diccionario")
+	else:
+		for a in by_age:
+			if not String(a).is_valid_int() or int(String(a)) < 2 or int(String(a)) > d.age_count():
+				errs.append("ai.json: share_by_age.%s no es una edad" % a)
+				continue
+			for t in GameData.RESOURCE_TYPES:
+				if not by_age[a] is Dictionary or not (by_age[a] as Dictionary).has(t) or not _is_int(by_age[a][t]):
+					errs.append("ai.json: share_by_age.%s.%s falta o no es entero" % [a, t])
+	_validate_ai_weights(d, ai.get("unit_weights", {}), "unit_weights", errs)
+	var w_age: Variant = ai.get("unit_weights_by_age", {})
+	if not w_age is Dictionary:
+		errs.append("ai.json: unit_weights_by_age debe ser un diccionario")
+	else:
+		for a in w_age:
+			if not String(a).is_valid_int() or int(String(a)) < 1 or int(String(a)) > d.age_count():
+				errs.append("ai.json: unit_weights_by_age.%s no es una edad" % a)
+			else:
+				_validate_ai_weights(d, w_age[a], "unit_weights_by_age.%s" % a, errs)
+	for id in ai.get("tech_priority", []):
+		if not d.has_tech(String(id)):
+			errs.append("ai.json: tech_priority.%s no es una mejora" % id)
+	var extra: Variant = ai.get("extra_buildings", {})
+	if not extra is Dictionary:
+		errs.append("ai.json: extra_buildings debe ser un diccionario")
+	else:
+		for kind in extra:
+			if not d.buildings.has(String(kind)) or not d.is_buildable(String(kind)):
+				errs.append("ai.json: extra_buildings.%s no es un edificio construible" % kind)
+				continue
+			for k in ["after_pop", "max", "toward"]:
+				if not extra[kind] is Dictionary or not _is_int(extra[kind].get(k)):
+					errs.append("ai.json: extra_buildings.%s.%s debe ser un entero" % [kind, k])
+	for kind in ai.get("requirement_fillers", []):
+		if not d.buildings.has(String(kind)) or not d.is_buildable(String(kind)):
+			errs.append("ai.json: requirement_fillers.%s no es un edificio construible" % kind)
+
+
+static func _validate_ai_weights(d: GameData, w: Variant, where: String, errs: Array[String]) -> void:
+	if not w is Dictionary:
+		errs.append("ai.json: %s debe ser un diccionario" % where)
+		return
+	for kind in w:
+		if not d.units.has(String(kind)) or not d.is_military(String(kind)):
+			errs.append("ai.json: %s.%s no es una unidad militar" % [where, kind])
+		elif not _is_int(w[kind]) or int(w[kind]) < 0:
+			errs.append("ai.json: %s.%s debe ser un entero >= 0" % [where, kind])
 
 
 static func _is_num(v: Variant) -> bool:
@@ -141,6 +208,8 @@ static func _validate_techs(d: GameData, errs: Array[String]) -> void:
 			continue
 		if not d.buildings.has(String(t.get("building", ""))):
 			errs.append("%s.building no es un edificio" % w)
+		elif int(d.buildings[String(t["building"])].get("queue_capacity", 0)) <= 0:
+			errs.append("%s: el edificio %s necesita queue_capacity > 0 para investigarla" % [w, t["building"]])
 		if not _is_int(t.get("age", 1)) or int(t.get("age", 1)) < 1 or int(t.get("age", 1)) > n:
 			errs.append("%s.age debe ser un entero entre 1 y %d" % [w, n])
 		_validate_cost("techs.json", String(id), t.get("cost"), errs)

@@ -99,7 +99,7 @@ func train_turns(kind: String) -> int:
 
 
 func queue_capacity(building_kind: String) -> int:
-	return int(buildings[building_kind]["queue_capacity"])
+	return int(buildings[building_kind].get("queue_capacity", 0))
 
 
 func can_produce(building_kind: String, unit_kind: String) -> bool:
@@ -688,9 +688,55 @@ func ai_gather(rate: int, level: String) -> int:
 	return maxi(rate, rate * ai_param("gather_pct", level) / 100)
 
 
-## Reparto objetivo de aldeanos de la IA por recurso (porcentajes).
-func ai_share() -> Dictionary:
-	return ai["share"]
+## Reparto objetivo de aldeanos de la IA por recurso (porcentajes) con la edad `age`: el de `share_by_age` de la edad más
+## alta que no pase de `age`, o `share` si no hay ninguno.
+func ai_share(age: int = 1) -> Dictionary:
+	var best: int = 0
+	var by_age: Dictionary = ai.get("share_by_age", {})
+	for k in by_age:
+		var a: int = int(String(k))
+		if a <= age and a > best:
+			best = a
+	return by_age[str(best)] if best > 0 else ai["share"]
+
+
+## Peso de cada tipo de tropa en la composición de la IA con la edad `age`: `unit_weights` con lo que redefine cada edad
+## de `unit_weights_by_age` hasta `age`. Tipo sin peso (o 0) = la IA no lo entrena.
+func ai_unit_weights(age: int) -> Dictionary:
+	var out: Dictionary = {}
+	for k in ai.get("unit_weights", {}):
+		out[String(k)] = int(ai["unit_weights"][k])
+	var by_age: Dictionary = ai.get("unit_weights_by_age", {})
+	var ages: Array[int] = []
+	for k in by_age:
+		if int(String(k)) <= age:
+			ages.append(int(String(k)))
+	ages.sort()
+	for a in ages:
+		for k in by_age[str(a)]:
+			out[String(k)] = int(by_age[str(a)][k])
+	return out
+
+
+## Mejoras que la IA investiga, de más a menos prioritaria.
+func ai_tech_priority() -> Array[String]:
+	var out: Array[String] = []
+	for k in ai.get("tech_priority", []):
+		out.append(String(k))
+	return out
+
+
+## Edificios extra de la IA (forja, taller de asedio, fábrica, aeródromo): tipo -> {after_pop, max, toward}.
+func ai_extra_buildings() -> Dictionary:
+	return ai.get("extra_buildings", {})
+
+
+## Edificios que la IA levanta de relleno cuando le falta alguno para el requisito de una edad, por orden.
+func ai_requirement_fillers() -> Array[String]:
+	var out: Array[String] = []
+	for k in ai.get("requirement_fillers", []):
+		out.append(String(k))
+	return out
 
 
 func initial_stocks() -> Dictionary:
