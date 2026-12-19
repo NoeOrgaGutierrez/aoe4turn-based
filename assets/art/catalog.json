@@ -429,6 +429,21 @@
     "loop": false,
     "sheet": "res://assets/art/resource/berry_bush.png"
   },
+  "resource/deer": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/deer.png"
+  },
   "resource/gold_mine": {
     "anchor": [
       32,
@@ -443,6 +458,66 @@
     "frames": 4,
     "loop": false,
     "sheet": "res://assets/art/resource/gold_mine.png"
+  },
+  "resource/iron_vein": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/iron_vein.png"
+  },
+  "resource/mammoth": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/mammoth.png"
+  },
+  "resource/mountain_peak": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/mountain_peak.png"
+  },
+  "resource/ruins": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/ruins.png"
   },
   "resource/stone_mine": {
     "anchor": [
@@ -819,6 +894,66 @@
     "loop": false,
     "sheet": "res://assets/art/resource/tree_snow_5.png"
   },
+  "terrain/deep_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water.png"
+  },
+  "terrain/deep_water_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_1.png"
+  },
+  "terrain/deep_water_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_2.png"
+  },
+  "terrain/deep_water_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_3.png"
+  },
   "terrain/dirt": {
     "anchor": [
       32,
@@ -848,6 +983,66 @@
     "frames": 32,
     "loop": false,
     "sheet": "res://assets/art/terrain/fog.png"
+  },
+  "terrain/ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford.png"
+  },
+  "terrain/ford_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_1.png"
+  },
+  "terrain/ford_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_2.png"
+  },
+  "terrain/ford_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_3.png"
   },
   "terrain/foundation_desert": {
     "anchor": [
@@ -909,6 +1104,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/foundation_snow.png"
   },
+  "terrain/fringe_ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_ford.png"
+  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
@@ -923,6 +1133,21 @@
     "frames": 15,
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_leaf.png"
+  },
+  "terrain/fringe_mountain": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_mountain.png"
   },
   "terrain/fringe_sand": {
     "anchor": [
@@ -953,6 +1178,21 @@
     "frames": 15,
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_snow.png"
+  },
+  "terrain/fringe_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_water.png"
   },
   "terrain/grass_0": {
     "anchor": [
@@ -1028,6 +1268,66 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
+  },
+  "terrain/mountain_0": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_0.png"
+  },
+  "terrain/mountain_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_1.png"
+  },
+  "terrain/mountain_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_2.png"
+  },
+  "terrain/mountain_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_3.png"
   },
   "terrain/sand_0": {
     "anchor": [
