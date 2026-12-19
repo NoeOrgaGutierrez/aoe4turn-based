@@ -367,6 +367,22 @@
     "mask": "res://assets/art/icon/horseman_mask.png",
     "sheet": "res://assets/art/icon/horseman.png"
   },
+  "icon/musketeer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/musketeer_mask.png",
+    "sheet": "res://assets/art/icon/musketeer.png"
+  },
   "icon/raider": {
     "anchor": [
       12,
@@ -1359,6 +1375,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/move.png"
   },
+  "ui/musketeer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/musketeer.png"
+  },
   "ui/panel_stone": {
     "anchor": [
       24,
@@ -1540,6 +1571,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
+  },
+  "ui/portrait_musketeer": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_musketeer.png"
   },
   "ui/portrait_raider": {
     "anchor": [
@@ -1924,6 +1970,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/horseman_walk_mask.png",
     "sheet": "res://assets/art/unit/horseman_walk.png"
+  },
+  "unit/musketeer_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_attack_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_attack.png"
+  },
+  "unit/musketeer_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_die_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_die.png"
+  },
+  "unit/musketeer_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_idle_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_idle.png"
+  },
+  "unit/musketeer_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_walk_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_walk.png"
   },
   "unit/raider_attack": {
     "anchor": [
