@@ -921,7 +921,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	return out
 
 
-## Granja terminada y libre más cercana al aldeano (empate: menor id), o null si todas están ocupadas.
+## Granja terminada, accesible y con puesto libre más cercana (empate: menor id), o null si no hay ninguna.
 static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Building:
 	var best: Building = null
 	var best_distance: int = 0

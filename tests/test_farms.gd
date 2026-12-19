@@ -434,6 +434,27 @@ func test_al_agotarse_la_comida_se_inactiva_si_no_hay_granjas_libres() -> void:
 	assert_eq(farmer.order.type, Order.TYPE_FARM)
 
 
+func test_al_agotarse_la_comida_ignora_granjas_inaccesibles() -> void:
+	var s := _session()
+	_farm(s, Vector2i(12, 2))
+	var u := _villager(s, Vector2i(7, 3))
+	var berries := ResourceNode.new()
+	berries.id = s.state.new_id()
+	berries.type = "food"
+	berries.pos = Vector2i(8, 3)
+	berries.remaining = 3
+	s.state.resources[berries.id] = berries
+	for y in s.state.map.height:
+		s.state.map.set_terrain(Vector2i(9, y), GameMap.TERRAIN_WATER)
+	s.state.rebuild_occupancy()
+	assert_true(s.order_gather([u.id], berries.id)["ok"])
+
+	_turns(s, 6)
+
+	assert_eq(u.order.status, Order.STATUS_COMPLETED)
+	assert_eq(u.state, Unit.State.IDLE)
+
+
 func test_granja_automatica_desempata_por_id() -> void:
 	var s := _session()
 	var first := _farm(s, Vector2i(10, 2))
