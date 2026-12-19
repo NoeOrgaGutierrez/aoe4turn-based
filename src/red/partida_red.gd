@@ -1,0 +1,219 @@
+class_name PartidaRed
+extends Node
+## Una partida en red vista desde este navegador (#230): crear, unirse o volver a una sala, enviar las órdenes de cada
+## turno y recibir lo que manda el servidor (ver docs/diseño/multijugador.md, «Mensajes»). Si se corta la conexión,
+## reintenta solo (2, 4, 8… s, hasta 30 s) con la ficha y vuelve a mandar las órdenes que no se hubieran confirmado.
+## `procesar` hace todo lo que toca con cada mensaje y se puede probar sin red.
+
+signal sala_recibida(d: Dictionary)
+signal amigo_entra(nombre: String)
+signal presencia_cambiada(conectados: Array)
+signal turno_cerrado(turno: int, ordenes: Array)
+signal amigo_ha_terminado(turno: int)
+signal desincronizada(turno: int)
+signal rendicion(plaza: int)
+signal fallo(motivo: String)
+signal conexion_cambiada(conectada: bool)
+
+## Textos de los errores del servidor para la pantalla.
+const MOTIVOS := {
+	"no_existe": "No existe ninguna partida con ese código.",
+	"llena": "La partida está llena: ya hay dos jugadores.",
+	"ficha_invalida": "Ese enlace para volver no vale para esta partida.",
+	"codigo_ocupado": "No se ha podido crear la partida. Prueba otra vez.",
+	"terminada": "La partida ya ha terminado.",
+	"turno_equivocado": "El servidor esperaba otro turno.",
+	"sin_servidor": "No hay servidor de partidas configurado en esta versión.",
+	"sin_conexion": "No se puede conectar con el servidor.",
+}
+const ESPERA_MAX := 30.0
+
+var config: RedConfig = null
+var cliente: ClienteSala = null
+var codigo: String = ""
+var ficha: String = ""
+var plaza: int = -1
+var nombres: Array = ["", ""]
+var conectados: Array = [false, false]
+var semilla: int = 0
+var version: String = ""
+## Turno que espera el servidor (el primero sin cerrar).
+var turno: int = 1
+
+var _primero: Dictionary = {}
+var _activa: bool = false
+var _pendiente: Dictionary = {}
+var _espera: float = 2.0
+var _reintento: float = -1.0
+
+
+func _init(cfg: RedConfig = null) -> void:
+	config = cfg if cfg != null else RedConfig.load_default()
+
+
+func _ready() -> void:
+	cliente = ClienteSala.new()
+	cliente.name = "ClienteSala"
+	add_child(cliente)
+	cliente.abierta.connect(_on_abierta)
+	cliente.cerrada.connect(_on_cerrada)
+	cliente.mensaje.connect(procesar)
+
+
+func disponible() -> bool:
+	return config.disponible()
+
+
+## Nombre del otro jugador ("" si aún no ha entrado).
+func nombre_amigo() -> String:
+	if plaza < 0:
+		return ""
+	var n: Variant = nombres[1 - plaza]
+	return String(n) if n != null else ""
+
+
+func crear(nombre: String, semilla_mapa: int) -> void:
+	_empezar({"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa}, config.ws_url())
+
+
+func unirse(codigo_sala: String, nombre: String) -> void:
+	codigo = codigo_sala.strip_edges().to_upper()
+	_empezar({"t": "unirse", "codigo": codigo, "nombre": nombre, "version": config.version}, config.ws_url(codigo))
+
+
+func volver(codigo_sala: String, ficha_sala: String) -> void:
+	codigo = codigo_sala.strip_edges().to_upper()
+	ficha = ficha_sala
+	_activa = true
+	_empezar({"t": "volver", "codigo": codigo, "ficha": ficha}, config.ws_url(codigo))
+
+
+func _empezar(primero: Dictionary, url: String) -> void:
+	_primero = primero
+	if not config.disponible():
+		fallo.emit(MOTIVOS["sin_servidor"])
+		return
+	_reintento = -1.0
+	if cliente == null or not cliente.conectar(url):
+		fallo.emit(MOTIVOS["sin_conexion"])
+
+
+## Órdenes de esta plaza para `turno_n` (con la suma de control del inicio del turno). Se repiten al reconectar si el
+## servidor no las había recibido.
+func enviar_ordenes(turno_n: int, ordenes: Array, suma: String) -> void:
+	_pendiente = {"t": "ordenes", "turno": turno_n, "ordenes": ordenes, "suma": suma}
+	cliente.enviar(_pendiente)
+
+
+func rendirse() -> void:
+	cliente.enviar({"t": "rendirse"})
+
+
+## Deja la sala (sin reintentar). La partida sigue en el servidor.
+func salir() -> void:
+	_activa = false
+	_reintento = -1.0
+	if cliente != null:
+		cliente.cerrar()
+
+
+func enlace_para_volver(base: String) -> String:
+	var url: String = "%s?sala=%s&ficha=%s" % [base, codigo, ficha]
+	if config.prefijo != "":
+		url += "&prefijo=" + config.prefijo
+	return url
+
+
+func _on_abierta() -> void:
+	_espera = 2.0
+	cliente.enviar(_primero)
+	conexion_cambiada.emit(true)
+
+
+func _on_cerrada() -> void:
+	conexion_cambiada.emit(false)
+	if _activa and ficha != "" and codigo != "":
+		_primero = {"t": "volver", "codigo": codigo, "ficha": ficha}
+		_reintento = _espera
+		_espera = minf(_espera * 2.0, ESPERA_MAX)
+	elif _primero.get("t", "") != "":
+		fallo.emit(MOTIVOS["sin_conexion"])
+
+
+func _process(delta: float) -> void:
+	if _reintento < 0.0:
+		return
+	_reintento -= delta
+	if _reintento <= 0.0:
+		_reintento = -1.0
+		if not cliente.conectar(config.ws_url(codigo)):
+			_on_cerrada()
+
+
+func procesar(d: Dictionary) -> void:
+	match String(d.get("t", "")):
+		"creada":
+			codigo = String(d.get("codigo", ""))
+			ficha = String(d.get("ficha", ""))
+			plaza = int(d.get("plaza", 0))
+			_activa = true
+			_recordar({"ficha": ficha, "plaza": plaza})
+		"unido":
+			ficha = String(d.get("ficha", ""))
+			plaza = int(d.get("plaza", 1))
+			_activa = true
+			_recordar({"ficha": ficha, "plaza": plaza})
+		"sala":
+			codigo = String(d.get("codigo", codigo))
+			plaza = int(d.get("plaza", plaza))
+			nombres = d.get("nombres", nombres)
+			conectados = d.get("conectados", conectados)
+			semilla = int(d.get("semilla", 0))
+			version = String(d.get("version", ""))
+			turno = int(d.get("turno", 1))
+			_activa = true
+			_recordar({"amigo": nombre_amigo(), "turno": turno})
+			# Órdenes enviadas que no llegaron antes de cortarse: se repiten.
+			if not _pendiente.is_empty() and int(_pendiente["turno"]) == turno and not bool(d.get("enviadas", false)):
+				cliente.enviar(_pendiente)
+			sala_recibida.emit(d)
+		"entra":
+			if plaza >= 0:
+				nombres[1 - plaza] = String(d.get("nombre", ""))
+				_recordar({"amigo": nombre_amigo()})
+			amigo_entra.emit(String(d.get("nombre", "")))
+		"presencia":
+			conectados = d.get("conectados", conectados)
+			presencia_cambiada.emit(conectados)
+		"recibidas":
+			if not _pendiente.is_empty() and int(_pendiente["turno"]) == int(d.get("turno", -1)):
+				_pendiente = {}
+		"ha_terminado":
+			amigo_ha_terminado.emit(int(d.get("turno", 0)))
+		"turno":
+			var n: int = int(d.get("turno", 0))
+			turno = maxi(turno, n + 1)
+			if not _pendiente.is_empty() and int(_pendiente["turno"]) == n:
+				_pendiente = {}
+			_recordar({"turno": turno})
+			turno_cerrado.emit(n, d.get("ordenes", [[], []]))
+		"desincronizado":
+			desincronizada.emit(int(d.get("turno", 0)))
+		"rendido":
+			_recordar({"terminada": true})
+			rendicion.emit(int(d.get("plaza", -1)))
+		"error":
+			var motivo: String = String(d.get("motivo", ""))
+			if motivo in ["no_existe", "llena", "ficha_invalida", "codigo_ocupado"]:
+				_activa = false
+				if motivo == "ficha_invalida" or motivo == "no_existe":
+					RedGuardado.olvidar(config.prefijo, codigo)
+				if cliente != null:
+					cliente.cerrar()
+			fallo.emit(String(MOTIVOS.get(motivo, "Error del servidor: %s" % motivo)))
+
+
+func _recordar(datos: Dictionary) -> void:
+	if codigo == "" or ficha == "":
+		return
+	RedGuardado.recordar(config.prefijo, codigo, datos)

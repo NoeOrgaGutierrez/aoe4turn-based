@@ -192,6 +192,24 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
   la partida…"). Después se juega normal.
 - Si ya había enviado las órdenes del turno actual, vuelve en "Esperando a…".
 
+### Hecho (partes 5, 6 y 7)
+
+- Cliente (`src/red/`): `ClienteSala` (WebSocket con cola hasta que abre), `PartidaRed` (crear, unirse, volver, órdenes,
+  rendirse; reintenta solo a 2, 4, 8… hasta 30 s y repite las órdenes no confirmadas), `JuegoRed` (une la sala con la
+  sesión: empieza o reconstruye, envía al terminar el turno, resuelve al llegar las dos, rendición, línea de estado) y
+  `RedGuardado` (`user://red.cfg`: ficha, amigo y turno por sala; `user://red/<sala>.json`: copia del inicio del último
+  turno). Pantalla: `AmigoPanel` («Jugar con un amigo»), línea de estado arriba en la HUD, pausa en red y pantalla final
+  con el nombre del amigo. `main.gd` lee `?sala=` y `?ficha=` de la dirección (y la limpia) y vuelve a la sala tras
+  «Volver a cargar».
+- La partida empieza para el anfitrión cuando entra el amigo, y para el amigo al unirse. Mientras se espera al otro, la
+  interfaz queda bloqueada como al resolver.
+- La semilla de «Crear partida» es la del campo (como en «Nueva partida») o aleatoria. Sin dificultad (no hay IA).
+- La lista «Tus partidas» del panel enseña las 5 últimas salas de este navegador y de esta versión (prefijo).
+- Si el servidor dice que la sala no existe o que la ficha no vale, la sala se olvida en este navegador.
+- Pruebas: `tests/test_red_partida.gd` (sin red) y, contra un servidor de verdad (`cd server && npx wrangler dev`),
+  `tools/red/prueba_red.gd` (dos navegadores en un proceso: crear, unirse, 6 turnos, desconectarse y volver, rendirse) y
+  `tools/red/amigo_bot.gd` (un amigo que juega solo, para probar con `tools/jugar`; ver `docs/PROBAR.md`).
+
 ## Decisiones
 
 - **Turnos a la vez** (WEGO, como con la IA) y **sin límite de tiempo**: lo proponía #230 y encaja con `turnos.md`.
@@ -204,6 +222,8 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
   web para Godot), Render/Fly (se duerme o pide tarjeta) y WebRTC (necesita señalización y no guarda la partida).
 - **Lógica de sala en JS puro con `node --test`**: tests sin Cloudflare ni `npm install`; `wrangler` solo para desplegar.
 - **Ficha en el enlace personal** en vez de cuentas: sin registro; con amigos basta.
+- **Partes 5, 6 y 7 en un solo PR**: la sala sin turnos en red no se puede jugar, y volver más tarde usa lo mismo que
+  empezar (reconstruir desde las órdenes).
 
 ## Criterios de aceptación
 

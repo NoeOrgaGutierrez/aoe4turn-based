@@ -56,3 +56,11 @@ Los guardados van a `user://saves/` (el de la máquina que juega).
 
 Si `tools/jugar` no sabe hacer algo que necesitas (una tecla rara, arrastrar con el botón derecho...), amplíalo en
 el mismo PR.
+
+Para probar el **multijugador** (#230) hace falta un servidor de salas: `cd server && npx wrangler dev --port 8787` lo
+arranca en local sin cuenta de Cloudflare, y `AOE_SERVIDOR=ws://127.0.0.1:8787` hace que el juego lo use. Con
+`godot --headless --script tools/red/amigo_bot.gd` un amigo de mentira crea una sala (su código queda en
+`user://amigo_bot.txt`) o, con el código como argumento, se une a la tuya; juega solo y termina cada turno enseguida.
+En el guion: `boton Jugar con un amigo`, `escribir_en NameEdit Noe`, `escribir_en CodeEdit ABCDE`, `boton Unirse` (o
+`boton Crear partida`). `tools/red/prueba_red.gd` prueba de punta a punta sin pantalla (dos navegadores en un proceso).
+`JUGAR_COMO=rival` juega como el segundo jugador sin red.

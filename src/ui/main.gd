@@ -20,6 +20,14 @@ var _menu: MainMenu = null
 var _started: bool = false
 ## Estado de la última vez que se guardó (a mano o solo): sirve para avisar de cambios sin guardar al salir al menú.
 var _saved_hash: int = 0
+## Multijugador (#230): la conexión con la sala (siempre existe; sin uso contra la IA) y, en una partida en red, el
+## que la une con la sesión.
+var _red: PartidaRed = null
+var _juego_red: JuegoRed = null
+## Sala creada por nosotros a la espera de que entre el amigo.
+var _pending_sala: Dictionary = {}
+## Sala a la que volver al recargar la escena (desincronización o enlace): {codigo, ficha}.
+static var pending_room: Dictionary = {}
 
 
 ## Arranque (#225): menú principal sobre un mapa de fondo. `--dificultad=easy|normal|hard` en la línea de órdenes, o
@@ -47,6 +55,20 @@ func _ready() -> void:
 	if level != "":
 		_start_new(int(Time.get_unix_time_from_system()), level)
 		return
+	_red = PartidaRed.new()
+	_red.name = "PartidaRed"
+	add_child(_red)
+	_red.sala_recibida.connect(_on_sala_red)
+	_red.amigo_entra.connect(_on_amigo_red)
+	var room: Dictionary = pending_room if not pending_room.is_empty() else _room_from_url()
+	pending_room = {}
+	if String(room.get("ficha", "")) != "":
+		_show_background()
+		hud.visible = false
+		hud.set_status("Volviendo a la partida…")
+		_red.volver(String(room["codigo"]), String(room["ficha"]))
+		_red.fallo.connect(_on_fallo_volver, CONNECT_ONE_SHOT)
+		return
 	var slot: int = SaveManager.pending_load
 	SaveManager.pending_load = -1
 	if slot >= 0 and _start_loaded(slot):
@@ -55,6 +77,8 @@ func _ready() -> void:
 	if SaveManager.pending_new_game:
 		SaveManager.pending_new_game = false
 		_open_new_game()
+	elif String(room.get("codigo", "")) != "":
+		_open_friend(String(room["codigo"]))
 
 
 ## Menú principal con el mapa de fondo.
@@ -67,6 +91,7 @@ func _show_menu() -> void:
 	_menu.continue_pressed.connect(func() -> void: _start_loaded(SaveManager.latest()))
 	_menu.load_pressed.connect(func() -> void: _open_slots("load"))
 	_menu.options_pressed.connect(_open_options)
+	_menu.friend_pressed.connect(func() -> void: _open_friend(""))
 
 
 ## Vista del mapa generado con una semilla fija, sin unidades ni niebla; la cámara queda quieta.
@@ -127,7 +152,13 @@ func _wire() -> void:
 	hud.minimap.view_requested.connect(camera.center_on)
 	selection.selection_changed.connect(_on_selection_changed)
 	selection.building_selected.connect(_on_building_selected)
-	hud.end_turn_pressed.connect(session.end_turn)
+	if _juego_red != null:
+		hud.end_turn_pressed.connect(func() -> void:
+			_juego_red.terminar_turno()
+			if _juego_red.esperando:
+				_set_busy(true))
+	else:
+		hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.move_requested.connect(selection.start_move)
@@ -137,13 +168,16 @@ func _wire() -> void:
 	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
-	hud.surrender_confirmed.connect(session.surrender)
+	if _juego_red != null:
+		hud.surrender_confirmed.connect(_juego_red.rendirse)
+	else:
+		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
 
 
 ## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.
 func _autosave(_turn: int) -> void:
-	if session.is_over():
+	if session.is_over() or _juego_red != null: # en red la partida vive en el servidor
 		return
 	if SaveManager.autosave(session.state):
 		_saved_hash = _state_hash()
@@ -193,8 +227,12 @@ func _open_slots(mode: String) -> void:
 
 
 func _open_pause() -> void:
-	var p := PauseMenu.new(session.is_over())
+	var p := PauseMenu.new(session.is_over(), _juego_red != null)
 	_add_menu(p)
+	p.link_pressed.connect(func() -> void:
+		var url: String = _red.enlace_para_volver(_base_url())
+		DisplayServer.clipboard_set(url)
+		_notify("Enlace para volver copiado (es personal: quien lo tenga juega por ti):\n" + url))
 	p.save_pressed.connect(func() -> void: _open_slots("save"))
 	p.load_pressed.connect(func() -> void: _open_slots("load"))
 	p.options_pressed.connect(_open_options)
@@ -203,7 +241,7 @@ func _open_pause() -> void:
 
 ## «Salir al menú»: si hay cambios sin guardar, pregunta.
 func _on_menu_pressed() -> void:
-	if session.is_over() or _state_hash() == _saved_hash:
+	if session.is_over() or _state_hash() == _saved_hash or _juego_red != null:
 		_reload()
 		return
 	var d := ConfirmDialog.new("Hay cambios sin guardar. ¿Salir al menú?",
@@ -273,7 +311,7 @@ func _reload() -> void:
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
-	var screen := EndScreen.new(session.state, session.me)
+	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null else "Rival")
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
 	screen.new_game_requested.connect(func() -> void:
@@ -324,3 +362,108 @@ func _set_cursors() -> void:
 func _set_busy(busy: bool) -> void:
 	hud.set_busy(busy)
 	Input.set_default_cursor_shape(Input.CURSOR_WAIT if busy else Input.CURSOR_ARROW)
+
+
+# --- Multijugador (#230) ---
+
+func _open_friend(codigo: String) -> void:
+	var p := AmigoPanel.new(_red, _base_url(), codigo)
+	_add_menu(p)
+	# La partida empieza en `_on_sala_red` / `_on_amigo_red`, que cierran los menús.
+
+
+## La sala está lista: si ya están los dos, empieza (o sigue) la partida en red.
+func _on_sala_red(sala: Dictionary) -> void:
+	var nombres: Array = sala.get("nombres", [])
+	if nombres.size() == 2 and nombres[1] != null:
+		_start_network(sala)
+	else:
+		_pending_sala = sala
+
+
+## El amigo entra en la sala que hemos creado: empieza la partida.
+func _on_amigo_red(nombre: String) -> void:
+	if _pending_sala.is_empty() or _juego_red != null:
+		return
+	var nombres: Array = (_pending_sala.get("nombres", ["", null]) as Array).duplicate()
+	nombres[1] = nombre
+	_pending_sala["nombres"] = nombres
+	_start_network(_pending_sala)
+
+
+func _start_network(sala: Dictionary) -> void:
+	if _juego_red != null:
+		return # ya se juega: un `sala` de una reconexión no reinicia nada
+	for m: Node in find_children("*", "MenuLayer", false, false):
+		m.queue_free()
+	_pending_sala = {}
+	_enter_game()
+	_juego_red = JuegoRed.new(session, _red)
+	_juego_red.name = "JuegoRed"
+	add_child(_juego_red)
+	_juego_red.estado_texto.connect(hud.set_status)
+	_juego_red.aviso.connect(_on_aviso_red)
+	_juego_red.empezar(sala)
+	_wire()
+	_juego_red.refrescar_estado()
+	if session.is_resolving and not session.is_over():
+		_set_busy(true)
+	var v: String = String(sala.get("version", ""))
+	if v != "" and v != _red.config.version:
+		hud.show_message("La partida se creó con otra versión del juego; puede desincronizarse.")
+
+
+func _on_aviso_red(tipo: String, turno: int) -> void:
+	if tipo != "desincronizada":
+		return
+	var d := ConfirmDialog.new("La partida se ha desincronizado en el turno %d." % turno,
+			[["Volver a cargar", "reload"], ["Salir al menú", "menu"]])
+	add_child(d)
+	d.answered.connect(func(id: String) -> void:
+		d.queue_free()
+		if id == "reload":
+			pending_room = {"codigo": _red.codigo, "ficha": _red.ficha}
+		_red.salir()
+		_reload())
+
+
+func _on_fallo_volver(texto: String) -> void:
+	if _juego_red != null:
+		return
+	hud.set_status("")
+	_show_menu()
+	_notify(texto)
+
+
+## Página del juego sin parámetros (para los enlaces); "" fuera de la web.
+static func _base_url() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var v: Variant = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
+	return String(v) if v != null else ""
+
+
+## `?sala=CODIGO[&ficha=...]` de la dirección de la página (en la web), o {}.
+static func _room_from_url() -> Dictionary:
+	if not OS.has_feature("web"):
+		return {}
+	var v: Variant = JavaScriptBridge.eval("window.location.search", true)
+	var out: Dictionary = params_from_query(String(v) if v != null else "")
+	if not out.is_empty():
+		# Se quita de la barra de direcciones para que recargar no vuelva a abrir la sala.
+		JavaScriptBridge.eval("window.history.replaceState(null, '', window.location.pathname)", true)
+	return out
+
+
+## Lee `sala` y `ficha` de una cadena `?a=b&c=d`.
+static func params_from_query(query: String) -> Dictionary:
+	var out: Dictionary = {}
+	for par: String in query.trim_prefix("?").split("&", false):
+		var kv: PackedStringArray = par.split("=", true, 1)
+		if kv.size() == 2 and kv[0] in ["sala", "ficha"]:
+			var clave: String = "codigo" if kv[0] == "sala" else "ficha"
+			out[clave] = kv[1].uri_decode().strip_edges()
+	if String(out.get("codigo", "")) == "":
+		return {}
+	out["codigo"] = String(out["codigo"]).to_upper()
+	return out

@@ -28,6 +28,7 @@ var orders_box: VBoxContainer
 var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
+var status_label: Label
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
@@ -200,7 +201,25 @@ func _ready() -> void:
 	message_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	message_label.theme = UI_THEME
 	add_child(message_label)
+	# Línea de estado de la partida en red (#230): «Esperando a…», «Sin conexión…». Arriba, centrada.
+	status_label = Label.new()
+	status_label.name = "NetStatus"
+	status_label.theme = UI_THEME
+	status_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	status_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	status_label.offset_top = 14.0
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
+	status_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
+	status_label.add_theme_constant_override("outline_size", 6)
+	add_child(status_label)
 	_build_surrender()
+
+
+## Línea de estado de arriba (partida en red, #230); "" la oculta.
+func set_status(text: String) -> void:
+	status_label.text = text
+	status_label.visible = text != ""
 
 
 var surrender_button: Button

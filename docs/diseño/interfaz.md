@@ -125,7 +125,7 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 - Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:
   `tests/test_save_manager.gd` y `tests/test_menus.gd`.
 
-## Multijugador (diseño de #230, pendiente)
+## Multijugador (#230, hecho)
 
 Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 

@@ -635,7 +635,15 @@ func is_over() -> bool:
 func surrender() -> void:
 	if state == null or is_resolving or is_over():
 		return
-	state.winner = opponent_of(me)
+	concede(me)
+
+
+## `who` se rinde (#230: en red llega del servidor, también mientras se espera al otro): gana el otro y la partida queda
+## congelada.
+func concede(who: String) -> void:
+	if state == null or is_over():
+		return
+	state.winner = opponent_of(who)
 	is_resolving = true # congelada: sin más órdenes
 	state_changed.emit()
 	game_over.emit(state.winner)
