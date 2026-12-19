@@ -59,7 +59,7 @@ func test_new_units_and_buildings_start_at_full_hp() -> void:
 		assert_true(u.owner == ("neutral" if u.kind == "raider" else u.owner), "los saqueadores son neutrales")
 		assert_true(u.kind == "raider" or u.owner in ["player", "rival"], "el resto es de un jugador")
 	for b: Building in s.state.buildings.values():
-		assert_eq(b.hp, s.data.max_hp(b.kind))
+		assert_eq(b.hp, s.state.mods_of(b.owner, s.data).building_hp(b.kind, s.data.max_hp(b.kind)))
 
 
 func test_raider_attacks_adjacent_villager() -> void:
