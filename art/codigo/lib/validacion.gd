@@ -6,6 +6,8 @@ const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
 const CATALOGO := "res://assets/art/catalog.json"
 const MAX_COLORES := 32
+## Los edificios (rampas de 4-5 tonos, madera, piedra, tejas, cristal...) tienen más paleta que una persona.
+const MAX_COLORES_EDIFICIO := 96
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
 ## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
@@ -43,8 +45,10 @@ static func asset(modelo: RefCounted) -> Array[String]:
 			fallos.append("%s: %s" % [clave, f])
 		for c: int in colores(img):
 			paletas[c] = true
-	if paletas.size() > MAX_COLORES:
-		fallos.append("%d colores entre todas sus hojas (máximo %d)" % [paletas.size(), MAX_COLORES])
+	var tope: int = MAX_COLORES_EDIFICIO if modelo.hojas().keys().any(func(k: String) -> bool: return k.begins_with("building/")) \
+		else MAX_COLORES
+	if paletas.size() > tope:
+		fallos.append("%d colores entre todas sus hojas (máximo %d)" % [paletas.size(), tope])
 	return fallos
 
 
