@@ -18,6 +18,20 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   en su casilla entera.
 - Cámara: desplazamiento y zoom dentro de los límites del mapa.
 
+## Tipos de mapa y tamaños
+
+- En nueva partida se puede elegir `continental`, `lagos`, `rios`, `montanas`, `arido` o `arena`, definidos en
+  `data/map_types.json`. Sus parámetros controlan el clima, los lagos/ríos/montañas, la densidad de árboles, los oasis
+  y la fauna; el mismo tipo y semilla generan el mismo mapa.
+- Los tamaños elegibles son pequeño (56×56), normal (72×72, opción inicial) y grande (96×96). Los centros de inicio
+  quedan en espejo de 180° y su radio se ajusta al tamaño. Las llamadas directas a `GameSession.new_game` sin tamaño
+  conservan el tamaño de `game_config.json` para compatibilidad con los menús y partidas que aún no seleccionan uno.
+- `TerrainGenerator` genera relieve de agua profunda, vados y montañas según el tipo. El agua profunda y la montaña
+  bloquean el paso; el vado es transitable, pero ninguno de los tres permite construir. `MapConnectivity` garantiza
+  una ruta entre ambas zonas de inicio y los recursos garantizados.
+- `FaunaGenerator` coloca manadas de mamuts y ciervos y guaridas de lobos según `data/fauna.json` y el tipo de mapa.
+  Los recursos de fauna se recolectan como comida; los lobos son neutrales.
+
 ## Zonas de inicio (#210)
 
 - Hay **dos zonas de inicio**, opuestas por una simetría de giro de 180° del mapa (casilla `(x, y)` ↔ `(w-1-x, h-1-y)`),
@@ -125,19 +139,19 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   una unidad vuelva a verlo.
 
 - (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
-- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, sin agua y tiene su bosque,
+- (#210) Dado el mapa, entonces el tamaño coincide con la opción elegida y cada zona de inicio es pradera, sin agua y tiene su bosque,
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
 - (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.
-- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 entonces
+- (#210) Dados la niebla, la cámara, la exploración automática y el guardado entonces
   funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y terreno por casilla).
 
 ## Decisiones
 
-- (#210) Mapa 128 × 128, cuatro biomas y mapa plano (Noe retiró el relieve): lo demás son propuestas del issue. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210) El mapa conserva cuatro biomas y no tiene elevación escalable (Noe retiró el relieve); ahora las casillas de agua y montaña son terreno que bloquea el paso. La partida rápida usa 72×72, con opciones 56/72/96; `game_config.json` sigue siendo el tamaño de reserva para llamadas antiguas.
 - (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
   (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos y se usan en la parte 5.

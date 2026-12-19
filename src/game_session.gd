@@ -26,17 +26,18 @@ var turn_start: Dictionary = {}
 var _log_muted: int = 0
 
 
-## Genera mapa, centro urbano y aldeanos; turno 1.
+## Genera mapa, centro urbano y aldeanos; turno 1. `map_type` vacío y `map_size` 0 usan los valores por defecto.
 ## `difficulty`: dificultad de la IA del rival ("easy", "normal", "hard"); vacío = la de `data/ai.json`.
 ## `player_civ` / `rival_civ`: civilización de cada jugador (`data/civilizations.json`); vacía = la del jugador por
 ## defecto (`valle`) y, para el rival, una de las otras elegida por la semilla.
-func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "") -> void:
+func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "",
+		map_type: String = "", map_size: int = 0) -> void:
 	if data == null:
 		data = GameData.new()
 		if not data.load_all():
 			push_error("GameSession: datos inválidos: %s" % str(data.errors))
 			return
-	state = MapGenerator.generate(seed_value, data)
+	state = MapGenerator.generate(seed_value, data, map_type, map_size)
 	Progress.assign_civs(state, data, player_civ, rival_civ)
 	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
 	is_resolving = false
