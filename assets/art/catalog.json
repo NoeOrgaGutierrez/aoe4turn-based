@@ -367,6 +367,22 @@
     "mask": "res://assets/art/icon/clubman_mask.png",
     "sheet": "res://assets/art/icon/clubman.png"
   },
+  "icon/crossbowman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/crossbowman_mask.png",
+    "sheet": "res://assets/art/icon/crossbowman.png"
+  },
   "icon/horseman": {
     "anchor": [
       12,
@@ -1242,6 +1258,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/clubman.png"
   },
+  "ui/crossbowman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/crossbowman.png"
+  },
   "ui/cursor": {
     "anchor": [
       16,
@@ -1528,6 +1559,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_clubman.png"
+  },
+  "ui/portrait_crossbowman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_crossbowman.png"
   },
   "ui/portrait_farm": {
     "anchor": [
@@ -2062,6 +2108,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/clubman_walk_mask.png",
     "sheet": "res://assets/art/unit/clubman_walk.png"
+  },
+  "unit/crossbowman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_attack.png"
+  },
+  "unit/crossbowman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_die.png"
+  },
+  "unit/crossbowman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_idle.png"
+  },
+  "unit/crossbowman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_walk.png"
   },
   "unit/horseman_attack": {
     "anchor": [
