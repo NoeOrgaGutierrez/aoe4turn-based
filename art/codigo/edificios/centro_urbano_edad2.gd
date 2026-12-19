@@ -104,8 +104,8 @@ func _techo(l: Lienzo, t: int, bolas_humo: int) -> void:
 
 ## Granero redondo de adobe con sombrero de paja, junto a la esquina de la izquierda.
 func _silo(l: Lienzo) -> void:
-	var gx: float = -1.04
-	var gy: float = 0.80
+	var gx: float = -0.96
+	var gy: float = 1.14
 	Arq.giro(l, gx, gy, 0.0, [[0.0, 17.0], [4.0, 16.0], [34.0, 14.5]], _m["adobe"], "granero", 18)
 	Arq.giro(l, gx, gy, 18.0, [[0.0, 15.2], [1.6, 15.2]], _m["cuerda"], "granero_aro", 18)
 	Arq.giro(l, gx, gy, 33.0, [[0.0, 19.0], [12.0, 10.0], [26.0, 1.5]], _m["paja"], "granero_techo", 18)
@@ -147,10 +147,10 @@ func _vida(l: Lienzo, t: int) -> void:
 	Edificio.caja(l, 1.06, 1.26, -0.22, -0.04, 10.0, 14.0, _m["hierro"], "yunque")
 	for k in 3:
 		Edificio.caja(l, 1.08 + k * 0.05, 1.12 + k * 0.05, 0.60, 0.68, 2.0, 5.0, _m["bronce"], "lingote")
-	Arq.sacos(l, _m, [[-0.50, 1.28], [-0.32, 1.32], [-0.42, 1.18]])
+	Arq.sacos(l, _m, [[-0.34, 1.40], [-0.16, 1.44], [-0.26, 1.30]])
 	Arq.tinaja(l, _m, 0.62, 1.20, 0.9)
 	Arq.tinaja(l, _m, 0.80, 1.12, 0.7)
-	for g: Array in [[-0.98, 1.10], [-0.90, 1.14]]:
+	for g: Array in [[1.14, 0.74], [1.22, 0.80]]:
 		Arq.lanza(l, _m, g[0], g[1], 50.0, 0.05)
 	Arq.rocas(l, [[-1.30, 0.30, 3.2], [-1.22, 0.14, 2.4]], _m["roca"])
 
