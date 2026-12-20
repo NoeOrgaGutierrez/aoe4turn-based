@@ -16,6 +16,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
 | `multijugador.md` | Partidas entre dos amigos por internet: salas, órdenes en red, sumas de control (diseño de #230) | `area:red` |
 | `epocas.md` | Épocas, civilizaciones, mejoras, mundo por edades, tipos de mapa y ritmo (#224, #226, #227 y pedido de Noe) | `area:economia`, `area:edificios` |
+| `civilizaciones.md` | Ocho civilizaciones históricas: bucles, roster único, cronología y arte por era (diseño de #273, en construcción) | `area:economia`, `area:unidades`, `area:edificios`, `area:arte` |
 | `sonido.md` | Respuesta de audio a órdenes, animaciones, avisos y música (#229) | `area:ui` |
 | `arte.md` | Estilo y catálogo visual (detalle técnico en `docs/ART.md`) | `area:arte` |
 
