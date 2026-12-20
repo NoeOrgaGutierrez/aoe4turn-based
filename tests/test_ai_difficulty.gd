@@ -84,7 +84,10 @@ func test_dificil_entrena_mas_aldeanos_que_facil() -> void:
 	for i in 70:
 		easy.end_turn()
 		hard.end_turn()
-	assert_true(_rival_villagers(easy) <= 12, "fácil respeta su tope (12), tiene %d" % _rival_villagers(easy))
+	var easy_target: int = easy.data.ai_param("villager_target", "easy") \
+		+ easy.data.ai_param("villager_per_age", "easy") * (easy.state.age_of("rival") - 1)
+	assert_true(_rival_villagers(easy) <= easy_target,
+		"fácil respeta su tope por edad (%d), tiene %d" % [easy_target, _rival_villagers(easy)])
 	assert_true(_rival_villagers(hard) > _rival_villagers(easy), "difícil crece más: %d vs %d" % [_rival_villagers(hard), _rival_villagers(easy)])
 
 

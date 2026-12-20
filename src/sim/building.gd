@@ -227,6 +227,7 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.owner = owner
 	b.origin = origin
 	b.size = data.building_size(kind)
+	b.effort = data.build_effort(kind)
 	b.walkable = data.is_walkable_building(kind)
 	b.barrier = data.barrier(kind)
 	b.progress = 0
