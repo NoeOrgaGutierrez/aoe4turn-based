@@ -140,6 +140,12 @@ static func _validate_units(d: GameData, errs: Array[String]) -> void:
 			errs.append("units.json: %s.age debe ser un entero entre 1 y %d" % [k, n])
 		if u.has("replaced_by") and (typeof(u["replaced_by"]) != TYPE_STRING or not d.units.has(String(u["replaced_by"]))):
 			errs.append("units.json: %s.replaced_by no es una unidad" % k)
+		if u.has("unique_for") and not d.civ_ids().has(String(u["unique_for"])):
+			errs.append("units.json: %s.unique_for no es una civilización seleccionable" % k)
+		if u.has("replaces"):
+			var replaced: String = String(u["replaces"])
+			if not d.units.has(replaced) or int(d.units.get(replaced, {}).get("age", 1)) > int(u.get("age", 1)):
+				errs.append("units.json: %s.replaces debe ser una unidad existente de su misma edad o anterior" % k)
 		if u.has("flying") and typeof(u["flying"]) != TYPE_BOOL:
 			errs.append("units.json: %s.flying debe ser booleano" % k)
 		if u.has("building_bonus") and (not _is_num(u["building_bonus"]) or float(u["building_bonus"]) <= 0.0):
@@ -163,6 +169,8 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 	var n: int = d.age_count()
 	for k in d.buildings:
 		var b: Dictionary = d.buildings[k]
+		if b.has("unique_for") and not d.civ_ids().has(String(b["unique_for"])):
+			errs.append("buildings.json: %s.unique_for no es una civilización seleccionable" % k)
 		if b.has("age") and (not _is_int(b["age"]) or int(b["age"]) < 1 or int(b["age"]) > n):
 			errs.append("buildings.json: %s.age debe ser un entero entre 1 y %d" % [k, n])
 		if b.has("military") and typeof(b["military"]) != TYPE_BOOL:

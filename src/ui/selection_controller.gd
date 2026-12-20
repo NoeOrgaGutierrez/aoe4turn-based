@@ -12,6 +12,7 @@ signal message(text: String)
 const BUILD_REASONS := {
 	"resolving": "Resolviendo turno",
 	"not_buildable": "No se puede construir eso",
+	"unique_limit": "Ese edificio único ya está construido",
 	"age": "Necesitas avanzar de edad",
 	"no_resources": "Sin recursos suficientes",
 	"out_of_bounds": "Fuera del mapa",

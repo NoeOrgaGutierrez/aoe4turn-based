@@ -303,6 +303,198 @@
     "mask": "res://assets/art/building/house_anim_mask.png",
     "sheet": "res://assets/art/building/house_anim.png"
   },
+  "building/house_espana_age1": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age1_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age1.png"
+  },
+  "building/house_espana_age1_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age1_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age1_anim.png"
+  },
+  "building/house_espana_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age2_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age2.png"
+  },
+  "building/house_espana_age2_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age2_anim.png"
+  },
+  "building/house_espana_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age3_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age3.png"
+  },
+  "building/house_espana_age3_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age3_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age3_anim.png"
+  },
+  "building/house_espana_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age4_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age4.png"
+  },
+  "building/house_espana_age4_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age4_anim.png"
+  },
+  "building/house_espana_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age5_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age5.png"
+  },
+  "building/house_espana_age5_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age5_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age5_anim.png"
+  },
+  "building/house_espana_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age6_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age6.png"
+  },
+  "building/house_espana_age6_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age6_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age6_anim.png"
+  },
   "building/lumber_camp": {
     "anchor": [
       64,
@@ -398,6 +590,38 @@
     "loop": true,
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
+  },
+  "building/mission_harbor": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mission_harbor_mask.png",
+    "sheet": "res://assets/art/building/mission_harbor.png"
+  },
+  "building/mission_harbor_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/mission_harbor_anim_mask.png",
+    "sheet": "res://assets/art/building/mission_harbor_anim.png"
   },
   "building/siege_workshop": {
     "anchor": [
@@ -687,6 +911,198 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "building/town_center_espana_age1": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age1_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age1.png"
+  },
+  "building/town_center_espana_age1_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age1_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age1_anim.png"
+  },
+  "building/town_center_espana_age2": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age2_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age2.png"
+  },
+  "building/town_center_espana_age2_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age2_anim.png"
+  },
+  "building/town_center_espana_age3": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age3_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age3.png"
+  },
+  "building/town_center_espana_age3_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age3_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age3_anim.png"
+  },
+  "building/town_center_espana_age4": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age4_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age4.png"
+  },
+  "building/town_center_espana_age4_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age4_anim.png"
+  },
+  "building/town_center_espana_age5": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age5_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age5.png"
+  },
+  "building/town_center_espana_age5_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age5_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age5_anim.png"
+  },
+  "building/town_center_espana_age6": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age6_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age6.png"
+  },
+  "building/town_center_espana_age6_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age6_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age6_anim.png"
+  },
   "building/wall": {
     "anchor": [
       32,
@@ -750,6 +1166,22 @@
     "loop": false,
     "mask": "res://assets/art/icon/clubman_mask.png",
     "sheet": "res://assets/art/icon/clubman.png"
+  },
+  "icon/conquistador": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/conquistador_mask.png",
+    "sheet": "res://assets/art/icon/conquistador.png"
   },
   "icon/crossbowman": {
     "anchor": [
@@ -893,6 +1325,22 @@
     "loop": false,
     "mask": "res://assets/art/icon/swordsman_mask.png",
     "sheet": "res://assets/art/icon/swordsman.png"
+  },
+  "icon/tercio": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/tercio_mask.png",
+    "sheet": "res://assets/art/icon/tercio.png"
   },
   "icon/villager": {
     "anchor": [
@@ -2036,6 +2484,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/clubman.png"
   },
+  "ui/conquistador": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/conquistador.png"
+  },
   "ui/crossbowman": {
     "anchor": [
       12,
@@ -2247,6 +2710,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/mining_camp.png"
   },
+  "ui/mission_harbor": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/mission_harbor.png"
+  },
   "ui/move": {
     "anchor": [
       12,
@@ -2416,6 +2894,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_clubman.png"
   },
+  "ui/portrait_conquistador": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_conquistador.png"
+  },
   "ui/portrait_crossbowman": {
     "anchor": [
       24,
@@ -2552,6 +3045,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
+  },
+  "ui/portrait_mission_harbor": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_mission_harbor.png"
   },
   "ui/portrait_musketeer": {
     "anchor": [
@@ -2704,6 +3212,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_swordsman.png"
+  },
+  "ui/portrait_tercio": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_tercio.png"
   },
   "ui/portrait_tower": {
     "anchor": [
@@ -2962,6 +3485,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/swordsman.png"
   },
+  "ui/tercio": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/tercio.png"
+  },
   "ui/tower": {
     "anchor": [
       12,
@@ -3166,6 +3704,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/clubman_walk_mask.png",
     "sheet": "res://assets/art/unit/clubman_walk.png"
+  },
+  "unit/conquistador_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/conquistador_attack_mask.png",
+    "sheet": "res://assets/art/unit/conquistador_attack.png"
+  },
+  "unit/conquistador_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/conquistador_die_mask.png",
+    "sheet": "res://assets/art/unit/conquistador_die.png"
+  },
+  "unit/conquistador_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/conquistador_idle_mask.png",
+    "sheet": "res://assets/art/unit/conquistador_idle.png"
+  },
+  "unit/conquistador_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/conquistador_walk_mask.png",
+    "sheet": "res://assets/art/unit/conquistador_walk.png"
   },
   "unit/crossbowman_attack": {
     "anchor": [
@@ -3770,6 +4372,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_walk_mask.png",
     "sheet": "res://assets/art/unit/swordsman_walk.png"
+  },
+  "unit/tercio_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/tercio_attack_mask.png",
+    "sheet": "res://assets/art/unit/tercio_attack.png"
+  },
+  "unit/tercio_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/tercio_die_mask.png",
+    "sheet": "res://assets/art/unit/tercio_die.png"
+  },
+  "unit/tercio_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/tercio_idle_mask.png",
+    "sheet": "res://assets/art/unit/tercio_idle.png"
+  },
+  "unit/tercio_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/tercio_walk_mask.png",
+    "sheet": "res://assets/art/unit/tercio_walk.png"
   },
   "unit/villager_berries": {
     "anchor": [

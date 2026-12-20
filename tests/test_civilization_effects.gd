@@ -60,13 +60,15 @@ func test_production_slot_se_desbloquea_en_edad_cuatro() -> void:
 		state.civs["player"] = "eeuu"
 		state.stocks["food"] = 10000
 		state.stocks["wood"] = 10000
+		state.stocks["gold"] = 10000
 		var barracks := _building(state, data, "barracks", Vector2i(2, 2))
+		var queued_kind: String = "clubman" if age == 3 else "swordsman"
 		for i in 12:
 			_add_house(state, data, Vector2i(-10 - i * 3, -10))
 		for i in 5:
-			barracks.queue.append({"unit_kind": "clubman", "cost": {}, "remaining": 1})
+			barracks.queue.append({"unit_kind": queued_kind, "cost": {}, "remaining": 1})
 		var capacity: int = state.mods_of("player", data).queue_capacity("barracks", data.queue_capacity("barracks"))
-		var reason: String = Building.can_queue(state, data, barracks, "clubman")
+		var reason: String = Building.can_queue(state, data, barracks, queued_kind)
 		assert_eq(capacity, 5 + (1 if age == 4 else 0), "capacidad en edad %d" % age)
 		assert_eq(reason == "", age == 4, "edad %d, motivo %s, población %s" % [age, reason,
 			str(Population.current(state, "player"))])

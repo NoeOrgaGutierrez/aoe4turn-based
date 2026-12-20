@@ -299,3 +299,30 @@ func test_town_center_has_age_art_through_the_modern_era() -> void:
 		assert_true(c.has_entry(key + "_anim"), "%s: falta animacion del centro urbano" % key)
 		assert_eq(VisualState.building_sheet("town_center", age, false, c), key)
 		assert_eq(VisualState.building_sheet("town_center", age, true, c), key + "_anim")
+
+
+func test_spanish_center_and_house_art_cover_each_age() -> void:
+	var c := ArtCatalog.load_default()
+	for kind: String in ["town_center", "house"]:
+		for age in range(1, 7):
+			var key := "building/%s_espana_age%d" % [kind, age]
+			assert_true(c.has_entry(key), "%s: falta variante española" % key)
+			assert_true(c.has_entry(key + "_anim"), "%s: falta animación" % key)
+			assert_eq(VisualState.building_sheet(kind, age, false, c, "espana"), key)
+			assert_eq(VisualState.building_sheet(kind, age, true, c, "espana"), key + "_anim")
+
+
+func test_unique_unit_art_is_selected_for_idle_and_combat() -> void:
+	var c := ArtCatalog.new()
+	var entry := _entry()
+	assert_true(c.load_entries({
+		"unit/conquistador_idle": entry,
+		"unit/conquistador_attack": entry,
+		"unit/tercio_idle": entry,
+		"unit/tercio_attack": entry,
+		"unit/villager_idle": entry,
+	}))
+	assert_eq(VisualState.unit_sheet("conquistador", "idle", c), "unit/conquistador_idle")
+	assert_eq(VisualState.unit_sheet("conquistador", "attack", c), "unit/conquistador_attack")
+	assert_eq(VisualState.unit_sheet("tercio", "idle", c), "unit/tercio_idle")
+	assert_eq(VisualState.unit_sheet("tercio", "attack", c), "unit/tercio_attack")

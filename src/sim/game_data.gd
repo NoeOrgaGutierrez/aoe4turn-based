@@ -145,9 +145,9 @@ func queue_capacity(building_kind: String) -> int:
 	return int(buildings[building_kind].get("queue_capacity", 0))
 
 
-func can_produce(building_kind: String, unit_kind: String) -> bool:
+func can_produce(building_kind: String, unit_kind: String, civ: String = "") -> bool:
 	return buildings.has(building_kind) and buildings[building_kind].has("produces") \
-		and unit_kind in buildings[building_kind]["produces"]
+		and unit_kind in buildings[building_kind]["produces"] and is_available_to_civ(unit_kind, civ)
 
 
 func building_size(kind: String) -> Vector2i:
@@ -265,13 +265,20 @@ func is_farm(kind: String) -> bool:
 
 
 ## Tipos de edificio construibles, en orden alfabético.
-func buildable_kinds() -> Array[String]:
+func buildable_kinds(civ: String = "") -> Array[String]:
 	var out: Array[String] = []
 	for k in buildings:
-		if is_buildable(String(k)):
+		if is_buildable(String(k)) and is_available_to_civ(String(k), civ):
 			out.append(String(k))
 	out.sort()
 	return out
+
+
+## Restricción de contenido exclusivo (`unique_for`); sin civilización solo se ofrecen tipos comunes.
+func is_available_to_civ(kind: String, civ: String) -> bool:
+	var content: Dictionary = units.get(kind, buildings.get(kind, {}))
+	var unique_for: String = String(content.get("unique_for", ""))
+	return unique_for == "" or unique_for == civ
 
 
 ## Edad mínima (1-6) para fabricar una unidad o construir un edificio (`age` en `data/`; 1 si no lo dice).
@@ -356,16 +363,25 @@ func lock_text(age: int) -> String:
 
 ## Unidades que `building_kind` ofrece con la edad `age`: las de su lista `produces` ya desbloqueadas y no sustituidas
 ## por otra ya desbloqueada (cada edificio solo ofrece la mejor tropa de cada hueco). En el orden de datos.
-func producible_kinds(building_kind: String, age: int) -> Array[String]:
+func producible_kinds(building_kind: String, age: int, civ: String = "") -> Array[String]:
 	var out: Array[String] = []
 	for k in buildings.get(building_kind, {}).get("produces", []):
 		var kind: String = String(k)
-		if kind_age(kind) > age:
+		if kind_age(kind) > age or not is_available_to_civ(kind, civ):
 			continue
-		if _superseded(kind, age):
+		if _superseded(kind, age) or _superseded_by_unique(building_kind, kind, age, civ):
 			continue
 		out.append(kind)
 	return out
+
+
+func _superseded_by_unique(building_kind: String, kind: String, age: int, civ: String) -> bool:
+	for candidate in buildings.get(building_kind, {}).get("produces", []):
+		var unique: String = String(candidate)
+		if is_available_to_civ(unique, civ) and kind_age(unique) <= age \
+				and String(units[unique].get("replaces", "")) == kind:
+			return true
+	return false
 
 
 ## ¿Hay una unidad que sustituya a `kind` (directa o en cadena) ya desbloqueada con la edad `age`?

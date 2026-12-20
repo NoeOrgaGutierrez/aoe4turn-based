@@ -28,10 +28,13 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 | Campamento maderero (`lumber_camp`) | madera |
 | Molino (`mill`) | comida |
 | Campamento minero (`mining_camp`) | oro y piedra |
+| Misión-puerto (`mission_harbor`, España) | comida y oro |
 
 - El aldeano lleva la carga al depósito **terminado** que acepte ese recurso y esté más cerca por ruta (empate con
   criterio determinista fijo). Si no hay ninguno accesible, conserva la carga y reintenta.
 - Un depósito nuevo es solo cuestión de datos (otra lista `accepts`).
+- La Misión-puerto, disponible para España desde la edad 3, también participa como depósito en cada ruta válida entre
+  ella y un centro urbano. No necesita costa ni cambia el ingreso definido por `trade_route`.
 
 ## Granjas
 

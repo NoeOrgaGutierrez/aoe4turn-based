@@ -78,7 +78,7 @@ static func _check_thresholds(t: Variant) -> String:
 ## Animaciones que tiene el explorador (no trabaja ni carga: solo quieto y andando).
 const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
 ## Unidades con hojas propias (quieto y andando): clave de hoja = `unit/<tipo>_<animación>`.
-const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman", "raider"]
+const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman", "raider", "conquistador", "tercio"]
 ## Golpe y muerte (#220): solo las tropas con hojas propias las tienen; el resto (aldeano, saqueador) se queda quieto
 ## en su pose de reposo durante el golpe y se desvanece al morir.
 const FIGHT_ANIMS: Array[String] = ["attack", "die"]
@@ -108,10 +108,10 @@ static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String 
 static func art_key(base: String, civ: String, age: int, suffix: String, art: ArtCatalog) -> String:
 	var candidates: Array[String] = []
 	if civ != "":
-		for candidate_age in range(maxi(age, 1), 1, -1):
+		for candidate_age in range(maxi(age, 1), 0, -1):
 			candidates.append("%s_%s_age%d%s" % [base, civ, candidate_age, suffix])
 		candidates.append(base + "_" + civ + suffix)
-	for candidate_age in range(maxi(age, 1), 1, -1):
+	for candidate_age in range(maxi(age, 1), 0, -1):
 		candidates.append("%s_age%d%s" % [base, candidate_age, suffix])
 	candidates.append(base + suffix)
 	for candidate in candidates:

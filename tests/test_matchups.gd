@@ -48,8 +48,8 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.bonus_vs("horseman", "archer"), 1.5)
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
 	assert_eq(d.bonus_vs("spearman", "archer"), 1.0, "sin bonus fuera del triángulo")
-	assert_eq(d.strong_against("spearman"), ["horseman", "knight"] as Array[String])
-	assert_eq(d.weak_against("horseman"), ["spearman", "musketeer", "rifleman", "soldier"] as Array[String])
+	assert_eq(d.strong_against("spearman"), ["horseman", "knight", "conquistador"] as Array[String])
+	assert_eq(d.weak_against("horseman"), ["spearman", "musketeer", "tercio", "rifleman", "soldier"] as Array[String])
 
 
 func test_dano_con_bonus_del_triangulo() -> void:
@@ -95,10 +95,11 @@ func test_tooltip_dice_contra_que_es_fuerte() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
 	assert_eq(OrderList.matchup_text(d, "spearman"),
-		"Fuerte contra jinetes y caballeros (×1,5). Débil contra honderos, arqueros y ballesteros.")
-	assert_eq(OrderList.matchup_text(d, "archer"), "Fuerte contra lanceros (×1,5). Débil contra jinetes y caballeros.")
+		"Fuerte contra jinetes, caballeros y conquistadores (×1,5). Débil contra honderos, arqueros y ballesteros.")
+	assert_eq(OrderList.matchup_text(d, "archer"),
+		"Fuerte contra lanceros y tercios (×1,5). Débil contra jinetes, caballeros y conquistadores.")
 	assert_eq(OrderList.matchup_text(d, "horseman"),
-		"Fuerte contra honderos, arqueros y ballesteros (×1,5). Débil contra lanceros, mosqueteros, fusileros y soldados.")
+		"Fuerte contra honderos, arqueros y ballesteros (×1,5). Débil contra lanceros, mosqueteros, tercios, fusileros y soldados.")
 	assert_eq(OrderList.matchup_text(d, "villager"), "")
 
 

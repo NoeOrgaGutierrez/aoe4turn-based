@@ -118,10 +118,13 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "ruined"
 	if b.relocate_remaining > 0:
 		return "relocating"
-	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
+	var civ: String = state.civ_of(b.owner)
+	if not data.units.has(kind) or not data.can_produce(b.kind, kind, civ):
 		return "not_producible"
 	if data.kind_age(kind) > state.age_of(b.owner):
 		return "age"
+	if not data.producible_kinds(b.kind, state.age_of(b.owner), civ).has(kind):
+		return "not_producible"
 	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
 	if Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
@@ -169,6 +172,12 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	if not data.is_buildable(kind) or not state.units.has(unit_id):
 		return "not_buildable"
 	var owner: String = state.units[unit_id].owner
+	if not data.is_available_to_civ(kind, state.civ_of(owner)):
+		return "not_buildable"
+	if not String(data.buildings[kind].get("unique_for", "")).is_empty():
+		for existing: Building in state.buildings.values():
+			if existing.owner == owner and existing.kind == kind:
+				return "unique_limit"
 	if data.kind_age(kind) > state.age_of(owner):
 		return "age"
 	var cost: Dictionary = state.mods_of(owner, data).building_cost(kind)

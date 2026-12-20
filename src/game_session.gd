@@ -594,7 +594,7 @@ func producible_kinds(building_id: int) -> Array[String]:
 	if state == null or data == null or not state.buildings.has(building_id):
 		return [] as Array[String]
 	var b: Building = state.buildings[building_id]
-	return data.producible_kinds(b.kind, state.age_of(b.owner))
+	return data.producible_kinds(b.kind, state.age_of(b.owner), state.civ_of(b.owner))
 
 
 ## Edad que exige usar una unidad o un edificio (1 si no exige ninguna).
@@ -727,10 +727,10 @@ func _visible_counts(who: String, skip: Array[int]) -> Dictionary:
 
 
 ## Tipos construibles en orden estable (solo lectura).
-func buildable_kinds() -> Array[String]:
+func buildable_kinds(who: String = "") -> Array[String]:
 	if data == null:
 		return [] as Array[String]
-	return data.buildable_kinds()
+	return data.buildable_kinds(state.civ_of(_who(who))) if state != null else data.buildable_kinds()
 
 
 ## Comprueba si el aldeano puede construir `kind` con esquina superior izquierda `origin`.

@@ -233,24 +233,15 @@ func _dibujar(l: Lienzo, fase: float, anda: bool, respira: float) -> void:
 		_cap(l, h, codo, 2.0, 1.7, cuero, "manga")
 		_cap(l, codo, mano, 1.6, 1.4, cuero, "manga")
 		_cap(l, mano, mano, 1.5, 1.5, piel, "mano")
-	# Lanza corta con punta de hierro: en alto (apoyada en la mano izquierda) o, al atacar, bajada hacia el frente.
+	# Arma de mano, enlazada con la articulación para que no flote al cambiar de dirección o atacar.
 	var t: float = 0.21 + _baja_lanza * 1.24 # inclinación: de casi vertical (algo al frente) a horizontal
 	var dir: Vector3 = ARRIBA * cos(t) + frente * sin(t)
-	var agarre: Vector3 = mano_lanza
-	var cola: Vector3 = agarre - dir * 9.2
-	var punta: Vector3 = agarre + dir * 14.3
-	if _suelta:
-		# Muerto: la lanza yace en el suelo junto al caballo.
-		cola = Vector3(-3.0, -14.0, 0.8) * 0.0 + punto(-5.0, -10.0, 1.0)
-		punta = punto(-5.0, 12.0, 1.0)
-	_cap(l, cola, punta, 0.55, 0.55, madera, "lanza")
-	_cap(l, punta, punta + (dir if not _suelta else frente) * 4.8, 1.1, 0.2, hierro, "lanza")
+	_dibujar_arma(l, mano_lanza, dir, madera, hierro)
 
 	# Cabeza: casco de hierro con ceñidor, la cara asomando bajo el borde.
 	var cab: Vector3 = cuello + arriba * 4.6 + frente * 0.5
 	_eli(l, cab + frente * 1.9 - ARRIBA * 1.0, ejes(2.8, 2.6, 2.8), piel, "cara")
-	_eli(l, cab - frente * 0.2 + ARRIBA * 1.6, ejes(3.9, 3.9, 3.5), hierro, "casco")
-	_cap(l, cab + diestra * -3.4 + ARRIBA * 0.2, cab + diestra * 3.4 + ARRIBA * 0.2, 0.9, 0.9, cuero, "casco")
+	_dibujar_casco(l, cab, cuero, hierro)
 	if frente.y > 0.1:
 		var o: Vector3 = cab + frente * 4.4 + ARRIBA * -1.2
 		for lado: int in [1, -1]:
@@ -258,3 +249,18 @@ func _dibujar(l: Lienzo, fase: float, anda: bool, respira: float) -> void:
 	if frente.y > 0.1:
 		# Barra de la nariz del casco, solo visible de frente.
 		_cap(l, cab + frente * 3.6 + ARRIBA * 2.2, cab + frente * 4.2 - ARRIBA * 1.2, 0.5, 0.5, hierro, "casco")
+
+
+func _dibujar_arma(l: Lienzo, mano: Vector3, dir: Vector3, madera: int, hierro: int) -> void:
+	var cola: Vector3 = mano - dir * 9.2
+	var punta: Vector3 = mano + dir * 14.3
+	if _suelta:
+		cola = punto(-5.0, -10.0, 1.0)
+		punta = punto(-5.0, 12.0, 1.0)
+	_cap(l, cola, punta, 0.55, 0.55, madera, "lanza")
+	_cap(l, punta, punta + (dir if not _suelta else frente) * 4.8, 1.1, 0.2, hierro, "lanza")
+
+
+func _dibujar_casco(l: Lienzo, cab: Vector3, cuero: int, hierro: int) -> void:
+	_eli(l, cab - frente * 0.2 + ARRIBA * 1.6, ejes(3.9, 3.9, 3.5), hierro, "casco")
+	_cap(l, cab + diestra * -3.4 + ARRIBA * 0.2, cab + diestra * 3.4 + ARRIBA * 0.2, 0.9, 0.9, cuero, "casco")

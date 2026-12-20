@@ -40,12 +40,13 @@ func _ataque(i: int, c: Dictionary) -> Dictionary:
 
 func _vestir(l: Lienzo, e: Dictionary, c: Dictionary) -> void:
 	var equipo: int = _equipo(l, Tex.tela(0.10))
+	var tunica: int = _tunica(l, equipo)
 	var cuero: int = _m(l, "cuero", Tex.cuero())
 	var falda: int = _m(l, "cuero", Tex.tiras(2.0))
 	var lana: int = _m(l, "lana", Tex.tela())
 	var lino: int = _m(l, "lino", Tex.tela())
 	var piel: int = _m(l, "piel")
-	var bronce: int = _m(l, "bronce")
+	var bronce: int = _casco(l, _m(l, "bronce"))
 	var madera: int = _m(l, "madera", Callable(), true)
 	var arriba: Vector3 = e["columna"]
 	var cadera: Vector3 = e["cadera"]
@@ -60,12 +61,13 @@ func _vestir(l: Lienzo, e: Dictionary, c: Dictionary) -> void:
 
 	l.torno(cadera - arriba * 5.8, tr, [[0.0, 6.0, 5.0], [3.8, 5.5, 4.5], [5.8, 5.2, 4.2]], falda, "falda")
 	l.torno(cadera - arriba * 0.6, tr, [[0.0, 5.2, 4.1], [4.0, 4.6, 3.6], [8.0, 4.9, 3.7], [12.6, 5.4, 3.7],
-		[16.2, 4.9, 3.2], [17.8, 3.0, 2.6]], equipo, "tunica")
+		[16.2, 4.9, 3.2], [17.8, 3.0, 2.6]], tunica, "tunica")
 	l.torno(cadera + arriba * 0.5, tr, [[0.0, 5.3, 4.2], [1.5, 5.2, 4.1]], cuero, "cinto")
 	l.elipsoide(cadera + arriba * 1.3 + tr.y * 4.1, ejes(1.0, 0.5, 1.0), bronce, "cinto")
 	# Correaje cruzado sobre el pecho.
 	l.capsula(e["cuello"] - arriba * 0.8 + diestra * 3.6, cadera + arriba * 2.6 - diestra * 3.4 + tr.y * 3.2, 0.9, 0.9,
 		cuero, "cinto")
+	_detalle_equipo(l, e, equipo)
 
 	# Cabeza: casco de bronce con carrilleras y cresta de equipo; la cara asoma por delante.
 	var cab: Vector3 = _cara(l, e, piel)
@@ -79,6 +81,18 @@ func _vestir(l: Lienzo, e: Dictionary, c: Dictionary) -> void:
 
 	if not _busto:
 		_lanza(l, e, c, madera, bronce, equipo)
+
+
+func _detalle_equipo(_l: Lienzo, _e: Dictionary, _equipo: int) -> void:
+	pass
+
+
+func _tunica(l: Lienzo, equipo: int) -> int:
+	return equipo
+
+
+func _casco(_l: Lienzo, bronce: int) -> int:
+	return bronce
 
 
 ## Lanza: asta de madera con punta de hoja de bronce y banderín del color del jugador.

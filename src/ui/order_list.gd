@@ -24,6 +24,7 @@ const REASONS := {
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
 	"age": "Edad insuficiente",
+	"unique_limit": "Ya está construido",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -74,7 +75,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if any_worker:
-		for kind in data.buildable_kinds():
+		for kind in data.buildable_kinds(state.civ_of(_viewer)):
 			out.append(_build(state, data, kind, resolving))
 	if not stances.is_empty():
 		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
@@ -126,6 +127,8 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out
 	for unit_kind: String in produces:
+		if not data.is_available_to_civ(String(unit_kind), state.civ_of(b.owner)):
+			continue
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data)
 		var matchup: String = matchup_text(data, unit_kind)
@@ -302,6 +305,10 @@ static func _join_names(names: Array[String]) -> String:
 static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:
 	var cost: Dictionary = data.building_cost(kind)
 	var reason: String = ""
+	if not String(data.buildings[kind].get("unique_for", "")).is_empty():
+		for building: Building in state.buildings.values():
+			if building.owner == _viewer and building.kind == kind:
+				reason = "unique_limit"
 	if not resolving and data.kind_age(kind) > state.age_of(_viewer):
 		reason = "age"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)

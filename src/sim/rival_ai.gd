@@ -710,7 +710,7 @@ func _military_buildings() -> Array[Building]:
 ## Tropas que puede entrenar `b` ahora y que la IA usa con su edad (peso > 0 en `ai.json`), en el orden de datos.
 func _candidates(b: Building, weights: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for k in _data.producible_kinds(b.kind, _age()):
+	for k in _data.producible_kinds(b.kind, _age(), _state.civ_of(WHO)):
 		if int(weights.get(k, 0)) > 0:
 			out.append(k)
 	return out
@@ -868,7 +868,7 @@ func _best_target(u: Unit, threats: Array[Unit]) -> Unit:
 
 ## ¿Hay un establo terminado sin cola al que solo le falta comida para entrenar su mejor jinete (hay oro y población)?
 func _stable_waits_for_food() -> bool:
-	var kinds: Array[String] = _data.producible_kinds("stable", _age())
+	var kinds: Array[String] = _data.producible_kinds("stable", _age(), _state.civ_of(WHO))
 	if kinds.is_empty():
 		return false
 	var cost: Dictionary = _unit_cost(kinds[0])

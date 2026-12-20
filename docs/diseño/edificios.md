@@ -8,6 +8,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 |---|---|---|---|---|---|
 | Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 5 | Produce aldeanos (cola 5); acepta todo |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
+| Misión-puerto (`mission_harbor`, #273 parte 3) | 3×3 | 200 madera + 100 oro | 8 | 0 | España, edad 3; única; depósito de comida y oro |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
@@ -23,6 +24,9 @@ Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800.
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
+
+La Misión-puerto española no requiere agua adyacente: mientras esté terminada, acepta comida y oro como cualquier otro
+depósito. Solo se puede construir una por propietario.
 
 ## Colas adicionales y reubicación (#273, parte 2)
 

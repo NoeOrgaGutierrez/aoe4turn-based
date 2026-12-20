@@ -13,7 +13,7 @@ const MAX_COLORES_EDIFICIO := 96
 const VAIVEN := 5
 ## Retratos de unidad: un busto cortado por la celda, que la llena.
 const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "raider", "clubman", "crossbowman", "slinger",
-	"swordsman", "musketeer", "rifleman", "soldier", "cannon", "artillery", "tank", "fighter"]
+	"swordsman", "musketeer", "rifleman", "soldier", "cannon", "artillery", "tank", "fighter", "conquistador", "tercio"]
 ## Trozos sueltos que puede tener un fotograma de una hoja que declara `vuelo` (la sombra en el suelo y la nave en el aire).
 const TROZOS_VUELO := 3
 

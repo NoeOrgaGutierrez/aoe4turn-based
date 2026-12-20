@@ -642,7 +642,8 @@ static func pendon(l: Lienzo, m: Dictionary, gx: float, gy: float, z0: float, z1
 
 ## Obra de un edificio de [-mx,mx]×[-my,my] casillas y `alto` píxeles con muros de `muro` (clave de material): 0 solar con estacas,
 ## cuerda y montones; 1 cimientos de piedra; 2 muros a media altura con andamio, tablones y escalera.
-static func obra(l: Lienzo, m: Dictionary, mx: float, my: float, alto: float, muro: String, fase: int) -> void:
+static func obra(l: Lienzo, m: Dictionary, mx: float, my: float, alto: float, muro: String, fase: int,
+		dentro_huella: bool = false) -> void:
 	var esq: Array = [Vector2(-mx, -my), Vector2(mx, -my), Vector2(mx, my), Vector2(-mx, my)]
 	var e: float = 0.14
 	if fase <= 1:
@@ -672,22 +673,24 @@ static func obra(l: Lienzo, m: Dictionary, mx: float, my: float, alto: float, mu
 			l.capsula(Lienzo.casilla(mx + e, -my * 0.85, z), Lienzo.casilla(mx + e, my + e, z), 1.0, 1.0, m["madera_fina"], "andamio")
 		Edificio.caja(l, -mx * 0.85, mx + e + 0.04, my + 0.02, my + e + 0.10, zp, zp + 2.0, m["madera"], "tablon")
 		Edificio.caja(l, mx + 0.02, mx + e + 0.10, -my * 0.85, my + e + 0.04, zp, zp + 2.0, m["madera"], "tablon")
-		var a0 := Vector3(-mx * 0.2, my + 0.46, 2.0)
+		var a0_y: float = my * 0.6 if dentro_huella else my + 0.46
+		var a0 := Vector3(-mx * 0.2, a0_y, 2.0)
 		var a1 := Vector3(-mx * 0.2, my + e, zp)
 		for s: float in [-0.05, 0.05]:
 			vara(l, a0 + Vector3(s, 0.0, 0.0), a1 + Vector3(s, 0.0, 0.0), 0.7, m["madera_fina"], "escalera")
 		for k in 5:
 			var p: Vector3 = a0.lerp(a1, (k + 1.0) / 6.0)
 			vara(l, p + Vector3(-0.05, 0.0, 0.0), p + Vector3(0.05, 0.0, 0.0), 0.5, m["madera_fina"], "escalera")
-	var bx: float = mx + 0.42
+	var bx: float = mx + (0.08 if dentro_huella else 0.42)
 	var by: float = -my * 0.5
 	for k in 3:
 		Edificio.caja(l, bx, bx + 0.16, by + k * 0.17, by + k * 0.17 + 0.15, 1.0, 7.0, m[muro], "bloques")
 	for k in 2:
 		Edificio.caja(l, bx + 0.02, bx + 0.14, by + k * 0.17 + 0.08, by + k * 0.17 + 0.22, 7.0, 13.0, m[muro], "bloques")
-	Edificio.caja(l, -mx * 0.95, -mx * 0.30, my + 0.36, my + 0.50, 1.0, 4.5, m["madera"], "tablones")
-	Edificio.caja(l, -mx * 0.85, -mx * 0.40, my + 0.38, my + 0.50, 4.5, 8.0, m["madera"], "tablones")
-	sacos(l, m, [[mx * 0.55, my + 0.42], [mx * 0.80, my + 0.36]])
+	var acopio_y: float = my * 0.55 if dentro_huella else my + 0.42
+	Edificio.caja(l, -mx * 0.95, -mx * 0.30, acopio_y - 0.14, acopio_y, 1.0, 4.5, m["madera"], "tablones")
+	Edificio.caja(l, -mx * 0.85, -mx * 0.40, acopio_y - 0.12, acopio_y, 4.5, 8.0, m["madera"], "tablones")
+	sacos(l, m, [[mx * 0.55, acopio_y], [mx * 0.80, acopio_y - 0.06]])
 
 
 ## Torre redonda de piedra con borde saliente; con `techo` (clave) remata en cono hasta `z_punta`, si no con almenas redondas.

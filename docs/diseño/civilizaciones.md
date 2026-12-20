@@ -101,6 +101,18 @@ Se suman a los de `epocas.md`; `ProgressData` valida el tipo y sus parámetros:
 
 Todos los efectos se consultan desde el mismo agregado de civilización y progreso, no alteran reglas de otras facciones y tienen tests automáticos.
 
+### España: parte 3
+
+- Conquistador y Tercio se entrenan en el cuartel desde la era 4 y sustituyen, respectivamente, al mosquetero y al lancero
+  mientras estén disponibles. El Conquistador usa la clase caballería (vida 66, visión 7, alcance 5); el Tercio tiene
+  54 de vida y 2 de armadura. Se aplican además los bonos españoles de visión y coste a caballería.
+- La Misión-puerto es un edificio exclusivo de España, de 3×3, disponible desde la era 3 y limitado a una por jugador.
+  Tiene 650 de vida, cuesta 200 de madera y 100 de oro, y acepta comida y oro. No requiere estar junto al agua: funciona
+  como cualquier depósito válido para las rutas comerciales.
+- El centro urbano y la casa españoles tienen modelos y animaciones propios en cada una de las seis eras.
+- Decisión de implementación: la Misión-puerto puede colocarse en cualquier terreno edificable; el nombre representa su
+  función económica y no añade una regla de adyacencia al agua.
+
 ## Identidad visual: variantes por civilización y era
 
 - **Requisito final de #273:** todos los tipos de unidad y de edificio disponibles, comunes o exclusivos, tienen una
