@@ -121,7 +121,7 @@ func _cimiento(l: Lienzo) -> void:
 	Edificio.caja(l, -0.66, 0.66, 0.56, 0.66, 18.0, 25.0, _m["piedra"], "hilada")
 	Edificio.caja(l, 0.56, 0.66, -0.66, 0.66, 18.0, 25.0, _m["piedra"], "hilada")
 	_piedras(l, [[0.30, 0.86, 3.8], [0.84, 0.30, 3.2], [-0.56, 0.86, 3.0], [-0.84, -0.40, 2.6]])
-	Edificio.troncos(l, -0.50, 0.30, 0.92, _m["viga_lisa"], 3)
+	Edificio.troncos(l, -0.50, 0.30, 0.65, _m["viga_lisa"], 3)
 	_andamio(l, 36.0, 0.0)
 	Edificio.matas(l, [[-0.90, 0.86, 3.0], [0.88, -0.86, 3.0]], _m["mata"])
 	Edificio.estandarte(l, -0.92, 0.92, 2.0, 56.0, _m["viga_lisa"], _m["equipo"], 0.46)
@@ -133,7 +133,7 @@ func _fuste_en_obra(l: Lienzo) -> void:
 	_andamio(l, 112.0, 1.0)
 	_grua(l)
 	_piedras(l, [[0.30, 0.88, 3.8], [0.86, 0.46, 3.2], [-0.60, 0.88, 3.0]])
-	Edificio.troncos(l, -0.50, 0.30, 0.94, _m["viga_lisa"], 3)
+	Edificio.troncos(l, -0.50, 0.30, 0.65, _m["viga_lisa"], 3)
 	Edificio.matas(l, [[-0.90, 0.86, 3.0], [0.88, -0.86, 3.0]], _m["mata"])
 	Edificio.estandarte(l, -0.92, 0.92, 2.0, 96.0, _m["viga_lisa"], _m["equipo"], 0.46)
 

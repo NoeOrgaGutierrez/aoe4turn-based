@@ -104,8 +104,8 @@ func _techo(l: Lienzo, t: int, bolas_humo: int) -> void:
 
 ## Granero redondo de adobe con sombrero de paja, junto a la esquina de la izquierda.
 func _silo(l: Lienzo) -> void:
-	var gx: float = -0.96
-	var gy: float = 1.14
+	var gx: float = -0.82
+	var gy: float = 0.95
 	Arq.giro(l, gx, gy, 0.0, [[0.0, 17.0], [4.0, 16.0], [34.0, 14.5]], _m["adobe"], "granero", 18)
 	Arq.giro(l, gx, gy, 18.0, [[0.0, 15.2], [1.6, 15.2]], _m["cuerda"], "granero_aro", 18)
 	Arq.giro(l, gx, gy, 33.0, [[0.0, 19.0], [12.0, 10.0], [26.0, 1.5]], _m["paja"], "granero_techo", 18)
@@ -142,7 +142,7 @@ func _mastil(l: Lienzo, t: int, fase: int) -> void:
 
 ## Fragua de bronce con caldero, lingotes y yunque; sacos, tinajas y lanzas junto a la puerta.
 func _vida(l: Lienzo, t: int) -> void:
-	Arq.hoguera(l, _m, 1.22, 0.30, t, true, 1.2, true)
+	Arq.hoguera(l, _m, 0.98, 0.30, t, true, 1.2, true)
 	Edificio.caja(l, 1.08, 1.24, -0.20, -0.06, 2.0, 10.0, _m["piedra_lisa"], "yunque_base")
 	Edificio.caja(l, 1.06, 1.26, -0.22, -0.04, 10.0, 14.0, _m["hierro"], "yunque")
 	for k in 3:

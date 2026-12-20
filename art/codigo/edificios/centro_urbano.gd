@@ -83,7 +83,7 @@ func _solar(l: Lienzo) -> void:
 		var a: float = TAU * (k + 0.5) / 9.0
 		var p: Vector3 = c + Vector3(cos(a) * (R - 2.0), sin(a) * (R - 2.0), 0.0)
 		l.capsula(p + Vector3(0, 0, 1.0), p + Vector3(0, 0, Arq.zw(16.0 + 4.0 * (k % 3))), 1.5, 1.1, _m["madera_fina"], "estaca")
-	Arq.hoguera(l, _m, -0.30, 1.30, 0, false, 1.6, true)
+	Arq.hoguera(l, _m, -0.30, 0.90, 0, false, 1.6, true)
 	Edificio.troncos(l, -1.20, -0.52, 1.15, _m["rollizo_liso"], 3)
 	Edificio.troncos(l, 0.50, 1.10, -0.95, _m["rollizo_liso"], 3)
 	Arq.rocas(l, [[0.85, 0.75, 4.4], [0.65, 0.95, 3.0], [-0.95, -0.35, 3.8]], _m["roca"])
@@ -103,7 +103,7 @@ func _cimientos(l: Lienzo) -> void:
 		l.capsula(c + Vector3(cos(a) * (R + 2.0), sin(a) * (R + 2.0), Arq.zw(10.0)), c + Vector3(cos(a) * (R - 6.0), sin(a) * (R - 6.0),
 			Arq.zw(alto)), 1.6, 1.2, _m["madera_fina"], "poste")
 	Arq.giro(l, 0.0, 0.0, 28.0, [[0.0, R - 1.0], [1.6, R - 1.0]], _m["cuerda"], "atadura", 28)
-	Arq.hoguera(l, _m, -0.30, 1.30, 0, false, 1.6, true)
+	Arq.hoguera(l, _m, -0.30, 0.90, 0, false, 1.6, true)
 	Edificio.troncos(l, -1.20, -0.52, 1.15, _m["rollizo_liso"], 3)
 	_cerca(l, 6, false)
 	_mata(l)
@@ -116,7 +116,7 @@ func _armazon(l: Lienzo, t: int) -> void:
 	Arq.armazon_cono(l, _m, 0.0, 0.0, R, Z_MURO, Z_PUNTA, 14)
 	Arq.gajos_cono(l, _m, 0.0, 0.0, R, Z_MURO, Z_PUNTA, 110.0, 175.0, 5)
 	_puerta(l)
-	Arq.hoguera(l, _m, -0.30, 1.30, t, true, 1.6, true)
+	Arq.hoguera(l, _m, -0.30, 0.90, t, true, 1.6, true)
 	Edificio.troncos(l, -1.20, -0.52, 1.15, _m["rollizo_liso"], 3)
 	_cerca(l, 9, false)
 	_mata(l)
@@ -131,7 +131,7 @@ func _terminado(l: Lienzo, t: int, bolas_humo: int) -> void:
 		Edificio.humo(l, base, _m["humo"], t / 3.0, bolas_humo)
 	elif bolas_humo == 0:
 		Edificio.humo(l, base, _m["humo"], 0.0, 2)
-	Arq.hoguera(l, _m, -0.30, 1.30, t, true, 1.6, true)
+	Arq.hoguera(l, _m, -0.30, 0.90, t, true, 1.6, true)
 	Edificio.troncos(l, -1.20, -0.52, 1.15, _m["rollizo_liso"], 3)
 	_cerca(l, 99, true)
 	_vida(l)
