@@ -15,12 +15,10 @@ avisa cuando te toca hacer algo).
 | `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@agente` y `/aprobar`; después probar y `/aprobar` |
 | `grande` | Una mecánica o sistema nuevo | 1) PR `diseño:` con el diseño vivo y la lista de partes. 2) Un PR por parte, una tras otra | Revisar el diseño y `/aprobar`; después probar cada parte y `/aprobar` |
 
-**Modelo.** En `grande` el agente usa el modelo de la variable `AGENTE_MODELO_GRANDE` (por defecto `claude-opus-5.5`):
-en el diseño, en cada parte y en los `@agente` dentro de sus PRs. Los demás modos usan `AGENTE_MODELO`; si está
-vacía, no se pasa modelo y elige el que Copilot CLI tenga por defecto. *Nueva issue con IA* redacta siempre con el
-modelo grande, sea cual sea el modo del issue. Para cambiar de modelo basta cambiar la variable (Settings → Secrets
-and variables → Actions → Variables); los nombres válidos son los que lista `copilot` con `/model`. Cada
-ejecución gasta solicitudes premium de tu cuota de Copilot (los modelos grandes, más).
+**Modelo.** En `grande` se usa `AGENTE_MODELO_GRANDE`; los demás modos usan `AGENTE_MODELO`. Si la variable
+correspondiente está vacía o no existe, Copilot CLI elige el modelo disponible en tu suscripción. *Nueva issue con IA*
+usa `AGENTE_MODELO_GRANDE`, también con esa selección automática. Para fijar un modelo, configura la variable
+correspondiente (Settings → Secrets and variables → Actions → Variables) con un nombre que admita Copilot CLI.
 
 Si el issue no tiene `modo:*`, el agente lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
 los bugs y `plan` para lo demás. Puedes cambiar la etiqueta cuando quieras antes de que empiece.
@@ -132,9 +130,8 @@ la respuesta final (para el panel o el PR) y la transcripción de la sesión (se
 Una sola vez (los workflows `issue_comment`, `issues` y `workflow_dispatch` se ejecutan desde la rama por defecto,
 `develop`: no funcionan hasta que este cambio esté fusionado en ella).
 
-1. **Suscripción:** hace falta una cuenta con Copilot activo (la tuya, la que ha pagado la suscripción). Si el modelo que
-   quieres (por defecto `claude-opus-5.5` en `grande`) no está en tu plan, cambia la variable `AGENTE_MODELO_GRANDE`
-   por uno que sí.
+1. **Suscripción:** hace falta una cuenta con Copilot activo (la tuya, la que ha pagado la suscripción). Si no configuras
+   un modelo explícito, Copilot CLI elige uno disponible en esa suscripción.
 2. **Crear el token de Copilot:** entra en <https://github.com/settings/personal-access-tokens/new> (token
    *fine-grained*; los `ghp_` clásicos no valen para Copilot CLI) y rellena:
    - *Resource owner*: tu cuenta (la que paga Copilot). *Repository access*: *Only select repositories* →
@@ -146,21 +143,21 @@ Una sola vez (los workflows `issue_comment`, `issues` y `workflow_dispatch` se e
    - Caducidad: la que prefieras (apúntate cuándo toca renovarlo).
 3. **Guardarlo como secreto:** repositorio → Settings → Secrets and variables → Actions → *New repository secret* →
    nombre **`COPILOT_GITHUB_TOKEN`**, valor el token. Nunca lo pegues en un issue, un PR ni un archivo.
-4. **Token para git y `gh` (opcional):** los workflows usan, por este orden, el secreto `AGENTE_GH_TOKEN`, el antiguo
-   `CLAUDE_GH_TOKEN` (si lo conservas: ya tiene permisos de repo), el propio `COPILOT_GITHUB_TOKEN` y, por último, el
-   token del workflow. Si tu `COPILOT_GITHUB_TOKEN` solo tiene *Copilot Requests*, crea otro token con los permisos de
-   repo del paso 2 y guárdalo como `AGENTE_GH_TOKEN` (o deja `CLAUDE_GH_TOKEN`).
+4. **Token para git y `gh` (opcional):** los workflows usan, por este orden, el secreto `AGENTE_GH_TOKEN`, el propio
+   `COPILOT_GITHUB_TOKEN` y, por último, el token del workflow. Si tu `COPILOT_GITHUB_TOKEN` solo tiene *Copilot
+   Requests*, crea otro token con los permisos de repo del paso 2 y guárdalo como `AGENTE_GH_TOKEN`.
 5. **Modelos (opcional):** Settings → Secrets and variables → Actions → pestaña *Variables*:
    - `AGENTE_MODELO`: modelo de los pedidos `directo` y `plan` y de los `@agente` en PRs normales. Vacía o sin crear =
      el que elija Copilot CLI.
-   - `AGENTE_MODELO_GRANDE`: modelo de `modo:grande` y de *Nueva issue con IA*. Por defecto `claude-opus-5.5`.
+   - `AGENTE_MODELO_GRANDE`: modelo de `modo:grande` y de *Nueva issue con IA*. Vacía o sin crear = selección de Copilot CLI.
    - `AGENTE_OPCIONES`: opciones extra de `copilot` (p. ej. `--effort high`).
 6. **Probarlo:** Actions → *Agente · pedido* → *Run workflow* → rama `develop`, el número de un issue de prueba (con
    `modo:directo` y algo pequeño) y "Qué pides" vacío. El run sube la transcripción como artefacto
    (`transcripcion-issue-N`) y el resultado aparece en el panel del issue. Si falla con
    «Falta el secreto COPILOT_GITHUB_TOKEN» o un error de autenticación, revisa los pasos 2 y 3.
-7. **Retirar lo de Claude:** cuando todo funcione, borra el secreto `CLAUDE_CODE_OAUTH_TOKEN` (y `CLAUDE_GH_TOKEN` si lo
-   has sustituido por `AGENTE_GH_TOKEN`) en Settings → Secrets and variables → Actions.
+7. **Retirar credenciales antiguas:** cuando el flujo con Copilot funcione, elimina los secretos de Claude que ya no uses
+   desde Settings → Secrets and variables → Actions. `CLAUDE_GH_TOKEN` ya no se usa; si necesitas un token de repo para
+   que los pushes del agente lancen CI, configura `AGENTE_GH_TOKEN` antes.
 
 El agente no puede cambiar estos ajustes ni los secretos: si falta algo, lo ves en el run y lo configuras tú.
 

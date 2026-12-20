@@ -11,9 +11,9 @@ name: Agente · pedido
 # Configuración (docs/WORKFLOW.md → "Configuración inicial con Copilot"):
 #   secreto COPILOT_GITHUB_TOKEN   token con el permiso «Copilot Requests» (obligatorio)
 #   secreto AGENTE_GH_TOKEN        token con el que el agente hace push y abre PR (opcional; si no existe se usa
-#                                  CLAUDE_GH_TOKEN, luego COPILOT_GITHUB_TOKEN y, por último, el token del workflow)
+#                                  COPILOT_GITHUB_TOKEN y, por último, el token del workflow)
 #   variable AGENTE_MODELO         modelo de los pedidos normales (vacío = el que elija Copilot CLI)
-#   variable AGENTE_MODELO_GRANDE  modelo de los pedidos modo:grande (vacío = claude-opus-5.5)
+#   variable AGENTE_MODELO_GRANDE  modelo de los pedidos modo:grande (vacío = el que elija Copilot CLI)
 #   variable AGENTE_OPCIONES       opciones extra de `copilot` (opcional, p. ej. --effort high)
 on:
   workflow_call:
@@ -54,9 +54,9 @@ jobs:
       REPO: ${{ github.repository }}
       ISSUE: ${{ inputs.issue }}
       PETICION: ${{ inputs.peticion }}
-      # Los pedidos en modo grande (diseño y partes) van con un modelo más potente; el resto, con el normal.
+      # Se puede elegir un modelo distinto para pedidos grandes; si está vacío, Copilot CLI elige el modelo.
       MODELO_NORMAL: ${{ vars.AGENTE_MODELO }}
-      MODELO_GRANDE: ${{ vars.AGENTE_MODELO_GRANDE || 'claude-opus-5.5' }}
+      MODELO_GRANDE: ${{ vars.AGENTE_MODELO_GRANDE }}
     steps:
       - name: ¿Qué toca?
         id: d
@@ -176,7 +176,7 @@ jobs:
             echo "tarea<<EOF_TAREA"; echo "$TAREA"; echo "EOF_TAREA"
           } >> "$GITHUB_OUTPUT"
 
-      # El token del checkout es el que usa `git push`: con un token personal (AGENTE_GH_TOKEN, CLAUDE_GH_TOKEN o
+      # El token del checkout es el que usa `git push`: con un token personal (AGENTE_GH_TOKEN o
       # COPILOT_GITHUB_TOKEN con permisos de repo) dura todo el run y los PR que abra el agente lanzan el CI; con el
       # token del workflow (último recurso) el push y las tareas largas funcionan, pero el CI no arranca solo.
       - uses: actions/checkout@v4
@@ -184,7 +184,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ steps.d.outputs.branch || 'develop' }}
-          token: ${{ secrets.AGENTE_GH_TOKEN || secrets.CLAUDE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          token: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
 
       # Las fotos pegadas en el issue o el PR piden sesión iniciada: se bajan aquí para que el agente las vea.
       - name: Fotos del issue
@@ -249,7 +249,7 @@ jobs:
         env:
           # La suscripción de Copilot (permiso «Copilot Requests»). Tanto `gh` como `git push` usan GH_TOKEN.
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.CLAUDE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
           MODELO: ${{ steps.d.outputs.modelo }}
           AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
           TITULO: ${{ steps.d.outputs.titulo }}
@@ -320,7 +320,7 @@ jobs:
         if: ${{ !cancelled() && steps.agente1.outcome != 'skipped' && (steps.d.outputs.accion == 'codigo' || steps.d.outputs.accion == 'diseño') && steps.check.outputs.pr == '' }}
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.CLAUDE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
           MODELO: ${{ steps.d.outputs.modelo }}
           AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
           TAREA: ${{ steps.d.outputs.tarea }}
