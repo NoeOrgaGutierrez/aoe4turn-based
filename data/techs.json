@@ -1,0 +1,93 @@
+{
+  "wood_axes": {
+    "name": "Hachas de piedra", "description": "Los leñadores recogen un 20 % más de madera.",
+    "building": "lumber_camp", "icon": "ui/wood", "age": 1, "cost": { "wood": 100 }, "turns": 3,
+    "effects": [{ "type": "gather_mult", "target": "wood", "value": 1.2 }]
+  },
+  "wood_saw": {
+    "name": "Sierra", "description": "Otro 20 % más de madera.",
+    "building": "lumber_camp", "icon": "ui/wood", "age": 3, "cost": { "wood": 200, "gold": 100 }, "turns": 4,
+    "requires": "wood_axes",
+    "effects": [{ "type": "gather_mult", "target": "wood", "value": 1.2 }]
+  },
+  "mining_picks": {
+    "name": "Picos de piedra", "description": "Los mineros recogen un 20 % más de oro y piedra.",
+    "building": "mining_camp", "icon": "ui/stone", "age": 1, "cost": { "wood": 100 }, "turns": 3,
+    "effects": [
+      { "type": "gather_mult", "target": "gold", "value": 1.2 },
+      { "type": "gather_mult", "target": "stone", "value": 1.2 }
+    ]
+  },
+  "mining_drills": {
+    "name": "Taladros", "description": "Otro 20 % más de oro y piedra.",
+    "building": "mining_camp", "icon": "ui/stone", "age": 3, "cost": { "wood": 200, "gold": 100 }, "turns": 4,
+    "requires": "mining_picks",
+    "effects": [
+      { "type": "gather_mult", "target": "gold", "value": 1.2 },
+      { "type": "gather_mult", "target": "stone", "value": 1.2 }
+    ]
+  },
+  "plough": {
+    "name": "Arado", "description": "Granjas y bayas dan un 20 % más de comida.",
+    "building": "mill", "icon": "ui/food", "age": 2, "cost": { "food": 100, "wood": 50 }, "turns": 3,
+    "effects": [{ "type": "gather_mult", "target": "food", "value": 1.2 }]
+  },
+  "irrigation": {
+    "name": "Riego", "description": "Otro 20 % más de comida.",
+    "building": "mill", "icon": "ui/food", "age": 3, "cost": { "food": 200, "gold": 100 }, "turns": 4,
+    "requires": "plough",
+    "effects": [{ "type": "gather_mult", "target": "food", "value": 1.2 }]
+  },
+  "baskets": {
+    "name": "Cestas", "description": "Los aldeanos cargan 5 más.",
+    "building": "town_center", "icon": "ui/villager", "age": 1, "cost": { "food": 100 }, "turns": 3,
+    "effects": [{ "type": "carry_add", "target": "villager", "value": 5 }]
+  },
+  "melee_1": {
+    "name": "Armas de bronce", "description": "Infantería, lanceros y caballería: +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/swordsman", "age": 2, "cost": { "food": 150, "gold": 50 }, "turns": 4,
+    "effects": [
+      { "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "cavalry", "stat": "attack", "value": 1 }
+    ]
+  },
+  "melee_2": {
+    "name": "Armas de acero", "description": "Infantería, lanceros y caballería: otro +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/swordsman", "age": 4, "cost": { "food": 300, "gold": 150 }, "turns": 5,
+    "requires": "melee_1",
+    "effects": [
+      { "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "cavalry", "stat": "attack", "value": 1 }
+    ]
+  },
+  "ranged_1": {
+    "name": "Puntería", "description": "Arqueros y armas de fuego: +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/archer", "age": 2, "cost": { "wood": 150, "gold": 50 }, "turns": 4,
+    "effects": [
+      { "type": "stat_add", "target": "archer", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "gun", "stat": "attack", "value": 1 }
+    ]
+  },
+  "ranged_2": {
+    "name": "Tiro certero", "description": "Arqueros y armas de fuego: otro +1 de ataque.",
+    "building": "blacksmith", "icon": "ui/archer", "age": 4, "cost": { "wood": 300, "gold": 150 }, "turns": 5,
+    "requires": "ranged_1",
+    "effects": [
+      { "type": "stat_add", "target": "archer", "stat": "attack", "value": 1 },
+      { "type": "stat_add", "target": "gun", "stat": "attack", "value": 1 }
+    ]
+  },
+  "armor_1": {
+    "name": "Armaduras", "description": "Todas las unidades terrestres: +1 de armadura.",
+    "building": "blacksmith", "icon": "ui/blacksmith", "age": 2, "cost": { "food": 150, "gold": 100 }, "turns": 4,
+    "effects": [{ "type": "stat_add", "target": "land", "stat": "armor", "value": 1 }]
+  },
+  "armor_2": {
+    "name": "Blindajes", "description": "Todas las unidades terrestres: otro +1 de armadura.",
+    "building": "blacksmith", "icon": "ui/blacksmith", "age": 4, "cost": { "food": 300, "gold": 200 }, "turns": 5,
+    "requires": "armor_1",
+    "effects": [{ "type": "stat_add", "target": "land", "stat": "armor", "value": 1 }]
+  }
+}

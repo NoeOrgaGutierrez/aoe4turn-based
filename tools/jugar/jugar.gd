@@ -1,5 +1,5 @@
 extends SceneTree
-## Juega una partida de verdad a partir de un guion y guarda capturas, para que Claude pruebe lo que ha hecho.
+## Juega una partida de verdad a partir de un guion y guarda capturas, para que el agente pruebe lo que ha hecho.
 ## Arranca `src/ui/main.tscn` con ventana (hace falta pantalla: en el runner, xvfb-run) y manda clics y teclas
 ## reales, como un jugador. Ver docs/PROBAR.md.
 ##
@@ -20,9 +20,14 @@ extends SceneTree
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
+##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
+##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
+##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
+##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
+##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
@@ -159,11 +164,34 @@ func _orden(p: PackedStringArray) -> bool:
 			var w: Vector2 = _main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET
 			await _clic(_a_pantalla(w), p[0] == "clic_der_unidad")
 			return true
+		"clic_shift_unidad", "doble_clic_unidad":
+			var id_multi: int = _unidad(p[1])
+			if id_multi < 0:
+				return false
+			var multi_unit: Unit = s.state.units[id_multi]
+			_main.camera.center_on(_main.view.unit_world_pos(multi_unit))
+			await _frames(5)
+			var multi_pos: Vector2 = _a_pantalla(_main.view.unit_world_pos(multi_unit) + SelectionController.BODY_OFFSET)
+			if p[0] == "clic_shift_unidad":
+				await _clic(multi_pos, false, true)
+			else:
+				await _clic(multi_pos, false)
+				await _mover_raton(multi_pos)
+				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, true, false, true)
+				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, false)
+			return true
 		"clic_casilla", "clic_der_casilla":
 			var w2: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
 			_main.camera.center_on(w2)
 			await _frames(5)
 			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			return true
+		"raton_casilla":
+			var w4: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
+			_main.camera.center_on(w4)
+			await _frames(5)
+			await _mover_raton(_a_pantalla(w4))
+			await _frames(3)
 			return true
 		"clic_der_recurso":
 			# Recurso conocido del tipo pedido más cercano al centro urbano del jugador.
@@ -212,7 +240,12 @@ func _orden(p: PackedStringArray) -> bool:
 				SaveManager.delete(slot)
 			return true
 		"tecla":
-			var k: Key = OS.find_keycode_from_string(p[1])
+			var key_parts: PackedStringArray = p[1].split("+")
+			var key_name: String = key_parts[-1]
+			var shift: bool = key_parts.has("SHIFT") or key_parts.has("MAYUS")
+			var ctrl: bool = key_parts.has("CTRL") or key_parts.has("CONTROL")
+			var alt: bool = key_parts.has("ALT")
+			var k: Key = OS.find_keycode_from_string(key_name)
 			if k == KEY_NONE:
 				return false
 			for down in [true, false]:
@@ -220,8 +253,39 @@ func _orden(p: PackedStringArray) -> bool:
 				ev.keycode = k
 				ev.physical_keycode = k
 				ev.pressed = down
+				ev.shift_pressed = shift
+				ev.ctrl_pressed = ctrl
+				ev.alt_pressed = alt
 				Input.parse_input_event(ev)
 				await _frames(2)
+			return true
+		"edad":
+			if p.size() < 2:
+				return false
+			var edad: int = int(p[1])
+			if edad < 1 or edad > s.data.age_count():
+				return false
+			s.state.ages[s.me] = edad
+			WorldProgression.apply(s.state, s.data)
+			s.state.update_visions(s.data)
+			s.state_changed.emit()
+			print("  edad %d (%s)" % [edad, s.data.age_name(edad)])
+			return true
+		"estado_edad":
+			for b: Building in s.state.buildings.values():
+				if b.owner == s.me and b.kind == "town_center":
+					print("  ", s.can_advance_age(b.id))
+					return true
+			return false
+		"recursos":
+			if p.size() < 3 or not s.state.stocks.has(p[1]):
+				return false
+			var cantidad: int = int(p[2])
+			if cantidad < 0:
+				return false
+			s.state.stocks[p[1]] = cantidad
+			s.state_changed.emit()
+			print("  %s=%d" % [p[1], cantidad])
 			return true
 		"crear_unidad":
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
@@ -396,22 +460,25 @@ func _mover_raton(pos: Vector2, mascara: int = 0) -> void:
 	await _frames(2)
 
 
-func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool) -> void:
+func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool, shift: bool = false,
+		double_click: bool = false) -> void:
 	var ev := InputEventMouseButton.new()
 	ev.position = pos
 	ev.global_position = pos
 	ev.button_index = boton
 	ev.pressed = pulsado
+	ev.shift_pressed = shift
+	ev.double_click = double_click
 	ev.button_mask = (MOUSE_BUTTON_MASK_LEFT if boton == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if pulsado else 0
 	Input.parse_input_event(ev)
 	await _frames(2)
 
 
-func _clic(pos: Vector2, derecho: bool) -> void:
+func _clic(pos: Vector2, derecho: bool, shift: bool = false) -> void:
 	var b: MouseButton = MOUSE_BUTTON_RIGHT if derecho else MOUSE_BUTTON_LEFT
 	await _mover_raton(pos)
-	await _boton_raton(pos, b, true)
-	await _boton_raton(pos, b, false)
+	await _boton_raton(pos, b, true, shift)
+	await _boton_raton(pos, b, false, shift)
 	await _frames(3)
 
 

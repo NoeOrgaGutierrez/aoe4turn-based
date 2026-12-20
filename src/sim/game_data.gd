@@ -16,7 +16,20 @@ var biomes_data: Dictionary = {}
 var players_data: Dictionary = {}
 ## Parámetros de la IA del rival (`data/ai.json`, #222).
 var ai: Dictionary = {}
+## Edades (`data/ages.json`), mejoras (`data/techs.json`) y civilizaciones (`data/civilizations.json`): ver `epocas.md`.
+var ages_data: Dictionary = {}
+var techs_data: Dictionary = {}
+var civs_data: Dictionary = {}
+## Tipos de mapa y tamaños elegibles (`data/map_types.json`).
+var map_types_data: Dictionary = {}
+## Caza y guaridas de lobos (`data/fauna.json`).
+var fauna_data: Dictionary = {}
+## Descubrimientos neutrales que aparecen al avanzar de edad (`data/world.json`).
+var world_data: Dictionary = {}
 var errors: Array[String] = []
+## Tamaño y zonas de inicio de `game_config.json`, para volver a ellos tras `use_map_size`.
+var _base_layout: Dictionary = {}
+var _size_overridden: bool = false
 
 
 ## Carga todos los archivos de `dir`. Devuelve true si no hubo errores.
@@ -30,7 +43,18 @@ func load_all(dir: String = "res://data") -> bool:
 	biomes_data = _read(dir + "/biomes.json")
 	players_data = _read(dir + "/players.json")
 	ai = _read(dir + "/ai.json")
+	ages_data = _read(dir + "/ages.json")
+	techs_data = _read(dir + "/techs.json")
+	civs_data = _read(dir + "/civilizations.json")
+	map_types_data = _read(dir + "/map_types.json")
+	fauna_data = _read(dir + "/fauna.json")
+	world_data = _read(dir + "/world.json")
+	_base_layout = {}
+	_size_overridden = false
 	_validate()
+	if errors.is_empty():
+		_base_layout = {"map_width": config["map_width"], "map_height": config["map_height"],
+			"start_positions": config.get("start_positions", []).duplicate(true), "start_radius": config.get("start_radius", 14)}
 	return errors.is_empty()
 
 
@@ -75,8 +99,34 @@ func gather_rate(kind: String, resource_type: String) -> int:
 	return int(units[kind]["gather_rate"][resource_type])
 
 
-func resource_amount(resource_type: String) -> int:
+func resource_amount(resource_type: String, kind: String = "") -> int:
+	if kind != "" and fauna_data.get("animals", {}).has(kind):
+		return int(fauna_data["animals"][kind]["amount"])
+	if kind != "" and world_data.get("resources", {}).has(kind):
+		return int(world_data["resources"][kind]["amount"])
 	return int(resources[resource_type]["amount"])
+
+
+## Definiciones de recursos neutrales que aparecen al avanzar de edad.
+func world_resources() -> Dictionary:
+	return world_data.get("resources", {})
+
+
+## Eventos del mundo en orden de edad e id para no depender del orden interno del diccionario.
+func world_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for item in world_data.get("events", []):
+		out.append(item.duplicate(true))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["age"]) != int(b["age"]):
+			return int(a["age"]) < int(b["age"])
+		return String(a["id"]) < String(b["id"]))
+	return out
+
+
+## Ritmo de recolección de una pieza de caza respecto al de las bayas, en % (100 = igual); 100 si no es caza.
+func fauna_rate_pct(kind: String) -> int:
+	return int(fauna_data.get("animals", {}).get(kind, {}).get("rate_pct", 100))
 
 
 ## Coste (copia) de producir una unidad.
@@ -92,7 +142,7 @@ func train_turns(kind: String) -> int:
 
 
 func queue_capacity(building_kind: String) -> int:
-	return int(buildings[building_kind]["queue_capacity"])
+	return int(buildings[building_kind].get("queue_capacity", 0))
 
 
 func can_produce(building_kind: String, unit_kind: String) -> bool:
@@ -180,6 +230,36 @@ func is_walkable_building(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("walkable", false))
 
 
+## Defensa de un edificio que dispara solo (torre): `{range, attack, bonus}` (`defense` de `data/buildings.json`);
+## `{}` si no dispara.
+func defense(kind: String) -> Dictionary:
+	var d: Variant = buildings.get(kind, {}).get("defense")
+	return (d as Dictionary).duplicate(true) if d is Dictionary else {}
+
+
+func is_defensive(kind: String) -> bool:
+	return buildings.get(kind, {}).get("defense") is Dictionary
+
+
+## Daño de un disparo del edificio `kind` a una unidad de tipo `target_kind` con armadura `armor_value`:
+## `max(min_damage, floor(ataque × bonus de clase) − armadura)`, entero y sin azar.
+func defense_damage(kind: String, target_kind: String, armor_value: int) -> int:
+	var d: Dictionary = buildings.get(kind, {}).get("defense", {})
+	var bonus: float = float(d.get("bonus", {}).get(unit_class(target_kind), 1.0))
+	return damage(int(floor(float(d.get("attack", 0)) * bonus)), armor_value)
+
+
+## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
+## aliados) o "" (no es una barrera).
+func barrier(kind: String) -> String:
+	return String(buildings.get(kind, {}).get("barrier", ""))
+
+
+## true si el edificio forma parte de una muralla (muralla o puerta): se une a las vecinas.
+func is_barrier(kind: String) -> bool:
+	return barrier(kind) != ""
+
+
 func is_farm(kind: String) -> bool:
 	return buildings.has(kind) and buildings[kind].has("food_rate")
 
@@ -192,6 +272,207 @@ func buildable_kinds() -> Array[String]:
 			out.append(String(k))
 	out.sort()
 	return out
+
+
+## Edad mínima (1-6) para fabricar una unidad o construir un edificio (`age` en `data/`; 1 si no lo dice).
+func kind_age(kind: String) -> int:
+	if units.has(kind):
+		return int(units[kind].get("age", 1))
+	return int(buildings.get(kind, {}).get("age", 1))
+
+
+## Unidad que sustituye a `kind` cuando se desbloquea (`replaced_by`); "" si no lo sustituye ninguna.
+func replaced_by(kind: String) -> String:
+	return String(units.get(kind, {}).get("replaced_by", ""))
+
+
+## true si la unidad vuela: se mueve en línea recta por encima de terreno, edificios y recursos (`flying`).
+func is_flying(kind: String) -> bool:
+	return bool(units.get(kind, {}).get("flying", false))
+
+
+## Multiplicador de daño de la unidad contra edificios (`building_bonus`; 1.0 si no tiene). Solo el asedio lo tiene.
+func building_bonus(kind: String) -> float:
+	return float(units.get(kind, {}).get("building_bonus", 1.0))
+
+
+## true si el edificio es militar (`military`): lo afecta, p. ej., el bono de coste de una civilización.
+func is_military_building(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("military", false))
+
+
+## Nombre de la edad (1-6), p. ej. «Edad del Bronce».
+func age_name(age: int) -> String:
+	return String(ages_data.get("ages", {}).get(str(age), {}).get("name", "Edad %d" % age))
+
+
+## Identificador de la edad (`stone`, `bronze`...; clave de arte `<clave>_age<N>`).
+func age_id(age: int) -> String:
+	return String(ages_data.get("ages", {}).get(str(age), {}).get("id", ""))
+
+
+## Número de edades (6).
+func age_count() -> int:
+	return ages_data.get("ages", {}).size()
+
+
+## Coste (copia) de avanzar a la edad `age`; vacío para la 1.
+func age_cost(age: int) -> Dictionary:
+	var out: Dictionary = {}
+	var c: Dictionary = ages_data.get("ages", {}).get(str(age), {}).get("cost", {})
+	for t in c:
+		out[String(t)] = int(c[t])
+	return out
+
+
+## Turnos base de avanzar a la edad `age`.
+func age_turns(age: int) -> int:
+	return int(ages_data.get("ages", {}).get(str(age), {}).get("turns", 0))
+
+
+## Requisito para avanzar a la edad `age`: `{"buildings": N, "min_age": M}` (N edificios terminados de edad >= M).
+func age_requirement(age: int) -> Dictionary:
+	var r: Dictionary = ages_data.get("ages", {}).get(str(age), {}).get("requires", {})
+	return {"buildings": int(r.get("buildings", 0)), "min_age": int(r.get("min_age", 1))}
+
+
+## Edificios que no cuentan para el requisito de avanzar de edad (centro urbano, casas, granjas, muros).
+func age_requirement_excluded() -> Array[String]:
+	var out: Array[String] = []
+	for k in ages_data.get("exclude_from_requirements", []):
+		out.append(String(k))
+	return out
+
+
+## Efectos que da alcanzar la edad `age` (se suman a los de la civilización y las mejoras).
+func age_effects(age: int) -> Array:
+	return ages_data.get("ages", {}).get(str(age), {}).get("effects", [])
+
+
+## Texto de lo que falta para usar algo de la edad `age`: «Requiere Edad del Bronce».
+func lock_text(age: int) -> String:
+	return "Requiere %s" % age_name(age)
+
+
+## Unidades que `building_kind` ofrece con la edad `age`: las de su lista `produces` ya desbloqueadas y no sustituidas
+## por otra ya desbloqueada (cada edificio solo ofrece la mejor tropa de cada hueco). En el orden de datos.
+func producible_kinds(building_kind: String, age: int) -> Array[String]:
+	var out: Array[String] = []
+	for k in buildings.get(building_kind, {}).get("produces", []):
+		var kind: String = String(k)
+		if kind_age(kind) > age:
+			continue
+		if _superseded(kind, age):
+			continue
+		out.append(kind)
+	return out
+
+
+## ¿Hay una unidad que sustituya a `kind` (directa o en cadena) ya desbloqueada con la edad `age`?
+func _superseded(kind: String, age: int) -> bool:
+	var next: String = replaced_by(kind)
+	var guard: int = 0
+	while next != "" and units.has(next) and guard < 16:
+		if kind_age(next) <= age:
+			return true
+		next = replaced_by(next)
+		guard += 1
+	return false
+
+
+## Ids de las mejoras, en el orden de `data/techs.json`.
+func tech_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k in techs_data:
+		out.append(String(k))
+	return out
+
+
+func has_tech(id: String) -> bool:
+	return techs_data.has(id)
+
+
+func tech_name(id: String) -> String:
+	return String(techs_data.get(id, {}).get("name", id))
+
+
+## Icono de la mejora, en el catálogo de arte.
+func tech_icon(id: String) -> String:
+	return String(techs_data.get(id, {}).get("icon", ""))
+
+
+func tech_description(id: String) -> String:
+	return String(techs_data.get(id, {}).get("description", ""))
+
+
+## Edificio que investiga la mejora.
+func tech_building(id: String) -> String:
+	return String(techs_data.get(id, {}).get("building", ""))
+
+
+func tech_age(id: String) -> int:
+	return int(techs_data.get(id, {}).get("age", 1))
+
+
+func tech_turns(id: String) -> int:
+	return int(techs_data.get(id, {}).get("turns", 1))
+
+
+## Mejora que hay que tener investigada antes ("" si ninguna).
+func tech_requires(id: String) -> String:
+	return String(techs_data.get(id, {}).get("requires", ""))
+
+
+## Coste (copia) de una mejora.
+func tech_cost(id: String) -> Dictionary:
+	var out: Dictionary = {}
+	var c: Dictionary = techs_data.get(id, {}).get("cost", {})
+	for t in c:
+		out[String(t)] = int(c[t])
+	return out
+
+
+func tech_effects(id: String) -> Array:
+	return techs_data.get(id, {}).get("effects", [])
+
+
+## Mejoras que investiga un edificio de tipo `building_kind`, en el orden de datos.
+func techs_of(building_kind: String) -> Array[String]:
+	var out: Array[String] = []
+	for k in techs_data:
+		if String(techs_data[k].get("building", "")) == building_kind:
+			out.append(String(k))
+	return out
+
+
+## Ids de las civilizaciones, en el orden de `data/civilizations.json`.
+func civ_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k in civs_data:
+		if civs_data[k] is Dictionary:
+			out.append(String(k))
+	return out
+
+
+func has_civ(id: String) -> bool:
+	return civs_data.get(id) is Dictionary
+
+
+func civ_name(id: String) -> String:
+	return String(civs_data.get(id, {}).get("name", id))
+
+
+func civ_description(id: String) -> String:
+	return String(civs_data.get(id, {}).get("description", ""))
+
+
+func civ_effects(id: String) -> Array:
+	return civs_data.get(id, {}).get("effects", []) if civs_data.get(id) is Dictionary else []
+
+
+## Civilización del jugador humano por defecto.
+func default_player_civ() -> String:
+	return String(civs_data.get("default_player", "valle"))
 
 
 func population_cap() -> int:
@@ -236,6 +517,50 @@ func start_positions() -> Array[Vector2i]:
 ## Radio (Chebyshev) de cada zona de inicio.
 func start_radius() -> int:
 	return int(config.get("start_radius", 14))
+
+
+## Pasa la partida a un mapa cuadrado de `size` casillas (p. ej. 56, 72 o 96): cambia en `config` el tamaño, el radio y
+## las zonas de inicio, que quedan en espejo de 180°. `size <= 0` (o el de `game_config.json`) vuelve a lo configurado.
+func use_map_size(size: int) -> void:
+	if _base_layout.is_empty():
+		return
+	var base_w: int = int(_base_layout["map_width"])
+	if size <= 0 or (size == base_w and size == int(_base_layout["map_height"])):
+		if _size_overridden:
+			config["map_width"] = _base_layout["map_width"]
+			config["map_height"] = _base_layout["map_height"]
+			config["start_positions"] = _base_layout["start_positions"].duplicate(true)
+			config["start_radius"] = _base_layout["start_radius"]
+			_size_overridden = false
+		return
+	var layout: Dictionary = MapTypes.layout(size, int(_base_layout["start_radius"]))
+	config["map_width"] = size
+	config["map_height"] = size
+	config["start_positions"] = layout["start_positions"]
+	config["start_radius"] = layout["start_radius"]
+	_size_overridden = true
+
+
+## Tipos de mapa elegibles, en el orden del archivo (el primero es el de por defecto si `default` falta).
+func map_type_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in map_types_data.get("types", {}):
+		out.append(String(id))
+	return out
+
+
+func default_map_type() -> String:
+	return String(map_types_data.get("default", "continental"))
+
+
+## Datos de un tipo de mapa (vacío si no existe).
+func map_type(id: String) -> Dictionary:
+	return map_types_data.get("types", {}).get(id, {})
+
+
+## Tamaños de mapa elegibles: [{id, name, size}] (pequeño, normal, grande).
+func map_sizes() -> Array:
+	return map_types_data.get("sizes", [])
 
 
 func initial_villagers() -> int:
@@ -298,6 +623,11 @@ func attack_range(kind: String) -> int:
 	return maxi(int(units.get(kind, {}).get("range", 1)), 1)
 
 
+## Alcance de ataque de una unidad concreta: el de su tipo más el extra de mejoras y civilización.
+func unit_range(u: Unit) -> int:
+	return attack_range(u.kind) + u.range_bonus
+
+
 ## ¿Un ataque a distancia exige que el bando vea el objetivo? (`ranged_needs_sight` de `game_config.json`; sí por defecto.)
 func ranged_needs_sight() -> bool:
 	return bool(config.get("ranged_needs_sight", true))
@@ -334,6 +664,17 @@ func damage_vs(attacker_kind: String, attack_value: int, target_kind: String, ar
 	var boosted: int = int(floor(float(attack_value) * bonus_vs(attacker_kind, unit_class(target_kind))))
 	return damage(boosted, armor_value)
 
+
+## ¿Puede `attacker` golpear a `target`? Todo lo que anda sí; a un volador (el caza) solo quien tiene alcance 2 o más o
+## un `bonus` contra la clase `air` (el soldado).
+func can_target(attacker: Unit, target: Unit) -> bool:
+	return not target.flying or unit_range(attacker) >= 2 or bonus_vs(attacker.kind, "air") > 1.0
+
+
+## Daño de un golpe de `attacker_kind` a un edificio con armadura `armor_value`: como `damage`, pero el ataque se
+## multiplica por el `building_bonus` del atacante (el asedio, ×3).
+func damage_vs_building(attacker_kind: String, attack_value: int, armor_value: int) -> int:
+	return damage(int(floor(float(attack_value) * building_bonus(attacker_kind))), armor_value)
 
 ## Tipos de unidad contra los que `kind` tiene bonus (en orden de datos).
 func strong_against(kind: String) -> Array[String]:
@@ -469,9 +810,55 @@ func ai_gather(rate: int, level: String) -> int:
 	return maxi(rate, rate * ai_param("gather_pct", level) / 100)
 
 
-## Reparto objetivo de aldeanos de la IA por recurso (porcentajes).
-func ai_share() -> Dictionary:
-	return ai["share"]
+## Reparto objetivo de aldeanos de la IA por recurso (porcentajes) con la edad `age`: el de `share_by_age` de la edad más
+## alta que no pase de `age`, o `share` si no hay ninguno.
+func ai_share(age: int = 1) -> Dictionary:
+	var best: int = 0
+	var by_age: Dictionary = ai.get("share_by_age", {})
+	for k in by_age:
+		var a: int = int(String(k))
+		if a <= age and a > best:
+			best = a
+	return by_age[str(best)] if best > 0 else ai["share"]
+
+
+## Peso de cada tipo de tropa en la composición de la IA con la edad `age`: `unit_weights` con lo que redefine cada edad
+## de `unit_weights_by_age` hasta `age`. Tipo sin peso (o 0) = la IA no lo entrena.
+func ai_unit_weights(age: int) -> Dictionary:
+	var out: Dictionary = {}
+	for k in ai.get("unit_weights", {}):
+		out[String(k)] = int(ai["unit_weights"][k])
+	var by_age: Dictionary = ai.get("unit_weights_by_age", {})
+	var ages: Array[int] = []
+	for k in by_age:
+		if int(String(k)) <= age:
+			ages.append(int(String(k)))
+	ages.sort()
+	for a in ages:
+		for k in by_age[str(a)]:
+			out[String(k)] = int(by_age[str(a)][k])
+	return out
+
+
+## Mejoras que la IA investiga, de más a menos prioritaria.
+func ai_tech_priority() -> Array[String]:
+	var out: Array[String] = []
+	for k in ai.get("tech_priority", []):
+		out.append(String(k))
+	return out
+
+
+## Edificios extra de la IA (forja, taller de asedio, fábrica, aeródromo): tipo -> {after_pop, max, toward}.
+func ai_extra_buildings() -> Dictionary:
+	return ai.get("extra_buildings", {})
+
+
+## Edificios que la IA levanta de relleno cuando le falta alguno para el requisito de una edad, por orden.
+func ai_requirement_fillers() -> Array[String]:
+	var out: Array[String] = []
+	for k in ai.get("requirement_fillers", []):
+		out.append(String(k))
+	return out
 
 
 func initial_stocks() -> Dictionary:
@@ -543,6 +930,7 @@ func _validate_buildings() -> void:
 			_validate_place_near(kind, b["place_near"])
 		_validate_farm_fields(kind, b)
 		_validate_auto_work(kind, b)
+		_validate_defense_fields(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -593,6 +981,32 @@ func _validate_auto_work(kind: String, b: Dictionary) -> void:
 		errors.append("buildings.json: %s.auto_work_range debe ser >= 1" % kind)
 
 
+func _validate_defense_fields(kind: String, b: Dictionary) -> void:
+	if b.has("barrier"):
+		if b["barrier"] != "wall" and b["barrier"] != "gate":
+			errors.append("buildings.json: %s.barrier debe ser 'wall' o 'gate'" % kind)
+		elif bool(b.get("walkable", false)):
+			errors.append("buildings.json: %s.barrier no puede ser walkable" % kind)
+		elif not _is_size_one(b.get("size")):
+			errors.append("buildings.json: %s.barrier exige size [1, 1]" % kind)
+	if not b.has("defense"):
+		return
+	var d: Variant = b["defense"]
+	if typeof(d) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense debe ser un objeto" % kind)
+		return
+	for k in ["range", "attack"]:
+		if not d.has(k) or not _is_int(d[k]) or int(d[k]) < 1:
+			errors.append("buildings.json: %s.defense.%s debe ser un entero >= 1" % [kind, k])
+	var bonus: Variant = d.get("bonus", {})
+	if typeof(bonus) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.defense.bonus debe ser un objeto" % kind)
+		return
+	for c in bonus:
+		if not _is_num(bonus[c]) or float(bonus[c]) <= 0.0:
+			errors.append("buildings.json: %s.defense.bonus.%s debe ser un número > 0" % [kind, c])
+
+
 func _validate_accepts(kind: String, acc: Variant) -> void:
 	if typeof(acc) != TYPE_ARRAY:
 		errors.append("buildings.json: %s.accepts debe ser un array" % kind)
@@ -620,6 +1034,24 @@ func _validate_population() -> void:
 
 func _is_int(v: Variant) -> bool:
 	return _is_num(v) and float(v) == float(int(v))
+
+
+func _is_size_one(v: Variant) -> bool:
+	return typeof(v) == TYPE_ARRAY and v.size() == 2 and _is_num(v[0]) and _is_num(v[1]) \
+		and int(v[0]) == 1 and int(v[1]) == 1
+
+
+## Parámetros de la IA de defensas (#227): enteros >= 0 (la muralla se apaga con `wall_half_length` 0) y
+## `wall_distance` >= 1, en el valor común y en cada dificultad que lo cambie.
+func _validate_ai_defenses() -> void:
+	for k in ["max_towers", "tower_after_pop", "wall_half_length", "wall_after_pop", "wall_distance", "stone_share"]:
+		var min_value: int = 1 if k == "wall_distance" else 0
+		if not ai.has(k) or not _is_int(ai[k]) or int(ai[k]) < min_value:
+			errors.append("ai.json: falta el entero >= %d '%s'" % [min_value, k])
+		for lv in ai.get("difficulties", {}):
+			var over: Dictionary = ai["difficulties"][lv]
+			if over.has(k) and (not _is_int(over[k]) or int(over[k]) < min_value):
+				errors.append("ai.json: difficulties.%s.%s debe ser un entero >= %d" % [lv, k, min_value])
 
 
 func _validate_vision() -> void:
@@ -678,6 +1110,8 @@ func _validate() -> void:
 	if not errors.is_empty():
 		return
 	_validate_biomes()
+	errors.append_array(MapTypes.validate(map_types_data, fauna_data, biomes_data, units))
+	_validate_world()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance"]:
@@ -738,6 +1172,55 @@ func _validate() -> void:
 		_validate_population()
 		_validate_vision()
 		_validate_players()
+		errors.append_array(ProgressData.validate(self))
+		_validate_ai_defenses()
+
+
+func _validate_world() -> void:
+	var resource_defs: Variant = world_data.get("resources")
+	if typeof(resource_defs) != TYPE_DICTIONARY:
+		errors.append("world.json: falta 'resources'")
+		return
+	for kind in resource_defs:
+		var definition: Dictionary = resource_defs[kind]
+		if not RESOURCE_TYPES.has(String(definition.get("type", ""))):
+			errors.append("world.json: resources.%s.type no es un recurso válido" % kind)
+		if not _is_int(definition.get("amount", 0)) or int(definition.get("amount", 0)) <= 0:
+			errors.append("world.json: resources.%s.amount debe ser un entero > 0" % kind)
+	var events: Variant = world_data.get("events")
+	if typeof(events) != TYPE_ARRAY:
+		errors.append("world.json: falta 'events'")
+		return
+	var seen: Array[String] = []
+	for item in events:
+		if typeof(item) != TYPE_DICTIONARY:
+			errors.append("world.json: cada evento debe ser un objeto")
+			continue
+		var event: Dictionary = item
+		var id: String = String(event.get("id", ""))
+		if id == "" or seen.has(id):
+			errors.append("world.json: id vacío o repetido '%s'" % id)
+		else:
+			seen.append(id)
+		if not _is_int(event.get("age", 0)) or int(event.get("age", 0)) < 2 or int(event.get("age", 0)) > age_count():
+			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
+		if not _is_int(event.get("pairs", 0)) or int(event.get("pairs", 0)) < 1:
+			errors.append("world.json: %s.pairs debe ser un entero > 0" % id)
+		var has_resource: bool = event.has("resource")
+		var has_unit: bool = event.has("unit")
+		if has_resource == has_unit:
+			errors.append("world.json: %s debe definir solo 'resource' o 'unit'" % id)
+		elif has_resource and not resource_defs.has(String(event["resource"])):
+			errors.append("world.json: %s.resource no existe" % id)
+		elif has_unit and not units.has(String(event["unit"])):
+			errors.append("world.json: %s.unit no existe" % id)
+		var types: Variant = event.get("resource_types", [])
+		if typeof(types) != TYPE_ARRAY:
+			errors.append("world.json: %s.resource_types debe ser una lista" % id)
+		else:
+			for resource_type in types:
+				if not RESOURCE_TYPES.has(String(resource_type)):
+					errors.append("world.json: %s.resource_types contiene '%s' no válido" % [id, resource_type])
 
 
 func _validate_biomes() -> void:
@@ -753,13 +1236,15 @@ func _validate_biomes() -> void:
 			errors.append("biomes.json: terrains.%s.id falta o está repetido" % n)
 		else:
 			ids[int(t["id"])] = true
+			var tid: int = int(t["id"])
+			if bool(t.get("walkable", true)) != GameMap.terrain_walkable(tid) \
+					or bool(t.get("buildable", true)) != GameMap.terrain_buildable(tid):
+				errors.append("biomes.json: terrains.%s: walkable/buildable no coinciden con GameMap" % n)
 	if bio.is_empty() or not bio.has(default_biome()):
 		errors.append("biomes.json: falta el bioma por defecto '%s'" % default_biome())
 		return
 	for b in bio:
 		var d: Dictionary = bio[b]
-		if not _is_num(d.get("weight", null)) or float(d["weight"]) < 0.0:
-			errors.append("biomes.json: %s.weight debe ser >= 0" % b)
 		if not _is_num(d.get("tree_density", null)) or float(d["tree_density"]) < 0.0 or float(d["tree_density"]) > 1.0:
 			errors.append("biomes.json: %s.tree_density debe estar entre 0 y 1" % b)
 		var ts: Variant = d.get("terrains")

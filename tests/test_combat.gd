@@ -56,10 +56,13 @@ func test_new_units_and_buildings_start_at_full_hp() -> void:
 	s.new_game(5)
 	for u: Unit in s.state.units.values():
 		assert_eq(u.hp, u.max_hp)
-		assert_true(u.owner == ("neutral" if u.kind == "raider" else u.owner), "los saqueadores son neutrales")
-		assert_true(u.kind == "raider" or u.owner in ["player", "rival"], "el resto es de un jugador")
+		assert_true(u.owner in ["player", "rival", "neutral"], "dueño válido para %s" % u.kind)
+		if u.kind in ["raider", "wolf"]:
+			assert_eq(u.owner, "neutral", "%s es neutral" % u.kind)
+		else:
+			assert_true(u.owner in ["player", "rival"], "el resto es de un jugador")
 	for b: Building in s.state.buildings.values():
-		assert_eq(b.hp, s.data.max_hp(b.kind))
+		assert_eq(b.hp, s.state.mods_of(b.owner, s.data).building_hp(b.kind, s.data.max_hp(b.kind)))
 
 
 func test_raider_attacks_adjacent_villager() -> void:
@@ -141,18 +144,22 @@ func test_dead_unit_disappears_next_turn_and_does_not_count() -> void:
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
 	assert_true(v.dead)
 	var killed: bool = false
+	var died: bool = false
 	for ev in events:
 		killed = killed or ev["type"] == "killed"
+		died = died or (ev["type"] == "died" and ev["victim_id"] == v.id)
 	assert_true(killed, "evento killed")
+	assert_true(died, "evento died en el turno en que llega a cero")
+	assert_true(s.state.units.has(v.id), "permanece en el estado hasta terminar la animación")
 	assert_eq(Population.current(s.state), 0, "el muerto ya no cuenta para la población")
 	s.state.vision.update(s.state, s.data)
 	assert_true(not (s.state.vision.is_visible(Vector2i(10, 10))), "ni ve")
 	var ev2: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
 	assert_true(not (s.state.units.has(v.id)), "desaparece al empezar el turno siguiente")
-	var died: bool = false
+	died = false
 	for ev in ev2:
 		died = died or (ev["type"] == "died" and ev["victim_id"] == v.id)
-	assert_true(died, "evento died")
+	assert_true(not died, "no repite la animación el turno siguiente")
 
 
 func test_dead_unit_drops_cargo_and_stops_acting() -> void:

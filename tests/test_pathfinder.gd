@@ -64,6 +64,32 @@ func test_no_route() -> void:
 	assert_eq(Pathfinder.find_path(m, Vector2i(0, 0), Vector2i(4, 3)).size(), 0, "destino bloqueado")
 
 
+func test_connectivity_cache_updates_when_map_changes() -> void:
+	var wall: Array[Vector2i] = []
+	for y in 8:
+		wall.append(Vector2i(4, y))
+	var m := _map(8, 8, wall)
+	assert_true(Pathfinder.find_path(m, Vector2i(0, 3), Vector2i(7, 3)).is_empty(), "muro completo")
+	m.blocked.erase(Vector2i(4, 3))
+	assert_true(not Pathfinder.find_path(m, Vector2i(0, 3), Vector2i(7, 3)).is_empty(), "la abertura conecta ambos lados")
+
+
+func test_connectivity_allows_blocked_start_and_owned_gates() -> void:
+	var blocked_start := _map(8, 8, [Vector2i(0, 0)])
+	assert_eq(Pathfinder.find_path(blocked_start, Vector2i(0, 0), Vector2i(2, 2)).size(), 2,
+			"la unidad puede salir de una casilla bloqueada")
+	var wall: Array[Vector2i] = []
+	for y in 8:
+		wall.append(Vector2i(4, y))
+	var gate_map := _map(8, 8, wall)
+	var gate := Vector2i(4, 3)
+	gate_map.gates[gate] = Unit.OWNER_PLAYER
+	assert_true(not Pathfinder.find_path(gate_map, Vector2i(1, 3), Vector2i(6, 3), {},
+			Unit.OWNER_PLAYER).is_empty(), "el dueño cruza su puerta")
+	assert_true(Pathfinder.find_path(gate_map, Vector2i(1, 3), Vector2i(6, 3), {},
+			Unit.OWNER_RIVAL).is_empty(), "el rival no cruza la puerta")
+
+
 func test_nearest_free() -> void:
 	var m := _map(8, 8, [Vector2i(5, 5)])
 	assert_eq(Pathfinder.nearest_free(m, Vector2i(2, 2)), Vector2i(2, 2), "libre = ella misma")

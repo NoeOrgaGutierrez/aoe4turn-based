@@ -74,9 +74,13 @@ var preview_turns: int = 0
 var plans: Dictionary = {}
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
+var build_cell_validity: Array[bool] = []
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
-## Unidades que mueren al empezar este turno (#220): ya no están en el estado, pero se dibujan su animación de muerte.
+## Sonidos sincronizados con la animación actual.
+var _sound_cues: Array[Dictionary] = []
+var _sound_cue_index: int = 0
+## Unidades muertas que ya no están en el estado y aún deben dibujarse durante una animación.
 var ghosts: Dictionary = {}
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
@@ -167,7 +171,21 @@ func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
 func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -> void:
 	build_cells = cells.duplicate()
 	build_valid = valid
+	build_cell_validity.clear()
 	build_kind = kind
+	drawer.queue_redraw()
+
+
+## Previsualización por tramo de una línea de muralla; las casillas inválidas se marcan en rojo.
+func set_wall_preview(cells: Array[Vector2i], validity: Array[bool]) -> void:
+	build_cells = cells.duplicate()
+	build_cell_validity = validity.duplicate()
+	build_valid = true
+	for valid: bool in validity:
+		if not valid:
+			build_valid = false
+			break
+	build_kind = "wall"
 	drawer.queue_redraw()
 
 
@@ -193,6 +211,7 @@ func set_anim_speed(speed: String) -> void:
 func skip_animation() -> void:
 	if animator != null and _animating:
 		animator.skip()
+		_reproducir_sonidos_hasta(INF, true)
 		_finish_animation()
 
 
@@ -200,6 +219,8 @@ func skip_animation() -> void:
 func show_final_state() -> void:
 	animator = null
 	_animating = false
+	_sound_cues.clear()
+	_sound_cue_index = 0
 	_facing.clear()
 	_sync_shown_resources()
 
@@ -271,6 +292,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if String(ev["type"]) == "died":
 			var g := Unit.new()
 			g.id = int(ev["victim_id"])
+			if session.state.units.has(g.id):
+				continue
 			g.kind = String(ev["kind"])
 			g.pos = ev["pos"]
 			g.owner = String(ev.get("owner", Unit.OWNER_PLAYER))
@@ -280,7 +303,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
 	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
+	_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, GuionSonoro.contexto(session),
+		GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
+	_sound_cue_index = 0
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
+		_reproducir_sonidos_hasta(INF, true)
 		animator = null
 		ghosts.clear()
 		_animating = false
@@ -294,6 +321,8 @@ func _finish_animation() -> void:
 	animator = null
 	ghosts.clear()
 	_animating = false
+	_sound_cues.clear()
+	_sound_cue_index = 0
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 	animation_finished.emit()
 	drawer.queue_redraw()
@@ -331,51 +360,119 @@ func _process(delta: float) -> void:
 			drawer.queue_redraw()
 		return
 	animator.advance(delta)
+	_reproducir_sonidos_hasta(animator.time)
 	if animator.is_finished():
 		_finish_animation()
 		return
 	drawer.queue_redraw()
 
 
-## Lo que decide el suelo pintado (mapa, semilla, terreno, biomas y casillas de mina): si no cambia, `refresh`
-## no vuelve a pintar las casillas (con cada orden se emite `state_changed` y repintar el mapa entero es lo caro).
+func _reproducir_sonidos_hasta(tiempo: float, solo_avisos: bool = false) -> void:
+	while _sound_cue_index < _sound_cues.size() \
+			and float(_sound_cues[_sound_cue_index]["t"]) <= tiempo:
+		var cue: Dictionary = _sound_cues[_sound_cue_index]
+		if not solo_avisos or bool(cue.get("aviso", false)):
+			AudioHub.reproducir(StringName(cue["sonido"]), cue.get("pos"))
+		_sound_cue_index += 1
+
+
+## Lo que decide el suelo pintado (mapa, semilla, terreno y biomas): si no cambia, `refresh` no reinicia el suelo. El suelo
+## se pinta casilla a casilla según se explora (`_paint_ground`): nunca se pinta nada del mapa real que el jugador no haya
+## visto.
 var _ground_key: Array = []
+## Casillas exploradas cuyo suelo ya está pintado (índice `y * ancho + x`) y minas conocidas bajo las que se pintó tierra.
+var _ground_explored: PackedByteArray = PackedByteArray()
+var _ground_mines: Dictionary = {}
 
 
 func refresh() -> void:
 	if session == null or session.state == null:
 		_ground_key = []
-		layer.clear()
-		for fl: TileMapLayer in fringe_layers.values():
-			fl.clear()
+		_reset_ground()
 		return
 	var m: GameMap = session.state.map
-	var mines: Dictionary = {}
-	for r: ResourceNode in session.state.resources.values():
-		if r.type == "gold" or r.type == "stone":
-			mines[r.pos] = true
-	var mine_cells: Array = mines.keys()
-	mine_cells.sort()
-	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome,
-		mine_cells]
+	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome]
 	if key != _ground_key:
 		_ground_key = key
-		_paint_ground(m, mines)
-	if not _animating:
+		_reset_ground()
+		_sync_shown_resources()
+	elif not _animating:
 		_sync_shown_resources()
 	_update_plans()
 	drawer.queue_redraw()
 
 
-func _paint_ground(m: GameMap, mines: Dictionary) -> void:
+func _reset_ground() -> void:
+	_ground_explored = PackedByteArray()
+	_ground_mines.clear()
 	layer.clear()
 	for fl: TileMapLayer in fringe_layers.values():
 		fl.clear()
-	for y in m.height:
-		for x in m.width:
-			var p := Vector2i(x, y)
-			layer.set_cell(p, 0, _terrain_atlas(m, p, mines.has(p)))
-			_set_fringes(m, p)
+
+
+## Índices de las casillas que hay que pintar o repintar al pasar de `painted` a `explored` (1 = explorada): las
+## recién exploradas y sus vecinas cardinales ya pintadas, cuyos bordes y orillas dependían de que la nueva fuera
+## desconocida. Las no exploradas nunca salen: su suelo no se pinta.
+static func ground_cells_to_paint(explored: PackedByteArray, painted: PackedByteArray, width: int) -> PackedInt32Array:
+	var todo := {}
+	for i in explored.size():
+		if explored[i] != 1 or (i < painted.size() and painted[i] == 1):
+			continue
+		todo[i] = true
+		var x: int = i % width
+		for j in [i + 1 if x + 1 < width else -1, i - 1 if x > 0 else -1, i + width, i - width]:
+			if j >= 0 and j < explored.size() and j < painted.size() and painted[j] == 1:
+				todo[j] = true
+	var out := PackedInt32Array(todo.keys())
+	out.sort()
+	return out
+
+
+## Pinta el suelo de las casillas recién exploradas (lo explorado es monótono, así que el pintado es incremental) y
+## repinta las casillas con una mina conocida que han cambiado. Sin visión (tests antiguos) se pinta todo el mapa.
+func _paint_ground(m: GameMap, v: Vision) -> void:
+	var n: int = m.width * m.height
+	var explored := PackedByteArray()
+	var mines: Dictionary = {}
+	if v == null:
+		explored.resize(n)
+		explored.fill(1)
+		for r: ResourceNode in session.state.resources.values():
+			if r.type == "gold" or r.type == "stone":
+				mines[r.pos] = true
+	else:
+		explored = v.explored
+		for sr: Dictionary in v.seen_resources.values():
+			if sr["type"] == "gold" or sr["type"] == "stone":
+				mines[sr["pos"]] = true
+	if _ground_explored.size() != n:
+		_reset_ground()
+		_ground_explored.resize(n)
+		_ground_explored.fill(0)
+	if explored == _ground_explored and mines == _ground_mines:
+		return
+	var todo: PackedInt32Array = ground_cells_to_paint(explored, _ground_explored, m.width)
+	var changed: Array[Vector2i] = []
+	for p: Vector2i in _ground_mines:
+		if not mines.has(p):
+			changed.append(p)
+	for p: Vector2i in mines:
+		if not _ground_mines.has(p):
+			changed.append(p)
+	_ground_explored = explored.duplicate() # los PackedArray se comparten por referencia: sin copia no se vería el cambio
+	_ground_mines = mines
+	for i in todo:
+		_paint_cell(m, Vector2i(i % m.width, i / m.width))
+	for p in changed:
+		if m.in_bounds(p) and explored[p.y * m.width + p.x] == 1 and not todo.has(p.y * m.width + p.x):
+			_paint_cell(m, p)
+
+
+func _paint_cell(m: GameMap, p: Vector2i) -> void:
+	layer.set_cell(p, 0, _terrain_atlas(m, p, _ground_mines.has(p)))
+	for fl: TileMapLayer in fringe_layers.values():
+		fl.erase_cell(p)
+	_set_fringes(m, p)
 
 
 ## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
@@ -428,6 +525,25 @@ func _knows_resource(id: int) -> bool:
 	return v == null or v.knows_resource(id)
 
 
+## Unidades que se resaltan bajo el ratón en `cell` (FR-024): solo las que el jugador ve ahora. Sobre una zona sin
+## descubrir no se resalta nada.
+func hovered_units(cell: Vector2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in session.state.units.values():
+		if u.pos == cell and not selected_ids.has(u.id) and unit_shown(u):
+			out.append(u)
+	return out
+
+
+## Edificios que se resaltan bajo el ratón en `cell`: solo los que el jugador ve o recuerda.
+func hovered_buildings(cell: Vector2i) -> Array[Building]:
+	var out: Array[Building] = []
+	for b: Building in known_buildings():
+		if b.occupies(cell) and b.id != selected_building_id:
+			out.append(b)
+	return out
+
+
 func _knows_building(id: int) -> bool:
 	var v: Vision = _drawn_vision()
 	return v == null or v.knows_building(id)
@@ -473,26 +589,28 @@ func _sync_shown_resources() -> void:
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	var mine: Vision = session.state.vision_of(session.me)
 	fog.update_from(mine)
+	_paint_ground(session.state.map, mine)
 	_shown_vision = mine.duplicate() if mine != null else null
 	var v: Vision = mine
 	if v == null:
 		for r: ResourceNode in session.state.resources.values():
-			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining,
-				"amount": session.data.resource_amount(r.type)}
+			_shown_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining, "kind": r.kind,
+				"amount": session.data.resource_amount(r.type, r.kind)}
 	else:
 		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
 		for id in v.seen_resources:
 			var sr: Dictionary = v.seen_resources[id]
 			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
-				"amount": session.data.resource_amount(sr["type"])}
+				"kind": sr.get("kind", ""), "amount": session.data.resource_amount(sr["type"], sr.get("kind", ""))}
 	if drawer != null:
 		drawer.queue_redraw()
 
 
-## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación.
+## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación. La orilla solo mira a los
+## vecinos ya explorados (`_ground_explored`).
 func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 	if m.get_terrain(p) == GameMap.TERRAIN_WATER:
-		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p), 0)
+		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p, _ground_explored), 0)
 	if dirt:
 		return ATLAS_DIRT
 	var t: int = m.get_terrain(p)
@@ -502,7 +620,8 @@ func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
 
 
 ## Bordes de una casilla: por cada terreno de más prioridad que el suyo y que toque por un lado, la losa de borde con
-## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`).
+## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`). Solo cuentan los
+## vecinos ya explorados: el terreno de lo que no se ha visto no se insinúa en el borde.
 func _set_fringes(m: GameMap, p: Vector2i) -> void:
 	var own: int = m.get_terrain(p)
 	if own == GameMap.TERRAIN_WATER:
@@ -512,7 +631,7 @@ func _set_fringes(m: GameMap, p: Vector2i) -> void:
 	var masks: Dictionary = {}
 	for i in dirs.size():
 		var q: Vector2i = p + dirs[i]
-		if not m.in_bounds(q):
+		if not m.in_bounds(q) or _ground_explored[q.y * m.width + q.x] != 1:
 			continue
 		var t: int = m.get_terrain(q)
 		if t != own and GROUND_ART.has(t) and session.data.terrain_priority(t) > own_priority:
@@ -682,7 +801,7 @@ class _EntityDrawer extends Node2D:
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, items):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
-		_draw_hover(s)
+		_draw_hover()
 		_draw_health_bars(s)
 		_draw_preview(s)
 		_draw_site_bars(s)
@@ -709,7 +828,8 @@ class _EntityDrawer extends Node2D:
 		if e is Building:
 			key = "building/" + (e as Building).kind
 		else:
-			key = ArtVariation.resource_art_key(e["type"], view.session.state.seed, e["pos"], view.biome_id_at(e["pos"]))
+			key = ArtVariation.resource_art_key(e["type"], view.session.state.seed, e["pos"],
+				view.biome_id_at(e["pos"]), String(e.get("kind", "")))
 		if not view.art.has_entry(key):
 			return Rect2()
 		var ent: Dictionary = view.art.get_entry(key)
@@ -740,20 +860,18 @@ class _EntityDrawer extends Node2D:
 		draw_polyline(pts, col, width)
 
 	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
-	func _draw_hover(s: GameState) -> void:
+	func _draw_hover() -> void:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
 		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
-		for u: Unit in s.units.values():
-			if u.pos == hc and not view.selected_ids.has(u.id):
-				_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
-		for b: Building in s.buildings.values():
-			if b.occupies(hc) and b.id != view.selected_building_id:
-				var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
-				_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
+		for u: Unit in view.hovered_units(hc):
+			_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
+		for b: Building in view.hovered_buildings(hc):
+			var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
+			_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
 
 	## Marcador animado por tipo de orden: anillo que se encoge (mover), rombo (recolectar),
 	## martillo que golpea (construir) y bandera que ondea (punto de reunión) (FR-026).
@@ -845,7 +963,7 @@ class _EntityDrawer extends Node2D:
 
 	## Obra aún no vista, en su fase más temprana y semitransparente.
 	func _draw_site_ghost(site: Building) -> void:
-		var key: String = "building/" + site.kind
+		var key: String = VisualState.building_sheet(site.kind, view.session.age_of(site.owner), false, view.art)
 		if not view.art.has_entry(key):
 			return
 		var first: Vector2 = view.cell_to_world(site.origin)
@@ -928,7 +1046,8 @@ class _EntityDrawer extends Node2D:
 	## Sprite del recurso con su etapa (`VisualState.resource_stage`): columna de la hoja.
 	func _draw_resource(pos: Vector2, rs: Dictionary, tint: Color = Color(1, 1, 1)) -> void:
 		var type: String = rs["type"]
-		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"], view.biome_id_at(rs["pos"]))
+		var key: String = ArtVariation.resource_art_key(type, view.session.state.seed, rs["pos"],
+			view.biome_id_at(rs["pos"]), String(rs.get("kind", "")))
 		var tex: Texture2D = view.art.get_texture(key)
 		if tex == null:
 			return
@@ -946,6 +1065,9 @@ class _EntityDrawer extends Node2D:
 	func _draw_build_ghost() -> void:
 		if view.build_cells.is_empty():
 			return
+		if view.build_kind == "wall":
+			_draw_wall_ghost()
+			return
 		var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if view.build_valid else Color(1.0, 0.35, 0.35, 0.55)
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
@@ -962,6 +1084,21 @@ class _EntityDrawer extends Node2D:
 		var base: PackedVector2Array = view._diamond(center, hw, hw / 2.0)
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
 
+	func _draw_wall_ghost() -> void:
+		var key: String = "building/wall"
+		var has_art: bool = view.art.has_entry(key)
+		var e: Dictionary = view.art.get_entry(key) if has_art else {}
+		for i in view.build_cells.size():
+			var valid: bool = view.build_cell_validity[i] if i < view.build_cell_validity.size() else view.build_valid
+			var tint: Color = Color(0.4, 1.0, 0.5, 0.55) if valid else Color(1.0, 0.35, 0.35, 0.55)
+			var pos: Vector2 = view.cell_to_world(view.build_cells[i])
+			if has_art:
+				_draw_frame(view.art.get_texture(key), e, pos, int(e["frames"]) - 1, tint)
+			else:
+				draw_colored_polygon(view._diamond(pos, 32, 16), Color(tint, 0.45))
+			var edge: PackedVector2Array = view._diamond(pos, 32, 16)
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(tint, 0.9), 2.0)
+
 	## Dibuja el fotograma `frame` de una hoja con su anclaje en `pos` y un tinte opcional.
 	func _draw_frame(tex: Texture2D, e: Dictionary, pos: Vector2, frame: int, tint: Color = Color(1, 1, 1)) -> void:
 		if tex == null:
@@ -974,15 +1111,18 @@ class _EntityDrawer extends Node2D:
 	## Clave de hoja y fotograma de un edificio: etapa de obra (`VisualState.build_stage`); la
 	## granja terminada muestra su estado de cultivo; el resto, su animación discreta (FR-013/014/018).
 	func _building_sprite(b: Building) -> Array:
-		var key: String = "building/" + b.kind
+		var age: int = view.session.state.age_of(b.owner)
+		var key: String = VisualState.building_sheet(b.kind, age, false, view.art)
 		var frames: int = int(view.art.get_entry(key)["frames"])
 		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
 		if not b.complete:
 			return [key, mini(stage, frames - 1)]
+		var anim: String = VisualState.building_sheet(b.kind, age, true, view.art)
+		if b.barrier != "" and view.art.has_entry(anim):
+			return [anim, b.wall_neighbours(view.session.state.buildings, view.session.data)]
 		if b.kind == "farm":
 			# La simulación no guarda crecimiento: libre = sembrada, con aldeano = creciendo.
 			return ["building/farm_" + view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0), 0]
-		var anim: String = key + "_anim"
 		if view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
@@ -1008,21 +1148,35 @@ class _EntityDrawer extends Node2D:
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
 
-	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
-	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
+	## Indicador del trabajo actual (unidad, mejora o edad) y su barra de progreso.
+	## Se dibuja tras las entidades para no quedar tapado por ellas (FR-016/028).
 	func _draw_production(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
 			if b.owner != view.session.me or not b.complete or b.queue.is_empty() \
 					or not view.art.has_entry("building/" + b.kind):
 				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 4.0
+			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
-			var icon := "icon/" + view.session.data.sprite_kind(String(item["unit_kind"]))
+			var data: GameData = view.session.data
+			var icon: String
+			var total: int
+			if item.has("tech"):
+				var tech_id: String = String(item["tech"])
+				icon = data.tech_icon(tech_id)
+				total = data.tech_turns(tech_id)
+			elif item.has("age"):
+				icon = "ui/town_center"
+				total = view.session.state.mods_of(b.owner, data).age_turns(int(item["age"]))
+			else:
+				var unit_kind: String = String(item.get("unit_kind", ""))
+				icon = "icon/" + data.sprite_kind(unit_kind)
+				total = data.train_turns(unit_kind)
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
-			var total: int = maxi(view.session.data.train_turns(String(item["unit_kind"])), 1)
-			var ratio: float = clampf(1.0 - float(item["remaining"]) / float(total), 0.0, 1.0)
+			total = maxi(total, 1)
+			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
 			if view.art.has_entry(icon):
 				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),
@@ -1044,7 +1198,8 @@ class _EntityDrawer extends Node2D:
 				continue
 			if b.hp < b.max_hp or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 2.0
+				var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+				var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
 
 	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int) -> void:
@@ -1060,7 +1215,8 @@ class _EntityDrawer extends Node2D:
 			if b.complete or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var top: float = center.y - float(view.art.get_entry("building/" + b.kind)["anchor"][1]) + 30.0
+			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
 			var bar := Rect2(Vector2(center.x - 24, top), Vector2(48, 8))
 			draw_rect(bar, Color(0, 0, 0, 0.7))
@@ -1074,7 +1230,7 @@ class _EntityDrawer extends Node2D:
 			return false
 		for u: Unit in view.session.state.units.values():
 			if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_FARM \
-					and u.order.target_building_id == b.id:
+					and u.order.target_building_id == b.id and view.unit_shown(u):
 				return true
 		return false
 

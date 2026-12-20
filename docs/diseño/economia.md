@@ -5,7 +5,8 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Reglas
 
-- Reservas iniciales: 200 de cada recurso (`initial_stocks`, `data/game_config.json`). El HUD muestra siempre las
+- Reservas iniciales: 350 de comida y 200 de cada otro recurso (`initial_stocks`, `data/game_config.json`) para que
+  la partida arranque con más decisiones económicas. El HUD muestra siempre las
   reservas, el turno y la población actual / máxima.
 - Recolectar: el aldeano junto al recurso recoge `gather_rate` (5) por turno hasta su capacidad `carry_capacity`
   (10). Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
@@ -13,6 +14,9 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
 - Al agotarse un recurso, los aldeanos que lo usaban buscan el siguiente del mismo tipo más cercano (en orden de id;
   empate por menor y, luego x).
+- Si se agotan todos los recursos de comida conocidos y el aldeano ya ha depositado su carga, busca una granja
+  terminada, no arruinada, accesible y con un puesto libre de su propietario; elige la más cercana al origen
+  (distancia Chebyshev, empate por id menor). Si no hay ninguna, completa la orden y queda inactivo.
 - Las reservas solo cambian al depositar.
 - No hay textos flotantes en el juego (ni "+N" al recolectar, ni "N Oro" al depositar, ni "-N" de daño, ni "¡Obra terminada!"); la reserva del HUD y las animaciones ya lo muestran. Solo quedan partículas (polvo, astillas, chispas).
 
@@ -51,3 +55,5 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Dado un aldeano con oro, entonces nunca deposita en un molino o en un campamento maderero.
 - Dada una granja con un aldeano, cuando pasan 5 turnos, entonces ha producido 10 de comida.
 - Dada la población al máximo, cuando se encarga un aldeano, entonces se rechaza y no se descuenta comida.
+- Dado un aldeano que agota la comida, cuando deposita su carga, entonces empieza a cultivar en la granja libre
+  más cercana; si todas están ocupadas o inaccesibles, queda inactivo.

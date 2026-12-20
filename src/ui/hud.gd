@@ -25,6 +25,7 @@ signal build_requested(kind: String)
 
 var order_grid: OrderGrid
 var orders_box: VBoxContainer
+var shortcuts_dialog: AcceptDialog
 var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
@@ -42,8 +43,10 @@ var wood_label: Label
 var gold_label: Label
 var stone_label: Label
 var population_label: Label
+var age_label: Label
 var idle_label: Label
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
+var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
 var _population_full: bool = false
@@ -110,8 +113,13 @@ static func next_idle_villager(state: GameState, current: int, owner: String = U
 	return ids[0]
 
 
-## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
+## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
 func _build_resource_column() -> void:
+	age_label = Label.new()
+	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	age_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	age_label.custom_minimum_size = Vector2(164, 0)
+	resources_box.add_child(age_label)
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
@@ -138,6 +146,15 @@ func _build_resource_column() -> void:
 			workers.text = "0"
 			row.add_child(workers)
 			_worker_labels[key] = workers
+			var forecast := Label.new()
+			forecast.text = "+0"
+			forecast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			forecast.custom_minimum_size = Vector2(34, 0)
+			forecast.mouse_filter = Control.MOUSE_FILTER_PASS
+			forecast.tooltip_text = "Variación neta estimada en la próxima resolución, según las órdenes actuales."
+			forecast.add_theme_color_override("font_color", ACCENT_COLOR)
+			row.add_child(forecast)
+			_forecast_labels[key] = forecast
 		resources_box.add_child(row)
 		if key == "population":
 			var idle_row := HBoxContainer.new()
@@ -294,6 +311,19 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
+## Ayuda de teclado: controles globales más las órdenes disponibles para la selección actual.
+func show_shortcuts(global_shortcuts: String) -> void:
+	if shortcuts_dialog == null:
+		shortcuts_dialog = AcceptDialog.new()
+		shortcuts_dialog.title = "Atajos de teclado"
+		shortcuts_dialog.theme = UI_THEME
+		add_child(shortcuts_dialog)
+	var orders: String = order_grid.shortcuts_text()
+	shortcuts_dialog.dialog_text = "%s\n\nÓrdenes de la selección:\n%s" % [
+		global_shortcuts, orders if orders != "" else "Selecciona unidades o un edificio para ver sus órdenes."]
+	shortcuts_dialog.popup_centered(Vector2i(460, 360))
+
+
 ## Acción de un botón de la cuadrícula de órdenes (la lista y sus reglas salen de `OrderList`).
 func _on_order_pressed(id: String) -> void:
 	var parts: PackedStringArray = id.split(":")
@@ -301,7 +331,8 @@ func _on_order_pressed(id: String) -> void:
 		"move":
 			move_requested.emit()
 		"explore":
-			session.order_explore(selected_ids)
+			if session.order_explore(selected_ids):
+				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
 		"attack_move":
 			attack_move_requested.emit()
 		"stance":
@@ -310,6 +341,10 @@ func _on_order_pressed(id: String) -> void:
 			build_requested.emit(parts[1])
 		"train":
 			session.queue_unit(selected_building, parts[1])
+		"research":
+			session.research_tech(selected_building, parts[1])
+		"advance_age":
+			session.advance_age(selected_building)
 		"queue":
 			session.cancel_queued(selected_building, int(parts[1]))
 		"cancel_site":
@@ -356,6 +391,10 @@ func refresh() -> void:
 		return
 	var s: GameState = session.state
 	var was_visible: bool = orders_panel.visible
+	var age_name: String = session.data.age_name(session.age_of())
+	var civ_name: String = session.data.civ_name(session.civ_of())
+	age_label.text = age_name if civ_name == "" else "%s · %s" % [age_name, civ_name]
+	age_label.tooltip_text = age_label.text
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])
 	wood_label.text = str(stocks["wood"])
@@ -364,6 +403,16 @@ func refresh() -> void:
 	var counts: Dictionary = gatherer_counts(s, session.me)
 	for k: String in _worker_labels:
 		(_worker_labels[k] as Label).text = str(counts[k])
+	var forecast: Dictionary = session.forecast_stock_delta(session.me)
+	for k: String in _forecast_labels:
+		var label: Label = _forecast_labels[k]
+		if not forecast.has(k):
+			label.text = "?"
+			label.tooltip_text = "No se pudo estimar la variación de este recurso."
+			continue
+		var delta: int = int(forecast[k])
+		label.text = "+%d" % delta if delta > 0 else str(delta)
+		label.add_theme_color_override("font_color", FULL_COLOR if delta < 0 else ACCENT_COLOR)
 	var idle: int = idle_villager_count(s, session.me)
 	idle_label.text = "%d inactivo%s" % [idle, "" if idle == 1 else "s"]
 	idle_label.modulate = Color(1, 0.8, 0.3) if idle > 0 else Color(1, 1, 1, 0.6)

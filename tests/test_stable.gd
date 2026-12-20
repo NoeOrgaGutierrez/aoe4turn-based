@@ -8,6 +8,7 @@ func _session() -> GameSession:
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
+	s.state.ages["player"] = 2
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "stable"
@@ -68,6 +69,12 @@ func test_sin_oro_no_se_puede_encargar() -> void:
 	assert_eq(s.can_queue(_stable(s).id, "horseman")["reason"], "no_resources")
 	s.state.stocks["gold"] = 60
 	assert_true(s.can_queue(_stable(s).id, "horseman")["ok"])
+
+
+func test_bloquea_tropa_de_edad_siguiente() -> void:
+	var s := _session()
+	s.state.ages["player"] = 1
+	assert_eq(s.can_queue(_stable(s).id, "horseman")["reason"], "age")
 
 
 func test_cola_llena_y_tropa_ajena() -> void:
@@ -165,15 +172,47 @@ func _horsemen(s: GameSession) -> int:
 	return n
 
 
-func test_la_ia_construye_el_establo_y_entrena_jinetes() -> void:
+func test_la_ia_construye_el_establo() -> void:
 	var s := _game()
 	for i in 200:
 		s.end_turn()
 	assert_true(_own(s, "stable").size() >= 1, "ha construido un establo")
 	assert_true(_own(s, "stable", false).size() <= s.data.ai_param("max_stables"), "no pasa del máximo")
-	assert_true(_horsemen(s) >= 1, "tiene o entrena jinetes")
 	assert_true(not s.state.buildings.values().any(func(b: Building) -> bool:
 		return b.owner == "player" and b.kind == "stable"), "no toca lo del jugador")
+
+
+func test_la_ia_entrena_jinetes_con_recursos_y_poblacion() -> void:
+	var s := _game()
+	s.state.ages["rival"] = 2
+	s.state.turn = 45
+	s.state.rival_stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
+	var town_center: Building = null
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival" and b.kind == "town_center":
+			town_center = b
+	assert_true(town_center != null, "el rival tiene centro urbano")
+	var stable := Building.new()
+	stable.id = s.state.new_id()
+	stable.kind = "stable"
+	stable.owner = "rival"
+	stable.origin = town_center.origin + Vector2i(5, 5)
+	stable.size = s.data.building_size("stable")
+	stable.complete = true
+	stable.init_hp(s.data)
+	s.state.buildings[stable.id] = stable
+	var house := Building.new()
+	house.id = s.state.new_id()
+	house.kind = "house"
+	house.owner = "rival"
+	house.origin = town_center.origin + Vector2i(7, 0)
+	house.size = s.data.building_size("house")
+	house.complete = true
+	house.init_hp(s.data)
+	s.state.buildings[house.id] = house
+	s.state.rebuild_occupancy()
+	RivalAI.play(s)
+	assert_true(_horsemen(s) >= 1, "entrena jinetes cuando puede pagarlos")
 
 
 func test_la_ia_espera_a_la_poblacion_para_el_establo() -> void:

@@ -5,12 +5,14 @@ extends Node2D
 
 signal selection_changed(ids: Array[int])
 signal building_selected(id: int)
+signal center_selected_requested(ids: Array[int])
 ## Rechazos y avisos de construcción para mostrar en el HUD ("" borra el mensaje).
 signal message(text: String)
 
 const BUILD_REASONS := {
 	"resolving": "Resolviendo turno",
 	"not_buildable": "No se puede construir eso",
+	"age": "Necesitas avanzar de edad",
 	"no_resources": "Sin recursos suficientes",
 	"out_of_bounds": "Fuera del mapa",
 	"blocked": "Zona ocupada o no transitable",
@@ -31,11 +33,13 @@ const BUILD_REASONS := {
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
 const BODY_OFFSET := Vector2(0, -10)
+const RESOURCE_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra"}
 
 var session: GameSession = null
 var view: IsoMapView = null
 var selected: Array[int] = []
 var selected_building: int = -1
+var control_groups: ControlGroups = ControlGroups.new()
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
@@ -45,6 +49,12 @@ var attack_move: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
 var _dragging: bool = false
+var _double_click: bool = false
+var _shift_click: bool = false
+var _wall_dragging: bool = false
+var _wall_start: Vector2i = Vector2i.ZERO
+var _last_group: int = -1
+var _last_group_at: int = 0
 
 
 func bind(game_session: GameSession, map_view: IsoMapView) -> void:
@@ -59,7 +69,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if session.is_resolving:
 		_pressing = false
 		_dragging = false
+		_wall_dragging = false
 		queue_redraw()
+		return
+	if event is InputEventKey and _control_group_input(event as InputEventKey):
 		return
 	if build_kind != "":
 		_build_input(event)
@@ -68,7 +81,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _move_input(event):
 			return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_A and not move_mode:
+			and (event as InputEventKey).keycode == KEY_A and not (event as InputEventKey).shift_pressed \
+			and not (event as InputEventKey).ctrl_pressed and not (event as InputEventKey).alt_pressed and not move_mode:
 		start_attack_move()
 		return
 	if event is InputEventMouseButton:
@@ -77,8 +91,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			if mb.pressed:
 				_pressing = true
 				_dragging = false
+				_double_click = mb.double_click
+				_shift_click = mb.shift_pressed
 				_press_pos = get_global_mouse_position()
 			elif _pressing:
+				_shift_click = _shift_click or mb.shift_pressed
 				_finish_select(get_global_mouse_position())
 				_pressing = false
 				_dragging = false
@@ -113,7 +130,8 @@ func _update_cursor() -> void:
 		for id in selected:
 			var u: Unit = session.state.units.get(id)
 			if u != null and u.attack > 0:
-				aim = _enemy_at(get_global_mouse_position()) >= 0
+				var mouse: Vector2 = get_global_mouse_position()
+				aim = _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0
 				break
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS if aim else Input.CURSOR_ARROW)
 
@@ -160,6 +178,7 @@ func _move_input(event: InputEvent) -> bool:
 				var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
 				if session.order_attack_move(selected, cell)["ok"]:
 					view.add_marker("attack", cell)
+					_sonar_orden()
 			else:
 				_order_at(get_global_mouse_position())
 			cancel_move()
@@ -181,24 +200,38 @@ func start_build(kind: String) -> void:
 		return
 	cancel_move()
 	build_kind = kind
-	message.emit("Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
+	message.emit("Arrastra para trazar la muralla (clic derecho o Esc cancela)" if kind == "wall"
+		else "Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
 	_update_ghost()
 
 
 func cancel_build_mode() -> void:
 	build_kind = ""
+	_wall_dragging = false
 	view.set_build_preview([] as Array[Vector2i], true)
 
 
 func _build_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_update_ghost()
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		if build_kind == "wall" and _wall_dragging:
+			_update_wall_ghost(view.world_to_cell(get_global_mouse_position()))
+		else:
+			_update_ghost()
+	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			cancel_build_mode()
 			message.emit("")
-		elif mb.button_index == MOUSE_BUTTON_LEFT:
+		elif mb.button_index == MOUSE_BUTTON_LEFT and build_kind == "wall":
+			if mb.pressed:
+				_wall_start = view.world_to_cell(get_global_mouse_position())
+				_wall_dragging = true
+				_update_wall_ghost(_wall_start)
+			elif _wall_dragging:
+				var finish: Vector2i = view.world_to_cell(get_global_mouse_position())
+				_wall_dragging = false
+				_place_wall_line(_wall_start, finish)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_place_build(view.world_to_cell(get_global_mouse_position()))
 	elif event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
@@ -215,6 +248,7 @@ func _place_build(origin: Vector2i) -> void:
 		return
 	var kind: String = build_kind
 	view.add_marker("build", origin)
+	_sonar_orden()
 	cancel_build_mode()
 	if session.data.building_population(kind) > 0 \
 			and int(session.population()["max"]) >= session.data.population_cap():
@@ -224,17 +258,74 @@ func _place_build(origin: Vector2i) -> void:
 		message.emit("")
 
 
+func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
+	var result: Dictionary = session.build_wall_line(selected, from, to)
+	if not result["ok"]:
+		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
+		_show_wall_ghost(from, to)
+		return
+	for id: int in result["building_ids"]:
+		var site: Building = session.state.buildings.get(id)
+		if site != null:
+			view.add_marker("build", site.origin)
+	_sonar_orden()
+	var skipped: int = result["skipped"].size()
+	cancel_build_mode()
+	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
+
+
 func _update_ghost() -> void:
 	if selected.is_empty():
 		cancel_build_mode()
 		return
 	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
+	if build_kind == "wall":
+		_update_wall_ghost(origin)
+		return
 	var size: Vector2i = session.data.building_size(build_kind)
 	var cells: Array[Vector2i] = []
 	for y in size.y:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
 	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"], build_kind)
+
+
+func _update_wall_ghost(to: Vector2i) -> void:
+	_show_wall_ghost(_wall_start if _wall_dragging else to, to)
+
+
+func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
+	var builder_id: int = -1
+	for id: int in selected:
+		var unit: Unit = session.state.units.get(id)
+		if unit != null and session.data.can_work(unit.kind):
+			builder_id = id
+			break
+	var preview: Dictionary = session.preview_wall_line(builder_id, from, to)
+	var cells: Array[Vector2i] = preview["cells"]
+	var reasons: Array[String] = preview["reasons"]
+	var valid: Array[bool] = []
+	for reason: String in reasons:
+		valid.append(reason == "")
+	view.set_wall_preview(cells, valid)
+	message.emit(wall_preview_message(preview))
+
+
+## Resumen visible mientras se arrastra: coste y número de tramos que realmente se pueden levantar.
+static func wall_preview_message(preview: Dictionary) -> String:
+	var cost: Dictionary = preview.get("cost", {})
+	var parts: Array[String] = []
+	for resource: String in ["food", "wood", "gold", "stone"]:
+		var amount: int = int(cost.get(resource, 0))
+		if amount > 0:
+			parts.append("%d %s" % [amount, RESOURCE_NAMES[resource]])
+	var cost_text: String = ", ".join(parts) if not parts.is_empty() else "0 recursos"
+	var reasons: Array = preview.get("reasons", [])
+	var buildable: int = 0
+	for reason: Variant in reasons:
+		if String(reason) == "":
+			buildable += 1
+	return "Coste previsto: %s (%d/%d tramos válidos)" % [cost_text, buildable, reasons.size()]
 
 
 func _draw() -> void:
@@ -269,8 +360,16 @@ func _finish_select(release_pos: Vector2) -> void:
 				best = u
 				best_d = d
 		if best != null:
-			ids.append(best.id)
+			if _double_click:
+				ids = SelectionRules.same_kind(session.state, _visible_unit_ids(), best.id, session.me)
+			else:
+				ids.append(best.id)
+			if _shift_click:
+				_toggle_selection(ids)
+				return
 		elif ids.is_empty():
+			if _shift_click:
+				return
 			var bid: int = _building_at(release_pos)
 			if bid >= 0:
 				_select_building(bid)
@@ -278,6 +377,48 @@ func _finish_select(release_pos: Vector2) -> void:
 	ids.sort()
 	_select_building(-1)
 	_set_selected(ids)
+
+
+func _control_group_input(key: InputEventKey) -> bool:
+	if not key.pressed or key.echo or build_kind != "" or move_mode or key.ctrl_pressed or key.alt_pressed:
+		return false
+	var key_code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	if key_code < KEY_1 or key_code > KEY_9:
+		return false
+	var group: int = int(key_code - KEY_0)
+	if key.shift_pressed:
+		control_groups.assign(group, selected, session.state, session.me)
+		message.emit("Grupo %d asignado (%d unidades)" % [group, selected.size()])
+		return true
+	var ids: Array[int] = control_groups.members(group, session.state, session.me)
+	if ids.is_empty():
+		return false
+	_select_building(-1)
+	var now: int = Time.get_ticks_msec()
+	if _last_group == group and now - _last_group_at <= 500:
+		center_selected_requested.emit(ids)
+	_last_group = group
+	_last_group_at = now
+	_set_selected(ids)
+	return true
+
+
+func _toggle_selection(ids: Array[int]) -> void:
+	_select_building(-1)
+	_set_selected(SelectionRules.toggle(selected, ids))
+
+
+func _visible_unit_ids() -> Array[int]:
+	var ids: Array[int] = []
+	var bounds: Rect2 = get_viewport().get_visible_rect()
+	var canvas: Transform2D = get_viewport().get_canvas_transform()
+	for unit: Unit in session.state.units.values():
+		if not _unit_seen(unit):
+			continue
+		var screen_pos: Vector2 = canvas * (view.unit_world_pos(unit) + BODY_OFFSET)
+		if bounds.has_point(screen_pos):
+			ids.append(unit.id)
+	return ids
 
 
 ## Id del edificio cuya casilla está bajo el ratón, o -1.
@@ -306,6 +447,17 @@ func _enemy_at(world: Vector2) -> int:
 			best = u.id
 			best_d = d
 	return best
+
+
+## Id de un edificio enemigo visible o recordado bajo el ratón, o -1.
+func _enemy_building_at(world: Vector2) -> int:
+	var id: int = _building_at(world)
+	if id < 0:
+		return -1
+	var building: Building = session.state.buildings.get(id)
+	if building == null or building.owner == session.me or building.is_ruined():
+		return -1
+	return id
 
 
 ## Id de la obra (edificio sin terminar) bajo el ratón, o -1.
@@ -368,37 +520,53 @@ func _set_selected(ids: Array[int]) -> void:
 
 
 
-## Orden contextual sobre el punto `mouse` del mapa: cultivar, ayudar a construir, recolectar o mover.
+## Orden contextual sobre el punto `mouse` del mapa: atacar, cultivar, ayudar a construir, recolectar o mover.
 func _order_at(mouse: Vector2) -> void:
 	var res_id: int = _resource_at(mouse)
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var site_id: int = _site_at(mouse)
 	var farm_id: int = _farm_at(mouse)
 	var enemy_id: int = _enemy_at(mouse)
+	var enemy_building_id: int = _enemy_building_at(mouse)
 	if enemy_id >= 0:
 		var attacked: Dictionary = session.order_attack(selected, enemy_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
+			_sonar_orden()
+	elif enemy_building_id >= 0:
+		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
+		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
+		if attacked["ok"]:
+			view.add_marker("attack", session.state.buildings[enemy_building_id].origin)
+			_sonar_orden()
 	elif farm_id >= 0:
 		var tilled: Dictionary = session.order_farm(selected, farm_id)
 		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
 		if tilled["ok"]:
 			view.add_marker("build", session.state.buildings[farm_id].origin)
+			_sonar_orden()
 	elif site_id >= 0:
 		var help: Dictionary = session.order_help_build(selected, site_id)
 		message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
 		if help["ok"]:
 			view.add_marker("build", session.state.buildings[site_id].origin)
+			_sonar_orden()
 	elif res_id >= 0:
 		var gathered: Dictionary = session.order_gather(selected, res_id)
 		message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
 		if gathered["ok"]:
 			view.add_marker("gather", session.state.resources[res_id].pos)
+			_sonar_orden()
 	else:
 		if session.state.map.in_bounds(cell):
 			session.order_move(selected, cell)
 			view.add_marker("move", cell)
+			_sonar_orden()
+
+
+func _sonar_orden() -> void:
+	Enganches.al_dar_orden_de_seleccion(selected, session.state, session.data)
 
 
 func _update_preview() -> void:

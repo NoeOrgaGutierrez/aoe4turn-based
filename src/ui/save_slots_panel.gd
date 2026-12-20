@@ -8,6 +8,7 @@ signal load_requested(slot: int)
 
 var mode: String
 var state: GameState
+var ui_state: Dictionary = {}
 var name_edit: LineEdit
 var _rows: VBoxContainer
 var _notice: Label
@@ -29,11 +30,12 @@ static func format_time(unix: int) -> String:
 	return Time.get_datetime_string_from_unix_time(local, true).substr(0, 16)
 
 
-func _init(panel_mode: String = "load", game_state: GameState = null) -> void:
+func _init(panel_mode: String = "load", game_state: GameState = null, saved_ui_state: Dictionary = {}) -> void:
 	super._init("Guardar partida" if panel_mode == "save" else "Cargar partida", 0.75, 640.0)
 	layer = 110
 	mode = panel_mode
 	state = game_state
+	ui_state = saved_ui_state.duplicate(true)
 	if mode == "save":
 		add_label("Nombre de la partida")
 		name_edit = LineEdit.new()
@@ -100,7 +102,7 @@ func _on_save(slot: int, occupied: bool) -> void:
 
 
 func _do_save(slot: int) -> void:
-	if state != null and SaveManager.save(slot, state, name_edit.text.strip_edges()):
+	if state != null and SaveManager.save(slot, state, name_edit.text.strip_edges(), -1, ui_state):
 		saved.emit(slot)
 	else:
 		_notice.text = "No se ha podido guardar la partida."

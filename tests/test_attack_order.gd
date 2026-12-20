@@ -67,6 +67,26 @@ func test_cannot_attack_own_or_missing_or_unseen() -> void:
 	assert_eq(s.order_attack([a.id], far.id)["reason"], "unexplored", "solo se ataca lo que se ve")
 
 
+func test_player_can_order_attack_against_an_enemy_building() -> void:
+	var s := _session()
+	var attacker := _add(s, "spearman", Vector2i(10, 10))
+	var target := Building.new()
+	target.id = s.state.new_id()
+	target.kind = "house"
+	target.origin = Vector2i(11, 10)
+	target.size = s.data.building_size(target.kind)
+	target.owner = Unit.OWNER_RIVAL
+	target.init_hp(s.data)
+	s.state.buildings[target.id] = target
+	s.state.update_visions(s.data)
+	var hp_before: int = target.hp
+
+	assert_true(s.order_attack_building([attacker.id] as Array[int], target.id)["ok"])
+	_tick(s)
+	assert_eq(target.hp, hp_before - s.data.damage(attacker.attack, target.armor))
+	assert_eq(attacker.order.target_building_id, target.id)
+
+
 func test_villager_can_be_ordered_to_attack() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
@@ -217,12 +237,15 @@ func test_died_event_carries_owner_and_kind() -> void:
 	var s: GameSession = d[0]
 	(d[2] as Unit).hp = 1
 	s.order_attack([d[1].id], d[2].id)
-	_tick(s)
 	var events: Array[Dictionary] = _tick(s)
 	var died: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "died")
 	assert_eq(died.size(), 1)
 	assert_eq(died[0]["kind"], "raider")
 	assert_eq(died[0]["owner"], "neutral")
+	assert_true((d[2] as Unit).dead, "muere en el turno en que llega a cero")
+	assert_true(s.state.units.has((d[2] as Unit).id), "se conserva hasta que termina la animación")
+	_tick(s)
+	assert_true(not s.state.units.has((d[2] as Unit).id), "se retira al empezar el turno siguiente")
 
 
 func _cell_to_world(c: Vector2i) -> Vector2:
@@ -242,16 +265,15 @@ func test_animator_plays_strike_facing_the_target() -> void:
 	assert_eq(a.strike_facing_of(id), Vector2i(1, 0), "mira hacia el saqueador")
 
 
-func test_animator_plays_death_of_the_unit_removed_this_turn() -> void:
+func test_animator_plays_death_in_the_turn_the_unit_is_killed() -> void:
 	var d: Array = _duel(1)
 	var s: GameSession = d[0]
 	(d[2] as Unit).hp = 1
 	var rid: int = d[2].id
 	s.order_attack([d[1].id], rid)
-	_tick(s)
 	var events: Array[Dictionary] = _tick(s)
 	var a := TurnAnimator.build(events, _cell_to_world, "normal", 2.0)
-	assert_true(a.has_unit(rid), "el muerto tiene su paso aunque ya no esté en el estado")
+	assert_true(a.has_unit(rid), "la muerte se anima en el mismo turno del golpe")
 	a.advance(a.duration)
 	assert_eq(a.anim_of(rid), "die")
 	assert_true(a.duration > 0.0)

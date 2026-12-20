@@ -8,6 +8,7 @@ func _session() -> GameSession:
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
+	s.state.ages["player"] = 2
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "barracks"

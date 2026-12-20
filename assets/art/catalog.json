@@ -1,4 +1,36 @@
 {
+  "building/airfield": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_mask.png",
+    "sheet": "res://assets/art/building/airfield.png"
+  },
+  "building/airfield_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/airfield_anim_mask.png",
+    "sheet": "res://assets/art/building/airfield_anim.png"
+  },
   "building/archery_range": {
     "anchor": [
       96,
@@ -62,6 +94,70 @@
     "loop": true,
     "mask": "res://assets/art/building/barracks_anim_mask.png",
     "sheet": "res://assets/art/building/barracks_anim.png"
+  },
+  "building/blacksmith": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mask.png",
+    "sheet": "res://assets/art/building/blacksmith.png"
+  },
+  "building/blacksmith_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/blacksmith_anim_mask.png",
+    "sheet": "res://assets/art/building/blacksmith_anim.png"
+  },
+  "building/factory": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_mask.png",
+    "sheet": "res://assets/art/building/factory.png"
+  },
+  "building/factory_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/factory_anim_mask.png",
+    "sheet": "res://assets/art/building/factory_anim.png"
   },
   "building/farm": {
     "anchor": [
@@ -142,6 +238,38 @@
     "loop": false,
     "mask": "res://assets/art/building/farm_ready_mask.png",
     "sheet": "res://assets/art/building/farm_ready.png"
+  },
+  "building/gate": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mask.png",
+    "sheet": "res://assets/art/building/gate.png"
+  },
+  "building/gate_anim": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 256,
+    "loop": true,
+    "mask": "res://assets/art/building/gate_anim_mask.png",
+    "sheet": "res://assets/art/building/gate_anim.png"
   },
   "building/house": {
     "anchor": [
@@ -271,6 +399,38 @@
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
   },
+  "building/siege_workshop": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mask.png",
+    "sheet": "res://assets/art/building/siege_workshop.png"
+  },
+  "building/siege_workshop_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/siege_workshop_anim_mask.png",
+    "sheet": "res://assets/art/building/siege_workshop_anim.png"
+  },
   "building/stable": {
     "anchor": [
       96,
@@ -303,6 +463,38 @@
     "mask": "res://assets/art/building/stable_anim_mask.png",
     "sheet": "res://assets/art/building/stable_anim.png"
   },
+  "building/tower": {
+    "anchor": [
+      64,
+      192
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mask.png",
+    "sheet": "res://assets/art/building/tower.png"
+  },
+  "building/tower_anim": {
+    "anchor": [
+      64,
+      192
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/tower_anim_mask.png",
+    "sheet": "res://assets/art/building/tower_anim.png"
+  },
   "building/town_center": {
     "anchor": [
       96,
@@ -318,6 +510,166 @@
     "loop": false,
     "mask": "res://assets/art/building/town_center_mask.png",
     "sheet": "res://assets/art/building/town_center.png"
+  },
+  "building/town_center_age2": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age2_mask.png",
+    "sheet": "res://assets/art/building/town_center_age2.png"
+  },
+  "building/town_center_age2_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age2_anim.png"
+  },
+  "building/town_center_age3": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age3_mask.png",
+    "sheet": "res://assets/art/building/town_center_age3.png"
+  },
+  "building/town_center_age3_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age3_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age3_anim.png"
+  },
+  "building/town_center_age4": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age4_mask.png",
+    "sheet": "res://assets/art/building/town_center_age4.png"
+  },
+  "building/town_center_age4_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age4_anim.png"
+  },
+  "building/town_center_age5": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age5_mask.png",
+    "sheet": "res://assets/art/building/town_center_age5.png"
+  },
+  "building/town_center_age5_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age5_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age5_anim.png"
+  },
+  "building/town_center_age6": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age6_mask.png",
+    "sheet": "res://assets/art/building/town_center_age6.png"
+  },
+  "building/town_center_age6_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age6_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age6_anim.png"
   },
   "building/town_center_anim": {
     "anchor": [
@@ -335,6 +687,38 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "building/wall": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mask.png",
+    "sheet": "res://assets/art/building/wall.png"
+  },
+  "building/wall_anim": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 256,
+    "loop": true,
+    "mask": "res://assets/art/building/wall_anim_mask.png",
+    "sheet": "res://assets/art/building/wall_anim.png"
+  },
   "icon/archer": {
     "anchor": [
       12,
@@ -350,6 +734,38 @@
     "loop": false,
     "mask": "res://assets/art/icon/archer_mask.png",
     "sheet": "res://assets/art/icon/archer.png"
+  },
+  "icon/clubman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/clubman_mask.png",
+    "sheet": "res://assets/art/icon/clubman.png"
+  },
+  "icon/crossbowman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/crossbowman_mask.png",
+    "sheet": "res://assets/art/icon/crossbowman.png"
   },
   "icon/horseman": {
     "anchor": [
@@ -367,6 +783,22 @@
     "mask": "res://assets/art/icon/horseman_mask.png",
     "sheet": "res://assets/art/icon/horseman.png"
   },
+  "icon/musketeer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/musketeer_mask.png",
+    "sheet": "res://assets/art/icon/musketeer.png"
+  },
   "icon/raider": {
     "anchor": [
       12,
@@ -381,6 +813,54 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/icon/raider.png"
+  },
+  "icon/rifleman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/rifleman_mask.png",
+    "sheet": "res://assets/art/icon/rifleman.png"
+  },
+  "icon/slinger": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/slinger_mask.png",
+    "sheet": "res://assets/art/icon/slinger.png"
+  },
+  "icon/soldier": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/soldier_mask.png",
+    "sheet": "res://assets/art/icon/soldier.png"
   },
   "icon/spearman": {
     "anchor": [
@@ -397,6 +877,22 @@
     "loop": false,
     "mask": "res://assets/art/icon/spearman_mask.png",
     "sheet": "res://assets/art/icon/spearman.png"
+  },
+  "icon/swordsman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/icon/swordsman_mask.png",
+    "sheet": "res://assets/art/icon/swordsman.png"
   },
   "icon/villager": {
     "anchor": [
@@ -429,6 +925,36 @@
     "loop": false,
     "sheet": "res://assets/art/resource/berry_bush.png"
   },
+  "resource/cache": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/cache.png"
+  },
+  "resource/deer": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/deer.png"
+  },
   "resource/gold_mine": {
     "anchor": [
       32,
@@ -443,6 +969,66 @@
     "frames": 4,
     "loop": false,
     "sheet": "res://assets/art/resource/gold_mine.png"
+  },
+  "resource/iron_vein": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/iron_vein.png"
+  },
+  "resource/mammoth": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/mammoth.png"
+  },
+  "resource/mountain_peak": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/mountain_peak.png"
+  },
+  "resource/ruins": {
+    "anchor": [
+      32,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      64
+    ],
+    "frames": 4,
+    "loop": false,
+    "sheet": "res://assets/art/resource/ruins.png"
   },
   "resource/stone_mine": {
     "anchor": [
@@ -819,6 +1405,66 @@
     "loop": false,
     "sheet": "res://assets/art/resource/tree_snow_5.png"
   },
+  "terrain/deep_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water.png"
+  },
+  "terrain/deep_water_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_1.png"
+  },
+  "terrain/deep_water_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_2.png"
+  },
+  "terrain/deep_water_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/deep_water_3.png"
+  },
   "terrain/dirt": {
     "anchor": [
       32,
@@ -848,6 +1494,66 @@
     "frames": 32,
     "loop": false,
     "sheet": "res://assets/art/terrain/fog.png"
+  },
+  "terrain/ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford.png"
+  },
+  "terrain/ford_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_1.png"
+  },
+  "terrain/ford_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_2.png"
+  },
+  "terrain/ford_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 16,
+    "loop": true,
+    "sheet": "res://assets/art/terrain/ford_3.png"
   },
   "terrain/foundation_desert": {
     "anchor": [
@@ -909,6 +1615,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/foundation_snow.png"
   },
+  "terrain/fringe_ford": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_ford.png"
+  },
   "terrain/fringe_leaf": {
     "anchor": [
       32,
@@ -923,6 +1644,21 @@
     "frames": 15,
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_leaf.png"
+  },
+  "terrain/fringe_mountain": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_mountain.png"
   },
   "terrain/fringe_sand": {
     "anchor": [
@@ -953,6 +1689,21 @@
     "frames": 15,
     "loop": false,
     "sheet": "res://assets/art/terrain/fringe_snow.png"
+  },
+  "terrain/fringe_water": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 15,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/fringe_water.png"
   },
   "terrain/grass_0": {
     "anchor": [
@@ -1029,6 +1780,66 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/leaf_1.png"
   },
+  "terrain/mountain_0": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_0.png"
+  },
+  "terrain/mountain_1": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_1.png"
+  },
+  "terrain/mountain_2": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_2.png"
+  },
+  "terrain/mountain_3": {
+    "anchor": [
+      32,
+      16
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      32
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/terrain/mountain_3.png"
+  },
   "terrain/sand_0": {
     "anchor": [
       32,
@@ -1104,6 +1915,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/water.png"
   },
+  "ui/airfield": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/airfield.png"
+  },
   "ui/archer": {
     "anchor": [
       12,
@@ -1164,6 +1990,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/barracks.png"
   },
+  "ui/blacksmith": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/blacksmith_mask.png",
+    "sheet": "res://assets/art/ui/blacksmith.png"
+  },
   "ui/cancel": {
     "anchor": [
       12,
@@ -1178,6 +2020,36 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/cancel.png"
+  },
+  "ui/clubman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/clubman.png"
+  },
+  "ui/crossbowman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/crossbowman.png"
   },
   "ui/cursor": {
     "anchor": [
@@ -1224,6 +2096,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/explore.png"
   },
+  "ui/factory": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/factory.png"
+  },
   "ui/farm": {
     "anchor": [
       12,
@@ -1253,6 +2140,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/food.png"
+  },
+  "ui/gate": {
+    "anchor": [
+      12,
+      20
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/gate_mask.png",
+    "sheet": "res://assets/art/ui/gate.png"
   },
   "ui/gold": {
     "anchor": [
@@ -1359,6 +2262,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/move.png"
   },
+  "ui/musketeer": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/musketeer.png"
+  },
   "ui/panel_stone": {
     "anchor": [
       24,
@@ -1403,6 +2321,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/population.png"
+  },
+  "ui/portrait_airfield": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_airfield_mask.png",
+    "sheet": "res://assets/art/ui/portrait_airfield.png"
   },
   "ui/portrait_archer": {
     "anchor": [
@@ -1451,6 +2385,68 @@
     "mask": "res://assets/art/ui/portrait_barracks_mask.png",
     "sheet": "res://assets/art/ui/portrait_barracks.png"
   },
+  "ui/portrait_blacksmith": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_blacksmith_mask.png",
+    "sheet": "res://assets/art/ui/portrait_blacksmith.png"
+  },
+  "ui/portrait_clubman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_clubman.png"
+  },
+  "ui/portrait_crossbowman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_crossbowman.png"
+  },
+  "ui/portrait_factory": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_factory_mask.png",
+    "sheet": "res://assets/art/ui/portrait_factory.png"
+  },
   "ui/portrait_farm": {
     "anchor": [
       24,
@@ -1465,6 +2461,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_farm.png"
+  },
+  "ui/portrait_gate": {
+    "anchor": [
+      24,
+      42
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_gate_mask.png",
+    "sheet": "res://assets/art/ui/portrait_gate.png"
   },
   "ui/portrait_horseman": {
     "anchor": [
@@ -1541,6 +2553,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
   },
+  "ui/portrait_musketeer": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_musketeer.png"
+  },
   "ui/portrait_raider": {
     "anchor": [
       24,
@@ -1556,6 +2583,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_raider.png"
   },
+  "ui/portrait_rifleman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_rifleman.png"
+  },
   "ui/portrait_scout": {
     "anchor": [
       24,
@@ -1570,6 +2612,52 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_scout.png"
+  },
+  "ui/portrait_siege_workshop": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_siege_workshop_mask.png",
+    "sheet": "res://assets/art/ui/portrait_siege_workshop.png"
+  },
+  "ui/portrait_slinger": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_slinger.png"
+  },
+  "ui/portrait_soldier": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_soldier.png"
   },
   "ui/portrait_spearman": {
     "anchor": [
@@ -1602,6 +2690,37 @@
     "mask": "res://assets/art/ui/portrait_stable_mask.png",
     "sheet": "res://assets/art/ui/portrait_stable.png"
   },
+  "ui/portrait_swordsman": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_swordsman.png"
+  },
+  "ui/portrait_tower": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tower_mask.png",
+    "sheet": "res://assets/art/ui/portrait_tower.png"
+  },
   "ui/portrait_town_center": {
     "anchor": [
       24,
@@ -1632,6 +2751,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_villager.png"
   },
+  "ui/portrait_wall": {
+    "anchor": [
+      24,
+      42
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_wall_mask.png",
+    "sheet": "res://assets/art/ui/portrait_wall.png"
+  },
   "ui/raider": {
     "anchor": [
       12,
@@ -1661,6 +2796,66 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
+  },
+  "ui/rifleman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/rifleman.png"
+  },
+  "ui/siege_workshop": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/siege_workshop.png"
+  },
+  "ui/slinger": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/slinger.png"
+  },
+  "ui/soldier": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/soldier.png"
   },
   "ui/spearman": {
     "anchor": [
@@ -1752,6 +2947,37 @@
     "loop": false,
     "sheet": "res://assets/art/ui/stone.png"
   },
+  "ui/swordsman": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/swordsman.png"
+  },
+  "ui/tower": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/tower_mask.png",
+    "sheet": "res://assets/art/ui/tower.png"
+  },
   "ui/town_center": {
     "anchor": [
       12,
@@ -1781,6 +3007,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/villager.png"
+  },
+  "ui/wall": {
+    "anchor": [
+      12,
+      20
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/wall_mask.png",
+    "sheet": "res://assets/art/ui/wall.png"
   },
   "ui/wood": {
     "anchor": [
@@ -1861,6 +3103,134 @@
     "mask": "res://assets/art/unit/archer_walk_mask.png",
     "sheet": "res://assets/art/unit/archer_walk.png"
   },
+  "unit/clubman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_attack_mask.png",
+    "sheet": "res://assets/art/unit/clubman_attack.png"
+  },
+  "unit/clubman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_die_mask.png",
+    "sheet": "res://assets/art/unit/clubman_die.png"
+  },
+  "unit/clubman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_idle_mask.png",
+    "sheet": "res://assets/art/unit/clubman_idle.png"
+  },
+  "unit/clubman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_walk_mask.png",
+    "sheet": "res://assets/art/unit/clubman_walk.png"
+  },
+  "unit/crossbowman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_attack.png"
+  },
+  "unit/crossbowman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_die.png"
+  },
+  "unit/crossbowman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_idle.png"
+  },
+  "unit/crossbowman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_mask.png",
+    "sheet": "res://assets/art/unit/crossbowman_walk.png"
+  },
   "unit/horseman_attack": {
     "anchor": [
       32,
@@ -1925,6 +3295,70 @@
     "mask": "res://assets/art/unit/horseman_walk_mask.png",
     "sheet": "res://assets/art/unit/horseman_walk.png"
   },
+  "unit/musketeer_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_attack_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_attack.png"
+  },
+  "unit/musketeer_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_die_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_die.png"
+  },
+  "unit/musketeer_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_idle_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_idle.png"
+  },
+  "unit/musketeer_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_walk_mask.png",
+    "sheet": "res://assets/art/unit/musketeer_walk.png"
+  },
   "unit/raider_attack": {
     "anchor": [
       32,
@@ -1985,6 +3419,70 @@
     "loop": true,
     "sheet": "res://assets/art/unit/raider_walk.png"
   },
+  "unit/rifleman_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_attack_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_attack.png"
+  },
+  "unit/rifleman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_die_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_die.png"
+  },
+  "unit/rifleman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_idle_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_idle.png"
+  },
+  "unit/rifleman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_walk_mask.png",
+    "sheet": "res://assets/art/unit/rifleman_walk.png"
+  },
   "unit/scout_idle": {
     "anchor": [
       32,
@@ -2016,6 +3514,134 @@
     "loop": true,
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
+  },
+  "unit/slinger_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_attack_mask.png",
+    "sheet": "res://assets/art/unit/slinger_attack.png"
+  },
+  "unit/slinger_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_die_mask.png",
+    "sheet": "res://assets/art/unit/slinger_die.png"
+  },
+  "unit/slinger_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_idle_mask.png",
+    "sheet": "res://assets/art/unit/slinger_idle.png"
+  },
+  "unit/slinger_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_walk_mask.png",
+    "sheet": "res://assets/art/unit/slinger_walk.png"
+  },
+  "unit/soldier_attack": {
+    "anchor": [
+      48,
+      64
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_attack_mask.png",
+    "sheet": "res://assets/art/unit/soldier_attack.png"
+  },
+  "unit/soldier_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_die_mask.png",
+    "sheet": "res://assets/art/unit/soldier_die.png"
+  },
+  "unit/soldier_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_idle_mask.png",
+    "sheet": "res://assets/art/unit/soldier_idle.png"
+  },
+  "unit/soldier_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_walk_mask.png",
+    "sheet": "res://assets/art/unit/soldier_walk.png"
   },
   "unit/spearman_attack": {
     "anchor": [
@@ -2080,6 +3706,70 @@
     "loop": true,
     "mask": "res://assets/art/unit/spearman_walk_mask.png",
     "sheet": "res://assets/art/unit/spearman_walk.png"
+  },
+  "unit/swordsman_attack": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_attack.png"
+  },
+  "unit/swordsman_die": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_die.png"
+  },
+  "unit/swordsman_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_idle.png"
+  },
+  "unit/swordsman_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_mask.png",
+    "sheet": "res://assets/art/unit/swordsman_walk.png"
   },
   "unit/villager_berries": {
     "anchor": [

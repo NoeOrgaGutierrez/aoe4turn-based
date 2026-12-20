@@ -1,0 +1,256 @@
+name: Agente
+
+# El agente (GitHub Copilot CLI) trabaja cuando Noe lo menciona con @agente:
+# - En un issue: lo lleva agente-issue.yml según el tamaño del pedido (plan, diseño, código o retocar el PR
+#   abierto). El agente no comenta en el issue: su respuesta va al panel del issue.
+# - En un PR o una revisión: corrige ese mismo PR y contesta en él.
+#
+# La palabra de activación es `@agente` y no `@copilot` a propósito: `@copilot` en un comentario activa también el
+# agente de nube nativo de GitHub y habría dos respuestas. Para cambiarla, sustituye `@agente` en las condiciones `if`
+# de los dos jobs de abajo y en los textos de scripts/panel_issue.py, comandos.yml y docs/.
+# Solo pueden activarlo el dueño, los miembros y los colaboradores del repo; nadie de fuera.
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+jobs:
+  issue:
+    if: |
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association) && (
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request == null && contains(github.event.comment.body, '@agente')) ||
+        (github.event_name == 'issues' && (contains(github.event.issue.body, '@agente') || contains(github.event.issue.title, '@agente')))
+      )
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+    uses: ./.github/workflows/agente-issue.yml
+    with:
+      issue: ${{ format('{0}', github.event.issue.number) }}
+      peticion: ${{ github.event.comment.body || github.event.issue.title }}
+    secrets: inherit
+
+  pr:
+    if: |
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association) && (
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request != null && contains(github.event.comment.body, '@agente')) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@agente')) ||
+        (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@agente'))
+      )
+    runs-on: ubuntu-latest
+    # Las tareas largas (tests de ~40 min, renders...) necesitan margen.
+    timeout-minutes: 350
+    # Dos @agente seguidos en el mismo PR no trabajan a la vez sobre la misma rama: el segundo espera.
+    concurrency:
+      group: agente-pr-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+    env:
+      REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      # El agente ejecuta el código del PR (godot, tests...) con los secretos del repo: solo se trabaja en PR de este
+      # mismo repositorio, nunca en los de un fork.
+      - name: Datos del PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          J=$(gh pr view "$N" --repo "$REPO" --json state,headRefName,isCrossRepository)
+          [ "$(echo "$J" | jq -r .isCrossRepository)" = false ] || { echo "::error::El PR #$N viene de un fork: el agente solo trabaja en PR de este repositorio."; exit 1; }
+          [ "$(echo "$J" | jq -r .state)" = OPEN ] || { echo "::error::El PR #$N ya no está abierto."; exit 1; }
+          echo "rama=$(echo "$J" | jq -r .headRefName)" >> "$GITHUB_OUTPUT"
+
+      # El token del checkout es el que usa `git push` (ver agente-issue.yml): con un token personal los commits del
+      # agente lanzan el CI del PR.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.pr.outputs.rama }}
+          token: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
+
+      - name: Instalar Godot
+        env:
+          GODOT_VERSION: 4.7.2-stable
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          rm godot.zip
+          # Para jugar al juego con ventana (tools/jugar, docs/PROBAR.md).
+          dpkg -s xvfb libgl1-mesa-dri >/dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Copilot CLI
+        run: npm install -g @github/copilot
+
+      # scripts/agente.sh (el que ejecuta `copilot`) se baja de develop: la rama del PR puede ser anterior y no tenerlo.
+      # Si develop aún no lo tiene (primera vez), se usa el de esta rama.
+      - name: Preparar el agente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh api "repos/$REPO/contents/scripts/agente.sh?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/agente.sh" \
+            || cp scripts/agente.sh "$RUNNER_TEMP/agente.sh"
+
+      # Las fotos pegadas en el PR (o en su issue) piden sesión iniciada: se bajan aquí para que el agente las vea.
+      - name: Fotos del PR
+        id: fotos
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/fotos_github.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/fotos.py"
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel.py"
+          I=$(python3 "$RUNNER_TEMP/panel.py" issue-de-pr "$N" 2>/dev/null || true)
+          L=$(python3 "$RUNNER_TEMP/fotos.py" "$N" $I --dir .fotos || true)
+          echo "${L:-Sin fotos.}"
+          if [ -n "$L" ]; then echo "$L" > .fotos/lista.md; echo "hay=si" >> "$GITHUB_OUTPUT"; fi
+
+      # Si el PR es de un issue `modo:grande` (su diseño o una de sus partes), puede usar AGENTE_MODELO_GRANDE;
+      # si no, usa AGENTE_MODELO. Si la variable correspondiente está vacía, Copilot CLI elige el modelo.
+      - name: Modelo
+        id: modelo
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODELO_NORMAL: ${{ vars.AGENTE_MODELO }}
+          MODELO_GRANDE: ${{ vars.AGENTE_MODELO_GRANDE }}
+        run: |
+          gh api "repos/$REPO/contents/scripts/panel_issue.py?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/panel_m.py"
+          I=$(python3 "$RUNNER_TEMP/panel_m.py" issue-de-pr "$N" 2>/dev/null || true)
+          L=$(gh pr view "$N" --repo "$REPO" --json labels -q '.labels[].name' 2>/dev/null || true)
+          [ -z "$I" ] || L="$L
+          $(gh issue view "$I" --repo "$REPO" --json labels -q '.labels[].name' 2>/dev/null || true)"
+          if echo "$L" | grep -qx '[[:space:]]*modo:grande'; then
+            echo "modelo=$MODELO_GRANDE" >> "$GITHUB_OUTPUT"; echo "Issue #$I en modo grande: ${MODELO_GRANDE}."
+          else
+            echo "modelo=$MODELO_NORMAL" >> "$GITHUB_OUTPUT"; echo "Modelo normal (issue: ${I:-ninguno}): ${MODELO_NORMAL:-el de Copilot CLI}."
+          fi
+
+      - name: Agente (en el PR)
+        id: agente
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
+          MODELO: ${{ steps.modelo.outputs.modelo }}
+          AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
+          RAMA: ${{ steps.pr.outputs.rama }}
+          HAY_FOTOS: ${{ steps.fotos.outputs.hay }}
+          # Lo que ha escrito Noe (nunca dentro del script): comentario, revisión, y si es sobre una línea, dónde.
+          COMENTARIO: ${{ github.event.comment.body || github.event.review.body }}
+          ARCHIVO: ${{ github.event.comment.path }}
+          FRAGMENTO: ${{ github.event.comment.diff_hunk }}
+        run: |
+          {
+            echo "Repositorio $REPO, PR #$N (rama \`$RAMA\`; ya estás en ella). Lee y sigue AGENTS.md (si tu rama aún no lo"
+            echo "tiene, está en CLAUDE.md) y la constitución (\`docs/constitucion.md\`). Lee el PR con \`gh pr view $N --comments\`"
+            echo "y sus comentarios de revisión con \`gh api repos/$REPO/pulls/$N/comments\`."
+            echo
+            echo "Noe te ha escrito esto en el PR (manda sobre lo demás):"
+            echo '"""'
+            printf '%s\n' "$COMENTARIO"
+            echo '"""'
+            if [ -n "$ARCHIVO" ]; then
+              echo
+              echo "Es un comentario de revisión sobre el archivo \`$ARCHIVO\`, en este fragmento del diff:"
+              echo '```diff'
+              printf '%s\n' "$FRAGMENTO"
+              echo '```'
+            fi
+            if [ "$HAY_FOTOS" = si ]; then
+              echo
+              echo "Han pegado fotos en este PR o en su issue y ya están descargadas: la lista, con de dónde sale cada una"
+              echo "(las más recientes al final), está en \`.fotos/lista.md\`. Ábrelas **todas** (con la herramienta \`view\`,"
+              echo "que también enseña imágenes) antes de empezar: son parte de lo que te piden. No hagas commit de \`.fotos/\`."
+            fi
+            echo
+            cat <<'EOF'
+          Reglas:
+          - Haz el cambio **en este mismo PR**: no crees ramas ni PR nuevos. Commit y `git push origin <la rama del PR>`.
+          - No comentes en el PR con `gh`: tu **último mensaje** se publica solo como comentario del PR. Que sea breve
+            y en español: qué has cambiado o la respuesta, y lo que Noe tenga que decidir.
+          - Nadie contesta mientras trabajas: no hagas preguntas. Si algo no está claro, elige la opción más razonable,
+            hazla y di qué has decidido.
+          - Si Noe solo pregunta algo, contesta sin cambiar nada.
+          - Si tocas código: `godot --headless --import`, los tests en verde y **pruébalo jugando** (`docs/PROBAR.md`)
+            antes del push. Si dibujas algo, el bucle de arte de AGENTS.md. Si cambian reglas o comportamiento del
+            juego, actualiza también el diseño vivo (`docs/diseño/`).
+          - Esta sesión se destruye al terminar y se pierde lo que no esté subido: no termines mientras haya un comando
+            en marcha (espera a que acabe y lee su salida); commit y push después de cada paso.
+          - Para escribir o cambiar la descripción de un PR, lo más fiable es escribir el texto en un archivo (p. ej.
+            `.pr-body.md`, sin hacer commit de él) y usar `--body-file`.
+          - Los límites de seguridad de AGENTS.md son fijos: sin secretos, sin `git push --force`, sin cambiar ajustes,
+            secretos ni protecciones de rama del repositorio.
+          EOF
+          } > "$RUNNER_TEMP/agente-prompt.md"
+          bash "$RUNNER_TEMP/agente.sh" agente
+
+      # Capturas de la prueba jugando (docs/PROBAR.md): como imágenes en la descripción del PR y en el panel.
+      - name: Capturas de la prueba jugando
+        if: ${{ !cancelled() && steps.agente.outcome != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: |
+          ls .jugar/*.png 2>/dev/null || { echo "El agente no ha dejado capturas en .jugar/."; exit 0; }
+          mkdir -p "$RUNNER_TEMP/capt"
+          for f in capturas_jugando.sh panel_issue.py; do
+            gh api "repos/$REPO/contents/scripts/$f?ref=develop" -H "Accept: application/vnd.github.raw" > "$RUNNER_TEMP/capt/$f"
+          done
+          bash "$RUNNER_TEMP/capt/capturas_jugando.sh" "$PR"
+
+      # Lo que el agente ha hecho paso a paso no sale en el log: la transcripción de `copilot --share` queda como
+      # artefacto para entender por qué algo no salió como se pedía.
+      - name: Transcripción del agente (artefacto)
+        if: ${{ !cancelled() && steps.agente.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: transcripcion-pr-${{ github.event.issue.number || github.event.pull_request.number }}
+          path: ${{ runner.temp }}/*-transcripcion.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # El agente no comenta: su último mensaje se publica aquí. Se hace con el token del workflow (el comentario es del
+      # bot, no de Noe), así no vuelve a activar este workflow aunque la respuesta contenga la palabra de activación.
+      - name: Respuesta del agente en el PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_OK: ${{ steps.pr.outcome }}
+        run: |
+          RUN="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          F="$RUNNER_TEMP/agente-respuesta.md"
+          {
+            echo "### 💬 Agente (Copilot)"
+            echo
+            if [ "$PR_OK" != success ]; then
+              echo "⚠️ El agente no ha trabajado: este PR es de un fork o ya no está abierto."
+            elif [ -s "$F" ]; then
+              head -c 60000 "$F"
+            else
+              echo "⚠️ El agente no ha dejado respuesta: puede que no haya terminado bien."
+            fi
+            echo
+            echo
+            echo "<sub>[Ver la ejecución]($RUN)</sub>"
+          } > "$RUNNER_TEMP/pr-respuesta.md"
+          gh pr comment "$N" --repo "$REPO" --body-file "$RUNNER_TEMP/pr-respuesta.md"

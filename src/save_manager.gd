@@ -53,7 +53,8 @@ static func slot_info(slot: int) -> Dictionary:
 
 
 ## Guarda `state` en la ranura. `time` = fecha unix (por defecto, ahora). Devuelve si se pudo escribir.
-static func save(slot: int, state: GameState, slot_name: String = "", time: int = -1) -> bool:
+static func save(slot: int, state: GameState, slot_name: String = "", time: int = -1,
+		ui_state: Dictionary = {}) -> bool:
 	if not is_valid_slot(slot) or state == null:
 		return false
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -63,6 +64,8 @@ static func save(slot: int, state: GameState, slot_name: String = "", time: int 
 		"turn": state.turn,
 		"state": state.to_dict(),
 	}
+	if not ui_state.is_empty():
+		env["ui_state"] = ui_state.duplicate(true)
 	var f: FileAccess = FileAccess.open(path_of(slot), FileAccess.WRITE)
 	if f == null:
 		return false
@@ -72,21 +75,23 @@ static func save(slot: int, state: GameState, slot_name: String = "", time: int 
 
 
 ## Autoguardado en su ranura propia; no pisa las manuales.
-static func autosave(state: GameState) -> bool:
-	return save(AUTO_SLOT, state, "Autoguardado")
+static func autosave(state: GameState, ui_state: Dictionary = {}) -> bool:
+	return save(AUTO_SLOT, state, "Autoguardado", -1, ui_state)
 
 
-## Carga la ranura: {ok, state, reason}. `reason`: "empty" o "incompatible" (ilegible o de otra versión).
+## Carga la ranura: {ok, state, ui_state, reason}. `reason`: "empty" o "incompatible" (ilegible o de otra versión).
 static func load_slot(slot: int, data: GameData = null) -> Dictionary:
 	var info: Dictionary = slot_info(slot)
 	if info["status"] == "empty":
-		return {"ok": false, "state": null, "reason": "empty"}
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "empty"}
 	if info["status"] != "ok":
-		return {"ok": false, "state": null, "reason": "incompatible"}
-	var state: GameState = GameState.from_dict(_read(slot)["state"], data)
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "incompatible"}
+	var env: Dictionary = _read(slot)
+	var state: GameState = GameState.from_dict(env["state"], data)
 	if state == null:
-		return {"ok": false, "state": null, "reason": "incompatible"}
-	return {"ok": true, "state": state, "reason": ""}
+		return {"ok": false, "state": null, "ui_state": {}, "reason": "incompatible"}
+	var ui_state: Variant = env.get("ui_state", {})
+	return {"ok": true, "state": state, "ui_state": ui_state if ui_state is Dictionary else {}, "reason": ""}
 
 
 static func delete(slot: int) -> bool:
@@ -127,22 +132,29 @@ static func _read(slot: int) -> Dictionary:
 	return env
 
 
-## Opciones (aparte de las partidas): volumen (0..1) y velocidad de la animación.
-static func load_options() -> Dictionary:
-	var out: Dictionary = {"volume": 0.8, "anim_speed": "normal"}
+## Opciones (aparte de las partidas): volúmenes general, de efectos y de música (0..1), música encendida y velocidad de
+## la animación. `path` solo lo cambian las pruebas, para no pisar las opciones reales.
+static func load_options(path: String = OPTIONS_PATH) -> Dictionary:
+	var out: Dictionary = {"volume": 0.8, "anim_speed": "normal", "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true}
 	var cfg := ConfigFile.new()
-	if cfg.load(OPTIONS_PATH) == OK:
+	if cfg.load(path) == OK:
 		out["volume"] = clampf(float(cfg.get_value("opciones", "volumen", 0.8)), 0.0, 1.0)
+		out["sfx_volume"] = clampf(float(cfg.get_value("opciones", "efectos", 0.9)), 0.0, 1.0)
+		out["music_volume"] = clampf(float(cfg.get_value("opciones", "musica", 0.6)), 0.0, 1.0)
+		out["music_on"] = bool(cfg.get_value("opciones", "musica_activa", true))
 		var sp: String = String(cfg.get_value("opciones", "animacion", "normal"))
 		out["anim_speed"] = sp if TurnAnimator.SPEEDS.has(sp) else "normal"
 	return out
 
 
-static func save_options(opts: Dictionary) -> void:
+static func save_options(opts: Dictionary, path: String = OPTIONS_PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("opciones", "volumen", float(opts.get("volume", 0.8)))
+	cfg.set_value("opciones", "efectos", float(opts.get("sfx_volume", 0.9)))
+	cfg.set_value("opciones", "musica", float(opts.get("music_volume", 0.6)))
+	cfg.set_value("opciones", "musica_activa", bool(opts.get("music_on", true)))
 	cfg.set_value("opciones", "animacion", String(opts.get("anim_speed", "normal")))
-	cfg.save(OPTIONS_PATH)
+	cfg.save(path)
 
 
 ## Aplica el volumen al bus Master.

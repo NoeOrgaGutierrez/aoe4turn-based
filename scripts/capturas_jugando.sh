@@ -43,7 +43,7 @@ done
 RAW="https://raw.githubusercontent.com/${REPO}/fotos-arte/${DEST}"
 SECCION="${TMP}-seccion.md"
 {
-  echo "<details open><summary>Capturas que ha hecho Claude al jugar (commit <code>${SHA:0:8}</code>)</summary>"
+  echo "<details open><summary>Capturas que ha hecho el agente al jugar (commit <code>${SHA:0:8}</code>)</summary>"
   echo
   for f in "${FOTOS[@]}"; do
     n=$(basename "$f" .png)
@@ -55,7 +55,7 @@ SECCION="${TMP}-seccion.md"
   echo "</details>"
 } > "$SECCION"
 
-# Descripción del PR: se pone (o sustituye) la sección entre marcas, sin tocar lo que ha escrito Claude.
+# Descripción del PR: se pone (o sustituye) la sección entre marcas, sin tocar lo que ha escrito el agente.
 gh api "repos/$REPO/pulls/$PR" -q '.body // ""' > "${TMP}-body.md"
 python3 - "${TMP}-body.md" "$SECCION" <<'PY'
 import re, sys

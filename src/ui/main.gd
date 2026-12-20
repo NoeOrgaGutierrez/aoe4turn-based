@@ -18,6 +18,7 @@ const BG_SEED := 20250101
 
 var _menu: MainMenu = null
 var _started: bool = false
+var _pending_ui_state: Dictionary = {}
 ## Estado de la última vez que se guardó (a mano o solo): sirve para avisar de cambios sin guardar al salir al menú.
 var _saved_hash: int = 0
 ## Multijugador (#230): la conexión con la sala (siempre existe; sin uso contra la IA) y, en una partida en red, el
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_set_cursors()
 	var opts: Dictionary = SaveManager.load_options()
 	SaveManager.apply_volume(float(opts["volume"]))
+	AudioHub.instalar(self)
 	view.set_anim_speed(String(opts["anim_speed"]))
 	var level: String = String(get_meta("dificultad", ""))
 	for a: String in OS.get_cmdline_user_args():
@@ -118,10 +120,10 @@ func _enter_game() -> void:
 	hud.visible = true
 
 
-func _start_new(seed_value: int, level: String) -> void:
+func _start_new(seed_value: int, level: String, map_type: String = "", map_size: int = 0) -> void:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(seed_value, level)
+	session.new_game(seed_value, level, "", "", map_type, map_size)
 	_wire()
 
 
@@ -135,6 +137,7 @@ func _start_loaded(slot: int) -> bool:
 	session.hold_resolution = true
 	if not session.load_game(r["state"]):
 		return false
+	_pending_ui_state = r.get("ui_state", {}).duplicate(true)
 	_wire()
 	_saved_hash = _state_hash()
 	return true
@@ -145,6 +148,8 @@ func _wire() -> void:
 	view.bind(session)
 	hud.bind(session)
 	selection.bind(session, view)
+	selection.control_groups.from_dict(_pending_ui_state.get("control_groups", {}), session.state, session.me)
+	_pending_ui_state.clear()
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
 	_center_on_start()
@@ -152,6 +157,7 @@ func _wire() -> void:
 	hud.minimap.view_requested.connect(camera.center_on)
 	selection.selection_changed.connect(_on_selection_changed)
 	selection.building_selected.connect(_on_building_selected)
+	selection.center_selected_requested.connect(_on_center_selected)
 	if _juego_red != null:
 		hud.end_turn_pressed.connect(func() -> void:
 			_juego_red.terminar_turno()
@@ -165,7 +171,7 @@ func _wire() -> void:
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
-	session.turn_resolved.connect(func(_events: Array[Dictionary]) -> void: _set_busy(true))
+	session.turn_resolved.connect(_on_turn_resolved)
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
 	if _juego_red != null:
@@ -175,12 +181,23 @@ func _wire() -> void:
 	session.game_over.connect(_on_game_over)
 
 
+func _on_turn_resolved(events: Array[Dictionary]) -> void:
+	_set_busy(true)
+	for event in events:
+		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
+			hud.show_message("Has avanzado a %s." % session.data.age_name(int(event["age"])))
+
+
 ## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.
 func _autosave(_turn: int) -> void:
 	if session.is_over() or _juego_red != null: # en red la partida vive en el servidor
 		return
-	if SaveManager.autosave(session.state):
+	if SaveManager.autosave(session.state, _ui_state()):
 		_saved_hash = _state_hash()
+
+
+func _ui_state() -> Dictionary:
+	return {"control_groups": selection.control_groups.to_dict()} if _started else {}
 
 
 func _state_hash() -> int:
@@ -198,9 +215,9 @@ func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 func _open_new_game() -> void:
 	var p := NewGamePanel.new()
 	_add_menu(p)
-	p.start_requested.connect(func(seed_value: int, level: String) -> void:
+	p.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int) -> void:
 		p.queue_free()
-		_start_new(seed_value, level))
+		_start_new(seed_value, level, map_type, map_size))
 
 
 func _open_options() -> void:
@@ -211,7 +228,7 @@ func _open_options() -> void:
 
 ## Panel de ranuras. Desde el menú principal carga en esta misma escena; desde la pausa recarga la escena con la ranura.
 func _open_slots(mode: String) -> void:
-	var p := SaveSlotsPanel.new(mode, session.state if _started else null)
+	var p := SaveSlotsPanel.new(mode, session.state if _started else null, _ui_state())
 	_add_menu(p)
 	p.saved.connect(func(_slot: int) -> void:
 		_saved_hash = _state_hash()
@@ -252,7 +269,7 @@ func _on_menu_pressed() -> void:
 		if id == "quit":
 			_reload()
 		elif id == "save":
-			if SaveManager.save(_first_free_slot(), session.state):
+			if SaveManager.save(_first_free_slot(), session.state, "", -1, _ui_state()):
 				_reload()
 			else:
 				hud.show_message("No se ha podido guardar."))
@@ -276,14 +293,68 @@ func _first_free_slot() -> int:
 ## los menús se quedan las teclas.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k == null or not k.pressed or k.echo or k.keycode != KEY_ESCAPE or not _started:
+	if k == null or not k.pressed or k.echo or not _started:
 		return
-	if session.is_resolving and not session.is_over():
+	if not find_children("*", "MenuLayer", false, false).is_empty() \
+			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
-	if not find_children("*", "MenuLayer", false, false).is_empty() or not find_children("*", "EndScreen", false, false).is_empty():
+	if k.keycode == KEY_ESCAPE:
+		if session.is_resolving and not session.is_over():
+			return
+		_open_pause()
+		get_viewport().set_input_as_handled()
 		return
-	_open_pause()
+	if session.is_resolving or k.ctrl_pressed or k.alt_pressed:
+		return
+	if not k.shift_pressed and hud.order_grid.visible and hud.order_grid.activate_hotkey(_key_letter(k)):
+		get_viewport().set_input_as_handled()
+		return
+	match k.keycode:
+		KEY_ENTER, KEY_KP_ENTER:
+			hud.end_turn_pressed.emit()
+		KEY_PERIOD:
+			_on_idle_villager_pressed()
+		KEY_HOME:
+			_center_on_town_center()
+		KEY_DELETE:
+			_cancel_selection()
+		KEY_F1:
+			hud.show_shortcuts("Intro: terminar turno\nPunto: siguiente aldeano inactivo\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+		_:
+			return
 	get_viewport().set_input_as_handled()
+
+
+func _key_letter(key: InputEventKey) -> String:
+	var code: int = key.unicode if key.unicode >= 65 and key.unicode <= 122 else key.keycode
+	var letter: String = String.chr(code).to_lower() if code >= 65 and code <= 90 else \
+		(String.chr(code) if code >= 97 and code <= 122 else "")
+	return letter if letter.length() == 1 and "abcdefghijklmnopqrstuvwxyz".contains(letter) else ""
+
+
+func _center_on_town_center() -> void:
+	for building: Building in session.state.buildings.values():
+		if building.kind == "town_center" and building.owner == session.me and building.complete and building.hp > 0:
+			camera.center_on(view.cell_to_world(building.origin + Vector2i(1, 1)))
+			return
+
+
+func _cancel_selection() -> void:
+	if selection.move_mode:
+		selection.cancel_move()
+	if selection.build_kind != "":
+		selection.cancel_build_mode()
+		hud.show_message("")
+	if selection.selected_building >= 0:
+		var building: Building = session.state.buildings.get(selection.selected_building)
+		if building == null:
+			return
+		if not building.complete:
+			session.cancel_construction(building.id)
+		elif not building.queue.is_empty():
+			session.cancel_queued(building.id, 0)
+	elif not selection.selected.is_empty():
+		session.cancel_orders(selection.selected)
 
 
 func _notify(text: String) -> void:
@@ -311,6 +382,7 @@ func _reload() -> void:
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
+	Enganches.al_terminar_partida(_winner == session.me)
 	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null else "Rival")
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
@@ -333,6 +405,13 @@ func _center_on_start() -> void:
 func _on_selection_changed(ids: Array[int]) -> void:
 	view.set_selection(ids)
 	hud.set_selection(ids)
+
+
+func _on_center_selected(ids: Array[int]) -> void:
+	for id in ids:
+		if session.state.units.has(id):
+			camera.center_on(view.unit_world_pos(session.state.units[id]))
+			return
 
 
 ## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.

@@ -32,8 +32,10 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
-  reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
-  como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
+  reserva, aldeanos que lo recogen (órdenes activas; la granja cuenta como comida; `Hud.gatherer_counts`, con test)
+  y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
+  la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
+  conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
   `Hud.idle_villager_count`, con test), en ámbar si hay alguno (y los contadores por recurso: **solo aldeanos del jugador**, nunca los del rival, #222). La cámara empieza centrada en la base del jugador. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
@@ -41,9 +43,24 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa)
   y un botón por encargo en cola (clic = cancelar y recuperar el coste); obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
+  puede construir o en rojo si no; al soltar se levantan los tramos posibles. Las barreras y torres enseñan su coste y
+  requisito de edad en el cuadro emergente. Clic derecho o `Esc` cancela el modo.
 - **Exploración activada/desactivada** (#205): el botón `ui/explore` tiene dos aspectos: **activado** (fondo resaltado y
   marco dorado) cuando la selección tiene la orden `explore`, y **desactivado** (normal) si no; se actualiza al cambiar
   la orden. `OrderList` calcula el estado leyendo la simulación (con test); el icono es el mismo.
+- **Atajos de órdenes (#228)**: cada botón disponible recibe una tecla única a partir del nombre localizado de la orden,
+  unidad o edificio en `data/`; si la inicial está ocupada se usa la siguiente letra libre del nombre. La tecla se ve en
+  el tooltip y activa el mismo botón que el ratón. `F1` lista las teclas globales y las órdenes disponibles.
+- **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
+  centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
+  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
+- **Atajos globales (#228)**: `Intro` termina turno, `Punto` salta al siguiente aldeano inactivo, `Inicio` centra el
+  centro urbano y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
+  `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
+- **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
+  con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en
+  curso aparecen en la cola y se cancelan con reembolso.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Si va a
   construir una obra aún no vista, se ve la obra en su fase más temprana, semitransparente. Desaparece al deseleccionar.
@@ -68,23 +85,19 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - `Esc` cancela la colocación o la selección.
 - Las obras muestran barra de progreso; los botones desactivados dicen el motivo (sin recursos, cola llena,
   población al máximo).
+- El modo de muralla permite colocar una línea con un arrastre; su previsualización indica por tramo los obstáculos y
+  los recursos disponibles.
 - Lo que está en niebla no aparece en el HUD (ver `mapa.md`).
 - Los efectos de trabajo (astillas, polvo, chispas) solo se dibujan en casillas con visión actual, nunca sobre la niebla.
 
-## Pendiente: interfaz y atajos estilo RTS clásico (issue #177, se cerró sin implementar)
+## Decisiones de atajos (#228)
 
-Diseño acordado en su día, por si se retoma:
-- Atajo de teclado para cada orden, fin de turno, cancelar, cámara, selección rápida y ayuda (`F1` con la lista,
-  generada de los mismos datos). Atajos y botones salen de los datos de cada unidad o edificio.
-- Grupos de control: `Mayús+1..9` para asignar (`Ctrl+número` lo captura el navegador), `1..9` para seleccionar,
-  doble pulsación para centrar. Seleccionar todas las del mismo tipo (doble clic o `Mayús+T`), `Shift`+clic para
-  añadir o quitar, siguiente aldeano inactivo, centrar en el centro urbano (`Inicio` en la selección).
-- HUD: recursos y población arriba, minimapa abajo a la derecha (con niebla, colores de jugador y rectángulo de
-  vista, clic y arrastre), panel de selección abajo en el centro y órdenes en cuadrícula abajo a la izquierda,
-  con descripción, coste y atajo al pasar el ratón.
-- Ningún atajo reservado por el navegador. La lógica (grupos, selección por tipo, inactivos) fuera de las escenas
-  y con tests. Marcos, iconos, retratos y cursor dibujados con `art/codigo/`.
-- Selección de lo que no es tuyo (#222): la elipse de unidad y el contorno de edificio son **rojos** si son del rival o neutrales (los propios siguen azul/verde), para que nunca parezca un aliado.
+- Las teclas se derivan de los nombres localizados en `data/` y se desambiguan en orden con la primera letra libre;
+  no se fijan en el código ni se reservan combinaciones del navegador.
+- Los grupos de control son estado de interfaz local: se serializan en el envoltorio de guardado y no forman parte del
+  estado de simulación ni de las sumas de control de multijugador.
+- La selección por doble clic se limita a unidades propias visibles y dentro de la pantalla; las unidades que están
+  fuera de vista no se añaden accidentalmente.
 
 ## Pantalla final y rendirse (#223)
 
@@ -119,7 +132,7 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 - **Cargar desde la pausa** recrea la escena con la ranura elegida; desde el menú principal carga en la misma escena.
 - **Salir al menú** con cambios sin guardar (el estado ya no coincide con el último guardado, manual o automático)
   pregunta: Guardar y salir (en la primera ranura libre, o la más antigua), Salir sin guardar, Cancelar.
-- **Opciones** (`OptionsPanel`): volumen (bus Master; aún no hay sonido) y velocidad de la animación (Normal, Rápida, Sin
+- **Opciones** (`OptionsPanel`): volumen general y velocidad de la animación (Normal, Rápida, Sin
   animación). Se guardan aparte de las partidas, en `user://opciones.cfg`, y se aplican al arrancar.
 - La pantalla final suma el botón «Menú».
 - Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:

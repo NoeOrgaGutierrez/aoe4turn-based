@@ -42,7 +42,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 	if state == null or data == null:
 		return empty()
 	if building_id >= 0 and state.buildings.has(building_id):
-		return _building(state.buildings[building_id], data, viewer)
+		return _building(state, state.buildings[building_id], data, viewer)
 	var units: Array[Unit] = []
 	for id in unit_ids:
 		if state.units.has(id):
@@ -54,7 +54,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 	return _group(units, data)
 
 
-static func _building(b: Building, data: GameData, viewer: String = Unit.OWNER_PLAYER) -> Dictionary:
+static func _building(state: GameState, b: Building, data: GameData, viewer: String = Unit.OWNER_PLAYER) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "building"
 	out["title"] = data.display_name(b.kind)
@@ -68,8 +68,19 @@ static func _building(b: Building, data: GameData, viewer: String = Unit.OWNER_P
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif not b.queue.is_empty():
-		var total: int = data.train_turns(String(b.queue[0]["unit_kind"]))
-		out["progress"] = {"current": total - int(b.queue[0]["remaining"]), "max": total}
+		var job: Dictionary = b.queue[0]
+		var mods: Modifiers = state.mods_of(b.owner, data)
+		var total: int
+		if job.has("age"):
+			var age: int = int(job["age"])
+			total = mods.age_turns(age)
+			out["detail"] = "Avanzando a %s" % data.age_name(age)
+		elif job.has("tech"):
+			total = data.tech_turns(String(job["tech"]))
+			out["detail"] = "Investigando mejora"
+		else:
+			total = mods.train_turns(String(job["unit_kind"]))
+		out["progress"] = {"current": total - int(job["remaining"]), "max": total}
 	return out
 
 

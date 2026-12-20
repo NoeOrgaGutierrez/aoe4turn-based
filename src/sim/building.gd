@@ -6,7 +6,8 @@ var id: int = 0
 var kind: String = "town_center"
 var origin: Vector2i = Vector2i.ZERO # esquina superior izquierda
 var size: Vector2i = Vector2i(3, 3)
-## Cola de producción: {unit_kind, cost, remaining}; el elemento 0 es el que se produce.
+## Cola de producción y de investigación: unidad {unit_kind, cost, remaining}, mejora {tech, cost, remaining} o avance
+## de edad {age, cost, remaining} (ver `Progress`); el elemento 0 es el que avanza.
 var queue: Array[Dictionary] = []
 ## Punto de reunión: {pos: [x, y], resource_id, resource_type}; {} si no hay.
 var rally: Dictionary = {}
@@ -17,12 +18,17 @@ var progress: int = 0
 var complete: bool = true
 ## true = los aldeanos pueden pisar su huella (granja); no bloquea el movimiento.
 var walkable: bool = false
+## "wall" (muralla), "gate" (puerta) o "" (de `data/`, `barrier`): bloquea el paso; la puerta se abre a su dueño.
+var barrier: String = ""
 ## Vida actual y máxima y armadura (de `data/`). Con vida 0 queda en ruinas: deja de funcionar.
 var hp: int = 1
 var max_hp: int = 1
 var armor: int = 0
 ## Dueño: "player" o "rival" (#222). Solo el dueño lo usa: produce, deposita y le da visión y población.
 var owner: String = Unit.OWNER_PLAYER
+## Coste pagado al colocar la obra (con los modificadores de entonces): lo que se devuelve al cancelarla. Vacío =
+## el de `data/`.
+var paid: Dictionary = {}
 
 
 ## Casillas ocupadas por el edificio.
@@ -39,9 +45,12 @@ func is_ruined() -> bool:
 	return hp <= 0
 
 
-## Pone la vida de los datos (llamar al crear el edificio).
-func init_hp(data: GameData) -> void:
+## Pone la vida de los datos (llamar al crear el edificio); `mods` (civilización, mejoras, edad) la escala con
+## `build_hp_mult`.
+func init_hp(data: GameData, mods: Modifiers = null) -> void:
 	max_hp = data.max_hp(kind)
+	if mods != null:
+		max_hp = mods.building_hp(kind, max_hp)
 	hp = max_hp
 	armor = data.armor(kind)
 
@@ -71,15 +80,29 @@ func is_adjacent(p: Vector2i) -> bool:
 func to_dict() -> Dictionary:
 	var q: Array = []
 	for e in queue:
-		q.append({"unit_kind": e["unit_kind"], "cost": e["cost"].duplicate(), "remaining": e["remaining"]})
-	return {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
+		var entry: Dictionary = {"cost": e["cost"].duplicate(), "remaining": e["remaining"]}
+		for key in ["unit_kind", "tech", "age"]:
+			if e.has(key):
+				entry[key] = e[key]
+		q.append(entry)
+	var out: Dictionary = {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
 		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable,
 		"hp": hp, "max_hp": max_hp, "armor": armor, "owner": owner}
+	if not paid.is_empty():
+		out["paid"] = paid.duplicate()
+	if barrier != "":
+		out["barrier"] = barrier
+	return out
 
 
-## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving",
-## "not_producible", "queue_full", "no_resources".
+## Máscara de uniones con las piezas defensivas vecinas del mismo dueño (ver `Defensas.wall_neighbours`).
+func wall_neighbours(buildings: Dictionary, data: GameData) -> int:
+	return Defensas.wall_neighbours(buildings, data, self)
+
+
+## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving", "ruined",
+## "not_producible", "age" (aún no se ha alcanzado su edad), "queue_full", "population_cap", "no_resources".
 static func can_queue(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
@@ -87,11 +110,13 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "ruined"
 	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
 		return "not_producible"
+	if data.kind_age(kind) > state.age_of(b.owner):
+		return "age"
 	if b.queue.size() >= data.queue_capacity(b.kind):
 		return "queue_full"
 	if Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
 		return "population_cap"
-	var cost: Dictionary = data.unit_cost(kind)
+	var cost: Dictionary = state.mods_of(b.owner, data).unit_cost(kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
 		if int(stocks.get(t, 0)) < int(cost[t]):
@@ -103,11 +128,12 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 static func queue_unit(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> bool:
 	if can_queue(state, data, b, kind, resolving) != "":
 		return false
-	var cost: Dictionary = data.unit_cost(kind)
+	var mods: Modifiers = state.mods_of(b.owner, data)
+	var cost: Dictionary = mods.unit_cost(kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
 		stocks[t] = int(stocks[t]) - int(cost[t])
-	b.queue.append({"unit_kind": kind, "cost": cost, "remaining": data.train_turns(kind)})
+	b.queue.append({"unit_kind": kind, "cost": cost, "remaining": mods.train_turns(kind)})
 	return true
 
 
@@ -124,7 +150,7 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 
 
 ## Motivo por el que `unit_id` no puede construir `kind` con esquina `origin`: "" si se puede, o
-## "resolving", "not_buildable", "no_resources", "out_of_bounds", "blocked", "no_room_to_displace",
+## "resolving", "not_buildable", "age", "no_resources", "out_of_bounds", "blocked", "no_room_to_displace",
 ## "not_near_dropoff", "unreachable" (research.md §5).
 static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
 		resolving: bool = false) -> String:
@@ -133,7 +159,9 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	if not data.is_buildable(kind) or not state.units.has(unit_id):
 		return "not_buildable"
 	var owner: String = state.units[unit_id].owner
-	var cost: Dictionary = data.building_cost(kind)
+	if data.kind_age(kind) > state.age_of(owner):
+		return "age"
+	var cost: Dictionary = state.mods_of(owner, data).building_cost(kind)
 	var stocks: Dictionary = state.stocks_of(owner)
 	for t in cost:
 		if int(stocks.get(t, 0)) < int(cost[t]):
@@ -148,7 +176,7 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 			if not vision.is_explored(p):
 				return "unexplored"
 	for p in footprint:
-		if not state.map.is_walkable(p):
+		if not state.map.is_walkable(p) or not state.map.is_buildable_ground(p):
 			return "blocked"
 		# Los edificios transitables no bloquean el mapa: hay que descartar el solape a mano.
 		for other_b: Building in state.buildings.values():
@@ -176,7 +204,7 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 	if goals.has(from):
 		return ""
 	for g in goals:
-		if not Pathfinder.find_path(state.map, from, g, solid).is_empty():
+		if not Pathfinder.find_path(state.map, from, g, solid, owner).is_empty():
 			return ""
 	return "unreachable"
 
@@ -187,7 +215,8 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	if can_build(state, data, unit_id, kind, origin, resolving) != "":
 		return null
 	var owner: String = state.units[unit_id].owner
-	var cost: Dictionary = data.building_cost(kind)
+	var mods: Modifiers = state.mods_of(owner, data)
+	var cost: Dictionary = mods.building_cost(kind)
 	var stocks: Dictionary = state.stocks_of(owner)
 	for t in cost:
 		stocks[t] = int(stocks[t]) - int(cost[t])
@@ -198,11 +227,13 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.owner = owner
 	b.origin = origin
 	b.size = data.building_size(kind)
-	b.walkable = data.is_walkable_building(kind)
 	b.effort = data.build_effort(kind)
+	b.walkable = data.is_walkable_building(kind)
+	b.barrier = data.barrier(kind)
 	b.progress = 0
 	b.complete = false
-	b.init_hp(data)
+	b.paid = cost.duplicate()
+	b.init_hp(data, mods)
 	state.buildings[b.id] = b
 	state.rebuild_occupancy()
 	return b
@@ -233,7 +264,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 	var capacity: int = data.tile_capacity()
 	for id in ids:
 		var u: Unit = state.units[id]
-		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos)
+		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
 		var best: Vector2i = Pathfinder.NO_CELL
 		var best_d: int = -1
 		for p in ring:
@@ -259,7 +290,7 @@ static func _displace_units(state: GameState, _data: GameData, moves: Dictionary
 		u.path.clear()
 		var o: Order = u.order
 		if o != null and o.is_active() and o.type == Order.TYPE_MOVE and u.pos != o.target_pos:
-			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos)
+			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos, {}, u.owner)
 
 
 ## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella y cancela las
@@ -271,7 +302,7 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 	if b.complete:
 		return false
 	if b.progress == 0:
-		var cost: Dictionary = data.building_cost(b.kind)
+		var cost: Dictionary = b.paid if not b.paid.is_empty() else data.building_cost(b.kind)
 		var stocks: Dictionary = state.stocks_of(b.owner)
 		for t in cost:
 			stocks[t] = int(stocks.get(t, 0)) + int(cost[t])
@@ -322,15 +353,24 @@ static func from_dict(d: Dictionary) -> Building:
 		var cost: Dictionary = {}
 		for t in e["cost"]:
 			cost[String(t)] = int(e["cost"][t])
-		b.queue.append({"unit_kind": String(e["unit_kind"]), "cost": cost, "remaining": int(e["remaining"])})
+		var entry: Dictionary = {"cost": cost, "remaining": int(e["remaining"])}
+		for key in ["unit_kind", "tech"]:
+			if e.has(key):
+				entry[key] = String(e[key])
+		if e.has("age"):
+			entry["age"] = int(e["age"])
+		b.queue.append(entry)
 	b.effort = int(d.get("effort", 0))
 	b.progress = int(d.get("progress", 0))
 	b.complete = bool(d.get("complete", true))
 	b.walkable = bool(d.get("walkable", false))
+	b.barrier = String(d.get("barrier", ""))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))
 	b.owner = String(d.get("owner", Unit.OWNER_PLAYER))
+	for t in d.get("paid", {}):
+		b.paid[String(t)] = int(d["paid"][t])
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

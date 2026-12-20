@@ -111,6 +111,16 @@ func test_building_idle_and_queue_progress() -> void:
 	assert_eq(int(r["progress"]["max"]), 2)
 
 
+func test_age_queue_shows_target_and_progress() -> void:
+	var s := _session()
+	var b: Building = _building(s, "town_center")
+	b.queue.append({"age": 2, "cost": {"food": 300}, "remaining": 2})
+	var r: Dictionary = _sum(s, [] as Array[int], b.id)
+	assert_eq(r["detail"], "Avanzando a Edad del Bronce")
+	assert_eq(int(r["progress"]["current"]), 2)
+	assert_eq(int(r["progress"]["max"]), 4)
+
+
 func test_building_under_construction_shows_progress() -> void:
 	var s := _session()
 	var b: Building = _building(s, "house")

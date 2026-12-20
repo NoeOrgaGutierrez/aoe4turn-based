@@ -40,6 +40,8 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 - (#220) Dados dos unidades que se pueden matar, cuando se resuelve el turno, entonces el resultado no depende del
   orden de id y el combate es idéntico con la misma semilla, también tras guardar y cargar a mitad.
+- El turno completo con 100 unidades, incluido el pronóstico de recursos del HUD, tarda menos de un segundo en la
+  prueba headless de rendimiento (`tests/test_performance.gd`).
 
 - (#205) Dada una unidad con una orden, cuando se pide su plan del turno siguiente, entonces el estado no cambia y,
   al terminar el turno, la unidad acaba en la última casilla del plan.

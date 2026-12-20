@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Lo más cómodo es *Actions → Nueva issue con IA*. Si lo abres a mano, añade si quieres la etiqueta
-        `modo:directo`, `modo:plan` o `modo:grande` (si no, será `plan`) y escribe `/aprobar` para que Claude empiece.
+        `modo:directo`, `modo:plan` o `modo:grande` (si no, será `plan`) y escribe `/aprobar` para que el agente empiece.
   - type: textarea
     id: problem
     attributes:

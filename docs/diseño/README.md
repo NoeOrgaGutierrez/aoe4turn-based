@@ -1,7 +1,7 @@
 # Diseño vivo del juego
 
 Aquí está **cómo funciona el juego hoy**, un archivo por sistema. Es la referencia para que cada pedido
-encaje con lo que ya hay: Claude lo lee antes de planear o programar y lo actualiza en el mismo PR cuando
+encaje con lo que ya hay: el agente lo lee antes de planear o programar y lo actualiza en el mismo PR cuando
 cambia una regla o un comportamiento. Si el diseño y el código no coinciden, es un bug de uno de los dos.
 
 | Archivo | Sistema | Etiqueta |
@@ -15,6 +15,8 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `interfaz.md` | HUD, paneles, atajos y respuesta visual | `area:ui` |
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
 | `multijugador.md` | Partidas entre dos amigos por internet: salas, órdenes en red, sumas de control (diseño de #230) | `area:red` |
+| `epocas.md` | Épocas, civilizaciones, mejoras, mundo por edades, tipos de mapa y ritmo (#224, #226, #227 y pedido de Noe) | `area:economia`, `area:edificios` |
+| `sonido.md` | Respuesta de audio a órdenes, animaciones, avisos y música (#229) | `area:ui` |
 | `arte.md` | Estilo y catálogo visual (detalle técnico en `docs/ART.md`) | `area:arte` |
 
 Los sistemas que aún no existen tendrán su archivo cuando un pedido los cree. Estos archivos salen de las specs

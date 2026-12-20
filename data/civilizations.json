@@ -1,0 +1,43 @@
+{
+  "default_player": "valle",
+  "valle": {
+    "name": "Tribus del Valle",
+    "description": "Economía: más comida, aldeanos que cargan más y casas más grandes.",
+    "effects": [
+      { "type": "gather_mult", "target": "food", "value": 1.15 },
+      { "type": "carry_add", "target": "villager", "value": 2 },
+      { "type": "population_add", "target": "house", "value": 1 }
+    ]
+  },
+  "norte": {
+    "name": "Clanes del Norte",
+    "description": "Infantería: infantería y lanceros más duros y baratos; cuarteles más baratos.",
+    "effects": [
+      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 },
+      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1 },
+      { "type": "cost_mult", "target": "infantry", "value": 0.9 },
+      { "type": "cost_mult", "target": "spear", "value": 0.9 },
+      { "type": "cost_mult", "target": "military_buildings", "resource": "wood", "value": 0.9 }
+    ]
+  },
+  "dunas": {
+    "name": "Sultanato de las Dunas",
+    "description": "Movilidad y oro: caballería más rápida y barata, y más oro recolectado.",
+    "effects": [
+      { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
+      { "type": "cost_mult", "target": "cavalry", "value": 0.85 },
+      { "type": "gather_mult", "target": "gold", "value": 1.15 }
+    ]
+  },
+  "costa": {
+    "name": "Liga de la Costa",
+    "description": "Ingeniería: edificios más baratos y resistentes, y avances de edad más rápidos.",
+    "effects": [
+      { "type": "cost_mult", "target": "buildings", "value": 0.85 },
+      { "type": "build_hp_mult", "target": "buildings", "value": 1.2 },
+      { "type": "age_time_mult", "target": "all", "value": 0.9 },
+      { "type": "cost_mult", "target": "tower", "value": 0.8 },
+      { "type": "cost_mult", "target": "wall", "value": 0.8 }
+    ]
+  }
+}

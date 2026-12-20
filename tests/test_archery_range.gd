@@ -8,6 +8,7 @@ func _session() -> GameSession:
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
+	s.state.ages["player"] = 2
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "archery_range"
@@ -86,6 +87,12 @@ func test_encargar_cobra_coste() -> void:
 	assert_eq(s.state.stocks["food"], 470)
 	assert_eq(s.state.stocks["wood"], 460)
 	assert_eq(_range(s).queue.size(), 1)
+
+
+func test_bloquea_tropa_de_edad_siguiente() -> void:
+	var s := _session()
+	s.state.ages["player"] = 1
+	assert_eq(s.can_queue(_range(s).id, "archer")["reason"], "age")
 
 
 func test_sin_recursos_cola_llena_y_tropa_ajena() -> void:
@@ -179,25 +186,60 @@ func _own(s: GameSession, kind: String, only_complete: bool = true) -> Array[Bui
 	return out
 
 
-func _archers(s: GameSession) -> int:
+func _ranged_units(s: GameSession) -> int:
 	var n: int = 0
 	for u: Unit in s.state.units.values():
-		if u.owner == "rival" and u.kind == "archer" and not u.dead:
+		if u.owner == "rival" and u.kind in ["archer", "crossbowman"] and not u.dead:
 			n += 1
 	for b in _own(s, "archery_range"):
 		n += b.queue.size()
 	return n
 
 
-func test_la_ia_construye_el_campo_de_tiro_y_entrena_arqueros() -> void:
+func test_la_ia_construye_el_campo_de_tiro() -> void:
 	var s := _game()
 	for i in 130:
 		s.end_turn()
-	assert_true(_own(s, "archery_range").size() >= 1, "ha construido un campo de tiro")
+	assert_true(_own(s, "archery_range").size() >= 1,
+		"ha construido un campo de tiro: edad=%d población=%d comida=%d madera=%d" % [
+			s.state.age_of("rival"), Population.current(s.state, "rival"),
+			s.state.rival_stocks["food"], s.state.rival_stocks["wood"]])
 	assert_true(_own(s, "archery_range", false).size() <= s.data.ai_param("max_archery_ranges"), "no pasa del máximo")
-	assert_true(_archers(s) >= 1, "tiene o entrena arqueros")
-	assert_eq(_archers(s) > 0 and s.state.buildings.values().any(func(b: Building) -> bool:
-		return b.owner == "player" and b.kind == "archery_range"), false, "no toca lo del jugador")
+	assert_true(not s.state.buildings.values().any(func(b: Building) -> bool:
+		return b.owner == "player" and b.kind == "archery_range"), "no toca lo del jugador")
+
+
+func test_la_ia_entrena_arqueros_con_recursos_y_poblacion() -> void:
+	var s := _game()
+	s.state.ages["rival"] = 2
+	s.state.turn = 45
+	s.state.rival_stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
+	var town_center: Building = null
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival" and b.kind == "town_center":
+			town_center = b
+	assert_true(town_center != null, "el rival tiene centro urbano")
+	var range := Building.new()
+	range.id = s.state.new_id()
+	range.kind = "archery_range"
+	range.owner = "rival"
+	range.origin = town_center.origin + Vector2i(5, 5)
+	range.size = s.data.building_size("archery_range")
+	range.complete = true
+	range.init_hp(s.data)
+	s.state.buildings[range.id] = range
+	var house := Building.new()
+	house.id = s.state.new_id()
+	house.kind = "house"
+	house.owner = "rival"
+	house.origin = town_center.origin + Vector2i(7, 0)
+	house.size = s.data.building_size("house")
+	house.complete = true
+	house.init_hp(s.data)
+	s.state.buildings[house.id] = house
+	s.state.rebuild_occupancy()
+	RivalAI.play(s)
+	assert_true(_ranged_units(s) >= 1, "entrena arqueros cuando puede pagarlos")
 
 
 func test_la_ia_espera_a_la_poblacion_para_el_campo_de_tiro() -> void:

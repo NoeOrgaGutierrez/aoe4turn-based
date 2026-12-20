@@ -15,11 +15,30 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 800, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 800, armadura 3, visión 4. Produce jinetes (cola de 5) |
+| Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 600, armadura 5, visión 8; alcance 6 y ataque 6 |
+| Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 400, armadura 8; bloquea a todos |
+| Puerta (`gate`, #227) | 1×1 | 30 piedra | 2 | 0 | Edad 3; vida 400, armadura 8; solo deja pasar a su dueño |
 
 Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
+
+## Defensas (#227)
+
+- Una torre completa y en pie dispara una vez al turno a la unidad enemiga viva más cercana dentro de 6 casillas
+  (distancia Chebyshev a su huella; empate por id menor). Hace 6 de ataque, con la misma fórmula de daño y armadura
+  que las unidades; las torres que caen durante ese turno también disparan. Una torre en obra o en ruinas no dispara.
+- Murallas y puertas son piezas de 1×1, cuestan piedra y se desbloquean en la edad 3. La muralla bloquea a todos; la
+  puerta terminada solo permite pasar a su dueño. La obra de una puerta todavía bloquea. Una muralla o puerta
+  destruida desaparece y deja paso libre.
+- El botón de muralla abre un modo de arrastre: cada tramo válido crea una obra, se omiten obstáculos y se detiene
+  cuando faltan recursos. La previsualización indica por tramo los obstáculos y muestra el coste total y cuántos tramos
+  válidos se construirían antes de confirmar. Los aldeanos se reparten por la línea y, al acabar cada tramo, continúan
+  con el siguiente que esté cerca. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen
+  un máximo de 40 casillas. La puerta se coloca como un edificio normal.
+- Si una orden de avanzar atacando queda bloqueada por una barrera enemiga, la unidad ataca el primer tramo que
+  cierra la ruta; una orden normal de mover no ataca barreras automáticamente.
 
 ## Construcción
 
@@ -60,11 +79,21 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 - Al seleccionarlo se ve su panel con la acción "Aldeano" (coste siempre visible; desactivada sin comida, con la
   cola llena o con la población al máximo).
+- El centro urbano también ofrece «Avanzar a…» según `data/ages.json`, con coste, duración y el motivo si faltan
+  requisitos o recursos; el progreso aparece en la cola y se cancela con reembolso.
 - Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
   completarse (`train_turns` 2) aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
 - Si no hay sitio libre al lado, espera sin perder progreso.
 - Punto de reunión: clic derecho con el centro urbano seleccionado; el aldeano nuevo va allí o, si es un recurso, a
   recolectarlo. Se ve mientras el centro urbano está seleccionado.
+
+## Mejoras (#226)
+
+Los edificios que investigan mejoras muestran en la cuadrícula de órdenes cada mejora aún no investigada, incluidas
+las bloqueadas por edad o por un requisito previo. El cuadro emergente enseña nombre, icono, coste, turnos y efecto;
+al encargarla, se paga y entra en la misma cola que la producción. La mejora en cola se puede cancelar desde esa cola
+y devuelve el coste. Al completarse se aplica a las unidades actuales y futuras, se guarda con la partida y no se puede
+volver a investigar.
 
 ## Producción en el cuartel (#220)
 
@@ -126,3 +155,9 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 - Dada una obra con progreso, cuando se cancela, entonces desaparece sin devolver la madera.
 - Dado un aldeano en cola con 1 turno restante, cuando se resuelve el turno, entonces aparece junto al centro
   urbano y empieza el siguiente.
+- (#227) Dada una torre terminada, cuando hay una unidad enemiga dentro de alcance, entonces dispara una vez con daño
+  determinista; una torre en obra o en ruinas no dispara.
+- (#227) Dada una línea de muralla trazada con arrastre, cuando se confirma, entonces se cobran y crean los tramos
+  válidos, se saltan obstáculos, y los constructores continúan la línea.
+- (#227) Dada una puerta terminada, entonces solo la atraviesan las unidades de su dueño; al destruir una barrera,
+  entonces desaparece y la ruta se recalcula.

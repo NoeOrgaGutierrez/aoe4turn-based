@@ -50,6 +50,7 @@ func test_build_counts_diagonal_neighbour() -> void:
 	var res: Dictionary = s.order_build([u.id], "house", Vector2i(10, 10))
 	var b: Building = s.state.buildings[int(res["building_id"])]
 	assert_true(b.is_adjacent(Vector2i(9, 9)), "la esquina diagonal es adyacente")
+	assert_eq(b.effort, s.data.build_effort("house"), "la obra usa el esfuerzo de sus datos")
 	s.end_turn()
 	assert_eq(u.pos, Vector2i(9, 9), "no se mueve: ya está en alcance")
 	assert_eq(b.progress, 1, "aporta esfuerzo desde la diagonal")

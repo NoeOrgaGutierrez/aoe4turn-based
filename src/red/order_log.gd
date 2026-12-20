@@ -11,6 +11,7 @@ extends RefCounted
 ## Órdenes que se apuntan, con el tipo de cada argumento: ids (lista de enteros), cell ([x, y]), int, str.
 const FUNCS := {
 	"order_move": ["ids", "cell"],
+	"cancel_orders": ["ids"],
 	"order_attack_move": ["ids", "cell"],
 	"order_explore": ["ids"],
 	"set_stance": ["ids", "str"],
@@ -19,9 +20,12 @@ const FUNCS := {
 	"order_attack_building": ["ids", "int"],
 	"queue_unit": ["int", "str"],
 	"cancel_queued": ["int", "int"],
+	"advance_age": ["int"],
+	"research_tech": ["int", "str"],
 	"set_rally_point": ["int", "cell", "int"],
 	"clear_rally_point": ["int"],
 	"order_build": ["ids", "str", "cell"],
+	"build_wall_line": ["ids", "cell", "cell"],
 	"order_help_build": ["ids", "int"],
 	"order_farm": ["ids", "int"],
 	"cancel_construction": ["int"],
@@ -134,6 +138,7 @@ static func _is_int(v: Variant) -> bool:
 static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
 		"order_move": s.order_move(a[0], a[1], who)
+		"cancel_orders": s.cancel_orders(a[0], who)
 		"order_attack_move": s.order_attack_move(a[0], a[1], who)
 		"order_explore": s.order_explore(a[0], who)
 		"set_stance": s.set_stance(a[0], a[1], who)
@@ -142,9 +147,12 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)
 		"queue_unit": s.queue_unit(a[0], a[1], who)
 		"cancel_queued": s.cancel_queued(a[0], a[1], who)
+		"advance_age": s.advance_age(a[0], who)
+		"research_tech": s.research_tech(a[0], a[1], who)
 		"set_rally_point": s.set_rally_point(a[0], a[1], a[2], who)
 		"clear_rally_point": s.clear_rally_point(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)
+		"build_wall_line": s.build_wall_line(a[0], a[1], a[2], who)
 		"order_help_build": s.order_help_build(a[0], a[1], who)
 		"order_farm": s.order_farm(a[0], a[1], who)
 		"cancel_construction": s.cancel_construction(a[0], who)

@@ -97,6 +97,26 @@ func test_autosave_own_slot() -> void:
 	_end()
 
 
+func test_ui_state_is_saved_and_loaded_separately_from_simulation() -> void:
+	_setup()
+	var s := _game()
+	var unit_id: int = -1
+	for id: int in s.state.units:
+		if s.state.units[id].owner == Unit.OWNER_PLAYER:
+			unit_id = id
+			break
+	var ui_state := {"control_groups": {"1": [unit_id]}}
+	assert_true(SaveManager.save(1, s.state, "Grupos", 20, ui_state))
+	ui_state["control_groups"]["1"].append(9)
+	var loaded: Dictionary = SaveManager.load_slot(1)
+	assert_true(loaded["ok"])
+	assert_eq(loaded["state"].to_dict(), s.state.to_dict(), "la selección local no altera el estado de simulación")
+	var groups := ControlGroups.new()
+	groups.from_dict(loaded["ui_state"]["control_groups"], loaded["state"], Unit.OWNER_PLAYER)
+	assert_eq(groups.members(1, loaded["state"], Unit.OWNER_PLAYER), [unit_id] as Array[int])
+	_end()
+
+
 func test_incompatible_does_not_throw() -> void:
 	_setup()
 	DirAccess.make_dir_recursive_absolute(TMP)

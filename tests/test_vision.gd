@@ -236,10 +236,15 @@ func test_fog_layer_paints_only_fogged_cells() -> void:
 	assert_eq(fog.get_cell_source_id(Vector2i(10, 10)), -1, "visible: sin niebla")
 	assert_true(fog.get_cell_source_id(Vector2i(0, 0)) != -1, "nunca vista: negro")
 	assert_eq(fog.get_cell_atlas_coords(Vector2i(0, 0)), Vector2i(0, 0))
-	# La frontera usa máscara: la casilla negra junto a la explorada lleva bits.
+	# La niebla de lo nunca visto es opaca (sin máscara); la frontera con máscara es la de lo explorado junto a lo visible.
 	var edge := Vector2i(15, 10)
 	assert_true(s.vision.cell_state(edge) == Vision.UNSEEN and s.vision.is_visible(Vector2i(14, 10)))
-	assert_true(FogLayer.neighbor_mask(s.vision, edge) & ArtVariation.SHORE_NW != 0)
+	assert_eq(FogLayer.neighbor_mask(s.vision, edge), 0)
+	var dim := Vector2i(1, 1)
+	s.vision.explored[dim.y * s.vision.width + dim.x] = 1
+	s.vision.visible[dim.y * s.vision.width + dim.x + 1] = 1
+	assert_eq(s.vision.cell_state(dim), Vision.EXPLORED)
+	assert_true(FogLayer.neighbor_mask(s.vision, dim) & 1 != 0, "explorada junto a visible: máscara +x")
 	# Al alejarse, lo explorado queda oscurecido (no negro).
 	s.units.values()[0].pos = Vector2i(2, 2)
 	s.vision.update(s, d)

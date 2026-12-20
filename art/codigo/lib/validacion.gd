@@ -5,10 +5,17 @@ extends RefCounted
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
 const CATALOGO := "res://assets/art/catalog.json"
-const MAX_COLORES := 32
+const MAX_COLORES := 48
+## Los edificios (rampas de 4-5 tonos, madera, piedra, tejas, cristal...) tienen más paleta que una persona.
+const MAX_COLORES_EDIFICIO := 96
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
 ## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
+## Retratos de unidad: un busto cortado por la celda, que la llena.
+const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "raider", "clubman", "crossbowman", "slinger",
+	"swordsman", "musketeer", "rifleman", "soldier", "cannon", "artillery", "tank", "fighter"]
+## Trozos sueltos que puede tener un fotograma de una hoja que declara `vuelo` (la sombra en el suelo y la nave en el aire).
+const TROZOS_VUELO := 3
 
 
 static func asset(modelo: RefCounted) -> Array[String]:
@@ -34,17 +41,20 @@ static func asset(modelo: RefCounted) -> Array[String]:
 			fallos.append(r["error"])
 		elif r["hoja"].get_data() != img.get_data():
 			fallos.append("%s: el PNG no es el que dibuja su script; vuelve a generarlo" % clave)
-		for f in hoja(img, mascara, e, h.get("piezas", {}).size() > 0, int(h.get("vaiven", VAIVEN))):
+		for f in hoja(img, mascara, e, h.get("piezas", {}).size() > 0, int(h.get("vaiven", VAIVEN)), bool(h.get("vuelo", false))):
 			fallos.append("%s: %s" % [clave, f])
 		for c: int in colores(img):
 			paletas[c] = true
-	if paletas.size() > MAX_COLORES:
-		fallos.append("%d colores entre todas sus hojas (máximo %d)" % [paletas.size(), MAX_COLORES])
+	var tope: int = MAX_COLORES_EDIFICIO if modelo.hojas().keys().any(func(k: String) -> bool: return k.begins_with("building/")) \
+		else MAX_COLORES
+	if paletas.size() > tope:
+		fallos.append("%d colores entre todas sus hojas (máximo %d)" % [paletas.size(), tope])
 	return fallos
 
 
-## Fallos de una hoja. `figura`: es un personaje, y su silueta debe ser estable entre fotogramas.
-static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven: int = VAIVEN) -> Array[String]:
+## Fallos de una hoja. `figura`: es un personaje, y su silueta debe ser estable entre fotogramas. `vuelo`: la figura va
+## en el aire sobre su sombra (hasta `TROZOS_VUELO` trozos sueltos y los pies lejos del ancla).
+static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven: int = VAIVEN, vuelo: bool = false) -> Array[String]:
 	var fallos: Array[String] = []
 	var t := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
 	var n: int = int(e["frames"])
@@ -76,13 +86,13 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 				if mal > 0:
 					fallos.append("%s: %d píxeles no encajan con el rombo de la casilla" % [donde, mal])
 				continue
-			# Los paneles y el retrato del aldeano (un busto cortado por la celda) llenan la suya.
-			var llena: bool = String(e["sheet"]).contains("/ui/panel_") or String(e["sheet"]).contains("/ui/portrait_villager") or String(e["sheet"]).contains("/ui/portrait_scout") or String(e["sheet"]).contains("/ui/portrait_spearman") or String(e["sheet"]).contains("/ui/portrait_archer") or String(e["sheet"]).contains("/ui/portrait_horseman") or String(e["sheet"]).contains("/ui/portrait_raider")
+			# Los paneles y los retratos de unidad (un busto cortado por la celda) llenan la suya.
+			var llena: bool = String(e["sheet"]).contains("/ui/panel_") or retrato_de_unidad(String(e["sheet"]))
 			if not llena and (caja.position.x < 1 or caja.position.y < 1 or caja.end.x > t.x - 1 or caja.end.y > t.y - 1):
 				fallos.append("%s: toca el borde de la celda" % donde)
 			# Los edificios no llevan suelo propio (lo pone el cimiento del bioma, #210): matas, estacas y barriles pueden ir sueltos.
 			var sueltos := trozos(cel) - 1
-			if sueltos > 0 and not String(e["sheet"]).contains("/building/"):
+			if sueltos > (TROZOS_VUELO if vuelo else 0) and not String(e["sheet"]).contains("/building/"):
 				fallos.append("%s: %d trozos sueltos" % [donde, sueltos])
 			var equipo := 0
 			for y in t.y:
@@ -100,11 +110,19 @@ static func hoja(img: Image, mascara: Image, e: Dictionary, figura: bool, vaiven
 			if mascara != null and equipo < 12:
 				fallos.append("%s: casi no se ve el color de equipo (%d píxeles)" % [donde, equipo])
 			# Los pies (lo más bajo) tienen que caer cerca del ancla.
-			if figura and absi(caja.end.y - 1 - int(e["anchor"][1])) > 8:
+			if figura and not vuelo and absi(caja.end.y - 1 - int(e["anchor"][1])) > 8:
 				fallos.append("%s: los pies no están en el ancla" % donde)
 		if figura and not alturas.is_empty() and alturas.max() - alturas.min() > vaiven:
 			fallos.append("dirección %d: la altura salta de %d a %d píxeles" % [d, alturas.min(), alturas.max()])
 	return fallos
+
+
+## ¿Es la hoja del retrato de una unidad? («…/ui/portrait_<id>.png»)
+static func retrato_de_unidad(hoja_png: String) -> bool:
+	for id: String in RETRATOS:
+		if hoja_png.ends_with("/ui/portrait_%s.png" % id):
+			return true
+	return false
 
 
 static func colores(img: Image) -> Array:

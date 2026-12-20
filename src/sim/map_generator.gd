@@ -15,33 +15,48 @@ const EXTRA_FOREST_MIN: int = 8
 const EXTRA_FOREST_MAX: int = 16
 ## Densidad de referencia: un bioma con esta `tree_density` (bosque) recibe todos los bosques extra que le tocan.
 const EXTRA_FOREST_DENSITY_REF: float = 0.30
+## Superficie (casillas²) para la que `EXTRA_FORESTS` da la densidad original; en otros tamaños se escala.
+const EXTRA_FOREST_REF_AREA: float = 16384.0
 
 
-static func generate(seed_value: int, data: GameData) -> GameState:
+## Genera el escenario de `map_type` (de `data/map_types.json`; si no existe, el de por defecto) en un mapa cuadrado de
+## `size` casillas (0 = el de `game_config.json`). Misma semilla, tipo y tamaño ⇒ mismo estado.
+static func generate(seed_value: int, data: GameData, map_type: String = "", size: int = 0) -> GameState:
+	data.use_map_size(size)
+	var type: String = map_type if data.map_type(map_type).size() > 0 else data.default_map_type()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var state: GameState = null
 	for attempt in MAX_ATTEMPTS:
-		state = _try_generate(seed_value, data, rng)
+		state = _try_generate(seed_value, data, rng, type, attempt)
 		if state != null:
 			return state
 	push_error("MapGenerator: no se pudo generar un mapa válido con la semilla %d" % seed_value)
-	return _try_generate(seed_value, data, rng)
+	return _try_generate(seed_value, data, rng, type, MAX_ATTEMPTS)
 
 
-static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGenerator) -> GameState:
+static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGenerator, type: String,
+		attempt: int) -> GameState:
 	var size: Vector2i = data.map_size()
 	var s := GameState.new()
 	s.seed = seed_value
 	s.turn = 1
 	s.map = GameMap.create(size.x, size.y)
+	s.map.map_type = type
 	s.stocks = data.initial_stocks()
 	s.rival_stocks = data.initial_stocks()
-	# Biomas y terreno del suelo (parte 2 de #210): por hash de la semilla, sin gastar números del `rng`.
-	BiomeGenerator.fill(s.map, seed_value, data)
+	# Biomas por clima y terreno del suelo, luego el relieve (agua, vados, montañas): por hash de la semilla, sin
+	# gastar números del `rng`.
+	BiomeGenerator.fill(s.map, seed_value, data, type)
+	var terrain := TerrainGenerator.build(s.map, seed_value, data, type, attempt)
+	var trees_mult: float = float(data.map_type(type).get("trees", 1.0))
 
 	# Zonas de inicio: la 0 es del jugador (centro urbano) y la 1 es su espejo exacto por giro de 180°.
 	var starts: Array[Vector2i] = data.start_positions()
+	# Casillas a las que se llega andando desde la zona 0 (solo terreno): ningún recurso garantizado cae en una isla.
+	var reach: PackedByteArray = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, starts[0])
+	if reach[starts[1].y * size.x + starts[1].x] == 0:
+		return null
 	var tc := Building.new()
 	tc.id = s.new_id()
 	tc.kind = "town_center"
@@ -53,13 +68,13 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 
 	# Recursos garantizados (FR-003) de la zona 0; luego se copian espejados a la zona 1.
 	var used: Dictionary = {}
-	if not _place_cluster(s, tc, rng, data, "wood", FOREST_SIZE, used, true):
+	if not _place_cluster(s, tc, rng, data, "wood", FOREST_SIZE, used, true, [], 14, reach):
 		return null
-	if not _place_cluster(s, tc, rng, data, "food", BERRY_COUNT, used, true):
+	if not _place_cluster(s, tc, rng, data, "food", BERRY_COUNT, used, true, [], 14, reach):
 		return null
-	if not _place_cluster(s, tc, rng, data, "gold", 1, used, true):
+	if not _place_cluster(s, tc, rng, data, "gold", 1, used, true, [], 14, reach):
 		return null
-	if not _place_cluster(s, tc, rng, data, "stone", 1, used, true):
+	if not _place_cluster(s, tc, rng, data, "stone", 1, used, true, [], 14, reach):
 		return null
 	var guaranteed: Array = s.resources.values().duplicate()
 	for r: ResourceNode in guaranteed:
@@ -68,20 +83,29 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		m.type = r.type
 		m.pos = mirror(r.pos, size)
 		m.remaining = r.remaining
+		if used.has(m.pos) or not s.map.is_walkable(m.pos) or not s.map.is_buildable_ground(m.pos):
+			return null
 		s.resources[m.id] = m
 		used[m.pos] = true
+	var keep: Dictionary = {}
+	for id in s.resources:
+		keep[id] = true
 	# Casilla del centro urbano de la zona 1: reservada y despejada (el rival llega en otro pedido).
 	for c in reserved_town_center_cells(data):
 		used[c] = true
 
+	# Vetas de piedra y oro pegadas a las montañas (solo si el tipo de mapa las tiene).
+	terrain.place_ores(s, data, used)
+
 	# Bosques extra repartidos por el mapa, fuera de las zonas de inicio (con 2 casillas de margen) (pueden fallar sin invalidar el mapa).
 	var zones: Array[Vector2i] = starts
-	for i in EXTRA_FORESTS:
+	var forests: int = roundi(float(EXTRA_FORESTS) * float(size.x * size.y) / EXTRA_FOREST_REF_AREA * trees_mult)
+	for i in forests:
 		var n: int = rng.randi_range(EXTRA_FOREST_MIN, EXTRA_FOREST_MAX)
-		_place_cluster(s, tc, rng, data, "wood", n, used, false, zones, data.start_radius() + 2)
+		_place_cluster(s, tc, rng, data, "wood", n, used, false, zones, data.start_radius() + 2, reach)
 
 	# Árboles sueltos y arboledas por bioma, sin tapar las bandas de paso ni las zonas de inicio (parte 5 de #210).
-	TreeGenerator.fill(s, data, used)
+	TreeGenerator.fill(s, data, used, trees_mult)
 
 	# Aldeanos en casillas libres adyacentes al centro urbano.
 	var ring: Array[Vector2i] = []
@@ -99,7 +123,15 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 
 	s.rebuild_occupancy()
 	_place_rival(s, data, tc)
-	_place_raider_camps(s, data)
+	# Todo lo garantizado y las unidades de las dos bases deben ser alcanzables: si los árboles lo impiden se abre paso.
+	if not MapConnectivity.ensure(s, ring[0], keep):
+		return null
+	reach = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, ring[0])
+	_place_raider_camps(s, data, reach)
+	FaunaGenerator.place(s, data, used, reach, type)
+	# Una manada puede haber tapado un paso estrecho: se comprueba otra vez (como mucho borra algún animal).
+	if not MapConnectivity.ensure(s, ring[0], keep):
+		return null
 	s.vision = Vision.create(size.x, size.y)
 	s.rival_vision = Vision.create(size.x, size.y, Unit.OWNER_RIVAL)
 	s.update_visions(data)
@@ -144,7 +176,7 @@ static func _place_rival(s: GameState, data: GameData, tc: Building) -> void:
 ## números del `rng` del mapa, así recursos y árboles siguen siendo los mismos). Cada campamento es un grupo de
 ## `units` saqueadores quietos en terreno transitable y libre, a `min_start_distance` de las zonas de inicio y a
 ## `min_camp_distance` de los otros campamentos.
-static func _place_raider_camps(s: GameState, data: GameData) -> void:
+static func _place_raider_camps(s: GameState, data: GameData, reach: PackedByteArray = PackedByteArray()) -> void:
 	var cfg: Dictionary = data.raider_camps()
 	if int(cfg["count"]) <= 0 or not data.units.has("raider"):
 		return
@@ -157,10 +189,10 @@ static func _place_raider_camps(s: GameState, data: GameData) -> void:
 			break
 		var c := Vector2i(rng.randi_range(2, s.map.width - 3), rng.randi_range(2, s.map.height - 3))
 		if _far_from(c, starts, int(cfg["min_start_distance"])) and _far_from(c, centers, int(cfg["min_camp_distance"])) \
-				and _camp_cells(s, c, int(cfg["units"])).size() >= int(cfg["units"]):
+				and _camp_cells(s, c, int(cfg["units"]), reach).size() >= int(cfg["units"]):
 			centers.append(c)
 	for c in centers:
-		var cells: Array[Vector2i] = _camp_cells(s, c, int(cfg["units"]))
+		var cells: Array[Vector2i] = _camp_cells(s, c, int(cfg["units"]), reach)
 		for i in int(cfg["units"]):
 			var u := Unit.create(s.new_id(), "raider", cells[i], data)
 			u.owner = Unit.OWNER_NEUTRAL
@@ -169,13 +201,15 @@ static func _place_raider_camps(s: GameState, data: GameData) -> void:
 
 
 ## Casillas libres y transitables junto a `c` (la propia y sus 8 vecinas, en orden fijo) para colocar un campamento.
-static func _camp_cells(s: GameState, c: Vector2i, count: int) -> Array[Vector2i]:
+## `reach`: si no está vacío, solo las casillas a las que se llega desde las bases.
+static func _camp_cells(s: GameState, c: Vector2i, count: int, reach: PackedByteArray = PackedByteArray()) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	# Del centro hacia fuera, para que formen un grupo y no una fila.
 	for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1),
 			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
 		var p: Vector2i = c + d
-		if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count:
+		if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count \
+				and (reach.is_empty() or reach[p.y * s.map.width + p.x] == 1):
 			out.append(p)
 	return out
 
@@ -189,7 +223,8 @@ static func _far_from(c: Vector2i, others: Array[Vector2i], dist: int) -> bool:
 
 ## Coloca un grupo de `count` recursos conectados por 8 vecinos. `near`: dentro de NEAR_MAX.
 static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerator, data: GameData,
-		type: String, count: int, used: Dictionary, near: bool, zones: Array[Vector2i] = [], radius: int = 14) -> bool:
+		type: String, count: int, used: Dictionary, near: bool, zones: Array[Vector2i] = [], radius: int = 14,
+		reach: PackedByteArray = PackedByteArray()) -> bool:
 	for attempt in 40:
 		var anchor: Vector2i
 		if near:
@@ -198,7 +233,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 				rng.randi_range(tc.origin.y - NEAR_MAX, tc.origin.y + tc.size.y - 1 + NEAR_MAX))
 		else:
 			anchor = Vector2i(rng.randi_range(0, s.map.width - 1), rng.randi_range(0, s.map.height - 1))
-		if not _cell_ok(s, tc, anchor, used, near, zones, radius, data):
+		if not _cell_ok(s, tc, anchor, used, near, zones, radius, data, reach):
 			continue
 		# Los bosques extra siguen la densidad del bioma: casi ninguno en el desierto, más en el bosque (parte 5).
 		if not near and type == "wood" \
@@ -216,7 +251,7 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 						if taken.has(q) or seen.has(q):
 							continue
 						seen[q] = true
-						if _cell_ok(s, tc, q, used, near, zones, radius, data):
+						if _cell_ok(s, tc, q, used, near, zones, radius, data, reach):
 							frontier.append(q)
 			if frontier.is_empty():
 				break
@@ -238,8 +273,10 @@ static func _place_cluster(s: GameState, tc: Building, rng: RandomNumberGenerato
 
 
 static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, near: bool,
-		zones: Array[Vector2i], radius: int, data: GameData) -> bool:
-	if not s.map.in_bounds(p) or used.has(p) or not s.map.is_walkable(p):
+		zones: Array[Vector2i], radius: int, data: GameData, reach: PackedByteArray = PackedByteArray()) -> bool:
+	if not s.map.in_bounds(p) or used.has(p) or not s.map.is_walkable(p) or not s.map.is_buildable_ground(p):
+		return false
+	if not reach.is_empty() and reach[p.y * s.map.width + p.x] == 0:
 		return false
 	if not near and TreeGenerator.in_band(p, s.seed, data):
 		return false

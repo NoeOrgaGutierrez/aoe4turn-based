@@ -42,6 +42,25 @@ func show_orders(entries: Array[Dictionary]) -> void:
 		(buttons[i] as OrderButton).set_entry(entries[i], art)
 
 
+func activate_hotkey(hotkey: String) -> bool:
+	var key: String = hotkey.to_lower()
+	for child in get_children():
+		var button: OrderButton = child as OrderButton
+		if button != null and not button.disabled and String(button.entry.get("hotkey", "")) == key:
+			_on_pressed(button)
+			return true
+	return false
+
+
+func shortcuts_text() -> String:
+	var lines: Array[String] = []
+	for child in get_children():
+		var button: OrderButton = child as OrderButton
+		if button != null and String(button.entry.get("hotkey", "")) != "":
+			lines.append("%s — %s" % [String(button.entry["hotkey"]).to_upper(), String(button.entry["name"])])
+	return "\n".join(lines)
+
+
 func _on_pressed(btn: OrderButton) -> void:
 	if btn.order_id != "rally":
 		order_pressed.emit(btn.order_id)

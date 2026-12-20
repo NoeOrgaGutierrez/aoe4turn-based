@@ -1,5 +1,5 @@
 name: "Bug"
-description: Algo no funciona como dice el diseño o como se espera (Claude lo arregla directamente)
+description: Algo no funciona como dice el diseño o como se espera (el agente lo arregla directamente)
 title: "[Bug] "
 labels: ["type:bug"]
 body:

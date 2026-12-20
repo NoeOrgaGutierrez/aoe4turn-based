@@ -47,7 +47,10 @@ static func tree_art_key(seed_value: int, p: Vector2i, biome: String = "meadow")
 
 
 ## Clave de catálogo del sprite de un recurso (`wood` usa una de las variantes de árbol de su bioma).
-static func resource_art_key(resource_type: String, seed_value: int, p: Vector2i, biome: String = "meadow") -> String:
+static func resource_art_key(resource_type: String, seed_value: int, p: Vector2i, biome: String = "meadow",
+		kind: String = "") -> String:
+	if ["ruins", "iron_vein", "cache"].has(kind):
+		return "resource/" + kind
 	match resource_type:
 		"wood":
 			return tree_art_key(seed_value, p, biome)
@@ -65,12 +68,14 @@ static func resource_stage_kind(resource_type: String) -> String:
 
 
 ## Máscara de orilla de una casilla de agua: bit activo por cada vecino lógico que es tierra.
-## Los vecinos fuera del mapa cuentan como agua (sin orilla en el borde).
-static func shore_mask(map: GameMap, p: Vector2i) -> int:
+## Los vecinos fuera del mapa cuentan como agua (sin orilla en el borde). Con `explored` (índice `y * ancho + x`,
+## 1 = explorada) solo cuentan los vecinos explorados: lo que el jugador no ha visto no se dibuja ni se insinúa.
+static func shore_mask(map: GameMap, p: Vector2i, explored: PackedByteArray = PackedByteArray()) -> int:
 	var mask: int = 0
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 	for i in dirs.size():
 		var q: Vector2i = p + dirs[i]
-		if map.in_bounds(q) and map.get_terrain(q) != GameMap.TERRAIN_WATER:
+		if map.in_bounds(q) and map.get_terrain(q) != GameMap.TERRAIN_WATER \
+				and (explored.is_empty() or explored[q.y * map.width + q.x] == 1):
 			mask |= 1 << i
 	return mask

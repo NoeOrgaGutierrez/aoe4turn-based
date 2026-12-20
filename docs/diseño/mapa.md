@@ -5,28 +5,42 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Reglas
 
-- Mapa de `map_width` × `map_height` casillas (**128 × 128**, `data/game_config.json`), en rombos isométricos de 64×32 px.
+- Mapa de `map_width` × `map_height` casillas, en rombos isométricos de 64×32 px. La nueva partida ofrece pequeño
+  (56×56), normal (72×72, opción inicial) y grande (96×96); las llamadas antiguas sin tamaño conservan el valor de
+  `game_config.json`.
   La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven de
   casilla en casilla, en 8 direcciones y hasta 4 por casilla (ver `unidades.md`).
-- Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano del jugador, los aldeanos
-  iniciales (`initial_villagers`, 3) y un explorador (`initial_scouts`, 1). Siempre hay al menos un bosque, un grupo
-  de bayas, una mina de oro y una de piedra a una distancia razonable del centro urbano.
-- Terreno: hierba (varias variaciones), tierra y agua con orilla; el agua no es transitable. Con #210 el terreno
-  pasa a depender del bioma (secciones siguientes). El mapa es plano: sin relieve.
+- Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano, los aldeanos iniciales
+  (`initial_villagers`, 3), un explorador (`initial_scouts`, 1) y un rival en la zona opuesta. Cada zona tiene bosque,
+  bayas, oro y piedra a una distancia razonable del centro urbano.
+- Terreno: hierba (varias variaciones), arena, nieve, hojarasca, agua profunda, vados y montañas. El agua profunda y
+  las montañas no se pueden cruzar; los vados sí, pero no permiten construir. El bioma determina el suelo y el reparto
+  de recursos.
 - Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
   piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
   en su casilla entera.
 - Cámara: desplazamiento y zoom dentro de los límites del mapa.
 
+## Tipos de mapa y tamaños
+
+- En nueva partida se puede elegir `continental`, `lagos`, `rios`, `montanas`, `arido` o `arena`, definidos en
+  `data/map_types.json`. Sus parámetros controlan el clima, los lagos/ríos/montañas, la densidad de árboles, los oasis
+  y la fauna; el mismo tipo y semilla generan el mismo mapa.
+- Los tamaños elegibles son pequeño (56×56), normal (72×72, opción inicial) y grande (96×96). Los centros de inicio
+  quedan en espejo de 180° y su radio se ajusta al tamaño. Las llamadas directas a `GameSession.new_game` sin tamaño
+  conservan el tamaño de `game_config.json` para compatibilidad con los menús y partidas que aún no seleccionan uno.
+- `TerrainGenerator` genera relieve de agua profunda, vados y montañas según el tipo. El agua profunda y la montaña
+  bloquean el paso; el vado es transitable, pero ninguno de los tres permite construir. `MapConnectivity` garantiza
+  una ruta entre ambas zonas de inicio y los recursos garantizados.
+- `FaunaGenerator` coloca manadas de mamuts y ciervos y guaridas de lobos según `data/fauna.json` y el tipo de mapa.
+  Los recursos de fauna se recolectan como comida; los lobos son neutrales.
+
 ## Zonas de inicio (#210)
 
 - Hay **dos zonas de inicio**, opuestas por una simetría de giro de 180° del mapa (casilla `(x, y)` ↔ `(w-1-x, h-1-y)`),
-  centradas aprox. en `(24, 24)` y `(103, 103)` (`data/game_config.json`, `start_positions`). Distancia entre ellas
-  de más de 100 casillas de ruta.
-- Solo la zona 1 la usa el jugador (centro urbano, aldeanos y explorador como hoy). La zona 2 queda **vacía pero
-  preparada** (su casilla de centro urbano reservada y despejada): el rival y un segundo jugador no entran en #210.
-  **(#222, parte 1, hecho)** El rival con IA (ver `ia.md`) ocupa la zona 2 con un centro urbano, `initial_villagers` aldeanos y
-  `initial_scouts` explorador, en las posiciones espejo de los del jugador y con las mismas reservas.
+  centradas según `data/game_config.json` y ajustadas al tamaño elegido. Las separa una ruta larga.
+- El jugador y el rival ocupan sus zonas con centro urbano, aldeanos y explorador. Las posiciones iniciales, reservas y
+  recursos garantizados se reflejan para mantener el equilibrio.
 - Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
@@ -45,8 +59,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Reparto: ruido determinista por semilla que parte el mapa en regiones grandes (manchas de decenas de casillas, no
   casilla a casilla). La pradera ocupa siempre las zonas de inicio y rodea al resto; las fronteras entre biomas
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
-- Los biomas son solo visuales y de reparto de recursos y árboles: **sin efectos de juego** (ni bonificaciones ni
-  clima). Todos se pueden andar y construir igual.
+- Los biomas son visuales y determinan el reparto de recursos y árboles, sin bonificaciones. El terreno sí afecta el
+  paso y la construcción: agua profunda y montaña bloquean, y en vados no se puede construir.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos
   y biomas están en `data/biomes.json`; el guardado incluye el bioma de cada casilla y uno anterior a #210 se carga como pradera.
@@ -60,13 +74,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   **bordes punteados** (`bordes.gd`, 15 losas por terreno según qué lados tocan): el terreno de mayor `priority`
   (hierba 0 < hojarasca 1 < arena 2 < nieve 3) se funde sobre la casilla vecina de menor prioridad, de 1 a 2 casillas.
   El minimapa usa el `color` de cada bioma.
-- Aún no hay lagos: el agua solo existe si una partida la trae (la parte 2 no la genera).
-
-## Relieve (#210) — retirado
-
-- **No hay relieve.** Noe pidió (#210) quitarlo todo: el mapa es **plano**, sin alturas, rampas, paredes ni orden de
-  dibujo por altura. Las casillas se dibujan a ras del suelo y se puede andar y construir en cualquiera (salvo agua,
-  niebla u ocupada). La parte 3 (relieve) se revirtió y la 4 ya estaba descartada.
+- Agua, vados y montañas se generan según el tipo de mapa. `MapConnectivity` mantiene una ruta entre las bases y los
+  recursos garantizados.
 
 ## Árboles (#210)
 
@@ -98,6 +107,12 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Una casilla explorada nunca vuelve a nunca vista.
 - Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
   terreno, los recursos y los edificios **como se vieron la última vez**, sin unidades. Visible: todo, al día.
+- **El mapa que no se ha explorado no se pinta (nada de biomas ni orillas)**: el suelo, los bordes entre terrenos, las orillas
+  del agua y la tierra bajo las minas solo se pintan en casillas exploradas (lo explorado no se olvida, así que se pinta
+  una vez, al explorar). La niebla de lo nunca visto es opaca y lisa: no se transparenta hacia lo explorado, para que no deje
+  ver el terreno real de debajo; los bordes y orillas de una casilla explorada ignoran a las vecinas nunca vistas y se
+  repintan cuando estas se exploran. El minimapa solo pinta terreno de lo explorado y recursos y edificios de lo que el
+  jugador recuerda (nunca los datos reales de lo que ya no ve).
 - No se puede construir si alguna casilla de la huella es nunca vista. Recolectar o trabajar exige un objetivo
   visto al menos una vez. Mover a una casilla nunca vista sí se puede; la ruta usa el mapa real sin revelar nada. La exploración automática del explorador (ver `unidades.md`)
   elige sus destinos entre las casillas nunca vistas con ese mismo mapa real.
@@ -111,25 +126,27 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - Dado el inicio de la partida, entonces solo son visibles las casillas dentro de la visión de las unidades y
   edificios iniciales, y el resto está en negro.
+- Dada una casilla nunca explorada, entonces no tiene suelo, borde, orilla ni tierra de mina pintados (el mapa pintado no
+  enseña biomas por fuera de lo explorado) y su niebla es opaca aunque toque casillas visibles.
 - Dado un explorador que se aleja, cuando se resuelve el turno, entonces lo que deja atrás queda oscurecido con lo
   último que se vio y lo que tiene delante pasa a visible.
 - Dado un edificio enemigo o un recurso agotado fuera de la vista, entonces se sigue viendo como estaba hasta que
   una unidad vuelva a verlo.
 
 - (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
-- (#210) Dado el mapa, entonces mide 128 × 128 y cada zona de inicio es pradera, sin agua y tiene su bosque,
+- (#210) Dado el mapa, entonces el tamaño coincide con la opción elegida y cada zona de inicio es pradera, sin agua y tiene su bosque,
   bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
 - (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.
-- (#210) Dados la niebla, la cámara, la exploración automática y el guardado en el mapa 128 × 128 entonces
+- (#210) Dados la niebla, la cámara, la exploración automática y el guardado entonces
   funcionan: guardar y cargar devuelve el mismo mapa (tamaño, bioma y terreno por casilla).
 
 ## Decisiones
 
-- (#210) Mapa 128 × 128, cuatro biomas y mapa plano (Noe retiró el relieve): lo demás son propuestas del issue. Los datos van en `data/biomes.json` y `data/game_config.json`.
+- (#210) El mapa conserva cuatro biomas y no tiene elevación escalable (Noe retiró el relieve); ahora las casillas de agua y montaña son terreno que bloquea el paso. La partida rápida usa 72×72, con opciones 56/72/96; `game_config.json` sigue siendo el tamaño de reserva para llamadas antiguas.
 - (#210, parte 2) Los biomas no se espejan entre zonas de inicio (solo las zonas mismas son iguales); `weight` y los demás
   números de `data/biomes.json` son valores iniciales que Noe ajustará al probar. Los lagos y los recursos extra por bioma
   (más minas en el desierto) quedan fuera de esta parte; `tree_density` y `tree_kind` ya están en los datos y se usan en la parte 5.
@@ -137,7 +154,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   sin biomas) se carga con su tamaño, como pradera llana.
 
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
-- La niebla se dibuja con frontera suave entre casillas y por debajo de edificios y unidades (issue #160).
+- La niebla se dibuja con frontera suave entre casillas (explorada y visible) y por debajo de edificios y unidades (issue #160); la de lo nunca visto es opaca y sin frontera suave, porque un velo semitransparente dejaría ver el terreno de debajo.
 
 - **Visión congelada durante la animación** (decisión de Noe, #210): toda la visión que se dibuja (niebla, sombreado de árboles y edificios recordados, unidades, minimapa) solo cambia cuando empieza el turno siguiente, al acabar la animación. Durante ella la vista usa una copia de la visión del turno anterior (`Vision.duplicate()`, incluye las casillas visibles). Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.
 

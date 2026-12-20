@@ -29,7 +29,8 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
 	_apply_active(bool(e.get("active", false)))
-	tooltip_text = String(e["name"]) # el texto real lo pinta _make_custom_tooltip
+	var hotkey: String = String(e.get("hotkey", ""))
+	tooltip_text = "%s%s" % [String(e["name"]), " [%s]" % hotkey.to_upper() if hotkey != "" else ""]
 
 
 ## Aspecto de orden activada (#205): fondo resaltado y marco dorado; desactivada, el del tema.
@@ -58,7 +59,8 @@ static func build_tooltip(e: Dictionary, catalog: ArtCatalog) -> Control:
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	var title := Label.new()
-	title.text = String(e.get("name", ""))
+	var hotkey: String = String(e.get("hotkey", ""))
+	title.text = "%s%s" % [String(e.get("name", "")), " [%s]" % hotkey.to_upper() if hotkey != "" else ""]
 	title.add_theme_color_override("font_color", ACCENT_COLOR)
 	box.add_child(title)
 	var description := String(e.get("description", ""))

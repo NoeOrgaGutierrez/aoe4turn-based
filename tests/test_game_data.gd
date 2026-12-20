@@ -29,7 +29,7 @@ func test_building_and_config() -> void:
 	assert_eq(d.map_size(), Vector2i(128, 128))
 	assert_eq(d.initial_villagers(), 3)
 	for t in GameData.RESOURCE_TYPES:
-		assert_eq(d.initial_stocks()[t], 200, t)
+		assert_eq(d.initial_stocks()[t], 350 if t == "food" else 200, t)
 
 
 func test_missing_dir_reports_errors() -> void:
@@ -118,7 +118,8 @@ func test_barracks_data() -> void:
 
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
-	assert_eq(d.buildable_kinds(), ["archery_range", "barracks", "farm", "house", "lumber_camp", "mill", "mining_camp", "stable"])
+	assert_eq(d.buildable_kinds(), ["airfield", "archery_range", "barracks", "blacksmith", "factory", "farm", "gate",
+		"house", "lumber_camp", "mill", "mining_camp", "siege_workshop", "stable", "tower", "wall"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d

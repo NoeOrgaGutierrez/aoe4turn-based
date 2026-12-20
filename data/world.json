@@ -1,0 +1,15 @@
+{
+  "resources": {
+    "ruins": { "type": "gold", "amount": 150 },
+    "iron_vein": { "type": "gold", "amount": 900 },
+    "cache": { "type": "food", "amount": 200 }
+  },
+  "events": [
+    { "id": "age2_ruins", "age": 2, "resource": "ruins", "pairs": 3 },
+    { "id": "age3_iron_veins", "age": 3, "resource": "iron_vein", "pairs": 3 },
+    { "id": "age3_swordsmen", "age": 3, "unit": "swordsman", "pairs": 2 },
+    { "id": "age4_caches", "age": 4, "resource": "cache", "resource_types": ["food", "wood", "gold", "stone"], "pairs": 2 },
+    { "id": "age5_riflemen", "age": 5, "unit": "rifleman", "pairs": 2 },
+    { "id": "age6_tanks", "age": 6, "unit": "tank", "pairs": 1 }
+  ]
+}

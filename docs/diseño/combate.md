@@ -21,6 +21,8 @@
   flecha y animación de disparo y de caída). 
 - ✅ #221 parte 6: `class`/`bonus` (triángulo lancero > jinete > arquero > lancero), jinete atacando y cayendo, tooltips «fuerte contra…»
   y la IA que elige composición y contraataca según lo que ve (ver «Triángulo (parte 6, hecho)»).
+- ✅ #227: torres con disparo automático, murallas y puertas que afectan a las rutas, ataques a barreras que cierran
+  el paso y su retirada al destruirse. La IA construye defensas según dificultad.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
 (el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
@@ -39,6 +41,8 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 | Saqueador (`raider`, neutral) | 40 | 6 | 0 |
 | Centro urbano | 2000 | — | 3 |
 | Cuartel | 800 | — | 3 |
+| Torre (`tower`) | 600 | 6 (alcance 6) | 5 |
+| Muralla y puerta (`wall`, `gate`) | 400 | — | 8 |
 | Resto de edificios | casa 300, campamentos y molino 400, granja 200 | — | 3 (granja 0) |
 
 Los números son propuestas de partida, afinables en `data/` sin tocar código.
@@ -75,9 +79,19 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
   edificios solo si no hay unidades a la vista. No cambia las órdenes que ya tenga. Un saqueador guarda su sitio:
   persigue hasta `leash` (8) casillas de su campamento y, si pierde al enemigo o se pasa, vuelve y queda quieto.
+- **Torres (#227)**: una torre completa y no arruinada elige una unidad viva enemiga dentro de `defense.range` (6),
+  usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
+  `defense.attack` (6) y la armadura del objetivo. El objetivo se elige con las posiciones finales del movimiento y
+  todos los disparos se planean antes de aplicarlos, así que una torre destruida durante el turno también dispara.
+  La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
+  `data/buildings.json`. La visibilidad del rival no limita el disparo.
+- **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
+  enemigas no, y una puerta en obra no se abre. Si avanzar atacando o una orden de ataque no encuentra ruta por una
+  barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
+  destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
 - **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
-  población, visión ni objetivos, y suelta lo que lleve. Al empezar el turno siguiente se reproduce su animación
-  de muerte y desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
+  población, visión ni objetivos, y suelta lo que lleve. Su animación de muerte se reproduce en ese mismo turno;
+  al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
   como obstáculo.
 - No hay curación en este pedido. La vida se guarda con la partida.
@@ -103,21 +117,22 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 - **Barra de vida** sobre unidades y edificios: se ve al **seleccionar** y siempre que la vida **no esté al máximo**; verde
   (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
-- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en uno (visible) con
-  unidades propias seleccionadas da la orden `attack`; el cursor lo indica. Un edificio dañado cambia de aspecto
-  por debajo del 50 % y en ruinas se dibuja como escombros.
+- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en una unidad enemiga
+  visible o un edificio enemigo visible/recordado con unidades propias seleccionadas da la orden `attack`; el cursor
+  lo indica. Un edificio dañado cambia de aspecto por debajo del 50 % y en ruinas se dibuja como escombros.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden `attack`, el rastro llega hasta la casilla
   desde la que atacará y se marca al objetivo con un círculo rojo y una línea desde donde acabará: continua si le
   golpeará este turno, discontinua si aún no llega. Si ya está en alcance, solo el marcado
   (`TurnResolver.preview_unit` devuelve `target: {unit_id, pos, hits}`).
-- **Orden**: clic derecho sobre un enemigo visible con unidades propias seleccionadas; marcador rojo en el objetivo,
-  cursor en cruz sobre el enemigo y "atacando" en el panel de selección (con "ataque N").
+- **Orden**: clic derecho sobre una unidad enemiga visible o un edificio enemigo visible/recordado con unidades
+  propias seleccionadas; marcador rojo en el objetivo, cursor en cruz y "atacando" en el panel de selección (con
+  "ataque N").
 - Animaciones: atacar (golpe hacia el objetivo) y morir, 8 direcciones como el resto. El lancero tiene hojas propias
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
   en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
-  Un muerto se ve entero durante la animación del turno en que cae (da sus últimos golpes) y apagado después hasta
-  que su animación de muerte se reproduce y desaparece al empezar el turno siguiente. Con la **visión congelada**
+  El muerto muestra su caída en la animación del turno en que llega a 0 de vida; queda apagado como resto hasta que
+  desaparece al empezar el turno siguiente. Con la **visión congelada**
   durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
 
 ## Criterios de aceptación
@@ -128,7 +143,8 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   vida del inicio de la fase; si los dos tienen vida ≤ el daño, los dos mueren en ese turno.
 - Dado un lancero con `attack` a un enemigo lejano, cuando pasan turnos, entonces se acerca y ataca hasta matarlo y
   queda inactivo; con otra orden deja de atacar.
-- Dada una unidad con vida 0, entonces queda muerta, deja de contar y desaparece al empezar el siguiente turno.
+- Dada una unidad cuyo HP llega a 0 durante un turno, entonces la animación de muerte ocurre en ese turno; deja de
+  contar de inmediato y desaparece del estado al empezar el siguiente.
 - Dado un edificio con vida 0, entonces queda en ruinas y deja de producir, de aportar población y de aceptar depósitos.
 - Dada una unidad militar inactiva con un enemigo en su visión, cuando se resuelve el turno, entonces le ataca sola;
   un aldeano no; las órdenes existentes no se alteran.
@@ -136,6 +152,10 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
 - Dado un explorador, cuando se le ordena atacar, entonces se rechaza con un motivo y el estado no cambia.
 - Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
+- (#227) Dada una torre en pie y una unidad enemiga a 6 casillas o menos, entonces recibe un disparo por turno;
+  la torre en obra o en ruinas no dispara, y el disparo cuenta aunque la torre caiga ese turno.
+- (#227) Dada una barrera enemiga que impide una ruta de avanzar atacando, entonces la unidad la ataca; al destruirse,
+  desaparece y vuelve a haber ruta.
 
 ## Arqueros, jinetes y ventajas entre tropas (diseño de #221; ✅ ataque a distancia del arquero (parte 3) y triángulo `class`/`bonus` (parte 6))
 
@@ -322,5 +342,4 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 
 ## Pendiente
 
-- Torres y murallas; curar; botín de los campamentos; rival con IA (diseño en `ia.md`, #222);
-  refugio de aldeanos.
+- Curar; botín de los campamentos; refugio de aldeanos.
