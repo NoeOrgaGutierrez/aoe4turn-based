@@ -963,7 +963,8 @@ class _EntityDrawer extends Node2D:
 
 	## Obra aún no vista, en su fase más temprana y semitransparente.
 	func _draw_site_ghost(site: Building) -> void:
-		var key: String = VisualState.building_sheet(site.kind, view.session.age_of(site.owner), false, view.art)
+		var key: String = VisualState.building_sheet(site.kind, view.session.state.age_of(site.owner), false,
+				view.art, view.session.state.civ_of(site.owner))
 		if not view.art.has_entry(key):
 			return
 		var first: Vector2 = view.cell_to_world(site.origin)
@@ -1072,7 +1073,8 @@ class _EntityDrawer extends Node2D:
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
 		var center: Vector2 = (first + last) / 2.0
-		var key: String = "building/" + view.build_kind
+		var key: String = VisualState.art_key("building/" + view.build_kind,
+				view.session.state.civ_of(view.session.me), view.session.state.age_of(view.session.me), "", view.art)
 		if view.build_kind == "" or not view.art.has_entry(key):
 			for c in view.build_cells:
 				draw_colored_polygon(view._diamond(view.cell_to_world(c), 32, 16), Color(tint, 0.45))
@@ -1112,12 +1114,13 @@ class _EntityDrawer extends Node2D:
 	## granja terminada muestra su estado de cultivo; el resto, su animación discreta (FR-013/014/018).
 	func _building_sprite(b: Building) -> Array:
 		var age: int = view.session.state.age_of(b.owner)
-		var key: String = VisualState.building_sheet(b.kind, age, false, view.art)
+		var civ: String = view.session.state.civ_of(b.owner)
+		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
 		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
 		if not b.complete:
 			return [key, mini(stage, frames - 1)]
-		var anim: String = VisualState.building_sheet(b.kind, age, true, view.art)
+		var anim: String = VisualState.building_sheet(b.kind, age, true, view.art, civ)
 		if b.barrier != "" and view.art.has_entry(anim):
 			return [anim, b.wall_neighbours(view.session.state.buildings, view.session.data)]
 		if b.kind == "farm":
@@ -1156,7 +1159,8 @@ class _EntityDrawer extends Node2D:
 					or not view.art.has_entry("building/" + b.kind):
 				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+					view.art, view.session.state.civ_of(b.owner))
 			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
 			var data: GameData = view.session.data
@@ -1198,7 +1202,8 @@ class _EntityDrawer extends Node2D:
 				continue
 			if b.hp < b.max_hp or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+				var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+						view.art, view.session.state.civ_of(b.owner))
 				var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
 
@@ -1215,7 +1220,8 @@ class _EntityDrawer extends Node2D:
 			if b.complete or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
+			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+					view.art, view.session.state.civ_of(b.owner))
 			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
 			var bar := Rect2(Vector2(center.x - 24, top), Vector2(48, 8))
@@ -1273,7 +1279,8 @@ class _EntityDrawer extends Node2D:
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
 		var anim: String = view.unit_anim(u)
-		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art)
+		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art,
+				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner))
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

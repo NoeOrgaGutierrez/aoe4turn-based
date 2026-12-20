@@ -127,8 +127,14 @@ func test_team_texture_tints_only_masked_pixels() -> void:
 	assert_eq(plain.get_size(), tinted.get_size())
 	var changed := 0
 	var leaked := 0
+	var opaque_pixels := 0
+	var masked_pixels := 0
 	for y in plain.get_height():
 		for x in plain.get_width():
+			if plain.get_pixel(x, y).a > 0.0:
+				opaque_pixels += 1
+				if mask.get_pixel(x, y).a > 0.0:
+					masked_pixels += 1
 			var same: bool = plain.get_pixel(x, y).is_equal_approx(tinted.get_pixel(x, y))
 			if mask.get_pixel(x, y).a > 0.0 and plain.get_pixel(x, y).a > 0.0:
 				changed += 0 if same else 1
@@ -136,6 +142,47 @@ func test_team_texture_tints_only_masked_pixels() -> void:
 				leaked += 1
 	assert_true(changed > 0, "el color de equipo se aplica sobre la máscara")
 	assert_eq(leaked, 0, "fuera de la máscara no cambia nada")
+	assert_true(float(masked_pixels) / float(opaque_pixels) <= 0.15,
+			"el color cubre como máximo el 15 % de la estructura, sin teñirla entera")
+
+
+func test_cascada_de_arte_prioriza_civilizacion_y_edad_y_luego_recupera_compatibilidad() -> void:
+	var c := ArtCatalog.new()
+	var entry := _entry()
+	entry["frames"] = 3
+	assert_true(c.load_entries({
+		"building/house": _entry(),
+		"building/house_age2": _entry(),
+		"building/house_inglaterra": _entry(),
+		"building/house_inglaterra_age2": _entry(),
+		"building/house_inglaterra_age4": _entry(),
+		"building/house_inglaterra_age2_anim": entry,
+	}))
+
+	assert_eq(VisualState.building_sheet("house", 3, false, c, "inglaterra"), "building/house_inglaterra_age2")
+	assert_eq(VisualState.building_sheet("house", 6, false, c, "inglaterra"), "building/house_inglaterra_age4")
+	assert_eq(VisualState.building_sheet("house", 3, true, c, "inglaterra"),
+			"building/house_inglaterra_age2_anim")
+	assert_eq(VisualState.building_sheet("house", 6, false, c, "rus"), "building/house_age2")
+
+	assert_true(c.load_entries({"building/house": _entry(), "building/house_age2": _entry(),
+		"building/house_inglaterra": _entry()}))
+	assert_eq(VisualState.building_sheet("house", 3, false, c, "inglaterra"), "building/house_inglaterra")
+	assert_eq(VisualState.building_sheet("house", 3, false, c, "rus"), "building/house_age2")
+	assert_eq(VisualState.building_sheet("house", 1, false, c, "rus"), "building/house")
+
+
+func test_cascada_de_unidades_admite_modelo_propio_y_fallback_comun() -> void:
+	var c := ArtCatalog.new()
+	var entry := _entry()
+	assert_true(c.load_entries({
+		"unit/villager_walk": entry,
+		"unit/villager_walk_inglaterra_age2": entry,
+	}))
+
+	assert_eq(VisualState.unit_sheet("villager", "walk", c, "inglaterra", 2),
+			"unit/villager_walk_inglaterra_age2")
+	assert_eq(VisualState.unit_sheet("villager", "walk", c, "rus", 2), "unit/villager_walk")
 
 
 # ---- 014: regresión de claves (SC-004, contrato del pipeline) ----

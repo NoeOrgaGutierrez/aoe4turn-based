@@ -228,11 +228,28 @@ static func _validate_techs(d: GameData, errs: Array[String]) -> void:
 static func _validate_civs(d: GameData, errs: Array[String]) -> void:
 	if d.civ_ids().is_empty():
 		errs.append("civilizations.json: no hay ninguna civilización")
-	if not d.has_civ(d.default_player_civ()):
+	if not d.civ_ids().has(d.default_player_civ()):
 		errs.append("civilizations.json: default_player no es una civilización")
-	for id in d.civ_ids():
+	for id in d.civs_data:
+		if id == "default_player":
+			continue
 		var c: Dictionary = d.civs_data[id]
+		if c.has("alias"):
+			if bool(c.get("selectable", true)):
+				errs.append("civilizations.json: %s con alias no puede ser seleccionable" % id)
+			if not d.civ_ids().has(String(c["alias"])):
+				errs.append("civilizations.json: %s.alias debe apuntar a una civilización seleccionable" % id)
+			continue
+		if not bool(c.get("selectable", true)):
+			continue
 		if String(c.get("name", "")) == "":
 			errs.append("civilizations.json: %s necesita name" % id)
+		var cultures: Variant = c.get("cultures", [])
+		if not cultures is Array or cultures.size() != d.age_count():
+			errs.append("civilizations.json: %s necesita una cultura por cada edad" % id)
+		else:
+			for culture in cultures:
+				if typeof(culture) != TYPE_STRING or String(culture).strip_edges() == "":
+					errs.append("civilizations.json: %s tiene una cultura vacía o inválida" % id)
 		for e in c.get("effects", []):
 			_validate_effect("civilizations.json: %s" % id, e, errs)

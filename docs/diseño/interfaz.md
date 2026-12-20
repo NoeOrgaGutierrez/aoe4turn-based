@@ -77,6 +77,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 ## Hoy
 
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
+- La columna inferior izquierda identifica civilización, cultura de la edad actual y edad («Inglaterra · Cazadores de
+  Britania / Edad de Piedra»); la cultura se deriva de `data/civilizations.json` y del progreso guardado.
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez y sin saltos, **por pasos**: cada paso (una casilla) dura lo mismo para todas y en cada paso están en la casilla
   de la simulación; el golpe sale en su paso (#243, ver `turnos.md`). Animación siempre a ritmo normal
@@ -120,8 +122,10 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   `--dificultad=` y el metadato `dificultad` se saltan el menú y empiezan ya (lo usa `tools/jugar`; con `JUGAR_MENU=1`
   arranca en el menú).
 - **Nueva partida** (`NewGamePanel`): semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la
-  misma palabra da el mismo mapa) y dificultad del rival (Fácil / Normal / Difícil, con su descripción). Sustituye al
-  antiguo selector de dificultad.
+  misma palabra da el mismo mapa), dificultad del rival (Fácil / Normal / Difícil, con su descripción), tipo y tamaño
+  del mapa y civilización del jugador. La civilización muestra su idea y cultura de la Edad de Piedra; Inglaterra es la
+  predeterminada. El rival elige otra civilización válida de forma determinista con la semilla. Sustituye al antiguo
+  selector de dificultad.
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
   antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No
   se abre mientras se resuelve el turno. Con la partida acabada, Guardar está desactivado.

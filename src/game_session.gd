@@ -440,7 +440,7 @@ func age_name(age: int) -> String:
 	return data.age_name(age) if data != null else ""
 
 
-## Id de la civilización del jugador ("valle", "norte", "dunas", "costa"; "" si no tiene).
+## Id de la civilización del jugador (`data/civilizations.json`; "" si no tiene).
 func civ_of(who: String = "") -> String:
 	return state.civ_of(_who(who)) if state != null else ""
 

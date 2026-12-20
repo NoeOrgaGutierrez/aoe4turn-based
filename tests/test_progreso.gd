@@ -45,7 +45,7 @@ func test_investigar_forja_actualiza_el_ataque_de_unidades_existentes() -> void:
 	var state := GameState.new()
 	state.map = GameMap.create(32, 32)
 	state.ages["player"] = 2
-	state.civs["player"] = "valle"
+	state.civs["player"] = "inglaterra"
 	state.stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
 	var smithy := _building(state, data, "blacksmith")
 	smithy.origin = Vector2i(2, 2)
@@ -87,7 +87,7 @@ func test_investigar_forja_actualiza_el_ataque_de_unidades_existentes() -> void:
 
 func test_civilizacion_y_mejora_aplican_multiplicadores_de_recoleccion() -> void:
 	var data := _data()
-	var civ: Modifiers = Modifiers.build(data, "valle", 1, [])
+	var civ: Modifiers = Modifiers.build(data, "inglaterra", 1, [])
 	var tech: Modifiers = Modifiers.build(data, "", 1, ["wood_axes"])
 	assert_eq(civ.gather_permille("food"), 1150)
 	assert_eq(civ.gather_permille("wood"), 1000)

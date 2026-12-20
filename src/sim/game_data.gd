@@ -445,17 +445,18 @@ func techs_of(building_kind: String) -> Array[String]:
 	return out
 
 
-## Ids de las civilizaciones, en el orden de `data/civilizations.json`.
+## Ids seleccionables en el orden de `data/civilizations.json`.
 func civ_ids() -> Array[String]:
 	var out: Array[String] = []
 	for k in civs_data:
-		if civs_data[k] is Dictionary:
+		if civs_data[k] is Dictionary and bool(civs_data[k].get("selectable", true)) \
+				and not civs_data[k].has("alias"):
 			out.append(String(k))
 	return out
 
 
 func has_civ(id: String) -> bool:
-	return civs_data.get(id) is Dictionary
+	return civ_ids().has(id)
 
 
 func civ_name(id: String) -> String:
@@ -470,9 +471,28 @@ func civ_effects(id: String) -> Array:
 	return civs_data.get(id, {}).get("effects", []) if civs_data.get(id) is Dictionary else []
 
 
+## Cultura histórica que se muestra para la civilización y edad actuales.
+func civ_culture(id: String, age: int) -> String:
+	var cultures: Array = civs_data.get(id, {}).get("cultures", [])
+	if cultures.is_empty():
+		return ""
+	return String(cultures[clampi(age - 1, 0, cultures.size() - 1)])
+
+
+## Convierte un id de guardado antiguo a su civilización actual; los ids desconocidos usan la predeterminada.
+func migrate_civ_id(id: String) -> String:
+	if id == "":
+		return ""
+	if has_civ(id):
+		return id
+	var legacy: Dictionary = civs_data.get(id, {})
+	var alias: String = String(legacy.get("alias", ""))
+	return alias if has_civ(alias) else default_player_civ()
+
+
 ## Civilización del jugador humano por defecto.
 func default_player_civ() -> String:
-	return String(civs_data.get("default_player", "valle"))
+	return String(civs_data.get("default_player", "inglaterra"))
 
 
 func population_cap() -> int:

@@ -124,7 +124,8 @@ static func _read(slot: int) -> Dictionary:
 		return {}
 	var env: Dictionary = json.data
 	var st: Variant = env.get("state")
-	if not (st is Dictionary) or int((st as Dictionary).get("version", 1)) != GameState.SAVE_VERSION:
+	if not (st is Dictionary) or not GameState.supports_save_version(
+			int((st as Dictionary).get("version", 1))):
 		return {}
 	for k in ["turn", "seed", "map", "player", "next_id"]:
 		if not (st as Dictionary).has(k):

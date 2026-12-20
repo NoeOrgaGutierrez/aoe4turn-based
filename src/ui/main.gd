@@ -120,10 +120,11 @@ func _enter_game() -> void:
 	hud.visible = true
 
 
-func _start_new(seed_value: int, level: String, map_type: String = "", map_size: int = 0) -> void:
+func _start_new(seed_value: int, level: String, map_type: String = "", map_size: int = 0,
+		player_civ: String = "") -> void:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(seed_value, level, "", "", map_type, map_size)
+	session.new_game(seed_value, level, player_civ, "", map_type, map_size)
 	_wire()
 
 
@@ -215,9 +216,10 @@ func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 func _open_new_game() -> void:
 	var p := NewGamePanel.new()
 	_add_menu(p)
-	p.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int) -> void:
+	p.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int,
+			player_civ: String) -> void:
 		p.queue_free()
-		_start_new(seed_value, level, map_type, map_size))
+		_start_new(seed_value, level, map_type, map_size, player_civ))
 
 
 func _open_options() -> void:

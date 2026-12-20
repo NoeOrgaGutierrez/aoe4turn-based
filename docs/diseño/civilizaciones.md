@@ -22,7 +22,8 @@ defensa con decisiones distintas), sin copiar textos, arte ni implementación.
    Este»), sin dar continuidad nacional falsa.
 6. **El color del jugador en edificios** va en zonas de la propia estructura (puertas, paneles, contraventanas,
    vigas, remates) con máscara; **nunca banderas ni estandartes**. Máximo ~15 % de los píxeles del edificio.
-7. **Orden de las partes**: primero base técnica y una muestra (parte 2), luego una civilización por parte (3-10).
+7. **Orden de las partes**: parte 1 integra la base técnica y una muestra; parte 2 añade efectos nuevos al motor;
+   después llega una civilización por parte (3-10).
 
 ## Qué es y para qué
 
@@ -124,6 +125,23 @@ al avanzar de edad), `relocate` (recoger y montar un edificio). Cada uno lleva t
 - El guardado sigue guardando el id; un id desconocido cae en `default_player`. `default_player` pasa a `inglaterra`.
 - Las claves de arte nuevas son opcionales: sin ellas, el arte común vale.
 - La IA (`ia.md`) elige civilización válida distinta y compra/produce según la unidad única disponible de su civilización.
+
+## Parte 1 implementada (#273)
+
+- `data/civilizations.json` ofrece ocho ids seleccionables y guarda las seis culturas de cada civilización. Las cuatro
+  claves antiguas siguen como alias no seleccionables (`valle→inglaterra`, `norte→rus`, `dunas→mongolia`,
+  `costa→china`); el id desconocido se migra a `inglaterra`.
+- Las nuevas partidas eligen civilización en el menú (por defecto, Inglaterra); el rival elige otra determinista según
+  la semilla. El guardado v6 se carga y reescribe como v7, traduciendo los ids antiguos y recalculando sus bonos.
+- Los bonos que ya expresa el motor viven en los datos: recolección, costes, estadísticas, vida de edificios y tiempos
+  de entrenamiento/edad. Los bonos condicionados por era, recolección ligada a un origen y efectos nuevos (`vision_add`,
+  `trade_route`, `hunt_bounty`, `production_slot`, `charge`, `dynasty_choice`, `relocate`) quedan para las partes que
+  amplían esos sistemas; no se simulan con aproximaciones silenciosas. En esta base, `gather_mult` de comida afecta a
+  todas las fuentes de comida: los bonos de Rus, Inglaterra, Francia, China y Japón son generales, no específicos de
+  caza, bayas, granjas o molinos como propone la tabla de bucles.
+- El HUD muestra civilización, cultura de la edad y edad. Unidades y edificios resuelven arte en cascada:
+  `<clave>_<civ>_age<N>` → `<clave>_<civ>` → `<clave>_age<N>` → `<clave>`. El prototipo de casa conserva su máscara
+  arquitectónica y aplica el color del dueño solo en la máscara, sin banderas.
 
 ## Criterios de aceptación
 

@@ -2,7 +2,7 @@ class_name NewGamePanel
 extends MenuLayer
 ## Nueva partida (#225): semilla, dificultad, tipo y tamaño del mapa.
 
-signal start_requested(seed_value: int, level: String, map_type: String, map_size: int)
+signal start_requested(seed_value: int, level: String, map_type: String, map_size: int, player_civ: String)
 
 const NAMES := {"easy": "Fácil", "normal": "Normal", "hard": "Difícil"}
 const HINTS := {
@@ -15,13 +15,17 @@ var seed_edit: LineEdit
 var level: String = "normal"
 var map_type: String = "continental"
 var map_size: int = 72
+var player_civ: String = "inglaterra"
 var _hint: Label
 var _map_hint: Label
+var _civ_hint: Label
 var _buttons: Dictionary = {}
+var _civ_ids: Array[String] = []
 var _map_types: Array[String] = []
 var _map_sizes: Array[Dictionary] = []
 var _map_type_select: OptionButton
 var _map_size_select: OptionButton
+var _civ_select: OptionButton
 var _data: GameData
 
 
@@ -36,7 +40,7 @@ static func seed_from(text: String, fallback: int) -> int:
 
 
 func _init() -> void:
-	super._init("Nueva partida", 0.7, 380.0)
+	super._init("Nueva partida", 0.7, 440.0)
 	_data = GameData.new()
 	_data.load_all()
 	var data: GameData = _data
@@ -82,6 +86,18 @@ func _init() -> void:
 	_map_size_select.item_selected.connect(_select_map_size)
 	box.add_child(_map_size_select)
 	_sync_map_options(data)
+	add_label("Civilización")
+	_civ_ids = data.civ_ids()
+	_civ_select = OptionButton.new()
+	for id in _civ_ids:
+		_civ_select.add_item(data.civ_name(id))
+	_civ_select.item_selected.connect(_select_civ)
+	box.add_child(_civ_select)
+	_civ_hint = add_label("", 11)
+	_civ_hint.custom_minimum_size = Vector2(0, 38)
+	var default_civ_index: int = _civ_ids.find(data.default_player_civ())
+	_civ_select.select(maxi(default_civ_index, 0))
+	_select_civ(maxi(default_civ_index, 0))
 	var go := add_button("Empezar", _start)
 	go.name = "StartButton"
 	go.grab_focus.call_deferred()
@@ -96,7 +112,18 @@ func _select(l: String) -> void:
 
 
 func _start() -> void:
-	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), level, map_type, map_size)
+	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), level, map_type, map_size,
+			player_civ)
+
+
+func _select_civ(index: int) -> void:
+	if index < 0 or index >= _civ_ids.size():
+		return
+	player_civ = _civ_ids[index]
+	_civ_hint.text = "%s\n%s" % [
+		_data.civ_description(player_civ),
+		_data.civ_culture(player_civ, 1)
+	]
 
 
 func _select_map_type(index: int) -> void:

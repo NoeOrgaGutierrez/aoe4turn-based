@@ -393,7 +393,8 @@ func refresh() -> void:
 	var was_visible: bool = orders_panel.visible
 	var age_name: String = session.data.age_name(session.age_of())
 	var civ_name: String = session.data.civ_name(session.civ_of())
-	age_label.text = age_name if civ_name == "" else "%s · %s" % [age_name, civ_name]
+	var culture: String = session.data.civ_culture(session.civ_of(), session.age_of())
+	age_label.text = age_name if civ_name == "" else "%s · %s\n%s" % [civ_name, culture, age_name]
 	age_label.tooltip_text = age_label.text
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])

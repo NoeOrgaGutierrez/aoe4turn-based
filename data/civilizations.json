@@ -1,43 +1,142 @@
 {
-  "default_player": "valle",
-  "valle": {
-    "name": "Tribus del Valle",
-    "description": "Economía: más comida, aldeanos que cargan más y casas más grandes.",
+  "default_player": "inglaterra",
+  "espana": {
+    "name": "España",
+    "description": "Exploración y caballería: tropas montadas más baratas y más oro.",
+    "cultures": [
+      "Cazadores ibéricos (Cantábrico y Levante)",
+      "Iberos y celtíberos",
+      "Reinos de Castilla y Aragón",
+      "Monarquía hispánica",
+      "España liberal",
+      "España democrática"
+    ],
+    "effects": [
+      { "type": "cost_mult", "target": "cavalry", "value": 0.85 },
+      { "type": "gather_mult", "target": "gold", "value": 1.1 }
+    ]
+  },
+  "rus": {
+    "name": "Rus",
+    "description": "Frontera y naturaleza: más comida y campamentos más baratos.",
+    "cultures": [
+      "Cazadores del bosque eslavo oriental",
+      "Tribus eslavas",
+      "Rus de Kiev y principados",
+      "Moscovia y zarato",
+      "Imperio ruso",
+      "Rusia moderna"
+    ],
+    "effects": [
+      { "type": "gather_mult", "target": "food", "value": 1.2 },
+      { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "mining_camp", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "house", "resource": "wood", "value": 0.9 }
+    ]
+  },
+  "inglaterra": {
+    "name": "Inglaterra",
+    "description": "Granjas y defensa: más alimento y resistencia, arqueros con más alcance.",
+    "cultures": [
+      "Cazadores de Britania",
+      "Britanos y celtas",
+      "Inglaterra medieval",
+      "Inglaterra Tudor y marina",
+      "Reino Unido victoriano",
+      "Reino Unido moderno"
+    ],
     "effects": [
       { "type": "gather_mult", "target": "food", "value": 1.15 },
-      { "type": "carry_add", "target": "villager", "value": 2 },
-      { "type": "population_add", "target": "house", "value": 1 }
+      { "type": "build_hp_mult", "target": "farm", "value": 1.25 },
+      { "type": "stat_add", "target": "archer", "stat": "range", "value": 1 },
+      { "type": "cost_mult", "target": "tower", "value": 0.85 }
     ]
   },
-  "norte": {
-    "name": "Clanes del Norte",
-    "description": "Infantería: infantería y lanceros más duros y baratos; cuarteles más baratos.",
+  "eeuu": {
+    "name": "Estados Unidos",
+    "description": "Expansión y producción: más madera y entrenamiento militar rápido.",
+    "cultures": [
+      "Pueblos indígenas de Norteamérica",
+      "Pueblos del Mississippi y las Llanuras",
+      "Pueblos nativos y primeras colonias",
+      "Colonias y guerra de independencia",
+      "Estados Unidos del siglo XIX",
+      "Estados Unidos moderno"
+    ],
     "effects": [
-      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 },
-      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1 },
-      { "type": "cost_mult", "target": "infantry", "value": 0.9 },
-      { "type": "cost_mult", "target": "spear", "value": 0.9 },
-      { "type": "cost_mult", "target": "military_buildings", "resource": "wood", "value": 0.9 }
+      { "type": "train_mult", "target": "land", "value": 0.85 },
+      { "type": "gather_mult", "target": "wood", "value": 1.1 }
     ]
   },
-  "dunas": {
-    "name": "Sultanato de las Dunas",
-    "description": "Movilidad y oro: caballería más rápida y barata, y más oro recolectado.",
+  "francia": {
+    "name": "Francia",
+    "description": "Caballería y campo: jinetes más resistentes y granjas productivas.",
+    "cultures": [
+      "Cazadores de la Galia",
+      "Galos",
+      "Reino de Francia medieval",
+      "Francia de los Borbones",
+      "Francia imperial y republicana",
+      "Francia moderna"
+    ],
+    "effects": [
+      { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
+      { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
+      { "type": "gather_mult", "target": "food", "value": 1.1 }
+    ]
+  },
+  "china": {
+    "name": "China",
+    "description": "Administración y desarrollo: más alimento y avances de edad rápidos.",
+    "cultures": [
+      "Aldeas del Yangshao",
+      "Shang y Zhou",
+      "Dinastías Tang y Song",
+      "Dinastía Ming",
+      "Qing tardío y república",
+      "China moderna"
+    ],
+    "effects": [
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "age_time_mult", "target": "all", "value": 0.85 }
+    ]
+  },
+  "japon": {
+    "name": "Japón",
+    "description": "Asentamientos y disciplina: edificios más resistentes e infantería protegida.",
+    "cultures": [
+      "Cultura Jōmon",
+      "Cultura Yayoi",
+      "Japón feudal (Heian y samuráis)",
+      "Sengoku y shogunato Tokugawa",
+      "Japón Meiji",
+      "Japón moderno"
+    ],
+    "effects": [
+      { "type": "build_hp_mult", "target": "buildings", "value": 1.25 },
+      { "type": "stat_add", "target": "infantry", "stat": "armor", "value": 1 },
+      { "type": "gather_mult", "target": "food", "value": 1.1 }
+    ]
+  },
+  "mongolia": {
+    "name": "Mongolia",
+    "description": "Movilidad e incursión: caballería más rápida y económica.",
+    "cultures": [
+      "Cazadores de la estepa",
+      "Pastores xiongnu y túrquicos",
+      "Imperio mongol",
+      "Kanatos sucesores y Qing",
+      "Mongolia (Qing y autonomía)",
+      "Mongolia moderna"
+    ],
     "effects": [
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
-      { "type": "cost_mult", "target": "cavalry", "value": 0.85 },
-      { "type": "gather_mult", "target": "gold", "value": 1.15 }
+      { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
     ]
   },
-  "costa": {
-    "name": "Liga de la Costa",
-    "description": "Ingeniería: edificios más baratos y resistentes, y avances de edad más rápidos.",
-    "effects": [
-      { "type": "cost_mult", "target": "buildings", "value": 0.85 },
-      { "type": "build_hp_mult", "target": "buildings", "value": 1.2 },
-      { "type": "age_time_mult", "target": "all", "value": 0.9 },
-      { "type": "cost_mult", "target": "tower", "value": 0.8 },
-      { "type": "cost_mult", "target": "wall", "value": 0.8 }
-    ]
-  }
+  "valle": { "alias": "inglaterra", "selectable": false },
+  "norte": { "alias": "rus", "selectable": false },
+  "dunas": { "alias": "mongolia", "selectable": false },
+  "costa": { "alias": "china", "selectable": false }
 }
