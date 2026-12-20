@@ -12,9 +12,7 @@ name: Agente · pedido
 #   secreto COPILOT_GITHUB_TOKEN   token con el permiso «Copilot Requests» (obligatorio)
 #   secreto AGENTE_GH_TOKEN        token con el que el agente hace push y abre PR (opcional; si no existe se usa
 #                                  COPILOT_GITHUB_TOKEN y, por último, el token del workflow)
-#   variable AGENTE_MODELO         modelo de los pedidos normales (vacío = el que elija Copilot CLI)
-#   variable AGENTE_MODELO_GRANDE  modelo de los pedidos modo:grande (vacío = el que elija Copilot CLI)
-#   variable AGENTE_OPCIONES       opciones extra de `copilot` (opcional, p. ej. --effort high)
+#   Todas las peticiones del agente usan Copilot Fusion Standard, sin subagentes.
 on:
   workflow_call:
     inputs:
@@ -54,9 +52,6 @@ jobs:
       REPO: ${{ github.repository }}
       ISSUE: ${{ inputs.issue }}
       PETICION: ${{ inputs.peticion }}
-      # Se puede elegir un modelo distinto para pedidos grandes; si está vacío, Copilot CLI elige el modelo.
-      MODELO_NORMAL: ${{ vars.AGENTE_MODELO }}
-      MODELO_GRANDE: ${{ vars.AGENTE_MODELO_GRANDE }}
     steps:
       - name: ¿Qué toca?
         id: d
@@ -168,10 +163,8 @@ jobs:
           fi
 
           panel --estado "⏳ El agente está con **$QUE**. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada." || true
-          if [ "$MODO" = grande ]; then MODELO="$MODELO_GRANDE"; else MODELO="$MODELO_NORMAL"; fi
           {
             echo "accion=$ACCION"; echo "modo=$MODO"; echo "pr=$PR"; echo "branch=$BRANCH"; echo "sha=$SHA"
-            echo "modelo=$MODELO"
             echo "titulo=$TITLE"
             echo "tarea<<EOF_TAREA"; echo "$TAREA"; echo "EOF_TAREA"
           } >> "$GITHUB_OUTPUT"
@@ -229,7 +222,7 @@ jobs:
 
       - name: Instalar Copilot CLI
         if: steps.d.outputs.accion
-        run: npm install -g @github/copilot
+        run: npm install -g @github/copilot@1.0.129
 
       # scripts/agente.sh (el que ejecuta `copilot`) se baja de develop como panel_issue.py: la rama del PR puede ser
       # anterior y no tenerlo. Si develop aún no lo tiene (primera vez), se usa el de esta rama.
@@ -250,8 +243,6 @@ jobs:
           # La suscripción de Copilot (permiso «Copilot Requests»). Tanto `gh` como `git push` usan GH_TOKEN.
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
-          MODELO: ${{ steps.d.outputs.modelo }}
-          AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
           TITULO: ${{ steps.d.outputs.titulo }}
           MODO: ${{ steps.d.outputs.modo }}
           TAREA: ${{ steps.d.outputs.tarea }}
@@ -321,8 +312,6 @@ jobs:
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
-          MODELO: ${{ steps.d.outputs.modelo }}
-          AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
           TAREA: ${{ steps.d.outputs.tarea }}
           FOTOS: ${{ steps.fotos.outputs.texto }}
         run: |

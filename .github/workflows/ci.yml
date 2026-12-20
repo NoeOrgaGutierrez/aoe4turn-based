@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Comprobar modelo del agente
+        run: bash scripts/test_agente.sh
+
       - name: ¿Existe proyecto Godot?
         id: check
         run: |
