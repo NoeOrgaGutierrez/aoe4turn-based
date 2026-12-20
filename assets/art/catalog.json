@@ -1,4 +1,36 @@
 {
+  "building/airfield": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_mask.png",
+    "sheet": "res://assets/art/building/airfield.png"
+  },
+  "building/airfield_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/airfield_anim_mask.png",
+    "sheet": "res://assets/art/building/airfield_anim.png"
+  },
   "building/archery_range": {
     "anchor": [
       96,
@@ -94,6 +126,38 @@
     "loop": true,
     "mask": "res://assets/art/building/blacksmith_anim_mask.png",
     "sheet": "res://assets/art/building/blacksmith_anim.png"
+  },
+  "building/factory": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_mask.png",
+    "sheet": "res://assets/art/building/factory.png"
+  },
+  "building/factory_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/factory_anim_mask.png",
+    "sheet": "res://assets/art/building/factory_anim.png"
   },
   "building/farm": {
     "anchor": [
@@ -1708,6 +1772,21 @@
     "loop": false,
     "sheet": "res://assets/art/terrain/water.png"
   },
+  "ui/airfield": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/airfield.png"
+  },
   "ui/archer": {
     "anchor": [
       12,
@@ -1873,6 +1952,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/explore.png"
+  },
+  "ui/factory": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/factory.png"
   },
   "ui/farm": {
     "anchor": [
@@ -2085,6 +2179,22 @@
     "loop": false,
     "sheet": "res://assets/art/ui/population.png"
   },
+  "ui/portrait_airfield": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_airfield_mask.png",
+    "sheet": "res://assets/art/ui/portrait_airfield.png"
+  },
   "ui/portrait_archer": {
     "anchor": [
       24,
@@ -2177,6 +2287,22 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_crossbowman.png"
+  },
+  "ui/portrait_factory": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_factory_mask.png",
+    "sheet": "res://assets/art/ui/portrait_factory.png"
   },
   "ui/portrait_farm": {
     "anchor": [
