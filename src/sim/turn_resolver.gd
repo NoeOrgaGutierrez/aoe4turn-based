@@ -35,7 +35,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	if state.winner != "":
 		return events # partida acabada (#223): congelada
 	_capacity = data.tile_capacity()
-	events.append_array(_remove_dead(state))
+	_remove_dead(state)
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
@@ -108,9 +108,8 @@ static func _check_victory(state: GameState) -> Array[Dictionary]:
 	return out
 
 
-## Quita del estado las unidades muertas el turno anterior (su vida llegó a 0). Evento: died.
-static func _remove_dead(state: GameState) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+## Quita del estado las unidades que ya completaron su animación de muerte en el turno anterior.
+static func _remove_dead(state: GameState) -> void:
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -118,9 +117,7 @@ static func _remove_dead(state: GameState) -> Array[Dictionary]:
 		u.attack_unit_id = -1
 		u.attack_building_id = -1
 		if u.dead:
-			out.append({"type": "died", "victim_id": u.id, "kind": u.kind, "pos": u.pos, "owner": u.owner})
 			state.units.erase(id)
-	return out
 
 
 ## Distancia de Chebyshev entre dos casillas.
@@ -292,7 +289,7 @@ static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps:
 ## Fase de combate (#220), tras todos los movimientos: cada unidad viva con objetivo a su alcance golpea con el
 ## daño `max(min_damage, ataque − armadura)`. Todos los golpes se calculan antes de aplicar ninguno, así que
 ## dos unidades pueden matarse a la vez y el orden por id no da ventaja. Las torres disparan en la misma tanda
-## (`Defensas`). Eventos: attacked, defense_shot, killed, ruined.
+## (`Defensas`). Eventos: attacked, defense_shot, killed, died, ruined.
 static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var hits: Array[Dictionary] = []
@@ -353,6 +350,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			if u.order != null and u.order.is_active():
 				u.order.status = Order.STATUS_CANCELLED
 			out.append({"type": "killed", "victim_id": u.id, "pos": u.pos})
+			out.append({"type": "died", "victim_id": u.id, "kind": u.kind, "pos": u.pos, "owner": u.owner})
 			for other: Unit in state.units.values():
 				# Quien le atacaba da por cumplida su orden y queda inactivo.
 				if other.order != null and other.order.is_active() and other.order.type == Order.TYPE_ATTACK \

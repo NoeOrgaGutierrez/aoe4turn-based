@@ -90,8 +90,8 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
   destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
 - **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
-  población, visión ni objetivos, y suelta lo que lleve. Al empezar el turno siguiente se reproduce su animación
-  de muerte y desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
+  población, visión ni objetivos, y suelta lo que lleve. Su animación de muerte se reproduce en ese mismo turno;
+  al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
   como obstáculo.
 - No hay curación en este pedido. La vida se guarda con la partida.
@@ -131,8 +131,8 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
   en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
-  Un muerto se ve entero durante la animación del turno en que cae (da sus últimos golpes) y apagado después hasta
-  que su animación de muerte se reproduce y desaparece al empezar el turno siguiente. Con la **visión congelada**
+  El muerto muestra su caída en la animación del turno en que llega a 0 de vida; queda apagado como resto hasta que
+  desaparece al empezar el turno siguiente. Con la **visión congelada**
   durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
 
 ## Criterios de aceptación
@@ -143,7 +143,8 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   vida del inicio de la fase; si los dos tienen vida ≤ el daño, los dos mueren en ese turno.
 - Dado un lancero con `attack` a un enemigo lejano, cuando pasan turnos, entonces se acerca y ataca hasta matarlo y
   queda inactivo; con otra orden deja de atacar.
-- Dada una unidad con vida 0, entonces queda muerta, deja de contar y desaparece al empezar el siguiente turno.
+- Dada una unidad cuyo HP llega a 0 durante un turno, entonces la animación de muerte ocurre en ese turno; deja de
+  contar de inmediato y desaparece del estado al empezar el siguiente.
 - Dado un edificio con vida 0, entonces queda en ruinas y deja de producir, de aportar población y de aceptar depósitos.
 - Dada una unidad militar inactiva con un enemigo en su visión, cuando se resuelve el turno, entonces le ataca sola;
   un aldeano no; las órdenes existentes no se alteran.

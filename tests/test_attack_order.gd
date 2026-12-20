@@ -237,12 +237,15 @@ func test_died_event_carries_owner_and_kind() -> void:
 	var s: GameSession = d[0]
 	(d[2] as Unit).hp = 1
 	s.order_attack([d[1].id], d[2].id)
-	_tick(s)
 	var events: Array[Dictionary] = _tick(s)
 	var died: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "died")
 	assert_eq(died.size(), 1)
 	assert_eq(died[0]["kind"], "raider")
 	assert_eq(died[0]["owner"], "neutral")
+	assert_true((d[2] as Unit).dead, "muere en el turno en que llega a cero")
+	assert_true(s.state.units.has((d[2] as Unit).id), "se conserva hasta que termina la animación")
+	_tick(s)
+	assert_true(not s.state.units.has((d[2] as Unit).id), "se retira al empezar el turno siguiente")
 
 
 func _cell_to_world(c: Vector2i) -> Vector2:
@@ -262,16 +265,15 @@ func test_animator_plays_strike_facing_the_target() -> void:
 	assert_eq(a.strike_facing_of(id), Vector2i(1, 0), "mira hacia el saqueador")
 
 
-func test_animator_plays_death_of_the_unit_removed_this_turn() -> void:
+func test_animator_plays_death_in_the_turn_the_unit_is_killed() -> void:
 	var d: Array = _duel(1)
 	var s: GameSession = d[0]
 	(d[2] as Unit).hp = 1
 	var rid: int = d[2].id
 	s.order_attack([d[1].id], rid)
-	_tick(s)
 	var events: Array[Dictionary] = _tick(s)
 	var a := TurnAnimator.build(events, _cell_to_world, "normal", 2.0)
-	assert_true(a.has_unit(rid), "el muerto tiene su paso aunque ya no esté en el estado")
+	assert_true(a.has_unit(rid), "la muerte se anima en el mismo turno del golpe")
 	a.advance(a.duration)
 	assert_eq(a.anim_of(rid), "die")
 	assert_true(a.duration > 0.0)

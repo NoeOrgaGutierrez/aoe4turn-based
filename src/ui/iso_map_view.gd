@@ -77,7 +77,7 @@ var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
-## Unidades que mueren al empezar este turno (#220): ya no están en el estado, pero se dibujan su animación de muerte.
+## Unidades muertas que ya no están en el estado y aún deben dibujarse durante una animación.
 var ghosts: Dictionary = {}
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
@@ -286,6 +286,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if String(ev["type"]) == "died":
 			var g := Unit.new()
 			g.id = int(ev["victim_id"])
+			if session.state.units.has(g.id):
+				continue
 			g.kind = String(ev["kind"])
 			g.pos = ev["pos"]
 			g.owner = String(ev.get("owner", Unit.OWNER_PLAYER))

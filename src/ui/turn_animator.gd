@@ -110,7 +110,12 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 		"died":
 			st["_work"] = true
 			st["action"] = "die"
-			st["cells"] = [ev["pos"]]
+			var cells: Array = st["cells"]
+			if cells.is_empty():
+				cells = [ev["pos"]]
+			elif cells[cells.size() - 1] != ev["pos"]:
+				cells.append(ev["pos"])
+			st["cells"] = cells
 			st["_died"] = true
 		"spawned":
 			st["cells"] = [ev["pos"]]
