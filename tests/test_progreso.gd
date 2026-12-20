@@ -78,3 +78,59 @@ func test_progreso_ausente_en_guardado_vuelve_a_edad_uno() -> void:
 	assert_eq(state.age_of("rival"), 1)
 	assert_eq(state.civ_of("player"), "")
 	assert_true(state.techs_of("player").is_empty())
+
+
+func test_al_avanzar_de_edad_el_mundo_revela_recursos_y_tropas_una_vez() -> void:
+	var session := GameSession.new()
+	session.new_game(17)
+	var town_center: Building = null
+	for building: Building in session.state.buildings.values():
+		if building.owner == Unit.OWNER_PLAYER and building.kind == "town_center":
+			town_center = building
+			break
+	assert_true(town_center != null, "hay centro urbano del jugador")
+	town_center.queue.append({"age": 2, "cost": {}, "remaining": 1})
+
+	TurnResolver.resolve(session.state, session.data)
+
+	assert_eq(session.state.age_of(Unit.OWNER_PLAYER), 2)
+	assert_true(session.state.world_events.has("age2_ruins"), "se registra el descubrimiento de las ruinas")
+	var ruins: Array[ResourceNode] = []
+	for node: ResourceNode in session.state.resources.values():
+		if node.kind == "ruins":
+			ruins.append(node)
+	assert_eq(ruins.size(), 6, "tres pares equilibrados de ruinas")
+	for node in ruins:
+		assert_eq(session.state.resources.values().filter(func(other: ResourceNode) -> bool:
+			return other.kind == "ruins" and other.pos == MapGenerator.mirror(node.pos,
+				Vector2i(session.state.map.width, session.state.map.height))).size(), 1, "ruina con espejo")
+		assert_true(not session.state.vision.is_explored(node.pos), "solo aparece en terreno aún no explorado")
+
+	var saved: Dictionary = session.state.to_dict()
+	var loaded: GameState = GameState.from_dict(saved, session.data)
+	assert_true(loaded.world_events.has("age2_ruins"), "el evento queda guardado")
+	var count_before: int = loaded.resources.size()
+	WorldProgression.apply(loaded, session.data)
+	assert_eq(loaded.resources.size(), count_before, "cargar no duplica el descubrimiento")
+
+
+func test_avanzar_a_edad_moderno_materializa_eventos_deterministas_por_edad() -> void:
+	var a := GameSession.new()
+	var b := GameSession.new()
+	a.new_game(23)
+	b.new_game(23)
+	a.state.ages["player"] = 6
+	b.state.ages["player"] = 6
+
+	WorldProgression.apply(a.state, a.data)
+	WorldProgression.apply(b.state, b.data)
+
+	assert_eq(a.state.world_events.size(), 6, "se aplica una vez cada evento de las edades 2 a 6")
+	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()), "misma semilla, mismo mundo por edades")
+	var neutral_kinds: Dictionary = {}
+	for unit: Unit in a.state.units.values():
+		if unit.owner == Unit.OWNER_NEUTRAL and ["swordsman", "rifleman", "tank"].has(unit.kind):
+			neutral_kinds[unit.kind] = true
+	assert_true(neutral_kinds.has("swordsman"), "la edad de hierro refuerza el mundo")
+	assert_true(neutral_kinds.has("rifleman"), "la edad industrial añade fusileros")
+	assert_true(neutral_kinds.has("tank"), "la edad moderna añade tanques")

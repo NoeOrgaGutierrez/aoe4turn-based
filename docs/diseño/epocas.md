@@ -41,6 +41,8 @@ devolviendo el coste):
 - Al terminar el avance se avisa y el centro urbano cambia de dibujo. El rival avanza con las mismas reglas.
 - Clave de arte por edad: `ArtCatalog` busca `<clave>_age<N>` (la mayor N ≤ edad del dueño, desde 2) y, si no existe,
   `<clave>`. Así `building/town_center_age2..6` y `building/house_age2..6` son opcionales y no piden código.
+- El centro urbano pasa del salón de la Edad del Bronce a una fortaleza (Hierro), un bastión artillado (Pólvora),
+  una fábrica (Industrial) y un puesto de mando con radar y helipuerto (Moderna).
 
 ## Unidades (`data/units.json`)
 
@@ -133,16 +135,15 @@ guarda con la partida. Se investigan en la **misma cola** que la producción del
 
 ## Mundo por edades (`data/world.json`)
 
-- **Edad 1 (desde el inicio)**: manadas de **mamuts** (`mammoth`, recurso de comida cazable, 600, dibujo con 4 etapas
-  como los árboles) y **ciervos** (`deer`, 150); **guaridas de lobos** (neutrales como los saqueadores) junto a
-  algunas manadas. Los campamentos de saqueadores del inicio llevan garroteros.
-- **Edad 2 (la primera vez que cualquier jugador la alcanza)**: aparecen **ruinas antiguas** (`ruins`: una unidad que
-  llega junto a ellas las reclama y da +150 de oro y +100 de piedra una vez) en zonas aún no exploradas.
-- **Edad 3**: los campamentos neutrales se refuerzan (espadachines) y aparecen **vetas de hierro** (más oro).
-- **Edad 4**: aparecen **alijos de suministros** (`cache`: +200 de un recurso al reclamarlos).
-- **Edad 5-6**: los campamentos neutrales sacan fusileros y, en la 6, un tanque.
-- Lo que aparece se decide por la semilla y la edad (determinista), solo en casillas libres y no exploradas por ningún
-  jugador, y nunca dentro de una zona de inicio. Se registra qué eventos ya ocurrieron.
+- **Edad 1 (desde el inicio)**: manadas de **mamuts** (`mammoth`, 600 de comida) y **ciervos** (`deer`, 150), además
+  de guaridas de lobos neutrales junto a algunas manadas. Los campamentos iniciales llevan saqueadores.
+- **Edad 2**: aparecen pares equilibrados de **ruinas** (`ruins`, 150 de oro).
+- **Edad 3**: aparecen **vetas de hierro** (`iron_vein`, 900 de oro) y grupos neutrales de **espadachines**.
+- **Edad 4**: aparecen **alijos** (`cache`, 200 unidades de comida, madera, oro o piedra).
+- **Edad 5-6**: llegan grupos neutrales de **fusileros** y **tanques**, respectivamente.
+- El avance de cualquiera de los dos jugadores activa cada evento una sola vez. Las posiciones se eligen de forma
+  determinista con la semilla, por pares en espejo, lejos de las zonas de inicio y fuera de la niebla ya explorada por
+  ambos; los recursos no bloquean pasos estrechos. Los eventos realizados se guardan con la partida.
 
 ## Terreno y tipos de mapa (`data/map_types.json`, `data/biomes.json`)
 
@@ -178,7 +179,8 @@ ajustan con simulaciones sin pantalla.
 - Dado el bono de una civilización o una mejora, entonces cambia exactamente el número que dice (con test por efecto).
 - Dado un tipo de mapa y una semilla, entonces el mapa es idéntico siempre, tiene camino entre bases y recursos y
   respeta el tamaño elegido.
-- Dado el cambio de edad más alta de la partida, entonces aparece (una vez) lo que dice `data/world.json`.
+- Dado que cualquiera de los jugadores alcanza una edad, entonces el evento de esa edad aparece una sola vez, en casillas
+  aún desconocidas y con las posiciones simétricas definidas por `data/world.json`; guardar y cargar no lo repite.
 - Dado un caza, entonces cruza agua, montañas y edificios; dado un tanque o una unidad de tierra, no.
 
 ## Decisiones

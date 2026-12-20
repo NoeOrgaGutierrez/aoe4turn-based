@@ -129,7 +129,7 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 - **Cargar desde la pausa** recrea la escena con la ranura elegida; desde el menú principal carga en la misma escena.
 - **Salir al menú** con cambios sin guardar (el estado ya no coincide con el último guardado, manual o automático)
   pregunta: Guardar y salir (en la primera ranura libre, o la más antigua), Salir sin guardar, Cancelar.
-- **Opciones** (`OptionsPanel`): volumen (bus Master; aún no hay sonido) y velocidad de la animación (Normal, Rápida, Sin
+- **Opciones** (`OptionsPanel`): volumen general y velocidad de la animación (Normal, Rápida, Sin
   animación). Se guardan aparte de las partidas, en `user://opciones.cfg`, y se aplican al arrancar.
 - La pantalla final suma el botón «Menú».
 - Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:

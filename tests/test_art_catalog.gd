@@ -224,3 +224,31 @@ func test_unit_sheet_selection() -> void:
 	assert_eq(VisualState.unit_sheet("spearman", "chop", c), "unit/spearman_idle", "no trabaja: quieto")
 	assert_eq(VisualState.unit_sheet("scout", "chop", c), "unit/scout_idle", "sin animaciones de trabajo")
 	assert_eq(VisualState.unit_sheet("villager", "idle", c), "unit/villager_idle")
+
+
+func test_building_sheet_selects_latest_available_age_and_animation() -> void:
+	var c := ArtCatalog.new()
+	var entry: Dictionary = _entry()
+	entry["frames"] = 3
+	assert_true(c.load_entries({
+		"building/town_center": _entry(),
+		"building/town_center_anim": entry,
+		"building/town_center_age2": _entry(),
+		"building/town_center_age2_anim": entry,
+		"building/town_center_age4": _entry(),
+	}))
+	assert_eq(VisualState.building_sheet("town_center", 1, false, c), "building/town_center")
+	assert_eq(VisualState.building_sheet("town_center", 3, false, c), "building/town_center_age2")
+	assert_eq(VisualState.building_sheet("town_center", 6, false, c), "building/town_center_age4")
+	assert_eq(VisualState.building_sheet("town_center", 6, true, c), "building/town_center_age2_anim")
+	assert_eq(VisualState.building_sheet("barracks", 6, true, c), "building/barracks")
+
+
+func test_town_center_has_age_art_through_the_modern_era() -> void:
+	var c := ArtCatalog.load_default()
+	for age in range(2, 7):
+		var key: String = "building/town_center_age%d" % age
+		assert_true(c.has_entry(key), "%s: falta centro urbano de la edad" % key)
+		assert_true(c.has_entry(key + "_anim"), "%s: falta animacion del centro urbano" % key)
+		assert_eq(VisualState.building_sheet("town_center", age, false, c), key)
+		assert_eq(VisualState.building_sheet("town_center", age, true, c), key + "_anim")

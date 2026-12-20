@@ -98,6 +98,19 @@ static func unit_sheet(kind: String, anim: String, art: ArtCatalog) -> String:
 	return "unit/villager_" + anim
 
 
+## Hoja del centro urbano según la edad del dueño, con compatibilidad para catálogos sin variantes.
+static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatalog) -> String:
+	var base: String = "building/" + kind
+	for candidate_age in range(maxi(age, 1), 1, -1):
+		var aged: String = "%s_age%d" % [base, candidate_age]
+		if animated and art.has_entry(aged + "_anim"):
+			return aged + "_anim"
+		if not animated and art.has_entry(aged):
+			return aged
+	var animation: String = base + "_anim"
+	return animation if animated and art.has_entry(animation) else base
+
+
 ## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).
 func resource_stage(kind: String, remaining: int, amount: int) -> String:
 	var depleted: String = "stump" if kind == "tree" else "depleted"

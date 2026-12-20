@@ -25,6 +25,7 @@ extends SceneTree
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
+##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
@@ -255,6 +256,18 @@ func _orden(p: PackedStringArray) -> bool:
 				ev.alt_pressed = alt
 				Input.parse_input_event(ev)
 				await _frames(2)
+			return true
+		"edad":
+			if p.size() < 2:
+				return false
+			var edad: int = int(p[1])
+			if edad < 1 or edad > s.data.age_count():
+				return false
+			s.state.ages[s.me] = edad
+			WorldProgression.apply(s.state, s.data)
+			s.state.update_visions(s.data)
+			s.state_changed.emit()
+			print("  edad %d (%s)" % [edad, s.data.age_name(edad)])
 			return true
 		"crear_unidad":
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)

@@ -24,6 +24,8 @@ var civs_data: Dictionary = {}
 var map_types_data: Dictionary = {}
 ## Caza y guaridas de lobos (`data/fauna.json`).
 var fauna_data: Dictionary = {}
+## Descubrimientos neutrales que aparecen al avanzar de edad (`data/world.json`).
+var world_data: Dictionary = {}
 var errors: Array[String] = []
 ## Tamaño y zonas de inicio de `game_config.json`, para volver a ellos tras `use_map_size`.
 var _base_layout: Dictionary = {}
@@ -46,6 +48,7 @@ func load_all(dir: String = "res://data") -> bool:
 	civs_data = _read(dir + "/civilizations.json")
 	map_types_data = _read(dir + "/map_types.json")
 	fauna_data = _read(dir + "/fauna.json")
+	world_data = _read(dir + "/world.json")
 	_base_layout = {}
 	_size_overridden = false
 	_validate()
@@ -99,7 +102,26 @@ func gather_rate(kind: String, resource_type: String) -> int:
 func resource_amount(resource_type: String, kind: String = "") -> int:
 	if kind != "" and fauna_data.get("animals", {}).has(kind):
 		return int(fauna_data["animals"][kind]["amount"])
+	if kind != "" and world_data.get("resources", {}).has(kind):
+		return int(world_data["resources"][kind]["amount"])
 	return int(resources[resource_type]["amount"])
+
+
+## Definiciones de recursos neutrales que aparecen al avanzar de edad.
+func world_resources() -> Dictionary:
+	return world_data.get("resources", {})
+
+
+## Eventos del mundo en orden de edad e id para no depender del orden interno del diccionario.
+func world_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for item in world_data.get("events", []):
+		out.append(item.duplicate(true))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["age"]) != int(b["age"]):
+			return int(a["age"]) < int(b["age"])
+		return String(a["id"]) < String(b["id"]))
+	return out
 
 
 ## Ritmo de recolección de una pieza de caza respecto al de las bayas, en % (100 = igual); 100 si no es caza.
@@ -1084,6 +1106,7 @@ func _validate() -> void:
 		return
 	_validate_biomes()
 	errors.append_array(MapTypes.validate(map_types_data, fauna_data, biomes_data, units))
+	_validate_world()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance"]:
@@ -1146,6 +1169,53 @@ func _validate() -> void:
 		_validate_players()
 		errors.append_array(ProgressData.validate(self))
 		_validate_ai_defenses()
+
+
+func _validate_world() -> void:
+	var resource_defs: Variant = world_data.get("resources")
+	if typeof(resource_defs) != TYPE_DICTIONARY:
+		errors.append("world.json: falta 'resources'")
+		return
+	for kind in resource_defs:
+		var definition: Dictionary = resource_defs[kind]
+		if not RESOURCE_TYPES.has(String(definition.get("type", ""))):
+			errors.append("world.json: resources.%s.type no es un recurso válido" % kind)
+		if not _is_int(definition.get("amount", 0)) or int(definition.get("amount", 0)) <= 0:
+			errors.append("world.json: resources.%s.amount debe ser un entero > 0" % kind)
+	var events: Variant = world_data.get("events")
+	if typeof(events) != TYPE_ARRAY:
+		errors.append("world.json: falta 'events'")
+		return
+	var seen: Array[String] = []
+	for item in events:
+		if typeof(item) != TYPE_DICTIONARY:
+			errors.append("world.json: cada evento debe ser un objeto")
+			continue
+		var event: Dictionary = item
+		var id: String = String(event.get("id", ""))
+		if id == "" or seen.has(id):
+			errors.append("world.json: id vacío o repetido '%s'" % id)
+		else:
+			seen.append(id)
+		if not _is_int(event.get("age", 0)) or int(event.get("age", 0)) < 2 or int(event.get("age", 0)) > age_count():
+			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
+		if not _is_int(event.get("pairs", 0)) or int(event.get("pairs", 0)) < 1:
+			errors.append("world.json: %s.pairs debe ser un entero > 0" % id)
+		var has_resource: bool = event.has("resource")
+		var has_unit: bool = event.has("unit")
+		if has_resource == has_unit:
+			errors.append("world.json: %s debe definir solo 'resource' o 'unit'" % id)
+		elif has_resource and not resource_defs.has(String(event["resource"])):
+			errors.append("world.json: %s.resource no existe" % id)
+		elif has_unit and not units.has(String(event["unit"])):
+			errors.append("world.json: %s.unit no existe" % id)
+		var types: Variant = event.get("resource_types", [])
+		if typeof(types) != TYPE_ARRAY:
+			errors.append("world.json: %s.resource_types debe ser una lista" % id)
+		else:
+			for resource_type in types:
+				if not RESOURCE_TYPES.has(String(resource_type)):
+					errors.append("world.json: %s.resource_types contiene '%s' no válido" % [id, resource_type])
 
 
 func _validate_biomes() -> void:

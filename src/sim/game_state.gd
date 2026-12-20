@@ -26,6 +26,8 @@ var rival_vision: Vision = null
 ## Memoria de la IA del rival (#222, parte 4): oleada en marcha (`wave_active`, `wave_ids`, `wave_start`) y cuántas
 ## ha lanzado (`wave_number`). Vacío = ninguna. Se guarda con la partida.
 var ai_memory: Dictionary = {}
+## Eventos de mundo ya materializados por edad; evita que reaparezcan tras guardar/cargar.
+var world_events: Array[String] = []
 ## Dificultad de la IA del rival (#222, parte 5): clave de `data/ai.json` (`difficulties`). Se guarda con la partida.
 var ai_difficulty: String = "normal"
 ## Resultado de la partida (#223): "" = en juego, "player", "rival" o "draw" (los dos eliminados a la vez).
@@ -200,6 +202,8 @@ func to_dict() -> Dictionary:
 	out["stats"] = stats.duplicate(true)
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
+	if not world_events.is_empty():
+		out["world_events"] = world_events.duplicate()
 	var progress: Dictionary = progress_to_dict()
 	if not progress.is_empty():
 		out["progress"] = progress
@@ -242,6 +246,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 			"wave_start": int(mem.get("wave_start", 0)), "wave_number": int(mem.get("wave_number", 0))}
 		if mem.has("threat_since"):
 			s.ai_memory["threat_since"] = int(mem["threat_since"])
+	for event_id in d.get("world_events", []):
+		s.world_events.append(String(event_id))
 	for u in d["units"]:
 		var unit: Unit = Unit.from_dict(u)
 		s.units[unit.id] = unit
