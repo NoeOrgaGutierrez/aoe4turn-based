@@ -27,7 +27,11 @@ Toda regla de juego (coste, producción, daño, movimiento, condición de victor
 un test automático que se ejecute en modo headless en el CI.
 - Los tests se escriben a partir de los criterios de aceptación del pedido y del diseño vivo
   (`docs/diseño/`), antes o junto con la implementación.
-- Un PR que cambie reglas sin tests no se fusiona.
+- Los tests se mantienen rápidos y se ejecutan completos en la fase final de cada issue, no en cada parte
+  provisional. Un PR directo ejecuta la suite completa porque es su propia fase final. En un pedido grande,
+  solo la última parte queda marcada `fase:cierre` y ejecuta la suite completa antes de fusionarse.
+- Ninguna parte puede ocultar una regla nueva sin su test o sin dejar indicado que el test final debe cubrirla.
+- Un PR que cambie reglas sin test no se fusiona cuando alcanza su fase final.
 
 Razón: el equilibrio de un juego de estrategia se rompe fácilmente sin red de seguridad.
 
@@ -82,7 +86,7 @@ Razón: avanzar con un juego siempre jugable reduce el riesgo y mantiene la moti
 - Cada plan y cada diseño comprueban el cumplimiento de la constitución; cualquier excepción
   DEBE documentarse allí (o en la descripción del PR) con su justificación.
 
-**Version**: 2.1.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-15
+**Version**: 2.2.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20
 
 2.0.0: el flujo SDD con Spec Kit se sustituye por pedidos según su tamaño (directo, plan, grande)
 con diseño vivo por sistema en `docs/diseño/`; se redefine el flujo de desarrollo y lo que citaba

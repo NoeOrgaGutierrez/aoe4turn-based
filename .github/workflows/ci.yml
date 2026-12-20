@@ -41,7 +41,13 @@ jobs:
           godot --headless --check-only --quit
 
       - name: Ejecutar tests headless
-        if: steps.check.outputs.exists == 'true' && hashFiles('tests/run_tests.gd') != ''
+        if: >-
+          steps.check.outputs.exists == 'true' &&
+          hashFiles('tests/run_tests.gd') != '' &&
+          (github.event_name == 'workflow_dispatch' ||
+           github.ref == 'refs/heads/main' ||
+           (github.event_name == 'pull_request' &&
+            contains(github.event.pull_request.labels.*.name, 'fase:cierre')))
         run: godot --headless --script tests/run_tests.gd
 
       # Las hojas dibujadas por código salen de su script y no tienen defectos; también prueba la librería.

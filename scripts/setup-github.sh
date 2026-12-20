@@ -19,6 +19,7 @@ label "modo:grande"   5319e7 "Tamaño del pedido: diseño y un PR por parte"
 label "fase:plan"     c5def5 "Plan propuesto, esperando /aprobar"
 label "fase:diseño"   bfd4f2 "Escribiendo el diseño"
 label "fase:código"   7e9ce8 "Implementando"
+label "fase:cierre"   d93f0b "Última fase del issue: ejecuta la suite completa"
 label "auto:off"      ededed "El agente no empieza solo la siguiente parte"
 # Área
 for a in mapa unidades economia edificios combate ia ui turnos; do

@@ -40,8 +40,9 @@ Los únicos límites fijos son de seguridad:
 - Títulos de PR: `feat:` (código de un pedido), `fix:` (un bug), `diseño:` (solo `docs/diseño/`, en pedidos
   grandes, con la lista `## Partes`) o `docs:`, `ci:`, `chore:` (mantenimiento, sin código del juego).
 - Si el issue ya tiene un PR abierto (el que lleva `Closes #N`), los cambios van a ese PR: no abras otro.
-- Antes de abrir o actualizar un PR con código: `godot --headless --import` y los tests en verde. Toda regla de
-  juego nueva o cambiada lleva su test (constitución III).
+- Antes de abrir o actualizar un PR con código: `godot --headless --import`, `godot --headless --check-only --quit`
+  y las comprobaciones rápidas aplicables en verde. No ejecutes la suite completa en cada parte: la ejecuta
+  la fase final del issue. Toda regla de juego nueva o cambiada lleva su test (constitución III).
 - **Pruébalo jugando antes de darlo por bueno.** Si el PR cambia algo del juego (`src/`, `data/`, `assets/`,
   escenas), juega con `tools/jugar` como dice `docs/PROBAR.md`: un guion que haga lo que pide el issue como lo haría
   Noe (seleccionar, dar órdenes, terminar turnos), y abre **todas** las capturas con la herramienta `view` (ábrelas de verdad,
@@ -67,6 +68,9 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
 - **Estilo**: el de `art/reference/estilo-isometrico.png` (ábrela siempre antes de empezar). Contorno oscuro de 1 píxel,
   rampas de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales, textura
   y detalles en edificios. Además tiene que pegar con el arte que ya hay en `assets/art/`.
+- **Calidad**: la forma de la silueta, las proporciones y la separación de piezas tienen prioridad sobre añadir geometría
+  compleja. Usa volúmenes sólidos, articulaciones claras y detalles culturales reconocibles; no aceptes un modelo plano,
+  un cuerpo sin cintura, brazos o manos mal conectados, ni piezas que parezcan pegadas sin perspectiva.
 - **Antes de empezar** lee `docs/ART.md` (librería, qué comprobar, fallos vistos) y copia el ejemplo que más se parezca.
 - **Bucle de arte** (obligatorio, también para un retoque):
   1. Genera: `godot --headless --script art/codigo/generar.gd -- <asset>`.
@@ -77,7 +81,7 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
      (proporciones, silueta, contorno, sombreado, colores, coherencia entre fotogramas y direcciones, encaje en la casilla)
      y qué vas a cambiar.
   5. Corrige el script y vuelve al 1. Acabas cuando la validación pasa y en la última ronda no encuentras nada que mejorar:
-     **mínimo 2 rondas**. No preguntes a Noe si le vale un defecto: arréglalo.
+     **mínimo 3 rondas para un asset nuevo y 2 para un retoque**. No preguntes a Noe si le vale un defecto: arréglalo.
 - Resume las rondas en la descripción del PR: qué viste y qué cambiaste. Tu mensaje final (va al panel del issue)
   describe lo que se ve, cuando el arte esté terminado.
 - No edites los PNG a mano ni cambies `assets/art/` sin su script. El arte anterior a este sistema no tiene script y sigue

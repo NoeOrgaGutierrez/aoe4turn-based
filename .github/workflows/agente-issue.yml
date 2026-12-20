@@ -87,7 +87,7 @@ jobs:
           BUG=$(echo "$LABELS" | grep -qx 'type:bug' && echo si || echo no)
           PREFIJO=feat; RAMA=feature; [ "$BUG" = si ] && { PREFIJO=fix; RAMA=bugfix; }
           STAMP=$(date +%Y%m%d-%H%M)
-          PARTE=""; PR=""; BRANCH=""; SHA=""
+          PARTE=""; PR=""; BRANCH=""; SHA=""; CIERRE=no
 
           if [ -n "$P" ]; then
             PR=$(echo "$P" | jq -r .number); BRANCH=$(echo "$P" | jq -r .headRefName)
@@ -95,11 +95,15 @@ jobs:
             [ -n "$PETICION" ] || { echo "Ya hay un PR abierto (#$PR) y no hay petición nueva: nada que hacer."; exit 0; }
             ACCION=retocar
             QUE="tu petición sobre #$PR"
+            echo "$LABELS" | grep -qx 'fase:cierre' && CIERRE=si
             TAREA="Noe pide un cambio o pregunta algo sobre el PR #$PR (rama \`$BRANCH\`; ya estás en ella). Haz el cambio
           **en ese mismo PR**: no crees ramas ni PR nuevos. Lee el PR (\`gh pr view $PR\`) para tener contexto.
-          Si toca código, \`godot --headless --import\`, los tests en verde y **pruébalo jugando** (\`docs/PROBAR.md\`)
-          antes del push. Si dibuja algo, el bucle de arte de AGENTS.md. Si cambian reglas o comportamiento, actualiza
-          también el diseño vivo (\`docs/diseño/\`).
+          Si toca código, \`godot --headless --import\` y las comprobaciones rápidas aplicables. Ejecuta la suite completa
+          solo si este PR tiene \`fase:cierre\`; si no, no pierdas tiempo con ella. Si dibuja algo, aplica el bucle de arte
+          de AGENTS.md y el criterio de calidad de docs/ART.md. Si cambian reglas o comportamiento, actualiza también
+          el diseño vivo (\`docs/diseño/\`) y escribe el test que cubrirá la fase final.
+            Si el issue tiene \`fase:cierre\`, añade esa etiqueta al PR con \`gh pr edit $PR --add-label fase:cierre\`.
+          **Pruébalo jugando** (\`docs/PROBAR.md\`) antes del push.
           \`git add\`, \`git commit\` y \`git push origin $BRANCH\`. Si solo es una pregunta, contesta sin cambiar nada."
           else
             if [ -z "$FASE" ]; then
@@ -140,6 +144,8 @@ jobs:
           en \`docs/diseño/\`. No adelantes otras partes."
                   TIT="$PREFIJO(parte $K): $ISSUE <nombre corto>"; EXTRA=" y la línea \`Parte: $K\`"
                   RAMA_N="$RAMA/issue-$ISSUE-parte$K-$STAMP"
+                  RESTANTES=$(echo "$J" | jq -r .body | grep -cE '^- \[ \] [0-9]+\.' || true)
+                  [ "$RESTANTES" -le 1 ] && CIERRE=si
                 else
                   QUE="el pedido"
                   ALCANCE="Implementa el pedido del issue."
@@ -147,24 +153,36 @@ jobs:
           **plan aprobado** (sección \`## Plan aprobado\` de la descripción del issue); si algo del plan no se puede, dilo."
                   TIT="$PREFIJO: $ISSUE <nombre corto>"; EXTRA=""
                   RAMA_N="$RAMA/issue-$ISSUE-$STAMP"
+                  CIERRE=si
+                fi
+                if [ "$CIERRE" = si ]; then
+                  etiqueta "fase:cierre" d93f0b "Última fase del issue: ejecuta la suite completa"
+                  gh issue edit "$ISSUE" --repo "$REPO" --add-label "fase:cierre" >/dev/null
+                else
+                  gh issue edit "$ISSUE" --repo "$REPO" --remove-label "fase:cierre" >/dev/null 2>&1 || true
                 fi
                 ACCION=codigo
                 TAREA="$ALCANCE
           1. Rama nueva desde develop: \`git checkout -b $RAMA_N\`.
-          2. Código con tests de cada regla (constitución III); \`godot --headless --import\` y
-             \`godot --headless --script tests/run_tests.gd\` en verde. Si dibuja algo, el bucle de arte de AGENTS.md.
-          3. Si cambian reglas o comportamiento del juego, actualiza en el mismo PR el diseño vivo (\`docs/diseño/\`).
+          2. Código y comprobaciones rápidas: \`godot --headless --import\`, \`godot --headless --check-only --quit\`.
+             No ejecutes toda la suite salvo si esta es la fase final (\`fase:cierre\`). Toda regla nueva conserva su test
+             para la suite final (constitución III). Si dibuja algo, aplica el bucle de arte y las 3 rondas de calidad de docs/ART.md.
+          3. Si cambian reglas o comportamiento del juego, actualiza en el mismo PR el diseño vivo (\`docs/diseño/\`) y añade
+             el test de cada regla nueva o cambiada.
           4. **Pruébalo jugando** (\`docs/PROBAR.md\`): un guion que haga lo que pide el issue, mira las capturas y
              corrige lo que no esté bien antes de darlo por bueno. Cuéntalo en la sección \`## Prueba jugando\` del PR.
-          5. Commit y push después de cada paso (\`git push -u origin <rama>\`).
-          6. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
-             \`Closes #$ISSUE\`$EXTRA. En la descripción, las decisiones que has tomado y que Noe debería revisar." ;;
+          5. Si esta es la fase final, ejecuta \`godot --headless --script tests/run_tests.gd\` en verde.
+          6. Commit y push después de cada paso (\`git push -u origin <rama>\`).
+          7. PR con \`gh pr create --base develop\`: título \`$TIT\`, plantilla \`.github/pull_request_template.md\`,
+             \`Closes #$ISSUE\`$EXTRA. En la descripción, las decisiones que has tomado y que Noe debería revisar.
+             Si es la fase final, después añade \`fase:cierre\` al PR (\`gh pr edit <N> --add-label fase:cierre\`) para que el CI
+             ejecute la suite completa." ;;
             esac
           fi
 
           panel --estado "⏳ El agente está con **$QUE**. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada." || true
           {
-            echo "accion=$ACCION"; echo "modo=$MODO"; echo "pr=$PR"; echo "branch=$BRANCH"; echo "sha=$SHA"
+            echo "accion=$ACCION"; echo "modo=$MODO"; echo "pr=$PR"; echo "branch=$BRANCH"; echo "sha=$SHA"; echo "cierre=$CIERRE"
             echo "titulo=$TITLE"
             echo "tarea<<EOF_TAREA"; echo "$TAREA"; echo "EOF_TAREA"
           } >> "$GITHUB_OUTPUT"
@@ -245,6 +263,7 @@ jobs:
           GH_TOKEN: ${{ secrets.AGENTE_GH_TOKEN || secrets.COPILOT_GITHUB_TOKEN || github.token }}
           TITULO: ${{ steps.d.outputs.titulo }}
           MODO: ${{ steps.d.outputs.modo }}
+          CIERRE: ${{ steps.d.outputs.cierre }}
           TAREA: ${{ steps.d.outputs.tarea }}
           FOTOS: ${{ steps.fotos.outputs.texto }}
         run: |
@@ -253,6 +272,7 @@ jobs:
             echo "Repositorio $REPO, issue #$ISSUE (\"$TITULO\"),"
             echo "pedido en **modo $MODO** (ver docs/WORKFLOW.md). Lee y sigue AGENTS.md (si tu rama aún no lo tiene,"
             echo "está en CLAUDE.md) y la constitución (\`docs/constitucion.md\`). Lee el issue con \`gh issue view $ISSUE\`."
+            [ "$CIERRE" = si ] && echo "Esta sesión es la fase final del issue: añade la etiqueta \`fase:cierre\` al PR abierto y ejecuta la suite completa."
             echo
             echo "Lo último que te ha pedido Noe en el issue (si está vacío, sigue con la tarea; si no, manda sobre lo demás):"
             echo '"""'

@@ -31,6 +31,25 @@ La referencia es `art/reference/estilo-isometrico.png`. Solo guía el estilo: no
 - Edificios con textura y vida: sillares, tejas o paja, vigas, alero en sombra, chimenea, barriles, matas.
 - Una zona clara con el color del jugador (capa, jubón, estandarte).
 
+## Criterio de calidad
+
+El código Godot debe producir modelos que parezcan diseñados, no piezas geométricas ensambladas sin intención.
+Una buena silueta vale más que muchas formas pequeñas: el modelo debe identificarse a tamaño de juego, en las ocho
+direcciones y junto a una casa y un aldeano.
+
+- Unidades: cabeza, tronco, cintura, hombros, brazos y piernas con proporciones humanas normales; una pose legible;
+  equipo y armas distinguibles; manos que sujetan los objetos; ropa y armadura con volumen y pliegues.
+- Edificios: volumen principal, tejado o cubierta reconocible, soporte, paredes con profundidad, entradas, detalles
+  culturales y de uso, y fases que compartan una misma base.
+- Luz y materiales: cada material tiene una gama de 3-5 tonos; la luz conserva siempre el mismo lado; contorno de
+  1 píxel, sin halos, píxeles sueltos ni zonas semitransparentes.
+- Animación: cada ciclo vuelve al primer fotograma sin saltos; pies y manos siguen articulaciones; no hay miembros
+  que atraviesen el cuerpo ni objetos que cambien de grosor por caer entre píxeles.
+- Variantes: el arte nuevo diferencia civilización y época por silueta y piezas visibles, no solo por nombres o color.
+
+Para cada asset nuevo haz al menos 3 rondas de crítica visual; para un retoque, 2. En cada ronda corrige primero
+proporciones y silueta, después anatomía y construcción, y al final textura y contraste.
+
 ## La librería (`art/codigo/`)
 
 | Archivo | Para qué |
@@ -82,7 +101,8 @@ Es obligatorio, también para un retoque. No basta con pasar la validación.
 
 4. **Corrige** el script y vuelve al paso 1.
 
-Acaba cuando la validación pasa y en la última ronda no hay nada que mejorar, con **2 rondas como mínimo**. Resume las rondas
+Acaba cuando la validación pasa y en la última ronda no hay nada que mejorar, con **3 rondas como mínimo para assets nuevos
+y 2 para retoques**. Resume las rondas
 en la descripción del PR (`.arte/` no se sube).
 
 ### Qué comprueba la validación
