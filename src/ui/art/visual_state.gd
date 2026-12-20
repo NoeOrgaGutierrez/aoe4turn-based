@@ -86,29 +86,48 @@ const FIGHT_ANIMS: Array[String] = ["attack", "die"]
 
 ## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
 ## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
-static func unit_sheet(kind: String, anim: String, art: ArtCatalog) -> String:
+static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String = "", age: int = 1) -> String:
+	var chosen_anim: String = anim if anim in SCOUT_ANIMS or anim in FIGHT_ANIMS else "idle"
 	if kind in OWN_SHEETS:
-		var key: String = "unit/%s_%s" % [kind, anim if anim in SCOUT_ANIMS or anim in FIGHT_ANIMS else "idle"]
+		var key: String = art_key("unit/%s_%s" % [kind, chosen_anim], civ, age, "", art)
 		if not art.has_entry(key):
-			key = "unit/%s_idle" % kind
+			key = art_key("unit/%s_idle" % kind, civ, age, "", art)
 		if art.has_entry(key):
 			return key
+	else:
+		var base: String = "unit/%s_%s" % [kind, chosen_anim]
+		var variant: String = art_key(base, civ, age, "", art)
+		if variant != base and art.has_entry(variant):
+			return variant
 	if anim in FIGHT_ANIMS:
-		return "unit/villager_idle"
-	return "unit/villager_" + anim
+		return art_key("unit/villager_idle", civ, age, "", art)
+	return art_key("unit/villager_" + anim, civ, age, "", art)
 
 
-## Hoja del centro urbano según la edad del dueño, con compatibilidad para catálogos sin variantes.
-static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatalog) -> String:
-	var base: String = "building/" + kind
+## Clave con cascada civilización+edad → civilización → edad → común.
+static func art_key(base: String, civ: String, age: int, suffix: String, art: ArtCatalog) -> String:
+	var candidates: Array[String] = []
+	if civ != "":
+		for candidate_age in range(maxi(age, 1), 1, -1):
+			candidates.append("%s_%s_age%d%s" % [base, civ, candidate_age, suffix])
+		candidates.append(base + "_" + civ + suffix)
 	for candidate_age in range(maxi(age, 1), 1, -1):
-		var aged: String = "%s_age%d" % [base, candidate_age]
-		if animated and art.has_entry(aged + "_anim"):
-			return aged + "_anim"
-		if not animated and art.has_entry(aged):
-			return aged
-	var animation: String = base + "_anim"
-	return animation if animated and art.has_entry(animation) else base
+		candidates.append("%s_age%d%s" % [base, candidate_age, suffix])
+	candidates.append(base + suffix)
+	for candidate in candidates:
+		if art.has_entry(candidate):
+			return candidate
+	return base + suffix
+
+
+## Hoja de edificio por civilización y edad, conservando el fallback común.
+static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatalog, civ: String = "") -> String:
+	var base: String = "building/" + kind
+	if animated:
+		var animation: String = art_key(base, civ, age, "_anim", art)
+		if art.has_entry(animation):
+			return animation
+	return art_key(base, civ, age, "", art)
 
 
 ## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).

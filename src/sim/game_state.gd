@@ -3,9 +3,9 @@ extends RefCounted
 ## Estado completo de la partida. Serializable (principio II).
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
-## 5: segundo jugador (#222): dueño de los edificios, reservas y niebla del rival. 6: ganador y estadísticas (#223).
-## Los guardados anteriores no se cargan.
-const SAVE_VERSION := 6
+## 5: segundo jugador (#222). 6: ganador y estadísticas (#223). 7: civilizaciones históricas (#273).
+const SAVE_VERSION := 7
+const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, SAVE_VERSION]
 
 var turn: int = 1
 var seed: int = 0
@@ -51,6 +51,10 @@ func _init() -> void:
 
 static func new_stats() -> Dictionary:
 	return {"gathered": {"food": 0, "wood": 0, "gold": 0, "stone": 0}, "produced": 0, "lost": 0, "killed": 0}
+
+
+static func supports_save_version(version: int) -> bool:
+	return MIGRATABLE_SAVE_VERSIONS.has(version)
 
 
 func new_id() -> int:
@@ -214,10 +218,11 @@ func to_dict() -> Dictionary:
 	return out
 
 
-## `data` es opcional: si falta, se carga de res://data para recalcular la visión.
-## Devuelve null si el guardado es de una versión anterior (movimiento libre).
+## `data` es opcional: si falta, se carga de res://data para recalcular visión y migrar ids de civilización.
+## Devuelve null si el guardado es incompatible.
 static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
-	if int(d.get("version", 1)) != SAVE_VERSION:
+	var save_version: int = int(d.get("version", 1))
+	if not supports_save_version(save_version):
 		return null
 	var s := GameState.new()
 	s.turn = int(d["turn"])
@@ -261,6 +266,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	if data == null:
 		data = GameData.new()
 		data.load_all()
+	s._migrate_civilizations(data)
 	if d.has("vision"):
 		s.vision = Vision.from_dict(d["vision"])
 	else:
@@ -269,6 +275,30 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.rival_vision = Vision.from_dict(d["rival_vision"])
 	s.update_visions(data)
 	return s
+
+
+## Convierte civilizaciones antiguas/desconocidas y recalcula sus bonos sin alterar la proporción de daño.
+func _migrate_civilizations(data: GameData) -> void:
+	var changed: Array[String] = []
+	for who in ["player", "rival"]:
+		var old_id: String = civ_of(who)
+		var new_id: String = data.migrate_civ_id(old_id)
+		if old_id != new_id:
+			civs[who] = new_id
+			changed.append(who)
+	if changed.is_empty():
+		return
+	_mods.clear()
+	for who in changed:
+		var mods: Modifiers = mods_of(who, data)
+		for building: Building in buildings.values():
+			if building.owner != who:
+				continue
+			var old_max: int = maxi(building.max_hp, 1)
+			var health_ratio: float = float(building.hp) / float(old_max)
+			building.max_hp = mods.building_hp(building.kind, data.max_hp(building.kind))
+			building.hp = clampi(int(round(health_ratio * building.max_hp)), 0, building.max_hp)
+		refresh_units(who, data)
 
 
 static func _sorted_ids(entities: Dictionary) -> Array:

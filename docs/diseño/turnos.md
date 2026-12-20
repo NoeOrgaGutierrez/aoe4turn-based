@@ -33,6 +33,10 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - Todo el estado de la partida (mapa, recursos, unidades con su casilla, destino y ruta (lista de casillas), edificios, obras, colas,
   puntos de reunión, granjas, población, vida, bando, objetivos de ataque, niebla y turno; con #222 también las reservas, población y visión de cada jugador, la dificultad y la memoria de la IA) se puede guardar y restaurar exactamente: una partida
   guardada a mitad de camino continúa idéntica.
+- La versión 7 conserva la civilización elegida y su edad; la cultura se deriva de ambos datos. Los guardados v6 se
+  aceptan y normalizan: `valle→inglaterra`, `norte→rus`, `dunas→mongolia`, `costa→china`; los ids desconocidos usan la
+  civilización predeterminada. Se recalculan sus bonos sin perder la proporción de daño de edificios; versiones anteriores
+  siguen siendo incompatibles.
 - La simulación (`src/sim/`) no depende de escenas ni de la interfaz (constitución II); la pantalla solo lee el
   estado y envía órdenes.
 
@@ -68,7 +72,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - **Rendirse**: `GameSession.surrender()` da la victoria al rival al instante, sin resolver. La IA no se rinde nunca.
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
-  Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 6: los guardados anteriores no se cargan).
+  Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).
 - Tests en `tests/test_victory.gd`.
 
 ## Resolución por pasos (parte 1 de #243, hecha)

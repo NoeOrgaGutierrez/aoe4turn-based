@@ -102,20 +102,9 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 
 ## Civilizaciones (`data/civilizations.json`)
 
-Cada jugador elige una (el rival, al azar entre las otras, o la que se le pida). Nombres y bonos propios (principio I).
-El bono es una lista de efectos del mismo tipo que las mejoras (ver más abajo).
-
-| Id | Nombre | Idea | Bonos |
-|---|---|---|---|
-| `valle` | Tribus del Valle | Economía | +15 % de comida recolectada; los aldeanos cargan +2; casas +1 población |
-| `norte` | Clanes del Norte | Infantería | Infantería y lanceros +10 % de vida y −10 % de coste; edificios militares −10 % de madera |
-| `dunas` | Sultanato de las Dunas | Movilidad y oro | Caballería +1 de movimiento y −15 % de coste; +15 % de oro recolectado |
-| `costa` | Liga de la Costa | Ingeniería | Edificios −15 % de coste y +20 % de vida; avanzar de edad −10 % de turnos; torres y murallas −20 % |
-
-La civilización se guarda con la partida, se muestra en el HUD y en el panel de nueva partida.
-
-> **En revisión (#273):** estas cuatro se sustituirán por ocho civilizaciones históricas; ver `civilizaciones.md`
-> (los ids antiguos se migrarán al cargar partidas). Hasta entonces, manda esta tabla y el código.
+El catálogo actual tiene ocho civilizaciones seleccionables, culturas por edad y bonos implementados con los efectos que
+ya conoce `Modifiers`; el selector, la migración de partidas y el HUD se describen en `civilizaciones.md` (#273).
+`valle`, `norte`, `dunas` y `costa` solo permanecen como alias de guardados anteriores y no aparecen en el selector.
 
 ## Efectos y mejoras (`data/techs.json`, #226)
 

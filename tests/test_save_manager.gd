@@ -130,7 +130,7 @@ func test_incompatible_does_not_throw() -> void:
 	# Versión antigua
 	var s := _game()
 	var d: Dictionary = s.state.to_dict()
-	d["version"] = GameState.SAVE_VERSION - 1
+	d["version"] = 5
 	f = FileAccess.open(SaveManager.path_of(2), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"name": "vieja", "time": 1, "turn": 1, "state": d}))
 	f.close()
@@ -138,4 +138,23 @@ func test_incompatible_does_not_throw() -> void:
 	assert_true(not SaveManager.load_slot(2)["ok"])
 	assert_eq(SaveManager.load_slot(4)["reason"], "empty")
 	assert_eq(SaveManager.latest(), -1, "las incompatibles no cuentan para continuar")
+	_end()
+
+
+func test_load_migrates_version_six_civilization_ids() -> void:
+	_setup()
+	var s := _game()
+	var d: Dictionary = s.state.to_dict()
+	d["version"] = 6
+	d["progress"]["player"]["civ"] = "valle"
+	DirAccess.make_dir_recursive_absolute(TMP)
+	var f := FileAccess.open(SaveManager.path_of(1), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"name": "Guardado antiguo", "time": 1, "turn": s.state.turn, "state": d}))
+	f.close()
+
+	var result: Dictionary = SaveManager.load_slot(1)
+
+	assert_true(result["ok"], "la ranura v6 se acepta para migración")
+	assert_eq((result["state"] as GameState).civ_of("player"), "inglaterra")
+	assert_eq((result["state"] as GameState).to_dict()["version"], GameState.SAVE_VERSION)
 	_end()
