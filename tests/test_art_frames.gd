@@ -12,6 +12,7 @@ const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
 const LEGACY_PREFIXES: Array[String] = []
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORES` de art/codigo/lib/validacion.gd.
 const MAX_COLORS := 48
+const Validacion := preload("res://art/codigo/lib/validacion.gd")
 ## Categorías a las que se exige pixel art estricto (alfa binario).
 const PIXEL_ART_CATEGORIES: Array[String] = ["unit", "building", "resource", "terrain"]
 ## Claves exentas del alfa binario: la niebla es un velo con opacidad parcial (007, US5a).
@@ -201,3 +202,9 @@ func test_pixel_art_detector() -> void:
 	assert_true(not _pixel_art_checked("terrain/fog"), "la niebla es un velo semitransparente")
 	assert_true(_pixel_art_checked("building/house"), "los edificios ya son pixel art")
 	assert_true(not _pixel_art_checked("ui/flag"), "la interfaz queda fuera")
+
+
+func test_new_unit_portraits_may_fill_their_cells() -> void:
+	for id: String in ["clubman", "crossbowman", "slinger", "swordsman"]:
+		assert_true(Validacion.retrato_de_unidad("res://assets/art/ui/portrait_%s.png" % id),
+			"portrait_%s debe reconocerse como retrato de unidad" % id)

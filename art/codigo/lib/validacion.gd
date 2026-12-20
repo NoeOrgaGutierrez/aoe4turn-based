@@ -5,15 +5,15 @@ extends RefCounted
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const Losa := preload("res://art/codigo/lib/losa.gd")
 const CATALOGO := "res://assets/art/catalog.json"
-const MAX_COLORES := 32
+const MAX_COLORES := 48
 ## Los edificios (rampas de 4-5 tonos, madera, piedra, tejas, cristal...) tienen más paleta que una persona.
 const MAX_COLORES_EDIFICIO := 96
 ## Cuánto puede cambiar la altura de la figura entre fotogramas de una misma dirección (una hoja puede declarar `vaiven`
 ## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
 ## Retratos de unidad: un busto cortado por la celda, que la llena.
-const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "raider", "musketeer", "rifleman", "soldier",
-	"cannon", "artillery", "tank", "fighter"]
+const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "raider", "clubman", "crossbowman", "slinger",
+	"swordsman", "musketeer", "rifleman", "soldier", "cannon", "artillery", "tank", "fighter"]
 ## Trozos sueltos que puede tener un fotograma de una hoja que declara `vuelo` (la sombra en el suelo y la nave en el aire).
 const TROZOS_VUELO := 3
 
