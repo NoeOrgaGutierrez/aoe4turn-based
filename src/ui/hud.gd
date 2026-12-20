@@ -46,6 +46,7 @@ var population_label: Label
 var age_label: Label
 var idle_label: Label
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
+var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
 var _population_full: bool = false
@@ -112,7 +113,7 @@ static func next_idle_villager(state: GameState, current: int, owner: String = U
 	return ids[0]
 
 
-## Columna de recursos (abajo a la izquierda): icono, reserva y, a su derecha, cuántos la recogen.
+## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
 func _build_resource_column() -> void:
 	age_label = Label.new()
 	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
@@ -145,6 +146,15 @@ func _build_resource_column() -> void:
 			workers.text = "0"
 			row.add_child(workers)
 			_worker_labels[key] = workers
+			var forecast := Label.new()
+			forecast.text = "+0"
+			forecast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			forecast.custom_minimum_size = Vector2(34, 0)
+			forecast.mouse_filter = Control.MOUSE_FILTER_PASS
+			forecast.tooltip_text = "Variación neta estimada en la próxima resolución, según las órdenes actuales."
+			forecast.add_theme_color_override("font_color", ACCENT_COLOR)
+			row.add_child(forecast)
+			_forecast_labels[key] = forecast
 		resources_box.add_child(row)
 		if key == "population":
 			var idle_row := HBoxContainer.new()
@@ -390,6 +400,16 @@ func refresh() -> void:
 	var counts: Dictionary = gatherer_counts(s, session.me)
 	for k: String in _worker_labels:
 		(_worker_labels[k] as Label).text = str(counts[k])
+	var forecast: Dictionary = session.forecast_stock_delta(session.me)
+	for k: String in _forecast_labels:
+		var label: Label = _forecast_labels[k]
+		if not forecast.has(k):
+			label.text = "?"
+			label.tooltip_text = "No se pudo estimar la variación de este recurso."
+			continue
+		var delta: int = int(forecast[k])
+		label.text = "+%d" % delta if delta > 0 else str(delta)
+		label.add_theme_color_override("font_color", FULL_COLOR if delta < 0 else ACCENT_COLOR)
 	var idle: int = idle_villager_count(s, session.me)
 	idle_label.text = "%d inactivo%s" % [idle, "" if idle == 1 else "s"]
 	idle_label.modulate = Color(1, 0.8, 0.3) if idle > 0 else Color(1, 1, 1, 0.6)

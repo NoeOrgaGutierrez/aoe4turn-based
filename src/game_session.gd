@@ -842,6 +842,30 @@ func end_turn() -> void:
 		finish_resolution()
 
 
+## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida.
+func forecast_stock_delta(who: String = "") -> Dictionary:
+	var owner: String = _who(who)
+	if state == null or data == null:
+		return {}
+	var preview_state: GameState = GameState.from_dict(state.to_dict(), data)
+	if preview_state == null:
+		push_error("No se pudo copiar el estado para estimar las reservas del próximo turno")
+		return {}
+	if rival_ai_enabled and me == Unit.OWNER_PLAYER:
+		var preview_session := GameSession.new()
+		preview_session.state = preview_state
+		preview_session.data = data
+		preview_session.me = me
+		RivalAI.play(preview_session)
+	var before: Dictionary = preview_state.stocks_of(owner).duplicate()
+	TurnResolver.resolve(preview_state, data)
+	var after: Dictionary = preview_state.stocks_of(owner)
+	var delta: Dictionary = {}
+	for resource_type: String in GameData.RESOURCE_TYPES:
+		delta[resource_type] = int(after[resource_type]) - int(before[resource_type])
+	return delta
+
+
 ## La UI la llama al terminar las animaciones; reabre las órdenes e inicia el turno.
 func finish_resolution() -> void:
 	if not is_resolving:

@@ -32,8 +32,10 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
-  reserva y, a su derecha, un icono de aldeano con cuántos la recogen (órdenes de recolectar activas; la granja cuenta
-  como comida; `Hud.gatherer_counts`, con test). Debajo, la población "actual/máxima" (se pone roja al llegar al
+  reserva, aldeanos que lo recogen (órdenes activas; la granja cuenta como comida; `Hud.gatherer_counts`, con test)
+  y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
+  la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
+  conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
   `Hud.idle_villager_count`, con test), en ámbar si hay alguno (y los contadores por recurso: **solo aldeanos del jugador**, nunca los del rival, #222). La cámara empieza centrada en la base del jugador. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
