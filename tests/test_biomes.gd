@@ -52,8 +52,11 @@ func test_hay_varios_biomas_con_terreno_propio() -> void:
 		var counts: Dictionary = {}
 		for i in m.biome.size():
 			counts[m.biome[i]] = int(counts.get(m.biome[i], 0)) + 1
+			var terrain_name: String = names[m.terrain[i]]
+			if terrain_name in ["deep_water", "ford", "mountain"]:
+				continue
 			var allowed: Dictionary = d.biome(ids[m.biome[i]])["terrains"]
-			assert_true(allowed.has(names[m.terrain[i]]), "el terreno de la casilla %d es de su bioma" % i)
+			assert_true(allowed.has(terrain_name), "el suelo de la casilla %d es de su bioma" % i)
 		assert_true(counts.size() >= 3, "semilla %d: al menos 3 biomas (hay %d)" % [seed_value, counts.size()])
 		assert_true(int(counts.get(0, 0)) > m.biome.size() / 10, "semilla %d: la pradera es una parte grande" % seed_value)
 
@@ -89,17 +92,23 @@ func test_biomes_en_manchas_grandes_no_casilla_a_casilla() -> void:
 
 func test_todos_los_biomas_son_transitables() -> void:
 	var d := _data()
-	var m: GameMap = MapGenerator.generate(2026, d).map
-	for y in m.height:
-		for x in m.width:
-			var p := Vector2i(x, y)
-			assert_true(m.get_terrain(p) != GameMap.TERRAIN_WATER, "sin agua en %s" % p)
-	m.set_terrain(Vector2i(0, 0), GameMap.TERRAIN_SAND)
-	assert_true(m.is_walkable(Vector2i(0, 0)), "la arena se anda")
-	m.set_terrain(Vector2i(0, 0), GameMap.TERRAIN_SNOW)
-	assert_true(m.is_walkable(Vector2i(0, 0)), "la nieve se anda")
-	m.set_terrain(Vector2i(0, 0), GameMap.TERRAIN_WATER)
-	assert_true(not m.is_walkable(Vector2i(0, 0)), "el agua no")
+	for id in d.biome_ids():
+		var terrains: Dictionary = d.biome(id)["terrains"]
+		for terrain_name in terrains:
+			assert_true(GameMap.terrain_walkable(d.terrain_id(String(terrain_name))),
+				"%s es transitable en el bioma %s" % [terrain_name, id])
+	var m := GameMap.create(1, 1)
+	var p := Vector2i.ZERO
+	for terrain in [GameMap.TERRAIN_GRASS, GameMap.TERRAIN_SAND, GameMap.TERRAIN_SNOW, GameMap.TERRAIN_LEAF]:
+		m.set_terrain(p, terrain)
+		assert_true(m.is_walkable(p), "el suelo de bioma %d se anda" % terrain)
+	m.set_terrain(p, GameMap.TERRAIN_FORD)
+	assert_true(m.is_walkable(p), "el vado se anda")
+	assert_true(not m.is_buildable_ground(p), "el vado no permite construir")
+	m.set_terrain(p, GameMap.TERRAIN_WATER)
+	assert_true(not m.is_walkable(p), "el agua profunda no se anda")
+	m.set_terrain(p, GameMap.TERRAIN_MOUNTAIN)
+	assert_true(not m.is_walkable(p), "la montaña no se anda")
 
 
 func test_guardar_y_cargar_conserva_biomas() -> void:
