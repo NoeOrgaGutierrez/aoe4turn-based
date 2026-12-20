@@ -177,6 +177,7 @@ func _move_input(event: InputEvent) -> bool:
 				var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
 				if session.order_attack_move(selected, cell)["ok"]:
 					view.add_marker("attack", cell)
+					_sonar_orden()
 			else:
 				_order_at(get_global_mouse_position())
 			cancel_move()
@@ -246,6 +247,7 @@ func _place_build(origin: Vector2i) -> void:
 		return
 	var kind: String = build_kind
 	view.add_marker("build", origin)
+	_sonar_orden()
 	cancel_build_mode()
 	if session.data.building_population(kind) > 0 \
 			and int(session.population()["max"]) >= session.data.population_cap():
@@ -265,6 +267,7 @@ func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
 		var site: Building = session.state.buildings.get(id)
 		if site != null:
 			view.add_marker("build", site.origin)
+	_sonar_orden()
 	var skipped: int = result["skipped"].size()
 	cancel_build_mode()
 	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
@@ -511,30 +514,40 @@ func _order_at(mouse: Vector2) -> void:
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
+			_sonar_orden()
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.buildings[enemy_building_id].origin)
+			_sonar_orden()
 	elif farm_id >= 0:
 		var tilled: Dictionary = session.order_farm(selected, farm_id)
 		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
 		if tilled["ok"]:
 			view.add_marker("build", session.state.buildings[farm_id].origin)
+			_sonar_orden()
 	elif site_id >= 0:
 		var help: Dictionary = session.order_help_build(selected, site_id)
 		message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
 		if help["ok"]:
 			view.add_marker("build", session.state.buildings[site_id].origin)
+			_sonar_orden()
 	elif res_id >= 0:
 		var gathered: Dictionary = session.order_gather(selected, res_id)
 		message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
 		if gathered["ok"]:
 			view.add_marker("gather", session.state.resources[res_id].pos)
+			_sonar_orden()
 	else:
 		if session.state.map.in_bounds(cell):
 			session.order_move(selected, cell)
 			view.add_marker("move", cell)
+			_sonar_orden()
+
+
+func _sonar_orden() -> void:
+	Enganches.al_dar_orden_de_seleccion(selected, session.state, session.data)
 
 
 func _update_preview() -> void:

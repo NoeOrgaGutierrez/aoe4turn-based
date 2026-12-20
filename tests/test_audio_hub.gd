@@ -106,6 +106,20 @@ func test_los_botones_nuevos_suenan_solos() -> void:
 	_quitar(hub)
 
 
+func test_una_orden_de_grupo_da_una_respuesta_de_la_primera_unidad_viva() -> void:
+	var state := GameState.new()
+	var aldeano_muerto := Unit.new()
+	aldeano_muerto.kind = "villager"
+	aldeano_muerto.dead = true
+	state.units[1] = aldeano_muerto
+	var explorador := Unit.new()
+	explorador.kind = "scout"
+	state.units[2] = explorador
+	var seleccion: Array[int] = [1, 2]
+	assert_eq(Enganches.sonido_de_orden_para_seleccion(seleccion, state), Sonidos.ORDEN_EXPLORADOR,
+		"responde el primer miembro vivo")
+
+
 func test_las_opciones_ajustan_los_buses() -> void:
 	var hub: AudioHub = _hub()
 	hub.aplicar_opciones({"volume": 0.5, "sfx_volume": 0.25, "music_volume": 0.0})

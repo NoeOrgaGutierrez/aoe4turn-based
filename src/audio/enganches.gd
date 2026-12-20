@@ -103,6 +103,20 @@ static func al_dar_orden(kind: String, data: GameData = null) -> bool:
 	return _sonar(sonido_de_orden(kind, data))
 
 
+## Sonido de respuesta de un grupo: usa la primera unidad viva de la selección.
+static func sonido_de_orden_para_seleccion(unit_ids: Array[int], state: GameState,
+		data: GameData = null) -> StringName:
+	for id in unit_ids:
+		var unit: Unit = state.units.get(id)
+		if unit != null and not unit.dead:
+			return sonido_de_orden(unit.kind, data)
+	return &""
+
+
+static func al_dar_orden_de_seleccion(unit_ids: Array[int], state: GameState, data: GameData = null) -> bool:
+	return _sonar(sonido_de_orden_para_seleccion(unit_ids, state, data))
+
+
 ## Una orden rechazada o una acción imposible.
 static func al_error() -> bool:
 	return _sonar(Sonidos.UI_ERROR)
@@ -152,7 +166,7 @@ static func al_ser_atacado() -> bool:
 	return _sonar(Sonidos.AVISO_ATAQUE)
 
 
-## Mi civilización avanza de época (aviso). La simulación aún no tiene épocas: se llamará desde la interfaz cuando existan.
+## Mi civilización avanza de época (aviso).
 static func al_avanzar_epoca() -> bool:
 	return _sonar(Sonidos.AVISO_EPOCA)
 

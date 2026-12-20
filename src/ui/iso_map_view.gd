@@ -77,6 +77,9 @@ var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
+## Sonidos sincronizados con la animación actual.
+var _sound_cues: Array[Dictionary] = []
+var _sound_cue_index: int = 0
 ## Unidades muertas que ya no están en el estado y aún deben dibujarse durante una animación.
 var ghosts: Dictionary = {}
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
@@ -208,6 +211,7 @@ func set_anim_speed(speed: String) -> void:
 func skip_animation() -> void:
 	if animator != null and _animating:
 		animator.skip()
+		_reproducir_sonidos_hasta(INF, true)
 		_finish_animation()
 
 
@@ -215,6 +219,8 @@ func skip_animation() -> void:
 func show_final_state() -> void:
 	animator = null
 	_animating = false
+	_sound_cues.clear()
+	_sound_cue_index = 0
 	_facing.clear()
 	_sync_shown_resources()
 
@@ -297,7 +303,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
 	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
+	_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, GuionSonoro.contexto(session),
+		GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
+	_sound_cue_index = 0
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
+		_reproducir_sonidos_hasta(INF, true)
 		animator = null
 		ghosts.clear()
 		_animating = false
@@ -311,6 +321,8 @@ func _finish_animation() -> void:
 	animator = null
 	ghosts.clear()
 	_animating = false
+	_sound_cues.clear()
+	_sound_cue_index = 0
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
 	animation_finished.emit()
 	drawer.queue_redraw()
@@ -348,10 +360,20 @@ func _process(delta: float) -> void:
 			drawer.queue_redraw()
 		return
 	animator.advance(delta)
+	_reproducir_sonidos_hasta(animator.time)
 	if animator.is_finished():
 		_finish_animation()
 		return
 	drawer.queue_redraw()
+
+
+func _reproducir_sonidos_hasta(tiempo: float, solo_avisos: bool = false) -> void:
+	while _sound_cue_index < _sound_cues.size() \
+			and float(_sound_cues[_sound_cue_index]["t"]) <= tiempo:
+		var cue: Dictionary = _sound_cues[_sound_cue_index]
+		if not solo_avisos or bool(cue.get("aviso", false)):
+			AudioHub.reproducir(StringName(cue["sonido"]), cue.get("pos"))
+		_sound_cue_index += 1
 
 
 ## Lo que decide el suelo pintado (mapa, semilla, terreno y biomas): si no cambia, `refresh` no reinicia el suelo. El suelo

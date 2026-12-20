@@ -331,7 +331,8 @@ func _on_order_pressed(id: String) -> void:
 		"move":
 			move_requested.emit()
 		"explore":
-			session.order_explore(selected_ids)
+			if session.order_explore(selected_ids):
+				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
 		"attack_move":
 			attack_move_requested.emit()
 		"stance":

@@ -2,7 +2,7 @@ class_name GuionSonoro
 extends RefCounted
 ## Guion sonoro de un turno (#229): de los eventos de `turn_resolved` y del `TurnAnimator` que los anima saca la lista
 ## ordenada de sonidos con el instante (segundos de la animación) en que deben sonar, para que oído y vista vayan a la
-## par. Lógica pura: no toca el árbol ni el audio (`VistaSonora` la reproduce). Cada entrada es
+## par. Lógica pura: no toca el árbol ni el audio (la vista la reproduce). Cada entrada es
 ## `{t: float, sonido: StringName, pos: Variant (Vector2 del mundo o null), aviso: bool}`.
 ##
 ## Contexto (`contexto(session)` o un diccionario a mano en las pruebas):
@@ -97,6 +97,9 @@ static func construir(events: Array[Dictionary], animador: TurnAnimator, cell_to
 			"spawned":
 				if _dueno_edificio(ctx, int(ev["building_id"])) == yo:
 					_aviso(out, t0 + acc * 0.1, Sonidos.AVISO_UNIDAD_LISTA)
+			"age_advanced":
+				if String(ev.get("owner", "")) == yo:
+					_aviso(out, t0 + acc * 0.55, Sonidos.AVISO_EPOCA)
 			"attacked":
 				var t: float = _golpe(out, ev, animador, acc, cell_to_world, ctx)
 				if _ataque_a_lo_mio(ev, ctx, yo) and (aviso_ataque < 0.0 or t < aviso_ataque):
