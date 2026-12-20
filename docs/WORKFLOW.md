@@ -15,10 +15,9 @@ avisa cuando te toca hacer algo).
 | `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@agente` y `/aprobar`; después probar y `/aprobar` |
 | `grande` | Una mecánica o sistema nuevo | 1) PR `diseño:` con el diseño vivo y la lista de partes. 2) Un PR por parte, una tras otra | Revisar el diseño y `/aprobar`; después probar cada parte y `/aprobar` |
 
-**Modelo.** En `grande` se usa `AGENTE_MODELO_GRANDE`; los demás modos usan `AGENTE_MODELO`. Si la variable
-correspondiente está vacía o no existe, Copilot CLI elige el modelo disponible en tu suscripción. *Nueva issue con IA*
-usa `AGENTE_MODELO_GRANDE`, también con esa selección automática. Para fijar un modelo, configura la variable
-correspondiente (Settings → Secrets and variables → Actions → Variables) con un nombre que admita Copilot CLI.
+**Modelo.** Todos los modos, *Nueva issue con IA* y las peticiones en PR usan Copilot Fusion Standard, sin subagentes.
+El ejecutor fija explícitamente la selección; las antiguas variables `AGENTE_MODELO`, `AGENTE_MODELO_GRANDE` y
+`AGENTE_OPCIONES` ya no se usan. Fusion Standard puede consumir cuota: no garantiza peticiones gratuitas.
 
 Si el issue no tiene `modo:*`, el agente lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
 los bugs y `plan` para lo demás. Puedes cambiar la etiqueta cuando quieras antes de que empiece.
@@ -130,8 +129,7 @@ la respuesta final (para el panel o el PR) y la transcripción de la sesión (se
 Una sola vez (los workflows `issue_comment`, `issues` y `workflow_dispatch` se ejecutan desde la rama por defecto,
 `develop`: no funcionan hasta que este cambio esté fusionado en ella).
 
-1. **Suscripción:** hace falta una cuenta con Copilot activo (la tuya, la que ha pagado la suscripción). Si no configuras
-   un modelo explícito, Copilot CLI elige uno disponible en esa suscripción.
+1. **Suscripción:** hace falta una cuenta con Copilot activo y acceso a Fusion Standard (la tuya, la que ha pagado la suscripción).
 2. **Crear el token de Copilot:** entra en <https://github.com/settings/personal-access-tokens/new> (token
    *fine-grained*; los `ghp_` clásicos no valen para Copilot CLI) y rellena:
    - *Resource owner*: tu cuenta (la que paga Copilot). *Repository access*: *Only select repositories* →
@@ -146,11 +144,8 @@ Una sola vez (los workflows `issue_comment`, `issues` y `workflow_dispatch` se e
 4. **Token para git y `gh` (opcional):** los workflows usan, por este orden, el secreto `AGENTE_GH_TOKEN`, el propio
    `COPILOT_GITHUB_TOKEN` y, por último, el token del workflow. Si tu `COPILOT_GITHUB_TOKEN` solo tiene *Copilot
    Requests*, crea otro token con los permisos de repo del paso 2 y guárdalo como `AGENTE_GH_TOKEN`.
-5. **Modelos (opcional):** Settings → Secrets and variables → Actions → pestaña *Variables*:
-   - `AGENTE_MODELO`: modelo de los pedidos `directo` y `plan` y de los `@agente` en PRs normales. Vacía o sin crear =
-     el que elija Copilot CLI.
-   - `AGENTE_MODELO_GRANDE`: modelo de `modo:grande` y de *Nueva issue con IA*. Vacía o sin crear = selección de Copilot CLI.
-   - `AGENTE_OPCIONES`: opciones extra de `copilot` (p. ej. `--effort high`).
+5. **Modelo:** todos los workflows del agente solicitan Fusion Standard; no hay variables para cambiarlo por modo.
+   La selección efectiva depende de la disponibilidad y las políticas de Copilot.
 6. **Probarlo:** Actions → *Agente · pedido* → *Run workflow* → rama `develop`, el número de un issue de prueba (con
    `modo:directo` y algo pequeño) y "Qué pides" vacío. El run sube la transcripción como artefacto
    (`transcripcion-issue-N`) y el resultado aparece en el panel del issue. Si falla con
