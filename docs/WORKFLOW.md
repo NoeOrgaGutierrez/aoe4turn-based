@@ -69,7 +69,10 @@ También puedes fusionar el PR desde GitHub: el flujo sigue igual.
 - **Diseño vivo** (`docs/diseño/`): un archivo por sistema del juego con sus reglas, números y criterios.
   El agente lo lee antes de planear y lo actualiza en el mismo PR cuando cambia algo. Si un PR cambia el juego
   sin tocarlo, el panel lo marca con ⚠️.
-- **Tests y CI** en cada PR; `develop` siempre jugable.
+- **Tests y CI**: las partes provisionales usan comprobaciones rápidas de importación, scripts y arte; la suite completa
+  de Godot se ejecuta solo en la fase final del issue (`fase:cierre`). Un PR directo es la fase final. En un pedido
+  grande, solo la última parte queda marcada para el cierre y ejecuta toda la suite antes de fusionarse.
+  `develop` siempre queda jugable.
 - **Partes jugables:** en los pedidos grandes, cada parte se puede probar en el navegador por sí sola.
 
 Lo que decían las specs del flujo anterior está ahora en `docs/diseño/` (las specs siguen en el historial de git).
@@ -180,6 +183,7 @@ palabra de activación es `@agente`, no `@copilot`).
 - Tamaño: `modo:directo`, `modo:plan`, `modo:grande`
 - En qué está (la pone el flujo): `fase:plan`, `fase:diseño`, `fase:código`
 - `auto:off`: el agente no empieza solo la siguiente parte
+- `fase:cierre`: marca el último PR de un issue; su CI ejecuta toda la suite de tests
 - Área: `area:mapa`, `area:unidades`, `area:economia`, `area:edificios`, `area:combate`, `area:ia`,
   `area:ui`, `area:turnos`, `area:arte`
 - Prioridad: `prio:alta`, `prio:media`, `prio:baja`
