@@ -26,6 +26,8 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
+##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
+##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
@@ -268,6 +270,22 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.update_visions(s.data)
 			s.state_changed.emit()
 			print("  edad %d (%s)" % [edad, s.data.age_name(edad)])
+			return true
+		"estado_edad":
+			for b: Building in s.state.buildings.values():
+				if b.owner == s.me and b.kind == "town_center":
+					print("  ", s.can_advance_age(b.id))
+					return true
+			return false
+		"recursos":
+			if p.size() < 3 or not s.state.stocks.has(p[1]):
+				return false
+			var cantidad: int = int(p[2])
+			if cantidad < 0:
+				return false
+			s.state.stocks[p[1]] = cantidad
+			s.state_changed.emit()
+			print("  %s=%d" % [p[1], cantidad])
 			return true
 		"crear_unidad":
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
