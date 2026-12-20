@@ -33,6 +33,7 @@ const BUILD_REASONS := {
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
 const BODY_OFFSET := Vector2(0, -10)
+const RESOURCE_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra"}
 
 var session: GameSession = null
 var view: IsoMapView = null
@@ -307,6 +308,24 @@ func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
 	for reason: String in reasons:
 		valid.append(reason == "")
 	view.set_wall_preview(cells, valid)
+	message.emit(wall_preview_message(preview))
+
+
+## Resumen visible mientras se arrastra: coste y número de tramos que realmente se pueden levantar.
+static func wall_preview_message(preview: Dictionary) -> String:
+	var cost: Dictionary = preview.get("cost", {})
+	var parts: Array[String] = []
+	for resource: String in ["food", "wood", "gold", "stone"]:
+		var amount: int = int(cost.get(resource, 0))
+		if amount > 0:
+			parts.append("%d %s" % [amount, RESOURCE_NAMES[resource]])
+	var cost_text: String = ", ".join(parts) if not parts.is_empty() else "0 recursos"
+	var reasons: Array = preview.get("reasons", [])
+	var buildable: int = 0
+	for reason: Variant in reasons:
+		if String(reason) == "":
+			buildable += 1
+	return "Coste previsto: %s (%d/%d tramos válidos)" % [cost_text, buildable, reasons.size()]
 
 
 func _draw() -> void:

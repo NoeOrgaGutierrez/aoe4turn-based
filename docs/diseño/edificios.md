@@ -33,9 +33,10 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   puerta terminada solo permite pasar a su dueño. La obra de una puerta todavía bloquea. Una muralla o puerta
   destruida desaparece y deja paso libre.
 - El botón de muralla abre un modo de arrastre: cada tramo válido crea una obra, se omiten obstáculos y se detiene
-  cuando faltan recursos. Los aldeanos se reparten por la línea y, al acabar cada tramo, continúan con el siguiente
-  que esté cerca. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen un máximo de
-  40 casillas. La puerta se coloca como un edificio normal.
+  cuando faltan recursos. La previsualización indica por tramo los obstáculos y muestra el coste total y cuántos tramos
+  válidos se construirían antes de confirmar. Los aldeanos se reparten por la línea y, al acabar cada tramo, continúan
+  con el siguiente que esté cerca. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen
+  un máximo de 40 casillas. La puerta se coloca como un edificio normal.
 - Si una orden de avanzar atacando queda bloqueada por una barrera enemiga, la unidad ataca el primer tramo que
   cierra la ruta; una orden normal de mover no ataca barreras automáticamente.
 

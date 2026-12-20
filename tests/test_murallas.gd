@@ -377,6 +377,14 @@ func test_vista_previa_de_la_linea() -> void:
 	assert_eq(s.state.buildings.size(), 0)
 
 
+func test_resumen_de_prevision_muestra_coste_y_tramos_validos() -> void:
+	var resumen: String = SelectionController.wall_preview_message({
+		"cost": {"stone": 10},
+		"reasons": ["", "", "no_resources", "no_resources"],
+	})
+	assert_eq(resumen, "Coste previsto: 10 Piedra (2/4 tramos válidos)")
+
+
 func test_la_linea_viaja_por_la_red() -> void:
 	var a := GameSession.new()
 	a.rival_ai_enabled = false
