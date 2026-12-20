@@ -114,6 +114,9 @@ El bono es una lista de efectos del mismo tipo que las mejoras (ver más abajo).
 
 La civilización se guarda con la partida, se muestra en el HUD y en el panel de nueva partida.
 
+> **En revisión (#273):** estas cuatro se sustituirán por ocho civilizaciones históricas; ver `civilizaciones.md`
+> (los ids antiguos se migrarán al cargar partidas). Hasta entonces, manda esta tabla y el código.
+
 ## Efectos y mejoras (`data/techs.json`, #226)
 
 Un **efecto** es `{"type": ..., "target": ..., "value": ...}`. Tipos: `gather_mult` (por recurso o `all`), `carry_add`,

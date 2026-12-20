@@ -9,7 +9,8 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales.
 - Cada dibujo sale de un script y pasa su validación; nada de PNG a mano ni de recursos de otros juegos. Se
   versionan las imágenes generadas, así el juego y el CI no necesitan las herramientas.
-- Color de jugador en zonas concretas (ropa, tejados, banderas) con máscara, sin duplicar imágenes por jugador;
+- Color de jugador en zonas concretas (ropa en unidades; puertas, paneles, vigas y remates en edificios, **sin banderas
+  ni estandartes** como marca de propiedad, #273; variantes por civilización y era en `civilizaciones.md`) con máscara, sin duplicar imágenes por jugador;
   se ve claro en unidades y edificios.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
