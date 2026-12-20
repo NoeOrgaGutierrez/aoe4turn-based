@@ -3,7 +3,7 @@
 # `agente-issue.yml`, `agente.yml` y `nueva-issue.yml`; la configuración está en docs/WORKFLOW.md.
 #
 # Uso (desde la raíz del repo, con RUNNER_TEMP y COPILOT_GITHUB_TOKEN en el entorno):
-#   scripts/agente.sh NOMBRE [opciones extra de copilot...]
+#   scripts/agente.sh NOMBRE
 #
 #   Lee      $RUNNER_TEMP/NOMBRE-prompt.md
 #   Escribe  $RUNNER_TEMP/NOMBRE-respuesta.md       lo último que dice el agente (para el panel o el PR)
@@ -11,8 +11,6 @@
 #   Sale con el código de `copilot` (distinto de 0 si falla o termina sin respuesta).
 #
 # Variables opcionales:
-#   MODELO            modelo a usar (--model). Vacío = el que elija Copilot CLI.
-#   AGENTE_OPCIONES   opciones extra de copilot separadas por espacios (p. ej. "--effort high").
 #   AGENTE_DENEGAR_EXTRA  más patrones para --deny-tool, separados por comas (p. ej. "shell(git push:*)").
 #   AGENTE_FINAL      "archivo" (por defecto): la salida de `copilot -s` puede traer también lo que el agente va contando
 #                     mientras trabaja, así que se le pide que guarde su mensaje final en un archivo y ese es el que se
@@ -21,6 +19,7 @@ set -uo pipefail
 
 NOMBRE="${1:?Falta el nombre (prefijo de los archivos)}"
 shift
+[ "$#" -eq 0 ] || { echo "::error::No se admiten opciones adicionales: el agente usa Fusion Standard."; exit 2; }
 TMP="${RUNNER_TEMP:?Falta RUNNER_TEMP}"
 PROMPT="$TMP/$NOMBRE-prompt.md"
 RESPUESTA="$TMP/$NOMBRE-respuesta.md"
@@ -43,8 +42,8 @@ if [ "${AGENTE_FINAL:-archivo}" = archivo ]; then
 fi
 
 # Sin preguntas (nadie contesta), sin actualizaciones a mitad del run y con la sesión guardada.
-ARGS=(-s --no-ask-user --no-auto-update --share "$TRANSCRIPCION")
-[ -z "${MODELO:-}" ] || ARGS+=(--model "$MODELO")
+ARGS=(-s --no-ask-user --no-auto-update --share "$TRANSCRIPCION"
+  --model fusion --fusion-tier standard --excluded-tools task,search_code_subagent)
 
 # El runner es desechable: el agente puede usar cualquier comando (git, gh, godot, scripts...). Los límites de
 # seguridad están en AGENTS.md; esto es una defensa extra (las denegaciones mandan sobre --allow-all): nada de
@@ -58,9 +57,8 @@ rm -f "$RESPUESTA" "$TRANSCRIPCION" "$SALIDA" "$FINAL"
 export COPILOT_TASK_WAIT_TIMEOUT_SECONDS="${COPILOT_TASK_WAIT_TIMEOUT_SECONDS:-3600}"
 export COPILOT_AUTO_UPDATE=false
 
-echo "Agente «$NOMBRE»: modelo ${MODELO:-por defecto}."
-# shellcheck disable=SC2086  # AGENTE_OPCIONES son varias opciones separadas por espacios
-copilot -p "$TEXTO" "${ARGS[@]}" ${AGENTE_OPCIONES:-} "$@" | tee "$SALIDA"
+echo "Agente «$NOMBRE»: Copilot Fusion Standard, sin subagentes."
+copilot -p "$TEXTO" "${ARGS[@]}" | tee "$SALIDA"
 CODIGO=${PIPESTATUS[0]}
 
 if [ "${AGENTE_FINAL:-archivo}" = archivo ] && [ -s "$FINAL" ]; then cp "$FINAL" "$RESPUESTA"; else cp "$SALIDA" "$RESPUESTA"; fi

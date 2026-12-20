@@ -6,7 +6,7 @@ name: Nueva issue con IA
 # etiquetas (`type:*`, `modo:*`, `area:*`, `prio:*`), para que los pasos siguientes lo interpreten bien.
 # El agente solo lee el repo y redacta; el issue lo crea este workflow con etiquetas que existen y, si así se
 # pide, el agente empieza enseguida (agente-issue.yml).
-# Usa el modelo de la variable AGENTE_MODELO_GRANDE (vacía = el que elija Copilot CLI) y el secreto COPILOT_GITHUB_TOKEN
+# Usa Copilot Fusion Standard sin subagentes y el secreto COPILOT_GITHUB_TOKEN
 # (docs/WORKFLOW.md → "Configuración inicial con Copilot").
 on:
   workflow_dispatch:
@@ -103,13 +103,11 @@ jobs:
           node-version: 22
 
       - name: Instalar Copilot CLI
-        run: npm install -g @github/copilot
+        run: npm install -g @github/copilot@1.0.129
 
       - name: El agente redacta el issue
         env:
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          MODELO: ${{ vars.AGENTE_MODELO_GRANDE }}
-          AGENTE_OPCIONES: ${{ vars.AGENTE_OPCIONES }}
           # Solo lee y redacta: el issue lo crea el paso siguiente. Defensa extra además de lo que dice el prompt.
           AGENTE_DENEGAR_EXTRA: "shell(gh issue create:*),shell(gh issue edit:*),shell(gh issue comment:*),shell(gh issue close:*),shell(gh pr:*),shell(git push:*),shell(git commit:*)"
           # No hace falta mensaje final: lo que cuenta es .nueva-issue/issue.json.
