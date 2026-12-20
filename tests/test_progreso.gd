@@ -43,10 +43,12 @@ func test_avanzar_edad_paga_encola_y_aplica_al_completar() -> void:
 func test_investigar_forja_actualiza_el_ataque_de_unidades_existentes() -> void:
 	var data := _data()
 	var state := GameState.new()
+	state.map = GameMap.create(32, 32)
 	state.ages["player"] = 2
 	state.civs["player"] = "valle"
 	state.stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
 	var smithy := _building(state, data, "blacksmith")
+	smithy.origin = Vector2i(2, 2)
 	var id: int = state.new_id()
 	var unit := Unit.create(id, "clubman", Vector2i.ZERO, data)
 	state.units[id] = unit
@@ -61,6 +63,27 @@ func test_investigar_forja_actualiza_el_ataque_de_unidades_existentes() -> void:
 	assert_eq(unit.attack, base_attack + 1)
 	assert_eq(Progress.can_research(state, data, smithy, "melee_1"), "researched")
 
+	var barracks := _building(state, data, "barracks")
+	barracks.origin = Vector2i(10, 10)
+	barracks.queue.append({"unit_kind": "clubman", "cost": {}, "remaining": 1})
+	TurnResolver.resolve(state, data)
+	var produced: Unit = null
+	for candidate: Unit in state.units.values():
+		if candidate.id != unit.id and candidate.kind == "clubman":
+			produced = candidate
+	assert_true(produced != null, "el cuartel termina el encargo")
+	assert_eq(produced.attack, base_attack + 1, "la mejora afecta a tropas futuras")
+
+	var restored: GameState = GameState.from_dict(state.to_dict(), data)
+	assert_true(restored != null)
+	assert_true(restored.has_tech("player", "melee_1"), "la mejora persiste en la partida")
+	var saved_attack: int = restored.units[id].attack
+	var saved_stock: int = restored.stocks["food"]
+	assert_true(not Progress.research(restored, data, restored.buildings[smithy.id], "melee_1"),
+		"no se puede investigar dos veces")
+	assert_eq(restored.stocks["food"], saved_stock, "un duplicado no cobra recursos")
+	assert_eq(restored.units[id].attack, saved_attack)
+
 
 func test_civilizacion_y_mejora_aplican_multiplicadores_de_recoleccion() -> void:
 	var data := _data()
@@ -69,6 +92,30 @@ func test_civilizacion_y_mejora_aplican_multiplicadores_de_recoleccion() -> void
 	assert_eq(civ.gather_permille("food"), 1150)
 	assert_eq(civ.gather_permille("wood"), 1000)
 	assert_eq(tech.gather_permille("wood"), 1200)
+
+
+func test_todas_las_mejoras_aplican_sus_efectos_y_se_apilan() -> void:
+	var data := _data()
+	var economic := Modifiers.build(data, "", 4, [
+		"wood_axes", "wood_saw", "mining_picks", "mining_drills", "plough", "irrigation", "baskets",
+	])
+	assert_eq(economic.gather_permille("wood"), 1440)
+	assert_eq(economic.gather_permille("gold"), 1440)
+	assert_eq(economic.gather_permille("stone"), 1440)
+	assert_eq(economic.gather_permille("food"), 1440)
+	assert_eq(economic.carry_add("villager"), 5)
+
+	var military := Modifiers.build(data, "", 4, [
+		"melee_1", "melee_2", "ranged_1", "ranged_2", "armor_1", "armor_2",
+	])
+	assert_eq(military.unit_stat("clubman", "attack", data.attack("clubman")), data.attack("clubman") + 2)
+	assert_eq(military.unit_stat("spearman", "attack", data.attack("spearman")), data.attack("spearman") + 2)
+	assert_eq(military.unit_stat("horseman", "attack", data.attack("horseman")), data.attack("horseman") + 2)
+	assert_eq(military.unit_stat("archer", "attack", data.attack("archer")), data.attack("archer") + 2)
+	assert_eq(military.unit_stat("musketeer", "attack", data.attack("musketeer")), data.attack("musketeer") + 2)
+	assert_eq(military.unit_stat("clubman", "armor", data.armor("clubman")), data.armor("clubman") + 2)
+	assert_eq(military.unit_stat("fighter", "armor", data.armor("fighter")), data.armor("fighter"),
+		"las mejoras de armadura no afectan a unidades aéreas")
 
 
 func test_progreso_ausente_en_guardado_vuelve_a_edad_uno() -> void:

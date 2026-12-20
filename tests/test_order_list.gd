@@ -100,7 +100,7 @@ func test_build_disabled_until_required_age() -> void:
 	var e := _find(_orders(s, [id] as Array[int]), "build:tower")
 	assert_true(not e["enabled"], "age=%d, required=%d, reason=%s" % [
 		s.state.age_of("player"), s.data.kind_age("tower"), e["reason"]])
-	assert_eq(e["reason"], "Requiere edad 3")
+	assert_eq(e["reason"], "Requiere Edad del Hierro")
 	s.state.ages["player"] = 3
 	e = _find(_orders(s, [id] as Array[int]), "build:tower")
 	assert_true(e["enabled"])
@@ -123,17 +123,19 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_eq(list[0]["cost"], {"food": 50})
 	assert_eq(list[1]["id"], "advance_age")
 	assert_true(not list[1]["enabled"], "faltan edificios para avanzar")
-	assert_eq(list[2]["id"], "rally")
-	assert_true(String(list[2]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
+	assert_eq(list[2]["id"], "research:baskets")
+	assert_eq(list[2]["name"], "Cestas")
+	assert_eq(list[3]["id"], "rally")
+	assert_true(String(list[3]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
 	tc.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
 	assert_true(String(_find(_orders(s, [] as Array[int], tc.id), "rally")["description"]).contains("(3, 4)"))
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	list = _orders(s, [] as Array[int], tc.id)
-	assert_eq(list.size(), 5)
-	assert_eq(list[3]["id"], "queue:0")
-	assert_eq(list[4]["id"], "queue:1")
-	assert_true(list[3]["enabled"], "cancelar encargo")
+	assert_eq(list.size(), 6)
+	assert_eq(list[4]["id"], "queue:0")
+	assert_eq(list[5]["id"], "queue:1")
+	assert_true(list[4]["enabled"], "cancelar encargo")
 
 
 func test_age_order_shows_requirements_cost_and_time() -> void:
@@ -265,7 +267,7 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "advance_age", "queue:0"] as Array[String],
+	assert_eq(emitted, ["train:villager", "advance_age", "research:baskets", "queue:0"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")
@@ -289,3 +291,45 @@ func test_hotkeys_are_unique_within_the_order_grid() -> void:
 	for entry in entries:
 		keys.append(String(entry["hotkey"]))
 	assert_eq(keys, ["m", "u", "a"] as Array[String])
+
+
+func test_buildings_offer_research_with_data_cost_icon_and_tooltip() -> void:
+	var s := _session()
+	s.state.ages["player"] = 6
+	var art := ArtCatalog.load_default()
+	for tech_id in s.data.tech_ids():
+		var building := _building(s, s.data.tech_building(tech_id))
+		var entry: Dictionary = _find(_orders(s, [] as Array[int], building.id), "research:" + tech_id)
+		assert_true(not entry.is_empty(), "se ofrece %s" % tech_id)
+		assert_eq(entry["name"], s.data.tech_name(tech_id))
+		assert_eq(entry["icon"], s.data.tech_icon(tech_id))
+		assert_true(art.has_entry(String(entry["icon"])), "icono de %s" % tech_id)
+		assert_eq(entry["cost"], s.data.tech_cost(tech_id))
+		assert_true(String(entry["description"]).contains(s.data.tech_description(tech_id)))
+		assert_true(String(entry["description"]).contains("%d turnos" % s.data.tech_turns(tech_id)))
+
+
+func test_research_orders_show_age_prerequisite_and_accept_the_order() -> void:
+	var s := _session()
+	var lumber_camp := _building(s, "lumber_camp")
+	s.state.stocks = {"food": 500, "wood": 500, "gold": 500, "stone": 500}
+	var locked: Dictionary = _find(_orders(s, [] as Array[int], lumber_camp.id), "research:wood_saw")
+	assert_true(not locked["enabled"])
+	assert_eq(locked["reason"], "Requiere Edad del Hierro")
+
+	s.state.ages["player"] = 3
+	s.state.techs["player"].append("wood_axes")
+	var available: Dictionary = _find(_orders(s, [] as Array[int], lumber_camp.id), "research:wood_saw")
+	assert_true(available["enabled"], str(available))
+	var grid := OrderGrid.new()
+	grid.show_orders(_orders(s, [] as Array[int], lumber_camp.id))
+	var emitted: Array[String] = []
+	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
+	assert_true(grid.activate_hotkey(String(available["hotkey"])))
+	assert_eq(emitted, ["research:wood_saw"] as Array[String])
+	assert_true(s.research_tech(lumber_camp.id, "wood_saw"))
+	assert_eq(lumber_camp.queue[0]["tech"], "wood_saw")
+	assert_eq(s.state.stocks["wood"], 300)
+	var queued: Dictionary = _find(_orders(s, [] as Array[int], lumber_camp.id), "queue:0")
+	assert_eq(queued["name"], "Cancelar mejora Sierra")
+	grid.free()

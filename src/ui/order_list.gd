@@ -118,9 +118,11 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			e["description"] += " Con la obra sin empezar se devuelve todo el coste."
 		out.append(e)
 		return out
-	if not data.buildings[b.kind].has("produces"):
+	var produces: Array = data.buildings[b.kind].get("produces", [])
+	var all_techs: Array[String] = data.techs_of(b.kind)
+	if produces.is_empty() and all_techs.is_empty():
 		return out
-	for unit_kind: String in data.buildings[b.kind]["produces"]:
+	for unit_kind: String in produces:
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data)
 		var matchup: String = matchup_text(data, unit_kind)
@@ -129,11 +131,14 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		out.append(te)
 	if b.kind == "town_center":
 		out.append(_age_order(state, data, b, resolving))
-	var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
-	if not b.rally.is_empty():
-		rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
-			int(b.rally["pos"][0]), int(b.rally["pos"][1])]
-	out.append(rally)
+	for tech_id in Progress.available_techs(state, data, b):
+		out.append(_research(state, data, b, tech_id, resolving))
+	if not produces.is_empty():
+		var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
+		if not b.rally.is_empty():
+			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
+				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
+		out.append(rally)
 	for i in b.queue.size():
 		var q: Dictionary = b.queue[i]
 		var kind: String = String(q.get("unit_kind", ""))
@@ -142,13 +147,54 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			e["name"] = "Cancelar avance a %s" % data.age_name(int(q["age"]))
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		elif q.has("tech"):
-			e["name"] = "Cancelar mejora %s" % String(q["tech"])
+			e["name"] = "Cancelar mejora %s" % data.tech_name(String(q["tech"]))
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		else:
 			e["name"] = "%s (en cola)" % data.display_name(kind)
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		out.append(e)
 	return out
+
+
+static func _research(state: GameState, data: GameData, building: Building, tech_id: String,
+		resolving: bool) -> Dictionary:
+	var reason_code: String = Progress.can_research(state, data, building, tech_id, resolving)
+	var reason: String = _research_reason(data, tech_id, reason_code)
+	var entry: Dictionary = _entry("research:" + tech_id, "research", "", data.tech_cost(tech_id),
+		state, resolving, reason, data)
+	entry["icon"] = data.tech_icon(tech_id)
+	entry["name"] = data.tech_name(tech_id)
+	entry["description"] = "%s Tarda %d turnos." % [data.tech_description(tech_id), data.tech_turns(tech_id)]
+	entry["hotkey_source"] = data.tech_name(tech_id)
+	return entry
+
+
+static func _research_reason(data: GameData, tech_id: String, reason_code: String) -> String:
+	match reason_code:
+		"":
+			return ""
+		"age":
+			return "Requiere %s" % data.age_name(data.tech_age(tech_id))
+		"requires":
+			return "Requiere %s" % data.tech_name(data.tech_requires(tech_id))
+		"researching":
+			return "Ya está en cola"
+		"researched":
+			return "Ya investigada"
+		"wrong_building":
+			return "Investiga en %s" % data.display_name(data.tech_building(tech_id))
+		"incomplete":
+			return "En obras"
+		"ruined":
+			return "En ruinas"
+		"queue_full":
+			return "Cola llena"
+		"no_resources":
+			return "Faltan recursos"
+		"resolving":
+			return "Resolviendo turno"
+		_:
+			return "No se puede investigar: %s" % reason_code
 
 
 static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
@@ -235,7 +281,7 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 		reason = "age"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
 	if reason == "age":
-		e["reason"] = "Requiere edad %d" % data.kind_age(kind)
+		e["reason"] = "Requiere %s" % data.age_name(data.kind_age(kind))
 	e["name"] = data.display_name(kind)
 	e["description"] = data.description(kind)
 	return e

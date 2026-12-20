@@ -58,6 +58,9 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - **Atajos globales (#228)**: `Intro` termina turno, `Punto` salta al siguiente aldeano inactivo, `Inicio` centra el
   centro urbano y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
+- **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
+  con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en
+  curso aparecen en la cola y se cancelan con reembolso.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Si va a
   construir una obra aún no vista, se ve la obra en su fase más temprana, semitransparente. Desaparece al deseleccionar.

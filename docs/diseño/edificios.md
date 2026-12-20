@@ -86,6 +86,14 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - Punto de reunión: clic derecho con el centro urbano seleccionado; el aldeano nuevo va allí o, si es un recurso, a
   recolectarlo. Se ve mientras el centro urbano está seleccionado.
 
+## Mejoras (#226)
+
+Los edificios que investigan mejoras muestran en la cuadrícula de órdenes cada mejora aún no investigada, incluidas
+las bloqueadas por edad o por un requisito previo. El cuadro emergente enseña nombre, icono, coste, turnos y efecto;
+al encargarla, se paga y entra en la misma cola que la producción. La mejora en cola se puede cancelar desde esa cola
+y devuelve el coste. Al completarse se aplica a las unidades actuales y futuras, se guarda con la partida y no se puede
+volver a investigar.
+
 ## Producción en el cuartel (#220)
 
 *Estado: la parte 2 solo trae el edificio (datos, 4 fases de obra, animación del estandarte, iconos). Las acciones de

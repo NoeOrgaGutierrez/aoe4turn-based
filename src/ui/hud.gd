@@ -341,6 +341,8 @@ func _on_order_pressed(id: String) -> void:
 			build_requested.emit(parts[1])
 		"train":
 			session.queue_unit(selected_building, parts[1])
+		"research":
+			session.research_tech(selected_building, parts[1])
 		"advance_age":
 			session.advance_age(selected_building)
 		"queue":

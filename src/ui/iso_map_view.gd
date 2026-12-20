@@ -1148,8 +1148,8 @@ class _EntityDrawer extends Node2D:
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
 
-	## Indicador del edificio que produce: icono de aldeano + barra de progreso, sobre su sprite
-	## (se dibuja tras todas las entidades para no quedar tapado ni tapar unidades; FR-016/028).
+	## Indicador del trabajo actual (unidad, mejora o edad) y su barra de progreso.
+	## Se dibuja tras las entidades para no quedar tapado por ellas (FR-016/028).
 	func _draw_production(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
 			if b.owner != view.session.me or not b.complete or b.queue.is_empty() \
@@ -1159,11 +1159,24 @@ class _EntityDrawer extends Node2D:
 			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false, view.art)
 			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
-			var icon := "icon/" + view.session.data.sprite_kind(String(item["unit_kind"]))
+			var data: GameData = view.session.data
+			var icon: String
+			var total: int
+			if item.has("tech"):
+				var tech_id: String = String(item["tech"])
+				icon = data.tech_icon(tech_id)
+				total = data.tech_turns(tech_id)
+			elif item.has("age"):
+				icon = "ui/town_center"
+				total = view.session.state.mods_of(b.owner, data).age_turns(int(item["age"]))
+			else:
+				var unit_kind: String = String(item.get("unit_kind", ""))
+				icon = "icon/" + data.sprite_kind(unit_kind)
+				total = data.train_turns(unit_kind)
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
-			var total: int = maxi(view.session.data.train_turns(String(item["unit_kind"])), 1)
-			var ratio: float = clampf(1.0 - float(item["remaining"]) / float(total), 0.0, 1.0)
+			total = maxi(total, 1)
+			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
 			if view.art.has_entry(icon):
 				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),

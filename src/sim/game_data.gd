@@ -396,6 +396,11 @@ func tech_name(id: String) -> String:
 	return String(techs_data.get(id, {}).get("name", id))
 
 
+## Icono de la mejora, en el catálogo de arte.
+func tech_icon(id: String) -> String:
+	return String(techs_data.get(id, {}).get("icon", ""))
+
+
 func tech_description(id: String) -> String:
 	return String(techs_data.get(id, {}).get("description", ""))
 
