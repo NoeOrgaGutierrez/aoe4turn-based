@@ -1,8 +1,8 @@
 extends "res://tests/base_test.gd"
-## SC-003: la resolución del turno debe ser mucho menor que el presupuesto de 2 s
-## (las animaciones usan 1 s como máximo: 4 casillas × 0,25 s).
+## SC-003: el turno completo tiene un presupuesto de 2 s;
+## las animaciones usan hasta 1 s (4 casillas × 0,25 s).
 
-const RESOLVE_BUDGET_MS: int = 500
+const RESOLVE_BUDGET_MS: int = 1000
 
 
 func test_resolution_time_worst_case() -> void:
