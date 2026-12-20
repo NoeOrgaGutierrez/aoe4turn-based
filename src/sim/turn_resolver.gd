@@ -224,11 +224,17 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 			continue
 		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
 			continue # un saqueador (o una defensiva) no persigue más allá de su correa
-		var path_len: int = Flight.line(u.pos, t.pos).size() if u.flying \
-			else Pathfinder.find_path(state.map, u.pos, t.pos, {}, u.owner).size()
-		var n: int = 0 if _can_hit(state, data, u, t.pos) else path_len
-		if n == 0 and not _can_hit(state, data, u, t.pos):
-			continue # sin ruta
+		if best_unit != null and best_len == 0:
+			break # ya se encontró un objetivo a alcance; los siguientes no pueden mejorar
+		var can_hit: bool = _can_hit(state, data, u, t.pos)
+		var n: int = 0
+		if not can_hit:
+			if best_unit != null and _cheb(u.pos, t.pos) >= best_len:
+				continue # la ruta no puede mejorar la distancia del mejor objetivo
+			var path: Array[Vector2i] = _route(state.map, u.pos, t.pos, u.flying, u.owner)
+			if path.is_empty():
+				continue # sin ruta
+			n = path.size()
 		if best_unit == null or n < best_len:
 			best_unit = t
 			best_len = n
@@ -1280,15 +1286,28 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 ## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
 static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
 		flying: bool = false, who: String = "") -> Array[Vector2i]:
-	var best: Array[Vector2i] = []
+	if flying or goals.size() <= 1:
+		var best: Array[Vector2i] = []
+		for g in goals:
+			if _full(counts, g) and g != from:
+				continue
+			var p: Array[Vector2i] = _route(state.map, from, g, flying, who)
+			if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+				best = p
+		return best
+	var distances: PackedInt32Array = Pathfinder.distance_field(state.map, from, who)
+	var best_goal: Vector2i = Pathfinder.NO_CELL
+	var best_distance: int = -1
 	for g in goals:
-		if _full(counts, g) and g != from:
+		if g == from or not state.map.in_bounds(g) or _full(counts, g):
 			continue
-		var p: Array[Vector2i] = Flight.path(state.map, from, g) if flying \
-			else Pathfinder.find_path(state.map, from, g, {}, who)
-		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
-			best = p
-	return best
+		var distance: int = distances[g.y * state.map.width + g.x]
+		if distance > 0 and (best_distance < 0 or distance < best_distance):
+			best_goal = g
+			best_distance = distance
+	if best_goal == Pathfinder.NO_CELL:
+		return []
+	return _route(state.map, from, best_goal, false, who)
 
 
 ## Rutas ya calculadas en esta fase de movimiento (#243): cada unidad de economía calcula su ruta al planear y otra vez

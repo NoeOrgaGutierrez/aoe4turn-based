@@ -165,8 +165,9 @@ guarda con la partida. Se investigan en la **misma cola** que la producción del
 ## Ritmo
 
 Objetivos: primer contacto entre bases hacia el turno 12-15; primer ataque de la IA normal hacia el turno 25-30; que en
-los 5 primeros turnos el jugador siempre tenga algo útil que hacer; que terminar turno tarde menos de un segundo con 100
-unidades. Los números de `data/` se ajustan con simulaciones sin pantalla.
+los 5 primeros turnos el jugador siempre tenga algo útil que hacer; que terminar turno y actualizar el pronóstico del
+HUD tarde menos de un segundo con 100 unidades (medido en `tests/test_performance.gd`). Los números de `data/` se
+ajustan con simulaciones sin pantalla.
 
 ## Criterios de aceptación
 

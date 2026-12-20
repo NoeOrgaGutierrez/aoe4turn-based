@@ -21,6 +21,7 @@ const _STEP_COST := 1024
 const _TURN_COST := 1
 const _STATE_BITS := 32
 const _STATE_MASK := (1 << _STATE_BITS) - 1
+static var _component_cache: Dictionary = {}
 
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
@@ -28,20 +29,86 @@ const _STATE_MASK := (1 << _STATE_BITS) - 1
 ## `who` (dueño de la unidad que anda): sus puertas cuentan como transitables; sin él, todas están cerradas.
 static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {},
 		who: String = "") -> Array[Vector2i]:
-	var _t0: int = Time.get_ticks_usec()
-	var _r: Array[Vector2i] = _find_path(map, from, to, extra_blocked, who)
-	prof_calls += 1
-	prof_us += Time.get_ticks_usec() - _t0
-	var _k := Vector4i(from.x, from.y, to.x, to.y)
-	prof_keys[_k] = int(prof_keys.get(_k, 0)) + 1
-	prof_len += _r.size()
-	return _r
+	if map.in_bounds(from) and map.is_walkable_for(to, who) and not extra_blocked.has(to) \
+			and not _connected(map, from, to, who):
+		return []
+	return _find_path(map, from, to, extra_blocked, who)
 
 
-static var prof_keys: Dictionary = {}
-static var prof_len: int = 0
-static var prof_calls: int = 0
-static var prof_us: int = 0
+## Etiqueta las componentes transitables para evitar que A* explore el mapa entero en rutas imposibles.
+static func _component_labels(map: GameMap, who: String) -> PackedInt32Array:
+	var walk: PackedByteArray = map.walkable_grid_for(who)
+	var cache_key: String = "%d|%s" % [map.get_instance_id(), who]
+	var cached: Dictionary = _component_cache.get(cache_key, {})
+	if not cached.is_empty() and int(cached["width"]) == map.width and int(cached["height"]) == map.height \
+			and cached["walkable"] == walk:
+		return cached["labels"]
+	var labels := PackedInt32Array()
+	labels.resize(map.width * map.height)
+	var queue := PackedInt32Array()
+	queue.resize(map.width * map.height)
+	var component: int = 0
+	for start in walk.size():
+		if walk[start] == 0 or labels[start] != 0:
+			continue
+		component += 1
+		labels[start] = component
+		queue[0] = start
+		var head: int = 0
+		var tail: int = 1
+		while head < tail:
+			var cell: int = queue[head]
+			head += 1
+			var x: int = cell % map.width
+			var y: int = cell / map.width
+			for direction in 8:
+				var nx: int = x + _DX[direction]
+				var ny: int = y + _DY[direction]
+				if nx < 0 or ny < 0 or nx >= map.width or ny >= map.height:
+					continue
+				var next: int = ny * map.width + nx
+				if walk[next] == 0 or labels[next] != 0:
+					continue
+				if _DX[direction] != 0 and _DY[direction] != 0 \
+						and (walk[y * map.width + nx] == 0 or walk[ny * map.width + x] == 0):
+					continue
+				labels[next] = component
+				queue[tail] = next
+				tail += 1
+	if _component_cache.size() >= 16:
+		_component_cache.clear()
+	_component_cache[cache_key] = {
+		"width": map.width,
+		"height": map.height,
+		"walkable": walk,
+		"labels": labels,
+	}
+	return labels
+
+
+static func _connected(map: GameMap, from: Vector2i, to: Vector2i, who: String) -> bool:
+	var labels: PackedInt32Array = _component_labels(map, who)
+	var walk: PackedByteArray = map.walkable_grid_for(who)
+	var target_component: int = labels[to.y * map.width + to.x]
+	if target_component == 0:
+		return false
+	var source_index: int = from.y * map.width + from.x
+	if walk[source_index] != 0:
+		return labels[source_index] == target_component
+	for direction in 8:
+		var nx: int = from.x + _DX[direction]
+		var ny: int = from.y + _DY[direction]
+		if nx < 0 or ny < 0 or nx >= map.width or ny >= map.height:
+			continue
+		var next: int = ny * map.width + nx
+		if walk[next] == 0:
+			continue
+		if _DX[direction] != 0 and _DY[direction] != 0 \
+				and (walk[from.y * map.width + nx] == 0 or walk[ny * map.width + from.x] == 0):
+			continue
+		if labels[next] == target_component:
+			return true
+	return false
 
 
 static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked: Dictionary = {},
