@@ -61,7 +61,7 @@ func test_el_rival_crece_en_30_turnos() -> void:
 
 func test_construye_granjas_y_las_cultiva() -> void:
 	var s := _game()
-	_play(s, 45)
+	_play(s, 80)
 	assert_true(_count(s, "rival", "farm") >= 1, "granjas terminadas")
 	var farmers: int = 0
 	for u: Unit in s.state.units.values():
@@ -156,7 +156,7 @@ func _own_working(s: GameSession) -> int:
 func _soldiers(s: GameSession, owner: String) -> Array[Unit]:
 	var out: Array[Unit] = []
 	for u: Unit in s.state.units.values():
-		if u.owner == owner and u.kind == "spearman" and not u.dead:
+		if u.owner == owner and not u.dead and s.data.is_military(u.kind):
 			out.append(u)
 	return out
 
@@ -166,7 +166,7 @@ func test_construye_cuartel_y_entrena_lanceros() -> void:
 	_play(s, 80)
 	assert_true(_count(s, "rival", "barracks") >= 1, "ha construido un cuartel")
 	assert_true(_count(s, "rival", "barracks") <= s.data.ai_param("max_barracks"), "no pasa de max_barracks")
-	assert_true(_soldiers(s, "rival").size() >= 1, "tiene lanceros: %d" % _soldiers(s, "rival").size())
+	assert_true(_soldiers(s, "rival").size() >= 1, "tiene tropas: %d" % _soldiers(s, "rival").size())
 	assert_eq(_count(s, "player", "barracks", false), 0, "no toca lo del jugador")
 
 
@@ -231,4 +231,5 @@ func test_no_ataca_lo_que_no_ve() -> void:
 		u.order = null
 	RivalAI.play(s)
 	for u in soldiers:
-		assert_true(u.order == null or u.order.type != Order.TYPE_ATTACK, "no persigue lo que no ve")
+		assert_true(u.order == null or u.order.type != Order.TYPE_ATTACK or u.order.target_unit_id != inv.id,
+			"no persigue lo que no ve")

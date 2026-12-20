@@ -48,8 +48,8 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.bonus_vs("horseman", "archer"), 1.5)
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
 	assert_eq(d.bonus_vs("spearman", "archer"), 1.0, "sin bonus fuera del triángulo")
-	assert_eq(d.strong_against("spearman"), ["horseman"] as Array[String])
-	assert_eq(d.weak_against("horseman"), ["spearman"] as Array[String])
+	assert_eq(d.strong_against("spearman"), ["horseman", "knight"] as Array[String])
+	assert_eq(d.weak_against("horseman"), ["spearman", "musketeer", "rifleman", "soldier"] as Array[String])
 
 
 func test_dano_con_bonus_del_triangulo() -> void:
@@ -94,9 +94,11 @@ func test_sin_bonus_contra_edificios() -> void:
 func test_tooltip_dice_contra_que_es_fuerte() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(OrderList.matchup_text(d, "spearman"), "Fuerte contra jinetes (×1,5). Débil contra arqueros.")
-	assert_eq(OrderList.matchup_text(d, "archer"), "Fuerte contra lanceros (×1,5). Débil contra jinetes.")
-	assert_eq(OrderList.matchup_text(d, "horseman"), "Fuerte contra arqueros (×1,5). Débil contra lanceros.")
+	assert_eq(OrderList.matchup_text(d, "spearman"),
+		"Fuerte contra jinetes y caballeros (×1,5). Débil contra honderos, arqueros y ballesteros.")
+	assert_eq(OrderList.matchup_text(d, "archer"), "Fuerte contra lanceros (×1,5). Débil contra jinetes y caballeros.")
+	assert_eq(OrderList.matchup_text(d, "horseman"),
+		"Fuerte contra honderos, arqueros y ballesteros (×1,5). Débil contra lanceros, mosqueteros, fusileros y soldados.")
 	assert_eq(OrderList.matchup_text(d, "villager"), "")
 
 
@@ -124,9 +126,10 @@ func test_el_boton_de_entrenar_lleva_el_texto() -> void:
 	assert_true(found)
 
 
-## Rival con cuartel, campo de tiro y establo terminados, recursos de sobra y un enemigo de `kind` a la vista.
+## Rival en edad 2, con cuartel, campo de tiro y establo terminados, recursos de sobra y un enemigo a la vista.
 func _comp_setup(enemy_kind: String, visible_enemy: bool) -> Array:
 	var s := _game()
+	s.state.ages["rival"] = 2
 	var tc: Building = _rival_tc(s)
 	var barr: Building = _rival_building(s, "barracks", tc.origin + Vector2i(-6, -6))
 	var arch: Building = _rival_building(s, "archery_range", tc.origin + Vector2i(-10, -6))
@@ -159,7 +162,7 @@ func test_ia_contra_arqueros_hace_jinetes_y_no_lanceros() -> void:
 	var r: Array = _comp_setup("archer", true)
 	RivalAI.play(r[0])
 	assert_true(not _queued(r[3]).is_empty(), "el establo entrena jinetes")
-	assert_true(_queued(r[1]).is_empty(), "no entrena lanceros: los arqueros los vencen")
+	assert_true(not _queued(r[1]).has("spearman"), "no entrena lanceros: los arqueros los vencen")
 
 
 func test_ia_contra_jinetes_hace_lanceros_y_no_arqueros() -> void:

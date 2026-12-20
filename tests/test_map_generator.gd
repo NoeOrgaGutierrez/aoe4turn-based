@@ -88,7 +88,7 @@ func test_map_size_and_start() -> void:
 		assert_eq(s.map.height, 128, "alto seed %d" % sd)
 		assert_eq(s.turn, 1)
 		assert_eq(s.seed, sd)
-		assert_eq(s.stocks, {"food": 200, "wood": 200, "gold": 200, "stone": 200}, "reservas")
+		assert_eq(s.stocks, {"food": 350, "wood": 200, "gold": 200, "stone": 200}, "reservas")
 		var tc: Building = _town_center(s)
 		assert_true(tc != null, "hay centro urbano")
 		assert_eq(tc.size, Vector2i(3, 3))

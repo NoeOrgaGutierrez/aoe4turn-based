@@ -14,10 +14,11 @@ func _setup() -> void:
 func _clean() -> void:
 	if FileAccess.file_exists(TMP_CFG):
 		DirAccess.remove_absolute(TMP_CFG)
-	var d := DirAccess.open(TMP_DIR)
-	if d != null:
-		for f in d.get_files():
-			d.remove(f)
+	for path in [TMP_DIR, TMP_DIR + "_b", TMP_DIR + "_x", TMP_DIR + "_y"]:
+		var d := DirAccess.open(path)
+		if d != null:
+			for f in d.get_files():
+				d.remove(f)
 
 
 func _end() -> void:

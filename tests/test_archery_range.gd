@@ -200,7 +200,10 @@ func test_la_ia_construye_el_campo_de_tiro() -> void:
 	var s := _game()
 	for i in 130:
 		s.end_turn()
-	assert_true(_own(s, "archery_range").size() >= 1, "ha construido un campo de tiro")
+	assert_true(_own(s, "archery_range").size() >= 1,
+		"ha construido un campo de tiro: edad=%d población=%d comida=%d madera=%d" % [
+			s.state.age_of("rival"), Population.current(s.state, "rival"),
+			s.state.rival_stocks["food"], s.state.rival_stocks["wood"]])
 	assert_true(_own(s, "archery_range", false).size() <= s.data.ai_param("max_archery_ranges"), "no pasa del máximo")
 	assert_true(not s.state.buildings.values().any(func(b: Building) -> bool:
 		return b.owner == "player" and b.kind == "archery_range"), "no toca lo del jugador")

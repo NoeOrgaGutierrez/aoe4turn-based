@@ -4,7 +4,7 @@
     "1": { "id": "stone", "name": "Edad de Piedra", "short": "de Piedra" },
     "2": {
       "id": "bronze", "name": "Edad del Bronce", "short": "del Bronce",
-      "cost": { "food": 300, "wood": 150 }, "turns": 4,
+      "cost": { "food": 150, "wood": 75 }, "turns": 4,
       "requires": { "buildings": 2, "min_age": 1 },
       "effects": []
     },

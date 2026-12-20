@@ -28,8 +28,8 @@ func test_avanzar_edad_paga_encola_y_aplica_al_completar() -> void:
 
 	assert_eq(Progress.can_advance(state, data, town_center), "")
 	assert_true(Progress.advance_age(state, data, town_center))
-	assert_eq(state.stocks["food"], 700)
-	assert_eq(state.stocks["wood"], 850)
+	assert_eq(state.stocks["food"], 850)
+	assert_eq(state.stocks["wood"], 925)
 	assert_eq(town_center.queue[0]["age"], 2)
 	assert_eq(town_center.queue[0]["remaining"], data.age_turns(2))
 

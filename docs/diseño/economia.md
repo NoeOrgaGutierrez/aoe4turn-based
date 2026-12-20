@@ -5,7 +5,8 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Reglas
 
-- Reservas iniciales: 200 de cada recurso (`initial_stocks`, `data/game_config.json`). El HUD muestra siempre las
+- Reservas iniciales: 350 de comida y 200 de cada otro recurso (`initial_stocks`, `data/game_config.json`) para que
+  la partida arranque con más decisiones económicas. El HUD muestra siempre las
   reservas, el turno y la población actual / máxima.
 - Recolectar: el aldeano junto al recurso recoge `gather_rate` (5) por turno hasta su capacidad `carry_capacity`
   (10). Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.

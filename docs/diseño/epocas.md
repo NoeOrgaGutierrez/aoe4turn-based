@@ -28,7 +28,7 @@ devolviendo el coste):
 
 | A la edad | Coste | Turnos | Requisito (edificios terminados de edad ≥ la actual, sin casas, granjas ni muros) |
 |---|---|---|---|
-| 2 Bronce | 300 comida + 150 madera | 4 | 2 |
+| 2 Bronce | 150 comida + 75 madera | 4 | 2 |
 | 3 Hierro | 500 comida + 300 oro | 6 | 2 |
 | 4 Pólvora | 700 comida + 500 oro + 200 piedra | 8 | 2 |
 | 5 Industrial | 900 comida + 700 oro + 400 piedra | 10 | 2 |
@@ -164,7 +164,7 @@ guarda con la partida. Se investigan en la **misma cola** que la producción del
 
 ## Ritmo
 
-Objetivos: primer contacto entre bases hacia el turno 12-15; primer ataque de la IA normal hacia el turno 25-30; que en
+Objetivos: primer contacto entre bases hacia el turno 12-15; primera oleada de la IA normal hacia el turno 70-80; que en
 los 5 primeros turnos el jugador siempre tenga algo útil que hacer; que terminar turno y actualizar el pronóstico del
 HUD tarde menos de un segundo con 100 unidades (medido en `tests/test_performance.gd`). Los números de `data/` se
 ajustan con simulaciones sin pantalla.

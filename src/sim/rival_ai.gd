@@ -54,8 +54,8 @@ func _run() -> void:
 	_tc = _find_tc()
 	if _tc == null:
 		return
-	_train_villagers()
 	_advance_age()
+	_train_villagers()
 	_build_house()
 	_help_sites()
 	_build_barracks()
@@ -118,11 +118,7 @@ func _stock(type: String) -> int:
 
 
 func _can_pay(kind: String) -> bool:
-	var cost: Dictionary = _mods().building_cost(kind)
-	for t in cost:
-		if _stock(t) < int(cost[t]):
-			return false
-	return true
+	return _afford(_mods().building_cost(kind))
 
 
 ## Edad actual del rival (1-6) y sus efectos (civilización, mejoras y edad): los costes que paga ya los llevan aplicados.
@@ -211,7 +207,7 @@ func _train_villagers() -> void:
 		for e in b.queue:
 			if e.get("unit_kind", "") == "villager":
 				count += 1
-	if count >= _villager_target() or not _tc.queue.is_empty():
+	if count >= _villager_target() or not _tc.queue.is_empty() or not _afford(_unit_cost("villager")):
 		return
 	_s.queue_unit(_tc.id, "villager", WHO)
 
@@ -477,7 +473,7 @@ func _food_workers_target() -> int:
 
 
 func _build_farms() -> void:
-	if _saving_for_barracks():
+	if _saving_for_barracks() or _saving_for_archery():
 		return
 	if not _farm_phase() or _count_sites("farm") > 0 or not _can_pay("farm"):
 		return
@@ -642,7 +638,7 @@ func _saving_for_barracks() -> bool:
 	return _own_buildings("barracks").is_empty() and _wants_barracks()
 
 
-## Lo mismo para el primer campo de tiro: espera depósitos, pero no las granjas (la comida manda).
+## Lo mismo para el primer campo de tiro: al desbloquearse, conserva madera para construirlo antes de seguir expandiendo.
 func _saving_for_archery() -> bool:
 	return _own_buildings("archery_range").is_empty() and _wants_archery_range()
 
@@ -814,7 +810,7 @@ func _train_soldiers() -> void:
 			if _saving_for_stable() and _soldiers().size() >= _p("stable_min_soldiers") and int(cost.get("wood", 0)) > 0:
 				break
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
-			if _villagers().size() < _villager_target() \
+			if _villagers().size() < _villager_target() and _soldiers().size() >= _p("early_military_units") \
 					and _stock("food") < int(cost.get("food", 0)) + int(_unit_cost("villager").get("food", 0)):
 				break
 			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, WHO):
@@ -932,7 +928,8 @@ func _military() -> void:
 	var rally: Vector2i = _rally_pos()
 	var wave: Array = _wave_ids() if not _tc_in_danger() else []
 	for u in soldiers:
-		if not _idle(u) or wave.has(u.id):
+		var wave_defending: bool = wave.has(u.id) and not threats.is_empty()
+		if not wave_defending and (not _idle(u) or wave.has(u.id)):
 			continue
 		if not threats.is_empty():
 			var best: Unit = _best_target(u, threats)
@@ -1006,12 +1003,12 @@ func _visible_enemy_near(p: Vector2i, radius: int, attacker: Unit = null) -> Uni
 	return best
 
 
-## Casilla a la que marcha una oleada que aún no ha visto la base: junto a la zona del otro lado (el centro urbano
-## que hay allí ocupa la casilla de inicio, así que se queda 5 casillas antes, hacia su propia base).
+## Casilla a la que marcha una oleada que aún no ha visto la base: junto a la zona del otro lado, lo bastante cerca
+## para descubrir el centro urbano al llegar.
 func _zone_target() -> Vector2i:
 	var starts: Array[Vector2i] = _data.start_positions()
 	var mine: int = _data.player_start(WHO)
-	return starts[0 if mine != 0 else 1] - _toward_enemy(5)
+	return starts[0 if mine != 0 else 1] - _toward_enemy(3)
 
 
 func _attack_waves() -> void:
@@ -1048,7 +1045,7 @@ func _attack_waves() -> void:
 		var zone: Vector2i = _zone_target()
 		var arrived: int = 0
 		for u in members:
-			if _cheb(u.pos, zone) <= 4:
+			if _cheb(u.pos, zone) <= 1:
 				arrived += 1
 		if arrived * 2 >= members.size():
 			_end_wave(members)

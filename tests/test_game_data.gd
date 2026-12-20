@@ -29,7 +29,7 @@ func test_building_and_config() -> void:
 	assert_eq(d.map_size(), Vector2i(128, 128))
 	assert_eq(d.initial_villagers(), 3)
 	for t in GameData.RESOURCE_TYPES:
-		assert_eq(d.initial_stocks()[t], 200, t)
+		assert_eq(d.initial_stocks()[t], 350 if t == "food" else 200, t)
 
 
 func test_missing_dir_reports_errors() -> void:

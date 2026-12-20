@@ -72,13 +72,13 @@ func test_reservas_por_jugador() -> void:
 	var p: Building = _tc(s, "player")
 	var r: Building = _tc(s, "rival")
 	assert_true(s.queue_unit(r.id, "villager", "rival"), "el rival encarga un aldeano")
-	assert_eq(s.state.rival_stocks["food"], 150, "paga el rival")
-	assert_eq(s.state.stocks["food"], 200, "el jugador no paga")
+	assert_eq(s.state.rival_stocks["food"], 300, "paga el rival")
+	assert_eq(s.state.stocks["food"], 350, "el jugador no paga")
 	assert_true(s.queue_unit(p.id, "villager"), "el jugador encarga otro")
-	assert_eq(s.state.stocks["food"], 150)
+	assert_eq(s.state.stocks["food"], 300)
 	assert_true(s.cancel_queued(r.id, 0, "rival"), "cancelar reembolsa al rival")
-	assert_eq(s.state.rival_stocks["food"], 200)
-	assert_eq(s.state.stocks["food"], 150, "el reembolso no toca al jugador")
+	assert_eq(s.state.rival_stocks["food"], 350)
+	assert_eq(s.state.stocks["food"], 300, "el reembolso no toca al jugador")
 
 
 func test_poblacion_por_jugador() -> void:
@@ -104,7 +104,7 @@ func test_ordenes_solo_sobre_lo_propio() -> void:
 	var p_tc: Building = _tc(s, "player")
 	assert_true(not s.queue_unit(p_tc.id, "villager", "rival"), "el rival no produce en edificios ajenos")
 	assert_true(not s.queue_unit(_tc(s, "rival").id, "villager"), "el jugador no produce en edificios ajenos")
-	assert_eq(s.state.stocks["food"], 200)
+	assert_eq(s.state.stocks["food"], 350)
 
 
 func test_vision_propia_de_cada_jugador() -> void:

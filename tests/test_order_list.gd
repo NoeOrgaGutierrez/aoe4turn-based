@@ -141,14 +141,14 @@ func test_age_order_shows_requirements_cost_and_time() -> void:
 	var town_center := _building(s, "town_center")
 	_building(s, "lumber_camp")
 	_building(s, "barracks")
-	s.state.stocks = {"food": 300, "wood": 150, "gold": 0, "stone": 0}
+	s.state.stocks = {"food": 150, "wood": 75, "gold": 0, "stone": 0}
 	var entry: Dictionary = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
 	assert_true(entry["enabled"], "cumple requisitos y puede pagar")
 	assert_eq(entry["icon"], "ui/town_center")
 	assert_eq(entry["name"], "Avanzar a Edad del Bronce")
-	assert_eq(entry["cost"], {"food": 300, "wood": 150})
+	assert_eq(entry["cost"], {"food": 150, "wood": 75})
 	assert_true(String(entry["description"]).contains("Tarda 4 turnos"))
-	s.state.stocks["food"] = 299
+	s.state.stocks["food"] = 149
 	entry = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
 	assert_true(not entry["enabled"], "se desactiva sin recursos")
 	assert_eq(entry["reason"], "Faltan recursos")

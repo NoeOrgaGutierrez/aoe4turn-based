@@ -209,14 +209,23 @@ static func matchup_text(data: GameData, unit_kind: String) -> String:
 		for k in strong:
 			names.append(data.plural_name(k))
 		var mult: float = data.bonus_vs(unit_kind, data.unit_class(strong[0]))
-		parts.append("Fuerte contra %s (×%s)." % [" y ".join(names), String.num(mult).replace(".", ",")])
+		parts.append("Fuerte contra %s (×%s)." % [_join_names(names), String.num(mult).replace(".", ",")])
 	var weak: Array[String] = data.weak_against(unit_kind)
 	if not weak.is_empty():
 		var names2: Array[String] = []
 		for k in weak:
 			names2.append(data.plural_name(k))
-		parts.append("Débil contra %s." % " y ".join(names2))
+		parts.append("Débil contra %s." % _join_names(names2))
 	return " ".join(parts)
+
+
+static func _join_names(names: Array[String]) -> String:
+	var result: String = ""
+	for i in names.size():
+		if i > 0:
+			result += " y " if i == names.size() - 1 else ", "
+		result += names[i]
+	return result
 
 
 static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:

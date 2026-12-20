@@ -24,7 +24,7 @@ func test_los_tres_niveles_salen_de_los_datos() -> void:
 	assert_eq(d.ai_param("villager_target", "easy"), 12)
 	assert_eq(d.ai_param("villager_target", "normal"), 20)
 	assert_eq(d.ai_param("villager_target", "hard"), 28)
-	assert_eq(d.ai_param("first_attack_turn", "normal"), 40)
+	assert_eq(d.ai_param("first_attack_turn", "normal"), 30)
 	assert_true(d.ai_param("first_attack_turn", "easy") > d.ai_param("first_attack_turn", "hard"), "difícil ataca antes")
 	assert_eq(d.ai_param("house_margin", "hard"), d.ai_param("house_margin", "easy"), "lo común no cambia")
 

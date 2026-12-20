@@ -23,11 +23,12 @@ func _spear(s: GameSession, owner: String, pos: Vector2i) -> Unit:
 	return u
 
 
-## Seis lanceros del rival junto a su centro urbano y el centro urbano del jugador en su memoria de niebla.
-func _wave_setup(s: GameSession, know_player_base: bool) -> Array[Unit]:
+## Una oleada del rival junto a su centro urbano y el centro urbano del jugador en su memoria de niebla.
+func _wave_setup(s: GameSession, know_player_base: bool, unit_count: int = -1) -> Array[Unit]:
 	var tc: Building = _tc(s, "rival")
 	var out: Array[Unit] = []
-	for i in 6:
+	var count: int = unit_count if unit_count > 0 else s.data.ai_param("wave_size")
+	for i in count:
 		out.append(_spear(s, "rival", tc.origin + Vector2i(-2 + i % 3, -3 - i / 3)))
 	s.state.turn = 45
 	s.state.update_visions(s.data)
@@ -90,7 +91,7 @@ func test_la_oleada_ataca_la_base_vista() -> void:
 	RivalAI.play(s)
 	var p: Building = _tc(s, "player")
 	assert_true(bool(s.state.ai_memory["wave_active"]), "la oleada sale")
-	assert_eq((s.state.ai_memory["wave_ids"] as Array).size(), 6, "con todos los soldados")
+	assert_eq((s.state.ai_memory["wave_ids"] as Array).size(), s.data.ai_param("wave_size"), "con todos los soldados")
 	for u in units:
 		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK and u.order.target_building_id == p.id,
 			"cada soldado ataca el centro urbano del jugador")
@@ -121,21 +122,22 @@ func test_la_oleada_ataca_a_las_unidades_que_encuentra() -> void:
 
 func test_retirada_con_menos_de_la_mitad() -> void:
 	var s := _game()
-	var units := _wave_setup(s, true)
+	var units := _wave_setup(s, true, 4)
 	s.rival_ai_enabled = true
 	RivalAI.play(s)
-	for i in 4:
+	var casualties: int = units.size() / 2 + 1
+	for i in casualties:
 		units[i].dead = true
 	RivalAI.play(s)
 	assert_true(not (bool(s.state.ai_memory["wave_active"])), "la oleada termina")
 	assert_eq(int(s.state.ai_memory["wave_number"]), 1, "cuenta una oleada lanzada")
-	for i in [4, 5]:
+	for i in range(casualties, units.size()):
 		assert_eq(units[i].order.type, Order.TYPE_MOVE, "los supervivientes vuelven")
-	# La siguiente necesita wave_size + wave_growth: 8 soldados.
-	for k in 2:
+	# La siguiente necesita wave_size + wave_growth soldados.
+	for k in s.data.ai_param("wave_size") + s.data.ai_param("wave_growth") - (units.size() - casualties):
 		_spear(s, "rival", _tc(s, "rival").origin + Vector2i(-2, -3 - k))
 	RivalAI.play(s)
-	assert_true(not (bool(s.state.ai_memory["wave_active"])), "con 4 no sale otra (hacen falta 8)")
+	assert_true(bool(s.state.ai_memory["wave_active"]), "sale al reunir wave_size + wave_growth soldados")
 
 
 func test_la_oleada_no_se_ve_alterada_por_lo_oculto() -> void:
@@ -156,7 +158,7 @@ func test_la_oleada_no_se_ve_alterada_por_lo_oculto() -> void:
 	b.rival_ai_enabled = true
 	RivalAI.play(a)
 	RivalAI.play(b)
-	for i in 6:
+	for i in ua.size():
 		assert_eq(ua[i].order.to_dict(), ub[i].order.to_dict(), "misma orden")
 
 
@@ -171,7 +173,7 @@ func test_la_memoria_de_la_oleada_se_guarda() -> void:
 
 func test_sin_jugador_el_rival_crece_y_llega_a_atacar() -> void:
 	var s := GameSession.new()
-	s.new_game(7)
+	s.new_game(7, "normal", "", "", "", 72)
 	for i in 118:
 		s.end_turn()
 	assert_true(int(s.state.ai_memory.get("wave_number", 0)) >= 1 or bool(s.state.ai_memory.get("wave_active", false)),

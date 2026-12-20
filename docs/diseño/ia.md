@@ -94,12 +94,15 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 **Cómo está hecho** (`src/sim/rival_ai.gd`, mismos `order_*`/`queue_unit` con `who = "rival"`; sin memoria propia). Parámetros en
 `data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
 
-- **Cuartel**: con `barracks_after_pop` (10) de población y madera para él, construye el primero junto a su centro urbano,
+- **Cuartel**: con `barracks_after_pop` (7) de población y madera para él, construye el primero junto a su centro urbano,
   desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
   los depósitos y granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
   (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
-- **Lanceros**: cada cuartel terminado mantiene `barracks_queue` (2) lanceros en cola mientras haya recursos y población.
-  Mientras falten aldeanos para `villager_target`, no gasta la comida del siguiente aldeano.
+- **Campo de tiro**: con edad 2 y `archery_after_pop` (14) de población, construye uno (si no supera `max_archery_ranges`).
+  Mientras ahorra la madera, esperan los depósitos y las granjas; al terminar, la economía vuelve a expandirse.
+- **Tropas**: cada cuartel terminado mantiene `barracks_queue` (2) unidades en cola mientras haya recursos y población.
+  Antes de ahorrar comida para el siguiente aldeano, entrena `early_military_units` (2) tropas para que la IA no se quede
+  sin defensa mientras crece.
 - **Reunión**: el punto de reunión de cada cuartel está `rally_distance` (8) casillas del centro urbano hacia la zona del
   jugador.
 - **Defensa**: si un enemigo **visible** para el rival (jugador o saqueador) está a `defend_radius` (12) o menos de cualquier
@@ -109,22 +112,23 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 - **Ajuste de economía** (necesario para poder pagar soldados): cuando hay granjas libres y menos comida que el reparto
   objetivo, un recolector del recurso más sobrado (madera/oro/piedra) pasa a cultivar, uno por turno.
 
-Con la semilla de prueba, en normal el primer cuartel llega sobre el turno 32 y los primeros lanceros sobre el 70: la comida
-es el límite (los aldeanos y los lanceros comen de la misma reserva). Se afinará con la oleada (parte 4).
+Con la semilla 7 en normal, el primer cuartel y la primera tropa llegan alrededor del turno 70: la comida y los requisitos
+de edad siguen marcando el ritmo. El turno 30 es el mínimo para una oleada, que sale al reunir `wave_size` (2) tropas;
+cada oleada posterior necesita `wave_growth` (1) unidad adicional. Antes de alcanzar el objetivo de aldeanos, el rival
+prioriza producir hasta `early_military_units` (2) tropas antes de reservar comida para el siguiente aldeano.
 
 ### Ataque (parte 4, hecha)
 
 **Cómo está hecho** (`RivalAI._attack_waves`, parámetros en `data/ai.json`). Es lo único que guarda memoria: `GameState.ai_memory`
 (`wave_active`, `wave_ids`, `wave_start`, `wave_number`), que se guarda con la partida.
 
-- **Oleadas**: desde el turno `first_attack_turn` (40), si el rival tiene al menos `wave_size` (6) + `wave_growth` (2) × oleadas ya
+- **Oleadas**: desde el turno `first_attack_turn` (30), si el rival tiene al menos `wave_size` (2) + `wave_growth` (1) × oleadas ya
   lanzadas soldados vivos, **todos** salen en una oleada (la lista de sus ids queda en la memoria). Después de la
-  oleada, la siguiente necesita 2 soldados más. Con la semilla de prueba, la primera sale sobre el turno 85-90 (la comida
-  limita los lanceros) y tarda ~25 turnos en cruzar el mapa.
+  oleada, la siguiente necesita 1 soldado más.
 - **Objetivo**: los edificios del jugador **que el rival ha visto** (su memoria de niebla; los que sabe en ruinas no
   cuentan). Cada soldado va al más cercano a él, con `order_attack_building`. Sin ninguno conocido, la oleada **marcha
-  a la zona 1** (junto a `start_positions[0]`, 5 casillas antes, por simetría del mapa) con órdenes de mover, y el explorador sigue buscando.
-  Si la mitad llega a la zona y sigue sin ver nada, la oleada se da por terminada y vuelve. No ataca lo que no ha visto.
+  a la zona 1** (junto a `start_positions[0]`, 3 casillas antes, por simetría del mapa) con órdenes de mover, y el explorador sigue buscando.
+  Solo vuelve si la mitad llega a la casilla objetivo; así la oleada se acerca lo suficiente para descubrir la base. No ataca lo que no ha visto.
 - **Combate**: en marcha o atacando un edificio, un soldado libre (o que ataca un edificio con un enemigo a 3 casillas o
   menos) pasa a atacar a la unidad **visible** enemiga más cercana a `engage_radius` (8) o menos; si no hay unidades a
   la vista, sigue con los edificios. Un edificio en ruinas completa la orden y el soldado elige el siguiente.
@@ -147,9 +151,9 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | Parámetro | Fácil | Normal | Difícil |
 |---|---|---|---|
 | `villager_target` | 12 | 20 | 28 |
-| `first_attack_turn` | 60 | 40 | 30 |
-| `wave_size` (primera oleada) | 4 | 6 | 8 |
-| `wave_growth` | 1 | 2 | 3 |
+| `first_attack_turn` | 60 | 30 | 30 |
+| `wave_size` (primera oleada) | 4 | 2 | 8 |
+| `wave_growth` | 1 | 1 | 3 |
 | `max_barracks` | 1 | 2 | 3 |
 | `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
 | `gather_pct` (recolección, %) | 100 | 100 | 115 |
