@@ -103,6 +103,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Cada casilla está, para el jugador, **nunca vista**, **explorada** (vista antes, sin visión ahora) o **visible**.
 - Cada unidad y edificio ve en un círculo de radio `vision` (aldeano 4, explorador 8, centro urbano 8, otros
   edificios 3, obra `site_vision` 2), medido desde el centro de su casilla, sin bloqueo por terreno y recortado al mapa.
+  `vision_add` suma visión por unidad o clase; España añade 1 a exploradores y caballería.
   Se recalcula al final de cada turno y, en la pantalla, en tiempo real mientras las unidades se mueven.
 - Una casilla explorada nunca vuelve a nunca vista.
 - Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
@@ -132,6 +133,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   último que se vio y lo que tiene delante pasa a visible.
 - Dado un edificio enemigo o un recurso agotado fuera de la vista, entonces se sigue viendo como estaba hasta que
   una unidad vuelva a verlo.
+- Dado un explorador o jinete español, entonces ve una casilla más lejos que la misma unidad de otra civilización.
 
 - (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
 - (#210) Dado el mapa, entonces el tamaño coincide con la opción elegida y cada zona de inicio es pradera, sin agua y tiene su bosque,

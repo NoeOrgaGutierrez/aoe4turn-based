@@ -40,6 +40,10 @@ var stats: Dictionary = {}
 var ages: Dictionary = {"player": 1, "rival": 1}
 var civs: Dictionary = {"player": "", "rival": ""}
 var techs: Dictionary = {"player": [], "rival": []}
+## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
+var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
+## Edad que espera elección manual, si la hubiera.
+var pending_dynasty: Dictionary = {}
 var gather_frac: Dictionary = {"player": {}, "rival": {}}
 ## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
 var _mods: Dictionary = {}
@@ -123,10 +127,21 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	var civ: String = civ_of(owner)
 	var age: int = age_of(owner)
 	var n: int = techs_of(owner).size()
-	if m == null or not m.is_for(data, civ, age, n):
-		m = Modifiers.build(data, civ, age, techs_of(owner))
+	var choices: Array[String] = dynasty_choice_ids(owner)
+	if m == null or not m.is_for(data, civ, age, n, choices):
+		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
 	return m
+
+
+func dynasty_choice_ids(owner: String) -> Array[String]:
+	var choices: Dictionary = dynasty_choices.get(owner, {})
+	var ages: Array = choices.keys()
+	ages.sort()
+	var out: Array[String] = []
+	for age in ages:
+		out.append(String(choices[age]))
+	return out
 
 
 ## Pone las estadísticas finales (civilización, mejoras y edad) a todas las unidades vivas de `owner`.
@@ -147,6 +162,10 @@ func progress_to_dict() -> Dictionary:
 			p["civ"] = civ_of(who)
 		if not techs_of(who).is_empty():
 			p["techs"] = techs_of(who).duplicate()
+		if not dynasty_choices.get(who, {}).is_empty():
+			p["dynasty_choices"] = dynasty_choices[who].duplicate()
+		if pending_dynasty.has(who):
+			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
 		var nonzero: Dictionary = {}
 		for t in frac:
@@ -168,6 +187,11 @@ func progress_from_dict(d: Dictionary) -> void:
 		for t in p.get("techs", []):
 			list.append(String(t))
 		techs[who] = list
+		dynasty_choices[who] = p.get("dynasty_choices", {}).duplicate()
+		if p.has("pending_dynasty"):
+			pending_dynasty[who] = int(p["pending_dynasty"])
+		else:
+			pending_dynasty.erase(who)
 		var frac: Dictionary = {}
 		for t in p.get("gather_frac", {}):
 			frac[String(t)] = int(p["gather_frac"][t])
@@ -180,6 +204,8 @@ func copy_progress_to(other: GameState) -> void:
 	other.ages = ages.duplicate()
 	other.civs = civs.duplicate()
 	other.techs = techs.duplicate(true)
+	other.dynasty_choices = dynasty_choices.duplicate(true)
+	other.pending_dynasty = pending_dynasty.duplicate()
 	other.gather_frac = gather_frac.duplicate(true)
 	other._mods.clear()
 

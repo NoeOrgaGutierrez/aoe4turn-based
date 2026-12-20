@@ -60,7 +60,9 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	out["title"] = data.display_name(b.kind)
 	out["portrait"] = data.portrait_key(b.kind)
 	var produces: bool = data.buildings[b.kind].has("produces")
-	out["detail"] = status_text(b, data.queue_capacity(b.kind) if produces else 0)
+	var capacity: int = state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)) \
+		if produces else 0
+	out["detail"] = status_text(b, capacity)
 	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
 	if b.owner != viewer:
 		out["detail"] = "Del rival" # lo que hace por dentro (cola, reservas) no se ve

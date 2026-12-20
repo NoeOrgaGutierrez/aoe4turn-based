@@ -36,6 +36,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		return events # partida acabada (#223): congelada
 	_capacity = data.tile_capacity()
 	_remove_dead(state)
+	for u: Unit in state.units.values():
+		u.steps_moved_this_turn = 0
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
@@ -43,6 +45,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_combat(state, data))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
+	events.append_array(_relocate_buildings(state, data))
+	events.append_array(_trade_route_income(state, data))
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
@@ -155,7 +159,7 @@ static func _sees(state: GameState, data: GameData, owner: String, cell: Vector2
 	for u: Unit in state.units.values():
 		if u.owner != owner or u.dead:
 			continue
-		var r: int = data.vision_radius(u.kind)
+		var r: int = state.mods_of(owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 		var d: Vector2i = cell - (_sight_pos.get(u.id, u.pos) as Vector2i)
 		if d.x * d.x + d.y * d.y <= r * r:
 			return true
@@ -210,7 +214,8 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var anchor: Vector2i = _anchor(u)
 	var leash: int = _leash(data, u)
-	var r2: int = data.vision_radius(u.kind) * data.vision_radius(u.kind)
+	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
+	var r2: int = radius * radius
 	u.state = Unit.State.IDLE
 	var best_unit: Unit = null
 	var best_len: int = 0
@@ -312,12 +317,18 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 		if a.attack_unit_id >= 0:
 			var t: Unit = state.units.get(a.attack_unit_id)
 			if t != null and not t.dead and t.owner != a.owner:
-				hits.append({"a": a, "unit": t, "damage": data.damage_vs(a.kind, a.attack, t.kind, t.armor),
+				var unit_damage: int = data.damage_vs(a.kind, a.attack, t.kind, t.armor)
+				unit_damage = state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn,
+					unit_damage, data.min_damage())
+				hits.append({"a": a, "unit": t, "damage": unit_damage,
 					"from": _aimed_from(a), "to": t.pos, "step": _aimed_step(a)})
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
 			if tb != null and not tb.is_ruined():
-				hits.append({"a": a, "building": tb, "damage": data.damage_vs_building(a.kind, a.attack, tb.armor),
+				var building_damage: int = data.damage_vs_building(a.kind, a.attack, tb.armor)
+				building_damage = state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn,
+					building_damage, data.min_damage())
+				hits.append({"a": a, "building": tb, "damage": building_damage,
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	for h in hits:
 		var a: Unit = h["a"]
@@ -545,7 +556,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.queue.is_empty() or b.is_ruined():
+		if b.queue.is_empty() or b.is_ruined() or b.relocate_remaining > 0:
 			continue
 		var job: Dictionary = b.queue[0]
 		job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
@@ -567,6 +578,87 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		b.queue.remove_at(0)
 		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
 	return out
+
+
+static func _relocate_buildings(state: GameState, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	var changed: bool = false
+	for id in ids:
+		var b: Building = state.buildings[id]
+		if b.relocate_remaining <= 0:
+			continue
+		b.relocate_remaining -= 1
+		if b.relocate_remaining > 0:
+			continue
+		var from: Vector2i = b.origin
+		if Building.relocation_target_valid(state, data, b, b.relocate_target):
+			b.origin = b.relocate_target
+			out.append({"type": "relocated", "building_id": b.id, "kind": b.kind, "from": from,
+				"to": b.origin, "owner": b.owner})
+			changed = true
+		else:
+			var stocks: Dictionary = state.stocks_of(b.owner)
+			for resource in b.relocate_paid:
+				stocks[resource] = int(stocks.get(resource, 0)) + int(b.relocate_paid[resource])
+			out.append({"type": "relocation_cancelled", "building_id": b.id, "owner": b.owner})
+		b.relocate_target = Vector2i(-1, -1)
+		b.relocate_paid.clear()
+	if changed:
+		state.rebuild_occupancy()
+		Defensas.reset_paths(state)
+	return out
+
+
+static func _trade_route_income(state: GameState, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for owner in [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]:
+		var rules: Dictionary = state.mods_of(owner, data).trade_route_rules()
+		if rules.is_empty():
+			continue
+		var town_centers: Array[Building] = []
+		var depots: Array[Building] = []
+		for b: Building in state.buildings.values():
+			if b.owner != owner or not b.complete or b.is_ruined():
+				continue
+			if b.kind == "town_center":
+				town_centers.append(b)
+			elif not data.accepts(b.kind).is_empty():
+				depots.append(b)
+		var villagers: int = 0
+		for u: Unit in state.units.values():
+			if u.owner == owner and not u.dead and u.kind == "villager":
+				villagers += 1
+		if villagers == 0:
+			continue
+		var per_route: int = mini(villagers, int(rules["max_villagers"])) * int(rules["gold_per_villager"])
+		for town_center in town_centers:
+			for depot in depots:
+				var distance: int = _building_route_distance(state.map, town_center, depot, owner)
+				if distance < int(rules["min_distance"]):
+					continue
+				var amount: int = per_route
+				var stocks: Dictionary = state.stocks_of(owner)
+				stocks["gold"] = int(stocks.get("gold", 0)) + amount
+				out.append({"type": "trade_route_income", "owner": owner, "town_center_id": town_center.id,
+					"depot_id": depot.id, "villagers": mini(villagers, int(rules["max_villagers"])),
+					"amount": amount})
+	return out
+
+
+static func _building_route_distance(map: GameMap, from: Building, to: Building, owner: String) -> int:
+	var best: int = -1
+	for start in from.adjacent_cells():
+		if not map.in_bounds(start) or not map.is_walkable_for(start, owner):
+			continue
+		for finish in to.adjacent_cells():
+			if not map.in_bounds(finish) or not map.is_walkable_for(finish, owner):
+				continue
+			var path: Array[Vector2i] = Pathfinder.find_path(map, start, finish, {}, owner)
+			if not path.is_empty() and (best < 0 or path.size() < best):
+				best = path.size()
+	return best
 
 
 ## Orden inicial del nacido según el punto de reunión: gather (recurso, o el más cercano del
@@ -857,6 +949,12 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			state.resources.erase(res.id)
 			_free_cell(state.map, res.pos)
 			rest.append({"type": "depleted", "resource_id": res.id, "resource_type": res.type, "pos": res.pos})
+			var bounty: int = state.mods_of(u.owner, data).hunt_bounty(res.kind)
+			if bounty > 0:
+				var stocks: Dictionary = state.stocks_of(u.owner)
+				stocks["wood"] = int(stocks.get("wood", 0)) + bounty
+				rest.append({"type": "hunt_bounty", "owner": u.owner, "resource_id": res.id,
+					"kind": res.kind, "amount": bounty, "resource_type": "wood", "pos": res.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
@@ -1066,6 +1164,7 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	if n > 0:
 		_relocate(occupied, u.pos, best[n - 1])
 		u.pos = best[n - 1]
+		u.steps_moved_this_turn += n
 	return n
 
 
@@ -1546,6 +1645,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		u.pos = traveled[n - 1] if n > 0 else c["start"]
 		settled[u.pos] = int(settled.get(u.pos, 0)) + 1
 		traveled.resize(n)
+		u.steps_moved_this_turn += n
 		u.path.clear()
 		if u.attack_unit_id < 0 and u.attack_building_id < 0 and not c.get("hold", false):
 			u.state = Unit.State.MOVING_TO_TARGET

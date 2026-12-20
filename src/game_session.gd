@@ -416,6 +416,71 @@ func queue_unit(building_id: int, unit_kind: String, who: String = "") -> bool:
 	return true
 
 
+func queue_capacity(building_id: int, who: String = "") -> int:
+	who = _who(who)
+	if state == null or data == null or not _own_building(building_id, who):
+		return 0
+	var b: Building = state.buildings[building_id]
+	return state.mods_of(who, data).queue_capacity(b.kind, data.queue_capacity(b.kind))
+
+
+func can_relocate(building_id: int, target: Vector2i, who: String = "") -> Dictionary:
+	who = _who(who)
+	var result: Dictionary = {"ok": false, "reason": "not_found", "cost": {}, "turns": 0}
+	if state == null or data == null or not _own_building(building_id, who):
+		return result
+	var b: Building = state.buildings[building_id]
+	var mods: Modifiers = state.mods_of(who, data)
+	var multiplier: float = mods.relocation_cost_mult(b.kind)
+	if is_resolving:
+		result["reason"] = "resolving"
+	elif multiplier >= 1.0 or mods.relocation_turns(b.kind) <= 0:
+		result["reason"] = "not_relocatable"
+	elif not b.complete or b.is_ruined():
+		result["reason"] = "unavailable"
+	elif b.relocate_remaining > 0 or not b.queue.is_empty():
+		result["reason"] = "busy"
+	elif not Building.relocation_target_valid(state, data, b, target):
+		result["reason"] = "blocked"
+	else:
+		var cost: Dictionary = _relocation_cost(b, mods)
+		result["cost"] = cost
+		result["turns"] = mods.relocation_turns(b.kind)
+		var stocks: Dictionary = state.stocks_of(who)
+		for resource in cost:
+			if int(stocks.get(resource, 0)) < int(cost[resource]):
+				result["reason"] = "no_resources"
+				return result
+		result["ok"] = true
+		result["reason"] = ""
+	return result
+
+
+func relocate_building(building_id: int, target: Vector2i, who: String = "") -> bool:
+	who = _who(who)
+	_rec("relocate_building", [building_id, target], who)
+	var check: Dictionary = can_relocate(building_id, target, who)
+	if not bool(check["ok"]):
+		return false
+	var b: Building = state.buildings[building_id]
+	for resource in check["cost"]:
+		var stocks: Dictionary = state.stocks_of(who)
+		stocks[resource] = int(stocks[resource]) - int(check["cost"][resource])
+	b.relocate_paid = check["cost"].duplicate()
+	b.relocate_target = target
+	b.relocate_remaining = int(check["turns"])
+	state_changed.emit()
+	return true
+
+
+func _relocation_cost(b: Building, mods: Modifiers) -> Dictionary:
+	var cost: Dictionary = mods.building_cost(b.kind)
+	var multiplier: float = mods.relocation_cost_mult(b.kind)
+	for resource in cost:
+		cost[resource] = maxi(int(round(float(cost[resource]) * multiplier)), 1)
+	return cost
+
+
 ## Cancela el encargo `index` con reembolso íntegro.
 func cancel_queued(building_id: int, index: int, who: String = "") -> bool:
 	who = _who(who)
@@ -473,6 +538,17 @@ func advance_age(building_id: int, who: String = "") -> bool:
 	if state == null or data == null or not _own_building(building_id, who):
 		return false
 	if not Progress.advance_age(state, data, state.buildings[building_id], is_resolving):
+		return false
+	state_changed.emit()
+	return true
+
+
+func choose_dynasty(choice_id: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("choose_dynasty", [choice_id], who)
+	if state == null or data == null or is_resolving:
+		return false
+	if not Progress.select_dynasty(state, data, who, choice_id):
 		return false
 	state_changed.emit()
 	return true

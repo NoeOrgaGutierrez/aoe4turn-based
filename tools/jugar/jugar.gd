@@ -26,9 +26,11 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
+##   civilizacion ID              cambia la civilización propia para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
+##   crear_edificio TIPO X Y      coloca un edificio terminado para preparar una prueba
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
@@ -271,6 +273,16 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state_changed.emit()
 			print("  edad %d (%s)" % [edad, s.data.age_name(edad)])
 			return true
+		"civilizacion":
+			if p.size() < 2 or not s.data.civ_ids().has(p[1]):
+				return false
+			s.state.civs[s.me] = p[1]
+			s.state._mods.erase(s.me)
+			s.state.refresh_units(s.me, s.data)
+			s.state.update_visions(s.data)
+			s.state_changed.emit()
+			print("  civilización %s" % s.data.civ_name(p[1]))
+			return true
 		"estado_edad":
 			for b: Building in s.state.buildings.values():
 				if b.owner == s.me and b.kind == "town_center":
@@ -286,6 +298,22 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.stocks[p[1]] = cantidad
 			s.state_changed.emit()
 			print("  %s=%d" % [p[1], cantidad])
+			return true
+		"crear_edificio":
+			if p.size() < 4 or not s.data.buildings.has(p[1]):
+				return false
+			var building := Building.new()
+			building.id = s.state.new_id()
+			building.kind = p[1]
+			building.owner = s.me
+			building.origin = Vector2i(int(p[2]), int(p[3]))
+			building.size = s.data.building_size(building.kind)
+			building.init_hp(s.data, s.state.mods_of(s.me, s.data))
+			s.state.buildings[building.id] = building
+			s.state.rebuild_occupancy()
+			s.state.update_visions(s.data)
+			s.state_changed.emit()
+			print("  creado edificio %d %s en %s" % [building.id, building.kind, building.origin])
 			return true
 		"crear_unidad":
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
@@ -401,7 +429,8 @@ func _info() -> void:
 			" · pantalla %s" % sp.round() if vp.has_point(sp) else ""])
 	for id: int in s.buildings:
 		var b: Object = s.buildings[id]
-		print("  edificio %d %s" % [id, _campos(b, ["kind", "owner", "origin", "pos", "progress", "complete", "built", "hp"])])
+		print("  edificio %d %s" % [id, _campos(b, ["kind", "owner", "origin", "pos", "progress", "complete",
+			"built", "hp", "relocate_remaining", "relocate_target"])])
 
 
 func _orden_txt(o: Order) -> String:

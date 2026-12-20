@@ -42,6 +42,8 @@ var selected_building: int = -1
 var control_groups: ControlGroups = ControlGroups.new()
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
+## Edificio en modo colocación de traslado.
+var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
 var move_mode: bool = false
 ## Con `move_mode`, el clic da la orden «avanzar atacando» (#243, parte 6) en vez de Mover.
@@ -73,6 +75,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		queue_redraw()
 		return
 	if event is InputEventKey and _control_group_input(event as InputEventKey):
+		return
+	if relocate_building_id >= 0:
+		_relocate_input(event)
 		return
 	if build_kind != "":
 		_build_input(event)
@@ -203,6 +208,63 @@ func start_build(kind: String) -> void:
 	message.emit("Arrastra para trazar la muralla (clic derecho o Esc cancela)" if kind == "wall"
 		else "Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
 	_update_ghost()
+
+
+func start_relocate(building_id: int) -> void:
+	if session == null or session.is_resolving or not session.state.buildings.has(building_id):
+		return
+	var b: Building = session.state.buildings[building_id]
+	if b.owner != session.me or session.state.mods_of(b.owner, session.data).relocation_turns(b.kind) <= 0:
+		return
+	cancel_move()
+	relocate_building_id = building_id
+	message.emit("Pulsa en el mapa para reubicar (clic derecho o Esc cancela)")
+	_update_relocation_ghost()
+
+
+func _relocate_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_update_relocation_ghost()
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var button: int = (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_RIGHT:
+			cancel_relocation_mode()
+			message.emit("")
+		elif button == MOUSE_BUTTON_LEFT:
+			_place_relocation(view.world_to_cell(get_global_mouse_position()))
+	elif event is InputEventKey and (event as InputEventKey).pressed \
+			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		cancel_relocation_mode()
+		message.emit("")
+		get_viewport().set_input_as_handled()
+
+
+func _update_relocation_ghost() -> void:
+	if not session.state.buildings.has(relocate_building_id):
+		cancel_relocation_mode()
+		return
+	var b: Building = session.state.buildings[relocate_building_id]
+	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
+	var cells: Array[Vector2i] = []
+	for y in b.size.y:
+		for x in b.size.x:
+			cells.append(origin + Vector2i(x, y))
+	var valid: bool = bool(session.can_relocate(b.id, origin)["ok"])
+	view.set_build_preview(cells, valid, b.kind)
+
+
+func _place_relocation(origin: Vector2i) -> void:
+	if not session.relocate_building(relocate_building_id, origin):
+		message.emit("No se puede reubicar en esa casilla o faltan recursos")
+		return
+	view.add_marker("build", origin)
+	cancel_relocation_mode()
+	message.emit("")
+
+
+func cancel_relocation_mode() -> void:
+	relocate_building_id = -1
+	view.set_build_preview([] as Array[Vector2i], true)
 
 
 func cancel_build_mode() -> void:

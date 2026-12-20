@@ -32,6 +32,7 @@ static func assign_civs(state: GameState, data: GameData, player_civ: String, ri
 			if b.owner == who:
 				b.init_hp(data, mods)
 		state.refresh_units(who, data)
+	state.update_visions(data)
 
 
 # --- Edades ---
@@ -76,6 +77,8 @@ static func can_advance(state: GameState, data: GameData, b: Building, resolving
 		return "ruined"
 	if not b.complete:
 		return "incomplete"
+	if state.pending_dynasty.has(b.owner):
+		return "dynasty_choice_pending"
 	var target: int = next_age(state, data, b.owner)
 	if target == 0:
 		return "max_age"
@@ -83,7 +86,7 @@ static func can_advance(state: GameState, data: GameData, b: Building, resolving
 		return "in_progress"
 	if requirement_count(state, data, b.owner, target) < int(data.age_requirement(target)["buildings"]):
 		return "requirements"
-	if b.queue.size() >= data.queue_capacity(b.kind):
+	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
 	if not _can_pay(state, b.owner, data.age_cost(target)):
 		return "no_resources"
@@ -160,7 +163,7 @@ static func can_research(state: GameState, data: GameData, b: Building, tech_id:
 			return "age"
 		"locked_requires":
 			return "requires"
-	if b.queue.size() >= data.queue_capacity(b.kind):
+	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
 	if not _can_pay(state, b.owner, data.tech_cost(tech_id)):
 		return "no_resources"
@@ -187,6 +190,17 @@ static func complete(state: GameState, data: GameData, b: Building, job: Diction
 		state.ages[b.owner] = maxi(state.age_of(b.owner), age)
 		state.refresh_units(b.owner, data)
 		out.append({"type": "age_advanced", "owner": b.owner, "age": age, "building_id": b.id, "pos": b.origin})
+		if age > 1 and data.has_dynasty_choice(state.civ_of(b.owner)):
+			var options: Array[Dictionary] = data.dynasty_choice_options(state.civ_of(b.owner))
+			if b.owner == Unit.OWNER_RIVAL:
+				var choice: Dictionary = options[posmod(state.seed + age, options.size())]
+				_select_dynasty(state, data, b.owner, age, String(choice["id"]))
+			else:
+				state.pending_dynasty[b.owner] = age
+				var ids: Array[String] = []
+				for option in options:
+					ids.append(String(option["id"]))
+				out.append({"type": "dynasty_choice_required", "owner": b.owner, "age": age, "options": ids})
 	elif job.has("tech"):
 		var id: String = String(job["tech"])
 		if not state.has_tech(b.owner, id):
@@ -194,6 +208,28 @@ static func complete(state: GameState, data: GameData, b: Building, job: Diction
 		state.refresh_units(b.owner, data)
 		out.append({"type": "researched", "owner": b.owner, "tech": id, "building_id": b.id, "pos": b.origin})
 	return out
+
+
+static func select_dynasty(state: GameState, data: GameData, owner: String, choice_id: String) -> bool:
+	var age: int = int(state.pending_dynasty.get(owner, 0))
+	var valid: bool = false
+	for option in data.dynasty_choice_options(state.civ_of(owner)):
+		if String(option.get("id", "")) == choice_id:
+			valid = true
+			break
+	if age <= 1 or not valid:
+		return false
+	_select_dynasty(state, data, owner, age, choice_id)
+	return true
+
+
+static func _select_dynasty(state: GameState, data: GameData, owner: String, age: int, choice_id: String) -> void:
+	var choices: Dictionary = state.dynasty_choices.get(owner, {}).duplicate()
+	choices[str(age)] = choice_id
+	state.dynasty_choices[owner] = choices
+	state.pending_dynasty.erase(owner)
+	state._mods.erase(owner)
+	state.refresh_units(owner, data)
 
 
 ## Cantidad recogida en un turno por un trabajador con `rate` de tasa base de `type`, con el `gather_mult` de su dueño.

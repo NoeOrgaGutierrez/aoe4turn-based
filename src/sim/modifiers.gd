@@ -17,12 +17,14 @@ const NEUTRAL_CIV := ""
 var civ: String = ""
 var age: int = 1
 var tech_count: int = 0
+var choice_count: int = 0
+var choice_signature: int = 0
 var _data: GameData
 var _effects: Dictionary = {}
 var _gather_permille: Dictionary = {}
 
 
-static func build(data: GameData, p_civ: String, p_age: int, techs: Array) -> Modifiers:
+static func build(data: GameData, p_civ: String, p_age: int, techs: Array, choices: Array = []) -> Modifiers:
 	var m := Modifiers.new()
 	m._data = data
 	m.civ = p_civ
@@ -33,6 +35,10 @@ static func build(data: GameData, p_civ: String, p_age: int, techs: Array) -> Mo
 		all.append_array(data.civ_effects(p_civ))
 	for t in techs:
 		all.append_array(data.tech_effects(String(t)))
+	for choice_id in choices:
+		all.append_array(data.dynasty_choice_effects(p_civ, choice_id))
+	m.choice_count = choices.size()
+	m.choice_signature = JSON.stringify(choices).hash()
 	for a in range(2, p_age + 1):
 		all.append_array(data.age_effects(a))
 	for e in all:
@@ -50,8 +56,9 @@ static func build(data: GameData, p_civ: String, p_age: int, techs: Array) -> Mo
 
 
 ## ¿Este agregado sigue siendo el de estos datos, civilización, edad y nº de mejoras? Si no, hay que reconstruirlo.
-func is_for(p_data: GameData, p_civ: String, p_age: int, p_tech_count: int) -> bool:
-	return _data == p_data and civ == p_civ and age == p_age and tech_count == p_tech_count
+func is_for(p_data: GameData, p_civ: String, p_age: int, p_tech_count: int, choices: Array = []) -> bool:
+	return _data == p_data and civ == p_civ and age == p_age and tech_count == p_tech_count \
+			and choice_count == choices.size() and choice_signature == JSON.stringify(choices).hash()
 
 
 func is_empty() -> bool:
@@ -111,11 +118,77 @@ func unit_stat(kind: String, stat: String, base: int) -> int:
 	return maxi(v, 0 if stat in ["armor", "attack"] else 1)
 
 
+func vision_radius(kind: String, base: int) -> int:
+	var bonus: int = 0
+	for e in _effects.get("vision_add", []):
+		if _unit_matches(String(e.get("target", "")), kind):
+			bonus += int(e["value"])
+	return maxi(base + bonus, 1)
+
+
+func charge_multiplier(kind: String, steps: int) -> float:
+	var mult: float = 1.0
+	for e in _effects.get("charge", []):
+		if steps >= int(e.get("min_steps", 1)) and _unit_matches(String(e.get("target", "")), kind):
+			mult *= float(e["value"])
+	return mult
+
+
+func charged_damage(kind: String, steps: int, base_damage: int, min_damage: int) -> int:
+	return maxi(int(floor(float(base_damage) * charge_multiplier(kind, steps))), min_damage)
+
+
+func hunt_bounty(kind: String) -> int:
+	var amount: int = 0
+	for e in _effects.get("hunt_bounty", []):
+		if String(e.get("target", "")) == kind:
+			amount += int(e["value"])
+	return amount
+
+
+func trade_route_rules() -> Dictionary:
+	var out: Dictionary = {}
+	for e in _effects.get("trade_route", []):
+		out["gold_per_villager"] = int(out.get("gold_per_villager", 0)) + int(e["value"])
+		out["min_distance"] = maxi(int(out.get("min_distance", 0)), int(e["min_distance"]))
+		out["max_villagers"] = maxi(int(out.get("max_villagers", 0)), int(e["max_villagers"]))
+	return out
+
+
+func relocation_cost_mult(kind: String) -> float:
+	var mult: float = 1.0
+	for e in _effects.get("relocate", []):
+		var target: String = String(e.get("target", ""))
+		if target == kind or (target == "camps_and_barracks" and kind in [
+				"lumber_camp", "mill", "mining_camp", "barracks"]):
+			mult *= float(e["value"])
+	return mult
+
+
+func relocation_turns(kind: String) -> int:
+	var turns: int = 0
+	for e in _effects.get("relocate", []):
+		var target: String = String(e.get("target", ""))
+		if target == kind or (target == "camps_and_barracks" and kind in [
+				"lumber_camp", "mill", "mining_camp", "barracks"]):
+			turns = maxi(turns, int(e.get("turns", 1)))
+	return turns
+
+
+func queue_capacity(kind: String, base: int) -> int:
+	var extra: int = 0
+	for e in _effects.get("production_slot", []):
+		if String(e.get("target", "")) == kind and age >= int(e.get("from_age", 1)):
+			extra += int(e["value"])
+	return base + extra
+
+
 ## Pone en `u` sus estadísticas finales (base de `data/` + efectos). La vida actual sube o baja lo mismo que la máxima
 ## (una unidad herida sigue igual de herida). Idempotente: siempre parte de la base.
 func apply_to_unit(u: Unit) -> void:
 	var d: GameData = _data
 	u.move_per_turn = unit_stat(u.kind, "move", d.move_per_turn(u.kind))
+	u.vision_bonus = vision_radius(u.kind, d.vision_radius(u.kind)) - d.vision_radius(u.kind)
 	u.carry_capacity = d.carry_capacity(u.kind)
 	if u.carry_capacity > 0:
 		u.carry_capacity += carry_add(u.kind)

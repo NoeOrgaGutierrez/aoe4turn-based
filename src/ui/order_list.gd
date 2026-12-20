@@ -19,6 +19,7 @@ const REASONS := {
 	"no_resources": "Faltan recursos",
 	"queue_full": "Cola llena",
 	"ruined": "En ruinas",
+	"relocating": "Reubicando",
 	"population_cap": "Población al máximo: construye casas",
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
@@ -120,7 +121,9 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		return out
 	var produces: Array = data.buildings[b.kind].get("produces", [])
 	var all_techs: Array[String] = data.techs_of(b.kind)
-	if produces.is_empty() and all_techs.is_empty():
+	var mods: Modifiers = state.mods_of(b.owner, data)
+	var can_relocate: bool = mods.relocation_turns(b.kind) > 0 and mods.relocation_cost_mult(b.kind) < 1.0
+	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out
 	for unit_kind: String in produces:
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
@@ -139,6 +142,24 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)
+	if can_relocate:
+		var cost: Dictionary = mods.building_cost(b.kind)
+		var multiplier: float = mods.relocation_cost_mult(b.kind)
+		for resource in cost:
+			cost[resource] = maxi(int(round(float(cost[resource]) * multiplier)), 1)
+		var relocate: Dictionary = _entry("relocate", "relocate", "", cost, state, resolving, "", data)
+		relocate["name"] = "Reubicar"
+		relocate["description"] = "Recoge este edificio y lo vuelve a montar en el destino por el %d %% del coste. Tarda %d turno(s)." % [
+			int(round(multiplier * 100.0)), mods.relocation_turns(b.kind)]
+		if not b.queue.is_empty() or b.relocate_remaining > 0 or not b.complete or b.is_ruined():
+			relocate["enabled"] = false
+			relocate["reason"] = "Edificio ocupado"
+		else:
+			for resource in cost:
+				if int(state.stocks_of(_viewer).get(resource, 0)) < int(cost[resource]):
+					relocate["enabled"] = false
+					relocate["reason"] = String(REASONS["no_resources"])
+		out.append(relocate)
 	for i in b.queue.size():
 		var q: Dictionary = b.queue[i]
 		var kind: String = String(q.get("unit_kind", ""))
@@ -189,6 +210,8 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "En ruinas"
 		"queue_full":
 			return "Cola llena"
+		"dynasty_choice_pending":
+			return "Elige la dinastía de esta edad"
 		"no_resources":
 			return "Faltan recursos"
 		"resolving":
@@ -229,6 +252,8 @@ static func _age_reason(state: GameState, data: GameData, town_center: Building,
 			return "En obras"
 		"max_age":
 			return "Ya has alcanzado la última edad"
+		"dynasty_choice_pending":
+			return "Elige la dinastía de esta edad"
 		"in_progress":
 			return "Ya hay un avance de edad en curso"
 		"requirements":

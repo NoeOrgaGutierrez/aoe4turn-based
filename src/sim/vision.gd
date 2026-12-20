@@ -85,7 +85,7 @@ func update(state: GameState, data: GameData) -> void:
 		var u: Unit = state.units[id]
 		if u.owner != owner or u.dead:
 			continue # solo ven las unidades vivas de su dueño
-		_reveal(u.pos, Vector2i.ONE, data.vision_radius(u.kind))
+		_reveal(u.pos, Vector2i.ONE, state.mods_of(owner, data).vision_radius(u.kind, data.vision_radius(u.kind)))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
 		if b.owner != owner:
