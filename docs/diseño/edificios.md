@@ -24,6 +24,23 @@ dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o da
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
+## Colas adicionales y reubicación (#273, parte 2)
+
+- `production_slot` aumenta la capacidad efectiva de la cola sin cambiar el límite de `data/buildings.json`. EE. UU.
+  recibe +1 puesto en el cuartel desde la edad 4; las colas de otros edificios y civilizaciones no cambian.
+- `relocate` aparece como acción del edificio cuando lo permite la civilización. El jugador elige un destino en el
+  mapa; solo se acepta suelo construible y libre, un edificio completo y no arruinado, y una cola vacía. Se cobra el
+  coste de construcción efectivo multiplicado por el efecto (Mongolia: 50 %); al completar el turno indicado el mismo
+  edificio y su vida se trasladan, se liberan las casillas antiguas y se invalidan las rutas. Durante el traslado no
+  produce. Si el destino queda ocupado antes de completarse, se cancela y se reembolsa el coste.
+
+## Criterios de aceptación (#273, parte 2)
+
+- Dado un cuartel estadounidense, cuando alcanza la edad 4, entonces admite seis encargos; antes admite cinco.
+- Dado un campamento mongol con cola vacía y madera suficiente, cuando se ordena reubicarlo a suelo libre, entonces
+  cobra la mitad del coste efectivo y aparece en el destino al terminar un turno; el sitio antiguo queda libre.
+- Dado un destino bloqueado o recursos insuficientes, entonces la reubicación se rechaza sin cambiar reservas ni edificio.
+
 ## Defensas (#227)
 
 - Una torre completa y en pie dispara una vez al turno a la unidad enemiga viva más cercana dentro de 6 casillas

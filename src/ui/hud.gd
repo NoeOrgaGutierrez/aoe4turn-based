@@ -22,6 +22,7 @@ var session: GameSession = null
 
 
 signal build_requested(kind: String)
+signal relocate_requested(building_id: int)
 
 var order_grid: OrderGrid
 var orders_box: VBoxContainer
@@ -339,6 +340,8 @@ func _on_order_pressed(id: String) -> void:
 			session.set_stance(selected_ids, parts[1])
 		"build":
 			build_requested.emit(parts[1])
+		"relocate":
+			relocate_requested.emit(selected_building)
 		"train":
 			session.queue_unit(selected_building, parts[1])
 		"research":

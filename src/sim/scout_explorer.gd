@@ -18,7 +18,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {"kind": KIND_NONE}
 	var map: GameMap = state.map
 	var field: PackedInt32Array = Pathfinder.distance_field(map, u.pos, u.owner)
-	var radius: int = data.vision_radius(u.kind)
+	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 	var best: int = -1
 	var best_gain: int = 0
 	var best_dist: int = 0

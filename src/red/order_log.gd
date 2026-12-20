@@ -29,6 +29,8 @@ const FUNCS := {
 	"order_help_build": ["ids", "int"],
 	"order_farm": ["ids", "int"],
 	"cancel_construction": ["int"],
+	"relocate_building": ["int", "cell"],
+	"choose_dynasty": ["str"],
 }
 
 ## Como mucho estas órdenes por turno y estos ids por orden (lo que llega de la red no puede atascar el juego).
@@ -156,6 +158,8 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_help_build": s.order_help_build(a[0], a[1], who)
 		"order_farm": s.order_farm(a[0], a[1], who)
 		"cancel_construction": s.cancel_construction(a[0], who)
+		"relocate_building": s.relocate_building(a[0], a[1], who)
+		"choose_dynasty": s.choose_dynasty(a[0], who)
 
 
 ## Suma de control del estado (SHA-256 del JSON con las claves ordenadas): igual en los dos navegadores si la partida

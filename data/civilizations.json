@@ -12,6 +12,9 @@
       "España democrática"
     ],
     "effects": [
+      { "type": "vision_add", "target": "scout", "value": 1 },
+      { "type": "vision_add", "target": "cavalry", "value": 1 },
+      { "type": "trade_route", "target": "all", "value": 1, "min_distance": 12, "max_villagers": 10 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.85 },
       { "type": "gather_mult", "target": "gold", "value": 1.1 }
     ]
@@ -28,6 +31,7 @@
       "Rusia moderna"
     ],
     "effects": [
+      { "type": "hunt_bounty", "target": "mammoth", "value": 20 },
       { "type": "gather_mult", "target": "food", "value": 1.2 },
       { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
@@ -65,6 +69,7 @@
       "Estados Unidos moderno"
     ],
     "effects": [
+      { "type": "production_slot", "target": "barracks", "value": 1, "from_age": 4 },
       { "type": "train_mult", "target": "land", "value": 0.85 },
       { "type": "gather_mult", "target": "wood", "value": 1.1 }
     ]
@@ -81,6 +86,7 @@
       "Francia moderna"
     ],
     "effects": [
+      { "type": "charge", "target": "cavalry", "value": 1.25, "min_steps": 4 },
       { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
       { "type": "gather_mult", "target": "food", "value": 1.1 }
@@ -98,6 +104,15 @@
       "China moderna"
     ],
     "effects": [
+      {
+        "type": "dynasty_choice",
+        "target": "all",
+        "value": 1,
+        "choices": [
+          { "id": "economia", "effects": [{ "type": "gather_mult", "target": "food", "value": 1.1 }] },
+          { "id": "ejercito", "effects": [{ "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 }] }
+        ]
+      },
       { "type": "gather_mult", "target": "food", "value": 1.1 },
       { "type": "age_time_mult", "target": "all", "value": 0.85 }
     ]
@@ -131,6 +146,7 @@
       "Mongolia moderna"
     ],
     "effects": [
+      { "type": "relocate", "target": "camps_and_barracks", "value": 0.5, "turns": 1 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
     ]

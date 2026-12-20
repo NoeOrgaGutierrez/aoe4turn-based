@@ -29,6 +29,10 @@ var owner: String = Unit.OWNER_PLAYER
 ## Coste pagado al colocar la obra (con los modificadores de entonces): lo que se devuelve al cancelarla. Vacío =
 ## el de `data/`.
 var paid: Dictionary = {}
+## Traslado en curso (`relocate`): destino, turnos restantes y coste ya cobrado.
+var relocate_target: Vector2i = Vector2i(-1, -1)
+var relocate_remaining: int = 0
+var relocate_paid: Dictionary = {}
 
 
 ## Casillas ocupadas por el edificio.
@@ -91,6 +95,10 @@ func to_dict() -> Dictionary:
 		"hp": hp, "max_hp": max_hp, "armor": armor, "owner": owner}
 	if not paid.is_empty():
 		out["paid"] = paid.duplicate()
+	if relocate_remaining > 0:
+		out["relocate_target"] = [relocate_target.x, relocate_target.y]
+		out["relocate_remaining"] = relocate_remaining
+		out["relocate_paid"] = relocate_paid.duplicate()
 	if barrier != "":
 		out["barrier"] = barrier
 	return out
@@ -108,11 +116,13 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "resolving"
 	if b.is_ruined():
 		return "ruined"
+	if b.relocate_remaining > 0:
+		return "relocating"
 	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
 		return "not_producible"
 	if data.kind_age(kind) > state.age_of(b.owner):
 		return "age"
-	if b.queue.size() >= data.queue_capacity(b.kind):
+	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
 	if Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
 		return "population_cap"
@@ -317,6 +327,28 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 	return true
 
 
+static func relocation_target_valid(state: GameState, data: GameData, b: Building, target: Vector2i) -> bool:
+	if target == b.origin:
+		return false
+	var old_cells: Array[Vector2i] = b.cells()
+	for y in b.size.y:
+		for x in b.size.x:
+			var cell: Vector2i = target + Vector2i(x, y)
+			if not state.map.is_buildable_ground(cell):
+				return false
+			if old_cells.has(cell):
+				continue
+			if state.map.blocked.has(cell):
+				return false
+			for other: Building in state.buildings.values():
+				if other.id != b.id and other.occupies(cell):
+					return false
+			for resource: ResourceNode in state.resources.values():
+				if resource.pos == cell:
+					return false
+	return true
+
+
 ## true si `kind` no exige vecindad (`place_near` vacío) o hay un edificio terminado de esos tipos
 ## a distancia Chebyshev ≤ 1 entre huellas (adyacencia, diagonal incluida).
 static func _near_required(state: GameState, data: GameData, kind: String, origin: Vector2i,
@@ -371,6 +403,11 @@ static func from_dict(d: Dictionary) -> Building:
 	b.owner = String(d.get("owner", Unit.OWNER_PLAYER))
 	for t in d.get("paid", {}):
 		b.paid[String(t)] = int(d["paid"][t])
+	var relocate: Array = d.get("relocate_target", [-1, -1])
+	b.relocate_target = Vector2i(int(relocate[0]), int(relocate[1]))
+	b.relocate_remaining = int(d.get("relocate_remaining", 0))
+	for t in d.get("relocate_paid", {}):
+		b.relocate_paid[String(t)] = int(d["relocate_paid"][t])
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

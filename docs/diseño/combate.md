@@ -95,6 +95,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
   como obstáculo.
 - No hay curación en este pedido. La vida se guarda con la partida.
+- `charge` (#273, parte 2): la caballería francesa que recorre al menos 4 casillas antes de golpear multiplica el daño
+  final del golpe por 1,25 (redondeo hacia abajo, respetando `min_damage`). Sin ese recorrido no recibe el bono; no se
+  aplica al contraataque.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
@@ -261,6 +264,8 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - Dado un arquero y un lancero con vida suficiente, entonces ambos se golpean con la vida del inicio de la fase.
 - Dado el mismo estado y semilla, entonces el combate con arqueros y jinetes da el mismo resultado; guardar y cargar
   a mitad no lo cambia.
+- Dada una unidad de caballería francesa, cuando recorre 4 casillas antes de golpear, entonces hace ×1,25 de daño;
+  con menos de 4 casillas aplica el daño normal.
 - Dada una unidad nueva con `range`, `class` y `bonus` en `data/` y sin código, entonces funciona (constitución IV).
 
 ## Pasos simultáneos, zona de control, posturas y avanzar atacando (diseño de #243; pendiente, por partes)

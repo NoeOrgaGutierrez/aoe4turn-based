@@ -28,6 +28,10 @@ var armor: int = 0
 var attack: int = 0
 ## Alcance extra sobre el de `data/units.json` por mejoras o civilización (`Modifiers`); 0 casi siempre.
 var range_bonus: int = 0
+## Visión adicional de civilización (`vision_add`).
+var vision_bonus: int = 0
+## Casillas recorridas en la fase de movimiento actual; se reinicia antes de resolver cada turno.
+var steps_moved_this_turn: int = 0
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
@@ -99,6 +103,8 @@ func to_dict() -> Dictionary:
 	}
 	if range_bonus != 0:
 		out["range_bonus"] = range_bonus
+	if vision_bonus != 0:
+		out["vision_bonus"] = vision_bonus
 	if flying:
 		out["flying"] = true
 	return out
@@ -126,6 +132,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
 	u.range_bonus = int(d.get("range_bonus", 0))
+	u.vision_bonus = int(d.get("vision_bonus", 0))
 	u.flying = bool(d.get("flying", false))
 	u.dead = bool(d["dead"])
 	u.attack_unit_id = int(d["attack_unit_id"])

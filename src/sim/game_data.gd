@@ -471,6 +471,26 @@ func civ_effects(id: String) -> Array:
 	return civs_data.get(id, {}).get("effects", []) if civs_data.get(id) is Dictionary else []
 
 
+func dynasty_choice_options(civ_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for effect in civ_effects(civ_id):
+		if String(effect.get("type", "")) == "dynasty_choice":
+			for choice in effect.get("choices", []):
+				out.append((choice as Dictionary).duplicate(true))
+	return out
+
+
+func dynasty_choice_effects(civ_id: String, choice_id: String) -> Array:
+	for choice in dynasty_choice_options(civ_id):
+		if String(choice.get("id", "")) == choice_id:
+			return choice.get("effects", []).duplicate(true)
+	return []
+
+
+func has_dynasty_choice(civ_id: String) -> bool:
+	return not dynasty_choice_options(civ_id).is_empty()
+
+
 ## Cultura histórica que se muestra para la civilización y edad actuales.
 func civ_culture(id: String, age: int) -> String:
 	var cultures: Array = civs_data.get(id, {}).get("cultures", [])

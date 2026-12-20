@@ -87,9 +87,17 @@ Edad del …») como el resto.
 
 ## Efectos nuevos (`Modifiers`)
 
-Se suman a los de `epocas.md` (todo validado por `ProgressData`): `vision_add` (por clase), `trade_route`,
-`hunt_bounty`, `production_slot` (cola extra por edificio), `charge`, `dynasty_choice` (elige entre dos listas de efectos
-al avanzar de edad), `relocate` (recoger y montar un edificio). Cada uno lleva test; son opcionales por civilización.
+Se suman a los de `epocas.md`; `ProgressData` valida el tipo y sus parámetros:
+
+- `vision_add` suma visión por unidad o clase. España da +1 a exploradores y caballería.
+- `production_slot` suma puestos a la cola del edificio desde `from_age`; EE. UU. tiene +1 en cuarteles desde la edad 4.
+- `charge` multiplica el daño de la caballería cuando ha recorrido al menos `min_steps` casillas en ese turno; Francia usa ×1,25 desde 4.
+- `hunt_bounty` entrega madera al agotar una fuente de fauna del `target`; Rus recibe 20 por cada mamut cazado.
+- `trade_route` activa rutas automáticas: un centro urbano y un depósito propio con camino de al menos `min_distance` casillas forman una ruta. Cada ruta da `value` oro por aldeano vivo, hasta `max_villagers` por ruta y turno. No exige asignar aldeanos ni crea una unidad comerciante.
+- `relocate` permite reubicar edificios del objetivo indicado; se paga `value` del coste de construcción efectivo, se recoge durante `turns` turnos y vuelve a producir al terminar. Mongolia permite recoger campamentos y cuarteles por el 50 % en un turno; el edificio debe tener la cola vacía y el destino estar libre y en suelo construible.
+- `dynasty_choice` contiene dos opciones con listas de efectos. Al llegar a cada nueva era China elige una: `economia` suma ×1,1 a la recolección de comida; `ejercito` suma +1 de ataque a infantería. La elección queda guardada y debe hacerse antes de encargar otro avance; el rival elige determinísticamente.
+
+Todos los efectos se consultan desde el mismo agregado de civilización y progreso, no alteran reglas de otras facciones y tienen tests automáticos.
 
 ## Identidad visual: variantes por civilización y era
 
@@ -134,9 +142,8 @@ al avanzar de edad), `relocate` (recoger y montar un edificio). Cada uno lleva t
 - Las nuevas partidas eligen civilización en el menú (por defecto, Inglaterra); el rival elige otra determinista según
   la semilla. El guardado v6 se carga y reescribe como v7, traduciendo los ids antiguos y recalculando sus bonos.
 - Los bonos que ya expresa el motor viven en los datos: recolección, costes, estadísticas, vida de edificios y tiempos
-  de entrenamiento/edad. Los bonos condicionados por era, recolección ligada a un origen y efectos nuevos (`vision_add`,
-  `trade_route`, `hunt_bounty`, `production_slot`, `charge`, `dynasty_choice`, `relocate`) quedan para las partes que
-  amplían esos sistemas; no se simulan con aproximaciones silenciosas. En esta base, `gather_mult` de comida afecta a
+  de entrenamiento/edad. La parte 2 implementa `vision_add`, `trade_route`, `hunt_bounty`, `production_slot`, `charge`,
+  `dynasty_choice` y `relocate`; `gather_mult` de comida afecta a
   todas las fuentes de comida: los bonos de Rus, Inglaterra, Francia, China y Japón son generales, no específicos de
   caza, bayas, granjas o molinos como propone la tabla de bucles.
 - El HUD muestra civilización, cultura de la edad y edad. Unidades y edificios resuelven arte en cascada:
@@ -149,8 +156,8 @@ al avanzar de edad), `relocate` (recoger y montar un edificio). Cada uno lleva t
 - Dada una partida nueva sin rival indicado, entonces el rival tiene una civilización válida distinta a la del jugador.
 - Dado guardar y cargar, entonces la civilización, su cultura de era y sus efectos se conservan; una partida antigua con
   `valle|norte|dunas|costa` carga con la civilización equivalente sin error.
-- Dado el bono de una civilización o de un efecto nuevo, entonces cambia exactamente el número que dice (un test por
-  efecto, incluidos `trade_route`, `hunt_bounty`, `production_slot`, `charge`, `dynasty_choice` y `relocate`).
+- Dado el bono de una civilización o de un efecto nuevo, entonces cambia exactamente el número que dice (test por efecto,
+  incluidos `vision_add`, `trade_route`, `hunt_bounty`, `production_slot`, `charge`, `dynasty_choice` y `relocate`).
 - Dada una unidad o edificio único, entonces solo lo ofrece su civilización, en su era, con coste y requisitos de
   `data/`, y se ve «Requiere Edad del …» si no se cumple.
 - Dada una civilización y una era, entonces los modelos comunes mostrados son los de esa civilización y era (o la cascada),

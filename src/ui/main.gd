@@ -167,6 +167,7 @@ func _wire() -> void:
 	else:
 		hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
+	hud.relocate_requested.connect(selection.start_relocate)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
@@ -187,6 +188,23 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s." % session.data.age_name(int(event["age"])))
+		elif String(event.get("type", "")) == "dynasty_choice_required" \
+				and String(event.get("owner", "")) == session.me:
+			_show_dynasty_choice(int(event["age"]), event.get("options", []))
+
+
+func _show_dynasty_choice(age: int, choices: Array) -> void:
+	var menu := MenuLayer.new("Elige la dinastía · %s" % session.data.age_name(age), 0.88, 380)
+	menu.closable = false
+	_add_menu(menu)
+	menu.add_label("Esta especialización se mantiene durante la partida.")
+	var names: Dictionary = {"economia": "Administración económica", "ejercito": "Reforma militar"}
+	for choice in choices:
+		var choice_id: String = String(choice)
+		menu.add_button(String(names.get(choice_id, choice_id.capitalize())), func() -> void:
+			if session.choose_dynasty(choice_id):
+				menu.closed.emit()
+		)
 
 
 ## Autoguardado de cada turno, en su ranura. Se guarda el estado ya resuelto, no uno a medias.
