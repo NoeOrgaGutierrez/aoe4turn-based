@@ -687,6 +687,38 @@
     "mask": "res://assets/art/building/house_inglaterra_anim_mask.png",
     "sheet": "res://assets/art/building/house_inglaterra_anim.png"
   },
+  "building/house_rus": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_rus_mask.png",
+    "sheet": "res://assets/art/building/house_rus.png"
+  },
+  "building/house_rus_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_rus_anim_mask.png",
+    "sheet": "res://assets/art/building/house_rus_anim.png"
+  },
   "building/lumber_camp": {
     "anchor": [
       64,
