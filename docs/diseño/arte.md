@@ -97,7 +97,10 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa rusa industrial: vivienda de madera y tejado de chapa con pórtico, baño de troncos y chimenea
   animada; tiene cuatro fases.
 - Casa rusa moderna: bloque de paneles con balcones acristalados, pabellón de patio y jardinera;
-  tiene cuatro fases e indicador luminoso animado. Las demás civilizaciones conservan la casa genérica.
+  tiene cuatro fases e indicador luminoso animado.
+- Casa de los pueblos de los bosques orientales de Norteamérica (Piedra): vivienda alargada de corteza
+  con secadero y hogar animado, en cuatro fases. Se usa provisionalmente para las edades posteriores
+  de EE. UU.; Francia, China, Japón y Mongolia conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
