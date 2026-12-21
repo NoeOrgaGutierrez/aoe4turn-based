@@ -59,12 +59,8 @@ func completar(m: Dictionary, civ: String, edad: int, fase: int, t: int) -> void
 	escala = 1.0
 	desplazamiento = Vector3.ZERO
 	prefijo = ""
-	var suelo: String = "tierra_pisada" if edad < 3 or civ == "mongolia" and edad < 4 else "piedra"
-	E.caja(self, -1.38, 1.38, -1.38, 1.38, -1.0, 0.0, m[suelo], "parcela")
 	# El patio permanece libre: las piezas altas se distribuyen por el perímetro.
 	var patio: Vector2 = _sitios[3]
-	E.caja(self, patio.x - 0.35, patio.x + 0.35, patio.y - 0.28, patio.y + 0.28,
-		0.0, 0.7, m["tierra_pisada" if edad < 3 else "piedra_clara"], "patio")
 	prefijo = "dependencia_"
 	_dependencia(m, DEPENDENCIAS[civ][edad - 1], _sitios[1], fase)
 	prefijo = "pabellon_"

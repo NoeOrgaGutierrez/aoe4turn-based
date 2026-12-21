@@ -390,7 +390,7 @@ func test_centros_urbanos_propios_de_todas_las_civilizaciones_y_edades() -> void
 	assert_eq(modelos.size(), 48, "ocho civilizaciones por seis edades")
 
 
-func test_cada_centro_contiene_tres_volumenes_visibles_y_patio() -> void:
+func test_cada_centro_contiene_tres_volumenes_y_terreno_visible() -> void:
 	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/civilizations.json"))
 	for civ: String in datos:
 		if not datos[civ] is Dictionary or datos[civ].has("alias") or not datos[civ].get("selectable", true):
@@ -400,7 +400,7 @@ func test_cada_centro_contiene_tres_volumenes_visibles_y_patio() -> void:
 			var modelo: RefCounted = load("res://art/codigo/edificios/centro_urbano_" + civ + sufijo + ".gd").new()
 			var clave := "building/town_center_" + civ + ("_age%d" % edad if edad > 1 else "")
 			var lienzo: RefCounted = modelo.call("fotograma", clave, 0, 3)
-			lienzo.call("resolver")
+			var imagen: Image = lienzo.call("resolver")[0]
 			var visibles: Dictionary = lienzo.get("visibles")
 			for prefijo: String in ["principal_", "dependencia_", "pabellon_"]:
 				var pixeles: int = 0
@@ -408,4 +408,11 @@ func test_cada_centro_contiene_tres_volumenes_visibles_y_patio() -> void:
 					if grupo.begins_with(prefijo):
 						pixeles += int(visibles[grupo])
 				assert_true(pixeles >= 35, clave + ": volumen independiente legible " + prefijo)
-			assert_true(int(visibles.get("patio", 0)) >= 15, clave + ": espacio común sin edificar")
+			assert_true(not visibles.has("parcela") and not visibles.has("patio"),
+				clave + ": sin suelo propio en la parcela")
+			var transparentes: int = 0
+			for y in range(120, 160):
+				for x in range(40, 152):
+					if imagen.get_pixel(x, y).a == 0.0:
+						transparentes += 1
+			assert_true(transparentes >= 500, clave + ": terreno visible entre los edificios")

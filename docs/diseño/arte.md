@@ -46,6 +46,8 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   Las plantas cambian por cultura y época: patios en L, diagonales, laterales, longitudinales y abiertos.
   Las construcciones permanecen dentro de las 3×3 casillas; los elementos decorativos no alteran rutas ni producción.
   El patio y las entradas no quedan ocultos por los volúmenes auxiliares; no se rellena toda la parcela de tejados.
+  Entre las construcciones se ve el terreno del mapa: los centros urbanos no llevan losa de parcela ni cimientos
+  de bioma bajo toda la huella. Se conservan las bases propias de cada construcción.
 
   | Cultura | Dependencias y vida del recinto a través de las edades |
   |---|---|
@@ -65,8 +67,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
 - Biomas (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
-  evidente) con transiciones entre ellos. Árboles con variante por bioma. Los cimientos
-  de los edificios adaptan su base a cada suelo (parte 6, hecho: `terrain/foundation_meadow|desert|snow|forest`, `art/codigo/terreno/cimientos.gd`). Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
+  evidente) con transiciones entre ellos. Árboles con variante por bioma. Los edificios no superponen losas
+  de cimientos por casilla al terreno; conservan sus bases estructurales y las granjas sus bancales.
+  Los recursos se generan con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
 - Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
