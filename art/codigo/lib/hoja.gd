@@ -52,6 +52,8 @@ static func _apuntar(clave: String, entrada: Dictionary) -> String:
 		return "catalog.json no se puede leer"
 	datos[clave] = entrada
 	var f := FileAccess.open(CATALOGO, FileAccess.WRITE)
+	if f == null:
+		return "no se pudo escribir catalog.json: %s" % error_string(FileAccess.get_open_error())
 	f.store_string(_json(datos, 0, "") + "\n")
 	f.close()
 	return ""

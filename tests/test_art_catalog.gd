@@ -322,8 +322,6 @@ func test_centro_urbano_ingles_tiene_modelos_propios_y_fases_en_seis_edades() ->
 		assert_eq(VisualState.building_sheet("town_center", age, true, c, "inglaterra"), key + "_anim")
 		assert_eq(VisualState.building_sheet("town_center", age, false, c, "espana"),
 			"building/town_center_espana" + sufijo, "España conserva sus variantes")
-		assert_eq(VisualState.building_sheet("town_center", age, false, c, "rus"),
-			"building/town_center" + sufijo, "el resto conserva el modelo común")
 		assert_true(c.has_entry(key) and c.has_entry(key + "_anim"), "hojas inglesas presentes")
 		if not c.has_entry(key) or not c.has_entry(key + "_anim"):
 			continue
@@ -349,3 +347,45 @@ func test_centro_urbano_ingles_tiene_modelos_propios_y_fases_en_seis_edades() ->
 		var espanol := c.get_texture("building/town_center_espana" + sufijo).get_image()
 		assert_true(terminado != espanol.get_region(Rect2i(576, 0, 192, 192)).get_data(),
 			"no se reutiliza el modelo español")
+
+
+func test_centros_urbanos_propios_de_todas_las_civilizaciones_y_edades() -> void:
+	var c := ArtCatalog.load_default()
+	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/civilizations.json"))
+	var modelos: Dictionary = {}
+	for civ: String in datos:
+		if not datos[civ] is Dictionary or datos[civ].has("alias") or not datos[civ].get("selectable", true):
+			continue
+		for edad in range(1, 7):
+			var clave := "building/town_center_" + civ + ("_age%d" % edad if edad > 1 else "")
+			assert_true(c.has_entry(clave) and c.has_entry(clave + "_anim"), clave + ": hojas propias")
+			if not c.has_entry(clave) or not c.has_entry(clave + "_anim"):
+				continue
+			assert_eq(VisualState.building_sheet("town_center", edad, false, c, civ), clave)
+			assert_eq(VisualState.building_sheet("town_center", edad, true, c, civ), clave + "_anim")
+			var e := c.get_entry(clave)
+			var a := c.get_entry(clave + "_anim")
+			assert_eq(int(e["frames"]), 4, clave + ": tres fases de obra y terminado")
+			assert_eq(int(e["frame_size"][0]), 192)
+			assert_eq(int(e["frame_size"][1]), 192)
+			assert_eq(int(e["anchor"][0]), 96)
+			assert_eq(int(e["anchor"][1]), 144)
+			assert_eq(a["frame_size"], e["frame_size"])
+			assert_eq(a["anchor"], e["anchor"])
+			assert_true(int(a["frames"]) == 3 and bool(a["loop"]))
+			assert_true(e.has("mask") and a.has("mask"), clave + ": máscara de propietario")
+			var imagen := c.get_texture(clave).get_image()
+			var final := imagen.get_region(Rect2i(576, 0, 192, 192)).get_data()
+			var firma := final.hex_encode().sha256_text()
+			assert_true(not modelos.has(firma), clave + ": modelo no repetido entre culturas ni edades")
+			modelos[firma] = clave
+			for fase in 3:
+				assert_true(imagen.get_region(Rect2i(fase * 192, 0, 192, 192)).get_data() != final,
+					clave + ": fase de obra propia")
+			var anim := c.get_texture(clave + "_anim").get_image()
+			assert_eq(anim.get_region(Rect2i(0, 0, 192, 192)).get_data(), final,
+				clave + ": animación parte del edificio terminado")
+			if civ in ["rus", "eeuu", "francia", "china", "japon", "mongolia"]:
+				assert_true(anim.get_region(Rect2i(192, 0, 192, 192)).get_data() != final,
+					clave + ": animación nueva con actividad visible")
+	assert_eq(modelos.size(), 48, "ocho civilizaciones por seis edades")

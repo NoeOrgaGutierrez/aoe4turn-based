@@ -25,7 +25,21 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   con torre de reloj en Industrial y sede de ladrillo con cámara acristalada y cubierta de cobre en
   Moderna. Las dos primeras representan culturas británicas anteriores a Inglaterra, no un reino inglés
   prehistórico. Cada variante conserva su silueta durante la obra, con cimientos, muros y estructura de cubierta.
-  Las demás civilizaciones conservan sus modelos comunes.
+  España e Inglaterra conservan sus variantes al añadir el resto.
+- Las otras seis civilizaciones también tienen centro urbano propio en las seis edades, con sus fases de obra,
+  animación y máscara arquitectónica. Piedra y Bronce representan las culturas precursoras de `civilizaciones.md`:
+
+  | Civilización | Piedra | Bronce | Hierro | Pólvora | Industrial | Moderna |
+  |---|---|---|---|---|---|---|
+  | Rus | Abrigo de troncos y pieles a dos aguas | Izba con vestíbulo | Salón del veche con torre de madera | Prikaz blanco con torre y cubierta bulbosa | Duma ocre con pórtico y cúpula verde | Administración de ladrillo con torre acristalada de escalera |
+  | EE. UU. | Casa larga de corteza | Consejo de tierra sobre plataforma | Asamblea costera de tablas con porche | Cabildo colonial de ladrillo con frontón y linterna | Ayuntamiento de frontera con parapeto y balcón | Centro cívico con torre escalonada y vestíbulo de cristal |
+  | Francia | Abrigo pétreo con toldo inclinado | Salón galo de barro y paja a cuatro aguas | Casa comunal con beffroi lateral | Hôtel de ville con dos pabellones de mansarda | Mairie de piedra con lucarnas y balcón de hierro | Casa cívica con galería de cristal abovedada |
+  | China | Casa semienterrada Yangshao con entrada baja | Salón Shang sobre tierra apisonada | Sala Tang-Song con ménsulas, claristorio y doble alero curvo | Administración Ming con patio y puerta cubierta | Oficina de piedra con hastiales escalonados | Sede cívica horizontal acristalada con cubierta curva |
+  | Japón | Casa Jōmon de paja con varas cruzadas | Salón Yayoi sobre pilotes y escalera | Salón shinden con veranda y paneles | Jinya de enlucido blanco con entrada a dos aguas | Casa cívica giyōfū Meiji con linterna y reloj | Ayuntamiento de hormigón escalonado con lamas y cubierta verde |
+  | Mongolia | Abrigo cónico de pieles con cortavientos | Ger de fieltro con cinturón y toono | Orda de doble cubierta con vestíbulo | Casa del kanato con terraza almenada y pabellón | Sede de la autonomía blanca con frisos rojos y cubierta dorada | Sede porticada con cúpula azul de cristal |
+
+- Los centros nuevos mantienen la huella lógica de 3×3 casillas, sin cambiar costes, población ni funciones.
+  Hay 48 diseños en total; los alias históricos de civilización siguen resolviéndose mediante su civilización actual.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
