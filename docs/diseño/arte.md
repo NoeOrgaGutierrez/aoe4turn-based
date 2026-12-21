@@ -64,7 +64,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   también cuando la arquitectura principal no tiene chimenea.
 - Casa de los cazadores peninsulares (Piedra): abrigo circular de piedra y piel, con hogar y secadero dentro de
   su huella de 2×2. Incluye solar, muro bajo, armazón y construcción terminada, además del fuego animado.
-  Provisionalmente, España reutiliza esta casa en edades posteriores y las demás civilizaciones la casa genérica.
+- Casa peninsular de Bronce: vivienda rectangular de adobe y cubierta de paja, con hogar y tinajas; conserva
+  la huella de 2×2 y fases de cimiento, muros, estructura y edificio terminado. Provisionalmente, España
+  reutiliza este diseño en edades posteriores y las demás civilizaciones la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
