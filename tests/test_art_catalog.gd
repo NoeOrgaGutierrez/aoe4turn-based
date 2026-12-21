@@ -185,6 +185,24 @@ func test_cascada_de_unidades_admite_modelo_propio_y_fallback_comun() -> void:
 	assert_eq(VisualState.unit_sheet("villager", "walk", c, "rus", 2), "unit/villager_walk")
 
 
+func test_casa_peninsular_tiene_fases_y_animacion() -> void:
+	var c := ArtCatalog.load_default()
+	var key := VisualState.building_sheet("house", 1, false, c, "espana")
+	assert_eq(key, "building/house_espana")
+	assert_eq(VisualState.building_sheet("house", 1, true, c, "espana"), key + "_anim")
+	if not c.has_entry(key) or not c.has_entry(key + "_anim"):
+		return
+	var obra: Dictionary = c.get_entry(key)
+	var anim: Dictionary = c.get_entry(key + "_anim")
+	assert_eq(int(obra["frames"]), 4, "solar, muros, estructura y casa terminada")
+	assert_eq([int(obra["frame_size"][0]), int(obra["frame_size"][1])], [128, 160])
+	assert_eq([int(obra["anchor"][0]), int(obra["anchor"][1])], [64, 128])
+	assert_true(obra.has("mask") and anim.has("mask"), "color de equipo en obra y animación")
+	assert_eq(anim["frame_size"], obra["frame_size"])
+	assert_eq(anim["anchor"], obra["anchor"])
+	assert_eq(VisualState.building_sheet("house", 1, false, c, "inglaterra"), "building/house")
+
+
 # ---- 014: regresión de claves (SC-004, contrato del pipeline) ----
 
 ## Claves de arte que el juego usa hoy: el arte nuevo las conserva todas (se pueden añadir, no quitar).
