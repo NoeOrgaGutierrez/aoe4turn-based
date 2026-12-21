@@ -91,7 +91,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa de las tribus eslavas: vivienda de troncos con cubierta de paja, granero elevado y hogar animado.
   Tiene cuatro fases.
 - Izba de la Rus medieval: vivienda de troncos y cubierta de tablas con pórtico, cobertizo y chimenea
-  animada. Tiene cuatro fases y se usa provisionalmente en las edades posteriores de Rus; las demás
+  animada. Tiene cuatro fases.
+- Casa de Moscovia: vivienda de troncos, tejado de teja, galería y taller cubierto, con chimenea animada
+  y cuatro fases. Se usa provisionalmente en las edades posteriores de Rus; las demás
   civilizaciones conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
