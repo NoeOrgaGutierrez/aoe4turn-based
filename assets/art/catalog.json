@@ -383,6 +383,38 @@
     "mask": "res://assets/art/building/house_espana_age3_anim_mask.png",
     "sheet": "res://assets/art/building/house_espana_age3_anim.png"
   },
+  "building/house_espana_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_espana_age4_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age4.png"
+  },
+  "building/house_espana_age4_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_espana_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/house_espana_age4_anim.png"
+  },
   "building/house_espana_anim": {
     "anchor": [
       64,

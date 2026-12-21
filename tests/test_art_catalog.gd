@@ -225,7 +225,6 @@ func test_casa_peninsular_cambia_al_hierro() -> void:
 	var key := VisualState.building_sheet("house", 3, false, c, "espana")
 	assert_eq(key, "building/house_espana_age3")
 	assert_eq(VisualState.building_sheet("house", 3, true, c, "espana"), key + "_anim")
-	assert_eq(VisualState.building_sheet("house", 4, false, c, "espana"), key)
 	if not c.has_entry(key) or not c.has_entry(key + "_anim"):
 		return
 	var obra: Dictionary = c.get_entry(key)
@@ -237,6 +236,24 @@ func test_casa_peninsular_cambia_al_hierro() -> void:
 	assert_true(obra.has("mask") and anim.has("mask"))
 	assert_true(c.get_texture(key).get_image().get_data() !=
 		c.get_texture("building/house_espana_age2").get_image().get_data(), "la casa cambia de diseño")
+
+
+func test_casa_peninsular_cambia_a_polvora() -> void:
+	var c := ArtCatalog.load_default()
+	var key := VisualState.building_sheet("house", 4, false, c, "espana")
+	assert_eq(key, "building/house_espana_age4")
+	assert_eq(VisualState.building_sheet("house", 4, true, c, "espana"), key + "_anim")
+	if not c.has_entry(key) or not c.has_entry(key + "_anim"):
+		return
+	var obra: Dictionary = c.get_entry(key)
+	var anim: Dictionary = c.get_entry(key + "_anim")
+	assert_eq(int(obra["frames"]), 4)
+	assert_eq(int(anim["frames"]), 3)
+	assert_eq(obra["frame_size"], anim["frame_size"])
+	assert_eq(obra["anchor"], anim["anchor"])
+	assert_true(obra.has("mask") and anim.has("mask"))
+	assert_true(c.get_texture(key).get_image().get_data() !=
+		c.get_texture("building/house_espana_age3").get_image().get_data(), "la casa cambia de diseño")
 
 
 # ---- 014: regresión de claves (SC-004, contrato del pipeline) ----
