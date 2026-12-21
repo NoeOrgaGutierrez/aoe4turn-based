@@ -69,8 +69,10 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa peninsular de Hierro: vivienda medieval de cal y piedra con tejado de teja, cobertizo y chimenea
   animada, en la misma huella y con cuatro fases de construcción.
 - Casa española de Pólvora: vivienda de cal con galería porticada, contraventanas y chimenea animada, en la
-  misma huella y con cuatro fases. España reutiliza provisionalmente este diseño en edades posteriores;
-  las demás civilizaciones conservan la casa genérica.
+  misma huella y con cuatro fases.
+- Casa española industrial: vivienda de ladrillo, balcón de hierro y taller anejo, con chimenea animada
+  y cuatro fases. España reutiliza provisionalmente este diseño en la edad Moderna; las demás civilizaciones
+  conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
