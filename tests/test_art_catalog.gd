@@ -310,3 +310,42 @@ func test_centro_urbano_espanol_tiene_variante_en_cada_edad() -> void:
 		assert_eq(VisualState.building_sheet("town_center", age, false, c, "espana"), key)
 		assert_eq(VisualState.building_sheet("town_center", age, true, c, "espana"), key + "_anim")
 		assert_true(VisualState.building_sheet("town_center", age, false, c, "rus") != key)
+
+
+func test_centro_urbano_ingles_tiene_modelos_propios_y_fases_en_seis_edades() -> void:
+	var c := ArtCatalog.load_default()
+	var huellas: Array[String] = []
+	for age in range(1, 7):
+		var sufijo := "_age%d" % age if age > 1 else ""
+		var key := "building/town_center_inglaterra" + sufijo
+		assert_eq(VisualState.building_sheet("town_center", age, false, c, "inglaterra"), key)
+		assert_eq(VisualState.building_sheet("town_center", age, true, c, "inglaterra"), key + "_anim")
+		assert_eq(VisualState.building_sheet("town_center", age, false, c, "espana"),
+			"building/town_center_espana" + sufijo, "España conserva sus variantes")
+		assert_eq(VisualState.building_sheet("town_center", age, false, c, "rus"),
+			"building/town_center" + sufijo, "el resto conserva el modelo común")
+		assert_true(c.has_entry(key) and c.has_entry(key + "_anim"), "hojas inglesas presentes")
+		if not c.has_entry(key) or not c.has_entry(key + "_anim"):
+			continue
+		var e := c.get_entry(key)
+		var a := c.get_entry(key + "_anim")
+		assert_eq(e["frames"], 4, "tres fases de obra y terminado")
+		assert_eq(int(e["frame_size"][0]), 192, "ancho de la huella de 3×3 casillas")
+		assert_eq(int(e["frame_size"][1]), 192)
+		assert_eq(int(e["anchor"][0]), 96)
+		assert_eq(int(e["anchor"][1]), 144)
+		assert_eq(a["frame_size"], e["frame_size"])
+		assert_eq(a["anchor"], e["anchor"])
+		assert_true(bool(a["loop"]) and int(a["frames"]) > 1)
+		assert_true(e.has("mask") and a.has("mask"))
+		var imagen := c.get_texture(key).get_image()
+		var terminado := imagen.get_region(Rect2i(576, 0, 192, 192)).get_data()
+		var huella := terminado.hex_encode().sha256_text()
+		assert_true(huella not in huellas, "cada edad tiene un edificio diferente")
+		huellas.append(huella)
+		for fase in 3:
+			assert_true(imagen.get_region(Rect2i(fase * 192, 0, 192, 192)).get_data() != terminado,
+				"la fase de obra no muestra el edificio terminado")
+		var espanol := c.get_texture("building/town_center_espana" + sufijo).get_image()
+		assert_true(terminado != espanol.get_region(Rect2i(576, 0, 192, 192)).get_data(),
+			"no se reutiliza el modelo español")
