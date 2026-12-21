@@ -299,3 +299,14 @@ func test_town_center_has_age_art_through_the_modern_era() -> void:
 		assert_true(c.has_entry(key + "_anim"), "%s: falta animacion del centro urbano" % key)
 		assert_eq(VisualState.building_sheet("town_center", age, false, c), key)
 		assert_eq(VisualState.building_sheet("town_center", age, true, c), key + "_anim")
+
+
+func test_centro_urbano_espanol_tiene_variante_en_cada_edad() -> void:
+	var c := ArtCatalog.load_default()
+	for age in range(1, 7):
+		var key := "building/town_center_espana" + ("_age%d" % age if age > 1 else "")
+		assert_true(c.has_entry(key), "%s: falta centro urbano español" % key)
+		assert_true(c.has_entry(key + "_anim"), "%s: falta animación" % key)
+		assert_eq(VisualState.building_sheet("town_center", age, false, c, "espana"), key)
+		assert_eq(VisualState.building_sheet("town_center", age, true, c, "espana"), key + "_anim")
+		assert_true(VisualState.building_sheet("town_center", age, false, c, "rus") != key)

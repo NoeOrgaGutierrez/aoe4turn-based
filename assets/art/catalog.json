@@ -687,6 +687,198 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "building/town_center_espana": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana.png"
+  },
+  "building/town_center_espana_age2": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age2_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age2.png"
+  },
+  "building/town_center_espana_age2_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age2_anim.png"
+  },
+  "building/town_center_espana_age3": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age3_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age3.png"
+  },
+  "building/town_center_espana_age3_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age3_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age3_anim.png"
+  },
+  "building/town_center_espana_age4": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age4_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age4.png"
+  },
+  "building/town_center_espana_age4_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age4_anim.png"
+  },
+  "building/town_center_espana_age5": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age5_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age5.png"
+  },
+  "building/town_center_espana_age5_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age5_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age5_anim.png"
+  },
+  "building/town_center_espana_age6": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_espana_age6_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age6.png"
+  },
+  "building/town_center_espana_age6_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_age6_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_age6_anim.png"
+  },
+  "building/town_center_espana_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_espana_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_espana_anim.png"
+  },
   "building/wall": {
     "anchor": [
       32,

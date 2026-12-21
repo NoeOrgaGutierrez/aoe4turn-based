@@ -15,6 +15,10 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Las hojas resuelven variantes en cascada: `<clave>_<civ>_age<N>` → `<clave>_<civ>` → `<clave>_age<N>` → `<clave>`.
   La edad buscada es la mayor disponible no superior a la edad del dueño; la animación añade `_anim` después de la
   variante. La máscara sigue vinculada a cada hoja, incluido el prototipo de edificio de la parte 1 de #273.
+- Centro urbano español: abrigo de piedra y pieles en Piedra, salón de adobe y paja en Bronce,
+  casa fuerte con torre en Hierro, ayuntamiento porticado en Pólvora, ayuntamiento de ladrillo con reloj
+  en Industrial y sede municipal de cubierta plana en Moderna. Las dos primeras representan culturas peninsulares
+  anteriores a España. Otras civilizaciones conservan sus modelos comunes.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
