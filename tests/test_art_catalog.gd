@@ -257,6 +257,24 @@ func test_casa_inglesa_cambia_al_hierro() -> void:
 		c.get_texture("building/house_inglaterra_age2").get_image().get_data(), "la casa cambia de época")
 
 
+func test_casa_inglesa_cambia_a_polvora() -> void:
+	var c := ArtCatalog.load_default()
+	var key := VisualState.building_sheet("house", 4, false, c, "inglaterra")
+	assert_eq(key, "building/house_inglaterra_age4")
+	assert_eq(VisualState.building_sheet("house", 4, true, c, "inglaterra"), key + "_anim")
+	if not c.has_entry(key) or not c.has_entry(key + "_anim"):
+		return
+	var obra: Dictionary = c.get_entry(key)
+	var anim: Dictionary = c.get_entry(key + "_anim")
+	assert_eq(int(obra["frames"]), 4)
+	assert_eq(int(anim["frames"]), 3)
+	assert_eq(obra["frame_size"], anim["frame_size"])
+	assert_eq(obra["anchor"], anim["anchor"])
+	assert_true(obra.has("mask") and anim.has("mask"))
+	assert_true(c.get_texture(key).get_image().get_data() !=
+		c.get_texture("building/house_inglaterra_age3").get_image().get_data(), "la casa cambia de época")
+
+
 func test_casa_peninsular_cambia_al_bronce() -> void:
 	var c := ArtCatalog.load_default()
 	var key := VisualState.building_sheet("house", 2, false, c, "espana")
