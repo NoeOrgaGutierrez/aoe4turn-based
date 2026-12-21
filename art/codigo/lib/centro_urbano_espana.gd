@@ -4,6 +4,8 @@ extends RefCounted
 const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const Edificio := preload("res://art/codigo/lib/edificio.gd")
 const Arq := preload("res://art/codigo/lib/arquitectura.gd")
+const Recinto := preload("res://art/codigo/lib/recinto_urbano.gd")
+const B := Recinto.B
 
 const TAMANO := Vector2i(192, 192)
 const ANCLA := Vector2i(96, 144)
@@ -24,20 +26,20 @@ static func _clave(edad: int) -> String:
 
 
 static func fotograma(edad: int, clave: String, i: int) -> Lienzo:
-	var l := Lienzo.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
-	var m := Arq.materiales(l)
+	var l := Recinto.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
+	var m := Recinto.B.materiales(l)
+	l.principal("espana", edad)
 	var animada := clave.ends_with("_anim")
 	var fase := 3 if animada else i
 	var t := i if animada else 0
 	_centro(l, m, edad, fase, t)
+	l.completar(m, "espana", edad, fase, t)
 	return l
 
 
 static func _centro(l: Lienzo, m: Dictionary, edad: int, fase: int, t: int) -> void:
-	var muros: Array[String] = ["roca", "adobe", "piedra", "cal", "ladrillo", "hormigon"]
 	if fase < 3:
-		Arq.obra(l, m, 0.88, 0.70, 50.0 if edad <= 2 else 68.0, muros[edad - 1], fase)
-		Edificio.hueco(l, true, 0.0, 0.10, 4.0, 12.0, m["equipo"], "marca_equipo", 0.705)
+		_obra(l, m, edad, fase)
 		return
 	match edad:
 		1:
@@ -52,6 +54,42 @@ static func _centro(l: Lienzo, m: Dictionary, edad: int, fase: int, t: int) -> v
 			_municipio(l, m, true)
 		6:
 			_moderno(l, m)
+
+
+static func _obra(l: Lienzo, m: Dictionary, edad: int, f: int) -> void:
+	match edad:
+		1:
+			B.circular(l, m, f, 0.0, 0.0, 43.0, 21.0, "roca", "piel_cono", 54.0)
+			B.panel(l, m, 0.69, 0.70, 2.0)
+			return
+		2:
+			B.muro(l, m, f, -0.86, 0.86, -0.66, 0.66, 45.0, "adobe", 6.0)
+			B.tejado(l, m, f, -0.94, 0.94, -0.74, 0.74, 46.0, 70.0, "paja")
+			B.muro(l, m, f, 0.87, 1.10, -0.45, 0.35, 23.0, "adobe")
+			B.tejado(l, m, f, 0.83, 1.14, -0.49, 0.39, 24.0, 34.0, "paja", false)
+		3:
+			B.muro(l, m, f, -0.84, 0.84, -0.65, 0.65, 56.0, "piedra", 7.0)
+			B.tejado(l, m, f, -0.90, 0.90, -0.71, 0.71, 56.0, 75.0, "tejado")
+			B.muro(l, m, f, 0.48, 0.92, -0.38, 0.12, 90.0, "piedra_clara", 6.0)
+		4, 5:
+			B.muro(l, m, f, -0.84, 0.84, -0.65, 0.65, 64.0,
+				"ladrillo" if edad == 5 else "cal", 7.0)
+			B.tejado(l, m, f, -0.91, 0.91, -0.72, 0.72, 65.0, 83.0, "tejado")
+			if edad == 5 and f >= 2:
+				Edificio.caja(l, -0.23, 0.23, -0.19, 0.19, 64.0, 95.0, m["piedra_clara"], "reloj")
+				B.pabellon(l, m, f, 0.0, 0.0, 0.27, 0.23, 95.0, 105.0, "tejado")
+			elif edad == 4:
+				B.columnas(l, m, f, [-0.68, -0.35, 0.35, 0.68], 0.79, 0.0, 27.0)
+				if f >= 2:
+					Edificio.caja(l, -0.78, 0.78, 0.65, 0.83, 27.0, 31.0, m["piedra_clara"], "soportal")
+		6:
+			B.muro(l, m, f, -0.84, 0.84, -0.65, 0.65, 55.0, "cal", 6.0)
+			if f >= 2:
+				Edificio.caja(l, -0.88, 0.88, -0.69, 0.69, 55.0, 60.0, m["hormigon_oscuro"], "azotea")
+				for x: float in [-0.32, 0.35]:
+					for y: float in [-0.45, 0.25]:
+						Arq.poste(l, x, y, 60.0, 78.0, 1.0, m["hierro"], "lucernario")
+	B.panel(l, m, 0.0, 0.71, 2.0)
 
 
 static func _piedra(l: Lienzo, m: Dictionary, t: int) -> void:

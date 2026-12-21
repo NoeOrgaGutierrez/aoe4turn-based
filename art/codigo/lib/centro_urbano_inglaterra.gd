@@ -4,6 +4,7 @@ extends RefCounted
 const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const Edificio := preload("res://art/codigo/lib/edificio.gd")
 const Arq := preload("res://art/codigo/lib/arquitectura.gd")
+const Recinto := preload("res://art/codigo/lib/recinto_urbano.gd")
 
 const TAMANO := Vector2i(192, 192)
 const ANCLA := Vector2i(96, 144)
@@ -20,8 +21,9 @@ static func hojas(edad: int) -> Dictionary:
 
 
 static func fotograma(edad: int, clave: String, i: int) -> Lienzo:
-	var l := Lienzo.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
-	var m := Arq.materiales(l)
+	var l := Recinto.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
+	var m := Recinto.B.materiales(l)
+	l.principal("inglaterra", edad)
 	m["paja_cono"] = l.material([Color8(108, 74, 32), Color8(156, 112, 48), Color8(196, 154, 72),
 		Color8(228, 190, 100), Color8(246, 220, 138)], false, false, Arq.paja_cono(2.0, 7.0))
 	var animada := clave.ends_with("_anim")
@@ -34,6 +36,7 @@ static func fotograma(edad: int, clave: String, i: int) -> Lienzo:
 		4: _gremio_tudor(l, m, fase, t)
 		5: _ayuntamiento_victoriano(l, m, fase, t)
 		6: _sede_contemporanea(l, m, fase, t)
+	l.completar(m, "inglaterra", edad, fase, t)
 	return l
 
 

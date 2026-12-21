@@ -385,7 +385,27 @@ func test_centros_urbanos_propios_de_todas_las_civilizaciones_y_edades() -> void
 			var anim := c.get_texture(clave + "_anim").get_image()
 			assert_eq(anim.get_region(Rect2i(0, 0, 192, 192)).get_data(), final,
 				clave + ": animación parte del edificio terminado")
-			if civ in ["rus", "eeuu", "francia", "china", "japon", "mongolia"]:
-				assert_true(anim.get_region(Rect2i(192, 0, 192, 192)).get_data() != final,
-					clave + ": animación nueva con actividad visible")
+			assert_true(anim.get_region(Rect2i(192, 0, 192, 192)).get_data() != final,
+				clave + ": actividad visible en el conjunto")
 	assert_eq(modelos.size(), 48, "ocho civilizaciones por seis edades")
+
+
+func test_cada_centro_contiene_tres_volumenes_visibles_y_patio() -> void:
+	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/civilizations.json"))
+	for civ: String in datos:
+		if not datos[civ] is Dictionary or datos[civ].has("alias") or not datos[civ].get("selectable", true):
+			continue
+		for edad in range(1, 7):
+			var sufijo := "_edad%d" % edad if edad > 1 else ""
+			var modelo: RefCounted = load("res://art/codigo/edificios/centro_urbano_" + civ + sufijo + ".gd").new()
+			var clave := "building/town_center_" + civ + ("_age%d" % edad if edad > 1 else "")
+			var lienzo: RefCounted = modelo.call("fotograma", clave, 0, 3)
+			lienzo.call("resolver")
+			var visibles: Dictionary = lienzo.get("visibles")
+			for prefijo: String in ["principal_", "dependencia_", "pabellon_"]:
+				var pixeles: int = 0
+				for grupo: String in visibles:
+					if grupo.begins_with(prefijo):
+						pixeles += int(visibles[grupo])
+				assert_true(pixeles >= 35, clave + ": volumen independiente legible " + prefijo)
+			assert_true(int(visibles.get("patio", 0)) >= 15, clave + ": espacio común sin edificar")

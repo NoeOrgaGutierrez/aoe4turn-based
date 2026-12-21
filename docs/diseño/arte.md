@@ -25,7 +25,7 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
   con torre de reloj en Industrial y sede de ladrillo con cámara acristalada y cubierta de cobre en
   Moderna. Las dos primeras representan culturas británicas anteriores a Inglaterra, no un reino inglés
   prehistórico. Cada variante conserva su silueta durante la obra, con cimientos, muros y estructura de cubierta.
-  España e Inglaterra conservan sus variantes al añadir el resto.
+  Estos edificios son ahora los volúmenes principales de conjuntos urbanos, no edificios aislados.
 - Las otras seis civilizaciones también tienen centro urbano propio en las seis edades, con sus fases de obra,
   animación y máscara arquitectónica. Piedra y Bronce representan las culturas precursoras de `civilizaciones.md`:
 
@@ -40,6 +40,27 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 
 - Los centros nuevos mantienen la huella lógica de 3×3 casillas, sin cambiar costes, población ni funciones.
   Hay 48 diseños en total; los alias históricos de civilización siguen resolviéndose mediante su civilización actual.
+- Los 48 centros son **recintos compuestos**: edificio principal, dependencia separada, pabellón o cobertizo
+  auxiliar y patio/plaza accesible visualmente. Todo pertenece al mismo centro urbano, sin nuevos edificios lógicos.
+  Se recompone la escala y posición de la arquitectura; no basta con pegar objetos al edificio anterior.
+  Las plantas cambian por cultura y época: patios en L, diagonales, laterales, longitudinales y abiertos.
+  Las construcciones permanecen dentro de las 3×3 casillas; los elementos decorativos no alteran rutas ni producción.
+  El patio y las entradas no quedan ocultos por los volúmenes auxiliares; no se rellena toda la parcela de tejados.
+
+  | Cultura | Dependencias y vida del recinto a través de las edades |
+  |---|---|
+  | España | Secaderos y hogar → granero de paja → lonja y plaza → arcadas y fuente → archivo de teja → pabellón acristalado, pérgola y jardín |
+  | Inglaterra | Secadero y refugio → choza redonda → mercado cubierto → dependencia Tudor → archivo de ladrillo y verja → ala municipal y galería acristalada |
+  | Rus | Almacén de troncos → granero elevado → torre separada y reunión del veche → guardia enlucida → archivo con cobre → servicios de ladrillo y cristal |
+  | EE. UU. | Cobertizo de corteza → granero y reunión comunal → salón de tablas → archivo colonial → porche y mercado de frontera → servicios acristalados, marquesina y plaza |
+  | Francia | Refugios de piel → cobertizo de paja → lonja/mercado → arcada y galería → pabellón de mansarda y fuente → invernadero y espacio cívico |
+  | China | Granero y hogar → almacén de tierra → pabellones de alero y galería roja → alas y entrada cubierta del patio → oficina-tienda → pabellón acristalado, galería y agua |
+  | Japón | Almacén elevado → palafito → pabellón abierto y estanque → puerta del recinto administrativo → archivo y pabellón Meiji → lamas, estanque y jardín |
+  | Mongolia | Abrigo auxiliar y secadero → ger y corral → ger de servicio y recinto de asamblea → dependencias de tierra → pabellones de autonomía → pabellones azules y plaza de reunión |
+
+  Cimientos, muros y estructuras de cubierta anticipan todos los volúmenes; la decoración acabada aparece al terminar.
+  El color del dueño sigue en puertas/paneles, nunca banderas. Hogares, agua y luces aportan actividad visible
+  también cuando la arquitectura principal no tiene chimenea.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).

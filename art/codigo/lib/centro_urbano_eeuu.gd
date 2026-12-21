@@ -4,11 +4,13 @@ const B := preload("res://art/codigo/lib/centros_culturales.gd")
 const Lienzo := B.Lienzo
 const E := B.E
 const A := B.A
+const Recinto := preload("res://art/codigo/lib/recinto_urbano.gd")
 
 
 static func fotograma(edad: int, clave: String, i: int) -> Lienzo:
-	var l := Lienzo.new(192, 192, Vector2(96, 144))
+	var l := Recinto.new(192, 192, Vector2(96, 144))
 	var m := B.materiales(l)
+	l.principal("eeuu", edad)
 	var f := 3 if clave.ends_with("_anim") else i
 	var t := i if clave.ends_with("_anim") else 0
 	match edad:
@@ -18,6 +20,7 @@ static func fotograma(edad: int, clave: String, i: int) -> Lienzo:
 		4: _cabildo_colonial(l, m, f, t)
 		5: _ayuntamiento_frontera(l, m, f, t)
 		6: _centro_civico(l, m, f, t)
+	l.completar(m, "eeuu", edad, f, t)
 	return l
 
 
