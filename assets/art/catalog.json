@@ -511,6 +511,38 @@
     "mask": "res://assets/art/building/house_inglaterra_mask.png",
     "sheet": "res://assets/art/building/house_inglaterra.png"
   },
+  "building/house_inglaterra_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age2_mask.png",
+    "sheet": "res://assets/art/building/house_inglaterra_age2.png"
+  },
+  "building/house_inglaterra_age2_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/house_inglaterra_age2_anim.png"
+  },
   "building/house_inglaterra_anim": {
     "anchor": [
       64,

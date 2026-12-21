@@ -75,8 +75,10 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa española moderna: vivienda de azotea con panel solar, pérgola y jardinera, con indicador luminoso
   animado y cuatro fases.
 - Casa británica de Piedra: refugio alargado de troncos y cubierta de pieles con hogar animado y secadero,
-  sin suelo incorporado y con cuatro fases. Se usa provisionalmente para las demás edades de Inglaterra;
-  las otras civilizaciones conservan la casa genérica.
+  sin suelo incorporado y con cuatro fases.
+- Casa britana de Bronce: vivienda redonda de barro y paja con entrada cubierta, hogar y pequeño cercado,
+  con cuatro fases y fuego animado. Se usa provisionalmente para las edades posteriores de Inglaterra;
+  las demás civilizaciones conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
