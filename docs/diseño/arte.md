@@ -95,8 +95,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa de Moscovia: vivienda de troncos, tejado de teja, galería y taller cubierto, con chimenea animada
   y cuatro fases.
 - Casa rusa industrial: vivienda de madera y tejado de chapa con pórtico, baño de troncos y chimenea
-  animada; tiene cuatro fases y se usa provisionalmente en la edad moderna de Rus. Las demás
-  civilizaciones conservan la casa genérica.
+  animada; tiene cuatro fases.
+- Casa rusa moderna: bloque de paneles con balcones acristalados, pabellón de patio y jardinera;
+  tiene cuatro fases e indicador luminoso animado. Las demás civilizaciones conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
