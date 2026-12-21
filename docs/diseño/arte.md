@@ -71,8 +71,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa española de Pólvora: vivienda de cal con galería porticada, contraventanas y chimenea animada, en la
   misma huella y con cuatro fases.
 - Casa española industrial: vivienda de ladrillo, balcón de hierro y taller anejo, con chimenea animada
-  y cuatro fases. España reutiliza provisionalmente este diseño en la edad Moderna; las demás civilizaciones
-  conservan la casa genérica.
+  y cuatro fases.
+- Casa española moderna: vivienda de azotea con panel solar, pérgola y jardinera, con indicador luminoso
+  animado y cuatro fases. Las demás civilizaciones conservan provisionalmente la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
   (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
