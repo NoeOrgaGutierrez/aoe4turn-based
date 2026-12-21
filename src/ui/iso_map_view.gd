@@ -756,6 +756,9 @@ class _EntityDrawer extends Node2D:
 			if screen.has_point(bc):
 				known.append(b)
 		for b: Building in known:
+			if b.kind != "farm":
+				_draw_foundation(b)
+		for b: Building in known:
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				_draw_building(fc, b, _tint_for(b.origin, b.size))
@@ -1125,6 +1128,15 @@ class _EntityDrawer extends Node2D:
 		if view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
+
+	func _draw_foundation(b: Building) -> void:
+		for dy in b.size.y:
+			for dx in b.size.x:
+				var cell: Vector2i = b.origin + Vector2i(dx, dy)
+				var key: String = IsoMapView.foundation_key(view.biome_id_at(cell))
+				if view.art.has_entry(key):
+					_draw_frame(view.art.get_texture(key), view.art.get_entry(key), view.cell_to_world(cell), 0,
+						_tint_for(cell, Vector2i.ONE))
 
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
 		if b.is_ruined():

@@ -23,3 +23,22 @@ func test_el_cimiento_llena_el_rombo_entero() -> void:
 		assert_eq(img.get_pixel(32, 16).a, 1.0, "%s: centro opaco" % id)
 		assert_eq(img.get_pixel(0, 0).a, 0.0, "%s: esquina fuera del rombo transparente" % id)
 		assert_eq(img.get_pixel(32, 0).a, 1.0, "%s: vértice norte dentro" % id)
+
+
+func test_suelo_pisado_distinto_por_bioma_y_pradera_marron() -> void:
+	var c := ArtCatalog.load_default()
+	var colores: Array[Color] = []
+	for id: String in ["meadow", "forest", "desert", "snow"]:
+		var img: Image = c.get_texture(IsoMapView.foundation_key(id)).get_image()
+		var centro := img.get_pixel(32, 16)
+		assert_true(centro not in colores, id + ": tono propio")
+		colores.append(centro)
+		if id == "meadow":
+			for y in img.get_height():
+				for x in img.get_width():
+					var pixel := img.get_pixel(x, y)
+					if pixel.a > 0.0:
+						assert_true(pixel.r > pixel.g and pixel.g > pixel.b, "pradera: tierra marrón")
+	assert_true(colores[1].get_luminance() < colores[0].get_luminance(), "bosque más oscuro que pradera")
+	assert_true(colores[2].get_luminance() > colores[0].get_luminance(), "desierto más claro que pradera")
+	assert_true(colores[3].b > colores[3].r, "nieve compactada de tono frío")
