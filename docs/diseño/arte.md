@@ -77,7 +77,9 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 - Casa británica de Piedra: refugio alargado de troncos y cubierta de pieles con hogar animado y secadero,
   sin suelo incorporado y con cuatro fases.
 - Casa britana de Bronce: vivienda redonda de barro y paja con entrada cubierta, hogar y pequeño cercado,
-  con cuatro fases y fuego animado. Se usa provisionalmente para las edades posteriores de Inglaterra;
+  con cuatro fases y fuego animado.
+- Casa inglesa de Hierro: vivienda medieval de entramado con paja, chimenea y cobertizo lateral. Tiene cuatro
+  fases y humo animado. Se usa provisionalmente para las edades posteriores de Inglaterra;
   las demás civilizaciones conservan la casa genérica.
 - Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
 - Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
