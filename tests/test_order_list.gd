@@ -47,7 +47,7 @@ func test_villager_has_move_and_every_buildable() -> void:
 	var s := _session()
 	var list := _orders(s, [_unit(s, "villager")] as Array[int])
 	assert_eq(list[0]["id"], "move")
-	assert_eq(list.size(), 1 + s.data.buildable_kinds().size())
+	assert_eq(list.size(), 1 + s.data.buildable_kinds().size() + 2, "mover, obras, guardia y descanso")
 	for k in s.data.buildable_kinds():
 		assert_true(not _find(list, "build:" + k).is_empty(), "construir " + k)
 
@@ -55,7 +55,7 @@ func test_villager_has_move_and_every_buildable() -> void:
 func test_scout_moves_and_explores() -> void:
 	var s := _session()
 	var list := _orders(s, [_unit(s, "scout")] as Array[int])
-	assert_eq(list.size(), 2)
+	assert_eq(list.size(), 4, "mover, explorar, guardia y descanso")
 	assert_eq(list[0]["id"], "move")
 	assert_eq(list[1]["id"], "explore")
 	assert_eq(list[1]["icon"], "ui/explore")
@@ -227,7 +227,7 @@ func test_grid_reuses_buttons_when_ids_same() -> void:
 	grid.show_orders(list)
 	assert_true(grid.get_child(0) == first, "mismos botones")
 	grid.show_orders(_orders(s, [_unit(s, "scout")] as Array[int]))
-	assert_eq(grid.get_child_count(), 2)
+	assert_eq(grid.get_child_count(), 4)
 	grid.show_orders([] as Array[Dictionary])
 	assert_true(not grid.visible, "sin órdenes se oculta")
 	grid.free()
