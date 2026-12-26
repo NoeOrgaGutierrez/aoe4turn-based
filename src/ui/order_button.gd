@@ -16,6 +16,8 @@ var entry: Dictionary = {}
 var art: ArtCatalog = null
 ## Dibujo del modelo 3D, encima del botón para que no lo ensanche.
 var _model := TextureRect.new()
+## Encargo en cola: turnos que le faltan, en la esquina.
+var _turns := Label.new()
 
 
 func _init() -> void:
@@ -26,6 +28,15 @@ func _init() -> void:
 	_model.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_model.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_model)
+	_turns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_turns.offset_right = -4.0
+	_turns.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_turns.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_turns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_turns.add_theme_font_size_override("font_size", 13)
+	_turns.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
+	_turns.add_theme_constant_override("outline_size", 5)
+	add_child(_turns)
 	UiAnim.hook_press(self)
 
 
@@ -36,6 +47,7 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	var key: String = String(e["icon"])
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
+	_turns.text = str(e["turns"]) if e.has("turns") else ""
 	_model.texture = null
 	if String(e.get("kind", "")) != "":
 		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog)

@@ -335,3 +335,22 @@ func test_research_orders_show_age_prerequisite_and_accept_the_order() -> void:
 	var queued: Dictionary = _find(_orders(s, [] as Array[int], lumber_camp.id), "queue:0")
 	assert_eq(queued["name"], "Cancelar mejora Sierra")
 	grid.free()
+
+
+## La cola va aparte de las acciones, dice cuándo sale cada encargo y no usa teclas rápidas.
+func test_la_cola_va_aparte_de_las_acciones() -> void:
+	var s := GameSession.new()
+	s.new_game(1)
+	var tc: Building = ScoutExplorer.town_center(s.state)
+	s.state.stocks_of("player")["food"] = 1000
+	tc.queue.clear()
+	assert_true(s.queue_unit(tc.id, "villager"))
+	assert_true(s.queue_unit(tc.id, "villager"))
+	for e in OrderList.for_selection(s.state, s.data, [] as Array[int], tc.id, false):
+		assert_true(not String(e["id"]).begins_with("queue:"), "las acciones no llevan encargos")
+	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
+	assert_eq(queued.size(), 2)
+	assert_eq(queued[1]["id"], "queue:1")
+	assert_eq(int(queued[1]["turns"]), 2 * int(queued[0]["turns"]), "el segundo espera al primero")
+	assert_true(not queued[0].has("hotkey"))
+	assert_true(OrderList.queue_of(s.state, s.data, tc.id, false, "rival").is_empty(), "la cola ajena no se ve")
