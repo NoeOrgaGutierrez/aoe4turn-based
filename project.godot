@@ -7,6 +7,12 @@ config/name="aoe4turn-based"
 run/main_scene="res://src/ui/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[importer_defaults]
+
+texture={
+"process/fix_alpha_border": false
+}
+
 [rendering]
 
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
