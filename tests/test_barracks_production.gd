@@ -86,7 +86,7 @@ func test_nace_a_los_3_turnos_con_vida_y_bando() -> void:
 	assert_eq(s.state.units.size(), 1)
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.kind, "spearman")
-	assert_eq(u.hp, 45)
+	assert_eq(u.hp, u.max_hp)
 	assert_eq(u.armor, 1)
 	assert_true(u.is_player())
 	assert_true(b.is_adjacent(u.pos), "nace junto al cuartel")

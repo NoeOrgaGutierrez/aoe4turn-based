@@ -53,25 +53,25 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 
 | Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Arm | Alc | Mov | Coste | Turnos | Vis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `villager` | Aldeano | 1 | centro urbano | infantry | 25 | 3 | 0 | 1 | 4 | 50 comida | 2 | 4 |
-| `scout` | Explorador | — (solo inicial) | — | cavalry | 30 | 0 | 0 | 1 | 8 | — | — | 8 |
-| `clubman` | Garrotero | 1 | cuartel | infantry | 40 | 7 | 0 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
-| `slinger` | Hondero | 1 | cuartel | archer | 24 | 4 | 0 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
-| `spearman` | Lancero | 2 | cuartel | spear | 45 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
-| `archer` | Arquero | 2 | campo de tiro | archer | 30 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | 6 |
-| `horseman` | Jinete | 2 | establo | cavalry | 100 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | 6 |
-| `swordsman` | Espadachín | 3 | cuartel | infantry | 70 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
-| `crossbowman` | Ballestero | 3 | campo de tiro | archer | 38 | 8 | 1 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
-| `knight` | Caballero | 3 | establo | cavalry | 150 | 12 | 3 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
-| `musketeer` | Mosquetero | 4 | cuartel | gun | 60 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
-| `cannon` | Cañón | 4 | taller de asedio | siege | 80 | 30 | 0 | 7 | 3 | 100 madera + 120 oro | 5 | 6 |
-| `rifleman` | Fusilero | 5 | cuartel | gun | 80 | 20 | 2 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
-| `artillery` | Artillería | 5 | taller de asedio | siege | 110 | 40 | 1 | 9 | 3 | 120 madera + 160 oro | 5 | 7 |
-| `soldier` | Soldado | 6 | cuartel | gun | 110 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
-| `tank` | Tanque | 6 | fábrica | armor | 320 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
-| `fighter` | Caza | 6 | aeródromo | air | 120 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
-| `raider` | Saqueador | neutral | — | infantry | 40 | 6 | 0 | 1 | 4 | — | — | 5 |
-| `wolf` | Lobo | neutral | — | infantry | 30 | 7 | 0 | 1 | 6 | — | — | 5 |
+| `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 0 | 1 | 4 | 50 comida | 2 | 4 |
+| `scout` | Explorador | — (solo inicial) | — | cavalry | 16 | 0 | 0 | 1 | 8 | — | — | 8 |
+| `clubman` | Garrotero | 1 | cuartel | infantry | 20 | 7 | 0 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
+| `slinger` | Hondero | 1 | cuartel | archer | 12 | 4 | 0 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
+| `spearman` | Lancero | 2 | cuartel | spear | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
+| `archer` | Arquero | 2 | campo de tiro | archer | 15 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | 6 |
+| `horseman` | Jinete | 2 | establo | cavalry | 34 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | 6 |
+| `swordsman` | Espadachín | 3 | cuartel | infantry | 30 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
+| `crossbowman` | Ballestero | 3 | campo de tiro | archer | 19 | 8 | 1 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
+| `knight` | Caballero | 3 | establo | cavalry | 38 | 12 | 3 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
+| `musketeer` | Mosquetero | 4 | cuartel | gun | 34 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
+| `cannon` | Cañón | 4 | taller de asedio | siege | 40 | 30 | 0 | 7 | 3 | 100 madera + 120 oro | 5 | 6 |
+| `rifleman` | Fusilero | 5 | cuartel | gun | 46 | 20 | 2 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
+| `artillery` | Artillería | 5 | taller de asedio | siege | 55 | 40 | 1 | 9 | 3 | 120 madera + 160 oro | 5 | 7 |
+| `soldier` | Soldado | 6 | cuartel | gun | 62 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
+| `tank` | Tanque | 6 | fábrica | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
+| `fighter` | Caza | 6 | aeródromo | air | 60 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
+| `raider` | Saqueador | neutral | — | infantry | 18 | 6 | 0 | 1 | 4 | — | — | 5 |
+| `wolf` | Lobo | neutral | — | infantry | 16 | 7 | 0 | 1 | 6 | — | — | 5 |
 
 - `replaced_by`: un edificio de producción solo ofrece la mejor tropa de cada "hueco" cuando ya hay una posterior:
   garrotero → espadachín → soldado (hueco cuerpo a cuerpo); hondero → arquero (en el campo de tiro) → ballestero;
@@ -85,7 +85,7 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 
 | Id | Nombre | Edad | Huella | Coste | Esfuerzo | Notas |
 |---|---|---|---|---|---|---|
-| `town_center` | Centro urbano | 1 | 3×3 | inicial | — | Aldeanos y avance de edad; vida 2000 |
+| `town_center` | Centro urbano | 1 | 3×3 | inicial | — | Aldeanos y avance de edad; vida 1000 |
 | `house` | Choza / Casa | 1 | 2×2 | 50 madera | 6 | +5 población |
 | `lumber_camp`, `mill`, `mining_camp` | Campamentos y molino | 1 | 2×2 | 100 madera | 4 | Depósitos (como hoy) |
 | `barracks` | Cuartel | 1 | 3×3 | 150 madera | 8 | Garrotero, hondero, lancero, espadachín, mosquetero, fusilero, soldado |
@@ -93,7 +93,7 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 | `archery_range` | Campo de tiro | 2 | 3×3 | 150 madera | 8 | Arquero, ballestero |
 | `stable` | Establo | 2 | 3×3 | 200 madera | 10 | Jinete, caballero |
 | `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras militares (#226) |
-| `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 600, armadura 5 (#227) |
+| `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 400, armadura 5 (#227) |
 | `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 400, armadura 8 |
 | `gate` | Puerta | 3 | 1×1 | 30 piedra | 2 | Solo pasan las unidades del dueño |
 | `siege_workshop` | Taller de asedio | 4 | 3×3 | 200 madera + 100 oro | 10 | Cañón, artillería |

@@ -60,7 +60,7 @@ func test_dispara_a_cuatro_casillas_sin_acercarse() -> void:
 	assert_eq(at[0]["victim_id"], (d[2] as Unit).id)
 	assert_eq(at[0]["damage"], 5, "ataque 5 − armadura 0")
 	assert_true(bool(at[0]["ranged"]), "el evento lleva proyectil")
-	assert_eq((d[2] as Unit).hp, 35)
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 5)
 
 
 func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
@@ -72,7 +72,7 @@ func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
 	assert_eq(gap, 4, "avanza solo hasta tener alcance (una casilla)")
 	assert_eq((d[1] as Unit).pos.x, 11)
 	assert_eq(_attacks(ev).size() > 0, true, "y dispara en el mismo turno")
-	assert_eq((d[2] as Unit).hp, 35)
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 5)
 
 
 func test_lejos_camina_y_se_para_a_alcance_no_pegado() -> void:
@@ -155,7 +155,7 @@ func test_arquero_pegado_dispara_igual() -> void:
 	var ev: Array[Dictionary] = _tick(s)
 	assert_eq((d[1] as Unit).pos, Vector2i(10, 10))
 	assert_true(not _attacks(ev).is_empty())
-	assert_eq((d[2] as Unit).hp, 35, "sin alcance mínimo")
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 5, "sin alcance mínimo")
 
 
 func test_dano_simultaneo_arquero_y_lancero() -> void:
@@ -209,7 +209,7 @@ func test_ataque_automatico_se_para_al_tener_alcance() -> void:
 	assert_eq(a.pos.x, 11, "se acerca solo lo justo (una casilla)")
 	assert_eq(maxi(absi(a.pos.x - 15), absi(a.pos.y - 10)), 4)
 	assert_true(not _attacks(ev).is_empty())
-	assert_true(r.hp < 40)
+	assert_true(r.hp < r.max_hp)
 
 
 func test_determinismo_y_guardado_a_mitad() -> void:

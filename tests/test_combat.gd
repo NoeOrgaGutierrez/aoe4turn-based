@@ -38,8 +38,8 @@ func test_everything_has_hp_from_data() -> void:
 		assert_true(d.max_hp(k) > 0, "unidad %s con vida" % k)
 	for k in d.buildings:
 		assert_true(d.max_hp(k) > 0, "edificio %s con vida" % k)
-	assert_eq(d.max_hp("villager"), 25)
-	assert_eq(d.max_hp("town_center"), 2000)
+	assert_eq(d.max_hp("villager"), 12)
+	assert_eq(d.max_hp("town_center"), 1000)
 
 
 func test_damage_formula_with_minimum() -> void:
@@ -70,8 +70,8 @@ func test_raider_attacks_adjacent_villager() -> void:
 	var v := _add(s, "villager", Vector2i(10, 10))
 	var r := _add(s, "raider", Vector2i(11, 10), "neutral")
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
-	assert_eq(v.hp, 25 - 6)
-	assert_eq(r.hp, 40, "el aldeano no se defiende solo")
+	assert_eq(v.hp, v.max_hp - 6)
+	assert_eq(r.hp, r.max_hp, "el aldeano no se defiende solo")
 	var hit: bool = false
 	for ev in events:
 		if ev["type"] == "attacked" and ev["victim_id"] == v.id and ev["attacker_id"] == r.id:
@@ -85,7 +85,7 @@ func test_raider_walks_and_attacks_in_same_turn() -> void:
 	var r := _add(s, "raider", Vector2i(14, 10), "neutral")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.pos.x, 11, "se acerca hasta quedar adyacente")
-	assert_eq(v.hp, 25 - 6, "y golpea en el mismo turno")
+	assert_eq(v.hp, v.max_hp - 6, "y golpea en el mismo turno")
 
 
 func test_raider_ignores_enemy_beyond_vision() -> void:
@@ -94,7 +94,7 @@ func test_raider_ignores_enemy_beyond_vision() -> void:
 	var r := _add(s, "raider", Vector2i(20, 10), "neutral")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.pos, Vector2i(20, 10))
-	assert_eq(v.hp, 25)
+	assert_eq(v.hp, v.max_hp)
 
 
 func test_villager_does_not_attack_on_its_own() -> void:
@@ -102,7 +102,7 @@ func test_villager_does_not_attack_on_its_own() -> void:
 	var v := _add(s, "villager", Vector2i(10, 10))
 	var r := _add(s, "raider", Vector2i(11, 10), "neutral")
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(r.hp, 40)
+	assert_eq(r.hp, r.max_hp)
 	assert_eq(v.pos, Vector2i(10, 10))
 
 
@@ -111,8 +111,8 @@ func test_no_friendly_fire() -> void:
 	var a := _add(s, "raider", Vector2i(10, 10), "neutral")
 	var b := _add(s, "raider", Vector2i(11, 10), "neutral")
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(a.hp, 40)
-	assert_eq(b.hp, 40)
+	assert_eq(a.hp, a.max_hp)
+	assert_eq(b.hp, b.max_hp)
 
 
 func test_simultaneous_kill_both_die() -> void:
@@ -133,7 +133,7 @@ func test_order_by_id_gives_no_advantage() -> void:
 	low.hp = 6
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(low.dead, "el de id menor, con vida justa, muere")
-	assert_eq(high.hp, 34, "pero el golpe del muerto cuenta igualmente")
+	assert_eq(high.hp, high.max_hp - 6, "pero el golpe del muerto cuenta igualmente")
 
 
 func test_dead_unit_disappears_next_turn_and_does_not_count() -> void:
@@ -190,7 +190,7 @@ func test_attacked_villager_keeps_working() -> void:
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(v.order.type, Order.TYPE_GATHER)
 	assert_true(v.order.is_active(), "sigue con su orden")
-	assert_true(v.hp < 25)
+	assert_true(v.hp < v.max_hp)
 
 
 func test_neutral_units_do_not_count_or_see() -> void:
@@ -206,7 +206,7 @@ func test_player_military_attacks_neutral_automatically() -> void:
 	var mine := _add(s, "raider", Vector2i(10, 10), "player")
 	var foe := _add(s, "raider", Vector2i(13, 10), "neutral")
 	TurnResolver.resolve(s.state, s.data)
-	assert_true(foe.hp < 40 and mine.hp < 40, "se golpean")
+	assert_true(foe.hp < foe.max_hp and mine.hp < mine.max_hp, "se golpean")
 
 
 func test_auto_attack_keeps_existing_order() -> void:
@@ -225,8 +225,8 @@ func test_picks_nearest_then_lowest_id() -> void:
 	var far := _add(s, "villager", Vector2i(10, 14))
 	var near := _add(s, "villager", Vector2i(10, 12))
 	TurnResolver.resolve(s.state, s.data)
-	assert_true(near.hp < 25, "ataca al más cercano")
-	assert_eq(far.hp, 25)
+	assert_true(near.hp < near.max_hp, "ataca al más cercano")
+	assert_eq(far.hp, far.max_hp)
 	assert_true(r.pos.y >= 11)
 
 
@@ -238,7 +238,7 @@ func test_raider_attacks_building_only_without_units_in_sight() -> void:
 	assert_eq(h.hp, 300 - (6 - 3), "daño = ataque − armadura del edificio")
 	var v := _add(s, "villager", Vector2i(13, 11))
 	TurnResolver.resolve(s.state, s.data)
-	assert_true(v.hp < 25, "con una unidad a la vista prefiere la unidad")
+	assert_true(v.hp < v.max_hp, "con una unidad a la vista prefiere la unidad")
 	assert_eq(r.owner, "neutral")
 
 

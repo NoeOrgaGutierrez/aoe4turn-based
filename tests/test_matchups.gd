@@ -76,7 +76,7 @@ func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 		if e["type"] == "attacked":
 			dmg.append(int(e["damage"]))
 	assert_true(11 in dmg, "el lancero hace 11 al jinete")
-	assert_eq(hs.hp, 100 - 11)
+	assert_eq(hs.hp, hs.max_hp - 11)
 
 
 func test_sin_bonus_contra_edificios() -> void:

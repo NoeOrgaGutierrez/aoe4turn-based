@@ -154,7 +154,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos y aldeanos parados.
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra al
-  siguiente grupo de inactivos cercanos (5 casillas); después, una vez por turno, el centro urbano si no está produciendo
+  siguiente grupo de inactivos cercanos (5 casillas) o el ejército entero, esté donde esté; después, una vez por turno, el centro urbano si no está produciendo
   nada. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - Para dejar a una unidad quieta a propósito: **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
   **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su

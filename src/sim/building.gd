@@ -35,6 +35,9 @@ var monument_age: int = 0
 var advantage: String = ""
 ## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
 var double: bool = false
+## «Repetir» encendido: cada unidad que sale se vuelve a encargar. `waiting`: las que aún no se han podido pagar o no caben.
+var repeat: bool = false
+var waiting: Array[String] = []
 ## Escuela militar (`school`): tropa elegida ("" = la primera) y turnos que lleva preparando la siguiente.
 var school_kind: String = ""
 var school_turns: int = 0
@@ -112,6 +115,9 @@ func to_dict() -> Dictionary:
 		out["barrier"] = barrier
 	if double:
 		out["double"] = true
+	if repeat:
+		out["repeat"] = true
+		out["waiting"] = waiting.duplicate()
 	if school_kind != "":
 		out["school_kind"] = school_kind
 	if school_turns > 0:
@@ -171,6 +177,31 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 		job["count"] = batch_size(state, data, b)
 	b.queue.append(job)
 	return true
+
+
+## Vuelve a encargar, en orden, lo que espera por «Repetir» mientras se pueda pagar y quepa.
+static func queue_waiting(state: GameState, data: GameData, b: Building) -> void:
+	var i: int = 0
+	while i < b.waiting.size():
+		var reason: String = can_queue(state, data, b, b.waiting[i])
+		if reason == "max_owned":
+			i += 1 # ya está el máximo: deja pasar a las demás
+			continue
+		if reason == "":
+			queue_unit(state, data, b, b.waiting[i])
+		elif reason != "not_producible":
+			return # faltan recursos, población o sitio: se reintenta cada turno
+		b.waiting.remove_at(i)
+
+
+## Casilla del punto de reunión: la fija o, si las tropas van a un ejército, donde está ahora el de id menor.
+static func rally_cell(state: GameState, b: Building) -> Vector2i:
+	var best: Unit = null
+	if int(b.rally.get("army", 0)) != 0:
+		for u: Unit in state.units.values():
+			if u.army == int(b.rally["army"]) and u.owner == b.owner and not u.dead and (best == null or u.id < best.id):
+				best = u
+	return best.pos if best != null else Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 
 
 ## true si el dueño de `b` puede producir de dos en dos: su civilización lo permite y tiene en pie el edificio que pide.
@@ -498,6 +529,9 @@ static func from_dict(d: Dictionary) -> Building:
 	b.walkable = bool(d.get("walkable", false))
 	b.barrier = String(d.get("barrier", ""))
 	b.double = bool(d.get("double", false))
+	b.repeat = bool(d.get("repeat", false))
+	for k in d.get("waiting", []):
+		b.waiting.append(String(k))
 	b.school_kind = String(d.get("school_kind", ""))
 	b.school_turns = int(d.get("school_turns", 0))
 	b.monument_age = int(d.get("monument_age", 0))
@@ -517,4 +551,6 @@ static func from_dict(d: Dictionary) -> Building:
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),
 			"resource_type": String(r["resource_type"])}
+		if int(r.get("army", 0)) != 0:
+			b.rally["army"] = int(r["army"])
 	return b

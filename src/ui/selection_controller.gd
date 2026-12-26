@@ -61,6 +61,8 @@ var _shift_click: bool = false
 var _wall_dragging: bool = false
 var _wall_start: Vector2i = Vector2i.ZERO
 var _last_group: int = -1
+## Casilla y unidades de la ruta que se está enseñando; vacío = hay que recalcularla.
+var _preview_key: Array = []
 var _last_group_at: int = 0
 
 
@@ -115,7 +117,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			var m: Vector2 = get_global_mouse_position()
 			var rid: int = _resource_at(m)
 			var c: Vector2i = view.world_to_cell(m)
-			if rid >= 0:
+			var troop: int = _own_army_at(m)
+			if troop >= 0:
+				if session.set_rally_army(selected_building, troop):
+					view.add_marker("rally", session.state.units[troop].pos)
+					message.emit("Las tropas nuevas se unirán a ese ejército.")
+			elif rid >= 0:
 				if session.set_rally_point(selected_building, session.state.resources[rid].pos, rid):
 					view.add_marker("rally", session.state.resources[rid].pos)
 			elif session.state.map.in_bounds(c):
@@ -129,8 +136,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
 			queue_redraw()
-		elif not _pressing and move_mode and not selected.is_empty():
-			_update_preview()
 
 
 ## Cursor de mira sobre un enemigo visible cuando hay unidades propias con ataque seleccionadas (#220).
@@ -175,7 +180,7 @@ func cancel_move() -> void:
 	if not move_mode:
 		return
 	move_mode = false
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	message.emit("")
 
 
@@ -406,6 +411,7 @@ func _draw() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_preview()
 	if _dragging:
 		queue_redraw()
 
@@ -432,8 +438,10 @@ func _finish_select(release_pos: Vector2) -> void:
 		if best != null:
 			if _double_click:
 				ids = SelectionRules.same_kind(session.state, _visible_unit_ids(), best.id, session.me)
-			else:
+			elif _shift_click:
 				ids.append(best.id)
+			else:
+				ids = SelectionRules.with_army(session.state, best.id, session.me)
 			if _shift_click:
 				_toggle_selection(ids)
 				return
@@ -514,6 +522,20 @@ func _enemy_at(world: Vector2) -> int:
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
+			best = u.id
+			best_d = d
+	return best
+
+
+## Id de una tropa propia con ejército bajo el ratón (la más cercana al clic), o -1.
+func _own_army_at(world: Vector2) -> int:
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS
+	for u: Unit in session.state.units.values():
+		if u.army == 0 or not _unit_seen(u):
+			continue
+		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
+		if d < best_d:
 			best = u.id
 			best_d = d
 	return best
@@ -618,7 +640,7 @@ func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	attack_move = false
 	selected = ids
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	selection_changed.emit(selected)
 
 
@@ -678,13 +700,30 @@ func _sonar_orden() -> void:
 	Enganches.al_dar_orden_de_seleccion(selected, session.state, session.data)
 
 
+## Con unidades propias seleccionadas, la ruta y los turnos hasta la casilla del ratón: lo que haría el clic derecho. Sobre un
+## enemigo no sale (lo cuenta `CombatTip`). Solo se recalcula al cambiar de casilla, de selección o el estado.
 func _update_preview() -> void:
-	var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-	if not session.state.map.in_bounds(cell):
+	if view == null:
+		return
+	var cell := Vector2i(-1, -1)
+	var ids: Array[int] = []
+	if session != null and session.state != null and not selected.is_empty() and not session.is_resolving and not view._animating \
+			and not _pressing and build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+		var mouse: Vector2 = get_global_mouse_position()
+		cell = view.world_to_cell(mouse)
+		ids.assign(selected.filter(func(id: int) -> bool:
+			return session.state.units.has(id) and session.state.units[id].owner == session.me))
+		if ids.is_empty() or not session.state.map.in_bounds(cell) or _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0:
+			cell = Vector2i(-1, -1)
+	var key: Array = [cell, ids]
+	if key == _preview_key:
+		return
+	_preview_key = key
+	if cell.x < 0:
 		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
-	var pv: Dictionary = session.preview_path(selected[0], cell)
-	view.set_preview(selected[0], pv["path"], pv["turns"])
+	var pv: Dictionary = session.preview_group(ids, cell)
+	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"])
 
 
 func _on_state_changed() -> void:
@@ -695,5 +734,5 @@ func _on_state_changed() -> void:
 	selected = kept
 	if selected_building >= 0 and not session.state.buildings.has(selected_building):
 		_select_building(-1)
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	selection_changed.emit(selected)

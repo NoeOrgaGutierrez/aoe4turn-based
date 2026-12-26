@@ -159,6 +159,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
+		order.pace = _army_pace(unit, ids)
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -274,6 +275,47 @@ func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
 	if changed:
 		state_changed.emit()
 	return changed
+
+
+## Junta tropas en un ejército (`on` 1) o las saca del suyo (0). Los aldeanos y exploradores no cuentan. Un ejército se
+## selecciona entero y, al moverse, va al paso del más lento. Devuelve si cambió algo.
+func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_army", [unit_ids, on], who)
+	if state == null or data == null or is_resolving:
+		return false
+	var troops: Array[Unit] = []
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u != null and not u.dead and data.is_military(u.kind) and (on != 0 or u.army != 0):
+			troops.append(u)
+	if troops.is_empty() or (on != 0 and troops.size() < 2):
+		return false
+	var army: int = state.new_id() if on != 0 else 0
+	var before: Dictionary = {}
+	for u in troops:
+		before[u.army] = true
+		u.army = army
+	if on != 0: # los edificios que mandaban tropas a un ejército que ahora es este siguen haciéndolo
+		for u: Unit in state.units.values():
+			before.erase(u.army)
+		for b: Building in state.buildings.values():
+			if b.owner == who and before.has(int(b.rally.get("army", 0))) and int(b.rally.get("army", 0)) != 0:
+				b.rally["army"] = army
+	state_changed.emit()
+	return true
+
+
+## Paso de `unit` al moverse con `ids`: el del más lento de los que van con ella y son de su ejército; 0 si va por libre.
+func _army_pace(unit: Unit, ids: Array[int]) -> int:
+	if unit.army == 0:
+		return 0
+	var slowest: int = unit.move_per_turn
+	for id in ids:
+		var other: Unit = state.units.get(id)
+		if other != null and other.army == unit.army:
+			slowest = mini(slowest, other.move_per_turn)
+	return slowest
 
 
 ## Las unidades andan ya lo que les toca de la orden que tienen, sin esperar a que termine el turno (la pantalla lo pide al
@@ -498,6 +540,21 @@ func toggle_double(building_id: int, who: String = "") -> bool:
 	if not Building.can_double(state, data, b):
 		return false
 	b.double = not b.double
+	state_changed.emit()
+	return true
+
+
+## Enciende o apaga «Repetir» en el edificio: cada unidad que salga se vuelve a encargar.
+func toggle_repeat(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("toggle_repeat", [building_id], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who):
+		return false
+	var b: Building = state.buildings[building_id]
+	if (data.buildings[b.kind].get("produces", []) as Array).is_empty():
+		return false
+	b.repeat = not b.repeat
+	b.waiting.clear()
 	state_changed.emit()
 	return true
 
@@ -765,6 +822,19 @@ func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, 
 	return true
 
 
+## Las tropas nuevas del edificio van al ejército de la unidad `unit_id` y se unen a él. false si no es una tropa propia
+## con ejército.
+func set_rally_army(building_id: int, unit_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_rally_army", [building_id, unit_id], who)
+	var u: Unit = state.units.get(unit_id) if state != null else null
+	if u == null or is_resolving or not _own_building(building_id, who) or u.owner != who or u.dead or u.army == 0:
+		return false
+	state.buildings[building_id].rally = {"pos": [u.pos.x, u.pos.y], "resource_id": -1, "resource_type": "", "army": u.army}
+	state_changed.emit()
+	return true
+
+
 ## Elimina el punto de reunión del edificio.
 func clear_rally_point(building_id: int, who: String = "") -> void:
 	who = _who(who)
@@ -779,9 +849,11 @@ func clear_rally_point(building_id: int, who: String = "") -> void:
 
 
 ## Ruta prevista y turnos estimados, sin cambiar el estado. Solo usa lo que el jugador sabe (`_known_map`): lo que no
-## ha explorado no estorba ni delata edificios, recursos o unidades ocultos.
-func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
-	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
+## ha explorado no estorba ni delata edificios, recursos o unidades ocultos. `ids`: con quién iría, para ir al paso de su
+## ejército. `stops`: cuántas casillas de la ruta lleva andadas al acabar cada turno (se para junto a un soldado enemigo).
+func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dictionary:
+	var stops: Array[int] = []
+	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0, "stops": stops}
 	if state == null or not state.units.has(unit_id) or not state.map.in_bounds(target):
 		return result
 	var unit: Unit = state.units[unit_id]
@@ -799,9 +871,45 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	if cell == Pathfinder.NO_CELL:
 		return result
 	result["path"] = path
-	var later: int = maxi(path.size() - unit.steps_left(), 0) # lo que no anda ya
-	result["turns"] = (0 if path.is_empty() else 1) + ceili(float(later) / float(maxi(unit.move_per_turn, 1)))
+	var pace: int = _army_pace(unit, ids)
+	if pace == 0:
+		pace = unit.move_per_turn if not ids.is_empty() else unit.pace()
+	var foes: Array = []
+	var fog: Vision = state.vision_of(unit.owner)
+	for t: Unit in state.units.values():
+		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
+				and (fog == null or fog.is_visible(t.pos_for_others())):
+			foes.append([t.owner, t.pos_for_others()])
+	var left: int = maxi(pace - unit.steps_used, 0)
+	if left == 0 and not path.is_empty():
+		stops.append(0) # este turno ya no anda
+		left = pace
+	for i in path.size():
+		left -= 1
+		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, unit.owner, path[i]):
+			stops.append(i + 1)
+			left = pace
+	result["turns"] = stops.size()
 	return result
+
+
+## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas.
+func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
+	var last: int = -1
+	var most: float = -1.0
+	if state != null and state.map.in_bounds(target):
+		for id in ids:
+			var u: Unit = state.units.get(id)
+			if u == null or u.dead:
+				continue
+			var pace: int = _army_pace(u, ids)
+			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1))
+			if turns > most:
+				most = turns
+				last = id
+	var out: Dictionary = preview_path(last, target, ids)
+	out["unit_id"] = last
+	return out
 
 
 ## El mapa que conoce `who` (el real si no tiene niebla): ver `Vision.known_map`. De solo lectura.

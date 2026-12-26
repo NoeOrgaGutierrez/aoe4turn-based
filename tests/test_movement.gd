@@ -257,6 +257,16 @@ func test_preview_path_and_turns() -> void:
 	var pv: Dictionary = s.preview_path(id, Vector2i(20, 2))
 	assert_eq((pv["path"] as Array).size(), 18)
 	assert_eq(pv["turns"], 5)
+	assert_eq(pv["stops"], [4, 8, 12, 16, 18] as Array[int], "dónde acaba cada turno")
+	var foe := Unit.create(s.state.new_id(), "spearman", Vector2i(8, 3), s.data)
+	foe.owner = "rival"
+	s.state.units[foe.id] = foe
+	assert_eq(s.preview_path(id, Vector2i(20, 2))["stops"].slice(0, 3), [4, 5, 6], "junto a un soldado enemigo se para")
+	s.state.units.erase(foe.id)
+	var horse := Unit.create(s.state.new_id(), "horseman", Vector2i(3, 2), s.data)
+	s.state.units[horse.id] = horse
+	pv = s.preview_group([id, horse.id] as Array[int], Vector2i(20, 2))
+	assert_eq([pv["unit_id"], pv["turns"]], [id, 5], "un grupo tarda lo que su última unidad")
 
 
 func test_hold_resolution_until_finished() -> void:

@@ -57,7 +57,7 @@ func test_datos_de_la_torre() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all(), str(d.errors))
 	assert_eq(d.building_size("tower"), Vector2i(2, 2))
-	assert_eq(d.max_hp("tower"), 600)
+	assert_eq(d.max_hp("tower"), 400)
 	assert_eq(d.armor("tower"), 5)
 	assert_eq(d.vision_radius("tower"), 8)
 	assert_eq(d.building_cost("tower"), {"stone": 125, "wood": 50})
@@ -106,10 +106,10 @@ func test_dispara_al_enemigo_mas_cercano_con_armadura() -> void:
 	assert_eq(shots[0]["damage"], 5, "ataque 6 − armadura 1")
 	assert_eq(shots[0]["from"], Vector2i(11, 10), "sale de la casilla de la huella más cercana")
 	assert_eq(shots[0]["to"], near.pos)
-	assert_eq(shots[0]["hp"], 40)
+	assert_eq(shots[0]["hp"], near.max_hp - 5)
 	assert_eq(shots[0]["owner"], "player")
-	assert_eq(near.hp, 40)
-	assert_eq(far.hp, 45)
+	assert_eq(near.hp, near.max_hp - 5)
+	assert_eq(far.hp, far.max_hp)
 
 
 func test_empate_de_distancia_gana_el_id_menor() -> void:
@@ -120,7 +120,7 @@ func test_empate_de_distancia_gana_el_id_menor() -> void:
 	var shots: Array[Dictionary] = _of_type(_tick(s), "defense_shot")
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["victim_id"], a.id)
-	assert_eq(b.hp, 45)
+	assert_eq(b.hp, b.max_hp)
 
 
 func test_alcance_exacto() -> void:
@@ -128,10 +128,10 @@ func test_alcance_exacto() -> void:
 	_tower(s, Vector2i(10, 10))
 	var out := _unit(s, "spearman", Vector2i(18, 10)) # a 7 de la huella
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "fuera de alcance")
-	assert_eq(out.hp, 45)
+	assert_eq(out.hp, out.max_hp)
 	out.pos = Vector2i(17, 10) # a 6
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 1, "justo en el alcance")
-	assert_eq(out.hp, 40)
+	assert_eq(out.hp, out.max_hp - 5)
 
 
 func test_no_dispara_a_aliados() -> void:
@@ -139,12 +139,12 @@ func test_no_dispara_a_aliados() -> void:
 	_tower(s, Vector2i(10, 10))
 	var mine := _unit(s, "spearman", Vector2i(14, 10), "player")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0)
-	assert_eq(mine.hp, 45)
+	assert_eq(mine.hp, mine.max_hp)
 	var foe := _unit(s, "spearman", Vector2i(10, 15), "rival")
 	var shots: Array[Dictionary] = _of_type(_tick(s), "defense_shot")
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["victim_id"], foe.id, "solo al enemigo aunque el aliado esté más cerca")
-	assert_eq(mine.hp, 45)
+	assert_eq(mine.hp, mine.max_hp)
 
 
 func test_la_torre_del_rival_dispara_al_jugador() -> void:
@@ -155,7 +155,7 @@ func test_la_torre_del_rival_dispara_al_jugador() -> void:
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["building_id"], t.id)
 	assert_eq(shots[0]["owner"], "rival")
-	assert_eq(mine.hp, 24, "ataque 6 − armadura 0")
+	assert_eq(mine.hp, mine.max_hp - 6, "ataque 6 − armadura 0")
 
 
 func test_obra_en_construccion_no_dispara() -> void:
@@ -163,7 +163,7 @@ func test_obra_en_construccion_no_dispara() -> void:
 	_tower(s, Vector2i(10, 10), "player", false)
 	var foe := _unit(s, "spearman", Vector2i(14, 10))
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0)
-	assert_eq(foe.hp, 45)
+	assert_eq(foe.hp, foe.max_hp)
 
 
 func test_dispara_aunque_el_enemigo_no_la_vea() -> void:
@@ -174,7 +174,7 @@ func test_dispara_aunque_el_enemigo_no_la_vea() -> void:
 	s.state.update_visions(s.data)
 	assert_true(not s.state.rival_vision.knows_building(t.id), "el rival no ve la torre")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 1)
-	assert_eq(foe.hp, 40)
+	assert_eq(foe.hp, foe.max_hp - 5)
 
 
 func test_mata_y_cuenta_como_baja() -> void:

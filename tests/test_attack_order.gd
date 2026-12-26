@@ -94,7 +94,7 @@ func test_villager_can_be_ordered_to_attack() -> void:
 	s.state.vision.update(s.state, s.data)
 	assert_true(s.order_attack([v.id], r.id)["ok"])
 	_tick(s)
-	assert_eq(r.hp, 40 - 3, "el aldeano golpea con su ataque (3)")
+	assert_eq(r.hp, r.max_hp - 3, "el aldeano golpea con su ataque (3)")
 
 
 func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
@@ -103,7 +103,7 @@ func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
 	s.order_attack([d[1].id], d[2].id)
 	_tick(s)
 	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance (se acercan los dos)")
-	assert_eq((d[2] as Unit).hp, 40 - 8, "lancero 8 − armadura 0")
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 8, "lancero 8 − armadura 0")
 
 
 func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
@@ -116,7 +116,7 @@ func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
 	r.attack = 0 # el saqueador no se mueve ni golpea: solo importa el lancero
 	_tick(s)
 	assert_eq(TurnResolver._cheb(sp.pos, r.pos), 1, "4 pasos y queda adyacente")
-	assert_eq(r.hp, 40 - 8, "y golpea en el turno en que entra a alcance")
+	assert_eq(r.hp, r.max_hp - 8, "y golpea en el turno en que entra a alcance")
 
 
 func test_chases_far_target_over_several_turns() -> void:
@@ -131,10 +131,10 @@ func test_chases_far_target_over_several_turns() -> void:
 	s.order_attack([sp.id], r.id)
 	_tick(s)
 	assert_eq(sp.pos.x, 14)
-	assert_eq(r.hp, 40)
+	assert_eq(r.hp, r.max_hp)
 	for i in 4:
 		_tick(s)
-	assert_true(r.hp < 40, "tras acercarse, golpea")
+	assert_true(r.hp < r.max_hp, "tras acercarse, golpea")
 	assert_true(sp.order.is_active(), "sigue con la orden")
 
 
@@ -149,7 +149,7 @@ func test_attacks_until_the_target_dies_then_goes_idle() -> void:
 		_tick(s)
 		turns += 1
 	assert_true(r.dead, "el saqueador muere")
-	assert_eq(turns, 5, "40 de vida a 8 por turno")
+	assert_eq(turns, 3, "18 de vida a 8 por turno")
 	assert_true(not sp.order.is_active(), "la orden se da por cumplida en cuanto muere")
 	_tick(s)
 	assert_true(not sp.order.is_active(), "orden completada")
@@ -164,7 +164,7 @@ func test_another_order_stops_the_attack() -> void:
 	var r: Unit = d[2]
 	s.order_attack([sp.id], r.id)
 	_tick(s)
-	assert_eq(r.hp, 32)
+	assert_eq(r.hp, r.max_hp - 8)
 	s.order_move([sp.id], Vector2i(10, 20))
 	_tick(s)
 	assert_eq(sp.order.type, Order.TYPE_MOVE)

@@ -40,7 +40,7 @@ El arte propio de cada civilización va después de sus reglas.
 ## Monumentos (`data/monuments.json`)
 
 - Un aldeano ofrece dos obras por edad, el **mismo monumento con una ventaja distinta**. Se paga el coste de la edad
-  siguiente (`ages.json`) al colocarlo. Es un edificio de 3×3 con 1500 de vida.
+  siguiente (`ages.json`) al colocarlo. Es un edificio de 3×3 con 800 de vida.
 - El tiempo es trabajo de aldeanos: `effort` aldeano-turnos, con un máximo de 5 constructores a la vez. El centro urbano
   sigue produciendo mientras tanto.
 - Solo puede haber un monumento propio en obras. Cancelarlo sin empezar devuelve todo; si lo destruyen a medias se
@@ -123,7 +123,7 @@ los que están en marcha.
   investiga las mejoras de la herrería (`works_as`).
 
 - **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 2 casillas y
-  cura 3 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
+  cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
   hace lo mismo. Cada campamento de saqueadores guarda una **reliquia**: con los saqueadores muertos, el prelado que
   acaba el turno en la casilla del campamento o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
   ataque a todas las torres y 1 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven

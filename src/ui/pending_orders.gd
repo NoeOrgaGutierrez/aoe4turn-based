@@ -22,7 +22,7 @@ static func needs_orders(state: GameState, u: Unit) -> bool:
 	return foe == null or foe.dead
 
 
-## Unidades de `who` sin órdenes en grupos (aldeanos con aldeanos y tropas con tropas), por id de la primera.
+## Unidades de `who` sin órdenes en grupos (cada ejército, aldeanos con aldeanos y tropas con tropas), por id de la primera.
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
@@ -36,7 +36,8 @@ static func groups(state: GameState, data: GameData, who: String) -> Array[Array
 		var rest: Array[Unit] = []
 		for u in left:
 			var d: Vector2i = (u.pos - first.pos).abs()
-			if maxi(d.x, d.y) <= GROUP_RADIUS and data.can_work(u.kind) == data.can_work(first.kind):
+			var together: bool = u.army == first.army if u.army + first.army > 0 else maxi(d.x, d.y) <= GROUP_RADIUS
+			if together and data.can_work(u.kind) == data.can_work(first.kind):
 				ids.append(u.id)
 			else:
 				rest.append(u)

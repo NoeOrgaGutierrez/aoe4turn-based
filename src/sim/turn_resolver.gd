@@ -580,8 +580,9 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.queue.is_empty() or b.is_ruined() or b.relocate_remaining > 0:
+		if b.is_ruined() or b.relocate_remaining > 0:
 			continue
+		Building.queue_waiting(state, data, b)
 		# Lo que sobra de un paso extra (`queue_haste`) pasa al encargo siguiente.
 		var steps: int = state.mods_of(b.owner, data).queue_steps(b.kind, state.turn)
 		while steps > 0 and not b.queue.is_empty():
@@ -594,8 +595,12 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 				b.queue.remove_at(0) # mejora: se aplica y no ocupa casilla
 				out.append_array(Progress.complete(state, data, b, job))
 				continue
+			var done: String = String(job["unit_kind"])
 			if not _spawn_job(state, data, b, job, occupied, out):
 				break
+			if b.repeat:
+				b.waiting.append(done)
+				Building.queue_waiting(state, data, b)
 	return out
 
 
@@ -611,6 +616,9 @@ static func spawn(state: GameState, data: GameData, b: Building, kind: String, o
 	occupied[cell] = int(occupied.get(cell, 0)) + 1
 	u.order = _rally_order(state, data, b, u, occupied)
 	if data.is_military(kind):
+		if int(b.rally.get("army", 0)) != 0 and state.units.values().any(func(o: Unit) -> bool:
+				return o.army == int(b.rally["army"]) and o.owner == b.owner and not o.dead):
+			u.army = int(b.rally["army"])
 		state.troops_made[b.owner] = int(state.troops_made.get(b.owner, 0)) + 1
 	return {"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell}
 
@@ -722,7 +730,9 @@ static func _building_route_distance(map: GameMap, from: Building, to: Building,
 static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit, occupied: Dictionary) -> Order:
 	if b.rally.is_empty():
 		return null
-	var pos := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+	if int(b.rally.get("army", 0)) != 0 and not data.is_military(u.kind):
+		return null # al ejército solo van las tropas
+	var pos: Vector2i = Building.rally_cell(state, b)
 	var o := Order.new()
 	# Un soldado (no trabaja) con el punto sobre un recurso simplemente va hasta allí.
 	if int(b.rally.get("resource_id", -1)) >= 0 and data.can_work(u.kind):
@@ -751,7 +761,7 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> 
 	var has_ref: bool = not b.rally.is_empty()
 	var ref := Vector2i.ZERO
 	if has_ref:
-		ref = Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
+		ref = Building.rally_cell(state, b)
 	var best: Vector2i = Pathfinder.NO_CELL
 	var best_d: int = 0
 	for p in b.adjacent_cells():
@@ -1888,6 +1898,12 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.rival_stocks = state.rival_stocks.duplicate()
 	c.vision = state.vision
 	c.rival_vision = state.rival_vision
+	c.ages = state.ages # las mejoras cuentan en la visión, la carga y los bonus del plan
+	c.civs = state.civs
+	c.techs = state.techs
+	c.dynasty_choices = state.dynasty_choices
+	c.advantages = state.advantages
+	c.hunt_points = state.hunt_points
 	var source: GameMap = state.map if fog == null else fog.known_map(state.map, data)
 	c.map = GameMap.new()
 	c.map.width = source.width

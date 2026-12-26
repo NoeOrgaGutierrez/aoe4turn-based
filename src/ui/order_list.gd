@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -55,6 +55,8 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var exploring: bool = false
 	var idle: bool = false
 	var guards: Dictionary = {} # cómo están las que no tienen orden: de guardia, descansando o "" (sin decidir)
+	var armies: Dictionary = {} # ejército de cada soldado seleccionado (0 = ninguno)
+	var troops: int = 0
 	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
@@ -63,6 +65,9 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			if su.is_idle():
 				idle = true
 				guards[su.guard] = true
+			if data.is_military(su.kind):
+				armies[su.army] = true
+				troops += 1
 			if su.attack > 0 and data.is_military(su.kind):
 				stances[su.stance] = true
 			if data.can_explore(state.units[id].kind):
@@ -90,6 +95,10 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
 			e["active"] = stances.size() == 1 and stances.has(st)
 			out.append(e)
+	if troops > 1 and (armies.size() > 1 or armies.has(0)):
+		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
+	elif troops > 0 and not armies.has(0):
+		out.append(_entry("army:split", "army_split", "", {}, state, resolving, "", data))
 	if idle:
 		for g: String in Unit.GUARDS:
 			var ge: Dictionary = _entry("guard:" + g, g, "", {}, state, resolving, "", data)
@@ -165,10 +174,15 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		out.append(_research(state, data, b, tech_id, resolving))
 	if not produces.is_empty():
 		var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
-		if not b.rally.is_empty():
+		if int(b.rally.get("army", 0)) != 0:
+			rally["description"] = "Las tropas nuevas se unen a un ejército. Clic derecho en el mapa para cambiarlo."
+		elif not b.rally.is_empty():
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)
+		var again: Dictionary = _entry("repeat", "repeat", "", {}, state, resolving, "", data)
+		again["active"] = b.repeat
+		out.append(again)
 	if can_relocate:
 		var cost: Dictionary = mods.building_cost(b.kind)
 		var multiplier: float = mods.relocation_cost_mult(b.kind)

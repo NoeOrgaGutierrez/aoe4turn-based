@@ -43,7 +43,7 @@ func test_prelado_anima_a_los_aldeanos_y_cura_a_las_tropas() -> void:
 	worker.pos = Vector2i(4, 5)
 	assert_eq(UnitTraits.gather_permille(s.state, s.data, worker), 1000, "a 3 casillas ya no")
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(soldier.hp, 13, "cura una vez por turno")
+	assert_eq(soldier.hp, 12, "cura una vez por turno")
 
 
 func test_prelado_recoge_la_reliquia_de_un_campamento_vencido() -> void:

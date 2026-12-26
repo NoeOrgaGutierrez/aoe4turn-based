@@ -7,12 +7,12 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 
 | Unidad | Movimiento/turno | Visión | Carga | Recolecta | Coste | Turnos | Vida/ataque/armadura |
 |---|---|---|---|---|---|---|---|
-| Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 25 / 3 / 0 |
-| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 30 / 0 / 0 |
-| Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 45 / 8 / 1 |
-| Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 30 / 5 / 0, alcance 4 |
-| Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 100 / 9 / 1 |
-| Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 40 / 6 / 0 |
+| Aldeano (`villager`) | 4,0 | 4 | 10 | 5 por turno de cada tipo | 50 comida | 2 | 12 / 3 / 0 |
+| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 16 / 0 / 0 |
+| Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 22 / 8 / 1 |
+| Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5 / 0, alcance 4 |
+| Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
+| Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 18 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
@@ -43,7 +43,7 @@ motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, 
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.
 - Clic derecho en un punto: mover. En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
   En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
-- Al dar una orden de mover se ve la ruta prevista y los turnos estimados.
+- Antes de dar una orden de mover se ven la ruta prevista, dónde acaba cada turno y cuántos tarda (ver `interfaz.md`).
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
   antes de moverse, elige el punto al que llega dentro de su movimiento (`move_per_turn` pasos de ruta: 8 casillas de ruta, 8 vecinas, sin cortar esquinas) desde el que su
@@ -56,6 +56,19 @@ motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, 
   dorado) cuando el explorador seleccionado tiene la orden `explore`, y **desactivado** (aspecto normal) si no. Con
   varios exploradores, activado solo si todos la tienen. Cualquier otra orden la cancela y el botón se apaga.
 - Durante la resolución del turno las órdenes se ignoran sin mensaje (cursor de espera).
+
+## Ejércitos
+
+- Con dos o más tropas seleccionadas, «Formar ejército» las junta (`Unit.army`, `GameSession.set_army`). Desde entonces
+  un clic en una **selecciona a todas** (con `Mayús` se quita o se añade una sola) y con una orden se mueven todas.
+- Al mover o avanzar atacando van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
+  juntas. Al atacar a un objetivo concreto, cada una va a su velocidad.
+- Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
+  exploradores no entran.
+- **Tropas nuevas a un ejército**: con un edificio seleccionado, clic derecho sobre un ejército (`GameSession.set_rally_army`). Las
+  tropas que salgan se unen a él y van a donde esté en ese momento. Si el ejército se rehace, siguen yendo a él; si desaparece,
+  van a la casilla que se marcó. Los aldeanos no van.
+- Un ejército sin órdenes las pide una sola vez, aunque esté repartido (`turnos.md`). Se guarda con la partida y vale en red.
 
 ## Movimiento por casillas
 

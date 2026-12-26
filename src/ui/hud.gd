@@ -440,6 +440,8 @@ func _on_order_pressed(id: String) -> void:
 			session.set_stance(selected_ids, parts[1])
 		"guard":
 			session.set_guard(selected_ids, parts[1])
+		"army":
+			session.set_army(selected_ids, int(parts[1] == "form"))
 		"build":
 			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":
@@ -448,6 +450,8 @@ func _on_order_pressed(id: String) -> void:
 			session.set_school(selected_building, parts[1])
 		"vizier":
 			session.name_vizier(parts[1])
+		"repeat":
+			session.toggle_repeat(selected_building)
 		"double":
 			session.toggle_double(selected_building)
 		"train":
