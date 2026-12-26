@@ -124,7 +124,8 @@ func _update_memory(state: GameState) -> void:
 		var b: Building = state.buildings[id]
 		if _any_visible(b.origin, b.size):
 			seen_buildings[id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
-				"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined()}
+				"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined(),
+				"hp": b.hp, "max_hp": b.max_hp}
 			if b.monument_age > 0:
 				seen_buildings[id]["monument_age"] = b.monument_age
 	for id in seen_buildings.keys():
@@ -205,7 +206,8 @@ func to_dict() -> Dictionary:
 		var s: Dictionary = seen_buildings[id]
 		blds.append({"id": id, "kind": s["kind"], "owner": s.get("owner", Unit.OWNER_PLAYER), "origin": [s["origin"].x, s["origin"].y],
 			"size": [s["size"].x, s["size"].y], "complete": s["complete"],
-			"progress": s["progress"], "effort": s["effort"], "ruined": bool(s.get("ruined", false))})
+			"progress": s["progress"], "effort": s["effort"], "ruined": bool(s.get("ruined", false)),
+			"hp": int(s.get("hp", 0)), "max_hp": int(s.get("max_hp", 0))})
 		if s.has("monument_age"):
 			blds[-1]["monument_age"] = s["monument_age"]
 	return {
@@ -232,7 +234,8 @@ static func from_dict(d: Dictionary) -> Vision:
 			"origin": Vector2i(int(b["origin"][0]), int(b["origin"][1])),
 			"size": Vector2i(int(b["size"][0]), int(b["size"][1])),
 			"complete": bool(b["complete"]), "progress": int(b["progress"]),
-			"effort": int(b["effort"]), "ruined": bool(b.get("ruined", false))}
+			"effort": int(b["effort"]), "ruined": bool(b.get("ruined", false)),
+			"hp": int(b.get("hp", 0)), "max_hp": int(b.get("max_hp", 0))}
 		if b.has("monument_age"):
 			v.seen_buildings[int(b["id"])]["monument_age"] = int(b["monument_age"])
 	return v

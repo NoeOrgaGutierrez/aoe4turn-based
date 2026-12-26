@@ -6,6 +6,7 @@
 	"build_stages": {
 		"default": [0.34, 0.67]
 	},
+	"damage_stages": [0.34, 0.67],
 	"farm_stages": {
 		"thresholds": [0.34, 0.67]
 	},

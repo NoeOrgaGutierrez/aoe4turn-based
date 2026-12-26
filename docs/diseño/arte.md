@@ -12,10 +12,13 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Hecho | Edades |
 |---|---|
 | Casa de los ingleses | Choza de pieles y ramas · casa redonda celta · casa medieval de paja · casa Tudor · casa victoriana de ladrillo · casa moderna |
+| Centro urbano de los ingleses | Campamento con gran tienda y colmillos de mamut · castro con casa redonda y empalizada · salón de piedra con torre almenada · lonja Tudor con torre del reloj · ayuntamiento victoriano · centro cívico |
 | Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
-- Cada modelo tiene sus cuatro fases de obra y, si hay fuego dentro, humo animado.
+- Cada edificio tiene cuatro fases de obra y tres de daño (tocado, ardiendo y ruinas), que salen del mismo modelo. El fuego y el
+  humo son animados y los pone el juego en los puntos que marca la hoja. Cuándo se ve cada uno está en `combate.md`.
+- Un estilo por civilización y edad (muros, cubiertas, puertas, ventanas) y una planta por edificio y edad.
 - Lo que una civilización aún no tiene en 3D usa el dibujo común de su edad. Un modelo propio nunca se anima con el humo de otro.
 - El panel de selección enseña el modelo del edificio como retrato, con el color de su dueño.
 

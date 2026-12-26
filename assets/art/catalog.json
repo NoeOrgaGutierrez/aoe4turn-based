@@ -308,6 +308,12 @@
       64,
       128
     ],
+    "body": [
+      21,
+      66,
+      82,
+      83
+    ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
@@ -315,6 +321,13 @@
       160
     ],
     "frames": 4,
+    "humos": [
+      [
+        1,
+        -56,
+        1
+      ]
+    ],
     "loop": false,
     "mask": "res://assets/art/building/house_inglaterra_mask.png",
     "render": "3d",
@@ -325,6 +338,12 @@
       64,
       128
     ],
+    "body": [
+      18,
+      63,
+      95,
+      84
+    ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
@@ -332,33 +351,96 @@
       160
     ],
     "frames": 4,
+    "humos": [
+      [
+        0,
+        -64,
+        1
+      ]
+    ],
     "loop": false,
     "mask": "res://assets/art/building/house_inglaterra_age2_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_age2.png"
   },
-  "building/house_inglaterra_age2_anim": {
+  "building/house_inglaterra_age2_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      13,
+      63,
+      100,
+      86
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -31
+        ],
+        [
+          -14,
+          -51
+        ]
+      ],
+      [
+        [
+          7,
+          -37
+        ],
+        [
+          -14,
+          -60
+        ],
+        [
+          13,
+          -57
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_age2_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age2_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_age2_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_age2_dano.png"
   },
   "building/house_inglaterra_age3": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      20,
+      49,
+      91,
+      100
+    ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
@@ -366,33 +448,96 @@
       160
     ],
     "frames": 4,
+    "humos": [
+      [
+        -3,
+        -69,
+        1
+      ]
+    ],
     "loop": false,
     "mask": "res://assets/art/building/house_inglaterra_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_age3.png"
   },
-  "building/house_inglaterra_age3_anim": {
+  "building/house_inglaterra_age3_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      18,
+      49,
+      93,
+      102
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -37
+        ],
+        [
+          -14,
+          -57
+        ]
+      ],
+      [
+        [
+          7,
+          -46
+        ],
+        [
+          -14,
+          -60
+        ],
+        [
+          13,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_age3_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age3_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_age3_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_age3_dano.png"
   },
   "building/house_inglaterra_age4": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      16,
+      42,
+      96,
+      108
+    ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
@@ -400,33 +545,96 @@
       160
     ],
     "frames": 4,
+    "humos": [
+      [
+        18,
+        -84,
+        0.6
+      ]
+    ],
     "loop": false,
     "mask": "res://assets/art/building/house_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_age4.png"
   },
-  "building/house_inglaterra_age4_anim": {
+  "building/house_inglaterra_age4_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      16,
+      42,
+      96,
+      108
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -44
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -52
+        ],
+        [
+          -14,
+          -67
+        ],
+        [
+          13,
+          -82
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_age4_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age4_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_age4_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_age4_dano.png"
   },
   "building/house_inglaterra_age5": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      18,
+      34,
+      89,
+      108
+    ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
@@ -434,32 +642,95 @@
       160
     ],
     "frames": 4,
+    "humos": [
+      [
+        -13,
+        -92,
+        0.6
+      ]
+    ],
     "loop": false,
     "mask": "res://assets/art/building/house_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_age5.png"
   },
-  "building/house_inglaterra_age5_anim": {
+  "building/house_inglaterra_age5_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      14,
+      34,
+      93,
+      119
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -44
+        ],
+        [
+          -14,
+          -62
+        ]
+      ],
+      [
+        [
+          7,
+          -58
+        ],
+        [
+          -14,
+          -64
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_age5_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age5_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_age5_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_age5_dano.png"
   },
   "building/house_inglaterra_age6": {
     "anchor": [
       64,
       128
+    ],
+    "body": [
+      9,
+      53,
+      107,
+      102
     ],
     "directions": 1,
     "fps": 1.0,
@@ -473,39 +744,139 @@
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_age6.png"
   },
-  "building/house_inglaterra_age6_anim": {
+  "building/house_inglaterra_age6_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      9,
+      53,
+      107,
+      102
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -40
+        ],
+        [
+          -14,
+          -54
+        ]
+      ],
+      [
+        [
+          7,
+          -44
+        ],
+        [
+          -14,
+          -59
+        ],
+        [
+          13,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_age6_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age6_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_age6_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_age6_dano.png"
   },
-  "building/house_inglaterra_anim": {
+  "building/house_inglaterra_dano": {
     "anchor": [
       64,
       128
     ],
+    "body": [
+      18,
+      66,
+      85,
+      86
+    ],
     "directions": 1,
-    "fps": 2.0,
+    "focos": [
+      [
+        [
+          7,
+          -16
+        ],
+        [
+          -14,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          -32
+        ],
+        [
+          -14,
+          -46
+        ],
+        [
+          13,
+          -47
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
     "frame_size": [
       128,
       160
     ],
     "frames": 3,
-    "loop": true,
-    "mask": "res://assets/art/building/house_inglaterra_anim_mask.png",
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_dano_mask.png",
     "render": "3d",
-    "sheet": "res://assets/art/building/house_inglaterra_anim.png"
+    "sheet": "res://assets/art/building/house_inglaterra_dano.png"
   },
   "building/hunting_lodge": {
     "anchor": [
@@ -1179,6 +1550,581 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "building/town_center_inglaterra": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      116,
+      165,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -87,
+        1.33
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra.png"
+  },
+  "building/town_center_inglaterra_age2": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      10,
+      117,
+      170,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -90,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age2.png"
+  },
+  "building/town_center_inglaterra_age2_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      10,
+      117,
+      170,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -32
+        ],
+        [
+          -21,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          -41
+        ],
+        [
+          -21,
+          -77
+        ],
+        [
+          20,
+          -73
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age2_dano.png"
+  },
+  "building/town_center_inglaterra_age3": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      24,
+      108,
+      149,
+      134
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -4,
+        -93,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age3.png"
+  },
+  "building/town_center_inglaterra_age3_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      23,
+      108,
+      150,
+      134
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -54
+        ]
+      ],
+      [
+        [
+          11,
+          -37
+        ],
+        [
+          -21,
+          -74
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age3_dano.png"
+  },
+  "building/town_center_inglaterra_age4": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      19,
+      90,
+      157,
+      154
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        29,
+        -100,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age4.png"
+  },
+  "building/town_center_inglaterra_age4_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      18,
+      90,
+      157,
+      154
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -48
+        ],
+        [
+          -21,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          -84
+        ],
+        [
+          -21,
+          -79
+        ],
+        [
+          20,
+          -96
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age4_dano.png"
+  },
+  "building/town_center_inglaterra_age5": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      79,
+      165,
+      168
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -19,
+        -111,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age5.png"
+  },
+  "building/town_center_inglaterra_age5_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      75,
+      165,
+      172
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -67
+        ]
+      ],
+      [
+        [
+          11,
+          -86
+        ],
+        [
+          -21,
+          -73
+        ],
+        [
+          20,
+          -75
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age5_dano.png"
+  },
+  "building/town_center_inglaterra_age6": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      69,
+      181,
+      184
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age6.png"
+  },
+  "building/town_center_inglaterra_age6_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      69,
+      181,
+      184
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -30
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -98
+        ],
+        [
+          20,
+          -98
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_age6_dano.png"
+  },
+  "building/town_center_inglaterra_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      116,
+      165,
+      126
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          8
+        ],
+        [
+          -21,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -60
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_inglaterra_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_inglaterra_dano.png"
+  },
   "building/wall": {
     "anchor": [
       32,
@@ -1210,6 +2156,72 @@
     "loop": true,
     "mask": "res://assets/art/building/wall_anim_mask.png",
     "sheet": "res://assets/art/building/wall_anim.png"
+  },
+  "effect/fuego": {
+    "anchor": [
+      24,
+      80
+    ],
+    "body": [
+      17,
+      35,
+      18,
+      51
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      48,
+      88
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/fuego.png"
+  },
+  "effect/humo": {
+    "anchor": [
+      24,
+      80
+    ],
+    "body": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      48,
+      88
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/humo.png"
+  },
+  "effect/humo_claro": {
+    "anchor": [
+      24,
+      80
+    ],
+    "body": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      48,
+      88
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/humo_claro.png"
   },
   "ground/agua": {
     "anchor": [

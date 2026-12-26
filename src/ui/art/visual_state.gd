@@ -52,6 +52,9 @@ func _validate(d: Dictionary) -> String:
 			return "build_stages.%s: %s" % [kind, e]
 	if not d["build_stages"].has("default"):
 		return "build_stages necesita 'default'"
+	var de := _check_thresholds(d.get("damage_stages"))
+	if de != "":
+		return "damage_stages: " + de
 	var fe := _check_thresholds(d["farm_stages"].get("thresholds"))
 	if fe != "":
 		return "farm_stages.thresholds: %s" % fe
@@ -155,6 +158,15 @@ func build_stage(kind: String, progress: int, effort: int, complete: bool) -> in
 		return t.size() + 1
 	var ratio: float = 0.0 if effort <= 0 else clampf(float(progress) / float(effort), 0.0, 1.0)
 	return _bucket(ratio, t)
+
+
+## Daño visible de un edificio: 0 entero, 1 tocado, 2 ardiendo, 3 en ruinas (`damage_stages`: vida que le queda).
+func damage_level(hp: int, max_hp: int) -> int:
+	if max_hp <= 0:
+		return 0
+	if hp <= 0:
+		return 3
+	return 2 - _bucket(float(hp) / float(max_hp), rules["damage_stages"])
 
 
 ## Etapa de granja: "planted", "growing", "ready" (por `growth` 0..1) o "depleted".

@@ -103,14 +103,9 @@ func tinaja(p: Vector3, r: float, c: Color) -> void:
 	T.torno("cuero", Transform3D(Basis(), p), [[0.0, r * 0.55, r * 0.55], [r * 0.7, r, r], [r * 1.4, r * 0.85, r * 0.85], [r * 1.8, r * 0.5, r * 0.5], [r * 2.0, r * 0.62, r * 0.62]], c, 12)
 
 
-## Humo que sube en bocanadas y se deshace; `t` (0-1) es el momento del ciclo.
-func humo(p: Vector3, t: float, tam := 0.075) -> void:
-	if T.fase < 3:
-		return
-	for i in 6:
-		var k := fposmod(t / 2.0 + i / 6.0, 1.0)
-		var q := p + Vector3(0.10 * k * k + 0.02 * sin(i * 2.3), 0.02 + 0.42 * k, -0.10 * k * k)
-		T.bocanadas.append([q, tam * (0.55 + 1.0 * k), 0.62 * (1.0 - k) * minf(1.0, k * 8.0 + 0.4)])
+## Chimenea que humea en `p`: el juego dibuja ahí el humo animado (`effect/humo_claro`). `tam` es su tamaño (0,075 el normal).
+func humo(p: Vector3, tam := 0.075) -> void:
+	T.humos.append([p, tam / 0.075])
 
 
 ## Cerca de estacas de `a` a `b`.
@@ -130,3 +125,80 @@ func huerto(a: Vector3, b: Vector3, n: int, m: int, flor := Color(0.75, 0.20, 0.
 		for j in m:
 			var p := Vector3(lerpf(a.x, b.x, (i + 0.5) / n), 0.035, lerpf(a.z, b.z, (j + 0.5) / m))
 			T.mata(p, 0.045, Color(0.20, 0.36, 0.08) if (i + j) % 3 else Color(0.32, 0.42, 0.14), 26, flor)
+
+
+## Aro de varas alrededor de un eje vertical.
+func aro(c: Vector3, r: float, g: float, color: Color, mat: String) -> void:
+	var n := 18
+	for i in n:
+		var a := TAU * i / n
+		var b := TAU * (i + 1) / n
+		T.viga(c + Vector3(cos(a), 0, sin(a)) * r, c + Vector3(cos(b), 0, sin(b)) * r, g, color, mat)
+
+
+## Piel (o paño) tendida sobre un cono, a la fracción de altura `k` y en el ángulo `a`.
+func piel(c: Vector3, r: float, alto: float, a: float, k: float, tam: Vector2, color: Color, mat := "cuero") -> void:
+	var fuera := Vector3(cos(a), 0, sin(a))
+	var baja := (fuera * r - Y * alto).normalized()
+	var lado := Y.cross(fuera).normalized()
+	var nn := baja.cross(lado).normalized()
+	if nn.y < 0:
+		nn = -nn
+	T.bloque(mat, Transform3D(Basis(lado, nn, lado.cross(nn)), c + fuera * r * (1.0 - k) + Y * alto * k + nn * 0.035), Vector3(tam.x * (1.0 - k * 0.7) if mat == "cuero" else tam.x, 0.018, tam.y), color, 0.02 if mat == "cuero" else 0.0)
+
+
+## Escudo redondo con umbo, del color del jugador.
+func escudo(p: Vector3, n: Vector3, r: float) -> void:
+	var u := Y.cross(n).normalized()
+	var b := Transform3D(Basis(u, n, u.cross(n)), p)
+	T.torno("equipo", b, [[0.0, r, r], [0.012, r * 0.95, r * 0.95], [0.022, 0.001, 0.001]], EQUIPO, 16)
+	T.torno("acero", b, [[0.012, r * 0.34, r * 0.34], [0.035, r * 0.24, r * 0.24], [0.045, 0.001, 0.001]], Color(0.55, 0.42, 0.20), 10)
+	for i in 12:
+		var a := TAU * i / 12
+		var e := TAU * (i + 1) / 12
+		T.viga(p + (u * cos(a) + Y * sin(a)) * r + n * 0.008, p + (u * cos(e) + Y * sin(e)) * r + n * 0.008, 0.016, Color(0.50, 0.38, 0.18), "acero")
+
+
+## Ventana de guillotina con dintel y alféizar de piedra.
+func guillotina(c: Vector3, u: Vector3, n: Vector3, clara: Color) -> void:
+	var b := Basis(u, Y, u.cross(Y))
+	T.bloque("vidrio", Transform3D(b, c), Vector3(0.14, 0.24, 0.02), Color(0.08, 0.11, 0.15))
+	for q: Vector2 in [Vector2(-0.033, 0.055), Vector2(0.033, 0.055), Vector2(-0.033, -0.055), Vector2(0.033, -0.055)]:
+		if T.rng.randf() < 0.7:
+			T.bloque("vidrio", Transform3D(b, c + u * q.x + Y * q.y + n * 0.011), Vector3(0.05, 0.085, 0.003), T.tono(Color(0.26, 0.35, 0.40), 0.35))
+	for q: float in [-0.07, 0.0, 0.07]:
+		T.viga(c + u * q - Y * 0.12 + n * 0.012, c + u * q + Y * 0.12 + n * 0.012, 0.014, clara, "cal")
+	for q: float in [-0.12, 0.0, 0.12]:
+		T.viga(c - u * 0.07 + Y * q + n * 0.012, c + u * 0.07 + Y * q + n * 0.012, 0.014, clara, "cal")
+	T.bloque("cal", Transform3D(b, c + Y * 0.145), Vector3(0.20, 0.045, 0.035), clara)
+	T.bloque("cal", Transform3D(b, c - Y * 0.14 + n * 0.01), Vector3(0.19, 0.03, 0.05), clara)
+
+
+## Paño de cristal con marco oscuro y cielo reflejado.
+func cristal(c: Vector3, u: Vector3, n: Vector3, w: float, h: float, hojas_: int) -> void:
+	var b := Basis(u, Y, u.cross(Y))
+	T.bloque("vidrio", Transform3D(b, c), Vector3(w, h, 0.012), Color(0.13, 0.20, 0.25))
+	for i in hojas_:
+		var x := (i + 0.5) / hojas_ - 0.5
+		T.bloque("vidrio", Transform3D(b, c + u * w * x + Y * h * 0.14 + n * 0.007), Vector3(w / hojas_ - 0.03, h * 0.62, 0.003), T.tono(Color(0.36, 0.50, 0.58), 0.10))
+		T.bloque("vidrio", Transform3D(b.rotated(n, 0.0), c + u * (w * x - w / hojas_ * 0.18) + Y * h * 0.02 + n * 0.009), Vector3(0.022, h * 0.74, 0.003), Color(0.58, 0.70, 0.76))
+	for i in hojas_ + 1:
+		var p := c + u * w * (float(i) / hojas_ - 0.5) + n * 0.01
+		T.viga(p - Y * h / 2, p + Y * h / 2, 0.016, Color(0.12, 0.12, 0.13), "acero")
+	for q: float in [-0.5, 0.5]:
+		T.viga(c - u * w / 2 + Y * h * q + n * 0.01, c + u * w / 2 + Y * h * q + n * 0.01, 0.018, Color(0.12, 0.12, 0.13), "acero")
+
+
+## Coche pequeño, aparcado a lo largo de z y del color del jugador.
+func coche(p: Vector3) -> void:
+	var w := 0.115
+	T.bloque("equipo", Transform3D(Basis(), p + Y * 0.095), Vector3(w * 2, 0.085, 0.54), EQUIPO, 0.0, 0.018)
+	T.bloque("vidrio", Transform3D(Basis(), p + Vector3(0, 0.170, -0.03)), Vector3(w * 1.86, 0.075, 0.32), Color(0.12, 0.17, 0.21), 0.0, 0.030)
+	T.bloque("equipo", Transform3D(Basis(), p + Vector3(0, 0.213, -0.03)), Vector3(w * 1.62, 0.014, 0.25), EQUIPO, 0.0, 0.006)
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-0.17, 0.17]:
+			var rueda := Transform3D(Basis(Z, PI / 2), p + Vector3(s * w + 0.012, 0.052, z))
+			T.torno("cuero", rueda, [[0.0, 0.0, 0.0], [0.0, 0.052, 0.052], [0.025, 0.052, 0.052], [0.025, 0.0, 0.0]], Color(0.05, 0.05, 0.055), 12)
+			T.torno("acero", rueda, [[-0.004, 0.0, 0.0], [-0.004, 0.028, 0.028], [0.03, 0.028, 0.028], [0.03, 0.0, 0.0]], Color(0.70, 0.70, 0.72), 10)
+		T.caja("luz", p + Vector3(s * 0.085 - 0.022, 0.095, 0.268), p + Vector3(s * 0.085 + 0.022, 0.122, 0.276), Color(1.0, 0.95, 0.75))
+	T.caja("acero", p + Vector3(-0.06, 0.066, 0.268), p + Vector3(0.06, 0.088, 0.274), Color(0.15, 0.15, 0.16))
