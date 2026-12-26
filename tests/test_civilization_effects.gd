@@ -42,7 +42,9 @@ func test_vision_add_alarga_vision_real_de_caballeria() -> void:
 	var scout := _unit(state, data, "scout", Vector2i(2, 2))
 	state.vision = Vision.create(state.map.width, state.map.height)
 
-	Progress.assign_civs(state, data, "espana", "")
+	data.civs_data["francia"]["effects"] = [{"type": "vision_add", "target": "scout", "value": 1},
+		{"type": "vision_add", "target": "cavalry", "value": 1}]
+	Progress.assign_civs(state, data, "francia", "")
 
 	assert_eq(horseman.vision_bonus, 1)
 	assert_true(state.vision.is_visible(Vector2i(17, 10)), "radio base 6 + 1")
@@ -57,7 +59,7 @@ func test_production_slot_se_desbloquea_en_edad_cuatro() -> void:
 	for age in [3, 4]:
 		var state := _state(data)
 		state.ages["player"] = age
-		state.civs["player"] = "eeuu"
+		state.civs["player"] = "otomanos"
 		state.stocks["food"] = 10000
 		state.stocks["wood"] = 10000
 		var barracks := _building(state, data, "barracks", Vector2i(2, 2))
@@ -130,7 +132,9 @@ func test_hunt_bounty_entrega_madera_al_agotar_un_mamut() -> void:
 func test_trade_route_genera_oro_con_tope_de_diez_aldeanos() -> void:
 	var data := _data()
 	var state := _state(data, 40, 24)
-	state.civs["player"] = "espana"
+	data.civs_data["francia"]["effects"] = [{"type": "trade_route", "target": "all", "value": 1, "min_distance": 12,
+		"max_villagers": 10}]
+	state.civs["player"] = "francia"
 	_building(state, data, "town_center", Vector2i(1, 1))
 	_building(state, data, "mining_camp", Vector2i(20, 1))
 	for i in 12:
@@ -185,8 +189,8 @@ func test_dynasty_choice_se_guarda_y_aplica_sus_efectos() -> void:
 	state.civs["player"] = "china"
 	var town_center := _building(state, data, "town_center", Vector2i(2, 2))
 
-	var events: Array[Dictionary] = Progress.complete(state, data, town_center,
-		{"age": 2, "cost": {}, "remaining": 0})
+	town_center.monument_age = 2
+	var events: Array[Dictionary] = Progress.finish_monument(state, data, town_center)
 
 	assert_eq(events[0]["type"], "age_advanced")
 	assert_eq(events[1]["type"], "dynasty_choice_required")
@@ -210,5 +214,5 @@ func test_validador_rechaza_parametros_invalidos_de_efectos_nuevos() -> void:
 	]
 	for effect in invalid_effects:
 		var data := _data()
-		data.civs_data["espana"]["effects"] = [effect]
+		data.civs_data["francia"]["effects"] = [effect]
 		assert_true(not ProgressData.validate(data).is_empty(), String(effect["type"]))

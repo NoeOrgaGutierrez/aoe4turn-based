@@ -8,7 +8,7 @@ extends RefCounted
 ## Efectos (`type`): `gather_mult` (target = recurso o `all`), `carry_add` (target = unidad), `stat_mult` y
 ## `stat_add` (target = unidad/clase, `stat` = hp, attack, armor, move o range), `cost_mult` (unidades y edificios;
 ## `resource` opcional), `train_mult` (turnos de entrenamiento), `build_hp_mult` (vida de los edificios que se
-## colocan), `population_add` (por edificio terminado del tipo del target) y `age_time_mult` (turnos de avanzar de edad).
+## colocan), `population_add` (por edificio terminado del tipo del target) y `age_time_mult` (esfuerzo del monumento para avanzar de edad).
 ## Un target de unidad es un tipo (`villager`), una clase (`infantry`, `spear`...; solo tropas), `land` (tropas que no
 ## vuelan) o `all`. Uno de edificio, un tipo, `buildings`, `military_buildings` o `all`.
 
@@ -36,7 +36,7 @@ static func build(data: GameData, p_civ: String, p_age: int, techs: Array, choic
 	for t in techs:
 		all.append_array(data.tech_effects(String(t)))
 	for choice_id in choices:
-		all.append_array(data.dynasty_choice_effects(p_civ, choice_id))
+		all.append_array(data.choice_effects(p_civ, choice_id))
 	m.choice_count = choices.size()
 	m.choice_signature = JSON.stringify(choices).hash()
 	for a in range(2, p_age + 1):
@@ -238,12 +238,12 @@ func train_turns(kind: String) -> int:
 	return maxi(int(round(float(_data.train_turns(kind)) * mult)), 1)
 
 
-## Turnos de avanzar a la edad `to_age` con `age_time_mult`.
-func age_turns(to_age: int) -> int:
+## Esfuerzo (aldeano-turnos) del monumento que da paso a la edad `to_age`, con `age_time_mult`.
+func age_effort(to_age: int) -> int:
 	var mult: float = 1.0
 	for e in _effects.get("age_time_mult", []):
 		mult *= float(e["value"])
-	return maxi(int(round(float(_data.age_turns(to_age)) * mult)), 1)
+	return maxi(int(round(float(_data.age_effort(to_age)) * mult)), 1)
 
 
 # --- Edificios ---

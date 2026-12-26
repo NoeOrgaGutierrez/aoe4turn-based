@@ -168,6 +168,7 @@ func _wire() -> void:
 		hud.end_turn_pressed.connect(session.end_turn)
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
+	hud.monument_requested.connect(selection.select_monument_builder)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
@@ -187,7 +188,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
-			hud.show_message("Has avanzado a %s." % session.data.age_name(int(event["age"])))
+			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
+				session.data.advantage_description(String(event["advantage"]))])
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
 				and String(event.get("owner", "")) == session.me:
 			_show_dynasty_choice(int(event["age"]), event.get("options", []))

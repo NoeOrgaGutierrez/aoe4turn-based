@@ -18,26 +18,65 @@ func _building(state: GameState, data: GameData, kind: String) -> Building:
 	return b
 
 
-func test_avanzar_edad_paga_encola_y_aplica_al_completar() -> void:
+## Monumento de principio a fin: se paga al colocarlo, solo hay uno a la vez, sus aldeanos lo acaban, sube la edad y la
+## ventaja elegida (solo esa) funciona y se guarda.
+func test_monumento_avanza_de_edad_y_da_la_ventaja_elegida() -> void:
 	var data := _data()
 	var state := GameState.new()
+	state.map = GameMap.create(32, 32)
+	state.civs = {"player": "inglaterra", "rival": "rus"}
 	state.stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
-	var town_center := _building(state, data, "town_center")
-	_building(state, data, "lumber_camp")
-	_building(state, data, "barracks")
+	var ids: Array[int] = []
+	for i in 6:
+		var u := Unit.create(state.new_id(), "villager", Vector2i(9, 8 + i % 5), data)
+		state.units[u.id] = u
+		ids.append(u.id)
+	var session := GameSession.new()
+	session.data = data
+	session.state = state
+	var food_before: int = state.mods_of("player", data).gather_permille("food")
+	var site_pos := Vector2i(10, 9)
 
-	assert_eq(Progress.can_advance(state, data, town_center), "")
-	assert_true(Progress.advance_age(state, data, town_center))
+	assert_eq(session.can_build(ids[0], "monument", site_pos)["reason"], "not_buildable", "sin ventaja no se puede")
+	assert_eq(session.can_build(ids[0], "monument:levas", site_pos)["reason"], "not_buildable", "ventaja de otra civilización")
+	var r: Dictionary = session.order_build(ids, "monument:graneros", site_pos)
+	assert_true(r["ok"], String(r["reason"]))
 	assert_eq(state.stocks["food"], 850)
 	assert_eq(state.stocks["wood"], 925)
-	assert_eq(town_center.queue[0]["age"], 2)
-	assert_eq(town_center.queue[0]["remaining"], data.age_turns(2))
+	assert_eq(session.can_advance_age()["reason"], "in_progress", "solo uno a la vez")
+	var site: Building = state.buildings[r["building_id"]]
+	assert_eq(site.effort, data.age_effort(2))
+	TurnResolver.resolve(state, data)
+	assert_eq(site.progress, data.max_builders("monument"), "no aportan más de los que caben")
+	assert_eq(state.age_of("player"), 1)
 
-	var events: Array[Dictionary] = Progress.complete(state, data, town_center, town_center.queue.pop_front())
-	assert_eq(state.age_of(Unit.OWNER_PLAYER), 2)
-	assert_eq(events.size(), 1)
-	assert_eq(events[0]["type"], "age_advanced")
-	assert_eq(Progress.can_advance(state, data, town_center), "requirements")
+	state = GameState.from_dict(state.to_dict(), data) # a medio construir también se guarda
+	var advanced: Array[Dictionary] = []
+	for i in 2:
+		advanced.append_array(TurnResolver.resolve(state, data).filter(func(e: Dictionary) -> bool:
+			return e["type"] == "age_advanced"))
+	assert_eq(advanced.size(), 1)
+	assert_eq(advanced[0]["advantage"], "graneros")
+	assert_eq(state.age_of("player"), 2)
+	assert_eq(state.age_of("rival"), 1)
+	var expected: int = int(round(food_before * 1.1))
+	assert_eq(state.mods_of("player", data).gather_permille("food"), expected)
+	var restored: GameState = GameState.from_dict(state.to_dict(), data)
+	assert_eq(restored.mods_of("player", data).gather_permille("food"), expected, "la ventaja se guarda")
+
+
+func test_guardado_antiguo_devuelve_el_avance_de_edad_en_cola() -> void:
+	var session := GameSession.new()
+	session.new_game(17)
+	var tc: Building = ScoutExplorer.town_center(session.state)
+	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 1})
+	tc.queue.append({"age": 2, "cost": {"food": 150, "wood": 75}, "remaining": 3})
+	var food: int = session.state.stocks["food"]
+
+	var loaded: GameState = GameState.from_dict(session.state.to_dict(), session.data)
+
+	assert_eq(loaded.buildings[tc.id].queue.size(), 1, "solo queda el aldeano")
+	assert_eq(int(loaded.stocks["food"]), food + 150)
 
 
 func test_investigar_forja_actualiza_el_ataque_de_unidades_existentes() -> void:
@@ -136,7 +175,11 @@ func test_al_avanzar_de_edad_el_mundo_revela_recursos_y_tropas_una_vez() -> void
 			town_center = building
 			break
 	assert_true(town_center != null, "hay centro urbano del jugador")
-	town_center.queue.append({"age": 2, "cost": {}, "remaining": 1})
+	var monument: Building = _building(session.state, session.data, "monument")
+	monument.origin = town_center.origin + Vector2i(5, 0)
+	monument.monument_age = 2
+	monument.advantage = "graneros"
+	monument.complete = false # con el esfuerzo a 0 se termina en este turno
 
 	TurnResolver.resolve(session.state, session.data)
 

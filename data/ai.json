@@ -27,7 +27,7 @@
   "age6_turn": 150,
   "max_age": 6,
   "villager_per_age": 4,
-  "max_filler": 2,
+  "monument_builders": 4,
   "max_techs": 10,
   "siege_queue": 1,
   "factory_queue": 1,
@@ -74,8 +74,6 @@
     "factory": {"after_pop": 0, "max": 1, "toward": 9},
     "airfield": {"after_pop": 0, "max": 1, "toward": 12}
   },
-  "requirement_fillers": ["mill", "lumber_camp", "mining_camp", "blacksmith", "archery_range", "stable",
-    "siege_workshop"],
   "default_difficulty": "normal",
   "difficulties": {
     "easy": {

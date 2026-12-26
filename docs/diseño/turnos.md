@@ -34,7 +34,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   puntos de reunión, granjas, población, vida, bando, objetivos de ataque, niebla y turno; con #222 también las reservas, población y visión de cada jugador, la dificultad y la memoria de la IA) se puede guardar y restaurar exactamente: una partida
   guardada a mitad de camino continúa idéntica.
 - La versión 7 conserva la civilización elegida y su edad; la cultura se deriva de ambos datos. Los guardados v6 se
-  aceptan y normalizan: `valle→inglaterra`, `norte→rus`, `dunas→mongolia`, `costa→china`; los ids desconocidos usan la
+  aceptan y normalizan: `valle→inglaterra`, `norte→rus`, `dunas→mongolia`, `costa→china`, `espana→francia`, `eeuu→inglaterra`; los ids desconocidos usan la
   civilización predeterminada. Se recalculan sus bonos sin perder la proporción de daño de edificios; versiones anteriores
   siguen siendo incompatibles.
 - La simulación (`src/sim/`) no depende de escenas ni de la interfaz (constitución II); la pantalla solo lee el

@@ -284,11 +284,8 @@ func _orden(p: PackedStringArray) -> bool:
 			print("  civilización %s" % s.data.civ_name(p[1]))
 			return true
 		"estado_edad":
-			for b: Building in s.state.buildings.values():
-				if b.owner == s.me and b.kind == "town_center":
-					print("  ", s.can_advance_age(b.id))
-					return true
-			return false
+			print("  ", s.can_advance_age())
+			return true
 		"recursos":
 			if p.size() < 3 or not s.state.stocks.has(p[1]):
 				return false

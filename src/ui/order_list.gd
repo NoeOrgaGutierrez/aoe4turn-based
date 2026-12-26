@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -12,7 +12,7 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Aldeanos: Mover y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Aldeanos: Mover, un botón por edificio construible y dos del monumento para avanzar de edad (uno por ventaja). Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
@@ -76,6 +76,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if any_worker:
 		for kind in data.buildable_kinds():
 			out.append(_build(state, data, kind, resolving))
+		out.append_array(_monuments(state, data, resolving))
 	if not stances.is_empty():
 		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
@@ -164,10 +165,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		var q: Dictionary = b.queue[i]
 		var kind: String = String(q.get("unit_kind", ""))
 		var e: Dictionary = _entry("queue:%d" % i, "cancel_queue", kind, {}, state, resolving, "", data)
-		if q.has("age"):
-			e["name"] = "Cancelar avance a %s" % data.age_name(int(q["age"]))
-			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
-		elif q.has("tech"):
+		if q.has("tech"):
 			e["name"] = "Cancelar mejora %s" % data.tech_name(String(q["tech"]))
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		else:
@@ -220,55 +218,58 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "No se puede investigar: %s" % reason_code
 
 
+## Centro urbano: atajo para avanzar de edad (elige un aldeano, que ofrece los dos monumentos).
 static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
 	var target: int = Progress.next_age(state, data, town_center.owner)
 	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
-	var reason_code: String = Progress.can_advance(state, data, town_center, resolving)
-	var reason: String = _age_reason(state, data, town_center, target, reason_code)
+	var reason: String = _age_reason(Progress.can_advance(state, data, town_center.owner))
 	var entry: Dictionary = _entry("advance_age", "age", "", cost, state, resolving, reason, data)
 	entry["icon"] = "ui/town_center"
 	if target == 0:
 		entry["name"] = "Edad máxima alcanzada"
 		entry["description"] = "No hay más edades disponibles."
 		return entry
-	var requirement: Dictionary = data.age_requirement(target)
-	var turns: int = state.mods_of(town_center.owner, data).age_turns(target)
 	entry["name"] = "Avanzar a %s" % data.age_name(target)
-	entry["description"] = "Requiere %d edificios terminados de edad %d o superior. Tarda %d turnos; el centro urbano no produce durante el avance." % [
-		int(requirement["buildings"]), int(requirement["min_age"]), turns]
+	entry["description"] = "Elige un aldeano para construir el monumento: %s. Da una de dos ventajas." % \
+		data.monument_name(state.civ_of(town_center.owner), target)
 	return entry
 
 
-static func _age_reason(state: GameState, data: GameData, town_center: Building, target: int,
-		reason_code: String) -> String:
+static func _age_reason(reason_code: String) -> String:
 	match reason_code:
 		"":
 			return ""
-		"resolving":
-			return "Resolviendo turno"
-		"ruined":
-			return "En ruinas"
-		"incomplete":
-			return "En obras"
 		"max_age":
 			return "Ya has alcanzado la última edad"
 		"dynasty_choice_pending":
 			return "Elige la dinastía de esta edad"
 		"in_progress":
-			return "Ya hay un avance de edad en curso"
-		"requirements":
-			var requirement: Dictionary = data.age_requirement(target)
-			var count: int = Progress.requirement_count(state, data, town_center.owner, target)
-			return "Faltan edificios: %d/%d de edad %d o superior" % [
-				count, int(requirement["buildings"]), int(requirement["min_age"])]
-		"queue_full":
-			return "Cola llena"
+			return "Ya tienes un monumento en obras"
 		"no_resources":
 			return "Faltan recursos"
-		"not_town_center":
-			return "Solo el centro urbano puede avanzar de edad"
 		_:
 			return "No se puede avanzar: %s" % reason_code
+
+
+## Aldeanos: un botón por cada ventaja del monumento de la edad siguiente (ninguno en la última edad).
+static func _monuments(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var target: int = Progress.next_age(state, data, _viewer)
+	if target == 0:
+		return out
+	var civ: String = state.civ_of(_viewer)
+	var reason: String = _age_reason(Progress.can_advance(state, data, _viewer))
+	for id in data.monument_advantages(civ, target):
+		var e: Dictionary = _entry("build:monument:" + id, "build", "", data.age_cost(target), state, resolving,
+			reason, data)
+		e["icon"] = data.advantage_icon(id)
+		e["name"] = "%s: %s" % [data.monument_name(civ, target), data.advantage_name(id)]
+		e["description"] = "Monumento para avanzar a %s. %s Son %d turnos de trabajo de un aldeano; pueden ayudar hasta %d." % [
+			data.age_name(target), data.advantage_description(id), state.mods_of(_viewer, data).age_effort(target),
+			data.max_builders("monument")]
+		e["hotkey_source"] = data.advantage_name(id)
+		out.append(e)
+	return out
 
 
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).

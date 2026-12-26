@@ -10,14 +10,16 @@ func _data() -> GameData:
 func test_solo_ocho_civilizaciones_se_pueden_elegir_y_las_antiguas_son_alias() -> void:
 	var data := _data()
 
-	assert_eq(data.civ_ids(), ["espana", "rus", "inglaterra", "eeuu", "francia", "china", "japon", "mongolia"])
+	assert_eq(data.civ_ids(), ["rus", "inglaterra", "alemania", "francia", "china", "japon", "mongolia", "otomanos"])
 	assert_eq(data.default_player_civ(), "inglaterra")
-	for legacy: String in ["valle", "norte", "dunas", "costa"]:
+	for legacy: String in ["valle", "norte", "dunas", "costa", "espana", "eeuu"]:
 		assert_true(not data.civ_ids().has(legacy), "%s no aparece como seleccionable" % legacy)
 	assert_eq(data.migrate_civ_id("valle"), "inglaterra")
 	assert_eq(data.migrate_civ_id("norte"), "rus")
 	assert_eq(data.migrate_civ_id("dunas"), "mongolia")
 	assert_eq(data.migrate_civ_id("costa"), "china")
+	assert_eq(data.migrate_civ_id("espana"), "francia")
+	assert_eq(data.migrate_civ_id("eeuu"), "inglaterra")
 	assert_eq(data.migrate_civ_id("id_inexistente"), "inglaterra")
 
 
@@ -27,8 +29,8 @@ func test_cada_civilizacion_tiene_una_cultura_por_edad_y_sucesion_historica() ->
 		assert_eq(data.civs_data[id]["cultures"].size(), data.age_count(), "%s: seis edades" % id)
 		assert_true(data.civ_culture(id, 1) != "")
 		assert_true(data.civ_culture(id, 6) != "")
-	assert_true(not data.civ_culture("eeuu", 1).contains("Estados Unidos"))
-	assert_eq(data.civ_culture("eeuu", 4), "Colonias y guerra de independencia")
+	assert_true(not data.civ_culture("otomanos", 1).contains("Turquía"))
+	assert_eq(data.civ_culture("alemania", 3), "Sacro Imperio")
 
 
 func test_validador_rechaza_culturas_incompletas_y_alias_invalidos() -> void:
@@ -49,17 +51,17 @@ func test_validador_rechaza_culturas_incompletas_y_alias_invalidos() -> void:
 
 func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	var data := _data()
-	var spain := Modifiers.build(data, "espana", 1, [])
+	var germany := Modifiers.build(data, "alemania", 1, [])
 	var rus := Modifiers.build(data, "rus", 1, [])
 	var england := Modifiers.build(data, "inglaterra", 1, [])
-	var usa := Modifiers.build(data, "eeuu", 1, [])
+	var ottomans := Modifiers.build(data, "otomanos", 1, [])
 	var france := Modifiers.build(data, "francia", 1, [])
 	var china := Modifiers.build(data, "china", 1, [])
 	var japan := Modifiers.build(data, "japon", 1, [])
 	var mongolia := Modifiers.build(data, "mongolia", 1, [])
 
-	assert_eq(spain.gather_permille("gold"), 1100)
-	assert_eq(spain.unit_cost("horseman"), {"food": 68, "gold": 51})
+	assert_eq(germany.gather_permille("gold"), 1100)
+	assert_eq(germany.building_hp("house", 100), 115)
 
 	assert_eq(rus.gather_permille("food"), 1200)
 	assert_eq(rus.building_cost("lumber_camp")["wood"], 75)
@@ -73,9 +75,9 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(england.building_cost("tower")["stone"],
 			int(round(float(data.building_cost("tower")["stone"]) * 0.85)))
 
-	assert_eq(usa.gather_permille("wood"), 1100)
-	assert_eq(usa.train_turns("horseman"), int(round(float(data.train_turns("horseman")) * 0.85)))
-	assert_eq(usa.train_turns("villager"), data.train_turns("villager"))
+	assert_eq(ottomans.train_turns("horseman"), int(round(float(data.train_turns("horseman")) * 0.85)))
+	assert_eq(ottomans.train_turns("villager"), data.train_turns("villager"))
+	assert_eq(ottomans.unit_cost("musketeer"), {"food": 54, "gold": 54})
 
 	assert_eq(france.unit_stat("horseman", "hp", data.max_hp("horseman")),
 			int(round(float(data.max_hp("horseman")) * 1.1)))
@@ -83,7 +85,7 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(france.gather_permille("food"), 1100)
 
 	assert_eq(china.gather_permille("food"), 1100)
-	assert_eq(china.age_turns(2), int(round(float(data.age_turns(2)) * 0.85)))
+	assert_eq(china.age_effort(2), int(round(float(data.age_effort(2)) * 0.85)))
 
 	assert_eq(japan.building_hp("house", data.max_hp("house")), int(round(float(data.max_hp("house")) * 1.25)))
 	assert_eq(japan.unit_stat("clubman", "armor", data.armor("clubman")), data.armor("clubman") + 1)

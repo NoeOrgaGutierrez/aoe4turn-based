@@ -26,8 +26,8 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 ## Colas adicionales y reubicación (#273, parte 2)
 
-- `production_slot` aumenta la capacidad efectiva de la cola sin cambiar el límite de `data/buildings.json`. EE. UU.
-  recibe +1 puesto en el cuartel desde la edad 4; las colas de otros edificios y civilizaciones no cambian.
+- `production_slot` aumenta la capacidad efectiva de la cola sin cambiar el límite de `data/buildings.json`. Los otomanos
+  reciben +1 puesto en el cuartel desde la edad 4; las colas de otros edificios y civilizaciones no cambian.
 - `relocate` aparece como acción del edificio cuando lo permite la civilización. El jugador elige un destino en el
   mapa; solo se acepta suelo construible y libre, un edificio completo y no arruinado, y una cola vacía. Se cobra el
   coste de construcción efectivo multiplicado por el efecto (Mongolia: 50 %); al completar el turno indicado el mismo
@@ -36,7 +36,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 ## Criterios de aceptación (#273, parte 2)
 
-- Dado un cuartel estadounidense, cuando alcanza la edad 4, entonces admite seis encargos; antes admite cinco.
+- Dado un cuartel otomano, cuando alcanza la edad 4, entonces admite seis encargos; antes admite cinco.
 - Dado un campamento mongol con cola vacía y madera suficiente, cuando se ordena reubicarlo a suelo libre, entonces
   cobra la mitad del coste efectivo y aparece en el destino al terminar un turno; el sitio antiguo queda libre.
 - Dado un destino bloqueado o recursos insuficientes, entonces la reubicación se rechaza sin cambiar reservas ni edificio.
@@ -96,8 +96,8 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 - Al seleccionarlo se ve su panel con la acción "Aldeano" (coste siempre visible; desactivada sin comida, con la
   cola llena o con la población al máximo).
-- El centro urbano también ofrece «Avanzar a…» según `data/ages.json`, con coste, duración y el motivo si faltan
-  requisitos o recursos; el progreso aparece en la cola y se cancela con reembolso.
+- El centro urbano también ofrece «Avanzar a…», que selecciona un aldeano para levantar el monumento de la edad siguiente
+  (`civilizaciones.md`); muestra el coste y el motivo si no se puede.
 - Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
   completarse (`train_turns` 2) aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
 - Si no hay sitio libre al lado, espera sin perder progreso.

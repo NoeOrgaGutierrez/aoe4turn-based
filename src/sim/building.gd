@@ -6,8 +6,9 @@ var id: int = 0
 var kind: String = "town_center"
 var origin: Vector2i = Vector2i.ZERO # esquina superior izquierda
 var size: Vector2i = Vector2i(3, 3)
-## Cola de producción y de investigación: unidad {unit_kind, cost, remaining}, mejora {tech, cost, remaining} o avance
-## de edad {age, cost, remaining} (ver `Progress`); el elemento 0 es el que avanza.
+## Cola de producción y de investigación: unidad {unit_kind, cost, remaining} o mejora {tech, cost, remaining} (ver
+## `Progress`); el elemento 0 es el que avanza. Los guardados antiguos pueden traer un avance de edad {age, ...}, que se
+## devuelve al cargar (`GameState.from_dict`).
 var queue: Array[Dictionary] = []
 ## Punto de reunión: {pos: [x, y], resource_id, resource_type}; {} si no hay.
 var rally: Dictionary = {}
@@ -29,6 +30,9 @@ var owner: String = Unit.OWNER_PLAYER
 ## Coste pagado al colocar la obra (con los modificadores de entonces): lo que se devuelve al cancelarla. Vacío =
 ## el de `data/`.
 var paid: Dictionary = {}
+## Monumento: edad que se alcanza al terminarlo (0 = no es un monumento) y ventaja elegida (`data/monuments.json`).
+var monument_age: int = 0
+var advantage: String = ""
 ## Traslado en curso (`relocate`): destino, turnos restantes y coste ya cobrado.
 var relocate_target: Vector2i = Vector2i(-1, -1)
 var relocate_remaining: int = 0
@@ -101,6 +105,9 @@ func to_dict() -> Dictionary:
 		out["relocate_paid"] = relocate_paid.duplicate()
 	if barrier != "":
 		out["barrier"] = barrier
+	if monument_age > 0:
+		out["monument_age"] = monument_age
+		out["advantage"] = advantage
 	return out
 
 
@@ -159,23 +166,32 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 	return true
 
 
-## Motivo por el que `unit_id` no puede construir `kind` con esquina `origin`: "" si se puede, o
+## Motivo por el que `unit_id` no puede construir `kind` (`monument:<ventaja>` para un monumento, con los motivos de
+## `Progress.can_raise_monument`) con esquina `origin`: "" si se puede, o
 ## "resolving", "not_buildable", "age", "no_resources", "out_of_bounds", "blocked", "no_room_to_displace",
 ## "not_near_dropoff", "unreachable" (research.md §5).
 static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
 		resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
-	if not data.is_buildable(kind) or not state.units.has(unit_id):
+	var advantage: String = GameData.kind_advantage(kind)
+	kind = GameData.base_kind(kind)
+	var monument: bool = data.is_monument(kind)
+	if not (data.is_buildable(kind) or monument) or not state.units.has(unit_id):
 		return "not_buildable"
 	var owner: String = state.units[unit_id].owner
+	if monument:
+		var blocked: String = Progress.can_raise_monument(state, data, owner, advantage)
+		if blocked != "":
+			return blocked
 	if data.kind_age(kind) > state.age_of(owner):
 		return "age"
-	var cost: Dictionary = state.mods_of(owner, data).building_cost(kind)
-	var stocks: Dictionary = state.stocks_of(owner)
-	for t in cost:
-		if int(stocks.get(t, 0)) < int(cost[t]):
-			return "no_resources"
+	if not monument:
+		var cost: Dictionary = state.mods_of(owner, data).building_cost(kind)
+		var stocks: Dictionary = state.stocks_of(owner)
+		for t in cost:
+			if int(stocks.get(t, 0)) < int(cost[t]):
+				return "no_resources"
 	var footprint: Array[Vector2i] = _footprint(origin, data.building_size(kind))
 	for p in footprint:
 		if not state.map.in_bounds(p):
@@ -226,7 +242,10 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 		return null
 	var owner: String = state.units[unit_id].owner
 	var mods: Modifiers = state.mods_of(owner, data)
-	var cost: Dictionary = mods.building_cost(kind)
+	var advantage: String = GameData.kind_advantage(kind)
+	kind = GameData.base_kind(kind)
+	var target_age: int = Progress.next_age(state, data, owner) if data.is_monument(kind) else 0
+	var cost: Dictionary = data.age_cost(target_age) if target_age > 0 else mods.building_cost(kind)
 	var stocks: Dictionary = state.stocks_of(owner)
 	for t in cost:
 		stocks[t] = int(stocks[t]) - int(cost[t])
@@ -237,7 +256,9 @@ static func place_site(state: GameState, data: GameData, unit_id: int, kind: Str
 	b.owner = owner
 	b.origin = origin
 	b.size = data.building_size(kind)
-	b.effort = data.build_effort(kind)
+	b.effort = mods.age_effort(target_age) if target_age > 0 else data.build_effort(kind)
+	b.monument_age = target_age
+	b.advantage = advantage
 	b.walkable = data.is_walkable_building(kind)
 	b.barrier = data.barrier(kind)
 	b.progress = 0
@@ -397,6 +418,8 @@ static func from_dict(d: Dictionary) -> Building:
 	b.complete = bool(d.get("complete", true))
 	b.walkable = bool(d.get("walkable", false))
 	b.barrier = String(d.get("barrier", ""))
+	b.monument_age = int(d.get("monument_age", 0))
+	b.advantage = String(d.get("advantage", ""))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))

@@ -15,12 +15,13 @@ static func validate(d: GameData) -> Array[String]:
 	_validate_buildings(d, errs)
 	_validate_techs(d, errs)
 	_validate_civs(d, errs)
+	_validate_monuments(d, errs)
 	_validate_ai(d, errs)
 	return errs
 
 
 const AI_INT_KEYS: Array[String] = ["age2_turn", "age3_turn", "age4_turn", "age5_turn", "age6_turn", "max_age",
-	"villager_per_age", "max_filler", "max_techs", "siege_queue", "factory_queue", "airfield_queue"]
+	"villager_per_age", "monument_builders", "max_techs", "siege_queue", "factory_queue", "airfield_queue"]
 
 
 ## Plan de la IA por edades (`data/ai.json`): turnos, reparto, composición, mejoras y edificios extra.
@@ -69,9 +70,6 @@ static func _validate_ai(d: GameData, errs: Array[String]) -> void:
 			for k in ["after_pop", "max", "toward"]:
 				if not extra[kind] is Dictionary or not _is_int(extra[kind].get(k)):
 					errs.append("ai.json: extra_buildings.%s.%s debe ser un entero" % [kind, k])
-	for kind in ai.get("requirement_fillers", []):
-		if not d.buildings.has(String(kind)) or not d.is_buildable(String(kind)):
-			errs.append("ai.json: requirement_fillers.%s no es un edificio construible" % kind)
 
 
 static func _validate_ai_weights(d: GameData, w: Variant, where: String, errs: Array[String]) -> void:
@@ -119,17 +117,10 @@ static func _validate_ages(d: GameData, errs: Array[String]) -> void:
 		if i == 1:
 			continue
 		_validate_cost("ages.json", str(i), a.get("cost"), errs)
-		if not _is_int(a.get("turns", 0)) or int(a.get("turns", 0)) <= 0:
-			errs.append("ages.json: la edad %d necesita turns > 0" % i)
-		var r: Variant = a.get("requires")
-		if not r is Dictionary or not _is_int(r.get("buildings", -1)) or int(r["buildings"]) < 0 \
-				or not _is_int(r.get("min_age", -1)) or int(r["min_age"]) < 1 or int(r["min_age"]) >= i:
-			errs.append("ages.json: la edad %d necesita requires {buildings, min_age} con min_age < la edad" % i)
+		if not _is_int(a.get("effort", 0)) or int(a.get("effort", 0)) <= 0:
+			errs.append("ages.json: la edad %d necesita effort > 0" % i)
 		for e in a.get("effects", []):
 			_validate_effect(d, "ages.json: edad %d" % i, e, errs)
-	for k in d.ages_data.get("exclude_from_requirements", []):
-		if typeof(k) != TYPE_STRING:
-			errs.append("ages.json: exclude_from_requirements debe ser una lista de textos")
 
 
 static func _validate_units(d: GameData, errs: Array[String]) -> void:
@@ -327,3 +318,32 @@ static func _validate_civs(d: GameData, errs: Array[String]) -> void:
 					errs.append("civilizations.json: %s tiene una cultura vacía o inválida" % id)
 		for e in c.get("effects", []):
 			_validate_effect(d, "civilizations.json: %s" % id, e, errs)
+
+
+## Monumentos: cada civilización elegible tiene uno por edad (desde la 2) con dos ventajas distintas que no repite.
+static func _validate_monuments(d: GameData, errs: Array[String]) -> void:
+	var advantages: Dictionary = d.monuments_data.get("advantages", {})
+	for id in advantages:
+		var w: String = "monuments.json: %s" % id
+		var a: Dictionary = advantages[id]
+		if String(a.get("name", "")) == "" or String(a.get("description", "")) == "":
+			errs.append("%s necesita name y description" % w)
+		var effects: Variant = a.get("effects")
+		if not effects is Array or effects.is_empty():
+			errs.append("%s necesita al menos un efecto" % w)
+			continue
+		for e in effects:
+			_validate_effect(d, w, e, errs)
+	for civ in d.civ_ids():
+		var used: Dictionary = {}
+		for age in range(2, d.age_count() + 1):
+			var entry: Dictionary = d.monuments_data.get("monuments", {}).get(civ, {}).get(str(age), {})
+			var options: Array[String] = d.monument_advantages(civ, age)
+			if String(entry.get("name", "")) == "" or options.size() != 2:
+				errs.append("monuments.json: %s necesita en la edad %d un monumento con nombre y dos ventajas" % [civ, age])
+			for id in options:
+				if not advantages.has(id):
+					errs.append("monuments.json: %s usa la ventaja desconocida '%s'" % [civ, id])
+				elif used.has(id):
+					errs.append("monuments.json: %s repite la ventaja '%s'" % [civ, id])
+				used[id] = true

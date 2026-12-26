@@ -59,6 +59,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	out["mode"] = "building"
 	out["title"] = data.display_name(b.kind)
 	out["portrait"] = data.portrait_key(b.kind)
+	if b.monument_age > 0:
+		out["title"] = data.monument_name(state.civ_of(b.owner), b.monument_age)
 	var produces: bool = data.buildings[b.kind].has("produces")
 	var capacity: int = state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)) \
 		if produces else 0
@@ -69,15 +71,13 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		return out
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
+	elif b.monument_age > 0:
+		out["detail"] = "%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)]
 	elif not b.queue.is_empty():
 		var job: Dictionary = b.queue[0]
 		var mods: Modifiers = state.mods_of(b.owner, data)
 		var total: int
-		if job.has("age"):
-			var age: int = int(job["age"])
-			total = mods.age_turns(age)
-			out["detail"] = "Avanzando a %s" % data.age_name(age)
-		elif job.has("tech"):
+		if job.has("tech"):
 			total = data.tech_turns(String(job["tech"]))
 			out["detail"] = "Investigando mejora"
 		else:
