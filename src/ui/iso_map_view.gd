@@ -85,6 +85,8 @@ var _shown_resources: Dictionary = {}
 var _peaks: Array[Dictionary] = []
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
+## Fotogramas por segundo del fuego y el humo de los edificios dañados.
+const FIRE_FPS := 8.0
 var _unit_frame: int = 0
 
 
@@ -484,6 +486,8 @@ func known_buildings() -> Array[Building]:
 		g.progress = snap["progress"]
 		g.effort = snap["effort"]
 		g.monument_age = int(snap.get("monument_age", 0))
+		g.hp = int(snap.get("hp", 0))
+		g.max_hp = int(snap.get("max_hp", 0))
 		if live != null:
 			g.walkable = live.walkable
 		out.append(g)
@@ -598,6 +602,8 @@ func _build_tile_set() -> TileSet:
 class _EntityDrawer extends Node2D:
 	## Margen (px) alrededor de la pantalla al descartar lo que no se ve: más que el sprite más grande (192 px).
 	const CULL_MARGIN := 256.0
+	## Dónde arde un edificio cuyo dibujo antiguo no tiene hoja de daños (píxeles desde el centro de la huella).
+	const GENERIC_FIRES := [[10, -26], [-20, -30], [4, -52]]
 
 	var view: IsoMapView
 
@@ -1018,6 +1024,9 @@ class _EntityDrawer extends Node2D:
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
 		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
+		var level: int = view.visual.damage_level(b.hp, b.max_hp)
+		if level > 0 and (b.complete or level == 3) and view.art.has_entry(key + "_dano"):
+			return [key + "_dano", level - 1]
 		if not b.complete:
 			return [key, mini(stage, frames - 1)]
 		var anim: String = VisualState.building_sheet(b.kind, age, true, view.art, civ)
@@ -1026,21 +1035,46 @@ class _EntityDrawer extends Node2D:
 		if b.kind == "farm":
 			# La simulación no guarda crecimiento: libre = sembrada, con aldeano = creciendo.
 			return ["building/farm_" + view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0), 0]
-		if view.art.has_entry(anim):
+		if anim != key and view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
 
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
-		if b.is_ruined():
-			tint = tint * Color(0.3, 0.27, 0.27) # ruinas: oscuro hasta que haya arte de escombros
 		if view.art.has_entry("building/" + b.kind):
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
-			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), view.art.get_entry(key), pos, int(spr[1]), tint)
+			var entry: Dictionary = view.art.get_entry(key)
+			var level: int = view.visual.damage_level(b.hp, b.max_hp)
+			var own: bool = entry.has("focos")
+			if level == 3 and not own:
+				tint = tint * Color(0.3, 0.27, 0.27) # sin dibujo propio de ruinas, a oscuras
+			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), entry, pos, int(spr[1]), tint)
+			if entry.has("humos") and b.complete:
+				for h: Array in entry["humos"]:
+					_draw_effect("effect/humo_claro", pos + Vector2(h[0], h[1]), b.id * 3, tint, float(h[2]))
+			if level > 0 and (b.complete or level == 3):
+				var spots: Array = entry["focos"][level - 1] if own else GENERIC_FIRES.slice(0, mini(level, b.size.x - 1))
+				_draw_fires(b, pos, level, spots, tint)
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
+
+	## Humo (tocado y ruinas) o fuego (ardiendo) en los puntos que marca la hoja de daños.
+	func _draw_fires(b: Building, pos: Vector2, level: int, spots: Array, tint: Color) -> void:
+		for i in spots.size():
+			if level == 3 and i % 2 == 1:
+				continue # las ruinas humean en menos sitios
+			_draw_effect("effect/fuego" if level == 2 and i < 3 else "effect/humo", pos + Vector2(spots[i][0], spots[i][1]),
+					b.id * 3 + i * 5, tint)
+
+	## Fotograma actual de un efecto en bucle; `offset` desfasa unos de otros.
+	func _draw_effect(key: String, pos: Vector2, offset: int, tint: Color, size: float = 1.0) -> void:
+		var e: Dictionary = view.art.get_entry(key)
+		var fs := Vector2(int(e["frame_size"][0]), int(e["frame_size"][1]))
+		var frame: int = (int(view._clock * FIRE_FPS) + offset) % int(e["frames"])
+		draw_texture_rect_region(view.art.get_texture(key),
+				Rect2(pos - Vector2(int(e["anchor"][0]), int(e["anchor"][1])) * size, fs * size), Rect2(Vector2(frame * fs.x, 0), fs), tint)
 
 	## Indicador del trabajo actual (unidad, mejora o edad) y su barra de progreso.
 	## Se dibuja tras las entidades para no quedar tapado por ellas (FR-016/028).
@@ -1052,7 +1086,7 @@ class _EntityDrawer extends Node2D:
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 					view.art, view.session.state.civ_of(b.owner))
-			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 4.0
+			var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 4.0
 			var item: Dictionary = b.queue[0]
 			var data: GameData = view.session.data
 			var icon: String
@@ -1077,6 +1111,10 @@ class _EntityDrawer extends Node2D:
 			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(38 * ratio, 4)), Color(0.5, 0.9, 0.4))
 			draw_rect(bar, Color(1, 1, 1), false, 1.0)
 
+	## Altura del dibujo sobre su ancla: los modelos 3D dicen dónde empieza lo macizo (`body`); el resto, todo el fotograma.
+	func _sprite_height(e: Dictionary) -> float:
+		return float(e["anchor"][1]) - (float(e["body"][1]) if e.has("body") else 0.0)
+
 	## Barras de vida (#220): de unidades y edificios seleccionados o dañados. Verde > 50 %, amarilla > 25 %, roja.
 	## Los muertos y las ruinas no la llevan.
 	func _draw_health_bars(s: GameState) -> void:
@@ -1092,7 +1130,7 @@ class _EntityDrawer extends Node2D:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 						view.art, view.session.state.civ_of(b.owner))
-				var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 2.0
+				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
 
 	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int) -> void:
@@ -1110,7 +1148,7 @@ class _EntityDrawer extends Node2D:
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 					view.art, view.session.state.civ_of(b.owner))
-			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 30.0
+			var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
 			var bar := Rect2(Vector2(center.x - 24, top), Vector2(48, 8))
 			draw_rect(bar, Color(0, 0, 0, 0.7))

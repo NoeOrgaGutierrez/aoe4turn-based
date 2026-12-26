@@ -9,8 +9,6 @@ const PIZARRA := [Color(0.20, 0.22, 0.26), Color(0.25, 0.27, 0.31), Color(0.17, 
 const PIEL := [Color(0.46, 0.31, 0.19), Color(0.55, 0.40, 0.25), Color(0.38, 0.25, 0.16), Color(0.60, 0.47, 0.32)]
 var T: Taller
 var P: Piezas
-## Momento del ciclo del humo (0-1).
-var _humo := 0.0
 
 
 func hojas() -> Dictionary:
@@ -20,10 +18,9 @@ func hojas() -> Dictionary:
 	return r
 
 
-func construir(taller: Taller, clave: String, humo: float) -> void:
+func construir(taller: Taller, clave: String, _momento: float) -> void:
 	T = taller
 	P = Piezas.new(T)
-	_humo = humo
 	match clave.get_slice("_age", 1) if "_age" in clave else "1":
 		"1": _choza()
 		"2": _casa_redonda()
@@ -56,7 +53,7 @@ func _choza() -> void:
 			T.viga(pie.lerp(punta, k / 6.0), pie.lerp(punta, (k + 1) / 6.0), 0.034, P.TABLA)
 	T.parte("armazon")
 	for y: float in [0.35, 0.65, 0.92]:
-		_aro(c + P.Y * y, r * (1.0 - y / alto) + 0.01, 0.022, P.TABLA * 1.2, "madera")
+		P.aro(c + P.Y * y, r * (1.0 - y / alto) + 0.01, 0.022, P.TABLA * 1.2, "madera")
 	T.parte("techo")
 	var entrada := func(a: float, rr: float) -> bool: return absf(angle_difference(a, 0.95)) < 0.31 and rr > r * 0.66
 	T.cono_paja(c + P.Y * 0.03, r, alto - 0.06, [Color(0.42, 0.36, 0.20), Color(0.36, 0.32, 0.18), Color(0.48, 0.40, 0.23)], 13, entrada)
@@ -64,13 +61,13 @@ func _choza() -> void:
 		var a := 0.95 + 0.62 + (TAU - 1.24) * i / 8.0
 		for f in 2:
 			var k := 0.10 + 0.36 * f + T.rng.randf_range(-0.03, 0.03)
-			_piel(c, r, alto, a + 0.30 * f, k, Vector2(0.40, 0.36) * T.rng.randf_range(0.85, 1.1), T.tono(PIEL[(i + f * 2) % 4], 0.10))
-	_aro(c + P.Y * alto * 0.86, r * 0.16 + 0.05, 0.03, Color(0.62, 0.52, 0.34), "tela")
+			P.piel(c, r, alto, a + 0.30 * f, k, Vector2(0.40, 0.36) * T.rng.randf_range(0.85, 1.1), T.tono(PIEL[(i + f * 2) % 4], 0.10))
+	P.aro(c + P.Y * alto * 0.86, r * 0.16 + 0.05, 0.03, Color(0.62, 0.52, 0.34), "tela")
 	T.parte("detalle")
 	# banda pintada con el color del jugador, sobre las pieles
 	for i in 44:
 		var a := TAU * i / 44
-		_piel(c, r + 0.055, alto + 0.06, a, 0.47, Vector2(0.062, 0.085), P.EQUIPO * (1.0 if i % 4 else 0.7), "equipo")
+		P.piel(c, r + 0.055, alto + 0.06, a, 0.47, Vector2(0.062, 0.085), P.EQUIPO * (1.0 if i % 4 else 0.7), "equipo")
 	# entrada: dos postes, dintel con cuerna y cortina recogida
 	var d := Vector3(cos(0.95), 0, sin(0.95))
 	var l := Vector3(-d.z, 0, d.x)
@@ -100,28 +97,8 @@ func _choza() -> void:
 	P.lena(Vector3(0.60, 0, -0.18), 2, 0.24)
 	for q: Vector3 in [Vector3(-0.86, 0, -0.10), Vector3(0.72, 0, 0.14), Vector3(0.05, 0, 0.80), Vector3(0.52, 0, -0.62)]:
 		T.mata(q, 0.07, Color(0.24, 0.38, 0.12), 40)
-	P.humo(c + P.Y * (alto + 0.08), _humo)
+	P.humo(c + P.Y * (alto + 0.08))
 	T.andamio(Vector3(-0.72, 0, 0.62), Vector3(0.50, 0, 0.62), P.Z * 0.12, 0.42)
-
-
-## Aro de varas alrededor de un eje vertical.
-func _aro(c: Vector3, r: float, g: float, color: Color, mat: String) -> void:
-	var n := 18
-	for i in n:
-		var a := TAU * i / n
-		var b := TAU * (i + 1) / n
-		T.viga(c + Vector3(cos(a), 0, sin(a)) * r, c + Vector3(cos(b), 0, sin(b)) * r, g, color, mat)
-
-
-## Piel (o paño) tendida sobre un cono, a la fracción de altura `k` y en el ángulo `a`.
-func _piel(c: Vector3, r: float, alto: float, a: float, k: float, tam: Vector2, color: Color, mat := "cuero") -> void:
-	var fuera := Vector3(cos(a), 0, sin(a))
-	var baja := (fuera * r - P.Y * alto).normalized()
-	var lado := P.Y.cross(fuera).normalized()
-	var nn := baja.cross(lado).normalized()
-	if nn.y < 0:
-		nn = -nn
-	T.bloque(mat, Transform3D(Basis(lado, nn, lado.cross(nn)), c + fuera * r * (1.0 - k) + P.Y * alto * k + nn * 0.035), Vector3(tam.x * (1.0 - k * 0.7) if mat == "cuero" else tam.x, 0.018, tam.y), color, 0.02 if mat == "cuero" else 0.0)
 
 
 ## Casa redonda celta: muro de zarzo y barro, gran cubierta de paja, porche, escudos y telar.
@@ -141,19 +118,19 @@ func _casa_redonda() -> void:
 		for k in 3:
 			T.viga(p + P.Y * 0.16 * k, p + P.Y * (0.16 * k + 0.16), 0.034, P.TABLA)
 	for f in 4: # zarzo entre los postes, por debajo
-		_aro(c + P.Y * (0.05 + f * 0.045), r + 0.016 + (0.010 if f % 2 else 0.0), 0.024, Color(0.40, 0.28, 0.16), "madera")
+		P.aro(c + P.Y * (0.05 + f * 0.045), r + 0.016 + (0.010 if f % 2 else 0.0), 0.024, Color(0.40, 0.28, 0.16), "madera")
 	T.parte("armazon")
 	for i in 14:
 		var a := TAU * i / 14
 		T.viga(c + Vector3(cos(a), 0, sin(a)) * 0.90 + P.Y * 0.34, c + P.Y * 1.50, 0.03, P.TABLA)
 	for y: float in [0.62, 0.90, 1.18]:
-		_aro(c + P.Y * y, 0.90 * (1.50 - y) / 1.16, 0.02, P.TABLA * 1.2, "madera")
+		P.aro(c + P.Y * y, 0.90 * (1.50 - y) / 1.16, 0.02, P.TABLA * 1.2, "madera")
 	T.parte("techo")
 	var porche := func(a: float, rr: float) -> bool: return absf(angle_difference(a, ang)) < 0.27 and rr > 0.60
 	T.cono_paja(c + P.Y * 0.34, 0.90, 1.18, P.PAJA, 14, porche)
 	T.cilindro("paja", c + P.Y * 1.42, 0.095, 0.03, 0.15, P.PAJA[1], 10, true)
-	_aro(c + P.Y * 1.42, 0.10, 0.026, Color(0.36, 0.25, 0.13), "tela")
-	_aro(c + P.Y * 1.14, 0.292, 0.018, Color(0.36, 0.25, 0.13), "tela")
+	P.aro(c + P.Y * 1.42, 0.10, 0.026, Color(0.36, 0.25, 0.13), "tela")
+	P.aro(c + P.Y * 1.14, 0.292, 0.018, Color(0.36, 0.25, 0.13), "tela")
 	# porche a dos aguas
 	var d := Vector3(cos(ang), 0, sin(ang))
 	var l := Vector3(-d.z, 0, d.x)
@@ -175,7 +152,7 @@ func _casa_redonda() -> void:
 	# escudos en la pared
 	for a: float in [1.52, 1.98, 0.10, -0.32]:
 		var n := Vector3(cos(a), 0, sin(a))
-		_escudo(c + n * (r + 0.05) + P.Y * 0.24, n, 0.105)
+		P.escudo(c + n * (r + 0.05) + P.Y * 0.24, n, 0.105)
 	# telar
 	var t0 := Vector3(-0.88, 0, 0.55)
 	for q: float in [0.0, 0.32]:
@@ -190,20 +167,8 @@ func _casa_redonda() -> void:
 	P.cerca(Vector3(0.90, 0, -0.62), Vector3(0.90, 0, -0.10), 0.17)
 	for q: Vector3 in [Vector3(-0.84, 0, 0.26), Vector3(0.72, 0, 0.02), Vector3(0.08, 0, 0.84), Vector3(0.62, 0, -0.62)]:
 		T.mata(q, 0.07, Color(0.22, 0.37, 0.11), 40, Color(0.80, 0.70, 0.20))
-	P.humo(c + P.Y * 1.55, _humo)
+	P.humo(c + P.Y * 1.55)
 	T.andamio(Vector3(-0.74, 0, 0.62), Vector3(0.40, 0, 0.62), P.Z * 0.12, 0.46)
-
-
-## Escudo redondo con umbo, del color del jugador.
-func _escudo(p: Vector3, n: Vector3, r: float) -> void:
-	var u := P.Y.cross(n).normalized()
-	var b := Transform3D(Basis(u, n, u.cross(n)), p)
-	T.torno("equipo", b, [[0.0, r, r], [0.012, r * 0.95, r * 0.95], [0.022, 0.001, 0.001]], P.EQUIPO, 16)
-	T.torno("acero", b, [[0.012, r * 0.34, r * 0.34], [0.035, r * 0.24, r * 0.24], [0.045, 0.001, 0.001]], Color(0.55, 0.42, 0.20), 10)
-	for i in 12:
-		var a := TAU * i / 12
-		var e := TAU * (i + 1) / 12
-		T.viga(p + (u * cos(a) + P.Y * sin(a)) * r + n * 0.008, p + (u * cos(e) + P.Y * sin(e)) * r + n * 0.008, 0.016, Color(0.50, 0.38, 0.18), "acero")
 
 
 ## Casa medieval: zócalo de piedra, entramado sencillo con barro encalado, cubierta muy inclinada de paja y cobertizo.
@@ -281,7 +246,7 @@ func _medieval() -> void:
 	P.cerca(Vector3(-0.12, 0, 0.88), Vector3(0.44, 0, 0.88), 0.13)
 	for q: Vector3 in [Vector3(-0.80, 0, 0.30), Vector3(0.52, 0, 0.28), Vector3(-0.12, 0, 0.32), Vector3(0.86, 0, 0.02)]:
 		T.mata(q, 0.07, Color(0.22, 0.36, 0.10), 42, Color(0.72, 0.30, 0.45))
-	P.humo(Vector3(-0.30, yc + 0.06, zc), _humo)
+	P.humo(Vector3(-0.30, yc + 0.06, zc))
 	T.andamio(Vector3(x0, 0, z1), Vector3(x1, 0, z1), P.Z * 0.16, h)
 
 
@@ -409,7 +374,7 @@ func _detalles_tudor() -> void:
 	for p: Vector3 in [Vector3(-0.62, 0, 0.27), Vector3(0.36, 0, 0.27), Vector3(0.50, 0, 0.24), Vector3(0.80, 0, -0.62), Vector3(0.60, 0, -0.70)]: T.mata(p, 0.07, Color(0.22, 0.36, 0.10), 45)
 	for i in 6: T.bloque("piedra", Transform3D(Basis(P.Y, T.rng.randf() * 3), Vector3(-0.36 + T.rng.randf_range(-0.05, 0.05), 0.006, 0.36 + i * 0.045)), Vector3(0.12, 0.014, 0.07), T.tono(P.PIEDRA[0], 0.15), 0.01)
 	T.andamio(Vector3(-0.74, 0, 0.20), Vector3(0.42, 0, 0.20), P.Z * 0.20, 1.0)
-	P.humo(Vector3(0.20, 2.08, -0.35), _humo, 0.045)
+	P.humo(Vector3(0.20, 2.08, -0.35), 0.045)
 
 ## Dos casas adosadas victorianas: ladrillo, mirador de piedra, pizarra, chimeneas con muchos tubos y verja de hierro.
 func _victoriana() -> void:
@@ -489,7 +454,7 @@ func _victoriana() -> void:
 		T.caja("vidrio", Vector3(px - 0.062, 0.48, z1 + 0.018), Vector3(px + 0.062, 0.55, z1 + 0.026), Color(0.62, 0.52, 0.28))
 		for k in 3:
 			T.caja("piedra", Vector3(px - 0.10, 0, z1 + 0.02), Vector3(px + 0.10, 0.10 - k * 0.032, z1 + 0.08 + k * 0.05), T.tono(P.PIEDRA[2], 0.05))
-		_guillotina(Vector3(px, 0.83, z1 + 0.012), P.X, P.Z, clara)
+		P.guillotina(Vector3(px, 0.83, z1 + 0.012), P.X, P.Z, clara)
 		# chimenea compartida
 		var cz := zc - 0.06
 		var cx := ox + (0.10 if casa == 0 else 0.56)
@@ -499,10 +464,10 @@ func _victoriana() -> void:
 		T.caja("cal", Vector3(cx - 0.14, 1.82, cz - 0.09), Vector3(cx + 0.14, 1.86, cz + 0.09), clara)
 		for q: float in [-0.08, 0.0, 0.08]:
 			T.cilindro("teja", Vector3(cx + q, 1.86, cz), 0.028, 0.022, 0.11, TEJA[3], 9)
-	_guillotina(Vector3(x1 + 0.012, 0.88, zc + 0.20), -P.Z, P.X, clara)
-	_guillotina(Vector3(x1 + 0.012, 0.88, zc - 0.20), -P.Z, P.X, clara)
-	_guillotina(Vector3(x1 + 0.012, 0.36, zc + 0.20), -P.Z, P.X, clara)
-	_guillotina(Vector3(x1 + 0.012, 0.36, zc - 0.20), -P.Z, P.X, clara)
+	P.guillotina(Vector3(x1 + 0.012, 0.88, zc + 0.20), -P.Z, P.X, clara)
+	P.guillotina(Vector3(x1 + 0.012, 0.88, zc - 0.20), -P.Z, P.X, clara)
+	P.guillotina(Vector3(x1 + 0.012, 0.36, zc + 0.20), -P.Z, P.X, clara)
+	P.guillotina(Vector3(x1 + 0.012, 0.36, zc - 0.20), -P.Z, P.X, clara)
 	# verja, seto y farola
 	for i in 25:
 		var x := -0.86 + i * 0.052
@@ -520,23 +485,8 @@ func _victoriana() -> void:
 	T.cilindro("acero", fa + P.Y * 0.765, 0.055, 0.004, 0.055, Color(0.08, 0.08, 0.09), 8)
 	for q: Vector3 in [Vector3(0.62, 0, -0.62), Vector3(0.64, 0, -0.40), Vector3(0.62, 0, -0.18)]:
 		T.mata(q, 0.075, Color(0.18, 0.33, 0.10), 40)
-	P.humo(Vector3(x0 + 0.10, 1.94, zc - 0.06), _humo, 0.045)
+	P.humo(Vector3(x0 + 0.10, 1.94, zc - 0.06), 0.045)
 	T.andamio(Vector3(x0, 0, z1), Vector3(x1, 0, z1), P.Z * 0.16, h)
-
-
-## Ventana de guillotina con dintel y alféizar de piedra.
-func _guillotina(c: Vector3, u: Vector3, n: Vector3, clara: Color) -> void:
-	var b := Basis(u, P.Y, u.cross(P.Y))
-	T.bloque("vidrio", Transform3D(b, c), Vector3(0.14, 0.24, 0.02), Color(0.08, 0.11, 0.15))
-	for q: Vector2 in [Vector2(-0.033, 0.055), Vector2(0.033, 0.055), Vector2(-0.033, -0.055), Vector2(0.033, -0.055)]:
-		if T.rng.randf() < 0.7:
-			T.bloque("vidrio", Transform3D(b, c + u * q.x + P.Y * q.y + n * 0.011), Vector3(0.05, 0.085, 0.003), T.tono(Color(0.26, 0.35, 0.40), 0.35))
-	for q: float in [-0.07, 0.0, 0.07]:
-		T.viga(c + u * q - P.Y * 0.12 + n * 0.012, c + u * q + P.Y * 0.12 + n * 0.012, 0.014, clara, "cal")
-	for q: float in [-0.12, 0.0, 0.12]:
-		T.viga(c - u * 0.07 + P.Y * q + n * 0.012, c + u * 0.07 + P.Y * q + n * 0.012, 0.014, clara, "cal")
-	T.bloque("cal", Transform3D(b, c + P.Y * 0.145), Vector3(0.20, 0.045, 0.035), clara)
-	T.bloque("cal", Transform3D(b, c - P.Y * 0.14 + n * 0.01), Vector3(0.19, 0.03, 0.05), clara)
 
 
 ## Casa moderna: planta baja de ladrillo, caja blanca volada con madera, grandes cristales, placas solares y coche.
@@ -581,11 +531,11 @@ func _moderna() -> void:
 			T.viga(c + Vector3(0, -0.09, -0.10), c + Vector3(0, 0.03, -0.10), 0.014, gris, "acero")
 	T.caja("acero", Vector3(0.34, 1.33, -0.62), Vector3(0.48, 1.44, -0.46), Color(0.62, 0.63, 0.64)) # climatización
 	# cristales
-	_cristal(Vector3(0.18, 0.95, b.z + 0.004), P.X, P.Z, 0.52, 0.42, 3)
-	_cristal(Vector3(b.x + 0.004, 0.95, -0.02), -P.Z, P.X, 0.44, 0.42, 2)
-	_cristal(Vector3(b.x + 0.004, 0.98, -0.52), -P.Z, P.X, 0.22, 0.30, 1)
-	_cristal(Vector3(-0.48, 0.32, z1 + 0.010), P.X, P.Z, 0.46, 0.44, 3)
-	_cristal(Vector3(x1 + 0.010, 0.36, -0.44), -P.Z, P.X, 0.34, 0.26, 2)
+	P.cristal(Vector3(0.18, 0.95, b.z + 0.004), P.X, P.Z, 0.52, 0.42, 3)
+	P.cristal(Vector3(b.x + 0.004, 0.95, -0.02), -P.Z, P.X, 0.44, 0.42, 2)
+	P.cristal(Vector3(b.x + 0.004, 0.98, -0.52), -P.Z, P.X, 0.22, 0.30, 1)
+	P.cristal(Vector3(-0.48, 0.32, z1 + 0.010), P.X, P.Z, 0.46, 0.44, 3)
+	P.cristal(Vector3(x1 + 0.010, 0.36, -0.44), -P.Z, P.X, 0.34, 0.26, 2)
 	# estores y barandilla con el color del jugador
 	T.caja("equipo", Vector3(-0.07, 1.07, b.z + 0.012), Vector3(0.43, 1.16, b.z + 0.024), P.EQUIPO)
 	T.caja("equipo", Vector3(b.x + 0.012, 1.07, -0.23), Vector3(b.x + 0.024, 1.16, 0.19), P.EQUIPO)
@@ -605,35 +555,5 @@ func _moderna() -> void:
 	T.viga(tr, tr + P.Y * 0.32, 0.03, P.TABLA)
 	for q: Vector3 in [Vector3(0, 0.42, 0), Vector3(0.08, 0.36, 0.05), Vector3(-0.08, 0.38, -0.03), Vector3(0.0, 0.50, 0.0)]:
 		T.mata(tr + q, 0.12, Color(0.24, 0.42, 0.12), 60)
-	_coche(Vector3(0.58, 0.03, 0.46))
+	P.coche(Vector3(0.58, 0.03, 0.46))
 	T.andamio(Vector3(x0, 0, z1), Vector3(x1, 0, z1), P.Z * 0.26, 1.0)
-
-
-## Paño de cristal con marco oscuro y cielo reflejado.
-func _cristal(c: Vector3, u: Vector3, n: Vector3, w: float, h: float, hojas_: int) -> void:
-	var b := Basis(u, P.Y, u.cross(P.Y))
-	T.bloque("vidrio", Transform3D(b, c), Vector3(w, h, 0.012), Color(0.13, 0.20, 0.25))
-	for i in hojas_:
-		var x := (i + 0.5) / hojas_ - 0.5
-		T.bloque("vidrio", Transform3D(b, c + u * w * x + P.Y * h * 0.14 + n * 0.007), Vector3(w / hojas_ - 0.03, h * 0.62, 0.003), T.tono(Color(0.36, 0.50, 0.58), 0.10))
-		T.bloque("vidrio", Transform3D(b.rotated(n, 0.0), c + u * (w * x - w / hojas_ * 0.18) + P.Y * h * 0.02 + n * 0.009), Vector3(0.022, h * 0.74, 0.003), Color(0.58, 0.70, 0.76))
-	for i in hojas_ + 1:
-		var p := c + u * w * (float(i) / hojas_ - 0.5) + n * 0.01
-		T.viga(p - P.Y * h / 2, p + P.Y * h / 2, 0.016, Color(0.12, 0.12, 0.13), "acero")
-	for q: float in [-0.5, 0.5]:
-		T.viga(c - u * w / 2 + P.Y * h * q + n * 0.01, c + u * w / 2 + P.Y * h * q + n * 0.01, 0.018, Color(0.12, 0.12, 0.13), "acero")
-
-
-## Coche pequeño, aparcado a lo largo de z y del color del jugador.
-func _coche(p: Vector3) -> void:
-	var w := 0.115
-	T.bloque("equipo", Transform3D(Basis(), p + P.Y * 0.095), Vector3(w * 2, 0.085, 0.54), P.EQUIPO, 0.0, 0.018)
-	T.bloque("vidrio", Transform3D(Basis(), p + Vector3(0, 0.170, -0.03)), Vector3(w * 1.86, 0.075, 0.32), Color(0.12, 0.17, 0.21), 0.0, 0.030)
-	T.bloque("equipo", Transform3D(Basis(), p + Vector3(0, 0.213, -0.03)), Vector3(w * 1.62, 0.014, 0.25), P.EQUIPO, 0.0, 0.006)
-	for s: float in [-1.0, 1.0]:
-		for z: float in [-0.17, 0.17]:
-			var rueda := Transform3D(Basis(P.Z, PI / 2), p + Vector3(s * w + 0.012, 0.052, z))
-			T.torno("cuero", rueda, [[0.0, 0.0, 0.0], [0.0, 0.052, 0.052], [0.025, 0.052, 0.052], [0.025, 0.0, 0.0]], Color(0.05, 0.05, 0.055), 12)
-			T.torno("acero", rueda, [[-0.004, 0.0, 0.0], [-0.004, 0.028, 0.028], [0.03, 0.028, 0.028], [0.03, 0.0, 0.0]], Color(0.70, 0.70, 0.72), 10)
-		T.caja("luz", p + Vector3(s * 0.085 - 0.022, 0.095, 0.268), p + Vector3(s * 0.085 + 0.022, 0.122, 0.276), Color(1.0, 0.95, 0.75))
-	T.caja("acero", p + Vector3(-0.06, 0.066, 0.268), p + Vector3(0.06, 0.088, 0.274), Color(0.15, 0.15, 0.16))

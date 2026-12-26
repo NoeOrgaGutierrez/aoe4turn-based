@@ -13,7 +13,10 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | Archivo | Para qué |
 |---|---|
 | `taller.gd` | Piezas (bloques, vigas, cilindros, sillares, tejas una a una, paja...), materiales y fases de obra |
-| `piezas.gd` | Partes de edificio que se repiten: entramado, ventanas, puertas, barriles, hogueras, humo, huertos |
+| `piezas.gd` | Partes de edificio que se repiten: entramado, ventanas, puertas, barriles, hogueras, huertos, coches |
+| `estilo.gd` | Cómo construye cada civilización en cada edad (muros, cubiertas, huecos) y piezas grandes: naves, torres, chozas, puestos, dianas |
+| `efectos/fuego.gd` | Fuego y humo animados |
+| `comprimir.py` | Deja las hojas en 256 colores: pesan un tercio y se ven igual |
 | `generar.gd` | Cámara, luces y sombras; escribe la hoja, la máscara y el catálogo |
 | `terreno/suelos.gd` | Suelos del mapa, que se repiten cada 8 casillas sin costuras |
 | `recursos/*.gd` | Árboles, yacimientos, caza y montañas |
@@ -22,19 +25,25 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 ```bash
 G="xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd --"   # con pantalla, sin xvfb-run
 $G casa_inglaterra age4 --vista           # solo la foto, ampliada y en azul, en .arte/ (unos 5 s)
-$G casa_inglaterra age4 --vista --fases   # las cuatro fases de obra
+$G casa_inglaterra age4 --vista --fases   # las cuatro fases de obra (con --dano, los tres daños)
 $G casa_inglaterra                        # hojas definitivas en assets/art/ y catálogo
 ```
 
 - **Medidas**: una casilla mide 1×1 (X hacia abajo a la derecha, Z hacia abajo a la izquierda, Y arriba) y el modelo va
   centrado en su huella. Se fotografía a cuatro veces el tamaño y se reduce al del juego: no hay doble resolución.
 - **`hojas()`** da las claves (`building/<edificio>_<civ>_age<N>`) con su `tamano` y `ancla`, iguales para todas las de un
-  mismo edificio; **`construir(T, clave, t)`** levanta el modelo con las piezas del taller (`t`, de 0 a 1, mueve el humo).
+  mismo edificio; **`construir(T, clave, t)`** levanta el modelo con las piezas del taller (`t`, de 0 a 1, es el momento del ciclo en los efectos).
 - **Fases**: un solo modelo vale para las cuatro. Antes de cada grupo de piezas, `T.parte("cimiento" | "muro" | "varas" |
   "armazon" | "techo" | "detalle" | "obra")` dice cuándo aparece; los muros a medio hacer se cortan solos y se ven huecos.
 - **Recursos**: `"etapas": true` hace que los cuatro fotogramas sean `T.etapa` 0-3 (entero, a medias, casi agotado, agotado), y
   `"sombra_libre": true` deja caer la sombra fuera de la casilla. `T.lamina` hace hojas y briznas sueltas; `T.penasco`, rocas.
 - **Suelos**: `"suelo": true` guarda una foto opaca. Todo se coloca con `_copias()` y se ondula con `_onda()` para que se repita.
+- **Edificio de cualquier civilización**: `Estilo.hojas("barracks")` da sus claves y `Estilo.new(T, clave)` elige el estilo; `E.nave`,
+  `E.torre`, `E.puerta` o `E.ventana` salen ya con los materiales de esa civilización y edad.
+- **Daño**: la hoja `<clave>_dano` se genera sola a partir de `parte()`: la cubierta se agujerea, el armazón asoma y en ruinas solo
+  queda el pie de los muros con escombros de los mismos materiales. Lo que no debe romperse va en `cimiento`.
+- **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
+- **Al terminar**: `python3 art/codigo/3d/comprimir.py assets/art/building/<hojas>.png`.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
 - **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).
 - El panel de selección enseña el propio modelo como retrato: no hace falta dibujar uno aparte.
@@ -177,7 +186,7 @@ Añade aquí los nuevos, con su causa y su arreglo.
 | Un palo tapa la cara de perfil | La mano queda a la altura del cuerpo | Adelantar el brazo que lo lleva |
 | (3D) Un muro a medio hacer parece un bloque macizo | Se corta el volumen y se ve su tapa | El taller pone el suelo en sombra por dentro |
 | (3D) Un velo oscuro detrás del edificio | Se medía mal el suelo sin sombra | Se mide en las esquinas de arriba de la foto |
-| (3D) El humo parece bolas blancas | Esferas sólidas a tamaño de juego | `T.bocanadas`: manchas suaves pintadas sobre la foto |
+| (3D) El humo parece bolas blancas | Esferas sólidas a tamaño de juego | `efectos/fuego.gd`: ruido que sube, pintado píxel a píxel |
 | El tejado parece liso | La cara más iluminada satura en el tono claro | Texturas que oscurecen, como `Texturas.tejas` |
 
 ## Usarlo en el juego

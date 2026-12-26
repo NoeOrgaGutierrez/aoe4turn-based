@@ -45,6 +45,16 @@ func test_build_threshold_edge() -> void:
 	assert_eq(v.build_stage("house", 68, 100, false), 2)
 
 
+func test_damage_level() -> void:
+	var v := VisualState.load_default()
+	assert_eq(v.damage_level(100, 100), 0, "entero")
+	assert_eq(v.damage_level(68, 100), 0, "por encima del primer umbral")
+	assert_eq(v.damage_level(60, 100), 1, "tocado")
+	assert_eq(v.damage_level(20, 100), 2, "ardiendo")
+	assert_eq(v.damage_level(0, 100), 3, "ruinas")
+	assert_eq(v.damage_level(0, 0), 0, "sin vida conocida no hay daño")
+
+
 func test_farm_stages() -> void:
 	var v := _vs()
 	assert_eq(v.farm_stage(0.0), "planted")
@@ -61,6 +71,7 @@ func test_thresholds_come_from_data() -> void:
 		"resource_stages": {"default": {"half": 0.8, "low": 0.2}},
 		"build_stages": {"default": [0.5]},
 		"farm_stages": {"thresholds": [0.1, 0.9]},
+		"damage_stages": [0.5],
 		"turn_animation": {"normal": 2.0, "fast": 1.0, "skip": 0.0},
 	})
 	assert_true(ok, "reglas personalizadas válidas: %s" % v.error)
@@ -77,12 +88,14 @@ func test_invalid_rules_rejected() -> void:
 		"resource_stages": {"default": {"half": 0.2, "low": 0.8}},
 		"build_stages": {"default": [0.34]},
 		"farm_stages": {"thresholds": [0.3, 0.6]},
+		"damage_stages": [0.5],
 		"turn_animation": {"normal": 1.5, "fast": 0.5, "skip": 0.0},
 	}), "half <= low rechazado")
 	assert_true(not v.load_rules({
 		"resource_stages": {"default": {"half": 0.67, "low": 0.34}},
 		"build_stages": {"default": [0.7, 0.3]},
 		"farm_stages": {"thresholds": [0.3, 0.6]},
+		"damage_stages": [0.5],
 		"turn_animation": {"normal": 1.5, "fast": 0.5, "skip": 0.0},
 	}), "umbrales no crecientes rechazados")
 

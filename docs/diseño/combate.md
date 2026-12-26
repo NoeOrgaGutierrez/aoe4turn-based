@@ -130,7 +130,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
 - **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en una unidad enemiga
   visible o un edificio enemigo visible/recordado con unidades propias seleccionadas da la orden `attack`; el cursor
-  lo indica. Un edificio dañado cambia de aspecto por debajo del 50 % y en ruinas se dibuja como escombros.
+  lo indica. Un edificio terminado cambia de aspecto según la vida que le queda (`damage_stages`
+  de `data/visual_states.json`): hasta el 67 %, **tocado** (agujeros en la cubierta y humo); hasta el 34 %, **ardiendo** (cubierta abierta,
+  muros tiznados y fuego); con vida 0, **ruinas** (muros rotos, escombros y humo). Donde no hay visión se recuerda el último daño visto.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden `attack`, el rastro llega hasta la casilla
   desde la que atacará y se marca al objetivo con un círculo rojo y una línea desde donde acabará: continua si le
   golpeará este turno, discontinua si aún no llega. Si ya está en alcance, solo el marcado
@@ -343,7 +345,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - Los aldeanos pueden atacar (ataque 3), solo si se les manda.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
-  ruinas se dibujan oscurecidas (sin arte de escombros todavía). Los neutrales no se pueden seleccionar.
+  ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros. Los neutrales no se pueden seleccionar.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
   llegue con todo el movimiento gastado (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
   bando se desvanecen en vez de caer (arte del saqueador, parte 5).

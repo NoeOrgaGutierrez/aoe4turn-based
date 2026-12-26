@@ -41,6 +41,7 @@ extends SceneTree
 ##   iniciar_turno                pulsa "Terminar turno" SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
+##   danar TIPO FRACCION         deja los edificios de ese tipo con esa parte de su vida (0 = ruinas)
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
 ##   escribir_en NOMBRE TEXTO     escribe en el campo de texto con ese nombre de nodo (NameEdit, CodeEdit, SeedEdit…)
@@ -419,6 +420,13 @@ func _orden(p: PackedStringArray) -> bool:
 				esperado += 10
 			print("  turno %d" % s.state.turn)
 			return not s.is_resolving or s.is_over()
+		"danar":
+			for b: Building in s.state.buildings.values():
+				if b.kind == p[1]:
+					b.hp = int(b.max_hp * float(p[2]))
+			s.state.update_visions(s.data)
+			s.state_changed.emit()
+			return true
 		"derrotar_rival":
 			# Deja al rival sin centro urbano (en ruinas) y sin aldeanos: pierde al acabar el turno (#223)
 			for b: Building in s.state.buildings.values():

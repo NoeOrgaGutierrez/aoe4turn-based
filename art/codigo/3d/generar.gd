@@ -2,16 +2,16 @@ extends SceneTree
 ## Modela en 3D lo que hay en `edificios/`, `recursos/` y `terreno/` de `art/codigo/3d/`, lo fotografía con la cámara isométrica del juego y guarda la
 ## hoja, la máscara de color y su entrada del catálogo (docs/ART.md). Necesita pantalla: en la nube, xvfb-run.
 ##
-##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd -- casa_inglaterra [clave] [--vista [--fases]]
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd -- casa_inglaterra [clave] [--vista [--fases | --dano]]
 ##
-## `clave`: solo las hojas cuyo nombre la contenga. `--vista`: no guarda en `assets/`, solo la foto terminada en `.arte/`.
+## `clave`: solo las hojas cuyo nombre la contenga (con `@` al final, el nombre acaba ahí). `--vista`: no guarda en `assets/`, solo la foto terminada en `.arte/`.
 ##
 ## Cada foto suma muchas luces con sombra: un sol cálido (varias, juntas, para que el borde sea suave) y un cielo azulado.
 
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const RAIZ := "res://art/codigo/3d/"
-const CARPETAS: Array[String] = ["edificios/", "recursos/", "terreno/"]
+const CARPETAS: Array[String] = ["edificios/", "recursos/", "terreno/", "efectos/"]
 ## Píxeles por casilla: el lado de una casilla mide 1 y la casilla de 64×32 tiene 64 píxeles de diagonal.
 const PX := 45.2548
 ## Cada foto se hace a este tamaño y se reduce (suaviza los bordes).
@@ -42,6 +42,8 @@ func _trabajar() -> void:
 	var fases: bool = "--fases" in pedidos
 	pedidos.erase("--vista")
 	pedidos.erase("--fases")
+	var danos: bool = "--dano" in pedidos
+	pedidos.erase("--dano")
 	var archivo := ""
 	var hay: Array[String] = []
 	for carpeta in CARPETAS:
@@ -58,7 +60,7 @@ func _trabajar() -> void:
 	RenderingServer.render_loop_enabled = false # solo se dibuja cuando se hace una foto
 	_preparar_luces()
 	for clave: String in modelo.hojas():
-		if pedidos.size() > 1 and not clave.contains(String(pedidos[1])):
+		if pedidos.size() > 1 and not (clave + "@").contains(String(pedidos[1])):
 			continue
 		var h: Dictionary = modelo.hojas()[clave]
 		_estudio(h.get("tamano", Vector2i(128, 160)), h.get("ancla", Vector2i(64, 128)))
@@ -73,36 +75,47 @@ func _trabajar() -> void:
 				var error := Hoja.guardar(clave, {"hoja": im, "entrada": {"sheet": ruta, "frame_size": [_tam.x, _tam.y], "frames": 1,
 					"directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}})
 				print("%s: %s" % [clave, "hecho" if error == "" else error])
+		elif h.has("cuadros"): # ciclo animado: el humo va de 0 a 1
+			await _hoja(modelo, clave, h["cuadros"], true)
 		elif vista:
 			var fotos: Array = []
-			for f in ([0, 1, 2, 3] if fases else [3]):
-				fotos.append(await _retratar(modelo, clave, f, 0.0))
+			for f in ([0, 1, 2, 3] if fases else ([4, 5, 6] if danos else [3])):
+				fotos.append(await _retratar(modelo, clave, mini(f, 3), 0.0, maxi(f - 3, 0)))
 			_guardar_vista(clave, fotos)
 		else:
 			await _hoja(modelo, clave, FASES, false)
-			if h.get("humo", not _etapas):
-				await _hoja(modelo, clave, 3, true)
+			if h.get("danos", not _etapas):
+				await _hoja_danos(modelo, clave)
 		_vp.queue_free()
 	quit()
 
 
-## Fases de obra (`animada` falsa) o ciclo del humo del edificio terminado.
+## Fases de obra de un edificio, etapas de un recurso o cuadros de un efecto (`animada`).
 func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool) -> void:
 	var hoja := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
 	var masc := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
+	var humos: Array = []
 	for i in n:
 		var r: Array = await _retratar(modelo, clave, 3 if animada else i, float(i) / n if animada else 0.0)
 		hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
 		masc.blit_rect(r[1], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
-	var nombre := clave + ("_anim" if animada else "")
+		humos = r[3].map(func(q: Array) -> Array: return _pixel(q[0]) + [snappedf(q[1], 0.01)])
+	var nombre := clave
 	var ruta := "res://assets/art/%s.png" % nombre
 	var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [_tam.x, _tam.y], "frames": n,
-		"directions": 1, "fps": 2.0 if animada else 1.0, "loop": animada, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}
-	if _etapas:
+		"directions": 1, "fps": 8.0 if animada else 1.0, "loop": animada, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}
+	if _etapas or animada:
 		entrada.erase("mask")
+	if not humos.is_empty():
+		entrada["humos"] = humos
 	entrada["body"] = _cuerpo(hoja.get_region(Rect2i(Vector2i((n - 1 if not _etapas else 0) * _tam.x, 0), _tam)))
 	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
 	print("%s: %s" % [nombre, "hecho" if error == "" else error])
+
+
+## Píxeles desde el ancla de un punto del modelo.
+func _pixel(p: Vector3) -> Array:
+	return [roundi((p.x - p.z) * 32.0), roundi((p.x + p.z) * 16.0 - p.y * PX * cos(PI / 6))]
 
 
 ## Rectángulo [x, y, ancho, alto] de lo macizo, sin sombra ni humo: el juego lo usa para saber si algo tapa a una unidad.
@@ -113,6 +126,29 @@ func _cuerpo(im: Image) -> Array:
 			if im.get_pixel(x, y).a > 0.9:
 				r = Rect2i(x, y, 1, 1) if r.size == Vector2i.ZERO else r.expand(Vector2i(x, y)).expand(Vector2i(x + 1, y + 1))
 	return [r.position.x, r.position.y, r.size.x, r.size.y]
+
+
+## Tres fotogramas: tocado, ardiendo y en ruinas. `focos` dice, para cada uno, dónde arde o humea (píxeles desde el ancla).
+func _hoja_danos(modelo: RefCounted, clave: String) -> void:
+	var hoja := Image.create_empty(_tam.x * 3, _tam.y, false, Image.FORMAT_RGBA8)
+	var masc := Image.create_empty(_tam.x * 3, _tam.y, false, Image.FORMAT_RGBA8)
+	var focos: Array = []
+	for i in 3:
+		var r: Array = await _retratar(modelo, clave, 3, 0.0, i + 1)
+		hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
+		masc.blit_rect(r[1], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
+		var f: Array = []
+		for b: Array in r[2]:
+			var p := Vector3(b[0].x, b[2] * 0.92 if i < 2 else 0.12, b[0].y)
+			f.append(_pixel(p))
+		focos.append(f)
+	var nombre := clave + "_dano"
+	var ruta := "res://assets/art/%s.png" % nombre
+	var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [_tam.x, _tam.y], "frames": 3,
+		"directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d", "focos": focos}
+	entrada["body"] = _cuerpo(hoja.get_region(Rect2i(Vector2i.ZERO, _tam)))
+	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
+	print("%s: %s" % [nombre, "hecho" if error == "" else error])
 
 
 func _preparar_luces() -> void:
@@ -173,10 +209,12 @@ func _estudio(tam: Vector2i, ancla: Vector2i) -> void:
 
 
 ## [imagen, máscara de color] del modelo en una fase; `humo` (0-1) es el momento del ciclo del humo.
-func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float) -> Array:
+func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float, dano := 0) -> Array:
 	var t := Taller.new()
 	t.fase = 3 if _etapas else fase
 	t.etapa = fase if _etapas else 0
+	if dano > 0:
+		t.danar(dano, _tam.x / 128.0)
 	modelo.construir(t, clave, humo)
 	var nodo: Node3D = t.terminar()
 	_vp.add_child(nodo)
@@ -204,8 +242,10 @@ func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float) -> Arr
 	var masc := await _foto(_luces[0][0])
 	nodo.queue_free()
 	var r := _revelar(suma, alfa, masc)
-	for b: Array in t.bocanadas:
-		_bocanada(r[0], b[0], b[1], b[2])
+	if modelo.has_method("pintar"):
+		modelo.pintar(r[0], clave, humo)
+	r.append(t.brechas)
+	r.append(t.humos)
 	return r
 
 
@@ -231,21 +271,6 @@ func _baldosa(modelo: RefCounted, clave: String) -> Image:
 	for i in n:
 		im.set_pixel(i % _tam.x, i / _tam.x, Color(_tono(buf[i * 3]), _tono(buf[i * 3 + 1]), _tono(buf[i * 3 + 2])).linear_to_srgb())
 	return im
-
-
-## Bocanada de humo: una mancha redonda, suave y medio transparente en el punto `p` del modelo.
-func _bocanada(im: Image, p: Vector3, radio: float, fuerza: float) -> void:
-	var c := _ancla + Vector2((p.x - p.z) * 32.0, (p.x + p.z) * 16.0 - p.y * PX * cos(PI / 6))
-	var r := radio * PX
-	for y in range(int(c.y - r) - 1, int(c.y + r) + 2):
-		for x in range(int(c.x - r) - 1, int(c.x + r) + 2):
-			if x < 1 or y < 1 or x >= _tam.x - 1 or y >= _tam.y - 1:
-				continue
-			var d := Vector2(x + 0.5, y + 0.5) - c
-			var a := fuerza * (1.0 - smoothstep(0.35, 1.0, d.length() / r))
-			var luz := clampf(0.80 - (d.x + d.y) / r * 0.10, 0.6, 0.95)
-			if a > 0.02:
-				im.set_pixel(x, y, im.get_pixel(x, y).blend(Color(luz, luz, luz * 1.02, a)))
 
 
 func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Array:
