@@ -6,6 +6,8 @@ const Montura := preload("res://art/codigo/3d/montura.gd")
 const Artilleria := preload("res://art/codigo/3d/artilleria.gd")
 ## Animación: [fotogramas, por segundo, en bucle].
 const ANIMS := {"idle": [2, 2.0, true], "walk": [6, 10.0, true], "attack": [4, 8.0, false], "die": [5, 8.0, false]}
+## Los que no luchan: sin animación de ataque.
+const PACIFICOS := ["scout", "official", "prelate", "engineer"]
 const OFICIOS := ["build", "chop", "farm", "mine", "berries"]
 const CARGAS := ["food", "gold", "stone", "wood"]
 
@@ -20,7 +22,7 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 				a[o] = [4, 6.0, true]
 			for c: String in CARGAS:
 				a["walk_" + c] = ANIMS["walk"]
-		elif tr[0] == "scout":
+		elif tr[0] in PACIFICOS:
 			a.erase("attack")
 		for anim: String in a:
 			var h := {"cuadros": a[anim][0], "fps": a[anim][1], "bucle": a[anim][2]}
@@ -29,7 +31,7 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 				h.merge({"tamano": Vector2i(120, 104) if ancha else Vector2i(96, 96), "ancla": Vector2i(60, 76) if ancha else Vector2i(48, 72)})
 			elif anim in ["attack", "die"]:
 				h.merge({"tamano": Vector2i(96, 80), "ancla": Vector2i(48, 60)})
-			elif tr[2].get("arma", "") in ["lanza", "alabarda", "pica", "arco_largo"]:
+			elif tr[2].get("arma", "") in ["lanza", "alabarda", "pica", "arco_largo", "guja", "berdiche", "baculo", "mandoble"] or tr[2].get("espalda", "") == "estandarte":
 				h.merge({"tamano": Vector2i(64, 80), "ancla": Vector2i(32, 64)})
 			r[_clave(civ, tr[0], tr[1], anim)] = h
 	for tipo: String in maquinas:
@@ -61,4 +63,5 @@ func construir(T: Taller, civ: String, tropas: Array, clave: String, i: int, n: 
 		var alza := Montura.new().construir(T, tr[3], anim, i, n)
 		Figura.new().construir(T, tr[2], anim if anim != "walk" else "idle", i, n, Montura.SILLA + Vector3(0, alza + 0.035 - 0.435, 0), true)
 		return
-	Artilleria.new().construir(T, resto.get_slice("_", 0), edad, resto.get_slice("_", 1), i, n)
+	var corte := resto.rfind("_")
+	Artilleria.new().construir(T, resto.left(corte), edad, resto.substr(corte + 1), i, n, civ)
