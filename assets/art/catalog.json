@@ -60745,6 +60745,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_attack_inglaterra_age3.png"
   },
+  "unit/archer_attack_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_japon_age2.png"
+  },
+  "unit/archer_attack_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_japon_age3.png"
+  },
   "unit/archer_attack_rus_age2": {
     "anchor": [
       48,
@@ -60930,6 +60964,40 @@
     "mask": "res://assets/art/unit/archer_die_inglaterra_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_die_inglaterra_age3.png"
+  },
+  "unit/archer_die_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_japon_age2.png"
+  },
+  "unit/archer_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_japon_age3.png"
   },
   "unit/archer_die_rus_age2": {
     "anchor": [
@@ -61117,6 +61185,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_idle_inglaterra_age3.png"
   },
+  "unit/archer_idle_japon_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_japon_age2.png"
+  },
+  "unit/archer_idle_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_japon_age3.png"
+  },
   "unit/archer_idle_rus_age2": {
     "anchor": [
       32,
@@ -61303,6 +61405,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_walk_inglaterra_age3.png"
   },
+  "unit/archer_walk_japon_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_japon_age2.png"
+  },
+  "unit/archer_walk_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_japon_age3.png"
+  },
   "unit/archer_walk_rus_age2": {
     "anchor": [
       32,
@@ -61472,6 +61608,40 @@
     "mask": "res://assets/art/unit/artillery_attack_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_attack_inglaterra_age6.png"
+  },
+  "unit/artillery_attack_japon_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_japon_age5.png"
+  },
+  "unit/artillery_attack_japon_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_japon_age6.png"
   },
   "unit/artillery_attack_rus_age5": {
     "anchor": [
@@ -61643,6 +61813,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_die_inglaterra_age6.png"
   },
+  "unit/artillery_die_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_japon_age5.png"
+  },
+  "unit/artillery_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_japon_age6.png"
+  },
   "unit/artillery_die_rus_age5": {
     "anchor": [
       48,
@@ -61812,6 +62016,40 @@
     "mask": "res://assets/art/unit/artillery_idle_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_idle_inglaterra_age6.png"
+  },
+  "unit/artillery_idle_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_japon_age5.png"
+  },
+  "unit/artillery_idle_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_japon_age6.png"
   },
   "unit/artillery_idle_rus_age5": {
     "anchor": [
@@ -61983,6 +62221,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_walk_inglaterra_age6.png"
   },
+  "unit/artillery_walk_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_japon_age5.png"
+  },
+  "unit/artillery_walk_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_japon_age6.png"
+  },
   "unit/artillery_walk_rus_age5": {
     "anchor": [
       48,
@@ -62152,6 +62424,40 @@
     "mask": "res://assets/art/unit/cannon_attack_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_attack_inglaterra_age5.png"
+  },
+  "unit/cannon_attack_japon_age4": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_japon_age4.png"
+  },
+  "unit/cannon_attack_japon_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_japon_age5.png"
   },
   "unit/cannon_attack_rus_age4": {
     "anchor": [
@@ -62323,6 +62629,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_die_inglaterra_age5.png"
   },
+  "unit/cannon_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_japon_age4.png"
+  },
+  "unit/cannon_die_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_japon_age5.png"
+  },
   "unit/cannon_die_rus_age4": {
     "anchor": [
       48,
@@ -62492,6 +62832,40 @@
     "mask": "res://assets/art/unit/cannon_idle_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_idle_inglaterra_age5.png"
+  },
+  "unit/cannon_idle_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_japon_age4.png"
+  },
+  "unit/cannon_idle_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_japon_age5.png"
   },
   "unit/cannon_idle_rus_age4": {
     "anchor": [
@@ -62663,6 +63037,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_walk_inglaterra_age5.png"
   },
+  "unit/cannon_walk_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_japon_age4.png"
+  },
+  "unit/cannon_walk_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_japon_age5.png"
+  },
   "unit/cannon_walk_rus_age4": {
     "anchor": [
       48,
@@ -62781,6 +63189,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_attack_inglaterra.png"
   },
+  "unit/clubman_attack_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_attack_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_attack_japon.png"
+  },
   "unit/clubman_attack_rus": {
     "anchor": [
       48,
@@ -62881,6 +63306,23 @@
     "mask": "res://assets/art/unit/clubman_die_inglaterra_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_die_inglaterra.png"
+  },
+  "unit/clubman_die_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_die_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_die_japon.png"
   },
   "unit/clubman_die_rus": {
     "anchor": [
@@ -62983,6 +63425,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_idle_inglaterra.png"
   },
+  "unit/clubman_idle_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_idle_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_idle_japon.png"
+  },
   "unit/clubman_idle_rus": {
     "anchor": [
       32,
@@ -63083,6 +63542,23 @@
     "mask": "res://assets/art/unit/clubman_walk_inglaterra_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_walk_inglaterra.png"
+  },
+  "unit/clubman_walk_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_walk_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_walk_japon.png"
   },
   "unit/clubman_walk_rus": {
     "anchor": [
@@ -63218,6 +63694,40 @@
     "mask": "res://assets/art/unit/crossbowman_attack_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_attack_inglaterra_age4.png"
+  },
+  "unit/crossbowman_attack_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_japon_age3.png"
+  },
+  "unit/crossbowman_attack_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_japon_age4.png"
   },
   "unit/crossbowman_attack_rus_age3": {
     "anchor": [
@@ -63371,6 +63881,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_die_inglaterra_age4.png"
   },
+  "unit/crossbowman_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_japon_age3.png"
+  },
+  "unit/crossbowman_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_japon_age4.png"
+  },
   "unit/crossbowman_die_rus_age3": {
     "anchor": [
       48,
@@ -63523,6 +64067,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_idle_inglaterra_age4.png"
   },
+  "unit/crossbowman_idle_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_japon_age3.png"
+  },
+  "unit/crossbowman_idle_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_japon_age4.png"
+  },
   "unit/crossbowman_idle_rus_age3": {
     "anchor": [
       32,
@@ -63674,6 +64252,40 @@
     "mask": "res://assets/art/unit/crossbowman_walk_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_walk_inglaterra_age4.png"
+  },
+  "unit/crossbowman_walk_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_japon_age3.png"
+  },
+  "unit/crossbowman_walk_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_japon_age4.png"
   },
   "unit/crossbowman_walk_rus_age3": {
     "anchor": [
@@ -63879,6 +64491,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_attack_inglaterra_age6.png"
   },
+  "unit/fighter_attack_japon_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_attack_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_attack_japon_age6.png"
+  },
   "unit/fighter_attack_rus_age6": {
     "anchor": [
       48,
@@ -63963,6 +64592,23 @@
     "mask": "res://assets/art/unit/fighter_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_die_inglaterra_age6.png"
+  },
+  "unit/fighter_die_japon_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_die_japon_age6.png"
   },
   "unit/fighter_die_rus_age6": {
     "anchor": [
@@ -64049,6 +64695,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_idle_inglaterra_age6.png"
   },
+  "unit/fighter_idle_japon_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_idle_japon_age6.png"
+  },
   "unit/fighter_idle_rus_age6": {
     "anchor": [
       48,
@@ -64133,6 +64796,23 @@
     "mask": "res://assets/art/unit/fighter_walk_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_walk_inglaterra_age6.png"
+  },
+  "unit/fighter_walk_japon_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_walk_japon_age6.png"
   },
   "unit/fighter_walk_rus_age6": {
     "anchor": [
@@ -64438,6 +65118,74 @@
     "mask": "res://assets/art/unit/horseman_attack_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_attack_inglaterra_age5.png"
+  },
+  "unit/horseman_attack_japon_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_japon_age2.png"
+  },
+  "unit/horseman_attack_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_japon_age3.png"
+  },
+  "unit/horseman_attack_japon_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_japon_age4.png"
+  },
+  "unit/horseman_attack_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_japon_age5.png"
   },
   "unit/horseman_attack_rus_age2": {
     "anchor": [
@@ -64795,6 +65543,74 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_die_inglaterra_age5.png"
   },
+  "unit/horseman_die_japon_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_japon_age2.png"
+  },
+  "unit/horseman_die_japon_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_japon_age3.png"
+  },
+  "unit/horseman_die_japon_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_japon_age4.png"
+  },
+  "unit/horseman_die_japon_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_japon_age5.png"
+  },
   "unit/horseman_die_rus_age2": {
     "anchor": [
       60,
@@ -65150,6 +65966,74 @@
     "mask": "res://assets/art/unit/horseman_idle_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_idle_inglaterra_age5.png"
+  },
+  "unit/horseman_idle_japon_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_japon_age2.png"
+  },
+  "unit/horseman_idle_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_japon_age3.png"
+  },
+  "unit/horseman_idle_japon_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_japon_age4.png"
+  },
+  "unit/horseman_idle_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_japon_age5.png"
   },
   "unit/horseman_idle_rus_age2": {
     "anchor": [
@@ -65507,6 +66391,74 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_walk_inglaterra_age5.png"
   },
+  "unit/horseman_walk_japon_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_japon_age2.png"
+  },
+  "unit/horseman_walk_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_japon_age3.png"
+  },
+  "unit/horseman_walk_japon_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_japon_age4.png"
+  },
+  "unit/horseman_walk_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_japon_age5.png"
+  },
   "unit/horseman_walk_rus_age2": {
     "anchor": [
       48,
@@ -65728,6 +66680,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_attack_inglaterra_age5.png"
   },
+  "unit/knight_attack_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_japon_age3.png"
+  },
+  "unit/knight_attack_japon_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_japon_age4.png"
+  },
+  "unit/knight_attack_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_japon_age5.png"
+  },
   "unit/knight_attack_rus_age3": {
     "anchor": [
       60,
@@ -65931,6 +66934,57 @@
     "mask": "res://assets/art/unit/knight_die_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_die_inglaterra_age5.png"
+  },
+  "unit/knight_die_japon_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_japon_age3.png"
+  },
+  "unit/knight_die_japon_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_japon_age4.png"
+  },
+  "unit/knight_die_japon_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_japon_age5.png"
   },
   "unit/knight_die_rus_age3": {
     "anchor": [
@@ -66136,6 +67190,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_idle_inglaterra_age5.png"
   },
+  "unit/knight_idle_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_japon_age3.png"
+  },
+  "unit/knight_idle_japon_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_japon_age4.png"
+  },
+  "unit/knight_idle_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_japon_age5.png"
+  },
   "unit/knight_idle_rus_age3": {
     "anchor": [
       60,
@@ -66339,6 +67444,57 @@
     "mask": "res://assets/art/unit/knight_walk_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_walk_inglaterra_age5.png"
+  },
+  "unit/knight_walk_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_japon_age3.png"
+  },
+  "unit/knight_walk_japon_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_japon_age4.png"
+  },
+  "unit/knight_walk_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_japon_age5.png"
   },
   "unit/knight_walk_rus_age3": {
     "anchor": [
@@ -66679,6 +67835,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_attack_inglaterra_age4.png"
   },
+  "unit/musketeer_attack_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_attack_japon_age4.png"
+  },
   "unit/musketeer_die": {
     "anchor": [
       32,
@@ -66762,6 +67935,23 @@
     "mask": "res://assets/art/unit/musketeer_die_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_die_inglaterra_age4.png"
+  },
+  "unit/musketeer_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_die_japon_age4.png"
   },
   "unit/musketeer_idle": {
     "anchor": [
@@ -66847,6 +68037,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_idle_inglaterra_age4.png"
   },
+  "unit/musketeer_idle_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_idle_japon_age4.png"
+  },
   "unit/musketeer_walk": {
     "anchor": [
       32,
@@ -66930,6 +68137,23 @@
     "mask": "res://assets/art/unit/musketeer_walk_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_walk_inglaterra_age4.png"
+  },
+  "unit/musketeer_walk_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_walk_japon_age4.png"
   },
   "unit/nest_of_bees_attack_china_age4": {
     "anchor": [
@@ -67304,6 +68528,74 @@
     "mask": "res://assets/art/unit/official_walk_china_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/official_walk_china_age6.png"
+  },
+  "unit/ozutsu_attack_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/ozutsu_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/ozutsu_attack_japon_age4.png"
+  },
+  "unit/ozutsu_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/ozutsu_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/ozutsu_die_japon_age4.png"
+  },
+  "unit/ozutsu_idle_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/ozutsu_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/ozutsu_idle_japon_age4.png"
+  },
+  "unit/ozutsu_walk_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/ozutsu_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/ozutsu_walk_japon_age4.png"
   },
   "unit/pavise_crossbowman_attack_francia_age3": {
     "anchor": [
@@ -67874,6 +69166,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_attack_inglaterra_age5.png"
   },
+  "unit/rifleman_attack_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_attack_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_attack_japon_age5.png"
+  },
   "unit/rifleman_attack_rus_age5": {
     "anchor": [
       48,
@@ -67974,6 +69283,23 @@
     "mask": "res://assets/art/unit/rifleman_die_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_die_inglaterra_age5.png"
+  },
+  "unit/rifleman_die_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_die_japon_age5.png"
   },
   "unit/rifleman_die_rus_age5": {
     "anchor": [
@@ -68076,6 +69402,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_idle_inglaterra_age5.png"
   },
+  "unit/rifleman_idle_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_idle_japon_age5.png"
+  },
   "unit/rifleman_idle_rus_age5": {
     "anchor": [
       32,
@@ -68176,6 +69519,23 @@
     "mask": "res://assets/art/unit/rifleman_walk_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_walk_inglaterra_age5.png"
+  },
+  "unit/rifleman_walk_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_walk_japon_age5.png"
   },
   "unit/rifleman_walk_rus_age5": {
     "anchor": [
@@ -68397,6 +69757,142 @@
     "mask": "res://assets/art/unit/royal_knight_walk_francia_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/royal_knight_walk_francia_age5.png"
+  },
+  "unit/samurai_attack_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/samurai_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_attack_japon_age3.png"
+  },
+  "unit/samurai_attack_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/samurai_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_attack_japon_age4.png"
+  },
+  "unit/samurai_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/samurai_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_die_japon_age3.png"
+  },
+  "unit/samurai_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/samurai_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_die_japon_age4.png"
+  },
+  "unit/samurai_idle_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/samurai_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_idle_japon_age3.png"
+  },
+  "unit/samurai_idle_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/samurai_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_idle_japon_age4.png"
+  },
+  "unit/samurai_walk_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/samurai_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_walk_japon_age3.png"
+  },
+  "unit/samurai_walk_japon_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/samurai_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/samurai_walk_japon_age4.png"
   },
   "unit/scout_die_alemania": {
     "anchor": [
@@ -68737,6 +70233,91 @@
     "mask": "res://assets/art/unit/scout_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_die_inglaterra_age6.png"
+  },
+  "unit/scout_die_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_japon.png"
+  },
+  "unit/scout_die_japon_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_japon_age2.png"
+  },
+  "unit/scout_die_japon_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_japon_age3.png"
+  },
+  "unit/scout_die_japon_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_japon_age5.png"
+  },
+  "unit/scout_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_japon_age6.png"
   },
   "unit/scout_die_rus": {
     "anchor": [
@@ -69179,6 +70760,91 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra_age6.png"
   },
+  "unit/scout_idle_japon": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_japon.png"
+  },
+  "unit/scout_idle_japon_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_japon_age2.png"
+  },
+  "unit/scout_idle_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_japon_age3.png"
+  },
+  "unit/scout_idle_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_japon_age5.png"
+  },
+  "unit/scout_idle_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_japon_age6.png"
+  },
   "unit/scout_idle_rus": {
     "anchor": [
       32,
@@ -69620,6 +71286,91 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_walk_inglaterra_age6.png"
   },
+  "unit/scout_walk_japon": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_japon.png"
+  },
+  "unit/scout_walk_japon_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_japon_age2.png"
+  },
+  "unit/scout_walk_japon_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_japon_age3.png"
+  },
+  "unit/scout_walk_japon_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_japon_age5.png"
+  },
+  "unit/scout_walk_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_japon_age6.png"
+  },
   "unit/scout_walk_rus": {
     "anchor": [
       32,
@@ -69789,6 +71540,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_attack_inglaterra.png"
   },
+  "unit/slinger_attack_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_attack_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_attack_japon.png"
+  },
   "unit/slinger_attack_rus": {
     "anchor": [
       48,
@@ -69889,6 +71657,23 @@
     "mask": "res://assets/art/unit/slinger_die_inglaterra_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_die_inglaterra.png"
+  },
+  "unit/slinger_die_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_die_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_die_japon.png"
   },
   "unit/slinger_die_rus": {
     "anchor": [
@@ -69991,6 +71776,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_idle_inglaterra.png"
   },
+  "unit/slinger_idle_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_idle_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_idle_japon.png"
+  },
   "unit/slinger_idle_rus": {
     "anchor": [
       32,
@@ -70091,6 +71893,23 @@
     "mask": "res://assets/art/unit/slinger_walk_inglaterra_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_walk_inglaterra.png"
+  },
+  "unit/slinger_walk_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_walk_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_walk_japon.png"
   },
   "unit/slinger_walk_rus": {
     "anchor": [
@@ -70193,6 +72012,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_attack_inglaterra_age6.png"
   },
+  "unit/soldier_attack_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_attack_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_attack_japon_age6.png"
+  },
   "unit/soldier_attack_rus_age6": {
     "anchor": [
       48,
@@ -70293,6 +72129,23 @@
     "mask": "res://assets/art/unit/soldier_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_die_inglaterra_age6.png"
+  },
+  "unit/soldier_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_die_japon_age6.png"
   },
   "unit/soldier_die_rus_age6": {
     "anchor": [
@@ -70395,6 +72248,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_idle_inglaterra_age6.png"
   },
+  "unit/soldier_idle_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_idle_japon_age6.png"
+  },
   "unit/soldier_idle_rus_age6": {
     "anchor": [
       32,
@@ -70495,6 +72365,23 @@
     "mask": "res://assets/art/unit/soldier_walk_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_walk_inglaterra_age6.png"
+  },
+  "unit/soldier_walk_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_walk_japon_age6.png"
   },
   "unit/soldier_walk_rus_age6": {
     "anchor": [
@@ -70732,6 +72619,57 @@
     "mask": "res://assets/art/unit/spearman_attack_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_attack_inglaterra_age4.png"
+  },
+  "unit/spearman_attack_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_japon_age2.png"
+  },
+  "unit/spearman_attack_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_japon_age3.png"
+  },
+  "unit/spearman_attack_japon_age4": {
+    "anchor": [
+      84,
+      80
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_japon_age4.png"
   },
   "unit/spearman_attack_rus_age2": {
     "anchor": [
@@ -71004,6 +72942,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_die_inglaterra_age4.png"
   },
+  "unit/spearman_die_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_japon_age2.png"
+  },
+  "unit/spearman_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_japon_age3.png"
+  },
+  "unit/spearman_die_japon_age4": {
+    "anchor": [
+      84,
+      80
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      168,
+      120
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_japon_age4.png"
+  },
   "unit/spearman_die_rus_age2": {
     "anchor": [
       48,
@@ -71275,6 +73264,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_idle_inglaterra_age4.png"
   },
+  "unit/spearman_idle_japon_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_japon_age2.png"
+  },
+  "unit/spearman_idle_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_japon_age3.png"
+  },
+  "unit/spearman_idle_japon_age4": {
+    "anchor": [
+      40,
+      90
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_japon_age4.png"
+  },
   "unit/spearman_idle_rus_age2": {
     "anchor": [
       32,
@@ -71545,6 +73585,57 @@
     "mask": "res://assets/art/unit/spearman_walk_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_walk_inglaterra_age4.png"
+  },
+  "unit/spearman_walk_japon_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_japon_age2.png"
+  },
+  "unit/spearman_walk_japon_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_japon_age3.png"
+  },
+  "unit/spearman_walk_japon_age4": {
+    "anchor": [
+      40,
+      90
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_japon_age4.png"
   },
   "unit/spearman_walk_rus_age2": {
     "anchor": [
@@ -72477,6 +74568,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_attack_inglaterra_age6.png"
   },
+  "unit/tank_attack_japon_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_attack_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_attack_japon_age6.png"
+  },
   "unit/tank_attack_rus_age6": {
     "anchor": [
       56,
@@ -72561,6 +74669,23 @@
     "mask": "res://assets/art/unit/tank_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_die_inglaterra_age6.png"
+  },
+  "unit/tank_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_die_japon_age6.png"
   },
   "unit/tank_die_rus_age6": {
     "anchor": [
@@ -72647,6 +74772,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_idle_inglaterra_age6.png"
   },
+  "unit/tank_idle_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_idle_japon_age6.png"
+  },
   "unit/tank_idle_rus_age6": {
     "anchor": [
       48,
@@ -72731,6 +74873,23 @@
     "mask": "res://assets/art/unit/tank_walk_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_walk_inglaterra_age6.png"
+  },
+  "unit/tank_walk_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_walk_japon_age6.png"
   },
   "unit/tank_walk_rus_age6": {
     "anchor": [
@@ -73172,6 +75331,108 @@
     "mask": "res://assets/art/unit/villager_berries_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_berries_inglaterra_age6.png"
+  },
+  "unit/villager_berries_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon.png"
+  },
+  "unit/villager_berries_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon_age2.png"
+  },
+  "unit/villager_berries_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon_age3.png"
+  },
+  "unit/villager_berries_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon_age4.png"
+  },
+  "unit/villager_berries_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon_age5.png"
+  },
+  "unit/villager_berries_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_japon_age6.png"
   },
   "unit/villager_berries_rus": {
     "anchor": [
@@ -73699,6 +75960,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_build_inglaterra_age6.png"
   },
+  "unit/villager_build_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon.png"
+  },
+  "unit/villager_build_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon_age2.png"
+  },
+  "unit/villager_build_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon_age3.png"
+  },
+  "unit/villager_build_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon_age4.png"
+  },
+  "unit/villager_build_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon_age5.png"
+  },
+  "unit/villager_build_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_japon_age6.png"
+  },
   "unit/villager_build_rus": {
     "anchor": [
       32,
@@ -74225,6 +76588,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_chop_inglaterra_age6.png"
   },
+  "unit/villager_chop_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon.png"
+  },
+  "unit/villager_chop_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon_age2.png"
+  },
+  "unit/villager_chop_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon_age3.png"
+  },
+  "unit/villager_chop_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon_age4.png"
+  },
+  "unit/villager_chop_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon_age5.png"
+  },
+  "unit/villager_chop_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_japon_age6.png"
+  },
   "unit/villager_chop_rus": {
     "anchor": [
       32,
@@ -74734,6 +77199,108 @@
     "mask": "res://assets/art/unit/villager_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_die_inglaterra_age6.png"
+  },
+  "unit/villager_die_japon": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon.png"
+  },
+  "unit/villager_die_japon_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon_age2.png"
+  },
+  "unit/villager_die_japon_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon_age3.png"
+  },
+  "unit/villager_die_japon_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon_age4.png"
+  },
+  "unit/villager_die_japon_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon_age5.png"
+  },
+  "unit/villager_die_japon_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_japon_age6.png"
   },
   "unit/villager_die_rus": {
     "anchor": [
@@ -75261,6 +77828,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_farm_inglaterra_age6.png"
   },
+  "unit/villager_farm_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon.png"
+  },
+  "unit/villager_farm_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon_age2.png"
+  },
+  "unit/villager_farm_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon_age3.png"
+  },
+  "unit/villager_farm_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon_age4.png"
+  },
+  "unit/villager_farm_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon_age5.png"
+  },
+  "unit/villager_farm_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_japon_age6.png"
+  },
   "unit/villager_farm_rus": {
     "anchor": [
       32,
@@ -75787,6 +78456,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age6.png"
   },
+  "unit/villager_idle_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon.png"
+  },
+  "unit/villager_idle_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon_age2.png"
+  },
+  "unit/villager_idle_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon_age3.png"
+  },
+  "unit/villager_idle_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon_age4.png"
+  },
+  "unit/villager_idle_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon_age5.png"
+  },
+  "unit/villager_idle_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_japon_age6.png"
+  },
   "unit/villager_idle_rus": {
     "anchor": [
       32,
@@ -76312,6 +79083,108 @@
     "mask": "res://assets/art/unit/villager_mine_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_mine_inglaterra_age6.png"
+  },
+  "unit/villager_mine_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon.png"
+  },
+  "unit/villager_mine_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon_age2.png"
+  },
+  "unit/villager_mine_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon_age3.png"
+  },
+  "unit/villager_mine_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon_age4.png"
+  },
+  "unit/villager_mine_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon_age5.png"
+  },
+  "unit/villager_mine_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_japon_age6.png"
   },
   "unit/villager_mine_rus": {
     "anchor": [
@@ -77059,6 +79932,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_food_inglaterra_age6.png"
   },
+  "unit/villager_walk_food_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon.png"
+  },
+  "unit/villager_walk_food_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon_age2.png"
+  },
+  "unit/villager_walk_food_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon_age3.png"
+  },
+  "unit/villager_walk_food_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon_age4.png"
+  },
+  "unit/villager_walk_food_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon_age5.png"
+  },
+  "unit/villager_walk_food_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_japon_age6.png"
+  },
   "unit/villager_walk_food_rus": {
     "anchor": [
       32,
@@ -77687,6 +80662,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_gold_inglaterra_age6.png"
   },
+  "unit/villager_walk_gold_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon.png"
+  },
+  "unit/villager_walk_gold_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon_age2.png"
+  },
+  "unit/villager_walk_gold_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon_age3.png"
+  },
+  "unit/villager_walk_gold_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon_age4.png"
+  },
+  "unit/villager_walk_gold_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon_age5.png"
+  },
+  "unit/villager_walk_gold_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_japon_age6.png"
+  },
   "unit/villager_walk_gold_rus": {
     "anchor": [
       32,
@@ -77890,6 +80967,108 @@
     "mask": "res://assets/art/unit/villager_walk_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_inglaterra_age6.png"
+  },
+  "unit/villager_walk_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon.png"
+  },
+  "unit/villager_walk_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon_age2.png"
+  },
+  "unit/villager_walk_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon_age3.png"
+  },
+  "unit/villager_walk_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon_age4.png"
+  },
+  "unit/villager_walk_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon_age5.png"
+  },
+  "unit/villager_walk_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_japon_age6.png"
   },
   "unit/villager_walk_rus": {
     "anchor": [
@@ -78417,6 +81596,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_stone_inglaterra_age6.png"
   },
+  "unit/villager_walk_stone_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon.png"
+  },
+  "unit/villager_walk_stone_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon_age2.png"
+  },
+  "unit/villager_walk_stone_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon_age3.png"
+  },
+  "unit/villager_walk_stone_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon_age4.png"
+  },
+  "unit/villager_walk_stone_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon_age5.png"
+  },
+  "unit/villager_walk_stone_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_japon_age6.png"
+  },
   "unit/villager_walk_stone_rus": {
     "anchor": [
       32,
@@ -78942,6 +82223,108 @@
     "mask": "res://assets/art/unit/villager_walk_wood_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_wood_inglaterra_age6.png"
+  },
+  "unit/villager_walk_wood_japon": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon.png"
+  },
+  "unit/villager_walk_wood_japon_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon_age2.png"
+  },
+  "unit/villager_walk_wood_japon_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon_age3.png"
+  },
+  "unit/villager_walk_wood_japon_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon_age4.png"
+  },
+  "unit/villager_walk_wood_japon_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon_age5.png"
+  },
+  "unit/villager_walk_wood_japon_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_japon_age6.png"
   },
   "unit/villager_walk_wood_rus": {
     "anchor": [
