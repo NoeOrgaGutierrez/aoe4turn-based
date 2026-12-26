@@ -3,6 +3,8 @@ extends CanvasLayer
 ## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
+signal skip_scenes_pressed
+signal replay_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -51,6 +53,9 @@ var idle_label: Label
 var pending := PendingOrders.new()
 var pending_plate: PanelContainer
 var pending_label: Label
+var scene_plate: PanelContainer
+var scene_label: Label
+var replay_button: Button
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -209,6 +214,7 @@ func _ready() -> void:
 	UiAnim.hook_press(end_turn_button)
 	_build_resource_column()
 	_build_pending_plate()
+	_build_scene_plate()
 	# Panel de la derecha de los recursos: selección arriba y, debajo, las acciones como iconos.
 	orders_panel = PanelContainer.new()
 	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -489,6 +495,55 @@ func _build_pending_plate() -> void:
 	pending_plate.add_child(pending_label)
 	pending_plate.visible = false
 	add_child(pending_plate)
+
+
+## Rótulo de la escena que enseña la cámara, arriba en el centro, con el botón para saltarla ("" lo quita).
+func show_scene(title: String) -> void:
+	scene_plate.visible = title != ""
+	scene_label.text = title
+
+
+## Botón para volver a ver el último turno, encima de «Terminar turno».
+func set_can_replay(can: bool) -> void:
+	replay_button.visible = can
+
+
+func _build_scene_plate() -> void:
+	scene_plate = PanelContainer.new()
+	scene_plate.theme = UI_THEME
+	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	scene_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	scene_plate.offset_top = 16.0
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	scene_plate.add_child(row)
+	scene_label = Label.new()
+	scene_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	row.add_child(scene_label)
+	var skip := Button.new()
+	skip.name = "SkipScenes"
+	skip.text = "Saltar"
+	skip.tooltip_text = "Ir al final del turno (Espacio)"
+	skip.focus_mode = Control.FOCUS_NONE
+	skip.pressed.connect(func() -> void: skip_scenes_pressed.emit())
+	row.add_child(skip)
+	scene_plate.visible = false
+	add_child(scene_plate)
+	replay_button = Button.new()
+	replay_button.name = "ReplayButton"
+	replay_button.text = "Repetir"
+	replay_button.theme = UI_THEME
+	replay_button.add_theme_font_size_override("font_size", 12)
+	replay_button.tooltip_text = "Volver a ver el último turno"
+	replay_button.focus_mode = Control.FOCUS_NONE
+	replay_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	replay_button.offset_left = -344.0
+	replay_button.offset_right = -280.0
+	replay_button.offset_top = -170.0
+	replay_button.offset_bottom = -138.0
+	replay_button.visible = false
+	replay_button.pressed.connect(func() -> void: replay_pressed.emit())
+	add_child(replay_button)
 
 
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).

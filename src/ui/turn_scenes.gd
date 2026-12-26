@@ -1,0 +1,164 @@
+class_name TurnScenes
+extends RefCounted
+## Qué merece verse de un turno resuelto. De los eventos y de lo que ve el jugador saca unas pocas escenas, la más
+## importante primero, para que la cámara vaya de una a otra (`TurnShow`). Lógica pura: no toca la escena ni la cámara.
+##
+## Cada escena: `{cell: casilla central, title: rótulo, units y buildings: {id: true} que la protagonizan,
+## score}`.
+
+## Como mucho estas escenas por turno.
+const MAX_SCENES := 3
+## Lo que pasa a esta distancia o menos (en casillas) es la misma escena.
+const MERGE_RADIUS := 7
+const SCORE_AGE := 80
+const SCORE_RUINED := 60
+const SCORE_MY_DEATH := 40
+const SCORE_ENEMY_DEATH := 30
+const SCORE_BUILDING_HIT := 15
+const SCORE_ENEMY_SEEN := 25
+const SCORE_BUILT := 20
+const SCORE_HIT := 10
+
+
+## `sees`: Callable(casilla) -> bool, lo que el jugador ve durante la animación.
+static func pick(events: Array[Dictionary], state: GameState, data: GameData, me: String, sees: Callable) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for ev in events:
+		var it: Dictionary = _item(ev, state, data, me, sees)
+		if not it.is_empty():
+			_add(found, it)
+	for ev in events:
+		if ev.has("building_id"):
+			for s in found:
+				if _owns(s, ev, state):
+					s["buildings"][int(ev["building_id"])] = true
+	for s in found:
+		s["title"] = _title(s)
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a["score"] > b["score"] if a["score"] != b["score"] else a["order"] < b["order"])
+	return found.slice(0, MAX_SCENES)
+
+
+static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, sees: Callable) -> Dictionary:
+	match String(ev["type"]):
+		"attacked":
+			var a: Unit = state.units.get(int(ev["attacker_id"]))
+			var v: Unit = state.units.get(int(ev.get("victim_id", -1)))
+			var b: Building = state.buildings.get(int(ev.get("building_id", -1)))
+			var mine: bool = (a != null and a.owner == me) or (v != null and v.owner == me) or (b != null and b.owner == me)
+			if not mine and not (sees.call(ev["from"]) and sees.call(ev["to"])):
+				return {}
+			var ids: Array[int] = [int(ev["attacker_id"])]
+			if ev.has("victim_id"):
+				ids.append(int(ev["victim_id"]))
+			var it: Dictionary = _new(ev["to"], SCORE_HIT, ids)
+			it["fight"] = true
+			if b != null:
+				it["score"] = SCORE_BUILDING_HIT
+				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % data.display_name(b.kind)
+			return it
+		"died":
+			var own: bool = String(ev["owner"]) == me
+			if not own and not sees.call(ev["pos"]):
+				return {}
+			var it: Dictionary = _new(ev["pos"], SCORE_MY_DEATH if own else SCORE_ENEMY_DEATH, [int(ev["victim_id"])] as Array[int])
+			it["fight"] = true
+			it["lost" if own else "killed"] = 1
+			return it
+		"ruined":
+			var b: Building = state.buildings.get(int(ev["building_id"]))
+			if b == null or (b.owner != me and not sees.call(ev["pos"])):
+				return {}
+			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_RUINED, [] as Array[int])
+			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % data.display_name(b.kind)
+			return it
+		"age_advanced":
+			if String(ev["owner"]) != me:
+				return {}
+			var b: Building = state.buildings.get(int(ev["building_id"]))
+			if b == null:
+				return {}
+			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_AGE, [] as Array[int])
+			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"]))
+			return it
+		"built":
+			var b: Building = state.buildings.get(int(ev["building_id"]))
+			if b == null or b.owner != me or not _matters(b, data):
+				return {}
+			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_BUILT, [] as Array[int])
+			it["news"] = "Terminado: %s" % data.display_name(b.kind)
+			return it
+		"moved":
+			var u: Unit = state.units.get(int(ev["unit_id"]))
+			if u == null or u.owner == me or u.dead or u.attack <= 0 or sees.call(ev["from"]) or not sees.call(ev["to"]):
+				return {}
+			var it: Dictionary = _new(ev["to"], SCORE_ENEMY_SEEN, [u.id] as Array[int])
+			it["seen"] = true
+			return it
+	return {}
+
+
+## Obras que se anuncian: las que entrenan, investigan o defienden (no casas, granjas, depósitos ni tramos de muralla).
+static func _matters(b: Building, data: GameData) -> bool:
+	return b.barrier == "" and b.kind != "monument" \
+		and (not (data.buildings[b.kind].get("produces", []) as Array).is_empty() or int(data.buildings[b.kind].get("attack", 0)) > 0)
+
+
+static func _new(cell: Vector2i, score: int, ids: Array[int]) -> Dictionary:
+	var units: Dictionary = {}
+	for id in ids:
+		units[id] = true
+	return {"cell": cell, "score": score, "units": units, "buildings": {}}
+
+
+## Un suceso de edificio es de la escena que tiene su casilla.
+static func _owns(s: Dictionary, ev: Dictionary, state: GameState) -> bool:
+	var b: Building = state.buildings.get(int(ev["building_id"]))
+	return b != null and (s["cells"] as Array).has(b.origin + b.size / 2)
+
+
+## Une el suceso a la escena que comparte unidad o está al lado; si toca a varias, las junta todas.
+static func _add(found: Array[Dictionary], it: Dictionary) -> void:
+	it["order"] = found.size()
+	it["cells"] = [it["cell"]]
+	for i in range(found.size() - 1, -1, -1):
+		var s: Dictionary = found[i]
+		var d: Vector2i = ((s["cell"] as Vector2i) - (it["cell"] as Vector2i)).abs()
+		if maxi(d.x, d.y) > MERGE_RADIUS and not _share_unit(s["units"], it["units"]):
+			continue
+		found.remove_at(i)
+		it["order"] = mini(it["order"], s["order"])
+		it["score"] += s["score"]
+		(it["units"] as Dictionary).merge(s["units"])
+		(it["cells"] as Array).append_array(s["cells"])
+		for k in ["lost", "killed"]:
+			it[k] = int(it.get(k, 0)) + int(s.get(k, 0))
+		for k in ["fight", "seen", "siege", "ruin", "news"]:
+			if s.has(k):
+				it[k] = s[k]
+		var sum := Vector2i.ZERO
+		for c: Vector2i in it["cells"]:
+			sum += c
+		it["cell"] = sum / (it["cells"] as Array).size()
+	found.append(it)
+
+
+static func _share_unit(a: Dictionary, b: Dictionary) -> bool:
+	for id in a:
+		if b.has(id):
+			return true
+	return false
+
+
+static func _title(s: Dictionary) -> String:
+	for k in ["news", "ruin"]:
+		if s.has(k):
+			return s[k]
+	if not s.has("fight"):
+		return "Enemigos a la vista"
+	var out: String = String(s.get("siege", "Combate"))
+	if int(s.get("lost", 0)) > 0:
+		out += " · pierdes %d" % s["lost"]
+	if int(s.get("killed", 0)) > 0:
+		out += " · caen %d" % s["killed"]
+	return out

@@ -10,6 +10,7 @@ const SPEED_NAMES := {"normal": "Normal", "fast": "Rápida", "skip": "Sin animac
 var options: Dictionary
 var _speed_buttons: Dictionary = {}
 var _music_button: Button
+var _camera_button: Button
 
 
 func _init() -> void:
@@ -43,6 +44,9 @@ func _init() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_speed_buttons[sp] = b
 	_set_speed(String(options["anim_speed"]))
+	_camera_button = add_button("", func() -> void: _set_camera(not bool(options["guided_camera"])))
+	_camera_button.name = "CameraToggle"
+	_set_camera(bool(options["guided_camera"]), false)
 	var back := add_button("Cerrar", func() -> void: closed.emit())
 	back.grab_focus.call_deferred()
 
@@ -73,6 +77,13 @@ func _add_volume(nombre: String, texto: String, clave: String) -> void:
 func _set_music(on: bool, aplicar: bool = true) -> void:
 	options["music_on"] = on
 	_music_button.text = "Música de fondo: " + ("sí" if on else "no")
+	if aplicar:
+		_apply()
+
+
+func _set_camera(on: bool, aplicar: bool = true) -> void:
+	options["guided_camera"] = on
+	_camera_button.text = "La cámara enseña el turno: " + ("sí" if on else "no")
 	if aplicar:
 		_apply()
 

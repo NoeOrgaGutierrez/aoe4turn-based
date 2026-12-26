@@ -43,6 +43,8 @@ func _ready() -> void:
 	SaveManager.apply_volume(float(opts["volume"]))
 	AudioHub.instalar(self)
 	view.set_anim_speed(String(opts["anim_speed"]))
+	view.guided_camera = bool(opts["guided_camera"])
+	view.camera = camera
 	var level: String = String(get_meta("dificultad", ""))
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--dificultad="):
@@ -178,6 +180,12 @@ func _wire() -> void:
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
+	view.animation_finished.connect(func() -> void: hud.set_can_replay(view.can_replay()))
+	view.scene_changed.connect(hud.show_scene)
+	hud.skip_scenes_pressed.connect(view.skip_animation)
+	hud.replay_pressed.connect(func() -> void:
+		hud.set_can_replay(false)
+		view.replay())
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
@@ -190,6 +198,7 @@ func _wire() -> void:
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
+	hud.set_can_replay(false)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
@@ -253,7 +262,9 @@ func _open_new_game() -> void:
 func _open_options() -> void:
 	var p := OptionsPanel.new()
 	_add_menu(p)
-	p.changed.connect(func(o: Dictionary) -> void: view.set_anim_speed(String(o["anim_speed"])))
+	p.changed.connect(func(o: Dictionary) -> void:
+		view.guided_camera = bool(o["guided_camera"])
+		view.set_anim_speed(String(o["anim_speed"])))
 
 
 ## Panel de ranuras. Desde el menú principal carga en esta misma escena; desde la pausa recarga la escena con la ranura.
@@ -327,6 +338,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not find_children("*", "MenuLayer", false, false).is_empty() \
 			or not find_children("*", "EndScreen", false, false).is_empty():
+		return
+	if view.animator is TurnShow and k.keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
+		view.skip_animation()
+		get_viewport().set_input_as_handled()
 		return
 	if k.keycode == KEY_ESCAPE:
 		if session.is_resolving and not session.is_over():
@@ -451,6 +466,7 @@ func _on_center_selected(ids: Array[int]) -> void:
 func _on_end_turn_pressed() -> void:
 	if session.is_resolving or session.is_over():
 		return
+	view.skip_animation() # si estaba repitiendo el turno anterior
 	var next: Dictionary = hud.pending.next(session.state, session.data, session.me, selection.selected)
 	if next.has("units"):
 		selection.select_units(next["units"])
