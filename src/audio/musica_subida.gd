@@ -29,10 +29,13 @@ const JS := """(function () {
 		a.play().catch(function (e) { if (e.name !== 'AbortError') m.estado = 'fallo'; });
 	};
 	m.callar = function () {
+		var t0 = Date.now(), v0 = a.volume;
 		m.estado = '';
+		clearInterval(m.bajada);
 		m.bajada = setInterval(function () {
-			a.volume = Math.max(0, a.volume - 0.05 * m.volumen);
-			if (a.volume < 0.01) { clearInterval(m.bajada); a.pause(); }
+			var resto = 1 - (Date.now() - t0) / 1200;
+			if (resto > 0) { a.volume = v0 * resto; return; }
+			clearInterval(m.bajada); a.pause();
 		}, 60);
 	};
 	m.fijarVolumen = function (v) { m.volumen = v; if (m.estado === 'suena') a.volume = v; };
