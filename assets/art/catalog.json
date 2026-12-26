@@ -68559,14 +68559,14 @@
   },
   "unit/spearman_attack_francia_age4": {
     "anchor": [
-      48,
-      60
+      84,
+      80
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      96,
-      80
+      168,
+      120
     ],
     "frames": 4,
     "loop": false,
@@ -68779,14 +68779,14 @@
   },
   "unit/spearman_die_francia_age4": {
     "anchor": [
-      48,
-      60
+      84,
+      80
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      96,
-      80
+      168,
+      120
     ],
     "frames": 5,
     "loop": false,
@@ -68999,14 +68999,14 @@
   },
   "unit/spearman_idle_francia_age4": {
     "anchor": [
-      32,
-      64
+      40,
+      90
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      64,
-      80
+      80,
+      112
     ],
     "frames": 2,
     "loop": true,
@@ -69219,14 +69219,14 @@
   },
   "unit/spearman_walk_francia_age4": {
     "anchor": [
-      32,
-      64
+      40,
+      90
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      64,
-      80
+      80,
+      112
     ],
     "frames": 6,
     "loop": true,
