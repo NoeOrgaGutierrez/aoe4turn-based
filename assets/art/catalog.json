@@ -18725,6 +18725,546 @@
     "mask": "res://assets/art/building/mill_anim_mask.png",
     "sheet": "res://assets/art/building/mill_anim.png"
   },
+  "building/hunting_lodge_rus": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus.png"
+  },
+  "building/hunting_lodge_rus_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age2.png"
+  },
+  "building/hunting_lodge_rus_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age2_dano.png"
+  },
+  "building/hunting_lodge_rus_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age3.png"
+  },
+  "building/hunting_lodge_rus_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      89
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -11
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age3_dano.png"
+  },
+  "building/hunting_lodge_rus_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age4.png"
+  },
+  "building/hunting_lodge_rus_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -15
+        ],
+        [
+          -14,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age4_dano.png"
+  },
+  "building/hunting_lodge_rus_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age5.png"
+  },
+  "building/hunting_lodge_rus_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -15
+        ],
+        [
+          -14,
+          -30
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age5_dano.png"
+  },
+  "building/hunting_lodge_rus_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      64,
+      118,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age6.png"
+  },
+  "building/hunting_lodge_rus_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      64,
+      118,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age6_dano.png"
+  },
+  "building/hunting_lodge_rus_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          4
+        ],
+        [
+          -14,
+          -30
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_dano.png"
+  },
   "building/lumber_camp": {
     "anchor": [
       64,
@@ -22070,6 +22610,546 @@
     "loop": true,
     "mask": "res://assets/art/building/barracks_anim_mask.png",
     "sheet": "res://assets/art/building/barracks_anim.png"
+  },
+  "building/military_school_otomanos": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      13,
+      102,
+      149,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos.png"
+  },
+  "building/military_school_otomanos_age2": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      106,
+      166,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age2.png"
+  },
+  "building/military_school_otomanos_age2_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      106,
+      166,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -24
+        ],
+        [
+          20,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age2_dano.png"
+  },
+  "building/military_school_otomanos_age3": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      99,
+      166,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age3.png"
+  },
+  "building/military_school_otomanos_age3_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      99,
+      166,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age3_dano.png"
+  },
+  "building/military_school_otomanos_age4": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      16,
+      106,
+      169,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age4.png"
+  },
+  "building/military_school_otomanos_age4_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -17
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age4_dano.png"
+  },
+  "building/military_school_otomanos_age5": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age5.png"
+  },
+  "building/military_school_otomanos_age5_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age5_dano.png"
+  },
+  "building/military_school_otomanos_age6": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      8,
+      107,
+      176,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age6.png"
+  },
+  "building/military_school_otomanos_age6_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      8,
+      107,
+      176,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -24
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age6_dano.png"
+  },
+  "building/military_school_otomanos_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      102,
+      150,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -7
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_dano.png"
   },
   "building/mill": {
     "anchor": [
@@ -31746,6 +32826,567 @@
     "loop": true,
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
+  },
+  "building/ovoo_mongolia": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      79,
+      106,
+      72
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia.png"
+  },
+  "building/ovoo_mongolia_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      78,
+      106,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age2.png"
+  },
+  "building/ovoo_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      78,
+      106,
+      73
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -43
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age2_dano.png"
+  },
+  "building/ovoo_mongolia_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      70,
+      105,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age3.png"
+  },
+  "building/ovoo_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      70,
+      105,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -8
+        ],
+        [
+          -14,
+          -47
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age3_dano.png"
+  },
+  "building/ovoo_mongolia_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      63,
+      105,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age4.png"
+  },
+  "building/ovoo_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      63,
+      105,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -14
+        ],
+        [
+          -14,
+          -46
+        ],
+        [
+          13,
+          -46
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age4_dano.png"
+  },
+  "building/ovoo_mongolia_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      62,
+      106,
+      89
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age5.png"
+  },
+  "building/ovoo_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      62,
+      106,
+      89
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -54
+        ],
+        [
+          13,
+          -47
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age5_dano.png"
+  },
+  "building/ovoo_mongolia_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      61,
+      118,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age6.png"
+  },
+  "building/ovoo_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      61,
+      118,
+      96
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -14
+        ],
+        [
+          -14,
+          -55
+        ],
+        [
+          13,
+          -48
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age6_dano.png"
+  },
+  "building/ovoo_mongolia_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      79,
+      106,
+      72
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_dano.png"
   },
   "building/siege_workshop": {
     "anchor": [
