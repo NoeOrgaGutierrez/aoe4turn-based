@@ -142,6 +142,92 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 - Lógica sin interfaz en `SaveManager` (`src/save_manager.gd`); ver `turnos.md`, «Guardar y cargar». Tests:
   `tests/test_save_manager.gd` y `tests/test_menus.gd`.
 
+## Expositor del juego (#278, diseño pendiente de implementar)
+
+El expositor es una enciclopedia de consulta desde el menú principal: explica lo que se puede encontrar o hacer en
+la versión instalada, sin iniciar una partida ni modificar guardados. Se entrega por secciones; solo aparecen las
+secciones ya implementadas en el expositor. No añade contenido ni cambia las reglas del juego.
+
+### Navegación y presentación
+
+- El menú principal ofrece **Expositor** también en web y sin guardados. Abre un panel con secciones y una lista de
+  entradas; al elegir una se ve su ficha. **Atrás** y `Esc` vuelven al nivel anterior y, desde la raíz, al menú
+  principal. Ratón y teclado permiten llegar a todos los controles; listas y fichas largas tienen desplazamiento y
+  son legibles en el navegador sin quedar recortadas. El panel usa el tema y el estilo de los menús existentes.
+- Las fichas contienen nombre, descripción breve y características relevantes. Los valores son **base**, sin
+  civilización, mejoras ni circunstancias de una partida, y se indican como tales; no se muestran costes de
+  entrenamiento para algo que no se puede entrenar, aunque existan en sus datos. Los requisitos de edad y los
+  modificadores aplicables se identifican como tales, no como valores garantizados de todas las partidas.
+- Las listas se construyen a partir de los datos y las posibilidades reales del juego, no de tablas copiadas del
+  diseño ni de una partida guardada. Un tipo definido en datos solo entra si puede aparecer, construirse o producirse
+  en una partida normal; los neutrales se identifican como tales. Los alias de guardados antiguos no son
+  civilizaciones seleccionables. Los tipos reemplazados en edades posteriores siguen siendo consultables si fueron
+  utilizables en alguna edad. No confundir un desbloqueo por edad con contenido todavía no implementado.
+- Los datos y las reglas de la versión ejecutada mandan sobre los documentos de diseño, que pueden describir partes
+  futuras o contener cifras antiguas. Si no hay un dato o una mecánica aún no funciona, se omite; no se inventa una
+  cifra ni se presenta un plan como disponible. La ficha no oculta un tipo jugable porque su arte sea provisional.
+  Cuando llegue contenido nuevo, debe aparecer junto a sus datos y reglas, sin mantener un segundo catálogo de cifras.
+- Para edificios y unidades se muestra el **modelo del juego**, no solo el retrato: edificio terminado o unidad en
+  reposo, con un color de jugador reconocible. Se eligen civilización y edad entre las combinaciones en que el tipo
+  puede aparecer; al cambiar ambas, se muestra el mismo arte y el mismo recurso alternativo que usaría una partida.
+  Una variante común o reutilizada se identifica como **modelo compartido/provisional**, sin sugerir que es una
+  variante propia ya terminada (#273). No se crea arte para el expositor. Si no puede cargarse el modelo, se avisa
+  claramente en la ficha sin ocultar el nombre ni las características.
+
+### Contenido de las secciones
+
+- **Civilizaciones:** las seleccionables de `data/civilizations.json`, con nombre, descripción y cultura inicial.
+  Sus efectos se explican solo si funcionan y con sus condiciones reales; las unidades y edificios exclusivos
+  pendientes de #273 no se anuncian como existentes.
+- **Edificios:** tipos presentes o construibles, incluidos los iniciales. Nombre, descripción, modelo, huella,
+  edad requerida y, cuando corresponda, coste base, esfuerzo, vida, armadura, población, producción y función de
+  depósito o defensa, desde `data/buildings.json` y las reglas efectivas. Un centro urbano inicial se identifica
+  como tal, sin atribuirle un coste de construcción inexistente.
+- **Unidades:** tipos producibles, iniciales y neutrales presentes en partidas normales. Nombre, descripción, modelo,
+  edad requerida si corresponde, movimiento por turno, visión, vida, ataque, armadura y alcance; coste y duración
+  solo si se pueden producir. Se indican funciones como recolección o combate y ventajas existentes cuando procedan.
+  Los atributos salen de `data/units.json` y las reglas efectivas; por ejemplo, el explorador inicial no se presenta
+  como entrenable solo porque tenga un coste en datos.
+- **Mapas:** tipos y descripciones de `data/map_types.json`, tamaños disponibles y sus dimensiones en casillas,
+  biomas de `data/biomes.json` y terrenos con sus efectos sobre movimiento y construcción. Se explica que la semilla
+  determina el mapa y que un tipo describe generación, no una distribución idéntica en cada partida. En la versión
+  actual hay seis tipos, tamaños 56×56, 72×72 y 96×96 y cuatro biomas; se leen de los datos al implementarlo.
+- **Cómo se juega:** resúmenes navegables de épocas y avances, economía y población, construcción y producción,
+  mejoras, movimiento, exploración y niebla, combate y defensas, turnos y victoria, rival y dificultades, partida
+  con un amigo, guardado, controles, opciones y sonido. Deben describir solo funciones efectivamente disponibles,
+  incluidos requisitos o límites relevantes; los números configurables salen de los mismos datos usados en partida
+  (`data/ages.json`, `techs.json`, `resources.json`, `game_config.json` y demás catálogos pertinentes). La consulta
+  en red no presupone que el servidor esté conectado.
+
+### Criterios de aceptación del expositor
+
+- Dado el menú principal sin guardados, cuando se abre Expositor, se navega y se vuelve con Atrás o `Esc`, entonces
+  se recupera el menú sin crear partida ni alterar archivos de guardado; funciona también en el navegador.
+- Dadas las civilizaciones seleccionables, cuando se consulta su lista, entonces cada una muestra su nombre y
+  descripción de datos, sin los alias ni contenido exclusivo aún pendiente.
+- Dado un edificio o unidad presente en una partida normal, cuando se abre su ficha, entonces se identifica el
+  tipo, se ve su modelo real y sus características base coinciden con datos y reglas; iniciales, neutrales,
+  producibles y requisitos no se confunden.
+- Dadas dos combinaciones de civilización y edad disponibles, cuando se cambia de una a otra, entonces el modelo
+  coincide con el que usaría el juego; un modelo compartido o reutilizado se indica como provisional, y la ausencia
+  de un recurso muestra un aviso sin impedir leer la ficha.
+- Dados los mapas, cuando se consulta cada tipo, entonces su descripción, tamaños, biomas y restricciones del terreno
+  corresponden a la versión instalada, sin prometer una distribución exacta para toda semilla.
+- Dado un resumen de cualquier sistema disponible, entonces describe sus reglas reales y no anuncia funciones
+  futuras como implementadas; al cambiar un valor en datos, el valor mostrado cambia sin editar otra tabla.
+- Dadas las listas y fichas en web, cuando se usan ratón o teclado y se desplaza el contenido, entonces todos los
+  controles y textos son accesibles y ninguna sección exige iniciar una partida.
+
+### Decisiones
+
+- #278: fichas concisas con valores base y requisitos explícitos; el expositor no simula bonos ni una partida de
+  ejemplo. Las variantes de civilización y edad sirven para inspeccionar arte real, no para prometer variantes futuras.
+- #278: una primera parte incluye navegación y civilizaciones; después, edificios, unidades, mapas y resúmenes del
+  resto de sistemas. Cada parte agrega una consulta completa y comprobable por sí sola en el navegador.
+- #278: se respeta la constitución: consulta de solo lectura separada de la simulación, datos existentes como fuente,
+  sin recursos ajenos ni dependencias nuevas; las pruebas de cada parte comprueban navegación, disponibilidad y
+  correspondencia con los datos y reglas, además de la prueba visual en navegador.
+
 ## Multijugador (#230, hecho)
 
 Detalle en `multijugador.md`. Lo que cambia en la interfaz:
