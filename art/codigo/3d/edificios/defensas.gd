@@ -313,6 +313,53 @@ func _torre_francia_3() -> void:
 	_matas([Vector2(-0.80, 0.30), Vector2(0.30, 0.84), Vector2(0.84, 0.34)])
 
 
+## Torre alta y esbelta de piedra con cuerpo volado de entramado, cubierta de teja muy inclinada y cuatro garitas.
+func _torre_alemania_3() -> void:
+	T.alto_muro = 2.2
+	T.alto_techo = 3.2
+	var ped: Array = Piezas.PIEDRA
+	var antes: Dictionary = E.S.duplicate()
+	E.S.muro = "mamposteria"
+	E.S.muro_c = ped
+	T.parte("cimiento")
+	T.caja("piedra", Vector3(-0.64, 0, -0.64), Vector3(0.60, 0.05, 0.60), ped[1] * 0.85)
+	E.zocalo(Vector3(-0.50, 0.04, -0.50), Vector3(0.46, 0.04, 0.46), 0.20)
+	T.parte("muro")
+	E.cuerpo(Vector3(-0.46, 0.04, -0.46), Vector3(0.42, 1.52, 0.42))
+	for q: Vector2 in [Vector2(-0.46, 0.42), Vector2(0.42, 0.42), Vector2(0.42, -0.46)]:
+		for i in 13:
+			var w := 0.17 if i % 2 else 0.11
+			E.placa("piedra", Vector3(q.x + (w / 2 if q.x < 0 else -w / 2), 0.16 + i * 0.108, 0.42), X, Z, w, 0.09, 0.03, T.tono(ped[2], 0.06))
+			if q.x > 0:
+				E.placa("piedra", Vector3(0.42, 0.16 + i * 0.108, q.y + (0.14 - w / 2 - 0.07 if q.y > 0 else w / 2) - (w / 2 if q.y > 0 else 0.0)), -Z, X, w, 0.09, 0.03, T.tono(ped[2], 0.06))
+	T.parte("detalle")
+	for i in 7: # jabalcones
+		var t := lerpf(-0.44, 0.40, i / 6.0)
+		T.viga(Vector3(t, 1.36, 0.43), Vector3(t, 1.52, 0.56), 0.036, antes.marco)
+		T.viga(Vector3(0.43, 1.36, t), Vector3(0.56, 1.52, t), 0.036, antes.marco)
+	E.S = antes
+	T.parte("muro")
+	E.cuerpo(Vector3(-0.58, 1.52, -0.58), Vector3(0.54, 1.94, 0.54))
+	E.piramide(Vector3(-0.58, 1.94, -0.58), Vector3(0.54, 1.94, 0.54), 1.02, 0.08)
+	for q: Vector2 in [Vector2(-0.56, 0.52), Vector2(0.52, 0.52), Vector2(0.52, -0.56)]: # garitas
+		T.parte("techo")
+		T.cilindro("cal", Vector3(q.x, 1.74, q.y), 0.10, 0.12, 0.34, E.S.muro_c[0], 10, true)
+		T.cilindro("teja", Vector3(q.x, 2.08, q.y), 0.17, 0.005, 0.42, E.S.techo_c[0], 10, true)
+	T.parte("detalle")
+	E.puerta(Vector3(-0.02, 0.05, 0.435), X, Z, 0.24, 0.40)
+	for f: Array in [[X, Z, 0.435], [-Z, X, 0.435]]:
+		for y: float in [0.80, 1.20]:
+			E.placa("piedra", f[1] * float(f[2]) + f[0] * 0.18 + Y * y, f[0], f[1], 0.13, 0.26, 0.016, ped[2])
+			E.placa("vidrio", f[1] * float(f[2]) + f[0] * 0.18 + Y * y, f[0], f[1], 0.05, 0.20, 0.022, Estilo.NEGRO)
+		E.tapiz(f[1] * float(f[2]) - f[0] * 0.14 + Y * 1.34, f[0], f[1], 0.18, 0.50)
+		for t: float in [-0.28, 0.0, 0.28]:
+			E.placa("vidrio", f[1] * 0.555 + f[0] * t + Y * 1.76, f[0], f[1], 0.12, 0.14, 0.03, Estilo.NEGRO)
+	E.bandera(Vector3(-0.02, 2.92, -0.02), 0.36)
+	M.sacos(Vector3(0.70, 0, 0.30), 0.10)
+	P.barril(Vector3(0.30, 0, 0.72), 0.07, 0.18)
+	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(-0.34, 0.80)])
+
+
 ## Torreón cuadrado con cadalso de madera, almenas y escalera de acceso.
 func _torreon() -> void:
 	T.alto_muro = 2.0
