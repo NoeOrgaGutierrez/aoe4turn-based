@@ -25826,14 +25826,14 @@
   },
   "unit/horseman_die_inglaterra_age2": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -25843,14 +25843,14 @@
   },
   "unit/horseman_die_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -25860,14 +25860,14 @@
   },
   "unit/horseman_die_inglaterra_age4": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -25877,14 +25877,14 @@
   },
   "unit/horseman_die_inglaterra_age5": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26062,14 +26062,14 @@
   },
   "unit/knight_attack_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 4,
     "loop": false,
@@ -26079,14 +26079,14 @@
   },
   "unit/knight_attack_inglaterra_age4": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 4,
     "loop": false,
@@ -26113,14 +26113,14 @@
   },
   "unit/knight_die_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26130,14 +26130,14 @@
   },
   "unit/knight_die_inglaterra_age4": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26147,14 +26147,14 @@
   },
   "unit/knight_die_inglaterra_age5": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26164,14 +26164,14 @@
   },
   "unit/knight_idle_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 2,
     "loop": true,
@@ -26181,14 +26181,14 @@
   },
   "unit/knight_idle_inglaterra_age4": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 2,
     "loop": true,
@@ -26215,14 +26215,14 @@
   },
   "unit/knight_walk_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 6,
     "loop": true,
@@ -26232,14 +26232,14 @@
   },
   "unit/knight_walk_inglaterra_age4": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 6,
     "loop": true,
@@ -26879,14 +26879,14 @@
   },
   "unit/scout_die_inglaterra_age2": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26896,14 +26896,14 @@
   },
   "unit/scout_die_inglaterra_age3": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -26913,14 +26913,14 @@
   },
   "unit/scout_die_inglaterra_age5": {
     "anchor": [
-      56,
-      72
+      60,
+      76
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      112,
-      96
+      120,
+      104
     ],
     "frames": 5,
     "loop": false,
