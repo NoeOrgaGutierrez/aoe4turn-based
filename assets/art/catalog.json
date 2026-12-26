@@ -1211,6 +1211,134 @@
     "mask": "res://assets/art/building/wall_anim_mask.png",
     "sheet": "res://assets/art/building/wall_anim.png"
   },
+  "ground/agua": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/agua.png"
+  },
+  "ground/arena": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/arena.png"
+  },
+  "ground/bosque": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/bosque.png"
+  },
+  "ground/hierba": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/hierba.png"
+  },
+  "ground/lecho": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/lecho.png"
+  },
+  "ground/nieve": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/nieve.png"
+  },
+  "ground/roca": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/roca.png"
+  },
+  "ground/tierra": {
+    "anchor": [
+      256,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      512,
+      256
+    ],
+    "frames": 1,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/ground/tierra.png"
+  },
   "icon/archer": {
     "anchor": [
       12,
@@ -1404,1008 +1532,729 @@
   },
   "resource/berry_bush": {
     "anchor": [
-      32,
-      48
+      44,
+      62
+    ],
+    "body": [
+      22,
+      40,
+      45,
+      29
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/berry_bush.png"
   },
   "resource/cache": {
     "anchor": [
+      44,
+      62
+    ],
+    "body": [
+      28,
+      39,
       32,
-      48
+      30
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/cache.png"
   },
   "resource/deer": {
     "anchor": [
-      32,
-      48
+      48,
+      62
+    ],
+    "body": [
+      26,
+      19,
+      38,
+      45
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/deer.png"
   },
   "resource/gold_mine": {
     "anchor": [
-      32,
-      48
+      44,
+      62
+    ],
+    "body": [
+      22,
+      34,
+      43,
+      38
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/gold_mine.png"
   },
   "resource/iron_vein": {
     "anchor": [
-      32,
-      48
+      44,
+      62
+    ],
+    "body": [
+      23,
+      35,
+      42,
+      37
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/iron_vein.png"
   },
   "resource/mammoth": {
     "anchor": [
-      32,
+      54,
+      74
+    ],
+    "body": [
+      10,
+      31,
+      71,
       48
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      120,
+      104
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/mammoth.png"
   },
   "resource/mountain_peak": {
     "anchor": [
-      32,
-      80
+      66,
+      122
+    ],
+    "body": [
+      16,
+      45,
+      101,
+      100
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      152,
+      152
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/mountain_peak.png"
   },
   "resource/ruins": {
     "anchor": [
-      32,
-      48
+      44,
+      62
+    ],
+    "body": [
+      20,
+      15,
+      48,
+      58
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/ruins.png"
   },
   "resource/stone_mine": {
     "anchor": [
-      32,
-      48
+      44,
+      62
+    ],
+    "body": [
+      22,
+      35,
+      43,
+      37
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      64
+      104,
+      88
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/stone_mine.png"
   },
   "resource/tree_0": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      18,
+      42,
+      57,
+      62
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_0.png"
   },
   "resource/tree_1": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      24,
+      41,
+      47,
+      62
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_1.png"
   },
   "resource/tree_2": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      29,
+      28,
+      38,
+      75
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_2.png"
   },
   "resource/tree_3": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      37,
+      37,
+      31,
+      66
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_3.png"
   },
   "resource/tree_4": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      29,
+      62,
+      37,
+      41
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_4.png"
   },
   "resource/tree_5": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      26,
+      45,
+      51,
+      58
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_5.png"
   },
   "resource/tree_desert_0": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      25,
+      44,
+      56,
+      59
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_0.png"
   },
   "resource/tree_desert_1": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      20,
+      41,
+      54,
+      62
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_1.png"
   },
   "resource/tree_desert_2": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      28,
+      31,
+      58,
+      70
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_2.png"
   },
   "resource/tree_desert_3": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      34,
+      43,
+      28,
+      61
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_3.png"
   },
   "resource/tree_desert_4": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      30,
+      70,
+      42,
+      34
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_4.png"
   },
   "resource/tree_desert_5": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      24,
+      41,
+      49,
+      66
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_desert_5.png"
   },
   "resource/tree_forest_0": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      15,
+      36,
+      59,
+      68
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_0.png"
   },
   "resource/tree_forest_1": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      25,
+      44,
+      46,
+      59
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_1.png"
   },
   "resource/tree_forest_2": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      24,
+      46,
+      44,
+      57
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_2.png"
   },
   "resource/tree_forest_3": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      29,
+      31,
+      40,
+      72
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_3.png"
   },
   "resource/tree_forest_4": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      24,
+      25,
+      48,
+      84
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_4.png"
   },
   "resource/tree_forest_5": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      30,
+      37,
+      36,
+      69
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_forest_5.png"
   },
   "resource/tree_snow_0": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      24,
+      21,
+      48,
+      88
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_0.png"
   },
   "resource/tree_snow_1": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      29,
+      50,
+      38,
+      60
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_1.png"
   },
   "resource/tree_snow_2": {
     "anchor": [
+      48,
+      100
+    ],
+    "body": [
+      22,
       32,
-      80
+      52,
+      82
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_2.png"
   },
   "resource/tree_snow_3": {
     "anchor": [
+      48,
+      100
+    ],
+    "body": [
       32,
-      80
+      30,
+      32,
+      75
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_3.png"
   },
   "resource/tree_snow_4": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      21,
+      33,
+      60,
+      70
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_4.png"
   },
   "resource/tree_snow_5": {
     "anchor": [
-      32,
-      80
+      48,
+      100
+    ],
+    "body": [
+      26,
+      45,
+      38,
+      58
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      64,
-      96
+      136,
+      120
     ],
     "frames": 4,
     "loop": false,
+    "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_5.png"
-  },
-  "terrain/deep_water": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/deep_water.png"
-  },
-  "terrain/deep_water_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/deep_water_1.png"
-  },
-  "terrain/deep_water_2": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/deep_water_2.png"
-  },
-  "terrain/deep_water_3": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/deep_water_3.png"
-  },
-  "terrain/dirt": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/dirt.png"
-  },
-  "terrain/fog": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 32,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fog.png"
-  },
-  "terrain/ford": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/ford.png"
-  },
-  "terrain/ford_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/ford_1.png"
-  },
-  "terrain/ford_2": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/ford_2.png"
-  },
-  "terrain/ford_3": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": true,
-    "sheet": "res://assets/art/terrain/ford_3.png"
-  },
-  "terrain/foundation_desert": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/foundation_desert.png"
-  },
-  "terrain/foundation_forest": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/foundation_forest.png"
-  },
-  "terrain/foundation_meadow": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/foundation_meadow.png"
-  },
-  "terrain/foundation_snow": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/foundation_snow.png"
-  },
-  "terrain/fringe_ford": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_ford.png"
-  },
-  "terrain/fringe_leaf": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_leaf.png"
-  },
-  "terrain/fringe_mountain": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_mountain.png"
-  },
-  "terrain/fringe_sand": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_sand.png"
-  },
-  "terrain/fringe_snow": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_snow.png"
-  },
-  "terrain/fringe_water": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 15,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/fringe_water.png"
-  },
-  "terrain/grass_0": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/grass_0.png"
-  },
-  "terrain/grass_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/grass_1.png"
-  },
-  "terrain/grass_2": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/grass_2.png"
-  },
-  "terrain/leaf_0": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/leaf_0.png"
-  },
-  "terrain/leaf_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/leaf_1.png"
-  },
-  "terrain/mountain_0": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/mountain_0.png"
-  },
-  "terrain/mountain_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/mountain_1.png"
-  },
-  "terrain/mountain_2": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/mountain_2.png"
-  },
-  "terrain/mountain_3": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/mountain_3.png"
-  },
-  "terrain/sand_0": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/sand_0.png"
-  },
-  "terrain/sand_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/sand_1.png"
-  },
-  "terrain/snow_0": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/snow_0.png"
-  },
-  "terrain/snow_1": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/snow_1.png"
-  },
-  "terrain/water": {
-    "anchor": [
-      32,
-      16
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      64,
-      32
-    ],
-    "frames": 16,
-    "loop": false,
-    "sheet": "res://assets/art/terrain/water.png"
   },
   "ui/airfield": {
     "anchor": [

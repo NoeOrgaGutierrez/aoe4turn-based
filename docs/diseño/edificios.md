@@ -71,13 +71,9 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   agua, otros edificios u obras, ni en niebla.
 - **Terreno** (#210): la huella debe estar en terreno que no sea agua (ver `mapa.md`); se puede
   en cualquier bioma. Si no, no se permite y se explica el motivo ("agua"...). El edificio se dibuja
-  con un **cimiento** que adapta su base al suelo del bioma (hierba, arena, nieve), sin huecos ni
-  partes colgando fuera de la huella. Implementación: bajo cada casilla de la huella (todos los edificios menos la granja,
-  que ya es plana, y también las obras) se dibuja la losa `terrain/foundation_<bioma>` del bioma **de esa casilla**
-  (adoquines de tierra en pradera, arenisca en desierto, pizarra con escarcha en nieve, piedra con musgo en bosque),
-  de 64×32 y rombo completo, antes que cualquier edificio, recurso o unidad. Los sprites de los edificios **no llevan
-  suelo propio** (se quitó el bloque de tierra de casa, aserradero, molino, campamento minero y centro urbano): la
-  base visible es el cimiento. Es solo dibujo: no cambia reglas.
+  sobre **tierra pisada** en toda su huella (también las obras), que se funde con el suelo de alrededor (`GroundLayer`). Los
+  sprites de los edificios **no llevan suelo propio**, salvo que forme parte del modelo (la acera de una casa moderna): la
+  base visible es esa tierra. Es solo dibujo: no cambia reglas.
 - Al colocar se cobra el coste y aparece una obra que ocupa la huella. Los constructores van junto a la obra y cada
   uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
   aldeano puede seguirla.

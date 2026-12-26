@@ -133,5 +133,3 @@ func test_arte_de_suelo_en_el_catalogo() -> void:
 	for n in d.biomes_data["terrains"]:
 		for key in d.biomes_data["terrains"][n]["art"]:
 			assert_true(c.has_entry(String(key)), "el catálogo tiene %s" % key)
-	for f in ["sand", "snow", "leaf"]:
-		assert_eq(int(c.entries["terrain/fringe_%s" % f]["frames"]), 15, "borde %s: 15 máscaras" % f)

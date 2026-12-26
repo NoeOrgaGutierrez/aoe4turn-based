@@ -26,6 +26,8 @@ var st: Dictionary = {}
 var mats: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
+## Etapa de un recurso: 0 entero, 1 a medias, 2 casi agotado, 3 agotado.
+var etapa := 0
 ## Fase que se dibuja: 0 cimientos, 1 muros a medias, 2 cubierta a medias, 3 terminado.
 var fase := 3
 ## Altura a la que acaban los muros y a la que acaba la cubierta; el modelo las pone antes de empezar.
@@ -72,7 +74,10 @@ func _init() -> void:
 	material("paja", Vector3(6, 70, 70), 0.45, 0.2)
 	material("tierra", Vector3(12, 12, 12), 0.3, 0.2)
 	material("equipo", Vector3(30, 30, 30), 0.10, 0.08, 0.0, 1.0) # claro y sin color: el juego lo tiñe con la máscara
+	material("brizna", Vector3.ONE, 0.0, 0.0) # hojas y suelos: el color lo pone cada pieza
 	material("luz", Vector3(9, 9, 9), 0.1, 0.0, 0.0, 0.0, 1.6)
+	material("oro", Vector3(12, 12, 12), 0.18, 0.05, 0.45)
+	material("fruta", Vector3(9, 9, 9), 0.05, 0.0, 0.3)
 	material("acero", Vector3(20, 20, 20), 0.12, 0.05, 1.0)
 	material("malla", Vector3(75, 75, 75), 0.55, 0.05, 0.6)
 	material("cuero", Vector3(25, 25, 25), 0.25, 0.15)
@@ -105,6 +110,37 @@ func _cara(mat: String, p: Array, c: Color, loc: Array, sem: float) -> void:
 	for t in range(1, p.size() - 1):
 		for i: int in [0, t, t + 1]:
 			s.set_color(c); s.set_normal(nn); s.set_uv(Vector2(loc[i].x, loc[i].y)); s.set_uv2(Vector2(loc[i].z, sem))
+			s.add_vertex(p[i])
+
+## Peñasco de caras planas, con la base en `p`. `r` son los tres radios; `pico` lo hace más afilado hacia arriba.
+func penasco(p: Vector3, r: Vector3, c: Color, mat := "piedra", pico := 0.0, rugoso := 0.16) -> void:
+	var filas: Array = []
+	var giro := rng.randf() * TAU
+	for j in 6:
+		var k := j / 5.0
+		var fila: Array = []
+		for i in 9:
+			var a := giro + TAU * i / 9 + rng.randf_range(-0.16, 0.16)
+			var w := lerpf(cos(k * PI / 2 * 0.96), 1.0 - k, pico) * rng.randf_range(1.0 - rugoso, 1.0 + rugoso)
+			var y := lerpf(sin(k * PI / 2), k, pico) * rng.randf_range(1.0 - rugoso * 0.5, 1.0 + rugoso * 0.5)
+			fila.append(p + Vector3(cos(a) * r.x * w, y * r.y, sin(a) * r.z * w))
+		fila.append(fila[0])
+		filas.append(fila)
+	var sem := rng.randf()
+	for j in 5:
+		for i in 9:
+			var q: Array = [filas[j][i], filas[j][i + 1], filas[j + 1][i + 1], filas[j + 1][i]]
+			var col := tono(c, 0.07)
+			for t: Array in [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]:
+				_cara(mat, t, col, t.map(func(v: Vector3) -> Vector3: return v - p), sem)
+
+## Lámina suelta (brizna, hoja): se ve por las dos caras y recibe la luz según `normal`, no según su plano; así una copa
+## o un prado de miles de láminas se sombrea como un volumen.
+func lamina(p: Array, normal: Vector3, c: Color) -> void:
+	var s: SurfaceTool = st["brizna"]
+	for t in range(1, p.size() - 1):
+		for i: int in [0, t, t + 1, 0, t + 1, t]:
+			s.set_color(c); s.set_normal(normal); s.set_uv(Vector2.ZERO); s.set_uv2(Vector2.ZERO)
 			s.add_vertex(p[i])
 
 ## Prisma de 8 vertices con esquinas algo irregulares. `bis` achaflana la tapa superior.

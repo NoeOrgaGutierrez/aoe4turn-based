@@ -46,10 +46,7 @@ static func guardar(clave: String, img: Image, mascara: Image, e: Dictionary) ->
 static func _en_el_mapa(color: Image, e: Dictionary, t: Vector2i) -> Image:
 	var catalogo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Validacion.CATALOGO))
 	var r := Image.create_empty(384, 256, false, Image.FORMAT_RGBA8)
-	for f in range(-1, 18):
-		for c in range(-1, 7):
-			var clave := "terrain/grass_%d" % ((f * 7 + c * 5 + 12) % 3)
-			_poner(r, catalogo, clave, Vector2i(c * 64 + (f % 2) * 32, f * 16), Vector2i.ZERO)
+	_poner(r, catalogo, "ground/hierba", Vector2i(256, 128), Vector2i.ZERO)
 	_poner(r, catalogo, "building/house", Vector2i(96, 144), Vector2i(3, 0))
 	_poner(r, catalogo, "unit/villager_idle", Vector2i(192, 144), Vector2i(0, 0))
 	var ancla := Vector2i(int(e["anchor"][0]), int(e["anchor"][1]))

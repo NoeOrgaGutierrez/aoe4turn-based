@@ -1,5 +1,5 @@
 extends SceneTree
-## Modela en 3D los edificios de `art/codigo/3d/edificios/`, los fotografía con la cámara isométrica del juego y guarda la
+## Modela en 3D lo que hay en `edificios/`, `recursos/` y `terreno/` de `art/codigo/3d/`, lo fotografía con la cámara isométrica del juego y guarda la
 ## hoja, la máscara de color y su entrada del catálogo (docs/ART.md). Necesita pantalla: en la nube, xvfb-run.
 ##
 ##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd -- casa_inglaterra [clave] [--vista [--fases]]
@@ -10,7 +10,8 @@ extends SceneTree
 
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
-const CARPETA := "res://art/codigo/3d/edificios/"
+const RAIZ := "res://art/codigo/3d/"
+const CARPETAS: Array[String] = ["edificios/", "recursos/", "terreno/"]
 ## Píxeles por casilla: el lado de una casilla mide 1 y la casilla de 64×32 tiene 64 píxeles de diagonal.
 const PX := 45.2548
 ## Cada foto se hace a este tamaño y se reduce (suaviza los bordes).
@@ -26,6 +27,9 @@ var _luces: Array = []
 var _lut := PackedFloat32Array()
 var _tam: Vector2i
 var _ancla: Vector2
+## Recursos: los fotogramas son etapas (entero... agotado) y la sombra cae libre, sin huella que la recorte.
+var _etapas := false
+var _suave := false
 
 
 func _initialize() -> void:
@@ -38,11 +42,19 @@ func _trabajar() -> void:
 	var fases: bool = "--fases" in pedidos
 	pedidos.erase("--vista")
 	pedidos.erase("--fases")
-	if pedidos.is_empty() or not ResourceLoader.exists(CARPETA + String(pedidos[0]) + ".gd"):
-		printerr("Uso: -- <modelo> [clave] [--vista]. Hay: %s" % ", ".join(DirAccess.get_files_at(CARPETA)))
+	var archivo := ""
+	var hay: Array[String] = []
+	for carpeta in CARPETAS:
+		for f in DirAccess.get_files_at(RAIZ + carpeta):
+			if f.ends_with(".gd"):
+				hay.append(f.get_basename())
+				if not pedidos.is_empty() and f.get_basename() == String(pedidos[0]):
+					archivo = RAIZ + carpeta + f
+	if archivo == "":
+		printerr("Uso: -- <modelo> [clave] [--vista]. Hay: %s" % ", ".join(hay))
 		quit(1)
 		return
-	var modelo: RefCounted = load(CARPETA + String(pedidos[0]) + ".gd").new()
+	var modelo: RefCounted = load(archivo).new()
 	RenderingServer.render_loop_enabled = false # solo se dibuja cuando se hace una foto
 	_preparar_luces()
 	for clave: String in modelo.hojas():
@@ -50,14 +62,25 @@ func _trabajar() -> void:
 			continue
 		var h: Dictionary = modelo.hojas()[clave]
 		_estudio(h.get("tamano", Vector2i(128, 160)), h.get("ancla", Vector2i(64, 128)))
-		if vista:
+		_etapas = h.get("etapas", false)
+		_suave = h.get("sombra_libre", false)
+		if h.get("suelo", false):
+			var im: Image = await _baldosa(modelo, clave)
+			if vista:
+				_guardar_vista(clave, [[im, Image.create_empty(_tam.x, _tam.y, false, Image.FORMAT_RGBA8)]], 2)
+			else:
+				var ruta := "res://assets/art/%s.png" % clave
+				var error := Hoja.guardar(clave, {"hoja": im, "entrada": {"sheet": ruta, "frame_size": [_tam.x, _tam.y], "frames": 1,
+					"directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}})
+				print("%s: %s" % [clave, "hecho" if error == "" else error])
+		elif vista:
 			var fotos: Array = []
 			for f in ([0, 1, 2, 3] if fases else [3]):
 				fotos.append(await _retratar(modelo, clave, f, 0.0))
 			_guardar_vista(clave, fotos)
 		else:
 			await _hoja(modelo, clave, FASES, false)
-			if h.get("humo", true):
+			if h.get("humo", not _etapas):
 				await _hoja(modelo, clave, 3, true)
 		_vp.queue_free()
 	quit()
@@ -75,8 +98,21 @@ func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool) -> void:
 	var ruta := "res://assets/art/%s.png" % nombre
 	var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [_tam.x, _tam.y], "frames": n,
 		"directions": 1, "fps": 2.0 if animada else 1.0, "loop": animada, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}
+	if _etapas:
+		entrada.erase("mask")
+	entrada["body"] = _cuerpo(hoja.get_region(Rect2i(Vector2i((n - 1 if not _etapas else 0) * _tam.x, 0), _tam)))
 	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
 	print("%s: %s" % [nombre, "hecho" if error == "" else error])
+
+
+## Rectángulo [x, y, ancho, alto] de lo macizo, sin sombra ni humo: el juego lo usa para saber si algo tapa a una unidad.
+func _cuerpo(im: Image) -> Array:
+	var r := Rect2i()
+	for y in _tam.y:
+		for x in _tam.x:
+			if im.get_pixel(x, y).a > 0.9:
+				r = Rect2i(x, y, 1, 1) if r.size == Vector2i.ZERO else r.expand(Vector2i(x, y)).expand(Vector2i(x + 1, y + 1))
+	return [r.position.x, r.position.y, r.size.x, r.size.y]
 
 
 func _preparar_luces() -> void:
@@ -139,7 +175,8 @@ func _estudio(tam: Vector2i, ancla: Vector2i) -> void:
 ## [imagen, máscara de color] del modelo en una fase; `humo` (0-1) es el momento del ciclo del humo.
 func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float) -> Array:
 	var t := Taller.new()
-	t.fase = fase
+	t.fase = 3 if _etapas else fase
+	t.etapa = fase if _etapas else 0
 	modelo.construir(t, clave, humo)
 	var nodo: Node3D = t.terminar()
 	_vp.add_child(nodo)
@@ -170,6 +207,30 @@ func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float) -> Arr
 	for b: Array in t.bocanadas:
 		_bocanada(r[0], b[0], b[1], b[2])
 	return r
+
+
+## Foto opaca de un suelo que se repite sin costuras (sin modelo encima ni sombra aparte).
+func _baldosa(modelo: RefCounted, clave: String) -> Image:
+	var t := Taller.new()
+	modelo.construir(t, clave, 0.0)
+	var nodo: Node3D = t.terminar()
+	_vp.add_child(nodo)
+	_suelo.visible = false
+	var n := _tam.x * _tam.y
+	var buf := PackedFloat32Array()
+	buf.resize(n * 3)
+	for li: Array in _luces:
+		var d := await _foto(li[0])
+		var c: Color = li[1]
+		for i in n:
+			buf[i * 3] += _lut[d[i * 4]] * c.r
+			buf[i * 3 + 1] += _lut[d[i * 4 + 1]] * c.g
+			buf[i * 3 + 2] += _lut[d[i * 4 + 2]] * c.b
+	nodo.queue_free()
+	var im := Image.create_empty(_tam.x, _tam.y, false, Image.FORMAT_RGBA8)
+	for i in n:
+		im.set_pixel(i % _tam.x, i / _tam.x, Color(_tono(buf[i * 3]), _tono(buf[i * 3 + 1]), _tono(buf[i * 3 + 2])).linear_to_srgb())
+	return im
 
 
 ## Bocanada de humo: una mancha redonda, suave y medio transparente en el punto `p` del modelo.
@@ -204,6 +265,8 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Arra
 		# La sombra se apaga al llegar al borde de la huella: el edificio no pisa las casillas vecinas.
 		var q := (Vector2(x + 0.5, y + 0.5) - _ancla).abs() / medio
 		var dentro := 1.0 - (q.x if y < _ancla.y else q.x + q.y)
+		if _suave:
+			dentro = minf(minf(x, _tam.x - 1 - x), _tam.y - 1 - y) / 32.0
 		var sombra := 0.0
 		if a < 0.99:
 			sombra = smoothstep(0.10, 0.95, 1.0 - suma[1][i * 3 + 1] / claro) * 0.8 * smoothstep(0.0, 0.12, dentro)
@@ -242,7 +305,7 @@ func _tono(x: float) -> float:
 
 
 ## Fotos ampliadas ×4 sobre hierba y con el azul del jugador, para mirarlas.
-func _guardar_vista(clave: String, fotos: Array) -> void:
+func _guardar_vista(clave: String, fotos: Array, aumento := 4) -> void:
 	var lienzo := Image.create_empty(_tam.x * fotos.size(), _tam.y, false, Image.FORMAT_RGBA8)
 	lienzo.fill(Color(0.36, 0.52, 0.24))
 	for f in fotos.size():
@@ -257,6 +320,6 @@ func _guardar_vista(clave: String, fotos: Array) -> void:
 		lienzo.blend_rect(im, Rect2i(Vector2i.ZERO, _tam), Vector2i(f * _tam.x, 0))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.arte"))
 	var ruta := "res://.arte/%s.png" % clave.get_file()
-	lienzo.resize(lienzo.get_width() * 4, lienzo.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	lienzo.resize(lienzo.get_width() * aumento, lienzo.get_height() * aumento, Image.INTERPOLATE_NEAREST)
 	lienzo.save_png(ruta)
 	print("míralo: ", ruta)

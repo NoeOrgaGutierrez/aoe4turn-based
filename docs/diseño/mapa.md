@@ -70,9 +70,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   pradera obligada más `start_fade` (10) de degradado suave. Solo usa un hash de la semilla (no gasta el RNG del generador).
   Resultado típico: cada bioma ronda el 25 % (más pradera por las zonas de inicio), en manchas de cientos de casillas.
 - **Terreno de cada bioma**: pradera solo hierba; bosque 85 % hojarasca y 15 % hierba en parches; desierto arena; nevado nieve.
-- **Dibujo** (parte 2): suelo con 2 variantes por terreno (`art/codigo/terreno/arena.gd`, `nieve.gd`, `hojarasca.gd`) y
-  **bordes punteados** (`bordes.gd`, 15 losas por terreno según qué lados tocan): el terreno de mayor `priority`
-  (hierba 0 < hojarasca 1 < arena 2 < nieve 3) se funde sobre la casilla vecina de menor prioridad, de 1 a 2 casillas.
+- **Dibujo**: un solo suelo continuo para todo el mapa (`GroundLayer` y `ground.gdshader`), sin losas. Cada terreno tiene
+  un suelo hecho en 3D que se repite sin costuras (`ground/*`, `art/codigo/3d/terreno/suelos.gd`) y las casillas vecinas se funden
+  con una frontera irregular; el centro de cada casilla es siempre de su terreno. El agua tiene playa, espuma y olas, y se
+  oscurece hasta 4 casillas de la orilla; el **vado** deja ver el lecho de piedras; la **montaña** es suelo de roca con picos
+  encima (altos y nevados dentro de la cordillera, bajos en el borde). Ciervos y mamuts se dibujan como tales.
   El minimapa usa el `color` de cada bioma.
 - Agua, vados y montañas se generan según el tipo de mapa. `MapConnectivity` mantiene una ruta entre las bases y los
   recursos garantizados.
@@ -93,10 +95,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Nunca hay árboles sueltos en las zonas de inicio (radio `start_radius` + 2 = 16 casillas; solo su bosque garantizado),
   ni en la casilla de centro urbano reservada, ni sobre otro recurso o edificio.
 - El árbol sigue valiendo 100 de madera y bloqueando su casilla. Cada bioma tiene **seis dibujos de árbol propios**
-  (elegidos por hash de la casilla, `ArtVariation.tree_art_key`): pradera `tree_0..5` (robles, abedul, manzano); bosque
+  (elegidos por hash de la casilla, `ArtVariation.tree_art_key`): pradera `tree_0..5` (roble, haya, olmo, abedul, manzano y tilo); bosque
   `tree_forest_0..5` (robles oscuros, otoño naranja y rojo, abeto y pino); desierto `tree_desert_0..5` (acacia, árbol muerto,
   palmera, cactus, arbusto, baobab); nieve `tree_snow_0..5` (abetos y pinos con nieve, árbol muerto y arbusto nevado). Cada
-  uno con sus cuatro etapas (lleno, clareado, casi pelado, tocón). Se dibujan con `art/codigo/recursos/arboles_*.gd`.
+  uno con sus cuatro etapas (lleno, clareado, casi pelado, tocón). Son modelos 3D (`art/codigo/3d/recursos/arboles.gd`).
 
 ## Niebla de guerra
 
@@ -106,6 +108,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   `vision_add` suma visión por unidad o clase; la ventaja «Red de vigías» de un monumento añade 1 a todas.
   Se recalcula al final de cada turno y, en la pantalla, en tiempo real mientras las unidades se mueven.
 - Una casilla explorada nunca vuelve a nunca vista.
+- El borde de la niebla es un degradado irregular, no la cuadrícula. Lo no explorado no llega nunca al dibujo: ni su terreno
+  asoma por el borde ni su orilla aclara el agua vecina.
 - Nunca vista: negro, sin recursos ni edificios (ni en el mapa ni en el HUD). Explorada: oscurecida, con el
   terreno, los recursos y los edificios **como se vieron la última vez**, sin unidades. Visible: todo, al día.
 - **El mapa que no se ha explorado no se pinta (nada de biomas ni orillas)**: el suelo, los bordes entre terrenos, las orillas
