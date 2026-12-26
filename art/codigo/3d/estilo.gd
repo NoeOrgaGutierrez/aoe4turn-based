@@ -507,6 +507,7 @@ func recta() -> void:
 ## Cubierta de la civilización sobre el rectángulo a-b, según `forma`: "dos" aguas, "cuatro" aguas, "mansarda", "curva" (cuatro
 ## aguas de puntas alzadas) o "irimoya" (cuatro aguas con hastial arriba). Devuelve la altura de la cumbrera.
 func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false) -> float:
+	var vuela := minf(0.17, minf(b.x - a.x, b.z - a.z) * 0.19) # alero de las cubiertas curvas, menor en los cuerpos pequeños
 	match S.get("forma", "dos"):
 		"cuatro":
 			faldones(a, b, alto, -1.0, 0.09, noble)
@@ -521,14 +522,14 @@ func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false)
 			S.techo_c = col
 			return a.y + 0.50
 		"curva":
-			curva(a, b, alto, 0.16)
-			faldones(a, b, alto, -1.0, 0.16, noble)
+			curva(a, b, alto, vuela)
+			faldones(a, b, alto, -1.0, vuela, noble)
 			recta()
-			_punteras(a, b, alto, 0.16)
+			_punteras(a, b, alto, vuela)
 		"irimoya":
-			curva(a, b, alto, 0.17, 0.10, 0.07)
+			curva(a, b, alto, vuela, 0.10, 0.07)
 			var med := minf(b.x - a.x, b.z - a.z) / 2.0
-			var r := faldones(a, b, alto * 0.52, med * 0.46, 0.17, noble)
+			var r := faldones(a, b, alto * 0.52, med * 0.46, vuela, noble)
 			var sub: Vector3 = r[1] - r[0]
 			var c: Vector3 = (r[0] + r[1]) / 2.0
 			T.parte("techo")

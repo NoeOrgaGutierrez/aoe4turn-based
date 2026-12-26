@@ -406,6 +406,49 @@ func _torre_china_3() -> void:
 	_matas([Vector2(-0.78, 0.40), Vector2(0.80, -0.50), Vector2(0.50, 0.80)])
 
 
+## Atalaya samurái: basamento de piedra en curva, cuerpo de tabla y cal, y piso de guardia con barandilla y cubierta de corteza.
+func _torre_japon_3() -> void:
+	T.alto_muro = 1.9
+	T.alto_techo = 2.8
+	var c := Vector3(-0.02, 0, -0.02)
+	T.parte("muro")
+	for f in 8:
+		var r := 0.62 - 0.17 * sqrt(f / 7.0)
+		T.caja("piedra", c + Vector3(-r, f * 0.09, -r), c + Vector3(r, f * 0.09 + 0.09, r), (Piezas.PIEDRA[1] as Color) * 0.65)
+		T.aparejo("piedra", c + Vector3(-r, f * 0.09, r), X, Z, r * 2, 0.09, 0.09, 0.16, Piezas.PIEDRA, 0.022)
+		T.aparejo("piedra", c + Vector3(r, f * 0.09, r), -Z, X, r * 2, 0.09, 0.09, 0.16, Piezas.PIEDRA, 0.022)
+	E.S.muro = "edo"
+	E.cuerpo(c + Vector3(-0.38, 0.72, -0.38), c + Vector3(0.38, 1.40, 0.38))
+	E.S.muro = "columnas"
+	T.caja("madera", c + Vector3(-0.50, 1.40, -0.50), c + Vector3(0.50, 1.45, 0.50), Color(0.44, 0.29, 0.18))
+	T.parte("detalle")
+	for i in 7:
+		var t := -0.48 + i * 0.16
+		T.viga(c + Vector3(t, 1.30, 0.38), c + Vector3(t, 1.40, 0.49), 0.026, E.S.marco)
+		T.viga(c + Vector3(0.38, 1.30, t), c + Vector3(0.49, 1.40, t), 0.026, E.S.marco)
+		T.viga(c + Vector3(t, 1.45, 0.48), c + Vector3(t, 1.61, 0.48), 0.020, E.S.marco)
+		T.viga(c + Vector3(0.48, 1.45, t), c + Vector3(0.48, 1.61, t), 0.020, E.S.marco)
+	for y: float in [1.53, 1.61]:
+		T.viga(c + Vector3(-0.50, y, 0.48), c + Vector3(0.50, y, 0.48), 0.022, E.S.marco)
+		T.viga(c + Vector3(0.48, y, 0.50), c + Vector3(0.48, y, -0.50), 0.022, E.S.marco)
+	T.parte("muro")
+	E.cuerpo(c + Vector3(-0.32, 1.45, -0.32), c + Vector3(0.32, 1.90, 0.32))
+	E.cubierta(c + Vector3(-0.32, 1.90, -0.32), c + Vector3(0.32, 1.90, 0.32), X, 0.56)
+	T.parte("detalle")
+	for s: float in [-0.17, 0.17]:
+		E.ventana(c + Vector3(s, 1.70, 0.325), X, Z, 0.14, 0.20)
+		E.ventana(c + Vector3(0.325, 1.70, s), -Z, X, 0.14, 0.20)
+		E.placa("vidrio", c + Vector3(s, 1.20, 0.39), X, Z, 0.12, 0.09, 0.02, Estilo.NEGRO)
+	E.tapiz(c + Vector3(0, 1.60, 0.50), X, Z, 0.22, 0.52)
+	E.tapiz(c + Vector3(0.50, 1.60, 0), -Z, X, 0.22, 0.52)
+	E.puerta(c + Vector3(-0.10, 0.0, 0.625), X, Z, 0.24, 0.38)
+	E.bandera(Vector3(-0.72, 0, 0.60), 1.0)
+	E.bandera(Vector3(0.66, 0, -0.70), 1.0)
+	E.armero(Vector3(0.76, 0, 0.26), -Z, X, 0.34)
+	P.barril(Vector3(0.40, 0, 0.76), 0.07, 0.17)
+	_matas([Vector2(-0.80, 0.28), Vector2(0.82, -0.40), Vector2(0.10, 0.84)])
+
+
 ## Torre rus de troncos en ocho caras sobre zócalo de piedra, con cadalso volado y chapitel de tablillas.
 func _torre_rus_3() -> void:
 	T.alto_muro = 2.0
