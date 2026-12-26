@@ -15,6 +15,96 @@
     "mask": "res://assets/art/building/airfield_mask.png",
     "sheet": "res://assets/art/building/airfield.png"
   },
+  "building/airfield_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_alemania_age6.png"
+  },
+  "building/airfield_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          7
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_alemania_age6_dano.png"
+  },
   "building/airfield_anim": {
     "anchor": [
       96,
@@ -226,6 +316,456 @@
     "loop": false,
     "mask": "res://assets/art/building/archery_range_mask.png",
     "sheet": "res://assets/art/building/archery_range.png"
+  },
+  "building/archery_range_alemania_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      78,
+      163,
+      120
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age2.png"
+  },
+  "building/archery_range_alemania_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      79,
+      162,
+      120
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age2_dano.png"
+  },
+  "building/archery_range_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      80,
+      162,
+      118
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age3.png"
+  },
+  "building/archery_range_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      80,
+      162,
+      118
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age3_dano.png"
+  },
+  "building/archery_range_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      159,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age4.png"
+  },
+  "building/archery_range_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      159,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age4_dano.png"
+  },
+  "building/archery_range_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      94,
+      162,
+      104
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age5.png"
+  },
+  "building/archery_range_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      94,
+      162,
+      104
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age5_dano.png"
+  },
+  "building/archery_range_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age6.png"
+  },
+  "building/archery_range_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -31
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_alemania_age6_dano.png"
   },
   "building/archery_range_anim": {
     "anchor": [
@@ -1158,6 +1698,567 @@
     "loop": false,
     "mask": "res://assets/art/building/barracks_mask.png",
     "sheet": "res://assets/art/building/barracks.png"
+  },
+  "building/barracks_alemania": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      105,
+      156,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania.png"
+  },
+  "building/barracks_alemania_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      70,
+      169,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age2.png"
+  },
+  "building/barracks_alemania_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      71,
+      170,
+      130
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age2_dano.png"
+  },
+  "building/barracks_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      66,
+      169,
+      135
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -92,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age3.png"
+  },
+  "building/barracks_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      66,
+      169,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -40
+        ],
+        [
+          -21,
+          -34
+        ],
+        [
+          20,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age3_dano.png"
+  },
+  "building/barracks_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      69,
+      165,
+      132
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -89,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age4.png"
+  },
+  "building/barracks_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      69,
+      165,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -38
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -50
+        ],
+        [
+          -21,
+          -34
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age4_dano.png"
+  },
+  "building/barracks_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      80,
+      170,
+      121
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -79,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age5.png"
+  },
+  "building/barracks_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      80,
+      170,
+      121
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -37
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age5_dano.png"
+  },
+  "building/barracks_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age6.png"
+  },
+  "building/barracks_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_age6_dano.png"
+  },
+  "building/barracks_alemania_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      105,
+      156,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -33
+        ],
+        [
+          20,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_alemania_dano.png"
   },
   "building/barracks_anim": {
     "anchor": [
@@ -2313,6 +3414,491 @@
     "mask": "res://assets/art/building/blacksmith_mask.png",
     "sheet": "res://assets/art/building/blacksmith.png"
   },
+  "building/blacksmith_alemania_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      156,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age2.png"
+  },
+  "building/blacksmith_alemania_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      24,
+      65,
+      158,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -54
+        ],
+        [
+          20,
+          -71
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age2_dano.png"
+  },
+  "building/blacksmith_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      155,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age3.png"
+  },
+  "building/blacksmith_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      155,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -34
+        ],
+        [
+          -21,
+          -55
+        ],
+        [
+          20,
+          -74
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age3_dano.png"
+  },
+  "building/blacksmith_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      149,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age4.png"
+  },
+  "building/blacksmith_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      21,
+      65,
+      157,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -70
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age4_dano.png"
+  },
+  "building/blacksmith_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      153,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age5.png"
+  },
+  "building/blacksmith_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      157,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age5_dano.png"
+  },
+  "building/blacksmith_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age6.png"
+  },
+  "building/blacksmith_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_alemania_age6_dano.png"
+  },
   "building/blacksmith_anim": {
     "anchor": [
       96,
@@ -3315,6 +4901,108 @@
     "mask": "res://assets/art/building/factory_mask.png",
     "sheet": "res://assets/art/building/factory.png"
   },
+  "building/factory_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        2,
+        -112,
+        1.6
+      ],
+      [
+        15,
+        -106,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/factory_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_alemania_age6.png"
+  },
+  "building/factory_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_alemania_age6_dano.png"
+  },
   "building/factory_anim": {
     "anchor": [
       96,
@@ -3550,6 +5238,571 @@
     "loop": false,
     "mask": "res://assets/art/building/farm_mask.png",
     "sheet": "res://assets/art/building/farm.png"
+  },
+  "building/farm_alemania_age2": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age2.png"
+  },
+  "building/farm_alemania_age2_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age2_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age2_cultivo.png"
+  },
+  "building/farm_alemania_age2_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age2_dano.png"
+  },
+  "building/farm_alemania_age3": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age3.png"
+  },
+  "building/farm_alemania_age3_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age3_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age3_cultivo.png"
+  },
+  "building/farm_alemania_age3_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age3_dano.png"
+  },
+  "building/farm_alemania_age4": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age4.png"
+  },
+  "building/farm_alemania_age4_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      5,
+      15,
+      183,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age4_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age4_cultivo.png"
+  },
+  "building/farm_alemania_age4_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age4_dano.png"
+  },
+  "building/farm_alemania_age5": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age5.png"
+  },
+  "building/farm_alemania_age5_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      14,
+      181,
+      91
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age5_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age5_cultivo.png"
+  },
+  "building/farm_alemania_age5_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age5_dano.png"
+  },
+  "building/farm_alemania_age6": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age6.png"
+  },
+  "building/farm_alemania_age6_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age6_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age6_cultivo.png"
+  },
+  "building/farm_alemania_age6_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -20
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_alemania_age6_dano.png"
   },
   "building/farm_depleted": {
     "anchor": [
@@ -4761,6 +7014,250 @@
     "mask": "res://assets/art/building/gate_mask.png",
     "sheet": "res://assets/art/building/gate.png"
   },
+  "building/gate_alemania_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      24,
+      43,
+      66
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age3.png"
+  },
+  "building/gate_alemania_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_alemania_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      27,
+      44,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age4.png"
+  },
+  "building/gate_alemania_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_alemania_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      32,
+      41,
+      58
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age5.png"
+  },
+  "building/gate_alemania_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_alemania_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      8,
+      39,
+      48,
+      53
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age6.png"
+  },
+  "building/gate_alemania_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_alemania_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_alemania_age6_tramos.png",
+    "tramos": 10
+  },
   "building/gate_anim": {
     "anchor": [
       32,
@@ -5280,6 +7777,581 @@
     "loop": false,
     "mask": "res://assets/art/building/house_mask.png",
     "sheet": "res://assets/art/building/house.png"
+  },
+  "building/house_alemania": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      10,
+      85,
+      99,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -40,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania.png"
+  },
+  "building/house_alemania_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      11,
+      63,
+      99,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -53,
+        1
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age2.png"
+  },
+  "building/house_alemania_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      11,
+      64,
+      99,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -40
+        ]
+      ],
+      [
+        [
+          7,
+          -31
+        ],
+        [
+          -14,
+          -45
+        ],
+        [
+          13,
+          -46
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age2_dano.png"
+  },
+  "building/house_alemania_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      28,
+      93,
+      121
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        22,
+        -79,
+        1
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age3.png"
+  },
+  "building/house_alemania_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      9,
+      28,
+      101,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -55
+        ],
+        [
+          -14,
+          -76
+        ]
+      ],
+      [
+        [
+          7,
+          -64
+        ],
+        [
+          -14,
+          -83
+        ],
+        [
+          13,
+          -84
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age3_dano.png"
+  },
+  "building/house_alemania_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      41,
+      93,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        20,
+        -81,
+        1
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age4.png"
+  },
+  "building/house_alemania_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      41,
+      93,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -45
+        ],
+        [
+          -14,
+          -65
+        ]
+      ],
+      [
+        [
+          7,
+          -54
+        ],
+        [
+          -14,
+          -71
+        ],
+        [
+          13,
+          -74
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age4_dano.png"
+  },
+  "building/house_alemania_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      35,
+      113,
+      121
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -4,
+        -91,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age5.png"
+  },
+  "building/house_alemania_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      35,
+      113,
+      121
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -57
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -61
+        ],
+        [
+          -14,
+          -64
+        ],
+        [
+          13,
+          -74
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age5_dano.png"
+  },
+  "building/house_alemania_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      62,
+      114,
+      94
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age6.png"
+  },
+  "building/house_alemania_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      62,
+      114,
+      94
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -38
+        ],
+        [
+          -14,
+          -51
+        ]
+      ],
+      [
+        [
+          7,
+          -38
+        ],
+        [
+          -14,
+          -51
+        ],
+        [
+          13,
+          -53
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_age6_dano.png"
+  },
+  "building/house_alemania_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      10,
+      85,
+      99,
+      67
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          -18
+        ],
+        [
+          -14,
+          -35
+        ],
+        [
+          13,
+          -34
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_alemania_dano.png"
   },
   "building/house_anim": {
     "anchor": [
@@ -6495,6 +9567,553 @@
     "mask": "res://assets/art/building/lumber_camp_mask.png",
     "sheet": "res://assets/art/building/lumber_camp.png"
   },
+  "building/lumber_camp_alemania": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      89,
+      89,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania.png"
+  },
+  "building/lumber_camp_alemania_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      65,
+      93,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age2.png"
+  },
+  "building/lumber_camp_alemania_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      65,
+      93,
+      89
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -32
+        ],
+        [
+          13,
+          -39
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age2_dano.png"
+  },
+  "building/lumber_camp_alemania_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      67,
+      96,
+      87
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age3.png"
+  },
+  "building/lumber_camp_alemania_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      67,
+      97,
+      87
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -31
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age3_dano.png"
+  },
+  "building/lumber_camp_alemania_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      68,
+      100,
+      86
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age4.png"
+  },
+  "building/lumber_camp_alemania_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      15,
+      68,
+      102,
+      85
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -24
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -31
+        ],
+        [
+          13,
+          -40
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age4_dano.png"
+  },
+  "building/lumber_camp_alemania_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      66,
+      106,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -63,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age5.png"
+  },
+  "building/lumber_camp_alemania_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      66,
+      111,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -16
+        ],
+        [
+          -14,
+          -26
+        ]
+      ],
+      [
+        [
+          7,
+          -18
+        ],
+        [
+          -14,
+          -28
+        ],
+        [
+          13,
+          -33
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age5_dano.png"
+  },
+  "building/lumber_camp_alemania_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age6.png"
+  },
+  "building/lumber_camp_alemania_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -30
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_age6_dano.png"
+  },
+  "building/lumber_camp_alemania_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      89,
+      89,
+      64
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -20
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -25
+        ],
+        [
+          13,
+          -22
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_alemania_dano.png"
+  },
   "building/lumber_camp_anim": {
     "anchor": [
       64,
@@ -7653,6 +11272,567 @@
     "mask": "res://assets/art/building/mill_mask.png",
     "sheet": "res://assets/art/building/mill.png"
   },
+  "building/mill_alemania": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      27,
+      136,
+      94,
+      61
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania.png"
+  },
+  "building/mill_alemania_age2": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      104,
+      74
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age2.png"
+  },
+  "building/mill_alemania_age2_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      104,
+      78
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age2_dano.png"
+  },
+  "building/mill_alemania_age3": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      107,
+      101
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -14,
+        -45,
+        "effect/aspas_alemania_age3"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age3.png"
+  },
+  "building/mill_alemania_age3_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      107,
+      101
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -40
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -47
+        ],
+        [
+          -14,
+          -65
+        ],
+        [
+          13,
+          -67
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age3_dano.png"
+  },
+  "building/mill_alemania_age4": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      102,
+      106,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -16,
+        -45,
+        "effect/aspas_alemania_age4"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age4.png"
+  },
+  "building/mill_alemania_age4_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      102,
+      106,
+      100
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -5
+        ],
+        [
+          -14,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          -46
+        ],
+        [
+          -14,
+          -62
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age4_dano.png"
+  },
+  "building/mill_alemania_age5": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      109,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -21,
+        -55,
+        "effect/aspas_alemania_age5"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age5.png"
+  },
+  "building/mill_alemania_age5_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      13,
+      90,
+      111,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -61
+        ],
+        [
+          13,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age5_dano.png"
+  },
+  "building/mill_alemania_age6": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age6.png"
+  },
+  "building/mill_alemania_age6_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -55
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_age6_dano.png"
+  },
+  "building/mill_alemania_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      136,
+      104,
+      63
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -21
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -25
+        ],
+        [
+          13,
+          -23
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_alemania_dano.png"
+  },
   "building/mill_anim": {
     "anchor": [
       64,
@@ -8806,6 +12986,553 @@
     "loop": false,
     "mask": "res://assets/art/building/mining_camp_mask.png",
     "sheet": "res://assets/art/building/mining_camp.png"
+  },
+  "building/mining_camp_alemania": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      90,
+      94,
+      62
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania.png"
+  },
+  "building/mining_camp_alemania_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      67,
+      94,
+      86
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age2.png"
+  },
+  "building/mining_camp_alemania_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      67,
+      94,
+      86
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -26
+        ],
+        [
+          13,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age2_dano.png"
+  },
+  "building/mining_camp_alemania_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      64,
+      100,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age3.png"
+  },
+  "building/mining_camp_alemania_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      64,
+      103,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -23
+        ],
+        [
+          -14,
+          -39
+        ]
+      ],
+      [
+        [
+          7,
+          -25
+        ],
+        [
+          -14,
+          -43
+        ],
+        [
+          13,
+          -47
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age3_dano.png"
+  },
+  "building/mining_camp_alemania_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      65,
+      104,
+      87
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age4.png"
+  },
+  "building/mining_camp_alemania_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      65,
+      106,
+      87
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -43
+        ],
+        [
+          13,
+          -45
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age4_dano.png"
+  },
+  "building/mining_camp_alemania_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      44,
+      97,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -84,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age5.png"
+  },
+  "building/mining_camp_alemania_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      44,
+      97,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -35
+        ],
+        [
+          13,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age5_dano.png"
+  },
+  "building/mining_camp_alemania_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age6.png"
+  },
+  "building/mining_camp_alemania_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -34
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -58
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_age6_dano.png"
+  },
+  "building/mining_camp_alemania_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      90,
+      94,
+      62
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -25
+        ],
+        [
+          13,
+          -23
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_alemania_dano.png"
   },
   "building/mining_camp_anim": {
     "anchor": [
@@ -10093,6 +14820,456 @@
     "mask": "res://assets/art/building/town_center_age6_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_age6_anim.png"
   },
+  "building/monument_alemania_age2": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      24,
+      114,
+      153,
+      157
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age2.png"
+  },
+  "building/monument_alemania_age2_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      24,
+      114,
+      153,
+      158
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -79
+        ]
+      ],
+      [
+        [
+          11,
+          -34
+        ],
+        [
+          -21,
+          -91
+        ],
+        [
+          20,
+          -97
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age2_dano.png"
+  },
+  "building/monument_alemania_age3": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      12,
+      129,
+      168,
+      153
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age3.png"
+  },
+  "building/monument_alemania_age3_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      12,
+      129,
+      168,
+      153
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -63
+        ],
+        [
+          -21,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          -67
+        ],
+        [
+          -21,
+          -88
+        ],
+        [
+          20,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age3_dano.png"
+  },
+  "building/monument_alemania_age4": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      166,
+      182,
+      119
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age4.png"
+  },
+  "building/monument_alemania_age4_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      166,
+      182,
+      119
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -64
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age4_dano.png"
+  },
+  "building/monument_alemania_age5": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      136,
+      182,
+      149
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age5.png"
+  },
+  "building/monument_alemania_age5_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      136,
+      182,
+      149
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          -46
+        ],
+        [
+          -21,
+          -67
+        ],
+        [
+          20,
+          -76
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age5_dano.png"
+  },
+  "building/monument_alemania_age6": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      58,
+      182,
+      227
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age6.png"
+  },
+  "building/monument_alemania_age6_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      58,
+      182,
+      227
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -7
+        ],
+        [
+          -21,
+          -27
+        ]
+      ],
+      [
+        [
+          11,
+          -103
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -119
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_alemania_age6_dano.png"
+  },
   "building/monument_anim": {
     "anchor": [
       96,
@@ -11064,6 +16241,297 @@
     "mask": "res://assets/art/building/siege_workshop_mask.png",
     "sheet": "res://assets/art/building/siege_workshop.png"
   },
+  "building/siege_workshop_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      62,
+      155,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -86,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age4.png"
+  },
+  "building/siege_workshop_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      62,
+      155,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -80
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age4_dano.png"
+  },
+  "building/siege_workshop_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      80,
+      159,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -73,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age5.png"
+  },
+  "building/siege_workshop_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      80,
+      159,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -49
+        ],
+        [
+          20,
+          -65
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age5_dano.png"
+  },
+  "building/siege_workshop_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -62,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age6.png"
+  },
+  "building/siege_workshop_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -44
+        ],
+        [
+          20,
+          -59
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age6_dano.png"
+  },
   "building/siege_workshop_anim": {
     "anchor": [
       96,
@@ -11677,6 +17145,456 @@
     "loop": false,
     "mask": "res://assets/art/building/stable_mask.png",
     "sheet": "res://assets/art/building/stable.png"
+  },
+  "building/stable_alemania_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      72,
+      168,
+      126
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age2.png"
+  },
+  "building/stable_alemania_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      72,
+      168,
+      126
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -32
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age2_dano.png"
+  },
+  "building/stable_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      73,
+      167,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age3.png"
+  },
+  "building/stable_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      73,
+      167,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -57
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age3_dano.png"
+  },
+  "building/stable_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      77,
+      163,
+      120
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age4.png"
+  },
+  "building/stable_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      77,
+      163,
+      120
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age4_dano.png"
+  },
+  "building/stable_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      168,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age5.png"
+  },
+  "building/stable_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      168,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age5_dano.png"
+  },
+  "building/stable_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age6.png"
+  },
+  "building/stable_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_alemania_age6_dano.png"
   },
   "building/stable_anim": {
     "anchor": [
@@ -12610,6 +18528,366 @@
     "mask": "res://assets/art/building/tower_mask.png",
     "sheet": "res://assets/art/building/tower.png"
   },
+  "building/tower_alemania_age3": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      22,
+      62,
+      85,
+      149
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age3.png"
+  },
+  "building/tower_alemania_age3_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      15,
+      62,
+      92,
+      153
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -89
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -107
+        ],
+        [
+          -14,
+          -105
+        ],
+        [
+          13,
+          -101
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age3_dano.png"
+  },
+  "building/tower_alemania_age4": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age4.png"
+  },
+  "building/tower_alemania_age4_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -89
+        ],
+        [
+          -14,
+          -78
+        ],
+        [
+          13,
+          -77
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age4_dano.png"
+  },
+  "building/tower_alemania_age5": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age5.png"
+  },
+  "building/tower_alemania_age5_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -62
+        ],
+        [
+          -14,
+          -90
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age5_dano.png"
+  },
+  "building/tower_alemania_age6": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age6.png"
+  },
+  "building/tower_alemania_age6_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ]
+      ],
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ],
+        [
+          13,
+          -94
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_alemania_age6_dano.png"
+  },
   "building/tower_anim": {
     "anchor": [
       64,
@@ -12632,10 +18910,10 @@
       192
     ],
     "body": [
-      20,
-      64,
-      88,
-      149
+      26,
+      51,
+      81,
+      161
     ],
     "directions": 1,
     "fps": 1.0,
@@ -12655,35 +18933,35 @@
       192
     ],
     "body": [
-      15,
-      64,
-      93,
-      151
+      19,
+      51,
+      88,
+      165
     ],
     "directions": 1,
     "focos": [
       [
         [
           7,
-          -88
+          -98
         ],
         [
           -14,
-          -6
+          -106
         ]
       ],
       [
         [
           7,
-          -105
+          -118
         ],
         [
           -14,
-          -103
+          -115
         ],
         [
           13,
-          -100
+          -112
         ]
       ],
       [
@@ -13521,6 +19799,574 @@
     "loop": true,
     "mask": "res://assets/art/building/town_center_age6_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_age6_anim.png"
+  },
+  "building/town_center_alemania": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      145,
+      164,
+      104
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -60,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania.png"
+  },
+  "building/town_center_alemania_age2": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      8,
+      114,
+      175,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        5,
+        -75,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age2.png"
+  },
+  "building/town_center_alemania_age2_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      8,
+      114,
+      173,
+      130
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -54
+        ]
+      ],
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -61
+        ],
+        [
+          20,
+          -67
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age2_dano.png"
+  },
+  "building/town_center_alemania_age3": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      25,
+      87,
+      155,
+      158
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age3.png"
+  },
+  "building/town_center_alemania_age3_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      10,
+      87,
+      170,
+      159
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -31
+        ],
+        [
+          -21,
+          -74
+        ]
+      ],
+      [
+        [
+          11,
+          -39
+        ],
+        [
+          -21,
+          -82
+        ],
+        [
+          20,
+          -70
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age3_dano.png"
+  },
+  "building/town_center_alemania_age4": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      22,
+      82,
+      158,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        51,
+        -73,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age4.png"
+  },
+  "building/town_center_alemania_age4_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      22,
+      82,
+      158,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -88
+        ]
+      ],
+      [
+        [
+          11,
+          -37
+        ],
+        [
+          -21,
+          -89
+        ],
+        [
+          20,
+          -78
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age4_dano.png"
+  },
+  "building/town_center_alemania_age5": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      85,
+      181,
+      168
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        38,
+        -60,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age5.png"
+  },
+  "building/town_center_alemania_age5_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      85,
+      181,
+      168
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          -98
+        ],
+        [
+          -21,
+          -62
+        ],
+        [
+          20,
+          -66
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age5_dano.png"
+  },
+  "building/town_center_alemania_age6": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      99,
+      182,
+      154
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age6.png"
+  },
+  "building/town_center_alemania_age6_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      99,
+      182,
+      154
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -59
+        ],
+        [
+          -21,
+          -80
+        ]
+      ],
+      [
+        [
+          11,
+          -59
+        ],
+        [
+          -21,
+          -80
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_age6_dano.png"
+  },
+  "building/town_center_alemania_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      145,
+      164,
+      104
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -31
+        ],
+        [
+          -21,
+          -45
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_alemania_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_alemania_dano.png"
   },
   "building/town_center_anim": {
     "anchor": [
@@ -14704,6 +21550,250 @@
     "mask": "res://assets/art/building/wall_mask.png",
     "sheet": "res://assets/art/building/wall.png"
   },
+  "building/wall_alemania_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      38,
+      43,
+      52
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age3.png"
+  },
+  "building/wall_alemania_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_alemania_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      44,
+      44,
+      47
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age4.png"
+  },
+  "building/wall_alemania_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_alemania_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      40,
+      41,
+      50
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age5.png"
+  },
+  "building/wall_alemania_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_alemania_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      45,
+      40,
+      45
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age6.png"
+  },
+  "building/wall_alemania_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_alemania_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_alemania_age6_tramos.png",
+    "tramos": 10
+  },
   "building/wall_anim": {
     "anchor": [
       32,
@@ -15207,6 +22297,72 @@
     "render": "3d",
     "sheet": "res://assets/art/building/wall_inglaterra_age6_tramos.png",
     "tramos": 10
+  },
+  "effect/aspas_alemania_age3": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_alemania_age3.png"
+  },
+  "effect/aspas_alemania_age4": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_alemania_age4.png"
+  },
+  "effect/aspas_alemania_age5": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_alemania_age5.png"
   },
   "effect/aspas_francia_age3": {
     "anchor": [
