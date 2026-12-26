@@ -22,7 +22,7 @@ y viven en `data/` (constitución IV).
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
 2. Mecánicas de franceses, rus, chinos y mongoles y sus unidades propias (**hechas**).
 3. Mecánicas y unidades propias de ingleses, japoneses, alemanes y otomanos (**hechas**), que piden sistemas nuevos.
-4. El rival usa cada mecánica y se equilibran los números jugando.
+4. El rival usa cada mecánica (**hecho**, ver `ia.md`) y se equilibran los números jugando.
 
 El arte propio de cada civilización va después de sus reglas.
 
@@ -163,11 +163,11 @@ Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa ci
 | Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
 
 Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival puede entrenar
-todas menos el kan, el prelado y el ingeniero.
+todas.
 
 La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y la escuela militar
-el del cuartel, y el funcionario, el prelado y el ingeniero el del aldeano. El rival aprovecha los bonos automáticos y elige gobierno y visires, pero no construye cabañas, ovoos ni escuelas, no entrena
-funcionarios y no mueve edificios hasta la parte 4.
+el del cuartel, y el funcionario, el prelado y el ingeniero el del aldeano. Cómo usa el rival cada mecánica
+se cuenta en `ia.md`; lo único que no hace es mover edificios.
 
 ## Mecánica y unidades propias de cada civilización
 

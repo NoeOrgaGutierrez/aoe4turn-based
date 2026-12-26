@@ -73,7 +73,8 @@ func test_construye_granjas_y_las_cultiva() -> void:
 func test_no_supera_el_objetivo_de_aldeanos() -> void:
 	var s := _game()
 	_play(s, 70)
-	assert_true(_villagers(s, "rival") <= s.data.ai_param("villager_target"), "tope de aldeanos")
+	var target: int = s.data.ai_param("villager_target") + s.data.ai_param("villager_per_age") * (s.age_of("rival") - 1)
+	assert_true(_villagers(s, "rival") <= target, "tope de aldeanos")
 
 
 func test_es_determinista() -> void:
@@ -181,8 +182,8 @@ func test_los_lanceros_se_reunen_hacia_el_jugador() -> void:
 	_play(s, 80)
 	var b: Building = null
 	for x: Building in s.state.buildings.values():
-		if x.owner == "rival" and x.kind == "barracks" and x.complete:
-			b = x
+		if x.owner == "rival" and x.kind == "barracks" and x.complete and (b == null or x.id < b.id):
+			b = x # el primero: otro puede haberse terminado este mismo turno
 	assert_true(b != null and not b.rally.is_empty(), "el cuartel tiene punto de reunión")
 	var rally := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	var tc: Building = null

@@ -1259,7 +1259,9 @@ func _validate() -> void:
 	_validate_world()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
-			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance"]:
+			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance",
+			"mill_max_distance", "army_pct", "max_soldiers", "army_food", "age_min_villagers", "age_reserve_pct", "age_patience", "hoard_limit",
+			"support_after_villagers", "max_prelates", "max_lodges", "double_min_stock", "relic_party", "relic_max_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	var diffs: Variant = ai.get("difficulties")

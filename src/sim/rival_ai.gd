@@ -21,6 +21,8 @@ var _busy: Dictionary = {}
 var _tc: Building = null
 ## Lo que la IA no gasta en tropas, mejoras ni edificios extra este turno porque ahorra para la edad siguiente.
 var _reserved: Dictionary = {}
+## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
+var _needs_depot: bool = false
 
 
 static func play(session: GameSession) -> void:
@@ -40,13 +42,21 @@ func _p(key: String) -> int:
 
 
 ## Reparto de aldeanos por recurso: el de `ai.json` y, con la dificultad, `stone_share` puntos más de piedra (los
-## quita de la madera) para poder pagar torres y murallas.
+## quita de la madera) para poder pagar torres y murallas. Del oro y la piedra que ya sobran (`hoard_limit`, o lo que
+## pida la edad siguiente si es más) no recoge: esos puntos pasan a la comida y la madera, a partes iguales.
 func _share() -> Dictionary:
 	var out: Dictionary = _data.ai_share(_age()).duplicate()
 	var stone: int = mini(_p("stone_share"), int(out["wood"]))
-	if stone > 0:
+	if stone > 0 and not _own_buildings("barracks").is_empty(): # antes, la madera hace falta para arrancar
 		out["stone"] = int(out["stone"]) + stone
 		out["wood"] = int(out["wood"]) - stone
+	var next: Dictionary = _data.age_cost(_age() + 1) if _age() < mini(_p("max_age"), _data.age_count()) else {}
+	for type in ["gold", "stone"]:
+		if _stock(type) >= maxi(_p("hoard_limit"), int(next.get(type, 0))):
+			var spare: int = int(out[type])
+			out[type] = 0
+			out["wood"] = int(out["wood"]) + spare / 2
+			out["food"] = int(out["food"]) + spare - spare / 2
 	return out
 
 
@@ -56,7 +66,9 @@ func _run() -> void:
 		return
 	if MilitarySchool.pending_viziers(_state, _data, WHO) > 0:
 		_s.name_vizier(String(MilitarySchool.vizier_options(_state, _data, WHO)[0]["id"]), WHO)
+	_build_depots()
 	_advance_age()
+	RivalAICivs.build_and_train(self)
 	_train_villagers()
 	_build_house()
 	_help_sites()
@@ -65,7 +77,6 @@ func _run() -> void:
 	_build_stable()
 	_build_extras()
 	RivalAIDefensas.run(self)
-	_build_depots()
 	_build_farms()
 	_research()
 	_train_soldiers()
@@ -73,6 +84,7 @@ func _run() -> void:
 	_assign_idle()
 	_attack_waves()
 	_military()
+	RivalAICivs.place_units(self)
 	_explore()
 
 
@@ -210,7 +222,21 @@ func _train_villagers() -> void:
 				count += 1
 	if count >= _villager_target() or not _tc.queue.is_empty() or not _afford(_unit_cost("villager")):
 		return
+	if _army_short() and _stock("food") < int(_unit_cost("villager").get("food", 0)) + _p("army_food"):
+		return # la comida es para la tropa que falta
 	_s.queue_unit(_tc.id, "villager", WHO)
+
+
+## ¿Tiene dónde entrenar y menos tropas de las que tocan? Las que tocan son `early_military_units` o, si es más,
+## `army_pct` por cada 100 aldeanos. Mientras falten, van antes que los aldeanos y que ahorrar para la edad siguiente.
+func _army_short() -> bool:
+	if _soldiers().size() >= mini(_p("max_soldiers"),
+			maxi(_p("early_military_units"), _villagers().size() * _p("army_pct") / 100)):
+		return false
+	for b in _military_buildings():
+		if b.complete and b.hp > 0:
+			return true
+	return false
 
 
 ## Aldeanos que quiere tener: la base de la dificultad y `villager_per_age` más por cada edad pasada de la primera.
@@ -224,7 +250,8 @@ func _villager_target() -> int:
 ## `max_age` de la dificultad y sin otro monumento en obras.
 func _target_age() -> int:
 	var next: int = _age() + 1
-	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, WHO):
+	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, WHO) \
+			or _villagers().size() < _p("age_min_villagers") + 2 * (next - 2):
 		return 0
 	return next if _state.turn >= _p("age%d_turn" % next) else 0
 
@@ -234,7 +261,7 @@ func _target_age() -> int:
 ## o, desde la edad 3 (cara), le falten sus `early_military_units` tropas: entonces manda la defensa.
 func _advance_age() -> void:
 	_reserved = {}
-	var target: int = _target_age()
+	var target: int = 0 if _needs_depot else _target_age()
 	if target == 0:
 		return
 	var r: Dictionary = _s.can_advance_age(WHO)
@@ -244,12 +271,21 @@ func _advance_age() -> void:
 			return
 		_place("monument:" + options[posmod(_state.seed + target, options.size())], _tc.origin + _tc.size / 2, false)
 	elif r["reason"] == "no_resources" and _threats().is_empty() \
-			and (target == 2 or _soldiers().size() >= _p("early_military_units")):
-		_reserved = _data.age_cost(target)
+			and (target == 2 or not _army_short()):
+		# Solo cuando ya tiene buena parte (`age_reserve_pct`): si guardase desde cero, dejaría de crecer muchos turnos.
+		# Pasados `age_patience` turnos de su plan, guarda igualmente para no quedarse atascado en la edad.
+		var cost: Dictionary = _data.age_cost(target)
+		var late: bool = _state.turn >= _p("age%d_turn" % target) + _p("age_patience")
+		for type in cost:
+			if not late and _stock(type) * 100 < int(cost[type]) * _p("age_reserve_pct"):
+				return
+		_reserved = cost
 
 
 ## Edificios de `ai.json -> extra_buildings` (herrería, taller de asedio, fábrica, aeródromo): uno por turno como mucho.
 func _build_extras() -> void:
+	if _needs_depot or _saving_for_house():
+		return
 	var extra: Dictionary = _data.ai_extra_buildings()
 	for kind: String in extra:
 		if not _wants_extra(kind, extra[kind]):
@@ -263,6 +299,9 @@ func _wants_extra(kind: String, plan: Dictionary) -> bool:
 		return false
 	if Population.current(_state, WHO) < int(plan["after_pop"]):
 		return false
+	for b in _own_buildings():
+		if b.kind != kind and _mods().roles(b.kind).has(kind):
+			return false # otro edificio ya hace su trabajo
 	return _afford(_mods().building_cost(kind))
 
 
@@ -279,7 +318,9 @@ func _research() -> void:
 	for tech in _data.ai_tech_priority():
 		if _s.tech_state(tech, WHO) != "available":
 			continue
-		for b in _own_buildings(_data.tech_building(tech)):
+		for b in _own_buildings():
+			if not _mods().roles(b.kind).has(_data.tech_building(tech)):
+				continue
 			var r: Dictionary = _s.can_research(b.id, tech, WHO)
 			if r["ok"] and _afford(r["cost"]):
 				_s.research_tech(b.id, tech, WHO)
@@ -288,9 +329,23 @@ func _research() -> void:
 
 # --- 2. Casas ---
 
+## Población que aún cabe.
+func _room() -> int:
+	return Population.maximum(_state, _data, WHO) - Population.current(_state, WHO)
+
+
+## Casi sin sitio y sin casa en obras: la madera es para la casa, porque sin ella no sale nadie más.
+func _saving_for_house() -> bool:
+	return _room() <= 2 and _count_sites("house") == 0 and not _at_population_cap()
+
+
+## ¿Está ya en el tope de población de la partida? Más casas no servirían.
+func _at_population_cap() -> bool:
+	return Population.maximum(_state, _data, WHO) >= _data.population_cap()
+
+
 func _build_house() -> void:
-	var room: int = Population.maximum(_state, _data, WHO) - Population.current(_state, WHO)
-	if room > _p("house_margin") or _count_sites("house") > 0 or not _can_pay("house"):
+	if _room() > (0 if _needs_depot else _p("house_margin")) or _at_population_cap() or _count_sites("house") > 0 or not _can_pay("house"):
 		return
 	_place("house", _tc.origin + _tc.size / 2, false)
 
@@ -355,7 +410,8 @@ func _help_sites() -> void:
 			if o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == site.id:
 				have += 1
 		while have < per_site:
-			var w: Unit = _nearest_worker(site.origin, true)
+			# Las casas urgentes también las ayuda a levantar quien está recogiendo.
+			var w: Unit = _nearest_worker(site.origin, site.kind != "house" or _room() > 2)
 			if w == null:
 				break
 			var r: Dictionary = _s.order_help_build([w.id] as Array[int], site.id, WHO)
@@ -368,18 +424,25 @@ func _help_sites() -> void:
 # --- 4. Depósitos ---
 
 func _build_depots() -> void:
-	if _saving_for_barracks() or _saving_for_archery() or _saving_for_stable():
-		return
-	for type in ["wood", "food", "gold", "stone"]:
+	# La comida y la madera no esperan a nada: sin un depósito cerca, cada viaje largo frena todo lo demás.
+	var saving: bool = _saving_for_barracks() or _saving_for_archery() or _saving_for_stable() \
+		or _villagers().size() < _p("gold_after_villagers")
+	for type in ["food", "wood", "gold", "stone"]:
+		if saving and type in ["gold", "stone"]:
+			continue
 		if int(_share()[type]) <= 0 and type != "food":
 			continue
 		var res: ResourceNode = _target_resource(type)
-		if res == null or (type == "food" and _farm_phase()):
+		if res == null and type in ["food", "wood"] and _state.turn < _p("farm_wait_turns"):
+			_needs_depot = true # aún no lo ha encontrado: guarda la madera para el depósito
+		if res == null:
 			continue
 		var camp: String = _camp_for(type)
-		if camp == "" or _count_sites(camp) > 0 or not _can_pay(camp):
+		if camp == "" or _count_sites(camp) > 0 or (_saving_for_house() and not _own_buildings(camp).is_empty()) \
+				or _depot_distance(type, res.pos) <= _p("deposit_distance"):
 			continue
-		if _depot_distance(type, res.pos) <= _p("deposit_distance"):
+		if not _can_pay(camp):
+			_needs_depot = _needs_depot or type in ["food", "wood"]
 			continue
 		_place_camp(camp, res)
 
@@ -395,12 +458,13 @@ func _camp_for(type: String) -> String:
 func _depot_distance(type: String, p: Vector2i) -> int:
 	var best: int = 1000000
 	for b in _own_buildings():
-		if b.complete and _data.accepts_type(b.kind, type):
+		if b.complete and _mods().accepts_type(b.kind, type):
 			best = mini(best, _dist_to(b, p))
 	return best
 
 
-## Recurso conocido de `type` más cercano al centro urbano; empate por id.
+## Recurso conocido de `type` más cercano al centro urbano; empate por id. Cuando ya puede cultivar, no va a por comida
+## a más de `mill_max_distance`.
 func _target_resource(type: String) -> ResourceNode:
 	var best: ResourceNode = null
 	var best_d: int = 0
@@ -409,6 +473,8 @@ func _target_resource(type: String) -> ResourceNode:
 		if best == null or d < best_d:
 			best = r
 			best_d = d
+	if best != null and type == "food" and best_d > _p("mill_max_distance") and _farm_phase():
+		return null
 	return best
 
 
@@ -456,16 +522,16 @@ func _food_workers_target() -> int:
 
 
 func _build_farms() -> void:
-	if _saving_for_barracks() or _saving_for_archery():
+	if _needs_depot or _saving_for_house() or _saving_for_barracks() or _saving_for_archery():
 		return
 	if not _farm_phase() or _count_sites("farm") > 0 or not _can_pay("farm"):
 		return
 	if _own_buildings("farm").size() >= _food_workers_target():
 		return
-	# Junto al molino si lo hay, si no junto al centro urbano.
+	# Junto al molino si lo hay, si no (o si su centro urbano mejora las granjas) junto al centro urbano.
 	var anchor: Building = _tc
 	var mills: Array[Building] = _own_buildings("mill")
-	if not mills.is_empty() and mills[0].complete:
+	if not mills.is_empty() and mills[0].complete and _mods().farm_ring().is_empty():
 		anchor = mills[0]
 	_place("farm", anchor.origin + anchor.size / 2, true)
 
@@ -497,6 +563,31 @@ func _assign_idle() -> void:
 		if _send(u, type):
 			count[type] += 1
 	_rebalance_to_farms(share, count, villagers)
+	_rebalance(share, count, villagers)
+
+
+## Pasa a un recolector del recurso que más se pasa del reparto al que más falta, si la diferencia es de un aldeano o
+## más en los dos (uno por turno, y solo sin carga, para no perder el viaje).
+func _rebalance(share: Dictionary, count: Dictionary, villagers: int) -> void:
+	var over: String = ""
+	var under: String = ""
+	var most: float = 1.0
+	var least: float = -1.0
+	for type in ["food", "wood", "gold", "stone"]:
+		var gap: float = float(count[type]) - float(villagers * int(share[type])) / 100.0
+		if gap >= most:
+			over = type
+			most = gap
+		elif gap <= least and _available(type) and (type != "gold" or villagers >= _p("gold_after_villagers")):
+			under = type
+			least = gap
+	if over == "" or under == "":
+		return
+	for u in _villagers():
+		if not _busy.has(u.id) and u.carry_amount == 0 and u.order != null and u.order.is_active() \
+				and u.order.type == Order.TYPE_GATHER and u.order.resource_type == over:
+			_send(u, under)
+			return
 
 
 ## Granjas libres y poca comida: pasa a un recolector del recurso que más se pasa del reparto a cultivar (uno por turno).
@@ -543,7 +634,7 @@ func _pick_type(share: Dictionary, count: Dictionary, villagers: int, _u: Unit) 
 
 func _available(type: String) -> bool:
 	if type == "food" and (_free_farm() != null or _farm_phase()):
-		return _free_farm() != null or not _known_resources("food").is_empty()
+		return _free_farm() != null or _target_resource("food") != null
 	return _target_resource(type) != null
 
 
@@ -611,7 +702,7 @@ func _soldiers() -> Array[Unit]:
 ## aldeanos (los siguientes, hasta `max_barracks`), si hay madera y no hay otro cuartel en obra.
 func _build_barracks() -> void:
 	var have: int = _own_buildings("barracks").size()
-	if not _wants_barracks() or not _can_pay("barracks"):
+	if _needs_depot or _saving_for_house() or not _wants_barracks() or not _can_pay("barracks"):
 		return
 	_place("barracks", _tc.origin + _tc.size / 2 + _toward_enemy(4), false)
 
@@ -629,7 +720,7 @@ func _saving_for_archery() -> bool:
 ## Campo de tiro (#221) con la misma idea que el cuartel: al llegar a `archery_after_pop` de población, hasta
 ## `max_archery_ranges`, si hay madera y no hay otro en obra.
 func _build_archery_range() -> void:
-	if not _wants_archery_range() or not _can_pay("archery_range"):
+	if _needs_depot or _saving_for_house() or not _wants_archery_range() or not _can_pay("archery_range"):
 		return
 	_place("archery_range", _tc.origin + _tc.size / 2 + _toward_enemy(7), false)
 
@@ -649,7 +740,7 @@ func _saving_for_stable() -> bool:
 ## Establo con la misma idea: al llegar a `stable_after_pop` de población, hasta `max_stables`, si hay madera y no hay
 ## otro en obra. Va junto a su centro urbano hacia la zona del jugador, a otra distancia que el cuartel y el campo de tiro.
 func _build_stable() -> void:
-	if not _wants_stable() or not _can_pay("stable"):
+	if _needs_depot or _saving_for_house() or not _wants_stable() or not _can_pay("stable"):
 		return
 	_place("stable", _tc.origin + _tc.size / 2 + _toward_enemy(10), false)
 
@@ -771,6 +862,9 @@ func _train_soldiers() -> void:
 			if not _offers(cands[b.id], counters):
 				order.append(b)
 	var counts: Dictionary = _kind_counts()
+	var total: int = 0
+	for k in counts:
+		total += int(counts[k])
 	for b in order:
 		var list: Array[String] = cands[b.id]
 		if counter_ready:
@@ -780,7 +874,7 @@ func _train_soldiers() -> void:
 				if not avoid.has(k):
 					kept.append(k)
 			list = kept
-		while b.queue.size() < _p(QUEUE_PARAM[b.kind]):
+		while b.queue.size() < _p(QUEUE_PARAM[b.kind]) and total < _p("max_soldiers"):
 			var unit_kind: String = _pick_unit(list, weights, counts, counters)
 			if unit_kind == "":
 				break
@@ -793,12 +887,13 @@ func _train_soldiers() -> void:
 			if _saving_for_stable() and _soldiers().size() >= _p("stable_min_soldiers") and int(cost.get("wood", 0)) > 0:
 				break
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
-			if _villagers().size() < _villager_target() and _soldiers().size() >= _p("early_military_units") \
+			if _villagers().size() < _villager_target() and not _army_short() \
 					and _stock("food") < int(cost.get("food", 0)) + int(_unit_cost("villager").get("food", 0)):
 				break
 			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, WHO):
 				break
 			counts[unit_kind] = int(counts.get(unit_kind, 0)) + 1
+			total += 1
 
 
 ## Tipo de tropa más numeroso entre las enemigas que ve ahora ("" si no ve ninguna). Empate: el tipo con la unidad de id menor.
@@ -899,6 +994,8 @@ func _military() -> void:
 	var soldiers: Array[Unit] = _soldiers()
 	if soldiers.is_empty():
 		return
+	if not _mem().get("wave_active", false) and RivalAICivs.escort_relic(self, soldiers):
+		return
 	var threats: Array[Unit] = _threats()
 	# Retraso al reaccionar (dificultad): la amenaza debe llevar `react_delay` turnos a la vista antes de defender.
 	var mem: Dictionary = _mem()
@@ -998,8 +1095,8 @@ func _attack_waves() -> void:
 	var mem: Dictionary = _mem()
 	var soldiers: Array[Unit] = _soldiers()
 	if not mem.get("wave_active", false):
-		var need: int = _p("wave_size") + _p("wave_growth") * int(mem.get("wave_number", 0))
-		if _state.turn < _p("first_attack_turn") or soldiers.size() < need:
+		var need: int = mini(_p("max_soldiers"), _p("wave_size") + _p("wave_growth") * int(mem.get("wave_number", 0)))
+		if _state.turn < _p("first_attack_turn") or soldiers.size() < need or RivalAICivs.relic_target(self).x >= 0:
 			return
 		var ids: Array = []
 		for u in soldiers:
@@ -1009,9 +1106,16 @@ func _attack_waves() -> void:
 		mem["wave_start"] = ids.size()
 		mem["wave_number"] = int(mem.get("wave_number", 0))
 	var members: Array[Unit] = []
+	var waiting: Array[Unit] = []
 	for u in soldiers:
 		if _wave_ids().has(u.id):
 			members.append(u)
+		else:
+			waiting.append(u)
+	# Refuerzos: cuando los que esperan en la base son tantos como la primera oleada, salen a unirse a la que está en marcha.
+	if waiting.size() >= _p("wave_size") and not _tc_in_danger() and _threats().is_empty():
+		members.append_array(waiting)
+		mem["wave_start"] = members.size()
 	var alive: Array = []
 	for u in members:
 		alive.append(u.id)
