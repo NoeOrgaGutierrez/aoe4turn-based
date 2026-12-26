@@ -175,6 +175,7 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(42)
+	s.state.treasures.clear() # la referencia solo recolecta
 	var ids: Array = s.state.units.keys()
 	ids.sort()
 	var types: Array[String] = ["wood", "food", "gold"]

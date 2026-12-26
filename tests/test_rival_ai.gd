@@ -102,6 +102,7 @@ func test_las_ordenes_pasan_por_las_validaciones() -> void:
 	var s := _game()
 	s.state.rival_stocks["wood"] = 0
 	s.state.rival_stocks["food"] = 0
+	s.state.treasures.clear() # que no la encuentre explorando
 	_play(s, 3)
 	assert_eq(_count(s, "rival", "house", false), 0, "sin madera no hay casa")
 	for t in s.state.rival_stocks:
