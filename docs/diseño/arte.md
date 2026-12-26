@@ -1,11 +1,26 @@
 # Arte: estilo y catálogo
 
-Todo el arte es propio y se dibuja con código (`art/codigo/`), en pixel art isométrico. Cómo se hace, la librería
-y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
+Todo el arte es propio y se hace con código (`art/codigo/`). El nuevo se **modela en 3D** y se fotografía a la hoja 2D del
+juego (`art/codigo/3d/`); el que queda por rehacer es pixel art 2D. Cómo se hace y lo que se comprueba está en
+`docs/ART.md`; aquí, lo que tiene que cumplir.
+
+## Arte 3D por civilización y edad
+
+Objetivo: que cada edificio y unidad se distinga por civilización y por edad, con un acabado cercano al de un clásico de
+estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civilización entera, edad por edad, y luego la siguiente.
+
+| Hecho | Edades |
+|---|---|
+| Casa de los ingleses | Choza de pieles y ramas · casa redonda celta · casa medieval de paja · casa Tudor · casa victoriana de ladrillo · casa moderna |
+
+- Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
+- Cada modelo tiene sus cuatro fases de obra y, si hay fuego dentro, humo animado.
+- Lo que una civilización aún no tiene en 3D usa el dibujo común de su edad. Un modelo propio nunca se anima con el humo de otro.
+- El panel de selección enseña el modelo del edificio como retrato, con el color de su dueño.
 
 ## Reglas
 
-- Estilo único: el de `art/reference/estilo-isometrico.png` (y el explorador). Contorno oscuro de 1 píxel, rampas
+- Estilo del pixel art 2D: el de `art/reference/estilo-isometrico.png` (y el explorador). Contorno oscuro de 1 píxel, rampas
   de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales.
 - Cada dibujo sale de un script y pasa su validación; nada de PNG a mano ni de recursos de otros juegos. Se
   versionan las imágenes generadas, así el juego y el CI no necesitan las herramientas.
@@ -33,3 +48,4 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 ## Decisiones
 
 - El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja Claude con código.
+- El pixel art 2D deja paso a modelos 3D hechos con código, sin doble resolución (Noe, 26 dic 2026).

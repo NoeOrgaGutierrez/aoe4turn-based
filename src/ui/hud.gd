@@ -121,7 +121,23 @@ func _build_resource_column() -> void:
 	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
 	age_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	age_label.custom_minimum_size = Vector2(164, 0)
-	resources_box.add_child(age_label)
+	# Placa propia encima de la barra: crece hacia arriba y nunca pisa la columna de recursos.
+	var bar: PanelContainer = $BottomBar
+	var plate := PanelContainer.new()
+	var style: StyleBoxFlat = bar.get_theme_stylebox("panel").duplicate()
+	style.content_margin_left = 16.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 4.0
+	plate.theme = UI_THEME
+	plate.add_theme_stylebox_override("panel", style)
+	plate.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	plate.offset_right = bar.offset_right
+	plate.offset_top = bar.offset_top
+	plate.offset_bottom = bar.offset_top
+	add_child(plate)
+	plate.add_child(age_label)
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)

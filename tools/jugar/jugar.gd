@@ -30,7 +30,7 @@ extends SceneTree
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
-##   crear_edificio TIPO X Y      coloca un edificio terminado para preparar una prueba
+##   crear_edificio TIPO X Y [N]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
@@ -309,6 +309,10 @@ func _orden(p: PackedStringArray) -> bool:
 			building.walkable = s.data.is_walkable_building(building.kind)
 			building.barrier = s.data.barrier(building.kind)
 			building.init_hp(s.data, s.state.mods_of(s.me, s.data))
+			if p.size() > 4:
+				building.effort = s.data.build_effort(building.kind)
+				building.progress = int(p[4])
+				building.complete = false
 			s.state.buildings[building.id] = building
 			s.state.rebuild_occupancy()
 			s.state.update_visions(s.data)

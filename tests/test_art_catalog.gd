@@ -164,6 +164,8 @@ func test_cascada_de_arte_prioriza_civilizacion_y_edad_y_luego_recupera_compatib
 	assert_eq(VisualState.building_sheet("house", 3, true, c, "inglaterra"),
 			"building/house_inglaterra_age2_anim")
 	assert_eq(VisualState.building_sheet("house", 6, false, c, "rus"), "building/house_age2")
+	assert_eq(VisualState.building_sheet("house", 4, true, c, "inglaterra"), "building/house_inglaterra_age4",
+			"sin animación propia, el dibujo propio quieto y no la animación de otra edad")
 
 	assert_true(c.load_entries({"building/house": _entry(), "building/house_age2": _entry(),
 		"building/house_inglaterra": _entry()}))

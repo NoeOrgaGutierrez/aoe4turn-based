@@ -303,6 +303,210 @@
     "mask": "res://assets/art/building/house_anim_mask.png",
     "sheet": "res://assets/art/building/house_anim.png"
   },
+  "building/house_inglaterra": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra.png"
+  },
+  "building/house_inglaterra_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age2.png"
+  },
+  "building/house_inglaterra_age2_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age2_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age2_anim.png"
+  },
+  "building/house_inglaterra_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age3.png"
+  },
+  "building/house_inglaterra_age3_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age3_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age3_anim.png"
+  },
+  "building/house_inglaterra_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age4.png"
+  },
+  "building/house_inglaterra_age4_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age4_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age4_anim.png"
+  },
+  "building/house_inglaterra_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age5.png"
+  },
+  "building/house_inglaterra_age5_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age5_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age5_anim.png"
+  },
+  "building/house_inglaterra_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age6.png"
+  },
+  "building/house_inglaterra_age6_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_age6_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_age6_anim.png"
+  },
+  "building/house_inglaterra_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/house_inglaterra_anim_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_inglaterra_anim.png"
+  },
   "building/hunting_lodge": {
     "anchor": [
       64,

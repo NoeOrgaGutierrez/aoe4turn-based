@@ -3,9 +3,43 @@
 Todo el arte es propio, sin recursos de otros juegos (constitución, principio I). Los PNG viven en `assets/art/` y se
 versionan; `assets/art/catalog.json` los describe.
 
-El arte nuevo lo **dibuja Claude con código Godot**, en pixel art isométrico. Cada asset es un script que lo describe con
-piezas sencillas; al ejecutarlo salen la hoja, la máscara de color de equipo y su entrada del catálogo en un par de
-segundos. Como todos los fotogramas salen de la misma descripción, el personaje es idéntico en todos.
+El arte nuevo lo hace Claude con código Godot, **modelado en 3D** y fotografiado con luces y sombras a la hoja 2D del juego
+(decisión de Noe, 26 dic 2026). Cada modelo es un script: cambiarlo es cambiar el código y volver a hacer la foto. Se va
+rehaciendo todo así, civilización por civilización y edad por edad; lo que aún no se ha rehecho es pixel art 2D dibujado
+con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
+
+## Modelos 3D (`art/codigo/3d/`)
+
+| Archivo | Para qué |
+|---|---|
+| `taller.gd` | Piezas (bloques, vigas, cilindros, sillares, tejas una a una, paja...), materiales y fases de obra |
+| `piezas.gd` | Partes de edificio que se repiten: entramado, ventanas, puertas, barriles, hogueras, humo, huertos |
+| `generar.gd` | Cámara, luces y sombras; escribe la hoja, la máscara y el catálogo |
+| `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
+
+```bash
+G="xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd --"   # con pantalla, sin xvfb-run
+$G casa_inglaterra age4 --vista           # solo la foto, ampliada y en azul, en .arte/ (unos 5 s)
+$G casa_inglaterra age4 --vista --fases   # las cuatro fases de obra
+$G casa_inglaterra                        # hojas definitivas en assets/art/ y catálogo
+```
+
+- **Medidas**: una casilla mide 1×1 (X hacia abajo a la derecha, Z hacia abajo a la izquierda, Y arriba) y el modelo va
+  centrado en su huella. Se fotografía a cuatro veces el tamaño y se reduce al del juego: no hay doble resolución.
+- **`hojas()`** da las claves (`building/<edificio>_<civ>_age<N>`) con su `tamano` y `ancla`, iguales para todas las de un
+  mismo edificio; **`construir(T, clave, t)`** levanta el modelo con las piezas del taller (`t`, de 0 a 1, mueve el humo).
+- **Fases**: un solo modelo vale para las cuatro. Antes de cada grupo de piezas, `T.parte("cimiento" | "muro" | "varas" |
+  "armazon" | "techo" | "detalle" | "obra")` dice cuándo aparece; los muros a medio hacer se cortan solos y se ven huecos.
+- **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
+- **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).
+- El panel de selección enseña el propio modelo como retrato: no hace falta dibujar uno aparte.
+- Llevan `"render": "3d"` en el catálogo, y por eso los tests les permiten bordes y sombras suaves.
+- **Bucle**: el de siempre (mira, critícate, corrige; 3 rondas como mínimo, 2 en un retoque), también en obra y dentro del
+  juego con `tools/jugar` (`civilizacion inglaterra`, `edad 4`, `crear_edificio house 20 26`; con un número más, en obra).
+- Cada edad y civilización se distingue por la **silueta y los materiales** de su arquitectura histórica, no por el color.
+
+Lo que sigue explica cómo se pide el arte y las reglas del pixel art 2D, para retocar lo que aún no es 3D. Los apartados de
+calidad, bucle de arte y qué comprobar a ojo valen para los dos.
 
 ## Desde un issue
 
@@ -19,7 +53,7 @@ segundos. Como todos los fotogramas salen de la misma descripción, el personaje
    color de equipo puesto (la vista en el mapa junto a una casa y un aldeano no se publica) (`art/codigo/vistas.gd`). Las imágenes se guardan en la rama `fotos-arte`, que no es parte del
    juego. Míralas ahí o pruébalo en el navegador, y escribe `/aprobar`.
 
-## Estilo
+## Estilo del pixel art 2D
 
 La referencia es `art/reference/estilo-isometrico.png`. Solo guía el estilo: no se copian sus diseños.
 
@@ -50,7 +84,7 @@ direcciones y junto a una casa y un aldeano.
 Para cada asset nuevo haz al menos 3 rondas de crítica visual; para un retoque, 2. En cada ronda corrige primero
 proporciones y silueta, después anatomía y construcción, y al final textura y contraste.
 
-## La librería (`art/codigo/`)
+## La librería 2D (`art/codigo/`)
 
 | Archivo | Para qué |
 |---|---|
@@ -135,6 +169,9 @@ Añade aquí los nuevos, con su causa y su arreglo.
 | Píxeles oscuros junto a la capucha, visto desde atrás | La cara asoma por fuera de la capucha | Hacer la cara más pequeña y dibujar los ojos solo si `frente.y > 0.1` |
 | Un palo cambia de grosor al andar | Su posición cae entre dos píxeles | `Lienzo.encajar()` y material `fino` |
 | Un palo tapa la cara de perfil | La mano queda a la altura del cuerpo | Adelantar el brazo que lo lleva |
+| (3D) Un muro a medio hacer parece un bloque macizo | Se corta el volumen y se ve su tapa | El taller pone el suelo en sombra por dentro |
+| (3D) Un velo oscuro detrás del edificio | Se medía mal el suelo sin sombra | Se mide en las esquinas de arriba de la foto |
+| (3D) El humo parece bolas blancas | Esferas sólidas a tamaño de juego | `T.bocanadas`: manchas suaves pintadas sobre la foto |
 | El tejado parece liso | La cara más iluminada satura en el tono claro | Texturas que oscurecen, como `Texturas.tejas` |
 
 ## Usarlo en el juego
