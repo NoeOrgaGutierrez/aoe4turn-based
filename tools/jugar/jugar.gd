@@ -26,7 +26,7 @@ extends SceneTree
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
-##   civilizacion ID              cambia la civilización propia para preparar una prueba
+##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
@@ -276,9 +276,10 @@ func _orden(p: PackedStringArray) -> bool:
 		"civilizacion":
 			if p.size() < 2 or not s.data.civ_ids().has(p[1]):
 				return false
-			s.state.civs[s.me] = p[1]
-			s.state._mods.erase(s.me)
-			s.state.refresh_units(s.me, s.data)
+			var de: String = s.opponent_of(s.me) if p.size() > 2 and p[2] == "rival" else s.me
+			s.state.civs[de] = p[1]
+			s.state._mods.erase(de)
+			s.state.refresh_units(de, s.data)
 			s.state.update_visions(s.data)
 			s.state_changed.emit()
 			print("  civilización %s" % s.data.civ_name(p[1]))

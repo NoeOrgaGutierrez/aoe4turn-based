@@ -64,24 +64,31 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 cargar no cambia lo que hace. Parámetros en `data/ai.json`. Cada turno, en este orden (con sus reservas; si no llega, espera):
 
 0. **Edad**: desde el turno `age<N>_turn` levanta el monumento de la edad siguiente (hasta `max_age`) con una de sus dos
-   ventajas y `monument_builders` (4) aldeanos. Si solo le faltan recursos, los reserva: siempre para la edad 2 y, desde
-   la 3, cuando ya tiene `early_military_units` tropas y nadie le ataca.
+   ventajas y `monument_builders` (4) aldeanos. Antes pide `age_min_villagers` (12) aldeanos, y 2 más por cada edad
+   siguiente. Si solo le faltan recursos, los reserva cuando ya tiene el `age_reserve_pct` (70 %) de cada uno, o a los
+   `age_patience` (40) turnos de retraso; nunca con enemigos encima ni, desde la edad 3, si le falta ejército.
 1. **Aldeanos**: el centro urbano tiene siempre uno en cola hasta `villager_target` (20) aldeanos (vivos + en cola).
 2. **Casas**: si población máxima − actual ≤ `house_margin` (4), no hay otra casa en obra y hay madera, construye una.
+   Con sitio para 2 o menos y sin casa en obras, la madera es para la casa: esperan los demás edificios y los segundos
+   depósitos, y la ayudan a levantar también los que recogen. En el tope de población no hace más.
    Hueco: la casilla más cercana al centro urbano (empate y menor, x menor), dentro de `build_radius` (14), explorada y
    con una casilla libre alrededor para pasar. El constructor es el aldeano más cercano (inactivo antes que ocupado;
    nunca uno que construye otra obra).
 3. **Constructores**: cada obra recibe hasta `builders_per_site` (2) aldeanos inactivos, los más cercanos.
 4. **Depósitos**: para madera, comida, oro y piedra (los de reparto > 0), si el recurso **conocido** más cercano al centro
    urbano queda a más de `deposit_distance` (6) del depósito propio más cercano, construye el campamento que lo acepta
-   (maderero, molino, minero) pegado a ese recurso; al terminar, los constructores recolectan solos (`auto_work`).
+   (maderero, molino, minero) pegado a ese recurso; al terminar, los constructores recolectan solos (`auto_work`). El primero de comida y el de madera
+   van antes que nada: mientras no puede pagarlos esperan las demás obras y la edad. Los de oro y piedra esperan a tener
+   `gold_after_villagers` aldeanos.
 5. **Granjas**: la "fase de granjas" empieza en `farm_after_turn` (25) o cuando no queda comida silvestre conocida pasados
    `farm_wait_turns` (10, para que el explorador encuentre bayas). Entonces construye granjas (una a la vez, junto al
    molino o al centro urbano) hasta tantas como aldeanos de comida objetivo (`share.food`, máx. `max_farms` 8).
-6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 50 / madera 40 / oro 10 / piedra 0; el oro solo con
-   `gold_after_villagers` (8) aldeanos). Cada inactivo va al recurso con más déficit que **se pueda conseguir**: comida =
-   granja libre (`order_farm`) o bayas conocidas; los demás, el recurso conocido más cercano al centro urbano. Los
-   ocupados no se tocan.
+6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 50 / madera 45 / oro 5 / piedra 0; el oro solo con
+   `gold_after_villagers` (12) aldeanos). Cada inactivo va al recurso con más déficit que **se pueda conseguir**: comida =
+   granja libre (`order_farm`) o bayas conocidas; los demás, el recurso conocido más cercano al centro urbano. De los
+   ocupados cambia uno por turno, sin carga, del recurso que sobra al que falta. El oro y la piedra dejan de recogerse con
+   `hoard_limit` (400) guardado, o lo que pida la edad siguiente si es más. Cuando ya puede cultivar no va a por comida a
+   más de `mill_max_distance` (24) casillas.
 7. **Explorador**: exploración automática continua.
 
 Un recurso solo cuenta si está en la memoria de la niebla del rival (`knows_resource`): al empezar solo conoce lo que ve
@@ -97,15 +104,15 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 **Cómo está hecho** (`src/sim/rival_ai.gd`, mismos `order_*`/`queue_unit` con `who = "rival"`; sin memoria propia). Parámetros en
 `data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
 
-- **Cuartel**: con `barracks_after_pop` (7) de población y madera para él, construye el primero junto a su centro urbano,
+- **Cuartel**: con `barracks_after_pop` (11) de población y madera para él, construye el primero junto a su centro urbano,
   desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
-  los depósitos y granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
+  los depósitos de oro y piedra y las granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
   (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
 - **Campo de tiro**: con edad 2 y `archery_after_pop` (14) de población, construye uno (si no supera `max_archery_ranges`).
   Mientras ahorra la madera, esperan los depósitos y las granjas; al terminar, la economía vuelve a expandirse.
 - **Tropas**: cada cuartel terminado mantiene `barracks_queue` (2) unidades en cola mientras haya recursos y población.
-  Antes de ahorrar comida para el siguiente aldeano, entrena `early_military_units` (2) tropas para que la IA no se quede
-  sin defensa mientras crece.
+  Con dónde entrenar, quiere `army_pct` (35) tropas por cada 100 aldeanos, y al menos `early_military_units` (2): mientras
+  falten, van antes que los aldeanos y que ahorrar para la edad. Nunca pasa de `max_soldiers`.
 - **Reunión**: el punto de reunión de cada cuartel está `rally_distance` (8) casillas del centro urbano hacia la zona del
   jugador.
 - **Defensa**: si un enemigo **visible** para el rival (jugador o saqueador) está a `defend_radius` (12) o menos de cualquier
@@ -115,17 +122,16 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 - **Ajuste de economía** (necesario para poder pagar soldados): cuando hay granjas libres y menos comida que el reparto
   objetivo, un recolector del recurso más sobrado (madera/oro/piedra) pasa a cultivar, uno por turno.
 
-Con la semilla 7 en normal, el primer cuartel y la primera tropa llegan alrededor del turno 70: la comida y el monumento
-de la edad siguen marcando el ritmo. El turno 30 es el mínimo para una oleada, que sale al reunir `wave_size` (2) tropas;
-cada oleada posterior necesita `wave_growth` (1) unidad adicional. Antes de alcanzar el objetivo de aldeanos, el rival
-prioriza producir hasta `early_military_units` (2) tropas antes de reservar comida para el siguiente aldeano.
+En simulaciones en normal con las ocho civilizaciones, las primeras tropas llegan entre los turnos 45 y 60, y en el turno
+120 tiene entre 6 y 20 tropas. El turno 30 es el mínimo para una oleada, que sale al reunir `wave_size` tropas; cada
+oleada posterior necesita `wave_growth` más.
 
 ### Ataque (parte 4, hecha)
 
 **Cómo está hecho** (`RivalAI._attack_waves`, parámetros en `data/ai.json`). Es lo único que guarda memoria: `GameState.ai_memory`
 (`wave_active`, `wave_ids`, `wave_start`, `wave_number`), que se guarda con la partida.
 
-- **Oleadas**: desde el turno `first_attack_turn` (30), si el rival tiene al menos `wave_size` (2) + `wave_growth` (1) × oleadas ya
+- **Oleadas**: desde el turno `first_attack_turn` (30), si el rival tiene al menos `wave_size` (4 en normal) + `wave_growth` (1) × oleadas ya
   lanzadas soldados vivos, **todos** salen en una oleada (la lista de sus ids queda en la memoria). Después de la
   oleada, la siguiente necesita 1 soldado más.
 - **Objetivo**: los edificios del jugador **que el rival ha visto** (su memoria de niebla; los que sabe en ruinas no
@@ -135,6 +141,7 @@ prioriza producir hasta `early_military_units` (2) tropas antes de reservar comi
 - **Combate**: en marcha o atacando un edificio, un soldado libre (o que ataca un edificio con un enemigo a 3 casillas o
   menos) pasa a atacar a la unidad **visible** enemiga más cercana a `engage_radius` (8) o menos; si no hay unidades a
   la vista, sigue con los edificios. Un edificio en ruinas completa la orden y el soldado elige el siguiente.
+- **Refuerzos**: con una oleada en marcha, cuando esperan en la base `wave_size` tropas y no hay amenazas, salen a unirse.
 - **Retirada**: con menos de la mitad de los soldados con los que salió, los que quedan vuelven a la reunión, la oleada
   termina (cuenta como lanzada) y hay que reunir la siguiente.
 - **Defensa**: los soldados de una oleada en marcha **no** defienden la base (solo los de reunión y los nuevos, ver
@@ -155,8 +162,10 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 |---|---|---|---|
 | `villager_target` | 12 | 20 | 28 |
 | `first_attack_turn` | 60 | 30 | 30 |
-| `wave_size` (primera oleada) | 4 | 2 | 8 |
-| `wave_growth` | 1 | 1 | 3 |
+| `wave_size` (primera oleada) | 4 | 4 | 6 |
+| `wave_growth` | 1 | 1 | 2 |
+| `army_pct` | 35 | 35 | 45 |
+| `max_soldiers` | 8 | 200 | 200 |
 | `max_barracks` | 1 | 2 | 3 |
 | `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
 | `gather_pct` (recolección, %) | 100 | 100 | 115 |
@@ -199,6 +208,22 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - **Pruebas** (en cada parte): la IA construye y entrena la tropa nueva con la semilla de prueba; mismas órdenes con la misma
   semilla; el contraataque cambia con lo que ve y no con lo que no ve. Se actualiza `ia.md` en cada parte.
 
+### Lo propio de cada civilización (hecho)
+
+**Cómo está hecho**: `src/sim/rival_ai_civs.gd`, parte de `RivalAI`. No pregunta por la civilización: mira las reglas que
+tengan sus edificios y unidades en `data/`. Empieza con `support_after_villagers` (10) aldeanos y el primer cuartel puesto.
+
+- **Cabaña de caza** (rus): hasta `max_lodges` (2), junto al árbol con más árboles alrededor cerca de la base.
+- **Ovoo** (mongoles): junto a la veta de piedra conocida más cercana. Enciende la **producción doble** solo mientras le
+  sobran piedra, `double_min_stock` (160) de comida y la mitad de madera. Entrena un **kan**, que va con las oleadas.
+- **Escuela militar** (otomanos): enseña la tropa que más falta según los pesos de la composición.
+- **Funcionarios** (chinos): los cuatro, cada uno donde cobra a más edificios que no pagan ya a otro.
+- **Prelados** (alemanes): hasta `max_prelates` (2), donde más aldeanos recogen cerca de la base. Con `relic_party` (4)
+  tropas, y sin oleada en marcha, estas limpian el campamento de la **reliquia** conocida más cercana (hasta
+  `relic_max_distance`, 60) y esperan allí a que un prelado la recoja; hasta entonces no sale otra oleada.
+- **Granjas** (japoneses): junto al centro urbano, que las mejora. No construye herrería si ya tiene campamento minero.
+- No mueve edificios (mongoles). Pruebas: `tests/test_rival_civilizaciones.gd`.
+
 ### Defensas (#227, hechas)
 
 Con el primer cuartel en pie y sin estar ahorrando para el campo de tiro o el establo, la IA puede construir torres y
@@ -207,7 +232,7 @@ Las coloca por simetría respecto a la base del rival, sin consultar casillas oc
 `max_towers`; cuando tiene piedra suficiente, construye una puerta central y los tramos laterales con `build_wall_line`.
 La muralla se intenta una sola vez. Parámetros comunes en `data/ai.json`: `tower_after_pop` 24, `wall_half_length` 3,
 `wall_after_pop` 26, `wall_distance` 13; fácil desactiva torres y muralla, difícil permite 2 torres y usa media longitud
-4. `stone_share` aumenta el porcentaje de piedra en normal-difícil, para que las defensas no dependan de los recursos
+4. `stone_share` aumenta el porcentaje de piedra en difícil desde el primer cuartel, para que las defensas no dependan de los recursos
 iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Datos (constitución IV)
