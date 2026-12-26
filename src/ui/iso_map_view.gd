@@ -35,6 +35,8 @@ const OCCLUDED_OUTLINE := Color(0.35, 0.6, 1.0)
 var reduced_effects: bool = OS.has_feature("web")
 
 signal animation_finished
+## Empieza una escena del turno con este rótulo ("" = ya no hay).
+signal scene_changed(title: String)
 
 ## Color de la elipse de selección: el del jugador (FR-024).
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
@@ -60,6 +62,17 @@ var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
 ## Animación del turno en curso (null si no hay). Solo lee eventos; nunca escribe en la sesión.
 var animator: TurnAnimator = null
+## Cámara que enseña lo interesante del turno (`TurnShow`); null = el turno se anima sin moverla.
+var camera: CameraController = null
+## Con `false` la cámara no se mueve al resolver (opción del jugador).
+var guided_camera: bool = true
+## Eventos y escenas del último turno, para volver a verlo.
+var _last_events: Array[Dictionary] = []
+var _last_scenes: Array[Dictionary] = []
+var _last_hints: Dictionary = {}
+## Golpes del turno que se está animando: `[{attacker, victim, building, damage, ranged}]`. La vida baja al recibirlos.
+var _hits: Array[Dictionary] = []
+var _scene: Dictionary = {}
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -283,10 +296,15 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
-	animator = TurnAnimator.build(events, cell_to_world, anim_speed, visual.turn_duration(anim_speed), hints)
-	_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, GuionSonoro.contexto(session),
-		GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
-	_sound_cue_index = 0
+	_last_events = events
+	_last_scenes = _pick_scenes(events)
+	_hits.clear()
+	for ev: Dictionary in events:
+		if String(ev["type"]) == "attacked":
+			_hits.append({"attacker": int(ev["attacker_id"]), "victim": int(ev.get("victim_id", -1)),
+				"building": int(ev.get("building_id", -1)), "damage": int(ev["damage"]), "ranged": bool(ev.get("ranged", false))})
+	_last_hints = hints
+	_play(events, hints)
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
 		_reproducir_sonidos_hasta(INF, true)
 		animator = null
@@ -298,7 +316,91 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		_animating = true
 
 
+## Escenas del turno que enseñará la cámara; ninguna si no hay cámara o el jugador la ha quitado.
+func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
+	if camera == null or not guided_camera or anim_speed == "skip":
+		return []
+	var v: Vision = _shown_vision if _shown_vision != null else session.state.vision_of(session.me)
+	return TurnScenes.pick(events, session.state, session.data, session.me,
+		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell))
+
+
+## Prepara la animación y el sonido de `events`, por escenas si las hay.
+func _play(events: Array[Dictionary], hints: Dictionary) -> void:
+	var seconds: float = visual.turn_duration(anim_speed)
+	var ctx: Dictionary = GuionSonoro.contexto(session)
+	_scene = {}
+	_sound_cue_index = 0
+	if _last_scenes.is_empty():
+		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
+		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
+			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
+		return
+	var show: TurnShow = TurnShow.build_show(events, _last_scenes, cell_to_world, anim_speed, seconds, hints, camera.would_see)
+	animator = show
+	_sound_cues = []
+	var parts: Array[Dictionary] = show.parts()
+	for i in parts.size():
+		var part: TurnAnimator = parts[i]["animator"]
+		var last: bool = i == parts.size() - 1
+		var resting: Array[Dictionary] = []
+		if last:
+			resting = GuionSonoro.trabajo_en_reposo(session.state, show)
+		for cue in GuionSonoro.construir(parts[i]["events"], part, cell_to_world, ctx, resting, Enganches.PASOS_ACTIVOS):
+			cue["t"] += float(parts[i]["start"])
+			_sound_cues.append(cue)
+	_sound_cues.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
+	camera.start_following()
+
+
+## ¿Se puede volver a ver el último turno? Solo si tuvo algo que enseñar.
+func can_replay() -> bool:
+	return not _animating and not _last_scenes.is_empty() and camera != null and anim_speed != "skip"
+
+
+## Vuelve a enseñar el último turno. No cambia nada de la partida.
+func replay() -> void:
+	if not can_replay():
+		return
+	_play(_last_events, _last_hints)
+	_sound_cues.clear()
+	_animating = true
+
+
+## Lleva la cámara a la escena que toca y avisa de su rótulo.
+func _follow_scene() -> void:
+	if not animator is TurnShow:
+		return
+	var now: Dictionary = (animator as TurnShow).scene_now()
+	if now == _scene:
+		return
+	_scene = now
+	if not now.is_empty() and now["pan"] > 0.0:
+		camera.travel_to(now["world"], now["pan"])
+	scene_changed.emit(String(now.get("title", "")))
+
+
+## Daño que aún no se ha visto llegar a una unidad (o a un edificio): la barra de vida baja con cada golpe.
+func pending_damage(unit_id: int, building_id: int = -1) -> int:
+	var out: int = 0
+	if animator == null:
+		return out
+	for h in _hits:
+		var mine: bool = h["victim"] == unit_id if building_id < 0 else h["building"] == building_id
+		if mine and animator.action_progress(h["attacker"]) < (0.95 if h["ranged"] else 0.5):
+			out += h["damage"]
+	return out
+
+
+## Vida de un edificio tal y como se está enseñando.
+func shown_hp(b: Building) -> int:
+	return mini(b.hp + pending_damage(-1, b.id), b.max_hp)
+
+
 func _finish_animation() -> void:
+	if animator is TurnShow:
+		camera.stop_following()
+		scene_changed.emit("")
 	animator = null
 	ghosts.clear()
 	_animating = false
@@ -341,6 +443,7 @@ func _process(delta: float) -> void:
 			drawer.queue_redraw()
 		return
 	animator.advance(delta)
+	_follow_scene()
 	_reproducir_sonidos_hasta(animator.time)
 	if animator.is_finished():
 		_finish_animation()
@@ -1077,7 +1180,7 @@ class _EntityDrawer extends Node2D:
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
 		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
-		var level: int = view.visual.damage_level(b.hp, b.max_hp)
+		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if level > 0 and (b.complete or level == 3) and view.art.has_entry(key + "_dano"):
 			return [key + "_dano", level - 1]
 		if not b.complete:
@@ -1098,7 +1201,7 @@ class _EntityDrawer extends Node2D:
 	## Muralla o puerta por piezas (`<hoja>_tramos`): los brazos hacia los vecinos y el centro, de atrás adelante. false si su
 	## hoja no tiene piezas o está en obras.
 	func _draw_barrier(pos: Vector2, b: Building, tint: Color) -> bool:
-		var level: int = view.visual.damage_level(b.hp, b.max_hp)
+		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if b.barrier == "" or not (b.complete or level == 3):
 			return false
 		var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false, view.art, view.session.state.civ_of(b.owner)) + "_tramos"
@@ -1117,7 +1220,7 @@ class _EntityDrawer extends Node2D:
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
 			var entry: Dictionary = view.art.get_entry(key)
-			var level: int = view.visual.damage_level(b.hp, b.max_hp)
+			var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 			var own: bool = entry.has("focos")
 			if level == 3 and not own:
 				tint = tint * Color(0.3, 0.27, 0.27) # sin dibujo propio de ruinas, a oscuras
@@ -1202,17 +1305,19 @@ class _EntityDrawer extends Node2D:
 		for u: Unit in s.units.values():
 			if u.dead or not view.unit_shown(u):
 				continue
-			if u.hp < u.max_hp or view.selected_ids.has(u.id):
-				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, u.hp, u.max_hp)
+			var hp: int = mini(u.hp + view.pending_damage(u.id), u.max_hp)
+			if hp < u.max_hp or view.selected_ids.has(u.id):
+				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp)
 		for b: Building in view.known_buildings():
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue
-			if b.hp < b.max_hp or b.id == view.selected_building_id:
+			var hp: int = view.shown_hp(b)
+			if hp < b.max_hp or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 						view.art, view.session.state.civ_of(b.owner))
 				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
-				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
+				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp)
 
 	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int) -> void:
 		var ratio: float = clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)

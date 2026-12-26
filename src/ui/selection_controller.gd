@@ -578,6 +578,16 @@ func select_unit(id: int) -> void:
 	_set_selected([id] as Array[int])
 
 
+## Selecciona un grupo de unidades o un edificio propios (lo que pide órdenes al terminar el turno).
+func select_units(ids: Array[int]) -> void:
+	_select_building(-1)
+	_set_selected(ids)
+
+
+func select_building(id: int) -> void:
+	_select_building(id)
+
+
 ## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos), que ofrece los dos
 ## monumentos entre sus obras.
 func select_monument_builder(building_id: int) -> void:

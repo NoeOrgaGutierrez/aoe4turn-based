@@ -38,6 +38,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	_remove_dead(state)
 	for u: Unit in state.units.values():
 		u.steps_moved_this_turn = 0
+		if u.guard == Unit.REST or not u.is_idle():
+			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1

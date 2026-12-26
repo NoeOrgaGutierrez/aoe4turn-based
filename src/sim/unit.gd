@@ -45,11 +45,16 @@ var home: Vector2i = NO_HOME
 ## (donde quedó inactiva; NO_HOME = aún sin fijar): persigue como mucho `defensive_leash` casillas de él y vuelve.
 var stance: String = STANCE_AGGRESSIVE
 var post: Vector2i = NO_HOME
+## Quieta a propósito: "" = no; GUARD = de guardia hasta que reciba una orden; REST = descansa solo este turno.
+var guard: String = ""
 
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
 const NO_HOME := Vector2i(-1, -1)
+const GUARD := "guard"
+const REST := "rest"
+const GUARDS := [GUARD, REST]
 const STANCE_AGGRESSIVE := "aggressive"
 const STANCE_DEFENSIVE := "defensive"
 const STANCE_HOLD := "hold"
@@ -107,6 +112,8 @@ func to_dict() -> Dictionary:
 		out["vision_bonus"] = vision_bonus
 	if flying:
 		out["flying"] = true
+	if guard != "":
+		out["guard"] = guard
 	return out
 
 
@@ -142,7 +149,12 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
+	u.guard = String(d.get("guard", ""))
 	return u
+
+
+func is_idle() -> bool:
+	return order == null or not order.is_active()
 
 
 ## Unidad del jugador humano (selección y órdenes de la interfaz).

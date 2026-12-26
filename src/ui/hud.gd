@@ -3,6 +3,8 @@ extends CanvasLayer
 ## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
+signal skip_scenes_pressed
+signal replay_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -47,6 +49,13 @@ var stone_label: Label
 var population_label: Label
 var age_label: Label
 var idle_label: Label
+## Lo que pide órdenes antes de terminar el turno y el rótulo que lo dice, encima del minimapa.
+var pending := PendingOrders.new()
+var pending_plate: PanelContainer
+var pending_label: Label
+var scene_plate: PanelContainer
+var scene_label: Label
+var replay_button: Button
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
@@ -94,11 +103,11 @@ static func idle_villager_count(state: GameState, owner: String = Unit.OWNER_PLA
 	return idle_villager_ids(state, owner).size()
 
 
-## Ids de los aldeanos inactivos, ordenados.
+## Ids de los aldeanos inactivos, ordenados. Los que montan guardia o descansan no cuentan.
 static func idle_villager_ids(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Array[int]:
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
-		if u.owner == owner and u.kind == "villager" and (u.order == null or not u.order.is_active()):
+		if u.owner == owner and u.kind == "villager" and u.is_idle() and u.guard == "":
 			ids.append(u.id)
 	ids.sort()
 	return ids
@@ -201,8 +210,11 @@ func _build_resource_column() -> void:
 
 func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
+	end_turn_button.focus_mode = Control.FOCUS_NONE # si no, Mayús+Intro lo pulsaría como un Intro normal
 	UiAnim.hook_press(end_turn_button)
 	_build_resource_column()
+	_build_pending_plate()
+	_build_scene_plate()
 	# Panel de la derecha de los recursos: selección arriba y, debajo, las acciones como iconos.
 	orders_panel = PanelContainer.new()
 	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -355,6 +367,8 @@ func _on_order_pressed(id: String) -> void:
 			attack_move_requested.emit()
 		"stance":
 			session.set_stance(selected_ids, parts[1])
+		"guard":
+			session.set_guard(selected_ids, parts[1])
 		"build":
 			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":
@@ -410,6 +424,7 @@ func set_building(id: int) -> void:
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
 func set_busy(busy: bool) -> void:
 	end_turn_button.disabled = busy
+	_refresh_pending()
 	_refresh_build_button()
 
 
@@ -447,9 +462,88 @@ func refresh() -> void:
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
+	_refresh_pending()
 	_refresh_build_button()
 	if orders_panel.visible and not was_visible:
 		UiAnim.pop_in(orders_panel)
+
+
+## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
+func _refresh_pending() -> void:
+	var text: String = ""
+	if session != null and session.state != null and not session.is_resolving and not session.is_over():
+		text = pending.text(session.state, session.data, session.me)
+	pending_plate.visible = text != ""
+	pending_label.text = text
+	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
+	end_icon.pending = text != ""
+	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
+		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
+
+
+func _build_pending_plate() -> void:
+	pending_plate = PanelContainer.new()
+	pending_plate.theme = UI_THEME
+	pending_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	pending_plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	pending_plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	pending_plate.offset_bottom = -210.0
+	pending_plate.offset_top = -210.0
+	pending_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pending_label = Label.new()
+	pending_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	pending_plate.add_child(pending_label)
+	pending_plate.visible = false
+	add_child(pending_plate)
+
+
+## Rótulo de la escena que enseña la cámara, arriba en el centro, con el botón para saltarla ("" lo quita).
+func show_scene(title: String) -> void:
+	scene_plate.visible = title != ""
+	scene_label.text = title
+
+
+## Botón para volver a ver el último turno, encima de «Terminar turno».
+func set_can_replay(can: bool) -> void:
+	replay_button.visible = can
+
+
+func _build_scene_plate() -> void:
+	scene_plate = PanelContainer.new()
+	scene_plate.theme = UI_THEME
+	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	scene_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	scene_plate.offset_top = 16.0
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	scene_plate.add_child(row)
+	scene_label = Label.new()
+	scene_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	row.add_child(scene_label)
+	var skip := Button.new()
+	skip.name = "SkipScenes"
+	skip.text = "Saltar"
+	skip.tooltip_text = "Ir al final del turno (Espacio)"
+	skip.focus_mode = Control.FOCUS_NONE
+	skip.pressed.connect(func() -> void: skip_scenes_pressed.emit())
+	row.add_child(skip)
+	scene_plate.visible = false
+	add_child(scene_plate)
+	replay_button = Button.new()
+	replay_button.name = "ReplayButton"
+	replay_button.text = "Repetir"
+	replay_button.theme = UI_THEME
+	replay_button.add_theme_font_size_override("font_size", 12)
+	replay_button.tooltip_text = "Volver a ver el último turno"
+	replay_button.focus_mode = Control.FOCUS_NONE
+	replay_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	replay_button.offset_left = -344.0
+	replay_button.offset_right = -280.0
+	replay_button.offset_top = -170.0
+	replay_button.offset_bottom = -138.0
+	replay_button.visible = false
+	replay_button.pressed.connect(func() -> void: replay_pressed.emit())
+	add_child(replay_button)
 
 
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).

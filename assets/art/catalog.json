@@ -61246,6 +61246,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/gold.png"
   },
+  "ui/guard": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/guard.png"
+  },
   "ui/horseman": {
     "anchor": [
       12,
@@ -67688,6 +67703,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
+  },
+  "ui/rest": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/rest.png"
   },
   "ui/rifleman": {
     "anchor": [

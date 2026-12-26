@@ -128,7 +128,31 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   casilla en que estaba la víctima en ese paso, aunque luego siga andando (huir de un enemigo pegado se ve: el golpe sale al
   principio y la víctima se va). Sin `step` (eventos antiguos), golpea al acabar de andar.
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
-  aplica a la vez en la fase de golpes (barras de vida con el estado final).
+  aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
+
+## Tropas y aldeanos sin órdenes
+
+- El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos y aldeanos parados.
+  El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra al
+  siguiente grupo de inactivos cercanos (5 casillas); después, una vez por turno, el centro urbano si no está produciendo
+  nada. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
+- Para dejar a una unidad quieta a propósito: **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
+  **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su
+  postura. Se guardan con la partida y van en el registro de órdenes de la red (`set_guard`).
+
+## La cámara enseña el turno
+
+- Tras resolver, `TurnScenes` (`src/ui/turn_scenes.gd`) elige **como mucho 3 escenas** entre lo que ve el jugador, la más
+  importante primero: avanzar de edad, edificios destruidos, bajas propias, bajas enemigas, enemigos que aparecen, edificios
+  terminados que entrenan o defienden y combates. Lo que pasa a 7 casillas o menos, o con las mismas unidades, es una escena.
+- `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
+  cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. Un combate dura 2 s y los otros
+  sucesos, lo normal del turno. La barra de vida baja con cada golpe, no antes.
+- La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Si el
+  jugador la mueve, deja de viajar en ese turno. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
+- Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`, `Esc`, `Intro`). El botón «Repetir», junto al de terminar
+  turno, vuelve a enseñar el último turno. En Opciones se puede quitar («La cámara enseña el turno»).
+- Es solo presentación: no cambia el estado ni el resultado.
 
 ## Resolución por pasos simultáneos (diseño de #243; resto pendiente, se marca por partes)
 
