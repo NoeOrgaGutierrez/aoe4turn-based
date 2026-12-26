@@ -1089,7 +1089,7 @@ class _EntityDrawer extends Node2D:
 		for i in spots.size():
 			if level == 3 and i % 2 == 1:
 				continue # las ruinas humean en menos sitios
-			_draw_effect("effect/fuego" if level == 2 and i < 3 else "effect/humo", pos + Vector2(spots[i][0], spots[i][1]),
+			_draw_effect("effect/fuego" if level == 2 and i < 3 and b.barrier == "" else "effect/humo", pos + Vector2(spots[i][0], spots[i][1]),
 					b.id * 3 + i * 5, tint)
 
 	## Fotograma actual de un efecto en bucle; `offset` desfasa unos de otros.
@@ -1230,7 +1230,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
 		var anim: String = view.unit_anim(u)
 		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art,
-				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner))
+				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner), u.kind)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

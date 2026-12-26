@@ -52,6 +52,10 @@ var _restos: Array = []
 var humos: Array = []
 ## Aspas de molino, que dibuja el juego girando: [eje, clave del efecto].
 var giros: Array = []
+## Si se pone, mueve cada vértice de las piezas que se añadan (una cubierta que se curva).
+var deforma := Callable()
+## Postura del modelo entero (una unidad que cae, un avión que vuela).
+var postura := Transform3D()
 
 
 ## Lo que se dibuje desde ahora es: `cimiento` (siempre), `muro` (sube con la obra), `varas` (desde la fase 1, enteras),
@@ -182,6 +186,8 @@ func cara(mat: String, p: Array, c: Color, loc: Array, sem: float) -> void:
 
 func _cara(mat: String, p: Array, c: Color, loc: Array, sem: float) -> void:
 	var s: SurfaceTool = st[mat]
+	if deforma.is_valid():
+		p = p.map(deforma)
 	var nn: Vector3 = (p[2] - p[0]).cross(p[1] - p[0]).normalized()
 	for t in range(1, p.size() - 1):
 		for i: int in [0, t, t + 1]:

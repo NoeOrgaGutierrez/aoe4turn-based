@@ -89,7 +89,16 @@ const FIGHT_ANIMS: Array[String] = ["attack", "die"]
 
 ## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
 ## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
-static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String = "", age: int = 1) -> String:
+## `own` es el tipo exacto (caballero, casaca roja...): si su civilización lo tiene dibujado, manda sobre el dibujo que
+## comparte con otras tropas (`kind`). Sin hoja de esa animación, se queda en su pose de reposo.
+static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String = "", age: int = 1, own: String = "") -> String:
+	if civ != "":
+		for candidate: String in ([own, kind] if own != "" and own != kind else [kind]):
+			for pose: String in [anim, "idle"]:
+				var base: String = "unit/%s_%s" % [candidate, pose]
+				var drawn: String = art_key(base, civ, age, "", art)
+				if drawn.begins_with(base + "_" + civ):
+					return drawn
 	var chosen_anim: String = anim if anim in SCOUT_ANIMS or anim in FIGHT_ANIMS else "idle"
 	if kind in OWN_SHEETS:
 		var key: String = art_key("unit/%s_%s" % [kind, chosen_anim], civ, age, "", art)

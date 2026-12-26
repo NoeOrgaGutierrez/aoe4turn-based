@@ -95,16 +95,22 @@ func team_texture(key: String, color: Color) -> Texture2D:
 	if not _team_textures.has(id):
 		var img: Image = base.get_image().duplicate()
 		var m: Image = mask.get_image().duplicate()
-		img.convert(Image.FORMAT_RGBA8)
-		m.convert(Image.FORMAT_RGBA8)
-		for y in img.get_height():
-			for x in img.get_width():
-				var w: float = m.get_pixel(x, y).a
-				if w > 0.0:
-					var c: Color = img.get_pixel(x, y)
-					var t := Color(minf(c.r * color.r * 1.6, 1.0), minf(c.g * color.g * 1.6, 1.0),
-						minf(c.b * color.b * 1.6, 1.0), c.a)
-					img.set_pixel(x, y, Color(lerpf(c.r, t.r, w), lerpf(c.g, t.g, w), lerpf(c.b, t.b, w), c.a))
+		for i: Image in [img, m]:
+			if i.is_compressed():
+				i.decompress()
+			i.convert(Image.FORMAT_RGBA8)
+		# Byte a byte y saltando lo que no se tiñe: una hoja de unidad tiene cientos de miles de píxeles.
+		var px: PackedByteArray = img.get_data()
+		var mp: PackedByteArray = m.get_data()
+		var k := [color.r * 1.6, color.g * 1.6, color.b * 1.6]
+		for i in range(3, mp.size(), 4):
+			var w: int = mp[i]
+			if w == 0:
+				continue
+			for c in 3:
+				var v: int = px[i - 3 + c]
+				px[i - 3 + c] = roundi(lerpf(v, minf(v * k[c], 255.0), w / 255.0))
+		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
 		_team_textures[id] = ImageTexture.create_from_image(img)
 	return _team_textures[id]
 

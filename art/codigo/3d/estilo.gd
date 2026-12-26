@@ -9,7 +9,7 @@ const Z := Vector3(0, 0, 1)
 const NEGRO := Color(0.035, 0.03, 0.028)
 const HIERRO := Color(0.10, 0.10, 0.11)
 const ORO := Color(0.80, 0.56, 0.18)
-const CIVS: Array[String] = ["inglaterra"]
+const CIVS: Array[String] = ["inglaterra", "francia"]
 const ESTILOS := {
 	"inglaterra": [
 		{"muro": "zarzo", "muro_c": [Color(0.46, 0.36, 0.24)], "techo": "paja", "techo_c": [Color(0.42, 0.36, 0.20), Color(0.36, 0.32, 0.18), Color(0.48, 0.40, 0.23)],
@@ -28,6 +28,25 @@ const ESTILOS := {
 			"marco": Color(0.78, 0.72, 0.60), "vano": "guillotina", "pend": 0.85},
 		{"muro": "hormigon", "muro_c": [Color(0.80, 0.79, 0.76)], "techo": "chapa", "techo_c": [Color(0.34, 0.37, 0.40), Color(0.37, 0.40, 0.43)],
 			"marco": Color(0.16, 0.17, 0.19), "vano": "cristal", "pend": 0.28},
+	],
+	"francia": [
+		{"muro": "zarzo", "muro_c": [Color(0.50, 0.38, 0.24)], "techo": "paja", "techo_c": [Color(0.44, 0.37, 0.20), Color(0.38, 0.32, 0.18), Color(0.50, 0.42, 0.24)],
+			"marco": Color(0.36, 0.22, 0.12), "vano": "hueco", "pend": 1.3, "choza": "caballete",
+			"piel_c": [Color(0.60, 0.44, 0.27), Color(0.68, 0.53, 0.35), Color(0.50, 0.35, 0.21), Color(0.74, 0.62, 0.44)]},
+		{"muro": "entramado", "muro_c": [Color(0.74, 0.56, 0.34)], "techo": "paja", "techo_c": [Color(0.55, 0.44, 0.23), Color(0.48, 0.38, 0.20), Color(0.61, 0.50, 0.28), Color(0.43, 0.35, 0.20)],
+			"marco": Color(0.27, 0.17, 0.10), "vano": "hueco", "pend": 1.35, "forma": "cuatro"},
+		{"muro": "mamposteria", "muro_c": [Color(0.66, 0.59, 0.46), Color(0.59, 0.52, 0.40), Color(0.71, 0.64, 0.50), Color(0.55, 0.50, 0.40)], "techo": "teja",
+			"techo_c": [Color(0.42, 0.25, 0.15), Color(0.37, 0.21, 0.13), Color(0.47, 0.29, 0.17), Color(0.33, 0.20, 0.13)], "noble": "pizarra",
+			"noble_c": [Color(0.22, 0.26, 0.33), Color(0.27, 0.31, 0.38), Color(0.19, 0.23, 0.29)],
+			"marco": Color(0.26, 0.16, 0.10), "vano": "arco", "pend": 1.35},
+		{"muro": "sillar", "muro_c": [Color(0.80, 0.73, 0.59), Color(0.76, 0.69, 0.55), Color(0.84, 0.77, 0.64)], "techo": "pizarra",
+			"techo_c": [Color(0.20, 0.25, 0.34), Color(0.25, 0.30, 0.39), Color(0.17, 0.21, 0.29), Color(0.29, 0.33, 0.41)],
+			"marco": Color(0.86, 0.80, 0.68), "vano": "crucero", "pend": 1.45, "forma": "cuatro", "lima_c": Color(0.36, 0.40, 0.46)},
+		{"muro": "sillar", "muro_c": [Color(0.83, 0.76, 0.62), Color(0.80, 0.73, 0.59)], "techo": "pizarra",
+			"techo_c": [Color(0.30, 0.34, 0.39), Color(0.34, 0.38, 0.43), Color(0.27, 0.31, 0.36)], "alto_c": [Color(0.46, 0.50, 0.53), Color(0.50, 0.54, 0.57)],
+			"marco": Color(0.90, 0.85, 0.74), "vano": "balcon", "pend": 0.9, "forma": "mansarda", "lima_c": Color(0.52, 0.56, 0.60)},
+		{"muro": "hormigon", "muro_c": [Color(0.88, 0.86, 0.80)], "techo": "chapa", "techo_c": [Color(0.42, 0.46, 0.49), Color(0.46, 0.50, 0.53)],
+			"marco": Color(0.90, 0.89, 0.86), "vano": "cristal", "pend": 0.28},
 	],
 }
 var T: Taller
@@ -259,6 +278,114 @@ func piramide(a: Vector3, b: Vector3, alto: float, alero := 0.07, noble := false
 			T.viga(e.lerp(c, i / 10.0) + Y * 0.02, e.lerp(c, (i + 1) / 10.0) + Y * 0.02, 0.038, (col[1] as Color) * 0.9, "piedra" if tipo == "pizarra" else ("paja" if tipo == "paja" else "teja"))
 
 
+## Tronco de cubierta a cuatro aguas: sube `alto` metiéndose `mete` por cada lado (`mete` negativo: hasta la cumbrera).
+## Devuelve el rectángulo de arriba.
+func faldones(a: Vector3, b: Vector3, alto: float, mete := -1.0, alero := 0.08, noble := false) -> Array:
+	var tipo: String = S.get("noble", S.techo) if noble else S.techo
+	var col: Array = S.get("noble_c", S.techo_c) if noble else S.techo_c
+	var c := Vector3((a.x + b.x) / 2, a.y + alto, (a.z + b.z) / 2)
+	var h := Vector2((b.x - a.x) / 2 + alero, (b.z - a.z) / 2 + alero)
+	var m := (mete + alero) if mete >= 0.0 else minf(h.x, h.y) - 0.004
+	T.parte("armazon")
+	for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		T.viga(Vector3(c.x + h.x * q.x, a.y, c.z + h.y * q.y), Vector3(c.x + (h.x - m) * q.x, c.y, c.z + (h.y - m) * q.y), 0.036, Piezas.TABLA)
+	T.parte("techo")
+	for f: Array in [[X, Z, h.x, h.y], [-Z, X, h.y, h.x], [-X, -Z, h.x, h.y], [Z, -X, h.y, h.x]]:
+		var u: Vector3 = f[0]
+		var n: Vector3 = f[1]
+		var w: float = f[2]
+		var o := c + n * (float(f[3]) - m)
+		var d := (n * m - Y * alto).normalized()
+		var bajada := Vector2(alto, m).length()
+		var tablero := [o + d * bajada - u * w, o + d * bajada + u * w, o + u * (w - m), o - u * (w - m)]
+		for t in 6: # a franjas, para que la obra suba y la cubierta pueda curvarse
+			var k0 := t / 6.0
+			var k1 := (t + 1) / 6.0
+			var q := [tablero[0].lerp(tablero[3], k0), tablero[1].lerp(tablero[2], k0), tablero[1].lerp(tablero[2], k1), tablero[0].lerp(tablero[3], k1)]
+			for r in 6:
+				var v := [q[0].lerp(q[1], r / 6.0), q[0].lerp(q[1], (r + 1) / 6.0), q[3].lerp(q[2], (r + 1) / 6.0), q[3].lerp(q[2], r / 6.0)]
+				T.cara("madera", v, (col[0] as Color) * 0.7, [X, Y, Z, X], 0.3)
+				v.reverse()
+				T.cara("madera", v, (col[0] as Color) * 0.55, [X, Y, Z, X], 0.3)
+		if n.x + n.z < 0 and alto > m * 0.75: # las de atrás solo se ven si son muy tendidas
+			continue
+		var dentro := func(p: Vector3) -> bool: return absf((p - c).dot(u)) < w - m * clampf((p.y - a.y) / alto, -0.2, 1.0) + 0.012
+		_faldon(tipo if tipo != "chapa" else "pizarra", col, o - u * w, u, d, w * 2, bajada, dentro)
+	var mat := "piedra" if tipo == "pizarra" else ("paja" if tipo == "paja" else ("madera" if tipo == "tablilla" else "teja"))
+	for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1)]:
+		var e0 := Vector3(c.x + h.x * q.x, a.y, c.z + h.y * q.y)
+		var e1 := Vector3(c.x + (h.x - m) * q.x, c.y, c.z + (h.y - m) * q.y)
+		for i in 10:
+			T.viga(e0.lerp(e1, i / 10.0) + Y * 0.02, e0.lerp(e1, (i + 1) / 10.0) + Y * 0.02, float(S.get("lima", 0.038)), (S.get("lima_c", (col[1] as Color) * 0.9) as Color), mat)
+	var arriba := Vector3(h.x - m, 0, h.y - m)
+	if mete < 0.0:
+		var eje := X if h.x > h.y else Z
+		_cumbrera(c - eje * arriba.dot(eje) + Y * 0.02, eje, maxf(arriba.dot(eje) * 2.0, 0.07), S.get("lima_c", col[0]), tipo)
+	return [c - arriba, c + arriba]
+
+
+## Curva la cubierta que se construya hasta `recta()`: se hunde a media pendiente y levanta las esquinas del alero.
+func curva(a: Vector3, b: Vector3, alto: float, alero: float, hunde := 0.22, punta := 0.10) -> void:
+	var c := (a + b) / 2.0
+	var h := Vector2((b.x - a.x) / 2 + alero, (b.z - a.z) / 2 + alero)
+	T.deforma = func(p: Vector3) -> Vector3:
+		var k := clampf((p.y - a.y) / alto, 0.0, 1.0)
+		var q := clampf(absf(p.x - c.x) / h.x, 0.0, 1.1) * clampf(absf(p.z - c.z) / h.y, 0.0, 1.1)
+		return p + Y * (-hunde * alto * 4.0 * k * (1.0 - k) + punta * pow(q, 5.0))
+
+
+func recta() -> void:
+	T.deforma = Callable()
+
+
+## Cubierta de la civilización sobre el rectángulo a-b, según `forma`: "dos" aguas, "cuatro" aguas, "mansarda", "curva" (cuatro
+## aguas de puntas alzadas) o "irimoya" (cuatro aguas con hastial arriba). Devuelve la altura de la cumbrera.
+func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false) -> float:
+	match S.get("forma", "dos"):
+		"cuatro":
+			faldones(a, b, alto, -1.0, 0.09, noble)
+		"mansarda":
+			var r := faldones(a, b, 0.34, 0.10, 0.05, noble)
+			T.caja("cal", r[0] - Vector3(0.03, 0.02, 0.03), r[1] + Vector3(0.03, 0.025, 0.03), S.marco)
+			var tipo: String = S.techo
+			var col: Array = S.techo_c
+			S.techo_c = S.get("alto_c", col)
+			faldones(r[0] + Y * 0.025, r[1] + Y * 0.025, 0.13, -1.0, 0.0)
+			S.techo = tipo
+			S.techo_c = col
+			return a.y + 0.50
+		"curva":
+			curva(a, b, alto, 0.16)
+			faldones(a, b, alto, -1.0, 0.16, noble)
+			recta()
+			_punteras(a, b, alto, 0.16)
+		"irimoya":
+			curva(a, b, alto, 0.17, 0.10, 0.07)
+			var med := minf(b.x - a.x, b.z - a.z) / 2.0
+			var r := faldones(a, b, alto * 0.52, med * 0.46, 0.17, noble)
+			var sub: Vector3 = r[1] - r[0]
+			var c: Vector3 = (r[0] + r[1]) / 2.0
+			T.parte("techo")
+			var m2: float = minf(sub.x, sub.z) / 2.0
+			if eje == X:
+				hastial(Vector3(r[1].x, c.y, c.z), -Z, X, m2, alto * 0.48)
+			else:
+				hastial(Vector3(c.x, c.y, r[1].z), X, Z, m2, alto * 0.48)
+			tejado(r[0], r[1], eje, alto * 0.48, 0.05, 0.05, noble)
+			recta()
+		_:
+			tejado(a, b, eje, alto, 0.09, 0.09, noble)
+	return a.y + alto
+
+
+## Remates de las esquinas alzadas.
+func _punteras(a: Vector3, b: Vector3, _alto: float, alero: float) -> void:
+	T.parte("techo")
+	for q: Vector3 in [Vector3(b.x + alero, a.y, b.z + alero), Vector3(a.x - alero, a.y, b.z + alero), Vector3(b.x + alero, a.y, a.z - alero)]:
+		var fuera := (q - (a + b) / 2.0) * Vector3(1, 0, 1)
+		T.miembro("teja", q + Y * 0.09 - fuera.normalized() * 0.05, q + Y * 0.15 + fuera.normalized() * 0.03, 0.026, 0.012, S.get("lima_c", S.techo_c[0]))
+
+
 ## Cubierta plana con pretil.
 func azotea(a: Vector3, b: Vector3, c := Color(0.52, 0.52, 0.50), pretil := 0.07) -> void:
 	T.parte("techo")
@@ -303,6 +430,8 @@ func nave(a: Vector3, b: Vector3, eje: Vector3, pend := -1.0, noble := false, co
 	var alto := med * (float(S.pend) if pend < 0 else pend)
 	T.parte("muro")
 	cuerpo(a, b)
+	if S.get("forma", "dos") != "dos" and not corte.is_valid():
+		return cubierta(Vector3(a.x, b.y, a.z), b, eje, alto, noble)
 	var c := (a + b) / 2.0
 	c.y = b.y
 	if eje == X:
@@ -387,13 +516,13 @@ func puerta(c: Vector3, u: Vector3, n: Vector3, w := 0.26, h := 0.42) -> void:
 				T.viga(c + u * s * w / 2 + n * 0.03, c + u * s * w / 2 + n * 0.03 + Y * h, 0.05, S.marco)
 			T.viga(c - u * (w / 2 + 0.05) + n * 0.03 + Y * h, c + u * (w / 2 + 0.05) + n * 0.03 + Y * h, 0.055, S.marco)
 			placa("equipo", c + u * w * 0.28 + Y * h * 0.48, u, n, w * 0.42, h * 0.92, 0.035, Piezas.EQUIPO)
-		"arco":
-			arco(c, u, n, w, h * 1.12, Piezas.EQUIPO, true, "equipo")
+		"arco", "crucero":
+			arco(c, u, n, w, h * 1.12, Piezas.EQUIPO, S.vano == "arco", "equipo", S.marco if S.vano == "crucero" else Color(0.62, 0.58, 0.50))
 			placa("vidrio", c + Y * h * 0.5, u, n, 0.008, h * 0.95, 0.032, NEGRO)
 			for q: float in [0.25, 0.62]:
 				for s: float in [-1.0, 1.0]:
 					placa("acero", c + u * s * w * 0.27 + Y * h * q, u, n, w * 0.38, 0.022, 0.036, HIERRO)
-		"guillotina":
+		"guillotina", "balcon":
 			placa("cal", c + Y * h * 0.58, u, n, w + 0.10, h * 1.16, 0.03, S.marco)
 			placa("equipo", c + Y * h * 0.45, u, n, w, h * 0.9, 0.045, Piezas.EQUIPO)
 			for q: Vector2 in [Vector2(-0.24, 0.24), Vector2(0.24, 0.24), Vector2(-0.24, 0.66), Vector2(0.24, 0.66)]:
@@ -425,6 +554,23 @@ func ventana(c: Vector3, u: Vector3, n: Vector3, w := 0.17, h := 0.22) -> void:
 		"arco":
 			arco(c - Y * h / 2, u, n, w * 0.62, h * 1.1, Color(0.10, 0.13, 0.17))
 			placa("piedra", c, u, n, 0.014, h, 0.034, Color(0.62, 0.58, 0.50))
+		"crucero": # ventana renacentista: cruz de piedra y guardapolvo
+			placa("cal", c, u, n, w + 0.07, h + 0.07, 0.022, S.marco)
+			placa("vidrio", c, u, n, w, h, 0.026, Color(0.10, 0.14, 0.19))
+			placa("cal", c, u, n, 0.022, h, 0.038, S.marco)
+			placa("cal", c + Y * h * 0.16, u, n, w, 0.022, 0.038, S.marco)
+			placa("cal", c + Y * (h * 0.5 + 0.045), u, n, w + 0.11, 0.028, 0.05, S.marco)
+		"balcon": # ventana alta con contraventanas y barandilla de forja
+			placa("cal", c, u, n, w + 0.05, h + 0.06, 0.022, S.marco)
+			placa("vidrio", c, u, n, w * 0.86, h, 0.026, Color(0.13, 0.17, 0.22))
+			placa("cal", c, u, n, 0.014, h, 0.032, S.marco)
+			for s: float in [-1.0, 1.0]:
+				placa("madera", c + u * s * w * 0.70, u, n, w * 0.36, h * 1.0, 0.024, Color(0.50, 0.54, 0.55))
+			placa("piedra", c - Y * (h * 0.5 + 0.018), u, n, w * 1.5, 0.026, 0.07, S.marco)
+			for y: float in [-0.40, -0.18]:
+				placa("acero", c + Y * h * y + n * 0.055, u, n, w * 1.4, 0.012, 0.012, HIERRO)
+			for i in 7:
+				placa("acero", c + u * w * 1.4 * (i / 6.0 - 0.5) - Y * h * 0.32 + n * 0.055, u, n, 0.009, h * 0.30, 0.010, HIERRO)
 		"guillotina":
 			P.guillotina(c + n * 0.012, u, n, S.marco)
 		"cristal":
@@ -502,6 +648,9 @@ func choza(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void
 		var a := TAU * i / n
 		if absf(angle_difference(a, ang)) > 0.34:
 			T.bola("piedra", Transform3D(Basis(Y, a), c + Vector3(cos(a) * (r + 0.04), 0.025, sin(a) * (r + 0.04))), Vector3(0.075, 0.06, 0.07) * T.rng.randf_range(0.8, 1.2), T.tono(Piezas.PIEDRA[i % 4], 0.15), 8)
+	if S.get("choza", "cono") == "caballete":
+		tienda(c, r, alto, ang, banda)
+		return
 	T.cilindro("tierra", c, r, r, 0.012, Color(0.24, 0.17, 0.11), 24)
 	T.parte("varas")
 	for i in 11:
@@ -533,6 +682,90 @@ func choza(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void
 		T.viga(q + l * 0.17 * s, q + l * 0.13 * s - d * 0.10 + Y * 0.46, 0.042, Piezas.TABLA)
 	T.viga(q - l * 0.19 - d * 0.09 + Y * 0.45, q + l * 0.19 - d * 0.09 + Y * 0.45, 0.042, Piezas.TABLA)
 	T.bloque("equipo", Transform3D(_base(l).rotated(d, 0.16), q + l * 0.12 - d * 0.03 + Y * 0.22), Vector3(0.09, 0.40, 0.02), Piezas.EQUIPO, 0.008)
+
+
+## Buhardilla: ventana con frontón que sale de la cubierta; `c` es el centro de su base, en el plano de la fachada.
+func lucarna(c: Vector3, u: Vector3, n: Vector3, w := 0.24, h := 0.30, fondo := 0.30) -> void:
+	T.parte("techo")
+	T.bloque("cal", Transform3D(_base(u), c + Y * h / 2 - n * fondo / 2), Vector3(w, h, fondo), S.marco)
+	placa("vidrio", c + Y * h * 0.50, u, n, w * 0.58, h * 0.74, 0.010, Color(0.10, 0.14, 0.19))
+	placa("cal", c + Y * h * 0.50, u, n, 0.014, h * 0.74, 0.016, S.marco)
+	placa("cal", c + Y * h, u, n, w + 0.05, 0.026, 0.025, S.marco)
+	var p := c + Y * (h + 0.012)
+	T.cara("cal", [p + n * 0.012 - u * w * 0.56, p + n * 0.012 + u * w * 0.56, p + n * 0.012 + Y * w * 0.62], S.marco, [X, Y, Z], 0.2)
+	T.cara("cal", [p + n * 0.012 + u * w * 0.56, p + n * 0.012 - u * w * 0.56, p + n * 0.012 + Y * w * 0.62], S.marco, [X, Y, Z], 0.2)
+	for s: float in [-1.0, 1.0]:
+		var d := (u * s * w * 0.60 - Y * w * 0.62).normalized()
+		var nn := n.cross(d).normalized()
+		if nn.y < 0:
+			nn = -nn
+		T.bloque("piedra", Transform3D(Basis(n, nn, n.cross(nn)), p + Y * w * 0.62 + d * w * 0.46 - n * (fondo / 2 - 0.03)), Vector3(fondo + 0.03, 0.022, w * 0.94), S.techo_c[0])
+
+
+## Torrecilla redonda con chapitel cónico. `y0` es donde arranca (con ménsula si está en el aire).
+func torreon(c: Vector3, r: float, h: float, alto: float, vuela := false) -> void:
+	T.parte("muro")
+	if vuela:
+		T.torno("cal", Transform3D(Basis(), c - Y * r * 1.3), [[0.0, 0.02, 0.02], [r * 0.6, r * 0.55, r * 0.55], [r * 1.3, r, r]], (S.muro_c[0] as Color) * 0.95, 18)
+	rollo(c, r, r, h, S.muro_c, "piedra", 0.075, 0.13)
+	T.cilindro("cal", c + Y * (h - 0.03), r + 0.025, r + 0.035, 0.05, S.marco if S.marco.r > 0.5 else (S.muro_c[0] as Color), 18, true)
+	T.parte("techo")
+	T.cilindro("piedra", c + Y * h, r + 0.05, 0.01, alto, (S.get("noble_c", S.techo_c)[0] as Color) * 0.8, 18, true)
+	T.cono_paja(c + Y * h, r + 0.06, alto, S.get("noble_c", S.techo_c), maxi(5, int(alto / 0.075)), Callable(), "piedra")
+	T.parte("detalle")
+	T.viga(c + Y * (h + alto - 0.03), c + Y * (h + alto + 0.12), 0.014, ORO, "oro")
+	T.bola("oro", Transform3D(Basis(), c + Y * (h + alto + 0.05)), Vector3.ONE * 0.022, ORO, 8)
+
+
+## Tienda alargada de pieles tendidas sobre un caballete de varas cruzadas. La boca mira a +x o a +z, lo más cercano a `ang`.
+func tienda(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void:
+	var e := X if cos(ang) > sin(ang) else Z # a lo largo
+	var v := Z if e == X else X
+	var l := r * 0.98
+	var m := r * 0.80
+	var h := alto * 0.80
+	T.caja("tierra", c - e * l - v * m, c + e * l + v * m + Y * 0.012, Color(0.24, 0.17, 0.11))
+	T.parte("varas")
+	for i in 5:
+		var o := c + e * l * (i / 2.0 - 1.0)
+		for s: float in [-1.0, 1.0]:
+			var pie := o + v * m * s
+			var punta := o - v * m * 0.16 * s + Y * h * 1.16 + e * T.rng.randf_range(-0.03, 0.03)
+			for k in 6:
+				T.viga(pie.lerp(punta, k / 6.0), pie.lerp(punta, (k + 1) / 6.0), 0.034, Piezas.TABLA)
+	T.viga(c - e * (l + 0.10) + Y * h, c + e * (l + 0.10) + Y * h, 0.04, Piezas.TABLA)
+	T.parte("techo")
+	var col: Array = S.get("piel_c", [Color(0.46, 0.31, 0.19)])
+	var baj := Vector2(h, m).length()
+	for s: float in [-1.0, 1.0]:
+		var d := (v * m * s - Y * h).normalized()
+		var n := e.cross(d).normalized()
+		if n.y < 0:
+			n = -n
+		var filas := 4
+		var cols := maxi(3, int(round(l * 2.0 / 0.30)))
+		for f in range(filas - 1, -1, -1): # pieles cosidas, montadas unas sobre otras
+			for i in cols:
+				var q := c + Y * h + e * l * ((i + 0.5) * 2.0 / cols - 1.0) + d * baj * (f + 0.5) / filas
+				var b := Basis(e, n, e.cross(n)).rotated(n, T.rng.randf_range(-0.10, 0.10))
+				T.bloque("cuero", Transform3D(b, q + n * (0.022 + 0.006 * (filas - f))), Vector3(l * 2.0 / cols * 1.18, 0.022, baj / filas * 1.30), T.tono(col[(i * 2 + f * 3) % col.size()], 0.09), 0.018, 0.008)
+		if banda:
+			var k := int(l * 2.0 / 0.06)
+			for i in k:
+				T.bloque("equipo", Transform3D(Basis(e, n, e.cross(n)), c + Y * h + e * l * ((i + 0.5) * 2.0 / k - 1.0) + d * baj * 0.52 + n * 0.062), Vector3(l * 2.0 / k * 1.02, 0.012, 0.085), Piezas.EQUIPO * (1.0 if i % 4 else 0.7))
+	T.parte("detalle")
+	var f := c + e * (l + 0.012) # boca: triángulo en sombra con la piel recogida
+	T.cara("vidrio", [f - v * m * 0.93, f + v * m * 0.93, f + Y * h * 0.95], NEGRO, [X, Y, Z], 0.2)
+	T.cara("vidrio", [f + v * m * 0.93, f - v * m * 0.93, f + Y * h * 0.95], NEGRO, [X, Y, Z], 0.2)
+	for s: float in [-1.0, 1.0]:
+		var q := [f + e * 0.015 + v * m * 0.98 * s, f + e * 0.015 + v * m * 0.34 * s, f + e * 0.015 + v * m * 0.12 * s + Y * h * 0.82, f + e * 0.015 + v * m * 0.1 * s + Y * h * 0.88]
+		for g in 2:
+			T.cara("cuero", q, T.tono(col[1 if s > 0 else 0], 0.06), [X, Y, Z, X], 0.4)
+			q.reverse()
+	placa("equipo", f + e * 0.02 + v * m * 0.32 + Y * h * 0.24, -v if e == X else v, e, m * 0.22, h * 0.48, 0.02, Piezas.EQUIPO)
+	for i in 14: # piedras que sujetan los bordes
+		var s := 1.0 if i % 2 else -1.0
+		T.bola("piedra", Transform3D(Basis(Y, i), c + e * l * (i / 6.5 - 1.0) + v * (m + 0.05) * s + Y * 0.02), Vector3(0.06, 0.045, 0.05) * T.rng.randf_range(0.8, 1.2), T.tono(Piezas.PIEDRA[i % 4], 0.12), 8)
 
 
 ## Casa redonda: muro de zarzo y barro y cubierta cónica de paja con alero.
