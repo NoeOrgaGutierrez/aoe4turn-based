@@ -14,12 +14,18 @@ const TIP_WIDTH := 240.0
 var order_id: String = ""
 var entry: Dictionary = {}
 var art: ArtCatalog = null
+## Dibujo del modelo 3D, encima del botón para que no lo ensanche.
+var _model := TextureRect.new()
 
 
 func _init() -> void:
 	custom_minimum_size = SIZE
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	expand_icon = false
+	_model.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_model.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_model.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_model)
 	UiAnim.hook_press(self)
 
 
@@ -29,11 +35,14 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	order_id = String(e["id"])
 	var key: String = String(e["icon"])
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
+	disabled = not bool(e["enabled"])
+	_model.texture = null
 	if String(e.get("kind", "")) != "":
 		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog)
 		if model != "":
-			icon = catalog.portrait_texture(model, e["color"], PORTRAIT_PX)
-	disabled = not bool(e["enabled"])
+			icon = null
+			_model.texture = catalog.portrait_texture(model, e["color"], PORTRAIT_PX)
+			_model.modulate = Color(1, 1, 1, 0.4) if disabled else Color.WHITE
 	_apply_active(bool(e.get("active", false)))
 	var hotkey: String = String(e.get("hotkey", ""))
 	tooltip_text = "%s%s" % [String(e["name"]), " [%s]" % hotkey.to_upper() if hotkey != "" else ""]

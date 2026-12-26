@@ -24855,6 +24855,546 @@
     "mask": "res://assets/art/building/mill_anim_mask.png",
     "sheet": "res://assets/art/building/mill_anim.png"
   },
+  "building/hunting_lodge_rus": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus.png"
+  },
+  "building/hunting_lodge_rus_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age2.png"
+  },
+  "building/hunting_lodge_rus_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age2_dano.png"
+  },
+  "building/hunting_lodge_rus_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age3.png"
+  },
+  "building/hunting_lodge_rus_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      89
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -11
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age3_dano.png"
+  },
+  "building/hunting_lodge_rus_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      64,
+      116,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age4.png"
+  },
+  "building/hunting_lodge_rus_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -15
+        ],
+        [
+          -14,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age4_dano.png"
+  },
+  "building/hunting_lodge_rus_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age5.png"
+  },
+  "building/hunting_lodge_rus_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -15
+        ],
+        [
+          -14,
+          -30
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age5_dano.png"
+  },
+  "building/hunting_lodge_rus_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      64,
+      118,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age6.png"
+  },
+  "building/hunting_lodge_rus_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      64,
+      118,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -29
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_age6_dano.png"
+  },
+  "building/hunting_lodge_rus_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      64,
+      115,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          4
+        ],
+        [
+          -14,
+          -30
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -37
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/hunting_lodge_rus_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/hunting_lodge_rus_dano.png"
+  },
   "building/lumber_camp": {
     "anchor": [
       64,
@@ -29294,6 +29834,546 @@
     "loop": true,
     "mask": "res://assets/art/building/barracks_anim_mask.png",
     "sheet": "res://assets/art/building/barracks_anim.png"
+  },
+  "building/military_school_otomanos": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      13,
+      102,
+      149,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos.png"
+  },
+  "building/military_school_otomanos_age2": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      106,
+      166,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age2.png"
+  },
+  "building/military_school_otomanos_age2_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      106,
+      166,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -24
+        ],
+        [
+          20,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age2_dano.png"
+  },
+  "building/military_school_otomanos_age3": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      99,
+      166,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age3.png"
+  },
+  "building/military_school_otomanos_age3_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      99,
+      166,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age3_dano.png"
+  },
+  "building/military_school_otomanos_age4": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      16,
+      106,
+      169,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age4.png"
+  },
+  "building/military_school_otomanos_age4_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -17
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age4_dano.png"
+  },
+  "building/military_school_otomanos_age5": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age5.png"
+  },
+  "building/military_school_otomanos_age5_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      15,
+      106,
+      170,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age5_dano.png"
+  },
+  "building/military_school_otomanos_age6": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      8,
+      107,
+      176,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age6.png"
+  },
+  "building/military_school_otomanos_age6_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      8,
+      107,
+      176,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -24
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_age6_dano.png"
+  },
+  "building/military_school_otomanos_dano": {
+    "anchor": [
+      96,
+      176
+    ],
+    "body": [
+      12,
+      102,
+      150,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -7
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/military_school_otomanos_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/military_school_otomanos_dano.png"
   },
   "building/mill": {
     "anchor": [
@@ -42093,6 +43173,567 @@
     "loop": true,
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
+  },
+  "building/ovoo_mongolia": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      79,
+      106,
+      72
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia.png"
+  },
+  "building/ovoo_mongolia_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      78,
+      106,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age2.png"
+  },
+  "building/ovoo_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      78,
+      106,
+      73
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -43
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age2_dano.png"
+  },
+  "building/ovoo_mongolia_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      70,
+      105,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age3.png"
+  },
+  "building/ovoo_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      70,
+      105,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -8
+        ],
+        [
+          -14,
+          -47
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age3_dano.png"
+  },
+  "building/ovoo_mongolia_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      63,
+      105,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age4.png"
+  },
+  "building/ovoo_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      63,
+      105,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -14
+        ],
+        [
+          -14,
+          -46
+        ],
+        [
+          13,
+          -46
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age4_dano.png"
+  },
+  "building/ovoo_mongolia_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      62,
+      106,
+      89
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age5.png"
+  },
+  "building/ovoo_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      62,
+      106,
+      89
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -54
+        ],
+        [
+          13,
+          -47
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age5_dano.png"
+  },
+  "building/ovoo_mongolia_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      61,
+      118,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -20,
+        1,
+        0.47
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age6.png"
+  },
+  "building/ovoo_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      61,
+      118,
+      96
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -14
+        ],
+        [
+          -14,
+          -55
+        ],
+        [
+          13,
+          -48
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_age6_dano.png"
+  },
+  "building/ovoo_mongolia_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      79,
+      106,
+      72
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/ovoo_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/ovoo_mongolia_dano.png"
   },
   "building/siege_workshop": {
     "anchor": [
@@ -59846,6 +61487,278 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_archer.png"
   },
+  "ui/portrait_archer_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_alemania_age2.png"
+  },
+  "ui/portrait_archer_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_alemania_age3.png"
+  },
+  "ui/portrait_archer_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_china_age2.png"
+  },
+  "ui/portrait_archer_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_china_age3.png"
+  },
+  "ui/portrait_archer_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_francia_age2.png"
+  },
+  "ui/portrait_archer_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_francia_age3.png"
+  },
+  "ui/portrait_archer_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_inglaterra_age2.png"
+  },
+  "ui/portrait_archer_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_inglaterra_age3.png"
+  },
+  "ui/portrait_archer_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_japon_age2.png"
+  },
+  "ui/portrait_archer_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_japon_age3.png"
+  },
+  "ui/portrait_archer_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_mongolia_age2.png"
+  },
+  "ui/portrait_archer_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_mongolia_age3.png"
+  },
+  "ui/portrait_archer_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_otomanos_age2.png"
+  },
+  "ui/portrait_archer_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_otomanos_age3.png"
+  },
+  "ui/portrait_archer_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_rus_age2.png"
+  },
+  "ui/portrait_archer_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_archer_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_archer_rus_age3.png"
+  },
   "ui/portrait_archery_range": {
     "anchor": [
       24,
@@ -59861,6 +61774,278 @@
     "loop": false,
     "mask": "res://assets/art/ui/portrait_archery_range_mask.png",
     "sheet": "res://assets/art/ui/portrait_archery_range.png"
+  },
+  "ui/portrait_artillery_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_alemania_age5.png"
+  },
+  "ui/portrait_artillery_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_alemania_age6.png"
+  },
+  "ui/portrait_artillery_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_china_age5.png"
+  },
+  "ui/portrait_artillery_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_china_age6.png"
+  },
+  "ui/portrait_artillery_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_francia_age5.png"
+  },
+  "ui/portrait_artillery_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_francia_age6.png"
+  },
+  "ui/portrait_artillery_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_inglaterra_age5.png"
+  },
+  "ui/portrait_artillery_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_inglaterra_age6.png"
+  },
+  "ui/portrait_artillery_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_japon_age5.png"
+  },
+  "ui/portrait_artillery_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_japon_age6.png"
+  },
+  "ui/portrait_artillery_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_mongolia_age5.png"
+  },
+  "ui/portrait_artillery_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_mongolia_age6.png"
+  },
+  "ui/portrait_artillery_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_otomanos_age5.png"
+  },
+  "ui/portrait_artillery_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_otomanos_age6.png"
+  },
+  "ui/portrait_artillery_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_rus_age5.png"
+  },
+  "ui/portrait_artillery_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_artillery_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_artillery_rus_age6.png"
   },
   "ui/portrait_barracks": {
     "anchor": [
@@ -59894,6 +62079,278 @@
     "mask": "res://assets/art/ui/portrait_blacksmith_mask.png",
     "sheet": "res://assets/art/ui/portrait_blacksmith.png"
   },
+  "ui/portrait_cannon_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_alemania_age4.png"
+  },
+  "ui/portrait_cannon_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_alemania_age5.png"
+  },
+  "ui/portrait_cannon_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_china_age4.png"
+  },
+  "ui/portrait_cannon_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_china_age5.png"
+  },
+  "ui/portrait_cannon_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_francia_age4.png"
+  },
+  "ui/portrait_cannon_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_francia_age5.png"
+  },
+  "ui/portrait_cannon_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_inglaterra_age4.png"
+  },
+  "ui/portrait_cannon_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_inglaterra_age5.png"
+  },
+  "ui/portrait_cannon_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_japon_age4.png"
+  },
+  "ui/portrait_cannon_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_japon_age5.png"
+  },
+  "ui/portrait_cannon_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_mongolia_age4.png"
+  },
+  "ui/portrait_cannon_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_mongolia_age5.png"
+  },
+  "ui/portrait_cannon_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_otomanos_age4.png"
+  },
+  "ui/portrait_cannon_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_otomanos_age5.png"
+  },
+  "ui/portrait_cannon_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_rus_age4.png"
+  },
+  "ui/portrait_cannon_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_cannon_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_cannon_rus_age5.png"
+  },
   "ui/portrait_clubman": {
     "anchor": [
       24,
@@ -59909,6 +62366,142 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_clubman.png"
   },
+  "ui/portrait_clubman_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_alemania.png"
+  },
+  "ui/portrait_clubman_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_china.png"
+  },
+  "ui/portrait_clubman_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_francia.png"
+  },
+  "ui/portrait_clubman_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_inglaterra.png"
+  },
+  "ui/portrait_clubman_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_japon.png"
+  },
+  "ui/portrait_clubman_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_mongolia.png"
+  },
+  "ui/portrait_clubman_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_otomanos.png"
+  },
+  "ui/portrait_clubman_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_clubman_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_clubman_rus.png"
+  },
   "ui/portrait_crossbowman": {
     "anchor": [
       24,
@@ -59923,6 +62516,278 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_crossbowman.png"
+  },
+  "ui/portrait_crossbowman_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_alemania_age3.png"
+  },
+  "ui/portrait_crossbowman_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_alemania_age4.png"
+  },
+  "ui/portrait_crossbowman_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_china_age3.png"
+  },
+  "ui/portrait_crossbowman_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_china_age4.png"
+  },
+  "ui/portrait_crossbowman_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_inglaterra_age3.png"
+  },
+  "ui/portrait_crossbowman_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_inglaterra_age4.png"
+  },
+  "ui/portrait_crossbowman_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_japon_age3.png"
+  },
+  "ui/portrait_crossbowman_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_japon_age4.png"
+  },
+  "ui/portrait_crossbowman_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_mongolia_age3.png"
+  },
+  "ui/portrait_crossbowman_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_mongolia_age4.png"
+  },
+  "ui/portrait_crossbowman_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_otomanos_age3.png"
+  },
+  "ui/portrait_crossbowman_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_otomanos_age4.png"
+  },
+  "ui/portrait_crossbowman_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_rus_age3.png"
+  },
+  "ui/portrait_crossbowman_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_crossbowman_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_crossbowman_rus_age4.png"
+  },
+  "ui/portrait_engineer_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_engineer_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_engineer_alemania_age5.png"
+  },
+  "ui/portrait_engineer_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_engineer_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_engineer_alemania_age6.png"
   },
   "ui/portrait_factory": {
     "anchor": [
@@ -59955,6 +62820,142 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_farm.png"
   },
+  "ui/portrait_fighter_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_alemania_age6.png"
+  },
+  "ui/portrait_fighter_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_china_age6.png"
+  },
+  "ui/portrait_fighter_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_francia_age6.png"
+  },
+  "ui/portrait_fighter_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_inglaterra_age6.png"
+  },
+  "ui/portrait_fighter_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_japon_age6.png"
+  },
+  "ui/portrait_fighter_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_mongolia_age6.png"
+  },
+  "ui/portrait_fighter_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_otomanos_age6.png"
+  },
+  "ui/portrait_fighter_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_fighter_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_fighter_rus_age6.png"
+  },
   "ui/portrait_gate": {
     "anchor": [
       24,
@@ -59971,6 +62972,23 @@
     "mask": "res://assets/art/ui/portrait_gate_mask.png",
     "sheet": "res://assets/art/ui/portrait_gate.png"
   },
+  "ui/portrait_great_bombard_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_great_bombard_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_great_bombard_otomanos_age4.png"
+  },
   "ui/portrait_horseman": {
     "anchor": [
       24,
@@ -59985,6 +63003,550 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_horseman.png"
+  },
+  "ui/portrait_horseman_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_alemania_age2.png"
+  },
+  "ui/portrait_horseman_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_alemania_age3.png"
+  },
+  "ui/portrait_horseman_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_alemania_age4.png"
+  },
+  "ui/portrait_horseman_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_alemania_age5.png"
+  },
+  "ui/portrait_horseman_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_china_age2.png"
+  },
+  "ui/portrait_horseman_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_china_age3.png"
+  },
+  "ui/portrait_horseman_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_china_age4.png"
+  },
+  "ui/portrait_horseman_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_china_age5.png"
+  },
+  "ui/portrait_horseman_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_francia_age2.png"
+  },
+  "ui/portrait_horseman_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_francia_age3.png"
+  },
+  "ui/portrait_horseman_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_francia_age4.png"
+  },
+  "ui/portrait_horseman_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_francia_age5.png"
+  },
+  "ui/portrait_horseman_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_inglaterra_age2.png"
+  },
+  "ui/portrait_horseman_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_inglaterra_age3.png"
+  },
+  "ui/portrait_horseman_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_inglaterra_age4.png"
+  },
+  "ui/portrait_horseman_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_inglaterra_age5.png"
+  },
+  "ui/portrait_horseman_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_japon_age2.png"
+  },
+  "ui/portrait_horseman_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_japon_age3.png"
+  },
+  "ui/portrait_horseman_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_japon_age4.png"
+  },
+  "ui/portrait_horseman_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_japon_age5.png"
+  },
+  "ui/portrait_horseman_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_mongolia_age2.png"
+  },
+  "ui/portrait_horseman_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_mongolia_age3.png"
+  },
+  "ui/portrait_horseman_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_mongolia_age4.png"
+  },
+  "ui/portrait_horseman_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_mongolia_age5.png"
+  },
+  "ui/portrait_horseman_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_otomanos_age2.png"
+  },
+  "ui/portrait_horseman_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_otomanos_age3.png"
+  },
+  "ui/portrait_horseman_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_otomanos_age4.png"
+  },
+  "ui/portrait_horseman_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_otomanos_age5.png"
+  },
+  "ui/portrait_horseman_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_rus_age2.png"
+  },
+  "ui/portrait_horseman_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_rus_age3.png"
+  },
+  "ui/portrait_horseman_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_rus_age4.png"
+  },
+  "ui/portrait_horseman_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_horseman_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_horseman_rus_age5.png"
   },
   "ui/portrait_house": {
     "anchor": [
@@ -60016,6 +63578,516 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mill.png"
   },
+  "ui/portrait_janissary_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_janissary_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_janissary_otomanos_age4.png"
+  },
+  "ui/portrait_khan_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_khan_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_khan_mongolia_age2.png"
+  },
+  "ui/portrait_khan_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_khan_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_khan_mongolia_age3.png"
+  },
+  "ui/portrait_khan_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_khan_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_khan_mongolia_age4.png"
+  },
+  "ui/portrait_khan_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_khan_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_khan_mongolia_age5.png"
+  },
+  "ui/portrait_khan_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_khan_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_khan_mongolia_age6.png"
+  },
+  "ui/portrait_knight_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_alemania_age3.png"
+  },
+  "ui/portrait_knight_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_alemania_age4.png"
+  },
+  "ui/portrait_knight_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_alemania_age5.png"
+  },
+  "ui/portrait_knight_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_china_age3.png"
+  },
+  "ui/portrait_knight_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_china_age4.png"
+  },
+  "ui/portrait_knight_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_china_age5.png"
+  },
+  "ui/portrait_knight_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_inglaterra_age3.png"
+  },
+  "ui/portrait_knight_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_inglaterra_age4.png"
+  },
+  "ui/portrait_knight_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_inglaterra_age5.png"
+  },
+  "ui/portrait_knight_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_japon_age3.png"
+  },
+  "ui/portrait_knight_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_japon_age4.png"
+  },
+  "ui/portrait_knight_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_japon_age5.png"
+  },
+  "ui/portrait_knight_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_mongolia_age3.png"
+  },
+  "ui/portrait_knight_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_mongolia_age4.png"
+  },
+  "ui/portrait_knight_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_mongolia_age5.png"
+  },
+  "ui/portrait_knight_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_otomanos_age3.png"
+  },
+  "ui/portrait_knight_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_otomanos_age4.png"
+  },
+  "ui/portrait_knight_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_otomanos_age5.png"
+  },
+  "ui/portrait_knight_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_rus_age3.png"
+  },
+  "ui/portrait_knight_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_rus_age4.png"
+  },
+  "ui/portrait_knight_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_knight_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_knight_rus_age5.png"
+  },
+  "ui/portrait_landsknecht_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_landsknecht_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_landsknecht_alemania_age4.png"
+  },
+  "ui/portrait_longbowman_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_longbowman_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_longbowman_inglaterra_age3.png"
+  },
+  "ui/portrait_longbowman_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_longbowman_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_longbowman_inglaterra_age4.png"
+  },
   "ui/portrait_lumber_camp": {
     "anchor": [
       24,
@@ -60030,6 +64102,40 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_lumber_camp.png"
+  },
+  "ui/portrait_mangudai_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_mangudai_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_mangudai_mongolia_age3.png"
+  },
+  "ui/portrait_mangudai_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_mangudai_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_mangudai_mongolia_age4.png"
   },
   "ui/portrait_military_school": {
     "anchor": [
@@ -60107,6 +64213,227 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_musketeer.png"
   },
+  "ui/portrait_musketeer_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_alemania_age4.png"
+  },
+  "ui/portrait_musketeer_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_china_age4.png"
+  },
+  "ui/portrait_musketeer_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_francia_age4.png"
+  },
+  "ui/portrait_musketeer_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_inglaterra_age4.png"
+  },
+  "ui/portrait_musketeer_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_japon_age4.png"
+  },
+  "ui/portrait_musketeer_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_musketeer_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_musketeer_mongolia_age4.png"
+  },
+  "ui/portrait_nest_of_bees_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_nest_of_bees_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_nest_of_bees_china_age4.png"
+  },
+  "ui/portrait_official_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china.png"
+  },
+  "ui/portrait_official_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china_age2.png"
+  },
+  "ui/portrait_official_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china_age3.png"
+  },
+  "ui/portrait_official_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china_age4.png"
+  },
+  "ui/portrait_official_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china_age5.png"
+  },
+  "ui/portrait_official_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_official_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_official_china_age6.png"
+  },
   "ui/portrait_ovoo": {
     "anchor": [
       24,
@@ -60122,20 +64449,158 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
   },
-  "ui/portrait_raider": {
+  "ui/portrait_ozutsu_japon_age4": {
     "anchor": [
-      24,
-      24
+      42,
+      84
     ],
     "directions": 1,
     "fps": 1.0,
     "frame_size": [
-      48,
-      48
+      84,
+      84
     ],
     "frames": 1,
     "loop": false,
+    "mask": "res://assets/art/ui/portrait_ozutsu_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_ozutsu_japon_age4.png"
+  },
+  "ui/portrait_pavise_crossbowman_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_pavise_crossbowman_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_pavise_crossbowman_francia_age3.png"
+  },
+  "ui/portrait_pavise_crossbowman_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_pavise_crossbowman_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_pavise_crossbowman_francia_age4.png"
+  },
+  "ui/portrait_prelate_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_prelate_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_prelate_alemania_age2.png"
+  },
+  "ui/portrait_prelate_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_prelate_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_prelate_alemania_age3.png"
+  },
+  "ui/portrait_prelate_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_prelate_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_prelate_alemania_age4.png"
+  },
+  "ui/portrait_raider": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_raider_mask.png",
+    "render": "3d",
     "sheet": "res://assets/art/ui/portrait_raider.png"
+  },
+  "ui/portrait_redcoat_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_redcoat_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_redcoat_inglaterra_age4.png"
+  },
+  "ui/portrait_redcoat_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_redcoat_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_redcoat_inglaterra_age5.png"
   },
   "ui/portrait_rifleman": {
     "anchor": [
@@ -60152,6 +64617,227 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_rifleman.png"
   },
+  "ui/portrait_rifleman_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_alemania_age5.png"
+  },
+  "ui/portrait_rifleman_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_china_age5.png"
+  },
+  "ui/portrait_rifleman_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_francia_age5.png"
+  },
+  "ui/portrait_rifleman_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_inglaterra_age5.png"
+  },
+  "ui/portrait_rifleman_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_japon_age5.png"
+  },
+  "ui/portrait_rifleman_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_mongolia_age5.png"
+  },
+  "ui/portrait_rifleman_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_otomanos_age5.png"
+  },
+  "ui/portrait_rifleman_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_rifleman_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_rifleman_rus_age5.png"
+  },
+  "ui/portrait_royal_knight_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_royal_knight_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_royal_knight_francia_age3.png"
+  },
+  "ui/portrait_royal_knight_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_royal_knight_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_royal_knight_francia_age4.png"
+  },
+  "ui/portrait_royal_knight_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_royal_knight_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_royal_knight_francia_age5.png"
+  },
+  "ui/portrait_samurai_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_samurai_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_samurai_japon_age3.png"
+  },
+  "ui/portrait_samurai_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_samurai_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_samurai_japon_age4.png"
+  },
   "ui/portrait_scout": {
     "anchor": [
       24,
@@ -60166,6 +64852,686 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_scout.png"
+  },
+  "ui/portrait_scout_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_alemania.png"
+  },
+  "ui/portrait_scout_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_alemania_age2.png"
+  },
+  "ui/portrait_scout_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_alemania_age3.png"
+  },
+  "ui/portrait_scout_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_alemania_age5.png"
+  },
+  "ui/portrait_scout_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_alemania_age6.png"
+  },
+  "ui/portrait_scout_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_china.png"
+  },
+  "ui/portrait_scout_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_china_age2.png"
+  },
+  "ui/portrait_scout_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_china_age3.png"
+  },
+  "ui/portrait_scout_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_china_age5.png"
+  },
+  "ui/portrait_scout_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_china_age6.png"
+  },
+  "ui/portrait_scout_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_francia.png"
+  },
+  "ui/portrait_scout_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_francia_age2.png"
+  },
+  "ui/portrait_scout_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_francia_age3.png"
+  },
+  "ui/portrait_scout_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_francia_age5.png"
+  },
+  "ui/portrait_scout_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_francia_age6.png"
+  },
+  "ui/portrait_scout_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_inglaterra.png"
+  },
+  "ui/portrait_scout_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_inglaterra_age2.png"
+  },
+  "ui/portrait_scout_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_inglaterra_age3.png"
+  },
+  "ui/portrait_scout_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_inglaterra_age5.png"
+  },
+  "ui/portrait_scout_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_inglaterra_age6.png"
+  },
+  "ui/portrait_scout_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_japon.png"
+  },
+  "ui/portrait_scout_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_japon_age2.png"
+  },
+  "ui/portrait_scout_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_japon_age3.png"
+  },
+  "ui/portrait_scout_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_japon_age5.png"
+  },
+  "ui/portrait_scout_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_japon_age6.png"
+  },
+  "ui/portrait_scout_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_mongolia.png"
+  },
+  "ui/portrait_scout_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_mongolia_age2.png"
+  },
+  "ui/portrait_scout_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_mongolia_age3.png"
+  },
+  "ui/portrait_scout_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_mongolia_age5.png"
+  },
+  "ui/portrait_scout_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_mongolia_age6.png"
+  },
+  "ui/portrait_scout_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_otomanos.png"
+  },
+  "ui/portrait_scout_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_otomanos_age2.png"
+  },
+  "ui/portrait_scout_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_otomanos_age3.png"
+  },
+  "ui/portrait_scout_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_otomanos_age5.png"
+  },
+  "ui/portrait_scout_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_otomanos_age6.png"
+  },
+  "ui/portrait_scout_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_rus.png"
+  },
+  "ui/portrait_scout_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_rus_age2.png"
+  },
+  "ui/portrait_scout_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_rus_age3.png"
+  },
+  "ui/portrait_scout_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_rus_age5.png"
+  },
+  "ui/portrait_scout_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_scout_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_scout_rus_age6.png"
   },
   "ui/portrait_siege_workshop": {
     "anchor": [
@@ -60198,6 +65564,142 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_slinger.png"
   },
+  "ui/portrait_slinger_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_alemania.png"
+  },
+  "ui/portrait_slinger_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_china.png"
+  },
+  "ui/portrait_slinger_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_francia.png"
+  },
+  "ui/portrait_slinger_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_inglaterra.png"
+  },
+  "ui/portrait_slinger_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_japon.png"
+  },
+  "ui/portrait_slinger_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_mongolia.png"
+  },
+  "ui/portrait_slinger_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_otomanos.png"
+  },
+  "ui/portrait_slinger_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_slinger_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_slinger_rus.png"
+  },
   "ui/portrait_soldier": {
     "anchor": [
       24,
@@ -60213,6 +65715,142 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_soldier.png"
   },
+  "ui/portrait_soldier_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_alemania_age6.png"
+  },
+  "ui/portrait_soldier_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_china_age6.png"
+  },
+  "ui/portrait_soldier_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_francia_age6.png"
+  },
+  "ui/portrait_soldier_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_inglaterra_age6.png"
+  },
+  "ui/portrait_soldier_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_japon_age6.png"
+  },
+  "ui/portrait_soldier_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_mongolia_age6.png"
+  },
+  "ui/portrait_soldier_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_otomanos_age6.png"
+  },
+  "ui/portrait_soldier_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_soldier_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_soldier_rus_age6.png"
+  },
   "ui/portrait_spearman": {
     "anchor": [
       24,
@@ -60227,6 +65865,414 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_spearman.png"
+  },
+  "ui/portrait_spearman_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_alemania_age2.png"
+  },
+  "ui/portrait_spearman_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_alemania_age3.png"
+  },
+  "ui/portrait_spearman_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_alemania_age4.png"
+  },
+  "ui/portrait_spearman_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_china_age2.png"
+  },
+  "ui/portrait_spearman_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_china_age3.png"
+  },
+  "ui/portrait_spearman_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_china_age4.png"
+  },
+  "ui/portrait_spearman_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_francia_age2.png"
+  },
+  "ui/portrait_spearman_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_francia_age3.png"
+  },
+  "ui/portrait_spearman_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_francia_age4.png"
+  },
+  "ui/portrait_spearman_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_inglaterra_age2.png"
+  },
+  "ui/portrait_spearman_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_inglaterra_age3.png"
+  },
+  "ui/portrait_spearman_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_inglaterra_age4.png"
+  },
+  "ui/portrait_spearman_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_japon_age2.png"
+  },
+  "ui/portrait_spearman_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_japon_age3.png"
+  },
+  "ui/portrait_spearman_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_japon_age4.png"
+  },
+  "ui/portrait_spearman_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_mongolia_age2.png"
+  },
+  "ui/portrait_spearman_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_mongolia_age3.png"
+  },
+  "ui/portrait_spearman_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_mongolia_age4.png"
+  },
+  "ui/portrait_spearman_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_otomanos_age2.png"
+  },
+  "ui/portrait_spearman_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_otomanos_age3.png"
+  },
+  "ui/portrait_spearman_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_otomanos_age4.png"
+  },
+  "ui/portrait_spearman_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_rus_age2.png"
+  },
+  "ui/portrait_spearman_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_rus_age3.png"
+  },
+  "ui/portrait_spearman_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_spearman_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_spearman_rus_age4.png"
   },
   "ui/portrait_stable": {
     "anchor": [
@@ -60244,6 +66290,23 @@
     "mask": "res://assets/art/ui/portrait_stable_mask.png",
     "sheet": "res://assets/art/ui/portrait_stable.png"
   },
+  "ui/portrait_strelets_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_strelets_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_strelets_rus_age4.png"
+  },
   "ui/portrait_swordsman": {
     "anchor": [
       24,
@@ -60258,6 +66321,380 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_swordsman.png"
+  },
+  "ui/portrait_swordsman_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_alemania_age3.png"
+  },
+  "ui/portrait_swordsman_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_alemania_age4.png"
+  },
+  "ui/portrait_swordsman_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_china_age3.png"
+  },
+  "ui/portrait_swordsman_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_china_age4.png"
+  },
+  "ui/portrait_swordsman_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_francia_age3.png"
+  },
+  "ui/portrait_swordsman_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_francia_age4.png"
+  },
+  "ui/portrait_swordsman_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_inglaterra_age3.png"
+  },
+  "ui/portrait_swordsman_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_inglaterra_age4.png"
+  },
+  "ui/portrait_swordsman_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_mongolia_age3.png"
+  },
+  "ui/portrait_swordsman_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_mongolia_age4.png"
+  },
+  "ui/portrait_swordsman_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_otomanos_age3.png"
+  },
+  "ui/portrait_swordsman_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_otomanos_age4.png"
+  },
+  "ui/portrait_swordsman_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_rus_age3.png"
+  },
+  "ui/portrait_swordsman_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_swordsman_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_swordsman_rus_age4.png"
+  },
+  "ui/portrait_tank_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_alemania_age6.png"
+  },
+  "ui/portrait_tank_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_china_age6.png"
+  },
+  "ui/portrait_tank_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_francia_age6.png"
+  },
+  "ui/portrait_tank_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_inglaterra_age6.png"
+  },
+  "ui/portrait_tank_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_japon_age6.png"
+  },
+  "ui/portrait_tank_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_mongolia_age6.png"
+  },
+  "ui/portrait_tank_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_otomanos_age6.png"
+  },
+  "ui/portrait_tank_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_tank_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_tank_rus_age6.png"
   },
   "ui/portrait_tower": {
     "anchor": [
@@ -60305,6 +66742,822 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_villager.png"
   },
+  "ui/portrait_villager_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania.png"
+  },
+  "ui/portrait_villager_alemania_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania_age2.png"
+  },
+  "ui/portrait_villager_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania_age3.png"
+  },
+  "ui/portrait_villager_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania_age4.png"
+  },
+  "ui/portrait_villager_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania_age5.png"
+  },
+  "ui/portrait_villager_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_alemania_age6.png"
+  },
+  "ui/portrait_villager_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china.png"
+  },
+  "ui/portrait_villager_china_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china_age2.png"
+  },
+  "ui/portrait_villager_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china_age3.png"
+  },
+  "ui/portrait_villager_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china_age4.png"
+  },
+  "ui/portrait_villager_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china_age5.png"
+  },
+  "ui/portrait_villager_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_china_age6.png"
+  },
+  "ui/portrait_villager_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia.png"
+  },
+  "ui/portrait_villager_francia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia_age2.png"
+  },
+  "ui/portrait_villager_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia_age3.png"
+  },
+  "ui/portrait_villager_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia_age4.png"
+  },
+  "ui/portrait_villager_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia_age5.png"
+  },
+  "ui/portrait_villager_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_francia_age6.png"
+  },
+  "ui/portrait_villager_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra.png"
+  },
+  "ui/portrait_villager_inglaterra_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra_age2.png"
+  },
+  "ui/portrait_villager_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra_age3.png"
+  },
+  "ui/portrait_villager_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra_age4.png"
+  },
+  "ui/portrait_villager_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra_age5.png"
+  },
+  "ui/portrait_villager_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_inglaterra_age6.png"
+  },
+  "ui/portrait_villager_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon.png"
+  },
+  "ui/portrait_villager_japon_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon_age2.png"
+  },
+  "ui/portrait_villager_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon_age3.png"
+  },
+  "ui/portrait_villager_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon_age4.png"
+  },
+  "ui/portrait_villager_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon_age5.png"
+  },
+  "ui/portrait_villager_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_japon_age6.png"
+  },
+  "ui/portrait_villager_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia.png"
+  },
+  "ui/portrait_villager_mongolia_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia_age2.png"
+  },
+  "ui/portrait_villager_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia_age3.png"
+  },
+  "ui/portrait_villager_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia_age4.png"
+  },
+  "ui/portrait_villager_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia_age5.png"
+  },
+  "ui/portrait_villager_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_mongolia_age6.png"
+  },
+  "ui/portrait_villager_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos.png"
+  },
+  "ui/portrait_villager_otomanos_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos_age2.png"
+  },
+  "ui/portrait_villager_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos_age3.png"
+  },
+  "ui/portrait_villager_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos_age4.png"
+  },
+  "ui/portrait_villager_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos_age5.png"
+  },
+  "ui/portrait_villager_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_otomanos_age6.png"
+  },
+  "ui/portrait_villager_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus.png"
+  },
+  "ui/portrait_villager_rus_age2": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus_age2.png"
+  },
+  "ui/portrait_villager_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus_age3.png"
+  },
+  "ui/portrait_villager_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus_age4.png"
+  },
+  "ui/portrait_villager_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus_age5.png"
+  },
+  "ui/portrait_villager_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_villager_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_villager_rus_age6.png"
+  },
   "ui/portrait_wall": {
     "anchor": [
       24,
@@ -60320,6 +67573,91 @@
     "loop": false,
     "mask": "res://assets/art/ui/portrait_wall_mask.png",
     "sheet": "res://assets/art/ui/portrait_wall.png"
+  },
+  "ui/portrait_warrior_monk_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_warrior_monk_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_warrior_monk_rus_age3.png"
+  },
+  "ui/portrait_warrior_monk_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_warrior_monk_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_warrior_monk_rus_age4.png"
+  },
+  "ui/portrait_wolf": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_wolf_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_wolf.png"
+  },
+  "ui/portrait_zhuge_nu_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_zhuge_nu_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_zhuge_nu_china_age3.png"
+  },
+  "ui/portrait_zhuge_nu_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_zhuge_nu_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_zhuge_nu_china_age4.png"
   },
   "ui/raider": {
     "anchor": [
@@ -69341,7 +76679,7 @@
     "fps": 8.0,
     "frame_size": [
       120,
-      104
+      120
     ],
     "frames": 5,
     "loop": false,
@@ -71880,32 +79218,36 @@
   },
   "unit/raider_attack": {
     "anchor": [
-      32,
-      56
+      48,
+      60
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      64,
-      72
+      96,
+      80
     ],
     "frames": 4,
     "loop": false,
+    "mask": "res://assets/art/unit/raider_attack_mask.png",
+    "render": "3d",
     "sheet": "res://assets/art/unit/raider_attack.png"
   },
   "unit/raider_die": {
     "anchor": [
-      32,
-      56
+      48,
+      60
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      64,
-      72
+      96,
+      80
     ],
     "frames": 5,
     "loop": false,
+    "mask": "res://assets/art/unit/raider_die_mask.png",
+    "render": "3d",
     "sheet": "res://assets/art/unit/raider_die.png"
   },
   "unit/raider_idle": {
@@ -71921,6 +79263,8 @@
     ],
     "frames": 2,
     "loop": true,
+    "mask": "res://assets/art/unit/raider_idle_mask.png",
+    "render": "3d",
     "sheet": "res://assets/art/unit/raider_idle.png"
   },
   "unit/raider_walk": {
@@ -71936,6 +79280,8 @@
     ],
     "frames": 6,
     "loop": true,
+    "mask": "res://assets/art/unit/raider_walk_mask.png",
+    "render": "3d",
     "sheet": "res://assets/art/unit/raider_walk.png"
   },
   "unit/redcoat_attack_inglaterra_age4": {
@@ -89737,6 +97083,74 @@
     "mask": "res://assets/art/unit/warrior_monk_walk_rus_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/warrior_monk_walk_rus_age4.png"
+  },
+  "unit/wolf_attack": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/wolf_attack_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/wolf_attack.png"
+  },
+  "unit/wolf_die": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/wolf_die_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/wolf_die.png"
+  },
+  "unit/wolf_idle": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/wolf_idle_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/wolf_idle.png"
+  },
+  "unit/wolf_walk": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/wolf_walk_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/wolf_walk.png"
   },
   "unit/zhuge_nu_attack_china_age3": {
     "anchor": [

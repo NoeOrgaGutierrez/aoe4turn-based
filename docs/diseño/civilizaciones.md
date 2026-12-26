@@ -162,11 +162,10 @@ Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa ci
 | Gran bombarda (otomanos) | Pólvora, taller de asedio | Alcance 8 y daño enorme, muy lenta y frágil |
 | Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
 
-Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival puede entrenar
+Los rasgos se explican en `combate.md`. Todas tienen dibujo y retrato propios. El rival puede entrenar
 todas.
 
-La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y la escuela militar
-el del cuartel, y el funcionario, el prelado y el ingeniero el del aldeano. Cómo usa el rival cada mecánica
+La cabaña de caza, el ovoo y la escuela militar tienen dibujo propio en las seis edades. Cómo usa el rival cada mecánica
 se cuenta en `ia.md`; lo único que no hace es mover edificios.
 
 ## Mecánica y unidades propias de cada civilización

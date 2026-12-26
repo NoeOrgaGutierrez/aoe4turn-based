@@ -24,6 +24,9 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `efectos/aspas.gd` | Aspas del molino, que giran |
 | `generar_unidades.gd` | Hojas de unidad: todas las direcciones y fotogramas en una sola foto |
 | `figura.gd`, `montura.gd`, `artilleria.gd` | Persona articulada (traje, armas, posturas), caballos y máquinas de guerra |
+| `generar_retratos.gd` | Retratos: todas las tropas de una civilización en una foto, recortadas |
+| `ropa.gd` | Colores y trajes que comparten varias civilizaciones |
+| `lobo.gd` | El lobo |
 | `tropa.gd`, `unidades/*.gd` | Animaciones de cada tropa y lista de tropas de cada civilización, con su traje por edad |
 | `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
 
@@ -53,11 +56,18 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
 - **Piezas que giran**: `T.giros` marca el eje de las aspas y el juego dibuja ahí `effect/aspas_<civ>_age<N>`.
 - **Otra civilización**: su estilo por edad va en `ESTILOS` de `estilo.gd` y con eso ya salen cuartel, molino, granja, etc. Aparte
   se escriben `casa_<civ>.gd`, `centro_<civ>.gd`, `monumentos_<civ>.gd` y, si quiere torre propia, `_torre_<civ>_<edad>` en
-  `defensas.gd`. Claves útiles del estilo: `forma` de la cubierta ("dos", "cuatro", "mansarda", "curva", "irimoya"), `choza`
-  ("cono", "caballete", "cupula"), `vano` (ventanas y puertas), `noble` (cubierta de torres) y `escalon` (hastial escalonado).
+  `defensas.gd`. Claves útiles del estilo: `forma` de la cubierta ("dos", "cuatro", "mansarda", "curva", "irimoya", "ger" de
+  yurta, "azotea", "cupulas"), `choza` ("cono", "caballete", "cupula", "cubo"), `vano` (ventanas y puertas), `noble` (cubierta de
+  torres) y `escalon` (hastial escalonado).
+- **Edificios de una sola civilización** (cabaña de caza, ovoo, escuela militar): `edificios/unicos.gd`, uno por función.
 - **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
   no tiene hoja propia de una tropa, el juego usa la común.
+- **Retratos**: `generar_retratos.gd -- china` (con `--vista`, solo la foto). Cada tropa sale en `ui/portrait_<tropa>_<civ>_age<N>`.
+- **Tropa nueva**: una línea en `TROPAS` de `unidades/<civ>.gd` con su traje; cascos, escudos y armas, en `figura.gd`. Mira que el arma
+  no toque el borde de la celda (`Tropa.hojas` da el tamaño según el arma).
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
+- **Peso**: `project.godot` importa las imágenes sin rellenar de color lo transparente (`fix_alpha_border`): la descarga web
+  ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: vigila `index.pck`.
 - **Al terminar**: `python3 art/codigo/3d/comprimir.py assets/art/building/<hojas>.png`.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
 - **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).
