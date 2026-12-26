@@ -81,6 +81,12 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_AGE, [] as Array[int])
 			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"]))
 			return it
+		"treasure":
+			if String(ev["owner"]) != me:
+				return {}
+			var it: Dictionary = _new(ev["pos"], SCORE_BUILT, [] as Array[int])
+			it["news"] = "Tesoro: +%d de %s" % [int(ev["amount"]), Hud.BAR_NAMES[ev["resource_type"]].to_lower()]
+			return it
 		"built":
 			var b: Building = state.buildings.get(int(ev["building_id"]))
 			if b == null or b.owner != me or not _matters(b, data):

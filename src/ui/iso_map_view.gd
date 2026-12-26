@@ -801,6 +801,12 @@ class _EntityDrawer extends Node2D:
 			var pp: Vector2 = view.cell_to_world(peak["pos"]) + peak["shift"]
 			if screen.has_point(pp):
 				items.append([pp, 0, peak, pp.y])
+		# Tesoros de las casillas ya exploradas (`Treasures`), con el dibujo de los alijos.
+		var seen: Vision = view._drawn_vision()
+		for t in s.treasures:
+			var tp: Vector2 = view.cell_to_world(t["pos"])
+			if screen.has_point(tp) and (seen == null or seen.is_explored(t["pos"])):
+				items.append([tp, 0, {"type": t["type"], "kind": "cache", "pos": t["pos"], "variant": 0}, tp.y])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		var known: Array[Building] = []
@@ -850,6 +856,7 @@ class _EntityDrawer extends Node2D:
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, items):
 				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
+		_draw_treasure_marks(s)
 		_draw_hover()
 		_draw_health_bars(s)
 		_draw_preview(s)
@@ -914,6 +921,21 @@ class _EntityDrawer extends Node2D:
 		draw_polyline(pts, col, width)
 
 	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
+	## Rombo dorado bajo cada tesoro conocido, para que no pase por una piedra; con el ratón encima, lo que da.
+	func _draw_treasure_marks(s: GameState) -> void:
+		var v: Vision = view._drawn_vision()
+		for t in s.treasures:
+			if v != null and not v.is_explored(t["pos"]):
+				continue
+			var p: Vector2 = view.cell_to_world(t["pos"])
+			var d: PackedVector2Array = view._diamond(p, 24.0, 12.0)
+			draw_polyline(d + PackedVector2Array([d[0]]), Color(1.0, 0.84, 0.35, 0.8), 1.5)
+			if view.hover_cell == t["pos"]:
+				var text: String = "Tesoro: %d de %s" % [t["amount"], Hud.BAR_NAMES[t["type"]].to_lower()]
+				var at: Vector2 = p + Vector2(-80, -40)
+				draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 5, Color(0, 0, 0, 0.85))
+				draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1.0, 0.88, 0.5))
+
 	func _draw_hover() -> void:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:

@@ -747,6 +747,15 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
+## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro de cada
+## campamento y cuánto se desvía un explorador automático a por uno.
+func treasure_rules() -> Dictionary:
+	var out: Dictionary = {"pairs": 0, "amounts": {}, "min_start_distance": 14, "max_start_distance": 50, "spacing": 8,
+		"camp_gold": 0, "detour": 8}
+	out.merge(config.get("treasures", {}), true)
+	return out
+
+
 ## Campamentos de saqueadores (#220, parte 5): `count`, `units` por campamento, distancias mínimas (Chebyshev) a las
 ## zonas de inicio y entre campamentos, y `leash` (hasta dónde persiguen desde su campamento).
 func raider_camps() -> Dictionary:

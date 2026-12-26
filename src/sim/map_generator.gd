@@ -131,6 +131,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	# Una manada puede haber tapado un paso estrecho: se comprueba otra vez (como mucho borra algún animal).
 	if not MapConnectivity.ensure(s, ring[0], keep):
 		return null
+	Treasures.place(s, data, reach)
 	s.vision = Vision.create(size.x, size.y)
 	s.rival_vision = Vision.create(size.x, size.y, Unit.OWNER_RIVAL)
 	for b: Building in s.buildings.values():

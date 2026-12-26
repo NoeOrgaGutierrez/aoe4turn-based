@@ -52,6 +52,17 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Cada jugador **ya conoce** su zona al empezar (`start_explored`, 12 casillas alrededor del centro urbano) con sus
   recursos, para poner a trabajar a todos desde el primer turno.
 
+## Tesoros (`src/sim/treasures.gd`)
+
+- Premian explorar desde el primer turno: 6 pares espejados de tesoros sueltos (75 de comida, 75 de madera o 50 de oro) a
+  14-50 casillas de una base, los mismos y a la misma distancia para los dos jugadores.
+- Cada campamento de saqueadores guarda 150 de oro, que no se puede coger mientras viva alguno de sus saqueadores.
+- Se lo lleva quien **acaba el turno encima o al lado** con cualquier unidad. Si llegan los dos a la vez, a medias.
+- Un explorador en automático se desvía a por los que conoce a 8 casillas o menos (`ScoutExplorer`), también el del rival.
+- Se ven en lo ya explorado, con el dibujo de los alijos y un rombo dorado; con el ratón encima dicen lo que dan. Al
+  recogerlo, la cámara del turno lo enseña («Tesoro: +75 de madera»).
+- Números en `treasures` de `data/game_config.json`.
+
 ## Biomas (#210)
 
 - Cuatro biomas, definidos en `data/biomes.json` (nombre, terrenos, densidad de árboles, tipo de árbol, peso en el

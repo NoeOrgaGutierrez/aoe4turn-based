@@ -18,6 +18,17 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {"kind": KIND_NONE}
 	var map: GameMap = state.map
 	var field: PackedInt32Array = Pathfinder.distance_field(map, u.pos, u.owner)
+	# Un tesoro conocido y sin guardar cerca de la ruta va antes que seguir descubriendo.
+	var loot_dist: int = int(data.treasure_rules()["detour"]) + 1
+	var loot: Vector2i = Pathfinder.NO_CELL
+	for t: Dictionary in state.treasures:
+		var cell: Vector2i = t["pos"]
+		var d: int = field[cell.y * map.width + cell.x]
+		if d >= 0 and d < loot_dist and vision.is_explored(cell) and not UnitTraits.guarded(state, cell):
+			loot = cell
+			loot_dist = d
+	if loot != Pathfinder.NO_CELL:
+		return {"kind": KIND_VISIT, "target": loot}
 	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 	var best: int = -1
 	var best_gain: int = 0

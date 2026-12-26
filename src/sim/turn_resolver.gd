@@ -55,6 +55,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(MilitarySchool.advance(state, data, occupied))
 	events.append_array(UnitTraits.end_turn(state, data))
 	events.append_array(CivIncome.collect(state, data))
+	events.append_array(Treasures.collect(state))
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
@@ -76,7 +77,7 @@ static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
 					var g: Dictionary = state.stats[u.owner]["gathered"]
 					var t: String = String(ev["resource_type"])
 					g[t] = int(g.get(t, 0)) + int(ev["amount"])
-			"income":
+			"income", "treasure":
 				if state.stats.has(ev["owner"]):
 					var earned: Dictionary = state.stats[ev["owner"]]["gathered"]
 					var r: String = String(ev["resource_type"])

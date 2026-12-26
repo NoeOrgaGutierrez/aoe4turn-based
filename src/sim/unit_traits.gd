@@ -71,7 +71,7 @@ static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 		if state.mods_of(h.owner, data).relics().is_empty():
 			continue
 		for cell: Vector2i in state.relics.duplicate():
-			if _distance(cell, h.pos) <= 1 and not _guarded(state, cell):
+			if _distance(cell, h.pos) <= 1 and not guarded(state, cell):
 				state.relics.erase(cell)
 				state.relics_held[h.owner] = int(state.relics_held.get(h.owner, 0)) + 1
 				out.append({"type": "relic", "owner": h.owner, "pos": cell})
@@ -79,7 +79,7 @@ static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 
 
 ## ¿Queda vivo algún saqueador del campamento de `cell`?
-static func _guarded(state: GameState, cell: Vector2i) -> bool:
+static func guarded(state: GameState, cell: Vector2i) -> bool:
 	return state.units.values().any(func(u: Unit) -> bool:
 		return u.home != Unit.NO_HOME and not u.dead and _distance(u.home, cell) <= 1)
 

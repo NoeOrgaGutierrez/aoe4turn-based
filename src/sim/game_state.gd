@@ -52,6 +52,8 @@ var advantages: Dictionary = {"player": {}, "rival": {}}
 var hunt_points: Dictionary = {"player": 0, "rival": 0}
 ## Casillas de los campamentos de saqueadores que aún guardan una reliquia (`relics`).
 var relics: Array[Vector2i] = []
+## Tesoros por recoger (`Treasures`): {pos, type, amount}.
+var treasures: Array[Dictionary] = []
 ## Reliquias recogidas por cada jugador.
 var relics_held: Dictionary = {"player": 0, "rival": 0}
 ## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
@@ -251,6 +253,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()
 	other.relics = relics.duplicate()
+	other.treasures = treasures.duplicate(true)
 	other.relics_held = relics_held.duplicate()
 	other.troops_made = troops_made.duplicate()
 	other.viziers = viziers.duplicate(true)
@@ -281,6 +284,8 @@ func to_dict() -> Dictionary:
 	out["stats"] = stats.duplicate(true)
 	if not relics.is_empty():
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
+	if not treasures.is_empty():
+		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]])
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
 	if not world_events.is_empty():
@@ -312,6 +317,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.next_id = int(d["next_id"])
 	for p in d.get("relics", []):
 		s.relics.append(Vector2i(int(p[0]), int(p[1])))
+	for t in d.get("treasures", []):
+		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
 	s.winner = String(d.get("winner", ""))
 	s.progress_from_dict(d.get("progress", {}))
