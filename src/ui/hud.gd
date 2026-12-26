@@ -31,6 +31,9 @@ signal relocate_requested(building_id: int)
 signal monument_requested(building_id: int)
 
 var order_grid: OrderGrid
+## Franja «En cola» del edificio, entre la cabecera y las acciones: al aparecer sube la cabecera y las acciones no se mueven.
+var queue_box: PanelContainer
+var queue_grid: OrderGrid
 var orders_box: VBoxContainer
 var shortcuts_dialog: AcceptDialog
 var selected_building: int = -1
@@ -276,6 +279,7 @@ func _ready() -> void:
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	orders_box.add_child(selection_panel)
+	_build_queue_box()
 	order_grid = OrderGrid.new()
 	order_grid.theme = UI_THEME
 	order_grid.visible = false
@@ -379,6 +383,34 @@ func show_message(text: String) -> void:
 	message_label.text = text
 
 
+func _build_queue_box() -> void:
+	queue_box = PanelContainer.new()
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.0, 0.0, 0.0, 0.35)
+	back.set_corner_radius_all(4)
+	back.set_content_margin_all(6)
+	back.expand_margin_left = 6
+	back.expand_margin_right = 6
+	back.content_margin_left = 0
+	back.content_margin_right = 0
+	queue_box.add_theme_stylebox_override("panel", back)
+	queue_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	queue_box.visible = false
+	orders_box.add_child(queue_box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	queue_box.add_child(col)
+	var title := Label.new()
+	title.text = "En cola · turnos que faltan"
+	title.add_theme_font_size_override("font_size", 12)
+	title.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+	col.add_child(title)
+	queue_grid = OrderGrid.new()
+	queue_grid.order_pressed.connect(_on_order_pressed)
+	col.add_child(queue_grid)
+
+
 ## Ayuda de teclado: controles globales más las órdenes disponibles para la selección actual.
 func show_shortcuts(global_shortcuts: String) -> void:
 	if shortcuts_dialog == null:
@@ -438,6 +470,11 @@ func _refresh_build_button() -> void:
 	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
 	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving,
 			session.me))
+	var queued: Array[Dictionary] = []
+	if selected_ids.is_empty():
+		queued = OrderList.queue_of(session.state, session.data, selected_building, session.is_resolving, session.me)
+	queue_grid.show_orders(queued)
+	queue_box.visible = not queued.is_empty()
 
 
 func bind(game_session: GameSession) -> void:
