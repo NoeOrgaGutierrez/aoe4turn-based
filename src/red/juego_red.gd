@@ -71,7 +71,8 @@ func empezar(sala: Dictionary) -> void:
 			cargada = session.load_game(st)
 			desde = st.turn
 	if not cargada:
-		session.new_game(int(sala.get("semilla", 0)), "normal")
+		var civs: Array = sala.get("civs", ["", ""])
+		session.new_game(int(sala.get("semilla", 0)), "normal", String(civs[0]), String(civs[1]))
 		_repartir_aldeanos()
 	for t: Variant in turnos:
 		var td: Dictionary = t

@@ -35,6 +35,8 @@ var ficha: String = ""
 var plaza: int = -1
 var nombres: Array = ["", ""]
 var conectados: Array = [false, false]
+## Civilización elegida por cada plaza ("" = la de por defecto).
+var civs: Array = ["", ""]
 var semilla: int = 0
 var version: String = ""
 ## Turno que espera el servidor (el primero sin cerrar).
@@ -72,13 +74,13 @@ func nombre_amigo() -> String:
 	return String(n) if n != null else ""
 
 
-func crear(nombre: String, semilla_mapa: int) -> void:
-	_empezar({"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa}, config.ws_url())
+func crear(nombre: String, semilla_mapa: int, civ: String = "") -> void:
+	_empezar({"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa, "civ": civ}, config.ws_url())
 
 
-func unirse(codigo_sala: String, nombre: String) -> void:
+func unirse(codigo_sala: String, nombre: String, civ: String = "") -> void:
 	codigo = codigo_sala.strip_edges().to_upper()
-	_empezar({"t": "unirse", "codigo": codigo, "nombre": nombre, "version": config.version}, config.ws_url(codigo))
+	_empezar({"t": "unirse", "codigo": codigo, "nombre": nombre, "version": config.version, "civ": civ}, config.ws_url(codigo))
 
 
 func volver(codigo_sala: String, ficha_sala: String) -> void:
@@ -167,6 +169,7 @@ func procesar(d: Dictionary) -> void:
 			codigo = String(d.get("codigo", codigo))
 			plaza = int(d.get("plaza", plaza))
 			nombres = d.get("nombres", nombres)
+			civs = d.get("civs", ["", ""])
 			conectados = d.get("conectados", conectados)
 			semilla = int(d.get("semilla", 0))
 			version = String(d.get("version", ""))
@@ -180,6 +183,7 @@ func procesar(d: Dictionary) -> void:
 		"entra":
 			if plaza >= 0:
 				nombres[1 - plaza] = String(d.get("nombre", ""))
+				civs[1 - plaza] = String(d.get("civ", ""))
 				_recordar({"amigo": nombre_amigo()})
 			amigo_entra.emit(String(d.get("nombre", "")))
 		"presencia":

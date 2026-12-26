@@ -69,15 +69,17 @@ func _run() -> void:
 	var a: Dictionary = _navegador("Ana")
 	var b: Dictionary = _navegador("Luis")
 	_ok((a["p"] as PartidaRed).disponible(), "hay servidor configurado (%s)" % (a["p"] as PartidaRed).config.servidor)
-	(a["p"] as PartidaRed).crear("Ana", 4242)
+	(a["p"] as PartidaRed).crear("Ana", 4242, "francia")
 	_ok(await _esperar(func() -> bool: return not (a["sala"] as Dictionary).is_empty()), "Ana crea la sala")
 	var codigo: String = (a["p"] as PartidaRed).codigo
 	print("  código: ", codigo)
-	(b["p"] as PartidaRed).unirse(codigo.to_lower(), "Luis")
+	(b["p"] as PartidaRed).unirse(codigo.to_lower(), "Luis", "rus")
 	_ok(await _esperar(func() -> bool: return not (b["sala"] as Dictionary).is_empty() and a["entra"]), "Luis se une y Ana se entera")
 	var nombres: Array = (a["sala"]["nombres"] as Array).duplicate()
 	nombres[1] = "Luis"
 	a["sala"]["nombres"] = nombres
+	a["sala"]["civs"] = (a["p"] as PartidaRed).civs
+	_ok(a["sala"]["civs"] == ["francia", "rus"] and b["sala"]["civs"] == ["francia", "rus"], "cada uno con su civilización")
 	_empezar(a)
 	_empezar(b)
 	var sa: GameSession = a["s"]
