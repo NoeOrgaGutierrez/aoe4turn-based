@@ -192,6 +192,7 @@ static func _place_raider_camps(s: GameState, data: GameData, reach: PackedByteA
 				and _camp_cells(s, c, int(cfg["units"]), reach).size() >= int(cfg["units"]):
 			centers.append(c)
 	for c in centers:
+		s.relics.append(c)
 		var cells: Array[Vector2i] = _camp_cells(s, c, int(cfg["units"]), reach)
 		for i in int(cfg["units"]):
 			var u := Unit.create(s.new_id(), "raider", cells[i], data)

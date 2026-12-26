@@ -207,6 +207,13 @@ func accepts_type(kind: String, type: String) -> bool:
 	return roles(kind).any(func(role: String) -> bool: return _data.accepts_type(role, type))
 
 
+## Reliquias (`relics`): {building, attack, gold} por cada reliquia guardada, o vacío si la civilización no las usa.
+func relics() -> Dictionary:
+	for e in _effects.get("relics", []):
+		return {"building": String(e["target"]), "attack": int(e["value"]), "gold": int(e["gold"])}
+	return {}
+
+
 ## Granjas mejores cerca de un edificio (`farm_ring`): {building, radius, value} con el valor de la edad, o vacío.
 func farm_ring() -> Dictionary:
 	for e in _effects.get("farm_ring", []):

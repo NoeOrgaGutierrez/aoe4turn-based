@@ -5,7 +5,7 @@ extends RefCounted
 const EFFECT_TYPES: Array[String] = ["gather_mult", "carry_add", "stat_mult", "stat_add", "cost_mult", "train_mult",
 	"build_hp_mult", "population_add", "age_time_mult", "vision_add", "production_slot", "charge",
 	"hunt_bounty", "trade_route", "relocate", "dynasty_choice", "hunt_levels",
-	"queue_haste", "double_production", "farm_ring", "works_as", "alarm"]
+	"queue_haste", "double_production", "farm_ring", "works_as", "alarm", "relics", "viziers"]
 const STATS: Array[String] = ["hp", "attack", "armor", "move", "range"]
 
 
@@ -172,7 +172,8 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 ## Unidades y edificios propios de una civilización y sus ingresos por turno (`CivIncome`).
 static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 	var rules: Dictionary = {"tax": ["radius", "gold", "max"], "tree_income": ["radius", "per_trees", "max"],
-		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"], "pair": ["radius"]}
+		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"], "pair": ["radius"],
+		"gather_aura": ["radius", "value"], "heal": ["radius", "hp"], "school": ["every"]}
 	for table: Dictionary in [d.units, d.buildings]:
 		for kind in table:
 			var entry: Dictionary = table[kind]
@@ -271,6 +272,24 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 		"works_as":
 			if not d.buildings.has(String(e.get("target", ""))) or not d.buildings.has(str(e.get("value", ""))):
 				errs.append("%s: works_as necesita dos edificios" % where)
+		"relics":
+			if not d.is_defensive(String(e.get("target", ""))):
+				errs.append("%s: relics.target debe ser un edificio que dispare" % where)
+			for key in ["value", "gold"]:
+				if not _is_int(e.get(key)) or int(e[key]) < 0:
+					errs.append("%s: relics.%s debe ser un entero >= 0" % [where, key])
+		"viziers":
+			var options: Variant = e.get("choices")
+			if not e.get("thresholds") is Array or not options is Array or not _ascending(e["thresholds"]) \
+					or options.size() < e["thresholds"].size():
+				errs.append("%s: viziers necesita thresholds crecientes y al menos tantas choices" % where)
+			else:
+				for option in options:
+					if String(option.get("id", "")) == "" or String(option.get("name", "")) == "" or not option.get("effects") is Array:
+						errs.append("%s: cada visir necesita id, name y effects" % where)
+						continue
+					for nested in option["effects"]:
+						_validate_effect(d, "%s: %s" % [where, option["id"]], nested, errs, depth + 1)
 		"alarm":
 			if not _is_int(e.get("value")) or int(e["value"]) <= 0 or not _is_int(e.get("radius")) or int(e["radius"]) <= 0:
 				errs.append("%s: alarm necesita value y radius enteros > 0" % where)

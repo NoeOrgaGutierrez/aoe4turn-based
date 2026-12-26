@@ -57,7 +57,11 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 				best = u
 				best_d = d
 		if best != null:
-			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best))})
+			var relics: Dictionary = state.mods_of(b.owner, data).relics()
+			var extra: int = 0
+			if not relics.is_empty() and b.kind == relics["building"]:
+				extra = int(relics["attack"]) * int(state.relics_held.get(b.owner, 0))
+			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + extra})
 	return shots
 
 

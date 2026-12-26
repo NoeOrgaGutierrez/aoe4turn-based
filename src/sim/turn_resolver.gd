@@ -47,6 +47,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_produce(state, data, occupied))
 	events.append_array(_relocate_buildings(state, data))
 	events.append_array(_trade_route_income(state, data))
+	events.append_array(MilitarySchool.advance(state, data, occupied))
+	events.append_array(UnitTraits.end_turn(state, data))
 	events.append_array(CivIncome.collect(state, data))
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
@@ -587,22 +589,32 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 	return out
 
 
+## Crea una unidad junto a `b` con su orden de reunión y devuelve su evento `spawned`; vacío si no hay sitio.
+static func spawn(state: GameState, data: GameData, b: Building, kind: String, occupied: Dictionary) -> Dictionary:
+	var cell: Vector2i = _spawn_cell(state, b, occupied)
+	if cell == Pathfinder.NO_CELL:
+		return {}
+	var u: Unit = Unit.create(state.new_id(), kind, cell, data)
+	u.owner = b.owner
+	state.mods_of(b.owner, data).apply_to_unit(u)
+	state.units[u.id] = u
+	occupied[cell] = int(occupied.get(cell, 0)) + 1
+	u.order = _rally_order(state, data, b, u, occupied)
+	if data.is_military(kind):
+		state.troops_made[b.owner] = int(state.troops_made.get(b.owner, 0)) + 1
+	return {"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell}
+
+
 ## Saca las unidades del encargo `job` (el primero de la cola de `b`). false si no caben todas: lo que falte sigue en cola.
 static func _spawn_job(state: GameState, data: GameData, b: Building, job: Dictionary, occupied: Dictionary,
 		out: Array[Dictionary]) -> bool:
 	var left: int = int(job.get("count", 1))
 	while left > 0:
-		var cell: Vector2i = _spawn_cell(state, b, occupied)
-		if cell == Pathfinder.NO_CELL:
+		var event: Dictionary = spawn(state, data, b, String(job["unit_kind"]), occupied)
+		if event.is_empty():
 			break # sin sitio: conserva el progreso y reintenta el turno siguiente
-		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
-		u.owner = b.owner
-		state.mods_of(b.owner, data).apply_to_unit(u)
-		state.units[u.id] = u
-		occupied[cell] = int(occupied.get(cell, 0)) + 1
-		u.order = _rally_order(state, data, b, u, occupied)
 		left -= 1
-		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
+		out.append(event)
 	if left == 0:
 		b.queue.remove_at(0)
 		return true
@@ -971,7 +983,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		if u.owner == Unit.OWNER_RIVAL:
 			rate = data.ai_gather(rate, state.ai_difficulty)
 		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
-			mini(u.carry_capacity - u.carry_amount, res.remaining))
+			mini(u.carry_capacity - u.carry_amount, res.remaining), UnitTraits.gather_permille(state, data, u))
 		if amount <= 0:
 			break
 		u.carry_type = res.type
@@ -1063,7 +1075,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		if u.owner == Unit.OWNER_RIVAL:
 			food = data.ai_gather(food, state.ai_difficulty)
 		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount,
-			farm_permille(state, data, farm))
+			farm_permille(state, data, farm) * UnitTraits.gather_permille(state, data, u) / 1000)
 		if amount <= 0:
 			break
 		u.carry_type = "food"

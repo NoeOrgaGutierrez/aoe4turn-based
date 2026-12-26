@@ -112,7 +112,7 @@ Un **efecto** es `{"type": ..., "target": ..., "value": ...}`. Tipos: `gather_mu
 `stat_mult` / `stat_add` (por `kind` o `class`: `hp`, `attack`, `armor`, `move`, `range`), `cost_mult` (por `kind`,
 `class` o `building`), `train_mult`, `build_hp_mult`, `population_add` (por casa), `age_time_mult`; desde la parte 2
 de #273 también `vision_add`, `production_slot`, `charge`, `hunt_bounty`, `trade_route`, `relocate`, `dynasty_choice`,
-`hunt_levels`, `queue_haste`, `double_production`, `alarm`, `farm_ring` y `works_as` (reglas específicas en `civilizaciones.md`). Los efectos de la civilización, de las mejoras investigadas y de la edad
+`hunt_levels`, `queue_haste`, `double_production`, `alarm`, `farm_ring`, `works_as`, `relics` y `viziers` (reglas específicas en `civilizaciones.md`). Los efectos de la civilización, de las mejoras investigadas y de la edad
 se suman (multiplicadores se multiplican) en `Modifiers` (`src/sim/modifiers.gd`). Una mejora terminada se aplica a
 las unidades actuales y a las futuras, no se repite y se guarda con la partida. Se investigan en la **misma cola** que
 la producción del edificio.

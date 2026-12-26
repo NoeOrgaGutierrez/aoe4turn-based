@@ -430,6 +430,30 @@ func toggle_double(building_id: int, who: String = "") -> bool:
 	return true
 
 
+## Elige la tropa que entrega la escuela militar. false si no la puede enseñar.
+func set_school(building_id: int, kind: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_school", [building_id, kind], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who):
+		return false
+	var b: Building = state.buildings[building_id]
+	if not MilitarySchool.kinds(state, data, b).has(kind):
+		return false
+	b.school_kind = kind
+	state_changed.emit()
+	return true
+
+
+## Nombra un visir. false si no ha producido bastantes tropas o ya lo tiene.
+func name_vizier(id: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("name_vizier", [id], who)
+	if state == null or data == null or is_resolving or not MilitarySchool.name_vizier(state, data, who, id):
+		return false
+	state_changed.emit()
+	return true
+
+
 func queue_capacity(building_id: int, who: String = "") -> int:
 	who = _who(who)
 	if state == null or data == null or not _own_building(building_id, who):
