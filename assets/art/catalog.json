@@ -391,6 +391,96 @@
     "render": "3d",
     "sheet": "res://assets/art/building/airfield_inglaterra_age6_dano.png"
   },
+  "building/airfield_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_japon_age6.png"
+  },
+  "building/airfield_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          7
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_japon_age6_dano.png"
+  },
   "building/airfield_rus_age6": {
     "anchor": [
       96,
@@ -1061,8 +1151,8 @@
     "body": [
       19,
       88,
-      168,
-      110
+      166,
+      111
     ],
     "directions": 1,
     "fps": 1.0,
@@ -1084,8 +1174,8 @@
     "body": [
       19,
       88,
-      168,
-      110
+      166,
+      111
     ],
     "directions": 1,
     "focos": [
@@ -1102,7 +1192,7 @@
       [
         [
           11,
-          -16
+          11
         ],
         [
           -21,
@@ -1151,8 +1241,8 @@
     "body": [
       19,
       88,
-      168,
-      110
+      166,
+      111
     ],
     "directions": 1,
     "fps": 1.0,
@@ -1174,8 +1264,8 @@
     "body": [
       19,
       88,
-      168,
-      110
+      166,
+      111
     ],
     "directions": 1,
     "focos": [
@@ -1192,7 +1282,7 @@
       [
         [
           11,
-          -16
+          11
         ],
         [
           -21,
@@ -2312,6 +2402,456 @@
     "mask": "res://assets/art/building/archery_range_inglaterra_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/archery_range_inglaterra_age6_dano.png"
+  },
+  "building/archery_range_japon_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      73,
+      163,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age2.png"
+  },
+  "building/archery_range_japon_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      73,
+      162,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age2_dano.png"
+  },
+  "building/archery_range_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      166,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age3.png"
+  },
+  "building/archery_range_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      166,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age3_dano.png"
+  },
+  "building/archery_range_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      166,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age4.png"
+  },
+  "building/archery_range_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      166,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age4_dano.png"
+  },
+  "building/archery_range_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      94,
+      162,
+      105
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age5.png"
+  },
+  "building/archery_range_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      94,
+      162,
+      105
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -41
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age5_dano.png"
+  },
+  "building/archery_range_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age6.png"
+  },
+  "building/archery_range_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -31
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_japon_age6_dano.png"
   },
   "building/archery_range_rus_age2": {
     "anchor": [
@@ -5039,6 +5579,567 @@
     "render": "3d",
     "sheet": "res://assets/art/building/barracks_inglaterra_dano.png"
   },
+  "building/barracks_japon": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      81,
+      163,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon.png"
+  },
+  "building/barracks_japon_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      66,
+      169,
+      135
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age2.png"
+  },
+  "building/barracks_japon_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      66,
+      170,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -27
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -39
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -62
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age2_dano.png"
+  },
+  "building/barracks_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      173,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -82,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age3.png"
+  },
+  "building/barracks_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      173,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          -40
+        ],
+        [
+          -21,
+          -37
+        ],
+        [
+          20,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age3_dano.png"
+  },
+  "building/barracks_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      77,
+      174,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -81,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age4.png"
+  },
+  "building/barracks_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      77,
+      174,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          -54
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age4_dano.png"
+  },
+  "building/barracks_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      80,
+      170,
+      121
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -78,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age5.png"
+  },
+  "building/barracks_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      80,
+      170,
+      121
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -38
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age5_dano.png"
+  },
+  "building/barracks_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age6.png"
+  },
+  "building/barracks_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_age6_dano.png"
+  },
+  "building/barracks_japon_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      81,
+      162,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -32
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -53
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_japon_dano.png"
+  },
   "building/barracks_rus": {
     "anchor": [
       96,
@@ -7572,6 +8673,491 @@
     "render": "3d",
     "sheet": "res://assets/art/building/blacksmith_inglaterra_age6_dano.png"
   },
+  "building/blacksmith_japon_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      27,
+      65,
+      155,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age2.png"
+  },
+  "building/blacksmith_japon_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      157,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          -34
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -76
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age2_dano.png"
+  },
+  "building/blacksmith_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      27,
+      65,
+      159,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age3.png"
+  },
+  "building/blacksmith_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      161,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -64
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age3_dano.png"
+  },
+  "building/blacksmith_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      157,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age4.png"
+  },
+  "building/blacksmith_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      157,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -27
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -31
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -63
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age4_dano.png"
+  },
+  "building/blacksmith_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      27,
+      65,
+      154,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age5.png"
+  },
+  "building/blacksmith_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      152,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -54
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age5_dano.png"
+  },
+  "building/blacksmith_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age6.png"
+  },
+  "building/blacksmith_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_japon_age6_dano.png"
+  },
   "building/blacksmith_rus_age2": {
     "anchor": [
       96,
@@ -8496,6 +10082,108 @@
     "mask": "res://assets/art/building/factory_inglaterra_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/factory_inglaterra_age6_dano.png"
+  },
+  "building/factory_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        2,
+        -112,
+        1.6
+      ],
+      [
+        15,
+        -106,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/factory_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_japon_age6.png"
+  },
+  "building/factory_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_japon_age6_dano.png"
   },
   "building/factory_rus_age6": {
     "anchor": [
@@ -10907,6 +12595,571 @@
     "render": "3d",
     "sheet": "res://assets/art/building/farm_inglaterra_age6_dano.png"
   },
+  "building/farm_japon_age2": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age2.png"
+  },
+  "building/farm_japon_age2_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age2_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age2_cultivo.png"
+  },
+  "building/farm_japon_age2_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age2_dano.png"
+  },
+  "building/farm_japon_age3": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age3.png"
+  },
+  "building/farm_japon_age3_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age3_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age3_cultivo.png"
+  },
+  "building/farm_japon_age3_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age3_dano.png"
+  },
+  "building/farm_japon_age4": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age4.png"
+  },
+  "building/farm_japon_age4_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      5,
+      15,
+      183,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age4_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age4_cultivo.png"
+  },
+  "building/farm_japon_age4_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age4_dano.png"
+  },
+  "building/farm_japon_age5": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age5.png"
+  },
+  "building/farm_japon_age5_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      14,
+      181,
+      91
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age5_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age5_cultivo.png"
+  },
+  "building/farm_japon_age5_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age5_dano.png"
+  },
+  "building/farm_japon_age6": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age6.png"
+  },
+  "building/farm_japon_age6_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age6_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age6_cultivo.png"
+  },
+  "building/farm_japon_age6_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -20
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_japon_age6_dano.png"
+  },
   "building/farm_planted": {
     "anchor": [
       96,
@@ -12512,6 +14765,250 @@
     "sheet": "res://assets/art/building/gate_inglaterra_age6_tramos.png",
     "tramos": 10
   },
+  "building/gate_japon_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      24,
+      43,
+      66
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age3.png"
+  },
+  "building/gate_japon_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_japon_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      27,
+      44,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age4.png"
+  },
+  "building/gate_japon_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_japon_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      32,
+      41,
+      58
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age5.png"
+  },
+  "building/gate_japon_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_japon_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      8,
+      39,
+      48,
+      53
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age6.png"
+  },
+  "building/gate_japon_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_japon_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_japon_age6_tramos.png",
+    "tramos": 10
+  },
   "building/gate_rus_age3": {
     "anchor": [
       32,
@@ -13489,9 +15986,9 @@
       128
     ],
     "body": [
-      12,
+      13,
       65,
-      102,
+      101,
       87
     ],
     "directions": 1,
@@ -13512,9 +16009,9 @@
       128
     ],
     "body": [
-      12,
+      13,
       65,
-      102,
+      101,
       87
     ],
     "directions": 1,
@@ -13522,7 +16019,7 @@
       [
         [
           7,
-          -25
+          -24
         ],
         [
           -14,
@@ -13532,7 +16029,7 @@
       [
         [
           7,
-          -28
+          -26
         ],
         [
           -14,
@@ -13580,9 +16077,9 @@
     ],
     "body": [
       7,
-      63,
-      115,
-      93
+      64,
+      114,
+      92
     ],
     "directions": 1,
     "fps": 1.0,
@@ -13603,20 +16100,20 @@
     ],
     "body": [
       7,
-      63,
-      115,
-      93
+      64,
+      114,
+      92
     ],
     "directions": 1,
     "focos": [
       [
         [
           7,
-          -25
+          -23
         ],
         [
           -14,
-          -42
+          -40
         ]
       ],
       [
@@ -13626,7 +16123,7 @@
         ],
         [
           -14,
-          -43
+          -44
         ],
         [
           13,
@@ -15066,6 +17563,560 @@
     "mask": "res://assets/art/building/house_inglaterra_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_inglaterra_dano.png"
+  },
+  "building/house_japon": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      67,
+      102,
+      83
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -47,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon.png"
+  },
+  "building/house_japon_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      50,
+      104,
+      106
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age2.png"
+  },
+  "building/house_japon_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      50,
+      105,
+      105
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -28
+        ],
+        [
+          -14,
+          -45
+        ]
+      ],
+      [
+        [
+          7,
+          -36
+        ],
+        [
+          -14,
+          -53
+        ],
+        [
+          13,
+          -60
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age2_dano.png"
+  },
+  "building/house_japon_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      12,
+      67,
+      98,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age3.png"
+  },
+  "building/house_japon_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      12,
+      67,
+      98,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -48
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age3_dano.png"
+  },
+  "building/house_japon_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      57,
+      105,
+      95
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age4.png"
+  },
+  "building/house_japon_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      57,
+      105,
+      95
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -31
+        ],
+        [
+          -14,
+          -50
+        ]
+      ],
+      [
+        [
+          7,
+          -32
+        ],
+        [
+          -14,
+          -52
+        ],
+        [
+          13,
+          -57
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age4_dano.png"
+  },
+  "building/house_japon_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      51,
+      114,
+      105
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        20,
+        -61,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age5.png"
+  },
+  "building/house_japon_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      53,
+      114,
+      103
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -35
+        ],
+        [
+          -14,
+          -50
+        ]
+      ],
+      [
+        [
+          7,
+          -36
+        ],
+        [
+          -14,
+          -59
+        ],
+        [
+          13,
+          -69
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age5_dano.png"
+  },
+  "building/house_japon_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      61,
+      114,
+      95
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age6.png"
+  },
+  "building/house_japon_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      61,
+      114,
+      95
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -31
+        ],
+        [
+          -14,
+          -47
+        ],
+        [
+          13,
+          -24
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_age6_dano.png"
+  },
+  "building/house_japon_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      4,
+      67,
+      114,
+      85
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -44
+        ]
+      ],
+      [
+        [
+          7,
+          -30
+        ],
+        [
+          -14,
+          -48
+        ],
+        [
+          13,
+          -47
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_japon_dano.png"
   },
   "building/house_rus": {
     "anchor": [
@@ -17894,6 +20945,553 @@
     "render": "3d",
     "sheet": "res://assets/art/building/lumber_camp_inglaterra_dano.png"
   },
+  "building/lumber_camp_japon": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      69,
+      88,
+      85
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon.png"
+  },
+  "building/lumber_camp_japon_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      60,
+      95,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age2.png"
+  },
+  "building/lumber_camp_japon_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      60,
+      95,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -32
+        ],
+        [
+          13,
+          -46
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age2_dano.png"
+  },
+  "building/lumber_camp_japon_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      97,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age3.png"
+  },
+  "building/lumber_camp_japon_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      97,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age3_dano.png"
+  },
+  "building/lumber_camp_japon_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      100,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age4.png"
+  },
+  "building/lumber_camp_japon_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      10,
+      73,
+      107,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age4_dano.png"
+  },
+  "building/lumber_camp_japon_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      66,
+      108,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -63,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age5.png"
+  },
+  "building/lumber_camp_japon_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      66,
+      108,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -16
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -18
+        ],
+        [
+          -14,
+          -30
+        ],
+        [
+          13,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age5_dano.png"
+  },
+  "building/lumber_camp_japon_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age6.png"
+  },
+  "building/lumber_camp_japon_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -30
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_age6_dano.png"
+  },
+  "building/lumber_camp_japon_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      11,
+      69,
+      95,
+      85
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -33
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_japon_dano.png"
+  },
   "building/lumber_camp_rus": {
     "anchor": [
       64,
@@ -19284,7 +22882,7 @@
     "body": [
       15,
       102,
-      113,
+      107,
       97
     ],
     "directions": 1,
@@ -19312,9 +22910,9 @@
       176
     ],
     "body": [
-      14,
+      13,
       102,
-      114,
+      109,
       97
     ],
     "directions": 1,
@@ -19322,7 +22920,7 @@
       [
         [
           7,
-          -10
+          -9
         ],
         [
           -14,
@@ -20749,6 +24347,567 @@
     "render": "3d",
     "sheet": "res://assets/art/building/mill_inglaterra_dano.png"
   },
+  "building/mill_japon": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      27,
+      116,
+      94,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon.png"
+  },
+  "building/mill_japon_age2": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      104,
+      74
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age2.png"
+  },
+  "building/mill_japon_age2_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      104,
+      78
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age2_dano.png"
+  },
+  "building/mill_japon_age3": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      106,
+      101
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -14,
+        -45,
+        "effect/aspas_japon_age3"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age3.png"
+  },
+  "building/mill_japon_age3_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      106,
+      101
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -40
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -47
+        ],
+        [
+          -14,
+          -65
+        ],
+        [
+          13,
+          -67
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age3_dano.png"
+  },
+  "building/mill_japon_age4": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      102,
+      107,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -16,
+        -45,
+        "effect/aspas_japon_age4"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age4.png"
+  },
+  "building/mill_japon_age4_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      12,
+      102,
+      110,
+      101
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          -46
+        ],
+        [
+          -14,
+          -62
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age4_dano.png"
+  },
+  "building/mill_japon_age5": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      109,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -21,
+        -55,
+        "effect/aspas_japon_age5"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age5.png"
+  },
+  "building/mill_japon_age5_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      109,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -61
+        ],
+        [
+          13,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age5_dano.png"
+  },
+  "building/mill_japon_age6": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age6.png"
+  },
+  "building/mill_japon_age6_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -55
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_age6_dano.png"
+  },
+  "building/mill_japon_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      20,
+      116,
+      101,
+      82
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -28
+        ]
+      ],
+      [
+        [
+          7,
+          2
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_japon_dano.png"
+  },
   "building/mill_rus": {
     "anchor": [
       64,
@@ -22100,7 +26259,7 @@
     "body": [
       17,
       70,
-      111,
+      108,
       82
     ],
     "directions": 1,
@@ -22121,10 +26280,10 @@
       128
     ],
     "body": [
-      13,
+      16,
       70,
-      115,
-      83
+      109,
+      82
     ],
     "directions": 1,
     "focos": [
@@ -23529,6 +27688,553 @@
     "mask": "res://assets/art/building/mining_camp_inglaterra_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/mining_camp_inglaterra_dano.png"
+  },
+  "building/mining_camp_japon": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      24,
+      71,
+      92,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon.png"
+  },
+  "building/mining_camp_japon_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      62,
+      94,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age2.png"
+  },
+  "building/mining_camp_japon_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      62,
+      94,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -26
+        ],
+        [
+          13,
+          -40
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age2_dano.png"
+  },
+  "building/mining_camp_japon_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      70,
+      101,
+      82
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age3.png"
+  },
+  "building/mining_camp_japon_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      100,
+      82
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -20
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -23
+        ],
+        [
+          -14,
+          -38
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age3_dano.png"
+  },
+  "building/mining_camp_japon_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      108,
+      82
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age4.png"
+  },
+  "building/mining_camp_japon_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      108,
+      83
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          -24
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -42
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age4_dano.png"
+  },
+  "building/mining_camp_japon_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      45,
+      97,
+      107
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -84,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age5.png"
+  },
+  "building/mining_camp_japon_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      45,
+      96,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -35
+        ],
+        [
+          13,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age5_dano.png"
+  },
+  "building/mining_camp_japon_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age6.png"
+  },
+  "building/mining_camp_japon_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -34
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -58
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_age6_dano.png"
+  },
+  "building/mining_camp_japon_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      71,
+      101,
+      82
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -22
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -38
+        ],
+        [
+          13,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_japon_dano.png"
   },
   "building/mining_camp_rus": {
     "anchor": [
@@ -26102,6 +30808,463 @@
     "render": "3d",
     "sheet": "res://assets/art/building/monument_inglaterra_age6_dano.png"
   },
+  "building/monument_japon_age2": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      32,
+      125,
+      128,
+      147
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age2.png"
+  },
+  "building/monument_japon_age2_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      29,
+      125,
+      131,
+      147
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -62
+        ],
+        [
+          -21,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          -77
+        ],
+        [
+          -21,
+          -98
+        ],
+        [
+          20,
+          -93
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age2_dano.png"
+  },
+  "building/monument_japon_age3": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      7,
+      129,
+      178,
+      155
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age3.png"
+  },
+  "building/monument_japon_age3_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      7,
+      129,
+      178,
+      155
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -50
+        ],
+        [
+          -21,
+          -76
+        ]
+      ],
+      [
+        [
+          11,
+          -55
+        ],
+        [
+          -21,
+          -86
+        ],
+        [
+          20,
+          -91
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age3_dano.png"
+  },
+  "building/monument_japon_age4": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      105,
+      182,
+      180
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age4.png"
+  },
+  "building/monument_japon_age4_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      105,
+      182,
+      180
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -106
+        ]
+      ],
+      [
+        [
+          11,
+          -65
+        ],
+        [
+          -21,
+          -113
+        ],
+        [
+          20,
+          -120
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age4_dano.png"
+  },
+  "building/monument_japon_age5": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      156,
+      182,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        59,
+        -74,
+        1.33
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age5.png"
+  },
+  "building/monument_japon_age5_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      156,
+      182,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -64
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age5_dano.png"
+  },
+  "building/monument_japon_age6": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      112,
+      182,
+      173
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age6.png"
+  },
+  "building/monument_japon_age6_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      112,
+      182,
+      173
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_japon_age6_dano.png"
+  },
   "building/monument_rus_age2": {
     "anchor": [
       96,
@@ -26915,7 +32078,7 @@
     "body": [
       20,
       71,
-      164,
+      160,
       124
     ],
     "directions": 1,
@@ -26945,7 +32108,7 @@
     "body": [
       20,
       71,
-      164,
+      160,
       124
     ],
     "directions": 1,
@@ -27779,6 +32942,297 @@
     "mask": "res://assets/art/building/siege_workshop_inglaterra_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_inglaterra_age6_dano.png"
+  },
+  "building/siege_workshop_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      72,
+      160,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -76,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age4.png"
+  },
+  "building/siege_workshop_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      72,
+      160,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -53
+        ],
+        [
+          20,
+          -71
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age4_dano.png"
+  },
+  "building/siege_workshop_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      80,
+      158,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -72,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age5.png"
+  },
+  "building/siege_workshop_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      80,
+      158,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -51
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age5_dano.png"
+  },
+  "building/siege_workshop_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -62,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age6.png"
+  },
+  "building/siege_workshop_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -44
+        ],
+        [
+          20,
+          -59
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age6_dano.png"
   },
   "building/siege_workshop_rus_age4": {
     "anchor": [
@@ -28652,7 +34106,7 @@
       14,
       82,
       172,
-      116
+      115
     ],
     "directions": 1,
     "fps": 1.0,
@@ -28675,7 +34129,7 @@
       14,
       82,
       172,
-      116
+      115
     ],
     "directions": 1,
     "focos": [
@@ -28742,7 +34196,7 @@
       14,
       82,
       172,
-      116
+      115
     ],
     "directions": 1,
     "fps": 1.0,
@@ -28765,7 +34219,7 @@
       14,
       82,
       172,
-      116
+      115
     ],
     "directions": 1,
     "focos": [
@@ -29902,6 +35356,456 @@
     "mask": "res://assets/art/building/stable_inglaterra_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/stable_inglaterra_age6_dano.png"
+  },
+  "building/stable_japon_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      67,
+      168,
+      130
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age2.png"
+  },
+  "building/stable_japon_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      67,
+      168,
+      130
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -36
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age2_dano.png"
+  },
+  "building/stable_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      171,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age3.png"
+  },
+  "building/stable_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      171,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age3_dano.png"
+  },
+  "building/stable_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      172,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age4.png"
+  },
+  "building/stable_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      172,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age4_dano.png"
+  },
+  "building/stable_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      168,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age5.png"
+  },
+  "building/stable_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      167,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -17
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age5_dano.png"
+  },
+  "building/stable_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age6.png"
+  },
+  "building/stable_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_japon_age6_dano.png"
   },
   "building/stable_rus_age2": {
     "anchor": [
@@ -31825,6 +37729,366 @@
     "render": "3d",
     "sheet": "res://assets/art/building/tower_inglaterra_age6_dano.png"
   },
+  "building/tower_japon_age3": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      87,
+      95,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age3.png"
+  },
+  "building/tower_japon_age3_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      16,
+      87,
+      100,
+      127
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -80
+        ],
+        [
+          -14,
+          -81
+        ]
+      ],
+      [
+        [
+          7,
+          -86
+        ],
+        [
+          -14,
+          -99
+        ],
+        [
+          13,
+          -86
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age3_dano.png"
+  },
+  "building/tower_japon_age4": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age4.png"
+  },
+  "building/tower_japon_age4_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -89
+        ],
+        [
+          -14,
+          -78
+        ],
+        [
+          13,
+          -77
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age4_dano.png"
+  },
+  "building/tower_japon_age5": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age5.png"
+  },
+  "building/tower_japon_age5_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -62
+        ],
+        [
+          -14,
+          -90
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age5_dano.png"
+  },
+  "building/tower_japon_age6": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age6.png"
+  },
+  "building/tower_japon_age6_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ]
+      ],
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ],
+        [
+          13,
+          -94
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_japon_age6_dano.png"
+  },
   "building/tower_rus_age3": {
     "anchor": [
       64,
@@ -33109,7 +39373,7 @@
       [
         [
           11,
-          -45
+          -42
         ],
         [
           -21,
@@ -33206,11 +39470,11 @@
       [
         [
           11,
-          -46
+          -42
         ],
         [
           -21,
-          -69
+          -67
         ]
       ],
       [
@@ -34660,6 +40924,560 @@
     "mask": "res://assets/art/building/town_center_inglaterra_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/town_center_inglaterra_dano.png"
+  },
+  "building/town_center_japon": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      122,
+      161,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -72,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon.png"
+  },
+  "building/town_center_japon_age2": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      104,
+      172,
+      147
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age2.png"
+  },
+  "building/town_center_japon_age2_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      104,
+      172,
+      147
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -58
+        ]
+      ],
+      [
+        [
+          11,
+          -40
+        ],
+        [
+          -21,
+          -66
+        ],
+        [
+          20,
+          -80
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age2_dano.png"
+  },
+  "building/town_center_japon_age3": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      8,
+      127,
+      176,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age3.png"
+  },
+  "building/town_center_japon_age3_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      8,
+      127,
+      176,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -51
+        ],
+        [
+          20,
+          -63
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age3_dano.png"
+  },
+  "building/town_center_japon_age4": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      109,
+      178,
+      143
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age4.png"
+  },
+  "building/town_center_japon_age4_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      109,
+      178,
+      143
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -66
+        ]
+      ],
+      [
+        [
+          11,
+          -44
+        ],
+        [
+          -21,
+          -70
+        ],
+        [
+          20,
+          -82
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age4_dano.png"
+  },
+  "building/town_center_japon_age5": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      115,
+      181,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        42,
+        -60,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age5.png"
+  },
+  "building/town_center_japon_age5_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      114,
+      181,
+      139
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -58
+        ],
+        [
+          -21,
+          -57
+        ]
+      ],
+      [
+        [
+          11,
+          -67
+        ],
+        [
+          -21,
+          -60
+        ],
+        [
+          20,
+          -65
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age5_dano.png"
+  },
+  "building/town_center_japon_age6": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      110,
+      182,
+      143
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age6.png"
+  },
+  "building/town_center_japon_age6_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      110,
+      182,
+      143
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -43
+        ],
+        [
+          20,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_age6_dano.png"
+  },
+  "building/town_center_japon_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      122,
+      161,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          3
+        ],
+        [
+          -21,
+          -63
+        ]
+      ],
+      [
+        [
+          11,
+          -8
+        ],
+        [
+          -21,
+          -63
+        ],
+        [
+          20,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_japon_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_japon_dano.png"
   },
   "building/town_center_rus": {
     "anchor": [
@@ -36244,6 +43062,250 @@
     "sheet": "res://assets/art/building/wall_inglaterra_age6_tramos.png",
     "tramos": 10
   },
+  "building/wall_japon_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      38,
+      43,
+      52
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age3.png"
+  },
+  "building/wall_japon_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_japon_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      44,
+      44,
+      47
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age4.png"
+  },
+  "building/wall_japon_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_japon_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      40,
+      41,
+      50
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age5.png"
+  },
+  "building/wall_japon_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_japon_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      45,
+      40,
+      45
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age6.png"
+  },
+  "building/wall_japon_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_japon_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_japon_age6_tramos.png",
+    "tramos": 10
+  },
   "building/wall_rus_age3": {
     "anchor": [
       32,
@@ -36751,6 +43813,72 @@
     "loop": true,
     "render": "3d",
     "sheet": "res://assets/art/effect/aspas_inglaterra_age5.png"
+  },
+  "effect/aspas_japon_age3": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_japon_age3.png"
+  },
+  "effect/aspas_japon_age4": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_japon_age4.png"
+  },
+  "effect/aspas_japon_age5": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_japon_age5.png"
   },
   "effect/aspas_rus_age3": {
     "anchor": [
