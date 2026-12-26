@@ -68,7 +68,7 @@ func construir(taller: Taller, m: Dictionary, anim: String, i: int, n: int) -> f
 			pie += Vector3(0, 0.12 + 0.10 * float(i % 4), 0.08)
 		elif anim == "idle" and s > 0 and del > 0:
 			pie.z += 0.02
-		var r := _dobla(cad, pie + Y * 0.02, 0.21, 0.22, Vector3(0, 0, 1.0 if del > 0 else -1.0))
+		var r := dobla(cad, pie + Y * 0.02, 0.21, 0.22, Vector3(0, 0, 1.0 if del > 0 else -1.0))
 		T.miembro("cuero", cad, r, 0.062 if del < 0 else 0.052, 0.030, c)
 		T.miembro("cuero", r, pie + Y * 0.02, 0.028, 0.021, c * 0.8)
 		T.miembro("cuero", r.lerp(pie, 0.55), pie + Y * 0.02, 0.024, 0.024, pata)
@@ -77,7 +77,7 @@ func construir(taller: Taller, m: Dictionary, anim: String, i: int, n: int) -> f
 	return alza + enc * 0.10
 
 
-func _dobla(a: Vector3, b: Vector3, l0: float, l1: float, hacia: Vector3) -> Vector3:
+static func dobla(a: Vector3, b: Vector3, l0: float, l1: float, hacia: Vector3) -> Vector3:
 	var d := minf(a.distance_to(b), (l0 + l1) * 0.999)
 	var u := (b - a).normalized()
 	var k := (l0 * l0 - l1 * l1 + d * d) / (2 * d)

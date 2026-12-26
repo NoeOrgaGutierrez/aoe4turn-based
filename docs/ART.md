@@ -24,6 +24,9 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `efectos/aspas.gd` | Aspas del molino, que giran |
 | `generar_unidades.gd` | Hojas de unidad: todas las direcciones y fotogramas en una sola foto |
 | `figura.gd`, `montura.gd`, `artilleria.gd` | Persona articulada (traje, armas, posturas), caballos y máquinas de guerra |
+| `generar_retratos.gd` | Retratos: todas las tropas de una civilización en una foto, recortadas |
+| `ropa.gd` | Colores y trajes que comparten varias civilizaciones |
+| `lobo.gd` | El lobo |
 | `tropa.gd`, `unidades/*.gd` | Animaciones de cada tropa y lista de tropas de cada civilización, con su traje por edad |
 | `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
 
@@ -59,6 +62,9 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
 - **Edificios de una sola civilización** (cabaña de caza, ovoo, escuela militar): `edificios/unicos.gd`, uno por función.
 - **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
   no tiene hoja propia de una tropa, el juego usa la común.
+- **Retratos**: `generar_retratos.gd -- china` (con `--vista`, solo la foto). Cada tropa sale en `ui/portrait_<tropa>_<civ>_age<N>`.
+- **Tropa nueva**: una línea en `TROPAS` de `unidades/<civ>.gd` con su traje; cascos, escudos y armas, en `figura.gd`. Mira que el arma
+  no toque el borde de la celda (`Tropa.hojas` da el tamaño según el arma).
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
 - **Peso**: `project.godot` importa las imágenes sin rellenar de color lo transparente (`fix_alpha_border`): la descarga web
   ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: vigila `index.pck`.
