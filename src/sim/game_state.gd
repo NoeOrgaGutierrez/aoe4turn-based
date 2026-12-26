@@ -40,6 +40,8 @@ var stats: Dictionary = {}
 var ages: Dictionary = {"player": 1, "rival": 1}
 var civs: Dictionary = {"player": "", "rival": ""}
 var techs: Dictionary = {"player": [], "rival": []}
+## Aldeanos que cada jugador quiere en cada recurso (`WorkSplit`): bando -> {recurso: peso}. Sin entrada = sin reparto.
+var work_split: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -192,6 +194,8 @@ func progress_to_dict() -> Dictionary:
 			p["troops_made"] = int(troops_made[who])
 		if not viziers.get(who, []).is_empty():
 			p["viziers"] = viziers[who].duplicate()
+		if work_split.has(who):
+			p["work_split"] = work_split[who].duplicate()
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -221,6 +225,11 @@ func progress_from_dict(d: Dictionary) -> void:
 		relics_held[who] = int(p.get("relics_held", 0))
 		troops_made[who] = int(p.get("troops_made", 0))
 		viziers[who] = p.get("viziers", []).duplicate()
+		work_split.erase(who)
+		if p.has("work_split"):
+			work_split[who] = {}
+			for t in p["work_split"]:
+				work_split[who][String(t)] = int(p["work_split"][t])
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -237,6 +246,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.ages = ages.duplicate()
 	other.civs = civs.duplicate()
 	other.techs = techs.duplicate(true)
+	other.work_split = work_split.duplicate(true)
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()

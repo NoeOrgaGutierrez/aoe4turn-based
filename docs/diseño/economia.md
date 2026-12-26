@@ -20,6 +20,20 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Las reservas solo cambian al depositar.
 - No hay textos flotantes en el juego (ni "+N" al recolectar, ni "N Oro" al depositar, ni "-N" de daño, ni "¡Obra terminada!"); la reserva del HUD y las animaciones ya lo muestran. Solo quedan partículas (polvo, astillas, chispas).
 
+## Reparto automático de aldeanos
+
+- Cada jugador dice cuántos aldeanos quiere en cada recurso con los botones − y + del HUD, y los **libres van solos**:
+  los que empiezan la partida, los recién nacidos, los que terminan una obra y los que se quedan sin recurso
+  (`src/sim/work_split.gd`). Se aplica al resolver cada turno y al tocar los botones.
+- Sin tocar nada, el reparto sigue los pesos de `work_split.weights` en `data/game_config.json` (comida 4, madera 3,
+  oro 1, piedra 0). `+` trae un aldeano del recurso que más tiene; `−` lo manda a los demás.
+- Quien tiene una orden dada a mano **no se toca** mientras la cumple; solo pasa al reparto si el jugador quita gente de
+  un recurso en el que no hay nadie del reparto.
+- Cada aldeano va al recurso conocido con sitio más cercano a un depósito: hasta `per_resource` (3) por recurso, a
+  `max_distance` (14) casillas como mucho y nunca con un enemigo a la vista a `danger_radius` (6). La comida también se
+  saca de las granjas.
+- Está encendido al empezar; la casilla «Reparto solo» lo apaga. La IA usa su propio reparto (`ia.md`).
+
 ## Depósitos (`accepts` en `data/buildings.json`)
 
 | Edificio | Acepta |
@@ -45,7 +59,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 ## Población
 
 - Población actual = unidades vivas + aldeanos en cola de producción. Máxima = suma de `population` de los
-  edificios terminados (centro urbano 5, casa 5), con tope absoluto `population_cap` (200).
+  edificios terminados (centro urbano 10, casa 5), con tope absoluto `population_cap` (200).
 - Con la población llena, producir se rechaza sin cobrar y el botón se muestra desactivado con el motivo.
 
 ## Caza y rutas comerciales (#273, parte 2)

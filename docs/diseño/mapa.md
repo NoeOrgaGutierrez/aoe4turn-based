@@ -11,7 +11,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven de
   casilla en casilla, en 8 direcciones y hasta 4 por casilla (ver `unidades.md`).
 - Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano, los aldeanos iniciales
-  (`initial_villagers`, 3), un explorador (`initial_scouts`, 1) y un rival en la zona opuesta. Cada zona tiene bosque,
+  (`initial_villagers`, 6), un explorador (`initial_scouts`, 1), dos garroteros (`initial_troops`) y un rival en la zona opuesta. Cada zona tiene bosque,
   bayas, oro y piedra a una distancia razonable del centro urbano.
 - Terreno: hierba (varias variaciones), arena, nieve, hojarasca, agua profunda, vados y montañas. El agua profunda y
   las montañas no se pueden cruzar; los vados sí, pero no permiten construir. El bioma determina el suelo y el reparto
@@ -43,12 +43,14 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   recursos garantizados se reflejan para mantener el equilibrio.
 - Cada zona (radio `start_radius`, 14) es de **pradera, sin agua**, y lleva los mismos
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
-  oro y 1 de piedra, entre 6 y 14 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
+  oro y 1 de piedra, entre 4 y 7 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
 - La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
 - Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y los cimientos de edificios por bioma son la parte 6 (ver `edificios.md`).
-  Los recursos garantizados se colocan a 6-14 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
+  Los recursos garantizados se colocan a 4-7 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
+- Cada jugador **ya conoce** su zona al empezar (`start_explored`, 12 casillas alrededor del centro urbano) con sus
+  recursos, para poner a trabajar a todos desde el primer turno.
 
 ## Biomas (#210)
 
@@ -141,7 +143,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - (#210) Dada la misma semilla, entonces el mapa (biomas, árboles, recursos) sale idéntico; con otra, distinto.
 - (#210) Dado el mapa, entonces el tamaño coincide con la opción elegida y cada zona de inicio es pradera, sin agua y tiene su bosque,
-  bayas, oro y piedra a 6-14 casillas, con la zona 2 como espejo exacto de la 1.
+  bayas, oro y piedra a 4-7 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
 - (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.

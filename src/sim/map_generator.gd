@@ -5,9 +5,9 @@ extends RefCounted
 
 const MAX_ATTEMPTS: int = 50
 ## Distancia máxima (desde el borde del centro urbano) de los recursos garantizados.
-const NEAR_MAX: int = 14
+const NEAR_MAX: int = 7
 ## Distancia mínima al centro urbano: deja libre el anillo de aldeanos.
-const NEAR_MIN: int = 6
+const NEAR_MIN: int = 4
 const FOREST_SIZE: int = 10
 const BERRY_COUNT: int = 6
 const EXTRA_FORESTS: int = 80
@@ -112,13 +112,12 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	for c in tc.adjacent_cells():
 		if s.map.in_bounds(c) and not used.has(c):
 			ring.append(c)
-	var initial_units: int = data.initial_villagers() + data.initial_scouts()
-	if ring.size() < initial_units:
+	var initial_units: Array[String] = data.initial_units()
+	if ring.size() < initial_units.size():
 		return null
 	_shuffle(ring, rng)
-	for i in initial_units:
-		var kind: String = "villager" if i < data.initial_villagers() else "scout"
-		var u := Unit.create(s.new_id(), kind, ring[i], data)
+	for i in initial_units.size():
+		var u := Unit.create(s.new_id(), initial_units[i], ring[i], data)
 		s.units[u.id] = u
 
 	s.rebuild_occupancy()
@@ -134,6 +133,9 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		return null
 	s.vision = Vision.create(size.x, size.y)
 	s.rival_vision = Vision.create(size.x, size.y, Unit.OWNER_RIVAL)
+	for b: Building in s.buildings.values():
+		if b.kind == "town_center":
+			s.vision_of(b.owner).discover(b.adjacent_cells(), s, data.start_explored() - 1)
 	s.update_visions(data)
 	return s
 

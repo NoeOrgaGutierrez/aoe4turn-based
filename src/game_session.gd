@@ -297,6 +297,36 @@ func walk_now(unit_ids: Array[int], who: String = "") -> void:
 		state_changed.emit()
 
 
+## Enciende (1) o apaga (0) el reparto automático de aldeanos de `who`. Al encenderlo, los que están libres se ponen a
+## trabajar ya; al apagarlo, cada uno sigue con lo que hace. Devuelve los que cambian de trabajo.
+func set_work_split(on: int, who: String = "") -> Array[int]:
+	who = _who(who)
+	_rec("set_work_split", [on], who)
+	var changed: Array[int] = []
+	if state == null or data == null or is_resolving or (on != 0) == state.work_split.has(who):
+		return changed
+	if on == 0:
+		state.work_split.erase(who)
+	else:
+		state.work_split[who] = data.work_split_rules()["weights"].duplicate()
+		changed = WorkSplit.assign(state, data, who)
+	state_changed.emit()
+	return changed
+
+
+## Un aldeano más (`delta` 1) o menos (-1) en `type`; enciende el reparto si estaba apagado. Devuelve los que cambian.
+func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
+	who = _who(who)
+	_rec("shift_work", [type, delta], who)
+	var changed: Array[int] = []
+	if state == null or data == null or is_resolving:
+		return changed
+	changed = WorkSplit.shift(state, data, who, type, delta)
+	if not changed.is_empty():
+		state_changed.emit()
+	return changed
+
+
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> Dictionary:

@@ -58,6 +58,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
+	for who in state.work_split:
+		WorkSplit.assign(state, data, who)
 	_count_stats(state, events)
 	state.turn += 1
 	events.append_array(_check_victory(state))
@@ -519,6 +521,7 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 	if mode == "farm":
 		for i in mini(builders.size(), data.workers(b.kind)):
 			var o := Order.new()
+			o.auto = true
 			o.type = Order.TYPE_FARM
 			o.target_building_id = b.id
 			o.target_pos = b.origin
@@ -530,6 +533,7 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 			return
 		for u in builders:
 			var o := Order.new()
+			o.auto = true
 			o.type = Order.TYPE_GATHER
 			o.target_resource_id = res.id
 			o.target_pos = res.pos
@@ -954,6 +958,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 					var farm: Building = _nearest_free_farm(state, data, u)
 					if farm != null:
 						var farm_order := Order.new()
+						farm_order.auto = o.auto
 						farm_order.type = Order.TYPE_FARM
 						farm_order.target_building_id = farm.id
 						farm_order.target_pos = farm.origin
