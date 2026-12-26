@@ -10,5 +10,6 @@
   "stance_defensive": { "name": "Postura defensiva", "icon": "ui/stance_defensive", "description": "Sin órdenes, defiende su sitio: persigue solo a los enemigos cercanos (3 casillas) y vuelve. Devuelve los golpes." },
   "stance_hold": { "name": "Postura quieta", "icon": "ui/stance_hold", "description": "Sin órdenes, no se mueve nunca: solo golpea a quien tenga a su alcance. No devuelve golpes aparte." },
   "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." },
+  "double": { "name": "Producción doble", "icon": "ui/population", "description": "Cada encargo hace dos unidades a la vez." },
   "relocate": { "name": "Reubicar", "description": "Recoge este edificio y vuelve a montarlo en otra casilla." }
 }

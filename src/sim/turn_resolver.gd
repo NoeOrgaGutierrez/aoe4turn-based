@@ -47,6 +47,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_produce(state, data, occupied))
 	events.append_array(_relocate_buildings(state, data))
 	events.append_array(_trade_route_income(state, data))
+	events.append_array(CivIncome.collect(state, data))
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
@@ -66,6 +67,11 @@ static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
 					var g: Dictionary = state.stats[u.owner]["gathered"]
 					var t: String = String(ev["resource_type"])
 					g[t] = int(g.get(t, 0)) + int(ev["amount"])
+			"income":
+				if state.stats.has(ev["owner"]):
+					var earned: Dictionary = state.stats[ev["owner"]]["gathered"]
+					var r: String = String(ev["resource_type"])
+					earned[r] = int(earned.get(r, 0)) + int(ev["amount"])
 			"spawned":
 				var u: Unit = state.units.get(int(ev["unit_id"]))
 				if u != null and state.stats.has(u.owner):
@@ -560,26 +566,46 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		var b: Building = state.buildings[id]
 		if b.queue.is_empty() or b.is_ruined() or b.relocate_remaining > 0:
 			continue
-		var job: Dictionary = b.queue[0]
-		job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
-		if int(job["remaining"]) > 0:
-			continue
-		if not job.has("unit_kind"):
-			b.queue.remove_at(0) # mejora: se aplica y no ocupa casilla
-			out.append_array(Progress.complete(state, data, b, job))
-			continue
+		# Lo que sobra de un paso extra (`queue_haste`) pasa al encargo siguiente.
+		var steps: int = state.mods_of(b.owner, data).queue_steps(b.kind, state.turn)
+		while steps > 0 and not b.queue.is_empty():
+			steps -= 1
+			var job: Dictionary = b.queue[0]
+			job["remaining"] = maxi(int(job["remaining"]) - 1, 0)
+			if int(job["remaining"]) > 0:
+				continue
+			if not job.has("unit_kind"):
+				b.queue.remove_at(0) # mejora: se aplica y no ocupa casilla
+				out.append_array(Progress.complete(state, data, b, job))
+				continue
+			if not _spawn_job(state, data, b, job, occupied, out):
+				break
+	return out
+
+
+## Saca las unidades del encargo `job` (el primero de la cola de `b`). false si no caben todas: lo que falte sigue en cola.
+static func _spawn_job(state: GameState, data: GameData, b: Building, job: Dictionary, occupied: Dictionary,
+		out: Array[Dictionary]) -> bool:
+	var left: int = int(job.get("count", 1))
+	while left > 0:
 		var cell: Vector2i = _spawn_cell(state, b, occupied)
 		if cell == Pathfinder.NO_CELL:
-			continue # sin sitio: conserva el progreso y reintenta el turno siguiente
+			break # sin sitio: conserva el progreso y reintenta el turno siguiente
 		var u: Unit = Unit.create(state.new_id(), String(job["unit_kind"]), cell, data)
 		u.owner = b.owner
 		state.mods_of(b.owner, data).apply_to_unit(u)
 		state.units[u.id] = u
 		occupied[cell] = int(occupied.get(cell, 0)) + 1
 		u.order = _rally_order(state, data, b, u, occupied)
-		b.queue.remove_at(0)
+		left -= 1
 		out.append({"type": "spawned", "unit_id": u.id, "building_id": b.id, "pos": cell})
-	return out
+	if left == 0:
+		b.queue.remove_at(0)
+		return true
+	if left < int(job.get("count", 1)):
+		job["count"] = left
+		job["cost"] = {} # ya ha salido una de las dos: cancelar no devuelve nada
+	return false
 
 
 static func _relocate_buildings(state: GameState, data: GameData) -> Array[Dictionary]:
@@ -595,7 +621,9 @@ static func _relocate_buildings(state: GameState, data: GameData) -> Array[Dicti
 		if b.relocate_remaining > 0:
 			continue
 		var from: Vector2i = b.origin
-		if Building.relocation_target_valid(state, data, b, b.relocate_target):
+		var moves: Dictionary = Building.displacement(state, data, Building._footprint(b.relocate_target, b.size))
+		if not moves.has(-1) and Building.relocation_target_valid(state, data, b, b.relocate_target):
+			Building._displace_units(state, data, moves) # quien esté en el destino se aparta
 			b.origin = b.relocate_target
 			out.append({"type": "relocated", "building_id": b.id, "kind": b.kind, "from": from,
 				"to": b.origin, "owner": b.owner})
@@ -954,9 +982,10 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			var bounty: int = state.mods_of(u.owner, data).hunt_bounty(res.kind)
 			if bounty > 0:
 				var stocks: Dictionary = state.stocks_of(u.owner)
-				stocks["wood"] = int(stocks.get("wood", 0)) + bounty
+				stocks["gold"] = int(stocks.get("gold", 0)) + bounty
+				state.hunt_points[u.owner] = int(state.hunt_points.get(u.owner, 0)) + bounty
 				rest.append({"type": "hunt_bounty", "owner": u.owner, "resource_id": res.id,
-					"kind": res.kind, "amount": bounty, "resource_type": "wood", "pos": res.pos})
+					"kind": res.kind, "amount": bounty, "resource_type": "gold", "pos": res.pos})
 	var out: Array[Dictionary] = []
 	if not traveled.is_empty():
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})

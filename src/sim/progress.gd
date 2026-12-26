@@ -164,7 +164,7 @@ static func finish_monument(state: GameState, data: GameData, b: Building) -> Ar
 		out.append({"type": "age_advanced", "owner": b.owner, "age": age, "advantage": b.advantage, "building_id": b.id,
 			"pos": b.origin})
 		if data.has_dynasty_choice(state.civ_of(b.owner)):
-			var options: Array[Dictionary] = data.dynasty_choice_options(state.civ_of(b.owner))
+			var options: Array[Dictionary] = data.dynasty_choice_options(state.civ_of(b.owner), age)
 			if b.owner == Unit.OWNER_RIVAL:
 				var choice: Dictionary = options[posmod(state.seed + age, options.size())]
 				_select_dynasty(state, data, b.owner, age, String(choice["id"]))
@@ -192,7 +192,7 @@ static func complete(state: GameState, data: GameData, b: Building, job: Diction
 static func select_dynasty(state: GameState, data: GameData, owner: String, choice_id: String) -> bool:
 	var age: int = int(state.pending_dynasty.get(owner, 0))
 	var valid: bool = false
-	for option in data.dynasty_choice_options(state.civ_of(owner)):
+	for option in data.dynasty_choice_options(state.civ_of(owner), age):
 		if String(option.get("id", "")) == choice_id:
 			valid = true
 			break

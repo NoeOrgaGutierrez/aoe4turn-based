@@ -111,8 +111,8 @@ ya conoce `Modifiers`; el selector, la migración de partidas y el HUD se descri
 Un **efecto** es `{"type": ..., "target": ..., "value": ...}`. Tipos: `gather_mult` (por recurso o `all`), `carry_add`,
 `stat_mult` / `stat_add` (por `kind` o `class`: `hp`, `attack`, `armor`, `move`, `range`), `cost_mult` (por `kind`,
 `class` o `building`), `train_mult`, `build_hp_mult`, `population_add` (por casa), `age_time_mult`; desde la parte 2
-de #273 también `vision_add`, `production_slot`, `charge`, `hunt_bounty`, `trade_route`, `relocate` y `dynasty_choice`
-(reglas específicas en `civilizaciones.md`). Los efectos de la civilización, de las mejoras investigadas y de la edad
+de #273 también `vision_add`, `production_slot`, `charge`, `hunt_bounty`, `trade_route`, `relocate`, `dynasty_choice`,
+`hunt_levels`, `queue_haste` y `double_production` (reglas específicas en `civilizaciones.md`). Los efectos de la civilización, de las mejoras investigadas y de la edad
 se suman (multiplicadores se multiplican) en `Modifiers` (`src/sim/modifiers.gd`). Una mejora terminada se aplica a
 las unidades actuales y a las futuras, no se repite y se guarda con la partida. Se investigan en la **misma cola** que
 la producción del edificio.

@@ -343,6 +343,8 @@ func _on_order_pressed(id: String) -> void:
 			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":
 			relocate_requested.emit(selected_building)
+		"double":
+			session.toggle_double(selected_building)
 		"train":
 			session.queue_unit(selected_building, parts[1])
 		"research":

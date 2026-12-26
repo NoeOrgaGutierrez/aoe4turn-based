@@ -14,7 +14,7 @@ static func current(state: GameState, owner: String = Unit.OWNER_PLAYER) -> int:
 		if b.owner == owner:
 			for e in b.queue:
 				if e.has("unit_kind"):
-					n += 1
+					n += int(e.get("count", 1))
 	return n
 
 

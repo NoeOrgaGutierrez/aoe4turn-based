@@ -50,15 +50,17 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Caza y rutas comerciales (#273, parte 2)
 
-- El efecto `hunt_bounty` entrega madera cuando se agota por completo un recurso de fauna del tipo indicado. Rus
-  obtiene 20 de madera al agotar un mamut; ciervos y otras fuentes no dan ese premio.
+- El efecto `hunt_bounty` entrega oro cuando se agota por completo un recurso de fauna del tipo indicado. Rus
+  obtiene 60 al agotar un mamut y 15 al agotar un ciervo, y ese oro sube su recolección de comida por niveles.
+- Al terminar el turno se cobran los ingresos propios (`CivIncome`): cabaña de caza (rus), funcionario (chinos) y
+  ovoo (mongoles). Reglas y números en `civilizaciones.md`.
 - El efecto `trade_route` activa rutas automáticas entre un centro urbano y cada depósito propio terminado que tenga
   un camino transitable de al menos 12 casillas. Por ruta y turno se obtiene 1 de oro por aldeano vivo, hasta 10
   aldeanos; no hace falta asignar órdenes ni se crea una unidad comerciante. Sin ruta válida no hay ingreso.
 
 ## Criterios de aceptación (#273, parte 2)
 
-- Dado un mamut agotado por Rus, entonces se reciben 20 de madera una sola vez; agotar ciervos no genera el premio.
+- Dado un mamut agotado por Rus, entonces se reciben 60 de oro una sola vez y suben 60 los puntos de caza.
 - Dada una ruta española válida con 12 aldeanos, entonces da 10 de oro en el turno; dos rutas válidas dan el ingreso
   de cada ruta, mientras que una distancia menor o un camino bloqueado no da oro.
 

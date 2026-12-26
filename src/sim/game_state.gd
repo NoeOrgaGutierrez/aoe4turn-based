@@ -46,6 +46,8 @@ var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 var pending_dynasty: Dictionary = {}
 ## Ventajas de los monumentos terminados: jugador -> {"<edad>": id de `data/monuments.json`}.
 var advantages: Dictionary = {"player": {}, "rival": {}}
+## Oro ganado cazando: jugador -> puntos de su contador de recompensa (`hunt_levels`).
+var hunt_points: Dictionary = {"player": 0, "rival": 0}
 var gather_frac: Dictionary = {"player": {}, "rival": {}}
 ## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
 var _mods: Dictionary = {}
@@ -130,6 +132,9 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	var age: int = age_of(owner)
 	var n: int = techs_of(owner).size()
 	var choices: Array[String] = choice_ids(owner)
+	var hunt_level: int = data.hunt_level(civ, int(hunt_points.get(owner, 0)))
+	if hunt_level > 0:
+		choices.append("hunt_level:%d" % hunt_level)
 	if m == null or not m.is_for(data, civ, age, n, choices):
 		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
@@ -169,6 +174,8 @@ func progress_to_dict() -> Dictionary:
 			p["dynasty_choices"] = dynasty_choices[who].duplicate()
 		if not advantages.get(who, {}).is_empty():
 			p["advantages"] = advantages[who].duplicate()
+		if int(hunt_points.get(who, 0)) > 0:
+			p["hunt_points"] = int(hunt_points[who])
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -194,6 +201,7 @@ func progress_from_dict(d: Dictionary) -> void:
 		techs[who] = list
 		dynasty_choices[who] = p.get("dynasty_choices", {}).duplicate()
 		advantages[who] = p.get("advantages", {}).duplicate()
+		hunt_points[who] = int(p.get("hunt_points", 0))
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -212,6 +220,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.techs = techs.duplicate(true)
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
+	other.hunt_points = hunt_points.duplicate()
 	other.pending_dynasty = pending_dynasty.duplicate()
 	other.gather_frac = gather_frac.duplicate(true)
 	other._mods.clear()

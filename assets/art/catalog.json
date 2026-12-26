@@ -303,6 +303,38 @@
     "mask": "res://assets/art/building/house_anim_mask.png",
     "sheet": "res://assets/art/building/house_anim.png"
   },
+  "building/hunting_lodge": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mask.png",
+    "sheet": "res://assets/art/building/mill.png"
+  },
+  "building/hunting_lodge_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/mill_anim_mask.png",
+    "sheet": "res://assets/art/building/mill_anim.png"
+  },
   "building/lumber_camp": {
     "anchor": [
       64,
@@ -590,6 +622,38 @@
     "loop": true,
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
+  },
+  "building/ovoo": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mask.png",
+    "sheet": "res://assets/art/building/mining_camp.png"
+  },
+  "building/ovoo_anim": {
+    "anchor": [
+      64,
+      128
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/mining_camp_anim_mask.png",
+    "sheet": "res://assets/art/building/mining_camp_anim.png"
   },
   "building/siege_workshop": {
     "anchor": [
@@ -2394,6 +2458,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/house.png"
   },
+  "ui/hunting_lodge": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/mill.png"
+  },
   "ui/lumber_camp": {
     "anchor": [
       12,
@@ -2439,6 +2518,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/mining_camp.png"
   },
+  "ui/monument": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/town_center.png"
+  },
   "ui/move": {
     "anchor": [
       12,
@@ -2468,6 +2562,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/musketeer.png"
+  },
+  "ui/ovoo": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/mining_camp.png"
   },
   "ui/panel_stone": {
     "anchor": [
@@ -2700,6 +2809,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_house.png"
   },
+  "ui/portrait_hunting_lodge": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_mill.png"
+  },
   "ui/portrait_lumber_camp": {
     "anchor": [
       24,
@@ -2745,6 +2869,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_mining_camp.png"
   },
+  "ui/portrait_monument": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_town_center.png"
+  },
   "ui/portrait_musketeer": {
     "anchor": [
       24,
@@ -2759,6 +2898,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_musketeer.png"
+  },
+  "ui/portrait_ovoo": {
+    "anchor": [
+      24,
+      24
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/portrait_mining_camp.png"
   },
   "ui/portrait_raider": {
     "anchor": [

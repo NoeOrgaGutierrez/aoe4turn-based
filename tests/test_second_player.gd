@@ -182,7 +182,7 @@ func test_construccion_del_rival_usa_sus_reservas_y_su_niebla() -> void:
 	var res: Dictionary = s.order_build([vill.id] as Array[int], "house", origin, "rival")
 	assert_true(res["ok"], "el rival construye una casa: %s" % res["reason"])
 	assert_eq(s.state.buildings[res["building_id"]].owner, "rival")
-	assert_eq(s.state.rival_stocks["wood"], 200 - s.data.building_cost("house")["wood"])
+	assert_eq(s.state.rival_stocks["wood"], 200 - s.state.mods_of("rival", s.data).building_cost("house")["wood"])
 	assert_eq(s.state.stocks["wood"], 200, "el jugador no paga")
 	var far: Dictionary = s.order_build([vill.id] as Array[int], "house", rtc.origin + Vector2i(-40, 0), "rival")
 	assert_eq(far["reason"], "unexplored", "el rival no construye donde no ha explorado")

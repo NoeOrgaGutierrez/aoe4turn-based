@@ -35,6 +35,27 @@
     "attack": 0,
     "age": 1
   },
+  "official": {
+    "name": "Funcionario",
+    "description": "Solo los chinos, hasta 4. Cobra 1 de oro por turno por cada edificio propio a 4 casillas (hasta 5). Cada edificio paga a un solo funcionario. No trabaja ni lucha.",
+    "plural": "funcionarios",
+    "portrait": "ui/portrait_villager",
+    "sprite": "villager",
+    "civ": "china",
+    "max_owned": 4,
+    "tax": { "radius": 4, "gold": 1, "max": 5 },
+    "move_per_turn": 5,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "cost": { "food": 50, "gold": 50 },
+    "train_turns": 3,
+    "vision": 4,
+    "can_work": false,
+    "hp": 30,
+    "armor": 0,
+    "attack": 0,
+    "age": 1
+  },
   "clubman": {
     "name": "Garrotero",
     "description": "Guerrero con garrote: barato y duro, ataca cuerpo a cuerpo. No trabaja.",

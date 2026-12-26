@@ -267,11 +267,26 @@ func is_farm(kind: String) -> bool:
 	return buildings.has(kind) and buildings[kind].has("food_rate")
 
 
-## Tipos de edificio construibles, en orden alfabético.
-func buildable_kinds() -> Array[String]:
+## Civilización a la que pertenece una unidad o edificio propio (`civ` en `data/`; "" si es común).
+func kind_civ(kind: String) -> String:
+	return String(units.get(kind, buildings.get(kind, {})).get("civ", ""))
+
+
+## true si `civ` puede tener la unidad o el edificio: es común o es suyo.
+func available_to(kind: String, civ: String) -> bool:
+	return kind_civ(kind) in ["", civ]
+
+
+## Cuántos de este tipo puede tener a la vez un jugador, contando los que están en marcha (0 = sin límite).
+func max_owned(kind: String) -> int:
+	return int(units.get(kind, buildings.get(kind, {})).get("max_owned", 0))
+
+
+## Tipos de edificio que puede construir `civ` (sin civilización, solo los comunes), en orden alfabético.
+func buildable_kinds(civ: String = "") -> Array[String]:
 	var out: Array[String] = []
 	for k in buildings:
-		if is_buildable(String(k)):
+		if is_buildable(String(k)) and available_to(String(k), civ):
 			out.append(String(k))
 	out.sort()
 	return out
@@ -345,11 +360,11 @@ func lock_text(age: int) -> String:
 
 ## Unidades que `building_kind` ofrece con la edad `age`: las de su lista `produces` ya desbloqueadas y no sustituidas
 ## por otra ya desbloqueada (cada edificio solo ofrece la mejor tropa de cada hueco). En el orden de datos.
-func producible_kinds(building_kind: String, age: int) -> Array[String]:
+func producible_kinds(building_kind: String, age: int, civ: String = "") -> Array[String]:
 	var out: Array[String] = []
 	for k in buildings.get(building_kind, {}).get("produces", []):
 		var kind: String = String(k)
-		if kind_age(kind) > age:
+		if kind_age(kind) > age or not available_to(kind, civ):
 			continue
 		if _superseded(kind, age):
 			continue
@@ -460,12 +475,42 @@ func civ_effects(id: String) -> Array:
 	return civs_data.get(id, {}).get("effects", []) if civs_data.get(id) is Dictionary else []
 
 
-func dynasty_choice_options(civ_id: String) -> Array[Dictionary]:
+## Dinastías o gobiernos que `civ_id` puede elegir al llegar a la edad `age` (0 = los de todas las edades).
+func dynasty_choice_options(civ_id: String, age: int = 0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for effect in civ_effects(civ_id):
 		if String(effect.get("type", "")) == "dynasty_choice":
 			for choice in effect.get("choices", []):
-				out.append((choice as Dictionary).duplicate(true))
+				if age == 0 or int(choice.get("age", 0)) == age:
+					out.append((choice as Dictionary).duplicate(true))
+	return out
+
+
+## Puntos de recompensa de caza que piden los niveles de `civ_id` (vacío si no los tiene).
+func hunt_thresholds(civ_id: String) -> Array[int]:
+	var out: Array[int] = []
+	for effect in civ_effects(civ_id):
+		if String(effect.get("type", "")) == "hunt_levels":
+			for t in effect.get("thresholds", []):
+				out.append(int(t))
+	return out
+
+
+## Nivel de recompensa de caza con `points` puntos (0 = ninguno).
+func hunt_level(civ_id: String, points: int) -> int:
+	var level: int = 0
+	for t in hunt_thresholds(civ_id):
+		if points >= t:
+			level += 1
+	return level
+
+
+## Efectos del nivel de caza `level`: `value` más de recolección por nivel.
+func hunt_level_effects(civ_id: String, level: int) -> Array:
+	var out: Array = []
+	for effect in civ_effects(civ_id):
+		if String(effect.get("type", "")) == "hunt_levels":
+			out.append({"type": "gather_mult", "target": effect["target"], "value": 1.0 + float(effect["value"]) * level})
 	return out
 
 
@@ -476,8 +521,11 @@ func dynasty_choice_effects(civ_id: String, choice_id: String) -> Array:
 	return []
 
 
-## Efectos de una elección del jugador: la ventaja de un monumento o la dinastía de su civilización.
+## Efectos de una elección del jugador: la ventaja de un monumento, la dinastía de su civilización o su nivel de caza
+## (`hunt_level:<n>`).
 func choice_effects(civ_id: String, choice_id: String) -> Array:
+	if choice_id.begins_with("hunt_level:"):
+		return hunt_level_effects(civ_id, int(choice_id.get_slice(":", 1)))
 	var advantages: Dictionary = monuments_data.get("advantages", {})
 	if advantages.has(choice_id):
 		return advantages[choice_id].get("effects", [])

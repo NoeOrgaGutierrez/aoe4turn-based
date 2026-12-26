@@ -20,7 +20,7 @@ y viven en `data/` (constitución IV).
 ## Orden de las partes
 
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
-2. Mecánicas de franceses, rus, chinos y mongoles, que amplían efectos que ya existen.
+2. Mecánicas de franceses, rus, chinos y mongoles (**hechas**; faltan sus unidades propias).
 3. Mecánicas de ingleses, japoneses, alemanes y otomanos, que piden sistemas nuevos.
 4. El rival usa cada mecánica y se equilibran los números jugando.
 
@@ -93,12 +93,46 @@ El arte propio de cada civilización va después de sus reglas.
 | Escuela de aviación | Los cazas tienen +15 % de ataque. |
 | Ejército profesional | Los soldados modernos tienen +1 de armadura. |
 
-## Mecánica prevista de cada civilización (partes 2 y 3)
+## Mecánicas hechas (parte 2)
+
+Los números viven en `data/civilizations.json`, `data/units.json` y `data/buildings.json`. Una unidad o un edificio con
+`civ` solo lo ve, construye o entrena esa civilización; `max_owned` limita cuántos se pueden tener a la vez, contando
+los que están en marcha.
+
+- **Franceses**: caballería y tanques golpean ×1,25 el turno en que avanzan 4 casillas o más (`charge`). La cola del
+  centro urbano avanza un paso de más cada 6, 5, 4, 3, 3 y 2 turnos según la edad (`queue_haste`); lo que sobra pasa al
+  encargo siguiente.
+- **Rus**: agotar un mamut da 60 de oro y un ciervo 15 (`hunt_bounty`). Ese oro llena un contador: con 30, 90 y 180 suma
+  un nivel, y cada nivel da +5 % de comida (`hunt_levels`). El contador se lee al seleccionar el centro urbano o una
+  cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 4; cada
+  árbol cuenta para una sola cabaña, y talarlos baja el ingreso.
+- **Chinos**: eligen entre dos gobiernos al entrar en cada edad (`dynasty_choice`); las ventajas se acumulan. El
+  **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 5;
+  cada edificio paga a uno solo, y murallas y puertas no pagan. No trabaja ni lucha.
+- **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
+  turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una
+  veta de piedra) saca 4 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
+  puede encender la **producción doble** (`double_production`): cada encargo hace dos unidades en el tiempo de una,
+  cuesta el doble y 30 de piedra más. Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
+
+| Edad | Gobiernos chinos |
+|---|---|
+| Bronce | Shang: infantería y lanceros con +1 de ataque · Zhou: +10 % de comida |
+| Hierro | Tang: caballería con +10 % de vida y exploradores que ven 1 más · Song: +6 % de todos los recursos |
+| Pólvora | Ming: tropas de tierra con +6 % de vida · Qing: +12 % de oro |
+| Industrial | Autofortalecimiento: armas de fuego y asedio un 10 % más baratas · República: tropas de tierra un 15 % más rápidas |
+| Moderna | Economía planificada: +15 % de oro y piedra · Reforma y apertura: +8 % de todos los recursos |
+
+La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y el funcionario el del
+aldeano. El rival aprovecha los bonos automáticos y elige gobierno, pero no construye cabañas ni ovoos, no entrena
+funcionarios y no mueve edificios hasta la parte 4.
+
+## Mecánica y unidades propias de cada civilización
 
 | Civilización | Mecánica por turnos | Unidades propias |
 |---|---|---|
 | Ingleses | Granjas −25 % de coste. Con un enemigo a la vista, las tropas a 4 casillas de un centro urbano o torre tienen +1 de ataque | Arquero largo, casaca roja |
-| Franceses | La caballería que avanza 4 casillas golpea ×1,25; en la Moderna lo heredan los tanques. Los aldeanos tardan menos en cada edad | Caballero real, ballestero con pavés |
+| Franceses | La caballería que avanza 4 casillas golpea ×1,25; en la Moderna lo heredan los tanques. El centro urbano produce más rápido en cada edad | Caballero real, ballestero con pavés |
 | Rus | Cazar da oro y llena un contador que mejora la comida. La cabaña da oro por turno según los árboles cercanos | Monje guerrero, strelets |
 | Chinos | Eligen dinastía o gobierno en cada edad. El funcionario recoge oro de los edificios que visita | Zhuge nu, nido de abejas |
 | Japoneses | El centro urbano sube de rango y mejora las granjas a 3 casillas. La casa sirve de molino y el campamento minero, de herrería | Samurái, ozutsu |
@@ -112,11 +146,14 @@ Se suman a los de `epocas.md`; `ProgressData` valida el tipo y sus parámetros:
 
 - `vision_add` suma visión por unidad o clase. Lo usa la ventaja «Red de vigías».
 - `production_slot` suma puestos a la cola del edificio desde `from_age`; los otomanos tienen +1 en cuarteles desde la edad 4.
-- `charge` multiplica el daño de la caballería cuando ha recorrido al menos `min_steps` casillas en ese turno; Francia usa ×1,25 desde 4.
-- `hunt_bounty` entrega madera al agotar una fuente de fauna del `target`; Rus recibe 20 por cada mamut cazado.
+- `charge` multiplica el daño de la clase indicada cuando ha recorrido al menos `min_steps` casillas en ese turno; Francia usa ×1,25 desde 4 en caballería y tanques.
+- `hunt_bounty` entrega oro al agotar una fuente de fauna del `target`.
+- `hunt_levels` sube la recolección del `target` en `value` por cada umbral de `thresholds` alcanzado con ese oro.
+- `queue_haste` da un paso extra a la cola del edificio `target` cada `every[edad]` turnos.
+- `double_production` permite hacer dos unidades por encargo si hay en pie un `target`; `value` es la piedra que cuesta.
 - `trade_route` activa rutas automáticas: un centro urbano y un depósito propio con camino de al menos `min_distance` casillas forman una ruta. Cada ruta da `value` oro por aldeano vivo, hasta `max_villagers` por ruta y turno. No exige asignar aldeanos ni crea una unidad comerciante. Ahora no lo usa ninguna civilización.
-- `relocate` permite reubicar edificios del objetivo indicado; se paga `value` del coste de construcción efectivo, se recoge durante `turns` turnos y vuelve a producir al terminar. Mongolia permite recoger campamentos y cuarteles por el 50 % en un turno; el edificio debe tener la cola vacía y el destino estar libre y en suelo construible.
-- `dynasty_choice` contiene dos opciones con listas de efectos. Al llegar a cada nueva era China elige una: `economia` suma ×1,1 a la recolección de comida; `ejercito` suma +1 de ataque a infantería. La elección queda guardada y debe hacerse antes de empezar otro monumento; el rival elige determinísticamente.
+- `relocate` permite reubicar el edificio del `target` (`all`: todos menos murallas, puertas y granjas); se paga `value` del coste de construcción efectivo, se recoge durante `turns` turnos y vuelve a producir al terminar. El edificio debe tener la cola vacía y el destino estar libre de edificios y recursos y en suelo construible.
+- `dynasty_choice` contiene dos opciones por edad, con nombre, descripción y efectos. La elección queda guardada y debe hacerse antes de empezar otro monumento; el rival elige determinísticamente.
 
 Todos los efectos se consultan desde el mismo agregado de civilización y progreso, no alteran reglas de otras facciones y tienen tests automáticos.
 

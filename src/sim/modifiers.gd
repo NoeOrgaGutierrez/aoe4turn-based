@@ -155,12 +155,15 @@ func trade_route_rules() -> Dictionary:
 	return out
 
 
+## ¿El efecto `relocate` con `target` sirve para `kind`? "all" son todos menos murallas, puertas y granjas.
+func _relocates(target: String, kind: String) -> bool:
+	return target == kind or (target == "all" and _data.barrier(kind) == "" and not _data.is_walkable_building(kind))
+
+
 func relocation_cost_mult(kind: String) -> float:
 	var mult: float = 1.0
 	for e in _effects.get("relocate", []):
-		var target: String = String(e.get("target", ""))
-		if target == kind or (target == "camps_and_barracks" and kind in [
-				"lumber_camp", "mill", "mining_camp", "barracks"]):
+		if _relocates(String(e.get("target", "")), kind):
 			mult *= float(e["value"])
 	return mult
 
@@ -168,11 +171,30 @@ func relocation_cost_mult(kind: String) -> float:
 func relocation_turns(kind: String) -> int:
 	var turns: int = 0
 	for e in _effects.get("relocate", []):
-		var target: String = String(e.get("target", ""))
-		if target == kind or (target == "camps_and_barracks" and kind in [
-				"lumber_camp", "mill", "mining_camp", "barracks"]):
+		if _relocates(String(e.get("target", "")), kind):
 			turns = maxi(turns, int(e.get("turns", 1)))
 	return turns
+
+
+## Cada cuántos turnos la cola de `kind` avanza un paso de más con la edad actual (0 = nunca).
+func queue_haste_every(kind: String) -> int:
+	for e in _effects.get("queue_haste", []):
+		if String(e.get("target", "")) == kind:
+			return int(e["every"][clampi(age, 1, e["every"].size()) - 1])
+	return 0
+
+
+## Pasos que avanza la cola de `kind` en el turno `turn`.
+func queue_steps(kind: String, turn: int) -> int:
+	var every: int = queue_haste_every(kind)
+	return 2 if every > 0 and turn % every == 0 else 1
+
+
+## Edificio que permite la producción doble ("" si la civilización no la tiene) y piedra que cuesta cada vez.
+func double_production() -> Dictionary:
+	for e in _effects.get("double_production", []):
+		return {"building": String(e["target"]), "stone": int(e["value"])}
+	return {}
 
 
 func queue_capacity(kind: String, base: int) -> int:
