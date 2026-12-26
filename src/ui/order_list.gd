@@ -187,16 +187,30 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 					relocate["enabled"] = false
 					relocate["reason"] = String(REASONS["no_resources"])
 		out.append(relocate)
+	return out
+
+
+## Un botón por encargo en cola, para la franja «En cola» (aparte de las acciones y sin tecla rápida). `turns`: lo que falta
+## para que salga, contando los encargos de delante. Vacío si no es tuyo o no hay nada en cola.
+static func queue_of(state: GameState, data: GameData, building_id: int, resolving: bool, who: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not state.buildings.has(building_id) or (state.buildings[building_id] as Building).owner != who:
+		return out
+	_viewer = who
+	var b: Building = state.buildings[building_id]
+	var turns: int = 0
 	for i in b.queue.size():
 		var q: Dictionary = b.queue[i]
 		var kind: String = String(q.get("unit_kind", ""))
 		var e: Dictionary = _entry("queue:%d" % i, "cancel_queue", kind, {}, state, resolving, "", data)
+		turns += int(q["remaining"])
+		e["turns"] = turns
 		if q.has("tech"):
-			e["name"] = "Cancelar mejora %s" % data.tech_name(String(q["tech"]))
-			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+			e["icon"] = data.tech_icon(String(q["tech"]))
+			e["name"] = data.tech_name(String(q["tech"]))
 		else:
-			e["name"] = "%s%s (en cola)" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
-			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
+			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
+		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
 		out.append(e)
 	return out
 
