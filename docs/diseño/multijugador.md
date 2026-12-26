@@ -28,7 +28,7 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
 ### Órdenes de un turno
 
 - Cada orden que da un jugador pasa por las funciones de `GameSession` (`order_move`, `order_build`, `queue_unit`,
-  `cancel_queued`, `set_rally_point`, `set_stance`, `shift_work`, `set_work_split`...). En multijugador la sesión **apunta cada llamada** en el
+  `cancel_queued`, `set_rally_point`, `set_stance`, `shift_work`, `set_work_split`, `set_army`...). En multijugador la sesión **apunta cada llamada** en el
   **registro de órdenes del turno** (`OrderLog`): `{"f": nombre, "a": [argumentos]}` en el orden en que se dieron.
   Las casillas van como `[x, y]`; todo es texto JSON. Se apuntan **todas** las llamadas, también las rechazadas: al
   reaplicarlas sobre el mismo estado dan el mismo rechazo. No se apunta lo que se ordena mientras se resuelve (se
