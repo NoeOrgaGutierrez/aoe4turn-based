@@ -9,7 +9,7 @@ const Z := Vector3(0, 0, 1)
 const NEGRO := Color(0.035, 0.03, 0.028)
 const HIERRO := Color(0.10, 0.10, 0.11)
 const ORO := Color(0.80, 0.56, 0.18)
-const CIVS: Array[String] = ["inglaterra", "francia", "alemania", "rus"]
+const CIVS: Array[String] = ["inglaterra", "francia", "alemania", "rus", "china", "japon", "mongolia", "otomanos"]
 const ESTILOS := {
 	"inglaterra": [
 		{"muro": "zarzo", "muro_c": [Color(0.46, 0.36, 0.24)], "techo": "paja", "techo_c": [Color(0.42, 0.36, 0.20), Color(0.36, 0.32, 0.18), Color(0.48, 0.40, 0.23)],
@@ -87,6 +87,75 @@ const ESTILOS := {
 			"marco": Color(0.92, 0.91, 0.86), "vano": "crucero", "pend": 0.62, "forma": "cuatro", "lima_c": Color(0.42, 0.52, 0.46)},
 		{"muro": "hormigon", "muro_c": [Color(0.70, 0.70, 0.66)], "techo": "chapa", "techo_c": [Color(0.36, 0.40, 0.44), Color(0.40, 0.44, 0.48)],
 			"marco": Color(0.86, 0.86, 0.84), "vano": "cristal", "pend": 0.28},
+	],
+	"china": [
+		{"muro": "zarzo", "muro_c": [Color(0.62, 0.47, 0.30)], "techo": "paja", "techo_c": [Color(0.62, 0.50, 0.27), Color(0.55, 0.43, 0.23), Color(0.68, 0.56, 0.32)],
+			"marco": Color(0.38, 0.24, 0.13), "vano": "hueco", "pend": 1.0, "choza": "barro",
+			"piel_c": [Color(0.58, 0.44, 0.28), Color(0.50, 0.37, 0.23)]},
+		{"muro": "tapial", "muro_c": [Color(0.70, 0.54, 0.34)], "techo": "paja", "techo_c": [Color(0.50, 0.40, 0.23), Color(0.44, 0.35, 0.20), Color(0.56, 0.46, 0.27), Color(0.40, 0.31, 0.18)],
+			"marco": Color(0.36, 0.13, 0.08), "vano": "celosia", "pend": 0.95, "forma": "cuatro"},
+		{"muro": "columnas", "muro_c": [Color(0.86, 0.81, 0.70)], "techo": "teja",
+			"techo_c": [Color(0.22, 0.26, 0.27), Color(0.19, 0.23, 0.24), Color(0.36, 0.41, 0.41)],
+			"marco": Color(0.56, 0.13, 0.08), "vano": "celosia", "pend": 0.95, "forma": "irimoya", "lima_c": Color(0.42, 0.46, 0.46), "friso": Color(0.16, 0.38, 0.36), "canal": true},
+		{"muro": "columnas", "muro_c": [Color(0.60, 0.19, 0.13)], "techo": "teja",
+			"techo_c": [Color(0.56, 0.34, 0.08), Color(0.50, 0.30, 0.07), Color(0.76, 0.49, 0.13)],
+			"marco": Color(0.48, 0.09, 0.06), "vano": "celosia", "pend": 0.95, "forma": "irimoya", "lima_c": Color(0.80, 0.55, 0.16), "friso": Color(0.12, 0.32, 0.50), "canal": true},
+		{"muro": "ladrillo", "muro_c": [Color(0.44, 0.46, 0.47), Color(0.39, 0.41, 0.42), Color(0.49, 0.51, 0.51)], "techo": "teja",
+			"techo_c": [Color(0.17, 0.18, 0.20), Color(0.15, 0.16, 0.18), Color(0.27, 0.29, 0.31)],
+			"marco": Color(0.80, 0.75, 0.64), "vano": "medio_punto", "pend": 0.95, "escalon": true, "friso": Color(0.56, 0.22, 0.15), "canal": true},
+		{"muro": "hormigon", "muro_c": [Color(0.86, 0.84, 0.80)], "techo": "chapa", "techo_c": [Color(0.28, 0.40, 0.42), Color(0.32, 0.44, 0.46)],
+			"marco": Color(0.62, 0.14, 0.10), "vano": "cristal", "pend": 0.28, "friso": Color(0.12, 0.32, 0.50)},
+	],
+	"japon": [
+		{"muro": "zarzo", "muro_c": [Color(0.46, 0.36, 0.24)], "techo": "paja", "techo_c": [Color(0.44, 0.36, 0.23), Color(0.38, 0.31, 0.20), Color(0.50, 0.42, 0.27), Color(0.34, 0.28, 0.18)],
+			"marco": Color(0.30, 0.20, 0.12), "vano": "hueco", "pend": 1.2, "choza": "foso",
+			"piel_c": [Color(0.46, 0.34, 0.22), Color(0.40, 0.29, 0.19)]},
+		{"muro": "tabla", "muro_c": [Color(0.62, 0.45, 0.27), Color(0.57, 0.41, 0.24), Color(0.67, 0.50, 0.31)], "techo": "paja",
+			"techo_c": [Color(0.60, 0.48, 0.25), Color(0.53, 0.42, 0.22), Color(0.66, 0.54, 0.30), Color(0.48, 0.38, 0.20)],
+			"marco": Color(0.40, 0.26, 0.14), "vano": "hueco", "pend": 1.35, "chigi": true},
+		{"muro": "columnas", "muro_c": [Color(0.88, 0.85, 0.77)], "techo": "tablilla",
+			"techo_c": [Color(0.30, 0.22, 0.16), Color(0.26, 0.19, 0.14), Color(0.35, 0.26, 0.19)],
+			"marco": Color(0.27, 0.16, 0.10), "vano": "celosia", "papel": Color(0.90, 0.87, 0.78), "pend": 0.95, "forma": "irimoya", "lima_c": Color(0.40, 0.32, 0.24)},
+		{"muro": "edo", "muro_c": [Color(0.91, 0.89, 0.83)], "techo": "teja",
+			"techo_c": [Color(0.17, 0.20, 0.25), Color(0.15, 0.18, 0.22), Color(0.29, 0.33, 0.39)],
+			"marco": Color(0.10, 0.08, 0.075), "vano": "celosia", "papel": Color(0.86, 0.82, 0.70), "pend": 0.90, "forma": "irimoya", "lima_c": Color(0.46, 0.50, 0.55), "canal": true},
+		{"muro": "tingladillo", "muro_c": [Color(0.70, 0.76, 0.70), Color(0.67, 0.73, 0.67), Color(0.73, 0.79, 0.73)], "techo": "teja",
+			"techo_c": [Color(0.24, 0.24, 0.26), Color(0.21, 0.21, 0.23), Color(0.34, 0.35, 0.38)],
+			"marco": Color(0.93, 0.91, 0.85), "vano": "guillotina", "pend": 0.72, "forma": "cuatro", "lima_c": Color(0.42, 0.43, 0.46), "canal": true},
+		{"muro": "hormigon", "muro_c": [Color(0.74, 0.74, 0.73)], "techo": "chapa", "techo_c": [Color(0.20, 0.22, 0.25), Color(0.24, 0.26, 0.29)],
+			"marco": Color(0.50, 0.33, 0.19), "vano": "cristal", "pend": 0.28},
+	],
+	"mongolia": [
+		{"muro": "zarzo", "muro_c": [Color(0.52, 0.44, 0.32)], "techo": "paja", "techo_c": [Color(0.50, 0.44, 0.32), Color(0.44, 0.39, 0.28), Color(0.56, 0.50, 0.38)],
+			"marco": Color(0.46, 0.34, 0.22), "vano": "hueco", "pend": 1.3,
+			"piel_c": [Color(0.76, 0.70, 0.60), Color(0.68, 0.61, 0.50), Color(0.82, 0.77, 0.68), Color(0.56, 0.47, 0.37)]},
+		{"muro": "fieltro", "muro_c": [Color(0.62, 0.56, 0.46)], "techo": "fieltro", "techo_c": [Color(0.54, 0.48, 0.39), Color(0.58, 0.52, 0.42), Color(0.50, 0.44, 0.35)],
+			"marco": Color(0.40, 0.25, 0.14), "vano": "hueco", "pend": 0.62, "forma": "ger", "lima_c": Color(0.36, 0.22, 0.13)},
+		{"muro": "fieltro", "muro_c": [Color(0.90, 0.87, 0.80)], "techo": "fieltro", "techo_c": [Color(0.86, 0.83, 0.76), Color(0.90, 0.87, 0.80), Color(0.82, 0.79, 0.72)],
+			"marco": Color(0.70, 0.26, 0.11), "vano": "postigo", "pend": 0.66, "forma": "ger", "lima_c": Color(0.76, 0.52, 0.16), "friso": Color(0.70, 0.26, 0.11)},
+		{"muro": "columnas", "muro_c": [Color(0.88, 0.85, 0.78)], "techo": "teja",
+			"techo_c": [Color(0.12, 0.33, 0.28), Color(0.10, 0.29, 0.25), Color(0.22, 0.48, 0.40)],
+			"marco": Color(0.58, 0.15, 0.09), "vano": "celosia", "pend": 0.85, "forma": "irimoya", "lima_c": Color(0.80, 0.58, 0.20), "friso": Color(0.80, 0.56, 0.18), "canal": true},
+		{"muro": "tibetano", "muro_c": [Color(0.90, 0.88, 0.82)], "techo": "tablilla", "techo_c": [Color(0.42, 0.30, 0.21), Color(0.37, 0.26, 0.18), Color(0.47, 0.34, 0.24)],
+			"marco": Color(0.34, 0.12, 0.08), "vano": "celosia", "papel": Color(0.70, 0.62, 0.42), "pend": 0.5, "forma": "azotea", "friso": Color(0.48, 0.13, 0.09)},
+		{"muro": "hormigon", "muro_c": [Color(0.80, 0.80, 0.80)], "techo": "chapa", "techo_c": [Color(0.16, 0.34, 0.52), Color(0.20, 0.38, 0.56)],
+			"marco": Color(0.90, 0.88, 0.82), "vano": "cristal", "pend": 0.28},
+	],
+	"otomanos": [
+		{"muro": "adobe", "muro_c": [Color(0.74, 0.60, 0.43)], "techo": "paja", "techo_c": [Color(0.60, 0.50, 0.32), Color(0.54, 0.44, 0.28), Color(0.66, 0.56, 0.37)],
+			"marco": Color(0.42, 0.28, 0.16), "vano": "hueco", "pend": 0.8, "choza": "cubo"},
+		{"muro": "adobe", "muro_c": [Color(0.70, 0.52, 0.36)], "techo": "paja", "techo_c": [Color(0.58, 0.47, 0.30), Color(0.52, 0.42, 0.26), Color(0.64, 0.53, 0.35)],
+			"marco": Color(0.34, 0.20, 0.12), "vano": "hueco", "pend": 0.5, "forma": "azotea"},
+		{"muro": "sillar", "muro_c": [Color(0.74, 0.61, 0.43), Color(0.69, 0.56, 0.39), Color(0.78, 0.66, 0.48)], "techo": "tablilla", "techo_c": [Color(0.40, 0.29, 0.20), Color(0.45, 0.33, 0.23), Color(0.35, 0.25, 0.17)],
+			"marco": Color(0.52, 0.40, 0.27), "vano": "arco", "pend": 0.6, "forma": "cupulas", "cupula_c": Color(0.10, 0.42, 0.46), "friso": Color(0.10, 0.40, 0.46)},
+		{"muro": "estuco", "muro_c": [Color(0.90, 0.86, 0.77)], "techo": "teja",
+			"techo_c": [Color(0.58, 0.28, 0.17), Color(0.53, 0.24, 0.14), Color(0.66, 0.35, 0.22)],
+			"marco": Color(0.36, 0.22, 0.13), "vano": "postigo", "pend": 0.62, "forma": "cuatro", "lima_c": Color(0.70, 0.40, 0.27), "canal": true},
+		{"muro": "estuco", "muro_c": [Color(0.80, 0.48, 0.37)], "techo": "teja",
+			"techo_c": [Color(0.44, 0.24, 0.18), Color(0.40, 0.21, 0.15), Color(0.51, 0.30, 0.22)],
+			"marco": Color(0.94, 0.91, 0.84), "vano": "medio_punto", "pend": 0.55, "forma": "cuatro", "lima_c": Color(0.56, 0.35, 0.27), "canal": true},
+		{"muro": "hormigon", "muro_c": [Color(0.88, 0.83, 0.74)], "techo": "chapa", "techo_c": [Color(0.12, 0.40, 0.42), Color(0.15, 0.44, 0.46)],
+			"marco": Color(0.10, 0.40, 0.42), "vano": "cristal", "pend": 0.28},
 	],
 }
 var T: Taller
@@ -167,6 +236,68 @@ func pano(o: Vector3, u: Vector3, n: Vector3, l: float, h: float) -> void:
 			for i in k:
 				for j in m:
 					placa("cal", o + u * l * (i + 0.5) / k + Y * h * (j + 0.5) / m, u, n, l / k - 0.008, h / m - 0.008, 0.012, T.tono(c[0], 0.025))
+		"tapial": # tierra apisonada: tongadas con la marca de los encofrados
+			var k := maxi(2, int(round(h / 0.095)))
+			for i in k:
+				placa("cal", o + u * l * 0.5 + Y * h * (i + 0.5) / k, u, n, l, h / k - 0.008, 0.012 * T.rng.randf_range(0.6, 1.4), T.tono(c[0], 0.07))
+			for i in maxi(2, int(round(l / 0.34))) + 1:
+				var p := o + u * clampf(l * i / maxi(2, int(round(l / 0.34))), 0.02, l - 0.02) + n * 0.014
+				T.viga(p, p + Y * h, 0.042, S.marco)
+		"columnas": # paños lisos entre columnas de madera pintada
+			placa("cal", o + u * l * 0.5 + Y * h * 0.5, u, n, l, h, 0.006, c[0])
+			var k := maxi(2, int(round(l / 0.32)))
+			for i in k + 1:
+				T.cilindro("madera", o + u * clampf(l * i / k, 0.02, l - 0.02) + n * 0.008, 0.026, 0.024, h, S.marco, 8)
+			T.viga(o + Y * (h - 0.03) + n * 0.014, o + u * l + Y * (h - 0.03) + n * 0.014, 0.05, S.marco)
+			if S.has("friso"):
+				placa("cal", o + u * l * 0.5 + Y * (h - 0.085), u, n, l, 0.045, 0.022, S.friso)
+				for i in k * 2:
+					placa("oro", o + u * l * (i + 0.5) / (k * 2) + Y * (h - 0.085), u, n, 0.036, 0.022, 0.030, ORO)
+		"edo": # zócalo de tabla quemada y encalado arriba
+			placa("cal", o + u * l * 0.5 + Y * h * 0.5, u, n, l, h, 0.006, c[0])
+			var z := minf(h * 0.45, 0.34)
+			var k := maxi(3, int(round(l / 0.075)))
+			for i in k:
+				placa("madera", o + u * l * (i + 0.5) / k + Y * z * 0.5, u, n, l / k - 0.007, z, 0.016, T.tono(S.marco * 1.9, 0.14))
+			for y: float in [z, h - 0.025]:
+				T.viga(o + Y * y + n * 0.014, o + u * l + Y * y + n * 0.014, 0.036, S.marco)
+			var m := maxi(1, int(round(l / 0.42)))
+			for i in m + 1:
+				var p := o + u * clampf(l * i / m, 0.02, l - 0.02) + n * 0.014
+				T.viga(p, p + Y * h, 0.040, S.marco)
+		"tingladillo": # tablas horizontales pintadas, con esquinas blancas
+			var k := maxi(2, int(round(h / 0.062)))
+			for i in k:
+				T.bloque("cal", Transform3D(Basis(u, Y, n).rotated(u, -0.16), o + u * l * 0.5 + Y * h * (i + 0.5) / k + n * 0.012), Vector3(l, h / k * 1.05, 0.012), T.tono(c[i % c.size()], 0.03))
+			for q: float in [0.028, l - 0.028]:
+				placa("cal", o + u * q + Y * h * 0.5, u, n, 0.055, h, 0.030, S.marco)
+		"adobe": # adobe enlucido a mano, con cabezas de viga arriba
+			var k := maxi(2, int(round(h / 0.085)))
+			for i in k:
+				var m := maxi(2, int(round(l / 0.20)))
+				for j in m:
+					placa("cal", o + u * l * (j + 0.5) / m + Y * h * (i + 0.5) / k, u, n, l / m + 0.004, h / k + 0.004, 0.012 * T.rng.randf_range(0.5, 1.5), T.tono(c[0], 0.045))
+			if h > 0.3:
+				for i in maxi(2, int(round(l / 0.17))):
+					var p := o + u * l * (i + 0.5) / maxi(2, int(round(l / 0.17))) + Y * (h - 0.07)
+					T.miembro("madera", p, p + n * 0.065, 0.022, 0.020, S.marco)
+		"fieltro": # paños de fieltro atados con cuerdas y cenefa
+			var k := maxi(2, int(round(l / 0.26)))
+			for i in k:
+				placa("cuero", o + u * l * (i + 0.5) / k + Y * h * 0.5, u, n, l / k + 0.02, h, 0.014 + 0.010 * (i % 2), T.tono(c[0], 0.035))
+			for y: float in [0.30, 0.66]:
+				T.viga(o + Y * h * y + n * 0.030, o + u * l + Y * h * y + n * 0.030, 0.014, Color(0.44, 0.33, 0.21), "tela")
+			placa("tela", o + u * l * 0.5 + Y * (h - 0.035), u, n, l, 0.07, 0.034, S.get("friso", S.marco))
+			for i in int(l / 0.09):
+				placa("tela", o + u * l * (i + 0.5) / int(l / 0.09) + Y * (h - 0.035), u, n, 0.034, 0.034, 0.040, S.lima_c if S.has("friso") else c[0])
+		"tibetano": # encalado con franja granate y remates dorados
+			placa("cal", o + u * l * 0.5 + Y * h * 0.5, u, n, l, h, 0.006, c[0])
+			placa("paja", o + u * l * 0.5 + Y * (h - 0.05), u, n, l + 0.02, 0.11, 0.024, S.friso)
+			for y: float in [h - 0.112, h + 0.004]:
+				placa("cal", o + u * l * 0.5 + Y * y, u, n, l + 0.03, 0.018, 0.036, Color(0.92, 0.90, 0.84))
+			var m := maxi(1, int(round(l / 0.44)))
+			for i in m:
+				T.bloque("oro", Transform3D(Basis(u, Y, n), o + u * l * (i + 0.5) / m + Y * (h - 0.05) + n * 0.024), Vector3(0.045, 0.045, 0.014), ORO, 0.004)
 		"estuco":
 			placa("cal", o + u * l * 0.5 + Y * h * 0.5, u, n, l, h, 0.006, c[0])
 
@@ -251,6 +382,15 @@ func tejado(a: Vector3, b: Vector3, eje: Vector3, alto: float, alero := 0.09, vu
 			var d := (v * med * s - Y * alto).normalized()
 			for q: float in [0.10, 0.20]:
 				T.viga(o + Y * 0.045 + d * q, o + eje * largo + Y * 0.045 + d * q, 0.015, Piezas.TABLA)
+		if S.get("chigi", false): # tablas cruzadas en las puntas y rollizos sobre la cumbrera
+			for k: float in [0.04, largo - 0.04]:
+				for s: float in [1.0, -1.0]:
+					var d := (v * med * s - Y * alto).normalized()
+					T.viga(o + eje * k + d * 0.10 + Y * 0.05, o + eje * k - d * 0.22 + Y * 0.05, 0.030, S.marco * 1.15)
+			var k := maxi(2, int(largo / 0.24))
+			for i in k:
+				var p := o + eje * largo * (i + 0.5) / k + Y * 0.095
+				T.miembro("madera", p - v * 0.10, p + v * 0.10, 0.026, 0.026, S.marco * 1.3)
 	else:
 		_cumbrera(o + Y * 0.02, eje, largo, col[0], tipo)
 
@@ -272,12 +412,40 @@ func _faldon(tipo: String, col: Array, o: Vector3, eje: Vector3, d: Vector3, lar
 				if corte.is_valid() and not corte.call(p):
 					continue
 				T.bloque("acero", Transform3D(Basis(d, nn, d.cross(nn)), p + nn * 0.012), Vector3(bajada, 0.016 if i % 2 else 0.030, largo / k * 0.98), T.tono(col[i % col.size()], 0.03))
+		"fieltro":
+			var k := maxi(2, int(round(largo / 0.24)))
+			var m := 6
+			for i in k:
+				for j in m:
+					var p := o + eje * largo * (i + 0.5) / k + d * bajada * (j + 0.5) / m
+					if corte.is_valid() and not corte.call(p):
+						continue
+					T.bloque("cuero", Transform3D(Basis(eje, nn, eje.cross(nn)), p + nn * (0.010 + 0.006 * (i % 2))), Vector3(largo / k + 0.02, 0.018, bajada / m + 0.03), T.tono(col[i % col.size()], 0.03))
+			for i in k + 1: # cuerdas
+				for j in 10:
+					var p0 := o + eje * largo * i / k + d * bajada * j / 10.0 + nn * 0.034
+					if not corte.is_valid() or corte.call(p0):
+						T.viga(p0, p0 + d * bajada / 10.0, 0.013, Color(0.46, 0.35, 0.22), "tela")
+			for q: float in [0.10, 0.20]: # cenefa del borde
+				for i in int(largo / 0.07):
+					var p := o + eje * largo * (i + 0.5) / int(largo / 0.07) + d * bajada * (1.0 - q * 0.9) + nn * 0.030
+					if (not corte.is_valid() or corte.call(p)) and (q < 0.15 or i % 2 == 0):
+						T.bloque("tela", Transform3D(Basis(eje, nn, eje.cross(nn)), p), Vector3(largo / int(largo / 0.07), 0.010, 0.045), S.get("friso", S.marco))
 		"pizarra":
 			T.faldon(o, eje, d, largo, bajada, col, 0.060, 0.056, 0.0, corte, "piedra")
 		"tablilla":
 			T.faldon(o, eje, d, largo, bajada, col, 0.062, 0.085, 0.004, corte, "madera")
 		_:
 			T.faldon(o, eje, d, largo, bajada, col, 0.054, 0.060, 0.010, corte)
+			if S.get("canal", false) and d.x + d.z > -0.05: # cañones de teja de la cumbrera al alero
+				var k := maxi(2, int(round(largo / 0.088)))
+				var m := maxi(2, int(ceil(bajada / 0.10)))
+				for i in k + 1:
+					for j in m:
+						var p := o + eje * largo * i / k + nn * 0.026
+						if corte.is_valid() and not (corte.call(p + d * bajada * j / m) and corte.call(p + d * bajada * (j + 1) / m)):
+							continue
+						T.miembro("teja", p + d * bajada * j / m, p + d * bajada * (j + 1) / m, 0.018, 0.020, T.tono((col[2] as Color) * 1.10, 0.05))
 
 
 func _cumbrera(o: Vector3, eje: Vector3, largo: float, c: Color, tipo: String) -> void:
@@ -374,6 +542,42 @@ func curva(a: Vector3, b: Vector3, alto: float, alero: float, hunde := 0.22, pun
 		return p + Y * (-hunde * alto * 4.0 * k * (1.0 - k) + punta * pow(q, 5.0))
 
 
+## Remates de la cumbrera, con la cola alzada hacia dentro.
+func _dragones(c: Vector3, eje: Vector3, m: float) -> void:
+	T.parte("techo")
+	var col: Color = S.get("lima_c", S.techo_c[0])
+	for s: float in [-1.0, 1.0]:
+		var p := c + eje * m * s + Y * 0.02
+		T.miembro("teja", p, p + Y * 0.075 + eje * 0.012 * s, 0.032, 0.026, col)
+		T.miembro("teja", p + Y * 0.075 + eje * 0.012 * s, p + Y * 0.125 - eje * 0.035 * s, 0.026, 0.008, col)
+
+
+## Galería de columnas delante de una fachada: `o` es la esquina izquierda, en el suelo; `vanos`, los huecos entre columnas.
+func galeria(o: Vector3, u: Vector3, n: Vector3, l: float, h: float, vanos: int, sal := 0.16) -> void:
+	T.parte("muro")
+	var f := o + n * sal
+	for i in vanos + 1:
+		var p := f + u * l * i / vanos
+		T.cilindro("piedra", p, 0.046, 0.040, 0.03, Color(0.66, 0.63, 0.57), 10)
+		T.cilindro("madera", p + Y * 0.02, 0.029, 0.026, h - 0.02, S.marco, 10)
+		for k in 2: # ménsulas
+			T.bloque("madera", Transform3D(_base(u), p + Y * (h + 0.035 + 0.035 * k)), Vector3(0.09 + 0.06 * k, 0.026, 0.05 + 0.03 * k), S.get("friso", S.marco))
+	T.viga(f + Y * h, f + u * l + Y * h, 0.042, S.marco)
+	if S.has("friso"):
+		placa("cal", f + u * l * 0.5 + Y * (h - 0.055), u, n, l, 0.05, 0.018, S.friso)
+		for i in vanos:
+			placa("oro", f + u * l * (i + 0.5) / vanos + Y * (h - 0.055), u, n, l / vanos * 0.30, 0.022, 0.026, ORO)
+
+
+## Farol de papel colgado.
+func farol(p: Vector3, r := 0.045, c := Color(0.85, 0.16, 0.09)) -> void:
+	T.viga(p, p + Y * r * 2.4, 0.008, NEGRO)
+	T.bola("luz", Transform3D(Basis(), p), Vector3(r, r * 0.85, r), c, 10)
+	for s: float in [-1.0, 1.0]:
+		T.cilindro("oro", p + Y * (r * 0.80 * s - 0.006), r * 0.45, r * 0.45, 0.012, ORO, 8)
+	T.viga(p - Y * r * 0.8, p - Y * r * 2.0, 0.010, ORO, "tela")
+
+
 func recta() -> void:
 	T.deforma = Callable()
 
@@ -381,9 +585,51 @@ func recta() -> void:
 ## Cubierta de la civilización sobre el rectángulo a-b, según `forma`: "dos" aguas, "cuatro" aguas, "mansarda", "curva" (cuatro
 ## aguas de puntas alzadas) o "irimoya" (cuatro aguas con hastial arriba). Devuelve la altura de la cumbrera.
 func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false) -> float:
+	var vuela := minf(0.17, minf(b.x - a.x, b.z - a.z) * 0.19) # alero de las cubiertas curvas, menor en los cuerpos pequeños
 	match S.get("forma", "dos"):
 		"cuatro":
 			faldones(a, b, alto, -1.0, 0.09, noble)
+		"azotea":
+			var h := 0.09
+			T.parte("techo")
+			var barro := edad < 5
+			T.caja("cal", Vector3(a.x, a.y - 0.02, a.z), Vector3(b.x, a.y + 0.02, b.z), Color(0.58, 0.46, 0.32) if barro else Color(0.56, 0.52, 0.45))
+			var c: Color = S.muro_c[0]
+			for q: Array in [[a.x, b.z - 0.06, b.x, b.z], [b.x - 0.06, a.z, b.x, b.z], [a.x, a.z, b.x, a.z + 0.06], [a.x, a.z, a.x + 0.06, b.z]]:
+				T.caja("cal", Vector3(q[0], a.y, q[1]), Vector3(q[2], a.y + h, q[3]), c * 0.96, 0.008 if barro else 0.0)
+			if barro: # paja y tinajas al sol
+				T.parte("detalle")
+				for i in 2:
+					P.tinaja(Vector3(lerpf(a.x, b.x, 0.25 + 0.16 * i), a.y + 0.02, lerpf(a.z, b.z, 0.28)), 0.05, Color(0.62, 0.36, 0.22))
+			return a.y + h
+		"cupulas":
+			var m := minf(b.x - a.x, b.z - a.z)
+			var l := (b - a).dot(eje)
+			var k := maxi(1, int(round(l / m)))
+			T.parte("techo")
+			T.caja("piedra", Vector3(a.x - 0.05, a.y - 0.01, a.z - 0.05), Vector3(b.x + 0.05, a.y + 0.05, b.z + 0.05), S.muro_c[2 % S.muro_c.size()] * 1.05)
+			var c := (a + b) / 2.0
+			c.y = a.y + 0.05
+			var r := minf(m, l / k) * 0.40
+			for i in k:
+				var p := c + eje * l * ((i + 0.5) / k - 0.5)
+				T.cilindro("piedra", p, r * 1.10, r * 1.06, 0.07, S.muro_c[0], 8, true)
+				domo(p + Y * 0.07, r, r * 0.92, S.cupula_c, "teja", 1.0, 8, true)
+			return a.y + 0.12 + r * 0.92
+		"ger": # techumbre abombada de fieltro con cuerdas y corona de madera
+			T.deforma = func(p: Vector3) -> Vector3:
+				var k := clampf((p.y - a.y) / alto, 0.0, 1.0)
+				return p + Y * 0.55 * alto * k * (1.0 - k)
+			var m := minf(b.x - a.x, b.z - a.z) / 2.0
+			var r := faldones(a, b, alto, m * 0.70, 0.05, noble)
+			recta()
+			T.parte("techo")
+			var c: Vector3 = (r[0] + r[1]) / 2.0
+			var lado := minf(minf(r[1].x - r[0].x, r[1].z - r[0].z), 0.16)
+			T.caja("cuero", r[0] - Vector3(0.02, 0.03, 0.02), r[1] + Vector3(0.02, 0.02, 0.02), S.techo_c[1])
+			T.cilindro("madera", c, lado * 0.72, lado * 0.66, 0.06, S.marco, 14)
+			T.cilindro("vidrio", c + Y * 0.061, lado * 0.46, lado * 0.46, 0.004, NEGRO, 12)
+			return a.y + alto + 0.07
 		"mansarda":
 			var r := faldones(a, b, 0.34, 0.10, 0.05, noble)
 			T.caja("cal", r[0] - Vector3(0.03, 0.02, 0.03), r[1] + Vector3(0.03, 0.025, 0.03), S.marco)
@@ -395,14 +641,14 @@ func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false)
 			S.techo_c = col
 			return a.y + 0.50
 		"curva":
-			curva(a, b, alto, 0.16)
-			faldones(a, b, alto, -1.0, 0.16, noble)
+			curva(a, b, alto, vuela)
+			faldones(a, b, alto, -1.0, vuela, noble)
 			recta()
-			_punteras(a, b, alto, 0.16)
+			_punteras(a, b, alto, vuela)
 		"irimoya":
-			curva(a, b, alto, 0.17, 0.10, 0.07)
+			curva(a, b, alto, vuela, 0.10, 0.07)
 			var med := minf(b.x - a.x, b.z - a.z) / 2.0
-			var r := faldones(a, b, alto * 0.52, med * 0.46, 0.17, noble)
+			var r := faldones(a, b, alto * 0.52, med * 0.46, vuela, noble)
 			var sub: Vector3 = r[1] - r[0]
 			var c: Vector3 = (r[0] + r[1]) / 2.0
 			T.parte("techo")
@@ -413,6 +659,7 @@ func cubierta(a: Vector3, b: Vector3, eje: Vector3, alto: float, noble := false)
 				hastial(Vector3(c.x, c.y, r[1].z), X, Z, m2, alto * 0.48)
 			tejado(r[0], r[1], eje, alto * 0.48, 0.05, 0.05, noble)
 			recta()
+			_dragones(c + Y * alto * 0.48, eje, sub.dot(eje) / 2.0 + 0.03)
 		_:
 			tejado(a, b, eje, alto, 0.09, 0.09, noble)
 	return a.y + alto
@@ -617,6 +864,12 @@ func ventana(c: Vector3, u: Vector3, n: Vector3, w := 0.17, h := 0.22) -> void:
 				placa("acero", c + Y * h * y + n * 0.055, u, n, w * 1.4, 0.012, 0.012, HIERRO)
 			for i in 7:
 				placa("acero", c + u * w * 1.4 * (i / 6.0 - 0.5) - Y * h * 0.32 + n * 0.055, u, n, 0.009, h * 0.30, 0.010, HIERRO)
+		"celosia": # enrejado de madera sobre papel
+			placa("madera", c, u, n, w + 0.045, h + 0.045, 0.024, S.marco)
+			placa("cal", c, u, n, w, h, 0.028, S.get("papel", Color(0.74, 0.66, 0.48)))
+			for i in 4:
+				placa("madera", c + u * w * (i / 3.0 - 0.5) * 0.8, u, n, 0.012, h, 0.036, S.marco * 0.8)
+				placa("madera", c + Y * h * (i / 3.0 - 0.5) * 0.8, u, n, w, 0.012, 0.036, S.marco * 0.8)
 		"guillotina":
 			P.guillotina(c + n * 0.012, u, n, S.marco)
 		"cristal":
@@ -700,6 +953,15 @@ func choza(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void
 			return
 		"cupula":
 			cupula(c, r, alto, ang, banda)
+			return
+		"barro":
+			barro(c, r, alto, ang, banda)
+			return
+		"foso":
+			foso(c, r, alto, ang, banda)
+			return
+		"cubo":
+			cubo(c, r, alto, ang, banda)
 			return
 	T.cilindro("tierra", c, r, r, 0.012, Color(0.24, 0.17, 0.11), 24)
 	T.parte("varas")
@@ -907,6 +1169,170 @@ func cupula(c: Vector3, r: float, alto: float, ang: float, banda := true) -> voi
 			T.miembro("cal" if S.get("huesos", false) else "madera", antes[s], p, 0.036, 0.032, Color(0.86, 0.79, 0.64) if S.get("huesos", false) else Piezas.TABLA)
 			antes[s] = p
 	T.bloque("equipo", Transform3D(_base(l), q + l * w * 0.55 + Y * w * 1.1 - d * 0.01), Vector3(w * 0.85, w * 2.2, 0.02), Piezas.EQUIPO, 0.008)
+
+
+## Casa cúbica de adobe con azotea, a la que se entra por el tejado con una escala.
+func cubo(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void:
+	var m := r * 0.80
+	var h := alto * 0.50
+	var a := c - Vector3(m, 0, m * 0.92)
+	var b := c + Vector3(m, h, m * 0.92)
+	T.parte("muro")
+	cuerpo(a, b)
+	T.parte("techo")
+	T.caja("cal", Vector3(a.x + 0.03, h - 0.02, a.z + 0.03), Vector3(b.x - 0.03, h + 0.015, b.z - 0.03), Color(0.60, 0.48, 0.33))
+	for q: Array in [[a.x, b.z - 0.07, b.x, b.z], [b.x - 0.07, a.z, b.x, b.z], [a.x, a.z, b.x, a.z + 0.07], [a.x, a.z, a.x + 0.07, b.z]]:
+		T.caja("cal", Vector3(q[0], h - 0.02, q[1]), Vector3(q[2], h + 0.09, q[3]), S.muro_c[0], 0.012)
+	T.parte("detalle")
+	placa("vidrio", Vector3(lerpf(a.x, b.x, 0.62), h + 0.017, lerpf(a.z, b.z, 0.55)), X, Y, m * 0.36, m * 0.30, 0.006, NEGRO) # boca en la azotea
+	var d := Z if sin(ang) > cos(ang) else X
+	var l := X if d == Z else -Z
+	var f := c + d * (m * (0.92 if d == Z else 1.0) + 0.012)
+	for s: float in [-0.055, 0.055]: # escala
+		T.viga(f - l * m * 0.48 + l * s + d * 0.17, f - l * m * 0.48 + l * s + Y * (h + 0.26), 0.024, S.marco * 1.2)
+	for i in 6:
+		var t := (i + 0.6) / 6.5
+		T.viga(f - l * m * 0.48 - l * 0.055 + d * 0.17 * (1.0 - t) + Y * (h + 0.26) * t, f - l * m * 0.48 + l * 0.055 + d * 0.17 * (1.0 - t) + Y * (h + 0.26) * t, 0.018, S.marco * 1.4)
+	placa("vidrio", f + l * m * 0.34 + Y * 0.17, l, d, 0.19, 0.33, 0.016, NEGRO)
+	placa("equipo", f + l * (m * 0.34 + 0.04) + Y * 0.16, l, d, 0.11, 0.30, 0.03, Piezas.EQUIPO)
+	T.viga(f + l * (m * 0.34 - 0.13) + Y * 0.35, f + l * (m * 0.34 + 0.13) + Y * 0.35, 0.036, S.marco)
+	if banda: # cenefa pintada en zigzag
+		for g: Array in [[Vector3(a.x, 0, b.z + 0.012), X, Z, b.x - a.x], [Vector3(b.x + 0.012, 0, b.z), -Z, X, b.z - a.z]]:
+			var k := int(float(g[3]) / 0.062)
+			for i in k:
+				placa("equipo", g[0] + (g[1] as Vector3) * float(g[3]) * (i + 0.5) / k + Y * (h * 0.74 + (0.016 if i % 2 else -0.016)), g[1], g[2], float(g[3]) / k * 1.04, 0.055, 0.014, Piezas.EQUIPO * (1.0 if i % 4 else 0.75))
+	T.parte("techo") # cobertizo de cañas en la azotea
+	var p := Vector3(a.x + m * 0.10, h, a.z + m * 0.10)
+	for q: Vector2 in [Vector2(0, 0), Vector2(m * 0.7, 0), Vector2(0, m * 0.6), Vector2(m * 0.7, m * 0.6)]:
+		T.viga(p + Vector3(q.x, 0, q.y), p + Vector3(q.x, alto * 0.24, q.y), 0.026, S.marco)
+	for i in 7:
+		T.caja("paja", p + Vector3(-0.04 + i * m * 0.112, alto * 0.24, -0.04), p + Vector3(-0.04 + (i + 1.05) * m * 0.112, alto * 0.24 + 0.03, m * 0.6 + 0.05), T.tono(S.techo_c[i % 3], 0.08))
+	P.tinaja(Vector3(b.x - m * 0.3, h + 0.01, a.z + m * 0.4), 0.05, Color(0.62, 0.36, 0.22))
+
+
+## Yurta redonda: pared de fieltro, techumbre abombada con cenefas, corona y puerta de madera pintada hacia `ang`.
+func ger(c: Vector3, r: float, ang: float, adorno := true, col := Color(0.90, 0.87, 0.80)) -> float:
+	var h := r * 0.62
+	var alto := r * 0.62
+	T.parte("muro")
+	T.cilindro("cuero", c, r, r, h, col * 0.97, 28, true)
+	var m := int(r * 34)
+	for i in m:
+		var a := TAU * i / m
+		var d := Vector3(cos(a), 0, sin(a))
+		T.viga(c + d * (r + 0.006), c + d * (r + 0.006) + Y * h, 0.012, Color(0.50, 0.38, 0.24), "tela")
+	for y: float in [0.34, 0.66]:
+		P.aro(c + Y * h * y, r + 0.008, 0.014, Color(0.46, 0.34, 0.21), "tela")
+	T.parte("techo")
+	T.torno("cuero", Transform3D(Basis(), c + Y * h), [[-0.03, r * 1.05, r * 1.05], [0.02, r * 1.04, r * 1.04], [alto * 0.30, r * 0.80, r * 0.80], [alto * 0.62, r * 0.48, r * 0.48], [alto * 0.80, r * 0.22, r * 0.22]], col, 28)
+	for i in int(r * 22):
+		var a := TAU * i / int(r * 22)
+		var d := Vector3(cos(a), 0, sin(a))
+		T.viga(c + d * r * 1.05 + Y * (h + 0.02), c + d * r * 0.81 + Y * (h + alto * 0.32), 0.012, Color(0.50, 0.38, 0.24), "tela")
+		T.viga(c + d * r * 0.81 + Y * (h + alto * 0.32), c + d * r * 0.24 + Y * (h + alto * 0.82), 0.012, Color(0.50, 0.38, 0.24), "tela")
+	T.cilindro("madera", c + Y * (h + alto * 0.78), r * 0.22, r * 0.20, 0.05, S.marco, 14)
+	T.cilindro("vidrio", c + Y * (h + alto * 0.78 + 0.051), r * 0.15, r * 0.15, 0.004, NEGRO, 12)
+	T.parte("detalle")
+	var k := int(r * 66)
+	for i in k: # cenefa del color del jugador
+		var a := TAU * i / k
+		var d := Vector3(cos(a), 0, sin(a))
+		if d.x + d.z > -0.8:
+			placa("equipo", c + d * (r * 1.045) + Y * (h - 0.025), Vector3(d.z, 0, -d.x), d, TAU * r / k * 1.05, r * 0.14, 0.012, Piezas.EQUIPO * (1.0 if i % 3 else 0.72))
+	if adorno: # cordón de color sobre el fieltro
+		P.aro(c + Y * (h + 0.02 + alto * 0.10), r * 0.965, 0.030, S.get("friso", S.marco), "tela")
+	var d := Vector3(cos(ang), 0, sin(ang))
+	var u := Vector3(d.z, 0, -d.x)
+	placa("madera", c + d * (r - 0.01) + Y * h * 0.46, u, d, r * 0.46 + 0.05, h * 0.92 + 0.03, 0.05, S.marco)
+	placa("equipo", c + d * (r + 0.02) + Y * h * 0.44, u, d, r * 0.46 - 0.02, h * 0.80, 0.035, Piezas.EQUIPO)
+	placa("vidrio", c + d * (r + 0.03) + Y * h * 0.44, u, d, 0.010, h * 0.78, 0.030, NEGRO)
+	return h + alto
+
+
+## Casa de foso: cubierta de paja hasta el suelo, con un tejadillo a dos aguas arriba por donde sale el humo.
+func foso(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void:
+	var e := X if cos(ang) > sin(ang) else Z
+	var v := Z if e == X else X
+	var m := e * r * 0.92 + v * r * 0.78
+	var h := alto * 0.62
+	T.caja("tierra", c - m - (e + v) * 0.05, c + m + (e + v) * 0.05 + Y * 0.035, Color(0.34, 0.26, 0.17), 0.01)
+	var pend: float = S.pend
+	var forma: Variant = S.get("forma")
+	S.erase("forma")
+	var q := faldones(c - m + Y * 0.10, c + m + Y * 0.10, h, r * 0.44, 0.06)
+	var a: Vector3 = q[0]
+	var b: Vector3 = q[1]
+	T.parte("techo")
+	T.caja("vidrio", a + Vector3(0.02, -0.03, 0.02), b + Vector3(-0.02, 0.05, -0.02), NEGRO)
+	var ancho := (b - a).dot(v) * 0.5 * v
+	tejado(a - ancho * 0.35 + Y * 0.05, b + ancho * 0.35 + Y * 0.05, e, alto * 0.24, 0.05, 0.07)
+	S.pend = pend
+	if forma != null:
+		S.forma = forma
+	T.parte("detalle")
+	for s: float in [-1.0, 1.0]: # varas cruzadas
+		var p := (a + b) / 2.0 + e * ((b - a).dot(e) * 0.5 + 0.06) * s
+		p.y = c.y + 0.12 + h + alto * 0.24
+		for t: float in [-1.0, 1.0]:
+			T.viga(p + v * 0.10 * t - Y * 0.10, p - v * 0.08 * t + Y * 0.12, 0.026, S.marco)
+	if banda: # paños teñidos sobre la paja
+		for f: Array in [[v, m.dot(v), e, m.dot(e)], [e, m.dot(e), v, m.dot(v)]]:
+			var k := int(float(f[3]) * 26)
+			for i in k:
+				var t := (i + 0.5) / k * 2.0 - 1.0
+				var en := 0.40
+				var fuera: float = float(f[1]) + 0.06 - (r * 0.44 + 0.06) * en
+				var lado: float = (float(f[3]) + 0.06 - (r * 0.44 + 0.06) * en) * t
+				var dir := (Y * h + (f[0] as Vector3) * -(r * 0.44 + 0.06)).normalized()
+				var u: Vector3 = f[2]
+				T.bloque("equipo", Transform3D(Basis(u, dir, u.cross(dir)), c + Y * (0.13 + h * en) + (f[0] as Vector3) * (fuera + 0.045) + u * lado), Vector3(float(f[3]) * 1.7 / k, 0.10, 0.02), Piezas.EQUIPO * (1.0 if i % 4 else 0.7))
+	var d := e
+	var l := Vector3(-d.z, 0, d.x)
+	var o := c + d * (r * 0.98)
+	placa("vidrio", o + Y * 0.19, l, d, 0.25, 0.38, 0.02, NEGRO)
+	for s: float in [-1.0, 1.0]:
+		T.viga(o + l * 0.15 * s + d * 0.10, o + l * 0.15 * s + d * 0.10 + Y * 0.40, 0.036, S.marco)
+	T.viga(o - l * 0.19 + d * 0.10 + Y * 0.40, o + l * 0.19 + d * 0.10 + Y * 0.40, 0.034, S.marco)
+	for s: float in [-1.0, 1.0]: # tejadillo de la entrada
+		for g in 2:
+			var t := [o + l * 0.24 * s + Y * 0.36 + d * 0.15, o + Y * 0.52 + d * 0.15, o + Y * 0.56 - d * 0.26, o + l * 0.24 * s + Y * 0.40 - d * 0.26]
+			if g:
+				t.reverse()
+			T.cara("paja", t, S.techo_c[1 + g], [X, Y, Z, X], 0.4)
+	T.bloque("equipo", Transform3D(_base(l), o + l * 0.07 + Y * 0.21 + d * 0.08), Vector3(0.13, 0.32, 0.02), Piezas.EQUIPO, 0.008)
+
+
+## Cabaña redonda de barro con cubierta cónica de paja que casi llega al suelo.
+func barro(c: Vector3, r: float, alto: float, ang: float, banda := true) -> void:
+	var h := minf(0.34, alto * 0.30)
+	var rm := r * 0.84
+	T.parte("muro")
+	T.cilindro("cal", c, rm, rm * 0.97, h, S.muro_c[0], 26, true)
+	var m := int(rm * 46)
+	for i in m: # trenzado que asoma y banda pintada
+		var a := TAU * i / m
+		var d := Vector3(cos(a), 0, sin(a))
+		if i % 3 == 0:
+			T.viga(c + d * rm, c + d * rm + Y * h, 0.026, S.marco)
+		if banda:
+			placa("equipo", c + d * rm + Y * h * 0.42, Vector3(d.z, 0, -d.x), d, TAU * rm / m * 0.98, h * 0.26, 0.016, Piezas.EQUIPO * (1.0 if i % 4 else 0.7))
+	T.parte("techo")
+	var entrada := func(a: float, rr: float) -> bool: return absf(angle_difference(a, ang)) < 0.15 / r and rr > r - 0.13
+	T.cono_paja(c + Y * (h - 0.05), r * 1.10, alto * 0.86 - h, S.techo_c, maxi(6, int(alto * 9)), entrada)
+	T.cilindro("paja", c + Y * (alto * 0.76), r * 0.24, 0.02, alto * 0.18, S.techo_c[2], 12, true) # caperuza del humo
+	P.aro(c + Y * alto * 0.78, r * 0.20, 0.022, S.marco, "tela")
+	P.aro(c + Y * lerpf(h, alto * 0.8, 0.45), r * 0.68, 0.018, S.marco, "tela")
+	T.parte("detalle")
+	var d := Vector3(cos(ang), 0, sin(ang)) # porche de entrada
+	var l := Vector3(-d.z, 0, d.x)
+	var q := c + d * (r * 1.06)
+	placa("vidrio", c + d * (rm + 0.01) + Y * 0.19, l, d, 0.24, 0.38, 0.03, NEGRO)
+	for s: float in [-1.0, 1.0]:
+		T.viga(q + l * 0.16 * s, q + l * 0.16 * s + Y * 0.40, 0.040, S.marco)
+		T.cara("paja", [q + l * 0.22 * s + Y * 0.34 + d * 0.04, q + Y * 0.52 + d * 0.04, q + Y * 0.60 - d * 0.30, q + l * 0.22 * s + Y * 0.42 - d * 0.30], S.techo_c[0], [X, Y, Z, X], 0.4)
+		T.cara("paja", [q + l * 0.22 * s + Y * 0.42 - d * 0.30, q + Y * 0.60 - d * 0.30, q + Y * 0.52 + d * 0.04, q + l * 0.22 * s + Y * 0.34 + d * 0.04], S.techo_c[1], [X, Y, Z, X], 0.4)
+	T.viga(q - l * 0.19 + Y * 0.40, q + l * 0.19 + Y * 0.40, 0.036, S.marco)
+	T.bloque("equipo", Transform3D(_base(l), q + l * 0.07 + Y * 0.22 - d * 0.02), Vector3(0.13, 0.33, 0.02), Piezas.EQUIPO, 0.008)
 
 
 ## Tienda alargada de pieles tendidas sobre un caballete de varas cruzadas. La boca mira a +x o a +z, lo más cercano a `ang`.
@@ -1123,6 +1549,42 @@ func arbol(p: Vector3, alto := 0.45, c := Color(0.22, 0.40, 0.11)) -> void:
 	T.viga(p, p + Y * alto * 0.6, 0.032, Piezas.TABLA)
 	for q: Vector3 in [Vector3(0, 0.80, 0), Vector3(0.18, 0.66, 0.1), Vector3(-0.18, 0.70, -0.06), Vector3(0, 0.98, 0), Vector3(0.05, 0.68, -0.18)]:
 		T.mata(p + q * alto, 0.27 * alto, c, 60)
+
+
+## Oveja o cabra pastando, mirando a `ang` (0 = +x).
+func oveja(p: Vector3, ang: float, c := Color(0.86, 0.83, 0.76)) -> void:
+	var b := Basis(Y, -ang)
+	T.bola("tela", Transform3D(b, p + Y * 0.115), Vector3(0.095, 0.062, 0.058), c, 11)
+	T.bola("cuero", Transform3D(b, p + b * Vector3(0.105, 0.105, 0)), Vector3(0.036, 0.028, 0.024), Color(0.16, 0.12, 0.10), 9)
+	for x: float in [-0.055, 0.055]:
+		for z: float in [-0.028, 0.028]:
+			T.viga(p + b * Vector3(x, 0, z), p + b * Vector3(x, 0.08, z), 0.016, Color(0.16, 0.12, 0.10), "cuero")
+
+
+## Ciprés en huso.
+func cipres(p: Vector3, alto := 0.7) -> void:
+	T.viga(p, p + Y * alto * 0.15, 0.035, Color(0.30, 0.21, 0.14))
+	for i in 7:
+		var k := i / 6.0
+		T.mata(p + Y * alto * (0.14 + 0.74 * k), alto * (0.13 * sin(PI * (0.22 + 0.70 * k))), T.tono(Color(0.11, 0.25, 0.10), 0.10), 38)
+
+
+## Alminar de fuste acanalado con balcones y chapitel de plomo.
+func minarete(p: Vector3, r: float, h: float, balcones := 1, color := Color(0.80, 0.77, 0.69), punta := Color(0.34, 0.38, 0.42)) -> void:
+	T.parte("muro")
+	T.caja("piedra", p - Vector3(r * 1.5, 0, r * 1.5), p + Vector3(r * 1.5, h * 0.18, r * 1.5), color * 0.96)
+	T.cilindro("piedra", p + Y * h * 0.18, r * 1.42, r, h * 0.06, color, 12)
+	T.cilindro("piedra", p + Y * h * 0.24, r, r * 0.84, h * 0.76, color, 12, true)
+	for i in balcones:
+		var y := h * (0.88 - 0.26 * i)
+		T.cilindro("piedra", p + Y * (y - 0.07), r * 0.9, r * 1.55, 0.07, color * 0.92, 12)
+		T.cilindro("piedra", p + Y * y, r * 1.62, r * 1.62, 0.055, color * 1.06, 12)
+		T.cilindro("vidrio", p + Y * (y + 0.056), r * 1.45, r * 1.45, 0.003, color * 0.55, 12)
+	T.parte("techo")
+	T.cilindro("teja", p + Y * h, r * 1.05, r * 0.05, r * 4.6, punta, 12)
+	T.parte("detalle")
+	T.viga(p + Y * (h + r * 4.4), p + Y * (h + r * 4.4 + 0.09), 0.012, ORO, "oro")
+	T.bola("oro", Transform3D(Basis(), p + Y * (h + r * 4.4 + 0.04)), Vector3.ONE * 0.018, ORO, 7)
 
 
 func farola(p: Vector3) -> void:

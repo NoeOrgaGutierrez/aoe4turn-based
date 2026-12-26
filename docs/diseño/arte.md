@@ -17,6 +17,12 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Unidades de los ingleses: aldeano con todos sus oficios y cargas, explorador, infantería, tiradores, caballería, pólvora, artillería, tanque y caza | Todas en las que existen |
 | Todos los edificios de los franceses: tienda de caballete · granja gala · casa solariega medieval · palacete renacentista de pizarra azul · casa de mansarda · vivienda sobre pilares | Todas |
 | Todos los edificios de los alemanes: choza abovedada · casa larga germánica · casa de entramado · casa gremial de hastial escalonado · casa de vecinos de ladrillo · cubos blancos de los años veinte | Todas |
+| Todos los edificios de los rus: choza de huesos de mamut · casa de troncos semienterrada · isba · casa de mercader de ladrillo · casa señorial turquesa · bloque de paneles | Todas |
+| Todos los edificios de los chinos: cabaña de barro del Yangshao · casa de tierra apisonada · casa Song de columnas rojas · patio Ming de teja dorada · casa de vecinos de ladrillo gris · torre de viviendas | Todas |
+| Todos los edificios de los japoneses: casa de foso Jomon · casa elevada Yamato · casa señorial de madera y papel · casa de mercader de Edo · casa Meiji · vivienda moderna | Todas |
+| Todos los edificios de los mongoles: tiendas de pieles · yurta de fieltro pardo · yurta imperial · yurta sobre tarima con pabellón · casa encalada de recinto · casa con yurta en el patio | Todas |
+| Todos los edificios de los otomanos: casas cúbicas de adobe · casa hitita · casa selyúcida de cúpula · casa de voladizos · mansión de madera junto al agua · bloque de viviendas | Todas |
+| Edificios únicos: cabaña de caza de los rus, ovoo de los mongoles y escuela militar de los otomanos | Todas |
 | Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
