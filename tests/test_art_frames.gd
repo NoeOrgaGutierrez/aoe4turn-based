@@ -1,13 +1,13 @@
 extends "res://tests/base_test.gd"
 ## Calidad automática de los fotogramas del catálogo (014, FR-010, R5).
-## Por celda: no vacía; salvo `terrain/`, sin píxeles opacos en el borde (recorte); el `anchor`
+## Por celda: no vacía; salvo `ground/`, sin píxeles opacos en el borde (recorte); el `anchor`
 ## cae dentro del fotograma. En pixel art estricto (SC-009, R6): alfa solo 0 o 255; y en `unit/`, como máximo
 ## MAX_COLORS colores distintos por personaje (todas sus animaciones juntas). Los iconos y paneles de `ui/` pueden ocupar toda su celda
 ## (decisión D2 pendiente de Noe): se les exime del chequeo de borde, no del de celda vacía.
 
 const OPAQUE := 0.5
 ## Categorías cuyas celdas pueden llegar al borde.
-const EDGE_EXEMPT: Array[String] = ["terrain", "ui"]
+const EDGE_EXEMPT: Array[String] = ["ground", "ui"]
 ## Prefijos de claves exentos mientras su arte antiguo no se sustituya. Ya no queda ninguno (014).
 const LEGACY_PREFIXES: Array[String] = []
 ## Tope de colores por personaje; debe coincidir con `MAX_COLORES` de art/codigo/lib/validacion.gd.

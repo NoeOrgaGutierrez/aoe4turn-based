@@ -923,14 +923,6 @@ func terrain_id(name: String) -> int:
 	return int(t["id"]) if t.has("id") else -1
 
 
-## Prioridad de un terreno al dibujar los bordes entre terrenos: el de mayor prioridad se funde sobre el vecino.
-func terrain_priority(id: int) -> int:
-	for n in biomes_data.get("terrains", {}):
-		if int(biomes_data["terrains"][n]["id"]) == id:
-			return int(biomes_data["terrains"][n].get("priority", 0))
-	return 0
-
-
 ## Nombres de terreno por id.
 func terrain_names() -> Dictionary:
 	var out: Dictionary = {}

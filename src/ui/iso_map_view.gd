@@ -4,21 +4,6 @@ extends Node2D
 ## aquí se proyectan con TileMapLayer (TILE_SHAPE_ISOMETRIC).
 
 const TILE_SIZE := Vector2i(64, 32)
-## Atlas de terreno (fila 0): hierbas 0..2, tierra 3, agua con máscara de orilla 4..19.
-const ATLAS_DIRT := Vector2i(3, 0)
-const ATLAS_WATER_BASE := 4
-const WATER_MASKS := 16
-## Suelos de los biomas (#210): dos variantes por terreno, y 15 losas de borde (máscaras 1..15) por terreno que se funde.
-const GROUND_VARIANTS := 2
-const FRINGE_MASKS := 15
-## terreno -> [clave de suelo (se le añade _0, _1), clave de borde, columna del atlas del suelo, columna del primer borde].
-const GROUND_ART := {
-	GameMap.TERRAIN_SAND: ["terrain/sand", "terrain/fringe_sand", 20, 26],
-	GameMap.TERRAIN_SNOW: ["terrain/snow", "terrain/fringe_snow", 22, 41],
-	GameMap.TERRAIN_LEAF: ["terrain/leaf", "terrain/fringe_leaf", 24, 56],
-}
-const ATLAS_COLUMNS := 71
-
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.45, 0.15),
 	"food": Color(0.8, 0.2, 0.35),
@@ -57,10 +42,8 @@ const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 const ENEMY_SELECT_COLOR := Color(0.95, 0.25, 0.25)
 
 var layer: TileMapLayer
-## Bordes entre terrenos, encima del suelo (una capa por terreno que se funde sobre el vecino; #210).
-var fringe_layers: Dictionary = {}
-## Niebla de guerra entre el terreno y las entidades (spec 007).
-var fog: FogLayer
+## Suelo y niebla de guerra, debajo de edificios, recursos y unidades.
+var ground: GroundLayer
 var art: ArtCatalog
 var visual: VisualState
 var drawer: _EntityDrawer
@@ -98,6 +81,8 @@ var build_kind: String = ""
 # Recursos tal como se muestran: id -> {type, pos, remaining, amount}. Durante la animación del
 # turno se conserva el estado previo; la etapa nueva se aplica al terminar (FR-010).
 var _shown_resources: Dictionary = {}
+## Picos de las montañas conocidas: [{type, pos, variant}]. Solo dibujo; se rehace cuando cambia lo explorado.
+var _peaks: Array[Dictionary] = []
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
 var _unit_frame: int = 0
@@ -111,15 +96,9 @@ func _ready() -> void:
 	layer = TileMapLayer.new()
 	layer.tile_set = _build_tile_set()
 	add_child(layer)
-	for t: int in GROUND_ART:
-		var fl := TileMapLayer.new()
-		fl.tile_set = layer.tile_set
-		add_child(fl)
-		fringe_layers[t] = fl
-	# Capas, de abajo arriba: terreno → niebla → edificios, recursos y unidades.
-	fog = FogLayer.new()
-	fog.use_art(art)
-	add_child(fog)
+	ground = GroundLayer.new()
+	ground.setup(art, cell_to_world(Vector2i.ZERO))
+	add_child(ground)
 	drawer = _EntityDrawer.new()
 	drawer.view = self
 	drawer.y_sort_enabled = true
@@ -376,25 +355,19 @@ func _reproducir_sonidos_hasta(tiempo: float, solo_avisos: bool = false) -> void
 		_sound_cue_index += 1
 
 
-## Lo que decide el suelo pintado (mapa, semilla, terreno y biomas): si no cambia, `refresh` no reinicia el suelo. El suelo
-## se pinta casilla a casilla según se explora (`_paint_ground`): nunca se pinta nada del mapa real que el jugador no haya
-## visto.
-var _ground_key: Array = []
-## Casillas exploradas cuyo suelo ya está pintado (índice `y * ancho + x`) y minas conocidas bajo las que se pintó tierra.
-var _ground_explored: PackedByteArray = PackedByteArray()
-var _ground_mines: Dictionary = {}
+## Mapa y semilla de lo que se está enseñando: si cambian, `refresh` vuelve a copiar los recursos.
+var _shown_key: Array = []
 
 
 func refresh() -> void:
 	if session == null or session.state == null:
-		_ground_key = []
-		_reset_ground()
+		_shown_key = []
+		ground.clear()
 		return
 	var m: GameMap = session.state.map
 	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome]
-	if key != _ground_key:
-		_ground_key = key
-		_reset_ground()
+	if key != _shown_key:
+		_shown_key = key
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
@@ -402,77 +375,17 @@ func refresh() -> void:
 	drawer.queue_redraw()
 
 
-func _reset_ground() -> void:
-	_ground_explored = PackedByteArray()
-	_ground_mines.clear()
-	layer.clear()
-	for fl: TileMapLayer in fringe_layers.values():
-		fl.clear()
-
-
-## Índices de las casillas que hay que pintar o repintar al pasar de `painted` a `explored` (1 = explorada): las
-## recién exploradas y sus vecinas cardinales ya pintadas, cuyos bordes y orillas dependían de que la nueva fuera
-## desconocida. Las no exploradas nunca salen: su suelo no se pinta.
-static func ground_cells_to_paint(explored: PackedByteArray, painted: PackedByteArray, width: int) -> PackedInt32Array:
-	var todo := {}
-	for i in explored.size():
-		if explored[i] != 1 or (i < painted.size() and painted[i] == 1):
-			continue
-		todo[i] = true
-		var x: int = i % width
-		for j in [i + 1 if x + 1 < width else -1, i - 1 if x > 0 else -1, i + width, i - width]:
-			if j >= 0 and j < explored.size() and j < painted.size() and painted[j] == 1:
-				todo[j] = true
-	var out := PackedInt32Array(todo.keys())
-	out.sort()
+## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios.
+func _dirt_cells() -> Dictionary:
+	var out := {}
+	for r: Dictionary in _shown_resources.values():
+		if r["type"] == "gold" or r["type"] == "stone":
+			out[r["pos"]] = true
+	for b: Building in known_buildings():
+		for y in b.size.y:
+			for x in b.size.x:
+				out[b.origin + Vector2i(x, y)] = true
 	return out
-
-
-## Pinta el suelo de las casillas recién exploradas (lo explorado es monótono, así que el pintado es incremental) y
-## repinta las casillas con una mina conocida que han cambiado. Sin visión (tests antiguos) se pinta todo el mapa.
-func _paint_ground(m: GameMap, v: Vision) -> void:
-	var n: int = m.width * m.height
-	var explored := PackedByteArray()
-	var mines: Dictionary = {}
-	if v == null:
-		explored.resize(n)
-		explored.fill(1)
-		for r: ResourceNode in session.state.resources.values():
-			if r.type == "gold" or r.type == "stone":
-				mines[r.pos] = true
-	else:
-		explored = v.explored
-		for sr: Dictionary in v.seen_resources.values():
-			if sr["type"] == "gold" or sr["type"] == "stone":
-				mines[sr["pos"]] = true
-	if _ground_explored.size() != n:
-		_reset_ground()
-		_ground_explored.resize(n)
-		_ground_explored.fill(0)
-	if explored == _ground_explored and mines == _ground_mines:
-		return
-	var todo: PackedInt32Array = ground_cells_to_paint(explored, _ground_explored, m.width)
-	var changed: Array[Vector2i] = []
-	for p: Vector2i in _ground_mines:
-		if not mines.has(p):
-			changed.append(p)
-	for p: Vector2i in mines:
-		if not _ground_mines.has(p):
-			changed.append(p)
-	_ground_explored = explored.duplicate() # los PackedArray se comparten por referencia: sin copia no se vería el cambio
-	_ground_mines = mines
-	for i in todo:
-		_paint_cell(m, Vector2i(i % m.width, i / m.width))
-	for p in changed:
-		if m.in_bounds(p) and explored[p.y * m.width + p.x] == 1 and not todo.has(p.y * m.width + p.x):
-			_paint_cell(m, p)
-
-
-func _paint_cell(m: GameMap, p: Vector2i) -> void:
-	layer.set_cell(p, 0, _terrain_atlas(m, p, _ground_mines.has(p)))
-	for fl: TileMapLayer in fringe_layers.values():
-		fl.erase_cell(p)
-	_set_fringes(m, p)
 
 
 ## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
@@ -503,11 +416,6 @@ func unit_shown(u: Unit) -> bool:
 	if _animating and u.owner == session.me:
 		return true
 	return v == null or v.is_visible(u.pos)
-
-
-## Clave de arte del cimiento de un bioma (`meadow`, `forest`, `desert`, `snow`).
-static func foundation_key(biome: String) -> String:
-	return "terrain/foundation_" + biome
 
 
 ## Id del bioma de una casilla (`meadow`, `forest`, `desert`, `snow`): elige el árbol que se dibuja.
@@ -589,8 +497,6 @@ func _sync_shown_resources() -> void:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
 	var mine: Vision = session.state.vision_of(session.me)
-	fog.update_from(mine)
-	_paint_ground(session.state.map, mine)
 	_shown_vision = mine.duplicate() if mine != null else null
 	var v: Vision = mine
 	if v == null:
@@ -603,43 +509,32 @@ func _sync_shown_resources() -> void:
 			var sr: Dictionary = v.seen_resources[id]
 			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
 				"kind": sr.get("kind", ""), "amount": session.data.resource_amount(sr["type"], sr.get("kind", ""))}
+	if ground.update_from(session.state.map, mine, _dirt_cells()):
+		_place_peaks()
 	if drawer != null:
 		drawer.queue_redraw()
 
 
-## Tile del atlas para una casilla: agua con orilla, tierra bajo minas o hierba con variación. La orilla solo mira a los
-## vecinos ya explorados (`_ground_explored`).
-func _terrain_atlas(m: GameMap, p: Vector2i, dirt: bool) -> Vector2i:
-	if m.get_terrain(p) == GameMap.TERRAIN_WATER:
-		return Vector2i(ATLAS_WATER_BASE + ArtVariation.shore_mask(m, p, _ground_explored), 0)
-	if dirt:
-		return ATLAS_DIRT
-	var t: int = m.get_terrain(p)
-	if GROUND_ART.has(t):
-		return Vector2i(int(GROUND_ART[t][2]) + ArtVariation.ground_variant(session.state.seed, p, GROUND_VARIANTS), 0)
-	return Vector2i(ArtVariation.grass_variant(session.state.seed, p), 0)
-
-
-## Bordes de una casilla: por cada terreno de más prioridad que el suyo y que toque por un lado, la losa de borde con
-## la máscara de esos lados (bit 1 = +x, 2 = +y, 4 = -x, 8 = -y, como `ArtVariation.shore_mask`). Solo cuentan los
-## vecinos ya explorados: el terreno de lo que no se ha visto no se insinúa en el borde.
-func _set_fringes(m: GameMap, p: Vector2i) -> void:
-	var own: int = m.get_terrain(p)
-	if own == GameMap.TERRAIN_WATER:
-		return
-	var own_priority: int = session.data.terrain_priority(own)
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
-	var masks: Dictionary = {}
-	for i in dirs.size():
-		var q: Vector2i = p + dirs[i]
-		if not m.in_bounds(q) or _ground_explored[q.y * m.width + q.x] != 1:
+## Un pico en casi todas las casillas de montaña conocidas: altos en el centro de la cordillera y bajos en el borde, para
+## no tapar lo que hay detrás.
+func _place_peaks() -> void:
+	_peaks.clear()
+	var m: GameMap = session.state.map
+	var rock: int = GroundLayer.OF_TERRAIN[GameMap.TERRAIN_MOUNTAIN]
+	for i in m.terrain.size():
+		if m.terrain[i] != GameMap.TERRAIN_MOUNTAIN:
 			continue
-		var t: int = m.get_terrain(q)
-		if t != own and GROUND_ART.has(t) and session.data.terrain_priority(t) > own_priority:
-			masks[t] = int(masks.get(t, 0)) | (1 << i)
-	for t: int in masks:
-		var fl: TileMapLayer = fringe_layers[t]
-		fl.set_cell(p, 0, Vector2i(int(GROUND_ART[t][3]) + int(masks[t]) - 1, 0))
+		var p := Vector2i(i % m.width, i / m.width)
+		if ground.ground_at(p) != rock:
+			continue
+		var inside: bool = true
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+			inside = inside and ground.ground_at(p + d) == rock
+		var h: int = ArtVariation.hash_cell(session.state.seed + 307, p.x, p.y)
+		if h % 5 != 0:
+			var high: bool = inside and (h >> 3) % 5 < 3
+			_peaks.append({"type": "mountain", "pos": p, "variant": (h >> 6) % 2 + (0 if high else 2),
+				"shift": Vector2((h >> 8) % 25 - 12, (h >> 13) % 11 - 5)})
 
 
 func cell_to_world(p: Vector2i) -> Vector2:
@@ -690,39 +585,13 @@ func _diamond(center: Vector2, half_w: float, half_h: float) -> PackedVector2Arr
 		center + Vector2(0, half_h), center + Vector2(-half_w, 0)])
 
 
+## Rejilla isométrica sin dibujo: solo sirve para pasar de casilla a mundo y al revés.
 func _build_tile_set() -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
 	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	ts.tile_size = TILE_SIZE
-	var cols: int = ATLAS_COLUMNS
-	var img := Image.create(TILE_SIZE.x * cols, TILE_SIZE.y, false, Image.FORMAT_RGBA8)
-	var keys: Array[String] = ["terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/dirt"]
-	for i in keys.size():
-		_blit_sheet(img, keys[i], i, 1)
-	_blit_sheet(img, "terrain/water", ATLAS_WATER_BASE, WATER_MASKS)
-	for t: int in GROUND_ART:
-		var info: Array = GROUND_ART[t]
-		for v in GROUND_VARIANTS:
-			_blit_sheet(img, "%s_%d" % [info[0], v], int(info[2]) + v, 1)
-		_blit_sheet(img, String(info[1]), int(info[3]), FRINGE_MASKS)
-	var src := TileSetAtlasSource.new()
-	src.texture = ImageTexture.create_from_image(img)
-	src.texture_region_size = TILE_SIZE
-	for i in cols:
-		src.create_tile(Vector2i(i, 0))
-	ts.add_source(src, 0)
 	return ts
-
-
-## Copia `count` fotogramas de la hoja `key` en el atlas, desde la columna `col`.
-func _blit_sheet(atlas: Image, key: String, col: int, count: int) -> void:
-	var tex: Texture2D = art.get_texture(key)
-	if tex == null:
-		return
-	var sheet: Image = tex.get_image()
-	sheet.convert(Image.FORMAT_RGBA8)
-	atlas.blit_rect(sheet, Rect2i(0, 0, TILE_SIZE.x * count, TILE_SIZE.y), Vector2i(TILE_SIZE.x * col, 0))
 
 
 ## Dibuja recursos, centro urbano y aldeanos con el arte del catálogo (sin formas provisionales, SC-001).
@@ -749,6 +618,10 @@ class _EntityDrawer extends Node2D:
 			if not screen.has_point(rp):
 				continue
 			items.append([rp, 0, rs, rp.y])
+		for peak: Dictionary in view._peaks:
+			var pp: Vector2 = view.cell_to_world(peak["pos"]) + peak["shift"]
+			if screen.has_point(pp):
+				items.append([pp, 0, peak, pp.y])
 		# Las granjas son planas y transitables: van siempre a ras de suelo, por debajo de
 		# los aldeanos y del resto de entidades (si no, el orden por y los dejaba "detrás").
 		var known: Array[Building] = []
@@ -756,10 +629,6 @@ class _EntityDrawer extends Node2D:
 			var bc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			if screen.has_point(bc):
 				known.append(b)
-		# Cimientos (#210): una losa por casilla de la huella, según el bioma de esa casilla, bajo todo lo demás.
-		for b: Building in known:
-			if b.kind != "farm":
-				_draw_foundation(b)
 		for b: Building in known:
 			if b.kind == "farm":
 				var fc: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
@@ -837,6 +706,10 @@ class _EntityDrawer extends Node2D:
 		var ent: Dictionary = view.art.get_entry(key)
 		var fs: Array = ent["frame_size"]
 		var anchor: Array = ent["anchor"]
+		if ent.has("body"): # los modelos 3D dicen qué parte del fotograma ocupa el objeto sin su sombra
+			var body: Array = ent["body"]
+			return Rect2((it[0] as Vector2) + Vector2(int(body[0]) - int(anchor[0]), int(body[1]) - int(anchor[1])),
+				Vector2(int(body[2]), int(body[3])))
 		return Rect2((it[0] as Vector2) - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 
 	## ¿Se solapa el sprite de la unidad con el de un obstáculo que se dibuja después (delante)?
@@ -1071,11 +944,13 @@ class _EntityDrawer extends Node2D:
 		if tex == null:
 			return
 		var e: Dictionary = view.art.get_entry(key)
-		var stage: String = view.visual.resource_stage(ArtVariation.resource_stage_kind(type),
-			int(rs["remaining"]), int(rs["amount"]))
 		var fs: Array = e["frame_size"]
 		var anchor: Array = e["anchor"]
-		var frame: int = mini(int(ArtVariation.STAGE_FRAME[stage]), int(e["frames"]) - 1)
+		var frame: int = int(rs.get("variant", -1))
+		if frame < 0:
+			var stage: String = view.visual.resource_stage(ArtVariation.resource_stage_kind(type),
+				int(rs["remaining"]), int(rs["amount"]))
+			frame = mini(int(ArtVariation.STAGE_FRAME[stage]), int(e["frames"]) - 1)
 		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
 			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])), tint)
 
@@ -1154,15 +1029,6 @@ class _EntityDrawer extends Node2D:
 		if view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
-
-	## Losa de cimiento bajo cada casilla de la huella (`terrain/foundation_<bioma>`), para que la base encaje en cualquier suelo.
-	func _draw_foundation(b: Building) -> void:
-		for dy in b.size.y:
-			for dx in b.size.x:
-				var cell: Vector2i = b.origin + Vector2i(dx, dy)
-				var key: String = IsoMapView.foundation_key(view.biome_id_at(cell))
-				if view.art.has_entry(key):
-					_draw_frame(view.art.get_texture(key), view.art.get_entry(key), view.cell_to_world(cell), 0, _tint_for(cell, Vector2i.ONE))
 
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
 		if b.is_ruined():

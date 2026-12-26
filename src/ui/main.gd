@@ -55,7 +55,7 @@ func _ready() -> void:
 		session.me = Unit.OWNER_RIVAL
 		session.rival_ai_enabled = false
 	if level != "":
-		_start_new(int(Time.get_unix_time_from_system()), level)
+		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), level, String(get_meta("mapa", "")))
 		return
 	_red = PartidaRed.new()
 	_red.name = "PartidaRed"

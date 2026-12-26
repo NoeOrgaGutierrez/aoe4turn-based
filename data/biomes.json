@@ -1,12 +1,12 @@
 {
   "terrains": {
-    "grass": { "id": 0, "name": "Hierba", "walkable": true, "buildable": true, "art": ["terrain/grass_0", "terrain/grass_1", "terrain/grass_2"], "priority": 0 },
-    "deep_water": { "id": 1, "name": "Agua profunda", "walkable": false, "buildable": false, "art": ["terrain/deep_water"], "art_optional": true, "priority": 0 },
-    "sand": { "id": 2, "name": "Arena", "walkable": true, "buildable": true, "art": ["terrain/sand_0", "terrain/sand_1"], "priority": 2 },
-    "snow": { "id": 3, "name": "Nieve", "walkable": true, "buildable": true, "art": ["terrain/snow_0", "terrain/snow_1"], "priority": 3 },
-    "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "buildable": true, "art": ["terrain/leaf_0", "terrain/leaf_1"], "priority": 1 },
-    "ford": { "id": 5, "name": "Vado", "walkable": true, "buildable": false, "art": ["terrain/ford"], "art_optional": true, "priority": 0 },
-    "mountain": { "id": 6, "name": "Montaña", "walkable": false, "buildable": false, "art": ["terrain/mountain_0", "terrain/mountain_1", "terrain/mountain_2", "terrain/mountain_3"], "art_optional": true, "priority": 0 }
+    "grass": { "id": 0, "name": "Hierba", "walkable": true, "buildable": true, "art": ["ground/hierba"] },
+    "deep_water": { "id": 1, "name": "Agua profunda", "walkable": false, "buildable": false, "art": ["ground/agua"] },
+    "sand": { "id": 2, "name": "Arena", "walkable": true, "buildable": true, "art": ["ground/arena"] },
+    "snow": { "id": 3, "name": "Nieve", "walkable": true, "buildable": true, "art": ["ground/nieve"] },
+    "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "buildable": true, "art": ["ground/bosque"] },
+    "ford": { "id": 5, "name": "Vado", "walkable": true, "buildable": false, "art": ["ground/lecho"] },
+    "mountain": { "id": 6, "name": "Montaña", "walkable": false, "buildable": false, "art": ["ground/roca"] }
   },
   "default_biome": "meadow",
   "trees": {

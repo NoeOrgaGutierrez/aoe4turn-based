@@ -15,6 +15,8 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `taller.gd` | Piezas (bloques, vigas, cilindros, sillares, tejas una a una, paja...), materiales y fases de obra |
 | `piezas.gd` | Partes de edificio que se repiten: entramado, ventanas, puertas, barriles, hogueras, humo, huertos |
 | `generar.gd` | Cámara, luces y sombras; escribe la hoja, la máscara y el catálogo |
+| `terreno/suelos.gd` | Suelos del mapa, que se repiten cada 8 casillas sin costuras |
+| `recursos/*.gd` | Árboles, yacimientos, caza y montañas |
 | `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
 
 ```bash
@@ -30,12 +32,16 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
   mismo edificio; **`construir(T, clave, t)`** levanta el modelo con las piezas del taller (`t`, de 0 a 1, mueve el humo).
 - **Fases**: un solo modelo vale para las cuatro. Antes de cada grupo de piezas, `T.parte("cimiento" | "muro" | "varas" |
   "armazon" | "techo" | "detalle" | "obra")` dice cuándo aparece; los muros a medio hacer se cortan solos y se ven huecos.
+- **Recursos**: `"etapas": true` hace que los cuatro fotogramas sean `T.etapa` 0-3 (entero, a medias, casi agotado, agotado), y
+  `"sombra_libre": true` deja caer la sombra fuera de la casilla. `T.lamina` hace hojas y briznas sueltas; `T.penasco`, rocas.
+- **Suelos**: `"suelo": true` guarda una foto opaca. Todo se coloca con `_copias()` y se ondula con `_onda()` para que se repita.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
 - **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).
 - El panel de selección enseña el propio modelo como retrato: no hace falta dibujar uno aparte.
 - Llevan `"render": "3d"` en el catálogo, y por eso los tests les permiten bordes y sombras suaves.
 - **Bucle**: el de siempre (mira, critícate, corrige; 3 rondas como mínimo, 2 en un retoque), también en obra y dentro del
-  juego con `tools/jugar` (`civilizacion inglaterra`, `edad 4`, `crear_edificio house 20 26`; con un número más, en obra).
+  juego con `tools/jugar` (`civilizacion inglaterra`, `edad 4`, `crear_edificio house 20 26`; con un número más, en obra). Para el mapa: `JUGAR_SEMILLA=7
+  JUGAR_MAPA=rios`, `ver_mapa`, `centrar_suelo agua`, `zoom 0.5`.
 - Cada edad y civilización se distingue por la **silueta y los materiales** de su arquitectura histórica, no por el color.
 
 Lo que sigue explica cómo se pide el arte y las reglas del pixel art 2D, para retocar lo que aún no es 3D. Los apartados de

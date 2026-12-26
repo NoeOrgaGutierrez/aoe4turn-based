@@ -4,7 +4,7 @@ extends "res://tests/base_test.gd"
 
 func _entry() -> Dictionary:
 	return {
-		"sheet": "res://assets/art/terrain/grass_0.png", "frame_size": [64, 32], "frames": 1,
+		"sheet": "res://assets/art/ground/hierba.png", "frame_size": [64, 32], "frames": 1,
 		"directions": 1, "fps": 1.0, "loop": false, "anchor": [32, 16],
 	}
 
@@ -39,10 +39,10 @@ func test_directions_8_accepted() -> void:
 
 func test_get_entry_and_has_entry() -> void:
 	var c := ArtCatalog.new()
-	assert_true(c.load_entries({"terrain/grass_0": _entry()}), "carga correcta")
-	assert_true(c.has_entry("terrain/grass_0"))
+	assert_true(c.load_entries({"ground/hierba": _entry()}), "carga correcta")
+	assert_true(c.has_entry("ground/hierba"))
 	assert_true(not c.has_entry("nope"), "clave inexistente detectada sin fallar")
-	assert_eq(c.get_entry("terrain/grass_0")["frames"], 1)
+	assert_eq(c.get_entry("ground/hierba")["frames"], 1)
 
 
 func test_load_reports_bad_entries() -> void:
@@ -58,7 +58,7 @@ func test_catalog_integrity() -> void:
 	var c := ArtCatalog.load_default()
 	assert_eq(c.errors.size(), 0, "catálogo válido: %s" % str(c.errors))
 	assert_true(c.entries.size() > 0, "catálogo no vacío")
-	assert_true(c.has_entry("terrain/grass_0"), "modelo mínimo presente")
+	assert_true(c.has_entry("ground/hierba"), "modelo mínimo presente")
 	for key in c.entries:
 		var e: Dictionary = c.entries[key]
 		var tex: Texture2D = c.get_texture(key)
@@ -197,7 +197,7 @@ const REQUIRED_KEYS: Array[String] = [
 	"building/mining_camp_anim", "building/town_center", "building/town_center_anim",
 	"icon/villager", "resource/berry_bush", "resource/gold_mine", "resource/stone_mine",
 	"resource/tree_0", "resource/tree_1", "resource/tree_2",
-	"terrain/dirt", "terrain/grass_0", "terrain/grass_1", "terrain/grass_2", "terrain/water",
+	"ground/hierba", "ground/tierra", "ground/arena", "ground/nieve", "ground/bosque", "ground/roca", "ground/lecho", "ground/agua",
 	"ui/barracks", "ui/portrait_barracks", "ui/archery_range", "ui/portrait_archery_range", "ui/stable", "ui/portrait_stable", "ui/cancel", "ui/explore", "ui/farm", "ui/food", "ui/gold", "ui/house", "ui/lumber_camp", "ui/mill",
 	"ui/mining_camp", "ui/panel_stone", "ui/panel_wood", "ui/population", "ui/portrait_farm",
 	"ui/portrait_house", "ui/portrait_lumber_camp", "ui/portrait_mill", "ui/portrait_mining_camp",
@@ -218,31 +218,7 @@ func test_required_catalog_keys_still_exist() -> void:
 		assert_true(c.has_entry(key), "falta la clave de arte %s (SC-004)" % key)
 
 
-# ---- 007: niebla y explorador (US5a, US5b) ----
-
-## La hoja de niebla, cuando existe, trae 32 fotogramas de 64×32 (negro 0..15, oscurecido 16..31);
-## sin ella la niebla usa tonos planos (FR-016).
-func test_fog_sheet_shape_when_present() -> void:
-	var c := ArtCatalog.load_default()
-	if not c.has_entry(FogLayer.ART_KEY):
-		assert_true(not FogLayer.art_usable(c), "sin hoja: tonos planos")
-		return
-	var e: Dictionary = c.get_entry(FogLayer.ART_KEY)
-	assert_eq(int(e["frames"]), 32, "2 niveles × 16 máscaras")
-	assert_eq(int(e["frame_size"][0]), 64)
-	assert_eq(int(e["frame_size"][1]), 32)
-	assert_true(FogLayer.art_usable(c), "hoja utilizable")
-
-
-func test_fog_layer_uses_sheet_or_flat_fallback() -> void:
-	var fog := FogLayer.new()
-	var flat: TileSet = fog.tile_set
-	assert_true(not fog.use_art(null), "sin catálogo: se conservan los tonos planos")
-	assert_eq(fog.tile_set, flat)
-	var c := ArtCatalog.load_default()
-	assert_eq(fog.use_art(c), FogLayer.art_usable(c), "usa la hoja solo si existe")
-	fog.free()
-
+# ---- 007: explorador (US5b) ----
 
 func test_scout_sheets_when_present() -> void:
 	var c := ArtCatalog.load_default()

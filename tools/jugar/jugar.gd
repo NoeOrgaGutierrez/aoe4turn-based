@@ -7,6 +7,7 @@ extends SceneTree
 ##         --script tools/jugar/jugar.gd -- .jugar/guion.txt
 ##
 ## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia.
+## JUGAR_SEMILLA=N fija el mapa y JUGAR_MAPA=TIPO elige su tipo (`data/map_types.json`: rios, montanas, arido...).
 ## Con JUGAR_COMO=rival se juega como el segundo jugador (zona 2, su niebla y sus recursos; sin IA), como el invitado en red (#230).
 ##
 ## El guion tiene una orden por línea (`#` comenta). Las capturas van a `.jugar/<nombre>.png`.
@@ -31,6 +32,9 @@ extends SceneTree
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
+##   ver_mapa                     descubre todo el mapa, para mirar el arte
+##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
+##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
 ##   terminar_turno               pulsa "Terminar turno" y espera a que acaben las animaciones
@@ -71,6 +75,10 @@ func _initialize() -> void:
 		_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
 	if OS.get_environment("JUGAR_COMO") != "":
 		_main.set_meta("como", OS.get_environment("JUGAR_COMO"))
+	if OS.get_environment("JUGAR_SEMILLA") != "":
+		_main.set_meta("semilla", int(OS.get_environment("JUGAR_SEMILLA")))
+	if OS.get_environment("JUGAR_MAPA") != "":
+		_main.set_meta("mapa", OS.get_environment("JUGAR_MAPA"))
 	root.add_child(_main)
 	_jugar(texto.split("\n"))
 
@@ -327,6 +335,33 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
 			return true
+		"ver_mapa":
+			var vis: Vision = s.state.vision_of(s.me)
+			vis.visible.fill(1)
+			vis.explored.fill(1)
+			for res: ResourceNode in s.state.resources.values():
+				vis.seen_resources[res.id] = {"type": res.type, "pos": res.pos, "remaining": res.remaining, "kind": res.kind}
+			_main.view.refresh()
+			return true
+		"zoom":
+			_main.camera._set_zoom(float(p[1]))
+			return true
+		"centrar_suelo":
+			var suelo: int = GroundLayer.GROUNDS.find(p[1])
+			var salta: int = int(p[2]) if p.size() > 2 else 0
+			for y in s.state.map.height:
+				for x in s.state.map.width:
+					var c := Vector2i(x, y)
+					var iguales: int = 0
+					for d: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						iguales += int(_main.view.ground.ground_at(c + d) == suelo)
+					if iguales == 5:
+						if salta == 0:
+							print("  %s en %s" % [p[1], c])
+							_main.camera.center_on(_main.view.cell_to_world(c))
+							return true
+						salta -= 1
+			return false
 		"crear_reliquia":
 			s.state.relics.append(Vector2i(int(p[1]), int(p[2])))
 			s.state_changed.emit()

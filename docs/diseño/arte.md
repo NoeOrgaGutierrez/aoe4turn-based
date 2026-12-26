@@ -12,6 +12,7 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Hecho | Edades |
 |---|---|
 | Casa de los ingleses | Choza de pieles y ramas · casa redonda celta · casa medieval de paja · casa Tudor · casa victoriana de ladrillo · casa moderna |
+| Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
 - Cada modelo tiene sus cuatro fases de obra y, si hay fuego dentro, humo animado.
@@ -30,12 +31,9 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 - Las hojas resuelven variantes en cascada: `<clave>_<civ>_age<N>` → `<clave>_<civ>` → `<clave>_age<N>` → `<clave>`.
   La edad buscada es la mayor disponible no superior a la edad del dueño; la animación añade `_anim` después de la
   variante. La máscara sigue vinculada a cada hoja, incluido el prototipo de edificio de la parte 1 de #273.
-- Terreno: hierba con variaciones sin repetición evidente, tierra y agua con orilla, transiciones suaves.
-- Suelo de biomas (parte 2 de #210, hecho): `terrain/sand_0..1`, `snow_0..1`, `leaf_0..1` y los bordes `fringe_sand|snow|leaf`
-  (15 losas según los lados que tocan; la validación acepta que cubran solo parte del rombo, pero nunca que se salgan).
-- Biomas (#210): suelo propio de pradera, bosque, desierto y nevado (varias variaciones cada uno, sin repetir
-  evidente) con transiciones entre ellos. Árboles con variante por bioma. Los cimientos
-  de los edificios adaptan su base a cada suelo (parte 6, hecho: `terrain/foundation_meadow|desert|snow|forest`, `art/codigo/terreno/cimientos.gd`). Todo con scripts en `art/codigo/terreno/` y `art/codigo/recursos/`.
+- Terreno: ocho suelos continuos (`ground/hierba|tierra|arena|nieve|bosque|roca|lecho|agua`) que se funden entre sí sin
+  que se vea la cuadrícula ni la repetición. Cómo se mezclan está en `mapa.md`.
+- Seis árboles por bioma, con sombra propia. Bajo minas y edificios, tierra pisada.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
 - Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
