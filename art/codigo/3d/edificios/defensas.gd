@@ -360,6 +360,53 @@ func _torre_alemania_3() -> void:
 	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(-0.34, 0.80)])
 
 
+## Torre rus de troncos en ocho caras sobre zócalo de piedra, con cadalso volado y chapitel de tablillas.
+func _torre_rus_3() -> void:
+	T.alto_muro = 2.0
+	T.alto_techo = 3.1
+	var c := Vector3(-0.02, 0, -0.02)
+	T.parte("cimiento")
+	T.cilindro("piedra", c, 0.60, 0.56, 0.05, (Piezas.PIEDRA[1] as Color) * 0.8, 8, true)
+	E.rollo(c + Y * 0.03, 0.52, 0.50, 0.24, Piezas.PIEDRA)
+	T.parte("muro")
+	for q: Array in [[0.46, 0.26, 17], [0.58, 1.66, 4]]: # caña y cadalso
+		var r: float = q[0]
+		T.cilindro("madera", c + Y * float(q[1]), r, r, int(q[2]) * 0.084, (E.S.muro_c[0] as Color) * 0.55, 8)
+		for f in int(q[2]):
+			for i in 8:
+				var g := TAU * (i + 0.5) / 8
+				var n := Vector3(cos(g), 0, sin(g))
+				if n.x + n.z < -0.4:
+					continue
+				var v := Vector3(-n.z, 0, n.x) * r * 0.42
+				var p := c + n * r * 0.93 + Y * (float(q[1]) + 0.04 + f * 0.084)
+				T.miembro("madera", p - v, p + v, 0.047, 0.044, T.tono(E.S.muro_c[f % 3], 0.13))
+	T.parte("detalle")
+	for i in 16: # jabalcones y suelo del cadalso
+		var g := TAU * i / 16
+		var n := Vector3(cos(g), 0, sin(g))
+		T.viga(c + n * 0.44 + Y * 1.44, c + n * 0.58 + Y * 1.64, 0.038, Piezas.TABLA)
+	T.parte("techo")
+	T.cilindro("madera", c + Y * 2.0, 0.70, 0.02, 0.98, (E.S.techo_c[1] as Color) * 0.7, 8)
+	T.cono_paja(c + Y * 2.0, 0.72, 1.0, E.S.techo_c, 13, Callable(), "madera")
+	T.parte("detalle")
+	for g: float in [0.393, 1.178, 1.963, -0.393]:
+		var n := Vector3(cos(g), 0, sin(g))
+		var u := Vector3(n.z, 0, -n.x)
+		E.placa("vidrio", c + n * 0.565 + Y * 1.86, u, n, 0.16, 0.12, 0.03, Estilo.NEGRO)
+		E.placa("vidrio", c + n * 0.46 + Y * 1.10, u, n, 0.05, 0.18, 0.03, Estilo.NEGRO)
+	for g: float in [0.393, 1.178]:
+		var n := Vector3(cos(g), 0, sin(g))
+		E.tapiz(c + n * 0.60 + Y * 1.76, Vector3(n.z, 0, -n.x), n, 0.17, 0.44)
+	var n := Vector3(cos(1.178), 0, sin(1.178))
+	E.puerta(c + n * 0.475 + Y * 0.05, Vector3(n.z, 0, -n.x), n, 0.22, 0.40)
+	E.bandera(c + Y * 2.94, 0.36)
+	M.sacos(Vector3(0.72, 0, 0.26), 0.10)
+	P.lena(Vector3(-0.40, 0, 0.72), 3, 0.24)
+	P.barril(Vector3(0.40, 0, 0.66), 0.07, 0.18)
+	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(0.0, 0.84)])
+
+
 ## Torreón cuadrado con cadalso de madera, almenas y escalera de acceso.
 func _torreon() -> void:
 	T.alto_muro = 2.0
