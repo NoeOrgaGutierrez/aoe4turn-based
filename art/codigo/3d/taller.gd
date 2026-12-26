@@ -50,6 +50,8 @@ var brechas: Array = []
 var _restos: Array = []
 ## Chimeneas que humean: [punto, tamaño].
 var humos: Array = []
+## Aspas de molino, que dibuja el juego girando: [eje, clave del efecto].
+var giros: Array = []
 
 
 ## Lo que se dibuje desde ahora es: `cimiento` (siempre), `muro` (sube con la obra), `varas` (desde la fase 1, enteras),

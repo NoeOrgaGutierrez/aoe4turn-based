@@ -47,10 +47,10 @@ func _init(taller: Taller, clave: String) -> void:
 
 
 ## Hojas de un edificio en las seis edades de cada civilización que ya tiene estilo.
-static func hojas(tipo: String, opciones := {}) -> Dictionary:
+static func hojas(tipo: String, opciones := {}, desde := 1) -> Dictionary:
 	var r := {}
 	for c in CIVS:
-		for e in range(1, 7):
+		for e in range(desde, 7):
 			r["building/%s_%s%s" % [tipo, c, "" if e == 1 else "_age%d" % e]] = opciones
 	return r
 
@@ -313,6 +313,48 @@ func nave(a: Vector3, b: Vector3, eje: Vector3, pend := -1.0, noble := false, co
 	return b.y + alto
 
 
+## Suelo del edificio: en la edad moderna, una losa de hormigón con juntas; antes, nada (el juego pone tierra pisada).
+func solar(a: Vector3, b: Vector3) -> void:
+	if edad < 6:
+		return
+	T.parte("cimiento")
+	T.caja("cal", a, Vector3(b.x, 0.025, b.z), Color(0.54, 0.53, 0.50))
+	var n := int(round((b.x - a.x) / 0.46))
+	for i in n:
+		for j in n:
+			T.caja("piedra", Vector3(lerpf(a.x, b.x, float(i) / n) + 0.006, 0.025, lerpf(a.z, b.z, float(j) / n) + 0.006),
+				Vector3(lerpf(a.x, b.x, (i + 1.0) / n) - 0.006, 0.030, lerpf(a.z, b.z, (j + 1.0) / n) - 0.006), T.tono(Color(0.60, 0.59, 0.56), 0.04))
+
+
+## Cuerpo de edificio corriente de la edad: chozas, casa larga, nave con zócalo, nave con impostas o caja con azotea.
+## `a.y` es el suelo y `b.y` el alero. Devuelve la altura de la cumbrera.
+func pabellon(a: Vector3, b: Vector3, eje: Vector3) -> float:
+	match edad:
+		1:
+			var r := minf(b.x - a.x, b.z - a.z) / 2.0
+			choza((a + b) / 2.0 * Vector3(1, 0, 1), r, r * 1.9, 0.9)
+			return r * 1.9
+		6:
+			T.parte("muro")
+			cuerpo(a + Y * 0.03, b)
+			azotea(Vector3(a.x, b.y, a.z), b)
+			T.parte("detalle")
+			var c := Vector3(lerpf(a.x, b.x, 0.3), b.y + 0.02, lerpf(a.z, b.z, 0.35))
+			T.caja("acero", c, c + Vector3(0.22, 0.12, 0.18), Color(0.62, 0.63, 0.64)) # climatización
+			T.cilindro("vidrio", c + Vector3(0.11, 0.121, 0.09), 0.06, 0.06, 0.003, Color(0.10, 0.10, 0.11), 12)
+			return b.y + 0.14
+	T.parte("cimiento")
+	var alto_z := 0.12 if edad > 2 else 0.05
+	zocalo(a, b, alto_z)
+	var cum := nave(a + Y * alto_z * 0.8, b, eje)
+	if edad == 5:
+		T.parte("muro")
+		for y: float in [b.y - 0.05]:
+			T.caja("cal", Vector3(a.x - 0.015, y, b.z), Vector3(b.x + 0.03, y + 0.045, b.z + 0.03), S.marco)
+			T.caja("cal", Vector3(b.x, y, a.z - 0.015), Vector3(b.x + 0.03, y + 0.045, b.z + 0.03), S.marco)
+	return cum
+
+
 # --- Huecos ---
 
 
@@ -413,6 +455,43 @@ func torre(c: Vector3, lado: float, h: float, remate: String, alto_remate := 0.6
 			piramide(Vector3(a.x, b.y, a.z), b, alto_remate, 0.06, true)
 		"plano":
 			azotea(Vector3(a.x, b.y, a.z), b)
+
+
+## Muro redondo de sillares o ladrillos, de radio `r0` abajo y `r1` arriba.
+func rollo(c: Vector3, r0: float, r1: float, h: float, col: Array, mat := "piedra", hil := 0.07, lad := 0.14) -> void:
+	T.cilindro(mat, c, r0, r1, h, (col[0] as Color) * 0.72, 28)
+	var filas := maxi(1, int(round(h / hil)))
+	var hh := h / filas
+	for f in filas:
+		var r := lerpf(r0, r1, (f + 0.5) / filas)
+		var n := maxi(6, int(round(TAU * r / lad)))
+		for i in n:
+			var a := TAU * (i + (0.5 if f % 2 else 0.0)) / n
+			var d := Vector3(cos(a), 0, sin(a))
+			T.bloque(mat, Transform3D(Basis(Vector3(-d.z, 0, d.x), Y, -d), c + d * (r + 0.004) + Y * hh * (f + 0.5)),
+				Vector3(TAU * r / n - 0.007, hh - 0.007, 0.022), T.tono(col[T.rng.randi() % col.size()], 0.10), 0.003)
+
+
+## Almenas sobre un muro redondo.
+func corona(c: Vector3, r: float, col: Array, alto := 0.13, mat := "piedra") -> void:
+	T.cilindro(mat, c - Y * 0.05, r - 0.03, r + 0.03, 0.05, (col[0] as Color) * 0.8, 28)
+	T.cilindro(mat, c, r + 0.03, r + 0.03, 0.012, (col[0] as Color) * 0.75, 28)
+	var n := maxi(8, int(round(TAU * r / 0.17)))
+	for i in n * 2:
+		var a := TAU * i / (n * 2)
+		var d := Vector3(cos(a), 0, sin(a))
+		var h := alto if i % 2 == 0 else 0.055
+		T.bloque(mat, Transform3D(Basis(Vector3(-d.z, 0, d.x), Y, -d), c + d * r + Y * h / 2), Vector3(TAU * r / (n * 2) * 1.12, h, 0.055), T.tono(col[i % col.size()], 0.08), 0.002)
+
+
+## Asta con bandera del jugador.
+func bandera(p: Vector3, alto := 0.5, u := Vector3(1, 0, 0), largo := 0.26) -> void:
+	T.viga(p, p + Y * alto, 0.020, S.marco if edad < 5 else Color(0.80, 0.80, 0.80), "madera" if edad < 5 else "acero")
+	T.bola("oro", Transform3D(Basis(), p + Y * alto), Vector3.ONE * 0.022, ORO, 6)
+	var n := 5
+	for i in n:
+		var z := 0.022 * sin(i * 1.5)
+		T.bloque("equipo", Transform3D(_base(u), p + u * largo * (i + 0.5) / n + Y * (alto - 0.09 - 0.008 * i) + u.cross(Y) * z), Vector3(largo / n * 1.05, 0.15 - 0.012 * i, 0.010), Piezas.EQUIPO * (1.0 if i % 2 else 0.85))
 
 
 ## Choza cónica de varas y pieles, con la entrada hacia `ang`.

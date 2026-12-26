@@ -30,6 +30,7 @@ var _ancla: Vector2
 ## Recursos: los fotogramas son etapas (entero... agotado) y la sombra cae libre, sin huella que la recorte.
 var _etapas := false
 var _suave := false
+var _sin_sombra := false
 
 
 func _initialize() -> void:
@@ -66,6 +67,7 @@ func _trabajar() -> void:
 		_estudio(h.get("tamano", Vector2i(128, 160)), h.get("ancla", Vector2i(64, 128)))
 		_etapas = h.get("etapas", false)
 		_suave = h.get("sombra_libre", false)
+		_sin_sombra = h.get("sin_sombra", false)
 		if h.get("suelo", false):
 			var im: Image = await _baldosa(modelo, clave)
 			if vista:
@@ -83,31 +85,37 @@ func _trabajar() -> void:
 				fotos.append(await _retratar(modelo, clave, mini(f, 3), 0.0, maxi(f - 3, 0)))
 			_guardar_vista(clave, fotos)
 		else:
-			await _hoja(modelo, clave, FASES, false)
-			if h.get("danos", not _etapas):
+			await _hoja(modelo, clave, FASES, false, h.get("mascara", not _etapas))
+			if h.get("tramos", 0) > 0:
+				await _hoja_tramos(modelo, clave, h["tramos"])
+			elif h.get("danos", not _etapas):
 				await _hoja_danos(modelo, clave)
 		_vp.queue_free()
 	quit()
 
 
 ## Fases de obra de un edificio, etapas de un recurso o cuadros de un efecto (`animada`).
-func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool) -> void:
+func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool, con_mascara := false) -> void:
 	var hoja := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
 	var masc := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
 	var humos: Array = []
+	var giros: Array = []
 	for i in n:
 		var r: Array = await _retratar(modelo, clave, 3 if animada else i, float(i) / n if animada else 0.0)
 		hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
 		masc.blit_rect(r[1], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
 		humos = r[3].map(func(q: Array) -> Array: return _pixel(q[0]) + [snappedf(q[1], 0.01)])
+		giros = r[4].map(func(q: Array) -> Array: return _pixel(q[0]) + [q[1]])
 	var nombre := clave
 	var ruta := "res://assets/art/%s.png" % nombre
 	var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [_tam.x, _tam.y], "frames": n,
 		"directions": 1, "fps": 8.0 if animada else 1.0, "loop": animada, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}
-	if _etapas or animada:
+	if not con_mascara:
 		entrada.erase("mask")
 	if not humos.is_empty():
 		entrada["humos"] = humos
+	if not giros.is_empty():
+		entrada["giros"] = giros
 	entrada["body"] = _cuerpo(hoja.get_region(Rect2i(Vector2i((n - 1 if not _etapas else 0) * _tam.x, 0), _tam)))
 	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
 	print("%s: %s" % [nombre, "hecho" if error == "" else error])
@@ -148,6 +156,24 @@ func _hoja_danos(modelo: RefCounted, clave: String) -> void:
 		"directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d", "focos": focos}
 	entrada["body"] = _cuerpo(hoja.get_region(Rect2i(Vector2i.ZERO, _tam)))
 	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
+	print("%s: %s" % [nombre, "hecho" if error == "" else error])
+
+
+## Muralla por piezas, que el juego junta según los vecinos: `n` piezas (los ocho brazos y los centros) en cuatro estados (entera y
+## los tres daños). El modelo recibe la clave acabada en `_tramos` y el número de pieza como momento.
+func _hoja_tramos(modelo: RefCounted, clave: String, n: int) -> void:
+	var hoja := Image.create_empty(_tam.x * n * 4, _tam.y, false, Image.FORMAT_RGBA8)
+	var masc := Image.create_empty(_tam.x * n * 4, _tam.y, false, Image.FORMAT_RGBA8)
+	var nombre := clave + "_tramos"
+	for d in 4:
+		for i in n:
+			var r: Array = await _retratar(modelo, nombre, 3, i, d)
+			hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, _tam), Vector2i((d * n + i) * _tam.x, 0))
+			masc.blit_rect(r[1], Rect2i(Vector2i.ZERO, _tam), Vector2i((d * n + i) * _tam.x, 0))
+	var ruta := "res://assets/art/%s.png" % nombre
+	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"),
+		"frame_size": [_tam.x, _tam.y], "frames": n * 4, "directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)],
+		"render": "3d", "tramos": n, "focos": [[[0, -14]], [[0, -14]], [[0, -4]]]}})
 	print("%s: %s" % [nombre, "hecho" if error == "" else error])
 
 
@@ -246,6 +272,7 @@ func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float, dano :
 		modelo.pintar(r[0], clave, humo)
 	r.append(t.brechas)
 	r.append(t.humos)
+	r.append(t.giros)
 	return r
 
 
@@ -293,7 +320,9 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Arra
 		if _suave:
 			dentro = minf(minf(x, _tam.x - 1 - x), _tam.y - 1 - y) / 32.0
 		var sombra := 0.0
-		if a < 0.99:
+		if _sin_sombra:
+			dentro = 1.0
+		elif a < 0.99:
 			sombra = smoothstep(0.10, 0.95, 1.0 - suma[1][i * 3 + 1] / claro) * 0.8 * smoothstep(0.0, 0.12, dentro)
 			sombra *= smoothstep(0.05, 0.45, float(y) / _tam.y)
 		var total := a + sombra * (1.0 - a)

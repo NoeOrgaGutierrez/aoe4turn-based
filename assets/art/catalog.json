@@ -2157,6 +2157,72 @@
     "mask": "res://assets/art/building/wall_anim_mask.png",
     "sheet": "res://assets/art/building/wall_anim.png"
   },
+  "effect/aspas_inglaterra_age3": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_inglaterra_age3.png"
+  },
+  "effect/aspas_inglaterra_age4": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_inglaterra_age4.png"
+  },
+  "effect/aspas_inglaterra_age5": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_inglaterra_age5.png"
+  },
   "effect/fuego": {
     "anchor": [
       24,
