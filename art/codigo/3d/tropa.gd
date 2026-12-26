@@ -25,7 +25,8 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 		for anim: String in a:
 			var h := {"cuadros": a[anim][0], "fps": a[anim][1], "bucle": a[anim][2]}
 			if not (tr[3] as Dictionary).is_empty():
-				h.merge({"tamano": Vector2i(96, 96), "ancla": Vector2i(48, 72)})
+				var ancho := 112 if anim == "die" or tr[2].get("arma", "") == "lanza_caballeria" else 96
+				h.merge({"tamano": Vector2i(ancho, 96), "ancla": Vector2i(ancho / 2, 72)})
 			elif anim in ["attack", "die"]:
 				h.merge({"tamano": Vector2i(96, 80), "ancla": Vector2i(48, 60)})
 			elif tr[2].get("arma", "") in ["lanza", "alabarda", "pica", "arco_largo"]:
@@ -36,8 +37,9 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 			for anim: String in ANIMS:
 				if tipo == "scout" and anim == "attack":
 					continue
+				var ancho := 112 if anim == "attack" else 96
 				r[_clave(civ, tipo, e, anim)] = {"cuadros": ANIMS[anim][0], "fps": ANIMS[anim][1], "bucle": ANIMS[anim][2],
-					"tamano": Vector2i(96, 112) if tipo == "fighter" else Vector2i(96, 88), "ancla": Vector2i(48, 88) if tipo == "fighter" else Vector2i(48, 60), "vuela": tipo == "fighter"}
+					"tamano": Vector2i(96, 112) if tipo == "fighter" else Vector2i(ancho, 88), "ancla": Vector2i(48, 88) if tipo == "fighter" else Vector2i(ancho / 2, 60), "vuela": tipo == "fighter"}
 	return r
 
 
