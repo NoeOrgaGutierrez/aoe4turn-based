@@ -6,8 +6,9 @@ extends TurnAnimator
 ## Segundos de viaje de la cámara y de pausa al final de una escena, por velocidad.
 const PAN := {"normal": 0.55, "fast": 0.3}
 const HOLD := {"normal": 0.45, "fast": 0.2}
-## Duración de la animación de una escena con combate; las demás usan la del turno.
-const FIGHT := {"normal": 2.0, "fast": 0.9}
+## En un combate, segundos por paso: los golpes salen de uno en uno, a `TurnAnimator.blow_gap` pasos. Las demás escenas duran lo
+## del turno.
+const FIGHT_STEP := {"normal": 0.25, "fast": 0.12}
 ## Lo mínimo que se queda la cámara en una escena sin nada que animar.
 const MIN_SCENE := {"normal": 1.1, "fast": 0.6}
 
@@ -25,12 +26,15 @@ static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cel
 		total_seconds: float, unit_hints: Dictionary, in_view: Callable) -> TurnShow:
 	var show := TurnShow.new()
 	show.speed = speed_name
+	for i in events.size():
+		if not events[i].has("n"):
+			events[i]["n"] = i
 	var by_scene: Array = []
 	for i in picked.size():
 		by_scene.append([] as Array[Dictionary])
 	var rest: Array[Dictionary] = []
 	for ev in events:
-		var uid: int = event_unit(ev)
+		var uid: int = int(ev["victim_id"]) if String(ev["type"]) == "defense_shot" else event_unit(ev)
 		var at: int = -1
 		for i in picked.size():
 			if (picked[i]["units"] as Dictionary).has(uid) \
@@ -46,11 +50,13 @@ static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cel
 	for i in picked.size():
 		var world: Vector2 = cell_to_world.call(picked[i]["cell"])
 		var pan: float = 0.0 if in_view.call(camera, world) else float(PAN[speed_name])
-		var seconds: float = maxf(FIGHT[speed_name], total_seconds) if picked[i].has("fight") else total_seconds
-		var part: TurnAnimator = TurnAnimator.build(by_scene[i], cell_to_world, speed_name, seconds, unit_hints)
+		var fight: bool = picked[i].has("fight")
+		var part: TurnAnimator = TurnAnimator.build(by_scene[i], cell_to_world, speed_name,
+			_fight_seconds(by_scene[i], speed_name) if fight else total_seconds, unit_hints, fight)
 		var play: float = clock + pan
 		var end: float = play + maxf(part.duration, MIN_SCENE[speed_name]) + float(HOLD[speed_name])
-		show.scenes.append({"world": world, "title": picked[i]["title"], "at": clock, "play": play, "end": end, "pan": pan})
+		show.scenes.append({"world": world, "title": picked[i]["title"], "at": clock, "play": play, "end": end, "pan": pan,
+			"part": i, "events": by_scene[i]})
 		show._add_part(part, play, by_scene[i])
 		if pan > 0.0:
 			camera = world
@@ -59,6 +65,38 @@ static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cel
 	show._add_part(others, 0.0, rest)
 	show.duration = maxf(clock, others.duration)
 	return show
+
+
+## Lo que dura un combate: andar, todos los golpes uno a uno, la última caída y el gesto final.
+static func _fight_seconds(events: Array[Dictionary], speed_name: String) -> float:
+	var groups: int = TurnAnimator.blow_groups(events).size()
+	var walk: int = 0
+	for ev in events:
+		if String(ev["type"]) == "moved":
+			walk = maxi(walk, (ev["path"] as Array).size())
+	return float(2 * walk + groups * TurnAnimator.blow_gap(groups) + 2) * float(FIGHT_STEP[speed_name]) + TurnAnimator.WORK_MAX
+
+
+## Golpes de la escena `scene` que ya han empezado, en orden: eventos.
+func blows_so_far(scene: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if scene.is_empty() or time < scene["play"]:
+		return out
+	var part: TurnAnimator = _parts[scene["part"]]
+	for group in TurnAnimator.blow_groups(scene["events"]):
+		if part.time < part.blow_start(group[0]):
+			break
+		for ev: Dictionary in group:
+			out.append(ev)
+	return out
+
+
+func landed(hit: Dictionary) -> bool:
+	for i in _parts.size():
+		if _parts[i]._blow_step.has(hit["n"]):
+			return _parts[i].landed(hit) and time >= _starts[i]
+	return hit["attacker"] < 0 or not _part_of.has(hit["attacker"]) \
+		or (not _waiting(hit["attacker"]) and _part(hit["attacker"]).landed(hit))
 
 
 func _add_part(part: TurnAnimator, start: float, events: Array[Dictionary]) -> void:
@@ -100,6 +138,7 @@ func skip() -> void:
 func _sync() -> void:
 	for i in _parts.size():
 		_parts[i].time = clampf(time - _starts[i], 0.0, _parts[i].duration)
+		_parts[i].sync_blows()
 
 
 func _part(uid: int) -> TurnAnimator:

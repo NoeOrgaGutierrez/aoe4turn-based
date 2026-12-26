@@ -30,7 +30,7 @@ static func pick(events: Array[Dictionary], state: GameState, data: GameData, me
 	for ev in events:
 		if ev.has("building_id"):
 			for s in found:
-				if _owns(s, ev, state):
+				if (s["units"] as Dictionary).has(int(ev["victim_id"])) if String(ev["type"]) == "defense_shot" else _owns(s, ev, state):
 					s["buildings"][int(ev["building_id"])] = true
 	for s in found:
 		s["title"] = _title(s)
@@ -56,6 +56,13 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			if b != null:
 				it["score"] = SCORE_BUILDING_HIT
 				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % data.display_name(b.kind)
+			return it
+		"defense_shot":
+			var v: Unit = state.units.get(int(ev["victim_id"]))
+			if String(ev["owner"]) != me and (v == null or v.owner != me):
+				return {}
+			var it: Dictionary = _new(ev["to"], SCORE_HIT, [int(ev["victim_id"])] as Array[int])
+			it["fight"] = true
 			return it
 		"died":
 			var own: bool = String(ev["owner"]) == me

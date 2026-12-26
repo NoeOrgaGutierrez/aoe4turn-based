@@ -330,7 +330,7 @@ func walk_now(unit_ids: Array[int], who: String = "") -> void:
 	if state == null or data == null or is_resolving:
 		return
 	var walked: bool = false
-	for id in _own_units(unit_ids, who):
+	for id in _nearest_attackers_first(_own_units(unit_ids, who)):
 		var from: Vector2i = state.units[id].pos if state.units.has(id) else Vector2i.ZERO
 		var cells: Array[Vector2i] = TurnResolver.walk_now(state, data, id)
 		if not cells.is_empty():
@@ -347,6 +347,21 @@ func walk_now(unit_ids: Array[int], who: String = "") -> void:
 		if vision != null:
 			vision.update(state, data)
 		state_changed.emit()
+
+
+## `ids` con los que atacan ordenados por lo que les falta para llegar a su objetivo: si cae con unos pocos, los demás se quedan
+## donde están, libres para otra orden.
+func _nearest_attackers_first(ids: Array[int]) -> Array[int]:
+	var far: Dictionary = {}
+	for i in ids.size():
+		var u: Unit = state.units.get(ids[i])
+		var goal: Unit = state.units.get(u.order.target_unit_id) if u != null and not u.is_idle() and u.order.type == Order.TYPE_ATTACK else null
+		var gap: int = maxi(TurnResolver._cheb(u.pos, goal.pos_for_others()) - data.unit_range(u), 0) if goal != null else 0
+		far[ids[i]] = [gap, i]
+	var out: Array[int] = ids.duplicate()
+	out.sort_custom(func(a: int, b: int) -> bool:
+		return far[a][0] < far[b][0] if far[a][0] != far[b][0] else far[a][1] < far[b][1])
+	return out
 
 
 ## Enciende (1) o apaga (0) el reparto automático de aldeanos de `who`. Al encenderlo, los que están libres se ponen a

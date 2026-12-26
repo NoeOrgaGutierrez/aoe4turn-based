@@ -184,7 +184,11 @@ func _wire() -> void:
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
-	view.animation_finished.connect(func() -> void: hud.set_can_replay(view.can_replay()))
+	view.animation_finished.connect(func() -> void:
+		hud.set_can_replay(view.can_replay())
+		hud.set_has_fights(not view.fights().is_empty()))
+	view.fight_told.connect(hud.show_fight)
+	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.walk_now(session.shift_work(type, delta)))
@@ -213,6 +217,7 @@ func _wire() -> void:
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
 	hud.set_can_replay(false)
+	hud.set_has_fights(false)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),

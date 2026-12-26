@@ -121,7 +121,8 @@ tirar un centro urbano; para eso están los cañones.
   quien cae desaparece.
 - **Cada unidad pega una vez por turno**, igual que al resolver: quien ya ha golpeado o contestado no vuelve a hacerlo al
   terminar el turno, así que el daño por turno no cambia. Atacar gasta el movimiento que le quedara.
-- Si el objetivo cae, las demás que iban a por él quedan libres para otra orden ese mismo turno.
+- Pegan primero las que tienen al objetivo más cerca. Si cae, las demás que iban a por él **no se mueven ni gastan nada**: quedan
+  libres para otra orden ese mismo turno, y seleccionadas, con un aviso de cuántas sobran.
 - El daño queda apuntado (`Unit.wounds`, `Unit.backfire`, `Building.wounds`, `GameState.strikes`) y se aplica al empezar a
   resolver. **El otro jugador no lo sabe hasta entonces**: sus unidades siguen vivas para él y también dan su golpe. En red valen
   los golpes de los dos, y una unidad puede contestar y además atacar por orden de su dueño.

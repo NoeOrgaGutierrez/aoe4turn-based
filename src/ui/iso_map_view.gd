@@ -37,6 +37,8 @@ var reduced_effects: bool = OS.has_feature("web")
 signal animation_finished
 ## Empieza una escena del turno con este rótulo ("" = ya no hay).
 signal scene_changed(title: String)
+## Lo que ha pasado hasta ahora en el combate que enseña la cámara (`FightLog.lines`).
+signal fight_told(lines: Array[Dictionary])
 
 ## Color de la elipse de selección: el del jugador (FR-024).
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
@@ -70,6 +72,9 @@ var camera: CameraController = null
 var guided_camera: bool = true
 ## Eventos y escenas del último turno, para volver a verlo.
 var _last_events: Array[Dictionary] = []
+## Todo lo del último turno, también lo que ya se vio al dar la orden (para el parte de combates).
+var _all_events: Array[Dictionary] = []
+var _told: int = 0
 var _last_scenes: Array[Dictionary] = []
 var _last_hints: Dictionary = {}
 ## Golpes del turno que se está animando: `[{attacker, victim, building, damage, ranged}]`. La vida baja al recibirlos.
@@ -317,8 +322,9 @@ func _on_unit_struck(uid: int, events: Array[Dictionary]) -> void:
 
 
 static func _hit_of(ev: Dictionary) -> Dictionary:
-	return {"attacker": int(ev["attacker_id"]), "victim": int(ev.get("victim_id", -1)),
-		"building": int(ev.get("building_id", -1)), "damage": int(ev["damage"]), "ranged": bool(ev.get("ranged", false))}
+	return {"attacker": int(ev.get("attacker_id", -1)), "victim": int(ev.get("victim_id", -1)),
+		"building": int(ev.get("building_id", -1)) if String(ev["type"]) == "attacked" else -1, "damage": int(ev["damage"]), "n": int(ev.get("n", -1)),
+		"ranged": bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot"}
 
 
 ## Avanza los paseos; cada casilla nueva que pisan descubre el mapa alrededor.
@@ -426,6 +432,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died" and seen.call(ev):
 			_gone[int(ev["victim_id"])] = true
+	for i in events.size():
+		events[i]["n"] = i
+	_all_events = events
 	events = events.filter(func(ev: Dictionary) -> bool: return not seen.call(ev))
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died":
@@ -445,7 +454,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_last_scenes = _pick_scenes(events)
 	_hits.clear()
 	for ev: Dictionary in events:
-		if String(ev["type"]) == "attacked":
+		if String(ev["type"]) in ["attacked", "defense_shot"]:
 			_hits.append(_hit_of(ev))
 	_last_hints = hints
 	_play(events, hints)
@@ -497,6 +506,20 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 	camera.start_following()
 
 
+## Combates del último turno que ha visto el jugador: `[{title, lines}]`.
+func fights() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var v: Vision = session.state.vision_of(session.me)
+	for scene in TurnScenes.pick(_all_events, session.state, session.data, session.me,
+			func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell)):
+		if not scene.has("fight"):
+			continue
+		var mine: Array[Dictionary] = _all_events.filter(func(ev: Dictionary) -> bool:
+			return (scene["units"] as Dictionary).has(int(ev.get("attacker_id", ev.get("victim_id", -1)))))
+		out.append({"title": scene["title"], "lines": FightLog.lines(mine, session.state, session.data, session.me)})
+	return out
+
+
 ## ¿Se puede volver a ver el último turno? Solo si tuvo algo que enseñar.
 func can_replay() -> bool:
 	return not _animating and not _last_scenes.is_empty() and camera != null and anim_speed != "skip"
@@ -516,7 +539,11 @@ func _follow_scene() -> void:
 	if not animator is TurnShow:
 		return
 	var now: Dictionary = (animator as TurnShow).scene_now()
-	if now == _scene:
+	var blows: Array[Dictionary] = (animator as TurnShow).blows_so_far(now)
+	if blows.size() != _told or now.get("part", -1) != _scene.get("part", -1):
+		_told = blows.size()
+		fight_told.emit(FightLog.lines(now.get("events", [] as Array[Dictionary]), session.state, session.data, session.me).slice(0, _told))
+	if now.get("part", -1) == _scene.get("part", -1):
 		return
 	_scene = now
 	if not now.is_empty() and now["pan"] > 0.0:
@@ -536,7 +563,7 @@ static func _pending(anim: TurnAnimator, hits: Array[Dictionary], unit_id: int, 
 	var out: int = 0
 	for h in hits:
 		var mine: bool = h["victim"] == unit_id if building_id < 0 else h["building"] == building_id
-		if mine and anim.action_progress(h["attacker"]) < (0.95 if h["ranged"] else 0.5):
+		if mine and not anim.landed(h):
 			out += h["damage"]
 	return out
 
@@ -555,6 +582,8 @@ func _finish_animation() -> void:
 	if animator is TurnShow:
 		camera.stop_following()
 		scene_changed.emit("")
+		_told = 0
+		fight_told.emit([] as Array[Dictionary])
 	animator = null
 	ghosts.clear()
 	_animating = false

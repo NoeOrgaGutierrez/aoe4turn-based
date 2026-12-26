@@ -155,3 +155,18 @@ func test_two_armies_that_seek_each_other_meet() -> void:
 	assert_eq(b.pos.x, 11, "va a donde la vio, no a donde está")
 	s.end_turn()
 	assert_true(a.hp < a.max_hp and b.hp < b.max_hp, "")
+
+
+## Un grupo ataca a uno solo: pegan antes los que están al lado y los que sobran no dan ni un paso, vayan en el orden que vayan.
+func test_the_closest_strike_and_the_rest_do_not_walk() -> void:
+	var s := _session()
+	var far := _unit(s, "spearman", "player", Vector2i(8, 10))
+	var near := _unit(s, "spearman", "player", Vector2i(10, 10))
+	var b := _unit(s, "spearman", "rival", Vector2i(11, 10))
+	b.hp = 3
+	s.state.update_visions(s.data)
+	var ids: Array[int] = [far.id, near.id]
+	s.order_attack(ids, b.id)
+	s.walk_now(ids)
+	assert_true(near.struck and b.fallen_for("player"), "basta con el que está al lado")
+	assert_true(far.pos == Vector2i(8, 10) and far.is_idle() and far.steps_left() == far.move_per_turn, "el otro sigue libre")

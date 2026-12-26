@@ -63,3 +63,23 @@ func test_each_scene_waits_for_the_camera() -> void:
 	assert_eq(show.anim_of(3), "die", "los caídos siguen en el suelo")
 	show.skip()
 	assert_true(show.is_finished() and show.scene_now().is_empty(), "")
+
+
+## El parte cuenta los golpes en orden, cada respuesta detrás de su golpe, con la vida que queda tras cada uno.
+func test_fight_log_tells_each_blow() -> void:
+	var data := GameData.new()
+	data.load_all()
+	var state := GameState.new()
+	for i in 3:
+		var u := Unit.create(state.new_id(), "spearman", Vector2i(5 + i, 5), data)
+		u.owner = "rival" if i == 2 else "player"
+		state.units[u.id] = u
+	var ids: Array = state.units.keys()
+	var events: Array[Dictionary] = [
+		{"n": 0, "type": "attacked", "attacker_id": ids[0], "victim_id": ids[2], "damage": 7, "hp": 8, "step": 0},
+		{"n": 1, "type": "attacked", "attacker_id": ids[1], "victim_id": ids[2], "damage": 7, "hp": 1, "step": 0},
+		{"n": 2, "type": "attacked", "attacker_id": ids[2], "victim_id": ids[0], "damage": 7, "hp": 15, "step": 0, "counter": true},
+	]
+	var texts: Array = FightLog.lines(events, state, data, "player").map(func(l: Dictionary) -> String: return l["text"])
+	assert_eq(texts, ["Tu lancero 1 → lancero rival: −7, le quedan 8", "Responde lancero rival → tu lancero 1: −7, le quedan 15",
+		"Tu lancero 2 → lancero rival: −7, le quedan 1"])

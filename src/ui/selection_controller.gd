@@ -662,6 +662,7 @@ func _order_at(mouse: Vector2) -> void:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
 			_sonar_orden()
 			session.walk_now(selected)
+			_keep_spare(enemy_id)
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -696,6 +697,21 @@ func _order_at(mouse: Vector2) -> void:
 			view.add_marker("move", cell)
 			_sonar_orden()
 			session.walk_now(selected)
+
+
+## Si el enemigo ha caído sin que ataquen todos, quedan seleccionados solo los que han sobrado, para mandarles otra cosa.
+func _keep_spare(enemy_id: int) -> void:
+	var foe: Unit = session.state.units.get(enemy_id)
+	if foe != null and not foe.fallen_for(session.me):
+		return
+	var spare: Array[int] = []
+	spare.assign(selected.filter(func(id: int) -> bool:
+		var u: Unit = session.state.units.get(id)
+		return u != null and u.owner == session.me and not u.fallen_for(session.me) and not u.struck and u.is_idle()))
+	if spare.is_empty() or spare.size() == selected.size():
+		return
+	_set_selected(spare)
+	message.emit("Ha caído. Te sobra 1 tropa: mándale otra cosa" if spare.size() == 1 else "Ha caído. Te sobran %d tropas: mándales otra cosa" % spare.size())
 
 
 ## Suena la orden y los aldeanos elegidos echan a andar.
