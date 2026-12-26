@@ -496,7 +496,7 @@ func _dibujar_arma(arma: String, m: Vector3, d: Vector3, lado: Vector3) -> void:
 ## El arma cae al lado del muerto (en su propio sistema: el cuerpo ya gira entero).
 func _soltar() -> void:
 	var a: String = t.arma
-	if a == "" or a == "honda":
+	if a == "" or a == "honda" or (_montado and _i > 0 and a.begins_with("lanza")): # la del jinete atravesaría el caballo
 		return
 	var p := pecho * Vector3(-0.27, -0.12, 0.02)
 	if a.begins_with("arco"):

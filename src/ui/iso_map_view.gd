@@ -902,8 +902,17 @@ class _EntityDrawer extends Node2D:
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
 				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
 
-	## Flechas en vuelo (#221): una línea de madera con punta clara y plumas, que sigue el arco del disparo. Solo
-	## donde hay visión actual (en la niebla no se ve ni el disparo).
+	## Qué dispara una unidad: "piedra", "flecha", "bala" (armas de fuego), "obus" (asedio y blindados) o "misil" (aviación).
+	func _shot_kind(unit_id: int) -> String:
+		if view.session == null or not view.session.state.units.has(unit_id):
+			return "flecha"
+		var kind: String = view.session.state.units[unit_id].kind
+		if kind == "slinger":
+			return "piedra"
+		return {"gun": "bala", "siege": "obus", "armor": "obus", "air": "misil"}.get(view.session.data.unit_class(kind), "flecha")
+
+	## Disparos en vuelo (#221): la flecha es una línea de madera con punta clara y plumas que sigue el arco; las armas de
+	## pólvora dejan un fogonazo al salir. Solo donde hay visión actual (en la niebla no se ve ni el disparo).
 	func _draw_shots() -> void:
 		if view.animator == null:
 			return
@@ -914,6 +923,10 @@ class _EntityDrawer extends Node2D:
 				continue
 			var tip: Vector2 = sh["pos"]
 			var dir: Vector2 = sh["dir"]
+			var shot: String = _shot_kind(int(sh["unit_id"]))
+			if shot != "flecha":
+				_draw_powder_shot(shot, sh, tip, dir)
+				continue
 			var tail: Vector2 = tip - dir * 20.0
 			draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.9), 4.0)
 			draw_line(tail, tip, Color(0.86, 0.66, 0.4), 2.0)
@@ -921,6 +934,32 @@ class _EntityDrawer extends Node2D:
 			draw_colored_polygon(PackedVector2Array([tip + dir * 5.0, tip + side * 2.5, tip - side * 2.5]), Color(0.92, 0.94, 0.96))
 			draw_line(tail, tail - dir * 3.0 + side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
 			draw_line(tail, tail - dir * 3.0 - side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
+
+	func _draw_powder_shot(shot: String, sh: Dictionary, tip: Vector2, dir: Vector2) -> void:
+		var t: float = sh["t"]
+		if shot != "piedra" and t < 0.25: # fogonazo y humo en la boca del arma
+			var boca: Vector2 = (sh["from"] as Vector2) + Vector2(0, -22) + dir * (14.0 if shot == "bala" else 24.0)
+			var r: float = 4.0 if shot == "bala" else 7.0
+			draw_circle(boca, r * (1.0 + t * 4.0), Color(0.85, 0.84, 0.80, 0.55 * (1.0 - t * 4.0)))
+			if t < 0.12:
+				draw_circle(boca, r, Color(1.0, 0.72, 0.20, 0.95))
+				draw_circle(boca, r * 0.5, Color(1.0, 0.97, 0.80))
+		match shot:
+			"piedra":
+				draw_circle(tip, 3.0, Color(0.10, 0.09, 0.08))
+				draw_circle(tip, 2.0, Color(0.62, 0.60, 0.56))
+			"bala":
+				draw_line(tip - dir * 14.0, tip, Color(1.0, 0.80, 0.35, 0.55), 2.0)
+				draw_line(tip - dir * 5.0, tip, Color(1.0, 0.96, 0.78), 2.0)
+			"obus":
+				draw_circle(tip, 4.5, Color(0.05, 0.05, 0.06))
+				draw_circle(tip + Vector2(-1.2, -1.2), 1.4, Color(0.55, 0.56, 0.60))
+			"misil":
+				for i in 5:
+					draw_circle(tip - dir * (14.0 + i * 7.0), 2.0 + i * 0.7, Color(0.88, 0.87, 0.85, 0.5 - i * 0.09))
+				draw_circle(tip - dir * 11.0, 3.0, Color(1.0, 0.66, 0.20))
+				draw_line(tip - dir * 10.0, tip, Color(0.12, 0.13, 0.14), 4.0)
+				draw_line(tip - dir * 9.0, tip, Color(0.82, 0.84, 0.86), 2.0)
 
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
