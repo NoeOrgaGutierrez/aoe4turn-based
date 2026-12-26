@@ -9,7 +9,7 @@ const Z := Vector3(0, 0, 1)
 const NEGRO := Color(0.035, 0.03, 0.028)
 const HIERRO := Color(0.10, 0.10, 0.11)
 const ORO := Color(0.80, 0.56, 0.18)
-const CIVS: Array[String] = ["inglaterra", "francia", "alemania"]
+const CIVS: Array[String] = ["inglaterra", "francia", "alemania", "rus"]
 const ESTILOS := {
 	"inglaterra": [
 		{"muro": "zarzo", "muro_c": [Color(0.46, 0.36, 0.24)], "techo": "paja", "techo_c": [Color(0.42, 0.36, 0.20), Color(0.36, 0.32, 0.18), Color(0.48, 0.40, 0.23)],
@@ -67,6 +67,26 @@ const ESTILOS := {
 			"marco": Color(0.80, 0.70, 0.50), "vano": "medio_punto", "pend": 0.75, "forma": "cuatro", "lima_c": Color(0.34, 0.37, 0.37)},
 		{"muro": "hormigon", "muro_c": [Color(0.84, 0.85, 0.85)], "techo": "chapa", "techo_c": [Color(0.24, 0.26, 0.28), Color(0.28, 0.30, 0.32)],
 			"marco": Color(0.09, 0.09, 0.10), "vano": "cristal", "pend": 0.28},
+	],
+	"rus": [
+		{"muro": "zarzo", "muro_c": [Color(0.50, 0.42, 0.31)], "techo": "paja", "techo_c": [Color(0.40, 0.36, 0.25), Color(0.35, 0.32, 0.22), Color(0.46, 0.41, 0.29)],
+			"marco": Color(0.62, 0.54, 0.40), "vano": "hueco", "pend": 1.2, "choza": "cupula", "huesos": true,
+			"piel_c": [Color(0.44, 0.35, 0.27), Color(0.54, 0.45, 0.36), Color(0.36, 0.28, 0.22), Color(0.62, 0.55, 0.46)]},
+		{"muro": "tronco", "muro_c": [Color(0.45, 0.31, 0.19), Color(0.40, 0.27, 0.16), Color(0.50, 0.36, 0.23)], "techo": "paja",
+			"techo_c": [Color(0.42, 0.42, 0.22), Color(0.36, 0.37, 0.19), Color(0.50, 0.47, 0.27), Color(0.31, 0.35, 0.16)],
+			"marco": Color(0.27, 0.18, 0.11), "vano": "hueco", "pend": 0.85},
+		{"muro": "tronco", "muro_c": [Color(0.52, 0.34, 0.19), Color(0.47, 0.30, 0.17), Color(0.57, 0.39, 0.23)], "techo": "tablilla",
+			"techo_c": [Color(0.43, 0.41, 0.37), Color(0.38, 0.36, 0.33), Color(0.48, 0.46, 0.42), Color(0.35, 0.32, 0.28)], "noble": "tablilla",
+			"noble_c": [Color(0.40, 0.38, 0.35), Color(0.46, 0.44, 0.40), Color(0.35, 0.33, 0.30)],
+			"marco": Color(0.80, 0.72, 0.56), "vano": "postigo", "pend": 1.25},
+		{"muro": "ladrillo", "muro_c": [Color(0.52, 0.17, 0.13), Color(0.48, 0.15, 0.11), Color(0.56, 0.22, 0.16)], "techo": "tablilla",
+			"techo_c": [Color(0.22, 0.38, 0.26), Color(0.26, 0.43, 0.30), Color(0.19, 0.33, 0.23)],
+			"marco": Color(0.88, 0.84, 0.75), "vano": "medio_punto", "pend": 1.15, "forma": "cuatro", "lima_c": Color(0.28, 0.46, 0.32)},
+		{"muro": "estuco", "muro_c": [Color(0.24, 0.56, 0.55)], "techo": "pizarra",
+			"techo_c": [Color(0.33, 0.42, 0.37), Color(0.37, 0.46, 0.41), Color(0.30, 0.38, 0.34)],
+			"marco": Color(0.92, 0.91, 0.86), "vano": "crucero", "pend": 0.62, "forma": "cuatro", "lima_c": Color(0.42, 0.52, 0.46)},
+		{"muro": "hormigon", "muro_c": [Color(0.70, 0.70, 0.66)], "techo": "chapa", "techo_c": [Color(0.36, 0.40, 0.44), Color(0.40, 0.44, 0.48)],
+			"marco": Color(0.86, 0.86, 0.84), "vano": "cristal", "pend": 0.28},
 	],
 }
 var T: Taller
@@ -784,6 +804,38 @@ func domo(c: Vector3, r: float, alto: float, color: Color, mat := "acero", bulbo
 		T.parte("detalle")
 		T.viga(c + Y * (alto - 0.02), c + Y * (alto + r * 0.5 + 0.06), 0.014, ORO, "oro")
 		T.bola("oro", Transform3D(Basis(), c + Y * (alto + 0.05)), Vector3.ONE * (0.016 + r * 0.05), ORO, 8)
+
+
+## Tambor redondo con ventanas estrechas y cúpula de bulbo con cruz: `c` es el centro de su base; `h`, la altura del tambor.
+func cupulin(c: Vector3, r: float, h: float, color: Color, mat := "acero", muro := Color(0.88, 0.85, 0.78), bulbo := 1.35) -> void:
+	T.parte("muro")
+	T.cilindro("cal", c, r, r, h, muro, 18, true)
+	T.cilindro("cal", c + Y * (h - 0.035), r + 0.018, r + 0.018, 0.035, S.marco if S.marco.r > 0.5 else muro, 18, true)
+	T.parte("detalle")
+	for i in 8:
+		var d := Vector3(cos(TAU * i / 8 + 0.39), 0, sin(TAU * i / 8 + 0.39))
+		if d.x + d.z > -0.2:
+			placa("vidrio", c + d * r + Y * h * 0.48, Vector3(d.z, 0, -d.x), d, r * 0.20, h * 0.58, 0.008, Color(0.09, 0.10, 0.13))
+	domo(c + Y * h, r * 1.02, r * 2.5, color, mat, bulbo, 10, false)
+	var p := c + Y * (h + r * 2.45)
+	T.parte("detalle")
+	T.viga(p, p + Y * (0.10 + r * 0.7), 0.012, ORO, "oro")
+	T.viga(p - X * 0.035 * (1 + r) + Y * (0.05 + r * 0.45), p + X * 0.035 * (1 + r) + Y * (0.05 + r * 0.45), 0.011, ORO, "oro")
+
+
+## Remate de tablas caladas en un hastial de madera, con el gallo o caballo de la cumbrera. `c` es el centro de la base.
+func calado(c: Vector3, u: Vector3, n: Vector3, m: float, h: float, color := Color(0.88, 0.82, 0.68)) -> void:
+	T.parte("detalle")
+	var o := c + n * 0.10
+	for s: float in [-1.0, 1.0]:
+		var a := o + u * s * (m + 0.07) - Y * 0.07
+		var b := o + Y * (h + 0.02)
+		T.viga(a, b, 0.024, color, "madera", 0.060)
+		var k := maxi(4, int(m / 0.055))
+		for i in k:
+			T.bloque("madera", Transform3D(_base(u).rotated(n, 0.785), a.lerp(b, (i + 0.5) / k) - Y * 0.045), Vector3(0.032, 0.032, 0.014), color)
+	T.bloque("madera", Transform3D(_base(u), o + Y * (h - 0.05)), Vector3(0.05, 0.17, 0.018), color)
+	T.miembro("madera", o + Y * (h + 0.03) - n * 0.06, o + Y * (h + 0.14) + n * 0.04, 0.030, 0.018, color * 0.8)
 
 
 ## Choza abovedada de ramas curvadas, cubierta de pieles; con `S.huesos`, sobre un zócalo de huesos de mamut.
