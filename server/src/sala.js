@@ -42,6 +42,11 @@ function nombreLimpio(n, porDefecto) {
   return s || porDefecto;
 }
 
+/** Civilización elegida por un jugador; "" (la de por defecto) si no viene o no es un id. El juego comprueba que exista. */
+function civLimpia(c) {
+  return typeof c === "string" && /^[a-z_]{1,24}$/.test(c) ? c : "";
+}
+
 function error(motivo) {
   return { para: "yo", msg: { t: "error", motivo } };
 }
@@ -93,6 +98,7 @@ export class Sala {
       version,
       semilla,
       nombres: [nombreLimpio(m.nombre, "Jugador 1"), null],
+      civs: [civLimpia(m.civ), ""],
       fichas: [ficha, null],
       turno: 1,
       turnos: [],
@@ -116,6 +122,7 @@ export class Sala {
     const ficha = ctx.nuevaFicha();
     this.datos.fichas[1] = ficha;
     this.datos.nombres[1] = nombreLimpio(m.nombre, "Jugador 2");
+    this.datos.civs = [this.datos.civs?.[0] ?? "", civLimpia(m.civ)];
     this.datos.tocada = ctx.ahora;
     const yo = 1;
     const con = this._conectados(ctx, yo);
@@ -124,7 +131,7 @@ export class Sala {
       respuestas: [
         { para: "yo", msg: { t: "unido", ficha, plaza: yo } },
         { para: "yo", msg: this.mensajeSala(yo, con) },
-        { para: "otro", msg: { t: "entra", nombre: this.datos.nombres[1] } },
+        { para: "otro", msg: { t: "entra", nombre: this.datos.nombres[1], civ: this.datos.civs[1] } },
         { para: "todos", msg: { t: "presencia", conectados: con } },
       ],
       cambiado: true,
@@ -200,6 +207,7 @@ export class Sala {
       semilla: d.semilla,
       version: d.version,
       nombres: d.nombres,
+      civs: d.civs ?? ["", ""],
       conectados,
       turno: d.turno,
       turnos: d.turnos.map((t) => ({ turno: t.turno, ordenes: t.ordenes })),

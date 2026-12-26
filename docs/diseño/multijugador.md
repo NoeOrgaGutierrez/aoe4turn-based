@@ -97,8 +97,8 @@ Cliente → servidor:
 
 | Mensaje | Qué hace |
 |---|---|
-| `crear {nombre, version, prefijo, semilla}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
-| `unirse {codigo, nombre, version}` | Ocupa la plaza 1; responde `unido {ficha, plaza: 1}` o `error {motivo}` (no existe, llena) |
+| `crear {nombre, version, prefijo, semilla, civ}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
+| `unirse {codigo, nombre, version, civ}` | Ocupa la plaza 1; responde `unido {ficha, plaza: 1}` o `error {motivo}` (no existe, llena) |
 | `volver {codigo, ficha}` | Reconecta a su plaza; responde `sala {...}` con todo lo guardado |
 | `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; la primera vale, repetirla no cambia nada |
 | `rendirse {}` | Se rinde |
@@ -107,9 +107,9 @@ Servidor → cliente:
 
 | Mensaje | Cuándo |
 |---|---|
-| `sala {codigo, plaza, semilla, version, nombres, conectados, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `sala {codigo, plaza, semilla, version, nombres, civs, conectados, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
 | `creada {codigo, ficha, plaza}` / `unido {ficha, plaza}` | Respuesta a `crear` / `unirse` (antes de `sala`) |
-| `entra {nombre}` | Al anfitrión, cuando se une el amigo |
+| `entra {nombre, civ}` | Al anfitrión, cuando se une el amigo |
 | `presencia {conectados: [bool, bool]}` | Cuando alguien entra o se va |
 | `recibidas {turno}` | Al que envía órdenes (también si las repite) |
 | `ha_terminado {turno}` | Al otro, cuando uno ha enviado sus órdenes del turno |
@@ -203,6 +203,8 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
   «Volver a cargar».
 - La partida empieza para el anfitrión cuando entra el amigo, y para el amigo al unirse. Mientras se espera al otro, la
   interfaz queda bloqueada como al resolver.
+- Cada jugador elige su civilización en el panel, antes de crear o unirse (se recuerda para la próxima). Sin elegir, o en
+  salas antiguas, la de por defecto.
 - La semilla de «Crear partida» es la del campo (como en «Nueva partida») o aleatoria. Sin dificultad (no hay IA).
 - La lista «Tus partidas» del panel enseña las 5 últimas salas de este navegador y de esta versión (prefijo).
 - Si el servidor dice que la sala no existe o que la ficha no vale, la sala se olvida en este navegador.
