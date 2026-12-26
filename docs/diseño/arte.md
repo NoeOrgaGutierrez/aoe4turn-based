@@ -14,6 +14,9 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Casa de los ingleses | Choza de pieles y ramas · casa redonda celta · casa medieval de paja · casa Tudor · casa victoriana de ladrillo · casa moderna |
 | Centro urbano de los ingleses | Campamento con gran tienda y colmillos de mamut · castro con casa redonda y empalizada · salón de piedra con torre almenada · lonja Tudor con torre del reloj · ayuntamiento victoriano · centro cívico |
 | Resto de edificios de los ingleses: cuartel, arquería, establo, taller, monasterio, mercado, fábrica, aeródromo, campamentos, molino, granja, torre, muralla, puerta y cinco monumentos | Todas en las que existen |
+| Unidades de los ingleses: aldeano con todos sus oficios y cargas, explorador, infantería, tiradores, caballería, pólvora, artillería, tanque y caza | Todas en las que existen |
+| Todos los edificios de los franceses: tienda de caballete · granja gala · casa solariega medieval · palacete renacentista de pizarra azul · casa de mansarda · vivienda sobre pilares | Todas |
+| Todos los edificios de los alemanes: choza abovedada · casa larga germánica · casa de entramado · casa gremial de hastial escalonado · casa de vecinos de ladrillo · cubos blancos de los años veinte | Todas |
 | Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
@@ -21,6 +24,8 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
   humo son animados y los pone el juego en los puntos que marca la hoja. Cuándo se ve cada uno está en `combate.md`.
 - Un estilo por civilización y edad (muros, cubiertas, puertas, ventanas) y una planta por edificio y edad.
 - La muralla se dibuja por tramos que encajan en recto, en esquina y en diagonal, y la puerta sigue la dirección del muro.
+- Cada tropa dispara lo que corresponde a su arma: piedra, flecha, bala con fogonazo, obús o misil.
+- Los pendones y banderas del color del jugador son adorno; el bando se reconoce por puertas, contraventanas, toldos y remates.
 - La granja enseña cómo va su cultivo (recién sembrado, creciendo, listo, agotado) y las aspas del molino giran.
 - Lo que una civilización aún no tiene en 3D usa el dibujo común de su edad. Un modelo propio nunca se anima con el humo de otro.
 - El panel de selección enseña el modelo del edificio como retrato, con el color de su dueño.
