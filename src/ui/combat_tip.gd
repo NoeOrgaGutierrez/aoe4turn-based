@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 	var unit_id: int = -1
 	var building_id: int = -1
 	if not selection.selected.is_empty() and not session.is_resolving and not view._animating \
-			and selection.build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+			and selection.build_kind == "" and selection.over_map and get_viewport().gui_get_hovered_control() == null:
 		unit_id = selection._enemy_at(world)
 		building_id = selection._enemy_building_at(world) if unit_id < 0 else -1
 	if unit_id < 0 and building_id < 0:

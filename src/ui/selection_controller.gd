@@ -63,6 +63,8 @@ var _wall_start: Vector2i = Vector2i.ZERO
 var _last_group: int = -1
 ## Casilla y unidades de la ruta que se está enseñando; vacío = hay que recalcularla.
 var _preview_key: Array = []
+## El ratón se ha movido sobre el mapa desde la última selección (tras pulsar un botón del panel sigue sobre él).
+var over_map: bool = false
 var _last_group_at: int = 0
 
 
@@ -132,6 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_order_at(get_global_mouse_position())
 			cancel_move()
 	elif event is InputEventMouseMotion:
+		over_map = true
 		_update_cursor()
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
@@ -633,12 +636,14 @@ func select_monument_builder(building_id: int) -> void:
 		message.emit("Necesitas un aldeano para construir el monumento")
 		return
 	select_unit(best)
+	center_selected_requested.emit(selected)
 	message.emit("Elige una de las dos ventajas del monumento y colócalo en el mapa")
 
 
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	attack_move = false
+	over_map = false
 	selected = ids
 	_preview_key = []
 	selection_changed.emit(selected)
@@ -708,7 +713,7 @@ func _update_preview() -> void:
 	var cell := Vector2i(-1, -1)
 	var ids: Array[int] = []
 	if session != null and session.state != null and not selected.is_empty() and not session.is_resolving and not view._animating \
-			and not _pressing and build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+			and not _pressing and build_kind == "" and over_map and get_viewport().gui_get_hovered_control() == null:
 		var mouse: Vector2 = get_global_mouse_position()
 		cell = view.world_to_cell(mouse)
 		ids.assign(selected.filter(func(id: int) -> bool:

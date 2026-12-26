@@ -180,6 +180,7 @@ func _wire() -> void:
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(selection.select_monument_builder)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
+	hud.worker_pressed.connect(_on_worker_pressed)
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
@@ -493,6 +494,20 @@ func _on_idle_villager_pressed() -> void:
 	if id < 0:
 		return
 	selection.select_unit(id)
+	camera.center_on(view.unit_world_pos(session.state.units[id]))
+
+
+func _on_worker_pressed(type: String, add: bool) -> void:
+	var id: int = Hud.next_worker(session.state, type, selection.selected, add, session.me)
+	if id < 0:
+		if not add:
+			hud.show_message("Nadie trabaja en eso ahora mismo.")
+		return
+	var ids: Array[int] = [id]
+	if add:
+		ids.append_array(selection.selected)
+		ids.sort()
+	selection.select_units(ids)
 	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 

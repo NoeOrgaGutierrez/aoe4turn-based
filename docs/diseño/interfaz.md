@@ -42,10 +42,13 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
   `Hud.idle_villager_count`, con test), en ámbar si hay alguno (y los contadores por recurso: **solo aldeanos del jugador**, nunca los del rival, #222). La cámara empieza centrada en la base del jugador. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
-  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover y un botón por edificio
-  construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
+  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover, los dos del monumento de la edad
+  siguiente y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
   obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- **Coger un aldeano**: el aldeano de la fila de cada recurso es un botón. Un clic selecciona a uno de los que trabajan ahí y lleva
+  la cámara hasta él (`Hud.next_worker`, primero los del reparto automático); otro clic pasa al siguiente y con `Mayús` se añade uno más.
+  Sigue trabajando hasta que recibe otra orden y, al acabar una obra, vuelve al reparto.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba

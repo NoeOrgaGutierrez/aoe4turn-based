@@ -12,7 +12,7 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Aldeanos: Mover, un botón por edificio construible y dos del monumento para avanzar de edad (uno por ventaja). Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Aldeanos: Mover, dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
@@ -85,9 +85,9 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if any_worker:
+		out.append_array(_monuments(state, data, resolving)) # primero: al final de la lista no se encontraban
 		for kind in data.buildable_kinds(state.civ_of(_viewer)):
 			out.append(_build(state, data, kind, resolving))
-		out.append_array(_monuments(state, data, resolving))
 	if not stances.is_empty():
 		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
