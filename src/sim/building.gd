@@ -33,6 +33,8 @@ var paid: Dictionary = {}
 ## Monumento: edad que se alcanza al terminarlo (0 = no es un monumento) y ventaja elegida (`data/monuments.json`).
 var monument_age: int = 0
 var advantage: String = ""
+## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
+var double: bool = false
 ## Traslado en curso (`relocate`): destino, turnos restantes y coste ya cobrado.
 var relocate_target: Vector2i = Vector2i(-1, -1)
 var relocate_remaining: int = 0
@@ -89,7 +91,7 @@ func to_dict() -> Dictionary:
 	var q: Array = []
 	for e in queue:
 		var entry: Dictionary = {"cost": e["cost"].duplicate(), "remaining": e["remaining"]}
-		for key in ["unit_kind", "tech", "age"]:
+		for key in ["unit_kind", "tech", "age", "count"]:
 			if e.has(key):
 				entry[key] = e[key]
 		q.append(entry)
@@ -105,6 +107,8 @@ func to_dict() -> Dictionary:
 		out["relocate_paid"] = relocate_paid.duplicate()
 	if barrier != "":
 		out["barrier"] = barrier
+	if double:
+		out["double"] = true
 	if monument_age > 0:
 		out["monument_age"] = monument_age
 		out["advantage"] = advantage
@@ -125,15 +129,20 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "ruined"
 	if b.relocate_remaining > 0:
 		return "relocating"
-	if not data.units.has(kind) or not data.can_produce(b.kind, kind):
+	if not data.units.has(kind) or not data.can_produce(b.kind, kind) \
+			or not data.available_to(kind, state.civ_of(b.owner)):
 		return "not_producible"
 	if data.kind_age(kind) > state.age_of(b.owner):
 		return "age"
 	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
-	if Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
+	var count: int = batch_size(state, data, b)
+	var limit: int = data.max_owned(kind)
+	if limit > 0 and owned_count(state, b.owner, kind) + count > limit:
+		return "max_owned"
+	if Population.current(state, b.owner) + count > Population.maximum(state, data, b.owner):
 		return "population_cap"
-	var cost: Dictionary = state.mods_of(b.owner, data).unit_cost(kind)
+	var cost: Dictionary = queue_cost(state, data, b, kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
 		if int(stocks.get(t, 0)) < int(cost[t]):
@@ -146,12 +155,60 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 	if can_queue(state, data, b, kind, resolving) != "":
 		return false
 	var mods: Modifiers = state.mods_of(b.owner, data)
-	var cost: Dictionary = mods.unit_cost(kind)
+	var cost: Dictionary = queue_cost(state, data, b, kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
 	for t in cost:
-		stocks[t] = int(stocks[t]) - int(cost[t])
-	b.queue.append({"unit_kind": kind, "cost": cost, "remaining": mods.train_turns(kind)})
+		stocks[t] = int(stocks.get(t, 0)) - int(cost[t])
+	var job: Dictionary = {"unit_kind": kind, "cost": cost, "remaining": mods.train_turns(kind)}
+	if batch_size(state, data, b) > 1:
+		job["count"] = batch_size(state, data, b)
+	b.queue.append(job)
 	return true
+
+
+## true si el dueño de `b` puede producir de dos en dos: su civilización lo permite y tiene en pie el edificio que pide.
+static func can_double(state: GameState, data: GameData, b: Building) -> bool:
+	var rule: Dictionary = state.mods_of(b.owner, data).double_production()
+	if rule.is_empty() or data.buildings.get(b.kind, {}).get("produces", []).is_empty():
+		return false
+	for other: Building in state.buildings.values():
+		if other.owner == b.owner and other.kind == rule["building"] and other.complete and not other.is_ruined():
+			return true
+	return false
+
+
+## Unidades que hace cada encargo de `b`: 2 con la producción doble encendida y posible; si no, 1.
+static func batch_size(state: GameState, data: GameData, b: Building) -> int:
+	return 2 if b.double and can_double(state, data, b) else 1
+
+
+## Coste de encargar `kind` en `b`: el de la unidad o, con producción doble, el de dos más su piedra.
+static func queue_cost(state: GameState, data: GameData, b: Building, kind: String) -> Dictionary:
+	var mods: Modifiers = state.mods_of(b.owner, data)
+	var cost: Dictionary = mods.unit_cost(kind)
+	var count: int = batch_size(state, data, b)
+	if count > 1:
+		for t in cost:
+			cost[t] = int(cost[t]) * count
+		cost["stone"] = int(cost.get("stone", 0)) + int(mods.double_production()["stone"])
+	return cost
+
+
+## Unidades o edificios de `kind` que tiene `owner`, con las que están en cola y las obras.
+static func owned_count(state: GameState, owner: String, kind: String) -> int:
+	var n: int = 0
+	for u: Unit in state.units.values():
+		if u.owner == owner and u.kind == kind and not u.dead:
+			n += 1
+	for b: Building in state.buildings.values():
+		if b.owner != owner:
+			continue
+		if b.kind == kind and not b.is_ruined():
+			n += 1
+		for e in b.queue:
+			if e.get("unit_kind", "") == kind:
+				n += int(e.get("count", 1))
+	return n
 
 
 ## Cancela el encargo `index` y reembolsa el coste pagado. false si no existe o se resuelve.
@@ -184,8 +241,12 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 		var blocked: String = Progress.can_raise_monument(state, data, owner, advantage)
 		if blocked != "":
 			return blocked
+	if not data.available_to(kind, state.civ_of(owner)):
+		return "not_buildable"
 	if data.kind_age(kind) > state.age_of(owner):
 		return "age"
+	if data.max_owned(kind) > 0 and owned_count(state, owner, kind) >= data.max_owned(kind):
+		return "max_owned"
 	if not monument:
 		var cost: Dictionary = state.mods_of(owner, data).building_cost(kind)
 		var stocks: Dictionary = state.stocks_of(owner)
@@ -208,6 +269,8 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 		for other_b: Building in state.buildings.values():
 			if other_b.occupies(p):
 				return "blocked"
+	if not CivIncome.has_vein(state, data, kind, origin):
+		return "no_vein"
 	var u: Unit = state.units[unit_id]
 	if not data.can_work(u.kind):
 		return "not_a_builder"
@@ -349,7 +412,7 @@ static func cancel_site(state: GameState, data: GameData, building_id: int, reso
 
 
 static func relocation_target_valid(state: GameState, data: GameData, b: Building, target: Vector2i) -> bool:
-	if target == b.origin:
+	if target == b.origin or not CivIncome.has_vein(state, data, b.kind, target):
 		return false
 	var old_cells: Array[Vector2i] = b.cells()
 	for y in b.size.y:
@@ -412,12 +475,15 @@ static func from_dict(d: Dictionary) -> Building:
 				entry[key] = String(e[key])
 		if e.has("age"):
 			entry["age"] = int(e["age"])
+		if e.has("count"):
+			entry["count"] = int(e["count"])
 		b.queue.append(entry)
 	b.effort = int(d.get("effort", 0))
 	b.progress = int(d.get("progress", 0))
 	b.complete = bool(d.get("complete", true))
 	b.walkable = bool(d.get("walkable", false))
 	b.barrier = String(d.get("barrier", ""))
+	b.double = bool(d.get("double", false))
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
 	b.hp = int(d.get("hp", 1))

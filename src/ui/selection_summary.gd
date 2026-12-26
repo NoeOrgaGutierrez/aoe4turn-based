@@ -50,7 +50,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 	if units.is_empty():
 		return empty()
 	if units.size() == 1:
-		return _single(units[0], data)
+		return _single(units[0], data, state)
 	return _group(units, data)
 
 
@@ -73,6 +73,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif b.monument_age > 0:
 		out["detail"] = "%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)]
+	elif b.queue.is_empty() and _income_text(state, b, data) != "":
+		out["detail"] = _income_text(state, b, data)
 	elif not b.queue.is_empty():
 		var job: Dictionary = b.queue[0]
 		var mods: Modifiers = state.mods_of(b.owner, data)
@@ -86,7 +88,24 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	return out
 
 
-static func _single(u: Unit, data: GameData) -> Dictionary:
+## Ingresos por turno y contador de caza del edificio ("" si no tiene).
+static func _income_text(state: GameState, b: Building, data: GameData) -> String:
+	var parts: Array[String] = []
+	var info: Dictionary = data.buildings[b.kind]
+	if info.has("tree_income"):
+		parts.append("+%d de oro por turno" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
+	if info.has("extract"):
+		parts.append("+%d de piedra por turno" % int(info["extract"]["amount"]) \
+			if CivIncome.has_vein(state, data, b.kind, b.origin) else "Veta agotada: muévelo a otra")
+	var thresholds: Array[int] = data.hunt_thresholds(state.civ_of(b.owner))
+	if not thresholds.is_empty() and (info.has("tree_income") or b.kind == "town_center"):
+		var points: int = int(state.hunt_points.get(b.owner, 0))
+		var level: int = data.hunt_level(state.civ_of(b.owner), points)
+		parts.append("Recompensa de caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
+	return " · ".join(parts)
+
+
+static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "unit"
 	out["title"] = data.display_name(u.kind)
@@ -98,7 +117,9 @@ static func _single(u: Unit, data: GameData) -> Dictionary:
 		detail = "atacando"
 	elif u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK_MOVE:
 		detail = "avanzando al ataque"
-	if not data.can_work(u.kind):
+	if data.units[u.kind].has("tax"):
+		detail += " · cobra %d de oro por turno" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
+	elif not data.can_work(u.kind):
 		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
 				if u.attack > 0 else " · solo se mueve"
 	elif u.carry_amount > 0:

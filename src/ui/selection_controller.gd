@@ -29,6 +29,8 @@ const BUILD_REASONS := {
 	"not_enemy": "Eso no es un enemigo",
 	"not_found": "Ese objetivo ya no está",
 	"in_progress": "Ya tienes un monumento en obras",
+	"max_owned": "Ya tienes el máximo de ese edificio",
+	"no_vein": "Tiene que estar a 2 casillas de una veta de piedra",
 	"max_age": "Ya has alcanzado la última edad",
 	"dynasty_choice_pending": "Elige antes la dinastía de esta edad",
 }

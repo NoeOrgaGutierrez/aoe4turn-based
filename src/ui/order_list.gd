@@ -24,6 +24,7 @@ const REASONS := {
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
 	"age": "Edad insuficiente",
+	"max_owned": "Ya tienes el máximo",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -74,7 +75,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if any_worker:
-		for kind in data.buildable_kinds():
+		for kind in data.buildable_kinds(state.civ_of(_viewer)):
 			out.append(_build(state, data, kind, resolving))
 		out.append_array(_monuments(state, data, resolving))
 	if not stances.is_empty():
@@ -127,12 +128,22 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out
 	for unit_kind: String in produces:
+		if not data.available_to(unit_kind, state.civ_of(b.owner)):
+			continue
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
-		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, data.unit_cost(unit_kind), state, resolving, reason, data)
+		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, Building.queue_cost(state, data, b, unit_kind), state, resolving, reason, data)
 		var matchup: String = matchup_text(data, unit_kind)
 		if matchup != "":
 			te["description"] += " " + matchup
+		if Building.batch_size(state, data, b) > 1:
+			te["description"] += " Producción doble: salen dos a la vez."
 		out.append(te)
+	if Building.can_double(state, data, b):
+		var de: Dictionary = _entry("double", "double", "", {}, state, resolving, "", data)
+		de["active"] = b.double
+		de["description"] = "Cada encargo hace dos unidades en el tiempo de una. Cuesta el doble y %d de piedra más." % \
+			int(mods.double_production()["stone"])
+		out.append(de)
 	if b.kind == "town_center":
 		out.append(_age_order(state, data, b, resolving))
 	for tech_id in Progress.available_techs(state, data, b):
@@ -169,7 +180,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			e["name"] = "Cancelar mejora %s" % data.tech_name(String(q["tech"]))
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		else:
-			e["name"] = "%s (en cola)" % data.display_name(kind)
+			e["name"] = "%s%s (en cola)" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
 			e["description"] = "Quedan %d turnos. Clic para cancelar y recuperar el coste." % int(q["remaining"])
 		out.append(e)
 	return out
@@ -301,8 +312,10 @@ static func _join_names(names: Array[String]) -> String:
 
 
 static func _build(state: GameState, data: GameData, kind: String, resolving: bool) -> Dictionary:
-	var cost: Dictionary = data.building_cost(kind)
+	var cost: Dictionary = state.mods_of(_viewer, data).building_cost(kind)
 	var reason: String = ""
+	if data.max_owned(kind) > 0 and Building.owned_count(state, _viewer, kind) >= data.max_owned(kind):
+		reason = "max_owned"
 	if not resolving and data.kind_age(kind) > state.age_of(_viewer):
 		reason = "age"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)

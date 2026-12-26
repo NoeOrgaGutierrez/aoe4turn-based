@@ -196,14 +196,16 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 
 
 func _show_dynasty_choice(age: int, choices: Array) -> void:
-	var menu := MenuLayer.new("Elige la dinastía · %s" % session.data.age_name(age), 0.88, 380)
+	var menu := MenuLayer.new("Elige gobierno · %s" % session.data.age_name(age), 0.88, 380)
 	menu.closable = false
 	_add_menu(menu)
-	menu.add_label("Esta especialización se mantiene durante la partida.")
-	var names: Dictionary = {"economia": "Administración económica", "ejercito": "Reforma militar"}
-	for choice in choices:
-		var choice_id: String = String(choice)
-		menu.add_button(String(names.get(choice_id, choice_id.capitalize())), func() -> void:
+	menu.add_label("Su ventaja dura toda la partida.")
+	for option in session.data.dynasty_choice_options(session.civ_of(), age):
+		var choice_id: String = String(option["id"])
+		if not choices.has(choice_id):
+			continue
+		menu.add_label(String(option["description"]))
+		menu.add_button(String(option["name"]), func() -> void:
 			if session.choose_dynasty(choice_id):
 				menu.closed.emit()
 		)

@@ -2,7 +2,7 @@
   "default_player": "inglaterra",
   "rus": {
     "name": "Rus",
-    "description": "Frontera y naturaleza: más comida y campamentos más baratos.",
+    "description": "Caza y bosque: cazar da oro y mejora la comida, y la cabaña de caza da oro por los árboles.",
     "cultures": [
       "Cazadores del bosque eslavo oriental",
       "Tribus eslavas",
@@ -12,8 +12,10 @@
       "Rusia moderna"
     ],
     "effects": [
-      { "type": "hunt_bounty", "target": "mammoth", "value": 20 },
-      { "type": "gather_mult", "target": "food", "value": 1.2 },
+      { "type": "hunt_bounty", "target": "mammoth", "value": 60 },
+      { "type": "hunt_bounty", "target": "deer", "value": 15 },
+      { "type": "hunt_levels", "target": "food", "value": 0.05, "thresholds": [30, 90, 180] },
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
       { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mining_camp", "resource": "wood", "value": 0.75 },
@@ -57,7 +59,7 @@
   },
   "francia": {
     "name": "Franceses",
-    "description": "Caballería y campo: jinetes más resistentes y granjas productivas.",
+    "description": "Caballería y crecimiento: carga al avanzar y centro urbano más rápido en cada edad.",
     "cultures": [
       "Cazadores de la Galia",
       "Galos",
@@ -68,6 +70,8 @@
     ],
     "effects": [
       { "type": "charge", "target": "cavalry", "value": 1.25, "min_steps": 4 },
+      { "type": "charge", "target": "armor", "value": 1.25, "min_steps": 4 },
+      { "type": "queue_haste", "target": "town_center", "value": 1, "every": [6, 5, 4, 3, 3, 2] },
       { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
       { "type": "gather_mult", "target": "food", "value": 1.1 }
@@ -75,7 +79,7 @@
   },
   "china": {
     "name": "Chinos",
-    "description": "Administración y desarrollo: más alimento y avances de edad rápidos.",
+    "description": "Dinastías y funcionarios: un gobierno con su ventaja en cada edad e impuestos en oro.",
     "cultures": [
       "Aldeas del Yangshao",
       "Shang y Zhou",
@@ -90,8 +94,26 @@
         "target": "all",
         "value": 1,
         "choices": [
-          { "id": "economia", "effects": [{ "type": "gather_mult", "target": "food", "value": 1.1 }] },
-          { "id": "ejercito", "effects": [{ "type": "stat_add", "target": "infantry", "stat": "attack", "value": 1 }] }
+          { "id": "shang", "age": 2, "name": "Dinastía Shang", "description": "Infantería y lanceros con +1 de ataque.",
+            "effects": [{"type": "stat_add", "target": "infantry", "stat": "attack", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "attack", "value": 1}] },
+          { "id": "zhou", "age": 2, "name": "Dinastía Zhou", "description": "+10 % de comida recolectada.",
+            "effects": [{"type": "gather_mult", "target": "food", "value": 1.1}] },
+          { "id": "tang", "age": 3, "name": "Dinastía Tang", "description": "La caballería tiene +10 % de vida y los exploradores ven 1 casilla más.",
+            "effects": [{"type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1}, {"type": "vision_add", "target": "scout", "value": 1}] },
+          { "id": "song", "age": 3, "name": "Dinastía Song", "description": "+6 % de todos los recursos recolectados.",
+            "effects": [{"type": "gather_mult", "target": "all", "value": 1.06}] },
+          { "id": "ming", "age": 4, "name": "Dinastía Ming", "description": "Todas las tropas de tierra tienen +6 % de vida.",
+            "effects": [{"type": "stat_mult", "target": "land", "stat": "hp", "value": 1.06}] },
+          { "id": "qing", "age": 4, "name": "Dinastía Qing", "description": "+12 % de oro recolectado.",
+            "effects": [{"type": "gather_mult", "target": "gold", "value": 1.12}] },
+          { "id": "autofortalecimiento", "age": 5, "name": "Autofortalecimiento", "description": "Las tropas con arma de fuego y las de asedio cuestan un 10 % menos.",
+            "effects": [{"type": "cost_mult", "target": "gun", "value": 0.9}, {"type": "cost_mult", "target": "siege", "value": 0.9}] },
+          { "id": "republica", "age": 5, "name": "República", "description": "Las tropas de tierra se entrenan un 15 % más rápido.",
+            "effects": [{"type": "train_mult", "target": "land", "value": 0.85}] },
+          { "id": "planificacion", "age": 6, "name": "Economía planificada", "description": "+15 % de oro y piedra recolectados.",
+            "effects": [{"type": "gather_mult", "target": "gold", "value": 1.15}, {"type": "gather_mult", "target": "stone", "value": 1.15}] },
+          { "id": "apertura", "age": 6, "name": "Reforma y apertura", "description": "+8 % de todos los recursos recolectados.",
+            "effects": [{"type": "gather_mult", "target": "all", "value": 1.08}] }
         ]
       },
       { "type": "gather_mult", "target": "food", "value": 1.1 },
@@ -117,7 +139,7 @@
   },
   "mongolia": {
     "name": "Mongoles",
-    "description": "Movilidad e incursión: caballería más rápida y económica.",
+    "description": "Nómadas: mueven todos sus edificios y el ovoo les permite producir dos unidades a la vez.",
     "cultures": [
       "Cazadores de la estepa",
       "Pastores xiongnu y túrquicos",
@@ -127,7 +149,8 @@
       "Mongolia moderna"
     ],
     "effects": [
-      { "type": "relocate", "target": "camps_and_barracks", "value": 0.5, "turns": 1 },
+      { "type": "relocate", "target": "all", "value": 0.25, "turns": 1 },
+      { "type": "double_production", "target": "ovoo", "value": 30 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
     ]

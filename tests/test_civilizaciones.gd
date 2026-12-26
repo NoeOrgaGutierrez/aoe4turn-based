@@ -63,7 +63,7 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(germany.gather_permille("gold"), 1100)
 	assert_eq(germany.building_hp("house", 100), 115)
 
-	assert_eq(rus.gather_permille("food"), 1200)
+	assert_eq(rus.gather_permille("food"), 1100)
 	assert_eq(rus.building_cost("lumber_camp")["wood"], 75)
 	assert_eq(rus.building_cost("house")["wood"], 45)
 

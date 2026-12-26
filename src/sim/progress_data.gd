@@ -4,7 +4,8 @@ extends RefCounted
 
 const EFFECT_TYPES: Array[String] = ["gather_mult", "carry_add", "stat_mult", "stat_add", "cost_mult", "train_mult",
 	"build_hp_mult", "population_add", "age_time_mult", "vision_add", "production_slot", "charge",
-	"hunt_bounty", "trade_route", "relocate", "dynasty_choice"]
+	"hunt_bounty", "trade_route", "relocate", "dynasty_choice", "hunt_levels",
+	"queue_haste", "double_production"]
 const STATS: Array[String] = ["hp", "attack", "armor", "move", "range"]
 
 
@@ -16,6 +17,7 @@ static func validate(d: GameData) -> Array[String]:
 	_validate_techs(d, errs)
 	_validate_civs(d, errs)
 	_validate_monuments(d, errs)
+	_validate_own_kinds(d, errs)
 	_validate_ai(d, errs)
 	return errs
 
@@ -167,6 +169,27 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 					errs.append("buildings.json: %s produce '%s', que no tiene coste ni train_turns" % [k, uk])
 
 
+## Unidades y edificios propios de una civilización y sus ingresos por turno (`CivIncome`).
+static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
+	var rules: Dictionary = {"tax": ["radius", "gold", "max"], "tree_income": ["radius", "per_trees", "max"],
+		"extract": ["radius", "amount"]}
+	for table: Dictionary in [d.units, d.buildings]:
+		for kind in table:
+			var entry: Dictionary = table[kind]
+			if entry.has("civ") and not d.civ_ids().has(String(entry["civ"])):
+				errs.append("%s.civ no es una civilización" % kind)
+			if entry.has("max_owned") and (not _is_int(entry["max_owned"]) or int(entry["max_owned"]) <= 0):
+				errs.append("%s.max_owned debe ser un entero > 0" % kind)
+			for rule in rules:
+				if not entry.has(rule):
+					continue
+				for key in rules[rule]:
+					if not entry[rule] is Dictionary or not _is_int(entry[rule].get(key)) or int(entry[rule][key]) <= 0:
+						errs.append("%s.%s.%s debe ser un entero > 0" % [kind, rule, key])
+			if entry.has("extract") and not GameData.RESOURCE_TYPES.has(String(entry["extract"].get("type", ""))):
+				errs.append("%s.extract.type no es un recurso" % kind)
+
+
 static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array[String], depth: int = 0) -> void:
 	if not e is Dictionary:
 		errs.append("%s: un efecto debe ser un objeto" % where)
@@ -225,18 +248,40 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 				errs.append("%s: trade_route.value debe ser un entero > 0" % where)
 		"relocate":
 			var target: String = String(e.get("target", ""))
-			if target != "camps_and_barracks" and not d.is_buildable(target):
-				errs.append("%s: relocate.target debe ser construible o camps_and_barracks" % where)
+			if target != "all" and not d.is_buildable(target):
+				errs.append("%s: relocate.target debe ser construible o all" % where)
 			if not _is_num(e.get("value")) or float(e["value"]) <= 0.0 or float(e["value"]) > 1.0:
 				errs.append("%s: relocate.value debe estar entre 0 y 1" % where)
 			if not _is_int(e.get("turns")) or int(e.get("turns", 0)) <= 0:
 				errs.append("%s: relocate.turns debe ser un entero > 0" % where)
+		"hunt_levels":
+			var thresholds: Variant = e.get("thresholds")
+			if not GameData.RESOURCE_TYPES.has(String(e.get("target", ""))) or float(e.get("value", 0)) <= 0.0:
+				errs.append("%s: hunt_levels necesita un recurso y un value > 0" % where)
+			if not thresholds is Array or thresholds.is_empty() or not _ascending(thresholds):
+				errs.append("%s: hunt_levels.thresholds debe ser una lista creciente de enteros > 0" % where)
+		"queue_haste":
+			var every: Variant = e.get("every")
+			var kind: String = String(e.get("target", ""))
+			if not d.buildings.has(kind) or d.queue_capacity(kind) <= 0:
+				errs.append("%s: queue_haste.target debe ser un edificio con cola" % where)
+			if not every is Array or every.size() != d.age_count() \
+					or every.any(func(v: Variant) -> bool: return not _is_int(v) or int(v) < 2):
+				errs.append("%s: queue_haste.every necesita un entero >= 2 por edad" % where)
+		"double_production":
+			if not d.is_buildable(String(e.get("target", ""))):
+				errs.append("%s: double_production.target debe ser construible" % where)
+			if not _is_int(e.get("value")) or int(e["value"]) <= 0:
+				errs.append("%s: double_production.value (piedra) debe ser un entero > 0" % where)
 		"dynasty_choice":
 			var choices: Variant = e.get("choices")
-			if depth > 0 or not choices is Array or choices.size() != 2:
-				errs.append("%s: dynasty_choice necesita exactamente dos opciones" % where)
+			if depth > 0 or not choices is Array:
+				errs.append("%s: dynasty_choice necesita una lista de opciones" % where)
 			else:
 				var choice_ids: Dictionary = {}
+				for age in range(2, d.age_count() + 1):
+					if choices.filter(func(c: Variant) -> bool: return c is Dictionary and int(c.get("age", 0)) == age).size() != 2:
+						errs.append("%s: dynasty_choice necesita dos opciones en la edad %d" % [where, age])
 				for choice in choices:
 					if not choice is Dictionary or String(choice.get("id", "")) == "" \
 							or choice_ids.has(String(choice.get("id", ""))):
@@ -244,12 +289,23 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 						continue
 					var choice_id: String = String(choice["id"])
 					choice_ids[choice_id] = true
+					if String(choice.get("name", "")) == "" or String(choice.get("description", "")) == "":
+						errs.append("%s: dynasty_choice.%s necesita name y description" % [where, choice_id])
 					var nested: Variant = choice.get("effects")
 					if not nested is Array or nested.is_empty():
 						errs.append("%s: dynasty_choice.%s necesita efectos" % [where, choice_id])
 						continue
 					for nested_effect in nested:
 						_validate_effect(d, "%s: dynasty_choice.%s" % [where, choice_id], nested_effect, errs, depth + 1)
+
+
+static func _ascending(values: Array) -> bool:
+	var last: int = 0
+	for v in values:
+		if not _is_int(v) or int(v) <= last:
+			return false
+		last = int(v)
+	return true
 
 
 static func _unit_target_exists(d: GameData, target: String) -> bool:

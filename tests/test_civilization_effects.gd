@@ -100,7 +100,7 @@ func test_charge_multiplica_el_golpe_si_recorrio_cuatro_casillas() -> void:
 	assert_eq(horseman.steps_moved_this_turn, 4)
 
 
-func test_hunt_bounty_entrega_madera_al_agotar_un_mamut() -> void:
+func test_hunt_bounty_entrega_oro_al_agotar_un_mamut() -> void:
 	var data := _data()
 	var state := _state(data)
 	state.civs["player"] = "rus"
@@ -122,7 +122,8 @@ func test_hunt_bounty_entrega_madera_al_agotar_un_mamut() -> void:
 
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 
-	assert_eq(state.stocks["wood"], 20)
+	assert_eq(state.stocks["gold"], 60)
+	assert_eq(state.hunt_points["player"], 60, "suma al contador de recompensa")
 	var bounty_found: bool = false
 	for event in events:
 		bounty_found = bounty_found or event.get("type") == "hunt_bounty"
@@ -152,7 +153,7 @@ func test_trade_route_genera_oro_con_tope_de_diez_aldeanos() -> void:
 	assert_eq(route_events[0]["villagers"], 10)
 
 
-func test_relocate_reubica_campamento_en_un_turno_por_mitad_del_coste() -> void:
+func test_relocate_reubica_campamento_en_un_turno_por_un_cuarto_del_coste() -> void:
 	var data := _data()
 	var session := GameSession.new()
 	session.data = data
@@ -165,13 +166,13 @@ func test_relocate_reubica_campamento_en_un_turno_por_mitad_del_coste() -> void:
 	for item in orders:
 		if item["id"] == "relocate":
 			relocate_order = item
-	assert_true(relocate_order["description"].contains("50 % del coste"))
+	assert_true(relocate_order["description"].contains("25 % del coste"))
 	session.state.rebuild_occupancy()
 	var destination := Vector2i(14, 14)
 
 	assert_true(session.can_relocate(camp.id, destination)["ok"])
 	assert_true(session.relocate_building(camp.id, destination))
-	assert_eq(session.state.stocks["wood"], 150)
+	assert_eq(session.state.stocks["wood"], 175)
 	var events: Array[Dictionary] = TurnResolver.resolve(session.state, data)
 
 	assert_eq(camp.origin, destination)
@@ -195,10 +196,10 @@ func test_dynasty_choice_se_guarda_y_aplica_sus_efectos() -> void:
 	assert_eq(events[0]["type"], "age_advanced")
 	assert_eq(events[1]["type"], "dynasty_choice_required")
 	assert_true(not Progress.select_dynasty(state, data, "player", "invalid"))
-	assert_true(Progress.select_dynasty(state, data, "player", "economia"))
+	assert_true(Progress.select_dynasty(state, data, "player", "zhou"))
 	assert_eq(state.mods_of("player", data).gather_permille("food"), 1210)
 	var restored: GameState = GameState.from_dict(state.to_dict(), data)
-	assert_eq(restored.dynasty_choices["player"]["2"], "economia")
+	assert_eq(restored.dynasty_choices["player"]["2"], "zhou")
 	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1210)
 
 
@@ -209,7 +210,7 @@ func test_validador_rechaza_parametros_invalidos_de_efectos_nuevos() -> void:
 		{"type": "charge", "target": "cavalry", "value": 1.25, "min_steps": 0},
 		{"type": "hunt_bounty", "target": "unknown", "value": 20},
 		{"type": "trade_route", "target": "all", "value": 1, "min_distance": 0, "max_villagers": 10},
-		{"type": "relocate", "target": "camps_and_barracks", "value": 2, "turns": 1},
+		{"type": "relocate", "target": "all", "value": 2, "turns": 1},
 		{"type": "dynasty_choice", "target": "all", "value": 1, "choices": []},
 	]
 	for effect in invalid_effects:

@@ -416,6 +416,20 @@ func queue_unit(building_id: int, unit_kind: String, who: String = "") -> bool:
 	return true
 
 
+## Enciende o apaga la producción doble del edificio. false si su dueño no la tiene.
+func toggle_double(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("toggle_double", [building_id], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who):
+		return false
+	var b: Building = state.buildings[building_id]
+	if not Building.can_double(state, data, b):
+		return false
+	b.double = not b.double
+	state_changed.emit()
+	return true
+
+
 func queue_capacity(building_id: int, who: String = "") -> int:
 	who = _who(who)
 	if state == null or data == null or not _own_building(building_id, who):
@@ -582,7 +596,7 @@ func producible_kinds(building_id: int) -> Array[String]:
 	if state == null or data == null or not state.buildings.has(building_id):
 		return [] as Array[String]
 	var b: Building = state.buildings[building_id]
-	return data.producible_kinds(b.kind, state.age_of(b.owner))
+	return data.producible_kinds(b.kind, state.age_of(b.owner), state.civ_of(b.owner))
 
 
 ## Edad que exige usar una unidad o un edificio (1 si no exige ninguna).
