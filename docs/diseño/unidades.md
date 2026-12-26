@@ -1,7 +1,7 @@
 # Unidades, selección, movimiento y órdenes
 
 El jugador controla aldeanos (recogen, construyen, cultivan) y un explorador (rápido, ve lejos, no trabaja).
-Las órdenes se dan durante el turno y se ejecutan al terminarlo.
+Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se resuelve al terminarlo (ver `turnos.md`).
 
 ## Unidades (`data/units.json`)
 

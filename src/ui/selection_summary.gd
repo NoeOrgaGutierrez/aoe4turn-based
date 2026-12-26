@@ -144,6 +144,8 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail += " · sin carga"
 	out["detail"] = detail
 	out["life"] = "Vida %d/%d" % [u.hp, u.max_hp]
+	if u.steps_used > 0:
+		out["life"] += " · le quedan %d de %d casillas" % [u.steps_left(), u.move_per_turn]
 	return out
 
 

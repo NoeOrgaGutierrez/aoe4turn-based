@@ -64,7 +64,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Si va a
   construir una obra aún no vista, se ve la obra en su fase más temprana, semitransparente. Desaparece al deseleccionar.
-  La unidad no se mueve hasta terminar el turno.
+  La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.
 - **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
   «Avanzar atacando» en las órdenes (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo

@@ -73,6 +73,12 @@ var _last_hints: Dictionary = {}
 ## Golpes del turno que se está animando: `[{attacker, victim, building, damage, ranged}]`. La vida baja al recibirlos.
 var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
+## Unidades que están andando porque acaban de recibir su orden: id -> su `TurnAnimator`. No bloquean la partida.
+var _walks: Dictionary = {}
+## Lo que se ve mientras andan: se va descubriendo casilla a casilla a su paso.
+var _walk_vision: Vision = null
+## Andar al dar la orden va algo más rápido que al resolver el turno.
+const WALK_SPEED := 1.6
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -126,6 +132,7 @@ func bind(game_session: GameSession) -> void:
 	show_final_state() # al cargar una partida no hay transición (edge case)
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
+	session.unit_walked.connect(_on_unit_walked)
 	refresh()
 
 
@@ -185,8 +192,9 @@ func set_wall_preview(cells: Array[Vector2i], validity: Array[bool]) -> void:
 
 ## Posición en pantalla de la unidad (con animación en curso si la hay).
 func unit_world_pos(u: Unit) -> Vector2:
-	if animator != null:
-		var p: Vector2 = animator.position_of(u.id)
+	var a: TurnAnimator = _animator_of(u.id)
+	if a != null:
+		var p: Vector2 = a.position_of(u.id)
 		if p != Vector2.INF:
 			return p + UnitSlots.offset_of(session.state.units, u.id)
 	return cell_to_world(u.pos) + UnitSlots.offset_of(session.state.units, u.id)
@@ -212,6 +220,7 @@ func skip_animation() -> void:
 ## Muestra edificios, recursos y unidades en su estado final, sin animación (p. ej. al cargar).
 func show_final_state() -> void:
 	animator = null
+	_walks.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -219,10 +228,66 @@ func show_final_state() -> void:
 	_sync_shown_resources()
 
 
+## Las que andaban llegan de golpe (se resuelve el turno o se carga otra partida).
+func _end_walks() -> void:
+	if not _walks.is_empty():
+		_shown_vision = _walk_vision
+	_walks.clear()
+
+
+## Lo que mueve ahora a la unidad: su paseo al recibir la orden o la animación del turno (null = nada).
+func _animator_of(uid: int) -> TurnAnimator:
+	return _walks.get(uid, animator)
+
+
+## La unidad anda ya lo que le toca de la orden que acaba de recibir. Si aún estaba andando, sigue desde donde iba.
+func _on_unit_walked(uid: int, from: Vector2i, cells: Array[Vector2i]) -> void:
+	if anim_speed == "skip" or _shown_vision == null or _animating:
+		return
+	if _walks.is_empty():
+		_walk_vision = _shown_vision.duplicate()
+	var before: TurnAnimator = _walks.get(uid)
+	var path: Array[Vector2i] = cells.duplicate()
+	if before != null:
+		var done: Array = before.step_of(uid)["cells"]
+		from = done[0]
+		for i in range(done.size() - 1, 0, -1):
+			path.push_front(done[i])
+	var u: Unit = session.state.units[uid]
+	var walk: TurnAnimator = TurnAnimator.build([{"type": "moved", "unit_id": uid, "from": from, "to": path[-1], "path": path}],
+		cell_to_world, "normal", INF, {uid: {"carry": u.carry_type if u.carry_amount > 0 else ""}})
+	if before != null:
+		walk.time = before.time
+	_walks[uid] = walk
+
+
+## Avanza los paseos; cada casilla nueva que pisan descubre el mapa alrededor.
+func _advance_walks(delta: float) -> void:
+	if _walks.is_empty():
+		return
+	var stepped: bool = false
+	for uid: int in _walks.keys():
+		var walk: TurnAnimator = _walks[uid]
+		var k: int = int(walk.step_now())
+		walk.advance(delta * WALK_SPEED)
+		var u: Unit = session.state.units.get(uid)
+		if u != null and int(walk.step_now()) > k:
+			_walk_vision.discover([walk.cell_at_step(uid, int(walk.step_now()))] as Array[Vector2i], session.state,
+				session.state.mods_of(u.owner, session.data).vision_radius(u.kind, session.data.vision_radius(u.kind)))
+			stepped = true
+		if walk.is_finished():
+			_walks.erase(uid)
+			stepped = true
+	if stepped:
+		_sync_shown_resources()
+	drawer.queue_redraw()
+
+
 ## Animación de la hoja del aldeano: la del turno si la hay; si no, según lo que hace en reposo.
 func unit_anim(u: Unit) -> String:
-	if animator != null:
-		var a: String = animator.anim_of(u.id)
+	var playing: TurnAnimator = _animator_of(u.id)
+	if playing != null:
+		var a: String = playing.anim_of(u.id)
 		if a != "idle":
 			return a
 	return _rest_anim(u)
@@ -251,10 +316,11 @@ func _rest_anim(u: Unit) -> String:
 
 ## Fila de dirección del aldeano: la de su movimiento, o la de su objetivo si trabaja parado.
 func unit_facing(u: Unit) -> int:
-	if animator != null:
-		var d: Vector2i = animator.facing_of(u.id)
-		if animator.anim_of(u.id) == "attack" and animator.strike_facing_of(u.id) != Vector2i.ZERO:
-			d = animator.strike_facing_of(u.id)
+	var playing: TurnAnimator = _animator_of(u.id)
+	if playing != null:
+		var d: Vector2i = playing.facing_of(u.id)
+		if playing.anim_of(u.id) == "attack" and playing.strike_facing_of(u.id) != Vector2i.ZERO:
+			d = playing.strike_facing_of(u.id)
 		if d != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(d)
 			return _facing[u.id]
@@ -281,6 +347,7 @@ func _work_target(u: Unit) -> Variant:
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
+	_end_walks()
 	ghosts.clear()
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died":
@@ -430,6 +497,7 @@ func _update_hover() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_advance_walks(delta)
 	_update_hover()
 	if not markers.is_empty():
 		markers.advance(delta)
@@ -501,6 +569,8 @@ var _shown_vision: Vision = null
 func _drawn_vision() -> Vision:
 	if _animating and _shown_vision != null:
 		return _shown_vision
+	if not _walks.is_empty():
+		return _walk_vision
 	return session.state.vision_of(session.me)
 
 
@@ -518,7 +588,7 @@ static func hp_color(ratio: float) -> Color:
 
 func unit_shown(u: Unit) -> bool:
 	var v: Vision = _drawn_vision()
-	if _animating and u.owner == session.me:
+	if u.owner == session.me and (_animating or _walks.has(u.id)):
 		return true
 	return v == null or v.is_visible(u.pos)
 
@@ -603,7 +673,7 @@ func _sync_shown_resources() -> void:
 	if session == null or session.state == null:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
-	var mine: Vision = session.state.vision_of(session.me)
+	var mine: Vision = session.state.vision_of(session.me) if _walks.is_empty() else _walk_vision
 	_shown_vision = mine.duplicate() if mine != null else null
 	var v: Vision = mine
 	if v == null:
@@ -1089,7 +1159,7 @@ class _EntityDrawer extends Node2D:
 		var end: Vector2 = pts[pts.size() - 1]
 		draw_circle(end, 5, col)
 		# Casilla donde terminará la unidad este turno (FR-025): tramo de este turno resaltado.
-		var step: int = mini(maxi(unit.move_per_turn, 1), pts.size() - 1)
+		var step: int = mini(unit.steps_left(), pts.size() - 1)
 		draw_polyline(pts.slice(0, step + 1), col, 3.0)
 		var edge: PackedVector2Array = view._diamond(pts[step], 30, 15)
 		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.4, 1.0, 0.5, 0.9), 2.0)

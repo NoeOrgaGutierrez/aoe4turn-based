@@ -32,7 +32,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		if not vision.is_explored(p) and (near < 0 or d < near_dist):
 			near = i
 			near_dist = d
-		if d > u.move_per_turn:
+		if d > u.steps_left():
 			continue
 		var gain: int = _unexplored_seen_from(vision, p, radius)
 		if gain > best_gain or (gain == best_gain and gain > 0 and d < best_dist):

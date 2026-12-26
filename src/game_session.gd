@@ -3,6 +3,8 @@ extends RefCounted
 ## Fachada entre la UI y la simulación (contracts/game-session.md).
 
 signal state_changed
+## Una unidad ha andado al recibir su orden (`walk_now`): casilla de salida y las que ha recorrido.
+signal unit_walked(unit_id: int, from: Vector2i, cells: Array[Vector2i])
 signal turn_resolved(events: Array[Dictionary])
 signal turn_started(turn: int)
 ## La partida ha acabado (#223): "player", "rival" o "draw". Se emite al acabar la resolución del turno (tras las
@@ -274,6 +276,27 @@ func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
 	return changed
 
 
+## Las unidades andan ya lo que les toca de la orden que tienen, sin esperar a que termine el turno (la pantalla lo pide al
+## dar cada orden). No se puede deshacer: descubre el mapa. El otro jugador lo ve cuando se resuelve el turno.
+func walk_now(unit_ids: Array[int], who: String = "") -> void:
+	who = _who(who)
+	_rec("walk_now", [unit_ids], who)
+	if state == null or data == null or is_resolving:
+		return
+	var walked: bool = false
+	for id in _own_units(unit_ids, who):
+		var from: Vector2i = state.units[id].pos if state.units.has(id) else Vector2i.ZERO
+		var cells: Array[Vector2i] = TurnResolver.walk_now(state, data, id)
+		if not cells.is_empty():
+			unit_walked.emit(id, from, cells)
+			walked = true
+	if walked:
+		var vision: Vision = state.vision_of(who)
+		if vision != null:
+			vision.update(state, data)
+		state_changed.emit()
+
+
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> Dictionary:
@@ -317,7 +340,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if target.dead or target.owner == who:
 		return {"ok": false, "reason": "not_enemy"}
 	var vision: Vision = state.vision_of(who)
-	if vision != null and not vision.is_visible(target.pos):
+	if vision != null and not vision.is_visible(target.pos_for_others()):
 		return {"ok": false, "reason": "unexplored"}
 	var ids: Array[int] = _own_units(unit_ids, who)
 	var changed: bool = false
@@ -329,7 +352,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 		var order := Order.new()
 		order.type = Order.TYPE_ATTACK
 		order.target_unit_id = target_id
-		order.target_pos = target.pos
+		order.target_pos = target.pos_for_others()
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -746,7 +769,8 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	if cell == Pathfinder.NO_CELL:
 		return result
 	result["path"] = path
-	result["turns"] = ceili(float(path.size()) / float(maxi(unit.move_per_turn, 1)))
+	var later: int = maxi(path.size() - unit.steps_left(), 0) # lo que no anda ya
+	result["turns"] = (0 if path.is_empty() else 1) + ceili(float(later) / float(maxi(unit.move_per_turn, 1)))
 	return result
 
 

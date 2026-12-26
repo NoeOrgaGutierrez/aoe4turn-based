@@ -8,9 +8,10 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 ## Reglas
 
-- Las órdenes se dan durante el turno y se ejecutan al terminarlo; las que se dan mientras se resuelve se ignoran.
-- **Ver lo que va a pasar (#205):** el movimiento NO se aplica al dar la orden: todo se resuelve al pulsar "Terminar
-  turno". Al seleccionar una unidad con orden, la pantalla dibuja lo que hará el turno siguiente (ver `unidades.md`,
+- Las órdenes se dan durante el turno. La unidad **anda ya** lo que le toca de la orden (ver "Andar al dar la orden"); los
+  golpes, la economía, la producción y las obras se resuelven al terminar el turno. Las órdenes que se dan mientras se
+  resuelve se ignoran.
+- **Ver lo que va a pasar (#205):** al seleccionar una unidad con orden, la pantalla dibuja lo que hará el turno siguiente (ver `unidades.md`,
   "Plan del turno siguiente"). No hay una simulación aparte: la previsualización ejecuta la misma resolución de esa
   unidad sobre una **copia** del estado (`TurnResolver.preview_unit`), así que el resultado es el mostrado, no
   modifica el estado real y no se guarda (constitución II).
@@ -129,6 +130,25 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   principio y la víctima se va). Sin `step` (eventos antiguos), golpea al acabar de andar.
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
   aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
+
+## Andar al dar la orden
+
+- Cada orden de la pantalla va seguida de `GameSession.walk_now`: la unidad anda en el momento hasta su destino, hasta tener
+  a su objetivo a alcance, hasta quedar junto a su trabajo o hasta gastar su movimiento (`Unit.steps_used`; le quedan
+  `steps_left()`, que puede usar con otra orden). El mapa se descubre a su paso. **No se deshace.**
+- El recorrido es el del plan del turno (`preview_unit`), así que solo usa lo que sabe el jugador. La zona de control para
+  igual y gasta el resto del movimiento, también la de un enemigo que no se veía.
+- Lo que no se hace al andar: golpear, recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
+  casillas que queden, así que el ritmo de la economía no cambia. Una orden de varios turnos sigue sola al resolver los
+  siguientes.
+- **El otro jugador lo ve al resolver el turno.** La IA decide con las posiciones del inicio del turno
+  (`Unit.pos_for_others()`), y lo mismo hacen la visión, los objetivos y la zona de control del otro jugador en red.
+- **En red los dos andan a la vez**: quien fue a por un enemigo que también ha andado este turno recupera su movimiento y lo
+  persigue al resolver (`_renew_pursuits`). Sin eso, dos ejércitos que se buscan se cruzarían sin luchar.
+- La orden va en el registro de red como `walk_now`. En pantalla es un paseo rápido que no bloquea nada: se pueden dar más
+  órdenes mientras andan.
+- Criterio: dada una unidad con movimiento 4 y una orden a 3 casillas, cuando se da la orden, entonces llega al momento; con
+  otra orden anda 1 más, y al terminar el turno no vuelve a andar.
 
 ## Tropas y aldeanos sin órdenes
 
