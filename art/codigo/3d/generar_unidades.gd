@@ -99,7 +99,8 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 	var total := s.x * s.y
 	var suma: Array = []
 	var alfa := PackedByteArray()
-	for pasada in 2: # 0: las figuras; 1: con el suelo, para saber cuánta sombra le dan
+	var sin_suelo: bool = h.get("sin_sombra", false)
+	for pasada in (1 if sin_suelo else 2): # 0: las figuras; 1: con el suelo, para saber cuánta sombra le dan
 		suelo.visible = pasada == 1
 		var buf := PackedFloat32Array()
 		buf.resize(total * 3)
@@ -121,7 +122,7 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 		m.set_shader_parameter("mascara", 1.0)
 	var masc := await _foto(_luces[0][0])
 	_vp.queue_free()
-	return _revelar(suma, alfa, masc, s, t, (Vector2.ONE * -9999.0 if h.get("sin_sombra", false) else ancla) if h.get("vuela", false) else Vector2.INF)
+	return _revelar(suma, alfa, masc, s, t, (Vector2.ONE * -9999.0 if sin_suelo else ancla) if h.get("vuela", false) else Vector2.INF)
 
 
 func _estudio(s: Vector2i) -> void:
@@ -168,7 +169,7 @@ func _foto(hacia: Vector3) -> PackedByteArray:
 
 func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vector2i, t: Vector2i, bajo: Vector2) -> Array:
 	var claros := {} # suelo sin sombra de cada celda: las figuras vecinas tapan algo de cielo
-	for i in s.x * s.y:
+	for i in (s.x * s.y if suma.size() > 1 else 0):
 		if alfa[i * 4 + 3] > 0: # solo cuenta el suelo: un acero o un humo más claros lo harían parecer en sombra
 			continue
 		var celda := Vector2i(i % s.x / t.x, i / s.x / t.y)
@@ -182,7 +183,7 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vect
 		var fx := float(x % t.x) / t.x
 		var fy := float(y % t.y) / t.y
 		var sombra := 0.0
-		if a < 0.99:
+		if a < 0.99 and suma.size() > 1:
 			sombra = smoothstep(0.34, 0.85, 1.0 - suma[1][i * 3 + 1] / claros[Vector2i(x / t.x, y / t.y)]) * 0.62 * smoothstep(0.0, 0.16, minf(minf(fx - 0.04, 0.98 - fx), minf(fy - 0.30, 0.98 - fy)))
 			if a < 0.6: # contorno suave, para que la figura se despegue del suelo
 				var filo := 0.0
