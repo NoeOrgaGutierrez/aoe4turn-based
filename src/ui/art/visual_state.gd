@@ -81,7 +81,7 @@ static func _check_thresholds(t: Variant) -> String:
 ## Animaciones que tiene el explorador (no trabaja ni carga: solo quieto y andando).
 const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
 ## Unidades con hojas propias (quieto y andando): clave de hoja = `unit/<tipo>_<animación>`.
-const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman", "raider"]
+const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman", "raider", "wolf"]
 ## Golpe y muerte (#220): solo las tropas con hojas propias las tienen; el resto (aldeano, saqueador) se queda quieto
 ## en su pose de reposo durante el golpe y se desvanece al morir.
 const FIGHT_ANIMS: Array[String] = ["attack", "die"]
@@ -130,6 +130,15 @@ static func art_key(base: String, civ: String, age: int, suffix: String, art: Ar
 		if art.has_entry(candidate):
 			return candidate
 	return base + suffix
+
+
+## Dibujo que representa a una tropa o edificio en paneles y botones: su retrato 3D o, si es un edificio, su propio modelo, con la
+## civilización y la edad de su dueño. "" si solo tiene el icono común.
+static func portrait_key(kind: String, civ: String, age: int, art: ArtCatalog) -> String:
+	for key: String in [art_key("ui/portrait_" + kind, civ, age, "", art), building_sheet(kind, age, false, art, civ)]:
+		if art.has_entry(key) and art.get_entry(key).get("render", "") == "3d":
+			return key
+	return ""
 
 
 ## Hoja de edificio por civilización y edad, conservando el fallback común.
