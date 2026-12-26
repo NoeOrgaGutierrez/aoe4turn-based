@@ -38,7 +38,7 @@ func test_datos_del_campo_de_tiro_y_el_arquero() -> void:
 	assert_eq(d.building_size("archery_range"), Vector2i(3, 3))
 	assert_eq(d.building_cost("archery_range"), {"wood": 150})
 	assert_eq(d.build_effort("archery_range"), 8)
-	assert_eq(d.max_hp("archery_range"), 700)
+	assert_eq(d.max_hp("archery_range"), 420)
 	assert_eq(d.armor("archery_range"), 3)
 	assert_true(d.is_buildable("archery_range"))
 	assert_eq(d.unit_cost("archer"), {"food": 30, "wood": 40})
@@ -128,7 +128,7 @@ func test_nace_a_los_3_turnos_con_vida_y_bando() -> void:
 	assert_eq(s.state.units.size(), 1)
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.kind, "archer")
-	assert_eq(u.hp, 30)
+	assert_eq(u.hp, u.max_hp)
 	assert_eq(u.armor, 0)
 	assert_eq(u.attack, 5)
 	assert_true(u.is_player())

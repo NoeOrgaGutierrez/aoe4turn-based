@@ -159,6 +159,7 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
+		order.pace = _army_pace(unit, ids)
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -274,6 +275,39 @@ func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
 	if changed:
 		state_changed.emit()
 	return changed
+
+
+## Junta tropas en un ejército (`on` 1) o las saca del suyo (0). Los aldeanos y exploradores no cuentan. Un ejército se
+## selecciona entero y, al moverse, va al paso del más lento. Devuelve si cambió algo.
+func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_army", [unit_ids, on], who)
+	if state == null or data == null or is_resolving:
+		return false
+	var troops: Array[Unit] = []
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u != null and not u.dead and data.is_military(u.kind) and (on != 0 or u.army != 0):
+			troops.append(u)
+	if troops.is_empty() or (on != 0 and troops.size() < 2):
+		return false
+	var army: int = state.new_id() if on != 0 else 0
+	for u in troops:
+		u.army = army
+	state_changed.emit()
+	return true
+
+
+## Paso de `unit` al moverse con `ids`: el del más lento de los que van con ella y son de su ejército; 0 si va por libre.
+func _army_pace(unit: Unit, ids: Array[int]) -> int:
+	if unit.army == 0:
+		return 0
+	var slowest: int = unit.move_per_turn
+	for id in ids:
+		var other: Unit = state.units.get(id)
+		if other != null and other.army == unit.army:
+			slowest = mini(slowest, other.move_per_turn)
+	return slowest
 
 
 ## Las unidades andan ya lo que les toca de la orden que tienen, sin esperar a que termine el turno (la pantalla lo pide al
@@ -800,7 +834,7 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 		return result
 	result["path"] = path
 	var later: int = maxi(path.size() - unit.steps_left(), 0) # lo que no anda ya
-	result["turns"] = (0 if path.is_empty() else 1) + ceili(float(later) / float(maxi(unit.move_per_turn, 1)))
+	result["turns"] = (0 if path.is_empty() else 1) + ceili(float(later) / float(maxi(unit.pace(), 1)))
 	return result
 
 

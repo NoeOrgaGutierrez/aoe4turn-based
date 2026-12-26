@@ -12,14 +12,14 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
-| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 800, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
+| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
-| Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 800, armadura 3, visión 4. Produce jinetes (cola de 5) |
-| Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 600, armadura 5, visión 8; alcance 6 y ataque 6 |
+| Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 480, armadura 3, visión 4. Produce jinetes (cola de 5) |
+| Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 400, armadura 5, visión 8; alcance 6 y ataque 6 |
 | Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 400, armadura 8; bloquea a todos |
 | Puerta (`gate`, #227) | 1×1 | 30 piedra | 2 | 0 | Edad 3; vida 400, armadura 8; solo deja pasar a su dueño |
 
-Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 2000, cuartel 800. Con vida 0 quedan en **ruinas** y
+Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 1000, cuartel 480. Con vida 0 quedan en **ruinas** y
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
@@ -134,12 +134,12 @@ No hay requisito de tener un cuartel.
 (`art/codigo/edificios/archery_range.gd`: tablones claros sobre zócalo de piedra, tejado de paja verdosa, portón, dianas de paja
 con aros de equipo en el muro y una de pie, rastrillo de arcos y carcaj). El arquero (`archer`) usa por ahora el dibujo, el icono y el
 retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2; desde las partes 2-3 tiene arte
-propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 30, ataque 5, armadura 0, visión 6.
+propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 15, ataque 5, armadura 0, visión 6.
 
-**Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 10, vida 800,
+**Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 10, vida 480,
 armadura 3, visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
 zócalo de piedra, tejado de paja dorada, portón ancho con la hoja de abajo cerrada, herraduras de hierro en el muro, pesebre con agua,
-balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 100, ataque 9, armadura 1, 7 casillas por turno,
+balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 34, ataque 9, armadura 1, 7 casillas por turno,
 visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `cavalry`, parte 6; ver `combate.md`). Los botones de entrenar de cuartel, campo de tiro y establo dicen contra qué son fuertes y débiles. Pruebas: `tests/test_stable.gd`.
 
 ## Criterios de aceptación

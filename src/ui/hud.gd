@@ -408,6 +408,8 @@ func _on_order_pressed(id: String) -> void:
 			session.set_stance(selected_ids, parts[1])
 		"guard":
 			session.set_guard(selected_ids, parts[1])
+		"army":
+			session.set_army(selected_ids, int(parts[1] == "form"))
 		"build":
 			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":

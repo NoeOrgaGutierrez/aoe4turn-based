@@ -99,7 +99,7 @@ func test_nido_de_abejas_hiere_alrededor_y_no_a_los_suyos() -> void:
 	var mine := _unit(s, data, "villager", Vector2i(10, 6))
 	_order(u, Order.TYPE_ATTACK, a.pos, a.id)
 	TurnResolver.resolve(s, data)
-	assert_eq([a.hp, b.hp, c.hp, mine.hp], [486, 493, 500, 25])
+	assert_eq([a.hp, b.hp, c.hp, mine.hp], [486, 493, 500, mine.max_hp])
 
 
 func test_mangudai_dispara_sin_pararse() -> void:

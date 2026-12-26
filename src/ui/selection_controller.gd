@@ -432,8 +432,10 @@ func _finish_select(release_pos: Vector2) -> void:
 		if best != null:
 			if _double_click:
 				ids = SelectionRules.same_kind(session.state, _visible_unit_ids(), best.id, session.me)
-			else:
+			elif _shift_click:
 				ids.append(best.id)
+			else:
+				ids = SelectionRules.with_army(session.state, best.id, session.me)
 			if _shift_click:
 				_toggle_selection(ids)
 				return

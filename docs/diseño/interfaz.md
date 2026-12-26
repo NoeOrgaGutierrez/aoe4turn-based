@@ -52,6 +52,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - **Atajos de órdenes (#228)**: cada botón disponible recibe una tecla única a partir del nombre localizado de la orden,
   unidad o edificio en `data/`; si la inicial está ocupada se usa la siguiente letra libre del nombre. La tecla se ve en
   el tooltip y activa el mismo botón que el ratón. `F1` lista las teclas globales y las órdenes disponibles.
+- **Ejército**: «Formar ejército» y «Deshacer ejército» en el panel de órdenes (iconos `ui/army_form`, `ui/army_split`); el
+  resumen dice las casillas que avanza por turno. Reglas en `unidades.md`.
 - **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
   del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.

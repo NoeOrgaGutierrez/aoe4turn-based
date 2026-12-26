@@ -39,7 +39,7 @@ func test_datos_del_establo_y_el_jinete() -> void:
 	assert_eq(d.building_size("stable"), Vector2i(3, 3))
 	assert_eq(d.building_cost("stable"), {"wood": 200})
 	assert_eq(d.build_effort("stable"), 10)
-	assert_eq(d.max_hp("stable"), 800)
+	assert_eq(d.max_hp("stable"), 480)
 	assert_eq(d.armor("stable"), 3)
 	assert_true(d.is_buildable("stable"))
 	assert_eq(d.unit_cost("horseman"), {"food": 80, "gold": 60})
@@ -109,7 +109,7 @@ func test_nace_a_los_4_turnos_con_sus_datos() -> void:
 	assert_eq(s.state.units.size(), 1)
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.kind, "horseman")
-	assert_eq(u.hp, 100)
+	assert_eq(u.hp, u.max_hp)
 	assert_eq(u.armor, 1)
 	assert_eq(u.attack, 9)
 	assert_eq(s.data.move_per_turn("horseman"), 7.0)
@@ -175,6 +175,8 @@ func _horsemen(s: GameSession) -> int:
 func test_la_ia_construye_el_establo() -> void:
 	var s := _game()
 	for i in 200:
+		for b: Building in s.state.buildings.values():
+			b.hp = b.max_hp # que el jugador, que no hace nada, no pierda antes
 		s.end_turn()
 	assert_true(_own(s, "stable").size() >= 1, "ha construido un establo")
 	assert_true(_own(s, "stable", false).size() <= s.data.ai_param("max_stables"), "no pasa del máximo")

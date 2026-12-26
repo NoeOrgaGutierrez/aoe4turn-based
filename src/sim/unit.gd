@@ -51,6 +51,8 @@ var stance: String = STANCE_AGGRESSIVE
 var post: Vector2i = NO_HOME
 ## Quieta a propósito: "" = no; GUARD = de guardia hasta que reciba una orden; REST = descansa solo este turno.
 var guard: String = ""
+## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
+var army: int = 0
 
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
@@ -118,6 +120,8 @@ func to_dict() -> Dictionary:
 		out["flying"] = true
 	if guard != "":
 		out["guard"] = guard
+	if army != 0:
+		out["army"] = army
 	if steps_used > 0:
 		out["steps_used"] = steps_used
 		out["turn_pos"] = [turn_pos.x, turn_pos.y]
@@ -157,6 +161,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
+	u.army = int(d.get("army", 0))
 	u.steps_used = int(d.get("steps_used", 0))
 	var tp: Array = d.get("turn_pos", [-1, -1])
 	u.turn_pos = Vector2i(int(tp[0]), int(tp[1]))
@@ -165,7 +170,15 @@ static func from_dict(d: Dictionary) -> Unit:
 
 ## Casillas que aún puede andar este turno.
 func steps_left() -> int:
-	return maxi(move_per_turn - steps_used, 0)
+	return maxi(pace() - steps_used, 0)
+
+
+## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
+func pace() -> int:
+	if order != null and order.pace > 0 and order.is_active() \
+			and (order.type == Order.TYPE_MOVE or order.type == Order.TYPE_ATTACK_MOVE):
+		return mini(order.pace, move_per_turn)
+	return move_per_turn
 
 
 ## Dónde la ven los demás bandos: donde empezó el turno.

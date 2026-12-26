@@ -8,7 +8,8 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
-	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest"]
+	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
+	"ui/army_form", "ui/army_split"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -70,6 +71,13 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/guard":
 			l.escala = 0.88
 			_atalaya(l)
+		"ui/army_form":
+			l.escala = 0.88
+			_estandarte(l)
+		"ui/army_split":
+			l.escala = 0.88
+			_estandarte(l)
+			_tachado(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -184,6 +192,20 @@ func _avanzar_atacando(l: Lienzo) -> void:
 	l.cara([Vector3(1.0, 0, 5.0), Vector3(11.5, 0, -3.0), Vector3(1.0, 0, -11.0)], _m["rojo"], "punta")
 	l.capsula(Vector3(-10.0, 1.0, 8.0), Vector3(3.0, 1.0, 8.0), 1.0, 1.0, _m["asta"], "lanza")
 	l.cara([Vector3(3.0, 2.0, 11.0), Vector3(11.0, 2.0, 8.0), Vector3(3.0, 2.0, 5.0)], _m["roca"], "hierro")
+
+
+## Ejército: estandarte azul con cenefa dorada en un asta con punta.
+func _estandarte(l: Lienzo) -> void:
+	l.capsula(Vector3(-6.5, 0, -11.0), Vector3(-6.5, 0, 9.5), 1.3, 1.3, _m["asta"], "asta")
+	l.elipsoide(Vector3(-6.5, 0.4, 11.0), Basis(Vector3(1.9, 0, 0), Vector3(0, 1.9, 0), Vector3(0, 0, 2.2)), _m["oro"], "punta")
+	l.cara([Vector3(-5.0, 1.0, 9.0), Vector3(10.0, 1.0, 9.0), Vector3(6.0, 1.0, 3.0), Vector3(10.0, 1.0, -4.0), Vector3(-5.0, 1.0, -4.0)], _m["azul"], "pano")
+	l.caja(Vector3(-0.5, 2.0, 3.0), Basis(Vector3(4.0, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 1.4)), _m["oro"], "cenefa")
+
+
+## Deshacer: aspa roja sobre la esquina de abajo.
+func _tachado(l: Lienzo) -> void:
+	l.capsula(Vector3(1.0, 5.0, -7.5), Vector3(9.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa")
+	l.capsula(Vector3(9.0, 5.0, -7.5), Vector3(1.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa2")
 
 
 ## Montar guardia: atalaya de piedra con almenas y ventana.

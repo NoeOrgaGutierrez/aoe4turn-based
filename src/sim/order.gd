@@ -29,6 +29,8 @@ var target_unit_id: int = -1
 var status: String = STATUS_PENDING
 ## La ha dado el reparto automático (`WorkSplit`) o una obra al acabar, no el jugador: el reparto puede cambiarla.
 var auto: bool = false
+## Casillas por turno como mucho al mover o avanzar atacando: el paso del más lento de su ejército (0 = el suyo).
+var pace: int = 0
 
 
 func is_active() -> bool:
@@ -47,6 +49,8 @@ func to_dict() -> Dictionary:
 	}
 	if auto:
 		out["auto"] = true
+	if pace > 0:
+		out["pace"] = pace
 	return out
 
 
@@ -60,4 +64,5 @@ static func from_dict(d: Dictionary) -> Order:
 	o.target_unit_id = int(d.get("target_unit_id", -1))
 	o.status = String(d["status"])
 	o.auto = bool(d.get("auto", false))
+	o.pace = int(d.get("pace", 0))
 	return o

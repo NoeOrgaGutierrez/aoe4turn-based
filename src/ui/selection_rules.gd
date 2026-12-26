@@ -14,6 +14,19 @@ static func toggle(selected: Array[int], affected: Array[int]) -> Array[int]:
 	return result
 
 
+## La unidad pulsada y, si es propia y va en un ejército, todo su ejército.
+static func with_army(state: GameState, clicked_id: int, owner: String) -> Array[int]:
+	var clicked: Unit = state.units.get(clicked_id)
+	var result: Array[int] = [clicked_id]
+	if clicked == null or clicked.owner != owner or clicked.army == 0:
+		return result
+	for u: Unit in state.units.values():
+		if u.army == clicked.army and u.owner == owner and not u.dead and u.id != clicked_id:
+			result.append(u.id)
+	result.sort()
+	return result
+
+
 static func same_kind(state: GameState, visible_ids: Array[int], clicked_id: int, owner: String) -> Array[int]:
 	var clicked: Unit = state.units.get(clicked_id)
 	if clicked == null or clicked.owner != owner or clicked.dead:

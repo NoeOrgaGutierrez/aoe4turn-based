@@ -35,17 +35,22 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 
 | Quién | Vida | Ataque | Armadura |
 |---|---|---|---|
-| Aldeano | 25 | 3 | 0 |
-| Explorador | 30 | 0 (no ataca) | 0 |
-| Lancero (`spearman`) | 45 | 8 | 1 |
-| Saqueador (`raider`, neutral) | 40 | 6 | 0 |
-| Centro urbano | 2000 | — | 3 |
-| Cuartel | 800 | — | 3 |
-| Torre (`tower`) | 600 | 6 (alcance 6) | 5 |
+| Aldeano | 12 | 3 | 0 |
+| Explorador | 16 | 0 (no ataca) | 0 |
+| Lancero (`spearman`) | 22 | 8 | 1 |
+| Saqueador (`raider`, neutral) | 18 | 6 | 0 |
+| Centro urbano | 1000 | — | 3 |
+| Cuartel | 480 | — | 3 |
+| Torre (`tower`) | 400 | 6 (alcance 6) | 5 |
 | Muralla y puerta (`wall`, `gate`) | 400 | — | 8 |
 | Resto de edificios | casa 300, campamentos y molino 400, granja 200 | — | 3 (granja 0) |
 
 Los números son propuestas de partida, afinables en `data/` sin tocar código.
+
+**Cuánto dura un combate.** Las tropas de tierra iguales se matan en 3-5 turnos (lancero 4, jinete 5, caballero 5) y la que tiene
+ventaja gana en 2-4, porque un combate de 10 o 15 turnos es media edad. Se ajusta con la **vida**: el daño, la armadura y
+las mejoras no cambian. Los edificios grandes aguantan la mitad que antes: diez lanceros tardan unos 20 turnos en
+tirar un centro urbano; para eso están los cañones.
 
 ## Reglas
 
@@ -184,16 +189,16 @@ clase. Constante en `data/game_config.json`: `ranged_needs_sight` (true, ver Alc
 
 | Quién | Vida | Ataque | Armadura | Alcance | Mov. | Coste | Turnos | Bonus |
 |---|---|---|---|---|---|---|---|---|
-| Lancero | 45 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | ×1,5 contra `cavalry` |
-| Arquero (`archer`) | 30 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | ×1,5 contra `spear` |
-| Jinete (`horseman`) | 100 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | ×1,5 contra `archer` |
+| Lancero | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | ×1,5 contra `cavalry` |
+| Arquero (`archer`) | 15 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | ×1,5 contra `spear` |
+| Jinete (`horseman`) | 34 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | ×1,5 contra `archer` |
 
 Son las propuestas del issue (afinables en `data/`); armadura del jinete, turnos de producción y visión (arquero 6,
 jinete 6) las he puesto yo.
 
 Triángulo: **lancero > jinete > arquero > lancero**. Daño con bonus:
 `daño = max(min_damage, floor(ataque × bonus) − armadura)`, sin azar. Ejemplos: lancero contra jinete
-floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 3 golpes); arquero contra lancero floor(7,5)−1 = 6;
+floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 2 golpes); arquero contra lancero floor(7,5)−1 = 6;
 arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Contra edificios no hay bonus.
 
 ### Cómo quedó el ataque a distancia (parte 3, hecho)
@@ -223,7 +228,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   `damage_vs(kind_atacante, ataque, kind_objetivo, armadura)` = `max(min_damage, floor(ataque × bonus) − armadura)`; la usa
   `TurnResolver._combat` contra **unidades**. Contra edificios no hay bonus. Sin azar, sin campos nuevos de estado (no sube la versión).
   Saqueador, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
-- Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 3 golpes).
+- Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 2 golpes).
 - Tooltip del botón de entrenar (`OrderList.matchup_text`): «Fuerte contra jinetes (×1,5). Débil contra arqueros.», sacado de los datos
   (`GameData.strong_against` / `weak_against`: «débil» = las tropas que tienen bonus contra su clase).
 - Arte: jinete con golpe y caída (`unit/horseman_attack`, `unit/horseman_die`; ver `unidades.md`).
