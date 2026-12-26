@@ -60643,6 +60643,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_attack_alemania_age3.png"
   },
+  "unit/archer_attack_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_china_age2.png"
+  },
+  "unit/archer_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_china_age3.png"
+  },
   "unit/archer_attack_francia_age2": {
     "anchor": [
       48,
@@ -60794,6 +60828,40 @@
     "mask": "res://assets/art/unit/archer_die_alemania_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_die_alemania_age3.png"
+  },
+  "unit/archer_die_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_china_age2.png"
+  },
+  "unit/archer_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_china_age3.png"
   },
   "unit/archer_die_francia_age2": {
     "anchor": [
@@ -60947,6 +61015,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_idle_alemania_age3.png"
   },
+  "unit/archer_idle_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_china_age2.png"
+  },
+  "unit/archer_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_china_age3.png"
+  },
   "unit/archer_idle_francia_age2": {
     "anchor": [
       32,
@@ -61099,6 +61201,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_walk_alemania_age3.png"
   },
+  "unit/archer_walk_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_china_age2.png"
+  },
+  "unit/archer_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_china_age3.png"
+  },
   "unit/archer_walk_francia_age2": {
     "anchor": [
       32,
@@ -61234,6 +61370,40 @@
     "mask": "res://assets/art/unit/artillery_attack_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_attack_alemania_age6.png"
+  },
+  "unit/artillery_attack_china_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_china_age5.png"
+  },
+  "unit/artillery_attack_china_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_china_age6.png"
   },
   "unit/artillery_attack_francia_age5": {
     "anchor": [
@@ -61371,6 +61541,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_die_alemania_age6.png"
   },
+  "unit/artillery_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_china_age5.png"
+  },
+  "unit/artillery_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_china_age6.png"
+  },
   "unit/artillery_die_francia_age5": {
     "anchor": [
       48,
@@ -61506,6 +61710,40 @@
     "mask": "res://assets/art/unit/artillery_idle_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_idle_alemania_age6.png"
+  },
+  "unit/artillery_idle_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_china_age5.png"
+  },
+  "unit/artillery_idle_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_china_age6.png"
   },
   "unit/artillery_idle_francia_age5": {
     "anchor": [
@@ -61643,6 +61881,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_walk_alemania_age6.png"
   },
+  "unit/artillery_walk_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_china_age5.png"
+  },
+  "unit/artillery_walk_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_china_age6.png"
+  },
   "unit/artillery_walk_francia_age5": {
     "anchor": [
       48,
@@ -61778,6 +62050,40 @@
     "mask": "res://assets/art/unit/cannon_attack_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_attack_alemania_age5.png"
+  },
+  "unit/cannon_attack_china_age4": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_china_age4.png"
+  },
+  "unit/cannon_attack_china_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_china_age5.png"
   },
   "unit/cannon_attack_francia_age4": {
     "anchor": [
@@ -61915,6 +62221,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_die_alemania_age5.png"
   },
+  "unit/cannon_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_china_age4.png"
+  },
+  "unit/cannon_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_china_age5.png"
+  },
   "unit/cannon_die_francia_age4": {
     "anchor": [
       48,
@@ -62050,6 +62390,40 @@
     "mask": "res://assets/art/unit/cannon_idle_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_idle_alemania_age5.png"
+  },
+  "unit/cannon_idle_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_china_age4.png"
+  },
+  "unit/cannon_idle_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_china_age5.png"
   },
   "unit/cannon_idle_francia_age4": {
     "anchor": [
@@ -62187,6 +62561,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_walk_alemania_age5.png"
   },
+  "unit/cannon_walk_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_china_age4.png"
+  },
+  "unit/cannon_walk_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_china_age5.png"
+  },
   "unit/cannon_walk_francia_age4": {
     "anchor": [
       48,
@@ -62322,6 +62730,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_attack_alemania.png"
   },
+  "unit/clubman_attack_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_attack_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_attack_china.png"
+  },
   "unit/clubman_attack_francia": {
     "anchor": [
       48,
@@ -62405,6 +62830,23 @@
     "mask": "res://assets/art/unit/clubman_die_alemania_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_die_alemania.png"
+  },
+  "unit/clubman_die_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_die_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_die_china.png"
   },
   "unit/clubman_die_francia": {
     "anchor": [
@@ -62490,6 +62932,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_idle_alemania.png"
   },
+  "unit/clubman_idle_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_idle_china.png"
+  },
   "unit/clubman_idle_francia": {
     "anchor": [
       32,
@@ -62573,6 +63032,23 @@
     "mask": "res://assets/art/unit/clubman_walk_alemania_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/clubman_walk_alemania.png"
+  },
+  "unit/clubman_walk_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_walk_china.png"
   },
   "unit/clubman_walk_francia": {
     "anchor": [
@@ -62674,6 +63150,40 @@
     "mask": "res://assets/art/unit/crossbowman_attack_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_attack_alemania_age4.png"
+  },
+  "unit/crossbowman_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_china_age3.png"
+  },
+  "unit/crossbowman_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_china_age4.png"
   },
   "unit/crossbowman_attack_inglaterra_age3": {
     "anchor": [
@@ -62793,6 +63303,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_die_alemania_age4.png"
   },
+  "unit/crossbowman_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_china_age3.png"
+  },
+  "unit/crossbowman_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_china_age4.png"
+  },
   "unit/crossbowman_die_inglaterra_age3": {
     "anchor": [
       48,
@@ -62911,6 +63455,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_idle_alemania_age4.png"
   },
+  "unit/crossbowman_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_china_age3.png"
+  },
+  "unit/crossbowman_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_china_age4.png"
+  },
   "unit/crossbowman_idle_inglaterra_age3": {
     "anchor": [
       32,
@@ -63028,6 +63606,40 @@
     "mask": "res://assets/art/unit/crossbowman_walk_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_walk_alemania_age4.png"
+  },
+  "unit/crossbowman_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_china_age3.png"
+  },
+  "unit/crossbowman_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_china_age4.png"
   },
   "unit/crossbowman_walk_inglaterra_age3": {
     "anchor": [
@@ -63216,6 +63828,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_attack_alemania_age6.png"
   },
+  "unit/fighter_attack_china_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_attack_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_attack_china_age6.png"
+  },
   "unit/fighter_attack_francia_age6": {
     "anchor": [
       48,
@@ -63283,6 +63912,23 @@
     "mask": "res://assets/art/unit/fighter_die_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_die_alemania_age6.png"
+  },
+  "unit/fighter_die_china_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_die_china_age6.png"
   },
   "unit/fighter_die_francia_age6": {
     "anchor": [
@@ -63352,6 +63998,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_idle_alemania_age6.png"
   },
+  "unit/fighter_idle_china_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_idle_china_age6.png"
+  },
   "unit/fighter_idle_francia_age6": {
     "anchor": [
       48,
@@ -63419,6 +64082,23 @@
     "mask": "res://assets/art/unit/fighter_walk_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_walk_alemania_age6.png"
+  },
+  "unit/fighter_walk_china_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_walk_china_age6.png"
   },
   "unit/fighter_walk_francia_age6": {
     "anchor": [
@@ -63554,6 +64234,74 @@
     "mask": "res://assets/art/unit/horseman_attack_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_attack_alemania_age5.png"
+  },
+  "unit/horseman_attack_china_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_china_age2.png"
+  },
+  "unit/horseman_attack_china_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_china_age3.png"
+  },
+  "unit/horseman_attack_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_china_age4.png"
+  },
+  "unit/horseman_attack_china_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_china_age5.png"
   },
   "unit/horseman_attack_francia_age2": {
     "anchor": [
@@ -63843,6 +64591,74 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_die_alemania_age5.png"
   },
+  "unit/horseman_die_china_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_china_age2.png"
+  },
+  "unit/horseman_die_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_china_age3.png"
+  },
+  "unit/horseman_die_china_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_china_age4.png"
+  },
+  "unit/horseman_die_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_china_age5.png"
+  },
   "unit/horseman_die_francia_age2": {
     "anchor": [
       60,
@@ -64130,6 +64946,74 @@
     "mask": "res://assets/art/unit/horseman_idle_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_idle_alemania_age5.png"
+  },
+  "unit/horseman_idle_china_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_china_age2.png"
+  },
+  "unit/horseman_idle_china_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_china_age3.png"
+  },
+  "unit/horseman_idle_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_china_age4.png"
+  },
+  "unit/horseman_idle_china_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_china_age5.png"
   },
   "unit/horseman_idle_francia_age2": {
     "anchor": [
@@ -64419,6 +65303,74 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_walk_alemania_age5.png"
   },
+  "unit/horseman_walk_china_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_china_age2.png"
+  },
+  "unit/horseman_walk_china_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_china_age3.png"
+  },
+  "unit/horseman_walk_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_china_age4.png"
+  },
+  "unit/horseman_walk_china_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_china_age5.png"
+  },
   "unit/horseman_walk_francia_age2": {
     "anchor": [
       48,
@@ -64674,6 +65626,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_attack_alemania_age5.png"
   },
+  "unit/knight_attack_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_china_age3.png"
+  },
+  "unit/knight_attack_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_china_age4.png"
+  },
+  "unit/knight_attack_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_china_age5.png"
+  },
   "unit/knight_attack_inglaterra_age3": {
     "anchor": [
       60,
@@ -64826,6 +65829,57 @@
     "mask": "res://assets/art/unit/knight_die_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_die_alemania_age5.png"
+  },
+  "unit/knight_die_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_china_age3.png"
+  },
+  "unit/knight_die_china_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_china_age4.png"
+  },
+  "unit/knight_die_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_china_age5.png"
   },
   "unit/knight_die_inglaterra_age3": {
     "anchor": [
@@ -64980,6 +66034,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_idle_alemania_age5.png"
   },
+  "unit/knight_idle_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_china_age3.png"
+  },
+  "unit/knight_idle_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_china_age4.png"
+  },
+  "unit/knight_idle_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_china_age5.png"
+  },
   "unit/knight_idle_inglaterra_age3": {
     "anchor": [
       60,
@@ -65132,6 +66237,57 @@
     "mask": "res://assets/art/unit/knight_walk_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_walk_alemania_age5.png"
+  },
+  "unit/knight_walk_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_china_age3.png"
+  },
+  "unit/knight_walk_china_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_china_age4.png"
+  },
+  "unit/knight_walk_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_china_age5.png"
   },
   "unit/knight_walk_inglaterra_age3": {
     "anchor": [
@@ -65472,6 +66628,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_attack_alemania_age4.png"
   },
+  "unit/musketeer_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_attack_china_age4.png"
+  },
   "unit/musketeer_attack_francia_age4": {
     "anchor": [
       48,
@@ -65538,6 +66711,23 @@
     "mask": "res://assets/art/unit/musketeer_die_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_die_alemania_age4.png"
+  },
+  "unit/musketeer_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_die_china_age4.png"
   },
   "unit/musketeer_die_francia_age4": {
     "anchor": [
@@ -65606,6 +66796,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_idle_alemania_age4.png"
   },
+  "unit/musketeer_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_idle_china_age4.png"
+  },
   "unit/musketeer_idle_francia_age4": {
     "anchor": [
       32,
@@ -65673,6 +66880,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_walk_alemania_age4.png"
   },
+  "unit/musketeer_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_walk_china_age4.png"
+  },
   "unit/musketeer_walk_francia_age4": {
     "anchor": [
       32,
@@ -65706,6 +66930,380 @@
     "mask": "res://assets/art/unit/musketeer_walk_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/musketeer_walk_inglaterra_age4.png"
+  },
+  "unit/nest_of_bees_attack_china_age4": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/nest_of_bees_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/nest_of_bees_attack_china_age4.png"
+  },
+  "unit/nest_of_bees_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/nest_of_bees_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/nest_of_bees_die_china_age4.png"
+  },
+  "unit/nest_of_bees_idle_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/nest_of_bees_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/nest_of_bees_idle_china_age4.png"
+  },
+  "unit/nest_of_bees_walk_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/nest_of_bees_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/nest_of_bees_walk_china_age4.png"
+  },
+  "unit/official_die_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china.png"
+  },
+  "unit/official_die_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china_age2.png"
+  },
+  "unit/official_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china_age3.png"
+  },
+  "unit/official_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china_age4.png"
+  },
+  "unit/official_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china_age5.png"
+  },
+  "unit/official_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/official_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_die_china_age6.png"
+  },
+  "unit/official_idle_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china.png"
+  },
+  "unit/official_idle_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china_age2.png"
+  },
+  "unit/official_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china_age3.png"
+  },
+  "unit/official_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china_age4.png"
+  },
+  "unit/official_idle_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china_age5.png"
+  },
+  "unit/official_idle_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_idle_china_age6.png"
+  },
+  "unit/official_walk_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china.png"
+  },
+  "unit/official_walk_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china_age2.png"
+  },
+  "unit/official_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china_age3.png"
+  },
+  "unit/official_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china_age4.png"
+  },
+  "unit/official_walk_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china_age5.png"
+  },
+  "unit/official_walk_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/official_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/official_walk_china_age6.png"
   },
   "unit/pavise_crossbowman_attack_francia_age3": {
     "anchor": [
@@ -66225,6 +67823,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_attack_alemania_age5.png"
   },
+  "unit/rifleman_attack_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_attack_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_attack_china_age5.png"
+  },
   "unit/rifleman_attack_francia_age5": {
     "anchor": [
       48,
@@ -66308,6 +67923,23 @@
     "mask": "res://assets/art/unit/rifleman_die_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_die_alemania_age5.png"
+  },
+  "unit/rifleman_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_die_china_age5.png"
   },
   "unit/rifleman_die_francia_age5": {
     "anchor": [
@@ -66393,6 +68025,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_idle_alemania_age5.png"
   },
+  "unit/rifleman_idle_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_idle_china_age5.png"
+  },
   "unit/rifleman_idle_francia_age5": {
     "anchor": [
       32,
@@ -66476,6 +68125,23 @@
     "mask": "res://assets/art/unit/rifleman_walk_alemania_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/rifleman_walk_alemania_age5.png"
+  },
+  "unit/rifleman_walk_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_walk_china_age5.png"
   },
   "unit/rifleman_walk_francia_age5": {
     "anchor": [
@@ -66816,6 +68482,91 @@
     "mask": "res://assets/art/unit/scout_die_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_die_alemania_age6.png"
+  },
+  "unit/scout_die_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_china.png"
+  },
+  "unit/scout_die_china_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_china_age2.png"
+  },
+  "unit/scout_die_china_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_china_age3.png"
+  },
+  "unit/scout_die_china_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_china_age5.png"
+  },
+  "unit/scout_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_china_age6.png"
   },
   "unit/scout_die_francia": {
     "anchor": [
@@ -67173,6 +68924,91 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_idle_alemania_age6.png"
   },
+  "unit/scout_idle_china": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_china.png"
+  },
+  "unit/scout_idle_china_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_china_age2.png"
+  },
+  "unit/scout_idle_china_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_china_age3.png"
+  },
+  "unit/scout_idle_china_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_china_age5.png"
+  },
+  "unit/scout_idle_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_china_age6.png"
+  },
   "unit/scout_idle_francia": {
     "anchor": [
       32,
@@ -67529,6 +69365,91 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/scout_walk_alemania_age6.png"
   },
+  "unit/scout_walk_china": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_china.png"
+  },
+  "unit/scout_walk_china_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_china_age2.png"
+  },
+  "unit/scout_walk_china_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_china_age3.png"
+  },
+  "unit/scout_walk_china_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_china_age5.png"
+  },
+  "unit/scout_walk_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_china_age6.png"
+  },
   "unit/scout_walk_francia": {
     "anchor": [
       32,
@@ -67817,6 +69738,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_attack_alemania.png"
   },
+  "unit/slinger_attack_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_attack_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_attack_china.png"
+  },
   "unit/slinger_attack_francia": {
     "anchor": [
       48,
@@ -67900,6 +69838,23 @@
     "mask": "res://assets/art/unit/slinger_die_alemania_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_die_alemania.png"
+  },
+  "unit/slinger_die_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_die_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_die_china.png"
   },
   "unit/slinger_die_francia": {
     "anchor": [
@@ -67985,6 +69940,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_idle_alemania.png"
   },
+  "unit/slinger_idle_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_idle_china.png"
+  },
   "unit/slinger_idle_francia": {
     "anchor": [
       32,
@@ -68068,6 +70040,23 @@
     "mask": "res://assets/art/unit/slinger_walk_alemania_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/slinger_walk_alemania.png"
+  },
+  "unit/slinger_walk_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_walk_china.png"
   },
   "unit/slinger_walk_francia": {
     "anchor": [
@@ -68153,6 +70142,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_attack_alemania_age6.png"
   },
+  "unit/soldier_attack_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_attack_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_attack_china_age6.png"
+  },
   "unit/soldier_attack_francia_age6": {
     "anchor": [
       48,
@@ -68236,6 +70242,23 @@
     "mask": "res://assets/art/unit/soldier_die_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_die_alemania_age6.png"
+  },
+  "unit/soldier_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_die_china_age6.png"
   },
   "unit/soldier_die_francia_age6": {
     "anchor": [
@@ -68321,6 +70344,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_idle_alemania_age6.png"
   },
+  "unit/soldier_idle_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_idle_china_age6.png"
+  },
   "unit/soldier_idle_francia_age6": {
     "anchor": [
       32,
@@ -68404,6 +70444,23 @@
     "mask": "res://assets/art/unit/soldier_walk_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/soldier_walk_alemania_age6.png"
+  },
+  "unit/soldier_walk_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_walk_china_age6.png"
   },
   "unit/soldier_walk_francia_age6": {
     "anchor": [
@@ -68522,6 +70579,57 @@
     "mask": "res://assets/art/unit/spearman_attack_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_attack_alemania_age4.png"
+  },
+  "unit/spearman_attack_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_china_age2.png"
+  },
+  "unit/spearman_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_china_age3.png"
+  },
+  "unit/spearman_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_china_age4.png"
   },
   "unit/spearman_attack_francia_age2": {
     "anchor": [
@@ -68743,6 +70851,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_die_alemania_age4.png"
   },
+  "unit/spearman_die_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_china_age2.png"
+  },
+  "unit/spearman_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_china_age3.png"
+  },
+  "unit/spearman_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_china_age4.png"
+  },
   "unit/spearman_die_francia_age2": {
     "anchor": [
       48,
@@ -68963,6 +71122,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_idle_alemania_age4.png"
   },
+  "unit/spearman_idle_china_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_china_age2.png"
+  },
+  "unit/spearman_idle_china_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_china_age3.png"
+  },
+  "unit/spearman_idle_china_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_china_age4.png"
+  },
   "unit/spearman_idle_francia_age2": {
     "anchor": [
       32,
@@ -69182,6 +71392,57 @@
     "mask": "res://assets/art/unit/spearman_walk_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/spearman_walk_alemania_age4.png"
+  },
+  "unit/spearman_walk_china_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_china_age2.png"
+  },
+  "unit/spearman_walk_china_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_china_age3.png"
+  },
+  "unit/spearman_walk_china_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_china_age4.png"
   },
   "unit/spearman_walk_francia_age2": {
     "anchor": [
@@ -69454,6 +71715,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/swordsman_attack_alemania_age4.png"
   },
+  "unit/swordsman_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_attack_china_age3.png"
+  },
+  "unit/swordsman_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_attack_china_age4.png"
+  },
   "unit/swordsman_attack_francia_age3": {
     "anchor": [
       48,
@@ -69605,6 +71900,40 @@
     "mask": "res://assets/art/unit/swordsman_die_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/swordsman_die_alemania_age4.png"
+  },
+  "unit/swordsman_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_die_china_age3.png"
+  },
+  "unit/swordsman_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_die_china_age4.png"
   },
   "unit/swordsman_die_francia_age3": {
     "anchor": [
@@ -69758,6 +72087,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/swordsman_idle_alemania_age4.png"
   },
+  "unit/swordsman_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_idle_china_age3.png"
+  },
+  "unit/swordsman_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_idle_china_age4.png"
+  },
   "unit/swordsman_idle_francia_age3": {
     "anchor": [
       32,
@@ -69910,6 +72273,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/swordsman_walk_alemania_age4.png"
   },
+  "unit/swordsman_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_walk_china_age3.png"
+  },
+  "unit/swordsman_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_walk_china_age4.png"
+  },
   "unit/swordsman_walk_francia_age3": {
     "anchor": [
       32,
@@ -70029,6 +72426,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_attack_alemania_age6.png"
   },
+  "unit/tank_attack_china_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_attack_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_attack_china_age6.png"
+  },
   "unit/tank_attack_francia_age6": {
     "anchor": [
       56,
@@ -70096,6 +72510,23 @@
     "mask": "res://assets/art/unit/tank_die_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_die_alemania_age6.png"
+  },
+  "unit/tank_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_die_china_age6.png"
   },
   "unit/tank_die_francia_age6": {
     "anchor": [
@@ -70165,6 +72596,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_idle_alemania_age6.png"
   },
+  "unit/tank_idle_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_idle_china_age6.png"
+  },
   "unit/tank_idle_francia_age6": {
     "anchor": [
       48,
@@ -70232,6 +72680,23 @@
     "mask": "res://assets/art/unit/tank_walk_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_walk_alemania_age6.png"
+  },
+  "unit/tank_walk_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_walk_china_age6.png"
   },
   "unit/tank_walk_francia_age6": {
     "anchor": [
@@ -70401,6 +72866,108 @@
     "mask": "res://assets/art/unit/villager_berries_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_berries_alemania_age6.png"
+  },
+  "unit/villager_berries_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china.png"
+  },
+  "unit/villager_berries_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china_age2.png"
+  },
+  "unit/villager_berries_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china_age3.png"
+  },
+  "unit/villager_berries_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china_age4.png"
+  },
+  "unit/villager_berries_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china_age5.png"
+  },
+  "unit/villager_berries_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_china_age6.png"
   },
   "unit/villager_berries_francia": {
     "anchor": [
@@ -70826,6 +73393,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_build_alemania_age6.png"
   },
+  "unit/villager_build_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china.png"
+  },
+  "unit/villager_build_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china_age2.png"
+  },
+  "unit/villager_build_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china_age3.png"
+  },
+  "unit/villager_build_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china_age4.png"
+  },
+  "unit/villager_build_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china_age5.png"
+  },
+  "unit/villager_build_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_china_age6.png"
+  },
   "unit/villager_build_francia": {
     "anchor": [
       32,
@@ -71250,6 +73919,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_chop_alemania_age6.png"
   },
+  "unit/villager_chop_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china.png"
+  },
+  "unit/villager_chop_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china_age2.png"
+  },
+  "unit/villager_chop_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china_age3.png"
+  },
+  "unit/villager_chop_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china_age4.png"
+  },
+  "unit/villager_chop_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china_age5.png"
+  },
+  "unit/villager_chop_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_china_age6.png"
+  },
   "unit/villager_chop_francia": {
     "anchor": [
       32,
@@ -71657,6 +74428,108 @@
     "mask": "res://assets/art/unit/villager_die_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_die_alemania_age6.png"
+  },
+  "unit/villager_die_china": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china.png"
+  },
+  "unit/villager_die_china_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china_age2.png"
+  },
+  "unit/villager_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china_age3.png"
+  },
+  "unit/villager_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china_age4.png"
+  },
+  "unit/villager_die_china_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china_age5.png"
+  },
+  "unit/villager_die_china_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_china_age6.png"
   },
   "unit/villager_die_francia": {
     "anchor": [
@@ -72082,6 +74955,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_farm_alemania_age6.png"
   },
+  "unit/villager_farm_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china.png"
+  },
+  "unit/villager_farm_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china_age2.png"
+  },
+  "unit/villager_farm_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china_age3.png"
+  },
+  "unit/villager_farm_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china_age4.png"
+  },
+  "unit/villager_farm_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china_age5.png"
+  },
+  "unit/villager_farm_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_china_age6.png"
+  },
   "unit/villager_farm_francia": {
     "anchor": [
       32,
@@ -72505,6 +75480,108 @@
     "mask": "res://assets/art/unit/villager_idle_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age6.png"
+  },
+  "unit/villager_idle_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china.png"
+  },
+  "unit/villager_idle_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china_age2.png"
+  },
+  "unit/villager_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china_age3.png"
+  },
+  "unit/villager_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china_age4.png"
+  },
+  "unit/villager_idle_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china_age5.png"
+  },
+  "unit/villager_idle_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_china_age6.png"
   },
   "unit/villager_idle_francia": {
     "anchor": [
@@ -72930,6 +76007,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_mine_alemania_age6.png"
   },
+  "unit/villager_mine_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china.png"
+  },
+  "unit/villager_mine_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china_age2.png"
+  },
+  "unit/villager_mine_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china_age3.png"
+  },
+  "unit/villager_mine_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china_age4.png"
+  },
+  "unit/villager_mine_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china_age5.png"
+  },
+  "unit/villager_mine_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_china_age6.png"
+  },
   "unit/villager_mine_francia": {
     "anchor": [
       32,
@@ -73354,6 +76533,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_alemania_age6.png"
   },
+  "unit/villager_walk_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china.png"
+  },
+  "unit/villager_walk_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china_age2.png"
+  },
+  "unit/villager_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china_age3.png"
+  },
+  "unit/villager_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china_age4.png"
+  },
+  "unit/villager_walk_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china_age5.png"
+  },
+  "unit/villager_walk_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_china_age6.png"
+  },
   "unit/villager_walk_food": {
     "anchor": [
       32,
@@ -73471,6 +76752,108 @@
     "mask": "res://assets/art/unit/villager_walk_food_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_food_alemania_age6.png"
+  },
+  "unit/villager_walk_food_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china.png"
+  },
+  "unit/villager_walk_food_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china_age2.png"
+  },
+  "unit/villager_walk_food_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china_age3.png"
+  },
+  "unit/villager_walk_food_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china_age4.png"
+  },
+  "unit/villager_walk_food_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china_age5.png"
+  },
+  "unit/villager_walk_food_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_china_age6.png"
   },
   "unit/villager_walk_food_francia": {
     "anchor": [
@@ -73997,6 +77380,108 @@
     "mask": "res://assets/art/unit/villager_walk_gold_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age6.png"
+  },
+  "unit/villager_walk_gold_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china.png"
+  },
+  "unit/villager_walk_gold_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china_age2.png"
+  },
+  "unit/villager_walk_gold_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china_age3.png"
+  },
+  "unit/villager_walk_gold_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china_age4.png"
+  },
+  "unit/villager_walk_gold_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china_age5.png"
+  },
+  "unit/villager_walk_gold_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_china_age6.png"
   },
   "unit/villager_walk_gold_francia": {
     "anchor": [
@@ -74626,6 +78111,108 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age6.png"
   },
+  "unit/villager_walk_stone_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china.png"
+  },
+  "unit/villager_walk_stone_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china_age2.png"
+  },
+  "unit/villager_walk_stone_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china_age3.png"
+  },
+  "unit/villager_walk_stone_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china_age4.png"
+  },
+  "unit/villager_walk_stone_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china_age5.png"
+  },
+  "unit/villager_walk_stone_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_china_age6.png"
+  },
   "unit/villager_walk_stone_francia": {
     "anchor": [
       32,
@@ -75049,6 +78636,108 @@
     "mask": "res://assets/art/unit/villager_walk_wood_alemania_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age6.png"
+  },
+  "unit/villager_walk_wood_china": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china.png"
+  },
+  "unit/villager_walk_wood_china_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china_age2.png"
+  },
+  "unit/villager_walk_wood_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china_age3.png"
+  },
+  "unit/villager_walk_wood_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china_age4.png"
+  },
+  "unit/villager_walk_wood_china_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china_age5.png"
+  },
+  "unit/villager_walk_wood_china_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_china_age6.png"
   },
   "unit/villager_walk_wood_francia": {
     "anchor": [
@@ -75491,5 +79180,141 @@
     "mask": "res://assets/art/unit/warrior_monk_walk_rus_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/warrior_monk_walk_rus_age4.png"
+  },
+  "unit/zhuge_nu_attack_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/zhuge_nu_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_attack_china_age3.png"
+  },
+  "unit/zhuge_nu_attack_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/zhuge_nu_attack_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_attack_china_age4.png"
+  },
+  "unit/zhuge_nu_die_china_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/zhuge_nu_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_die_china_age3.png"
+  },
+  "unit/zhuge_nu_die_china_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/zhuge_nu_die_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_die_china_age4.png"
+  },
+  "unit/zhuge_nu_idle_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/zhuge_nu_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_idle_china_age3.png"
+  },
+  "unit/zhuge_nu_idle_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/zhuge_nu_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_idle_china_age4.png"
+  },
+  "unit/zhuge_nu_walk_china_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/zhuge_nu_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_walk_china_age3.png"
+  },
+  "unit/zhuge_nu_walk_china_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/zhuge_nu_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/zhuge_nu_walk_china_age4.png"
   }
 }
