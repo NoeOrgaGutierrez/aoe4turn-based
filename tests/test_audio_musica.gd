@@ -144,3 +144,73 @@ func test_el_hub_mueve_la_musica_y_el_conmutador_la_calla() -> void:
 	hub.aplicar_opciones({"volume": 0.8, "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true})
 	assert_true(hub.lista.activa, "music_on = true la enciende")
 	hub.free()
+
+
+func test_las_canciones_subidas_van_por_civilizacion_y_si_no_hay_suenan_las_generales() -> void:
+	var m := MusicaSubida.new()
+	m.leer_lista('{"rus": ["rus/a.mp3", "rus/b.mp3"], "general": ["general/g.mp3"], "china": []}')
+	assert_eq(m.elegir(), "general/g.mp3", "en el menú, las generales")
+	m.civ = "china"
+	assert_eq(m.elegir(), "general/g.mp3", "una civilización sin canciones usa las generales")
+	m.civ = "rus"
+	for i in 10:
+		var antes: String = m.actual
+		m.actual = m.elegir()
+		assert_true(m.actual.begins_with("rus/") and m.actual != antes, "las suyas, sin repetir la última")
+	m.leer_lista("[]")
+	assert_eq(m.elegir(), "", "una lista rota no da canciones")
+	assert_true(not m.mover(0.1, true, 1.0), "y entonces suena la música sintetizada")
+
+
+func test_el_nombre_del_archivo_dice_en_que_era_suena() -> void:
+	var m := MusicaSubida.new()
+	m.civ = "rus"
+	m.leer_lista(JSON.stringify({"rus": ["rus/Marcha%20Era%201.mp3?v=1", "rus/EDAD3-4_nieve.mp3?v=2", "rus/primavera2.mp3"]}))
+	assert_eq(m.disponibles(), ["rus/Marcha%20Era%201.mp3?v=1"], "era 1: la suya")
+	m.era = 4
+	assert_eq(m.disponibles(), ["rus/EDAD3-4_nieve.mp3?v=2"], "era 4: entra en el tramo 3-4")
+	m.era = 2
+	assert_eq(m.disponibles(), ["rus/primavera2.mp3"], "era 2: la que no lleva era («primavera2» no cuenta)")
+	m.leer_lista('{"rus": ["rus/era1.mp3", "rus/era3.mp3", "rus/era6.mp3"]}')
+	m.era = 5
+	assert_eq(m.disponibles(), ["rus/era3.mp3"], "si solo hay de otras eras, la anterior más cercana")
+
+
+func test_la_situacion_elige_entre_calma_y_lucha() -> void:
+	var m := MusicaSubida.new()
+	m.civ = "rus"
+	m.leer_lista('{"rus": ["rus/era1%20calma.mp3", "rus/Lucha_era1.mp3", "rus/era2-calma.mp3", "rus/era4%20lucha.mp3", "rus/era4.mp3"]}')
+	assert_eq(m.disponibles(), ["rus/era1%20calma.mp3"], "era 1 en calma")
+	m.lucha = true
+	assert_eq(m.disponibles(), ["rus/Lucha_era1.mp3"], "era 1 luchando")
+	m.era = 2
+	assert_eq(m.disponibles(), ["rus/Lucha_era1.mp3"], "sin lucha de la era 2, la de la anterior antes que la de calma")
+	m.era = 4
+	assert_eq(m.disponibles(), ["rus/era4%20lucha.mp3"], "la que dice lucha antes que la que no dice nada")
+	m.lucha = false
+	assert_eq(m.disponibles(), ["rus/era4.mp3"], "en calma, la de la era sin situación")
+
+
+func test_hay_lucha_con_golpes_propios_o_el_rival_a_la_vista() -> void:
+	var s := GameSession.new()
+	s.rival_ai_enabled = false
+	s.new_game(7, "normal")
+	var mia: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "player")[0]
+	var suya: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival")[0]
+	var sit := Situacion.new()
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "al empezar hay calma")
+	sit.apuntar([{"type": "attacked", "attacker_id": suya.id, "victim_id": suya.id}], s.state, "player")
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "los combates de otros no cuentan")
+	sit.apuntar([{"type": "attacked", "attacker_id": suya.id, "victim_id": 9999},
+		{"type": "died", "victim_id": 9999, "owner": "player"}], s.state, "player")
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "un golpe a una tropa propia que cae")
+	s.state.turn += 1
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "dura el turno siguiente")
+	s.state.turn += 1
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "y luego vuelve la calma")
+	var soldado := Unit.create(9000, "spearman", mia.pos + Vector2i(3, 0), s.data)
+	soldado.owner = "rival"
+	s.state.units[soldado.id] = soldado
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "una tropa del rival a la vista y cerca")
+	soldado.pos = suya.pos
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "lejos y sin verla, no")

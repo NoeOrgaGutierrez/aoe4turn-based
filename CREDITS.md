@@ -27,3 +27,7 @@ Ningún otro recurso externo se distribuye con el juego.
 
 Cualquier recurso externo que se añada se registrará aquí con autor, fuente y licencia
 (CC0, CC-BY o propia).
+
+## Música subida por civilización
+
+Autores y licencias en [`CREDITOS.md` de la rama `musica`](https://github.com/NoeOrgaGutierrez/aoe4turn-based/blob/musica/CREDITOS.md).

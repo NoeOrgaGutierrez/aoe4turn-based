@@ -27,6 +27,8 @@ var desbloqueado: bool = true
 var opciones: Dictionary = {"volume": 0.8, "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true}
 ## Lista de reproducción de la música de fondo (la crea `preparar`).
 var lista: ListaMusica
+## Canciones subidas por civilización y era; si hay, sustituyen a las de `lista`.
+var subida := MusicaSubida.new()
 
 var _jugadores: Array[AudioStreamPlayer] = []
 var _musica: AudioStreamPlayer
@@ -70,6 +72,14 @@ static func aplicar(opts: Dictionary) -> void:
 		hub.aplicar_opciones(opts)
 
 
+## Civilización ("" en el menú), era y si está luchando quien juega en esta pantalla: deciden qué canciones subidas suenan de fondo.
+static func ambientar(civ: String, era: int, lucha: bool = false) -> void:
+	if instancia != null and is_instance_valid(instancia):
+		instancia.subida.civ = civ
+		instancia.subida.era = era
+		instancia.subida.lucha = lucha
+
+
 ## Crea los buses `Efectos` y `Musica` (cuelgan de Master) si no existen. Se puede llamar las veces que haga falta.
 static func asegurar_buses() -> void:
 	for nombre: String in [BUS_EFECTOS, BUS_MUSICA]:
@@ -105,6 +115,7 @@ static func volumen_a_db(v: float) -> float:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	preparar()
+	subida.conectar()
 	get_tree().node_added.connect(_al_entrar_nodo)
 	call_deferred("_enganchar_existentes")
 	aplicar_opciones(SaveManager.load_options())
@@ -272,6 +283,13 @@ func pista_actual() -> int:
 ## Mueve la lista de reproducción: sintetiza lo pendiente (nunca más de `PRESUPUESTO_US`) y arranca la pista que toque.
 ## Lo llama `_process`; es público para probarlo sin árbol.
 func mover_musica(delta: float) -> void:
+	# El `<audio>` del navegador no pasa por los buses: se le da ya el volumen que resultaría de ellos.
+	var volumen: float = float(opciones.volume) * float(opciones.music_volume) * db_to_linear(DB_MUSICA)
+	if desbloqueado and subida.mover(delta, bool(opciones.music_on), volumen):
+		if lista.sonando:
+			_musica.stop()
+			lista.al_terminar()
+		return
 	var pista: int = lista.actualizar(delta, PRESUPUESTO_US, desbloqueado)
 	if pista < 0:
 		return
