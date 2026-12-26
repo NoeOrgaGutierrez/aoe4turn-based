@@ -132,10 +132,14 @@ func test_town_center_train_rally_and_queue() -> void:
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	list = _orders(s, [] as Array[int], tc.id)
-	assert_eq(list.size(), 6)
-	assert_eq(list[4]["id"], "queue:0")
-	assert_eq(list[5]["id"], "queue:1")
-	assert_true(list[4]["enabled"], "cancelar encargo")
+	assert_eq(list.size(), 4, "los encargos no se mezclan con las acciones")
+	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
+	assert_eq(queued.size(), 2)
+	assert_eq(queued[1]["id"], "queue:1")
+	assert_eq([queued[0]["turns"], queued[1]["turns"]], [2, 4], "el segundo espera al primero")
+	assert_true(queued[0]["enabled"], "cancelar encargo")
+	assert_true(not queued[0].has("hotkey"), "no quita teclas a las acciones")
+	assert_true(OrderList.queue_of(s.state, s.data, tc.id, false, "rival").is_empty(), "la cola ajena no se ve")
 
 
 func test_monument_orders_offer_two_advantages() -> void:
@@ -269,7 +273,7 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "advance_age", "research:baskets", "queue:0"] as Array[String],
+	assert_eq(emitted, ["train:villager", "advance_age", "research:baskets"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")
@@ -332,25 +336,7 @@ func test_research_orders_show_age_prerequisite_and_accept_the_order() -> void:
 	assert_true(s.research_tech(lumber_camp.id, "wood_saw"))
 	assert_eq(lumber_camp.queue[0]["tech"], "wood_saw")
 	assert_eq(s.state.stocks["wood"], 300)
-	var queued: Dictionary = _find(_orders(s, [] as Array[int], lumber_camp.id), "queue:0")
-	assert_eq(queued["name"], "Cancelar mejora Sierra")
+	var queued: Dictionary = OrderList.queue_of(s.state, s.data, lumber_camp.id, false, "player")[0]
+	assert_eq(queued["name"], "Sierra")
+	assert_eq(queued["icon"], s.data.tech_icon("wood_saw"))
 	grid.free()
-
-
-## La cola va aparte de las acciones, dice cuándo sale cada encargo y no usa teclas rápidas.
-func test_la_cola_va_aparte_de_las_acciones() -> void:
-	var s := GameSession.new()
-	s.new_game(1)
-	var tc: Building = ScoutExplorer.town_center(s.state)
-	s.state.stocks_of("player")["food"] = 1000
-	tc.queue.clear()
-	assert_true(s.queue_unit(tc.id, "villager"))
-	assert_true(s.queue_unit(tc.id, "villager"))
-	for e in OrderList.for_selection(s.state, s.data, [] as Array[int], tc.id, false):
-		assert_true(not String(e["id"]).begins_with("queue:"), "las acciones no llevan encargos")
-	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
-	assert_eq(queued.size(), 2)
-	assert_eq(queued[1]["id"], "queue:1")
-	assert_eq(int(queued[1]["turns"]), 2 * int(queued[0]["turns"]), "el segundo espera al primero")
-	assert_true(not queued[0].has("hotkey"))
-	assert_true(OrderList.queue_of(s.state, s.data, tc.id, false, "rival").is_empty(), "la cola ajena no se ve")
