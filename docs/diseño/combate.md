@@ -114,6 +114,20 @@ tirar un centro urbano; para eso están los cañones.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
+## Atacar al dar la orden
+
+- Al ordenar atacar (o avanzar atacando), la unidad que tiene a su objetivo a alcance tras andar **golpea en el momento**. Si el
+  objetivo es un soldado que llega hasta ella, **contesta en el momento**, aunque caiga. Se ve la animación, bajan las barras y
+  quien cae desaparece.
+- **Cada unidad pega una vez por turno**, igual que al resolver: quien ya ha golpeado o contestado no vuelve a hacerlo al
+  terminar el turno, así que el daño por turno no cambia. Atacar gasta el movimiento que le quedara.
+- Si el objetivo cae, las demás que iban a por él quedan libres para otra orden ese mismo turno.
+- El daño queda apuntado (`Unit.wounds`, `Unit.backfire`, `Building.wounds`, `GameState.strikes`) y se aplica al empezar a
+  resolver. **El otro jugador no lo sabe hasta entonces**: sus unidades siguen vivas para él y también dan su golpe. En red valen
+  los golpes de los dos, y una unidad puede contestar y además atacar por orden de su dueño.
+- Los edificios bajan de vida en el momento; el derrumbe se ve al resolver. Las torres disparan al resolver. Los ataques de
+  varios turnos siguen solos al resolver, y el ataque automático de las tropas sin órdenes también.
+
 ## Ver el resultado antes de atacar
 
 - Con tropas seleccionadas, al pasar el ratón sobre un enemigo (unidad o edificio) sale un cuadro (`CombatTip`): lo que le

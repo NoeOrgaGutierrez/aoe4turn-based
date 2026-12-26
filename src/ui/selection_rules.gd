@@ -21,7 +21,7 @@ static func with_army(state: GameState, clicked_id: int, owner: String) -> Array
 	if clicked == null or clicked.owner != owner or clicked.army == 0:
 		return result
 	for u: Unit in state.units.values():
-		if u.army == clicked.army and u.owner == owner and not u.dead and u.id != clicked_id:
+		if u.army == clicked.army and u.owner == owner and not u.fallen_for(owner) and u.id != clicked_id:
 			result.append(u.id)
 	result.sort()
 	return result
@@ -32,7 +32,7 @@ static func moves_as_one(state: GameState, data: GameData, ids: Array[int], owne
 	var army: int = -1
 	for id in ids:
 		var u: Unit = state.units.get(id)
-		if u == null or u.dead or u.owner != owner or not (data.is_military(u.kind) or data.can_explore(u.kind)) \
+		if u == null or u.fallen_for(owner) or u.owner != owner or not (data.is_military(u.kind) or data.can_explore(u.kind)) \
 				or (army >= 0 and (u.army == 0 or u.army != army)):
 			return false
 		army = u.army
@@ -41,12 +41,12 @@ static func moves_as_one(state: GameState, data: GameData, ids: Array[int], owne
 
 static func same_kind(state: GameState, visible_ids: Array[int], clicked_id: int, owner: String) -> Array[int]:
 	var clicked: Unit = state.units.get(clicked_id)
-	if clicked == null or clicked.owner != owner or clicked.dead:
+	if clicked == null or clicked.owner != owner or clicked.fallen_for(owner):
 		return []
 	var result: Array[int] = []
 	for id in visible_ids:
 		var unit: Unit = state.units.get(id)
-		if unit != null and unit.owner == owner and not unit.dead and unit.kind == clicked.kind:
+		if unit != null and unit.owner == owner and not unit.fallen_for(owner) and unit.kind == clicked.kind:
 			result.append(id)
 	result.sort()
 	return result

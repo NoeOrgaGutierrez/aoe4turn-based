@@ -13,6 +13,8 @@ signal move_requested
 signal attack_move_requested
 ## El jugador pulsó el icono de aldeanos inactivos (la vista salta al siguiente).
 signal idle_villager_pressed
+## Clic en el aldeano de un recurso: selecciona a uno de los que trabajan en él; con Mayús (`add`), uno más.
+signal worker_pressed(type: String, add: bool)
 ## El jugador confirmó que se rinde (#223).
 signal surrender_confirmed
 
@@ -131,6 +133,26 @@ static func next_idle_villager(state: GameState, current: int, owner: String = U
 	return ids[0]
 
 
+## Aldeano que toca seleccionar de los que trabajan en `type`: el siguiente a `selected` (cíclico) o, con `add`, uno que aún no
+## esté seleccionado. Primero los del reparto automático, para no quitar a los que mandó el jugador. -1 si no hay.
+static func next_worker(state: GameState, type: String, selected: Array[int], add: bool, owner: String = Unit.OWNER_PLAYER) -> int:
+	var workers: Array[Unit] = []
+	for u in WorkSplit._villagers(state, owner):
+		if WorkSplit.work_of(u) == type:
+			workers.append(u)
+	workers.sort_custom(func(a: Unit, b: Unit) -> bool:
+		return a.order.auto if a.order.auto != b.order.auto else a.id < b.id)
+	if add:
+		workers = workers.filter(func(u: Unit) -> bool: return not selected.has(u.id))
+	if workers.is_empty():
+		return -1
+	var at: int = -1
+	for i in workers.size():
+		if selected.size() == 1 and workers[i].id == selected[0]:
+			at = i
+	return workers[(at + 1) % workers.size()].id
+
+
 ## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
 func _build_resource_column() -> void:
 	age_label = Label.new()
@@ -165,17 +187,10 @@ func _build_resource_column() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(icon)
 		var value := Label.new()
-		value.custom_minimum_size = Vector2(52, 0)
+		value.custom_minimum_size = Vector2(46, 0)
 		row.add_child(value)
 		if key != "population":
-			var worker_icon := TextureRect.new()
-			worker_icon.texture = art.get_texture("ui/villager")
-			worker_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			worker_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			worker_icon.custom_minimum_size = Vector2(18, 18)
-			worker_icon.mouse_filter = Control.MOUSE_FILTER_PASS
-			worker_icon.tooltip_text = "Aldeanos recogiendo"
-			row.add_child(worker_icon)
+			row.add_child(_worker_button(key, art))
 			var workers := Label.new()
 			workers.text = "0"
 			workers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -231,6 +246,19 @@ func _build_resource_column() -> void:
 			"population": population_label = value
 
 
+## Aldeano de la fila de un recurso: un clic coge a uno de los que trabajan ahí.
+func _worker_button(type: String, art: ArtCatalog) -> Button:
+	var b: Button = _work_button("", type, 0)
+	b.name = "Coger_" + type
+	b.icon = art.get_texture("ui/villager")
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(24, 24)
+	b.tooltip_text = "Coger un aldeano de %s, por ejemplo para construir.\nOtro clic pasa al siguiente; con Mayús se añade uno más." \
+		% String(BAR_NAMES.get(type, type)).to_lower()
+	return b
+
+
 ## Botón para poner (+1) o quitar (-1) un aldeano de un recurso.
 func _work_button(text: String, type: String, delta: int) -> Button:
 	var b := Button.new()
@@ -244,7 +272,11 @@ func _work_button(text: String, type: String, delta: int) -> Button:
 		b.add_theme_stylebox_override(st, box)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = ("Un aldeano más a por %s" if delta > 0 else "Un aldeano menos a por %s") % String(BAR_NAMES.get(type, type)).to_lower()
-	b.pressed.connect(func() -> void: work_shift_pressed.emit(type, delta))
+	b.pressed.connect(func() -> void:
+		if delta == 0:
+			worker_pressed.emit(type, Input.is_key_pressed(KEY_SHIFT))
+		else:
+			work_shift_pressed.emit(type, delta))
 	return b
 
 

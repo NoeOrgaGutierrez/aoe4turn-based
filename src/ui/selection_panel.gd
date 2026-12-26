@@ -123,6 +123,11 @@ func _model(kind: String, who: String, age: int, px: int) -> Texture2D:
 	return art.portrait_texture(key, session.data.player_color(who), px) if key != "" else null
 
 
+## El monumento con el que el jugador pasa a la edad siguiente.
+func monument_model() -> Texture2D:
+	return _model("monument", session.me, Progress.next_age(session.state, session.data, session.me), MonumentPanel.MODEL_PX)
+
+
 ## Dueño de las unidades seleccionadas.
 func _owner() -> String:
 	for id in selected_ids:

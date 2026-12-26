@@ -178,8 +178,9 @@ func _wire() -> void:
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
-	hud.monument_requested.connect(selection.select_monument_builder)
+	hud.monument_requested.connect(_on_monument_requested)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
+	hud.worker_pressed.connect(_on_worker_pressed)
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
@@ -193,6 +194,9 @@ func _wire() -> void:
 		hud.set_can_replay(false)
 		view.replay())
 	session.turn_resolved.connect(_on_turn_resolved)
+	session.treasure_taken.connect(func(t: Dictionary) -> void:
+		hud.show_message("Tesoro recogido: +%d de %s al acabar el turno" % [int(t["amount"]), Hud.BAR_NAMES[t["type"]].to_lower()])
+		AudioHub.reproducir(Sonidos.TRABAJO_DEPOSITAR, view.cell_to_world(t["pos"])))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
 	if _juego_red != null:
@@ -249,6 +253,19 @@ func _state_hash() -> int:
 
 
 # --- Menús ---
+
+## «Avanzar de edad»: ventana con los dos monumentos. Al elegir uno, un aldeano queda listo para colocarlo.
+func _on_monument_requested(building_id: int) -> void:
+	if session.is_resolving or Progress.next_age(session.state, session.data, session.me) == 0:
+		return
+	var panel := MonumentPanel.new(session.state, session.data, session.me, hud.selection_panel.monument_model(),
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null)
+	_add_menu(panel)
+	panel.chosen.connect(func(kind: String) -> void:
+		panel.queue_free()
+		if selection.select_monument_builder(building_id):
+			selection.start_build(kind))
+
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 	(parent if parent != null else self).add_child(m)
@@ -345,11 +362,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not find_children("*", "MenuLayer", false, false).is_empty() \
 			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
-	if view.animator is TurnShow and k.keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
-		view.skip_animation()
+	if view.animator is TurnShow:
+		if k.keycode == KEY_SPACE: # las demás teclas no hacen nada: así no se salta el turno sin querer
+			view.skip_animation()
 		get_viewport().set_input_as_handled()
 		return
 	if k.keycode == KEY_ESCAPE:
+		if selection.build_kind != "" or selection.move_mode or selection.attack_move or selection.relocate_building_id >= 0:
+			return # lo cancela `SelectionController`
 		if session.is_resolving and not session.is_over():
 			return
 		_open_pause()
@@ -493,6 +513,20 @@ func _on_idle_villager_pressed() -> void:
 	if id < 0:
 		return
 	selection.select_unit(id)
+	camera.center_on(view.unit_world_pos(session.state.units[id]))
+
+
+func _on_worker_pressed(type: String, add: bool) -> void:
+	var id: int = Hud.next_worker(session.state, type, selection.selected, add, session.me)
+	if id < 0:
+		if not add:
+			hud.show_message("Nadie trabaja en eso ahora mismo.")
+		return
+	var ids: Array[int] = [id]
+	if add:
+		ids.append_array(selection.selected)
+		ids.sort()
+	selection.select_units(ids)
 	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 

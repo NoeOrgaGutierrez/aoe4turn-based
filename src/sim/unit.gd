@@ -36,6 +36,13 @@ var steps_moved_this_turn: int = 0
 ## dónde estaba al empezar el turno: para el otro jugador sigue ahí hasta que el turno se resuelve.
 var steps_used: int = 0
 var turn_pos: Vector2i = NO_HOME
+## Golpes al dar la orden (`TurnResolver.strike_now`). `struck`: ya ha dado su golpe de este turno; `answered`: ya ha
+## contestado a uno. El daño queda apuntado y se aplica al resolver: `wounds`, el de las órdenes de otros (su dueño aún no lo
+## sabe), y `backfire`, el que ha recibido al atacar ella.
+var struck: bool = false
+var answered: bool = false
+var wounds: int = 0
+var backfire: int = 0
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
@@ -125,6 +132,12 @@ func to_dict() -> Dictionary:
 	if steps_used > 0:
 		out["steps_used"] = steps_used
 		out["turn_pos"] = [turn_pos.x, turn_pos.y]
+	for key in ["struck", "answered"]:
+		if get(key):
+			out[key] = true
+	for key in ["wounds", "backfire"]:
+		if get(key) != 0:
+			out[key] = get(key)
 	return out
 
 
@@ -165,12 +178,16 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.steps_used = int(d.get("steps_used", 0))
 	var tp: Array = d.get("turn_pos", [-1, -1])
 	u.turn_pos = Vector2i(int(tp[0]), int(tp[1]))
+	u.struck = bool(d.get("struck", false))
+	u.answered = bool(d.get("answered", false))
+	u.wounds = int(d.get("wounds", 0))
+	u.backfire = int(d.get("backfire", 0))
 	return u
 
 
-## Casillas que aún puede andar este turno.
+## Casillas que aún puede andar este turno: ninguna si ya ha atacado.
 func steps_left() -> int:
-	return maxi(pace() - steps_used, 0)
+	return 0 if struck else maxi(pace() - steps_used, 0)
 
 
 ## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
@@ -184,6 +201,21 @@ func pace() -> int:
 ## Dónde la ven los demás bandos: donde empezó el turno.
 func pos_for_others() -> Vector2i:
 	return turn_pos if steps_used > 0 else pos
+
+
+## Vida que le queda según lo que sabe `who`: con los golpes de este turno que ya ha visto.
+func hp_for(who: String) -> int:
+	return maxi(hp - (backfire if who == owner else wounds), 0)
+
+
+## ¿Ha caído ya para `who`? Los demás no lo saben hasta que se resuelve el turno.
+func fallen_for(who: String) -> bool:
+	return dead or hp_for(who) <= 0
+
+
+## ¿Ha dado ya este turno su golpe o su respuesta? Al resolver no pega otra vez.
+func has_hit() -> bool:
+	return struck or answered
 
 
 func is_idle() -> bool:

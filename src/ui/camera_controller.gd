@@ -12,9 +12,8 @@ const RETURN_TIME: float = 0.5
 
 var bounds: Rect2 = Rect2()
 var _dragging: bool = false
-## Enseñando el turno: los bordes de la pantalla no la mueven y, si el jugador la toca, deja de viajar.
+## Enseñando el turno: el jugador no la mueve (ni teclas, ni bordes, ni arrastre) hasta que acaba o lo salta.
 var following: bool = false
-var _taken: bool = false
 ## Dónde estaba al empezar, para volver al acabar (INF = no ha viajado).
 var _home: Vector2 = Vector2.INF
 var _from: Vector2 = Vector2.ZERO
@@ -39,28 +38,25 @@ func center_on(world: Vector2) -> void:
 ## Empieza a enseñar un turno.
 func start_following() -> void:
 	following = true
-	_taken = false
+	_dragging = false
 	_home = Vector2.INF
 
 
-## Acaba: vuelve con suavidad a donde estaba el jugador, si no la ha movido él.
+## Acaba: vuelve con suavidad a donde estaba el jugador.
 func stop_following() -> void:
 	following = false
-	if _home != Vector2.INF and not _taken:
+	if _home != Vector2.INF:
 		_travel_from_here(_home, RETURN_TIME)
 	_home = Vector2.INF
 
 
-## El jugador coge la cámara: se corta el viaje y no vuelve a moverse sola en este turno.
+## El jugador coge la cámara: se corta el viaje.
 func take_over() -> void:
-	_taken = true
 	_to = Vector2.INF
 
 
 ## Viaja con suavidad hasta un punto del mundo.
 func travel_to(world: Vector2, seconds: float) -> void:
-	if _taken:
-		return
 	if _home == Vector2.INF:
 		_home = position
 	_travel_from_here(world, seconds)
@@ -96,6 +92,8 @@ func _process(delta: float) -> void:
 	var dir := Vector2(
 		Input.get_axis("ui_left", "ui_right"),
 		Input.get_axis("ui_up", "ui_down"))
+	if following:
+		dir = Vector2.ZERO
 	if dir != Vector2.ZERO:
 		take_over()
 	elif is_travelling():
@@ -123,8 +121,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
-			_dragging = mb.pressed
-			take_over()
+			_dragging = mb.pressed and not following
+			if _dragging:
+				take_over()
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_set_zoom(zoom.x * ZOOM_STEP)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:

@@ -42,6 +42,8 @@ var civs: Dictionary = {"player": "", "rival": ""}
 var techs: Dictionary = {"player": [], "rival": []}
 ## Aldeanos que cada jugador quiere en cada recurso (`WorkSplit`): bando -> {recurso: peso}. Sin entrada = sin reparto.
 var work_split: Dictionary = {}
+## Golpes dados este turno al ordenarlos (`TurnResolver.strike_now`), que se aplican al resolver.
+var strikes: Array[Dictionary] = []
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -285,7 +287,10 @@ func to_dict() -> Dictionary:
 	if not relics.is_empty():
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
-		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]])
+		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
+	if not strikes.is_empty():
+		out["strikes"] = strikes.map(func(ev: Dictionary) -> Dictionary:
+			return ev.merged({"from": [ev["from"].x, ev["from"].y], "to": [ev["to"].x, ev["to"].y]}, true))
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
 	if not world_events.is_empty():
@@ -319,6 +324,16 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.relics.append(Vector2i(int(p[0]), int(p[1])))
 	for t in d.get("treasures", []):
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
+		if t.size() > 4:
+			s.treasures[-1]["taken"] = (t as Array).slice(4)
+	for e: Dictionary in d.get("strikes", []):
+		var ev: Dictionary = e.duplicate()
+		for key in ["from", "to"]:
+			ev[key] = Vector2i(int(e[key][0]), int(e[key][1]))
+		for key in ["attacker_id", "victim_id", "building_id", "damage", "step"]:
+			if e.has(key):
+				ev[key] = int(e[key])
+		s.strikes.append(ev)
 	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
 	s.winner = String(d.get("winner", ""))
 	s.progress_from_dict(d.get("progress", {}))

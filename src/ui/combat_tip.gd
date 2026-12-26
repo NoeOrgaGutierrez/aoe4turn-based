@@ -1,11 +1,20 @@
 class_name CombatTip
 extends PanelContainer
-## Cuadro junto a un enemigo al pasar el ratón con tropas seleccionadas: qué pasaría al atacarlo (`CombatForecast.fight`).
+## Cuadro junto al ratón: con tropas seleccionadas, sobre un enemigo, qué pasaría al atacarlo (`CombatForecast.fight`); al dejar
+## el ratón (o hacer clic) sobre un enemigo, un animal o un recurso, qué es y para qué sirve.
 
+## Segundos con el ratón quieto sobre algo hasta que sale su información; con un clic sale ya.
+const DELAY := 0.35
+## Los textos más largos que esto se parten en líneas de `WRAP` píxeles.
+const LONG_TEXT := 44
+const WRAP := 300.0
+
+const PLAIN_NAMES := {"wood": "Árbol", "food": "Bayas", "gold": "Mina de oro", "stone": "Mina de piedra"}
 const GOOD := Color(0.55, 0.9, 0.5)
 const BAD := Color(1.0, 0.45, 0.4)
 const WARN := Color(1.0, 0.75, 0.35)
 const PLAIN := Color(0.9, 0.87, 0.78)
+const INFO := Color(0.68, 0.66, 0.6)
 const TITLE := Color(0.85, 0.72, 0.42)
 
 var session: GameSession = null
@@ -15,6 +24,8 @@ var selection: SelectionController = null
 var _box := VBoxContainer.new()
 var _shown: Array = [] # lo que se está enseñando: objetivo y seleccionadas
 var _stale: bool = true
+var _over: Array = [] # sobre qué está el ratón y desde hace cuánto
+var _rested: float = 0.0
 
 
 func _init() -> void:
@@ -33,42 +44,68 @@ func bind(game_session: GameSession, map_view: IsoMapView, controller: Selection
 	session.state_changed.connect(func() -> void: _stale = true)
 
 
-func _process(_delta: float) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and selection != null:
+		_rested = DELAY
+		selection.set_deferred("over_map", true) # el clic en el mapa cambia la selección, pero el ratón sigue sobre él
+
+
+func _process(delta: float) -> void:
 	if session == null or session.state == null:
 		return
 	var world: Vector2 = view.get_global_mouse_position()
 	var unit_id: int = -1
 	var building_id: int = -1
-	if not selection.selected.is_empty() and not session.is_resolving and not view._animating \
-			and selection.build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+	var find_id: int = -1
+	if not session.is_resolving and not view._animating \
+			and selection.build_kind == "" and selection.over_map and get_viewport().gui_get_hovered_control() == null:
 		unit_id = selection._enemy_at(world)
 		building_id = selection._enemy_building_at(world) if unit_id < 0 else -1
-	if unit_id < 0 and building_id < 0:
+		if unit_id < 0 and building_id < 0 and selection._building_at(world) < 0:
+			find_id = selection._resource_at(world)
+	var over: Array = [unit_id, building_id, find_id]
+	_rested = _rested + delta if over == _over else 0.0
+	_over = over
+	if unit_id < 0 and building_id < 0 and find_id < 0:
 		visible = false
 		_shown = []
 		return
-	var key: Array = [unit_id, building_id, selection.selected.duplicate()]
+	var key: Array = [unit_id, building_id, find_id, selection.selected.duplicate(), _rested >= DELAY]
 	if _stale or key != _shown:
 		_stale = false
 		_shown = key
-		_fill(unit_id, building_id)
+		_fill(unit_id, building_id, find_id, _rested >= DELAY)
 	var at: Vector2 = get_viewport().get_mouse_position() + Vector2(22, 18)
 	var room: Vector2 = get_viewport_rect().size - size
-	position = Vector2(minf(at.x, room.x), at.y if at.y <= room.y else at.y - size.y - 36)
+	position = Vector2(minf(at.x, room.x), at.y if at.y <= room.y else maxf(at.y - size.y - 36, 0.0))
 
 
-func _fill(unit_id: int, building_id: int) -> void:
-	var f: Dictionary = CombatForecast.fight(session.state, session.data, selection.selected, unit_id, building_id, session.me)
-	visible = not f.is_empty()
+## `rested`: el ratón lleva ahí un rato, así que se enseña también qué es.
+func _fill(unit_id: int, building_id: int, find_id: int, rested: bool) -> void:
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
-	if f.is_empty():
+	var state: GameState = session.state
+	var info: Array[String] = []
+	var f: Dictionary = {}
+	if find_id >= 0:
+		var r: ResourceNode = state.resources[find_id]
+		var fog: Vision = state.vision_of(session.me)
+		info = find_lines(state, session.data, r.kind, r.type,
+			r.remaining if fog == null else int(fog.seen_resources[find_id]["remaining"]), session.me)
+	else:
+		f = CombatForecast.fight(state, session.data, selection.selected, unit_id, building_id, session.me)
+		info = enemy_lines(state, session.data, unit_id, building_id, session.me)
+	visible = rested or not f.is_empty()
+	if not visible:
 		return
-	var kind: String = session.state.units[unit_id].kind if unit_id >= 0 else session.state.buildings[building_id].kind
-	_line("Atacar: %s" % session.data.display_name(kind).to_lower(), TITLE)
-	for l in lines(f):
-		_line(l[0], l[1])
+	_line(info[0], TITLE)
+	if not f.is_empty():
+		for l in lines(f):
+			_line(l[0], l[1])
+	if rested:
+		for l in info.slice(1):
+			_line(l, PLAIN if f.is_empty() else INFO)
 	size = Vector2.ZERO # encoge a lo que ocupa el texto nuevo
 
 
@@ -77,7 +114,50 @@ func _line(text: String, color: Color) -> void:
 	l.text = text
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if text.length() > LONG_TEXT:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = WRAP
 	_box.add_child(l)
+
+
+## Qué es un enemigo: nombre y dueño, vida, lo que hace y contra qué va bien o mal.
+static func enemy_lines(state: GameState, data: GameData, unit_id: int, building_id: int, who: String) -> Array[String]:
+	var u: Unit = state.units.get(unit_id)
+	var b: Building = state.buildings.get(building_id)
+	var kind: String = u.kind if u != null else b.kind
+	var title: String = data.display_name(kind)
+	if b != null and b.monument_age > 0:
+		title = data.monument_name(state.civ_of(b.owner), b.monument_age)
+	var out: Array[String] = [title + ("" if (u.owner if u != null else b.owner) == Unit.OWNER_NEUTRAL else " del rival")]
+	if u != null:
+		out.append("Vida %d/%d" % [u.hp_for(who), u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
+			data.unit_range(u)] if u.attack > 0 else ""))
+	else:
+		out.append("Vida %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
+		if data.is_defensive(kind):
+			out[-1] += " · dispara a %d casillas" % int(data.defense(kind)["range"])
+	out.append(data.description(kind))
+	if u != null and data.is_military(kind):
+		out.append(OrderList.matchup_text(data, kind))
+	return out.filter(func(l: String) -> bool: return l != "")
+
+
+## Para qué sirve un animal u otro hallazgo del mapa: nombre, lo que le queda y cómo se aprovecha.
+static func find_lines(state: GameState, data: GameData, kind: String, type: String, left: int, who: String) -> Array[String]:
+	var resource: String = String(Hud.BAR_NAMES[type]).to_lower()
+	var animal: Dictionary = data.fauna_data.get("animals", {}).get(kind, {})
+	var info: Dictionary = data.world_resources().get(kind, animal)
+	var out: Array[String] = [String(info.get("name", PLAIN_NAMES[type])), "Le quedan %d de %s" % [left, resource]]
+	if animal.is_empty():
+		out.append("Clic derecho con aldeanos para recogerlo")
+		return out
+	var rate: int = data.fauna_rate_pct(kind)
+	out.append("Se recoge %s que las bayas" % ("el doble de rápido" if rate == 200 else "un %d %% más rápido" % (rate - 100)))
+	out.append("No ataca. Clic derecho con aldeanos: cazarlo")
+	var bounty: int = state.mods_of(who, data).hunt_bounty(kind)
+	if bounty > 0:
+		out.append("Al agotarlo ganas %d de oro" % bounty)
+	return out
 
 
 ## Frases del pronóstico `f`, cada una con su color.

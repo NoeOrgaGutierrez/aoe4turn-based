@@ -48,3 +48,21 @@ func test_plus_moves_one_and_hand_orders_stay() -> void:
 	assert_eq(hand.order.type, Order.TYPE_MOVE, "el que manda el jugador no se toca")
 	s.set_work_split(0)
 	assert_true(not s.state.work_split.has("player"), "")
+
+
+func test_picking_a_worker_cycles_and_adds() -> void:
+	var s := _session()
+	s.set_work_split(1)
+	var none: Array[int] = []
+	var ids: Array[int] = []
+	for u: Unit in s.state.units.values():
+		if u.owner == "player" and u.kind == "villager" and WorkSplit.work_of(u) == "food":
+			ids.append(u.id)
+	assert_true(ids.size() >= 3)
+	s.state.units[ids[0]].order.auto = false # a este lo mandó el jugador: el último
+	var a: int = Hud.next_worker(s.state, "food", none, false)
+	assert_eq(a, ids[1])
+	assert_eq(Hud.next_worker(s.state, "food", [a] as Array[int], false), ids[2], "otro clic, el siguiente")
+	assert_eq(Hud.next_worker(s.state, "food", [ids[0]] as Array[int], false), ids[1], "y vuelve a empezar")
+	assert_true(not [a, ids[2]].has(Hud.next_worker(s.state, "food", [a, ids[2]] as Array[int], true)), "con Mayús, uno nuevo")
+	assert_eq(Hud.next_worker(s.state, "stone", none, false), -1)

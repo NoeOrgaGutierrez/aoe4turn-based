@@ -23,6 +23,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
+##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (mammoth, deer, ruins...)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
@@ -31,7 +32,7 @@ extends SceneTree
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
-##   crear_edificio TIPO X Y [N]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
+##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
@@ -320,7 +321,7 @@ func _orden(p: PackedStringArray) -> bool:
 			var building := Building.new()
 			building.id = s.state.new_id()
 			building.kind = p[1]
-			building.owner = s.me
+			building.owner = p[5] if p.size() > 5 else s.me
 			building.origin = Vector2i(int(p[2]), int(p[3]))
 			building.size = s.data.building_size(building.kind)
 			building.walkable = s.data.is_walkable_building(building.kind)
@@ -336,6 +337,11 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state_changed.emit()
 			print("  creado edificio %d %s en %s" % [building.id, building.kind, building.origin])
 			return true
+		"raton_animal":
+			for r: ResourceNode in s.state.resources.values():
+				if r.kind == p[1]:
+					return await _orden(PackedStringArray(["raton_casilla", str(r.pos.x), str(r.pos.y)]))
+			return false
 		"crear_unidad":
 			var u: Unit = Unit.create(s.state.new_id(), p[1], Vector2i(int(p[2]), int(p[3])), _main.session.data)
 			u.owner = p[4] if p.size() > 4 else Unit.OWNER_PLAYER

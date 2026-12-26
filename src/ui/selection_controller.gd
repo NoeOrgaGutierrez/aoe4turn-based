@@ -63,6 +63,8 @@ var _wall_start: Vector2i = Vector2i.ZERO
 var _last_group: int = -1
 ## Casilla y unidades de la ruta que se está enseñando; vacío = hay que recalcularla.
 var _preview_key: Array = []
+## El ratón se ha movido sobre el mapa desde la última selección (tras pulsar un botón del panel sigue sobre él).
+var over_map: bool = false
 var _last_group_at: int = 0
 
 
@@ -132,6 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_order_at(get_global_mouse_position())
 			cancel_move()
 	elif event is InputEventMouseMotion:
+		over_map = true
 		_update_cursor()
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
@@ -510,7 +513,7 @@ func _building_at(world: Vector2) -> int:
 
 ## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return u.owner == session.me and not u.dead and view.unit_shown(u)
+	return u.owner == session.me and not u.fallen_for(session.me) and view.unit_shown(u)
 
 
 ## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220).
@@ -518,7 +521,7 @@ func _enemy_at(world: Vector2) -> int:
 	var best: int = -1
 	var best_d: float = CLICK_RADIUS
 	for u: Unit in session.state.units.values():
-		if u.owner == session.me or u.dead or not view.unit_shown(u):
+		if u.owner == session.me or u.fallen_for(session.me) or not view.unit_shown(u):
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
@@ -613,16 +616,16 @@ func select_building(id: int) -> void:
 	_select_building(id)
 
 
-## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos), que ofrece los dos
-## monumentos entre sus obras.
-func select_monument_builder(building_id: int) -> void:
+## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos) para que construya el
+## monumento. Devuelve false si no hay ninguno.
+func select_monument_builder(building_id: int) -> bool:
 	if session == null or session.is_resolving or not session.state.buildings.has(building_id):
-		return
+		return false
 	var from: Vector2i = session.state.buildings[building_id].origin
 	var best: int = -1
 	var best_score: int = 0
 	for u: Unit in session.state.units.values():
-		if u.owner != session.me or u.dead or not session.data.can_work(u.kind):
+		if u.owner != session.me or u.fallen_for(session.me) or not session.data.can_work(u.kind):
 			continue
 		var distance: int = maxi(absi(u.pos.x - from.x), absi(u.pos.y - from.y))
 		var score: int = distance + (0 if u.state == Unit.State.IDLE else 1000)
@@ -631,14 +634,16 @@ func select_monument_builder(building_id: int) -> void:
 			best_score = score
 	if best < 0:
 		message.emit("Necesitas un aldeano para construir el monumento")
-		return
+		return false
 	select_unit(best)
-	message.emit("Elige una de las dos ventajas del monumento y colócalo en el mapa")
+	center_selected_requested.emit(selected)
+	return true
 
 
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	attack_move = false
+	over_map = false
 	selected = ids
 	_preview_key = []
 	selection_changed.emit(selected)
@@ -708,7 +713,7 @@ func _update_preview() -> void:
 	var cell := Vector2i(-1, -1)
 	var ids: Array[int] = []
 	if session != null and session.state != null and not selected.is_empty() and not session.is_resolving and not view._animating \
-			and not _pressing and build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+			and not _pressing and build_kind == "" and over_map and get_viewport().gui_get_hovered_control() == null:
 		var mouse: Vector2 = get_global_mouse_position()
 		cell = view.world_to_cell(mouse)
 		ids.assign(selected.filter(func(id: int) -> bool:

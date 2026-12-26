@@ -1,8 +1,8 @@
 {
   "resources": {
-    "ruins": { "type": "gold", "amount": 150 },
-    "iron_vein": { "type": "gold", "amount": 900 },
-    "cache": { "type": "food", "amount": 200 }
+    "ruins": { "name": "Ruinas con oro", "type": "gold", "amount": 150 },
+    "iron_vein": { "name": "Veta de hierro", "type": "gold", "amount": 900 },
+    "cache": { "name": "Alijo escondido", "type": "food", "amount": 200 }
   },
   "events": [
     { "id": "age2_ruins", "age": 2, "resource": "ruins", "pairs": 3 },

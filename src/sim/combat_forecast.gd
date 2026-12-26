@@ -20,6 +20,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 	var tb: Building = c.buildings.get(building_id)
 	if t == null and (tb == null or tb.is_ruined()):
 		return {}
+	var answered: bool = t != null and t.answered # ya ha contestado este turno
 	var target_hp: int = t.hp if t != null else _known_hp(state, building_id, who)
 	var men: Array[Dictionary] = _attackers(c, data, ids, t, tb, who)
 	if men.is_empty():
@@ -35,7 +36,8 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			m["far"] = int(m["far"]) - moved
 			m["steps"] = u.move_per_turn
 			u.steps_moved_this_turn = moved
-			var ready: bool = int(m["far"]) == 0
+			m["wait"] = turn == 1 and u.struck # ya ha pegado este turno
+			var ready: bool = int(m["far"]) == 0 and not m["wait"]
 			if ready and moved > 0:
 				u.pos = m["spot"]
 			u.attack_unit_id = target_id if ready and t != null else -1
@@ -43,7 +45,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			if near.is_empty() or int(m["far"]) + int(m["gap"]) < int(near["far"]) + int(near["gap"]):
 				near = m
 		for m in men:
-			if int(m["far"]) > 0:
+			if int(m["far"]) > 0 or m["wait"]:
 				continue
 			var u: Unit = m["u"]
 			var base: int = UnitTraits.damage(c, data, u, t) if t != null else UnitTraits.building_damage(c, data, u, tb)
@@ -52,7 +54,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			if t != null:
 				hit["unit"] = t
 			hits.append(hit)
-		var back: Dictionary = _answer(c, data, t, tb, near)
+		var back: Dictionary = {} if turn == 1 and answered else _answer(c, data, t, tb, near)
 		UnitTraits.deflect(data, hits)
 		var dealt: int = 0
 		for h in hits:
@@ -132,7 +134,7 @@ static func _known_hp(state: GameState, building_id: int, who: String) -> int:
 	var fog: Vision = state.vision_of(who)
 	var b: Building = state.buildings.get(building_id)
 	if b != null and (fog == null or fog._any_visible(b.origin, b.size)):
-		return b.hp
+		return b.hp_for(who)
 	return int(fog.seen_buildings.get(building_id, {}).get("hp", 1)) if fog != null else 1
 
 
@@ -148,10 +150,10 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var hit_range: int = 0
 	for id in ids:
 		var u: Unit = state.units.get(id)
-		if u == null or u.dead or u.owner != who:
+		if u == null or u.owner != who or u.fallen_for(who):
 			continue
 		steps = u.steps_left() if lead == null else mini(steps, u.steps_left())
-		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
+		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 and not u.struck else 0)
 		if lead == null:
 			lead = u
 	if lead == null:
@@ -161,7 +163,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var foes: Array[Unit] = []
 	var stops: Dictionary = {} # casillas de zona de control: se entra, pero no se sigue
 	for u: Unit in state.units.values():
-		if u.owner == who or u.dead or (fog != null and not fog.is_visible(u.pos_for_others())):
+		if u.owner == who or u.fallen_for(who) or (fog != null and not fog.is_visible(u.pos_for_others())):
 			continue
 		foes.append(u)
 		if u.attack > 0 and data.is_military(u.kind):

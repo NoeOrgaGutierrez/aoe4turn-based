@@ -12,7 +12,7 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Aldeanos: Mover, un botón por edificio construible y dos del monumento para avanzar de edad (uno por ventaja). Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Aldeanos: Mover, dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
@@ -85,9 +85,9 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if any_worker:
+		out.append_array(_monuments(state, data, resolving)) # primero: al final de la lista no se encontraban
 		for kind in data.buildable_kinds(state.civ_of(_viewer)):
 			out.append(_build(state, data, kind, resolving))
-		out.append_array(_monuments(state, data, resolving))
 	if not stances.is_empty():
 		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
@@ -272,7 +272,7 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "No se puede investigar: %s" % reason_code
 
 
-## Centro urbano: atajo para avanzar de edad (elige un aldeano, que ofrece los dos monumentos).
+## Centro urbano: atajo para avanzar de edad (abre la ventana con los dos monumentos, `MonumentPanel`).
 static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
 	var target: int = Progress.next_age(state, data, town_center.owner)
 	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
@@ -284,7 +284,7 @@ static func _age_order(state: GameState, data: GameData, town_center: Building, 
 		entry["description"] = "No hay más edades disponibles."
 		return entry
 	entry["name"] = "Avanzar a %s" % data.age_name(target)
-	entry["description"] = "Elige un aldeano para construir el monumento: %s. Da una de dos ventajas." % \
+	entry["description"] = "Construye %s con un aldeano. Eliges una de dos ventajas." % \
 		data.monument_name(state.civ_of(town_center.owner), target)
 	return entry
 
