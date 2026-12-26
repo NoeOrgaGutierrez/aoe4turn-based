@@ -137,6 +137,21 @@ static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatal
 	return art_key(base, civ, age, "", art)
 
 
+## Piezas de una muralla con la máscara de uniones `mask`, de atrás adelante: 0-7 un brazo por dirección (orden de
+## `Pathfinder.NEIGHBORS`), 8 el centro de un lienzo a lo largo de x y 9 a lo largo de y. Suelta, corre a lo largo de x.
+static func barrier_pieces(mask: int) -> Array[int]:
+	if mask == 0:
+		mask = (1 << 2) | (1 << 6)
+	var along_y: bool = (mask & 0b00010001) != 0 and (mask & 0b01000100) == 0
+	var out: Array[int] = []
+	for piece: int in [7, 0, 6, 1, 5, 8, 2, 4, 3]:
+		if piece == 8:
+			out.append(9 if along_y else 8)
+		elif mask & (1 << piece):
+			out.append(piece)
+	return out
+
+
 ## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).
 func resource_stage(kind: String, remaining: int, amount: int) -> String:
 	var depleted: String = "stump" if kind == "tree" else "depleted"

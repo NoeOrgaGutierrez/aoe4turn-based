@@ -570,6 +570,12 @@ func redonda(c: Vector3, r: float, h: float, alto: float, ang: float) -> void:
 
 ## Chimenea de ladrillo o piedra.
 func chimenea(p: Vector3, alto: float, lado := 0.17, tubos := 2) -> void:
+	if edad == 6: # conducto de acero
+		T.cilindro("acero", p, lado * 0.42, lado * 0.42, alto, Color(0.62, 0.64, 0.66), 14)
+		for y: float in [0.25, 0.65]:
+			T.cilindro("acero", p + Y * alto * y, lado * 0.47, lado * 0.47, 0.02, Color(0.45, 0.47, 0.49), 14)
+		T.cilindro("acero", p + Y * (alto + 0.03), lado * 0.62, 0.01, 0.06, Color(0.50, 0.52, 0.54), 14)
+		return
 	var lad: bool = edad >= 4
 	var c: Array = [Color(0.40, 0.19, 0.13), Color(0.34, 0.155, 0.11), Color(0.44, 0.27, 0.19)] if lad else Piezas.PIEDRA
 	var m := "ladrillo" if lad else "piedra"

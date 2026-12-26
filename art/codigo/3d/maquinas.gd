@@ -49,6 +49,12 @@ func cabeza_caballo(p: Vector3, c: Color) -> void:
 
 func rueda(p: Vector3, eje: Vector3, r: float) -> void:
 	var u := Y.cross(eje).normalized()
+	if edad == 6: # neumático
+		var t := Transform3D(Basis(u, eje, u.cross(eje)), p)
+		T.torno("cuero", t, [[-0.03, r * 0.6, r * 0.6], [-0.028, r, r], [0.028, r, r], [0.03, r * 0.6, r * 0.6]], Color(0.07, 0.07, 0.07), 16)
+		for s: float in [-1.0, 1.0]:
+			T.torno("acero", t, [[0.029 * s, r * 0.6, r * 0.6], [0.031 * s, 0.001, 0.001]], VERDE * 1.3, 14)
+		return
 	var n := 14
 	for i in n:
 		var a := TAU * i / n
