@@ -272,9 +272,16 @@ func kind_civ(kind: String) -> String:
 	return String(units.get(kind, buildings.get(kind, {})).get("civ", ""))
 
 
-## true si `civ` puede tener la unidad o el edificio: es común o es suyo.
+## true si `civ` puede tener la unidad o el edificio: es suyo, o es común y no tiene una unidad propia que lo
+## sustituya (`replaces`).
 func available_to(kind: String, civ: String) -> bool:
-	return kind_civ(kind) in ["", civ]
+	if kind_civ(kind) != "":
+		return kind_civ(kind) == civ
+	if civ != "" and units.has(kind):
+		for k in units:
+			if String(units[k].get("replaces", "")) == kind and kind_civ(k) == civ:
+				return false
+	return true
 
 
 ## Cuántos de este tipo puede tener a la vez un jugador, contando los que están en marcha (0 = sin límite).

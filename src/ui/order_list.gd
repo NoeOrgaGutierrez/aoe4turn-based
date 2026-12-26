@@ -286,14 +286,15 @@ static func _monuments(state: GameState, data: GameData, resolving: bool) -> Arr
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
 static func matchup_text(data: GameData, unit_kind: String) -> String:
 	var parts: Array[String] = []
-	var strong: Array[String] = data.strong_against(unit_kind)
+	var common: Callable = func(k: String) -> bool: return data.kind_civ(k) == "" # sin las propias de cada civilización
+	var strong: Array[String] = data.strong_against(unit_kind).filter(common)
 	if not strong.is_empty():
 		var names: Array[String] = []
 		for k in strong:
 			names.append(data.plural_name(k))
 		var mult: float = data.bonus_vs(unit_kind, data.unit_class(strong[0]))
 		parts.append("Fuerte contra %s (×%s)." % [_join_names(names), String.num(mult).replace(".", ",")])
-	var weak: Array[String] = data.weak_against(unit_kind)
+	var weak: Array[String] = data.weak_against(unit_kind).filter(common)
 	if not weak.is_empty():
 		var names2: Array[String] = []
 		for k in weak:

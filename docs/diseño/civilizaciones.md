@@ -20,7 +20,7 @@ y viven en `data/` (constitución IV).
 ## Orden de las partes
 
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
-2. Mecánicas de franceses, rus, chinos y mongoles (**hechas**; faltan sus unidades propias).
+2. Mecánicas de franceses, rus, chinos y mongoles y sus unidades propias (**hechas**).
 3. Mecánicas de ingleses, japoneses, alemanes y otomanos, que piden sistemas nuevos.
 4. El rival usa cada mecánica y se equilibran los números jugando.
 
@@ -122,6 +122,22 @@ los que están en marcha.
 | Pólvora | Ming: tropas de tierra con +6 % de vida · Qing: +12 % de oro |
 | Industrial | Autofortalecimiento: armas de fuego y asedio un 10 % más baratas · República: tropas de tierra un 15 % más rápidas |
 | Moderna | Economía planificada: +15 % de oro y piedra · Reforma y apertura: +8 % de todos los recursos |
+
+Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa civilización (`replaces`); las demás se suman.
+
+| Unidad | Edad y edificio | Qué la distingue |
+|---|---|---|
+| Caballero real (franceses) | Hierro, establo | En lugar del caballero. Su carga llega a ×1,5 |
+| Ballestero con pavés (franceses) | Hierro, campo de tiro | En lugar del ballestero. +2 de armadura el turno que no se mueve |
+| Monje guerrero (rus) | Hierro, establo | El turno que golpea, las tropas a 3 casillas tienen +1 de ataque y armadura |
+| Strelets (rus) | Pólvora, cuartel | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
+| Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
+| Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
+| Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
+| Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
+
+Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival entrena todas
+menos el kan.
 
 La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y el funcionario el del
 aldeano. El rival aprovecha los bonos automáticos y elige gobierno, pero no construye cabañas ni ovoos, no entrena

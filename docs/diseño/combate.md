@@ -57,6 +57,12 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   Un ataque por unidad y turno.
 - **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra saqueador:
   8 − 0 = 8; saqueador contra lancero: 6 − 1 = 5; aldeano contra aldeano: 3.
+- **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
+  que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
+  (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
+  armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
+  carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
+  mientras cumple la orden de mover, una vez por turno, y sigue su camino. Valen también en el contraataque.
 - **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
   casilla de alcance y ataca **en el turno en que lo tiene a alcance** (#243, parte 1: por pasos simultáneos, aunque gaste todo su movimiento; el golpe se aplica aunque el objetivo se aleje después). Es persistente: sigue turno tras turno
   hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se
