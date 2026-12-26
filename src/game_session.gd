@@ -887,10 +887,10 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var foes: Array = []
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
-		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
+		if t.owner != unit.owner and not t.fallen_for(unit.owner) and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos_for_others())):
 			foes.append([t.owner, t.pos_for_others()])
-	var left: int = maxi(pace - unit.steps_used, 0)
+	var left: int = 0 if unit.struck else maxi(pace - unit.steps_used, 0)
 	if left == 0 and not path.is_empty():
 		stops.append(0) # este turno ya no anda
 		left = pace

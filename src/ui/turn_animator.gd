@@ -117,6 +117,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 				cells.append(ev["pos"])
 			st["cells"] = cells
 			st["_died"] = true
+			st["die_step"] = int(ev.get("step", 0)) # al dar la orden, cae tras recibir el golpe
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
@@ -180,7 +181,7 @@ func _schedule(total: float) -> void:
 	var most: int = 0
 	var any_work: bool = false
 	for st in steps:
-		most = maxi(most, maxi((st["cells"] as Array).size() - 1, int(st.get("strike_step", 0))))
+		most = maxi(most, maxi((st["cells"] as Array).size() - 1, maxi(int(st.get("strike_step", 0)), int(st.get("die_step", 0)))))
 		any_work = any_work or not (st["effects"] as Array).is_empty() \
 			or bool(st["_work"])
 	if most > 0:

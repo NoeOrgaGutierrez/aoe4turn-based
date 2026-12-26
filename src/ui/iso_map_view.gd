@@ -87,6 +87,8 @@ var _walk_vision: Vision = null
 const WALK_SPEED := 1.6
 ## Pasos de la animación que tarda en salir la respuesta al golpe.
 const ANSWER_STEPS := 3
+## Pasos de la animación que tarda en caer quien muere al recibirlo.
+const FALL_STEPS := 2
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -300,6 +302,8 @@ func _on_unit_struck(uid: int, events: Array[Dictionary]) -> void:
 		if ev["type"] == "attacked":
 			ev["step"] = steps + (ANSWER_STEPS if ev.has("counter") else 0)
 			hits.append(_hit_of(ev))
+		else:
+			ev["step"] = steps + FALL_STEPS
 		in_scene[TurnAnimator.event_unit(ev)] = true
 		shown.append(ev)
 	var anim: TurnAnimator = TurnAnimator.build(shown, cell_to_world, "normal", INF)
@@ -323,10 +327,13 @@ func _advance_walks(delta: float) -> void:
 		return
 	var stepped: bool = false
 	var before: Dictionary = {} # animación -> paso en que iba (un ataque es de varias unidades)
-	for walk: TurnAnimator in _walks.values():
+	for uid: int in _walks:
+		var walk: TurnAnimator = _walks[uid]
 		if not before.has(walk):
 			before[walk] = int(walk.step_now())
-			walk.advance(delta * WALK_SPEED)
+			# Andar va deprisa; los golpes, a su ritmo.
+			var walking: bool = walk.steps.any(func(st: Dictionary) -> bool: return walk.time < float(st["move_time"]))
+			walk.advance(delta * (WALK_SPEED if walking else 1.0))
 	for s in _strikes:
 		while not s["cues"].is_empty() and float(s["cues"][0]["t"]) <= s["anim"].time:
 			var cue: Dictionary = s["cues"].pop_front()
