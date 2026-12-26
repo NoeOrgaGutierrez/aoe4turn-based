@@ -14,7 +14,7 @@ func assign(group: int, ids: Array[int], state: GameState, owner: String) -> boo
 	var valid: Array[int] = []
 	for id in ids:
 		var unit: Unit = state.units.get(id)
-		if unit != null and unit.owner == owner and not unit.fallen_for(owner):
+		if unit != null and unit.owner == owner and not unit.dead:
 			valid.append(id)
 	valid.sort()
 	if valid.is_empty():
@@ -28,7 +28,7 @@ func members(group: int, state: GameState, owner: String) -> Array[int]:
 	var valid: Array[int] = []
 	for id in _groups.get(group, []):
 		var unit: Unit = state.units.get(id)
-		if unit != null and unit.owner == owner and not unit.fallen_for(owner):
+		if unit != null and unit.owner == owner and not unit.dead:
 			valid.append(id)
 	valid.sort()
 	if valid.is_empty():

@@ -82,18 +82,12 @@ var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
 ## Unidades que están andando porque acaban de recibir su orden: id -> su `TurnAnimator`. No bloquean la partida.
 var _walks: Dictionary = {}
-## Golpes que se están enseñando al dar la orden: `[{anim, hits, cues}]`, con las barras de vida y los sonidos pendientes.
-var _strikes: Array[Dictionary] = []
-## Unidades que el jugador ya vio caer al atacar: no se dibujan mientras se enseña el turno.
-var _gone: Dictionary = {}
+## Daño previsto de los ataques ya ordenados (`CombatForecast.planned`).
+var _planned: Dictionary = {}
 ## Lo que se ve mientras andan: se va descubriendo casilla a casilla a su paso.
 var _walk_vision: Vision = null
 ## Andar al dar la orden va algo más rápido que al resolver el turno.
 const WALK_SPEED := 1.6
-## Pasos de la animación que tarda en salir la respuesta al golpe.
-const ANSWER_STEPS := 3
-## Pasos de la animación que tarda en caer quien muere al recibirlo.
-const FALL_STEPS := 2
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -150,7 +144,6 @@ func bind(game_session: GameSession) -> void:
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.unit_walked.connect(_on_unit_walked)
-	session.unit_struck.connect(_on_unit_struck)
 	refresh()
 
 
@@ -243,8 +236,6 @@ func skip_animation() -> void:
 func show_final_state() -> void:
 	animator = null
 	_walks.clear()
-	_strikes.clear()
-	_gone.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -257,7 +248,6 @@ func _end_walks() -> void:
 	if not _walks.is_empty():
 		_shown_vision = _walk_vision
 	_walks.clear()
-	_strikes.clear()
 
 
 ## Lo que mueve ahora a la unidad: su paseo al recibir la orden o la animación del turno (null = nada).
@@ -286,39 +276,20 @@ func _on_unit_walked(uid: int, from: Vector2i, cells: Array[Vector2i]) -> void:
 	_walks[uid] = walk
 
 
-## La unidad ataca ya: el golpe sale al llegar, la respuesta después y las bajas caen al final. Si venía andando, es el mismo
-## paseo con el golpe añadido. Atacante, objetivo y quien cae comparten la animación.
-func _on_unit_struck(uid: int, events: Array[Dictionary]) -> void:
-	if anim_speed == "skip" or _shown_vision == null or _animating:
-		return
-	if _walks.is_empty():
-		_walk_vision = _shown_vision.duplicate()
-	var before: TurnAnimator = _walks.get(uid)
-	var shown: Array[Dictionary] = []
-	var steps: int = 0
-	if before != null and before.step_of(uid)["cells"].size() > 1:
-		var cells: Array = before.step_of(uid)["cells"]
-		steps = cells.size() - 1
-		shown.append({"type": "moved", "unit_id": uid, "from": cells[0], "to": cells[-1], "path": cells.slice(1)})
-	var hits: Array[Dictionary] = []
-	var in_scene: Dictionary = {}
+## Los paseos propios que el jugador ya vio al dar la orden no se enseñan otra vez, salvo que se los hayan cortado.
+func _without_seen_walks(events: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for ev in events:
-		ev = ev.duplicate()
-		if ev["type"] == "attacked":
-			ev["step"] = steps + (ANSWER_STEPS if ev.has("counter") else 0)
-			hits.append(_hit_of(ev))
-		else:
-			ev["step"] = steps + FALL_STEPS
-		in_scene[TurnAnimator.event_unit(ev)] = true
-		shown.append(ev)
-	var anim: TurnAnimator = TurnAnimator.build(shown, cell_to_world, "normal", INF)
-	if before != null:
-		anim.time = before.time
-	for id in in_scene:
-		_walks[id] = anim
-	_strikes.append({"anim": anim, "hits": hits, "cues": GuionSonoro.construir(shown, anim, cell_to_world,
-		GuionSonoro.contexto(session), [] as Array[Dictionary], false)})
-	drawer.queue_redraw()
+		var seen: int = int(ev.get("trail", 0))
+		var u: Unit = session.state.units.get(int(ev.get("unit_id", -1)))
+		if seen == 0 or u == null or u.owner != session.me or (ev["path"] as Array).size() < seen:
+			out.append(ev)
+		elif (ev["path"] as Array).size() > seen:
+			var rest: Dictionary = ev.duplicate()
+			rest["from"] = ev["path"][seen - 1]
+			rest["path"] = (ev["path"] as Array).slice(seen)
+			out.append(rest)
+	return out
 
 
 static func _hit_of(ev: Dictionary) -> Dictionary:
@@ -332,22 +303,10 @@ func _advance_walks(delta: float) -> void:
 	if _walks.is_empty():
 		return
 	var stepped: bool = false
-	var before: Dictionary = {} # animación -> paso en que iba (un ataque es de varias unidades)
-	for uid: int in _walks:
-		var walk: TurnAnimator = _walks[uid]
-		if not before.has(walk):
-			before[walk] = int(walk.step_now())
-			# Andar va deprisa; los golpes, a su ritmo.
-			var walking: bool = walk.steps.any(func(st: Dictionary) -> bool: return walk.time < float(st["move_time"]))
-			walk.advance(delta * (WALK_SPEED if walking else 1.0))
-	for s in _strikes:
-		while not s["cues"].is_empty() and float(s["cues"][0]["t"]) <= s["anim"].time:
-			var cue: Dictionary = s["cues"].pop_front()
-			AudioHub.reproducir(StringName(cue["sonido"]), cue.get("pos"))
-	_strikes = _strikes.filter(func(s: Dictionary) -> bool: return not s["anim"].is_finished())
 	for uid: int in _walks.keys():
 		var walk: TurnAnimator = _walks[uid]
-		var k: int = before[walk]
+		var k: int = int(walk.step_now())
+		walk.advance(delta * WALK_SPEED)
 		var u: Unit = session.state.units.get(uid)
 		if u != null and u.owner == session.me and int(walk.step_now()) > k:
 			_walk_vision.discover([walk.cell_at_step(uid, int(walk.step_now()))] as Array[Vector2i], session.state,
@@ -427,15 +386,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	_end_walks()
 	ghosts.clear()
-	# Lo que ya se vio al dar la orden no se enseña otra vez.
-	var seen: Callable = func(ev: Dictionary) -> bool: return (ev.get("seen_by", []) as Array).has(session.me)
-	for ev: Dictionary in events:
-		if String(ev["type"]) == "died" and seen.call(ev):
-			_gone[int(ev["victim_id"])] = true
 	for i in events.size():
 		events[i]["n"] = i
 	_all_events = events
-	events = events.filter(func(ev: Dictionary) -> bool: return not seen.call(ev))
+	events = _without_seen_walks(events)
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died":
 			var g := Unit.new()
@@ -554,8 +508,6 @@ func _follow_scene() -> void:
 ## Daño que aún no se ha visto llegar a una unidad (o a un edificio): la barra de vida baja con cada golpe.
 func pending_damage(unit_id: int, building_id: int = -1) -> int:
 	var out: int = _pending(animator, _hits, unit_id, building_id) if animator != null else 0
-	for s in _strikes:
-		out += _pending(s["anim"], s["hits"], unit_id, building_id)
 	return out
 
 
@@ -570,12 +522,12 @@ static func _pending(anim: TurnAnimator, hits: Array[Dictionary], unit_id: int, 
 
 ## Vida de una unidad tal y como se está enseñando.
 func shown_unit_hp(u: Unit) -> int:
-	return mini(u.hp_for(session.me) + pending_damage(u.id), u.max_hp)
+	return mini(u.hp + pending_damage(u.id), u.max_hp)
 
 
 ## Vida de un edificio tal y como se está enseñando.
 func shown_hp(b: Building) -> int:
-	return mini(b.hp_for(session.me) + pending_damage(-1, b.id), b.max_hp)
+	return mini(b.hp + pending_damage(-1, b.id), b.max_hp)
 
 
 func _finish_animation() -> void:
@@ -660,6 +612,7 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
+	_planned = CombatForecast.planned(session.state, session.data, session.me)
 	_update_plans()
 	drawer.queue_redraw()
 
@@ -703,8 +656,6 @@ static func hp_color(ratio: float) -> Color:
 
 
 func unit_shown(u: Unit) -> bool:
-	if _gone.has(u.id) or (not u.dead and u.fallen_for(session.me) and not _walks.has(u.id)):
-		return false # ya se la vio caer al atacar
 	var v: Vision = _drawn_vision()
 	if u.owner == session.me and (_animating or _walks.has(u.id)):
 		return true
@@ -1248,8 +1199,6 @@ class _EntityDrawer extends Node2D:
 		var shots: Array[Dictionary] = []
 		if view.animator != null:
 			shots = view.animator.active_shots()
-		for s in view._strikes:
-			shots.append_array(s["anim"].active_shots())
 		var v: Vision = view._drawn_vision()
 		for sh in shots:
 			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
@@ -1541,29 +1490,42 @@ class _EntityDrawer extends Node2D:
 	## Barras de vida (#220): de unidades y edificios seleccionados o dañados. Verde > 50 %, amarilla > 25 %, roja.
 	## Los muertos y las ruinas no la llevan.
 	func _draw_health_bars(s: GameState) -> void:
+		var plan: Dictionary = {} if view._animating else view._planned
 		for u: Unit in s.units.values():
 			if u.dead or not view.unit_shown(u):
 				continue
 			var hp: int = view.shown_unit_hp(u)
-			if hp > 0 and (hp < u.max_hp or view.selected_ids.has(u.id)):
-				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp)
+			var hit: int = int(plan.get("units", {}).get(u.id, 0))
+			if hp > 0 and (hp < u.max_hp or hit > 0 or view.selected_ids.has(u.id)):
+				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp, hit)
 		for b: Building in view.known_buildings():
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue
 			var hp: int = view.shown_hp(b)
-			if hp < b.max_hp or b.id == view.selected_building_id:
+			var hit: int = int(plan.get("buildings", {}).get(b.id, 0))
+			if hp < b.max_hp or hit > 0 or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 						view.art, view.session.state.civ_of(b.owner))
 				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
-				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp)
+				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp, hit)
 
-	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int) -> void:
+	## `hit`: daño previsto de los ataques ordenados; su trozo de barra sale en claro y encima dice cuánto quitan, o que cae.
+	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int, hit: int = 0) -> void:
 		var ratio: float = clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
 		var bar := Rect2(top_center - Vector2(width / 2.0, 0), Vector2(width, 5))
 		draw_rect(bar, Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((width - 2.0) * ratio, 3)), IsoMapView.hp_color(ratio))
+		if hit > 0:
+			var after: float = clampf(float(hp - hit) / float(maxi(max_hp, 1)), 0.0, 1.0)
+			draw_rect(Rect2(bar.position + Vector2(1.0 + (width - 2.0) * after, 1), Vector2((width - 2.0) * (ratio - after), 3)),
+				Color(1.0, 0.95, 0.85))
 		draw_rect(bar, Color(1, 1, 1, 0.9), false, 1.0)
+		if hit > 0:
+			var text: String = "Cae" if hit >= hp else "−%d" % hit
+			var at: Vector2 = bar.position + Vector2(width / 2.0 - 30.0, -4)
+			draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 4, Color(0, 0, 0, 0.85))
+			draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1.0, 0.55, 0.45))
 
 	## Barra de avance de una obra propia, sobre el sprite (sin tapar unidades; FR-028). De las ajenas solo se ve la fase.
 	func _draw_site_bars(_s: GameState) -> void:

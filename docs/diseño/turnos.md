@@ -138,15 +138,17 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   `steps_left()`, que puede usar con otra orden). El mapa se descubre a su paso. **No se deshace.**
 - El recorrido es el del plan del turno (`preview_unit`), así que solo usa lo que sabe el jugador. La zona de control para
   igual y gasta el resto del movimiento, también la de un enemigo que no se veía.
-- Si la orden es atacar (o avanzar atacando) y llega, **da su golpe en el momento** (`TurnResolver.strike_now`): ver «Atacar al
-  dar la orden» en `combate.md`.
+- Si la orden es atacar, el golpe sale al resolver, a la vez que los de todos: ver «Golpes simultáneos» en `combate.md`.
 - Lo que no se hace al andar: recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
   casillas que queden, así que el ritmo de la economía no cambia. Una orden de varios turnos sigue sola al resolver los
   siguientes.
 - **El otro jugador lo ve al resolver el turno.** La IA decide con las posiciones del inicio del turno
   (`Unit.pos_for_others()`), y lo mismo hacen la visión, los objetivos y la zona de control del otro jugador en red.
-- **En red los dos andan a la vez**: quien fue a por un enemigo que también ha andado este turno recupera su movimiento y lo
-  persigue al resolver (`_renew_pursuits`). Sin eso, dos ejércitos que se buscan se cruzarían sin luchar.
+- **Al resolver, lo andado se rehace paso a paso** (`Unit.trail`), con todos los bandos a la vez: cada unidad vuelve a donde
+  empezó el turno y anda sus casillas al mismo tiempo que las demás. Si se cruza con un soldado enemigo que también se ha movido,
+  se para ahí; los que no se han movido ya contaron al dar la orden. Quien da varias órdenes anda primero lo de las anteriores y
+  no golpea hasta acabarlo (`trail_free`). El suceso `moved` lleva el recorrido entero y en `trail` cuántas casillas vio ya su
+  dueño: a él solo se le enseña el resto, salvo que se lo hayan cortado; los demás lo ven entero.
 - La orden va en el registro de red como `walk_now`. En pantalla es un paseo rápido que no bloquea nada: se pueden dar más
   órdenes mientras andan.
 - Criterio: dada una unidad con movimiento 4 y una orden a 3 casillas, cuando se da la orden, entonces llega al momento; con

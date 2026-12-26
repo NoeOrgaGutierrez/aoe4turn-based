@@ -48,7 +48,7 @@ static func _hp_before(ev: Dictionary, events: Array[Dictionary], state: GameSta
 			total += int(other["damage"])
 		dead = dead or (String(other["type"]) == "died" and ev.has("victim_id") and int(other["victim_id"]) == int(ev["victim_id"]))
 	var thing: Variant = state.units.get(int(ev["victim_id"])) if ev.has("victim_id") else state.buildings.get(int(ev["building_id"]))
-	return total + (0 if dead or thing == null else int(thing.hp_for(me)))
+	return total + (0 if dead or thing == null else int(thing.hp))
 
 
 ## Nombre y dueño de cada uno: `u<id>` o `b<id>` -> [texto, bando]. Se numeran si hay varios iguales.
