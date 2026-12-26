@@ -1,0 +1,45 @@
+name: Publicar música
+
+# Cada vez que se suben canciones a la rama `musica`, las pone en la web del juego (rama gh-pages, carpeta `musica/`), donde
+# las leen todas las versiones: develop, las pruebas de los PR y las publicadas.
+on:
+  push:
+    branches: [musica]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-musica
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar
+        run: python3 publicar.py "$RUNNER_TEMP/musica" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Subir a la web
+        # Otros workflows escriben en gh-pages a la vez: si el push pierde la carrera, se rehace sobre lo último.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          W="$RUNNER_TEMP/pages"
+          git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
+          for i in 1 2 3 4 5 6; do
+            rm -rf "$W/musica"
+            cp -r "$RUNNER_TEMP/musica" "$W/musica"
+            git -C "$W" add -A musica
+            git -C "$W" diff --cached --quiet && { echo "Sin cambios."; exit 0; }
+            git -C "$W" commit -qm "musica: $GITHUB_SHA"
+            git -C "$W" push -q origin gh-pages && exit 0
+            echo "gh-pages ha cambiado mientras tanto; reintento ($i)."
+            sleep $((i * 5))
+            git -C "$W" fetch -q --depth 1 origin gh-pages
+            git -C "$W" reset -q --hard origin/gh-pages
+          done
+          echo "::error::No he podido publicar la música tras 6 intentos."; exit 1
