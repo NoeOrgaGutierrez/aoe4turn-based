@@ -24,6 +24,16 @@ Sube tus `.mp3` a la carpeta que toque y en unos minutos suenan en el juego. No 
 | `marcha era3-4.mp3` | En las edades del Hierro y de la Pólvora |
 | `aldea.mp3` | En las eras que no tengan una canción propia |
 
+**Para que suene en calma o en combate**, pon `calma` o `lucha` en el nombre. Se puede juntar con la era:
+
+| Nombre | Cuándo suena |
+|---|---|
+| `era1 calma.mp3` | Edad de Piedra, sin combates |
+| `era1 lucha.mp3` | Edad de Piedra, mientras combates |
+| `lucha.mp3` | En los combates de las eras que no tengan su propia canción de lucha |
+
+El juego pasa a la de lucha cuando das o recibes un golpe, o cuando hay tropas del rival cerca de las tuyas, y vuelve a la de calma a los dos turnos.
+
 - Puedes poner varias canciones por civilización: se alternan. Para quitar una, bórrala de su carpeta.
 - Si una civilización no tiene ninguna, suenan las de `general/`; si tampoco hay, la música de antes.
 - Hasta 25 MB por archivo si subes desde la web. También valen `.ogg`.
