@@ -989,7 +989,8 @@ class _EntityDrawer extends Node2D:
 		draw_polyline(base + PackedVector2Array([base[0]]), Color(tint, 0.9), 2.0)
 
 	func _draw_wall_ghost() -> void:
-		var key: String = "building/wall"
+		var key: String = VisualState.art_key("building/wall", view.session.state.civ_of(view.session.me),
+				view.session.state.age_of(view.session.me), "", view.art)
 		var has_art: bool = view.art.has_entry(key)
 		var e: Dictionary = view.art.get_entry(key) if has_art else {}
 		for i in view.build_cells.size():
@@ -1030,17 +1031,37 @@ class _EntityDrawer extends Node2D:
 		if not b.complete:
 			return [key, mini(stage, frames - 1)]
 		var anim: String = VisualState.building_sheet(b.kind, age, true, view.art, civ)
-		if b.barrier != "" and view.art.has_entry(anim):
+		if b.barrier != "" and anim != key and view.art.has_entry(anim):
 			return [anim, b.wall_neighbours(view.session.state.buildings, view.session.data)]
 		if b.kind == "farm":
 			# La simulación no guarda crecimiento: libre = sembrada, con aldeano = creciendo.
-			return ["building/farm_" + view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0), 0]
+			var crop: String = view.visual.farm_stage(0.5 if _farm_worked(b) else 0.0)
+			if view.art.has_entry(key + "_cultivo"):
+				return [key + "_cultivo", VisualState.FARM_STAGES.find(crop)]
+			return ["building/farm_" + crop, 0]
 		if anim != key and view.art.has_entry(anim):
 			return [anim, view._idle_frame % int(view.art.get_entry(anim)["frames"])]
 		return [key, mini(stage, frames - 1)]
 
+	## Muralla o puerta por piezas (`<hoja>_tramos`): los brazos hacia los vecinos y el centro, de atrás adelante. false si su
+	## hoja no tiene piezas o está en obras.
+	func _draw_barrier(pos: Vector2, b: Building, tint: Color) -> bool:
+		var level: int = view.visual.damage_level(b.hp, b.max_hp)
+		if b.barrier == "" or not (b.complete or level == 3):
+			return false
+		var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false, view.art, view.session.state.civ_of(b.owner)) + "_tramos"
+		if not view.art.has_entry(key):
+			return false
+		var entry: Dictionary = view.art.get_entry(key)
+		var tex: Texture2D = view.art.team_texture(key, view.team_color(b.owner))
+		for piece: int in VisualState.barrier_pieces(b.wall_neighbours(view.session.state.buildings, view.session.data)):
+			_draw_frame(tex, entry, pos, level * int(entry["tramos"]) + piece, tint)
+		if level > 0:
+			_draw_fires(b, pos, level, entry["focos"][level - 1], tint)
+		return true
+
 	func _draw_building(pos: Vector2, b: Building, tint: Color = Color(1, 1, 1)) -> void:
-		if view.art.has_entry("building/" + b.kind):
+		if view.art.has_entry("building/" + b.kind) and not _draw_barrier(pos, b, tint):
 			var spr: Array = _building_sprite(b)
 			var key: String = spr[0]
 			var entry: Dictionary = view.art.get_entry(key)
@@ -1049,6 +1070,9 @@ class _EntityDrawer extends Node2D:
 			if level == 3 and not own:
 				tint = tint * Color(0.3, 0.27, 0.27) # sin dibujo propio de ruinas, a oscuras
 			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), entry, pos, int(spr[1]), tint)
+			if entry.has("giros") and b.complete:
+				for g: Array in entry["giros"]:
+					_draw_effect(g[2], pos + Vector2(g[0], g[1]), b.id * 3, tint)
 			if entry.has("humos") and b.complete:
 				for h: Array in entry["humos"]:
 					_draw_effect("effect/humo_claro", pos + Vector2(h[0], h[1]), b.id * 3, tint, float(h[2]))
@@ -1065,7 +1089,7 @@ class _EntityDrawer extends Node2D:
 		for i in spots.size():
 			if level == 3 and i % 2 == 1:
 				continue # las ruinas humean en menos sitios
-			_draw_effect("effect/fuego" if level == 2 and i < 3 else "effect/humo", pos + Vector2(spots[i][0], spots[i][1]),
+			_draw_effect("effect/fuego" if level == 2 and i < 3 and b.barrier == "" else "effect/humo", pos + Vector2(spots[i][0], spots[i][1]),
 					b.id * 3 + i * 5, tint)
 
 	## Fotograma actual de un efecto en bucle; `offset` desfasa unos de otros.
@@ -1206,7 +1230,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
 		var anim: String = view.unit_anim(u)
 		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art,
-				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner))
+				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner), u.kind)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

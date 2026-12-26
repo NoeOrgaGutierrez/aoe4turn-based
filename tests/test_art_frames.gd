@@ -29,6 +29,8 @@ func _category(key: String) -> String:
 
 
 func _edge_checked(key: String) -> bool:
+	if key.ends_with("_tramos"):
+		return false # las piezas de muralla llegan al borde para empalmar con la casilla vecina
 	if _category(key) in EDGE_EXEMPT:
 		return false
 	for p in LEGACY_PREFIXES:

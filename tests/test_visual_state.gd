@@ -55,6 +55,12 @@ func test_damage_level() -> void:
 	assert_eq(v.damage_level(0, 0), 0, "sin vida conocida no hay daño")
 
 
+func test_barrier_pieces() -> void:
+	assert_eq(VisualState.barrier_pieces(0), [6, 8, 2] as Array[int], "suelta: a lo largo de x")
+	assert_eq(VisualState.barrier_pieces((1 << 0) | (1 << 4)), [0, 9, 4] as Array[int], "a lo largo de y")
+	assert_eq(VisualState.barrier_pieces((1 << 2) | (1 << 4) | (1 << 7)), [7, 8, 2, 4] as Array[int], "de atrás adelante")
+
+
 func test_farm_stages() -> void:
 	var v := _vs()
 	assert_eq(v.farm_stage(0.0), "planted")

@@ -89,7 +89,16 @@ const FIGHT_ANIMS: Array[String] = ["attack", "die"]
 
 ## Clave de hoja de una unidad y animación: el explorador usa `unit/scout_*` (idle/walk) cuando el
 ## catálogo la tiene; en otro caso, el aldeano (así el juego arranca sin la hoja del explorador).
-static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String = "", age: int = 1) -> String:
+## `own` es el tipo exacto (caballero, casaca roja...): si su civilización lo tiene dibujado, manda sobre el dibujo que
+## comparte con otras tropas (`kind`). Sin hoja de esa animación, se queda en su pose de reposo.
+static func unit_sheet(kind: String, anim: String, art: ArtCatalog, civ: String = "", age: int = 1, own: String = "") -> String:
+	if civ != "":
+		for candidate: String in ([own, kind] if own != "" and own != kind else [kind]):
+			for pose: String in [anim, "idle"]:
+				var base: String = "unit/%s_%s" % [candidate, pose]
+				var drawn: String = art_key(base, civ, age, "", art)
+				if drawn.begins_with(base + "_" + civ):
+					return drawn
 	var chosen_anim: String = anim if anim in SCOUT_ANIMS or anim in FIGHT_ANIMS else "idle"
 	if kind in OWN_SHEETS:
 		var key: String = art_key("unit/%s_%s" % [kind, chosen_anim], civ, age, "", art)
@@ -135,6 +144,21 @@ static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatal
 		if art.has_entry(animation):
 			return animation
 	return art_key(base, civ, age, "", art)
+
+
+## Piezas de una muralla con la máscara de uniones `mask`, de atrás adelante: 0-7 un brazo por dirección (orden de
+## `Pathfinder.NEIGHBORS`), 8 el centro de un lienzo a lo largo de x y 9 a lo largo de y. Suelta, corre a lo largo de x.
+static func barrier_pieces(mask: int) -> Array[int]:
+	if mask == 0:
+		mask = (1 << 2) | (1 << 6)
+	var along_y: bool = (mask & 0b00010001) != 0 and (mask & 0b01000100) == 0
+	var out: Array[int] = []
+	for piece: int in [7, 0, 6, 1, 5, 8, 2, 4, 3]:
+		if piece == 8:
+			out.append(9 if along_y else 8)
+		elif mask & (1 << piece):
+			out.append(piece)
+	return out
 
 
 ## Etapa de un recurso: "full", "half", "low" o "depleted" ("stump" para árboles).

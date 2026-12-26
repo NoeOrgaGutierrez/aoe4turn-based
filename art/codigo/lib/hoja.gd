@@ -46,7 +46,19 @@ static func guardar(clave: String, r: Dictionary) -> String:
 	return _apuntar(clave, e)
 
 
+## Varios procesos pueden generar a la vez: el catálogo se cierra con una carpeta mientras se reescribe.
 static func _apuntar(clave: String, entrada: Dictionary) -> String:
+	var cerrojo := ProjectSettings.globalize_path("res://.arte_cerrojo")
+	var intentos := 0
+	while DirAccess.make_dir_absolute(cerrojo) != OK and intentos < 400: # a los 20 s se da por abandonado
+		OS.delay_msec(50)
+		intentos += 1
+	var error := _reescribir(clave, entrada)
+	DirAccess.remove_absolute(cerrojo)
+	return error
+
+
+static func _reescribir(clave: String, entrada: Dictionary) -> String:
 	var datos: Variant = JSON.parse_string(FileAccess.get_file_as_string(CATALOGO))
 	if typeof(datos) != TYPE_DICTIONARY:
 		return "catalog.json no se puede leer"

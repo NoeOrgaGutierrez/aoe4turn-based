@@ -20,6 +20,11 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `generar.gd` | Cámara, luces y sombras; escribe la hoja, la máscara y el catálogo |
 | `terreno/suelos.gd` | Suelos del mapa, que se repiten cada 8 casillas sin costuras |
 | `recursos/*.gd` | Árboles, yacimientos, caza y montañas |
+| `maquinas.gd` | Coches, camiones, grúas y máquinas de las últimas edades |
+| `efectos/aspas.gd` | Aspas del molino, que giran |
+| `generar_unidades.gd` | Hojas de unidad: todas las direcciones y fotogramas en una sola foto |
+| `figura.gd`, `montura.gd`, `artilleria.gd` | Persona articulada (traje, armas, posturas), caballos y máquinas de guerra |
+| `tropa.gd`, `unidades/*.gd` | Animaciones de cada tropa y lista de tropas de cada civilización, con su traje por edad |
 | `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
 
 ```bash
@@ -42,6 +47,12 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
   `E.torre`, `E.puerta` o `E.ventana` salen ya con los materiales de esa civilización y edad.
 - **Daño**: la hoja `<clave>_dano` se genera sola a partir de `parte()`: la cubierta se agujerea, el armazón asoma y en ruinas solo
   queda el pie de los muros con escombros de los mismos materiales. Lo que no debe romperse va en `cimiento`.
+- **Murallas**: `"tramos": 10` genera la hoja `<clave>_tramos` con cada pieza suelta (poste y brazos); el juego monta con ellas
+  rectas, esquinas y diagonales (`VisualState.barrier_pieces`).
+- **Granja**: el suelo y el cultivo van en dos hojas; `<clave>_cultivo` tiene cuatro momentos (sembrado, creciendo, listo, agotado).
+- **Piezas que giran**: `T.giros` marca el eje de las aspas y el juego dibuja ahí `effect/aspas_<civ>_age<N>`.
+- **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
+  no tiene hoja propia de una tropa, el juego usa la común.
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
 - **Al terminar**: `python3 art/codigo/3d/comprimir.py assets/art/building/<hojas>.png`.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
