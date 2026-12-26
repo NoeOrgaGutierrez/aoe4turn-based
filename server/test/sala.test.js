@@ -17,8 +17,8 @@ const uno = (res, t) => {
 /** Sala creada por "Ana" con el amigo "Luis" ya dentro. */
 function salaConDos() {
   const s = new Sala(null);
-  const a = s.manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 42 }, ctx());
-  const b = s.manejar(-1, { t: "unirse", nombre: "Luis", version: "v1" }, ctx({ conectados: [true, false] }));
+  const a = s.manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 42, civ: "francia" }, ctx());
+  const b = s.manejar(-1, { t: "unirse", nombre: "Luis", version: "v1", civ: "rus" }, ctx({ conectados: [true, false] }));
   return { s, fichaA: uno(a, "creada").msg.ficha, fichaB: uno(b, "unido").msg.ficha };
 }
 
@@ -216,4 +216,12 @@ test("partida por correspondencia: muchos turnos con días de diferencia", () =>
   assert.equal(s.datos.turnos.length, 30);
   assert.ok(!s.caducada(ahora + CADUCIDAD_MS - 1));
   assert.ok(s.caducada(ahora + CADUCIDAD_MS + 1));
+});
+
+test("cada jugador elige su civilización y los dos reciben las dos", () => {
+  const { s, fichaA } = salaConDos();
+  const vuelta = s.manejar(-1, { t: "volver", ficha: fichaA }, ctx());
+  assert.deepEqual(uno(vuelta, "sala").msg.civs, ["francia", "rus"]);
+  const otra = new Sala(null).manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 1, civ: "<b>" }, ctx());
+  assert.deepEqual(uno(otra, "sala").msg.civs, ["", ""]); // lo que no es un id se ignora
 });

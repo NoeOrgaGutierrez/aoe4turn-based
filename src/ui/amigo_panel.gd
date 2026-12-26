@@ -6,6 +6,8 @@ extends MenuLayer
 
 var partida: PartidaRed
 var name_edit: LineEdit
+var civ_select: OptionButton
+var _civ_ids: Array[String] = []
 var seed_edit: LineEdit
 var code_edit: LineEdit
 var status_label: Label
@@ -53,6 +55,7 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	name_edit.placeholder_text = "Jugador"
 	name_edit.text = String(_opcion("nombre", ""))
 	_inicio.add_child(name_edit)
+	_add_civs()
 	var sem := Label.new()
 	sem.text = "Semilla del mapa al crear (vacía = aleatoria)"
 	_inicio.add_child(sem)
@@ -122,6 +125,39 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	(unir if codigo_inicial != "" else crear).grab_focus.call_deferred()
 
 
+## Civilización con la que juega este jugador; se recuerda de una partida a otra.
+func _add_civs() -> void:
+	var data := GameData.new()
+	if not data.load_all():
+		return
+	var titulo := Label.new()
+	titulo.text = "Tu civilización"
+	_inicio.add_child(titulo)
+	civ_select = OptionButton.new()
+	civ_select.name = "CivSelect"
+	_civ_ids = data.civ_ids()
+	for id in _civ_ids:
+		civ_select.add_item(data.civ_name(id))
+	_inicio.add_child(civ_select)
+	var pista := Label.new()
+	pista.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pista.add_theme_font_size_override("font_size", 11)
+	_inicio.add_child(pista)
+	var elegir := func(i: int) -> void: pista.text = data.civ_description(_civ_ids[i])
+	civ_select.item_selected.connect(elegir)
+	var antes: int = _civ_ids.find(String(_opcion("civ", data.default_player_civ())))
+	civ_select.select(maxi(antes, 0))
+	elegir.call(maxi(antes, 0))
+
+
+func _civ() -> String:
+	if civ_select == null:
+		return ""
+	var id: String = _civ_ids[civ_select.selected]
+	_guardar_opcion("civ", id)
+	return id
+
+
 func _nombre() -> String:
 	var n: String = name_edit.text.strip_edges()
 	_guardar_opcion("nombre", n)
@@ -130,7 +166,7 @@ func _nombre() -> String:
 
 func _crear() -> void:
 	status_label.text = "Creando la partida…"
-	partida.crear(_nombre(), NewGamePanel.seed_from(seed_edit.text, int(Time.get_unix_time_from_system()) % 1000000007))
+	partida.crear(_nombre(), NewGamePanel.seed_from(seed_edit.text, int(Time.get_unix_time_from_system()) % 1000000007), _civ())
 
 
 func _unirse() -> void:
@@ -139,7 +175,7 @@ func _unirse() -> void:
 		status_label.text = "El código tiene 5 letras."
 		return
 	status_label.text = "Entrando…"
-	partida.unirse(c, _nombre())
+	partida.unirse(c, _nombre(), _civ())
 
 
 func _volver(s: Dictionary) -> void:
