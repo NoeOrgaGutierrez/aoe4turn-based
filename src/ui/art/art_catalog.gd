@@ -8,6 +8,7 @@ const TEAM_SHADER := preload("res://src/ui/art/team_color.gdshader")
 var entries: Dictionary = {}
 var errors: Array[String] = []
 var _textures: Dictionary = {}
+var _portraits: Dictionary = {}
 var _team_textures: Dictionary = {}
 
 
@@ -113,6 +114,28 @@ func team_texture(key: String, color: Color) -> Texture2D:
 		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
 		_team_textures[id] = ImageTexture.create_from_image(img)
 	return _team_textures[id]
+
+
+## Dibujo de un modelo 3D para un panel o un botón: su último fotograma, recortado, con el color del jugador y reducido a `px`
+## píxeles de lado con buen filtro. Se cachea.
+func portrait_texture(key: String, color: Color, px: int) -> Texture2D:
+	var id := "%s|%s|%d" % [key, color.to_html(), px]
+	if not _portraits.has(id):
+		var e: Dictionary = get_entry(key)
+		var sheet: Texture2D = team_texture(key, color)
+		if e.is_empty() or sheet == null:
+			return null
+		var cell := Vector2i(int(e["frame_size"][0]), int(e["frame_size"][1]))
+		var img: Image = sheet.get_image().get_region(Rect2i(Vector2i((int(e["frames"]) - 1) * cell.x, 0), cell))
+		if not key.begins_with("ui/"): # un edificio llega con aire alrededor; un retrato ya viene encuadrado
+			var used: Rect2i = img.get_used_rect()
+			var side: int = maxi(used.size.x, used.size.y)
+			var square := Image.create_empty(side, side, false, img.get_format())
+			square.blit_rect(img, used, Vector2i((side - used.size.x) / 2, side - used.size.y))
+			img = square
+		img.resize(px, px, Image.INTERPOLATE_LANCZOS)
+		_portraits[id] = ImageTexture.create_from_image(img)
+	return _portraits[id]
 
 
 ## Comprueba los campos de una entrada; "" si es válida.

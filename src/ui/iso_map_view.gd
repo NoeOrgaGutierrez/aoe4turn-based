@@ -902,13 +902,15 @@ class _EntityDrawer extends Node2D:
 			for pt in WorldEffects.particles(String(e["type"]), float(e["t"]), view.reduced_effects):
 				draw_circle((e["pos"] as Vector2) + (pt["offset"] as Vector2), float(pt["radius"]), pt["color"])
 
-	## Qué dispara una unidad: "piedra", "flecha", "bala" (armas de fuego), "obus" (asedio y blindados) o "misil" (aviación).
+	## Qué dispara una unidad: "piedra", "flecha", "bala" (armas de fuego), "obus" (asedio y blindados),
+	## "misil" (aviación), "cohetes" (nido de abejas) o "bolaño" (gran bombarda).
 	func _shot_kind(unit_id: int) -> String:
 		if view.session == null or not view.session.state.units.has(unit_id):
 			return "flecha"
 		var kind: String = view.session.state.units[unit_id].kind
-		if kind == "slinger":
-			return "piedra"
+		var own: Dictionary = {"slinger": "piedra", "nest_of_bees": "cohetes", "great_bombard": "bolaño"}
+		if own.has(kind):
+			return own[kind]
 		return {"gun": "bala", "siege": "obus", "armor": "obus", "air": "misil"}.get(view.session.data.unit_class(kind), "flecha")
 
 	## Disparos en vuelo (#221): la flecha es una línea de madera con punta clara y plumas que sigue el arco; las armas de
@@ -927,13 +929,13 @@ class _EntityDrawer extends Node2D:
 			if shot != "flecha":
 				_draw_powder_shot(shot, sh, tip, dir)
 				continue
-			var tail: Vector2 = tip - dir * 20.0
-			draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.9), 4.0)
-			draw_line(tail, tip, Color(0.86, 0.66, 0.4), 2.0)
+			var tail: Vector2 = tip - dir * 15.0
+			draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.75), 2.6, true)
+			draw_line(tail, tip, Color(0.62, 0.44, 0.26), 1.3, true)
 			var side := Vector2(-dir.y, dir.x)
-			draw_colored_polygon(PackedVector2Array([tip + dir * 5.0, tip + side * 2.5, tip - side * 2.5]), Color(0.92, 0.94, 0.96))
-			draw_line(tail, tail - dir * 3.0 + side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
-			draw_line(tail, tail - dir * 3.0 - side * 2.5, Color(0.9, 0.9, 0.8), 1.0)
+			draw_colored_polygon(PackedVector2Array([tip + dir * 3.5, tip + side * 1.6, tip - side * 1.6]), Color(0.70, 0.73, 0.77))
+			draw_line(tail, tail - dir * 2.5 + side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
+			draw_line(tail, tail - dir * 2.5 - side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
 
 	func _draw_powder_shot(shot: String, sh: Dictionary, tip: Vector2, dir: Vector2) -> void:
 		var t: float = sh["t"]
@@ -954,6 +956,17 @@ class _EntityDrawer extends Node2D:
 			"obus":
 				draw_circle(tip, 4.5, Color(0.05, 0.05, 0.06))
 				draw_circle(tip + Vector2(-1.2, -1.2), 1.4, Color(0.55, 0.56, 0.60))
+			"bolaño":
+				draw_circle(tip, 7.0, Color(0.10, 0.09, 0.08))
+				draw_circle(tip, 6.0, Color(0.55, 0.53, 0.49))
+				draw_circle(tip + Vector2(-1.8, -1.8), 2.4, Color(0.74, 0.72, 0.67))
+			"cohetes":
+				var lado := Vector2(-dir.y, dir.x)
+				for i in 7:
+					var p: Vector2 = tip - dir * float((i * 11) % 27) + lado * ((i - 3) * 3.6 + sin(t * 9.0 + i) * 1.5)
+					draw_line(p - dir * 16.0, p - dir * 8.0, Color(0.88, 0.87, 0.84, 0.35), 2.0)
+					draw_line(p - dir * 9.0, p - dir * 5.0, Color(1.0, 0.66, 0.20), 2.0)
+					draw_line(p - dir * 5.0, p, Color(0.55, 0.16, 0.10), 1.6)
 			"misil":
 				for i in 5:
 					draw_circle(tip - dir * (14.0 + i * 7.0), 2.0 + i * 0.7, Color(0.88, 0.87, 0.85, 0.5 - i * 0.09))
@@ -1153,6 +1166,7 @@ class _EntityDrawer extends Node2D:
 			var item: Dictionary = b.queue[0]
 			var data: GameData = view.session.data
 			var icon: String
+			var model: String = ""
 			var total: int
 			if item.has("tech"):
 				var tech_id: String = String(item["tech"])
@@ -1161,13 +1175,17 @@ class _EntityDrawer extends Node2D:
 			else:
 				var unit_kind: String = String(item.get("unit_kind", ""))
 				icon = "icon/" + data.sprite_kind(unit_kind)
+				var s: GameState = view.session.state
+				model = VisualState.portrait_key(unit_kind, s.civ_of(b.owner), s.age_of(b.owner), view.art)
 				total = data.train_turns(unit_kind)
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
 			total = maxi(total, 1)
 			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
-			if view.art.has_entry(icon):
+			if model != "":
+				draw_texture(view.art.portrait_texture(model, view.session.data.player_color(b.owner), 28), Vector2(center.x - 14, top - 18))
+			elif view.art.has_entry(icon):
 				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),
 					Vector2(center.x, top + 6), 0)
 			draw_rect(bar, Color(0, 0, 0, 0.7))

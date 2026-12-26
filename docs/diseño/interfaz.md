@@ -17,7 +17,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   (limitado al mapa); los clics en el minimapa no llegan al mapa. Se repinta al cambiar el estado (turno) y el
   rectángulo, al mover la cámara. Conversión en `MinimapMath`, con tests.
 - Panel de selección (parte 3): ya no flota en el centro: es la cabecera del panel de la derecha de los recursos (ver "Órdenes"). Con algo seleccionado
-  muestra retrato de 48×48, nombre (dorado), una línea de estado y, según el caso, una barra de avance (obra del
+  muestra retrato (84×84: el modelo 3D de esa tropa o edificio, con la civilización, la edad y el color de su dueño), nombre (dorado), una línea de estado y, según el caso, una barra de avance (obra del
   edificio o encargo en cabeza de la cola) o, con varias unidades, un icono con "×N" por tipo (el nombre sale al pasar
   el ratón). Sin selección el panel se oculta (queda el mapa libre). Un edificio manda sobre las unidades. Nombre,
   plural y retrato salen de `data/units.json` y `data/buildings.json` (`name`, `plural`, `portrait`); el resumen se
@@ -27,7 +27,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
   seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
   el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
-- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, un icono por encargo en cola (clic = cancelar) y cancelar obra. El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Seleccionar unidades
+- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, un icono por encargo en cola (clic = cancelar) y cancelar obra. El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Seleccionar unidades
   **no** dibuja la ruta: hay que pulsar "Mover"; entonces el cursor muestra la ruta prevista y el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
