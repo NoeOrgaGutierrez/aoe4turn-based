@@ -360,6 +360,52 @@ func _torre_alemania_3() -> void:
 	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(-0.34, 0.80)])
 
 
+## Torre del tambor Song: basamento de ladrillo ataluzado con paso en arco y pabellón rojo de doble alero gris.
+func _torre_china_3() -> void:
+	T.alto_muro = 1.6
+	T.alto_techo = 2.7
+	var c := Vector3(-0.02, 0, -0.02)
+	var gris := [Color(0.50, 0.49, 0.46), Color(0.45, 0.44, 0.41), Color(0.55, 0.54, 0.50)]
+	T.parte("muro")
+	for f in 13: # talud
+		var r := 0.60 - f * 0.0105
+		var y := f * 0.088
+		T.caja("ladrillo", c + Vector3(-r, y, -r), c + Vector3(r, y + 0.088, r), (gris[0] as Color) * 0.72)
+		T.aparejo("ladrillo", c + Vector3(-r, y, r), X, Z, r * 2, 0.088, 0.044, 0.105, gris, 0.008, 0.08)
+		T.aparejo("ladrillo", c + Vector3(r, y, r), -Z, X, r * 2, 0.088, 0.044, 0.105, gris, 0.008, 0.08)
+	var h := 13 * 0.088
+	T.caja("piedra", c + Vector3(-0.53, h, -0.53), c + Vector3(0.53, h + 0.04, 0.53), Color(0.60, 0.57, 0.50))
+	for i in 6: # merlones
+		var t := -0.46 + i * 0.184
+		T.caja("ladrillo", c + Vector3(t - 0.055, h + 0.04, 0.46), c + Vector3(t + 0.055, h + 0.16, 0.52), gris[i % 3])
+		T.caja("ladrillo", c + Vector3(0.46, h + 0.04, t - 0.055), c + Vector3(0.52, h + 0.16, t + 0.055), gris[i % 3])
+	E.cuerpo(c + Vector3(-0.32, h + 0.04, -0.32), c + Vector3(0.32, h + 0.48, 0.32))
+	E.curva(c + Vector3(-0.32, h + 0.46, -0.32), c + Vector3(0.32, h + 0.46, 0.32), 0.17, 0.16, 0.08, 0.07)
+	E.faldones(c + Vector3(-0.32, h + 0.46, -0.32), c + Vector3(0.32, h + 0.46, 0.32), 0.17, 0.10, 0.16)
+	E.recta()
+	T.parte("muro")
+	E.cuerpo(c + Vector3(-0.23, h + 0.60, -0.23), c + Vector3(0.23, h + 0.82, 0.23))
+	E.curva(c + Vector3(-0.23, h + 0.82, -0.23), c + Vector3(0.23, h + 0.82, 0.23), 0.42, 0.15, 0.14, 0.08)
+	E.piramide(c + Vector3(-0.23, h + 0.82, -0.23), c + Vector3(0.23, h + 0.82, 0.23), 0.42, 0.15)
+	E.recta()
+	T.parte("detalle")
+	T.torno("oro", Transform3D(Basis(), c + Y * (h + 1.22)), [[0.0, 0.04, 0.04], [0.05, 0.05, 0.05], [0.11, 0.015, 0.015], [0.17, 0.004, 0.004]], Estilo.ORO, 10)
+	for s: float in [-0.17, 0.17]:
+		E.ventana(c + Vector3(s, h + 0.24, 0.325), X, Z, 0.13, 0.20)
+		E.ventana(c + Vector3(0.325, h + 0.24, s), -Z, X, 0.13, 0.20)
+	E.puerta(c + Vector3(0, h + 0.04, 0.33), X, Z, 0.14, 0.30)
+	E.arco(c + Vector3(0, 0, 0.605), X, Z, 0.30, 0.56, Piezas.EQUIPO, false, "equipo", Color(0.62, 0.59, 0.52))
+	E.placa("vidrio", c + Vector3(0, 0.26, 0.60), X, Z, 0.010, 0.50, 0.04, Estilo.NEGRO)
+	for s: float in [-0.36, 0.36]:
+		E.tapiz(c + Vector3(s, 0.96, 0.53), X, Z, 0.12, 0.50)
+	E.tapiz(c + Vector3(0.53, 0.96, 0.0), -Z, X, 0.15, 0.54)
+	for s: float in [-0.30, 0.30]:
+		E.farol(c + Vector3(s, h + 0.34, 0.44), 0.036)
+	E.armero(Vector3(0.74, 0, 0.30), -Z, X, 0.34)
+	P.barril(Vector3(-0.50, 0, 0.74), 0.07, 0.18)
+	_matas([Vector2(-0.78, 0.40), Vector2(0.80, -0.50), Vector2(0.50, 0.80)])
+
+
 ## Torre rus de troncos en ocho caras sobre zócalo de piedra, con cadalso volado y chapitel de tablillas.
 func _torre_rus_3() -> void:
 	T.alto_muro = 2.0
