@@ -29,6 +29,8 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 			if not (tr[3] as Dictionary).is_empty():
 				var ancha: bool = anim == "die" or tr[2].get("arma", "") == "lanza_caballeria"
 				h.merge({"tamano": Vector2i(120, 104) if ancha else Vector2i(96, 96), "ancla": Vector2i(60, 76) if ancha else Vector2i(48, 72)})
+				if anim == "die" and tr[2].get("arma", "") == "guja": # la hoja cae por debajo del caballo
+					h["tamano"].y += 16
 			elif tr[2].get("arma", "") == "pica":
 				var tumbada: bool = anim in ["attack", "die"]
 				h.merge({"tamano": Vector2i(168, 120) if tumbada else Vector2i(80, 112), "ancla": Vector2i(84, 80) if tumbada else Vector2i(40, 90)})
