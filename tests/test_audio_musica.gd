@@ -144,3 +144,33 @@ func test_el_hub_mueve_la_musica_y_el_conmutador_la_calla() -> void:
 	hub.aplicar_opciones({"volume": 0.8, "sfx_volume": 0.9, "music_volume": 0.6, "music_on": true})
 	assert_true(hub.lista.activa, "music_on = true la enciende")
 	hub.free()
+
+
+func test_las_canciones_subidas_van_por_civilizacion_y_si_no_hay_suenan_las_generales() -> void:
+	var m := MusicaSubida.new()
+	m.leer_lista('{"rus": ["rus/a.mp3", "rus/b.mp3"], "general": ["general/g.mp3"], "china": []}')
+	assert_eq(m.elegir(), "general/g.mp3", "en el menú, las generales")
+	m.civ = "china"
+	assert_eq(m.elegir(), "general/g.mp3", "una civilización sin canciones usa las generales")
+	m.civ = "rus"
+	for i in 10:
+		var antes: String = m.actual
+		m.actual = m.elegir()
+		assert_true(m.actual.begins_with("rus/") and m.actual != antes, "las suyas, sin repetir la última")
+	m.leer_lista("[]")
+	assert_eq(m.elegir(), "", "una lista rota no da canciones")
+	assert_true(not m.mover(0.1, true, 1.0), "y entonces suena la música sintetizada")
+
+
+func test_el_nombre_del_archivo_dice_en_que_era_suena() -> void:
+	var m := MusicaSubida.new()
+	m.civ = "rus"
+	m.leer_lista(JSON.stringify({"rus": ["rus/Marcha%20Era%201.mp3?v=1", "rus/EDAD3-4_nieve.mp3?v=2", "rus/primavera2.mp3"]}))
+	assert_eq(m.disponibles(), ["rus/Marcha%20Era%201.mp3?v=1"], "era 1: la suya")
+	m.era = 4
+	assert_eq(m.disponibles(), ["rus/EDAD3-4_nieve.mp3?v=2"], "era 4: entra en el tramo 3-4")
+	m.era = 2
+	assert_eq(m.disponibles(), ["rus/primavera2.mp3"], "era 2: la que no lleva era («primavera2» no cuenta)")
+	m.leer_lista('{"rus": ["rus/era1.mp3", "rus/era3.mp3", "rus/era6.mp3"]}')
+	m.era = 5
+	assert_eq(m.disponibles(), ["rus/era3.mp3"], "si solo hay de otras eras, la anterior más cercana")
