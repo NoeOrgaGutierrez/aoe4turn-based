@@ -37,13 +37,16 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	_capacity = data.tile_capacity()
 	_remove_dead(state)
 	for u: Unit in state.units.values():
-		u.steps_moved_this_turn = 0
+		u.steps_moved_this_turn = u.steps_used
 		if u.guard == Unit.REST or not u.is_idle():
 			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
+	_renew_pursuits(state)
 	events.append_array(_move_phase(state, data, occupied, -1))
+	for u: Unit in state.units.values():
+		u.steps_used = 0
 	events.append_array(_combat(state, data))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
@@ -778,7 +781,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		steps: int = -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if steps < 0:
-		steps = u.move_per_turn
+		steps = u.steps_left()
 	var o: Order = u.order
 	if u.dead:
 		return out
@@ -842,7 +845,7 @@ static func _explore_unit(state: GameState, data: GameData, u: Unit, occupied: D
 static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: int = -1) -> Dictionary:
 	var o: Order = u.order
 	if steps < 0:
-		steps = u.move_per_turn
+		steps = u.steps_left()
 	if o == null or not o.is_active() or (o.type != Order.TYPE_MOVE and o.type != Order.TYPE_ATTACK_MOVE):
 		return {}
 	var map: GameMap = state.map
@@ -938,7 +941,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.move_per_turn
+		steps = u.steps_left()
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -1045,7 +1048,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.move_per_turn
+		steps = u.steps_left()
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
@@ -1633,7 +1636,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	var max_steps: int = 0
 	for c in chasers:
 		if not c["done"] and not c.get("hold", false):
-			max_steps = maxi(max_steps, (c["u"] as Unit).move_per_turn)
+			max_steps = maxi(max_steps, (c["u"] as Unit).steps_left())
 	for id in traces:
 		max_steps = maxi(max_steps, (traces[id] as Array).size())
 	for k in range(1, max_steps + 1):
@@ -1646,7 +1649,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		var moves: Array = [] # [registro, casilla]
 		for c in chasers:
 			var u: Unit = c["u"]
-			if c["done"] or c.get("hold", false) or k > u.move_per_turn:
+			if c["done"] or c.get("hold", false) or k > u.steps_left():
 				continue
 			var tpos: Vector2i = _chase_goal(state, data, c) if c["tu"] != null else Vector2i(-1, -1)
 			var path: Array[Vector2i] = c["path"]
@@ -1748,6 +1751,73 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	return out
 
 
+## La unidad anda ya lo que le toca este turno según su orden, sin esperar a resolverlo: hasta su destino, hasta tener a
+## su objetivo a alcance (golpea al resolver) o hasta que se le acaban las casillas. Usa el mismo plan que se dibuja
+## (`preview_unit`), así que solo cuenta lo que sabe su dueño, y las demás unidades están donde empezaron el turno. Descubre
+## el mapa a su paso y se para en la zona de control de un enemigo que no se veía. Devuelve las casillas andadas.
+static func walk_now(state: GameState, data: GameData, unit_id: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var u: Unit = state.units.get(unit_id)
+	if u == null or u.dead or u.is_idle() or u.steps_left() == 0 or _delivers_first(state, u):
+		return out
+	var plan: Dictionary = preview_unit(state, data, unit_id)
+	var enemies: Array = []
+	for t: Unit in state.units.values():
+		if not t.dead and t.attack > 0 and t.owner != u.owner and data.is_military(t.kind):
+			enemies.append([t.owner, t.pos_for_others()])
+	var stopped: bool = plan.has("zoc_stop")
+	for cell: Vector2i in plan["turn"]:
+		if _at_work(state, u, out[-1] if not out.is_empty() else u.pos):
+			break
+		out.append(cell)
+		if _in_zoc(enemies, u.owner, cell):
+			stopped = stopped or u.order.type != Order.TYPE_ATTACK
+			break
+	if out.is_empty():
+		return out
+	if u.steps_used == 0:
+		u.turn_pos = u.pos
+	u.steps_used = u.move_per_turn if stopped else u.steps_used + out.size()
+	u.pos = out[-1]
+	u.path.clear()
+	var vision: Vision = state.vision_of(u.owner)
+	if vision != null:
+		vision.discover(out, state, state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind)))
+	return out
+
+
+## ¿Lleva una carga que tiene que entregar antes de ponerse con su orden? Ese viaje se hace al resolver.
+static func _delivers_first(state: GameState, u: Unit) -> bool:
+	if u.order.type != Order.TYPE_GATHER or u.carry_amount == 0:
+		return false
+	return u.carry_type != u.order.resource_type or u.carry_amount >= u.carry_capacity
+
+
+## ¿Está un aldeano en `cell` ya junto a su trabajo? Ahí se queda hasta que se resuelva el turno.
+static func _at_work(state: GameState, u: Unit, cell: Vector2i) -> bool:
+	match u.order.type:
+		Order.TYPE_GATHER:
+			return _unit_reach(cell, u.order.target_pos)
+		Order.TYPE_BUILD:
+			var site: Building = state.buildings.get(u.order.target_building_id)
+			return site != null and site.is_adjacent(cell)
+		Order.TYPE_FARM:
+			var farm: Building = state.buildings.get(u.order.target_building_id)
+			return farm != null and farm.occupies(cell)
+	return false
+
+
+## Quien ya anduvo hacia un objetivo que se ha ido este mismo turno (dos personas en red mueven a la vez) recupera su
+## movimiento para perseguirlo: si no, dos ejércitos que se buscan se cruzarían sin luchar.
+static func _renew_pursuits(state: GameState) -> void:
+	for u: Unit in state.units.values():
+		if u.steps_used == 0 or u.is_idle() or u.order.type != Order.TYPE_ATTACK:
+			continue
+		var t: Unit = state.units.get(u.order.target_unit_id)
+		if t != null and t.steps_used > 0:
+			u.steps_used = 0
+
+
 ## Previsualización de la orden de una unidad (#205): sobre una copia de lo que sabe su dueño (`_known_copy`) hace lo
 ## que haría la resolución con esa unidad y devuelve las casillas que andaría este turno (`turn`) y, si le queda ruta,
 ## las siguientes (`rest`). No modifica `state` ni usa nada que su dueño no haya visto: el plan puede no coincidir con
@@ -1820,8 +1890,10 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.map.biome = source.biome
 	c.map.blocked = source.blocked.duplicate()
 	for u: Unit in state.units.values():
-		if fog == null or u.owner == who or fog.is_visible(u.pos):
+		if fog == null or u.owner == who or fog.is_visible(u.pos_for_others()):
 			c.units[u.id] = Unit.from_dict(u.to_dict())
+			if u.owner != who:
+				c.units[u.id].pos = u.pos_for_others()
 	for b: Building in state.buildings.values():
 		if fog == null or b.owner == who:
 			c.buildings[b.id] = Building.from_dict(b.to_dict())

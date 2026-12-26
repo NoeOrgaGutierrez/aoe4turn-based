@@ -41,6 +41,7 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 
 ## Cómo piensa la IA
 
+- **Con qué**: con lo que se veía al empezar el turno, no con lo que el jugador ya ha andado en él (ver `turnos.md`).
 - **Cuándo**: cuando el jugador pulsa "Terminar turno", y **antes** de resolver, la IA da sus órdenes y después se
   resuelve todo a la vez (ver `turnos.md`). Las órdenes del rival se aplican como las del jugador, y no se ven antes.
 - **Dónde vive**: `src/sim/` (constitución II), sin escenas. Es una función del estado: `(estado del rival, su

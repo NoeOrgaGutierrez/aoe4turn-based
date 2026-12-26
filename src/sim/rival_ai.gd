@@ -33,7 +33,15 @@ static func play(session: GameSession) -> void:
 	ai._state = session.state
 	ai._data = session.data
 	ai._vision = session.state.vision_of(WHO)
+	# Decide con lo que se veía al empezar el turno, no con lo que ya ha andado el otro jugador.
+	var walked: Dictionary = {}
+	for u: Unit in session.state.units.values():
+		if u.owner != WHO and u.steps_used > 0:
+			walked[u] = u.pos
+			u.pos = u.turn_pos
 	ai._run()
+	for u: Unit in walked:
+		u.pos = walked[u]
 
 
 ## Parámetro de la IA con la dificultad de la partida.

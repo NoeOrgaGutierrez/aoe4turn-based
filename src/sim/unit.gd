@@ -32,6 +32,10 @@ var range_bonus: int = 0
 var vision_bonus: int = 0
 ## Casillas recorridas en la fase de movimiento actual; se reinicia antes de resolver cada turno.
 var steps_moved_this_turn: int = 0
+## Casillas que ya ha andado este turno al darle la orden (`TurnResolver.walk_now`), que se descuentan al resolver, y
+## dónde estaba al empezar el turno: para el otro jugador sigue ahí hasta que el turno se resuelve.
+var steps_used: int = 0
+var turn_pos: Vector2i = NO_HOME
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
@@ -114,6 +118,9 @@ func to_dict() -> Dictionary:
 		out["flying"] = true
 	if guard != "":
 		out["guard"] = guard
+	if steps_used > 0:
+		out["steps_used"] = steps_used
+		out["turn_pos"] = [turn_pos.x, turn_pos.y]
 	return out
 
 
@@ -150,7 +157,20 @@ static func from_dict(d: Dictionary) -> Unit:
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
+	u.steps_used = int(d.get("steps_used", 0))
+	var tp: Array = d.get("turn_pos", [-1, -1])
+	u.turn_pos = Vector2i(int(tp[0]), int(tp[1]))
 	return u
+
+
+## Casillas que aún puede andar este turno.
+func steps_left() -> int:
+	return maxi(move_per_turn - steps_used, 0)
+
+
+## Dónde la ven los demás bandos: donde empezó el turno.
+func pos_for_others() -> Vector2i:
+	return turn_pos if steps_used > 0 else pos
 
 
 func is_idle() -> bool:

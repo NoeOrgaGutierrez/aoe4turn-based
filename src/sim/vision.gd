@@ -95,6 +95,15 @@ func update(state: GameState, data: GameData) -> void:
 	_update_memory(state)
 	_revision += 1
 
+
+## Descubre lo que se ve con radio `r` desde cada casilla del camino de una unidad.
+func discover(cells: Array[Vector2i], state: GameState, r: int) -> void:
+	for c in cells:
+		_reveal(c, Vector2i.ONE, r)
+	_update_memory(state)
+	_revision += 1
+
+
 ## Marca visibles y exploradas las casillas a distancia euclídea ≤ r de la huella.
 func _reveal(origin: Vector2i, size: Vector2i, r: int) -> void:
 	var r2: int = r * r
