@@ -15,7 +15,7 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
    captura 1_seleccion
    clic_der_casilla 30 30    # orden con clic derecho en una casilla
    captura 2_orden
-   terminar_turno            # pulsa el botón y espera a que acaben las animaciones
+   terminar_turno            # Mayús+Intro (aunque haya inactivos) y espera a que acaben las animaciones
    info
    captura 3_turno2
    ```
