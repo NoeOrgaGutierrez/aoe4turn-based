@@ -146,7 +146,7 @@ static func _golpe(out: Array[Dictionary], ev: Dictionary, animador: TurnAnimato
 	var dueno: String = _dueno_unidad(ctx, uid)
 	var lejos: bool = bool(ev.get("ranged", false))
 	var sonido: StringName = Enganches.sonido_de_ataque(kind, lejos)
-	var inicio: float = animador.action_start(uid)
+	var inicio: float = animador.blow_start(ev)
 	var t: float = inicio + acc * (TurnAnimator.SHOT_START if lejos else GOLPE_CUERPO)
 	_poner(out, t, sonido, ev["from"], dueno, cell_to_world, ctx)
 	var impacto: StringName = Enganches.sonido_de_impacto(sonido)

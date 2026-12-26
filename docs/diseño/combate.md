@@ -114,19 +114,23 @@ tirar un centro urbano; para eso están los cañones.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
-## Atacar al dar la orden
+## Golpes simultáneos
 
-- Al ordenar atacar (o avanzar atacando), la unidad que tiene a su objetivo a alcance tras andar **golpea en el momento**. Si el
-  objetivo es un soldado que llega hasta ella, **contesta en el momento**, aunque caiga. Se ve la animación, bajan las barras y
-  quien cae desaparece.
-- **Cada unidad pega una vez por turno**, igual que al resolver: quien ya ha golpeado o contestado no vuelve a hacerlo al
-  terminar el turno, así que el daño por turno no cambia. Atacar gasta el movimiento que le quedara.
-- Si el objetivo cae, las demás que iban a por él quedan libres para otra orden ese mismo turno.
-- El daño queda apuntado (`Unit.wounds`, `Unit.backfire`, `Building.wounds`, `GameState.strikes`) y se aplica al empezar a
-  resolver. **El otro jugador no lo sabe hasta entonces**: sus unidades siguen vivas para él y también dan su golpe. En red valen
-  los golpes de los dos, y una unidad puede contestar y además atacar por orden de su dueño.
-- Los edificios bajan de vida en el momento; el derrumbe se ve al resolver. Las torres disparan al resolver. Los ataques de
-  varios turnos siguen solos al resolver, y el ataque automático de las tropas sin órdenes también.
+Reglas iguales para personas, máquina y saqueadores, y para cualquier número de bandos (Noe, 26 dic 2026):
+
+- Al ordenar atacar, la unidad **anda ya** hasta tener a su objetivo a alcance, pero **los golpes de todos salen a la vez al
+  terminar el turno**. No importa quién dio antes la orden ni quién terminó antes. Si dos se matan a la vez, caen los dos.
+- Hasta entonces hay una **previsión** (`CombatForecast.planned`): sobre cada enemigo atacado sale el daño que le harán los
+  ataques ya ordenados («−16» o «Cae») y su trozo de barra en claro, contando con que se quede donde está.
+- **Atacan solo las que hacen falta** (`CombatForecast.enough`): si unas pocas tumban este turno al enemigo, van las más
+  cercanas y las demás siguen seleccionadas y libres para otra orden, con un aviso. Repetir el clic las manda también.
+- **Lo andado se cruza paso a paso** (ver "Andar al dar la orden" en `turnos.md`): dos ejércitos que se buscan se paran donde se
+  encuentran y luchan. A quien se retira solo se le pega si se le alcanza; irse cuando ya lo tenían pegado al empezar el turno
+  cuesta el golpe.
+- **Los golpes no se desperdician** (`TurnResolver._spread_blows`): cuando los primeros golpes que llegan ya tumban a una unidad,
+  los demás van a otro enemigo a su alcance, al que menos vida le quede. Quien no llega a su objetivo pega al enemigo que
+  tenga a mano (el que le ha cortado el paso), y si su objetivo viene hasta él, le pega.
+- Los ataques de varios turnos siguen solos, y el ataque automático de las tropas sin órdenes también.
 
 ## Ver el resultado antes de atacar
 

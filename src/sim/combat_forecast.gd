@@ -20,7 +20,6 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 	var tb: Building = c.buildings.get(building_id)
 	if t == null and (tb == null or tb.is_ruined()):
 		return {}
-	var answered: bool = t != null and t.answered # ya ha contestado este turno
 	var target_hp: int = t.hp if t != null else _known_hp(state, building_id, who)
 	var men: Array[Dictionary] = _attackers(c, data, ids, t, tb, who)
 	if men.is_empty():
@@ -36,8 +35,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			m["far"] = int(m["far"]) - moved
 			m["steps"] = u.move_per_turn
 			u.steps_moved_this_turn = moved
-			m["wait"] = turn == 1 and u.struck # ya ha pegado este turno
-			var ready: bool = int(m["far"]) == 0 and not m["wait"]
+			var ready: bool = int(m["far"]) == 0
 			if ready and moved > 0:
 				u.pos = m["spot"]
 			u.attack_unit_id = target_id if ready and t != null else -1
@@ -45,7 +43,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			if near.is_empty() or int(m["far"]) + int(m["gap"]) < int(near["far"]) + int(near["gap"]):
 				near = m
 		for m in men:
-			if int(m["far"]) > 0 or m["wait"]:
+			if int(m["far"]) > 0:
 				continue
 			var u: Unit = m["u"]
 			var base: int = UnitTraits.damage(c, data, u, t) if t != null else UnitTraits.building_damage(c, data, u, tb)
@@ -54,7 +52,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			if t != null:
 				hit["unit"] = t
 			hits.append(hit)
-		var back: Dictionary = {} if turn == 1 and answered else _answer(c, data, t, tb, near)
+		var back: Dictionary = _answer(c, data, t, tb, near)
 		UnitTraits.deflect(data, hits)
 		var dealt: int = 0
 		for h in hits:
@@ -79,6 +77,58 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 		if target_hp <= 0 or men.is_empty():
 			break
 	return out
+
+
+## Las de `ids` que hacen falta para tumbar este turno a la unidad `target_id` si no se mueve: las más cercanas, contando con las
+## que ya van a por ella. Todas si no basta con unas pocas, si la golpean varios turnos o si ya caía sin ellas (el jugador insiste).
+static func enough(state: GameState, data: GameData, ids: Array[int], target_id: int, who: String) -> Array[int]:
+	var t: Unit = state.units.get(target_id)
+	var left: int = t.hp - int(planned(state, data, who)["units"].get(target_id, 0)) if t != null else 0
+	if left <= 0:
+		return ids
+	var c: GameState = TurnResolver._known_copy(state, data, who)
+	if not c.units.has(target_id):
+		return ids
+	var men: Array[Dictionary] = _attackers(c, data, ids, c.units[target_id], null, who)
+	men.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a["far"] < b["far"] if a["far"] != b["far"] else (a["u"] as Unit).id < (b["u"] as Unit).id)
+	var out: Array[int] = []
+	for m in men:
+		var u: Unit = m["u"]
+		if int(m["far"]) > int(m["steps"]):
+			break
+		u.steps_moved_this_turn = u.steps_used + int(m["far"])
+		left -= _deflected(data, TurnResolver._blow(c, data, u, c.units[target_id]), t, out.is_empty())
+		out.append(u.id)
+		if left <= 0:
+			return out
+	return ids
+
+
+## Daño que harán este turno los ataques ya ordenados por `who` a quien tienen a alcance, si se queda donde está:
+## `{units: {id: daño}, buildings: {id: daño}}`.
+static func planned(state: GameState, data: GameData, who: String) -> Dictionary:
+	var units: Dictionary = {}
+	var buildings: Dictionary = {}
+	for u: Unit in state.units.values():
+		if u.owner != who or u.dead or u.attack <= 0 or u.is_idle() or u.order.type != Order.TYPE_ATTACK:
+			continue
+		var before: int = u.steps_moved_this_turn
+		u.steps_moved_this_turn = u.steps_used
+		var t: Unit = state.units.get(u.order.target_unit_id)
+		var b: Building = state.buildings.get(u.order.target_building_id)
+		if t != null:
+			if not t.dead and data.can_target(u, t) and TurnResolver._cheb(u.pos, t.pos_for_others()) <= maxi(data.unit_range(u), 1):
+				units[t.id] = int(units.get(t.id, 0)) + _deflected(data, TurnResolver._blow(state, data, u, t), t, not units.has(t.id))
+		elif b != null and not b.is_ruined() and Defensas.footprint_distance(u.pos, b) <= maxi(data.unit_range(u), 1):
+			buildings[b.id] = int(buildings.get(b.id, 0)) + state.mods_of(who, data).charged_damage(u.kind, u.steps_used,
+				UnitTraits.building_damage(state, data, u, b), data.min_damage())
+		u.steps_moved_this_turn = before
+	return {"units": units, "buildings": buildings}
+
+
+static func _deflected(data: GameData, damage: int, t: Unit, first: bool) -> int:
+	return floori(damage * float(data.units[t.kind].get("deflect", 1.0))) if first else damage
 
 
 ## Las de `ids` que pueden golpear al objetivo: `far` son los pasos que le faltan para tenerlo a alcance, `gap` a cuánto
@@ -134,7 +184,7 @@ static func _known_hp(state: GameState, building_id: int, who: String) -> int:
 	var fog: Vision = state.vision_of(who)
 	var b: Building = state.buildings.get(building_id)
 	if b != null and (fog == null or fog._any_visible(b.origin, b.size)):
-		return b.hp_for(who)
+		return b.hp
 	return int(fog.seen_buildings.get(building_id, {}).get("hp", 1)) if fog != null else 1
 
 
@@ -150,10 +200,10 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var hit_range: int = 0
 	for id in ids:
 		var u: Unit = state.units.get(id)
-		if u == null or u.owner != who or u.fallen_for(who):
+		if u == null or u.owner != who or u.dead:
 			continue
 		steps = u.steps_left() if lead == null else mini(steps, u.steps_left())
-		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 and not u.struck else 0)
+		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
 		if lead == null:
 			lead = u
 	if lead == null:
@@ -163,7 +213,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var foes: Array[Unit] = []
 	var stops: Dictionary = {} # casillas de zona de control: se entra, pero no se sigue
 	for u: Unit in state.units.values():
-		if u.owner == who or u.fallen_for(who) or (fog != null and not fog.is_visible(u.pos_for_others())):
+		if u.owner == who or u.dead or (fog != null and not fog.is_visible(u.pos_for_others())):
 			continue
 		foes.append(u)
 		if u.attack > 0 and data.is_military(u.kind):

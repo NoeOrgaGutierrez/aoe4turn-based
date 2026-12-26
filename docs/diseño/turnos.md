@@ -138,15 +138,17 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   `steps_left()`, que puede usar con otra orden). El mapa se descubre a su paso. **No se deshace.**
 - El recorrido es el del plan del turno (`preview_unit`), así que solo usa lo que sabe el jugador. La zona de control para
   igual y gasta el resto del movimiento, también la de un enemigo que no se veía.
-- Si la orden es atacar (o avanzar atacando) y llega, **da su golpe en el momento** (`TurnResolver.strike_now`): ver «Atacar al
-  dar la orden» en `combate.md`.
+- Si la orden es atacar, el golpe sale al resolver, a la vez que los de todos: ver «Golpes simultáneos» en `combate.md`.
 - Lo que no se hace al andar: recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
   casillas que queden, así que el ritmo de la economía no cambia. Una orden de varios turnos sigue sola al resolver los
   siguientes.
 - **El otro jugador lo ve al resolver el turno.** La IA decide con las posiciones del inicio del turno
   (`Unit.pos_for_others()`), y lo mismo hacen la visión, los objetivos y la zona de control del otro jugador en red.
-- **En red los dos andan a la vez**: quien fue a por un enemigo que también ha andado este turno recupera su movimiento y lo
-  persigue al resolver (`_renew_pursuits`). Sin eso, dos ejércitos que se buscan se cruzarían sin luchar.
+- **Al resolver, lo andado se rehace paso a paso** (`Unit.trail`), con todos los bandos a la vez: cada unidad vuelve a donde
+  empezó el turno y anda sus casillas al mismo tiempo que las demás. Si se cruza con un soldado enemigo que también se ha movido,
+  se para ahí; los que no se han movido ya contaron al dar la orden. Quien da varias órdenes anda primero lo de las anteriores y
+  no golpea hasta acabarlo (`trail_free`). El suceso `moved` lleva el recorrido entero y en `trail` cuántas casillas vio ya su
+  dueño: a él solo se le enseña el resto, salvo que se lo hayan cortado; los demás lo ven entero.
 - La orden va en el registro de red como `walk_now`. En pantalla es un paseo rápido que no bloquea nada: se pueden dar más
   órdenes mientras andan.
 - Criterio: dada una unidad con movimiento 4 y una orden a 3 casillas, cuando se da la orden, entonces llega al momento; con
@@ -167,13 +169,24 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   importante primero: avanzar de edad, edificios destruidos, bajas propias, bajas enemigas, enemigos que aparecen, edificios
   terminados que entrenan o defienden y combates. Lo que pasa a 7 casillas o menos, o con las mismas unidades, es una escena.
 - `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
-  cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. Un combate dura 2 s y los otros
-  sucesos, lo normal del turno. La barra de vida baja con cada golpe, no antes.
+  cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. La barra de vida baja con cada golpe, no antes.
+- **Combates golpe a golpe**: los golpes de un combate se enseñan de uno en uno (cada uno con su respuesta detrás; si son muchos
+  van más seguidos) y bajo el rótulo sale una línea por golpe: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
+  arquero rival: −8, le quedan 7»). Verde si pega lo tuyo, rojo si te pegan. El botón «Combates», encima de «Repetir», abre el parte
+  del turno con todos los combates (`FightLog`, `FightReport`). El daño sigue siendo simultáneo: solo cambia cómo se cuenta.
 - La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Mientras
   enseña el turno, ni las flechas ni el ratón la mueven: se ven todas las escenas. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
 - Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`; las demás teclas no hacen nada). El botón «Repetir», junto al de terminar
   turno, vuelve a enseñar el último turno. En Opciones se puede quitar («La cámara enseña el turno»).
 - Es solo presentación: no cambia el estado ni el resultado.
+
+## Que no se trabe
+
+- Mientras el rival da sus órdenes (o se aplican las de los dos en red), la pantalla no se refresca: lo hace una vez, al resolver.
+- Lo que cambiará cada reserva sale de simular el turno, así que se calcula cuando el jugador lleva 0,35 s sin dar órdenes y solo
+  con sus aldeanos y edificios (`GameSession.forecast_stock_delta`).
+- `Pathfinder` guarda las zonas conectadas y las distancias por lo que se puede pisar, también para las copias del mapa. Con el
+  mismo mapa y las mismas órdenes, el resultado es idéntico al de antes.
 
 ## Resolución por pasos simultáneos (diseño de #243; resto pendiente, se marca por partes)
 

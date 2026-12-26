@@ -131,3 +131,15 @@ func test_las_opciones_ajustan_los_buses() -> void:
 	hub.aplicar_opciones({"volume": 0.8, "sfx_volume": 0.9, "music_volume": 0.6})
 	assert_true(not AudioServer.is_bus_mute(musica), "al subir la música se oye otra vez")
 	_quitar(hub)
+
+
+func test_todos_los_sonidos_tienen_su_grabacion() -> void:
+	for n in Sonidos.todos():
+		var lista: Array[AudioStream] = BancoSonidos.variantes(n)
+		assert_true(not lista.is_empty(), "%s tiene archivo" % n)
+		for a in lista:
+			assert_true(a.get_length() > 0.005 and a.get_length() < 4.5, "%s dura lo razonable" % n)
+	var talas: Dictionary = {}
+	for i in 6:
+		talas[BancoSonidos.obtener(Sonidos.TRABAJO_TALAR)] = true
+	assert_true(talas.size() > 1, "los golpes repetidos van cambiando")

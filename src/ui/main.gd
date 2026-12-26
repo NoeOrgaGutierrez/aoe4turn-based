@@ -21,8 +21,8 @@ var _started: bool = false
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
-## Estado de la última vez que se guardó (a mano o solo): sirve para avisar de cambios sin guardar al salir al menú.
-var _saved_hash: int = 0
+## ¿Ha cambiado algo desde la última vez que se guardó (a mano o solo)? Sirve para avisar al salir al menú.
+var _unsaved: bool = true
 ## Multijugador (#230): la conexión con la sala (siempre existe; sin uso contra la IA) y, en una partida en red, el
 ## que la une con la sesión.
 var _red: PartidaRed = null
@@ -146,7 +146,7 @@ func _start_loaded(slot: int) -> bool:
 	session.set_work_split(1) # partidas de antes, con el reparto apagado
 	_pending_ui_state = r.get("ui_state", {}).duplicate(true)
 	_wire()
-	_saved_hash = _state_hash()
+	_unsaved = false
 	return true
 
 
@@ -184,7 +184,11 @@ func _wire() -> void:
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
 	view.animation_finished.connect(session.finish_resolution)
-	view.animation_finished.connect(func() -> void: hud.set_can_replay(view.can_replay()))
+	view.animation_finished.connect(func() -> void:
+		hud.set_can_replay(view.can_replay())
+		hud.set_has_fights(not view.fights().is_empty()))
+	view.fight_told.connect(hud.show_fight)
+	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.walk_now(session.shift_work(type, delta)))
@@ -203,6 +207,7 @@ func _wire() -> void:
 		AudioHub.reproducir(Sonidos.TRABAJO_DEPOSITAR, view.cell_to_world(t["pos"])))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
+	session.state_changed.connect(func() -> void: _unsaved = true)
 	if _juego_red != null:
 		hud.surrender_confirmed.connect(_juego_red.rendirse)
 	else:
@@ -213,6 +218,7 @@ func _wire() -> void:
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
 	hud.set_can_replay(false)
+	hud.set_has_fights(false)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
@@ -245,15 +251,11 @@ func _autosave(_turn: int) -> void:
 	if session.is_over() or _juego_red != null: # en red la partida vive en el servidor
 		return
 	if SaveManager.autosave(session.state, _ui_state()):
-		_saved_hash = _state_hash()
+		_unsaved = false
 
 
 func _ui_state() -> Dictionary:
 	return {"control_groups": selection.control_groups.to_dict()} if _started else {}
-
-
-func _state_hash() -> int:
-	return JSON.stringify(session.state.to_dict()).hash()
 
 
 # --- Menús ---
@@ -298,7 +300,7 @@ func _open_slots(mode: String) -> void:
 	var p := SaveSlotsPanel.new(mode, session.state if _started else null, _ui_state())
 	_add_menu(p)
 	p.saved.connect(func(_slot: int) -> void:
-		_saved_hash = _state_hash()
+		_unsaved = false
 		for m: Node in find_children("*", "MenuLayer", false, false): # cierra también la pausa
 			m.queue_free()
 		hud.show_message("Partida guardada."))
@@ -325,7 +327,7 @@ func _open_pause() -> void:
 
 ## «Salir al menú»: si hay cambios sin guardar, pregunta.
 func _on_menu_pressed() -> void:
-	if session.is_over() or _state_hash() == _saved_hash or _juego_red != null:
+	if session.is_over() or not _unsaved or _juego_red != null:
 		_reload()
 		return
 	var d := ConfirmDialog.new("Hay cambios sin guardar. ¿Salir al menú?",

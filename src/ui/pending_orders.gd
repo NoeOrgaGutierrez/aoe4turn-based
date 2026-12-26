@@ -14,9 +14,9 @@ func new_turn() -> void:
 	_seen.clear()
 
 
-## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando, ya ha atacado o sigue pegándose con un enemigo vivo.
+## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando o sigue pegándose con un enemigo vivo.
 static func needs_orders(state: GameState, u: Unit) -> bool:
-	if u.fallen_for(u.owner) or u.struck or u.guard != "" or not u.is_idle():
+	if u.dead or u.guard != "" or not u.is_idle():
 		return false
 	var foe: Unit = state.units.get(u.attack_unit_id)
 	return foe == null or foe.dead

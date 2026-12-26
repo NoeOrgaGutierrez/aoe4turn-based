@@ -9,6 +9,7 @@ signal work_shift_pressed(type: String, delta: int)
 signal crew_shift_pressed(delta: int)
 signal skip_scenes_pressed
 signal replay_pressed
+signal fights_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -68,7 +69,14 @@ var pending_label: Label
 var scene_plate: PanelContainer
 var scene_label: Label
 var replay_button: Button
+var fights_button: Button
+## Golpes del combate que enseña la cámara, debajo del rótulo.
+var fight_plate: PanelContainer
+var fight_box: VBoxContainer
+## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
+const FIGHT_LINES := 7
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
+var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
@@ -216,6 +224,11 @@ func _work_button(text: String, type: String, delta: int) -> Button:
 
 
 func _ready() -> void:
+	_forecast_timer = Timer.new()
+	_forecast_timer.one_shot = true
+	_forecast_timer.wait_time = 0.35
+	_forecast_timer.timeout.connect(_refresh_forecast)
+	add_child(_forecast_timer)
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	end_turn_button.focus_mode = Control.FOCUS_NONE # si no, Mayús+Intro lo pulsaría como un Intro normal
 	UiAnim.hook_press(end_turn_button)
@@ -457,6 +470,7 @@ func _refresh_build_button() -> void:
 func bind(game_session: GameSession) -> void:
 	session = game_session
 	session.state_changed.connect(refresh)
+	session.turn_started.connect(func(_turn: int) -> void: _forecast_timer.start())
 	selection_panel.bind(session)
 	refresh()
 
@@ -565,6 +579,23 @@ func refresh() -> void:
 		var label: Label = _worker_labels[k]
 		label.text = "%d/%d" % [counts[k], goal]
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
+	if not session.is_resolving:
+		_forecast_timer.start()
+	builders_label.text = str(WorkSplit.builders(s, session.me).size())
+	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me))
+	var pop: Dictionary = session.population()
+	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
+	_update_bar_effects(s, pop)
+	_refresh_pending()
+	_refresh_build_button()
+	if orders_panel.visible and not was_visible:
+		UiAnim.pop_in(orders_panel)
+
+
+## Lo que cambiará cada reserva este turno. Simula el turno, así que se calcula cuando el jugador lleva un momento sin dar órdenes.
+func _refresh_forecast() -> void:
+	if session == null or session.state == null or session.is_resolving:
+		return
 	var forecast: Dictionary = session.forecast_stock_delta(session.me)
 	for k: String in _forecast_labels:
 		var label: Label = _forecast_labels[k]
@@ -575,15 +606,6 @@ func refresh() -> void:
 		var delta: int = int(forecast[k])
 		label.text = "+%d" % delta if delta > 0 else str(delta)
 		label.add_theme_color_override("font_color", FULL_COLOR if delta < 0 else ACCENT_COLOR)
-	builders_label.text = str(WorkSplit.builders(s, session.me).size())
-	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me))
-	var pop: Dictionary = session.population()
-	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
-	_update_bar_effects(s, pop)
-	_refresh_pending()
-	_refresh_build_button()
-	if orders_panel.visible and not was_visible:
-		UiAnim.pop_in(orders_panel)
 
 
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
@@ -621,9 +643,31 @@ func show_scene(title: String) -> void:
 	scene_label.text = title
 
 
+## Golpes que han salido ya en el combate de la escena (`FightLog.lines`); vacío lo quita.
+func show_fight(lines: Array[Dictionary]) -> void:
+	fight_plate.visible = not lines.is_empty()
+	for c in fight_box.get_children():
+		fight_box.remove_child(c)
+		c.queue_free()
+	var from: int = maxi(lines.size() - FIGHT_LINES, 0)
+	for i in range(from, lines.size()):
+		var l := Label.new()
+		l.text = String(lines[i]["text"])
+		l.add_theme_font_size_override("font_size", 14)
+		l.add_theme_color_override("font_color", lines[i]["color"])
+		l.modulate.a = 1.0 if i == lines.size() - 1 else 0.7
+		fight_box.add_child(l)
+	fight_plate.reset_size()
+	fight_plate.position.x = (fight_plate.get_viewport_rect().size.x - fight_plate.size.x) / 2.0
+
+
 ## Botón para volver a ver el último turno, encima de «Terminar turno».
 func set_can_replay(can: bool) -> void:
 	replay_button.visible = can
+
+
+func set_has_fights(has: bool) -> void:
+	fights_button.visible = has
 
 
 func _build_scene_plate() -> void:
@@ -662,6 +706,26 @@ func _build_scene_plate() -> void:
 	replay_button.visible = false
 	replay_button.pressed.connect(func() -> void: replay_pressed.emit())
 	add_child(replay_button)
+	fights_button = replay_button.duplicate(0)
+	fights_button.name = "FightsButton"
+	fights_button.text = "Combates"
+	fights_button.tooltip_text = "Qué ha pasado en cada combate del último turno"
+	fights_button.offset_left = -356.0
+	fights_button.offset_top = -206.0
+	fights_button.offset_bottom = -174.0
+	fights_button.pressed.connect(func() -> void: fights_pressed.emit())
+	add_child(fights_button)
+	fight_plate = PanelContainer.new()
+	fight_plate.theme = UI_THEME
+	fight_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	fight_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	fight_plate.offset_top = 62.0
+	fight_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fight_box = VBoxContainer.new()
+	fight_box.add_theme_constant_override("separation", 2)
+	fight_plate.add_child(fight_box)
+	fight_plate.visible = false
+	add_child(fight_plate)
 
 
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).

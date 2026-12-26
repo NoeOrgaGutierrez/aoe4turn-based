@@ -526,7 +526,7 @@ func _building_at(world: Vector2) -> int:
 
 ## Los aldeanos van solos y no se seleccionan. Lo desconocido tampoco: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return u.owner == session.me and not session.data.can_work(u.kind) and not u.fallen_for(session.me) and view.unit_shown(u)
+	return u.owner == session.me and not session.data.can_work(u.kind) and not u.dead and view.unit_shown(u)
 
 
 ## Aldeano propio bajo el ratón (solo para contar qué hace: no se seleccionan), o -1.
@@ -542,7 +542,7 @@ func _enemy_at(world: Vector2) -> int:
 	var best: int = -1
 	var best_d: float = CLICK_RADIUS
 	for u: Unit in session.state.units.values():
-		if u.owner == session.me or u.fallen_for(session.me) or not view.unit_shown(u):
+		if u.owner == session.me or u.dead or not view.unit_shown(u):
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
@@ -656,12 +656,14 @@ func _order_at(mouse: Vector2) -> void:
 	var enemy_id: int = _enemy_at(mouse)
 	var enemy_building_id: int = _enemy_building_at(mouse)
 	if enemy_id >= 0:
-		var attacked: Dictionary = session.order_attack(selected, enemy_id)
+		var going: Array[int] = CombatForecast.enough(session.state, session.data, selected, enemy_id, session.me)
+		var attacked: Dictionary = session.order_attack(going, enemy_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
 			_sonar_orden()
-			session.walk_now(selected)
+			session.walk_now(going)
+			_keep_spare(going)
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -696,6 +698,18 @@ func _order_at(mouse: Vector2) -> void:
 			view.add_marker("move", cell)
 			_sonar_orden()
 			session.walk_now(selected)
+
+
+## Si bastan las de `going` para tumbar al enemigo, las demás siguen seleccionadas y libres para mandarles otra cosa.
+func _keep_spare(going: Array[int]) -> void:
+	var spare: Array[int] = []
+	spare.assign(selected.filter(func(id: int) -> bool: return not going.has(id)))
+	if spare.is_empty():
+		return
+	_set_selected(spare)
+	message.emit("Con %d basta para que caiga, si no se retira. Te %s: mándale%s otra cosa, o repite el clic para que también ataque%s" % [going.size(),
+		"queda 1 tropa libre" if spare.size() == 1 else "quedan %d tropas libres" % spare.size(),
+		"" if spare.size() == 1 else "s", "" if spare.size() == 1 else "n"])
 
 
 ## Suena la orden y los aldeanos elegidos echan a andar.

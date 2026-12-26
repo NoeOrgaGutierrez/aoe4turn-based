@@ -5,8 +5,6 @@ extends RefCounted
 signal state_changed
 ## Una unidad ha andado al recibir su orden (`walk_now`): casilla de salida y las que ha recorrido.
 signal unit_walked(unit_id: int, from: Vector2i, cells: Array[Vector2i])
-## Una unidad ha atacado al recibir su orden: los golpes (el suyo y la respuesta) y las bajas, como los del turno.
-signal unit_struck(unit_id: int, events: Array[Dictionary])
 ## Una unidad propia ha pasado por un tesoro (`Treasures.claim`): se cobra al resolver.
 signal treasure_taken(treasure: Dictionary)
 signal turn_resolved(events: Array[Dictionary])
@@ -97,8 +95,10 @@ func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
 	var saved_owner: String = log_owner
 	log_owner = "" # lo que se aplica ahora no se vuelve a apuntar
 	order_log = null
+	set_block_signals(true)
 	OrderLog.from_variant(player_orders).apply(self, Unit.OWNER_PLAYER)
 	OrderLog.from_variant(rival_orders).apply(self, Unit.OWNER_RIVAL)
+	set_block_signals(false)
 	log_owner = saved_owner
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
@@ -330,7 +330,7 @@ func walk_now(unit_ids: Array[int], who: String = "") -> void:
 	if state == null or data == null or is_resolving:
 		return
 	var walked: bool = false
-	for id in _own_units(unit_ids, who):
+	for id in _nearest_attackers_first(_own_units(unit_ids, who)):
 		var from: Vector2i = state.units[id].pos if state.units.has(id) else Vector2i.ZERO
 		var cells: Array[Vector2i] = TurnResolver.walk_now(state, data, id)
 		if not cells.is_empty():
@@ -338,15 +338,25 @@ func walk_now(unit_ids: Array[int], who: String = "") -> void:
 			walked = true
 			for t in Treasures.claim(state, who, cells):
 				treasure_taken.emit(t)
-		var blows: Array[Dictionary] = TurnResolver.strike_now(state, data, id)
-		if not blows.is_empty():
-			unit_struck.emit(id, blows)
-			walked = true
 	if walked:
 		var vision: Vision = state.vision_of(who)
 		if vision != null:
 			vision.update(state, data)
 		state_changed.emit()
+
+
+## `ids` con los que atacan ordenados por lo que les falta para llegar a su objetivo: los de cerca cogen sitio antes.
+func _nearest_attackers_first(ids: Array[int]) -> Array[int]:
+	var far: Dictionary = {}
+	for i in ids.size():
+		var u: Unit = state.units.get(ids[i])
+		var goal: Unit = state.units.get(u.order.target_unit_id) if u != null and not u.is_idle() and u.order.type == Order.TYPE_ATTACK else null
+		var gap: int = maxi(TurnResolver._cheb(u.pos, goal.pos_for_others()) - data.unit_range(u), 0) if goal != null else 0
+		far[ids[i]] = [gap, i]
+	var out: Array[int] = ids.duplicate()
+	out.sort_custom(func(a: int, b: int) -> bool:
+		return far[a][0] < far[b][0] if far[a][0] != far[b][0] else far[a][1] < far[b][1])
+	return out
 
 
 ## Enciende (1) o apaga (0) el reparto automático de aldeanos de `who`. Al encenderlo, los que están libres se ponen a
@@ -490,7 +500,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if state == null or data == null or is_resolving or not state.units.has(target_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Unit = state.units[target_id]
-	if target.fallen_for(who) or target.owner == who:
+	if target.dead or target.owner == who:
 		return {"ok": false, "reason": "not_enemy"}
 	var vision: Vision = state.vision_of(who)
 	if vision != null and not vision.is_visible(target.pos_for_others()):
@@ -524,7 +534,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Building = state.buildings[building_id]
-	if target.hp_for(who) <= 0 or target.owner == who:
+	if target.hp <= 0 or target.owner == who:
 		return {"ok": false, "reason": "not_enemy"}
 	if not _knows_building(building_id, who):
 		return {"ok": false, "reason": "unexplored"}
@@ -562,7 +572,7 @@ func _knows_building(id: int, who: String) -> bool:
 func _own_units(ids: Array[int], who: String) -> Array[int]:
 	var out: Array[int] = []
 	for id in ids:
-		if state.units.has(id) and state.units[id].owner == who and not state.units[id].fallen_for(who):
+		if state.units.has(id) and state.units[id].owner == who and not state.units[id].dead:
 			out.append(id)
 	out.sort()
 	return out
@@ -958,10 +968,10 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var foes: Array = []
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
-		if t.owner != unit.owner and not t.fallen_for(unit.owner) and t.attack > 0 and data.is_military(t.kind) \
+		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos_for_others())):
 			foes.append([t.owner, t.pos_for_others()])
-	var left: int = 0 if unit.struck else maxi(pace - unit.steps_used, 0)
+	var left: int = maxi(pace - unit.steps_used, 0)
 	if left == 0 and not path.is_empty():
 		stops.append(0) # este turno ya no anda
 		left = pace
@@ -1194,7 +1204,9 @@ func end_turn() -> void:
 	if state == null or is_resolving or is_over():
 		return
 	if rival_ai_enabled:
+		set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
 		RivalAI.play(self)
+		set_block_signals(false)
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 	turn_resolved.emit(events)
@@ -1203,7 +1215,8 @@ func end_turn() -> void:
 		finish_resolution()
 
 
-## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida.
+## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida. Resuelve una
+## copia solo con los aldeanos y edificios de `who`: ni el rival, ni los saqueadores, ni las tropas cambian lo que se recoge.
 func forecast_stock_delta(who: String = "") -> Dictionary:
 	var owner: String = _who(who)
 	if state == null or data == null:
@@ -1212,12 +1225,13 @@ func forecast_stock_delta(who: String = "") -> Dictionary:
 	if preview_state == null:
 		push_error("No se pudo copiar el estado para estimar las reservas del próximo turno")
 		return {}
-	if rival_ai_enabled and me == Unit.OWNER_PLAYER:
-		var preview_session := GameSession.new()
-		preview_session.state = preview_state
-		preview_session.data = data
-		preview_session.me = me
-		RivalAI.play(preview_session)
+	for id: int in preview_state.units.keys():
+		var u: Unit = preview_state.units[id]
+		if u.owner != owner or u.kind != "villager":
+			preview_state.units.erase(id)
+	for other in preview_state.work_split.keys():
+		if other != owner:
+			preview_state.work_split.erase(other)
 	var before: Dictionary = preview_state.stocks_of(owner).duplicate()
 	TurnResolver.resolve(preview_state, data)
 	var after: Dictionary = preview_state.stocks_of(owner)

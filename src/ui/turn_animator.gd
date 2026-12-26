@@ -29,12 +29,14 @@ var step_time: float = 0.0
 var action_time: float = 0.0
 var time: float = 0.0
 var _by_unit: Dictionary = {}
+## Combate golpe a golpe: `n` del evento -> paso en que sale. Vacío = cada uno en el paso en que se resolvió.
+var _blow_step: Dictionary = {}
 
 
 ## Construye la animación. `unit_hints` = {unit_id: {"carry": tipo}} con la carga final de la
 ## unidad (la sabe quien dibuja, no los eventos); `total_seconds` sale de `visual_states.json`.
 static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name: String,
-		total_seconds: float, unit_hints: Dictionary = {}) -> TurnAnimator:
+		total_seconds: float, unit_hints: Dictionary = {}, one_by_one: bool = false) -> TurnAnimator:
 	var a := TurnAnimator.new()
 	a.speed = speed_name
 	var order: Array[int] = []
@@ -56,6 +58,8 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 		a._by_unit[uid] = st
 	for st in a.steps:
 		a._place_strike(st, cell_to_world)
+	if one_by_one:
+		a._line_up(events, cell_to_world)
 	a._schedule(maxf(total_seconds, 0.0))
 	return a
 
@@ -123,6 +127,122 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 
 
+## Golpes de un turno en el orden en que se cuentan: cada uno y, detrás, la respuesta de quien lo recibe. Los que salen a la vez
+## (un disparo que da a varios) van en el mismo grupo.
+static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
+	var out: Array[Array] = []
+	var answers: Array[Dictionary] = []
+	for ev in events:
+		if ev.has("counter"):
+			answers.append(ev)
+		elif String(ev["type"]) == "defense_shot" or (String(ev["type"]) == "attacked" \
+				and (out.is_empty() or int(out[-1][0].get("attacker_id", -1)) != int(ev["attacker_id"]))):
+			out.append([ev])
+		elif String(ev["type"]) == "attacked":
+			out[-1].append(ev)
+	for answer in answers:
+		var at: int = out.size()
+		for i in out.size():
+			if not out[i][0].has("counter") and int(out[i][0].get("attacker_id", -1)) == int(answer.get("victim_id", -2)) \
+					and out[i].any(func(ev: Dictionary) -> bool: return int(ev.get("victim_id", -1)) == int(answer["attacker_id"])):
+				at = i + 1
+				break
+		out.insert(at, [answer])
+	return out
+
+
+## Pasos entre un golpe y el siguiente: menos si hay muchos.
+static func blow_gap(count: int) -> int:
+	return 5 if count <= 6 else (4 if count <= 12 else 3)
+
+
+## Coloca los golpes uno detrás de otro cuando todos han llegado a donde pegan. Quien recibe un golpe y seguía andando espera ahí a
+## que acaben los suyos, para que no se vea el golpe lejos de él; quien muere cae tras el último.
+func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
+	var at: int = 0
+	var stop: Dictionary = {} # unidad -> paso en el que da o recibe su primer golpe
+	for ev in events:
+		if not String(ev["type"]) in ["attacked", "defense_shot"]:
+			continue
+		for uid: int in [event_unit(ev), int(ev.get("victim_id", -1))]:
+			if uid < 0 or not _by_unit.has(uid) or ev.has("counter"):
+				continue
+			var end: int = maxi((_by_unit[uid]["cells"] as Array).size() - 1, 0)
+			var step: int = int(ev.get("step", -1))
+			stop[uid] = mini(int(stop.get(uid, end)), end if step < 0 else step)
+			at = maxi(at, int(stop[uid]))
+	var groups: Array[Array] = blow_groups(events)
+	var last: Dictionary = {} # unidad -> paso del último golpe que da o recibe
+	for st in steps:
+		st.erase("strike_step")
+		st.erase("shot")
+	for group in groups:
+		for ev: Dictionary in group:
+			_blow_step[int(ev["n"])] = at
+			var st: Dictionary = _by_unit[event_unit(ev)]
+			var from: Vector2i = _cell_at(event_unit(ev), stop, ev["from"])
+			var to: Vector2i = _cell_at(int(ev.get("victim_id", -1)), stop, ev["to"])
+			var blow: Dictionary = {"step": at, "face": to - from}
+			if bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot":
+				blow["shot"] = {"from": cell_to_world.call(from), "to": cell_to_world.call(to)}
+			if not st.has("blows"):
+				st["blows"] = []
+			st["blows"].append(blow)
+			last[event_unit(ev)] = at
+			last[int(ev.get("victim_id", -1))] = at
+		at += blow_gap(groups.size())
+	for st in steps:
+		if st.has("_died"):
+			st["die_step"] = int(last.get(int(st["unit_id"]), at)) + 2
+		var uid: int = int(st["unit_id"])
+		var cells: Array = st["cells"]
+		if stop.has(uid) and int(stop[uid]) < cells.size() - 1:
+			for i in int(last[uid]) + 2 - int(stop[uid]):
+				cells.insert(int(stop[uid]), cells[int(stop[uid])])
+			_finish_step(st, cell_to_world)
+	sync_blows()
+
+
+## Casilla en la que está `uid` mientras duran sus golpes.
+func _cell_at(uid: int, stop: Dictionary, fallback: Vector2i) -> Vector2i:
+	var cells: Array = _by_unit.get(uid, {}).get("cells", [])
+	return fallback if uid < 0 or cells.is_empty() else cells[mini(int(stop.get(uid, cells.size() - 1)), cells.size() - 1)]
+
+
+## Golpe a golpe: deja en cada unidad el golpe que le toca ahora.
+func sync_blows() -> void:
+	if _blow_step.is_empty():
+		return
+	for st in steps:
+		if not st.has("blows"):
+			continue
+		var now: Dictionary = st["blows"][0]
+		for blow: Dictionary in st["blows"]:
+			if time >= step_time * float(blow["step"]):
+				now = blow
+		st["strike_step"] = now["step"]
+		st["face"] = now["face"]
+		if now.has("shot"):
+			st["shot"] = now["shot"]
+		else:
+			st.erase("shot")
+		st["action"] = "die" if st.has("_died") and time >= step_time * float(st["die_step"]) else "attack"
+
+
+## Instante en que empieza el golpe del evento `ev`.
+func blow_start(ev: Dictionary) -> float:
+	var n: int = int(ev.get("n", -1))
+	return step_time * float(_blow_step[n]) if _blow_step.has(n) else action_start(event_unit(ev))
+
+
+## ¿Ha llegado ya el golpe `hit` (`IsoMapView._hit_of`)? A distancia, cuando acaba el vuelo.
+func landed(hit: Dictionary) -> bool:
+	var at: float = 0.95 if hit["ranged"] else 0.5
+	if _blow_step.has(hit["n"]):
+		return time >= step_time * float(_blow_step[hit["n"]]) + action_time * at
+	return hit["attacker"] < 0 or action_progress(hit["attacker"]) >= at
+
+
 ## Animación de trabajo según el recurso (id -1 = granja).
 static func gather_action(resource_type: String, resource_id: int) -> String:
 	match resource_type:
@@ -182,6 +302,8 @@ func _schedule(total: float) -> void:
 	var any_work: bool = false
 	for st in steps:
 		most = maxi(most, maxi((st["cells"] as Array).size() - 1, maxi(int(st.get("strike_step", 0)), int(st.get("die_step", 0)))))
+		if st.has("blows"):
+			most = maxi(most, int(st["blows"][-1]["step"]))
 		any_work = any_work or not (st["effects"] as Array).is_empty() \
 			or bool(st["_work"])
 	if most > 0:
@@ -201,10 +323,12 @@ func work_time() -> float:
 
 func advance(delta: float) -> void:
 	time = minf(time + delta, duration)
+	sync_blows()
 
 
 func skip() -> void:
 	time = duration
+	sync_blows()
 
 
 func is_finished() -> bool:
@@ -284,6 +408,8 @@ func action_start(uid: int) -> float:
 	var st: Dictionary = _by_unit.get(uid, {})
 	if st.has("strike_step") and String(st["action"]) == "attack":
 		return step_time * float(st["strike_step"])
+	if st.has("blows") or (st.has("_died") and not _blow_step.is_empty()):
+		return step_time * float(st.get("die_step", 0))
 	return move_phase
 
 
@@ -312,7 +438,9 @@ func anim_of(uid: int) -> String:
 	if walking:
 		return "walk_" + String(st["carry"]) if String(st["carry"]) != "" else "walk"
 	if String(st["action"]) == "attack":
-		return "attack" if is_striking(uid) else "idle" # el golpe sale en su paso
+		return "attack" if is_striking(uid) and (_blow_step.is_empty() or action_progress(uid) < 1.0) else "idle" # el golpe sale en su paso
+	if String(st["action"]) == "die" and not _blow_step.is_empty() and time < action_start(uid):
+		return "idle"
 	if bool(st["_work"]) and String(st["action"]) != "deposit":
 		return String(st["action"])
 	return "idle"
