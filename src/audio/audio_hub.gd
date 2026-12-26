@@ -74,7 +74,9 @@ static func aplicar(opts: Dictionary) -> void:
 static func asegurar_buses() -> void:
 	for nombre: String in [BUS_EFECTOS, BUS_MUSICA]:
 		if AudioServer.get_bus_index(nombre) == -1:
-			AudioServer.add_bus()
+			# Con `add_bus()` sin posición, el motor web coloca mal el bus nuevo y Master acaba enviando a `Efectos`: un
+			# círculo que nunca llega a los altavoces.
+			AudioServer.bus_count += 1
 			var i: int = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, nombre)
 			AudioServer.set_bus_send(i, "Master")

@@ -493,6 +493,7 @@ func _on_amigo_red(nombre: String) -> void:
 	var nombres: Array = (_pending_sala.get("nombres", ["", null]) as Array).duplicate()
 	nombres[1] = nombre
 	_pending_sala["nombres"] = nombres
+	_pending_sala["civs"] = _red.civs
 	_start_network(_pending_sala)
 
 
