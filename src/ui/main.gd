@@ -18,6 +18,8 @@ const BG_SEED := 20250101
 
 var _menu: MainMenu = null
 var _started: bool = false
+## Termina el turno de verdad (en red, manda las órdenes).
+var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
 ## Estado de la última vez que se guardó (a mano o solo): sirve para avisar de cambios sin guardar al salir al menú.
 var _saved_hash: int = 0
@@ -160,12 +162,14 @@ func _wire() -> void:
 	selection.building_selected.connect(_on_building_selected)
 	selection.center_selected_requested.connect(_on_center_selected)
 	if _juego_red != null:
-		hud.end_turn_pressed.connect(func() -> void:
+		_end_turn = func() -> void:
 			_juego_red.terminar_turno()
 			if _juego_red.esperando:
-				_set_busy(true))
+				_set_busy(true)
 	else:
-		hud.end_turn_pressed.connect(session.end_turn)
+		_end_turn = session.end_turn
+	hud.end_turn_pressed.connect(_on_end_turn_pressed)
+	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(selection.select_monument_builder)
@@ -337,7 +341,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
-			hud.end_turn_pressed.emit()
+			if k.shift_pressed:
+				_end_turn.call()
+			else:
+				hud.end_turn_pressed.emit()
 		KEY_PERIOD:
 			_on_idle_villager_pressed()
 		KEY_HOME:
@@ -345,7 +352,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_DELETE:
 			_cancel_selection()
 		KEY_F1:
-			hud.show_shortcuts("Intro: terminar turno\nPunto: siguiente aldeano inactivo\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\nPunto: siguiente aldeano inactivo\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -438,6 +445,23 @@ func _on_center_selected(ids: Array[int]) -> void:
 		if session.state.units.has(id):
 			camera.center_on(view.unit_world_pos(session.state.units[id]))
 			return
+
+
+## Terminar turno: si queda algo por ordenar, no termina y lleva hasta ello.
+func _on_end_turn_pressed() -> void:
+	if session.is_resolving or session.is_over():
+		return
+	var next: Dictionary = hud.pending.next(session.state, session.data, session.me, selection.selected)
+	if next.has("units"):
+		selection.select_units(next["units"])
+		camera.center_on(view.unit_world_pos(session.state.units[next["units"][0]]))
+	elif next.has("building"):
+		selection.select_building(next["building"])
+		var b: Building = session.state.buildings[next["building"]]
+		camera.center_on(view.cell_to_world(b.origin + Vector2i(1, 1)))
+		hud.refresh()
+	else:
+		_end_turn.call()
 
 
 ## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.

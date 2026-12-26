@@ -15,6 +15,7 @@ const FUNCS := {
 	"order_attack_move": ["ids", "cell"],
 	"order_explore": ["ids"],
 	"set_stance": ["ids", "str"],
+	"set_guard": ["ids", "str"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
 	"order_attack_building": ["ids", "int"],
@@ -146,6 +147,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_attack_move": s.order_attack_move(a[0], a[1], who)
 		"order_explore": s.order_explore(a[0], who)
 		"set_stance": s.set_stance(a[0], a[1], who)
+		"set_guard": s.set_guard(a[0], a[1], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)

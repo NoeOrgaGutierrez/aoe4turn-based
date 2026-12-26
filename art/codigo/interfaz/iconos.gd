@@ -8,7 +8,7 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
-	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move"]
+	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -67,6 +67,12 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/stance_hold":
 			l.escala = 0.88
 			_estaca(l)
+		"ui/guard":
+			l.escala = 0.88
+			_atalaya(l)
+		"ui/rest":
+			l.escala = 0.88
+			_hoguera(l)
 		_:
 			l.escala = 0.88
 			_reunion(l)
@@ -178,3 +184,21 @@ func _avanzar_atacando(l: Lienzo) -> void:
 	l.cara([Vector3(1.0, 0, 5.0), Vector3(11.5, 0, -3.0), Vector3(1.0, 0, -11.0)], _m["rojo"], "punta")
 	l.capsula(Vector3(-10.0, 1.0, 8.0), Vector3(3.0, 1.0, 8.0), 1.0, 1.0, _m["asta"], "lanza")
 	l.cara([Vector3(3.0, 2.0, 11.0), Vector3(11.0, 2.0, 8.0), Vector3(3.0, 2.0, 5.0)], _m["roca"], "hierro")
+
+
+## Montar guardia: atalaya de piedra con almenas y ventana.
+func _atalaya(l: Lienzo) -> void:
+	l.caja(Vector3(0, 0, -3.0), Basis(Vector3(5.0, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 8.0)), _m["roca"], "torre")
+	l.caja(Vector3(0, 0, 5.6), Basis(Vector3(7.4, 0, 0), Vector3(0, 3.6, 0), Vector3(0, 0, 2.0)), _m["roca"], "adarve")
+	for x: float in [-5.8, 0.0, 5.8]:
+		l.caja(Vector3(x, 0, 9.6), Basis(Vector3(1.7, 0, 0), Vector3(0, 3.6, 0), Vector3(0, 0, 2.0)), _m["roca"], "almena")
+	l.caja(Vector3(0, 3.4, -1.0), Basis(Vector3(1.5, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 2.8)), _m["azul"], "ventana")
+
+
+## Descansar: hoguera de dos leños cruzados.
+func _hoguera(l: Lienzo) -> void:
+	l.elipsoide(Vector3(0, 0, 0.5), Basis(Vector3(6.0, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 6.6)), _m["rojo"], "llama")
+	l.cara([Vector3(-5.4, 1.0, 3.0), Vector3(1.0, 1.0, 12.0), Vector3(5.4, 1.0, 3.0)], _m["rojo"], "llama")
+	l.elipsoide(Vector3(0, 2.0, -1.0), Basis(Vector3(3.4, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 5.0)), _m["oro"], "brasa")
+	l.capsula(Vector3(-9.0, 3.0, -9.0), Vector3(9.0, 3.0, -5.0), 2.0, 2.0, _m["madera"], "leno")
+	l.capsula(Vector3(9.0, 4.0, -9.0), Vector3(-9.0, 4.0, -5.0), 2.0, 2.0, _m["madera"], "leno2")

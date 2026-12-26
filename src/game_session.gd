@@ -255,6 +255,25 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
 	return changed
 
 
+## Deja quietas a propósito a las unidades sin órdenes: `Unit.GUARD` hasta que reciban otra orden o `Unit.REST` solo este
+## turno. Las que ya tienen algo que hacer no cambian. No toca la postura: siguen defendiéndose. Devuelve si cambió alguna.
+func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_guard", [unit_ids, mode], who)
+	if state == null or is_resolving or not Unit.GUARDS.has(mode):
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units.get(id)
+		if u == null or not u.is_idle() or u.guard == mode:
+			continue
+		u.guard = mode
+		changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
 ## en el centro urbano. Ignorada durante la resolución o si el recurso no existe.
 func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> Dictionary:
