@@ -13,7 +13,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
-| Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 700, armadura 3, visión 4. Produce arqueros (cola de 5) |
+| Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, armadura 3, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 480, armadura 3, visión 4. Produce jinetes (cola de 5) |
 | Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 400, armadura 5, visión 8; alcance 6 y ataque 6 |
 | Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 400, armadura 8; bloquea a todos |
@@ -99,6 +99,15 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - Si no hay sitio libre al lado, espera sin perder progreso.
 - Punto de reunión: clic derecho con el centro urbano seleccionado; el aldeano nuevo va allí o, si es un recurso, a
   recolectarlo. Se ve mientras el centro urbano está seleccionado.
+
+## Repetir
+
+- Botón en los edificios que crean unidades (`Building.repeat`, `GameSession.toggle_repeat`). Encendido, cada unidad que sale se
+  vuelve a encargar al final de la cola y se paga en ese momento; con varias distintas, se van turnando.
+- Si no se puede pagar o no cabe en la población, espera (`Building.waiting`) y se intenta cada turno, en orden. El panel dice
+  por qué espera.
+- Cancelar un encargo deja de repetirlo. Apagar el botón olvida lo que esperaba; lo que ya está en cola termina. Las mejoras no
+  se repiten.
 
 ## Mejoras (#226)
 

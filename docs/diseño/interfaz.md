@@ -47,6 +47,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
   y las acciones no se mueven del sitio.
+- **Repetir**: botón de los edificios que crean unidades (icono `ui/repeat`, dorado si está encendido). Reglas en `edificios.md`.
 - Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
   puede construir o en rojo si no; al soltar se levantan los tramos posibles. Las barreras y torres enseñan su coste y
   requisito de edad en el cuadro emergente. Clic derecho o `Esc` cancela el modo.

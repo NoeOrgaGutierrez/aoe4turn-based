@@ -73,6 +73,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif b.monument_age > 0:
 		out["detail"] = "%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)]
+	elif b.queue.is_empty() and not b.waiting.is_empty():
+		out["detail"] = "Repetir: %s" % String(OrderList.REASONS.get(Building.can_queue(state, data, b, b.waiting[0]), "sigue el turno que viene")).to_lower()
 	elif b.queue.is_empty() and _income_text(state, b, data) != "":
 		out["detail"] = _income_text(state, b, data)
 	elif not b.queue.is_empty():

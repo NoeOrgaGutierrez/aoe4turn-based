@@ -9,7 +9,7 @@ const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
-	"ui/army_form", "ui/army_split"]
+	"ui/army_form", "ui/army_split", "ui/repeat"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -78,6 +78,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 			l.escala = 0.88
 			_estandarte(l)
 			_tachado(l)
+		"ui/repeat":
+			l.escala = 0.88
+			_repetir(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -206,6 +209,19 @@ func _estandarte(l: Lienzo) -> void:
 func _tachado(l: Lienzo) -> void:
 	l.capsula(Vector3(1.0, 5.0, -7.5), Vector3(9.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa")
 	l.capsula(Vector3(9.0, 5.0, -7.5), Vector3(1.0, 5.0, 0.5), 1.6, 1.6, _m["rojo"], "aspa2")
+
+
+## Repetir: dos flechas doradas que se persiguen en círculo.
+func _repetir(l: Lienzo) -> void:
+	for lado: float in [1.0, -1.0]:
+		var antes := Vector3.ZERO
+		for i in 6:
+			var a: float = PI * 0.8 - i * PI * 0.62 / 5.0
+			var p := Vector3(cos(a) * 9.0, 0, sin(a) * 10.5) * lado
+			if i > 0:
+				l.capsula(antes, p, 1.4, 1.4, _m["oro"], "arco%d" % int(lado))
+			antes = p
+		l.cara([Vector3(2.8, 2.0, 5.5) * lado, Vector3(12.6, 2.0, 5.5) * lado, Vector3(7.7, 2.0, -2.5) * lado], _m["oro"], "punta%d" % int(lado))
 
 
 ## Montar guardia: atalaya de piedra con almenas y ventana.

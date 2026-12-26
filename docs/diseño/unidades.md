@@ -65,6 +65,9 @@ motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, 
   juntas. Al atacar a un objetivo concreto, cada una va a su velocidad.
 - Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
   exploradores no entran.
+- **Tropas nuevas a un ejército**: con un edificio seleccionado, clic derecho sobre un ejército (`GameSession.set_rally_army`). Las
+  tropas que salgan se unen a él y van a donde esté en ese momento. Si el ejército se rehace, siguen yendo a él; si desaparece,
+  van a la casilla que se marcó. Los aldeanos no van.
 - Un ejército sin órdenes las pide una sola vez, aunque esté repartido (`turnos.md`). Se guarda con la partida y vale en red.
 
 ## Movimiento por casillas

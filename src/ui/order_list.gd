@@ -174,10 +174,15 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		out.append(_research(state, data, b, tech_id, resolving))
 	if not produces.is_empty():
 		var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
-		if not b.rally.is_empty():
+		if int(b.rally.get("army", 0)) != 0:
+			rally["description"] = "Las tropas nuevas se unen a un ejército. Clic derecho en el mapa para cambiarlo."
+		elif not b.rally.is_empty():
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)
+		var again: Dictionary = _entry("repeat", "repeat", "", {}, state, resolving, "", data)
+		again["active"] = b.repeat
+		out.append(again)
 	if can_relocate:
 		var cost: Dictionary = mods.building_cost(b.kind)
 		var multiplier: float = mods.relocation_cost_mult(b.kind)

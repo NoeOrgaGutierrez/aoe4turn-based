@@ -450,6 +450,8 @@ func _on_order_pressed(id: String) -> void:
 			session.set_school(selected_building, parts[1])
 		"vizier":
 			session.name_vizier(parts[1])
+		"repeat":
+			session.toggle_repeat(selected_building)
 		"double":
 			session.toggle_double(selected_building)
 		"train":

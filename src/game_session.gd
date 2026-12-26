@@ -292,8 +292,16 @@ func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
 	if troops.is_empty() or (on != 0 and troops.size() < 2):
 		return false
 	var army: int = state.new_id() if on != 0 else 0
+	var before: Dictionary = {}
 	for u in troops:
+		before[u.army] = true
 		u.army = army
+	if on != 0: # los edificios que mandaban tropas a un ejército que ahora es este siguen haciéndolo
+		for u: Unit in state.units.values():
+			before.erase(u.army)
+		for b: Building in state.buildings.values():
+			if b.owner == who and before.has(int(b.rally.get("army", 0))) and int(b.rally.get("army", 0)) != 0:
+				b.rally["army"] = army
 	state_changed.emit()
 	return true
 
@@ -532,6 +540,21 @@ func toggle_double(building_id: int, who: String = "") -> bool:
 	if not Building.can_double(state, data, b):
 		return false
 	b.double = not b.double
+	state_changed.emit()
+	return true
+
+
+## Enciende o apaga «Repetir» en el edificio: cada unidad que salga se vuelve a encargar.
+func toggle_repeat(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("toggle_repeat", [building_id], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who):
+		return false
+	var b: Building = state.buildings[building_id]
+	if (data.buildings[b.kind].get("produces", []) as Array).is_empty():
+		return false
+	b.repeat = not b.repeat
+	b.waiting.clear()
 	state_changed.emit()
 	return true
 
@@ -795,6 +818,19 @@ func set_rally_point(building_id: int, target: Vector2i, resource_id: int = -1, 
 		if cell == Pathfinder.NO_CELL:
 			return false
 		b.rally = {"pos": [cell.x, cell.y], "resource_id": -1, "resource_type": ""}
+	state_changed.emit()
+	return true
+
+
+## Las tropas nuevas del edificio van al ejército de la unidad `unit_id` y se unen a él. false si no es una tropa propia
+## con ejército.
+func set_rally_army(building_id: int, unit_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_rally_army", [building_id, unit_id], who)
+	var u: Unit = state.units.get(unit_id) if state != null else null
+	if u == null or is_resolving or not _own_building(building_id, who) or u.owner != who or u.dead or u.army == 0:
+		return false
+	state.buildings[building_id].rally = {"pos": [u.pos.x, u.pos.y], "resource_id": -1, "resource_type": "", "army": u.army}
 	state_changed.emit()
 	return true
 

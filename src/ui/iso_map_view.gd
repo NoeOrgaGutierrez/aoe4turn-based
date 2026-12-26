@@ -1083,7 +1083,7 @@ class _EntityDrawer extends Node2D:
 		var b: Building = s.buildings.get(view.selected_building_id)
 		if b == null or b.rally.is_empty():
 			return
-		var p: Vector2 = view.cell_to_world(Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1])))
+		var p: Vector2 = view.cell_to_world(Building.rally_cell(s, b))
 		var col := Color(0.3, 0.8, 1.0)
 		draw_line(p, p + Vector2(0, -30), col, 2.0)
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)

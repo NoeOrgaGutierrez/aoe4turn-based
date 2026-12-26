@@ -115,7 +115,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			var m: Vector2 = get_global_mouse_position()
 			var rid: int = _resource_at(m)
 			var c: Vector2i = view.world_to_cell(m)
-			if rid >= 0:
+			var troop: int = _own_army_at(m)
+			if troop >= 0:
+				if session.set_rally_army(selected_building, troop):
+					view.add_marker("rally", session.state.units[troop].pos)
+					message.emit("Las tropas nuevas se unirán a ese ejército.")
+			elif rid >= 0:
 				if session.set_rally_point(selected_building, session.state.resources[rid].pos, rid):
 					view.add_marker("rally", session.state.resources[rid].pos)
 			elif session.state.map.in_bounds(c):
@@ -516,6 +521,20 @@ func _enemy_at(world: Vector2) -> int:
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
+			best = u.id
+			best_d = d
+	return best
+
+
+## Id de una tropa propia con ejército bajo el ratón (la más cercana al clic), o -1.
+func _own_army_at(world: Vector2) -> int:
+	var best: int = -1
+	var best_d: float = CLICK_RADIUS
+	for u: Unit in session.state.units.values():
+		if u.army == 0 or not _unit_seen(u):
+			continue
+		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
+		if d < best_d:
 			best = u.id
 			best_d = d
 	return best
