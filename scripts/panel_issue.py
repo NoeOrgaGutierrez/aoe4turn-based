@@ -1,7 +1,7 @@
 """Panel único de cada issue: UN comentario de github-actions que se edita en el sitio.
 
-Todos los workflows (resumen del PR, fotos del arte, comandos, piloto automático y las respuestas del
-agente, que es GitHub Copilot CLI) escriben su parte en este comentario en vez de dejar uno nuevo. Editar un comentario no avisa
+Todos los workflows (resumen del PR, fotos del arte, comandos, piloto automático y las respuestas de
+Claude) escriben su parte en este comentario en vez de dejar uno nuevo. Editar un comentario no avisa
 a nadie; cuando Noe tiene que hacer algo (revisar, probar, aprobar, contestar) se usa `--avisar`: el
 panel se borra y se vuelve a publicar, así queda el último del issue y GitHub envía la notificación.
 
@@ -9,11 +9,10 @@ Uso (GH_TOKEN y REPO en el entorno):
   panel_issue.py set ISSUE [--estado T] [--espera-preview PR] [--respuesta-file F] [--pedido T]
                            [--seccion NOMBRE=ARCHIVO]... [--quitar-pr PR] [--historial T]
                            [--consulta-file F] [--avisar] [--avisar-si-espera PR] [--spec DIR]
-  panel_issue.py fin-agente ISSUE [--respuesta F] [--sha-antes SHA] [--pedido T] [--run-url URL]
-                           [--estado-sin-pr T]   → F: archivo de texto con lo último que dijo el agente
+  panel_issue.py fin-claude ISSUE [--exec F] [--sha-antes SHA] [--pedido T] [--run-url URL]
   panel_issue.py issue-de-pr PR          → imprime el issue del PR ("Closes #N"; si no, "Refs #N")
   panel_issue.py preview-fallida PR --run-url URL
-  panel_issue.py respuesta ISSUE        → imprime la última respuesta del agente (sin la cita ni la hora)
+  panel_issue.py respuesta ISSUE        → imprime la última respuesta de Claude (sin la cita ni la hora)
   panel_issue.py cuerpo ISSUE "## Título" ARCHIVO   → pone (o sustituye) esa sección en la descripción del issue
   panel_issue.py parte-siguiente ISSUE  → "K|texto" de la primera parte sin hacer de `## Partes` (vacío si no hay)
   panel_issue.py marcar-parte ISSUE [K] → marca hecha la parte K (o la primera sin hacer); imprime las que quedan
@@ -39,7 +38,7 @@ except Exception:
 MARK = "<!-- sdd-panel -->"
 BOT = "github-actions[bot]"
 LIMITE = 64000  # GitHub corta los comentarios a 65536 caracteres
-MAX_RESPUESTAS = 4  # respuestas anteriores del agente que se guardan plegadas
+MAX_RESPUESTAS = 4  # respuestas anteriores de Claude que se guardan plegadas
 SEP = "\n<!-- r -->\n"
 REPO = os.environ.get("REPO") or os.environ.get("GITHUB_REPOSITORY", "")
 TIPOS_CON_PREVIEW = ("feat", "fix", "implement")
@@ -135,9 +134,9 @@ def orden(nombre):
 
 AYUDA = """---
 **Qué puedes escribir en el issue:**
-- `/aprobar` → das el visto bueno a lo que tengas delante: que el agente empiece, el plan propuesto o el PR abierto
+- `/aprobar` → das el visto bueno a lo que tengas delante: que Claude empiece, el plan propuesto o el PR abierto
   (lo fusiona si el CI está en verde y sigue con lo siguiente).
-- `@agente <cambio o pregunta>` → el agente cambia el plan o el PR abierto (o empieza, si no hay nada) y contesta aquí.
+- `@claude <cambio o pregunta>` → Claude cambia el plan o el PR abierto (o empieza, si no hay nada) y contesta aquí.
 - `/estado` → trae este panel al final con el modo, el PR abierto, sus checks y las partes hechas.
 
 <sub>Este panel se actualiza solo y sin avisar. Solo vuelve a aparecer al final del issue (con notificación) cuando te toca hacer algo.</sub>"""
@@ -150,9 +149,9 @@ def render(p):
     for nombre in sorted(p, key=orden):
         cuerpo = f"<!-- s:{nombre} -->\n{p[nombre]}\n<!-- /s:{nombre} -->"
         if nombre == "respuesta":
-            cuerpo = "### 💬 Agente (Copilot)\n\n" + cuerpo
+            cuerpo = "### 💬 Claude\n\n" + cuerpo
         elif nombre == "anteriores":
-            cuerpo = f"<details><summary>Respuestas anteriores del agente</summary>\n\n{cuerpo}\n\n</details>"
+            cuerpo = f"<details><summary>Respuestas anteriores de Claude</summary>\n\n{cuerpo}\n\n</details>"
         elif nombre == "historial":
             cuerpo = f"<details><summary>🗂 Historial</summary>\n\n{cuerpo}\n\n</details>"
         trozos += [cuerpo, ""]
@@ -189,7 +188,7 @@ def escribir(issue, aplicar, esperado=None, avisar=False, avisar_si_espera=None)
         if avisar_si_espera and f"<!-- espera-preview:{avisar_si_espera} -->" in p.get("estado", ""):
             pr = avisar_si_espera
             p["estado"] = (f"🔔 **Te toca:** la prueba de #{pr} ya está publicada. Pruébala en el navegador "
-                           f"({preview_url(pr)}) y escribe `/aprobar` si te convence, o `@agente` y qué cambiar.")
+                           f"({preview_url(pr)}) y escribe `/aprobar` si te convence, o `@claude` y qué cambiar.")
             avisar = True
         body = render(recortar(p))
         if actual and not avisar:
@@ -264,39 +263,39 @@ def cmd_set(a):
     escribir(a.issue, aplicar, esperado, avisar=a.avisar, avisar_si_espera=a.avisar_si_espera)
 
 
-TOKENS = re.compile(r"(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})")
-
-
-def texto_final(archivo):
-    """Lo último que dijo el agente (la salida de `copilot -s`, guardada en un archivo de texto)."""
+def texto_final(exec_file):
     try:
-        texto = open(archivo, encoding="utf-8", errors="replace").read()
+        datos = json.load(open(exec_file, encoding="utf-8"))
     except Exception:
         return ""
-    return TOKENS.sub("***", texto).strip()
+    plano = []
+    for x in datos if isinstance(datos, list) else [datos]:
+        plano += x if isinstance(x, list) else [x]
+    res = [x for x in plano if isinstance(x, dict) and x.get("type") == "result"]
+    return (res[-1].get("result") or "").strip() if res else ""
 
 
-def cmd_fin_agente(a):
-    """Tras una ejecución del agente en el issue: publica su respuesta y decide si avisar a Noe."""
-    texto = texto_final(a.respuesta) if a.respuesta else ""
+def cmd_fin_claude(a):
+    """Tras una ejecución de Claude en el issue: publica su respuesta y decide si avisar a Noe."""
+    texto = texto_final(a.exec) if a.exec else ""
     if not texto:
-        texto = f"⚠️ El agente no ha dejado respuesta: puede que no haya terminado bien. [Ver la ejecución]({a.run_url})"
+        texto = f"⚠️ Claude no ha dejado respuesta: puede que no haya terminado bien. [Ver la ejecución]({a.run_url})"
     pr = pr_abierto(a.issue)
     espera = None
     if not pr:
-        estado = a.estado_sin_pr or "🔔 **Te toca:** lee la respuesta del agente (abajo) y contesta con `@agente` si hace falta."
+        estado = a.estado_sin_pr or "🔔 **Te toca:** lee la respuesta de Claude (abajo) y contesta con `@claude` si hace falta."
         avisar = True
     else:
         n, sha, tipo = pr["number"], pr["head"]["sha"], tipo_pr(pr["title"])
         cambio = sha != (a.sha_antes or "")
         if cambio and tipo in TIPOS_CON_PREVIEW and not preview_publicada(n, sha):
-            estado = (f"⏳ El agente ha terminado #{n}. Se está publicando la prueba en el navegador: "
+            estado = (f"⏳ Claude ha terminado #{n}. Se está publicando la prueba en el navegador: "
                       "te aviso aquí en cuanto esté (unos minutos). No tienes que hacer nada todavía.")
             avisar, espera = False, n
         else:
             probar = f" Pruébalo en el navegador ({preview_url(n)}) y" if tipo in TIPOS_CON_PREVIEW else ""
             estado = (f"🔔 **Te toca:** revisa [#{n}]({pr['html_url']}) (resumen abajo).{probar} "
-                      "escribe `/aprobar` si te convence, o `@agente` y qué cambiar.")
+                      "escribe `/aprobar` si te convence, o `@claude` y qué cambiar.")
             avisar = True
     tmp = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "panel-respuesta.md")
     open(tmp, "w", encoding="utf-8").write(texto)
@@ -404,9 +403,9 @@ def main():
     s.add_argument("--spec")
     s.add_argument("--avisar", action="store_true")
     s.add_argument("--avisar-si-espera")
-    f = sub.add_parser("fin-agente")
+    f = sub.add_parser("fin-claude")
     f.add_argument("issue")
-    f.add_argument("--respuesta", default="")
+    f.add_argument("--exec", default="")
     f.add_argument("--sha-antes", default="")
     f.add_argument("--pedido", default="")
     f.add_argument("--run-url", default="")
@@ -432,8 +431,8 @@ def main():
         sys.exit("Falta REPO")
     if a.cmd == "set":
         cmd_set(a)
-    elif a.cmd == "fin-agente":
-        cmd_fin_agente(a)
+    elif a.cmd == "fin-claude":
+        cmd_fin_claude(a)
     elif a.cmd == "issue-de-pr":
         print(issue_de_pr(a.pr))
     elif a.cmd == "respuesta":

@@ -3,15 +3,15 @@
 Todo el arte es propio, sin recursos de otros juegos (constitución, principio I). Los PNG viven en `assets/art/` y se
 versionan; `assets/art/catalog.json` los describe.
 
-El arte nuevo lo **dibuja el agente con código Godot**, en pixel art isométrico. Cada asset es un script que lo describe con
+El arte nuevo lo **dibuja Claude con código Godot**, en pixel art isométrico. Cada asset es un script que lo describe con
 piezas sencillas; al ejecutarlo salen la hoja, la máscara de color de equipo y su entrada del catálogo en un par de
 segundos. Como todos los fotogramas salen de la misma descripción, el personaje es idéntico en todos.
 
 ## Desde un issue
 
-1. Abre el issue con la etiqueta `area:arte` y pídelo como cualquier otro pedido (`docs/WORKFLOW.md`). Para un retoque, comenta `@agente ...` en el
+1. Abre el issue con la etiqueta `area:arte` y pídelo como cualquier otro pedido (`docs/WORKFLOW.md`). Para un retoque, comenta `@claude ...` en el
    issue.
-2. El agente escribe el script, dibuja, valida, mira el resultado ampliado, se critica y corrige hasta que no encuentra nada
+2. Claude escribe el script, dibuja, valida, mira el resultado ampliado, se critica y corrige hasta que no encuentra nada
    que mejorar. Todo ocurre en un solo runner, en su misma sesión: dibujar tarda segundos, así que repartirlo no ahorra nada.
 3. Te avisa cuando está terminado. El PR cuenta qué vio y qué corrigió en cada ronda.
 4. Con cada push que cambia hojas de `assets/art/`, *Arte · fotos* (`arte-fotos.yml`) pone en el panel del issue, debajo

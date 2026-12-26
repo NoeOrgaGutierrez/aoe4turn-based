@@ -127,7 +127,7 @@ Todos los efectos se consultan desde el mismo agregado de civilización y progre
   solo si no llevan el color del jugador). La máscara conserva materiales, luz y rasgos de civilización y era.
 - Arte con scripts Godot en `art/codigo/` (sin límite fijo de colores, tonos o fotogramas); se mantienen legibilidad
   (silueta reconocible a 1×), rendimiento (atlas existentes) y compatibilidad con `ArtCatalog`. Un asset nuevo pasa el
-  bucle de arte de `AGENTS.md` y `docs/ART.md` (mínimo 2 rondas).
+  bucle de arte de `CLAUDE.md` y `docs/ART.md` (mínimo 2 rondas).
 
 ## Cómo se usa (interfaz)
 

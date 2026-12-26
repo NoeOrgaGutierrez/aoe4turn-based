@@ -1,11 +1,11 @@
 name: Flujo · tras fusionar
 
-# Al fusionar en develop el PR de un pedido (diseño:, feat:, fix:), avanza el issue y, si queda algo, lanza al
-# agente con lo siguiente (piloto automático). Fusionar es la validación de Noe (con /aprobar, en GitHub o pidiéndoselo al agente).
+# Al fusionar en develop el PR de un pedido (diseño:, feat:, fix:), avanza el issue y, si queda algo, lanza a
+# Claude con lo siguiente (piloto automático). Fusionar es la validación de Noe (con /aprobar, en GitHub o pidiéndoselo a Claude).
 #   - diseño:  copia la lista `## Partes` del PR a la descripción del issue y empieza la parte 1.
 #   - parte K: la marca hecha en el issue y empieza la siguiente; si no queda ninguna, cierra el issue.
 #   - feat:/fix: sin partes → el pedido está hecho: cierra el issue.
-# Con la etiqueta `auto:off`, en vez de lanzar al agente, el panel avisa de que `/aprobar` lo lanza.
+# Con la etiqueta `auto:off`, en vez de lanzar a Claude, el panel avisa de que `/aprobar` lo lanza.
 on:
   pull_request:
     types: [closed]
@@ -21,6 +21,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  id-token: write
   actions: write
 
 concurrency:
@@ -97,17 +98,17 @@ jobs:
           QUE="la parte ${SIG%%|*}: ${SIG#*|}"; [ -n "$SIG" ] || QUE="el código"
           if echo "$LABELS" | grep -qx 'auto:off'; then
             P set "$ISSUE" --quitar-pr "$PR" --historial "$HIST" --avisar \
-              --estado "🔔 **Te toca:** se fusionó #$PR. Lo siguiente es **$QUE**. Piloto automático desactivado (\`auto:off\`): escribe \`/aprobar\` para que el agente empiece."
+              --estado "🔔 **Te toca:** se fusionó #$PR. Lo siguiente es **$QUE**. Piloto automático desactivado (\`auto:off\`): escribe \`/aprobar\` para que Claude empiece."
             exit 0
           fi
           P set "$ISSUE" --quitar-pr "$PR" --historial "$HIST" \
-            --estado "⏳ Fusionado #$PR. El agente empieza con **$QUE**. Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
+            --estado "⏳ Fusionado #$PR. Claude empieza con **$QUE**. Te aviso aquí cuando puedas revisarlo; mientras tanto no tienes que hacer nada."
           echo "seguir=si" >> "$GITHUB_OUTPUT"
 
-  agente:
+  claude:
     needs: avanzar
     if: needs.avanzar.outputs.seguir == 'si'
-    uses: ./.github/workflows/agente-issue.yml
+    uses: ./.github/workflows/claude-issue.yml
     with:
       issue: ${{ needs.avanzar.outputs.issue }}
     secrets: inherit
