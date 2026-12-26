@@ -259,6 +259,11 @@ func _matas(puntos: Array) -> void:
 
 
 func _torre() -> void:
+	var propia := "_torre_%s_%d" % [E.civ, E.edad] # la civilización que la tiene, dibuja la suya
+	if has_method(propia):
+		call(propia)
+		T.andamio(Vector3(-0.6, 0, 0.66), Vector3(0.5, 0, 0.66), Z * 0.14, 0.7)
+		return
 	match E.edad:
 		3:
 			_torreon()
@@ -270,6 +275,42 @@ func _torre() -> void:
 			_control()
 	T.parte("detalle")
 	T.andamio(Vector3(-0.6, 0, 0.62), Vector3(0.5, 0, 0.62), Z * 0.14, 0.7)
+
+
+## Torre redonda con matacanes, chapitel de pizarra y torrecilla de escalera.
+func _torre_francia_3() -> void:
+	T.alto_muro = 2.0
+	T.alto_techo = 3.0
+	T.parte("cimiento")
+	T.cilindro("piedra", Vector3.ZERO, 0.78, 0.70, 0.16, col[1], 28, true)
+	T.parte("muro")
+	E.rollo(Y * 0.16, 0.62, 0.56, 1.74, col, "piedra", 0.085, 0.16)
+	T.cilindro("piedra", Y * 1.04, 0.62, 0.62, 0.05, col[2], 28, true)
+	T.parte("detalle")
+	for i in 22: # canes de los matacanes
+		var a := TAU * i / 22
+		var d := Vector3(cos(a), 0, sin(a))
+		T.bloque("piedra", Transform3D(Basis(Vector3(-d.z, 0, d.x), Y, -d), d * 0.62 + Y * 1.86), Vector3(0.05, 0.13, 0.15), T.tono(col[2], 0.06))
+	T.parte("muro")
+	E.rollo(Y * 1.92, 0.69, 0.69, 0.22, col, "piedra", 0.075, 0.15)
+	T.parte("detalle")
+	E.corona(Y * 2.14, 0.66, col, 0.14)
+	E.torreon(Y * 2.10, 0.44, 0.24, 0.92)
+	E.torreon(Vector3(0.50, 0.0, -0.44), 0.19, 2.42, 0.56)
+	T.parte("detalle")
+	var f := Vector3(0.707, 0, 0.707)
+	var u := Vector3(0.707, 0, -0.707)
+	E.puerta(f * 0.625 + Y * 0.12, u, f, 0.26, 0.42)
+	E.tapiz(f * 0.595 + Y * 1.76, u, f, 0.20, 0.56)
+	for a: float in [0.12, 1.45, 1.95]:
+		var d := Vector3(cos(a), 0, sin(a))
+		for y: float in [0.72, 1.44]:
+			E.placa("piedra", d * (0.60 - y * 0.02) + Y * y, Vector3(d.z, 0, -d.x), d, 0.10, 0.28, 0.03, col[2])
+			E.placa("vidrio", d * (0.60 - y * 0.02) + Y * y, Vector3(d.z, 0, -d.x), d, 0.036, 0.22, 0.04, Estilo.NEGRO)
+	E.bandera(Y * 3.24, 0.34)
+	P.barril(Vector3(-0.30, 0, 0.78), 0.07, 0.18)
+	M.sacos(Vector3(0.80, 0, 0.10), 0.10)
+	_matas([Vector2(-0.80, 0.30), Vector2(0.30, 0.84), Vector2(0.84, 0.34)])
 
 
 ## Torreón cuadrado con cadalso de madera, almenas y escalera de acceso.
