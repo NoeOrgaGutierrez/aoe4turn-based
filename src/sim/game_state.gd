@@ -48,6 +48,14 @@ var pending_dynasty: Dictionary = {}
 var advantages: Dictionary = {"player": {}, "rival": {}}
 ## Oro ganado cazando: jugador -> puntos de su contador de recompensa (`hunt_levels`).
 var hunt_points: Dictionary = {"player": 0, "rival": 0}
+## Casillas de los campamentos de saqueadores que aún guardan una reliquia (`relics`).
+var relics: Array[Vector2i] = []
+## Reliquias recogidas por cada jugador.
+var relics_held: Dictionary = {"player": 0, "rival": 0}
+## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
+var troops_made: Dictionary = {"player": 0, "rival": 0}
+## Visires nombrados por cada jugador, en orden.
+var viziers: Dictionary = {"player": [], "rival": []}
 var gather_frac: Dictionary = {"player": {}, "rival": {}}
 ## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
 var _mods: Dictionary = {}
@@ -149,6 +157,8 @@ func choice_ids(owner: String) -> Array[String]:
 		by_age.sort()
 		for age in by_age:
 			out.append(String(choices[age]))
+	for id in viziers.get(owner, []):
+		out.append(String(id))
 	return out
 
 
@@ -176,6 +186,12 @@ func progress_to_dict() -> Dictionary:
 			p["advantages"] = advantages[who].duplicate()
 		if int(hunt_points.get(who, 0)) > 0:
 			p["hunt_points"] = int(hunt_points[who])
+		if int(relics_held.get(who, 0)) > 0:
+			p["relics_held"] = int(relics_held[who])
+		if int(troops_made.get(who, 0)) > 0:
+			p["troops_made"] = int(troops_made[who])
+		if not viziers.get(who, []).is_empty():
+			p["viziers"] = viziers[who].duplicate()
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -202,6 +218,9 @@ func progress_from_dict(d: Dictionary) -> void:
 		dynasty_choices[who] = p.get("dynasty_choices", {}).duplicate()
 		advantages[who] = p.get("advantages", {}).duplicate()
 		hunt_points[who] = int(p.get("hunt_points", 0))
+		relics_held[who] = int(p.get("relics_held", 0))
+		troops_made[who] = int(p.get("troops_made", 0))
+		viziers[who] = p.get("viziers", []).duplicate()
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -221,6 +240,10 @@ func copy_progress_to(other: GameState) -> void:
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()
+	other.relics = relics.duplicate()
+	other.relics_held = relics_held.duplicate()
+	other.troops_made = troops_made.duplicate()
+	other.viziers = viziers.duplicate(true)
 	other.pending_dynasty = pending_dynasty.duplicate()
 	other.gather_frac = gather_frac.duplicate(true)
 	other._mods.clear()
@@ -246,6 +269,8 @@ func to_dict() -> Dictionary:
 	out["ai_difficulty"] = ai_difficulty
 	out["winner"] = winner
 	out["stats"] = stats.duplicate(true)
+	if not relics.is_empty():
+		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not ai_memory.is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
 	if not world_events.is_empty():
@@ -275,6 +300,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	for t in d.get("rival", {}).get("stocks", {}):
 		s.rival_stocks[t] = int(d["rival"]["stocks"][t])
 	s.next_id = int(d["next_id"])
+	for p in d.get("relics", []):
+		s.relics.append(Vector2i(int(p[0]), int(p[1])))
 	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
 	s.winner = String(d.get("winner", ""))
 	s.progress_from_dict(d.get("progress", {}))

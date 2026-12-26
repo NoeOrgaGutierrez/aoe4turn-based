@@ -35,6 +35,9 @@ var monument_age: int = 0
 var advantage: String = ""
 ## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
 var double: bool = false
+## Escuela militar (`school`): tropa elegida ("" = la primera) y turnos que lleva preparando la siguiente.
+var school_kind: String = ""
+var school_turns: int = 0
 ## Traslado en curso (`relocate`): destino, turnos restantes y coste ya cobrado.
 var relocate_target: Vector2i = Vector2i(-1, -1)
 var relocate_remaining: int = 0
@@ -109,6 +112,10 @@ func to_dict() -> Dictionary:
 		out["barrier"] = barrier
 	if double:
 		out["double"] = true
+	if school_kind != "":
+		out["school_kind"] = school_kind
+	if school_turns > 0:
+		out["school_turns"] = school_turns
 	if monument_age > 0:
 		out["monument_age"] = monument_age
 		out["advantage"] = advantage
@@ -491,6 +498,8 @@ static func from_dict(d: Dictionary) -> Building:
 	b.walkable = bool(d.get("walkable", false))
 	b.barrier = String(d.get("barrier", ""))
 	b.double = bool(d.get("double", false))
+	b.school_kind = String(d.get("school_kind", ""))
+	b.school_turns = int(d.get("school_turns", 0))
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
 	b.hp = int(d.get("hp", 1))

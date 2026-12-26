@@ -54,6 +54,8 @@ func _run() -> void:
 	_tc = _find_tc()
 	if _tc == null:
 		return
+	if MilitarySchool.pending_viziers(_state, _data, WHO) > 0:
+		_s.name_vizier(String(MilitarySchool.vizier_options(_state, _data, WHO)[0]["id"]), WHO)
 	_advance_age()
 	_train_villagers()
 	_build_house()

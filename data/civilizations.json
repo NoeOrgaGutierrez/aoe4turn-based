@@ -43,7 +43,7 @@
   },
   "alemania": {
     "name": "Alemanes",
-    "description": "Fe y oficio: más oro, edificios más resistentes e infantería dura.",
+    "description": "Fe y oficio: el prelado anima a los aldeanos, y las reliquias de los campamentos refuerzan las torres.",
     "cultures": [
       "Cazadores de Europa central",
       "Pueblos germanos",
@@ -53,7 +53,7 @@
       "Alemania moderna"
     ],
     "effects": [
-      { "type": "gather_mult", "target": "gold", "value": 1.1 },
+      { "type": "relics", "target": "tower", "value": 2, "gold": 1 },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
       { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 }
     ]
@@ -160,7 +160,7 @@
   },
   "otomanos": {
     "name": "Otomanos",
-    "description": "Escuelas militares y pólvora: tropas rápidas de entrenar y armas de fuego baratas.",
+    "description": "Escuela militar y visires: una tropa gratis cada pocos turnos y mejoras por producir tropas.",
     "cultures": [
       "Aldeas de Anatolia",
       "Hititas y frigios",
@@ -173,7 +173,8 @@
       { "type": "production_slot", "target": "barracks", "value": 1, "from_age": 4 },
       { "type": "train_mult", "target": "land", "value": 0.85 },
       { "type": "cost_mult", "target": "gun", "value": 0.9 },
-      { "type": "cost_mult", "target": "siege", "value": 0.9 }
+      { "type": "cost_mult", "target": "siege", "value": 0.9 },
+      { "type": "viziers", "target": "all", "value": 1, "thresholds": [4, 12, 25, 45], "choices": [{"id": "tesorero", "icon": "ui/gold", "name": "Visir tesorero", "description": "+8 % de oro recolectado.", "effects": [{"type": "gather_mult", "target": "gold", "value": 1.08}]}, {"id": "agronomo", "icon": "ui/food", "name": "Visir agrónomo", "description": "+8 % de comida recolectada.", "effects": [{"type": "gather_mult", "target": "food", "value": 1.08}]}, {"id": "constructor", "icon": "ui/house", "name": "Visir constructor", "description": "Los edificios nuevos tienen +15 % de vida.", "effects": [{"type": "build_hp_mult", "target": "buildings", "value": 1.15}]}, {"id": "caballerizo", "icon": "ui/horseman", "name": "Visir caballerizo", "description": "La caballería cuesta un 10 % menos.", "effects": [{"type": "cost_mult", "target": "cavalry", "value": 0.9}]}, {"id": "maestro_armas", "icon": "ui/spearman", "name": "Visir de armas", "description": "Infantería y lanceros con +1 de ataque.", "effects": [{"type": "stat_add", "target": "infantry", "stat": "attack", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "attack", "value": 1}]}, {"id": "artillero", "icon": "ui/siege_workshop", "name": "Visir artillero", "description": "Las armas de asedio tienen +10 % de ataque.", "effects": [{"type": "stat_mult", "target": "siege", "stat": "attack", "value": 1.1}]}] }
     ]
   },
   "espana": { "alias": "francia", "selectable": false },

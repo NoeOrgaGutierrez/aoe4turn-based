@@ -11,5 +11,7 @@
   "stance_hold": { "name": "Postura quieta", "icon": "ui/stance_hold", "description": "Sin órdenes, no se mueve nunca: solo golpea a quien tenga a su alcance. No devuelve golpes aparte." },
   "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." },
   "double": { "name": "Producción doble", "icon": "ui/population", "description": "Cada encargo hace dos unidades a la vez." },
+  "school": { "name": "Enseñar", "icon": "ui/population", "description": "La escuela entregará esta tropa." },
+  "vizier": { "name": "Nombrar visir", "icon": "ui/population", "description": "Mejora para toda la partida." },
   "relocate": { "name": "Reubicar", "description": "Recoge este edificio y vuelve a montarlo en otra casilla." }
 }

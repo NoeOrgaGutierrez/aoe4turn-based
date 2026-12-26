@@ -536,7 +536,26 @@ func choice_effects(civ_id: String, choice_id: String) -> Array:
 	var advantages: Dictionary = monuments_data.get("advantages", {})
 	if advantages.has(choice_id):
 		return advantages[choice_id].get("effects", [])
+	for vizier in vizier_options(civ_id):
+		if String(vizier["id"]) == choice_id:
+			return vizier["effects"]
 	return dynasty_choice_effects(civ_id, choice_id)
+
+
+## Visires que puede nombrar `civ_id` (vacío si no tiene `viziers`).
+func vizier_options(civ_id: String) -> Array:
+	for effect in civ_effects(civ_id):
+		if String(effect.get("type", "")) == "viziers":
+			return effect["choices"]
+	return []
+
+
+## Tropas producidas que piden los visires de `civ_id`: el primero, el segundo... (vacío si no los tiene).
+func vizier_thresholds(civ_id: String) -> Array:
+	for effect in civ_effects(civ_id):
+		if String(effect.get("type", "")) == "viziers":
+			return effect["thresholds"]
+	return []
 
 
 # --- Monumentos (`data/monuments.json`) ---

@@ -807,6 +807,182 @@
     "building_bonus": 1.5,
     "age": 4
   },
+  "prelate": {
+    "name": "Prelado",
+    "description": "Solo los alemanes, hasta 3. Los aldeanos a 2 casillas recolectan un 25 % más y las tropas a 2 casillas recuperan 3 de vida por turno. Recoge las reliquias de los campamentos vencidos.",
+    "plural": "prelados",
+    "portrait": "ui/portrait_villager",
+    "sprite": "villager",
+    "civ": "alemania",
+    "max_owned": 3,
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 60,
+      "gold": 60
+    },
+    "train_turns": 3,
+    "vision": 5,
+    "can_work": false,
+    "military": false,
+    "hp": 40,
+    "armor": 0,
+    "attack": 0,
+    "class": "infantry",
+    "gather_aura": {
+      "radius": 2,
+      "value": 1.25
+    },
+    "heal": {
+      "radius": 2,
+      "hp": 3
+    },
+    "age": 2,
+    "replaced_by": "engineer"
+  },
+  "engineer": {
+    "name": "Ingeniero",
+    "description": "Solo los alemanes, hasta 3. Releva al prelado desde la Edad Industrial y hace lo mismo: anima a los aldeanos, repara fuerzas y recoge reliquias.",
+    "plural": "ingenieros",
+    "portrait": "ui/portrait_villager",
+    "sprite": "villager",
+    "civ": "alemania",
+    "max_owned": 3,
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 60,
+      "gold": 60
+    },
+    "train_turns": 3,
+    "vision": 5,
+    "can_work": false,
+    "military": false,
+    "hp": 40,
+    "armor": 0,
+    "attack": 0,
+    "class": "infantry",
+    "gather_aura": {
+      "radius": 2,
+      "value": 1.25
+    },
+    "heal": {
+      "radius": 2,
+      "hp": 3
+    },
+    "age": 5
+  },
+  "landsknecht": {
+    "name": "Lansquenete",
+    "description": "Solo los alemanes. Su mandoble hace también la mitad de daño a los enemigos a 1 casilla del objetivo.",
+    "plural": "lansquenetes",
+    "portrait": "ui/portrait_spearman",
+    "sprite": "spearman",
+    "civ": "alemania",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 80,
+      "gold": 60
+    },
+    "train_turns": 3,
+    "vision": 5,
+    "can_work": false,
+    "military": true,
+    "hp": 95,
+    "armor": 2,
+    "attack": 14,
+    "class": "infantry",
+    "splash": {
+      "radius": 1,
+      "value": 0.5
+    },
+    "age": 4
+  },
+  "janissary": {
+    "name": "Jenízaro",
+    "description": "Solo los otomanos, en lugar del mosquetero. Alcance 5. Algo más débil, pero mucho más barato.",
+    "plural": "jenízaros",
+    "portrait": "ui/portrait_archer",
+    "sprite": "archer",
+    "civ": "otomanos",
+    "replaces": "musketeer",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 45,
+      "gold": 40
+    },
+    "train_turns": 3,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 55,
+    "armor": 1,
+    "attack": 15,
+    "range": 5,
+    "class": "gun",
+    "bonus": {
+      "cavalry": 1.3
+    },
+    "age": 4,
+    "replaced_by": "rifleman"
+  },
+  "great_bombard": {
+    "name": "Gran bombarda",
+    "description": "Solo los otomanos. Alcance 8 y un daño enorme, sobre todo contra edificios, pero muy lenta y frágil.",
+    "plural": "grandes bombardas",
+    "portrait": "ui/portrait_horseman",
+    "sprite": "horseman",
+    "civ": "otomanos",
+    "move_per_turn": 2,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "wood": 150,
+      "gold": 200
+    },
+    "train_turns": 7,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 50,
+    "armor": 0,
+    "attack": 50,
+    "range": 8,
+    "class": "siege",
+    "building_bonus": 3.0,
+    "age": 4
+  },
   "raider": {
     "name": "Saqueador",
     "description": "Guerrero neutral que defiende su campamento.",

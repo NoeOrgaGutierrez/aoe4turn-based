@@ -60,7 +60,6 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	var japan := Modifiers.build(data, "japon", 1, [])
 	var mongolia := Modifiers.build(data, "mongolia", 1, [])
 
-	assert_eq(germany.gather_permille("gold"), 1100)
 	assert_eq(germany.building_hp("house", 100), 115)
 
 	assert_eq(rus.gather_permille("food"), 1100)

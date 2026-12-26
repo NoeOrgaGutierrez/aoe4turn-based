@@ -128,6 +128,8 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		for role in mods.roles(b.kind):
 			all_techs.append_array(data.techs_of(role))
 	var can_relocate: bool = mods.relocation_turns(b.kind) > 0 and mods.relocation_cost_mult(b.kind) < 1.0
+	if data.buildings[b.kind].has("school"):
+		_school_orders(out, state, data, b, resolving)
 	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out
 	for unit_kind: String in produces:
@@ -284,6 +286,25 @@ static func _monuments(state: GameState, data: GameData, resolving: bool) -> Arr
 		e["hotkey_source"] = data.advantage_name(id)
 		out.append(e)
 	return out
+
+
+## Escuela militar: la tropa que entrega (la elegida, encendida) y los visires que se pueden nombrar.
+static func _school_orders(out: Array[Dictionary], state: GameState, data: GameData, b: Building, resolving: bool) -> void:
+	for kind in MilitarySchool.kinds(state, data, b):
+		var e: Dictionary = _entry("school:" + kind, "school", kind, {}, state, resolving, "", data)
+		e["active"] = kind == MilitarySchool.current(state, data, b)
+		e["name"] = "Enseñar: %s" % data.display_name(kind)
+		e["description"] = "La escuela entrega esta tropa gratis cada %d turnos." % int(data.buildings[b.kind]["school"]["every"])
+		out.append(e)
+	if MilitarySchool.pending_viziers(state, data, b.owner) <= 0:
+		return
+	for v in MilitarySchool.vizier_options(state, data, b.owner):
+		var e: Dictionary = _entry("vizier:" + String(v["id"]), "vizier", "", {}, state, resolving, "", data)
+		e["target"] = String(v["id"])
+		e["icon"] = String(v.get("icon", e["icon"]))
+		e["name"] = String(v["name"])
+		e["description"] = String(v["description"]) + " Dura toda la partida."
+		out.append(e)
 
 
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).

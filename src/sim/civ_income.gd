@@ -14,7 +14,11 @@ static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 		var officials: Dictionary = tax_gold(state, data, owner)
 		for id in officials:
 			_pay(state, out, owner, "gold", int(officials[id]), state.units[id].pos)
+		var relics: Dictionary = state.mods_of(owner, data).relics()
 		for b in _own(state, owner):
+			if not relics.is_empty() and b.kind == "town_center": # las reliquias se guardan en el centro urbano
+				_pay(state, out, owner, "gold", int(relics["gold"]) * int(state.relics_held.get(owner, 0)), b.origin)
+				relics = {}
 			var rule: Dictionary = data.buildings[b.kind].get("extract", {})
 			var vein: ResourceNode = null if rule.is_empty() else _vein(state, rule, b.origin, b.size)
 			if vein == null:

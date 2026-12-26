@@ -41,6 +41,49 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 	return out
 
 
+## Recolección en milésimas de un aldeano: 1000, o más si tiene cerca a un prelado (`gather_aura`; varios no se suman).
+static func gather_permille(state: GameState, data: GameData, u: Unit) -> int:
+	var best: int = 1000
+	for s: Unit in state.units.values():
+		var aura: Dictionary = data.units.get(s.kind, {}).get("gather_aura", {})
+		if not aura.is_empty() and s.owner == u.owner and not s.dead and _distance(s.pos, u.pos) <= int(aura["radius"]):
+			best = maxi(best, int(round(float(aura["value"]) * 1000.0)))
+	return best
+
+
+## Fin de turno: quien tiene `heal` cura a las tropas propias cercanas (varios no se suman) y recoge la reliquia de un
+## campamento sin saqueadores si está en él o al lado y su civilización las usa.
+static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = state.units.keys()
+	ids.sort()
+	var healed: Dictionary = {}
+	for id in ids:
+		var h: Unit = state.units[id]
+		var rule: Dictionary = data.units.get(h.kind, {}).get("heal", {})
+		if rule.is_empty() or h.dead:
+			continue
+		for u: Unit in state.units.values():
+			if u.owner == h.owner and not u.dead and not healed.has(u.id) and data.is_military(u.kind) \
+					and u.hp < u.max_hp and _distance(u.pos, h.pos) <= int(rule["radius"]):
+				u.hp = mini(u.hp + int(rule["hp"]), u.max_hp)
+				healed[u.id] = true
+		if state.mods_of(h.owner, data).relics().is_empty():
+			continue
+		for cell: Vector2i in state.relics.duplicate():
+			if _distance(cell, h.pos) <= 1 and not _guarded(state, cell):
+				state.relics.erase(cell)
+				state.relics_held[h.owner] = int(state.relics_held.get(h.owner, 0)) + 1
+				out.append({"type": "relic", "owner": h.owner, "pos": cell})
+	return out
+
+
+## ¿Queda vivo algún saqueador del campamento de `cell`?
+static func _guarded(state: GameState, cell: Vector2i) -> bool:
+	return state.units.values().any(func(u: Unit) -> bool:
+		return u.home != Unit.NO_HOME and not u.dead and _distance(u.home, cell) <= 1)
+
+
 static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> int:
 	var n: int = 0
 	if u.steps_moved_this_turn == 0:

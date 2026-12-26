@@ -30,6 +30,8 @@ const FUNCS := {
 	"cancel_construction": ["int"],
 	"relocate_building": ["int", "cell"],
 	"toggle_double": ["int"],
+	"set_school": ["int", "str"],
+	"name_vizier": ["str"],
 	"choose_dynasty": ["str"],
 }
 
@@ -157,6 +159,8 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"order_help_build": s.order_help_build(a[0], a[1], who)
 		"order_farm": s.order_farm(a[0], a[1], who)
 		"cancel_construction": s.cancel_construction(a[0], who)
+		"set_school": s.set_school(a[0], a[1], who)
+		"name_vizier": s.name_vizier(a[0], who)
 		"toggle_double": s.toggle_double(a[0], who)
 		"relocate_building": s.relocate_building(a[0], a[1], who)
 		"choose_dynasty": s.choose_dynasty(a[0], who)

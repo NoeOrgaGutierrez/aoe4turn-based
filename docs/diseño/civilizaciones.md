@@ -21,8 +21,7 @@ y viven en `data/` (constitución IV).
 
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
 2. Mecánicas de franceses, rus, chinos y mongoles y sus unidades propias (**hechas**).
-3. Mecánicas y unidades propias de ingleses y japoneses (**hechas**) y de alemanes y otomanos (pendientes), que piden
-   sistemas nuevos.
+3. Mecánicas y unidades propias de ingleses, japoneses, alemanes y otomanos (**hechas**), que piden sistemas nuevos.
 4. El rival usa cada mecánica y se equilibran los números jugando.
 
 El arte propio de cada civilización va después de sus reglas.
@@ -123,6 +122,18 @@ los que están en marcha.
   35 % (`farm_ring`); varios centros no se suman. La casa también recibe comida, como un molino, y el campamento minero
   investiga las mejoras de la herrería (`works_as`).
 
+- **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 2 casillas y
+  cura 3 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
+  hace lo mismo. Cada campamento de saqueadores guarda una **reliquia**: con los saqueadores muertos, el prelado que
+  acaba el turno en la casilla del campamento o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
+  ataque a todas las torres y 1 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
+  en el mapa ya explorado, solo si se juega con los alemanes. Las partidas guardadas de antes no tienen reliquias.
+- **Otomanos**: la **escuela militar** (una a la vez) entrega gratis cada 4 turnos la tropa que se elija entre las de
+  cuartel, campo de tiro y establo, según la edad. Sin población libre o sin sitio, espera. Al producir 4, 12, 25 y 45
+  tropas, también las de la escuela, se puede nombrar un **visir** desde ella. Cada visir dura toda la partida:
+  tesorero (+8 % de oro), agrónomo (+8 % de comida), constructor (edificios +15 % de vida), caballerizo (caballería un
+  10 % más barata), de armas (infantería y lanceros +1 de ataque) y artillero (asedio +10 % de ataque).
+
 | Edad | Gobiernos chinos |
 |---|---|
 | Bronce | Shang: infantería y lanceros con +1 de ataque · Zhou: +10 % de comida |
@@ -146,13 +157,16 @@ Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa ci
 | Casaca roja (ingleses) | Pólvora, cuartel | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
 | Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |
 | Ozutsu (japoneses) | Pólvora, cuartel | Arma de fuego muy fuerte, lenta y de corto alcance, buena contra edificios |
+| Lansquenete (alemanes) | Pólvora, cuartel | La mitad del daño también a los enemigos a 1 casilla del objetivo |
+| Jenízaro (otomanos) | Pólvora, cuartel | En lugar del mosquetero. Algo más débil y mucho más barato |
+| Gran bombarda (otomanos) | Pólvora, taller de asedio | Alcance 8 y daño enorme, muy lenta y frágil |
 | Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
 
-Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival entrena todas
-menos el kan.
+Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival puede entrenar
+todas menos el kan, el prelado y el ingeniero.
 
-La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y el funcionario el del
-aldeano. El rival aprovecha los bonos automáticos y elige gobierno, pero no construye cabañas ni ovoos, no entrena
+La cabaña de caza usa de forma provisional el dibujo del molino, el ovoo el del campamento minero y la escuela militar
+el del cuartel, y el funcionario, el prelado y el ingeniero el del aldeano. El rival aprovecha los bonos automáticos y elige gobierno y visires, pero no construye cabañas, ovoos ni escuelas, no entrena
 funcionarios y no mueve edificios hasta la parte 4.
 
 ## Mecánica y unidades propias de cada civilización
@@ -178,6 +192,7 @@ Se suman a los de `epocas.md`; `ProgressData` valida el tipo y sus parámetros:
 - `hunt_bounty` entrega oro al agotar una fuente de fauna del `target`.
 - `hunt_levels` sube la recolección del `target` en `value` por cada umbral de `thresholds` alcanzado con ese oro.
 - `queue_haste` da un paso extra a la cola del edificio `target` cada `every[edad]` turnos.
+- `relics` refuerza las torres (`value` de ataque) y da oro por cada reliquia; `viziers` lista los visires y las tropas que piden.
 - `alarm` suma ataque a las tropas del `target` cerca de los `buildings`; `farm_ring` mejora las granjas cercanas, con un `value` por edad; `works_as` hace que un edificio haga también el trabajo de otro (depósito y mejoras).
 - `double_production` permite hacer dos unidades por encargo si hay en pie un `target`; `value` es la piedra que cuesta.
 - `trade_route` activa rutas automáticas: un centro urbano y un depósito propio con camino de al menos `min_distance` casillas forman una ruta. Cada ruta da `value` oro por aldeano vivo, hasta `max_villagers` por ruta y turno. No exige asignar aldeanos ni crea una unidad comerciante. Ahora no lo usa ninguna civilización.

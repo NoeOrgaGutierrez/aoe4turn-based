@@ -322,6 +322,10 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
 			return true
+		"crear_reliquia":
+			s.state.relics.append(Vector2i(int(p[1]), int(p[2])))
+			s.state_changed.emit()
+			return true
 		"sin_ataque":
 			# sin_ataque ID: la unidad deja de atacar (un blanco quieto que no se defiende; solo para probar disparos)
 			var dummy: int = _unidad(p[1])

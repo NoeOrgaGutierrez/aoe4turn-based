@@ -810,6 +810,7 @@ class _EntityDrawer extends Node2D:
 		_draw_build_ghost()
 		_draw_plans(s)
 		_draw_rally(s)
+		_draw_relics(s)
 		_draw_targets(s)
 		_draw_markers()
 		_draw_effects()
@@ -993,6 +994,22 @@ class _EntityDrawer extends Node2D:
 		var col := Color(0.3, 0.8, 1.0)
 		draw_line(p, p + Vector2(0, -30), col, 2.0)
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)
+
+	## Reliquias por recoger en las casillas ya exploradas; solo las ve quien puede usarlas. Dibujo provisional.
+	func _draw_relics(s: GameState) -> void:
+		var v: Vision = view._drawn_vision()
+		if s.relics.is_empty() or s.mods_of(view.session.me, view.session.data).relics().is_empty():
+			return
+		for cell in s.relics:
+			if v != null and not v.is_explored(cell):
+				continue
+			var p: Vector2 = view.cell_to_world(cell)
+			var gold := Color(0.96, 0.78, 0.25)
+			draw_rect(Rect2(p + Vector2(-8, -10), Vector2(16, 10)), Color(0.25, 0.14, 0.06))
+			draw_rect(Rect2(p + Vector2(-7, -9), Vector2(14, 8)), gold)
+			draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -10), p + Vector2(0, -18), p + Vector2(9, -10)]), gold.darkened(0.25))
+			draw_line(p + Vector2(0, -25), p + Vector2(0, -17), gold, 2.0)
+			draw_line(p + Vector2(-3, -22), p + Vector2(3, -22), gold, 2.0)
 
 	func _draw_effects() -> void:
 		if view.animator == null:

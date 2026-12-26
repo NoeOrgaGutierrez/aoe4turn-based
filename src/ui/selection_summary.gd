@@ -102,6 +102,19 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 		var points: int = int(state.hunt_points.get(b.owner, 0))
 		var level: int = data.hunt_level(state.civ_of(b.owner), points)
 		parts.append("Recompensa de caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
+	if info.has("school"):
+		var kind: String = MilitarySchool.current(state, data, b)
+		var wait: int = maxi(int(info["school"]["every"]) - b.school_turns, 1)
+		parts.append("%s en %d turno%s" % [data.display_name(kind), wait, "" if wait == 1 else "s"])
+		var named: int = state.viziers.get(b.owner, []).size()
+		var steps: Array = data.vizier_thresholds(state.civ_of(b.owner))
+		if MilitarySchool.pending_viziers(state, data, b.owner) > 0:
+			parts.append("puedes nombrar un visir")
+		elif named < steps.size():
+			parts.append("visir: %d/%d tropas" % [int(state.troops_made.get(b.owner, 0)), int(steps[named])])
+	var relics: Dictionary = state.mods_of(b.owner, data).relics()
+	if not relics.is_empty() and b.kind in ["town_center", relics["building"]]:
+		parts.append("Reliquias: %d" % int(state.relics_held.get(b.owner, 0)))
 	var ring: Dictionary = state.mods_of(b.owner, data).farm_ring()
 	if not ring.is_empty() and b.kind == ring["building"]:
 		parts.append("Rango %d: granjas a %d casillas +%d %%" % [state.age_of(b.owner), ring["radius"], roundi(float(ring["value"]) * 100)])

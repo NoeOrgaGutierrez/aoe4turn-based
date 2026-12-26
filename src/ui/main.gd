@@ -190,6 +190,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
 				session.data.advantage_description(String(event["advantage"]))])
+		elif String(event.get("type", "")) == "relic" and String(event.get("owner", "")) == session.me:
+			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro cada turno.")
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
 				and String(event.get("owner", "")) == session.me:
 			_show_dynasty_choice(int(event["age"]), event.get("options", []))
