@@ -1598,22 +1598,18 @@ class _EntityDrawer extends Node2D:
 		if tex == null:
 			return null
 		if not _outline_cache.has(key):
-			var img: Image = tex.get_image().duplicate()
-			img.convert(Image.FORMAT_RGBA8)
-			var out := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
-			var w: int = img.get_width()
-			var h: int = img.get_height()
-			var col := Color(IsoMapView.OCCLUDED_OUTLINE, 1.0)
-			for y in h:
-				for x in w:
-					if img.get_pixel(x, y).a > 0.1:
-						continue
-					for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-						var nx: int = x + d.x
-						var ny: int = y + d.y
-						if nx >= 0 and ny >= 0 and nx < w and ny < h and img.get_pixel(nx, ny).a > 0.1:
-							out.set_pixel(x, y, col)
-							break
+			# Con copias nativas de la silueta: una a una, los píxeles de una hoja paran el juego una décima.
+			var shape: Image = tex.get_image().duplicate()
+			shape.convert(Image.FORMAT_RGBA4444) # quita lo casi transparente
+			shape.convert(Image.FORMAT_RGBA8)
+			var all := Rect2i(Vector2i.ZERO, shape.get_size())
+			var out := Image.create_empty(all.size.x, all.size.y, false, Image.FORMAT_RGBA8)
+			var blank: Image = out.duplicate()
+			var solid: Image = out.duplicate()
+			solid.fill(Color(IsoMapView.OCCLUDED_OUTLINE, 1.0))
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				out.blit_rect_mask(solid, shape, all, d)
+			out.blit_rect_mask(blank, shape, all, Vector2i.ZERO)
 			_outline_cache[key] = ImageTexture.create_from_image(out)
 		return _outline_cache[key]
 

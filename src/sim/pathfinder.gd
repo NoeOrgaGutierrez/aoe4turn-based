@@ -27,6 +27,9 @@ static var _component_cache: Array[Dictionary] = []
 ## costar explorar medio mapa, y un ejército que va al mismo sitio los calcula una sola vez.
 const GUIDED_FROM := 16
 static var _guide_cache: Dictionary = {}
+static var _work_g := PackedInt64Array()
+static var _work_came := PackedInt32Array()
+static var _work_closed := PackedByteArray()
 
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
@@ -148,13 +151,20 @@ static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked
 	var start: int = (from.y * w + from.x) * _DIRS + NO_DIR
 	# Estado = casilla + dirección de llegada: así el giro se puede penalizar (_TURN_COST).
 	var states: int = w * h * _DIRS
-	var g := PackedInt64Array()
-	g.resize(states)
-	g.fill(-1)
-	var came := PackedInt32Array()
-	came.resize(states)
-	var closed := PackedByteArray()
-	closed.resize(states)
+	# Se reutilizan de una ruta a otra (se cogen y se devuelven limpias): crearlas cuesta más que una ruta corta.
+	var g: PackedInt64Array = _work_g
+	var came: PackedInt32Array = _work_came
+	var closed: PackedByteArray = _work_closed
+	_work_g = PackedInt64Array()
+	_work_came = PackedInt32Array()
+	_work_closed = PackedByteArray()
+	if g.size() != states:
+		g.resize(states)
+		g.fill(-1)
+		came.resize(states)
+		closed.resize(states)
+		closed.fill(0)
+	var used := PackedInt32Array([start])
 	g[start] = 0
 	var heap: Array[int] = []
 	_push(heap, ((_h(from, to) * _STEP_COST) << _STATE_BITS) | start)
@@ -189,19 +199,25 @@ static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked
 			var ng: int = gst + _STEP_COST + (_TURN_COST if dir != NO_DIR and dir != di else 0)
 			var old: int = g[ns]
 			if old < 0 or ng < old:
+				if old < 0:
+					used.append(ns)
 				g[ns] = ng
 				came[ns] = st
 				var hn: int = guide[ny * w + nx] if not guide.is_empty() else maxi(absi(nx - to.x), absi(ny - to.y))
 				if hn < 0:
 					continue # desde ahí no se llega
 				_push(heap, ((ng + hn * _STEP_COST) << _STATE_BITS) | ns)
-	if end < 0:
-		return result
 	var c: int = end
-	while c != start:
+	while c >= 0 and c != start:
 		result.append(Vector2i((c / _DIRS) % w, (c / _DIRS) / w))
 		c = came[c]
 	result.reverse()
+	for st in used:
+		g[st] = -1
+		closed[st] = 0
+	_work_g = g
+	_work_came = came
+	_work_closed = closed
 	return result
 
 

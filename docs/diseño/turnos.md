@@ -178,6 +178,14 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   turno, vuelve a enseñar el último turno. En Opciones se puede quitar («La cámara enseña el turno»).
 - Es solo presentación: no cambia el estado ni el resultado.
 
+## Que no se trabe
+
+- Mientras el rival da sus órdenes (o se aplican las de los dos en red), la pantalla no se refresca: lo hace una vez, al resolver.
+- Lo que cambiará cada reserva sale de simular el turno, así que se calcula cuando el jugador lleva 0,35 s sin dar órdenes y solo
+  con sus aldeanos y edificios (`GameSession.forecast_stock_delta`).
+- `Pathfinder` guarda las zonas conectadas y las distancias por lo que se puede pisar, también para las copias del mapa. Con el
+  mismo mapa y las mismas órdenes, el resultado es idéntico al de antes.
+
 ## Resolución por pasos simultáneos (diseño de #243; resto pendiente, se marca por partes)
 
 **Estado:** ⏳ diseño. Hasta que se haga cada parte, vale lo de arriba ("Orden de resolución dentro del turno"). Al hacerse una

@@ -1249,13 +1249,21 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 		steps: int, traveled: Array[Vector2i]) -> int:
 	if steps <= 0:
 		return 0
+	# Las más cercanas en línea recta primero: las que ni así mejoran la mejor ruta no se calculan. A igual ruta, la primera de `goals`.
+	var near: Array = [] # [casillas en línea recta, puesto en `goals`]
+	for i in goals.size():
+		if not _full(occupied, goals[i]) and goals[i] != u.pos:
+			near.append([_cheb(u.pos, goals[i]), i])
+	near.sort()
 	var best: Array[Vector2i] = []
-	for g in goals:
-		if _full(occupied, g) and g != u.pos:
+	var best_i: int = -1
+	for n: Array in near:
+		if best_i >= 0 and (n[0] > best.size() or (n[0] == best.size() and n[1] > best_i)):
 			continue
-		var p: Array[Vector2i] = _route(state.map, u.pos, g, u.flying, u.owner)
-		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+		var p: Array[Vector2i] = _route(state.map, u.pos, goals[n[1]], u.flying, u.owner)
+		if not p.is_empty() and (best_i < 0 or p.size() < best.size() or (p.size() == best.size() and n[1] < best_i)):
 			best = p
+			best_i = n[1]
 	var n: int = mini(steps, best.size())
 	if n < best.size():
 		while n > 0 and _full_for(state, u, occupied, best[n - 1]):
