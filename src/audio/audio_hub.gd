@@ -168,7 +168,7 @@ func sonar(nombre: StringName, posicion_mundo: Variant = null, volumen_db: float
 		if atenuacion <= DB_SILENCIO:
 			return false
 		db += atenuacion
-	var stream: AudioStreamWAV = BancoSonidos.obtener(nombre)
+	var stream: AudioStream = BancoSonidos.obtener(nombre)
 	if stream == null:
 		return false
 	var tono: float = 1.0 + _rng.randf_range(-1.0, 1.0) * float(datos.tono)
@@ -220,8 +220,8 @@ static func es_headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
 
-## Sintetiza por adelantado los efectos de uno en uno (nunca más de `PRESUPUESTO_US` por fotograma), así el primer
-## golpe de la partida no se nota. Los que no dé tiempo se hacen al pedirlos.
+## Carga por adelantado los efectos de uno en uno (nunca más de `PRESUPUESTO_US` por fotograma), así el primer
+## golpe de la partida no se nota. Los que no dé tiempo se cargan al pedirlos.
 func _calentar() -> void:
 	if _cola_calentar.is_empty():
 		return
@@ -230,7 +230,7 @@ func _calentar() -> void:
 		return
 	var t0: int = Time.get_ticks_usec()
 	while not _cola_calentar.is_empty() and Time.get_ticks_usec() - t0 < PRESUPUESTO_US:
-		BancoSonidos.obtener(_cola_calentar.pop_front())
+		BancoSonidos.variantes(_cola_calentar.pop_front())
 
 
 # --- Opciones ---

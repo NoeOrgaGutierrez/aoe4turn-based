@@ -158,14 +158,6 @@ static func cerrar(buf: PackedFloat32Array, nivel: float = 0.85, ms: float = 4.0
 		buf[i] *= escala
 
 
-## Quita el silencio del final (muestras por debajo de `umbral`), dejando `margen` s, para que el sonido dure lo que suena.
-static func recortar_final(buf: PackedFloat32Array, umbral: float = 0.003, margen: float = 0.03) -> PackedFloat32Array:
-	var fin: int = buf.size()
-	while fin > 1 and absf(buf[fin - 1]) < umbral:
-		fin -= 1
-	return buf.slice(0, mini(fin + int(margen * RATE), buf.size()))
-
-
 ## Mide un buffer: duración (s), pico, RMS, nº de muestras recortadas (≥0,999) y desnivel de continua.
 static func analizar(buf: PackedFloat32Array) -> Dictionary:
 	var n: int = buf.size()

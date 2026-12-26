@@ -9,7 +9,21 @@ Todo el arte lo dibuja código propio en Godot (`art/codigo/`, ver `docs/ART.md`
 
 ## Recursos externos
 
-Ninguno se distribuye con el juego.
+### Efectos de sonido
+
+`assets/audio/` sale de grabaciones **CC0 1.0** (dominio público: no exigen citar al autor), mezcladas y recortadas por
+`audio/codigo/montar.py`, que dice qué archivo usa cada sonido. Descargadas de la recopilación
+[free-sfx-library](https://github.com/Robj1925/free-sfx-library), que guarda la licencia de cada paquete.
+
+| Paquete | Autor |
+|---|---|
+| Impact Sounds, RPG Audio, Interface Sounds, Music Jingles | Kenney ([kenney.nl](https://kenney.nl)) |
+| 100 CC0 SFX, 100 CC0 wood/metal SFX, 80 CC0 RPG SFX, 80 CC0 creature SFX, 75 CC0 breaking/falling/hit SFX, 25 CC0 bang SFX | recopilación [lavender-cc0-sounds](https://github.com/Robj1925/free-sfx-library/tree/HEAD/licenses/lavender-cc0-sounds) (los paquetes no traen autor) |
+| Organic Wooshes, Novice Cello | Ben Burnes |
+| Free Retro Arcade Sounds Pack | The Motion Monkey |
+| SoundKit (las dos fanfarrias) | Soundza |
+
+Ningún otro recurso externo se distribuye con el juego.
 
 Cualquier recurso externo que se añada se registrará aquí con autor, fuente y licencia
 (CC0, CC-BY o propia).
