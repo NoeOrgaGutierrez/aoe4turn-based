@@ -920,7 +920,6 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(pts, Color(col, 0.18))
 		draw_polyline(pts, col, width)
 
-	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
 	## Rombo dorado bajo cada tesoro conocido, para que no pase por una piedra; con el ratón encima, lo que da.
 	func _draw_treasure_marks(s: GameState) -> void:
 		var v: Vision = view._drawn_vision()
@@ -936,6 +935,7 @@ class _EntityDrawer extends Node2D:
 				draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 5, Color(0, 0, 0, 0.85))
 				draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1.0, 0.88, 0.5))
 
+	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
 	func _draw_hover() -> void:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
