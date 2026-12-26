@@ -575,6 +575,7 @@ func known_buildings() -> Array[Building]:
 		g.complete = snap["complete"]
 		g.progress = snap["progress"]
 		g.effort = snap["effort"]
+		g.monument_age = int(snap.get("monument_age", 0))
 		if live != null:
 			g.walkable = live.walkable
 		out.append(g)
@@ -963,7 +964,7 @@ class _EntityDrawer extends Node2D:
 
 	## Obra aún no vista, en su fase más temprana y semitransparente.
 	func _draw_site_ghost(site: Building) -> void:
-		var key: String = VisualState.building_sheet(site.kind, view.session.state.age_of(site.owner), false,
+		var key: String = VisualState.building_sheet(site.kind, _sprite_age(site), false,
 				view.art, view.session.state.civ_of(site.owner))
 		if not view.art.has_entry(key):
 			return
@@ -1073,8 +1074,11 @@ class _EntityDrawer extends Node2D:
 		var first: Vector2 = view.cell_to_world(view.build_cells[0])
 		var last: Vector2 = view.cell_to_world(view.build_cells[view.build_cells.size() - 1])
 		var center: Vector2 = (first + last) / 2.0
-		var key: String = VisualState.art_key("building/" + view.build_kind,
-				view.session.state.civ_of(view.session.me), view.session.state.age_of(view.session.me), "", view.art)
+		var age: int = view.session.state.age_of(view.session.me)
+		if view.session.data.is_monument(view.build_kind):
+			age += 1 # se dibuja como en la edad a la que da paso
+		var key: String = VisualState.art_key("building/" + GameData.base_kind(view.build_kind),
+				view.session.state.civ_of(view.session.me), age, "", view.art)
 		if view.build_kind == "" or not view.art.has_entry(key):
 			for c in view.build_cells:
 				draw_colored_polygon(view._diamond(view.cell_to_world(c), 32, 16), Color(tint, 0.45))
@@ -1110,10 +1114,14 @@ class _EntityDrawer extends Node2D:
 		draw_texture_rect_region(tex, Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1]))),
 			Rect2(frame * int(fs[0]), 0, int(fs[0]), int(fs[1])), tint)
 
+	## Edad con la que se dibuja un edificio: la de su dueño; un monumento, siempre la edad a la que da paso.
+	func _sprite_age(b: Building) -> int:
+		return b.monument_age if b.monument_age > 0 else view.session.state.age_of(b.owner)
+
 	## Clave de hoja y fotograma de un edificio: etapa de obra (`VisualState.build_stage`); la
 	## granja terminada muestra su estado de cultivo; el resto, su animación discreta (FR-013/014/018).
 	func _building_sprite(b: Building) -> Array:
-		var age: int = view.session.state.age_of(b.owner)
+		var age: int = _sprite_age(b)
 		var civ: String = view.session.state.civ_of(b.owner)
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
@@ -1159,7 +1167,7 @@ class _EntityDrawer extends Node2D:
 					or not view.art.has_entry("building/" + b.kind):
 				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 					view.art, view.session.state.civ_of(b.owner))
 			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 4.0
 			var item: Dictionary = b.queue[0]
@@ -1170,9 +1178,6 @@ class _EntityDrawer extends Node2D:
 				var tech_id: String = String(item["tech"])
 				icon = data.tech_icon(tech_id)
 				total = data.tech_turns(tech_id)
-			elif item.has("age"):
-				icon = "ui/town_center"
-				total = view.session.state.mods_of(b.owner, data).age_turns(int(item["age"]))
 			else:
 				var unit_kind: String = String(item.get("unit_kind", ""))
 				icon = "icon/" + data.sprite_kind(unit_kind)
@@ -1202,7 +1207,7 @@ class _EntityDrawer extends Node2D:
 				continue
 			if b.hp < b.max_hp or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-				var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+				var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 						view.art, view.session.state.civ_of(b.owner))
 				var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, b.hp, b.max_hp)
@@ -1220,7 +1225,7 @@ class _EntityDrawer extends Node2D:
 			if b.complete or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var key: String = VisualState.building_sheet(b.kind, view.session.state.age_of(b.owner), false,
+			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
 					view.art, view.session.state.civ_of(b.owner))
 			var top: float = center.y - float(view.art.get_entry(key)["anchor"][1]) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))

@@ -122,7 +122,7 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_true(list[0]["enabled"])
 	assert_eq(list[0]["cost"], {"food": 50})
 	assert_eq(list[1]["id"], "advance_age")
-	assert_true(not list[1]["enabled"], "faltan edificios para avanzar")
+	assert_true(not list[1]["enabled"], "faltan recursos para avanzar")
 	assert_eq(list[2]["id"], "research:baskets")
 	assert_eq(list[2]["name"], "Cestas")
 	assert_eq(list[3]["id"], "rally")
@@ -138,22 +138,24 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_true(list[4]["enabled"], "cancelar encargo")
 
 
-func test_age_order_shows_requirements_cost_and_time() -> void:
+func test_monument_orders_offer_two_advantages() -> void:
 	var s := _session()
+	s.state.civs["player"] = "inglaterra"
 	var town_center := _building(s, "town_center")
-	_building(s, "lumber_camp")
-	_building(s, "barracks")
+	var id := _unit(s, "villager")
 	s.state.stocks = {"food": 150, "wood": 75, "gold": 0, "stone": 0}
 	var entry: Dictionary = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
-	assert_true(entry["enabled"], "cumple requisitos y puede pagar")
-	assert_eq(entry["icon"], "ui/town_center")
+	assert_true(entry["enabled"], "puede pagar")
 	assert_eq(entry["name"], "Avanzar a Edad del Bronce")
-	assert_eq(entry["cost"], {"food": 150, "wood": 75})
-	assert_true(String(entry["description"]).contains("Tarda 4 turnos"))
+	for advantage in ["graneros", "vigias"]:
+		var e: Dictionary = _find(_orders(s, [id] as Array[int]), "build:monument:" + advantage)
+		assert_true(e["enabled"], advantage)
+		assert_eq(e["cost"], {"food": 150, "wood": 75})
 	s.state.stocks["food"] = 149
-	entry = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
-	assert_true(not entry["enabled"], "se desactiva sin recursos")
+	entry = _find(_orders(s, [id] as Array[int]), "build:monument:graneros")
 	assert_eq(entry["reason"], "Faltan recursos")
+	s.state.ages["player"] = 6
+	assert_true(_find(_orders(s, [id] as Array[int]), "build:monument:graneros").is_empty(), "no hay más edades")
 
 
 func test_train_disabled_reasons() -> void:

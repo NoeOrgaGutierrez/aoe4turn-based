@@ -23,6 +23,7 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 signal relocate_requested(building_id: int)
+signal monument_requested(building_id: int)
 
 var order_grid: OrderGrid
 var orders_box: VBoxContainer
@@ -339,7 +340,7 @@ func _on_order_pressed(id: String) -> void:
 		"stance":
 			session.set_stance(selected_ids, parts[1])
 		"build":
-			build_requested.emit(parts[1])
+			build_requested.emit(id.trim_prefix("build:"))
 		"relocate":
 			relocate_requested.emit(selected_building)
 		"train":
@@ -347,7 +348,7 @@ func _on_order_pressed(id: String) -> void:
 		"research":
 			session.research_tech(selected_building, parts[1])
 		"advance_age":
-			session.advance_age(selected_building)
+			monument_requested.emit(selected_building)
 		"queue":
 			session.cancel_queued(selected_building, int(parts[1]))
 		"cancel_site":
@@ -370,8 +371,9 @@ func bind(game_session: GameSession) -> void:
 
 
 func set_selection(ids: Array[int]) -> void:
+	if ids != selected_ids:
+		message_label.text = "" # al acabar un turno llega la misma selección: el aviso de edad se queda
 	selected_ids = ids.duplicate()
-	message_label.text = ""
 	selection_panel.set_units(ids)
 	_refresh_build_button()
 

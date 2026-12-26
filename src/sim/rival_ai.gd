@@ -62,7 +62,6 @@ func _run() -> void:
 	_build_archery_range()
 	_build_stable()
 	_build_extras()
-	_build_fillers()
 	RivalAIDefensas.run(self)
 	_build_depots()
 	_build_farms()
@@ -220,25 +219,30 @@ func _villager_target() -> int:
 # --- 1b. Edades, edificios de desbloqueo y mejoras (docs/diseño/epocas.md) ---
 
 ## Edad a la que toca avanzar ahora (0 si no toca): la siguiente, desde el turno de su plan `age<N>_turn`, sin pasar de
-## `max_age` de la dificultad y sin otro avance en cola.
+## `max_age` de la dificultad y sin otro monumento en obras.
 func _target_age() -> int:
 	var next: int = _age() + 1
-	if next > mini(_p("max_age"), _data.age_count()) or Progress.age_queued(_state, WHO):
+	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, WHO):
 		return 0
 	return next if _state.turn >= _p("age%d_turn" % next) else 0
 
 
-## Encarga el avance de edad cuando toca. Si solo le faltan los recursos, los reserva (las tropas, mejoras y edificios
-## extra esperan) salvo que haya enemigos encima: entonces manda la defensa.
+## Levanta el monumento de la edad siguiente cuando toca, con una de sus dos ventajas (fija por semilla y edad). Si solo
+## le faltan los recursos, los reserva (las tropas, mejoras y edificios extra esperan) salvo que haya enemigos encima
+## o, desde la edad 3 (cara), le falten sus `early_military_units` tropas: entonces manda la defensa.
 func _advance_age() -> void:
 	_reserved = {}
 	var target: int = _target_age()
 	if target == 0:
 		return
-	var r: Dictionary = _s.can_advance_age(_tc.id, WHO)
+	var r: Dictionary = _s.can_advance_age(WHO)
 	if r["ok"]:
-		_s.advance_age(_tc.id, WHO)
-	elif r["reason"] == "no_resources" and _threats().is_empty():
+		var options: Array[String] = _data.monument_advantages(_state.civ_of(WHO), target)
+		if options.is_empty():
+			return
+		_place("monument:" + options[posmod(_state.seed + target, options.size())], _tc.origin + _tc.size / 2, false)
+	elif r["reason"] == "no_resources" and _threats().is_empty() \
+			and (target == 2 or _soldiers().size() >= _p("early_military_units")):
 		_reserved = _data.age_cost(target)
 
 
@@ -258,29 +262,6 @@ func _wants_extra(kind: String, plan: Dictionary) -> bool:
 	if Population.current(_state, WHO) < int(plan["after_pop"]):
 		return false
 	return _afford(_mods().building_cost(kind))
-
-
-## Si el avance de edad solo se atasca porque faltan edificios de desbloqueo, levanta uno de relleno (primero de
-## `requirement_fillers` que cuente para la edad, ya desbloqueado y por debajo de `max_filler`), sin pasarse de los que faltan.
-func _build_fillers() -> void:
-	var target: int = _target_age()
-	if target == 0 or _s.can_advance_age(_tc.id, WHO)["reason"] != "requirements":
-		return
-	var req: Dictionary = _data.age_requirement(target)
-	var excluded: Array[String] = _data.age_requirement_excluded()
-	var pending: int = 0
-	for b in _own_buildings():
-		if not b.complete and not excluded.has(b.kind) and _data.is_buildable(b.kind) \
-				and _data.kind_age(b.kind) >= int(req["min_age"]):
-			pending += 1
-	if Progress.requirement_count(_state, _data, WHO, target) + pending >= int(req["buildings"]):
-		return
-	for kind in _data.ai_requirement_fillers():
-		if _data.kind_age(kind) < int(req["min_age"]) or not _unlocked(kind) \
-				or _own_buildings(kind).size() >= _p("max_filler") or not _can_pay(kind):
-			continue
-		if _place(kind, _tc.origin + _tc.size / 2 + _toward_enemy(5), false) >= 0:
-			return
 
 
 ## Investiga una mejora por turno como mucho (la primera de `tech_priority` que pueda y pague), hasta `max_techs` entre
@@ -318,7 +299,7 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 	var worker: Unit = _nearest_worker(center, false)
 	if worker == null:
 		return -1
-	var size: Vector2i = _data.building_size(kind)
+	var size: Vector2i = _data.building_size(GameData.base_kind(kind))
 	var radius: int = _p("build_radius")
 	var cells: Array[Vector2i] = []
 	for y in range(center.y - radius, center.y + radius + 1):
@@ -362,10 +343,10 @@ func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 # --- 7. Obras: constructores ---
 
 func _help_sites() -> void:
-	var per_site: int = _p("builders_per_site")
 	for site in _own_buildings():
 		if site.complete or site.barrier != "":
 			continue # los tramos de muralla los levantan encadenados los de su línea
+		var per_site: int = _p("monument_builders" if site.monument_age > 0 else "builders_per_site")
 		var have: int = 0
 		for u in _villagers():
 			var o: Order = u.order

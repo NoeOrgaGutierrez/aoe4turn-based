@@ -399,6 +399,198 @@
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
   },
+  "building/monument": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mask.png",
+    "sheet": "res://assets/art/building/town_center.png"
+  },
+  "building/monument_age2": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age2_mask.png",
+    "sheet": "res://assets/art/building/town_center_age2.png"
+  },
+  "building/monument_age2_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age2_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age2_anim.png"
+  },
+  "building/monument_age3": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age3_mask.png",
+    "sheet": "res://assets/art/building/town_center_age3.png"
+  },
+  "building/monument_age3_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age3_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age3_anim.png"
+  },
+  "building/monument_age4": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age4_mask.png",
+    "sheet": "res://assets/art/building/town_center_age4.png"
+  },
+  "building/monument_age4_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age4_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age4_anim.png"
+  },
+  "building/monument_age5": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age5_mask.png",
+    "sheet": "res://assets/art/building/town_center_age5.png"
+  },
+  "building/monument_age5_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age5_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age5_anim.png"
+  },
+  "building/monument_age6": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_age6_mask.png",
+    "sheet": "res://assets/art/building/town_center_age6.png"
+  },
+  "building/monument_age6_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_age6_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_age6_anim.png"
+  },
+  "building/monument_anim": {
+    "anchor": [
+      96,
+      144
+    ],
+    "directions": 1,
+    "fps": 2.0,
+    "frame_size": [
+      192,
+      192
+    ],
+    "frames": 3,
+    "loop": true,
+    "mask": "res://assets/art/building/town_center_anim_mask.png",
+    "sheet": "res://assets/art/building/town_center_anim.png"
+  },
   "building/siege_workshop": {
     "anchor": [
       96,

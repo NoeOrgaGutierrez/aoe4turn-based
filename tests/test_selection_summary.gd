@@ -111,14 +111,15 @@ func test_building_idle_and_queue_progress() -> void:
 	assert_eq(int(r["progress"]["max"]), 2)
 
 
-func test_age_queue_shows_target_and_progress() -> void:
+func test_monument_shows_its_name_and_advantage() -> void:
 	var s := _session()
-	var b: Building = _building(s, "town_center")
-	b.queue.append({"age": 2, "cost": {"food": 300}, "remaining": 2})
+	s.state.civs["player"] = "francia"
+	var b: Building = _building(s, "monument")
+	b.monument_age = 4
+	b.advantage = "mercados"
 	var r: Dictionary = _sum(s, [] as Array[int], b.id)
-	assert_eq(r["detail"], "Avanzando a Edad del Bronce")
-	assert_eq(int(r["progress"]["current"]), 2)
-	assert_eq(int(r["progress"]["max"]), 4)
+	assert_eq(r["title"], "Palacio de Versalles")
+	assert_true(String(r["detail"]).contains("+6 % de todos los recursos"))
 
 
 func test_building_under_construction_shows_progress() -> void:

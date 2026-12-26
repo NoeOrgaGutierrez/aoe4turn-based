@@ -489,6 +489,8 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 			Defensas.reset_paths(state)
 		Defensas.chain_builders(state, data, b, builders)
 		out.append({"type": "built", "building_id": b.id, "kind": b.kind, "pos": b.origin})
+		if b.monument_age > 0:
+			out.append_array(Progress.finish_monument(state, data, b))
 	return out
 
 
@@ -563,7 +565,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 		if int(job["remaining"]) > 0:
 			continue
 		if not job.has("unit_kind"):
-			b.queue.remove_at(0) # mejora o avance de edad: se aplica y no ocupa casilla
+			b.queue.remove_at(0) # mejora: se aplica y no ocupa casilla
 			out.append_array(Progress.complete(state, data, b, job))
 			continue
 		var cell: Vector2i = _spawn_cell(state, b, occupied)
@@ -1759,6 +1761,7 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 		b.complete = seen_b["complete"]
 		b.progress = seen_b["progress"]
 		b.effort = seen_b["effort"]
+		b.monument_age = int(seen_b.get("monument_age", 0))
 		b.walkable = data.is_walkable_building(b.kind)
 		b.init_hp(data)
 		if bool(seen_b.get("ruined", false)):

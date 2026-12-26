@@ -20,6 +20,8 @@ var ai: Dictionary = {}
 var ages_data: Dictionary = {}
 var techs_data: Dictionary = {}
 var civs_data: Dictionary = {}
+## Monumentos por civilización y edad y sus ventajas (`data/monuments.json`).
+var monuments_data: Dictionary = {}
 ## Tipos de mapa y tamaños elegibles (`data/map_types.json`).
 var map_types_data: Dictionary = {}
 ## Caza y guaridas de lobos (`data/fauna.json`).
@@ -46,6 +48,7 @@ func load_all(dir: String = "res://data") -> bool:
 	ages_data = _read(dir + "/ages.json")
 	techs_data = _read(dir + "/techs.json")
 	civs_data = _read(dir + "/civilizations.json")
+	monuments_data = _read(dir + "/monuments.json")
 	map_types_data = _read(dir + "/map_types.json")
 	fauna_data = _read(dir + "/fauna.json")
 	world_data = _read(dir + "/world.json")
@@ -82,7 +85,7 @@ func description(kind: String) -> String:
 ## Tipo cuyo arte usa una unidad (`sprite` en `data/units.json`): una tropa sin dibujo propio todavía usa
 ## uno provisional de otra. Sin `sprite`, el suyo.
 func sprite_kind(kind: String) -> String:
-	return String(units.get(kind, {}).get("sprite", kind))
+	return String(units.get(kind, buildings.get(kind, {})).get("sprite", kind))
 
 
 ## Clave del catálogo de arte del retrato de una unidad o edificio ("" si no tiene).
@@ -174,9 +177,9 @@ func building_population(kind: String) -> int:
 	return int(buildings[kind].get("population", 0))
 
 
-## Máximo de constructores simultáneos: igual a los turnos que cuesta construir (`effort`).
+## Máximo de constructores simultáneos: `max_builders` o, si no lo dice, los turnos que cuesta construir (`effort`).
 func max_builders(kind: String) -> int:
-	return int(buildings[kind].get("effort", 0))
+	return int(buildings[kind].get("max_builders", buildings[kind].get("effort", 0)))
 
 
 func is_buildable(kind: String) -> bool:
@@ -325,23 +328,9 @@ func age_cost(age: int) -> Dictionary:
 	return out
 
 
-## Turnos base de avanzar a la edad `age`.
-func age_turns(age: int) -> int:
-	return int(ages_data.get("ages", {}).get(str(age), {}).get("turns", 0))
-
-
-## Requisito para avanzar a la edad `age`: `{"buildings": N, "min_age": M}` (N edificios terminados de edad >= M).
-func age_requirement(age: int) -> Dictionary:
-	var r: Dictionary = ages_data.get("ages", {}).get(str(age), {}).get("requires", {})
-	return {"buildings": int(r.get("buildings", 0)), "min_age": int(r.get("min_age", 1))}
-
-
-## Edificios que no cuentan para el requisito de avanzar de edad (centro urbano, casas, granjas, muros).
-func age_requirement_excluded() -> Array[String]:
-	var out: Array[String] = []
-	for k in ages_data.get("exclude_from_requirements", []):
-		out.append(String(k))
-	return out
+## Esfuerzo base (aldeano-turnos) del monumento que da paso a la edad `age`.
+func age_effort(age: int) -> int:
+	return int(ages_data.get("ages", {}).get(str(age), {}).get("effort", 0))
 
 
 ## Efectos que da alcanzar la edad `age` (se suman a los de la civilización y las mejoras).
@@ -485,6 +474,56 @@ func dynasty_choice_effects(civ_id: String, choice_id: String) -> Array:
 		if String(choice.get("id", "")) == choice_id:
 			return choice.get("effects", []).duplicate(true)
 	return []
+
+
+## Efectos de una elección del jugador: la ventaja de un monumento o la dinastía de su civilización.
+func choice_effects(civ_id: String, choice_id: String) -> Array:
+	var advantages: Dictionary = monuments_data.get("advantages", {})
+	if advantages.has(choice_id):
+		return advantages[choice_id].get("effects", [])
+	return dynasty_choice_effects(civ_id, choice_id)
+
+
+# --- Monumentos (`data/monuments.json`) ---
+
+## true si el edificio es un monumento: se elige con su ventaja (`monument:<ventaja>`) y al acabarlo se avanza de edad.
+func is_monument(kind: String) -> bool:
+	return bool(buildings.get(base_kind(kind), {}).get("monument", false))
+
+
+## Tipo de edificio de un encargo de obra: `monument:<ventaja>` es un `monument`; el resto, él mismo.
+static func base_kind(kind: String) -> String:
+	return kind.get_slice(":", 0)
+
+
+## Ventaja elegida en un encargo `monument:<ventaja>` ("" si no lleva).
+static func kind_advantage(kind: String) -> String:
+	return kind.get_slice(":", 1) if kind.contains(":") else ""
+
+
+## Nombre del monumento con el que `civ_id` pasa a la edad `age`.
+func monument_name(civ_id: String, age: int) -> String:
+	return String(monuments_data.get("monuments", {}).get(civ_id, {}).get(str(age), {}).get("name", "Monumento"))
+
+
+## Ids de las dos ventajas que ofrece el monumento de `civ_id` para la edad `age` (vacío si no tiene).
+func monument_advantages(civ_id: String, age: int) -> Array[String]:
+	var out: Array[String] = []
+	for id in monuments_data.get("monuments", {}).get(civ_id, {}).get(str(age), {}).get("advantages", []):
+		out.append(String(id))
+	return out
+
+
+func advantage_name(id: String) -> String:
+	return String(monuments_data.get("advantages", {}).get(id, {}).get("name", id))
+
+
+func advantage_description(id: String) -> String:
+	return String(monuments_data.get("advantages", {}).get(id, {}).get("description", ""))
+
+
+func advantage_icon(id: String) -> String:
+	return String(monuments_data.get("advantages", {}).get(id, {}).get("icon", ""))
 
 
 func has_dynasty_choice(civ_id: String) -> bool:
@@ -891,14 +930,6 @@ func ai_tech_priority() -> Array[String]:
 ## Edificios extra de la IA (forja, taller de asedio, fábrica, aeródromo): tipo -> {after_pop, max, toward}.
 func ai_extra_buildings() -> Dictionary:
 	return ai.get("extra_buildings", {})
-
-
-## Edificios que la IA levanta de relleno cuando le falta alguno para el requisito de una edad, por orden.
-func ai_requirement_fillers() -> Array[String]:
-	var out: Array[String] = []
-	for k in ai.get("requirement_fillers", []):
-		out.append(String(k))
-	return out
 
 
 func initial_stocks() -> Dictionary:

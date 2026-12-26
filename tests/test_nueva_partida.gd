@@ -7,14 +7,14 @@ func test_panel_emite_tipo_y_tamano_elegidos() -> void:
 	panel._select_map_type(panel._map_types.find("rios"))
 	panel._select_map_size(0)
 	var emitted: Array = []
-	panel._select_civ(panel._civ_ids.find("eeuu"))
+	panel._select_civ(panel._civ_ids.find("otomanos"))
 	panel.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int,
 			player_civ: String) -> void:
 		emitted.assign([seed_value, level, map_type, map_size, player_civ]))
 
 	panel._start()
 
-	assert_eq(emitted, [123, "normal", "rios", 56, "eeuu"])
+	assert_eq(emitted, [123, "normal", "rios", 56, "otomanos"])
 	panel.free()
 
 

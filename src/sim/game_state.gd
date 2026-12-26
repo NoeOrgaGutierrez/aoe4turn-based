@@ -44,6 +44,8 @@ var techs: Dictionary = {"player": [], "rival": []}
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
 var pending_dynasty: Dictionary = {}
+## Ventajas de los monumentos terminados: jugador -> {"<edad>": id de `data/monuments.json`}.
+var advantages: Dictionary = {"player": {}, "rival": {}}
 var gather_frac: Dictionary = {"player": {}, "rival": {}}
 ## Caché de `Modifiers` por jugador (no se guarda): se reconstruye al cambiar civilización, edad o nº de mejoras.
 var _mods: Dictionary = {}
@@ -127,20 +129,21 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	var civ: String = civ_of(owner)
 	var age: int = age_of(owner)
 	var n: int = techs_of(owner).size()
-	var choices: Array[String] = dynasty_choice_ids(owner)
+	var choices: Array[String] = choice_ids(owner)
 	if m == null or not m.is_for(data, civ, age, n, choices):
 		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
 	return m
 
 
-func dynasty_choice_ids(owner: String) -> Array[String]:
-	var choices: Dictionary = dynasty_choices.get(owner, {})
-	var ages: Array = choices.keys()
-	ages.sort()
+## Elecciones que dan efectos a `owner`, por edad: dinastías y ventajas de sus monumentos.
+func choice_ids(owner: String) -> Array[String]:
 	var out: Array[String] = []
-	for age in ages:
-		out.append(String(choices[age]))
+	for choices: Dictionary in [dynasty_choices.get(owner, {}), advantages.get(owner, {})]:
+		var by_age: Array = choices.keys()
+		by_age.sort()
+		for age in by_age:
+			out.append(String(choices[age]))
 	return out
 
 
@@ -164,6 +167,8 @@ func progress_to_dict() -> Dictionary:
 			p["techs"] = techs_of(who).duplicate()
 		if not dynasty_choices.get(who, {}).is_empty():
 			p["dynasty_choices"] = dynasty_choices[who].duplicate()
+		if not advantages.get(who, {}).is_empty():
+			p["advantages"] = advantages[who].duplicate()
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -188,6 +193,7 @@ func progress_from_dict(d: Dictionary) -> void:
 			list.append(String(t))
 		techs[who] = list
 		dynasty_choices[who] = p.get("dynasty_choices", {}).duplicate()
+		advantages[who] = p.get("advantages", {}).duplicate()
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -205,6 +211,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.civs = civs.duplicate()
 	other.techs = techs.duplicate(true)
 	other.dynasty_choices = dynasty_choices.duplicate(true)
+	other.advantages = advantages.duplicate(true)
 	other.pending_dynasty = pending_dynasty.duplicate()
 	other.gather_frac = gather_frac.duplicate(true)
 	other._mods.clear()
@@ -292,6 +299,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	if data == null:
 		data = GameData.new()
 		data.load_all()
+	s._refund_queued_ages()
 	s._migrate_civilizations(data)
 	if d.has("vision"):
 		s.vision = Vision.from_dict(d["vision"])
@@ -301,6 +309,19 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.rival_vision = Vision.from_dict(d["rival_vision"])
 	s.update_visions(data)
 	return s
+
+
+## Los guardados de antes de los monumentos pueden traer un avance de edad en la cola del centro urbano: se devuelve lo
+## pagado para que el jugador levante el monumento.
+func _refund_queued_ages() -> void:
+	for b: Building in buildings.values():
+		for i in range(b.queue.size() - 1, -1, -1):
+			if not b.queue[i].has("age"):
+				continue
+			var stock: Dictionary = stocks_of(b.owner)
+			for t in b.queue[i]["cost"]:
+				stock[t] = int(stock.get(t, 0)) + int(b.queue[i]["cost"][t])
+			b.queue.remove_at(i)
 
 
 ## Convierte civilizaciones antiguas/desconocidas y recalcula sus bonos sin alterar la proporción de daño.

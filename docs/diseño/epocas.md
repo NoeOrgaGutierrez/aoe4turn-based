@@ -7,7 +7,7 @@ estrategia isométrica"): todo lo de aquí son **propuestas razonadas**; Noe las
 
 ## Qué es y para qué
 
-Cada jugador empieza en la **Edad de Piedra** y gasta recursos en el centro urbano para **avanzar de edad**. Cada edad
+Cada jugador empieza en la **Edad de Piedra** y construye monumentos para **avanzar de edad**. Cada edad
 desbloquea edificios, tropas y mejoras, y cambia el aspecto del centro urbano. Se elige una **civilización** (bonos
 propios) y un **tipo de mapa**. El mapa también "madura" con la edad más alta de la partida: en la prehistoria hay
 mamuts y lobos; más tarde, ruinas, bandidos y alijos. La partida es más corta que antes (mapa más pequeño, más ritmo).
@@ -23,21 +23,21 @@ mamuts y lobos; más tarde, ruinas, bandidos y alijos. La partida es más corta 
 | 5 | `industrial` | Edad Industrial | Fusilero, artillería |
 | 6 | `modern` | Edad Moderna | Fábrica, aeródromo; soldado, tanque, caza |
 
-Avanzar (acción del centro urbano, en su cola; **el centro urbano no produce mientras investiga** y se puede cancelar
-devolviendo el coste):
+Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos ventajas (reglas, nombres y ventajas en
+`civilizaciones.md`). El esfuerzo son aldeano-turnos: 12 son cuatro turnos con tres aldeanos.
 
-| A la edad | Coste | Turnos | Requisito (edificios terminados de edad ≥ la actual, sin casas, granjas ni muros) |
-|---|---|---|---|
-| 2 Bronce | 150 comida + 75 madera | 4 | 2 |
-| 3 Hierro | 500 comida + 300 oro | 6 | 2 |
-| 4 Pólvora | 700 comida + 500 oro + 200 piedra | 8 | 2 |
-| 5 Industrial | 900 comida + 700 oro + 400 piedra | 10 | 2 |
-| 6 Moderna | 1200 comida + 1000 oro + 600 piedra | 12 | 2 |
+| A la edad | Coste | Esfuerzo |
+|---|---|---|
+| 2 Bronce | 150 comida + 75 madera | 12 |
+| 3 Hierro | 500 comida + 300 oro | 18 |
+| 4 Pólvora | 700 comida + 500 oro + 200 piedra | 24 |
+| 5 Industrial | 900 comida + 700 oro + 400 piedra | 30 |
+| 6 Moderna | 1200 comida + 1000 oro + 600 piedra | 36 |
 
 - Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Lo bloqueado se ve desactivado con el motivo
   «Requiere Edad del Bronce».
-- El HUD muestra la edad y la civilización. Al seleccionar el centro urbano, la acción «Avanzar a…» muestra coste,
-  duración y requisitos; durante la investigación la cola muestra el progreso y permite cancelar con reembolso.
+- El HUD muestra la edad y la civilización. El centro urbano tiene la acción «Avanzar a…», que selecciona un aldeano; este
+  ofrece los dos monumentos con coste, ventaja y trabajo que piden, y la obra enseña su progreso.
 - Al terminar el avance se avisa y el centro urbano cambia de dibujo. El rival avanza con las mismas reglas.
 - Clave de arte por edad: `ArtCatalog` busca `<clave>_age<N>` (la mayor N ≤ edad del dueño, desde 2) y, si no existe,
   `<clave>`. Así `building/town_center_age2..6` y `building/house_age2..6` son opcionales y no piden código.
@@ -167,8 +167,8 @@ ajustan con simulaciones sin pantalla.
 ## Criterios de aceptación
 
 - Dada una partida nueva, entonces el jugador está en la Edad de Piedra y el HUD muestra la edad y la civilización.
-- Dado el centro urbano con recursos y requisitos, cuando investiga el avance, entonces durante sus turnos no produce,
-  al terminar sube la edad (y el dibujo) y se desbloquea lo de la edad; cancelar devuelve el coste.
+- Dado un aldeano y recursos, cuando termina el monumento de la edad siguiente, entonces sube la edad (y el dibujo), se
+  desbloquea lo de la edad y se gana la ventaja elegida; el centro urbano sigue produciendo mientras se construye.
 - Dado un edificio o tropa de una edad posterior, entonces su botón está desactivado con «Requiere Edad del …».
 - Dado el bono de una civilización o una mejora, entonces cambia exactamente el número que dice (con test por efecto).
 - Dado un tipo de mapa y una semilla, entonces el mapa es idéntico siempre, tiene camino entre bases y recursos y

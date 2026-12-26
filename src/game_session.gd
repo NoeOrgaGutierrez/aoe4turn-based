@@ -517,30 +517,18 @@ func next_age(who: String = "") -> int:
 	return Progress.next_age(state, data, _who(who))
 
 
-## ¿Puede el centro urbano encargar el avance de edad? {ok, reason, age, cost, turns}: `age` es la edad objetivo, `cost`
-## el coste efectivo (con los efectos del jugador) y `turns` los turnos efectivos. `reason`: ver `Progress.can_advance`.
-func can_advance_age(building_id: int, who: String = "") -> Dictionary:
+## ¿Puede el jugador empezar el monumento de la edad siguiente? {ok, reason, age, cost, effort}: `age` es la edad
+## objetivo y `effort` los aldeano-turnos de la obra. `reason`: ver `Progress.can_advance`. El monumento se encarga con
+## `order_build` y el tipo `monument:<ventaja>`.
+func can_advance_age(who: String = "") -> Dictionary:
 	who = _who(who)
-	if state == null or data == null or not _own_building(building_id, who):
-		return {"ok": false, "reason": "not_town_center", "age": 0, "cost": {}, "turns": 0}
+	if state == null or data == null:
+		return {"ok": false, "reason": "resolving", "age": 0, "cost": {}, "effort": 0}
 	var target: int = Progress.next_age(state, data, who)
-	var mods: Modifiers = state.mods_of(who, data)
-	var reason: String = Progress.can_advance(state, data, state.buildings[building_id], is_resolving)
+	var reason: String = "resolving" if is_resolving else Progress.can_advance(state, data, who)
 	return {"ok": reason == "", "reason": reason, "age": target,
 		"cost": data.age_cost(target) if target > 0 else {},
-		"turns": mods.age_turns(target) if target > 0 else 0}
-
-
-## Encarga en el centro urbano el avance a la edad siguiente (paga al instante; solo una a la vez). false si no se puede.
-func advance_age(building_id: int, who: String = "") -> bool:
-	who = _who(who)
-	_rec("advance_age", [building_id], who)
-	if state == null or data == null or not _own_building(building_id, who):
-		return false
-	if not Progress.advance_age(state, data, state.buildings[building_id], is_resolving):
-		return false
-	state_changed.emit()
-	return true
+		"effort": state.mods_of(who, data).age_effort(target) if target > 0 else 0}
 
 
 func choose_dynasty(choice_id: String, who: String = "") -> bool:
@@ -624,8 +612,8 @@ func building_cost_of(kind: String, who: String = "") -> Dictionary:
 	return state.mods_of(_who(who), data).building_cost(kind)
 
 
-## Datos de la entrada `index` de la cola de un edificio: {kind: "unit"|"tech"|"age", id, remaining, total, cost}
-## (`id` = tipo de unidad, id de mejora o edad objetivo). Vacío si no existe.
+## Datos de la entrada `index` de la cola de un edificio: {kind: "unit"|"tech", id, remaining, total, cost}
+## (`id` = tipo de unidad o id de mejora). Vacío si no existe.
 func queue_entry_info(building_id: int, index: int) -> Dictionary:
 	if state == null or data == null or not state.buildings.has(building_id):
 		return {}
@@ -639,14 +627,10 @@ func queue_entry_info(building_id: int, index: int) -> Dictionary:
 		out["kind"] = "unit"
 		out["id"] = String(e["unit_kind"])
 		out["total"] = mods.train_turns(String(e["unit_kind"]))
-	elif e.has("tech"):
+	else:
 		out["kind"] = "tech"
 		out["id"] = String(e["tech"])
 		out["total"] = data.tech_turns(String(e["tech"]))
-	else:
-		out["kind"] = "age"
-		out["id"] = int(e.get("age", 0))
-		out["total"] = mods.age_turns(int(e.get("age", 0)))
 	return out
 
 
@@ -742,7 +726,8 @@ func can_build(unit_id: int, kind: String, origin: Vector2i, who: String = "") -
 	return {"ok": reason == "", "reason": reason}
 
 
-## Ordena construir: valida con el primer aldeano, paga, crea la obra y da orden build a todos.
+## Ordena construir: valida con el primer aldeano, paga, crea la obra y da orden build a todos. Un monumento se pide
+## con su ventaja: `monument:<ventaja>`.
 func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_build", [unit_ids, kind, origin], who)

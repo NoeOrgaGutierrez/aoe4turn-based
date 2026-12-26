@@ -1,24 +1,5 @@
 {
   "default_player": "inglaterra",
-  "espana": {
-    "name": "España",
-    "description": "Exploración y caballería: tropas montadas más baratas y más oro.",
-    "cultures": [
-      "Cazadores ibéricos (Cantábrico y Levante)",
-      "Iberos y celtíberos",
-      "Reinos de Castilla y Aragón",
-      "Monarquía hispánica",
-      "España liberal",
-      "España democrática"
-    ],
-    "effects": [
-      { "type": "vision_add", "target": "scout", "value": 1 },
-      { "type": "vision_add", "target": "cavalry", "value": 1 },
-      { "type": "trade_route", "target": "all", "value": 1, "min_distance": 12, "max_villagers": 10 },
-      { "type": "cost_mult", "target": "cavalry", "value": 0.85 },
-      { "type": "gather_mult", "target": "gold", "value": 1.1 }
-    ]
-  },
   "rus": {
     "name": "Rus",
     "description": "Frontera y naturaleza: más comida y campamentos más baratos.",
@@ -40,7 +21,7 @@
     ]
   },
   "inglaterra": {
-    "name": "Inglaterra",
+    "name": "Ingleses",
     "description": "Granjas y defensa: más alimento y resistencia, arqueros con más alcance.",
     "cultures": [
       "Cazadores de Britania",
@@ -57,25 +38,25 @@
       { "type": "cost_mult", "target": "tower", "value": 0.85 }
     ]
   },
-  "eeuu": {
-    "name": "Estados Unidos",
-    "description": "Expansión y producción: más madera y entrenamiento militar rápido.",
+  "alemania": {
+    "name": "Alemanes",
+    "description": "Fe y oficio: más oro, edificios más resistentes e infantería dura.",
     "cultures": [
-      "Pueblos indígenas de Norteamérica",
-      "Pueblos del Mississippi y las Llanuras",
-      "Pueblos nativos y primeras colonias",
-      "Colonias y guerra de independencia",
-      "Estados Unidos del siglo XIX",
-      "Estados Unidos moderno"
+      "Cazadores de Europa central",
+      "Pueblos germanos",
+      "Sacro Imperio",
+      "Estados alemanes y Prusia",
+      "Imperio alemán",
+      "Alemania moderna"
     ],
     "effects": [
-      { "type": "production_slot", "target": "barracks", "value": 1, "from_age": 4 },
-      { "type": "train_mult", "target": "land", "value": 0.85 },
-      { "type": "gather_mult", "target": "wood", "value": 1.1 }
+      { "type": "gather_mult", "target": "gold", "value": 1.1 },
+      { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
+      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 }
     ]
   },
   "francia": {
-    "name": "Francia",
+    "name": "Franceses",
     "description": "Caballería y campo: jinetes más resistentes y granjas productivas.",
     "cultures": [
       "Cazadores de la Galia",
@@ -93,7 +74,7 @@
     ]
   },
   "china": {
-    "name": "China",
+    "name": "Chinos",
     "description": "Administración y desarrollo: más alimento y avances de edad rápidos.",
     "cultures": [
       "Aldeas del Yangshao",
@@ -118,7 +99,7 @@
     ]
   },
   "japon": {
-    "name": "Japón",
+    "name": "Japoneses",
     "description": "Asentamientos y disciplina: edificios más resistentes e infantería protegida.",
     "cultures": [
       "Cultura Jōmon",
@@ -135,7 +116,7 @@
     ]
   },
   "mongolia": {
-    "name": "Mongolia",
+    "name": "Mongoles",
     "description": "Movilidad e incursión: caballería más rápida y económica.",
     "cultures": [
       "Cazadores de la estepa",
@@ -151,6 +132,26 @@
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
     ]
   },
+  "otomanos": {
+    "name": "Otomanos",
+    "description": "Escuelas militares y pólvora: tropas rápidas de entrenar y armas de fuego baratas.",
+    "cultures": [
+      "Aldeas de Anatolia",
+      "Hititas y frigios",
+      "Selyúcidas y primeros otomanos",
+      "Imperio otomano",
+      "Otomanos de las reformas",
+      "Turquía moderna"
+    ],
+    "effects": [
+      { "type": "production_slot", "target": "barracks", "value": 1, "from_age": 4 },
+      { "type": "train_mult", "target": "land", "value": 0.85 },
+      { "type": "cost_mult", "target": "gun", "value": 0.9 },
+      { "type": "cost_mult", "target": "siege", "value": 0.9 }
+    ]
+  },
+  "espana": { "alias": "francia", "selectable": false },
+  "eeuu": { "alias": "inglaterra", "selectable": false },
   "valle": { "alias": "inglaterra", "selectable": false },
   "norte": { "alias": "rus", "selectable": false },
   "dunas": { "alias": "mongolia", "selectable": false },

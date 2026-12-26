@@ -28,6 +28,9 @@ const BUILD_REASONS := {
 	"cannot_attack": "Esas unidades no pueden atacar",
 	"not_enemy": "Eso no es un enemigo",
 	"not_found": "Ese objetivo ya no está",
+	"in_progress": "Ya tienes un monumento en obras",
+	"max_age": "Ya has alcanzado la última edad",
+	"dynasty_choice_pending": "Elige antes la dinastía de esta edad",
 }
 
 const CLICK_RADIUS := 16.0
@@ -308,7 +311,7 @@ func _place_build(origin: Vector2i) -> void:
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		return
-	var kind: String = build_kind
+	var kind: String = GameData.base_kind(build_kind)
 	view.add_marker("build", origin)
 	_sonar_orden()
 	cancel_build_mode()
@@ -344,7 +347,7 @@ func _update_ghost() -> void:
 	if build_kind == "wall":
 		_update_wall_ghost(origin)
 		return
-	var size: Vector2i = session.data.building_size(build_kind)
+	var size: Vector2i = session.data.building_size(GameData.base_kind(build_kind))
 	var cells: Array[Vector2i] = []
 	for y in size.y:
 		for x in size.x:
@@ -571,6 +574,29 @@ func _resource_at(world: Vector2) -> int:
 func select_unit(id: int) -> void:
 	_select_building(-1)
 	_set_selected([id] as Array[int])
+
+
+## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos), que ofrece los dos
+## monumentos entre sus obras.
+func select_monument_builder(building_id: int) -> void:
+	if session == null or session.is_resolving or not session.state.buildings.has(building_id):
+		return
+	var from: Vector2i = session.state.buildings[building_id].origin
+	var best: int = -1
+	var best_score: int = 0
+	for u: Unit in session.state.units.values():
+		if u.owner != session.me or u.dead or not session.data.can_work(u.kind):
+			continue
+		var distance: int = maxi(absi(u.pos.x - from.x), absi(u.pos.y - from.y))
+		var score: int = distance + (0 if u.state == Unit.State.IDLE else 1000)
+		if best < 0 or score < best_score:
+			best = u.id
+			best_score = score
+	if best < 0:
+		message.emit("Necesitas un aldeano para construir el monumento")
+		return
+	select_unit(best)
+	message.emit("Elige una de las dos ventajas del monumento y colócalo en el mapa")
 
 
 func _set_selected(ids: Array[int]) -> void:

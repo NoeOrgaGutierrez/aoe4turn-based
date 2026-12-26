@@ -63,6 +63,9 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 `who = "rival"`. **No guarda memoria**: todo sale del estado (qué obras hay, qué ordena cada aldeano), así que guardar y
 cargar no cambia lo que hace. Parámetros en `data/ai.json`. Cada turno, en este orden (con sus reservas; si no llega, espera):
 
+0. **Edad**: desde el turno `age<N>_turn` levanta el monumento de la edad siguiente (hasta `max_age`) con una de sus dos
+   ventajas y `monument_builders` (4) aldeanos. Si solo le faltan recursos, los reserva: siempre para la edad 2 y, desde
+   la 3, cuando ya tiene `early_military_units` tropas y nadie le ataca.
 1. **Aldeanos**: el centro urbano tiene siempre uno en cola hasta `villager_target` (20) aldeanos (vivos + en cola).
 2. **Casas**: si población máxima − actual ≤ `house_margin` (4), no hay otra casa en obra y hay madera, construye una.
    Hueco: la casilla más cercana al centro urbano (empate y menor, x menor), dentro de `build_radius` (14), explorada y
@@ -112,8 +115,8 @@ la ruta al colocar una obra (`Building.can_build`), no de la IA; solo en turnos 
 - **Ajuste de economía** (necesario para poder pagar soldados): cuando hay granjas libres y menos comida que el reparto
   objetivo, un recolector del recurso más sobrado (madera/oro/piedra) pasa a cultivar, uno por turno.
 
-Con la semilla 7 en normal, el primer cuartel y la primera tropa llegan alrededor del turno 70: la comida y los requisitos
-de edad siguen marcando el ritmo. El turno 30 es el mínimo para una oleada, que sale al reunir `wave_size` (2) tropas;
+Con la semilla 7 en normal, el primer cuartel y la primera tropa llegan alrededor del turno 70: la comida y el monumento
+de la edad siguen marcando el ritmo. El turno 30 es el mínimo para una oleada, que sale al reunir `wave_size` (2) tropas;
 cada oleada posterior necesita `wave_growth` (1) unidad adicional. Antes de alcanzar el objetivo de aldeanos, el rival
 prioriza producir hasta `early_military_units` (2) tropas antes de reservar comida para el siguiente aldeano.
 
