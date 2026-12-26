@@ -27,6 +27,18 @@ static func with_army(state: GameState, clicked_id: int, owner: String) -> Array
 	return result
 
 
+## ¿Se dibuja hasta dónde llegan `ids`? Una tropa o un explorador solo, o un ejército (van al mismo paso).
+static func moves_as_one(state: GameState, data: GameData, ids: Array[int], owner: String) -> bool:
+	var army: int = -1
+	for id in ids:
+		var u: Unit = state.units.get(id)
+		if u == null or u.dead or u.owner != owner or not (data.is_military(u.kind) or data.can_explore(u.kind)) \
+				or (army >= 0 and (u.army == 0 or u.army != army)):
+			return false
+		army = u.army
+	return not ids.is_empty()
+
+
 static func same_kind(state: GameState, visible_ids: Array[int], clicked_id: int, owner: String) -> Array[int]:
 	var clicked: Unit = state.units.get(clicked_id)
 	if clicked == null or clicked.owner != owner or clicked.dead:

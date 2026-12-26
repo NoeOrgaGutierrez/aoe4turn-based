@@ -114,6 +114,19 @@ tirar un centro urbano; para eso están los cañones.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
+## Ver el resultado antes de atacar
+
+- Con tropas seleccionadas, al pasar el ratón sobre un enemigo (unidad o edificio) sale un cuadro (`CombatTip`): lo que le
+  quitas y te quita por turno, en qué turno das el primer golpe si aún no llegas, en cuántos cae, cuántas tropas pierdes y si
+  hay más enemigos cerca (a 6 casillas).
+- El cálculo (`CombatForecast.fight`) usa las reglas del turno: bonus, carga, disparos, auras y un golpe por turno del
+  objetivo al más cercano. Supone que el objetivo se queda y se defiende, y que nadie más interviene; contra un edificio, la
+  distancia es en línea recta.
+- Con una tropa, un explorador o un ejército seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
+  enemigo a la vista (o una torre conocida) le puede pegar el turno siguiente. Un aro rojo marca a los enemigos que ya tiene a
+  tiro (`CombatForecast.reach`). Cuenta la zona de control y hasta dónde persiguen los saqueadores.
+- Nada de esto usa información de la niebla ni cambia el estado.
+
 ## Saqueadores y campamentos
 
 - Al crear el mapa (semilla fija, determinista) se colocan **3 campamentos** (`raider_camps` en `data/game_config.json`:

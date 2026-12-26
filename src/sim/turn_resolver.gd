@@ -1888,6 +1888,12 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.rival_stocks = state.rival_stocks.duplicate()
 	c.vision = state.vision
 	c.rival_vision = state.rival_vision
+	c.ages = state.ages # las mejoras cuentan en la visión, la carga y los bonus del plan
+	c.civs = state.civs
+	c.techs = state.techs
+	c.dynasty_choices = state.dynasty_choices
+	c.advantages = state.advantages
+	c.hunt_points = state.hunt_points
 	var source: GameMap = state.map if fog == null else fog.known_map(state.map, data)
 	c.map = GameMap.new()
 	c.map.width = source.width

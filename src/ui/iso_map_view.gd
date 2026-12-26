@@ -90,6 +90,8 @@ var _animating: bool = false
 ## Marcadores de orden temporales (FR-026) y casilla bajo el ratón (FR-024).
 var markers := WorldMarkers.new()
 var hover_cell := Vector2i(-1, -1)
+## Hasta dónde llega lo seleccionado y qué casillas están a tiro del enemigo (`CombatForecast.reach`); {} = no se dibuja.
+var reach: Dictionary = {}
 # unit_id -> fila de dirección del último movimiento u objetivo.
 var _facing: Dictionary = {}
 # Reloj de la animación discreta de los edificios; solo redibuja al cambiar de fotograma.
@@ -146,8 +148,11 @@ func set_selection(ids: Array[int]) -> void:
 ## sobre una copia del estado (`TurnResolver.preview_unit`): no cambia nada hasta terminar el turno.
 func _update_plans() -> void:
 	plans.clear()
+	reach = {}
 	if session == null or session.state == null:
 		return
+	if not session.is_resolving and SelectionRules.moves_as_one(session.state, session.data, selected_ids, session.me):
+		reach = CombatForecast.reach(session.state, session.data, selected_ids, session.me)
 	for id in selected_ids:
 		var u: Unit = session.state.units.get(id)
 		if u != null and u.order != null and u.order.is_active():
@@ -840,6 +845,7 @@ class _EntityDrawer extends Node2D:
 			if a[3] != c[3]:
 				return a[3] < c[3]
 			return a[1] < c[1])
+		_draw_reach(s)
 		for it in items:
 			var pos: Vector2 = it[0]
 			var e: Variant = it[2]
@@ -870,6 +876,19 @@ class _EntityDrawer extends Node2D:
 		_draw_markers()
 		_draw_effects()
 		_draw_shots()
+
+	## Suelo al que llega este turno lo seleccionado: azul, o rojo donde un enemigo le puede pegar después. Los enemigos que ya
+	## tiene a tiro llevan un aro rojo.
+	func _draw_reach(s: GameState) -> void:
+		if view.reach.is_empty() or view._animating:
+			return
+		for c: Vector2i in view.reach["safe"]:
+			draw_colored_polygon(view._diamond(view.cell_to_world(c), 30, 15), Color(0.35, 0.65, 1.0, 0.16))
+		for c: Vector2i in view.reach["danger"]:
+			draw_colored_polygon(view._diamond(view.cell_to_world(c), 30, 15), Color(1.0, 0.25, 0.15, 0.24))
+		for id: int in view.reach["targets"]:
+			if s.units.has(id) and view.unit_shown(s.units[id]):
+				_draw_ellipse(view.unit_world_pos(s.units[id]), 16.0, 8.0, Color(1.0, 0.3, 0.2, 0.9))
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
