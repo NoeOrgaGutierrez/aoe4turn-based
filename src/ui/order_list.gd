@@ -122,8 +122,11 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		out.append(e)
 		return out
 	var produces: Array = data.buildings[b.kind].get("produces", [])
-	var all_techs: Array[String] = data.techs_of(b.kind)
 	var mods: Modifiers = state.mods_of(b.owner, data)
+	var all_techs: Array[String] = []
+	if data.queue_capacity(b.kind) > 0:
+		for role in mods.roles(b.kind):
+			all_techs.append_array(data.techs_of(role))
 	var can_relocate: bool = mods.relocation_turns(b.kind) > 0 and mods.relocation_cost_mult(b.kind) < 1.0
 	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out

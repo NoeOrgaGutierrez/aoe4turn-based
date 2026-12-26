@@ -67,9 +67,9 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(rus.building_cost("lumber_camp")["wood"], 75)
 	assert_eq(rus.building_cost("house")["wood"], 45)
 
-	assert_eq(england.gather_permille("food"), 1150)
+	assert_eq(england.gather_permille("food"), 1100)
 	assert_eq(england.building_hp("farm", 100), 125)
-	assert_eq(england.unit_stat("archer", "range", data.attack_range("archer")), data.attack_range("archer") + 1)
+	assert_eq(england.building_cost("farm")["wood"], 45)
 	assert_eq(england.building_cost("tower")["wood"],
 			int(round(float(data.building_cost("tower")["wood"]) * 0.85)))
 	assert_eq(england.building_cost("tower")["stone"],
@@ -87,9 +87,8 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(china.gather_permille("food"), 1100)
 	assert_eq(china.age_effort(2), int(round(float(data.age_effort(2)) * 0.85)))
 
-	assert_eq(japan.building_hp("house", data.max_hp("house")), int(round(float(data.max_hp("house")) * 1.25)))
+	assert_eq(japan.building_hp("house", data.max_hp("house")), int(round(float(data.max_hp("house")) * 1.15)))
 	assert_eq(japan.unit_stat("clubman", "armor", data.armor("clubman")), data.armor("clubman") + 1)
-	assert_eq(japan.gather_permille("food"), 1100)
 
 	assert_eq(mongolia.unit_stat("horseman", "move", data.move_per_turn("horseman")),
 			data.move_per_turn("horseman") + 1)

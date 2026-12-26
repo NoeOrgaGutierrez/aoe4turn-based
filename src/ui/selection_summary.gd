@@ -102,6 +102,9 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 		var points: int = int(state.hunt_points.get(b.owner, 0))
 		var level: int = data.hunt_level(state.civ_of(b.owner), points)
 		parts.append("Recompensa de caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
+	var ring: Dictionary = state.mods_of(b.owner, data).farm_ring()
+	if not ring.is_empty() and b.kind == ring["building"]:
+		parts.append("Rango %d: granjas a %d casillas +%d %%" % [state.age_of(b.owner), ring["radius"], roundi(float(ring["value"]) * 100)])
 	return " · ".join(parts)
 
 

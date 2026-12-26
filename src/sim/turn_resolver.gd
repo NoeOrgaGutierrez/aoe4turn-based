@@ -339,6 +339,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 					building_damage, data.min_damage())
 				hits.append({"a": a, "building": tb, "damage": building_damage,
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
+	UnitTraits.deflect(data, hits)
 	for h in hits:
 		var a: Unit = h["a"]
 		if h.has("unit"):
@@ -1061,7 +1062,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		var food: int = data.food_rate(farm.kind)
 		if u.owner == Unit.OWNER_RIVAL:
 			food = data.ai_gather(food, state.ai_difficulty)
-		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount)
+		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount,
+			farm_permille(state, data, farm))
 		if amount <= 0:
 			break
 		u.carry_type = "food"
@@ -1074,6 +1076,18 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		out.append({"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled})
 	out.append_array(rest)
 	return out
+
+
+## Rendimiento de una granja en milésimas: 1000, o más si tiene cerca el edificio de `farm_ring`.
+static func farm_permille(state: GameState, data: GameData, farm: Building) -> int:
+	var ring: Dictionary = state.mods_of(farm.owner, data).farm_ring()
+	if ring.is_empty():
+		return 1000
+	for b: Building in state.buildings.values():
+		if b.owner == farm.owner and b.kind == ring["building"] and b.complete and not b.is_ruined() \
+				and Building.gap(b, farm) <= int(ring["radius"]):
+			return 1000 + int(round(float(ring["value"]) * 1000.0))
+	return 1000
 
 
 ## Granja terminada, accesible y con puesto libre más cercana (empate: menor id), o null si no hay ninguna.
@@ -1142,7 +1156,7 @@ static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.owner != owner or not b.complete or b.is_ruined() or not data.accepts_type(b.kind, type):
+		if b.owner != owner or not b.complete or b.is_ruined() or not state.mods_of(owner, data).accepts_type(b.kind, type):
 			continue
 		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
 		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))

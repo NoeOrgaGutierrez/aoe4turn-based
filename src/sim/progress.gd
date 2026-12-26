@@ -104,9 +104,12 @@ static func tech_state(state: GameState, data: GameData, owner: String, tech_id:
 ## Mejoras que investiga un edificio de este tipo y que el dueño aún puede ver (no investigadas ya), en orden de datos.
 static func available_techs(state: GameState, data: GameData, b: Building) -> Array[String]:
 	var out: Array[String] = []
-	for id in data.techs_of(b.kind):
-		if not state.has_tech(b.owner, id):
-			out.append(id)
+	for role in state.mods_of(b.owner, data).roles(b.kind):
+		if data.queue_capacity(b.kind) <= 0:
+			break # sin cola no se investiga (la casa japonesa que hace de molino solo recibe comida)
+		for id in data.techs_of(role):
+			if not state.has_tech(b.owner, id):
+				out.append(id)
 	return out
 
 
@@ -118,7 +121,7 @@ static func can_research(state: GameState, data: GameData, b: Building, tech_id:
 		return "resolving"
 	if not data.has_tech(tech_id):
 		return "unknown_tech"
-	if data.tech_building(tech_id) != b.kind:
+	if not state.mods_of(b.owner, data).roles(b.kind).has(data.tech_building(tech_id)):
 		return "wrong_building"
 	if b.is_ruined():
 		return "ruined"
@@ -214,8 +217,9 @@ static func _select_dynasty(state: GameState, data: GameData, owner: String, age
 ## Cantidad recogida en un turno por un trabajador con `rate` de tasa base de `type`, con el `gather_mult` de su dueño.
 ## Lo no entero se acumula (milésimas) en `state.gather_frac` y se entrega en turnos posteriores. `limit` = lo que cabe
 ## (carga libre y lo que queda en el recurso); sin multiplicador devuelve `min(rate, limit)`.
-static func gather_amount(state: GameState, data: GameData, owner: String, type: String, rate: int, limit: int) -> int:
-	var permille: int = state.mods_of(owner, data).gather_permille(type)
+static func gather_amount(state: GameState, data: GameData, owner: String, type: String, rate: int, limit: int,
+		extra_permille: int = 1000) -> int:
+	var permille: int = state.mods_of(owner, data).gather_permille(type) * extra_permille / 1000
 	if permille == 1000 or not state.gather_frac.has(owner):
 		return mini(rate, limit)
 	var frac: Dictionary = state.gather_frac[owner]

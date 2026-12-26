@@ -2,7 +2,7 @@ class_name UnitTraits
 extends RefCounted
 ## Rasgos de combate de las unidades propias de una civilización (`data/units.json`, `docs/diseño/combate.md`):
 ## `still` (suma el turno que no se mueve), `aura` (suma a las tropas cercanas), `shots` (varios disparos) y `splash`
-## (daño alrededor del objetivo). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
+## (daño alrededor del objetivo), `pair` (suma junto a otra igual) y `deflect` (reduce el primer golpe del turno). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
 
 
 ## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: cada disparo resta la armadura por separado.
@@ -47,6 +47,13 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 		n += int(data.units.get(u.kind, {}).get("still", {}).get(stat, 0))
 	if not data.is_military(u.kind):
 		return n
+	var pair: Dictionary = data.units[u.kind].get("pair", {})
+	if pair.has(stat) and state.units.values().any(func(o: Unit) -> bool:
+			return o.id != u.id and o.kind == u.kind and o.owner == u.owner and not o.dead \
+				and _distance(o.pos, u.pos) <= int(pair["radius"])):
+		n += int(pair[stat])
+	if stat == "attack":
+		n += _alarm(state, data, u)
 	var best: int = 0 # varias auras no se suman: cuenta la mayor
 	for s: Unit in state.units.values():
 		var aura: Dictionary = data.units.get(s.kind, {}).get("aura", {})
@@ -57,6 +64,32 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 			continue
 		best = maxi(best, int(aura.get(stat, 0)))
 	return n + best
+
+
+## Ataque de más cerca de un edificio que da la alarma. No hace falta mirar si hay enemigos a la vista: solo cuenta al
+## golpear, y para golpear hay que ver a uno.
+static func _alarm(state: GameState, data: GameData, u: Unit) -> int:
+	var rule: Dictionary = state.mods_of(u.owner, data).alarm(u.kind)
+	if rule.is_empty():
+		return 0
+	for b: Building in state.buildings.values():
+		if b.owner == u.owner and b.complete and not b.is_ruined() and b.kind in rule["buildings"] \
+				and CivIncome._distance(u.pos, b.origin, b.size) <= int(rule["radius"]):
+			return int(rule["attack"])
+	return 0
+
+
+## Reduce el primer golpe que recibe este turno cada unidad con `deflect` (samurái): el del paso más temprano y, en el
+## mismo paso, el del atacante de id menor.
+static func deflect(data: GameData, hits: Array[Dictionary]) -> void:
+	var first: Dictionary = {}
+	for h in hits:
+		if h.has("unit") and data.units.get(h["unit"].kind, {}).has("deflect"):
+			var id: int = h["unit"].id
+			if not first.has(id) or int(h["step"]) < int(first[id]["step"]):
+				first[id] = h
+	for h: Dictionary in first.values():
+		h["damage"] = int(floor(int(h["damage"]) * float(data.units[h["unit"].kind]["deflect"])))
 
 
 static func _distance(a: Vector2i, b: Vector2i) -> int:

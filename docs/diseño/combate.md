@@ -62,7 +62,9 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
   armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
-  mientras cumple la orden de mover, una vez por turno, y sigue su camino. Valen también en el contraataque.
+  mientras cumple la orden de mover, una vez por turno, y sigue su camino. `pair` suma junto a otra unidad igual. `deflect`
+  reduce el primer golpe que recibe cada turno (el del paso más temprano; empate, el atacante de id menor); los disparos
+  de torre y el contraataque no cuentan. Los demás valen también en el contraataque.
 - **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
   casilla de alcance y ataca **en el turno en que lo tiene a alcance** (#243, parte 1: por pasos simultáneos, aunque gaste todo su movimiento; el golpe se aplica aunque el objetivo se aleje después). Es persistente: sigue turno tras turno
   hasta que el objetivo muere (queda inactiva) o se le da otra orden. Si el objetivo deja de verse (niebla) o se

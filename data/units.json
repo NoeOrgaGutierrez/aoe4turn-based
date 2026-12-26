@@ -670,6 +670,143 @@
     "shoots_moving": true,
     "age": 3
   },
+  "longbowman": {
+    "name": "Arquero largo",
+    "description": "Solo los ingleses, en lugar del ballestero. Alcance 6, uno más que un ballestero, pero sin armadura.",
+    "plural": "arqueros largos",
+    "portrait": "ui/portrait_archer",
+    "sprite": "archer",
+    "civ": "inglaterra",
+    "replaces": "crossbowman",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 40,
+      "wood": 60,
+      "gold": 10
+    },
+    "train_turns": 3,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 36,
+    "armor": 0,
+    "attack": 8,
+    "range": 6,
+    "class": "archer",
+    "bonus": {
+      "spear": 1.5
+    },
+    "age": 3
+  },
+  "redcoat": {
+    "name": "Casaca roja",
+    "description": "Solo los ingleses, en lugar del mosquetero. Alcance 5. Junto a otro casaca roja tiene +1 de ataque.",
+    "plural": "casacas rojas",
+    "portrait": "ui/portrait_archer",
+    "sprite": "archer",
+    "civ": "inglaterra",
+    "replaces": "musketeer",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 60,
+      "gold": 60
+    },
+    "train_turns": 3,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 60,
+    "armor": 1,
+    "attack": 16,
+    "range": 5,
+    "class": "gun",
+    "bonus": {
+      "cavalry": 1.3
+    },
+    "pair": {
+      "radius": 1,
+      "attack": 1
+    },
+    "age": 4,
+    "replaced_by": "rifleman"
+  },
+  "samurai": {
+    "name": "Samurái",
+    "description": "Solo los japoneses, en lugar del espadachín. Desvía el primer golpe de cada turno, que le hace la mitad de daño.",
+    "plural": "samuráis",
+    "portrait": "ui/portrait_spearman",
+    "sprite": "spearman",
+    "civ": "japon",
+    "replaces": "swordsman",
+    "move_per_turn": 4,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 75,
+      "gold": 45
+    },
+    "train_turns": 3,
+    "vision": 5,
+    "can_work": false,
+    "military": true,
+    "hp": 75,
+    "armor": 2,
+    "attack": 11,
+    "class": "infantry",
+    "deflect": 0.5,
+    "age": 3,
+    "replaced_by": "soldier"
+  },
+  "ozutsu": {
+    "name": "Ozutsu",
+    "description": "Solo los japoneses. Cañón de mano (alcance 3): muy fuerte y lento, también contra edificios.",
+    "plural": "ozutsus",
+    "portrait": "ui/portrait_archer",
+    "sprite": "archer",
+    "civ": "japon",
+    "move_per_turn": 3,
+    "carry_capacity": 0,
+    "gather_rate": {
+      "food": 0,
+      "wood": 0,
+      "gold": 0,
+      "stone": 0
+    },
+    "cost": {
+      "food": 80,
+      "gold": 110
+    },
+    "train_turns": 5,
+    "vision": 6,
+    "can_work": false,
+    "military": true,
+    "hp": 90,
+    "armor": 2,
+    "attack": 26,
+    "range": 3,
+    "class": "gun",
+    "building_bonus": 1.5,
+    "age": 4
+  },
   "raider": {
     "name": "Saqueador",
     "description": "Guerrero neutral que defiende su campamento.",

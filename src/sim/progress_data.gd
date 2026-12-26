@@ -5,7 +5,7 @@ extends RefCounted
 const EFFECT_TYPES: Array[String] = ["gather_mult", "carry_add", "stat_mult", "stat_add", "cost_mult", "train_mult",
 	"build_hp_mult", "population_add", "age_time_mult", "vision_add", "production_slot", "charge",
 	"hunt_bounty", "trade_route", "relocate", "dynasty_choice", "hunt_levels",
-	"queue_haste", "double_production"]
+	"queue_haste", "double_production", "farm_ring", "works_as", "alarm"]
 const STATS: Array[String] = ["hp", "attack", "armor", "move", "range"]
 
 
@@ -172,7 +172,7 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 ## Unidades y edificios propios de una civilización y sus ingresos por turno (`CivIncome`).
 static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 	var rules: Dictionary = {"tax": ["radius", "gold", "max"], "tree_income": ["radius", "per_trees", "max"],
-		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"]}
+		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"], "pair": ["radius"]}
 	for table: Dictionary in [d.units, d.buildings]:
 		for kind in table:
 			var entry: Dictionary = table[kind]
@@ -189,6 +189,8 @@ static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 						errs.append("%s.%s.%s debe ser un %s > 0" % [kind, rule, key, "número" if key == "value" else "entero"])
 			if entry.has("replaces") and (not d.units.has(String(entry["replaces"])) or not entry.has("civ")):
 				errs.append("%s.replaces debe ser una unidad común y %s tener civ" % [kind, kind])
+			if entry.has("deflect") and (not _is_num(entry["deflect"]) or float(entry["deflect"]) <= 0.0 or float(entry["deflect"]) >= 1.0):
+				errs.append("%s.deflect debe ser un número entre 0 y 1" % kind)
 			if entry.has("shots") and (not _is_int(entry["shots"]) or int(entry["shots"]) < 2):
 				errs.append("%s.shots debe ser un entero >= 2" % kind)
 			if entry.has("extract") and not GameData.RESOURCE_TYPES.has(String(entry["extract"].get("type", ""))):
@@ -203,7 +205,7 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 	if not EFFECT_TYPES.has(type):
 		errs.append("%s: tipo de efecto desconocido '%s'" % [where, type])
 		return
-	if not _is_num(e.get("value")):
+	if not _is_num(e.get("value")) and not type in ["farm_ring", "works_as"]:
 		errs.append("%s: el efecto %s necesita un 'value' numérico" % [where, type])
 	if typeof(e.get("target", "")) != TYPE_STRING:
 		errs.append("%s: el efecto %s necesita un 'target' de texto" % [where, type])
@@ -259,6 +261,21 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 				errs.append("%s: relocate.value debe estar entre 0 y 1" % where)
 			if not _is_int(e.get("turns")) or int(e.get("turns", 0)) <= 0:
 				errs.append("%s: relocate.turns debe ser un entero > 0" % where)
+		"farm_ring":
+			var by_age: Variant = e.get("value")
+			if not d.buildings.has(String(e.get("target", ""))) or not _is_int(e.get("radius")) or int(e["radius"]) <= 0:
+				errs.append("%s: farm_ring necesita un edificio y un radius > 0" % where)
+			if not by_age is Array or by_age.size() != d.age_count() \
+					or by_age.any(func(v: Variant) -> bool: return not _is_num(v) or float(v) <= 0.0):
+				errs.append("%s: farm_ring.value necesita un número > 0 por edad" % where)
+		"works_as":
+			if not d.buildings.has(String(e.get("target", ""))) or not d.buildings.has(str(e.get("value", ""))):
+				errs.append("%s: works_as necesita dos edificios" % where)
+		"alarm":
+			if not _is_int(e.get("value")) or int(e["value"]) <= 0 or not _is_int(e.get("radius")) or int(e["radius"]) <= 0:
+				errs.append("%s: alarm necesita value y radius enteros > 0" % where)
+			if not e.get("buildings") is Array or e["buildings"].any(func(k: Variant) -> bool: return not d.buildings.has(str(k))):
+				errs.append("%s: alarm.buildings debe ser una lista de edificios" % where)
 		"hunt_levels":
 			var thresholds: Variant = e.get("thresholds")
 			if not GameData.RESOURCE_TYPES.has(String(e.get("target", ""))) or float(e.get("value", 0)) <= 0.0:

@@ -62,10 +62,10 @@
     "swordsman": 3, "crossbowman": 3, "knight": 3, "musketeer": 4, "cannon": 2,
     "rifleman": 4, "artillery": 3, "soldier": 5, "tank": 4, "fighter": 2,
     "royal_knight": 3, "pavise_crossbowman": 3, "warrior_monk": 1, "strelets": 4, "zhuge_nu": 2, "nest_of_bees": 2,
-    "mangudai": 2
+    "mangudai": 2, "longbowman": 3, "redcoat": 4, "samurai": 3, "ozutsu": 2
   },
   "unit_weights_by_age": {
-    "4": {"cannon": 3, "musketeer": 5, "strelets": 5},
+    "4": {"cannon": 3, "musketeer": 5, "strelets": 5, "redcoat": 5},
     "6": {"fighter": 3, "tank": 5}
   },
   "tech_priority": ["wood_axes", "plough", "mining_picks", "melee_1", "ranged_1", "armor_1", "baskets",

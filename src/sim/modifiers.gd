@@ -193,6 +193,36 @@ func queue_steps(kind: String, turn: int) -> int:
 	return 2 if every > 0 and turn % every == 0 else 1
 
 
+## Tipos de edificio cuyo trabajo hace `kind`: el suyo y los que le suma la civilización (`works_as`).
+func roles(kind: String) -> Array[String]:
+	var out: Array[String] = [kind]
+	for e in _effects.get("works_as", []):
+		if String(e["target"]) == kind:
+			out.append(String(e["value"]))
+	return out
+
+
+## ¿Se puede dejar en `kind` el recurso `type`?
+func accepts_type(kind: String, type: String) -> bool:
+	return roles(kind).any(func(role: String) -> bool: return _data.accepts_type(role, type))
+
+
+## Granjas mejores cerca de un edificio (`farm_ring`): {building, radius, value} con el valor de la edad, o vacío.
+func farm_ring() -> Dictionary:
+	for e in _effects.get("farm_ring", []):
+		return {"building": String(e["target"]), "radius": int(e["radius"]),
+			"value": float(e["value"][clampi(age, 1, e["value"].size()) - 1])}
+	return {}
+
+
+## Alarma (`alarm`) que vale para la tropa `kind`: {buildings, radius, attack}, o vacío.
+func alarm(kind: String) -> Dictionary:
+	for e in _effects.get("alarm", []):
+		if _unit_matches(String(e["target"]), kind):
+			return {"buildings": e["buildings"], "radius": int(e["radius"]), "attack": int(e["value"])}
+	return {}
+
+
 ## Edificio que permite la producción doble ("" si la civilización no la tiene) y piedra que cuesta cada vez.
 func double_production() -> Dictionary:
 	for e in _effects.get("double_production", []):
