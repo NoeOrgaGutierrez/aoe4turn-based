@@ -13,7 +13,7 @@ const BAYO := Color(0.58, 0.40, 0.22)
 ## [tipo, edad, traje, montura]. Sin montura es de a pie.
 var TROPAS := [
 	["villager", 1, R.pieles(Color(0.46, 0.33, 0.21), PIEL, {"cabeza": "piel", "casco": Color(0.46, 0.33, 0.21), "pelo_gorro": LOBO, "pelo": PELO, "falda": ["cuero", Color(0.46, 0.33, 0.21), 0.18], "cinto": R.EQ, "hombros": ["equipo", R.EQ]}), {}],
-	["villager", 2, {"torso": ["tela", FIELTRO], "falda": ["tela", FIELTRO, 0.22], "cinto": R.EQ, "orla": R.EQ, "brazo": ["tela", FIELTRO], "cana": 0.6, "cabeza": "piel", "casco": BAYO, "pelo_gorro": LOBO, "pelo": PELO, "metal": F.BRONCE}, {}],
+	["villager", 2, {"torso": ["tela", FIELTRO], "falda": ["tela", FIELTRO, 0.22], "sobre": ["equipo", R.EQ], "cinto": AZAFRAN, "orla": R.EQ, "brazo": ["tela", FIELTRO], "cana": 0.6, "cabeza": "piel", "casco": BAYO, "pelo_gorro": LOBO, "pelo": PELO, "metal": F.BRONCE}, {}],
 	["villager", 3, {"torso": ["equipo", R.EQ], "falda": ["equipo", R.EQ, 0.24], "cinto": AZAFRAN, "brazo": ["equipo", R.EQ], "cana": 0.6, "cabeza": "piel", "casco": FIELTRO, "pelo_gorro": LOBO, "pelo": PELO, "metal": Color(0.36, 0.37, 0.39)}, {}],
 	["villager", 4, {"torso": ["tela", CIELO], "sobre": ["equipo", R.EQ], "falda": ["tela", CIELO, 0.24], "orla": FIELTRO, "cinto": AZAFRAN, "brazo": ["tela", CIELO], "cana": 0.6, "cabeza": "piel", "casco": R.ROJO, "pelo_gorro": LOBO, "pelo": PELO, "metal": F.ACERO}, {}],
 	["villager", 5, {"torso": ["equipo", R.EQ], "sobre": ["cuero", BAYO], "falda": ["equipo", R.EQ, 0.22], "cinto": AZAFRAN, "brazo": ["equipo", R.EQ], "cana": 0.6, "bota": R.NEGRO, "cabeza": "sombrero", "casco": Color(0.36, 0.26, 0.17), "pelo": PELO, "barba": false, "metal": F.ACERO}, {}],
