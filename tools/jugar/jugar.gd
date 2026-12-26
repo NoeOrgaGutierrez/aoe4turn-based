@@ -1,5 +1,5 @@
 extends SceneTree
-## Juega una partida de verdad a partir de un guion y guarda capturas, para que el agente pruebe lo que ha hecho.
+## Juega una partida de verdad a partir de un guion y guarda capturas, para que Claude pruebe lo que ha hecho.
 ## Arranca `src/ui/main.tscn` con ventana (hace falta pantalla: en el runner, xvfb-run) y manda clics y teclas
 ## reales, como un jugador. Ver docs/PROBAR.md.
 ##

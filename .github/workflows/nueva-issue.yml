@@ -1,13 +1,11 @@
 name: Nueva issue con IA
 
 # Crea un issue de cualquier tipo (feature, bug, tarea o documentación) a partir de una descripción libre.
-# Actions → "Nueva issue con IA" → Run workflow: escribes lo que quieres como te salga y el agente (GitHub Copilot CLI)
-# lo convierte en un issue refinado con la estructura de su plantilla (.github/ISSUE_TEMPLATE/) y sus
+# Actions → "Nueva issue con IA" → Run workflow: escribes lo que quieres como te salga y Claude lo
+# convierte en un issue refinado con la estructura de su plantilla (.github/ISSUE_TEMPLATE/) y sus
 # etiquetas (`type:*`, `modo:*`, `area:*`, `prio:*`), para que los pasos siguientes lo interpreten bien.
-# El agente solo lee el repo y redacta; el issue lo crea este workflow con etiquetas que existen y, si así se
-# pide, el agente empieza enseguida (agente-issue.yml).
-# Usa Copilot Fusion Standard sin subagentes y el secreto COPILOT_GITHUB_TOKEN
-# (docs/WORKFLOW.md → "Configuración inicial con Copilot").
+# Claude solo lee el repo y redacta; el issue lo crea este workflow con etiquetas que existen y, si así se
+# pide, Claude empieza enseguida (claude-issue.yml).
 on:
   workflow_dispatch:
     inputs:
@@ -19,9 +17,9 @@ on:
         description: "Tipo de issue"
         required: true
         type: choice
-        default: "que decida el agente"
+        default: "que decida Claude"
         options:
-          - "que decida el agente"
+          - "que decida Claude"
           - feature
           - bug
           - tarea
@@ -30,9 +28,9 @@ on:
         description: "Área principal del juego"
         required: true
         type: choice
-        default: "que decida el agente"
+        default: "que decida Claude"
         options:
-          - "que decida el agente"
+          - "que decida Claude"
           - mapa
           - unidades
           - economia
@@ -51,10 +49,10 @@ on:
         description: "Tamaño: directo (un PR), plan (plan corto y luego PR) o grande (diseño y un PR por parte)"
         required: true
         type: choice
-        default: "que decida el agente"
-        options: ["que decida el agente", directo, plan, grande]
+        default: "que decida Claude"
+        options: ["que decida Claude", directo, plan, grande]
       empezar:
-        description: "¿Que el agente empiece ya? (no = revisas el issue y escribes /aprobar)."
+        description: "¿Que Claude empiece ya? (no = revisas el issue y escribes /aprobar)."
         required: true
         type: choice
         default: "sí"
@@ -63,8 +61,8 @@ on:
         description: "¿Lleva dibujos nuevos o redibujados? (etiqueta area:arte)"
         required: true
         type: choice
-        default: "que decida el agente"
-        options: ["que decida el agente", "sí", "no"]
+        default: "que decida Claude"
+        options: ["que decida Claude", "sí", "no"]
       milestone:
         description: "Versión (p. ej. 0.3). Vacío = sin milestone"
         required: false
@@ -73,13 +71,13 @@ on:
 permissions:
   contents: read
   issues: write
+  id-token: write
   actions: write
 
 jobs:
   crear:
     # Noe y los colaboradores con permiso de escritura (GitHub no deja lanzar un workflow_dispatch a nadie más).
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -90,7 +88,7 @@ jobs:
         with:
           ref: develop
 
-      - name: Contexto para el agente
+      - name: Contexto para Claude
         run: |
           mkdir -p "$DIR"
           gh label list --repo "$REPO" --limit 200 --json name -q '.[].name' | grep -E '^area:' > "$DIR/areas.txt"
@@ -98,127 +96,97 @@ jobs:
           gh issue list --repo "$REPO" --state all --limit 60 --json number,title,state,labels \
             -q '.[] | "#\(.number) [\(.state)] \(.title) (\(.labels | map(.name) | join(", ")))"' > "$DIR/issues.txt"
 
-      - uses: actions/setup-node@v4
+      - name: Claude redacta el issue
+        uses: anthropics/claude-code-action@v1
         with:
-          node-version: 22
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Repositorio ${{ github.repository }}: juego de estrategia por turnos en Godot. Cada pedido se hace según
+            su tamaño (directo, con plan o grande; ver `docs/WORKFLOW.md`). Noe quiere abrir un issue y te ha
+            escrito esto, tal cual:
 
-      - name: Instalar Copilot CLI
-        run: npm install -g @github/copilot@1.0.129
+            """
+            ${{ inputs.descripcion }}
+            """
 
-      - name: El agente redacta el issue
-        env:
-          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          # Solo lee y redacta: el issue lo crea el paso siguiente. Defensa extra además de lo que dice el prompt.
-          AGENTE_DENEGAR_EXTRA: "shell(gh issue create:*),shell(gh issue edit:*),shell(gh issue comment:*),shell(gh issue close:*),shell(gh pr:*),shell(git push:*),shell(git commit:*)"
-          # No hace falta mensaje final: lo que cuenta es .nueva-issue/issue.json.
-          AGENTE_FINAL: salida
-          # Lo que ha escrito Noe y lo que ha elegido entran por variables de entorno (nunca dentro del script).
-          DESC: ${{ inputs.descripcion }}
-          TIPO_IN: ${{ inputs.tipo }}
-          AREA_IN: ${{ inputs.area }}
-          PRIO_IN: ${{ inputs.prioridad }}
-          ARTE_IN: ${{ inputs.arte }}
-          MODO_IN: ${{ inputs.modo }}
-        run: |
-          {
-            echo "Repositorio $REPO: juego de estrategia por turnos en Godot. Cada pedido se hace según"
-            echo "su tamaño (directo, con plan o grande; ver \`docs/WORKFLOW.md\`). Noe quiere abrir un issue y te ha"
-            echo "escrito esto, tal cual:"
-            echo
-            echo '"""'
-            printf '%s\n' "$DESC"
-            echo '"""'
-            echo
-            echo "Datos que ha elegido:"
-            echo "- Tipo: $TIPO_IN"
-            echo "- Área principal: $AREA_IN"
-            echo "- Prioridad: $PRIO_IN"
-            echo "- ¿Lleva arte?: $ARTE_IN"
-            echo "- Modo (tamaño): $MODO_IN"
-            echo
-            cat <<'EOF'
-          Tu trabajo es SOLO redactar el issue; no crees ramas, ni archivos fuera de `.nueva-issue/`, ni
-          issues, ni comentarios. Este issue es lo que leerá después el agente para planearlo, diseñarlo o hacerlo,
-          así que tiene que ser claro, completo y sin ambigüedades. Nadie contesta mientras trabajas: no hagas
-          preguntas; lo que no esté claro va en "Preguntas abiertas" con tu propuesta.
+            Datos que ha elegido:
+            - Tipo: ${{ inputs.tipo }}
+            - Área principal: ${{ inputs.area }}
+            - Prioridad: ${{ inputs.prioridad }}
+            - ¿Lleva arte?: ${{ inputs.arte }}
+            - Modo (tamaño): ${{ inputs.modo }}
 
-          1. Lee AGENTS.md, `docs/constitucion.md`, `docs/WORKFLOW.md` y las plantillas de
-             `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `docs/diseño/`
-             para saber qué existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
-             recientes) por si depende de otro o lo duplica (`gh issue view N` si necesitas el detalle).
-             Si es un bug, busca en `src/` y en el diseño qué parte del juego toca y qué dice el diseño.
+            Tu trabajo es SOLO redactar el issue; no crees ramas, ni archivos fuera de `.nueva-issue/`, ni
+            issues, ni comentarios. Este issue es lo que leerá después Claude para planearlo, diseñarlo o hacerlo,
+            así que tiene que ser claro, completo y sin ambigüedades.
 
-          2. Decide el tipo. Si Noe lo ha elegido, ese manda. Si ha dicho "que decida el agente":
-             - `bug`: algo que ya existe no funciona como dice el diseño o como se espera.
-             - `feature`: algo nuevo para el jugador o un cambio de cómo funciona o se ve el juego.
-             - `tarea`: un trabajo técnico concreto que no cambia lo que ve el jugador (refactor, rendimiento...).
-             - `docs`: solo documentación.
+            1. Lee CLAUDE.md, `docs/constitucion.md`, `docs/WORKFLOW.md` y las plantillas de
+               `.github/ISSUE_TEMPLATE/`. Si toca arte, también `docs/ART.md`. Mira `docs/diseño/`
+               para saber qué existe ya en el juego y cómo se llama cada cosa, y `.nueva-issue/issues.txt` (issues
+               recientes) por si depende de otro o lo duplica (`gh issue view N` si necesitas el detalle).
+               Si es un bug, busca en `src/` y en el diseño qué parte del juego toca y qué dice el diseño.
 
-          3. Escribe el issue en español. No añadas cosas que Noe no ha pedido ni cambies su idea; lo que
-             no esté claro no lo inventes: apúntalo en "Preguntas abiertas" con tu propuesta por defecto
-             (omite esa sección si no hay dudas). Nada de nombres, arte ni audio de otros juegos
-             (principio I de la constitución). El cuerpo, en Markdown, según el tipo:
+            2. Decide el tipo. Si Noe lo ha elegido, ese manda. Si ha dicho "que decida Claude":
+               - `bug`: algo que ya existe no funciona como dice el diseño o como se espera.
+               - `feature`: algo nuevo para el jugador o un cambio de cómo funciona o se ve el juego.
+               - `tarea`: un trabajo técnico concreto que no cambia lo que ve el jugador (refactor, rendimiento...).
+               - `docs`: solo documentación.
 
-             feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan o el diseño):
-               ### ¿Qué queremos conseguir?   ("Como jugador quiero ... para ..." y contexto corto)
-               ### Criterios de aceptación     (`- [ ] Dado ..., cuando ..., entonces ...`, comprobables)
-               ### Cómo se puede partir         (solo si es grande: partes jugables pequeñas, en orden; si no, omítela)
-               ### Alcance                     (qué entra y, sobre todo, qué NO entra)
-               ### A tener en cuenta           (dependencias `#N`, diseño que toca, riesgos; omítela si no hay)
-               ### Preguntas abiertas
-               ### Área del juego              (Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos u Otro)
+            3. Escribe el issue en español. No añadas cosas que Noe no ha pedido ni cambies su idea; lo que
+               no esté claro no lo inventes: apúntalo en "Preguntas abiertas" con tu propuesta por defecto
+               (omite esa sección si no hay dudas). Nada de nombres, arte ni audio de otros juegos
+               (principio I de la constitución). El cuerpo, en Markdown, según el tipo:
 
-             bug:
-               ### ¿Qué pasa?
-               ### Pasos para reproducirlo     (lista numerada; si Noe no los da, los más probables y dilo)
-               ### ¿Qué debería pasar?         (enlaza el diseño que lo dice, `docs/diseño/*.md`, si lo hay)
-               ### Dónde puede estar           (pistas: escenas o scripts sospechosos; omítela si no sabes)
-               ### Preguntas abiertas
-               ### Versión / commit            (si Noe lo dice; si no, "develop")
+               feature (desde el punto de vista del jugador, sin detalles técnicos; eso va en el plan o el diseño):
+                 ### ¿Qué queremos conseguir?   ("Como jugador quiero ... para ..." y contexto corto)
+                 ### Criterios de aceptación     (`- [ ] Dado ..., cuando ..., entonces ...`, comprobables)
+                 ### Cómo se puede partir         (solo si es grande: partes jugables pequeñas, en orden; si no, omítela)
+                 ### Alcance                     (qué entra y, sobre todo, qué NO entra)
+                 ### A tener en cuenta           (dependencias `#N`, diseño que toca, riesgos; omítela si no hay)
+                 ### Preguntas abiertas
+                 ### Área del juego              (Mapa, Unidades, Economía, Edificios, Combate, IA, Interfaz, Turnos u Otro)
 
-             tarea:
-               ### Descripción
-               ### Definición de terminado     (checklist: código, tests, diseño actualizado si cambia algo...)
-               ### Preguntas abiertas
+               bug:
+                 ### ¿Qué pasa?
+                 ### Pasos para reproducirlo     (lista numerada; si Noe no los da, los más probables y dilo)
+                 ### ¿Qué debería pasar?         (enlaza el diseño que lo dice, `docs/diseño/*.md`, si lo hay)
+                 ### Dónde puede estar           (pistas: escenas o scripts sospechosos; omítela si no sabes)
+                 ### Preguntas abiertas
+                 ### Versión / commit            (si Noe lo dice; si no, "develop")
 
-             docs:
-               ### Qué falta o está mal
-               ### Qué hay que escribir o cambiar (archivos y contenido)
-               ### Preguntas abiertas
+               tarea:
+                 ### Descripción
+                 ### Definición de terminado     (checklist: código, tests, diseño actualizado si cambia algo...)
+                 ### Preguntas abiertas
 
-          4. Elige las etiquetas de área: si Noe ha elegido un área, esa va primero; puedes añadir otras solo
-             si el issue claramente las toca. Usa únicamente nombres de `.nueva-issue/areas.txt`.
-             `area:arte` va si Noe ha dicho "sí"; si ha dicho "que decida el agente", ponla solo si hay que
-             dibujar algo nuevo o redibujar algo; si ha dicho "no", no la pongas.
+               docs:
+                 ### Qué falta o está mal
+                 ### Qué hay que escribir o cambiar (archivos y contenido)
+                 ### Preguntas abiertas
 
-          5. Decide el modo (tamaño). Si Noe lo ha elegido, ese manda. Si no:
-             - `directo`: un bug, un retoque o algo pequeño y sin dudas de diseño (un PR basta).
-             - `plan`: algo nuevo de tamaño normal, o con decisiones que Noe querrá ver antes del código.
-             - `grande`: una mecánica o sistema nuevo que no cabe en un PR revisable (varias partes jugables).
+            4. Elige las etiquetas de área: si Noe ha elegido un área, esa va primero; puedes añadir otras solo
+               si el issue claramente las toca. Usa únicamente nombres de `.nueva-issue/areas.txt`.
+               `area:arte` va si Noe ha dicho "sí"; si ha dicho "que decida Claude", ponla solo si hay que
+               dibujar algo nuevo o redibujar algo; si ha dicho "no", no la pongas.
 
-          6. Crea con la herramienta de crear archivos el archivo `.nueva-issue/issue.json` (JSON válido) con:
-             {
-               "tipo": "feature" | "bug" | "tarea" | "docs",
-               "modo": "directo" | "plan" | "grande",
-               "titulo": "<nombre corto y claro, sin prefijo>",
-               "cuerpo": "<el Markdown del paso 3>",
-               "areas": ["area:..."],
-               "resumen": "<1-2 frases para Noe: qué has entendido y qué has decidido tú>"
-             }
-             Revisa que el archivo existe y es JSON válido (`jq . .nueva-issue/issue.json`) antes de terminar.
-          EOF
-          } > "$RUNNER_TEMP/nueva-issue-prompt.md"
-          bash scripts/agente.sh nueva-issue
+            5. Decide el modo (tamaño). Si Noe lo ha elegido, ese manda. Si no:
+               - `directo`: un bug, un retoque o algo pequeño y sin dudas de diseño (un PR basta).
+               - `plan`: algo nuevo de tamaño normal, o con decisiones que Noe querrá ver antes del código.
+               - `grande`: una mecánica o sistema nuevo que no cabe en un PR revisable (varias partes jugables).
 
-      # La transcripción de `copilot --share` (por si el issue no sale como se esperaba).
-      - name: Transcripción del agente (artefacto)
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: transcripcion-nueva-issue
-          path: ${{ runner.temp }}/nueva-issue-transcripcion.md
-          if-no-files-found: ignore
-          retention-days: 7
+            6. Escribe con la herramienta Write el archivo `.nueva-issue/issue.json` (JSON válido) con:
+               {
+                 "tipo": "feature" | "bug" | "tarea" | "docs",
+                 "modo": "directo" | "plan" | "grande",
+                 "titulo": "<nombre corto y claro, sin prefijo>",
+                 "cuerpo": "<el Markdown del paso 3>",
+                 "areas": ["area:..."],
+                 "resumen": "<1-2 frases para Noe: qué has entendido y qué has decidido tú>"
+               }
+               Revisa que el archivo existe y es JSON válido antes de terminar.
+          claude_args: |
+            --allowedTools "Read,Write,Glob,Grep,LS,Bash(gh issue view:*),Bash(gh issue list:*),Bash(ls:*),Bash(cat:*),Bash(jq:*)"
+            --model claude-opus-5-5
 
       - name: Crear el issue
         env:
@@ -233,20 +201,20 @@ jobs:
           AUTOR: ${{ github.actor }}
         run: |
           [ -f "$OUT" ] && jq -e '.titulo and .cuerpo' "$OUT" > /dev/null || {
-            echo "::error::El agente no ha dejado un $OUT válido. Mira el paso anterior."; exit 1; }
+            echo "::error::Claude no ha dejado un $OUT válido. Mira el paso anterior."; exit 1; }
 
-          # El tipo elegido por Noe manda; si no, el que proponga el agente (por defecto, feature).
+          # El tipo elegido por Noe manda; si no, el que proponga Claude (por defecto, feature).
           TIPO="$TIPO_IN"
-          [ "$TIPO" != "que decida el agente" ] || TIPO=$(jq -r '.tipo // "feature"' "$OUT")
+          [ "$TIPO" != "que decida Claude" ] || TIPO=$(jq -r '.tipo // "feature"' "$OUT")
           case "$TIPO" in
             bug)   PREFIX="[Bug]";     LABELS="type:bug" ;;
             tarea) PREFIX="[Task]";    LABELS="type:task" ;;
             docs)  PREFIX="[Docs]";    LABELS="type:docs" ;;
             *)     TIPO=feature; PREFIX="[Feature]"; LABELS="type:feature" ;;
           esac
-          # El modo elegido por Noe manda; si no, el que proponga el agente (por defecto, plan; un bug, directo).
+          # El modo elegido por Noe manda; si no, el que proponga Claude (por defecto, plan; un bug, directo).
           MODO="$MODO_IN"
-          [ "$MODO" != "que decida el agente" ] || MODO=$(jq -r '.modo // empty' "$OUT")
+          [ "$MODO" != "que decida Claude" ] || MODO=$(jq -r '.modo // empty' "$OUT")
           case "$MODO" in directo|plan|grande) ;; *) [ "$TIPO" = bug ] && MODO=directo || MODO=plan ;; esac
           gh api "repos/$REPO/labels" -f name="modo:$MODO" -f color=5319e7 -f description="Tamaño del pedido (ver docs/WORKFLOW.md)" >/dev/null 2>&1 || true
           LABELS="$LABELS,modo:$MODO"
@@ -255,11 +223,11 @@ jobs:
           TITLE="$PREFIX $TITLE"
           jq -r .cuerpo "$OUT" > "$DIR/body.md"
 
-          # Etiquetas: las del tipo, las elegidas y las de área que proponga el agente (solo si existen).
+          # Etiquetas: las del tipo, las elegidas y las de área que proponga Claude (solo si existen).
           LABELS="$LABELS,prio:$PRIO"
-          [ "$AREA" = "que decida el agente" ] || LABELS="$LABELS,area:$AREA"
+          [ "$AREA" = "que decida Claude" ] || LABELS="$LABELS,area:$AREA"
           for L in $(jq -r '.areas // [] | .[]' "$OUT"); do
-            [ "$L" = "area:arte" ] && [ "$ARTE" != "que decida el agente" ] && continue
+            [ "$L" = "area:arte" ] && [ "$ARTE" != "que decida Claude" ] && continue
             grep -qxF "$L" "$DIR/areas.txt" && LABELS="$LABELS,$L"
           done
           [ "$ARTE" = "sí" ] && LABELS="$LABELS,area:arte"
@@ -275,10 +243,10 @@ jobs:
           N=${URL##*/}
 
           RESUMEN=$(jq -r '.resumen // ""' "$OUT")
-          # Nada de comentarios sueltos: el issue nace con su panel (scripts/panel_issue.py). Si el agente empieza ya,
+          # Nada de comentarios sueltos: el issue nace con su panel (scripts/panel_issue.py). Si Claude empieza ya,
           # no avisa (avisará cuando haya algo que revisar); si no, avisa para que Noe lo revise y lo lance.
           {
-            echo "🤖 **Issue redactado por el agente.**"
+            echo "🤖 **Issue redactado por Claude.**"
             echo
             if [ -n "$RESUMEN" ]; then echo "$RESUMEN"; echo; fi
             if [ "$AUTOR" != "NoeOrgaGutierrez" ]; then echo "Pedido por @$AUTOR."; echo; fi
@@ -295,11 +263,11 @@ jobs:
           esac
           if [ "$EMPEZAR" = "sí" ]; then
             python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" \
-              --estado "⏳ Modo **$MODO**: el agente $PRIMERO. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada."
-            gh workflow run agente-issue.yml --repo "$REPO" -f issue="$N"
+              --estado "⏳ Modo **$MODO**: Claude $PRIMERO. Te aviso aquí cuando tenga algo; mientras tanto no tienes que hacer nada."
+            gh workflow run claude-issue.yml --repo "$REPO" -f issue="$N"
           else
             python3 scripts/panel_issue.py set "$N" --respuesta-file "$DIR/comentario.md" --avisar \
-              --estado "🔔 **Te toca:** revisa el issue (si quieres cambiar algo, edítalo; el tamaño, con la etiqueta \`modo:*\`). Modo **$MODO**: el agente $PRIMERO. Escribe \`/aprobar\` para que empiece."
+              --estado "🔔 **Te toca:** revisa el issue (si quieres cambiar algo, edítalo; el tamaño, con la etiqueta \`modo:*\`). Modo **$MODO**: Claude $PRIMERO. Escribe \`/aprobar\` para que empiece."
           fi
           {
             echo "### Issue creado: [#$N $TITLE]($URL)"
