@@ -60609,6 +60609,40 @@
     "mask": "res://assets/art/unit/archer_attack_mask.png",
     "sheet": "res://assets/art/unit/archer_attack.png"
   },
+  "unit/archer_attack_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_alemania_age2.png"
+  },
+  "unit/archer_attack_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_attack_alemania_age3.png"
+  },
   "unit/archer_attack_francia_age2": {
     "anchor": [
       48,
@@ -60692,6 +60726,40 @@
     "loop": false,
     "mask": "res://assets/art/unit/archer_die_mask.png",
     "sheet": "res://assets/art/unit/archer_die.png"
+  },
+  "unit/archer_die_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_alemania_age2.png"
+  },
+  "unit/archer_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/archer_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_die_alemania_age3.png"
   },
   "unit/archer_die_francia_age2": {
     "anchor": [
@@ -60777,6 +60845,40 @@
     "mask": "res://assets/art/unit/archer_idle_mask.png",
     "sheet": "res://assets/art/unit/archer_idle.png"
   },
+  "unit/archer_idle_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_alemania_age2.png"
+  },
+  "unit/archer_idle_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_idle_alemania_age3.png"
+  },
   "unit/archer_idle_francia_age2": {
     "anchor": [
       32,
@@ -60861,6 +60963,40 @@
     "mask": "res://assets/art/unit/archer_walk_mask.png",
     "sheet": "res://assets/art/unit/archer_walk.png"
   },
+  "unit/archer_walk_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_alemania_age2.png"
+  },
+  "unit/archer_walk_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/archer_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/archer_walk_alemania_age3.png"
+  },
   "unit/archer_walk_francia_age2": {
     "anchor": [
       32,
@@ -60928,6 +61064,40 @@
     "mask": "res://assets/art/unit/archer_walk_inglaterra_age3_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/archer_walk_inglaterra_age3.png"
+  },
+  "unit/artillery_attack_alemania_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_alemania_age5.png"
+  },
+  "unit/artillery_attack_alemania_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_attack_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_attack_alemania_age6.png"
   },
   "unit/artillery_attack_francia_age5": {
     "anchor": [
@@ -60997,6 +61167,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_attack_inglaterra_age6.png"
   },
+  "unit/artillery_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_alemania_age5.png"
+  },
+  "unit/artillery_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/artillery_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_die_alemania_age6.png"
+  },
   "unit/artillery_die_francia_age5": {
     "anchor": [
       48,
@@ -61064,6 +61268,40 @@
     "mask": "res://assets/art/unit/artillery_die_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_die_inglaterra_age6.png"
+  },
+  "unit/artillery_idle_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_alemania_age5.png"
+  },
+  "unit/artillery_idle_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_idle_alemania_age6.png"
   },
   "unit/artillery_idle_francia_age5": {
     "anchor": [
@@ -61133,6 +61371,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_idle_inglaterra_age6.png"
   },
+  "unit/artillery_walk_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_alemania_age5.png"
+  },
+  "unit/artillery_walk_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/artillery_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/artillery_walk_alemania_age6.png"
+  },
   "unit/artillery_walk_francia_age5": {
     "anchor": [
       48,
@@ -61200,6 +61472,40 @@
     "mask": "res://assets/art/unit/artillery_walk_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/artillery_walk_inglaterra_age6.png"
+  },
+  "unit/cannon_attack_alemania_age4": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_alemania_age4.png"
+  },
+  "unit/cannon_attack_alemania_age5": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_attack_alemania_age5.png"
   },
   "unit/cannon_attack_francia_age4": {
     "anchor": [
@@ -61269,6 +61575,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_attack_inglaterra_age5.png"
   },
+  "unit/cannon_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_alemania_age4.png"
+  },
+  "unit/cannon_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/cannon_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_die_alemania_age5.png"
+  },
   "unit/cannon_die_francia_age4": {
     "anchor": [
       48,
@@ -61337,6 +61677,40 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_die_inglaterra_age5.png"
   },
+  "unit/cannon_idle_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_alemania_age4.png"
+  },
+  "unit/cannon_idle_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_idle_alemania_age5.png"
+  },
   "unit/cannon_idle_francia_age4": {
     "anchor": [
       48,
@@ -61404,6 +61778,40 @@
     "mask": "res://assets/art/unit/cannon_idle_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_idle_inglaterra_age5.png"
+  },
+  "unit/cannon_walk_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_alemania_age4.png"
+  },
+  "unit/cannon_walk_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/cannon_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/cannon_walk_alemania_age5.png"
   },
   "unit/cannon_walk_francia_age4": {
     "anchor": [
@@ -61489,6 +61897,23 @@
     "mask": "res://assets/art/unit/clubman_attack_mask.png",
     "sheet": "res://assets/art/unit/clubman_attack.png"
   },
+  "unit/clubman_attack_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_attack_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_attack_alemania.png"
+  },
   "unit/clubman_attack_francia": {
     "anchor": [
       48,
@@ -61538,6 +61963,23 @@
     "loop": false,
     "mask": "res://assets/art/unit/clubman_die_mask.png",
     "sheet": "res://assets/art/unit/clubman_die.png"
+  },
+  "unit/clubman_die_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/clubman_die_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_die_alemania.png"
   },
   "unit/clubman_die_francia": {
     "anchor": [
@@ -61589,6 +62031,23 @@
     "mask": "res://assets/art/unit/clubman_idle_mask.png",
     "sheet": "res://assets/art/unit/clubman_idle.png"
   },
+  "unit/clubman_idle_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_idle_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_idle_alemania.png"
+  },
   "unit/clubman_idle_francia": {
     "anchor": [
       32,
@@ -61638,6 +62097,23 @@
     "loop": true,
     "mask": "res://assets/art/unit/clubman_walk_mask.png",
     "sheet": "res://assets/art/unit/clubman_walk.png"
+  },
+  "unit/clubman_walk_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/clubman_walk_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/clubman_walk_alemania.png"
   },
   "unit/clubman_walk_francia": {
     "anchor": [
@@ -61689,6 +62165,40 @@
     "mask": "res://assets/art/unit/crossbowman_attack_mask.png",
     "sheet": "res://assets/art/unit/crossbowman_attack.png"
   },
+  "unit/crossbowman_attack_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_alemania_age3.png"
+  },
+  "unit/crossbowman_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_attack_alemania_age4.png"
+  },
   "unit/crossbowman_attack_inglaterra_age3": {
     "anchor": [
       48,
@@ -61738,6 +62248,40 @@
     "loop": false,
     "mask": "res://assets/art/unit/crossbowman_die_mask.png",
     "sheet": "res://assets/art/unit/crossbowman_die.png"
+  },
+  "unit/crossbowman_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_alemania_age3.png"
+  },
+  "unit/crossbowman_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/crossbowman_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_die_alemania_age4.png"
   },
   "unit/crossbowman_die_inglaterra_age3": {
     "anchor": [
@@ -61789,6 +62333,40 @@
     "mask": "res://assets/art/unit/crossbowman_idle_mask.png",
     "sheet": "res://assets/art/unit/crossbowman_idle.png"
   },
+  "unit/crossbowman_idle_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_alemania_age3.png"
+  },
+  "unit/crossbowman_idle_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_idle_alemania_age4.png"
+  },
   "unit/crossbowman_idle_inglaterra_age3": {
     "anchor": [
       32,
@@ -61839,6 +62417,40 @@
     "mask": "res://assets/art/unit/crossbowman_walk_mask.png",
     "sheet": "res://assets/art/unit/crossbowman_walk.png"
   },
+  "unit/crossbowman_walk_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_alemania_age3.png"
+  },
+  "unit/crossbowman_walk_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/crossbowman_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/crossbowman_walk_alemania_age4.png"
+  },
   "unit/crossbowman_walk_inglaterra_age3": {
     "anchor": [
       32,
@@ -61872,6 +62484,125 @@
     "mask": "res://assets/art/unit/crossbowman_walk_inglaterra_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/crossbowman_walk_inglaterra_age4.png"
+  },
+  "unit/engineer_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/engineer_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_die_alemania_age5.png"
+  },
+  "unit/engineer_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/engineer_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_die_alemania_age6.png"
+  },
+  "unit/engineer_idle_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/engineer_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_idle_alemania_age5.png"
+  },
+  "unit/engineer_idle_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/engineer_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_idle_alemania_age6.png"
+  },
+  "unit/engineer_walk_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/engineer_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_walk_alemania_age5.png"
+  },
+  "unit/engineer_walk_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/engineer_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/engineer_walk_alemania_age6.png"
+  },
+  "unit/fighter_attack_alemania_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_attack_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_attack_alemania_age6.png"
   },
   "unit/fighter_attack_francia_age6": {
     "anchor": [
@@ -61907,6 +62638,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_attack_inglaterra_age6.png"
   },
+  "unit/fighter_die_alemania_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/fighter_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_die_alemania_age6.png"
+  },
   "unit/fighter_die_francia_age6": {
     "anchor": [
       48,
@@ -61941,6 +62689,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_die_inglaterra_age6.png"
   },
+  "unit/fighter_idle_alemania_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_idle_alemania_age6.png"
+  },
   "unit/fighter_idle_francia_age6": {
     "anchor": [
       48,
@@ -61974,6 +62739,23 @@
     "mask": "res://assets/art/unit/fighter_idle_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/fighter_idle_inglaterra_age6.png"
+  },
+  "unit/fighter_walk_alemania_age6": {
+    "anchor": [
+      48,
+      88
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/fighter_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/fighter_walk_alemania_age6.png"
   },
   "unit/fighter_walk_francia_age6": {
     "anchor": [
@@ -62024,6 +62806,74 @@
     "loop": false,
     "mask": "res://assets/art/unit/horseman_attack_mask.png",
     "sheet": "res://assets/art/unit/horseman_attack.png"
+  },
+  "unit/horseman_attack_alemania_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_alemania_age2.png"
+  },
+  "unit/horseman_attack_alemania_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_alemania_age3.png"
+  },
+  "unit/horseman_attack_alemania_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_alemania_age4.png"
+  },
+  "unit/horseman_attack_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_attack_alemania_age5.png"
   },
   "unit/horseman_attack_francia_age2": {
     "anchor": [
@@ -62177,6 +63027,74 @@
     "mask": "res://assets/art/unit/horseman_die_mask.png",
     "sheet": "res://assets/art/unit/horseman_die.png"
   },
+  "unit/horseman_die_alemania_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_alemania_age2.png"
+  },
+  "unit/horseman_die_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_alemania_age3.png"
+  },
+  "unit/horseman_die_alemania_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_alemania_age4.png"
+  },
+  "unit/horseman_die_alemania_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/horseman_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_die_alemania_age5.png"
+  },
   "unit/horseman_die_francia_age2": {
     "anchor": [
       60,
@@ -62328,6 +63246,74 @@
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_mask.png",
     "sheet": "res://assets/art/unit/horseman_idle.png"
+  },
+  "unit/horseman_idle_alemania_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_alemania_age2.png"
+  },
+  "unit/horseman_idle_alemania_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_alemania_age3.png"
+  },
+  "unit/horseman_idle_alemania_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_alemania_age4.png"
+  },
+  "unit/horseman_idle_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_idle_alemania_age5.png"
   },
   "unit/horseman_idle_francia_age2": {
     "anchor": [
@@ -62481,6 +63467,74 @@
     "mask": "res://assets/art/unit/horseman_walk_mask.png",
     "sheet": "res://assets/art/unit/horseman_walk.png"
   },
+  "unit/horseman_walk_alemania_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_alemania_age2.png"
+  },
+  "unit/horseman_walk_alemania_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_alemania_age3.png"
+  },
+  "unit/horseman_walk_alemania_age4": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_alemania_age4.png"
+  },
+  "unit/horseman_walk_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/horseman_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/horseman_walk_alemania_age5.png"
+  },
   "unit/horseman_walk_francia_age2": {
     "anchor": [
       48,
@@ -62617,6 +63671,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/horseman_walk_inglaterra_age5.png"
   },
+  "unit/knight_attack_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_alemania_age3.png"
+  },
+  "unit/knight_attack_alemania_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_alemania_age4.png"
+  },
+  "unit/knight_attack_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_attack_alemania_age5.png"
+  },
   "unit/knight_attack_inglaterra_age3": {
     "anchor": [
       60,
@@ -62667,6 +63772,57 @@
     "mask": "res://assets/art/unit/knight_attack_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_attack_inglaterra_age5.png"
+  },
+  "unit/knight_die_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_alemania_age3.png"
+  },
+  "unit/knight_die_alemania_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_alemania_age4.png"
+  },
+  "unit/knight_die_alemania_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/knight_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_die_alemania_age5.png"
   },
   "unit/knight_die_inglaterra_age3": {
     "anchor": [
@@ -62719,6 +63875,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_die_inglaterra_age5.png"
   },
+  "unit/knight_idle_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_alemania_age3.png"
+  },
+  "unit/knight_idle_alemania_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_alemania_age4.png"
+  },
+  "unit/knight_idle_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_idle_alemania_age5.png"
+  },
   "unit/knight_idle_inglaterra_age3": {
     "anchor": [
       60,
@@ -62770,6 +63977,57 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_idle_inglaterra_age5.png"
   },
+  "unit/knight_walk_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_alemania_age3.png"
+  },
+  "unit/knight_walk_alemania_age4": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_alemania_age4.png"
+  },
+  "unit/knight_walk_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/knight_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/knight_walk_alemania_age5.png"
+  },
   "unit/knight_walk_inglaterra_age3": {
     "anchor": [
       60,
@@ -62820,6 +64078,74 @@
     "mask": "res://assets/art/unit/knight_walk_inglaterra_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/knight_walk_inglaterra_age5.png"
+  },
+  "unit/landsknecht_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/landsknecht_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/landsknecht_attack_alemania_age4.png"
+  },
+  "unit/landsknecht_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/landsknecht_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/landsknecht_die_alemania_age4.png"
+  },
+  "unit/landsknecht_idle_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/landsknecht_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/landsknecht_idle_alemania_age4.png"
+  },
+  "unit/landsknecht_walk_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/landsknecht_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/landsknecht_walk_alemania_age4.png"
   },
   "unit/longbowman_attack_inglaterra_age3": {
     "anchor": [
@@ -62973,6 +64299,23 @@
     "mask": "res://assets/art/unit/musketeer_attack_mask.png",
     "sheet": "res://assets/art/unit/musketeer_attack.png"
   },
+  "unit/musketeer_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_attack_alemania_age4.png"
+  },
   "unit/musketeer_attack_francia_age4": {
     "anchor": [
       48,
@@ -63022,6 +64365,23 @@
     "loop": false,
     "mask": "res://assets/art/unit/musketeer_die_mask.png",
     "sheet": "res://assets/art/unit/musketeer_die.png"
+  },
+  "unit/musketeer_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/musketeer_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_die_alemania_age4.png"
   },
   "unit/musketeer_die_francia_age4": {
     "anchor": [
@@ -63073,6 +64433,23 @@
     "mask": "res://assets/art/unit/musketeer_idle_mask.png",
     "sheet": "res://assets/art/unit/musketeer_idle.png"
   },
+  "unit/musketeer_idle_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_idle_alemania_age4.png"
+  },
   "unit/musketeer_idle_francia_age4": {
     "anchor": [
       32,
@@ -63122,6 +64499,23 @@
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_walk_mask.png",
     "sheet": "res://assets/art/unit/musketeer_walk.png"
+  },
+  "unit/musketeer_walk_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/musketeer_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/musketeer_walk_alemania_age4.png"
   },
   "unit/musketeer_walk_francia_age4": {
     "anchor": [
@@ -63292,6 +64686,159 @@
     "mask": "res://assets/art/unit/pavise_crossbowman_walk_francia_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/pavise_crossbowman_walk_francia_age4.png"
+  },
+  "unit/prelate_die_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/prelate_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_die_alemania_age2.png"
+  },
+  "unit/prelate_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/prelate_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_die_alemania_age3.png"
+  },
+  "unit/prelate_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/prelate_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_die_alemania_age4.png"
+  },
+  "unit/prelate_idle_alemania_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_idle_alemania_age2.png"
+  },
+  "unit/prelate_idle_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_idle_alemania_age3.png"
+  },
+  "unit/prelate_idle_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_idle_alemania_age4.png"
+  },
+  "unit/prelate_walk_alemania_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_walk_alemania_age2.png"
+  },
+  "unit/prelate_walk_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_walk_alemania_age3.png"
+  },
+  "unit/prelate_walk_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/prelate_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/prelate_walk_alemania_age4.png"
   },
   "unit/raider_attack": {
     "anchor": [
@@ -63505,6 +65052,23 @@
     "mask": "res://assets/art/unit/rifleman_attack_mask.png",
     "sheet": "res://assets/art/unit/rifleman_attack.png"
   },
+  "unit/rifleman_attack_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_attack_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_attack_alemania_age5.png"
+  },
   "unit/rifleman_attack_francia_age5": {
     "anchor": [
       48,
@@ -63554,6 +65118,23 @@
     "loop": false,
     "mask": "res://assets/art/unit/rifleman_die_mask.png",
     "sheet": "res://assets/art/unit/rifleman_die.png"
+  },
+  "unit/rifleman_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/rifleman_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_die_alemania_age5.png"
   },
   "unit/rifleman_die_francia_age5": {
     "anchor": [
@@ -63605,6 +65186,23 @@
     "mask": "res://assets/art/unit/rifleman_idle_mask.png",
     "sheet": "res://assets/art/unit/rifleman_idle.png"
   },
+  "unit/rifleman_idle_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_idle_alemania_age5.png"
+  },
   "unit/rifleman_idle_francia_age5": {
     "anchor": [
       32,
@@ -63654,6 +65252,23 @@
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_walk_mask.png",
     "sheet": "res://assets/art/unit/rifleman_walk.png"
+  },
+  "unit/rifleman_walk_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/rifleman_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/rifleman_walk_alemania_age5.png"
   },
   "unit/rifleman_walk_francia_age5": {
     "anchor": [
@@ -63893,6 +65508,91 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/royal_knight_walk_francia_age5.png"
   },
+  "unit/scout_die_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_alemania.png"
+  },
+  "unit/scout_die_alemania_age2": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_alemania_age2.png"
+  },
+  "unit/scout_die_alemania_age3": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_alemania_age3.png"
+  },
+  "unit/scout_die_alemania_age5": {
+    "anchor": [
+      60,
+      76
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_alemania_age5.png"
+  },
+  "unit/scout_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/scout_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_die_alemania_age6.png"
+  },
   "unit/scout_die_francia": {
     "anchor": [
       48,
@@ -64078,6 +65778,91 @@
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mask.png",
     "sheet": "res://assets/art/unit/scout_idle.png"
+  },
+  "unit/scout_idle_alemania": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_alemania.png"
+  },
+  "unit/scout_idle_alemania_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_alemania_age2.png"
+  },
+  "unit/scout_idle_alemania_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_alemania_age3.png"
+  },
+  "unit/scout_idle_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_alemania_age5.png"
+  },
+  "unit/scout_idle_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_idle_alemania_age6.png"
   },
   "unit/scout_idle_francia": {
     "anchor": [
@@ -64265,6 +66050,91 @@
     "mask": "res://assets/art/unit/scout_walk_mask.png",
     "sheet": "res://assets/art/unit/scout_walk.png"
   },
+  "unit/scout_walk_alemania": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_alemania.png"
+  },
+  "unit/scout_walk_alemania_age2": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_alemania_age2.png"
+  },
+  "unit/scout_walk_alemania_age3": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_alemania_age3.png"
+  },
+  "unit/scout_walk_alemania_age5": {
+    "anchor": [
+      48,
+      72
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_alemania_age5.png"
+  },
+  "unit/scout_walk_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/scout_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/scout_walk_alemania_age6.png"
+  },
   "unit/scout_walk_francia": {
     "anchor": [
       32,
@@ -64451,6 +66321,23 @@
     "mask": "res://assets/art/unit/slinger_attack_mask.png",
     "sheet": "res://assets/art/unit/slinger_attack.png"
   },
+  "unit/slinger_attack_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_attack_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_attack_alemania.png"
+  },
   "unit/slinger_attack_francia": {
     "anchor": [
       48,
@@ -64500,6 +66387,23 @@
     "loop": false,
     "mask": "res://assets/art/unit/slinger_die_mask.png",
     "sheet": "res://assets/art/unit/slinger_die.png"
+  },
+  "unit/slinger_die_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/slinger_die_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_die_alemania.png"
   },
   "unit/slinger_die_francia": {
     "anchor": [
@@ -64551,6 +66455,23 @@
     "mask": "res://assets/art/unit/slinger_idle_mask.png",
     "sheet": "res://assets/art/unit/slinger_idle.png"
   },
+  "unit/slinger_idle_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_idle_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_idle_alemania.png"
+  },
   "unit/slinger_idle_francia": {
     "anchor": [
       32,
@@ -64600,6 +66521,23 @@
     "loop": true,
     "mask": "res://assets/art/unit/slinger_walk_mask.png",
     "sheet": "res://assets/art/unit/slinger_walk.png"
+  },
+  "unit/slinger_walk_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/slinger_walk_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/slinger_walk_alemania.png"
   },
   "unit/slinger_walk_francia": {
     "anchor": [
@@ -64651,6 +66589,23 @@
     "mask": "res://assets/art/unit/soldier_attack_mask.png",
     "sheet": "res://assets/art/unit/soldier_attack.png"
   },
+  "unit/soldier_attack_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_attack_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_attack_alemania_age6.png"
+  },
   "unit/soldier_attack_francia_age6": {
     "anchor": [
       48,
@@ -64700,6 +66655,23 @@
     "loop": false,
     "mask": "res://assets/art/unit/soldier_die_mask.png",
     "sheet": "res://assets/art/unit/soldier_die.png"
+  },
+  "unit/soldier_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/soldier_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_die_alemania_age6.png"
   },
   "unit/soldier_die_francia_age6": {
     "anchor": [
@@ -64751,6 +66723,23 @@
     "mask": "res://assets/art/unit/soldier_idle_mask.png",
     "sheet": "res://assets/art/unit/soldier_idle.png"
   },
+  "unit/soldier_idle_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_idle_alemania_age6.png"
+  },
   "unit/soldier_idle_francia_age6": {
     "anchor": [
       32,
@@ -64801,6 +66790,23 @@
     "mask": "res://assets/art/unit/soldier_walk_mask.png",
     "sheet": "res://assets/art/unit/soldier_walk.png"
   },
+  "unit/soldier_walk_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/soldier_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/soldier_walk_alemania_age6.png"
+  },
   "unit/soldier_walk_francia_age6": {
     "anchor": [
       32,
@@ -64850,6 +66856,57 @@
     "loop": false,
     "mask": "res://assets/art/unit/spearman_attack_mask.png",
     "sheet": "res://assets/art/unit/spearman_attack.png"
+  },
+  "unit/spearman_attack_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_alemania_age2.png"
+  },
+  "unit/spearman_attack_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_alemania_age3.png"
+  },
+  "unit/spearman_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_attack_alemania_age4.png"
   },
   "unit/spearman_attack_francia_age2": {
     "anchor": [
@@ -64969,6 +67026,57 @@
     "mask": "res://assets/art/unit/spearman_die_mask.png",
     "sheet": "res://assets/art/unit/spearman_die.png"
   },
+  "unit/spearman_die_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_alemania_age2.png"
+  },
+  "unit/spearman_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_alemania_age3.png"
+  },
+  "unit/spearman_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/spearman_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_die_alemania_age4.png"
+  },
   "unit/spearman_die_francia_age2": {
     "anchor": [
       48,
@@ -65086,6 +67194,57 @@
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_mask.png",
     "sheet": "res://assets/art/unit/spearman_idle.png"
+  },
+  "unit/spearman_idle_alemania_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_alemania_age2.png"
+  },
+  "unit/spearman_idle_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_alemania_age3.png"
+  },
+  "unit/spearman_idle_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_idle_alemania_age4.png"
   },
   "unit/spearman_idle_francia_age2": {
     "anchor": [
@@ -65205,6 +67364,57 @@
     "mask": "res://assets/art/unit/spearman_walk_mask.png",
     "sheet": "res://assets/art/unit/spearman_walk.png"
   },
+  "unit/spearman_walk_alemania_age2": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_alemania_age2.png"
+  },
+  "unit/spearman_walk_alemania_age3": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_alemania_age3.png"
+  },
+  "unit/spearman_walk_alemania_age4": {
+    "anchor": [
+      32,
+      64
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      80
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/spearman_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/spearman_walk_alemania_age4.png"
+  },
   "unit/spearman_walk_francia_age2": {
     "anchor": [
       32,
@@ -65323,6 +67533,40 @@
     "mask": "res://assets/art/unit/swordsman_attack_mask.png",
     "sheet": "res://assets/art/unit/swordsman_attack.png"
   },
+  "unit/swordsman_attack_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_attack_alemania_age3.png"
+  },
+  "unit/swordsman_attack_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_attack_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_attack_alemania_age4.png"
+  },
   "unit/swordsman_attack_francia_age3": {
     "anchor": [
       48,
@@ -65406,6 +67650,40 @@
     "loop": false,
     "mask": "res://assets/art/unit/swordsman_die_mask.png",
     "sheet": "res://assets/art/unit/swordsman_die.png"
+  },
+  "unit/swordsman_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_die_alemania_age3.png"
+  },
+  "unit/swordsman_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/swordsman_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_die_alemania_age4.png"
   },
   "unit/swordsman_die_francia_age3": {
     "anchor": [
@@ -65491,6 +67769,40 @@
     "mask": "res://assets/art/unit/swordsman_idle_mask.png",
     "sheet": "res://assets/art/unit/swordsman_idle.png"
   },
+  "unit/swordsman_idle_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_idle_alemania_age3.png"
+  },
+  "unit/swordsman_idle_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_idle_alemania_age4.png"
+  },
   "unit/swordsman_idle_francia_age3": {
     "anchor": [
       32,
@@ -65575,6 +67887,40 @@
     "mask": "res://assets/art/unit/swordsman_walk_mask.png",
     "sheet": "res://assets/art/unit/swordsman_walk.png"
   },
+  "unit/swordsman_walk_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_walk_alemania_age3.png"
+  },
+  "unit/swordsman_walk_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/swordsman_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/swordsman_walk_alemania_age4.png"
+  },
   "unit/swordsman_walk_francia_age3": {
     "anchor": [
       32,
@@ -65643,6 +67989,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/swordsman_walk_inglaterra_age4.png"
   },
+  "unit/tank_attack_alemania_age6": {
+    "anchor": [
+      56,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      88
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_attack_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_attack_alemania_age6.png"
+  },
   "unit/tank_attack_francia_age6": {
     "anchor": [
       56,
@@ -65676,6 +68039,23 @@
     "mask": "res://assets/art/unit/tank_attack_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_attack_inglaterra_age6.png"
+  },
+  "unit/tank_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/tank_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_die_alemania_age6.png"
   },
   "unit/tank_die_francia_age6": {
     "anchor": [
@@ -65711,6 +68091,23 @@
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_die_inglaterra_age6.png"
   },
+  "unit/tank_idle_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_idle_alemania_age6.png"
+  },
   "unit/tank_idle_francia_age6": {
     "anchor": [
       48,
@@ -65744,6 +68141,23 @@
     "mask": "res://assets/art/unit/tank_idle_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_idle_inglaterra_age6.png"
+  },
+  "unit/tank_walk_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      88
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/tank_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/tank_walk_alemania_age6.png"
   },
   "unit/tank_walk_francia_age6": {
     "anchor": [
@@ -65794,6 +68208,108 @@
     "loop": true,
     "mask": "res://assets/art/unit/villager_berries_mask.png",
     "sheet": "res://assets/art/unit/villager_berries.png"
+  },
+  "unit/villager_berries_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania.png"
+  },
+  "unit/villager_berries_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania_age2.png"
+  },
+  "unit/villager_berries_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania_age3.png"
+  },
+  "unit/villager_berries_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania_age4.png"
+  },
+  "unit/villager_berries_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania_age5.png"
+  },
+  "unit/villager_berries_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_berries_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_berries_alemania_age6.png"
   },
   "unit/villager_berries_francia": {
     "anchor": [
@@ -66015,6 +68531,108 @@
     "mask": "res://assets/art/unit/villager_build_mask.png",
     "sheet": "res://assets/art/unit/villager_build.png"
   },
+  "unit/villager_build_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania.png"
+  },
+  "unit/villager_build_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania_age2.png"
+  },
+  "unit/villager_build_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania_age3.png"
+  },
+  "unit/villager_build_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania_age4.png"
+  },
+  "unit/villager_build_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania_age5.png"
+  },
+  "unit/villager_build_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_build_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_build_alemania_age6.png"
+  },
   "unit/villager_build_francia": {
     "anchor": [
       32,
@@ -66235,6 +68853,108 @@
     "mask": "res://assets/art/unit/villager_chop_mask.png",
     "sheet": "res://assets/art/unit/villager_chop.png"
   },
+  "unit/villager_chop_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania.png"
+  },
+  "unit/villager_chop_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania_age2.png"
+  },
+  "unit/villager_chop_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania_age3.png"
+  },
+  "unit/villager_chop_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania_age4.png"
+  },
+  "unit/villager_chop_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania_age5.png"
+  },
+  "unit/villager_chop_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_chop_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_chop_alemania_age6.png"
+  },
   "unit/villager_chop_francia": {
     "anchor": [
       32,
@@ -66438,6 +69158,108 @@
     "mask": "res://assets/art/unit/villager_chop_inglaterra_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/villager_chop_inglaterra_age6.png"
+  },
+  "unit/villager_die_alemania": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania.png"
+  },
+  "unit/villager_die_alemania_age2": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania_age2.png"
+  },
+  "unit/villager_die_alemania_age3": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania_age3.png"
+  },
+  "unit/villager_die_alemania_age4": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania_age4.png"
+  },
+  "unit/villager_die_alemania_age5": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania_age5.png"
+  },
+  "unit/villager_die_alemania_age6": {
+    "anchor": [
+      48,
+      60
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      80
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/villager_die_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_die_alemania_age6.png"
   },
   "unit/villager_die_francia": {
     "anchor": [
@@ -66659,6 +69481,108 @@
     "mask": "res://assets/art/unit/villager_farm_mask.png",
     "sheet": "res://assets/art/unit/villager_farm.png"
   },
+  "unit/villager_farm_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania.png"
+  },
+  "unit/villager_farm_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania_age2.png"
+  },
+  "unit/villager_farm_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania_age3.png"
+  },
+  "unit/villager_farm_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania_age4.png"
+  },
+  "unit/villager_farm_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania_age5.png"
+  },
+  "unit/villager_farm_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_farm_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_farm_alemania_age6.png"
+  },
   "unit/villager_farm_francia": {
     "anchor": [
       32,
@@ -66878,6 +69802,108 @@
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mask.png",
     "sheet": "res://assets/art/unit/villager_idle.png"
+  },
+  "unit/villager_idle_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania.png"
+  },
+  "unit/villager_idle_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania_age2.png"
+  },
+  "unit/villager_idle_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania_age3.png"
+  },
+  "unit/villager_idle_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania_age4.png"
+  },
+  "unit/villager_idle_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania_age5.png"
+  },
+  "unit/villager_idle_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_idle_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_idle_alemania_age6.png"
   },
   "unit/villager_idle_francia": {
     "anchor": [
@@ -67099,6 +70125,108 @@
     "mask": "res://assets/art/unit/villager_mine_mask.png",
     "sheet": "res://assets/art/unit/villager_mine.png"
   },
+  "unit/villager_mine_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania.png"
+  },
+  "unit/villager_mine_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania_age2.png"
+  },
+  "unit/villager_mine_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania_age3.png"
+  },
+  "unit/villager_mine_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania_age4.png"
+  },
+  "unit/villager_mine_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania_age5.png"
+  },
+  "unit/villager_mine_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 6.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 4,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_mine_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_mine_alemania_age6.png"
+  },
   "unit/villager_mine_francia": {
     "anchor": [
       32,
@@ -67319,6 +70447,108 @@
     "mask": "res://assets/art/unit/villager_walk_mask.png",
     "sheet": "res://assets/art/unit/villager_walk.png"
   },
+  "unit/villager_walk_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania.png"
+  },
+  "unit/villager_walk_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania_age2.png"
+  },
+  "unit/villager_walk_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania_age3.png"
+  },
+  "unit/villager_walk_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania_age4.png"
+  },
+  "unit/villager_walk_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania_age5.png"
+  },
+  "unit/villager_walk_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_alemania_age6.png"
+  },
   "unit/villager_walk_food": {
     "anchor": [
       32,
@@ -67334,6 +70564,108 @@
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_food_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_food.png"
+  },
+  "unit/villager_walk_food_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania.png"
+  },
+  "unit/villager_walk_food_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania_age2.png"
+  },
+  "unit/villager_walk_food_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania_age3.png"
+  },
+  "unit/villager_walk_food_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania_age4.png"
+  },
+  "unit/villager_walk_food_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania_age5.png"
+  },
+  "unit/villager_walk_food_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_food_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_food_alemania_age6.png"
   },
   "unit/villager_walk_food_francia": {
     "anchor": [
@@ -67657,6 +70989,108 @@
     "mask": "res://assets/art/unit/villager_walk_gold_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_gold.png"
   },
+  "unit/villager_walk_gold_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania.png"
+  },
+  "unit/villager_walk_gold_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age2.png"
+  },
+  "unit/villager_walk_gold_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age3.png"
+  },
+  "unit/villager_walk_gold_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age4.png"
+  },
+  "unit/villager_walk_gold_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age5.png"
+  },
+  "unit/villager_walk_gold_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_gold_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_gold_alemania_age6.png"
+  },
   "unit/villager_walk_gold_francia": {
     "anchor": [
       32,
@@ -67979,6 +71413,108 @@
     "mask": "res://assets/art/unit/villager_walk_stone_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_stone.png"
   },
+  "unit/villager_walk_stone_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania.png"
+  },
+  "unit/villager_walk_stone_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age2.png"
+  },
+  "unit/villager_walk_stone_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age3.png"
+  },
+  "unit/villager_walk_stone_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age4.png"
+  },
+  "unit/villager_walk_stone_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age5.png"
+  },
+  "unit/villager_walk_stone_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_stone_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_stone_alemania_age6.png"
+  },
   "unit/villager_walk_stone_francia": {
     "anchor": [
       32,
@@ -68198,6 +71734,108 @@
     "loop": true,
     "mask": "res://assets/art/unit/villager_walk_wood_mask.png",
     "sheet": "res://assets/art/unit/villager_walk_wood.png"
+  },
+  "unit/villager_walk_wood_alemania": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania.png"
+  },
+  "unit/villager_walk_wood_alemania_age2": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age2.png"
+  },
+  "unit/villager_walk_wood_alemania_age3": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age3.png"
+  },
+  "unit/villager_walk_wood_alemania_age4": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age4.png"
+  },
+  "unit/villager_walk_wood_alemania_age5": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age5.png"
+  },
+  "unit/villager_walk_wood_alemania_age6": {
+    "anchor": [
+      32,
+      56
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      64,
+      72
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/villager_walk_wood_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/villager_walk_wood_alemania_age6.png"
   },
   "unit/villager_walk_wood_francia": {
     "anchor": [
