@@ -76,6 +76,7 @@ var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
 const FIGHT_LINES := 7
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
+var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
 var art: ArtCatalog = ArtCatalog.load_default()
 var _last_stocks: Dictionary = {}
@@ -223,6 +224,11 @@ func _work_button(text: String, type: String, delta: int) -> Button:
 
 
 func _ready() -> void:
+	_forecast_timer = Timer.new()
+	_forecast_timer.one_shot = true
+	_forecast_timer.wait_time = 0.35
+	_forecast_timer.timeout.connect(_refresh_forecast)
+	add_child(_forecast_timer)
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	end_turn_button.focus_mode = Control.FOCUS_NONE # si no, Mayús+Intro lo pulsaría como un Intro normal
 	UiAnim.hook_press(end_turn_button)
@@ -464,6 +470,7 @@ func _refresh_build_button() -> void:
 func bind(game_session: GameSession) -> void:
 	session = game_session
 	session.state_changed.connect(refresh)
+	session.turn_started.connect(func(_turn: int) -> void: _forecast_timer.start())
 	selection_panel.bind(session)
 	refresh()
 
@@ -572,6 +579,23 @@ func refresh() -> void:
 		var label: Label = _worker_labels[k]
 		label.text = "%d/%d" % [counts[k], goal]
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
+	if not session.is_resolving:
+		_forecast_timer.start()
+	builders_label.text = str(WorkSplit.builders(s, session.me).size())
+	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me))
+	var pop: Dictionary = session.population()
+	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
+	_update_bar_effects(s, pop)
+	_refresh_pending()
+	_refresh_build_button()
+	if orders_panel.visible and not was_visible:
+		UiAnim.pop_in(orders_panel)
+
+
+## Lo que cambiará cada reserva este turno. Simula el turno, así que se calcula cuando el jugador lleva un momento sin dar órdenes.
+func _refresh_forecast() -> void:
+	if session == null or session.state == null or session.is_resolving:
+		return
 	var forecast: Dictionary = session.forecast_stock_delta(session.me)
 	for k: String in _forecast_labels:
 		var label: Label = _forecast_labels[k]
@@ -582,15 +606,6 @@ func refresh() -> void:
 		var delta: int = int(forecast[k])
 		label.text = "+%d" % delta if delta > 0 else str(delta)
 		label.add_theme_color_override("font_color", FULL_COLOR if delta < 0 else ACCENT_COLOR)
-	builders_label.text = str(WorkSplit.builders(s, session.me).size())
-	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me))
-	var pop: Dictionary = session.population()
-	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
-	_update_bar_effects(s, pop)
-	_refresh_pending()
-	_refresh_build_button()
-	if orders_panel.visible and not was_visible:
-		UiAnim.pop_in(orders_panel)
 
 
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.

@@ -97,8 +97,10 @@ func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
 	var saved_owner: String = log_owner
 	log_owner = "" # lo que se aplica ahora no se vuelve a apuntar
 	order_log = null
+	set_block_signals(true)
 	OrderLog.from_variant(player_orders).apply(self, Unit.OWNER_PLAYER)
 	OrderLog.from_variant(rival_orders).apply(self, Unit.OWNER_RIVAL)
+	set_block_signals(false)
 	log_owner = saved_owner
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
@@ -1209,7 +1211,9 @@ func end_turn() -> void:
 	if state == null or is_resolving or is_over():
 		return
 	if rival_ai_enabled:
+		set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
 		RivalAI.play(self)
+		set_block_signals(false)
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 	turn_resolved.emit(events)
@@ -1218,7 +1222,8 @@ func end_turn() -> void:
 		finish_resolution()
 
 
-## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida.
+## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida. Resuelve una
+## copia solo con los aldeanos y edificios de `who`: ni el rival, ni los saqueadores, ni las tropas cambian lo que se recoge.
 func forecast_stock_delta(who: String = "") -> Dictionary:
 	var owner: String = _who(who)
 	if state == null or data == null:
@@ -1227,12 +1232,13 @@ func forecast_stock_delta(who: String = "") -> Dictionary:
 	if preview_state == null:
 		push_error("No se pudo copiar el estado para estimar las reservas del próximo turno")
 		return {}
-	if rival_ai_enabled and me == Unit.OWNER_PLAYER:
-		var preview_session := GameSession.new()
-		preview_session.state = preview_state
-		preview_session.data = data
-		preview_session.me = me
-		RivalAI.play(preview_session)
+	for id: int in preview_state.units.keys():
+		var u: Unit = preview_state.units[id]
+		if u.owner != owner or u.kind != "villager":
+			preview_state.units.erase(id)
+	for other in preview_state.work_split.keys():
+		if other != owner:
+			preview_state.work_split.erase(other)
 	var before: Dictionary = preview_state.stocks_of(owner).duplicate()
 	TurnResolver.resolve(preview_state, data)
 	var after: Dictionary = preview_state.stocks_of(owner)

@@ -21,7 +21,8 @@ const _STEP_COST := 1024
 const _TURN_COST := 1
 const _STATE_BITS := 32
 const _STATE_MASK := (1 << _STATE_BITS) - 1
-static var _component_cache: Dictionary = {}
+## Componentes ya calculadas, por lo que se puede pisar: sirven también para las copias del mapa (planes, previsión).
+static var _component_cache: Array[Dictionary] = []
 ## Desde esta distancia la ruta se guía por los pasos reales hasta el destino: rodear un bosque o un lago deja de
 ## costar explorar medio mapa, y un ejército que va al mismo sitio los calcula una sola vez.
 const GUIDED_FROM := 16
@@ -42,51 +43,59 @@ static func find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked:
 ## Etiqueta las componentes transitables para evitar que A* explore el mapa entero en rutas imposibles.
 static func _component_labels(map: GameMap, who: String) -> PackedInt32Array:
 	var walk: PackedByteArray = map.walkable_grid_for(who)
-	var cache_key: String = "%d|%s" % [map.get_instance_id(), who]
-	var cached: Dictionary = _component_cache.get(cache_key, {})
-	if not cached.is_empty() and int(cached["width"]) == map.width and int(cached["height"]) == map.height \
-			and cached["walkable"] == walk:
-		return cached["labels"]
-	var labels := PackedInt32Array()
-	labels.resize(map.width * map.height)
-	var queue := PackedInt32Array()
-	queue.resize(map.width * map.height)
-	var component: int = 0
-	for start in walk.size():
-		if walk[start] == 0 or labels[start] != 0:
+	for i in _component_cache.size():
+		var cached: Dictionary = _component_cache[i]
+		if cached["width"] == map.width and cached["walkable"] == walk:
+			if i > 0: # la última usada, la primera
+				_component_cache.remove_at(i)
+				_component_cache.push_front(cached)
+			return cached["labels"]
+	var labels: PackedInt32Array = _labels_after_opening(walk, map.width)
+	if labels.is_empty():
+		var framed: PackedByteArray = _framed(walk, map.width)
+		labels.resize(framed.size())
+		labels.fill(-1)
+		var component: int = 0
+		for start in framed.size():
+			if framed[start] != 0 and labels[start] < 0:
+				component += 1
+				labels[start] = component
+				_flood(framed, map.width + 2, start, labels, false)
+		labels = _unframed(labels, map.width)
+	_component_cache.push_front({"width": map.width, "walkable": walk, "labels": labels})
+	if _component_cache.size() > 8:
+		_component_cache.pop_back()
+	return labels
+
+
+## Etiquetas a partir de las últimas calculadas si lo único que ha cambiado es que se han abierto casillas (un árbol talado, una
+## mina agotada) pegadas a una sola componente. Vacío si hay que calcularlas de nuevo.
+static func _labels_after_opening(walk: PackedByteArray, w: int) -> PackedInt32Array:
+	var none := PackedInt32Array()
+	if _component_cache.is_empty() or _component_cache[0]["width"] != w:
+		return none
+	var before: PackedByteArray = _component_cache[0]["walkable"]
+	if before.size() != walk.size():
+		return none
+	var labels: PackedInt32Array = _component_cache[0]["labels"].duplicate()
+	for y in walk.size() / w:
+		if walk.slice(y * w, (y + 1) * w) == before.slice(y * w, (y + 1) * w):
 			continue
-		component += 1
-		labels[start] = component
-		queue[0] = start
-		var head: int = 0
-		var tail: int = 1
-		while head < tail:
-			var cell: int = queue[head]
-			head += 1
-			var x: int = cell % map.width
-			var y: int = cell / map.width
-			for direction in 8:
-				var nx: int = x + _DX[direction]
-				var ny: int = y + _DY[direction]
-				if nx < 0 or ny < 0 or nx >= map.width or ny >= map.height:
+		for i in range(y * w, (y + 1) * w):
+			if walk[i] == before[i]:
+				continue
+			if walk[i] == 0:
+				return none
+			var joined: int = -1
+			for near: int in [i - w, i + w, i - 1 if i % w > 0 else -1, i + 1 if i % w < w - 1 else -1]:
+				if near < 0 or near >= walk.size() or labels[near] < 0:
 					continue
-				var next: int = ny * map.width + nx
-				if walk[next] == 0 or labels[next] != 0:
-					continue
-				if _DX[direction] != 0 and _DY[direction] != 0 \
-						and (walk[y * map.width + nx] == 0 or walk[ny * map.width + x] == 0):
-					continue
-				labels[next] = component
-				queue[tail] = next
-				tail += 1
-	if _component_cache.size() >= 16:
-		_component_cache.clear()
-	_component_cache[cache_key] = {
-		"width": map.width,
-		"height": map.height,
-		"walkable": walk,
-		"labels": labels,
-	}
+				if joined >= 0 and labels[near] != joined:
+					return none
+				joined = labels[near]
+			if joined < 0:
+				return none
+			labels[i] = joined
 	return labels
 
 
@@ -94,7 +103,7 @@ static func _connected(map: GameMap, from: Vector2i, to: Vector2i, who: String) 
 	var labels: PackedInt32Array = _component_labels(map, who)
 	var walk: PackedByteArray = map.walkable_grid_for(who)
 	var target_component: int = labels[to.y * map.width + to.x]
-	if target_component == 0:
+	if target_component < 0:
 		return false
 	var source_index: int = from.y * map.width + from.x
 	if walk[source_index] != 0:
@@ -287,7 +296,7 @@ static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: Pac
 ## Pasos de ruta desde `from` a cada casilla (BFS de 8 vecinos, sin cortar esquinas); -1 si es
 ## inalcanzable. Índice `y * ancho + x`. `who`: dueño cuyas puertas se cruzan (sin él, todas cerradas).
 static func distance_field(map: GameMap, from: Vector2i, who: String = "") -> PackedInt32Array:
-	return _distance_field(map, from, map.walkable_grid_for(who))
+	return _guide(map, from, map.walkable_grid_for(who))
 
 
 ## ¿Sigue valiendo `path` (casillas tras `from`) para las unidades de `who`? Cada casilla transitable para él y
@@ -308,40 +317,92 @@ static func path_is_clear(map: GameMap, from: Vector2i, path: Array[Vector2i], w
 
 static func _distance_field(map: GameMap, from: Vector2i, walk: PackedByteArray) -> PackedInt32Array:
 	var w: int = map.width
-	var h: int = map.height
-	var field := PackedInt32Array()
-	field.resize(w * h)
-	field.fill(-1)
 	if not map.in_bounds(from):
-		return field
-	field[from.y * w + from.x] = 0
+		var none := PackedInt32Array()
+		none.resize(w * map.height)
+		none.fill(-1)
+		return none
+	var field := PackedInt32Array()
+	field.resize((w + 2) * (map.height + 2))
+	field.fill(-1)
+	_flood(_framed(walk, w), w + 2, (from.y + 1) * (w + 2) + from.x + 1, field, true)
+	return _unframed(field, w)
+
+
+## `walk` con un marco de casillas cerradas alrededor: así `_flood` no comprueba los bordes.
+static func _framed(walk: PackedByteArray, w: int) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(w + 3)
+	var gap := PackedByteArray([0, 0])
+	for y in walk.size() / w:
+		out.append_array(walk.slice(y * w, (y + 1) * w))
+		out.append_array(gap)
+	out.resize(out.size() + w + 1)
+	return out
+
+
+static func _unframed(framed: PackedInt32Array, w: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var row: int = w + 2
+	for y in range(1, framed.size() / row - 1):
+		out.append_array(framed.slice(y * row + 1, y * row + 1 + w))
+	return out
+
+
+## Recorre desde `start` todo lo que se alcanza andando (8 vecinos, sin cortar esquinas) por la rejilla con marco `walk`, de
+## `w` de ancho, y escribe en `field` (-1 = sin visitar) los pasos hasta cada casilla o, sin `count`, el valor que haya en
+## `start`.
+static func _flood(walk: PackedByteArray, w: int, start: int, field: PackedInt32Array, count: bool) -> void:
+	if count:
+		field[start] = 0
+	var add: int = 1 if count else 0
 	var queue := PackedInt32Array()
-	queue.resize(w * h)
-	queue[0] = from.y * w + from.x
+	queue.resize(walk.size())
+	queue[0] = start
 	var tail: int = 1
 	var head: int = 0
 	while head < tail:
-		var ci: int = queue[head]
+		var c: int = queue[head]
 		head += 1
-		var cx: int = ci % w
-		var cy: int = ci / w
-		var dist: int = field[ci]
-		for di in 8:
-			var dx: int = _DX[di]
-			var dy: int = _DY[di]
-			var nx: int = cx + dx
-			var ny: int = cy + dy
-			if nx < 0 or ny < 0 or nx >= w or ny >= h:
-				continue
-			var ni: int = ny * w + nx
-			if walk[ni] == 0 or field[ni] >= 0:
-				continue
-			if dx != 0 and dy != 0 and (walk[cy * w + nx] == 0 or walk[ny * w + cx] == 0):
-				continue
-			field[ni] = dist + 1
-			queue[tail] = ni
+		var d: int = field[c] + add
+		var n: int = c - w
+		var s: int = c + w
+		var up: bool = walk[n] != 0
+		var down: bool = walk[s] != 0
+		if up and field[n] < 0:
+			field[n] = d
+			queue[tail] = n
 			tail += 1
-	return field
+		if down and field[s] < 0:
+			field[s] = d
+			queue[tail] = s
+			tail += 1
+		if walk[c + 1] != 0:
+			if field[c + 1] < 0:
+				field[c + 1] = d
+				queue[tail] = c + 1
+				tail += 1
+			if up and field[n + 1] < 0 and walk[n + 1] != 0:
+				field[n + 1] = d
+				queue[tail] = n + 1
+				tail += 1
+			if down and field[s + 1] < 0 and walk[s + 1] != 0:
+				field[s + 1] = d
+				queue[tail] = s + 1
+				tail += 1
+		if walk[c - 1] != 0:
+			if field[c - 1] < 0:
+				field[c - 1] = d
+				queue[tail] = c - 1
+				tail += 1
+			if up and field[n - 1] < 0 and walk[n - 1] != 0:
+				field[n - 1] = d
+				queue[tail] = n - 1
+				tail += 1
+			if down and field[s - 1] < 0 and walk[s - 1] != 0:
+				field[s - 1] = d
+				queue[tail] = s - 1
+				tail += 1
 
 
 ## `_distance_field` desde un destino, guardado mientras no cambie el terreno que se puede pisar.
