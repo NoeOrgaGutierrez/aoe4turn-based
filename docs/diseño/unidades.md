@@ -43,7 +43,7 @@ motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, 
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.
 - Clic derecho en un punto: mover. En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
   En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
-- Al dar una orden de mover se ve la ruta prevista y los turnos estimados.
+- Antes de dar una orden de mover se ven la ruta prevista, dónde acaba cada turno y cuántos tarda (ver `interfaz.md`).
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
   antes de moverse, elige el punto al que llega dentro de su movimiento (`move_per_turn` pasos de ruta: 8 casillas de ruta, 8 vecinas, sin cortar esquinas) desde el que su

@@ -849,9 +849,11 @@ func clear_rally_point(building_id: int, who: String = "") -> void:
 
 
 ## Ruta prevista y turnos estimados, sin cambiar el estado. Solo usa lo que el jugador sabe (`_known_map`): lo que no
-## ha explorado no estorba ni delata edificios, recursos o unidades ocultos.
-func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
-	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0}
+## ha explorado no estorba ni delata edificios, recursos o unidades ocultos. `ids`: con quién iría, para ir al paso de su
+## ejército. `stops`: cuántas casillas de la ruta lleva andadas al acabar cada turno (se para junto a un soldado enemigo).
+func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dictionary:
+	var stops: Array[int] = []
+	var result: Dictionary = {"path": [] as Array[Vector2i], "turns": 0, "stops": stops}
 	if state == null or not state.units.has(unit_id) or not state.map.in_bounds(target):
 		return result
 	var unit: Unit = state.units[unit_id]
@@ -869,9 +871,45 @@ func preview_path(unit_id: int, target: Vector2i) -> Dictionary:
 	if cell == Pathfinder.NO_CELL:
 		return result
 	result["path"] = path
-	var later: int = maxi(path.size() - unit.steps_left(), 0) # lo que no anda ya
-	result["turns"] = (0 if path.is_empty() else 1) + ceili(float(later) / float(maxi(unit.pace(), 1)))
+	var pace: int = _army_pace(unit, ids)
+	if pace == 0:
+		pace = unit.move_per_turn if not ids.is_empty() else unit.pace()
+	var foes: Array = []
+	var fog: Vision = state.vision_of(unit.owner)
+	for t: Unit in state.units.values():
+		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
+				and (fog == null or fog.is_visible(t.pos_for_others())):
+			foes.append([t.owner, t.pos_for_others()])
+	var left: int = maxi(pace - unit.steps_used, 0)
+	if left == 0 and not path.is_empty():
+		stops.append(0) # este turno ya no anda
+		left = pace
+	for i in path.size():
+		left -= 1
+		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, unit.owner, path[i]):
+			stops.append(i + 1)
+			left = pace
+	result["turns"] = stops.size()
 	return result
+
+
+## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas.
+func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
+	var last: int = -1
+	var most: float = -1.0
+	if state != null and state.map.in_bounds(target):
+		for id in ids:
+			var u: Unit = state.units.get(id)
+			if u == null or u.dead:
+				continue
+			var pace: int = _army_pace(u, ids)
+			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1))
+			if turns > most:
+				most = turns
+				last = id
+	var out: Dictionary = preview_path(last, target, ids)
+	out["unit_id"] = last
+	return out
 
 
 ## El mapa que conoce `who` (el real si no tiene niebla): ver `Vision.known_map`. De solo lectura.

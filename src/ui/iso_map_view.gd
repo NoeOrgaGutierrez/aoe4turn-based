@@ -55,6 +55,8 @@ var selected_building_id: int = -1
 var preview_unit_id: int = -1
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
+## Casillas de `preview_cells` andadas al acabar cada turno.
+var preview_stops: Array[int] = []
 ## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
 var plans: Dictionary = {}
 var build_cells: Array[Vector2i] = []
@@ -165,8 +167,9 @@ func set_selected_building(id: int) -> void:
 	drawer.queue_redraw()
 
 
-## Ruta prevista del aldeano `unit_id` (FR-007). `cells` vacío la oculta.
-func set_preview(unit_id: int, cells: Array[Vector2i], turns: int) -> void:
+## Ruta prevista de la unidad `unit_id` (FR-007), con lo andado al acabar cada turno. `cells` vacío la oculta.
+func set_preview(unit_id: int, cells: Array[Vector2i], turns: int, stops: Array[int] = []) -> void:
+	preview_stops = stops
 	preview_unit_id = unit_id
 	preview_cells = cells.duplicate()
 	preview_turns = turns
@@ -1195,17 +1198,27 @@ class _EntityDrawer extends Node2D:
 		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
 		for c in view.preview_cells:
 			pts.append(view.cell_to_world(c))
-		var col := Color(1, 1, 1, 0.85)
-		draw_polyline(pts, Color(col, 0.5), 2.0)
+		# Este turno, en verde; los siguientes, en blanco y a rayas. Un punto con su número donde acaba cada turno.
+		var now: int = view.preview_stops[0] if not view.preview_stops.is_empty() else pts.size() - 1
+		for i in pts.size() - 1:
+			var mine: bool = i < now
+			var to: Vector2 = pts[i + 1] if mine else pts[i].lerp(pts[i + 1], 0.6)
+			draw_line(pts[i], to, Color(0, 0, 0, 0.45), 6.0, true)
+			draw_line(pts[i], to, Color(0.45, 1.0, 0.55, 0.95) if mine else Color(1, 1, 1, 0.8), 3.0, true)
+		var font: Font = ThemeDB.fallback_font
+		for n in view.preview_stops.size():
+			var p: Vector2 = pts[view.preview_stops[n]]
+			if view.preview_stops[n] == 0 or n == view.preview_stops.size() - 1:
+				continue
+			draw_circle(p, 9.0, Color(0.05, 0.05, 0.07, 0.9))
+			draw_circle(p, 7.5, Color(0.45, 1.0, 0.55) if n == 0 else Color(1, 1, 1))
+			draw_string(font, p + Vector2(-8, 4.5), str(n + 1), HORIZONTAL_ALIGNMENT_CENTER, 16, 12, Color(0.05, 0.05, 0.07))
 		var end: Vector2 = pts[pts.size() - 1]
-		draw_circle(end, 5, col)
-		# Casilla donde terminará la unidad este turno (FR-025): tramo de este turno resaltado.
-		var step: int = mini(unit.steps_left(), pts.size() - 1)
-		draw_polyline(pts.slice(0, step + 1), col, 3.0)
-		var edge: PackedVector2Array = view._diamond(pts[step], 30, 15)
-		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.4, 1.0, 0.5, 0.9), 2.0)
-		var label: String = "%d turno%s" % [view.preview_turns, "" if view.preview_turns == 1 else "s"]
-		draw_string(ThemeDB.fallback_font, end + Vector2(-20, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 40, 14, col)
+		var edge: PackedVector2Array = view._diamond(end, 30, 15)
+		draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0.45, 1.0, 0.55) if view.preview_turns <= 1 else Color(1, 1, 1), 2.5)
+		var label: String = "Llega este turno" if view.preview_turns <= 1 else "Llega en %d turnos" % view.preview_turns
+		draw_string_outline(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, 6, Color(0.05, 0.05, 0.07, 0.9))
+		draw_string(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Color(1, 1, 1))
 
 	## Sprite del recurso con su etapa (`VisualState.resource_stage`): columna de la hoja.
 	func _draw_resource(pos: Vector2, rs: Dictionary, tint: Color = Color(1, 1, 1)) -> void:

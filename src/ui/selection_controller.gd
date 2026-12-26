@@ -61,6 +61,8 @@ var _shift_click: bool = false
 var _wall_dragging: bool = false
 var _wall_start: Vector2i = Vector2i.ZERO
 var _last_group: int = -1
+## Casilla y unidades de la ruta que se está enseñando; vacío = hay que recalcularla.
+var _preview_key: Array = []
 var _last_group_at: int = 0
 
 
@@ -134,8 +136,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _pressing and get_global_mouse_position().distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragging = true
 			queue_redraw()
-		elif not _pressing and move_mode and not selected.is_empty():
-			_update_preview()
 
 
 ## Cursor de mira sobre un enemigo visible cuando hay unidades propias con ataque seleccionadas (#220).
@@ -180,7 +180,7 @@ func cancel_move() -> void:
 	if not move_mode:
 		return
 	move_mode = false
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	message.emit("")
 
 
@@ -411,6 +411,7 @@ func _draw() -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_preview()
 	if _dragging:
 		queue_redraw()
 
@@ -639,7 +640,7 @@ func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	attack_move = false
 	selected = ids
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	selection_changed.emit(selected)
 
 
@@ -699,13 +700,30 @@ func _sonar_orden() -> void:
 	Enganches.al_dar_orden_de_seleccion(selected, session.state, session.data)
 
 
+## Con unidades propias seleccionadas, la ruta y los turnos hasta la casilla del ratón: lo que haría el clic derecho. Sobre un
+## enemigo no sale (lo cuenta `CombatTip`). Solo se recalcula al cambiar de casilla, de selección o el estado.
 func _update_preview() -> void:
-	var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-	if not session.state.map.in_bounds(cell):
+	if view == null:
+		return
+	var cell := Vector2i(-1, -1)
+	var ids: Array[int] = []
+	if session != null and session.state != null and not selected.is_empty() and not session.is_resolving and not view._animating \
+			and not _pressing and build_kind == "" and get_viewport().gui_get_hovered_control() == null:
+		var mouse: Vector2 = get_global_mouse_position()
+		cell = view.world_to_cell(mouse)
+		ids.assign(selected.filter(func(id: int) -> bool:
+			return session.state.units.has(id) and session.state.units[id].owner == session.me))
+		if ids.is_empty() or not session.state.map.in_bounds(cell) or _enemy_at(mouse) >= 0 or _enemy_building_at(mouse) >= 0:
+			cell = Vector2i(-1, -1)
+	var key: Array = [cell, ids]
+	if key == _preview_key:
+		return
+	_preview_key = key
+	if cell.x < 0:
 		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
-	var pv: Dictionary = session.preview_path(selected[0], cell)
-	view.set_preview(selected[0], pv["path"], pv["turns"])
+	var pv: Dictionary = session.preview_group(ids, cell)
+	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"])
 
 
 func _on_state_changed() -> void:
@@ -716,5 +734,5 @@ func _on_state_changed() -> void:
 	selected = kept
 	if selected_building >= 0 and not session.state.buildings.has(selected_building):
 		_select_building(-1)
-	view.set_preview(-1, [] as Array[Vector2i], 0)
+	_preview_key = []
 	selection_changed.emit(selected)
