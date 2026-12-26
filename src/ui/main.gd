@@ -18,6 +18,7 @@ const BG_SEED := 20250101
 
 var _menu: MainMenu = null
 var _started: bool = false
+var _situacion := Situacion.new()
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
@@ -218,13 +219,15 @@ func _wire() -> void:
 	session.game_over.connect(_on_game_over)
 
 
-## La música de fondo es la de la civilización y la era de quien juega en esta pantalla.
+## La música de fondo es la de la civilización, la era y la situación (calma o lucha) de quien juega en esta pantalla.
 func _set_music() -> void:
-	AudioHub.ambientar(session.civ_of(), session.age_of())
+	AudioHub.ambientar(session.civ_of(), session.age_of(), _situacion.en_lucha(session.state, session.data, session.me))
 
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
+	_situacion.apuntar(events, session.state, session.me)
+	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
 	for event in events:

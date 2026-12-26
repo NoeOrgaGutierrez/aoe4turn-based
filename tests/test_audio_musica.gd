@@ -174,3 +174,43 @@ func test_el_nombre_del_archivo_dice_en_que_era_suena() -> void:
 	m.leer_lista('{"rus": ["rus/era1.mp3", "rus/era3.mp3", "rus/era6.mp3"]}')
 	m.era = 5
 	assert_eq(m.disponibles(), ["rus/era3.mp3"], "si solo hay de otras eras, la anterior más cercana")
+
+
+func test_la_situacion_elige_entre_calma_y_lucha() -> void:
+	var m := MusicaSubida.new()
+	m.civ = "rus"
+	m.leer_lista('{"rus": ["rus/era1%20calma.mp3", "rus/Lucha_era1.mp3", "rus/era2-calma.mp3", "rus/era4%20lucha.mp3", "rus/era4.mp3"]}')
+	assert_eq(m.disponibles(), ["rus/era1%20calma.mp3"], "era 1 en calma")
+	m.lucha = true
+	assert_eq(m.disponibles(), ["rus/Lucha_era1.mp3"], "era 1 luchando")
+	m.era = 2
+	assert_eq(m.disponibles(), ["rus/Lucha_era1.mp3"], "sin lucha de la era 2, la de la anterior antes que la de calma")
+	m.era = 4
+	assert_eq(m.disponibles(), ["rus/era4%20lucha.mp3"], "la que dice lucha antes que la que no dice nada")
+	m.lucha = false
+	assert_eq(m.disponibles(), ["rus/era4.mp3"], "en calma, la de la era sin situación")
+
+
+func test_hay_lucha_con_golpes_propios_o_el_rival_a_la_vista() -> void:
+	var s := GameSession.new()
+	s.rival_ai_enabled = false
+	s.new_game(7, "normal")
+	var mia: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "player")[0]
+	var suya: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival")[0]
+	var sit := Situacion.new()
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "al empezar hay calma")
+	sit.apuntar([{"type": "attacked", "attacker_id": suya.id, "victim_id": suya.id}], s.state, "player")
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "los combates de otros no cuentan")
+	sit.apuntar([{"type": "attacked", "attacker_id": suya.id, "victim_id": 9999},
+		{"type": "died", "victim_id": 9999, "owner": "player"}], s.state, "player")
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "un golpe a una tropa propia que cae")
+	s.state.turn += 1
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "dura el turno siguiente")
+	s.state.turn += 1
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "y luego vuelve la calma")
+	var soldado := Unit.create(9000, "spearman", mia.pos + Vector2i(3, 0), s.data)
+	soldado.owner = "rival"
+	s.state.units[soldado.id] = soldado
+	assert_true(sit.en_lucha(s.state, s.data, "player"), "una tropa del rival a la vista y cerca")
+	soldado.pos = suya.pos
+	assert_true(not sit.en_lucha(s.state, s.data, "player"), "lejos y sin verla, no")

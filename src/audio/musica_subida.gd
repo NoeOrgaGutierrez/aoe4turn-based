@@ -12,10 +12,14 @@ const GENERAL := "general"
 const ESPERA_LISTA := 6.0
 const HUECO_MIN := 3.0
 const HUECO_MAX := 8.0
-## Lo que tarda en apagarse la que suena (s) cuando deja de tocar, por cambiar de civilización o de era.
+## Lo que tarda en apagarse la que suena (s) cuando deja de tocar, por cambiar de civilización, de era o de situación.
 const BAJADA := 1.3
 ## `era3`, `edad3` o `era 2-4` en el nombre del archivo: solo suena en esas eras.
 const MARCA_ERA := "(?i)(?<![a-záéíóúñ])(?:era|edad)[ _-]*([1-6])(?:-([1-6]))?(?![0-9])"
+## `calma` o `lucha` en el nombre: solo suena en paz o combatiendo.
+const MARCA_SITUACION := "(?i)(?<![a-záéíóúñ])(calma|lucha)(?![a-záéíóúñ])"
+const CALMA := "calma"
+const LUCHA := "lucha"
 
 ## Reproductor del navegador. `estado`: "" (parado), "suena", "fin" o "fallo". Se calla con la pestaña oculta.
 const JS := """(function () {
@@ -53,11 +57,13 @@ const JS := """(function () {
 var canciones: Dictionary = {}
 var civ: String = ""
 var era: int = 1
+var lucha: bool = false
 ## Canción que suena o sonó la última ("" = ninguna).
 var actual: String = ""
 var rng := RandomNumberGenerator.new()
 
 var _marca := RegEx.create_from_string(MARCA_ERA)
+var _marca_situacion := RegEx.create_from_string(MARCA_SITUACION)
 var _js: JavaScriptObject = null
 var _leida: bool = false
 var _esperando: float = 0.0
@@ -90,35 +96,52 @@ func leer_lista(texto: String) -> void:
 			canciones[String(carpeta)] = (datos[carpeta] as Array).duplicate()
 
 
-## Canciones que tocan ahora: las de la civilización o, si no tiene, las generales. De esas, las de la era en la que se
-## está; si no hay, las que no llevan era; si tampoco, las de la era anterior más cercana (o la primera que haya).
+## Canciones que tocan ahora: de las de la civilización (o, si no tiene, las generales), las que mejor encajan con la
+## situación y la era. Es preferible una de la situación aunque sea de una era anterior a una de la situación contraria.
 func disponibles() -> Array:
-	var todas: Array = canciones.get(civ, canciones.get(GENERAL, []))
-	var de_era: Array = []
-	var sin_era: Array = []
-	var cercanas: Array = []
-	var distancia: int = 1000
-	for c: Variant in todas:
-		var eras: Vector2i = eras_de(String(c))
-		if eras == Vector2i.ZERO:
-			sin_era.append(c)
-		elif era >= eras.x and era <= eras.y:
-			de_era.append(c)
-		else:
-			var d: int = era - eras.y if eras.y < era else 100 + eras.x - era
-			if d < distancia:
-				distancia = d
-				cercanas = []
-			if d == distancia:
-				cercanas.append(c)
-	if not de_era.is_empty():
-		return de_era
-	return sin_era if not sin_era.is_empty() else cercanas
+	var mejores: Array = []
+	var mejor: int = 1 << 30
+	for c: Variant in canciones.get(civ, canciones.get(GENERAL, [])):
+		var peso: int = _desajuste(String(c))
+		if peso < mejor:
+			mejor = peso
+			mejores = []
+		if peso == mejor:
+			mejores.append(c)
+	return mejores
+
+
+## Lo mal que encaja una canción ahora mismo (0 = es justo la que toca).
+func _desajuste(cancion: String) -> int:
+	var peso: int = 0
+	var de: String = situacion_de(cancion)
+	if de == "":
+		peso += 2
+	elif de != (LUCHA if lucha else CALMA):
+		peso += 1000
+	var eras: Vector2i = eras_de(cancion)
+	if eras == Vector2i.ZERO:
+		peso += 1
+	elif era > eras.y:
+		peso += 10 + era - eras.y
+	elif era < eras.x:
+		peso += 100 + eras.x - era
+	return peso
+
+
+## `CALMA`, `LUCHA` o "" si el nombre del archivo no lo dice.
+func situacion_de(cancion: String) -> String:
+	var m: RegExMatch = _marca_situacion.search(_nombre(cancion))
+	return "" if m == null else m.get_string(1).to_lower()
+
+
+func _nombre(cancion: String) -> String:
+	return cancion.get_slice("?", 0).get_file().uri_decode()
 
 
 ## Primera y última era en las que suena, según el nombre del archivo; `Vector2i.ZERO` si no lo dice.
 func eras_de(cancion: String) -> Vector2i:
-	var m: RegExMatch = _marca.search(cancion.get_slice("?", 0).get_file().uri_decode())
+	var m: RegExMatch = _marca.search(_nombre(cancion))
 	if m == null:
 		return Vector2i.ZERO
 	var desde: int = int(m.get_string(1))
@@ -154,7 +177,7 @@ func mover(delta: float, activa: bool, volumen: float) -> bool:
 	if _sonando:
 		var estado: String = String(_js.estado)
 		if not disponibles().has(actual):
-			_callar() # ha cambiado la civilización o la era: sigue con las suyas
+			_callar() # ha cambiado la civilización, la era o la situación: sigue con las suyas
 		elif estado == "fallo":
 			_quitar(actual)
 			_sonando = false

@@ -72,11 +72,12 @@ static func aplicar(opts: Dictionary) -> void:
 		hub.aplicar_opciones(opts)
 
 
-## Civilización ("" en el menú) y era de quien juega en esta pantalla: deciden qué canciones subidas suenan de fondo.
-static func ambientar(civ: String, era: int) -> void:
+## Civilización ("" en el menú), era y si está luchando quien juega en esta pantalla: deciden qué canciones subidas suenan de fondo.
+static func ambientar(civ: String, era: int, lucha: bool = false) -> void:
 	if instancia != null and is_instance_valid(instancia):
 		instancia.subida.civ = civ
 		instancia.subida.era = era
+		instancia.subida.lucha = lucha
 
 
 ## Crea los buses `Efectos` y `Musica` (cuelgan de Master) si no existen. Se puede llamar las veces que haga falta.
