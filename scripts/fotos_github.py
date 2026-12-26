@@ -1,9 +1,9 @@
-"""Descarga las fotos que Noe (o un colaborador) pega en un issue o PR para que el agente pueda verlas.
+"""Descarga las fotos que Noe (o un colaborador) pega en un issue o PR para que Claude pueda verlas.
 
 Las fotos pegadas en GitHub son enlaces `github.com/user-attachments/assets/...` que piden sesión iniciada:
-El agente no puede abrirlas. La API devuelve el texto en HTML (`body_html`) con un enlace firmado de pocos
+Claude no puede abrirlas. La API devuelve el texto en HTML (`body_html`) con un enlace firmado de pocos
 minutos (`private-user-images.githubusercontent.com/...?jwt=...`); este script lo pide y descarga la foto al
-momento en una carpeta del runner. Después el agente la abre con la herramienta `view`.
+momento en una carpeta del runner. Después Claude la abre con Read.
 
 Lee la descripción y los comentarios del issue o PR (en un PR, también las revisiones y los comentarios del
 código). No cuenta los comentarios de bots (el panel). Se queda con las fotos más recientes (máx. --max).

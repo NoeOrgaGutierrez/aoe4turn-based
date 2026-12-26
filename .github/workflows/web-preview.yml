@@ -152,7 +152,7 @@ jobs:
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate -q ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
           if [ -z "$ID" ]; then gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$BODY"; fi
           # El resumen "📋 Revisión" del panel del issue solo pone el enlace si ya se sirve esta versión: se rehace
-          # ahora, y si Noe estaba esperando esta prueba (el agente ya terminó), el panel le avisa.
+          # ahora, y si Noe estaba esperando esta prueba (Claude ya terminó), el panel le avisa.
           gh workflow run panel-resumen.yml --repo "$GITHUB_REPOSITORY" -f pr="$PR" -f avisar=si || echo "::warning::No se pudo actualizar el resumen del issue."
 
       # Si la prueba no se ha podido publicar y Noe la estaba esperando, que no se quede esperando sin saberlo.

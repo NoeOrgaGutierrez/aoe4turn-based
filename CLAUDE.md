@@ -1,7 +1,4 @@
-# Instrucciones para el agente (GitHub Copilot)
-
-Estas son las instrucciones del proyecto para el agente de IA: GitHub Copilot CLI, que trabaja desde GitHub Actions
-(ver `docs/WORKFLOW.md`) o en local. Copilot CLI lee este archivo (`AGENTS.md`) automáticamente.
+# Instrucciones para Claude
 
 - Responde siempre en español.
 - Lee `docs/constitucion.md` antes de cualquier cambio y respétala.
@@ -12,7 +9,7 @@ Estas son las instrucciones del proyecto para el agente de IA: GitHub Copilot CL
 
 Estas instrucciones son la forma normal de trabajar, no una lista de prohibiciones. Si alguna te impide hacer algo
 razonable que Noe (o un colaborador) pide, haz lo que pide y explica en tu mensaje qué te has saltado y por qué.
-No contestes "no puedo por AGENTS.md": busca la forma de hacerlo.
+No contestes "no puedo por CLAUDE.md": busca la forma de hacerlo.
 
 Los únicos límites fijos son de seguridad:
 - Nunca muestres, copies ni subas secretos o tokens (en commits, PRs, el panel, logs ni archivos).
@@ -22,7 +19,7 @@ Los únicos límites fijos son de seguridad:
 
 ## Cómo trabajar desde issues y PRs
 
-- Cada comentario de Noe con `@agente` es una indicación: hazla. Si para dejarla bien hace falta algo relacionado
+- Cada comentario de Noe con `@claude` es una indicación: hazla. Si para dejarla bien hace falta algo relacionado
   (actualizar el issue, marcar partes, tocar otro archivo), hazlo también y dilo. Si solo pregunta, contesta.
 - **Coherencia antes que velocidad:** antes de planear o programar, lee el diseño vivo del sistema que tocas
   (`docs/diseño/`, ver su README; si el sistema aún no tiene archivo, el código) y respeta la
@@ -45,8 +42,7 @@ Los únicos límites fijos son de seguridad:
   la fase final del issue. Toda regla de juego nueva o cambiada lleva su test (constitución III).
 - **Pruébalo jugando antes de darlo por bueno.** Si el PR cambia algo del juego (`src/`, `data/`, `assets/`,
   escenas), juega con `tools/jugar` como dice `docs/PROBAR.md`: un guion que haga lo que pide el issue como lo haría
-  Noe (seleccionar, dar órdenes, terminar turnos), y abre **todas** las capturas con la herramienta `view` (ábrelas de verdad,
-  una a una). Si algo no se ve o no se
+  Noe (seleccionar, dar órdenes, terminar turnos), y abre **todas** las capturas con Read. Si algo no se ve o no se
   comporta como pide el issue, corrígelo y vuelve a jugar. En el PR, sección `## Prueba jugando`: qué hiciste, qué
   viste y qué no se pudo probar. Que los tests pasen no basta.
 - En los issues **no comentes** (`gh issue comment`): tu último mensaje se publica solo en el panel del issue
@@ -58,7 +54,6 @@ Los únicos límites fijos son de seguridad:
 - **Fusionar:** lo normal es que lo haga `/aprobar`. Si Noe te pide expresamente que fusiones, hazlo tú
   (`gh pr merge N --merge`) cuando `godot` y `guardia` estén en verde.
 - Godot está instalado como `godot`.
-- Para ver una imagen (capturas, arte, fotos del issue) ábrela con la herramienta `view`: devuelve la imagen, no su texto.
 
 ## Arte (issues con la etiqueta `area:arte`)
 
@@ -75,7 +70,7 @@ de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA d
 - **Bucle de arte** (obligatorio, también para un retoque):
   1. Genera: `godot --headless --script art/codigo/generar.gd -- <asset>`.
   2. Valida: `godot --headless --script art/codigo/validar.gd -- <asset>`.
-  3. Abre con la herramienta `view` **todas** las vistas que lista el paso 1 (`.arte/*.png`) y compáralas con la referencia, con el arte
+  3. Abre con Read **todas** las vistas que lista el paso 1 (`.arte/*.png`) y compáralas con la referencia, con el arte
      existente y con lo que pide el issue (y el diseño vivo).
   4. Critícate como si lo hubiera dibujado otro. Apunta en `.arte/revision.md`, por ronda, qué ha quedado mal o no te gusta
      (proporciones, silueta, contorno, sombreado, colores, coherencia entre fotogramas y direcciones, encaje en la casilla)

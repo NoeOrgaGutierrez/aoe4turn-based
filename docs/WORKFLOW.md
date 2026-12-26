@@ -1,73 +1,65 @@
 # Flujo de trabajo: pedidos según su tamaño + GitFlow + GitHub
 
-Guía de referencia para saber qué hacer en cada momento. **Noe decide y prueba; el agente hace** (fusionar lo hace `/aprobar`, o el agente si se lo pides).
-El agente es **GitHub Copilot CLI** (`copilot`) ejecutándose dentro de GitHub Actions con tu suscripción de Copilot
-(configuración en [«Configuración inicial con Copilot»](#configuración-inicial-con-copilot)).
-Cada pedido es un issue. Según su tamaño, el agente lo hace directamente, con un plan corto antes o con un diseño
+Guía de referencia para saber qué hacer en cada momento. **Noe decide y prueba; Claude hace** (fusionar lo hace `/aprobar`, o Claude si se lo pides).
+Cada pedido es un issue. Según su tamaño, Claude lo hace directamente, con un plan corto antes o con un diseño
 y varias partes. Todo se sigue desde el **panel del issue** (un único comentario que se actualiza solo y solo
 avisa cuando te toca hacer algo).
 
 ## Resumen rápido
 
-| Modo (`modo:*`) | Para qué | Qué hace el agente | Qué haces tú |
+| Modo (`modo:*`) | Para qué | Qué hace Claude | Qué haces tú |
 |---|---|---|---|
-| `directo` | Bugs, retoques, cosas pequeñas sin dudas | PR con el cambio y sus tests | Probar en el navegador y `/aprobar` (o `@agente` y qué cambiar) |
-| `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@agente` y `/aprobar`; después probar y `/aprobar` |
+| `directo` | Bugs, retoques, cosas pequeñas sin dudas | PR con el cambio y sus tests | Probar en el navegador y `/aprobar` (o `@claude` y qué cambiar) |
+| `plan` | Algo nuevo de tamaño normal | 1) Plan corto en el panel, sin PR. 2) Con tu `/aprobar`, el PR | Corregir el plan con `@claude` y `/aprobar`; después probar y `/aprobar` |
 | `grande` | Una mecánica o sistema nuevo | 1) PR `diseño:` con el diseño vivo y la lista de partes. 2) Un PR por parte, una tras otra | Revisar el diseño y `/aprobar`; después probar cada parte y `/aprobar` |
 
-**Modelo.** Todos los modos, *Nueva issue con IA* y las peticiones en PR usan Copilot Fusion Standard, sin subagentes.
-El ejecutor fija explícitamente la selección; las antiguas variables `AGENTE_MODELO`, `AGENTE_MODELO_GRANDE` y
-`AGENTE_OPCIONES` ya no se usan. Fusion Standard puede consumir cuota: no garantiza peticiones gratuitas.
+En `grande`, Claude trabaja siempre con **Opus 5.5** (`claude-opus-5-5`): en el diseño, en cada parte, y en los
+`@claude` dentro de sus PRs. Los demás modos usan el modelo por defecto. *Nueva issue con IA* redacta siempre con
+Opus 5.5, sea cual sea el modo.
 
-Si el issue no tiene `modo:*`, el agente lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
+Si el issue no tiene `modo:*`, Claude lo decide al crearlo (con *Nueva issue con IA*) o usa `directo` para
 los bugs y `plan` para lo demás. Puedes cambiar la etiqueta cuando quieras antes de que empiece.
 
 ## Pedir algo
 
 **Lo más cómodo:** Actions → *Nueva issue con IA* → *Run workflow*. Escribe la idea como te salga y elige
-tipo, área, prioridad, arte, modo (o "que decida el agente") y si quieres que **empiece ya**. El agente redacta
+tipo, área, prioridad, arte, modo (o "que decida Claude") y si quieres que **empiece ya**. Claude redacta
 el issue con la plantilla de su tipo y sus etiquetas, y:
 - con "empezar: sí", se pone a trabajar enseguida;
 - con "empezar: no", el panel te avisa para que lo revises; escribe `/aprobar` cuando te convenza.
 
 **A mano:** abre un issue con una plantilla (*Pedido*, *Bug*, *Tarea*), ponle si quieres `modo:*` y escribe
-`/aprobar` (o `@agente` con instrucciones).
+`/aprobar` (o `@claude` con instrucciones).
 
 ## Qué puedes escribir en el issue
 
 - **`/aprobar`**: das el visto bueno a lo que tengas delante.
-  - Sin nada empezado → el agente empieza.
-  - Con un plan propuesto → el plan se copia a la descripción del issue (`## Plan aprobado`) y el agente lo implementa.
+  - Sin nada empezado → Claude empieza.
+  - Con un plan propuesto → el plan se copia a la descripción del issue (`## Plan aprobado`) y Claude lo implementa.
   - Con un PR abierto → lo fusiona (si el CI está en verde) y sigue con lo siguiente (la parte siguiente o
     cerrar el issue). Con varios PR abiertos, `/aprobar N`.
-- **`@agente <lo que quieras>`**: cambia el plan, el diseño o el PR abierto, o contesta una pregunta. La
-  respuesta aparece en el panel (si lo escribes en un PR, contesta en el propio PR).
+- **`@claude <lo que quieras>`**: cambia el plan, el diseño o el PR abierto, o contesta una pregunta. La
+  respuesta aparece en el panel.
 - **`/estado`**: trae el panel al final con el modo, la fase, el PR abierto con sus checks y las partes hechas.
 
 También puedes fusionar el PR desde GitHub: el flujo sigue igual.
 
-> `@agente` es la palabra de activación y no `@copilot` a propósito: `@copilot` en un comentario despierta además
-> al agente de nube nativo de GitHub y habría dos respuestas. Si prefieres otra palabra, mira
-> `.github/workflows/agente.yml` (arriba del todo explica qué cambiar).
-
-## Cómo guías al agente
+## Cómo guías a Claude
 
 - **Antes del código:** en `plan` corriges el plan; en `grande`, el diseño y la lista de partes (que también
   puedes editar a mano en la descripción del issue: reordenar, quitar o añadir `- [ ]`).
 - **Sobre el resultado:** pruebas cada PR en el navegador (el enlace está en el panel) y pides cambios con
-  `@agente`. El agente retoca el mismo PR.
-- **Decisiones:** cada plan y cada PR dicen qué ha decidido el agente por su cuenta, para que lo revises.
-- **Piloto automático:** tras fusionar una parte, el agente empieza solo la siguiente. Con la etiqueta `auto:off`
+  `@claude`. Claude retoca el mismo PR.
+- **Decisiones:** cada plan y cada PR dicen qué ha decidido Claude por su cuenta, para que lo revises.
+- **Piloto automático:** tras fusionar una parte, Claude empieza sola la siguiente. Con la etiqueta `auto:off`
   espera a tu `/aprobar`.
-- **Reglas del proyecto:** el agente lee `AGENTS.md` (y `.github/copilot-instructions.md`, que remite a él) en
-  cada ejecución. Si quieres cambiar cómo trabaja, cámbialo ahí.
 
 ## Coherencia (para no programar a lo loco)
 
 - **Constitución** (`docs/constitucion.md`): originalidad, reglas separadas de la presentación,
   reglas con tests, contenido como datos, incremental y simple.
 - **Diseño vivo** (`docs/diseño/`): un archivo por sistema del juego con sus reglas, números y criterios.
-  El agente lo lee antes de planear y lo actualiza en el mismo PR cuando cambia algo. Si un PR cambia el juego
+  Claude lo lee antes de planear y lo actualiza en el mismo PR cuando cambia algo. Si un PR cambia el juego
   sin tocarlo, el panel lo marca con ⚠️.
 - **Tests y CI**: las partes provisionales usan comprobaciones rápidas de importación, scripts y arte; la suite completa
   de Godot se ejecuta solo en la fase final del issue (`fase:cierre`). Un PR directo es la fase final. En un pedido
@@ -98,21 +90,16 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 
 ## Reglas fijas
 
-- Solo los comentarios con `@agente` de Noe o de un colaborador del repo (dueño, miembro o colaborador) activan al agente (lo mismo con `/aprobar`, `/estado` y "Nueva issue con IA"). El agente fusiona solo si se lo pides expresamente; lo normal es `/aprobar`.
+- Solo los comentarios con `@claude` de Noe o de un colaborador del repo activan a Claude (lo mismo con `/aprobar`, `/estado` y "Nueva issue con IA"). Claude fusiona solo si se lo pides expresamente; lo normal es `/aprobar`.
 - Todo PR usa la plantilla, enlaza su issue con `Closes #N` y pasa el CI.
 - Nada de nombres, arte ni audio de otros juegos (principio I de la constitución).
-- El agente no puede cambiar ajustes del repositorio, secretos, permisos ni protecciones de rama, ni hacer `push --force`
-  ni commits directos en `main`/`develop`: está en `AGENTS.md` y además `scripts/agente.sh` le deniega esos comandos
-  (`--deny-tool`). Esas denegaciones son una defensa extra, no una garantía: lo que de verdad limita al agente son los
-  permisos del token que le das (por eso, pocos permisos y solo en este repo).
-- Los PR de forks no los toca el agente.
 
 ## Workflows
 
 | Workflow | Qué hace |
 |---|---|
-| `agente-issue.yml` (*Agente · pedido*) | El agente trabaja en un issue según su modo y fase (reutilizable; también se lanza a mano con Run workflow) |
-| `agente.yml` (*Agente*) | `@agente` en un issue (llama al anterior) o en un PR (retoca el PR y contesta en él) |
+| `claude-issue.yml` (*Claude · pedido*) | Claude trabaja en un issue según su modo y fase |
+| `claude.yml` | `@claude` en un issue (llama al anterior) o en un PR (retoca el PR) |
 | `comandos.yml` | `/aprobar` y `/estado` |
 | `flujo-fusion.yml` | Tras fusionar: siguiente parte o cerrar el issue |
 | `panel-resumen.yml` | Resumen 📋 de cada PR en el panel del issue |
@@ -120,50 +107,22 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 | `web-preview.yml` | Versión jugable de cada PR en GitHub Pages |
 | `guard.yml` | Comprueba título, issue enlazado y diseño aprobado en los pedidos grandes |
 | `ci.yml` | Tests de Godot y nombres de rama |
-| `nueva-issue.yml` | Issue redactado por el agente |
+| `nueva-issue.yml` | Issue redactado por Claude |
 | `release-start.yml`, `release-finish.yml` | Releases |
 
-`scripts/agente.sh` es el que ejecuta `copilot` en los tres workflows del agente: lee el prompt de un archivo, guarda
-la respuesta final (para el panel o el PR) y la transcripción de la sesión (se sube como artefacto del run,
-`transcripcion-…`, 7 días) y borra de ambas cualquier token que se haya colado.
+## Configuración inicial con Claude
 
-## Configuración inicial con Copilot
+Los secretos van en Settings → Secrets and variables → Actions. Nunca los pegues en un issue, un PR ni un archivo.
 
-Una sola vez (los workflows `issue_comment`, `issues` y `workflow_dispatch` se ejecutan desde la rama por defecto,
-`develop`: no funcionan hasta que este cambio esté fusionado en ella).
-
-1. **Suscripción:** hace falta una cuenta con Copilot activo y acceso a Fusion Standard (la tuya, la que ha pagado la suscripción).
-2. **Crear el token de Copilot:** entra en <https://github.com/settings/personal-access-tokens/new> (token
-   *fine-grained*; los `ghp_` clásicos no valen para Copilot CLI) y rellena:
-   - *Resource owner*: tu cuenta (la que paga Copilot). *Repository access*: *Only select repositories* →
-     `NoeOrgaGutierrez/aoe4turn-based`.
-   - *Account permissions* → **Copilot Requests** (es el único permiso que necesita Copilot).
-   - Si vas a usar **un solo token** para todo, añade además en *Repository permissions*: **Contents**, **Issues** y
-     **Pull requests** en *Read and write*, y **Actions** en *Read-only*. Así el agente puede hacer `git push`,
-     abrir PRs y leer los checks, y los PRs que abra lanzan el CI (con el token por defecto de Actions no lo harían).
-   - Caducidad: la que prefieras (apúntate cuándo toca renovarlo).
-3. **Guardarlo como secreto:** repositorio → Settings → Secrets and variables → Actions → *New repository secret* →
-   nombre **`COPILOT_GITHUB_TOKEN`**, valor el token. Nunca lo pegues en un issue, un PR ni un archivo.
-4. **Token para git y `gh` (opcional):** los workflows usan, por este orden, el secreto `AGENTE_GH_TOKEN`, el propio
-   `COPILOT_GITHUB_TOKEN` y, por último, el token del workflow. Si tu `COPILOT_GITHUB_TOKEN` solo tiene *Copilot
-   Requests*, crea otro token con los permisos de repo del paso 2 y guárdalo como `AGENTE_GH_TOKEN`.
-5. **Modelo:** todos los workflows del agente solicitan Fusion Standard; no hay variables para cambiarlo por modo.
-   La selección efectiva depende de la disponibilidad y las políticas de Copilot.
-6. **Probarlo:** Actions → *Agente · pedido* → *Run workflow* → rama `develop`, el número de un issue de prueba (con
-   `modo:directo` y algo pequeño) y "Qué pides" vacío. El run sube la transcripción como artefacto
-   (`transcripcion-issue-N`) y el resultado aparece en el panel del issue. Si falla con
-   «Falta el secreto COPILOT_GITHUB_TOKEN» o un error de autenticación, revisa los pasos 2 y 3.
-7. **Retirar credenciales antiguas:** cuando el flujo con Copilot funcione, elimina los secretos de Claude que ya no uses
-   desde Settings → Secrets and variables → Actions. `CLAUDE_GH_TOKEN` ya no se usa; si necesitas un token de repo para
-   que los pushes del agente lancen CI, configura `AGENTE_GH_TOKEN` antes.
-
-El agente no puede cambiar estos ajustes ni los secretos: si falta algo, lo ves en el run y lo configuras tú.
-
-**Alternativa nativa de GitHub:** también puedes asignar un issue a **Copilot** (el agente de nube de GitHub, desde
-*Assignees* o escribiendo `@copilot` en un issue o PR), que trabaja por su cuenta y abre un PR. Este flujo usa
-**Copilot CLI** dentro de Actions porque así conserva el panel del issue, los modos `directo`/`plan`/`grande`, `/aprobar`,
-las partes y el piloto automático. Puedes usar los dos, pero no mezcles ambos sobre el mismo issue a la vez (por eso la
-palabra de activación es `@agente`, no `@copilot`).
+1. **App de Claude:** <https://github.com/apps/claude> instalada en este repositorio.
+2. **`CLAUDE_CODE_OAUTH_TOKEN`** (obligatorio): en una terminal con Claude Code, ejecuta `claude setup-token`, aprueba en
+   el navegador y copia el token que sale en la terminal (no se guarda en ningún sitio). Usa tu suscripción de Claude y
+   dura un año.
+3. **`CLAUDE_GH_TOKEN`** (recomendado): el token de la app caduca a la hora y las tareas largas fallaban al hacer push.
+   Crea un token *fine-grained* en <https://github.com/settings/personal-access-tokens/new>, solo para este repositorio,
+   con **Contents**, **Issues** y **Pull requests** en *Read and write* y **Actions** en *Read-only*. Si no existe, se usa
+   el token de la app.
+4. **Probarlo:** Actions → *Claude · pedido* → *Run workflow* con el número de un issue de prueba, o `@claude` en él.
 
 ## Ramas (GitFlow)
 
@@ -182,7 +141,7 @@ palabra de activación es `@agente`, no `@copilot`).
 - Tipo: `type:feature`, `type:bug`, `type:task`, `type:docs`
 - Tamaño: `modo:directo`, `modo:plan`, `modo:grande`
 - En qué está (la pone el flujo): `fase:plan`, `fase:diseño`, `fase:código`
-- `auto:off`: el agente no empieza solo la siguiente parte
+- `auto:off`: Claude no empieza sola la siguiente parte
 - `fase:cierre`: marca el último PR de un issue; su CI ejecuta toda la suite de tests
 - Área: `area:mapa`, `area:unidades`, `area:economia`, `area:edificios`, `area:combate`, `area:ia`,
   `area:ui`, `area:turnos`, `area:arte`

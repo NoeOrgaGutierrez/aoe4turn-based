@@ -120,4 +120,4 @@ y lo que se comprueba están en `docs/ART.md`; aquí, lo que tiene que cumplir.
 
 ## Decisiones
 
-- El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja el agente con código.
+- El arte con IA de imágenes y Blender se abandonó (14 dic 2026): ahora lo dibuja Claude con código.
