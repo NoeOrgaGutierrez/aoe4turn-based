@@ -66,6 +66,8 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	state.update_visions(data)
 	for who in state.work_split:
 		WorkSplit.assign(state, data, who)
+		WorkSplit.improve(state, data, who)
+		WorkSplit.staff(state, data, who)
 	_count_stats(state, events)
 	state.turn += 1
 	events.append_array(_check_victory(state))
@@ -615,7 +617,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 			var done: String = String(job["unit_kind"])
 			if not _spawn_job(state, data, b, job, occupied, out):
 				break
-			if b.repeat:
+			if b.repeat and not (done == "villager" and state.work_split.has(b.owner)): # los aldeanos los encarga el contador
 				b.waiting.append(done)
 				Building.queue_waiting(state, data, b)
 	return out
@@ -745,7 +747,7 @@ static func _building_route_distance(map: GameMap, from: Building, to: Building,
 ## Orden inicial del nacido según el punto de reunión: gather (recurso, o el más cercano del
 ## mismo tipo si ya no existe; los soldados no), move (casilla libre más cercana) o ninguna.
 static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit, occupied: Dictionary) -> Order:
-	if b.rally.is_empty():
+	if b.rally.is_empty() or (data.can_work(u.kind) and state.work_split.has(u.owner)):
 		return null
 	if int(b.rally.get("army", 0)) != 0 and not data.is_military(u.kind):
 		return null # al ejército solo van las tropas

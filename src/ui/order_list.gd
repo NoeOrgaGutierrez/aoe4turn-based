@@ -12,7 +12,7 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Aldeanos: Mover, dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Sin selección, `build_menu`: dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
 
 const REASONS := {
@@ -50,7 +50,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if building_id >= 0 and state.buildings.has(building_id):
 		return with_hotkeys(_building_orders(state, data, state.buildings[building_id], resolving))
 	var any_unit: bool = false
-	var any_worker: bool = false
 	var any_scout: bool = false
 	var exploring: bool = false
 	var idle: bool = false
@@ -75,19 +74,13 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 				var o: Order = state.units[id].order
 				if o != null and o.type == Order.TYPE_EXPLORE and o.is_active():
 					exploring = true
-			if data.can_work(state.units[id].kind):
-				any_worker = true
 	if not any_unit:
-		return with_hotkeys(out)
+		return out
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
 	if any_scout:
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
 		ex["active"] = exploring
 		out.append(ex)
-	if any_worker:
-		out.append_array(_monuments(state, data, resolving)) # primero: al final de la lista no se encontraban
-		for kind in data.buildable_kinds(state.civ_of(_viewer)):
-			out.append(_build(state, data, kind, resolving))
 	if not stances.is_empty():
 		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
@@ -104,6 +97,15 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			var ge: Dictionary = _entry("guard:" + g, g, "", {}, state, resolving, "", data)
 			ge["active"] = guards.size() == 1 and guards.has(g)
 			out.append(ge)
+	return with_hotkeys(out)
+
+
+## Lo que se puede construir, sin nada seleccionado: los dos monumentos de la edad siguiente y un botón por edificio.
+static func build_menu(state: GameState, data: GameData, resolving: bool, viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
+	_viewer = viewer
+	var out: Array[Dictionary] = _monuments(state, data, resolving)
+	for kind in data.buildable_kinds(state.civ_of(viewer)):
+		out.append(_build(state, data, kind, resolving))
 	return with_hotkeys(out)
 
 
@@ -154,6 +156,8 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	for unit_kind: String in produces:
 		if not data.available_to(unit_kind, state.civ_of(b.owner)):
 			continue
+		if unit_kind == "villager" and state.work_split.has(b.owner):
+			continue # los encarga el contador de aldeanos
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, Building.queue_cost(state, data, b, unit_kind), state, resolving, reason, data)
 		var matchup: String = matchup_text(data, unit_kind)
@@ -225,6 +229,10 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 		else:
 			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
 		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
+		if kind == "villager" and state.work_split.has(who):
+			e["enabled"] = false
+			e["reason"] = "Lo ha encargado tu contador de aldeanos: baja un número para quitarlo"
+			e["description"] = ""
 		out.append(e)
 	return out
 
@@ -272,7 +280,7 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "No se puede investigar: %s" % reason_code
 
 
-## Centro urbano: atajo para avanzar de edad (abre la ventana con los dos monumentos, `MonumentPanel`).
+## Centro urbano: avanzar de edad (abre la ventana con los dos monumentos).
 static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
 	var target: int = Progress.next_age(state, data, town_center.owner)
 	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
@@ -305,7 +313,7 @@ static func _age_reason(reason_code: String) -> String:
 			return "No se puede avanzar: %s" % reason_code
 
 
-## Aldeanos: un botón por cada ventaja del monumento de la edad siguiente (ninguno en la última edad).
+## Un botón por cada ventaja del monumento de la edad siguiente (ninguno en la última edad).
 static func _monuments(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var target: int = Progress.next_age(state, data, _viewer)

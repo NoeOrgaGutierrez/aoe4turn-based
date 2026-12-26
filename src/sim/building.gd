@@ -35,6 +35,8 @@ var paid: Dictionary = {}
 ## Monumento: edad que se alcanza al terminarlo (0 = no es un monumento) y ventaja elegida (`data/monuments.json`).
 var monument_age: int = 0
 var advantage: String = ""
+## Obra: aldeanos que su dueño quiere en ella (`WorkSplit`); -1 = no lo lleva el reparto (la IA, los tramos de muralla).
+var crew: int = -1
 ## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
 var double: bool = false
 ## «Repetir» encendido: cada unidad que sale se vuelve a encargar. `waiting`: las que aún no se han podido pagar o no caben.
@@ -134,6 +136,8 @@ func to_dict() -> Dictionary:
 	if monument_age > 0:
 		out["monument_age"] = monument_age
 		out["advantage"] = advantage
+	if crew >= 0 and not complete:
+		out["crew"] = crew
 	return out
 
 
@@ -545,6 +549,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.school_turns = int(d.get("school_turns", 0))
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
+	b.crew = int(d.get("crew", -1))
 	b.hp = int(d.get("hp", 1))
 	b.wounds = int(d.get("wounds", 0))
 	b.max_hp = int(d.get("max_hp", b.hp))

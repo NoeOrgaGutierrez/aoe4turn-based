@@ -31,6 +31,10 @@ func _orders(s: GameSession, ids: Array[int], building: int = -1, resolving: boo
 	return OrderList.for_selection(s.state, s.data, ids, building, resolving)
 
 
+func _menu(s: GameSession, resolving: bool = false) -> Array[Dictionary]:
+	return OrderList.build_menu(s.state, s.data, resolving)
+
+
 func _find(list: Array[Dictionary], id: String) -> Dictionary:
 	for e in list:
 		if e["id"] == id:
@@ -43,11 +47,10 @@ func test_empty_selection_has_no_orders() -> void:
 	assert_eq(_orders(s, [] as Array[int]).size(), 0)
 
 
-func test_villager_has_move_and_every_buildable() -> void:
+func test_build_menu_has_every_buildable() -> void:
 	var s := _session()
-	var list := _orders(s, [_unit(s, "villager")] as Array[int])
-	assert_eq(list[0]["id"], "move")
-	assert_eq(list.size(), 1 + s.data.buildable_kinds().size() + 2, "mover, obras, guardia y descanso")
+	var list := _menu(s)
+	assert_eq(list.size(), s.data.buildable_kinds().size())
 	for k in s.data.buildable_kinds():
 		assert_true(not _find(list, "build:" + k).is_empty(), "construir " + k)
 
@@ -66,27 +69,21 @@ func test_scout_moves_and_explores() -> void:
 
 func test_explore_not_offered_without_scout() -> void:
 	var s := _session()
-	assert_true(_find(_orders(s, [_unit(s, "villager")] as Array[int]), "explore").is_empty())
+	assert_true(_find(_menu(s), "explore").is_empty())
 	var tc := _building(s, "town_center")
 	assert_true(_find(_orders(s, [] as Array[int], tc.id), "explore").is_empty())
-
-
-func test_mixed_selection_keeps_build_orders() -> void:
-	var s := _session()
-	var list := _orders(s, [_unit(s, "scout"), _unit(s, "villager")] as Array[int])
-	assert_true(not _find(list, "build:house").is_empty())
 
 
 func test_build_disabled_without_resources_with_reason_and_missing() -> void:
 	var s := _session()
 	s.state.stocks["wood"] = 10
-	var e := _find(_orders(s, [_unit(s, "villager")] as Array[int]), "build:house")
+	var e := _find(_menu(s), "build:house")
 	assert_true(not e["enabled"], "sin madera no se puede")
 	assert_eq(e["reason"], OrderList.REASONS["no_resources"])
 	assert_eq(e["missing"], ["wood"] as Array[String])
 	assert_eq(e["cost"], {"wood": 50})
 	s.state.stocks["wood"] = 50
-	e = _find(_orders(s, [_unit(s, "villager")] as Array[int]), "build:house")
+	e = _find(_menu(s), "build:house")
 	assert_true(e["enabled"], "con 50 madera sí")
 	assert_eq(e["reason"], "")
 	assert_true(String(e["description"]) != "", "la descripción sale de data/")
@@ -94,21 +91,20 @@ func test_build_disabled_without_resources_with_reason_and_missing() -> void:
 
 func test_build_disabled_until_required_age() -> void:
 	var s := _session()
-	var id: int = _unit(s, "villager")
 	s.state.stocks["wood"] = 50
 	s.state.stocks["stone"] = 125
-	var e := _find(_orders(s, [id] as Array[int]), "build:tower")
+	var e := _find(_menu(s), "build:tower")
 	assert_true(not e["enabled"], "age=%d, required=%d, reason=%s" % [
 		s.state.age_of("player"), s.data.kind_age("tower"), e["reason"]])
 	assert_eq(e["reason"], "Requiere Edad del Hierro")
 	s.state.ages["player"] = 3
-	e = _find(_orders(s, [id] as Array[int]), "build:tower")
+	e = _find(_menu(s), "build:tower")
 	assert_true(e["enabled"])
 
 
 func test_orders_disabled_while_resolving() -> void:
 	var s := _session()
-	var list := _orders(s, [_unit(s, "villager")] as Array[int], -1, true)
+	var list := _menu(s, true)
 	assert_true(not list[0]["enabled"])
 	assert_eq(list[0]["reason"], OrderList.REASONS["resolving"])
 
@@ -147,20 +143,19 @@ func test_monument_orders_offer_two_advantages() -> void:
 	var s := _session()
 	s.state.civs["player"] = "inglaterra"
 	var town_center := _building(s, "town_center")
-	var id := _unit(s, "villager")
 	s.state.stocks = {"food": 150, "wood": 75, "gold": 0, "stone": 0}
 	var entry: Dictionary = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
 	assert_true(entry["enabled"], "puede pagar")
 	assert_eq(entry["name"], "Avanzar a Edad del Bronce")
 	for advantage in ["graneros", "vigias"]:
-		var e: Dictionary = _find(_orders(s, [id] as Array[int]), "build:monument:" + advantage)
+		var e: Dictionary = _find(_menu(s), "build:monument:" + advantage)
 		assert_true(e["enabled"], advantage)
 		assert_eq(e["cost"], {"food": 150, "wood": 75})
 	s.state.stocks["food"] = 149
-	entry = _find(_orders(s, [id] as Array[int]), "build:monument:graneros")
+	entry = _find(_menu(s), "build:monument:graneros")
 	assert_eq(entry["reason"], "Faltan recursos")
 	s.state.ages["player"] = 6
-	assert_true(_find(_orders(s, [id] as Array[int]), "build:monument:graneros").is_empty(), "no hay más edades")
+	assert_true(_find(_menu(s), "build:monument:graneros").is_empty(), "no hay más edades")
 
 
 func test_train_disabled_reasons() -> void:
@@ -224,7 +219,7 @@ func test_cursor_art_in_catalog() -> void:
 
 func test_grid_reuses_buttons_when_ids_same() -> void:
 	var s := _session()
-	var list := _orders(s, [_unit(s, "villager")] as Array[int])
+	var list := _menu(s)
 	var grid := OrderGrid.new()
 	grid.show_orders(list)
 	var first: Node = grid.get_child(0)

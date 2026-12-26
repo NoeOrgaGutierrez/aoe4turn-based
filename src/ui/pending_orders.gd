@@ -1,6 +1,6 @@
 class_name PendingOrders
 extends RefCounted
-## Lo que falta por ordenar antes de terminar el turno. Las tropas y los aldeanos sin órdenes lo impiden, por grupos
+## Lo que falta por ordenar antes de terminar el turno. Las tropas sin órdenes lo impiden (y los aldeanos, si no van solos), por grupos
 ## cercanos para ordenarlos a la vez; un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
 
 ## Casillas de distancia a las que otra unidad sin órdenes entra en el mismo grupo.
@@ -26,7 +26,7 @@ static func needs_orders(state: GameState, u: Unit) -> bool:
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
-		if u.owner == who and needs_orders(state, u):
+		if u.owner == who and needs_orders(state, u) and not (data.can_work(u.kind) and state.work_split.has(who)):
 			left.append(u)
 	left.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var out: Array[Array] = []
@@ -49,6 +49,8 @@ static func groups(state: GameState, data: GameData, who: String) -> Array[Array
 ## Centros urbanos de `who` sin nada en cola que podrían entrenar algo ahora mismo y aún no se han recordado.
 func idle_centers(state: GameState, data: GameData, who: String) -> Array[int]:
 	var out: Array[int] = []
+	if state.work_split.has(who):
+		return out # los aldeanos los encarga el contador
 	for b: Building in state.buildings.values():
 		if b.owner != who or b.kind != "town_center" or not b.complete or not b.queue.is_empty() or _seen.has(b.id):
 			continue

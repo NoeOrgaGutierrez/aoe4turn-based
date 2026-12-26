@@ -6,6 +6,8 @@ extends Node2D
 signal selection_changed(ids: Array[int])
 signal building_selected(id: int)
 signal center_selected_requested(ids: Array[int])
+## Obra que se está colocando: `{kind, crew, max, turns}` ({} = ninguna).
+signal placing_changed(info: Dictionary)
 ## Rechazos y avisos de construcción para mostrar en el HUD ("" borra el mensaje).
 signal message(text: String)
 
@@ -17,11 +19,11 @@ const BUILD_REASONS := {
 	"out_of_bounds": "Fuera del mapa",
 	"blocked": "Zona ocupada o no transitable",
 	"no_room_to_displace": "Sin sitio para apartar las unidades",
-	"unreachable": "El aldeano no puede llegar a esa zona",
+	"unreachable": "Los aldeanos no pueden llegar a esa zona",
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
 	"not_a_farm": "Eso no es una granja terminada",
-	"cannot_work": "El explorador solo puede moverse",
+	"cannot_work": "No te quedan aldeanos",
 	"not_a_builder": "El explorador no puede construir",
 	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
 	"unexplored": "No has explorado esa zona",
@@ -47,6 +49,8 @@ var selected_building: int = -1
 var control_groups: ControlGroups = ControlGroups.new()
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
+## Aldeanos que irán a la obra que se coloca; se recuerda de una a otra.
+var crew: int = 2
 ## Edificio en modo colocación de traslado.
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
@@ -213,15 +217,29 @@ func _move_input(event: InputEvent) -> bool:
 	return false
 
 
-## Entra en modo colocación de `kind` con los aldeanos seleccionados (FR-004).
+## Entra en modo colocación de `kind`; los aldeanos (`crew`) se eligen solos al colocarlo.
 func start_build(kind: String) -> void:
-	if session == null or selected.is_empty() or session.is_resolving:
+	if session == null or session.is_resolving:
 		return
 	cancel_move()
+	_select_building(-1)
 	build_kind = kind
-	message.emit("Arrastra para trazar la muralla (clic derecho o Esc cancela)" if kind == "wall"
-		else "Pulsa en el mapa para colocar (clic derecho o Esc cancela)")
+	set_crew(crew)
+	message.emit(("Arrastra para trazar la muralla" if kind == "wall" else "Pulsa en el mapa para colocar")
+		+ " (clic derecho o Esc cancela). Con 1 a 9 eliges cuántos aldeanos van")
 	_update_ghost()
+
+
+## Aldeanos para la obra que se coloca, entre 1 y los que caben.
+func set_crew(count: int) -> void:
+	var most: int = WorkSplit.max_crew(session.state, session.data, session.me, build_kind)
+	crew = clampi(count, 1, most)
+	var kind: String = GameData.base_kind(build_kind)
+	var effort: int = session.data.build_effort(kind)
+	if session.data.is_monument(kind):
+		effort = session.state.mods_of(session.me, session.data).age_effort(Progress.next_age(session.state, session.data, session.me))
+	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most,
+		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / float(crew))})
 
 
 func start_relocate(building_id: int) -> void:
@@ -283,6 +301,7 @@ func cancel_relocation_mode() -> void:
 
 func cancel_build_mode() -> void:
 	build_kind = ""
+	placing_changed.emit({})
 	_wall_dragging = false
 	view.set_build_preview([] as Array[Vector2i], true)
 
@@ -310,6 +329,10 @@ func _build_input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			_place_build(view.world_to_cell(get_global_mouse_position()))
 	elif event is InputEventKey and (event as InputEventKey).pressed \
+			and (event as InputEventKey).keycode >= KEY_1 and (event as InputEventKey).keycode <= KEY_9:
+		set_crew(int((event as InputEventKey).keycode - KEY_0))
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_build_mode()
 		message.emit("")
@@ -318,14 +341,13 @@ func _build_input(event: InputEvent) -> void:
 
 ## La casilla pulsada es la esquina superior izquierda de la huella.
 func _place_build(origin: Vector2i) -> void:
-	var result: Dictionary = session.order_build(selected, build_kind, origin)
+	var result: Dictionary = session.order_site(build_kind, origin, crew)
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		return
 	var kind: String = GameData.base_kind(build_kind)
 	view.add_marker("build", origin)
-	_sonar_orden()
-	session.walk_now(selected)
+	_sonar_obra(result["ids"])
 	cancel_build_mode()
 	if session.data.building_population(kind) > 0 \
 			and int(session.population()["max"]) >= session.data.population_cap():
@@ -336,7 +358,7 @@ func _place_build(origin: Vector2i) -> void:
 
 
 func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
-	var result: Dictionary = session.build_wall_line(selected, from, to)
+	var result: Dictionary = session.order_wall(from, to, crew)
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		_show_wall_ghost(from, to)
@@ -345,17 +367,13 @@ func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
 		var site: Building = session.state.buildings.get(id)
 		if site != null:
 			view.add_marker("build", site.origin)
-	_sonar_orden()
-	session.walk_now(selected)
+	_sonar_obra(result["ids"])
 	var skipped: int = result["skipped"].size()
 	cancel_build_mode()
 	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
 
 
 func _update_ghost() -> void:
-	if selected.is_empty():
-		cancel_build_mode()
-		return
 	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
 	if build_kind == "wall":
 		_update_wall_ghost(origin)
@@ -365,7 +383,7 @@ func _update_ghost() -> void:
 	for y in size.y:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
-	view.set_build_preview(cells, session.can_build(selected[0], build_kind, origin)["ok"], build_kind)
+	view.set_build_preview(cells, session.can_place(build_kind, origin) == "", build_kind)
 
 
 func _update_wall_ghost(to: Vector2i) -> void:
@@ -373,12 +391,7 @@ func _update_wall_ghost(to: Vector2i) -> void:
 
 
 func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
-	var builder_id: int = -1
-	for id: int in selected:
-		var unit: Unit = session.state.units.get(id)
-		if unit != null and session.data.can_work(unit.kind):
-			builder_id = id
-			break
+	var builder_id: int = session._builder_near(from, session.me)
 	var preview: Dictionary = session.preview_wall_line(builder_id, from, to)
 	var cells: Array[Vector2i] = preview["cells"]
 	var reasons: Array[String] = preview["reasons"]
@@ -511,9 +524,17 @@ func _building_at(world: Vector2) -> int:
 	return -1
 
 
-## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
+## Los aldeanos van solos y no se seleccionan. Lo desconocido tampoco: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return u.owner == session.me and not u.fallen_for(session.me) and view.unit_shown(u)
+	return u.owner == session.me and not session.data.can_work(u.kind) and not u.fallen_for(session.me) and view.unit_shown(u)
+
+
+## Aldeano propio bajo el ratón (solo para contar qué hace: no se seleccionan), o -1.
+func villager_at(world: Vector2) -> int:
+	for u in WorkSplit.villagers(session.state, session.me):
+		if (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world) < CLICK_RADIUS:
+			return u.id
+	return -1
 
 
 ## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220).
@@ -616,30 +637,6 @@ func select_building(id: int) -> void:
 	_select_building(id)
 
 
-## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos) para que construya el
-## monumento. Devuelve false si no hay ninguno.
-func select_monument_builder(building_id: int) -> bool:
-	if session == null or session.is_resolving or not session.state.buildings.has(building_id):
-		return false
-	var from: Vector2i = session.state.buildings[building_id].origin
-	var best: int = -1
-	var best_score: int = 0
-	for u: Unit in session.state.units.values():
-		if u.owner != session.me or u.fallen_for(session.me) or not session.data.can_work(u.kind):
-			continue
-		var distance: int = maxi(absi(u.pos.x - from.x), absi(u.pos.y - from.y))
-		var score: int = distance + (0 if u.state == Unit.State.IDLE else 1000)
-		if best < 0 or score < best_score:
-			best = u.id
-			best_score = score
-	if best < 0:
-		message.emit("Necesitas un aldeano para construir el monumento")
-		return false
-	select_unit(best)
-	center_selected_requested.emit(selected)
-	return true
-
-
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	attack_move = false
@@ -699,6 +696,12 @@ func _order_at(mouse: Vector2) -> void:
 			view.add_marker("move", cell)
 			_sonar_orden()
 			session.walk_now(selected)
+
+
+## Suena la orden y los aldeanos elegidos echan a andar.
+func _sonar_obra(ids: Array[int]) -> void:
+	Enganches.al_dar_orden_de_seleccion(ids, session.state, session.data)
+	session.walk_now(ids)
 
 
 func _sonar_orden() -> void:

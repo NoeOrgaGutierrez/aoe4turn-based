@@ -87,7 +87,7 @@ tirar un centro urbano; para eso están los cañones.
   golpe; así dos unidades pueden matarse a la vez y el orden por id no da ventaja. Una unidad que muere en este
   turno **sí** ataca en él.
 - **Atacar es quedarse**: la unidad que ataca no gasta movimiento en otra cosa; una unidad que recibe daño no
-  cambia de orden sola (los aldeanos atacados siguen trabajando; no huyen).
+  cambia de orden sola (los aldeanos con un enemigo a la vista cerca se van a trabajar a otro sitio al acabar el turno).
 - **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, saqueador; no el aldeano) e
   **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
   edificios solo si no hay unidades a la vista. No cambia las órdenes que ya tenga. Un saqueador guarda su sitio:
@@ -374,8 +374,8 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 
 - Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
-- Aldeanos atacados: siguen trabajando (no huyen); refugiarse en el centro urbano sería otro pedido.
-- Los aldeanos pueden atacar (ataque 3), solo si se les manda.
+- Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); refugiarse en el centro urbano sería otro
+  pedido. No atacan.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
   ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros. Los neutrales no se pueden seleccionar.

@@ -360,13 +360,13 @@ func set_work_split(on: int, who: String = "") -> Array[int]:
 	if on == 0:
 		state.work_split.erase(who)
 	else:
-		state.work_split[who] = data.work_split_rules()["weights"].duplicate()
+		WorkSplit.start(state, data, who)
 		changed = WorkSplit.assign(state, data, who)
 	state_changed.emit()
 	return changed
 
 
-## Un aldeano más (`delta` 1) o menos (-1) en `type`; enciende el reparto si estaba apagado. Devuelve los que cambian.
+## El jugador quiere un aldeano más (`delta` 1) o menos (-1) en `type`: si falta gente se encarga. Devuelve los que cambian.
 func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
 	who = _who(who)
 	_rec("shift_work", [type, delta], who)
@@ -374,9 +374,80 @@ func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
 	if state == null or data == null or is_resolving:
 		return changed
 	changed = WorkSplit.shift(state, data, who, type, delta)
-	if not changed.is_empty():
-		state_changed.emit()
+	state_changed.emit()
 	return changed
+
+
+## Coloca una obra de `kind` con `crew` aldeanos, que se eligen solos (`WorkSplit`). Devuelve `{ok, reason, building_id, ids}`.
+func order_site(kind: String, origin: Vector2i, crew: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("order_site", [kind, origin, crew], who)
+	var out: Dictionary = {"ok": false, "reason": "not_buildable", "building_id": -1, "ids": [] as Array[int]}
+	if state == null or data == null or crew < 1:
+		return out
+	out["reason"] = can_place(kind, origin, who)
+	if out["reason"] != "":
+		return out
+	var site: Building = Building.place_site(state, data, _builder_near(origin, who), kind, origin, is_resolving)
+	site.crew = mini(crew, WorkSplit.max_crew(state, data, who, kind))
+	if not state.work_split.has(who):
+		WorkSplit.start(state, data, who)
+	out["ids"] = WorkSplit.assign(state, data, who)
+	out["ok"] = true
+	out["building_id"] = site.id
+	state_changed.emit()
+	return out
+
+
+## Línea de muralla con `crew` aldeanos, que se eligen solos. Lo mismo que devuelve `build_wall_line`, con sus `ids`.
+func order_wall(desde: Vector2i, hasta: Vector2i, crew: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("order_wall", [desde, hasta, crew], who)
+	var out: Dictionary = {"ok": false, "reason": "cannot_work", "building_ids": [] as Array[int], "skipped": [] as Array[Vector2i],
+		"ids": [] as Array[int]}
+	if state == null or data == null:
+		return out
+	var ids: Array[int] = WorkSplit.pick_builders(state, who, desde, maxi(crew, 1))
+	if ids.is_empty():
+		return out
+	out = WallBuilder.place_line(state, data, ids, desde, hasta, is_resolving)
+	out["ids"] = ids
+	if out["ok"]:
+		state_changed.emit()
+	return out
+
+
+## Un aldeano más o menos en una obra propia. Devuelve los que cambian de trabajo.
+func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
+	who = _who(who)
+	_rec("shift_crew", [building_id, delta], who)
+	var changed: Array[int] = []
+	if state == null or data == null or is_resolving or absi(delta) != 1 or not _own_building(building_id, who):
+		return changed
+	var site: Building = state.buildings[building_id]
+	if site.complete:
+		return changed
+	var now: int = site.crew if site.crew >= 0 else WorkSplit.builders(state, who, building_id).size()
+	site.crew = clampi(now + delta, 0, WorkSplit.max_crew(state, data, who, site.kind))
+	changed = WorkSplit.assign(state, data, who)
+	state_changed.emit()
+	return changed
+
+
+## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede).
+func can_place(kind: String, origin: Vector2i, who: String = "") -> String:
+	who = _who(who)
+	var id: int = _builder_near(origin, who)
+	return "cannot_work" if id < 0 else Building.can_build(state, data, id, kind, origin, is_resolving)
+
+
+## Aldeano libre de obras más cercano a `cell`, o cualquiera si todos construyen (-1 = no hay).
+func _builder_near(cell: Vector2i, who: String) -> int:
+	var ids: Array[int] = WorkSplit.pick_builders(state, who, cell, 1)
+	if not ids.is_empty():
+		return ids[0]
+	var busy: Array[Unit] = WorkSplit.villagers(state, who)
+	return busy[0].id if not busy.is_empty() else -1
 
 
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
