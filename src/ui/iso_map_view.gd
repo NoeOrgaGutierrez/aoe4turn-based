@@ -1450,10 +1450,10 @@ class _EntityDrawer extends Node2D:
 		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((width - 2.0) * ratio, 3)), IsoMapView.hp_color(ratio))
 		draw_rect(bar, Color(1, 1, 1, 0.9), false, 1.0)
 
-	## Barra de avance de una obra, sobre el sprite (sin tapar unidades; FR-028).
+	## Barra de avance de una obra propia, sobre el sprite (sin tapar unidades; FR-028). De las ajenas solo se ve la fase.
 	func _draw_site_bars(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
-			if b.complete or not view.art.has_entry("building/" + b.kind):
+			if b.complete or b.owner != view.session.me or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,

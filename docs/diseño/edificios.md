@@ -85,7 +85,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
     obra de un tipo que el edificio acepta (el molino: bayas), a un máximo de `auto_work_range` (10) casillas. Sin
     recurso en alcance quedan inactivos.
   - Sin `auto_work` (casa): quedan inactivos. Quien tuviera otra orden no cambia.
-- La obra muestra una barra de progreso y fases visuales: solar, media obra y obra avanzada, con umbrales en
+- La obra propia muestra una barra de progreso (en las del rival no se ve cuánto les queda, solo la fase) y fases visuales: solar, media obra y obra avanzada, con umbrales en
   `data/visual_states.json` (0,34 y 0,67); cada edificio tiene sus propias fases, que anticipan el terminado.
 
 ## Producción en el centro urbano

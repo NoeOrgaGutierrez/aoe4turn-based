@@ -272,7 +272,7 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "No se puede investigar: %s" % reason_code
 
 
-## Centro urbano: atajo para avanzar de edad (elige un aldeano, que ofrece los dos monumentos).
+## Centro urbano: atajo para avanzar de edad (abre la ventana con los dos monumentos, `MonumentPanel`).
 static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
 	var target: int = Progress.next_age(state, data, town_center.owner)
 	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
@@ -284,7 +284,7 @@ static func _age_order(state: GameState, data: GameData, town_center: Building, 
 		entry["description"] = "No hay más edades disponibles."
 		return entry
 	entry["name"] = "Avanzar a %s" % data.age_name(target)
-	entry["description"] = "Elige un aldeano para construir el monumento: %s. Da una de dos ventajas." % \
+	entry["description"] = "Construye %s con un aldeano. Eliges una de dos ventajas." % \
 		data.monument_name(state.civ_of(town_center.owner), target)
 	return entry
 

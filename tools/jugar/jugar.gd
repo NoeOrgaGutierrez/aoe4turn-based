@@ -31,7 +31,7 @@ extends SceneTree
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
-##   crear_edificio TIPO X Y [N]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
+##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
@@ -320,7 +320,7 @@ func _orden(p: PackedStringArray) -> bool:
 			var building := Building.new()
 			building.id = s.state.new_id()
 			building.kind = p[1]
-			building.owner = s.me
+			building.owner = p[5] if p.size() > 5 else s.me
 			building.origin = Vector2i(int(p[2]), int(p[3]))
 			building.size = s.data.building_size(building.kind)
 			building.walkable = s.data.is_walkable_building(building.kind)

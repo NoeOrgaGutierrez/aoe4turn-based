@@ -178,7 +178,7 @@ func _wire() -> void:
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
-	hud.monument_requested.connect(selection.select_monument_builder)
+	hud.monument_requested.connect(_on_monument_requested)
 	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
 	hud.worker_pressed.connect(_on_worker_pressed)
 	hud.move_requested.connect(selection.start_move)
@@ -250,6 +250,19 @@ func _state_hash() -> int:
 
 
 # --- Menús ---
+
+## «Avanzar de edad»: ventana con los dos monumentos. Al elegir uno, un aldeano queda listo para colocarlo.
+func _on_monument_requested(building_id: int) -> void:
+	if session.is_resolving or Progress.next_age(session.state, session.data, session.me) == 0:
+		return
+	var panel := MonumentPanel.new(session.state, session.data, session.me, hud.selection_panel.monument_model(),
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null)
+	_add_menu(panel)
+	panel.chosen.connect(func(kind: String) -> void:
+		panel.queue_free()
+		if selection.select_monument_builder(building_id):
+			selection.start_build(kind))
+
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 	(parent if parent != null else self).add_child(m)

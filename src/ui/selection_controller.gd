@@ -616,11 +616,11 @@ func select_building(id: int) -> void:
 	_select_building(id)
 
 
-## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos), que ofrece los dos
-## monumentos entre sus obras.
-func select_monument_builder(building_id: int) -> void:
+## Avanzar de edad desde el centro urbano: selecciona al aldeano más cercano (antes los inactivos) para que construya el
+## monumento. Devuelve false si no hay ninguno.
+func select_monument_builder(building_id: int) -> bool:
 	if session == null or session.is_resolving or not session.state.buildings.has(building_id):
-		return
+		return false
 	var from: Vector2i = session.state.buildings[building_id].origin
 	var best: int = -1
 	var best_score: int = 0
@@ -634,10 +634,10 @@ func select_monument_builder(building_id: int) -> void:
 			best_score = score
 	if best < 0:
 		message.emit("Necesitas un aldeano para construir el monumento")
-		return
+		return false
 	select_unit(best)
 	center_selected_requested.emit(selected)
-	message.emit("Elige una de las dos ventajas del monumento y colócalo en el mapa")
+	return true
 
 
 func _set_selected(ids: Array[int]) -> void:
