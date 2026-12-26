@@ -65,7 +65,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	var capacity: int = state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)) \
 		if produces else 0
 	out["detail"] = status_text(b, capacity)
-	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp_for(viewer), b.max_hp]
+	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
 	if b.owner != viewer:
 		out["detail"] = "Del rival" # lo que hace por dentro (cola, reservas) no se ve
 		return out
@@ -145,10 +145,8 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	else:
 		detail += " · sin carga"
 	out["detail"] = detail
-	out["life"] = "Vida %d/%d" % [u.hp_for(u.owner), u.max_hp]
-	if u.struck:
-		out["life"] += " · ya ha atacado este turno"
-	elif u.steps_used > 0:
+	out["life"] = "Vida %d/%d" % [u.hp, u.max_hp]
+	if u.steps_used > 0:
 		out["life"] += " · le quedan %d de %d casillas" % [u.steps_left(), u.move_per_turn]
 	return out
 

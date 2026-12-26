@@ -228,7 +228,7 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 		var u: Unit = s.units[id]
 		if v != null and not v.is_visible(u.pos):
 			continue
-		if u.fallen_for(_me()):
+		if u.dead:
 			continue
 		var ucol: Color = Color(0.9, 0.2, 0.15) if u.owner == Unit.OWNER_NEUTRAL else _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)

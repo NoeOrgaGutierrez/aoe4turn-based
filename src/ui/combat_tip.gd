@@ -134,7 +134,7 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 		title = data.monument_name(state.civ_of(b.owner), b.monument_age)
 	var out: Array[String] = [title + ("" if (u.owner if u != null else b.owner) == Unit.OWNER_NEUTRAL else " del rival")]
 	if u != null:
-		out.append("Vida %d/%d" % [u.hp_for(who), u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
+		out.append("Vida %d/%d" % [u.hp, u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
 			data.unit_range(u)] if u.attack > 0 else ""))
 	else:
 		out.append("Vida %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
@@ -154,7 +154,7 @@ static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[Strin
 		doing = "Trabaja en %s" % String(Hud.BAR_NAMES[type]).to_lower()
 	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
 		doing = "Construye: %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()
-	return [data.display_name(u.kind), doing, "Vida %d/%d" % [u.hp_for(u.owner), u.max_hp]]
+	return [data.display_name(u.kind), doing, "Vida %d/%d" % [u.hp, u.max_hp]]
 
 
 ## Para qué sirve un animal u otro hallazgo del mapa: nombre, lo que le queda y cómo se aprovecha.

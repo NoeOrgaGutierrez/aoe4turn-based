@@ -44,14 +44,13 @@ func test_walks_at_once_and_spends_its_movement() -> void:
 	assert_eq(u.pos, Vector2i(13, 20), "la orden sigue el turno siguiente")
 
 
-## El golpe y la respuesta se ven al dar la orden, una vez cada uno; el otro jugador no lo sabe hasta resolver y el resultado
-## es el mismo que resolviéndolo todo al final.
-func test_attack_lands_now_and_only_once() -> void:
+## Al atacar se anda ya, pero el golpe sale al resolver, a la vez que los de todos; hasta entonces solo hay previsión.
+func test_attack_walks_now_and_strikes_at_the_end() -> void:
 	var s := _session()
 	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(13, 10))
 	s.state.update_visions(s.data)
-	var late := GameSession.new() # la misma pelea, sin pegar al dar la orden
+	var late := GameSession.new() # la misma pelea, sin andar al dar la orden
 	late.rival_ai_enabled = false
 	late.data = s.data
 	late.state = GameState.from_dict(s.state.to_dict(), s.data)
@@ -60,46 +59,24 @@ func test_attack_lands_now_and_only_once() -> void:
 	var ids: Array[int] = [a.id]
 	s.order_attack(ids, b.id)
 	s.walk_now(ids)
-	s.walk_now(ids)
 	assert_eq(a.pos.x, 12, "llega a su lado")
-	var hurt: int = b.hp_for("player")
-	assert_true(hurt < b.max_hp and a.hp_for("player") < a.max_hp, "pega y le contestan")
-	assert_eq(b.hp_for("rival"), b.max_hp, "su dueño aún no lo sabe")
-	assert_eq(a.steps_left(), 0, "atacar gasta el turno")
+	assert_true(b.hp == b.max_hp and a.hp == a.max_hp, "aún no hay golpes")
+	var plan: int = CombatForecast.planned(s.state, s.data, "player")["units"][b.id]
 	s.state = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	s.end_turn()
-	assert_eq(s.state.units[b.id].hp, hurt, "al resolver no pega otra vez")
+	assert_eq(s.state.units[b.id].hp, b.max_hp - plan, "hace el daño previsto")
+	assert_true(s.state.units[a.id].hp < a.max_hp, "y le contestan")
 	for id in [a.id, b.id]:
-		assert_eq(s.state.units[id].hp, late.state.units[id].hp, "mismo resultado que al resolver")
-	s.end_turn()
-	assert_true(s.state.units[b.id].hp < hurt, "el turno siguiente sigue pegando")
+		assert_eq(s.state.units[id].hp, late.state.units[id].hp, "da igual andar antes que después")
 
 
-func test_who_falls_answers_and_leaves_the_rest_free() -> void:
-	var s := _session()
-	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
-	var c := _unit(s, "spearman", "player", Vector2i(10, 11))
-	var b := _unit(s, "spearman", "rival", Vector2i(11, 10))
-	b.hp = 3
-	s.state.update_visions(s.data)
-	var ids: Array[int] = [a.id, c.id]
-	s.order_attack(ids, b.id)
-	s.walk_now(ids)
-	assert_true(b.fallen_for("player") and not b.fallen_for("rival"), "cae, y su dueño lo sabrá al resolver")
-	assert_true(a.hp_for("player") < a.max_hp, "contesta aunque caiga")
-	assert_true(c.is_idle() and not c.struck, "la otra no malgasta su golpe")
-	assert_eq(s.order_attack([c.id] as Array[int], b.id)["reason"], "not_enemy")
-	s.end_turn()
-	assert_true(b.dead and s.state.stats["player"]["killed"] == 1, "")
-
-
-## En red cada uno pega sin saber lo del otro: valen los dos golpes y los dos navegadores acaban igual.
+## Dos que se atacan el mismo turno pegan a la vez y los dos navegadores acaban igual.
 func test_both_players_strike_the_same_turn() -> void:
 	var s := _session()
 	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(12, 10))
-	a.hp = 9
-	b.hp = 9
+	a.hp = 5
+	b.hp = 5
 	s.state.update_visions(s.data)
 	var start: Dictionary = s.state.to_dict()
 	var logs: Dictionary = {}
@@ -113,7 +90,6 @@ func test_both_players_strike_the_same_turn() -> void:
 		var mine: Array[int] = [a.id if who == "player" else b.id]
 		g.order_attack(mine, b.id if who == "player" else a.id)
 		g.walk_now(mine)
-		assert_true(g.state.units[mine[0]].struck, "pega en su pantalla")
 		logs[who] = [g, g.order_log.entries.duplicate(true)]
 	var sums: Array = []
 	for who: String in logs:
@@ -142,8 +118,8 @@ func test_worker_waits_next_to_its_resource() -> void:
 	assert_eq(u.carry_amount, 5, "recoge al resolver, como siempre")
 
 
-## En red los dos andan a la vez: si se buscan, al resolver se persiguen y acaban luchando en vez de cruzarse.
-func test_two_armies_that_seek_each_other_meet() -> void:
+## Lo andado al dar la orden se cruza al resolver: dos que se buscan se encuentran a medio camino y luchan.
+func test_two_armies_that_seek_each_other_meet_halfway() -> void:
 	var s := _session()
 	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(14, 10))
@@ -152,21 +128,57 @@ func test_two_armies_that_seek_each_other_meet() -> void:
 	s.walk_now([a.id] as Array[int])
 	s.order_attack([b.id] as Array[int], a.id, "rival")
 	s.walk_now([b.id] as Array[int], "rival")
-	assert_eq(b.pos.x, 11, "va a donde la vio, no a donde está")
+	assert_true(a.pos.x == 13 and b.pos.x == 11, "cada una va a donde vio a la otra")
 	s.end_turn()
-	assert_true(a.hp < a.max_hp and b.hp < b.max_hp, "")
+	assert_true(a.pos.x <= b.pos.x and b.pos.x - a.pos.x <= 1, "se paran donde se encuentran")
+	assert_true(a.hp < a.max_hp and b.hp < b.max_hp, "y luchan")
 
 
-## Un grupo ataca a uno solo: pegan antes los que están al lado y los que sobran no dan ni un paso, vayan en el orden que vayan.
-func test_the_closest_strike_and_the_rest_do_not_walk() -> void:
+## Quien se retira a tiempo no recibe el golpe: solo pega quien llega a alcanzarle.
+func test_a_target_that_leaves_in_time_is_not_hit() -> void:
+	var s := _session()
+	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
+	var b := _unit(s, "spearman", "rival", Vector2i(14, 10))
+	s.state.update_visions(s.data)
+	s.order_attack([a.id] as Array[int], b.id)
+	s.walk_now([a.id] as Array[int])
+	s.order_move([b.id] as Array[int], Vector2i(18, 10), "rival")
+	s.walk_now([b.id] as Array[int], "rival")
+	s.end_turn()
+	assert_eq(b.pos, Vector2i(18, 10), "")
+	assert_eq(b.hp, b.max_hp, "se ha ido antes de que lleguen")
+
+
+## Dos que solo se mueven y se cruzan por el camino se paran al encontrarse, aunque cada una ya viera su paseo acabado.
+func test_walks_that_cross_stop_each_other() -> void:
+	var s := _session()
+	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
+	var b := _unit(s, "spearman", "rival", Vector2i(14, 10))
+	s.state.update_visions(s.data)
+	s.order_move([a.id] as Array[int], Vector2i(14, 10))
+	s.walk_now([a.id] as Array[int])
+	s.order_move([b.id] as Array[int], Vector2i(10, 10), "rival")
+	s.walk_now([b.id] as Array[int], "rival")
+	s.end_turn()
+	assert_true(a.pos.x <= b.pos.x, "no se atraviesan")
+	assert_true(a.pos.x > 10 and b.pos.x < 14, "se encuentran a medio camino")
+
+
+## Un grupo ataca a uno solo: bastan los de cerca, y si se insiste con todos, el golpe que sobra va a otro que esté a mano.
+func test_only_the_needed_attack_and_no_blow_is_wasted() -> void:
 	var s := _session()
 	var far := _unit(s, "spearman", "player", Vector2i(8, 10))
 	var near := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(11, 10))
+	var other := _unit(s, "spearman", "rival", Vector2i(11, 11))
 	b.hp = 3
 	s.state.update_visions(s.data)
 	var ids: Array[int] = [far.id, near.id]
+	assert_eq(CombatForecast.enough(s.state, s.data, ids, b.id, "player"), [near.id] as Array[int], "basta con la de al lado")
+	s.order_attack([near.id] as Array[int], b.id)
+	assert_eq(CombatForecast.enough(s.state, s.data, [far.id] as Array[int], b.id, "player"), [far.id] as Array[int], "si insiste, va")
 	s.order_attack(ids, b.id)
 	s.walk_now(ids)
-	assert_true(near.struck and b.fallen_for("player"), "basta con el que está al lado")
-	assert_true(far.pos == Vector2i(8, 10) and far.is_idle() and far.steps_left() == far.move_per_turn, "el otro sigue libre")
+	s.end_turn()
+	assert_true(b.dead, "cae")
+	assert_true(other.hp < other.max_hp, "el golpe que sobra lo recibe su vecino")
