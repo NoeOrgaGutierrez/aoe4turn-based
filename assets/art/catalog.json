@@ -72258,14 +72258,14 @@
   },
   "unit/crossbowman_die_japon_age4": {
     "anchor": [
-      48,
-      60
+      56,
+      72
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      96,
-      80
+      112,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -74471,7 +74471,7 @@
     "fps": 8.0,
     "frame_size": [
       120,
-      104
+      120
     ],
     "frames": 5,
     "loop": false,
@@ -74488,7 +74488,7 @@
     "fps": 8.0,
     "frame_size": [
       120,
-      104
+      120
     ],
     "frames": 5,
     "loop": false,
@@ -76764,7 +76764,7 @@
     "fps": 8.0,
     "frame_size": [
       120,
-      104
+      120
     ],
     "frames": 5,
     "loop": false,
@@ -78217,14 +78217,14 @@
   },
   "unit/musketeer_die_japon_age4": {
     "anchor": [
-      48,
-      60
+      56,
+      72
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      96,
-      80
+      112,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -80285,14 +80285,14 @@
   },
   "unit/samurai_die_japon_age4": {
     "anchor": [
-      48,
-      60
+      56,
+      72
     ],
     "directions": 8,
     "fps": 8.0,
     "frame_size": [
-      96,
-      80
+      112,
+      104
     ],
     "frames": 5,
     "loop": false,
@@ -88662,13 +88662,13 @@
   },
   "unit/villager_chop_alemania": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88679,13 +88679,13 @@
   },
   "unit/villager_chop_alemania_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88696,13 +88696,13 @@
   },
   "unit/villager_chop_alemania_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88713,13 +88713,13 @@
   },
   "unit/villager_chop_alemania_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88730,13 +88730,13 @@
   },
   "unit/villager_chop_alemania_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88747,13 +88747,13 @@
   },
   "unit/villager_chop_alemania_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88764,13 +88764,13 @@
   },
   "unit/villager_chop_china": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88781,13 +88781,13 @@
   },
   "unit/villager_chop_china_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88798,13 +88798,13 @@
   },
   "unit/villager_chop_china_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88815,13 +88815,13 @@
   },
   "unit/villager_chop_china_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88832,13 +88832,13 @@
   },
   "unit/villager_chop_china_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88849,13 +88849,13 @@
   },
   "unit/villager_chop_china_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88866,13 +88866,13 @@
   },
   "unit/villager_chop_francia": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88883,13 +88883,13 @@
   },
   "unit/villager_chop_francia_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88900,13 +88900,13 @@
   },
   "unit/villager_chop_francia_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88917,13 +88917,13 @@
   },
   "unit/villager_chop_francia_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88934,13 +88934,13 @@
   },
   "unit/villager_chop_francia_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88951,13 +88951,13 @@
   },
   "unit/villager_chop_francia_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88968,13 +88968,13 @@
   },
   "unit/villager_chop_inglaterra": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -88985,13 +88985,13 @@
   },
   "unit/villager_chop_inglaterra_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89002,13 +89002,13 @@
   },
   "unit/villager_chop_inglaterra_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89019,13 +89019,13 @@
   },
   "unit/villager_chop_inglaterra_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89036,13 +89036,13 @@
   },
   "unit/villager_chop_inglaterra_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89053,13 +89053,13 @@
   },
   "unit/villager_chop_inglaterra_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89070,13 +89070,13 @@
   },
   "unit/villager_chop_japon": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89087,13 +89087,13 @@
   },
   "unit/villager_chop_japon_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89104,13 +89104,13 @@
   },
   "unit/villager_chop_japon_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89121,13 +89121,13 @@
   },
   "unit/villager_chop_japon_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89138,13 +89138,13 @@
   },
   "unit/villager_chop_japon_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89155,13 +89155,13 @@
   },
   "unit/villager_chop_japon_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89172,13 +89172,13 @@
   },
   "unit/villager_chop_mongolia": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89189,13 +89189,13 @@
   },
   "unit/villager_chop_mongolia_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89206,13 +89206,13 @@
   },
   "unit/villager_chop_mongolia_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89223,13 +89223,13 @@
   },
   "unit/villager_chop_mongolia_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89240,13 +89240,13 @@
   },
   "unit/villager_chop_mongolia_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89257,13 +89257,13 @@
   },
   "unit/villager_chop_mongolia_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89274,13 +89274,13 @@
   },
   "unit/villager_chop_otomanos": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89291,13 +89291,13 @@
   },
   "unit/villager_chop_otomanos_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89308,13 +89308,13 @@
   },
   "unit/villager_chop_otomanos_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89325,13 +89325,13 @@
   },
   "unit/villager_chop_otomanos_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89342,13 +89342,13 @@
   },
   "unit/villager_chop_otomanos_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89359,13 +89359,13 @@
   },
   "unit/villager_chop_otomanos_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89376,13 +89376,13 @@
   },
   "unit/villager_chop_rus": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89393,13 +89393,13 @@
   },
   "unit/villager_chop_rus_age2": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89410,13 +89410,13 @@
   },
   "unit/villager_chop_rus_age3": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89427,13 +89427,13 @@
   },
   "unit/villager_chop_rus_age4": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89444,13 +89444,13 @@
   },
   "unit/villager_chop_rus_age5": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
@@ -89461,13 +89461,13 @@
   },
   "unit/villager_chop_rus_age6": {
     "anchor": [
-      32,
+      36,
       56
     ],
     "directions": 8,
     "fps": 6.0,
     "frame_size": [
-      64,
+      72,
       72
     ],
     "frames": 4,
