@@ -1153,6 +1153,7 @@ class _EntityDrawer extends Node2D:
 			var item: Dictionary = b.queue[0]
 			var data: GameData = view.session.data
 			var icon: String
+			var model: String = ""
 			var total: int
 			if item.has("tech"):
 				var tech_id: String = String(item["tech"])
@@ -1161,13 +1162,17 @@ class _EntityDrawer extends Node2D:
 			else:
 				var unit_kind: String = String(item.get("unit_kind", ""))
 				icon = "icon/" + data.sprite_kind(unit_kind)
+				var s: GameState = view.session.state
+				model = VisualState.portrait_key(unit_kind, s.civ_of(b.owner), s.age_of(b.owner), view.art)
 				total = data.train_turns(unit_kind)
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
 			total = maxi(total, 1)
 			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
-			if view.art.has_entry(icon):
+			if model != "":
+				draw_texture(view.art.portrait_texture(model, view.session.data.player_color(b.owner), 28), Vector2(center.x - 14, top - 18))
+			elif view.art.has_entry(icon):
 				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),
 					Vector2(center.x, top + 6), 0)
 			draw_rect(bar, Color(0, 0, 0, 0.7))

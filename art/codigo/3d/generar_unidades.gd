@@ -27,18 +27,7 @@ func _trabajar() -> void:
 	var vista: bool = "--vista" in pedidos
 	pedidos.erase("--vista")
 	var modelo: RefCounted = load("res://art/codigo/3d/unidades/%s.gd" % pedidos[0]).new()
-	RenderingServer.render_loop_enabled = false
-	for i in 256:
-		_lut.append(Color8(i, i, i).srgb_to_linear().r)
-	var sol := Vector3(-0.42, 0.95, 0.80).normalized()
-	for i in SOLES:
-		var a := i * 2.399
-		_luces.append([(sol + Vector3(cos(a), 0, sin(a)) * 0.06 * sqrt(float(i) / SOLES)).normalized(), Color(1.0, 0.90, 0.72) * 2.5 / SOLES])
-	for i in CIELOS:
-		var y := (i + 0.5) / CIELOS
-		var a := i * 2.399963
-		var q := sqrt(1 - y * y)
-		_luces.append([Vector3(cos(a) * q, y + 0.12, sin(a) * q).normalized(), Color(0.74, 0.82, 1.0) * 3.0 / CIELOS])
+	_preparar_luces()
 	var hojas: Dictionary = modelo.hojas()
 	for clave: String in hojas:
 		if pedidos.size() > 1 and not (clave + "@").contains(String(pedidos[1])):
@@ -58,7 +47,23 @@ func _trabajar() -> void:
 	quit()
 
 
-## `vuela` en la hoja: la figura va por el aire.
+## Sol y cielo repartidos en muchas luces, como en los edificios.
+func _preparar_luces() -> void:
+	RenderingServer.render_loop_enabled = false
+	for i in 256:
+		_lut.append(Color8(i, i, i).srgb_to_linear().r)
+	var sol := Vector3(-0.42, 0.95, 0.80).normalized()
+	for i in SOLES:
+		var a := i * 2.399
+		_luces.append([(sol + Vector3(cos(a), 0, sin(a)) * 0.06 * sqrt(float(i) / SOLES)).normalized(), Color(1.0, 0.90, 0.72) * 2.5 / SOLES])
+	for i in CIELOS:
+		var y := (i + 0.5) / CIELOS
+		var a := i * 2.399963
+		var q := sqrt(1 - y * y)
+		_luces.append([Vector3(cos(a) * q, y + 0.12, sin(a) * q).normalized(), Color(0.74, 0.82, 1.0) * 3.0 / CIELOS])
+
+
+## `vuela` en la hoja: la figura va por el aire; con `sin_sombra`, no se ve suelo ninguno.
 func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 	var n: int = h["cuadros"]
 	var t: Vector2i = h.get("tamano", Vector2i(64, 72))
@@ -116,7 +121,7 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 		m.set_shader_parameter("mascara", 1.0)
 	var masc := await _foto(_luces[0][0])
 	_vp.queue_free()
-	return _revelar(suma, alfa, masc, s, t, ancla if h.get("vuela", false) else Vector2.INF)
+	return _revelar(suma, alfa, masc, s, t, (Vector2.ONE * -9999.0 if h.get("sin_sombra", false) else ancla) if h.get("vuela", false) else Vector2.INF)
 
 
 func _estudio(s: Vector2i) -> void:
