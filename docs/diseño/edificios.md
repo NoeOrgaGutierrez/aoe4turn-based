@@ -6,7 +6,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
-| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 5 | Produce aldeanos (cola 5); acepta todo |
+| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 10 | Produce aldeanos (cola 5); acepta todo |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |

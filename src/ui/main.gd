@@ -129,6 +129,7 @@ func _start_new(seed_value: int, level: String, map_type: String = "", map_size:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_game(seed_value, level, player_civ, "", map_type, map_size)
+	session.set_work_split(1)
 	_wire()
 
 
@@ -183,6 +184,8 @@ func _wire() -> void:
 	view.animation_finished.connect(func() -> void: hud.set_can_replay(view.can_replay()))
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
+	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.walk_now(session.shift_work(type, delta)))
+	hud.work_split_toggled.connect(func(on: bool) -> void: session.walk_now(session.set_work_split(int(on))))
 	hud.replay_pressed.connect(func() -> void:
 		hud.set_can_replay(false)
 		view.replay())

@@ -27,6 +27,8 @@ var target_building_id: int = -1
 ## Unidad a atacar (orden attack); -1 si no aplica.
 var target_unit_id: int = -1
 var status: String = STATUS_PENDING
+## La ha dado el reparto automático (`WorkSplit`) o una obra al acabar, no el jugador: el reparto puede cambiarla.
+var auto: bool = false
 
 
 func is_active() -> bool:
@@ -34,7 +36,7 @@ func is_active() -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var out: Dictionary = {
 		"type": type,
 		"target_pos": [target_pos.x, target_pos.y],
 		"target_resource_id": target_resource_id,
@@ -43,6 +45,9 @@ func to_dict() -> Dictionary:
 		"target_unit_id": target_unit_id,
 		"status": status,
 	}
+	if auto:
+		out["auto"] = true
+	return out
 
 
 static func from_dict(d: Dictionary) -> Order:
@@ -54,4 +59,5 @@ static func from_dict(d: Dictionary) -> Order:
 	o.target_building_id = int(d.get("target_building_id", -1))
 	o.target_unit_id = int(d.get("target_unit_id", -1))
 	o.status = String(d["status"])
+	o.auto = bool(d.get("auto", false))
 	return o

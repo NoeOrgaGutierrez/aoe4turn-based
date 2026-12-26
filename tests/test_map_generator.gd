@@ -92,7 +92,7 @@ func test_map_size_and_start() -> void:
 		var tc: Building = _town_center(s)
 		assert_true(tc != null, "hay centro urbano")
 		assert_eq(tc.size, Vector2i(3, 3))
-		assert_eq(_player_units(s).size(), 4, "3 aldeanos y 1 explorador seed %d" % sd)
+		assert_eq(_player_units(s).size(), 9, "6 aldeanos, 1 explorador y 2 garroteros seed %d" % sd)
 		var seen: Dictionary = {}
 		for u: Unit in _player_units(s):
 			assert_true(tc.is_adjacent(u.pos), "aldeano adyacente al centro urbano")
@@ -176,7 +176,7 @@ func test_start_zones_are_mirrored() -> void:
 		assert_true(a.size() >= 18, "zona con sus recursos seed %d" % sd)
 
 
-func test_both_zones_have_guaranteed_resources_at_6_to_14() -> void:
+func test_both_zones_have_guaranteed_resources_at_4_to_7() -> void:
 	var data := _data()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
@@ -190,9 +190,9 @@ func test_both_zones_have_guaranteed_resources_at_6_to_14() -> void:
 			var wood: Array[ResourceNode] = []
 			for r: ResourceNode in s.resources.values():
 				var d := _dist(b, r.pos)
-				if d <= 14:
+				if d <= 7:
 					counts[r.type] += 1
-					assert_true(d >= 6, "recurso garantizado a >= 6 seed %d" % sd)
+					assert_true(d >= 4, "recurso garantizado a >= 4 seed %d" % sd)
 					if r.type == "wood":
 						wood.append(r)
 			assert_true(_largest_cluster(wood) >= 8, "bosque >= 8 seed %d" % sd)

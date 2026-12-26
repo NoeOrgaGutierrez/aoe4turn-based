@@ -115,6 +115,7 @@ Los números son propuestas de partida, afinables en `data/` sin tocar código.
   `count`, `units`, `min_start_distance`, `min_camp_distance`, `leash`) con **3 saqueadores** cada uno, quietos, en
   terreno transitable y libre, a no menos de 20 casillas (Chebyshev) de las zonas de inicio y entre sí. No hay edificio:
   solo las unidades. Se colocan con un generador aparte sembrado con la semilla (no mueven recursos ni árboles).
+- Cada uno guarda 150 de oro para quien lo limpie (ver «Tesoros» en `mapa.md`).
 - Cada saqueador guarda su **puesto** (`Unit.home`, la casilla donde nació, junto a los otros dos del grupo). Persigue a
   un enemigo solo si este está a `leash` (8) casillas o menos de su puesto; si no hay nadie a la vista o se ha pasado,
   vuelve a su puesto andando (con su movimiento) y queda quieto. Cada uno decide con su propia visión (5): si te acercas

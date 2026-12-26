@@ -6,6 +6,9 @@ func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
 	s.rival_ai_enabled = false
+	for id: int in s.state.units.keys(): # solo cuentan los lanceros que pone cada prueba
+		if s.state.units[id].kind == "clubman":
+			s.state.units.erase(id)
 	return s
 
 

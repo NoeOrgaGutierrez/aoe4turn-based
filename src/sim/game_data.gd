@@ -720,6 +720,24 @@ func initial_villagers() -> int:
 	return int(config["initial_villagers"])
 
 
+## Unidades con las que empieza cada jugador, en orden: aldeanos, exploradores y tropas.
+func initial_units() -> Array[String]:
+	var out: Array[String] = []
+	for _i in initial_villagers():
+		out.append("villager")
+	for _i in initial_scouts():
+		out.append("scout")
+	for kind: String in config.get("initial_troops", {}):
+		for _i in int(config["initial_troops"][kind]):
+			out.append(kind)
+	return out
+
+
+## Radio alrededor del centro urbano que ya se conoce al empezar (con sus recursos).
+func start_explored() -> int:
+	return int(config.get("start_explored", 0))
+
+
 func initial_scouts() -> int:
 	return int(config.get("initial_scouts", 0))
 
@@ -727,6 +745,15 @@ func initial_scouts() -> int:
 ## Radio de visión de la obra en construcción.
 func site_vision() -> int:
 	return int(config.get("site_vision", 2))
+
+
+## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro de cada
+## campamento y cuánto se desvía un explorador automático a por uno.
+func treasure_rules() -> Dictionary:
+	var out: Dictionary = {"pairs": 0, "amounts": {}, "min_start_distance": 14, "max_start_distance": 50, "spacing": 8,
+		"camp_gold": 0, "detour": 8}
+	out.merge(config.get("treasures", {}), true)
+	return out
 
 
 ## Campamentos de saqueadores (#220, parte 5): `count`, `units` por campamento, distancias mínimas (Chebyshev) a las
@@ -744,6 +771,12 @@ func raider_camps() -> Dictionary:
 
 ## Unidades que caben en una casilla al terminar el turno (#190).
 ## Casillas que persigue una unidad con postura defensiva desde su puesto (#243, parte 5).
+## Reparto automático de aldeanos (`WorkSplit`): pesos de salida, distancia máxima al depósito, aldeanos por recurso y
+## distancia a la que un enemigo a la vista lo hace peligroso.
+func work_split_rules() -> Dictionary:
+	return config["work_split"]
+
+
 func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
 

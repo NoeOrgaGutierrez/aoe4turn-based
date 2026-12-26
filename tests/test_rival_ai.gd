@@ -47,16 +47,16 @@ func test_el_primer_turno_produce_aldeano_y_pone_a_trabajar() -> void:
 	assert_true(_count(s, "rival", "house", false) >= 1, "la población está al tope: empieza una casa")
 
 
-func test_el_rival_crece_en_30_turnos() -> void:
+func test_el_rival_crece_en_45_turnos() -> void:
 	var s := _game()
-	_play(s, 30)
+	_play(s, 45)
 	assert_true(_villagers(s, "rival") >= 10, "más aldeanos: %d" % _villagers(s, "rival"))
 	assert_true(_count(s, "rival", "house") >= 1, "ha construido casas")
-	assert_true(s.population("rival")["max"] > 5, "su población máxima ha subido")
+	assert_true(s.population("rival")["max"] > 10, "su población máxima ha subido")
 	assert_true(_count(s, "rival", "lumber_camp") + _count(s, "rival", "mill") + _count(s, "rival", "farm") >= 1,
 		"ha construido depósito o granjas")
 	assert_eq(_count(s, "player", "house", false), 0, "no toca lo del jugador")
-	assert_eq(_villagers(s, "player"), 3, "ni sus unidades")
+	assert_eq(_villagers(s, "player"), 6, "ni sus unidades")
 
 
 func test_construye_granjas_y_las_cultiva() -> void:
@@ -102,6 +102,7 @@ func test_las_ordenes_pasan_por_las_validaciones() -> void:
 	var s := _game()
 	s.state.rival_stocks["wood"] = 0
 	s.state.rival_stocks["food"] = 0
+	s.state.treasures.clear() # que no la encuentre explorando
 	_play(s, 3)
 	assert_eq(_count(s, "rival", "house", false), 0, "sin madera no hay casa")
 	for t in s.state.rival_stocks:
@@ -128,13 +129,13 @@ func test_no_actua_con_el_flag_apagado() -> void:
 	var s := _game()
 	s.rival_ai_enabled = false
 	_play(s, 5)
-	assert_eq(_villagers(s, "rival"), 3, "sin IA no produce")
+	assert_eq(_villagers(s, "rival"), 6, "sin IA no produce")
 
 
 func test_el_hud_no_cuenta_los_aldeanos_del_rival() -> void:
 	var s := _game()
 	_play(s, 3)
-	assert_eq(Hud.idle_villager_count(s.state) + _own_working(s), 3, "solo los 3 aldeanos del jugador")
+	assert_eq(Hud.idle_villager_count(s.state) + _own_working(s), 6, "solo los 6 aldeanos del jugador")
 	var sum: int = 0
 	var counts: Dictionary = Hud.gatherer_counts(s.state)
 	for t in counts:

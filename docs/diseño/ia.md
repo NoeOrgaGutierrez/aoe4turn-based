@@ -256,7 +256,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Criterios de aceptación
 
-- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 3 aldeanos y un explorador, con su color,
+- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 6 aldeanos, un explorador y dos garroteros, con su color,
   y las reservas iniciales iguales a las del jugador.
 - Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
   y gastar o depositar de uno no cambia al otro.

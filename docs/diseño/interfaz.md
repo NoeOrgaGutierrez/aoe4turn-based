@@ -79,6 +79,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - La columna inferior izquierda identifica civilización, cultura de la edad actual y edad («Ingleses · Cazadores de
   Britania / Edad de Piedra»); la cultura se deriva de `data/civilizations.json` y del progreso guardado.
+- Cada recurso lleva los botones − y + para quitar o poner un aldeano, con el número de los que trabajan en él, y abajo
+  la casilla «Reparto solo» (ver «Reparto automático de aldeanos» en `economia.md`).
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez y sin saltos, **por pasos**: cada paso (una casilla) dura lo mismo para todas y en cada paso están en la casilla
   de la simulación; el golpe sale en su paso (#243, ver `turnos.md`). Animación siempre a ritmo normal

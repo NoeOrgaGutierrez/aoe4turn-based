@@ -17,6 +17,8 @@ const FUNCS := {
 	"set_stance": ["ids", "str"],
 	"set_guard": ["ids", "str"],
 	"walk_now": ["ids"],
+	"shift_work": ["str", "int"],
+	"set_work_split": ["int"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
 	"order_attack_building": ["ids", "int"],
@@ -150,6 +152,8 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"set_stance": s.set_stance(a[0], a[1], who)
 		"set_guard": s.set_guard(a[0], a[1], who)
 		"walk_now": s.walk_now(a[0], who)
+		"shift_work": s.shift_work(a[0], a[1], who)
+		"set_work_split": s.set_work_split(a[0], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)

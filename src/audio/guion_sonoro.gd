@@ -97,6 +97,9 @@ static func construir(events: Array[Dictionary], animador: TurnAnimator, cell_to
 			"spawned":
 				if _dueno_edificio(ctx, int(ev["building_id"])) == yo:
 					_aviso(out, t0 + acc * 0.1, Sonidos.AVISO_UNIDAD_LISTA)
+			"treasure":
+				if String(ev["owner"]) == yo:
+					_poner(out, t0 + acc * 0.2, Sonidos.TRABAJO_DEPOSITAR, ev["pos"], yo, cell_to_world, ctx)
 			"age_advanced":
 				if String(ev.get("owner", "")) == yo:
 					_aviso(out, t0 + acc * 0.55, Sonidos.AVISO_EPOCA)

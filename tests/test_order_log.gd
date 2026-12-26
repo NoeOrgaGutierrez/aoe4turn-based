@@ -62,14 +62,14 @@ func _play_player(s: GameSession, turn: int) -> void:
 		s.order_explore(_ids(s, "player", "scout"), "player")
 		s.walk_now(_ids(s, "player"), "player")
 	elif turn == 3:
-		s.order_build(vills.slice(0, 1), "house", tc.origin + Vector2i(-4, 0), "player")
+		s.order_build(vills.slice(0, 1), "house", tc.origin + Vector2i(-3, 0), "player")
 
 
 func _play_rival(s: GameSession, turn: int) -> void:
 	var vills: Array[int] = _ids(s, "rival", "villager")
 	var tc: Building = _tc(s, "rival")
 	if turn == 1:
-		s.order_build(vills.slice(0, 2), "house", tc.origin + Vector2i(-4, 0), "rival")
+		s.order_build(vills.slice(0, 2), "house", tc.origin + Vector2i(-3, 0), "rival")
 		s.order_gather(vills.slice(2), _near_resource(s, "rival", "gold"), "rival")
 		s.queue_unit(tc.id, "villager", "rival")
 		s.queue_unit(tc.id, "villager", "rival")

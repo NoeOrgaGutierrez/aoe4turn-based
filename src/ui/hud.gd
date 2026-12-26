@@ -3,6 +3,9 @@ extends CanvasLayer
 ## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
+## Un aldeano más o menos en un recurso, y el reparto automático encendido o apagado.
+signal work_shift_pressed(type: String, delta: int)
+signal work_split_toggled(on: bool)
 signal skip_scenes_pressed
 signal replay_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
@@ -53,6 +56,7 @@ var idle_label: Label
 var pending := PendingOrders.new()
 var pending_plate: PanelContainer
 var pending_label: Label
+var split_check: CheckBox
 var scene_plate: PanelContainer
 var scene_label: Label
 var replay_button: Button
@@ -129,7 +133,7 @@ func _build_resource_column() -> void:
 	age_label = Label.new()
 	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
 	age_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	age_label.custom_minimum_size = Vector2(164, 0)
+	age_label.custom_minimum_size = Vector2(218, 0)
 	# Placa propia encima de la barra: crece hacia arriba y nunca pisa la columna de recursos.
 	var bar: PanelContainer = $BottomBar
 	var plate := PanelContainer.new()
@@ -171,7 +175,11 @@ func _build_resource_column() -> void:
 			row.add_child(worker_icon)
 			var workers := Label.new()
 			workers.text = "0"
+			workers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			workers.custom_minimum_size = Vector2(16, 0)
+			row.add_child(_work_button("−", key, -1))
 			row.add_child(workers)
+			row.add_child(_work_button("+", key, 1))
 			_worker_labels[key] = workers
 			var forecast := Label.new()
 			forecast.text = "+0"
@@ -200,12 +208,41 @@ func _build_resource_column() -> void:
 			idle_label.tooltip_text = idle_btn.tooltip_text
 			idle_row.add_child(idle_label)
 			resources_box.add_child(idle_row)
+			split_check = CheckBox.new()
+			split_check.name = "WorkSplit"
+			split_check.text = "Reparto solo"
+			split_check.flat = true
+			for st: String in ["normal", "hover", "pressed", "hover_pressed"]:
+				split_check.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+			split_check.add_theme_font_size_override("font_size", 12)
+			split_check.tooltip_text = "Los aldeanos libres van solos a trabajar, según los que quieras en cada recurso (− y +). " \
+				+ "A los que mandas tú no los toca."
+			split_check.focus_mode = Control.FOCUS_NONE
+			split_check.toggled.connect(func(on: bool) -> void: work_split_toggled.emit(on))
+			idle_row.add_child(split_check)
 		match key:
 			"food": food_label = value
 			"wood": wood_label = value
 			"gold": gold_label = value
 			"stone": stone_label = value
 			"population": population_label = value
+
+
+## Botón para poner (+1) o quitar (-1) un aldeano de un recurso.
+func _work_button(text: String, type: String, delta: int) -> Button:
+	var b := Button.new()
+	b.name = ("Mas_" if delta > 0 else "Menos_") + type
+	b.text = text
+	b.add_theme_font_size_override("font_size", 12)
+	b.custom_minimum_size = Vector2(20, 20)
+	for st: String in ["normal", "hover", "pressed"]:
+		var box: StyleBoxFlat = (UI_THEME.get_stylebox(st, "Button") as StyleBoxFlat).duplicate()
+		box.set_content_margin_all(0.0)
+		b.add_theme_stylebox_override(st, box)
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = ("Un aldeano más a por %s" if delta > 0 else "Un aldeano menos a por %s") % String(BAR_NAMES.get(type, type)).to_lower()
+	b.pressed.connect(func() -> void: work_shift_pressed.emit(type, delta))
+	return b
 
 
 func _ready() -> void:
@@ -218,8 +255,9 @@ func _ready() -> void:
 	# Panel de la derecha de los recursos: selección arriba y, debajo, las acciones como iconos.
 	orders_panel = PanelContainer.new()
 	orders_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	orders_panel.offset_left = 190.0
-	orders_panel.offset_right = 190.0 + 280.0
+	var left: float = ($BottomBar as Control).offset_right
+	orders_panel.offset_left = left
+	orders_panel.offset_right = left + 280.0
 	orders_panel.offset_top = -210.0
 	orders_panel.offset_bottom = 0.0
 	orders_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -444,6 +482,7 @@ func refresh() -> void:
 	wood_label.text = str(stocks["wood"])
 	gold_label.text = str(stocks["gold"])
 	stone_label.text = str(stocks["stone"])
+	split_check.set_pressed_no_signal(s.work_split.has(session.me))
 	var counts: Dictionary = gatherer_counts(s, session.me)
 	for k: String in _worker_labels:
 		(_worker_labels[k] as Label).text = str(counts[k])

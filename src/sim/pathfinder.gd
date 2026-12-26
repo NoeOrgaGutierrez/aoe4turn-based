@@ -22,6 +22,10 @@ const _TURN_COST := 1
 const _STATE_BITS := 32
 const _STATE_MASK := (1 << _STATE_BITS) - 1
 static var _component_cache: Dictionary = {}
+## Desde esta distancia la ruta se guía por los pasos reales hasta el destino: rodear un bosque o un lago deja de
+## costar explorar medio mapa, y un ejército que va al mismo sitio los calcula una sola vez.
+const GUIDED_FROM := 16
+static var _guide_cache: Dictionary = {}
 
 
 ## Camino de `from` a `to` sin incluir `from`. Vacío si no hay ruta (o si from == to).
@@ -129,6 +133,9 @@ static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked
 			if c is Vector2i and map.in_bounds(c):
 				walk[c.y * w + c.x] = 0
 	var goal: int = to.y * w + to.x
+	var guide := PackedInt32Array()
+	if _h(from, to) >= GUIDED_FROM:
+		guide = _guide(map, to, terrain_ok)
 	var start: int = (from.y * w + from.x) * _DIRS + NO_DIR
 	# Estado = casilla + dirección de llegada: así el giro se puede penalizar (_TURN_COST).
 	var states: int = w * h * _DIRS
@@ -175,7 +182,9 @@ static func _find_path(map: GameMap, from: Vector2i, to: Vector2i, extra_blocked
 			if old < 0 or ng < old:
 				g[ns] = ng
 				came[ns] = st
-				var hn: int = maxi(absi(nx - to.x), absi(ny - to.y))
+				var hn: int = guide[ny * w + nx] if not guide.is_empty() else maxi(absi(nx - to.x), absi(ny - to.y))
+				if hn < 0:
+					continue # desde ahí no se llega
 				_push(heap, ((ng + hn * _STEP_COST) << _STATE_BITS) | ns)
 	if end < 0:
 		return result
@@ -332,6 +341,18 @@ static func _distance_field(map: GameMap, from: Vector2i, walk: PackedByteArray)
 			field[ni] = dist + 1
 			queue[tail] = ni
 			tail += 1
+	return field
+
+
+## `_distance_field` desde un destino, guardado mientras no cambie el terreno que se puede pisar.
+static func _guide(map: GameMap, to: Vector2i, walk: PackedByteArray) -> PackedInt32Array:
+	var cached: Dictionary = _guide_cache.get(to, {})
+	if not cached.is_empty() and int(cached["width"]) == map.width and cached["walk"] == walk:
+		return cached["field"]
+	var field: PackedInt32Array = _distance_field(map, to, walk)
+	if _guide_cache.size() >= 32:
+		_guide_cache.clear()
+	_guide_cache[to] = {"width": map.width, "walk": walk, "field": field}
 	return field
 
 
