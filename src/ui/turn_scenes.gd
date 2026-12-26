@@ -6,8 +6,8 @@ extends RefCounted
 ## Cada escena: `{cell: casilla central, title: rótulo, units y buildings: {id: true} que la protagonizan,
 ## score}`.
 
-## Como mucho estas escenas por turno.
-const MAX_SCENES := 3
+## Como mucho estas escenas por turno: todo lo interesante, salvo en un turno desmesurado.
+const MAX_SCENES := 12
 ## Lo que pasa a esta distancia o menos (en casillas) es la misma escena.
 const MERGE_RADIUS := 7
 const SCORE_AGE := 80

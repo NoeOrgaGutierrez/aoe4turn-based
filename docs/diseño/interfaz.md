@@ -46,6 +46,9 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   siguiente y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
   obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
+- **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un
+  recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
+  y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
 - **Coger un aldeano**: el aldeano de la fila de cada recurso es un botón. Un clic selecciona a uno de los que trabajan ahí y lleva
   la cámara hasta él (`Hud.next_worker`, primero los del reparto automático); otro clic pasa al siguiente y con `Mayús` se añade uno más.
   Sigue trabajando hasta que recibe otra orden y, al acabar una obra, vuelve al reparto.

@@ -44,18 +44,83 @@ func test_walks_at_once_and_spends_its_movement() -> void:
 	assert_eq(u.pos, Vector2i(13, 20), "la orden sigue el turno siguiente")
 
 
-func test_attacker_arrives_now_and_strikes_when_the_turn_resolves() -> void:
+## El golpe y la respuesta se ven al dar la orden, una vez cada uno; el otro jugador no lo sabe hasta resolver y el resultado
+## es el mismo que resolviéndolo todo al final.
+func test_attack_lands_now_and_only_once() -> void:
 	var s := _session()
 	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(13, 10))
 	s.state.update_visions(s.data)
+	var late := GameSession.new() # la misma pelea, sin pegar al dar la orden
+	late.rival_ai_enabled = false
+	late.data = s.data
+	late.state = GameState.from_dict(s.state.to_dict(), s.data)
+	late.order_attack([a.id] as Array[int], b.id)
+	late.end_turn()
 	var ids: Array[int] = [a.id]
 	s.order_attack(ids, b.id)
 	s.walk_now(ids)
+	s.walk_now(ids)
 	assert_eq(a.pos.x, 12, "llega a su lado")
-	assert_eq(b.hp, b.max_hp, "el golpe espera a que se resuelva el turno")
+	var hurt: int = b.hp_for("player")
+	assert_true(hurt < b.max_hp and a.hp_for("player") < a.max_hp, "pega y le contestan")
+	assert_eq(b.hp_for("rival"), b.max_hp, "su dueño aún no lo sabe")
+	assert_eq(a.steps_left(), 0, "atacar gasta el turno")
+	s.state = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	s.end_turn()
-	assert_true(b.hp < b.max_hp, "")
+	assert_eq(s.state.units[b.id].hp, hurt, "al resolver no pega otra vez")
+	for id in [a.id, b.id]:
+		assert_eq(s.state.units[id].hp, late.state.units[id].hp, "mismo resultado que al resolver")
+	s.end_turn()
+	assert_true(s.state.units[b.id].hp < hurt, "el turno siguiente sigue pegando")
+
+
+func test_who_falls_answers_and_leaves_the_rest_free() -> void:
+	var s := _session()
+	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
+	var c := _unit(s, "spearman", "player", Vector2i(10, 11))
+	var b := _unit(s, "spearman", "rival", Vector2i(11, 10))
+	b.hp = 3
+	s.state.update_visions(s.data)
+	var ids: Array[int] = [a.id, c.id]
+	s.order_attack(ids, b.id)
+	s.walk_now(ids)
+	assert_true(b.fallen_for("player") and not b.fallen_for("rival"), "cae, y su dueño lo sabrá al resolver")
+	assert_true(a.hp_for("player") < a.max_hp, "contesta aunque caiga")
+	assert_true(c.is_idle() and not c.struck, "la otra no malgasta su golpe")
+	assert_eq(s.order_attack([c.id] as Array[int], b.id)["reason"], "not_enemy")
+	s.end_turn()
+	assert_true(b.dead and s.state.stats["player"]["killed"] == 1, "")
+
+
+## En red cada uno pega sin saber lo del otro: valen los dos golpes y los dos navegadores acaban igual.
+func test_both_players_strike_the_same_turn() -> void:
+	var s := _session()
+	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
+	var b := _unit(s, "spearman", "rival", Vector2i(12, 10))
+	a.hp = 9
+	b.hp = 9
+	s.state.update_visions(s.data)
+	var start: Dictionary = s.state.to_dict()
+	var logs: Dictionary = {}
+	for who: String in ["player", "rival"]:
+		var g := GameSession.new()
+		g.data = s.data
+		g.rival_ai_enabled = false
+		g.me = who
+		g.log_owner = who
+		g.load_game(GameState.from_dict(start, s.data))
+		var mine: Array[int] = [a.id if who == "player" else b.id]
+		g.order_attack(mine, b.id if who == "player" else a.id)
+		g.walk_now(mine)
+		assert_true(g.state.units[mine[0]].struck, "pega en su pantalla")
+		logs[who] = [g, g.order_log.entries.duplicate(true)]
+	var sums: Array = []
+	for who: String in logs:
+		logs[who][0].resolve_with_orders(logs["player"][1], logs["rival"][1])
+		sums.append(logs[who][0].checksum())
+		assert_true(logs[who][0].state.units[a.id].dead and logs[who][0].state.units[b.id].dead, "caen los dos")
+	assert_eq(sums[0], sums[1])
 
 
 func test_worker_waits_next_to_its_resource() -> void:

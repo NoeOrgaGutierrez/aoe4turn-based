@@ -1,8 +1,9 @@
 class_name Treasures
 extends RefCounted
 ## Tesoros del mapa: premian explorar y limpiar campamentos. Los sueltos van en pares espejados, los dos jugadores tienen
-## los mismos a la misma distancia; cada campamento de saqueadores guarda además su botín. Se recogen al resolver el
-## turno. Cada uno: `{pos: Vector2i, type: recurso, amount: int}` en `GameState.treasures`.
+## los mismos a la misma distancia; cada campamento de saqueadores guarda además su botín. Se recogen al pasar por
+## ellos y se cobran al resolver el turno. Cada uno: `{pos: Vector2i, type: recurso, amount: int}` en `GameState.treasures`, y `taken`, los
+## jugadores que ya lo han cogido este turno (el otro no lo sabe hasta que se resuelve).
 
 
 ## Coloca los tesoros con un generador propio (no gasta números del `rng` del mapa). `reach`: casillas a las que se llega
@@ -35,13 +36,35 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 		pairs += 1
 
 
-## Se lleva el tesoro quien acaba el turno encima o al lado, si ya no lo guarda ningún saqueador. Si llegan los dos
-## jugadores en el mismo turno, se reparte a medias.
+## `who` coge los tesoros por los que pasa andando (`GameSession.walk_now`), sobre o junto a `cells`: ya son suyos aunque
+## siga su camino, y los cobra al resolver el turno. Devuelve los cogidos.
+static func claim(state: GameState, who: String, cells: Array[Vector2i]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for t: Dictionary in state.treasures:
+		if taken_by(t, who) or UnitTraits.guarded(state, t["pos"], who) \
+				or not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1):
+			continue
+		t["taken"] = t.get("taken", []) + [who]
+		out.append(t)
+	return out
+
+
+static func taken_by(t: Dictionary, who: String) -> bool:
+	return (t.get("taken", []) as Array).has(who)
+
+
+## Se lleva el tesoro quien pasó por él andando o acaba el turno encima o al lado, si ya no lo guarda ningún saqueador. Si son
+## los dos jugadores en el mismo turno, se reparte a medias.
 static func collect(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for t: Dictionary in state.treasures.duplicate():
 		var who: Array[String] = _takers(state, t["pos"])
-		if who.is_empty() or UnitTraits.guarded(state, t["pos"]):
+		if UnitTraits.guarded(state, t["pos"]):
+			who.clear()
+		for owner: String in t.get("taken", []):
+			if not who.has(owner):
+				who.append(owner)
+		if who.is_empty():
 			continue
 		state.treasures.erase(t)
 		for owner in who:

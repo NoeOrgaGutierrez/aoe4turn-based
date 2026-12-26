@@ -22,6 +22,8 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var loot_dist: int = int(data.treasure_rules()["detour"]) + 1
 	var loot: Vector2i = Pathfinder.NO_CELL
 	for t: Dictionary in state.treasures:
+		if Treasures.taken_by(t, u.owner):
+			continue
 		var cell: Vector2i = t["pos"]
 		var d: int = field[cell.y * map.width + cell.x]
 		if d >= 0 and d < loot_dist and vision.is_explored(cell) and not UnitTraits.guarded(state, cell):

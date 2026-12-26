@@ -25,6 +25,8 @@ var barrier: String = ""
 var hp: int = 1
 var max_hp: int = 1
 var armor: int = 0
+## Daño de los golpes dados este turno al ordenarlos: su dueño no lo sabe y se aplica al resolver (ver `Unit.wounds`).
+var wounds: int = 0
 ## Dueño: "player" o "rival" (#222). Solo el dueño lo usa: produce, deposita y le da visión y población.
 var owner: String = Unit.OWNER_PLAYER
 ## Coste pagado al colocar la obra (con los modificadores de entonces): lo que se devuelve al cancelarla. Vacío =
@@ -59,6 +61,11 @@ func cells() -> Array[Vector2i]:
 ## En ruinas (vida 0): sin población, depósito ni producción; sigue ocupando su huella.
 func is_ruined() -> bool:
 	return hp <= 0
+
+
+## Vida que le queda según lo que sabe `who` (ver `Unit.hp_for`).
+func hp_for(who: String) -> int:
+	return hp if who == owner else maxi(hp - wounds, 0)
 
 
 ## Pone la vida de los datos (llamar al crear el edificio); `mods` (civilización, mejoras, edad) la escala con
@@ -113,6 +120,8 @@ func to_dict() -> Dictionary:
 		out["relocate_paid"] = relocate_paid.duplicate()
 	if barrier != "":
 		out["barrier"] = barrier
+	if wounds > 0:
+		out["wounds"] = wounds
 	if double:
 		out["double"] = true
 	if repeat:
@@ -537,6 +546,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
 	b.hp = int(d.get("hp", 1))
+	b.wounds = int(d.get("wounds", 0))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))
 	b.owner = String(d.get("owner", Unit.OWNER_PLAYER))

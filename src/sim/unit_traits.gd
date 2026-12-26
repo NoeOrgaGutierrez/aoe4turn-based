@@ -78,10 +78,10 @@ static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 	return out
 
 
-## ¿Queda vivo algún saqueador del campamento de `cell`?
-static func guarded(state: GameState, cell: Vector2i) -> bool:
+## ¿Queda vivo algún saqueador del campamento de `cell`? Con `who`, según lo que sabe ese jugador.
+static func guarded(state: GameState, cell: Vector2i, who: String = "") -> bool:
 	return state.units.values().any(func(u: Unit) -> bool:
-		return u.home != Unit.NO_HOME and not u.dead and _distance(u.home, cell) <= 1)
+		return u.home != Unit.NO_HOME and not (u.dead if who == "" else u.fallen_for(who)) and _distance(u.home, cell) <= 1)
 
 
 static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> int:
@@ -103,7 +103,7 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 		if aura.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
 				or _distance(s.pos, u.pos) > int(aura["radius"]):
 			continue
-		if bool(aura.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:
+		if bool(aura.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0 and not s.struck:
 			continue
 		best = maxi(best, int(aura.get(stat, 0)))
 	return n + best

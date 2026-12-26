@@ -513,7 +513,7 @@ func _building_at(world: Vector2) -> int:
 
 ## Lo desconocido no se puede seleccionar: las unidades solo donde hay visión actual (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return u.owner == session.me and not u.dead and view.unit_shown(u)
+	return u.owner == session.me and not u.fallen_for(session.me) and view.unit_shown(u)
 
 
 ## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220).
@@ -521,7 +521,7 @@ func _enemy_at(world: Vector2) -> int:
 	var best: int = -1
 	var best_d: float = CLICK_RADIUS
 	for u: Unit in session.state.units.values():
-		if u.owner == session.me or u.dead or not view.unit_shown(u):
+		if u.owner == session.me or u.fallen_for(session.me) or not view.unit_shown(u):
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
@@ -625,7 +625,7 @@ func select_monument_builder(building_id: int) -> bool:
 	var best: int = -1
 	var best_score: int = 0
 	for u: Unit in session.state.units.values():
-		if u.owner != session.me or u.dead or not session.data.can_work(u.kind):
+		if u.owner != session.me or u.fallen_for(session.me) or not session.data.can_work(u.kind):
 			continue
 		var distance: int = maxi(absi(u.pos.x - from.x), absi(u.pos.y - from.y))
 		var score: int = distance + (0 if u.state == Unit.State.IDLE else 1000)

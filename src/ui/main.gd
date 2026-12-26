@@ -194,6 +194,9 @@ func _wire() -> void:
 		hud.set_can_replay(false)
 		view.replay())
 	session.turn_resolved.connect(_on_turn_resolved)
+	session.treasure_taken.connect(func(t: Dictionary) -> void:
+		hud.show_message("Tesoro recogido: +%d de %s al acabar el turno" % [int(t["amount"]), Hud.BAR_NAMES[t["type"]].to_lower()])
+		AudioHub.reproducir(Sonidos.TRABAJO_DEPOSITAR, view.cell_to_world(t["pos"])))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(_autosave)
 	if _juego_red != null:
@@ -359,11 +362,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not find_children("*", "MenuLayer", false, false).is_empty() \
 			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
-	if view.animator is TurnShow and k.keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
-		view.skip_animation()
+	if view.animator is TurnShow:
+		if k.keycode == KEY_SPACE: # las demás teclas no hacen nada: así no se salta el turno sin querer
+			view.skip_animation()
 		get_viewport().set_input_as_handled()
 		return
 	if k.keycode == KEY_ESCAPE:
+		if selection.build_kind != "" or selection.move_mode or selection.attack_move or selection.relocate_building_id >= 0:
+			return # lo cancela `SelectionController`
 		if session.is_resolving and not session.is_over():
 			return
 		_open_pause()

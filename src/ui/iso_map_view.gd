@@ -77,10 +77,16 @@ var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
 ## Unidades que están andando porque acaban de recibir su orden: id -> su `TurnAnimator`. No bloquean la partida.
 var _walks: Dictionary = {}
+## Golpes que se están enseñando al dar la orden: `[{anim, hits, cues}]`, con las barras de vida y los sonidos pendientes.
+var _strikes: Array[Dictionary] = []
+## Unidades que el jugador ya vio caer al atacar: no se dibujan mientras se enseña el turno.
+var _gone: Dictionary = {}
 ## Lo que se ve mientras andan: se va descubriendo casilla a casilla a su paso.
 var _walk_vision: Vision = null
 ## Andar al dar la orden va algo más rápido que al resolver el turno.
 const WALK_SPEED := 1.6
+## Pasos de la animación que tarda en salir la respuesta al golpe.
+const ANSWER_STEPS := 3
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -137,6 +143,7 @@ func bind(game_session: GameSession) -> void:
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.unit_walked.connect(_on_unit_walked)
+	session.unit_struck.connect(_on_unit_struck)
 	refresh()
 
 
@@ -229,6 +236,8 @@ func skip_animation() -> void:
 func show_final_state() -> void:
 	animator = null
 	_walks.clear()
+	_strikes.clear()
+	_gone.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -241,6 +250,7 @@ func _end_walks() -> void:
 	if not _walks.is_empty():
 		_shown_vision = _walk_vision
 	_walks.clear()
+	_strikes.clear()
 
 
 ## Lo que mueve ahora a la unidad: su paseo al recibir la orden o la animación del turno (null = nada).
@@ -269,17 +279,64 @@ func _on_unit_walked(uid: int, from: Vector2i, cells: Array[Vector2i]) -> void:
 	_walks[uid] = walk
 
 
+## La unidad ataca ya: el golpe sale al llegar, la respuesta después y las bajas caen al final. Si venía andando, es el mismo
+## paseo con el golpe añadido. Atacante, objetivo y quien cae comparten la animación.
+func _on_unit_struck(uid: int, events: Array[Dictionary]) -> void:
+	if anim_speed == "skip" or _shown_vision == null or _animating:
+		return
+	if _walks.is_empty():
+		_walk_vision = _shown_vision.duplicate()
+	var before: TurnAnimator = _walks.get(uid)
+	var shown: Array[Dictionary] = []
+	var steps: int = 0
+	if before != null and before.step_of(uid)["cells"].size() > 1:
+		var cells: Array = before.step_of(uid)["cells"]
+		steps = cells.size() - 1
+		shown.append({"type": "moved", "unit_id": uid, "from": cells[0], "to": cells[-1], "path": cells.slice(1)})
+	var hits: Array[Dictionary] = []
+	var in_scene: Dictionary = {}
+	for ev in events:
+		ev = ev.duplicate()
+		if ev["type"] == "attacked":
+			ev["step"] = steps + (ANSWER_STEPS if ev.has("counter") else 0)
+			hits.append(_hit_of(ev))
+		in_scene[TurnAnimator.event_unit(ev)] = true
+		shown.append(ev)
+	var anim: TurnAnimator = TurnAnimator.build(shown, cell_to_world, "normal", INF)
+	if before != null:
+		anim.time = before.time
+	for id in in_scene:
+		_walks[id] = anim
+	_strikes.append({"anim": anim, "hits": hits, "cues": GuionSonoro.construir(shown, anim, cell_to_world,
+		GuionSonoro.contexto(session), [] as Array[Dictionary], false)})
+	drawer.queue_redraw()
+
+
+static func _hit_of(ev: Dictionary) -> Dictionary:
+	return {"attacker": int(ev["attacker_id"]), "victim": int(ev.get("victim_id", -1)),
+		"building": int(ev.get("building_id", -1)), "damage": int(ev["damage"]), "ranged": bool(ev.get("ranged", false))}
+
+
 ## Avanza los paseos; cada casilla nueva que pisan descubre el mapa alrededor.
 func _advance_walks(delta: float) -> void:
 	if _walks.is_empty():
 		return
 	var stepped: bool = false
+	var before: Dictionary = {} # animación -> paso en que iba (un ataque es de varias unidades)
+	for walk: TurnAnimator in _walks.values():
+		if not before.has(walk):
+			before[walk] = int(walk.step_now())
+			walk.advance(delta * WALK_SPEED)
+	for s in _strikes:
+		while not s["cues"].is_empty() and float(s["cues"][0]["t"]) <= s["anim"].time:
+			var cue: Dictionary = s["cues"].pop_front()
+			AudioHub.reproducir(StringName(cue["sonido"]), cue.get("pos"))
+	_strikes = _strikes.filter(func(s: Dictionary) -> bool: return not s["anim"].is_finished())
 	for uid: int in _walks.keys():
 		var walk: TurnAnimator = _walks[uid]
-		var k: int = int(walk.step_now())
-		walk.advance(delta * WALK_SPEED)
+		var k: int = before[walk]
 		var u: Unit = session.state.units.get(uid)
-		if u != null and int(walk.step_now()) > k:
+		if u != null and u.owner == session.me and int(walk.step_now()) > k:
 			_walk_vision.discover([walk.cell_at_step(uid, int(walk.step_now()))] as Array[Vector2i], session.state,
 				session.state.mods_of(u.owner, session.data).vision_radius(u.kind, session.data.vision_radius(u.kind)))
 			stepped = true
@@ -357,6 +414,12 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	_end_walks()
 	ghosts.clear()
+	# Lo que ya se vio al dar la orden no se enseña otra vez.
+	var seen: Callable = func(ev: Dictionary) -> bool: return (ev.get("seen_by", []) as Array).has(session.me)
+	for ev: Dictionary in events:
+		if String(ev["type"]) == "died" and seen.call(ev):
+			_gone[int(ev["victim_id"])] = true
+	events = events.filter(func(ev: Dictionary) -> bool: return not seen.call(ev))
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died":
 			var g := Unit.new()
@@ -376,8 +439,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_hits.clear()
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "attacked":
-			_hits.append({"attacker": int(ev["attacker_id"]), "victim": int(ev.get("victim_id", -1)),
-				"building": int(ev.get("building_id", -1)), "damage": int(ev["damage"]), "ranged": bool(ev.get("ranged", false))})
+			_hits.append(_hit_of(ev))
 	_last_hints = hints
 	_play(events, hints)
 	if animator.duration <= 0.0: # sin eventos o velocidad `skip`: estado final directo
@@ -457,19 +519,29 @@ func _follow_scene() -> void:
 
 ## Daño que aún no se ha visto llegar a una unidad (o a un edificio): la barra de vida baja con cada golpe.
 func pending_damage(unit_id: int, building_id: int = -1) -> int:
+	var out: int = _pending(animator, _hits, unit_id, building_id) if animator != null else 0
+	for s in _strikes:
+		out += _pending(s["anim"], s["hits"], unit_id, building_id)
+	return out
+
+
+static func _pending(anim: TurnAnimator, hits: Array[Dictionary], unit_id: int, building_id: int) -> int:
 	var out: int = 0
-	if animator == null:
-		return out
-	for h in _hits:
+	for h in hits:
 		var mine: bool = h["victim"] == unit_id if building_id < 0 else h["building"] == building_id
-		if mine and animator.action_progress(h["attacker"]) < (0.95 if h["ranged"] else 0.5):
+		if mine and anim.action_progress(h["attacker"]) < (0.95 if h["ranged"] else 0.5):
 			out += h["damage"]
 	return out
 
 
+## Vida de una unidad tal y como se está enseñando.
+func shown_unit_hp(u: Unit) -> int:
+	return mini(u.hp_for(session.me) + pending_damage(u.id), u.max_hp)
+
+
 ## Vida de un edificio tal y como se está enseñando.
 func shown_hp(b: Building) -> int:
-	return mini(b.hp + pending_damage(-1, b.id), b.max_hp)
+	return mini(b.hp_for(session.me) + pending_damage(-1, b.id), b.max_hp)
 
 
 func _finish_animation() -> void:
@@ -595,6 +667,8 @@ static func hp_color(ratio: float) -> Color:
 
 
 func unit_shown(u: Unit) -> bool:
+	if _gone.has(u.id) or (not u.dead and u.fallen_for(session.me) and not _walks.has(u.id)):
+		return false # ya se la vio caer al atacar
 	var v: Vision = _drawn_vision()
 	if u.owner == session.me and (_animating or _walks.has(u.id)):
 		return true
@@ -812,6 +886,8 @@ class _EntityDrawer extends Node2D:
 		# Tesoros de las casillas ya exploradas (`Treasures`), con el dibujo de los alijos.
 		var seen: Vision = view._drawn_vision()
 		for t in s.treasures:
+			if Treasures.taken_by(t, view.session.me):
+				continue
 			var tp: Vector2 = view.cell_to_world(t["pos"])
 			if screen.has_point(tp) and (seen == null or seen.is_explored(t["pos"])):
 				items.append([tp, 0, {"type": t["type"], "kind": "cache", "pos": t["pos"], "variant": 0}, tp.y])
@@ -946,7 +1022,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_treasure_marks(s: GameState) -> void:
 		var v: Vision = view._drawn_vision()
 		for t in s.treasures:
-			if v != null and not v.is_explored(t["pos"]):
+			if Treasures.taken_by(t, view.session.me) or (v != null and not v.is_explored(t["pos"])):
 				continue
 			var p: Vector2 = view.cell_to_world(t["pos"])
 			var d: PackedVector2Array = view._diamond(p, 24.0, 12.0)
@@ -1133,10 +1209,13 @@ class _EntityDrawer extends Node2D:
 	## Disparos en vuelo (#221): la flecha es una línea de madera con punta clara y plumas que sigue el arco; las armas de
 	## pólvora dejan un fogonazo al salir. Solo donde hay visión actual (en la niebla no se ve ni el disparo).
 	func _draw_shots() -> void:
-		if view.animator == null:
-			return
+		var shots: Array[Dictionary] = []
+		if view.animator != null:
+			shots = view.animator.active_shots()
+		for s in view._strikes:
+			shots.append_array(s["anim"].active_shots())
 		var v: Vision = view._drawn_vision()
-		for sh in view.animator.active_shots():
+		for sh in shots:
 			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
 					and not v.is_visible(view.layer.local_to_map(sh["to"] as Vector2)):
 				continue
@@ -1429,8 +1508,8 @@ class _EntityDrawer extends Node2D:
 		for u: Unit in s.units.values():
 			if u.dead or not view.unit_shown(u):
 				continue
-			var hp: int = mini(u.hp + view.pending_damage(u.id), u.max_hp)
-			if hp < u.max_hp or view.selected_ids.has(u.id):
+			var hp: int = view.shown_unit_hp(u)
+			if hp > 0 and (hp < u.max_hp or view.selected_ids.has(u.id)):
 				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp)
 		for b: Building in view.known_buildings():
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
@@ -1521,13 +1600,14 @@ class _EntityDrawer extends Node2D:
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]
 			var anchor: Array = e["anchor"]
-			var t: float = view.animator.time if view.animator != null else view._clock
+			var playing: TurnAnimator = view._animator_of(u.id)
+			var t: float = playing.time if playing != null else view._clock
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
-			if view.animator != null and anim in ["attack", "die"]:
+			if playing != null and anim in ["attack", "die"]:
 				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
-				frame = mini(int(view.animator.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)
+				frame = mini(int(playing.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)
 			if anim == "die" and not key.ends_with("_die"):
-				tint.a *= 1.0 - view.animator.action_progress(u.id) if view.animator != null else 1.0
+				tint.a *= 1.0 - playing.action_progress(u.id) if playing != null else 1.0
 			var row: int = view.unit_facing(u)
 			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))

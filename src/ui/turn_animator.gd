@@ -180,7 +180,7 @@ func _schedule(total: float) -> void:
 	var most: int = 0
 	var any_work: bool = false
 	for st in steps:
-		most = maxi(most, (st["cells"] as Array).size() - 1)
+		most = maxi(most, maxi((st["cells"] as Array).size() - 1, int(st.get("strike_step", 0))))
 		any_work = any_work or not (st["effects"] as Array).is_empty() \
 			or bool(st["_work"])
 	if most > 0:

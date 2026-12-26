@@ -138,7 +138,9 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   `steps_left()`, que puede usar con otra orden). El mapa se descubre a su paso. **No se deshace.**
 - El recorrido es el del plan del turno (`preview_unit`), así que solo usa lo que sabe el jugador. La zona de control para
   igual y gasta el resto del movimiento, también la de un enemigo que no se veía.
-- Lo que no se hace al andar: golpear, recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
+- Si la orden es atacar (o avanzar atacando) y llega, **da su golpe en el momento** (`TurnResolver.strike_now`): ver «Atacar al
+  dar la orden» en `combate.md`.
+- Lo que no se hace al andar: recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
   casillas que queden, así que el ritmo de la economía no cambia. Una orden de varios turnos sigue sola al resolver los
   siguientes.
 - **El otro jugador lo ve al resolver el turno.** La IA decide con las posiciones del inicio del turno
@@ -162,15 +164,15 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 ## La cámara enseña el turno
 
-- Tras resolver, `TurnScenes` (`src/ui/turn_scenes.gd`) elige **como mucho 3 escenas** entre lo que ve el jugador, la más
+- Tras resolver, `TurnScenes` (`src/ui/turn_scenes.gd`) elige las escenas (hasta 12) entre lo que ve el jugador, la más
   importante primero: avanzar de edad, edificios destruidos, bajas propias, bajas enemigas, enemigos que aparecen, edificios
   terminados que entrenan o defienden y combates. Lo que pasa a 7 casillas o menos, o con las mismas unidades, es una escena.
 - `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
   cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. Un combate dura 2 s y los otros
   sucesos, lo normal del turno. La barra de vida baja con cada golpe, no antes.
-- La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Si el
-  jugador la mueve, deja de viajar en ese turno. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
-- Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`, `Esc`, `Intro`). El botón «Repetir», junto al de terminar
+- La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Mientras
+  enseña el turno, ni las flechas ni el ratón la mueven: se ven todas las escenas. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
+- Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`; las demás teclas no hacen nada). El botón «Repetir», junto al de terminar
   turno, vuelve a enseñar el último turno. En Opciones se puede quitar («La cámara enseña el turno»).
 - Es solo presentación: no cambia el estado ni el resultado.
 
