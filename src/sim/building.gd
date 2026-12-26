@@ -451,6 +451,13 @@ static func _near_required(state: GameState, data: GameData, kind: String, origi
 	return false
 
 
+## Casillas (Chebyshev) entre las huellas de dos edificios: 1 si se tocan.
+static func gap(a: Building, b: Building) -> int:
+	var dx: int = maxi(a.origin.x - (b.origin.x + b.size.x - 1), b.origin.x - (a.origin.x + a.size.x - 1))
+	var dy: int = maxi(a.origin.y - (b.origin.y + b.size.y - 1), b.origin.y - (a.origin.y + a.size.y - 1))
+	return maxi(maxi(dx, dy), 0)
+
+
 static func _footprint(origin: Vector2i, size: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for y in size.y:

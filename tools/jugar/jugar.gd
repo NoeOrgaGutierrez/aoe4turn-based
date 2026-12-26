@@ -305,6 +305,8 @@ func _orden(p: PackedStringArray) -> bool:
 			building.owner = s.me
 			building.origin = Vector2i(int(p[2]), int(p[3]))
 			building.size = s.data.building_size(building.kind)
+			building.walkable = s.data.is_walkable_building(building.kind)
+			building.barrier = s.data.barrier(building.kind)
 			building.init_hp(s.data, s.state.mods_of(s.me, s.data))
 			s.state.buildings[building.id] = building
 			s.state.rebuild_occupancy()

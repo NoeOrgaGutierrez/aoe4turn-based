@@ -21,7 +21,8 @@ y viven en `data/` (constitución IV).
 
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
 2. Mecánicas de franceses, rus, chinos y mongoles y sus unidades propias (**hechas**).
-3. Mecánicas de ingleses, japoneses, alemanes y otomanos, que piden sistemas nuevos.
+3. Mecánicas y unidades propias de ingleses y japoneses (**hechas**) y de alemanes y otomanos (pendientes), que piden
+   sistemas nuevos.
 4. El rival usa cada mecánica y se equilibran los números jugando.
 
 El arte propio de cada civilización va después de sus reglas.
@@ -93,7 +94,7 @@ El arte propio de cada civilización va después de sus reglas.
 | Escuela de aviación | Los cazas tienen +15 % de ataque. |
 | Ejército profesional | Los soldados modernos tienen +1 de armadura. |
 
-## Mecánicas hechas (parte 2)
+## Mecánicas hechas (partes 2 y 3)
 
 Los números viven en `data/civilizations.json`, `data/units.json` y `data/buildings.json`. Una unidad o un edificio con
 `civ` solo lo ve, construye o entrena esa civilización; `max_owned` limita cuántos se pueden tener a la vez, contando
@@ -115,6 +116,13 @@ los que están en marcha.
   puede encender la **producción doble** (`double_production`): cada encargo hace dos unidades en el tiempo de una,
   cuesta el doble y 30 de piedra más. Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
 
+- **Ingleses**: las granjas cuestan un 25 % menos. La **alarma** (`alarm`) da +1 de ataque a las tropas de tierra que
+  golpean a 4 casillas o menos de un centro urbano o una torre propios, terminados y en pie. Pierden el +1 de alcance de
+  los arqueros, que pasa al arquero largo.
+- **Japoneses**: el centro urbano sube de **rango** con la edad y las granjas a 3 casillas rinden +10, 15, 20, 25, 30 y
+  35 % (`farm_ring`); varios centros no se suman. La casa también recibe comida, como un molino, y el campamento minero
+  investiga las mejoras de la herrería (`works_as`).
+
 | Edad | Gobiernos chinos |
 |---|---|
 | Bronce | Shang: infantería y lanceros con +1 de ataque · Zhou: +10 % de comida |
@@ -134,6 +142,10 @@ Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa ci
 | Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
 | Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
 | Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
+| Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y sin armadura |
+| Casaca roja (ingleses) | Pólvora, cuartel | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
+| Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |
+| Ozutsu (japoneses) | Pólvora, cuartel | Arma de fuego muy fuerte, lenta y de corto alcance, buena contra edificios |
 | Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
 
 Los rasgos se explican en `combate.md`. El dibujo es de momento el de la tropa común parecida. El rival entrena todas
@@ -147,7 +159,7 @@ funcionarios y no mueve edificios hasta la parte 4.
 
 | Civilización | Mecánica por turnos | Unidades propias |
 |---|---|---|
-| Ingleses | Granjas −25 % de coste. Con un enemigo a la vista, las tropas a 4 casillas de un centro urbano o torre tienen +1 de ataque | Arquero largo, casaca roja |
+| Ingleses | Granjas −25 % de coste. Las tropas que combaten a 4 casillas de un centro urbano o torre tienen +1 de ataque | Arquero largo, casaca roja |
 | Franceses | La caballería que avanza 4 casillas golpea ×1,25; en la Moderna lo heredan los tanques. El centro urbano produce más rápido en cada edad | Caballero real, ballestero con pavés |
 | Rus | Cazar da oro y llena un contador que mejora la comida. La cabaña da oro por turno según los árboles cercanos | Monje guerrero, strelets |
 | Chinos | Eligen dinastía o gobierno en cada edad. El funcionario recoge oro de los edificios que visita | Zhuge nu, nido de abejas |
@@ -166,6 +178,7 @@ Se suman a los de `epocas.md`; `ProgressData` valida el tipo y sus parámetros:
 - `hunt_bounty` entrega oro al agotar una fuente de fauna del `target`.
 - `hunt_levels` sube la recolección del `target` en `value` por cada umbral de `thresholds` alcanzado con ese oro.
 - `queue_haste` da un paso extra a la cola del edificio `target` cada `every[edad]` turnos.
+- `alarm` suma ataque a las tropas del `target` cerca de los `buildings`; `farm_ring` mejora las granjas cercanas, con un `value` por edad; `works_as` hace que un edificio haga también el trabajo de otro (depósito y mejoras).
 - `double_production` permite hacer dos unidades por encargo si hay en pie un `target`; `value` es la piedra que cuesta.
 - `trade_route` activa rutas automáticas: un centro urbano y un depósito propio con camino de al menos `min_distance` casillas forman una ruta. Cada ruta da `value` oro por aldeano vivo, hasta `max_villagers` por ruta y turno. No exige asignar aldeanos ni crea una unidad comerciante. Ahora no lo usa ninguna civilización.
 - `relocate` permite reubicar el edificio del `target` (`all`: todos menos murallas, puertas y granjas); se paga `value` del coste de construcción efectivo, se recoge durante `turns` turnos y vuelve a producir al terminar. El edificio debe tener la cola vacía y el destino estar libre de edificios y recursos y en suelo construible.

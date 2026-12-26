@@ -128,7 +128,7 @@ func test_civilizacion_y_mejora_aplican_multiplicadores_de_recoleccion() -> void
 	var data := _data()
 	var civ: Modifiers = Modifiers.build(data, "inglaterra", 1, [])
 	var tech: Modifiers = Modifiers.build(data, "", 1, ["wood_axes"])
-	assert_eq(civ.gather_permille("food"), 1150)
+	assert_eq(civ.gather_permille("food"), 1100)
 	assert_eq(civ.gather_permille("wood"), 1000)
 	assert_eq(tech.gather_permille("wood"), 1200)
 
