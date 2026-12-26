@@ -131,6 +131,9 @@ func charge_multiplier(kind: String, steps: int) -> float:
 	for e in _effects.get("charge", []):
 		if steps >= int(e.get("min_steps", 1)) and _unit_matches(String(e.get("target", "")), kind):
 			mult *= float(e["value"])
+	var own: Dictionary = _data.units.get(kind, {}).get("charge", {}) # carga propia de la unidad, además de la civilización
+	if not own.is_empty() and steps >= int(own["min_steps"]):
+		mult *= float(own["value"])
 	return mult
 
 

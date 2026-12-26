@@ -172,7 +172,7 @@ static func _validate_buildings(d: GameData, errs: Array[String]) -> void:
 ## Unidades y edificios propios de una civilización y sus ingresos por turno (`CivIncome`).
 static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 	var rules: Dictionary = {"tax": ["radius", "gold", "max"], "tree_income": ["radius", "per_trees", "max"],
-		"extract": ["radius", "amount"]}
+		"extract": ["radius", "amount"], "charge": ["value", "min_steps"], "splash": ["radius", "value"], "aura": ["radius"]}
 	for table: Dictionary in [d.units, d.buildings]:
 		for kind in table:
 			var entry: Dictionary = table[kind]
@@ -184,8 +184,13 @@ static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 				if not entry.has(rule):
 					continue
 				for key in rules[rule]:
-					if not entry[rule] is Dictionary or not _is_int(entry[rule].get(key)) or int(entry[rule][key]) <= 0:
-						errs.append("%s.%s.%s debe ser un entero > 0" % [kind, rule, key])
+					var ok: bool = entry[rule] is Dictionary and _is_num(entry[rule].get(key)) and float(entry[rule][key]) > 0.0
+					if not ok or (key != "value" and not _is_int(entry[rule][key])):
+						errs.append("%s.%s.%s debe ser un %s > 0" % [kind, rule, key, "número" if key == "value" else "entero"])
+			if entry.has("replaces") and (not d.units.has(String(entry["replaces"])) or not entry.has("civ")):
+				errs.append("%s.replaces debe ser una unidad común y %s tener civ" % [kind, kind])
+			if entry.has("shots") and (not _is_int(entry["shots"]) or int(entry["shots"]) < 2):
+				errs.append("%s.shots debe ser un entero >= 2" % kind)
 			if entry.has("extract") and not GameData.RESOURCE_TYPES.has(String(entry["extract"].get("type", ""))):
 				errs.append("%s.extract.type no es un recurso" % kind)
 

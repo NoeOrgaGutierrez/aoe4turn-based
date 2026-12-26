@@ -323,15 +323,18 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 		if a.attack_unit_id >= 0:
 			var t: Unit = state.units.get(a.attack_unit_id)
 			if t != null and not t.dead and t.owner != a.owner:
-				var unit_damage: int = data.damage_vs(a.kind, a.attack, t.kind, t.armor)
+				var unit_damage: int = UnitTraits.damage(state, data, a, t)
 				unit_damage = state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn,
 					unit_damage, data.min_damage())
 				hits.append({"a": a, "unit": t, "damage": unit_damage,
 					"from": _aimed_from(a), "to": t.pos, "step": _aimed_step(a)})
+				for s in UnitTraits.splash_hits(state, data, a, t):
+					hits.append({"a": a, "unit": s["unit"], "damage": s["damage"],
+						"from": _aimed_from(a), "to": (s["unit"] as Unit).pos, "step": _aimed_step(a)})
 		elif a.attack_building_id >= 0:
 			var tb: Building = state.buildings.get(a.attack_building_id)
 			if tb != null and not tb.is_ruined():
-				var building_damage: int = data.damage_vs_building(a.kind, a.attack, tb.armor)
+				var building_damage: int = UnitTraits.building_damage(state, data, a, tb)
 				building_damage = state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn,
 					building_damage, data.min_damage())
 				hits.append({"a": a, "building": tb, "damage": building_damage,
@@ -420,7 +423,7 @@ static func _counterattack(state: GameState, data: GameData, hits: Array[Diction
 				best = a
 				best_dmg = int(by[aid])
 		if best != null:
-			counters.append({"a": v, "unit": best, "damage": data.damage_vs(v.kind, v.attack, best.kind, best.armor)})
+			counters.append({"a": v, "unit": best, "damage": UnitTraits.damage(state, data, v, best)})
 	for h in counters:
 		var a: Unit = h["a"]
 		var t: Unit = h["unit"]
@@ -886,6 +889,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		u.state = Unit.State.IDLE
 	if traveled.is_empty():
 		return {}
+	u.steps_moved_this_turn += traveled.size()
 	return {"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}
 
 
@@ -1294,6 +1298,26 @@ static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int
 			return
 
 
+## Unidades que disparan sin pararse (`shoots_moving`, mangudai) y van con la orden de mover: la que aún no ha apuntado
+## este turno apunta al enemigo más cercano a su alcance (empate: id menor) y sigue su camino.
+static func _moving_aim(state: GameState, data: GameData, runners: Array[Unit], step: int) -> void:
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for u in runners:
+		if u.attack_unit_id >= 0:
+			continue
+		var best: Unit = null
+		for id in ids:
+			var t: Unit = state.units[id]
+			if not t.dead and t.owner != u.owner and data.can_target(u, t) and _can_hit(state, data, u, t.pos) \
+					and (best == null or _cheb(u.pos, t.pos) < _cheb(u.pos, best.pos)):
+				best = t
+		if best != null:
+			u.attack_unit_id = best.id
+			_aim_from[u.id] = u.pos
+			_aim_step[u.id] = step
+
+
 ## Apunta el golpe de `c` (se aplicará en la fase de golpes) y la detiene este turno.
 static func _chase_aim(c: Dictionary) -> void:
 	var u: Unit = c["u"]
@@ -1564,6 +1588,13 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			_hold_aim(state, data, c)
 		elif _chase_in_reach(state, data, c):
 			_chase_aim(c)
+	var runners: Array[Unit] = []
+	for id in walkers:
+		var u: Unit = state.units[id]
+		if data.units[u.kind].get("shoots_moving", false) and u.order != null and u.order.is_active() \
+				and u.order.type == Order.TYPE_MOVE:
+			runners.append(u)
+	_moving_aim(state, data, runners, 0)
 	# Recorrido planeado de las demás (no cambia el estado).
 	var traces: Dictionary = _plan_walks(state, data, walkers, occupied)
 	var walked: Dictionary = {} # id -> casillas andadas en los pasos
@@ -1636,6 +1667,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		for c in chasers:
 			if c.get("hold", false) and not c["done"]:
 				_hold_aim(state, data, c, k)
+		_moving_aim(state, data, runners, k)
 	_sight_pos.clear()
 	# Acciones de economía por prioridad, desde el inicio del turno, con lo andado en los pasos. Los perseguidores
 	# vuelven a su casilla de inicio mientras tanto (como al planear) y `occupied` sigue con las de inicio.
