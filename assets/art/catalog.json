@@ -121,6 +121,96 @@
     "mask": "res://assets/art/building/airfield_anim_mask.png",
     "sheet": "res://assets/art/building/airfield_anim.png"
   },
+  "building/airfield_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_china_age6.png"
+  },
+  "building/airfield_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          7
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_china_age6_dano.png"
+  },
   "building/airfield_francia_age6": {
     "anchor": [
       96,
@@ -872,6 +962,456 @@
     "loop": true,
     "mask": "res://assets/art/building/archery_range_anim_mask.png",
     "sheet": "res://assets/art/building/archery_range_anim.png"
+  },
+  "building/archery_range_china_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      95,
+      164,
+      103
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age2.png"
+  },
+  "building/archery_range_china_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      95,
+      164,
+      103
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age2_dano.png"
+  },
+  "building/archery_range_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      168,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age3.png"
+  },
+  "building/archery_range_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      168,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age3_dano.png"
+  },
+  "building/archery_range_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      168,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age4.png"
+  },
+  "building/archery_range_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      168,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age4_dano.png"
+  },
+  "building/archery_range_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      160,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age5.png"
+  },
+  "building/archery_range_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      160,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age5_dano.png"
+  },
+  "building/archery_range_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age6.png"
+  },
+  "building/archery_range_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -31
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_china_age6_dano.png"
   },
   "building/archery_range_francia_age2": {
     "anchor": [
@@ -2815,6 +3355,567 @@
     "loop": true,
     "mask": "res://assets/art/building/barracks_anim_mask.png",
     "sheet": "res://assets/art/building/barracks_anim.png"
+  },
+  "building/barracks_china": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      94,
+      156,
+      103
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china.png"
+  },
+  "building/barracks_china_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      90,
+      171,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age2.png"
+  },
+  "building/barracks_china_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      90,
+      171,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -37
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age2_dano.png"
+  },
+  "building/barracks_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      174,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -82,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age3.png"
+  },
+  "building/barracks_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      174,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          -40
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age3_dano.png"
+  },
+  "building/barracks_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      174,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -82,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age4.png"
+  },
+  "building/barracks_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      174,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          -54
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -51
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age4_dano.png"
+  },
+  "building/barracks_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      166,
+      125
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -82,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age5.png"
+  },
+  "building/barracks_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      76,
+      166,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -51
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age5_dano.png"
+  },
+  "building/barracks_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      91,
+      175,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age6.png"
+  },
+  "building/barracks_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      91,
+      175,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_age6_dano.png"
+  },
+  "building/barracks_china_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      94,
+      156,
+      103
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -29
+        ]
+      ],
+      [
+        [
+          11,
+          0
+        ],
+        [
+          -21,
+          -34
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_china_dano.png"
   },
   "building/barracks_francia": {
     "anchor": [
@@ -5016,6 +6117,491 @@
     "mask": "res://assets/art/building/blacksmith_anim_mask.png",
     "sheet": "res://assets/art/building/blacksmith_anim.png"
   },
+  "building/blacksmith_china_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      29,
+      65,
+      154,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age2.png"
+  },
+  "building/blacksmith_china_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      23,
+      65,
+      160,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -45
+        ],
+        [
+          20,
+          -58
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age2_dano.png"
+  },
+  "building/blacksmith_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      28,
+      65,
+      159,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age3.png"
+  },
+  "building/blacksmith_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      162,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -32
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -64
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age3_dano.png"
+  },
+  "building/blacksmith_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      28,
+      65,
+      159,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age4.png"
+  },
+  "building/blacksmith_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      162,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -32
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -64
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age4_dano.png"
+  },
+  "building/blacksmith_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      23,
+      65,
+      155,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age5.png"
+  },
+  "building/blacksmith_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      153,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -62
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age5_dano.png"
+  },
+  "building/blacksmith_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age6.png"
+  },
+  "building/blacksmith_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_china_age6_dano.png"
+  },
   "building/blacksmith_francia_age2": {
     "anchor": [
       96,
@@ -6605,6 +8191,108 @@
     "mask": "res://assets/art/building/factory_anim_mask.png",
     "sheet": "res://assets/art/building/factory_anim.png"
   },
+  "building/factory_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        2,
+        -112,
+        1.6
+      ],
+      [
+        15,
+        -106,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/factory_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_china_age6.png"
+  },
+  "building/factory_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_china_age6_dano.png"
+  },
   "building/factory_francia_age6": {
     "anchor": [
       96,
@@ -7491,6 +9179,571 @@
     "mask": "res://assets/art/building/farm_alemania_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/farm_alemania_age6_dano.png"
+  },
+  "building/farm_china_age2": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age2.png"
+  },
+  "building/farm_china_age2_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age2_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age2_cultivo.png"
+  },
+  "building/farm_china_age2_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age2_dano.png"
+  },
+  "building/farm_china_age3": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age3.png"
+  },
+  "building/farm_china_age3_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age3_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age3_cultivo.png"
+  },
+  "building/farm_china_age3_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age3_dano.png"
+  },
+  "building/farm_china_age4": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age4.png"
+  },
+  "building/farm_china_age4_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      5,
+      15,
+      183,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age4_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age4_cultivo.png"
+  },
+  "building/farm_china_age4_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age4_dano.png"
+  },
+  "building/farm_china_age5": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age5.png"
+  },
+  "building/farm_china_age5_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      14,
+      181,
+      91
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age5_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age5_cultivo.png"
+  },
+  "building/farm_china_age5_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age5_dano.png"
+  },
+  "building/farm_china_age6": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age6.png"
+  },
+  "building/farm_china_age6_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age6_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age6_cultivo.png"
+  },
+  "building/farm_china_age6_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -20
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_china_age6_dano.png"
   },
   "building/farm_depleted": {
     "anchor": [
@@ -9527,6 +11780,250 @@
     "mask": "res://assets/art/building/gate_anim_mask.png",
     "sheet": "res://assets/art/building/gate_anim.png"
   },
+  "building/gate_china_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      24,
+      43,
+      66
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age3.png"
+  },
+  "building/gate_china_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_china_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      27,
+      44,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age4.png"
+  },
+  "building/gate_china_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_china_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      32,
+      41,
+      58
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age5.png"
+  },
+  "building/gate_china_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_china_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      8,
+      39,
+      48,
+      53
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age6.png"
+  },
+  "building/gate_china_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_china_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_china_age6_tramos.png",
+    "tramos": 10
+  },
   "building/gate_francia_age3": {
     "anchor": [
       32,
@@ -10865,6 +13362,560 @@
     "loop": true,
     "mask": "res://assets/art/building/house_anim_mask.png",
     "sheet": "res://assets/art/building/house_anim.png"
+  },
+  "building/house_china": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      78,
+      109,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -50,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china.png"
+  },
+  "building/house_china_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      79,
+      109,
+      75
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age2.png"
+  },
+  "building/house_china_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      79,
+      109,
+      75
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -21
+        ],
+        [
+          -14,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          -23
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age2_dano.png"
+  },
+  "building/house_china_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      12,
+      65,
+      102,
+      87
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age3.png"
+  },
+  "building/house_china_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      12,
+      65,
+      102,
+      87
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -25
+        ],
+        [
+          -14,
+          -40
+        ]
+      ],
+      [
+        [
+          7,
+          -28
+        ],
+        [
+          -14,
+          -44
+        ],
+        [
+          13,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age3_dano.png"
+  },
+  "building/house_china_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      63,
+      115,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age4.png"
+  },
+  "building/house_china_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      63,
+      115,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -25
+        ],
+        [
+          -14,
+          -42
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -43
+        ],
+        [
+          13,
+          -50
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age4_dano.png"
+  },
+  "building/house_china_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      49,
+      114,
+      107
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -2,
+        -75,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age5.png"
+  },
+  "building/house_china_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      49,
+      114,
+      107
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -33
+        ],
+        [
+          -14,
+          -49
+        ]
+      ],
+      [
+        [
+          7,
+          -38
+        ],
+        [
+          -14,
+          -52
+        ],
+        [
+          13,
+          -58
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age5_dano.png"
+  },
+  "building/house_china_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      28,
+      114,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age6.png"
+  },
+  "building/house_china_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      28,
+      114,
+      128
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -77
+        ]
+      ],
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -77
+        ],
+        [
+          13,
+          -78
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_age6_dano.png"
+  },
+  "building/house_china_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      6,
+      78,
+      109,
+      73
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -15
+        ],
+        [
+          -14,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          -17
+        ],
+        [
+          -14,
+          -43
+        ],
+        [
+          13,
+          -42
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_china_dano.png"
   },
   "building/house_francia": {
     "anchor": [
@@ -13202,6 +16253,553 @@
     "mask": "res://assets/art/building/lumber_camp_anim_mask.png",
     "sheet": "res://assets/art/building/lumber_camp_anim.png"
   },
+  "building/lumber_camp_china": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      81,
+      89,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china.png"
+  },
+  "building/lumber_camp_china_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      95,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age2.png"
+  },
+  "building/lumber_camp_china_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      95,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -13
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age2_dano.png"
+  },
+  "building/lumber_camp_china_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      97,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age3.png"
+  },
+  "building/lumber_camp_china_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      97,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age3_dano.png"
+  },
+  "building/lumber_camp_china_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      100,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age4.png"
+  },
+  "building/lumber_camp_china_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      10,
+      73,
+      107,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age4_dano.png"
+  },
+  "building/lumber_camp_china_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      19,
+      66,
+      102,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -63,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age5.png"
+  },
+  "building/lumber_camp_china_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      66,
+      107,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age5_dano.png"
+  },
+  "building/lumber_camp_china_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age6.png"
+  },
+  "building/lumber_camp_china_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -30
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_age6_dano.png"
+  },
+  "building/lumber_camp_china_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      81,
+      93,
+      73
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -24
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -25
+        ],
+        [
+          13,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_china_dano.png"
+  },
   "building/lumber_camp_francia": {
     "anchor": [
       64,
@@ -15468,6 +19066,567 @@
     "mask": "res://assets/art/building/mill_anim_mask.png",
     "sheet": "res://assets/art/building/mill_anim.png"
   },
+  "building/mill_china": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      26,
+      128,
+      96,
+      69
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china.png"
+  },
+  "building/mill_china_age2": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      104,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age2.png"
+  },
+  "building/mill_china_age2_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      12,
+      124,
+      108,
+      75
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age2_dano.png"
+  },
+  "building/mill_china_age3": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      106,
+      101
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -14,
+        -45,
+        "effect/aspas_china_age3"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age3.png"
+  },
+  "building/mill_china_age3_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      106,
+      101
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -40
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -47
+        ],
+        [
+          -14,
+          -65
+        ],
+        [
+          13,
+          -67
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age3_dano.png"
+  },
+  "building/mill_china_age4": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      102,
+      113,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -16,
+        -45,
+        "effect/aspas_china_age4"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age4.png"
+  },
+  "building/mill_china_age4_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      102,
+      114,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          -46
+        ],
+        [
+          -14,
+          -62
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age4_dano.png"
+  },
+  "building/mill_china_age5": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      106,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -21,
+        -55,
+        "effect/aspas_china_age5"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age5.png"
+  },
+  "building/mill_china_age5_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      6,
+      90,
+      115,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -61
+        ],
+        [
+          13,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age5_dano.png"
+  },
+  "building/mill_china_age6": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age6.png"
+  },
+  "building/mill_china_age6_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -55
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_age6_dano.png"
+  },
+  "building/mill_china_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      18,
+      128,
+      104,
+      72
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -24
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -26
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_china_dano.png"
+  },
   "building/mill_francia": {
     "anchor": [
       64,
@@ -17729,6 +21888,553 @@
     "loop": true,
     "mask": "res://assets/art/building/mining_camp_anim_mask.png",
     "sheet": "res://assets/art/building/mining_camp_anim.png"
+  },
+  "building/mining_camp_china": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      24,
+      83,
+      93,
+      70
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china.png"
+  },
+  "building/mining_camp_china_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      72,
+      94,
+      81
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age2.png"
+  },
+  "building/mining_camp_china_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      72,
+      94,
+      81
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -26
+        ],
+        [
+          13,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age2_dano.png"
+  },
+  "building/mining_camp_china_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      70,
+      101,
+      82
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age3.png"
+  },
+  "building/mining_camp_china_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      100,
+      82
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -20
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -23
+        ],
+        [
+          -14,
+          -38
+        ],
+        [
+          13,
+          -41
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age3_dano.png"
+  },
+  "building/mining_camp_china_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      111,
+      82
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age4.png"
+  },
+  "building/mining_camp_china_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      13,
+      70,
+      115,
+      83
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -41
+        ],
+        [
+          13,
+          -43
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age4_dano.png"
+  },
+  "building/mining_camp_china_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      21,
+      42,
+      96,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -87,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age5.png"
+  },
+  "building/mining_camp_china_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      42,
+      97,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -35
+        ],
+        [
+          13,
+          -45
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age5_dano.png"
+  },
+  "building/mining_camp_china_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age6.png"
+  },
+  "building/mining_camp_china_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -34
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -58
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_age6_dano.png"
+  },
+  "building/mining_camp_china_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      9,
+      83,
+      108,
+      70
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -18
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -23
+        ],
+        [
+          13,
+          -22
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_china_dano.png"
   },
   "building/mining_camp_francia": {
     "anchor": [
@@ -20013,6 +24719,482 @@
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
   },
+  "building/monument_china_age2": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      11,
+      151,
+      170,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age2.png"
+  },
+  "building/monument_china_age2_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      11,
+      151,
+      170,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -60
+        ],
+        [
+          -21,
+          -53
+        ],
+        [
+          20,
+          -81
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age2_dano.png"
+  },
+  "building/monument_china_age3": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      8,
+      123,
+      176,
+      160
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -50,
+        4,
+        0.4
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age3.png"
+  },
+  "building/monument_china_age3_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      8,
+      123,
+      176,
+      160
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -79
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -82
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -101
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age3_dano.png"
+  },
+  "building/monument_china_age4": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      7,
+      147,
+      178,
+      137
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -67,
+        -8,
+        0.33
+      ],
+      [
+        -6,
+        22,
+        0.33
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age4.png"
+  },
+  "building/monument_china_age4_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      7,
+      147,
+      178,
+      137
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -55
+        ],
+        [
+          -21,
+          -71
+        ]
+      ],
+      [
+        [
+          11,
+          -63
+        ],
+        [
+          -21,
+          -73
+        ],
+        [
+          20,
+          -73
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age4_dano.png"
+  },
+  "building/monument_china_age5": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      150,
+      181,
+      135
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        62,
+        -89,
+        1.33
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age5.png"
+  },
+  "building/monument_china_age5_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      150,
+      181,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -48
+        ],
+        [
+          20,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age5_dano.png"
+  },
+  "building/monument_china_age6": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      102,
+      182,
+      183
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age6.png"
+  },
+  "building/monument_china_age6_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      102,
+      182,
+      183
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -73
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_china_age6_dano.png"
+  },
   "building/monument_francia_age2": {
     "anchor": [
       96,
@@ -21725,6 +26907,297 @@
     "mask": "res://assets/art/building/siege_workshop_anim_mask.png",
     "sheet": "res://assets/art/building/siege_workshop_anim.png"
   },
+  "building/siege_workshop_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      164,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -77,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age4.png"
+  },
+  "building/siege_workshop_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      164,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -53
+        ],
+        [
+          20,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age4_dano.png"
+  },
+  "building/siege_workshop_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      155,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -77,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age5.png"
+  },
+  "building/siege_workshop_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      155,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age5_dano.png"
+  },
+  "building/siege_workshop_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -62,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age6.png"
+  },
+  "building/siege_workshop_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -44
+        ],
+        [
+          20,
+          -59
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age6_dano.png"
+  },
   "building/siege_workshop_francia_age4": {
     "anchor": [
       96,
@@ -23079,6 +28552,456 @@
     "loop": true,
     "mask": "res://assets/art/building/stable_anim_mask.png",
     "sheet": "res://assets/art/building/stable_anim.png"
+  },
+  "building/stable_china_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      169,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age2.png"
+  },
+  "building/stable_china_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      89,
+      169,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age2_dano.png"
+  },
+  "building/stable_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      172,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age3.png"
+  },
+  "building/stable_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      172,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age3_dano.png"
+  },
+  "building/stable_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      172,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age4.png"
+  },
+  "building/stable_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      82,
+      172,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age4_dano.png"
+  },
+  "building/stable_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      164,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age5.png"
+  },
+  "building/stable_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      164,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age5_dano.png"
+  },
+  "building/stable_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age6.png"
+  },
+  "building/stable_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_china_age6_dano.png"
   },
   "building/stable_francia_age2": {
     "anchor": [
@@ -24821,6 +30744,366 @@
     "loop": true,
     "mask": "res://assets/art/building/tower_anim_mask.png",
     "sheet": "res://assets/art/building/tower_anim.png"
+  },
+  "building/tower_china_age3": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      94,
+      88,
+      120
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age3.png"
+  },
+  "building/tower_china_age3_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      13,
+      94,
+      95,
+      121
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -73
+        ],
+        [
+          -14,
+          -70
+        ]
+      ],
+      [
+        [
+          7,
+          -78
+        ],
+        [
+          -14,
+          -85
+        ],
+        [
+          13,
+          -83
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age3_dano.png"
+  },
+  "building/tower_china_age4": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age4.png"
+  },
+  "building/tower_china_age4_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -89
+        ],
+        [
+          -14,
+          -78
+        ],
+        [
+          13,
+          -77
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age4_dano.png"
+  },
+  "building/tower_china_age5": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age5.png"
+  },
+  "building/tower_china_age5_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      85,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -62
+        ],
+        [
+          -14,
+          -90
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age5_dano.png"
+  },
+  "building/tower_china_age6": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age6.png"
+  },
+  "building/tower_china_age6_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ]
+      ],
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ],
+        [
+          13,
+          -94
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_china_age6_dano.png"
   },
   "building/tower_francia_age3": {
     "anchor": [
@@ -26661,6 +32944,572 @@
     "loop": true,
     "mask": "res://assets/art/building/town_center_anim_mask.png",
     "sheet": "res://assets/art/building/town_center_anim.png"
+  },
+  "building/town_center_china": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      14,
+      135,
+      163,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        22,
+        5,
+        0.67
+      ],
+      [
+        1,
+        -73,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china.png"
+  },
+  "building/town_center_china_age2": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      10,
+      134,
+      173,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age2.png"
+  },
+  "building/town_center_china_age2_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      10,
+      134,
+      173,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          -31
+        ],
+        [
+          -21,
+          -54
+        ],
+        [
+          20,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age2_dano.png"
+  },
+  "building/town_center_china_age3": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      109,
+      174,
+      142
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age3.png"
+  },
+  "building/town_center_china_age3_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      9,
+      109,
+      174,
+      142
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -45
+        ],
+        [
+          -21,
+          -69
+        ]
+      ],
+      [
+        [
+          11,
+          -47
+        ],
+        [
+          -21,
+          -75
+        ],
+        [
+          20,
+          -85
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age3_dano.png"
+  },
+  "building/town_center_china_age4": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      106,
+      178,
+      146
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -5,
+        6,
+        0.4
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age4.png"
+  },
+  "building/town_center_china_age4_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      106,
+      178,
+      146
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -46
+        ],
+        [
+          -21,
+          -69
+        ]
+      ],
+      [
+        [
+          11,
+          -51
+        ],
+        [
+          -21,
+          -74
+        ],
+        [
+          20,
+          -86
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age4_dano.png"
+  },
+  "building/town_center_china_age5": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      116,
+      181,
+      137
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        42,
+        -66,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age5.png"
+  },
+  "building/town_center_china_age5_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      116,
+      181,
+      137
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -63
+        ],
+        [
+          -21,
+          -56
+        ]
+      ],
+      [
+        [
+          11,
+          -71
+        ],
+        [
+          -21,
+          -62
+        ],
+        [
+          20,
+          -68
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age5_dano.png"
+  },
+  "building/town_center_china_age6": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      98,
+      182,
+      155
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age6.png"
+  },
+  "building/town_center_china_age6_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      98,
+      182,
+      155
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -59
+        ],
+        [
+          -21,
+          -77
+        ]
+      ],
+      [
+        [
+          11,
+          -59
+        ],
+        [
+          -21,
+          -77
+        ],
+        [
+          20,
+          -78
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_age6_dano.png"
+  },
+  "building/town_center_china_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      14,
+      135,
+      163,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -4
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -9
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_china_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_china_dano.png"
   },
   "building/town_center_francia": {
     "anchor": [
@@ -28663,6 +35512,250 @@
     "mask": "res://assets/art/building/wall_anim_mask.png",
     "sheet": "res://assets/art/building/wall_anim.png"
   },
+  "building/wall_china_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      38,
+      43,
+      52
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age3.png"
+  },
+  "building/wall_china_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_china_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      44,
+      44,
+      47
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age4.png"
+  },
+  "building/wall_china_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_china_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      40,
+      41,
+      50
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age5.png"
+  },
+  "building/wall_china_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_china_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      45,
+      40,
+      45
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age6.png"
+  },
+  "building/wall_china_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_china_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_china_age6_tramos.png",
+    "tramos": 10
+  },
   "building/wall_francia_age3": {
     "anchor": [
       32,
@@ -29460,6 +36553,72 @@
     "loop": true,
     "render": "3d",
     "sheet": "res://assets/art/effect/aspas_alemania_age5.png"
+  },
+  "effect/aspas_china_age3": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_china_age3.png"
+  },
+  "effect/aspas_china_age4": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_china_age4.png"
+  },
+  "effect/aspas_china_age5": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_china_age5.png"
   },
   "effect/aspas_francia_age3": {
     "anchor": [
