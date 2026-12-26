@@ -51,6 +51,10 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
   rectas, esquinas y diagonales (`VisualState.barrier_pieces`).
 - **Granja**: el suelo y el cultivo van en dos hojas; `<clave>_cultivo` tiene cuatro momentos (sembrado, creciendo, listo, agotado).
 - **Piezas que giran**: `T.giros` marca el eje de las aspas y el juego dibuja ahí `effect/aspas_<civ>_age<N>`.
+- **Otra civilización**: su estilo por edad va en `ESTILOS` de `estilo.gd` y con eso ya salen cuartel, molino, granja, etc. Aparte
+  se escriben `casa_<civ>.gd`, `centro_<civ>.gd`, `monumentos_<civ>.gd` y, si quiere torre propia, `_torre_<civ>_<edad>` en
+  `defensas.gd`. Claves útiles del estilo: `forma` de la cubierta ("dos", "cuatro", "mansarda", "curva", "irimoya"), `choza`
+  ("cono", "caballete", "cupula"), `vano` (ventanas y puertas), `noble` (cubierta de torres) y `escalon` (hastial escalonado).
 - **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
   no tiene hoja propia de una tropa, el juego usa la común.
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.

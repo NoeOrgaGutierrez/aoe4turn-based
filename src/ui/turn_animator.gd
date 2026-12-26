@@ -337,7 +337,7 @@ const SHOT_END := 1.0
 const SHOT_ARC := 0.18
 
 
-## Flechas en el aire ahora: `{from, to, t}` (0..1 del vuelo), con `from`/`to` en el mundo y la posición actual
+## Disparos en el aire ahora: `{unit_id, from, to, t}` (0..1 del vuelo), con `from`/`to` en el mundo y la posición actual
 ## (`pos`, con arco bajo) y su dirección (`dir`, unitaria).
 func active_shots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -351,7 +351,7 @@ func active_shots() -> Array[Dictionary]:
 		var a: Vector2 = (st["shot"]["from"] as Vector2) + Vector2(0, -22)
 		var b: Vector2 = (st["shot"]["to"] as Vector2) + Vector2(0, -14)
 		var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
-		out.append({"from": st["shot"]["from"], "to": st["shot"]["to"], "t": t,
+		out.append({"unit_id": int(st["unit_id"]), "from": st["shot"]["from"], "to": st["shot"]["to"], "t": t,
 			"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
 			"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
 	return out

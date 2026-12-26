@@ -259,6 +259,11 @@ func _matas(puntos: Array) -> void:
 
 
 func _torre() -> void:
+	var propia := "_torre_%s_%d" % [E.civ, E.edad] # la civilización que la tiene, dibuja la suya
+	if has_method(propia):
+		call(propia)
+		T.andamio(Vector3(-0.6, 0, 0.66), Vector3(0.5, 0, 0.66), Z * 0.14, 0.7)
+		return
 	match E.edad:
 		3:
 			_torreon()
@@ -270,6 +275,136 @@ func _torre() -> void:
 			_control()
 	T.parte("detalle")
 	T.andamio(Vector3(-0.6, 0, 0.62), Vector3(0.5, 0, 0.62), Z * 0.14, 0.7)
+
+
+## Torre redonda con matacanes, chapitel de pizarra y torrecilla de escalera.
+func _torre_francia_3() -> void:
+	T.alto_muro = 2.0
+	T.alto_techo = 3.0
+	T.parte("cimiento")
+	T.cilindro("piedra", Vector3.ZERO, 0.78, 0.70, 0.16, col[1], 28, true)
+	T.parte("muro")
+	E.rollo(Y * 0.16, 0.62, 0.56, 1.74, col, "piedra", 0.085, 0.16)
+	T.cilindro("piedra", Y * 1.04, 0.62, 0.62, 0.05, col[2], 28, true)
+	T.parte("detalle")
+	for i in 22: # canes de los matacanes
+		var a := TAU * i / 22
+		var d := Vector3(cos(a), 0, sin(a))
+		T.bloque("piedra", Transform3D(Basis(Vector3(-d.z, 0, d.x), Y, -d), d * 0.62 + Y * 1.86), Vector3(0.05, 0.13, 0.15), T.tono(col[2], 0.06))
+	T.parte("muro")
+	E.rollo(Y * 1.92, 0.69, 0.69, 0.22, col, "piedra", 0.075, 0.15)
+	T.parte("detalle")
+	E.corona(Y * 2.14, 0.66, col, 0.14)
+	E.torreon(Y * 2.10, 0.44, 0.24, 0.92)
+	E.torreon(Vector3(0.50, 0.0, -0.44), 0.19, 2.42, 0.56)
+	T.parte("detalle")
+	var f := Vector3(0.707, 0, 0.707)
+	var u := Vector3(0.707, 0, -0.707)
+	E.puerta(f * 0.625 + Y * 0.12, u, f, 0.26, 0.42)
+	E.tapiz(f * 0.595 + Y * 1.76, u, f, 0.20, 0.56)
+	for a: float in [0.12, 1.45, 1.95]:
+		var d := Vector3(cos(a), 0, sin(a))
+		for y: float in [0.72, 1.44]:
+			E.placa("piedra", d * (0.60 - y * 0.02) + Y * y, Vector3(d.z, 0, -d.x), d, 0.10, 0.28, 0.03, col[2])
+			E.placa("vidrio", d * (0.60 - y * 0.02) + Y * y, Vector3(d.z, 0, -d.x), d, 0.036, 0.22, 0.04, Estilo.NEGRO)
+	E.bandera(Y * 3.24, 0.34)
+	P.barril(Vector3(-0.30, 0, 0.78), 0.07, 0.18)
+	M.sacos(Vector3(0.80, 0, 0.10), 0.10)
+	_matas([Vector2(-0.80, 0.30), Vector2(0.30, 0.84), Vector2(0.84, 0.34)])
+
+
+## Torre alta y esbelta de piedra con cuerpo volado de entramado, cubierta de teja muy inclinada y cuatro garitas.
+func _torre_alemania_3() -> void:
+	T.alto_muro = 2.2
+	T.alto_techo = 3.2
+	var ped: Array = Piezas.PIEDRA
+	var antes: Dictionary = E.S.duplicate()
+	E.S.muro = "mamposteria"
+	E.S.muro_c = ped
+	T.parte("cimiento")
+	T.caja("piedra", Vector3(-0.64, 0, -0.64), Vector3(0.60, 0.05, 0.60), ped[1] * 0.85)
+	E.zocalo(Vector3(-0.50, 0.04, -0.50), Vector3(0.46, 0.04, 0.46), 0.20)
+	T.parte("muro")
+	E.cuerpo(Vector3(-0.46, 0.04, -0.46), Vector3(0.42, 1.52, 0.42))
+	for q: Vector2 in [Vector2(-0.46, 0.42), Vector2(0.42, 0.42), Vector2(0.42, -0.46)]:
+		for i in 13:
+			var w := 0.17 if i % 2 else 0.11
+			E.placa("piedra", Vector3(q.x + (w / 2 if q.x < 0 else -w / 2), 0.16 + i * 0.108, 0.42), X, Z, w, 0.09, 0.03, T.tono(ped[2], 0.06))
+			if q.x > 0:
+				E.placa("piedra", Vector3(0.42, 0.16 + i * 0.108, q.y + (0.14 - w / 2 - 0.07 if q.y > 0 else w / 2) - (w / 2 if q.y > 0 else 0.0)), -Z, X, w, 0.09, 0.03, T.tono(ped[2], 0.06))
+	T.parte("detalle")
+	for i in 7: # jabalcones
+		var t := lerpf(-0.44, 0.40, i / 6.0)
+		T.viga(Vector3(t, 1.36, 0.43), Vector3(t, 1.52, 0.56), 0.036, antes.marco)
+		T.viga(Vector3(0.43, 1.36, t), Vector3(0.56, 1.52, t), 0.036, antes.marco)
+	E.S = antes
+	T.parte("muro")
+	E.cuerpo(Vector3(-0.58, 1.52, -0.58), Vector3(0.54, 1.94, 0.54))
+	E.piramide(Vector3(-0.58, 1.94, -0.58), Vector3(0.54, 1.94, 0.54), 1.02, 0.08)
+	for q: Vector2 in [Vector2(-0.56, 0.52), Vector2(0.52, 0.52), Vector2(0.52, -0.56)]: # garitas
+		T.parte("techo")
+		T.cilindro("cal", Vector3(q.x, 1.74, q.y), 0.10, 0.12, 0.34, E.S.muro_c[0], 10, true)
+		T.cilindro("teja", Vector3(q.x, 2.08, q.y), 0.17, 0.005, 0.42, E.S.techo_c[0], 10, true)
+	T.parte("detalle")
+	E.puerta(Vector3(-0.02, 0.05, 0.435), X, Z, 0.24, 0.40)
+	for f: Array in [[X, Z, 0.435], [-Z, X, 0.435]]:
+		for y: float in [0.80, 1.20]:
+			E.placa("piedra", f[1] * float(f[2]) + f[0] * 0.18 + Y * y, f[0], f[1], 0.13, 0.26, 0.016, ped[2])
+			E.placa("vidrio", f[1] * float(f[2]) + f[0] * 0.18 + Y * y, f[0], f[1], 0.05, 0.20, 0.022, Estilo.NEGRO)
+		E.tapiz(f[1] * float(f[2]) - f[0] * 0.14 + Y * 1.34, f[0], f[1], 0.18, 0.50)
+		for t: float in [-0.28, 0.0, 0.28]:
+			E.placa("vidrio", f[1] * 0.555 + f[0] * t + Y * 1.76, f[0], f[1], 0.12, 0.14, 0.03, Estilo.NEGRO)
+	E.bandera(Vector3(-0.02, 2.92, -0.02), 0.36)
+	M.sacos(Vector3(0.70, 0, 0.30), 0.10)
+	P.barril(Vector3(0.30, 0, 0.72), 0.07, 0.18)
+	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(-0.34, 0.80)])
+
+
+## Torre rus de troncos en ocho caras sobre zócalo de piedra, con cadalso volado y chapitel de tablillas.
+func _torre_rus_3() -> void:
+	T.alto_muro = 2.0
+	T.alto_techo = 3.1
+	var c := Vector3(-0.02, 0, -0.02)
+	T.parte("cimiento")
+	T.cilindro("piedra", c, 0.60, 0.56, 0.05, (Piezas.PIEDRA[1] as Color) * 0.8, 8, true)
+	E.rollo(c + Y * 0.03, 0.52, 0.50, 0.24, Piezas.PIEDRA)
+	T.parte("muro")
+	for q: Array in [[0.46, 0.26, 17], [0.58, 1.66, 4]]: # caña y cadalso
+		var r: float = q[0]
+		T.cilindro("madera", c + Y * float(q[1]), r, r, int(q[2]) * 0.084, (E.S.muro_c[0] as Color) * 0.55, 8)
+		for f in int(q[2]):
+			for i in 8:
+				var g := TAU * (i + 0.5) / 8
+				var n := Vector3(cos(g), 0, sin(g))
+				if n.x + n.z < -0.4:
+					continue
+				var v := Vector3(-n.z, 0, n.x) * r * 0.42
+				var p := c + n * r * 0.93 + Y * (float(q[1]) + 0.04 + f * 0.084)
+				T.miembro("madera", p - v, p + v, 0.047, 0.044, T.tono(E.S.muro_c[f % 3], 0.13))
+	T.parte("detalle")
+	for i in 16: # jabalcones y suelo del cadalso
+		var g := TAU * i / 16
+		var n := Vector3(cos(g), 0, sin(g))
+		T.viga(c + n * 0.44 + Y * 1.44, c + n * 0.58 + Y * 1.64, 0.038, Piezas.TABLA)
+	T.parte("techo")
+	T.cilindro("madera", c + Y * 2.0, 0.70, 0.02, 0.98, (E.S.techo_c[1] as Color) * 0.7, 8)
+	T.cono_paja(c + Y * 2.0, 0.72, 1.0, E.S.techo_c, 13, Callable(), "madera")
+	T.parte("detalle")
+	for g: float in [0.393, 1.178, 1.963, -0.393]:
+		var n := Vector3(cos(g), 0, sin(g))
+		var u := Vector3(n.z, 0, -n.x)
+		E.placa("vidrio", c + n * 0.565 + Y * 1.86, u, n, 0.16, 0.12, 0.03, Estilo.NEGRO)
+		E.placa("vidrio", c + n * 0.46 + Y * 1.10, u, n, 0.05, 0.18, 0.03, Estilo.NEGRO)
+	for g: float in [0.393, 1.178]:
+		var n := Vector3(cos(g), 0, sin(g))
+		E.tapiz(c + n * 0.60 + Y * 1.76, Vector3(n.z, 0, -n.x), n, 0.17, 0.44)
+	var n := Vector3(cos(1.178), 0, sin(1.178))
+	E.puerta(c + n * 0.475 + Y * 0.05, Vector3(n.z, 0, -n.x), n, 0.22, 0.40)
+	E.bandera(c + Y * 2.94, 0.36)
+	M.sacos(Vector3(0.72, 0, 0.26), 0.10)
+	P.lena(Vector3(-0.40, 0, 0.72), 3, 0.24)
+	P.barril(Vector3(0.40, 0, 0.66), 0.07, 0.18)
+	_matas([Vector2(-0.78, 0.30), Vector2(0.78, -0.40), Vector2(0.0, 0.84)])
 
 
 ## Torreón cuadrado con cadalso de madera, almenas y escalera de acceso.

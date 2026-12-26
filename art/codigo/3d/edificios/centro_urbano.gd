@@ -13,7 +13,11 @@ var E: Estilo
 
 
 func hojas() -> Dictionary:
-	return Estilo.hojas("town_center", {"tamano": Vector2i(192, 256), "ancla": Vector2i(96, 208)})
+	var r := {}
+	for k: String in Estilo.hojas("town_center", {"tamano": Vector2i(192, 256), "ancla": Vector2i(96, 208)}):
+		if "inglaterra" in k: # las demás civilizaciones tienen el suyo: centro_<civ>.gd
+			r[k] = {"tamano": Vector2i(192, 256), "ancla": Vector2i(96, 208)}
+	return r
 
 
 func construir(taller: Taller, clave: String, _momento: float) -> void:

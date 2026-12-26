@@ -164,6 +164,8 @@ func _foto(hacia: Vector3) -> PackedByteArray:
 func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vector2i, t: Vector2i, bajo: Vector2) -> Array:
 	var claros := {} # suelo sin sombra de cada celda: las figuras vecinas tapan algo de cielo
 	for i in s.x * s.y:
+		if alfa[i * 4 + 3] > 0: # solo cuenta el suelo: un acero o un humo más claros lo harían parecer en sombra
+			continue
 		var celda := Vector2i(i % s.x / t.x, i / s.x / t.y)
 		claros[celda] = maxf(claros.get(celda, 0.0), suma[1][i * 3 + 1])
 	var sal := Image.create_empty(s.x, s.y, false, Image.FORMAT_RGBA8)
