@@ -20,6 +20,9 @@ const FUNCS := {
 	"walk_now": ["ids"],
 	"shift_work": ["str", "int"],
 	"set_work_split": ["int"],
+	"order_site": ["str", "cell", "int"],
+	"order_wall": ["cell", "cell", "int"],
+	"shift_crew": ["int", "int"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
 	"order_attack_building": ["ids", "int"],
@@ -158,6 +161,9 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"walk_now": s.walk_now(a[0], who)
 		"shift_work": s.shift_work(a[0], a[1], who)
 		"set_work_split": s.set_work_split(a[0], who)
+		"order_site": s.order_site(a[0], a[1], a[2], who)
+		"order_wall": s.order_wall(a[0], a[1], a[2], who)
+		"shift_crew": s.shift_crew(a[0], a[1], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)

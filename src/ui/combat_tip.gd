@@ -57,38 +57,42 @@ func _process(delta: float) -> void:
 	var unit_id: int = -1
 	var building_id: int = -1
 	var find_id: int = -1
+	var mate_id: int = -1 # aldeano propio
 	if not session.is_resolving and not view._animating \
 			and selection.build_kind == "" and selection.over_map and get_viewport().gui_get_hovered_control() == null:
 		unit_id = selection._enemy_at(world)
 		building_id = selection._enemy_building_at(world) if unit_id < 0 else -1
 		if unit_id < 0 and building_id < 0 and selection._building_at(world) < 0:
-			find_id = selection._resource_at(world)
-	var over: Array = [unit_id, building_id, find_id]
+			mate_id = selection.villager_at(world)
+			find_id = selection._resource_at(world) if mate_id < 0 else -1
+	var over: Array = [unit_id, building_id, find_id, mate_id]
 	_rested = _rested + delta if over == _over else 0.0
 	_over = over
-	if unit_id < 0 and building_id < 0 and find_id < 0:
+	if over.max() < 0:
 		visible = false
 		_shown = []
 		return
-	var key: Array = [unit_id, building_id, find_id, selection.selected.duplicate(), _rested >= DELAY]
+	var key: Array = [over, selection.selected.duplicate(), _rested >= DELAY]
 	if _stale or key != _shown:
 		_stale = false
 		_shown = key
-		_fill(unit_id, building_id, find_id, _rested >= DELAY)
+		_fill(unit_id, building_id, find_id, mate_id, _rested >= DELAY)
 	var at: Vector2 = get_viewport().get_mouse_position() + Vector2(22, 18)
 	var room: Vector2 = get_viewport_rect().size - size
 	position = Vector2(minf(at.x, room.x), at.y if at.y <= room.y else maxf(at.y - size.y - 36, 0.0))
 
 
 ## `rested`: el ratón lleva ahí un rato, así que se enseña también qué es.
-func _fill(unit_id: int, building_id: int, find_id: int, rested: bool) -> void:
+func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: bool) -> void:
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
 	var state: GameState = session.state
 	var info: Array[String] = []
 	var f: Dictionary = {}
-	if find_id >= 0:
+	if mate_id >= 0:
+		info = mate_lines(state, session.data, state.units[mate_id])
+	elif find_id >= 0:
 		var r: ResourceNode = state.resources[find_id]
 		var fog: Vision = state.vision_of(session.me)
 		info = find_lines(state, session.data, r.kind, r.type,
@@ -142,6 +146,17 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	return out.filter(func(l: String) -> bool: return l != "")
 
 
+## Qué hace un aldeano propio.
+static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[String]:
+	var doing: String = "Sin trabajo: sube un número en el contador"
+	var type: String = WorkSplit.work_of(u)
+	if type != "":
+		doing = "Trabaja en %s" % String(Hud.BAR_NAMES[type]).to_lower()
+	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
+		doing = "Construye: %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()
+	return [data.display_name(u.kind), doing, "Vida %d/%d" % [u.hp_for(u.owner), u.max_hp]]
+
+
 ## Para qué sirve un animal u otro hallazgo del mapa: nombre, lo que le queda y cómo se aprovecha.
 static func find_lines(state: GameState, data: GameData, kind: String, type: String, left: int, who: String) -> Array[String]:
 	var resource: String = String(Hud.BAR_NAMES[type]).to_lower()
@@ -149,11 +164,11 @@ static func find_lines(state: GameState, data: GameData, kind: String, type: Str
 	var info: Dictionary = data.world_resources().get(kind, animal)
 	var out: Array[String] = [String(info.get("name", PLAIN_NAMES[type])), "Le quedan %d de %s" % [left, resource]]
 	if animal.is_empty():
-		out.append("Clic derecho con aldeanos para recogerlo")
+		out.append("Tus aldeanos lo recogen solos según su contador")
 		return out
 	var rate: int = data.fauna_rate_pct(kind)
 	out.append("Se recoge %s que las bayas" % ("el doble de rápido" if rate == 200 else "un %d %% más rápido" % (rate - 100)))
-	out.append("No ataca. Clic derecho con aldeanos: cazarlo")
+	out.append("No ataca. Tus aldeanos lo cazan solos")
 	var bounty: int = state.mods_of(who, data).hunt_bounty(kind)
 	if bounty > 0:
 		out.append("Al agotarlo ganas %d de oro" % bounty)

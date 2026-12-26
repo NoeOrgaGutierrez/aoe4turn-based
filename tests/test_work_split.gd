@@ -1,68 +1,114 @@
 extends "res://tests/base_test.gd"
-## Reparto automático de aldeanos (`WorkSplit`).
+## Aldeanos autónomos (`WorkSplit`): el jugador dice cuántos quiere y ellos van, nacen y construyen solos.
 
 
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
+	s.set_work_split(1)
 	return s
 
 
 func _villagers(s: GameSession) -> Array[Unit]:
-	return WorkSplit._villagers(s.state, "player")
+	return WorkSplit.villagers(s.state, "player")
 
 
-func _counts(s: GameSession) -> Dictionary:
-	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	for u in _villagers(s):
-		if WorkSplit.work_of(u) != "":
-			out[WorkSplit.work_of(u)] += 1
-	return out
+func _center(s: GameSession) -> Building:
+	return s.state.buildings.values().filter(func(b: Building) -> bool: return b.owner == "player" and b.kind == "town_center")[0]
 
 
-func test_idle_villagers_go_to_work_and_newborns_too() -> void:
+## Casilla libre para una obra de `kind` cerca del centro urbano.
+func _spot(s: GameSession, kind: String) -> Vector2i:
+	for r in range(4, 12):
+		for y in range(-r, r + 1):
+			for x in range(-r, r + 1):
+				if s.can_place(kind, _center(s).origin + Vector2i(x, y)) == "":
+					return _center(s).origin + Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+
+func test_everyone_works_and_missing_ones_are_made() -> void:
 	var s := _session()
-	var tc: Building = s.state.buildings.values().filter(func(b: Building) -> bool: return b.owner == "player")[0]
-	s.set_work_split(1)
-	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "todos trabajan")
 	var before: int = _villagers(s).size()
-	s.queue_unit(tc.id, "villager")
-	for _i in 4:
-		s.end_turn()
-	assert_eq(_villagers(s).size(), before + 1, "")
-	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "el recién nacido también")
-
-
-func test_plus_moves_one_and_hand_orders_stay() -> void:
-	var s := _session()
-	s.set_work_split(1)
-	var hand: Unit = _villagers(s)[0]
-	s.order_move([hand.id] as Array[int], hand.pos + Vector2i(0, 6))
-	var before: Dictionary = _counts(s)
-	var moved: Array[int] = s.shift_work("wood", 1)
-	assert_eq(moved.size(), 1, "se mueve uno")
-	assert_eq(_counts(s)["wood"], before["wood"] + 1, "")
+	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "todos trabajan")
+	assert_eq(WorkSplit.wanted(s.state, "player"), before)
+	assert_true(_center(s).queue.is_empty(), "no falta nadie")
+	var food: int = s.state.stocks["food"]
+	s.shift_work("wood", 1)
+	s.shift_work("wood", 1)
+	assert_eq(_center(s).queue.size(), 1, "se encargan de uno en uno")
+	assert_true(int(s.state.stocks["food"]) < food, "y se pagan")
 	s.shift_work("wood", -1)
-	assert_eq(_counts(s)["wood"], before["wood"], "y vuelve con el menos")
-	assert_eq(hand.order.type, Order.TYPE_MOVE, "el que manda el jugador no se toca")
-	s.set_work_split(0)
-	assert_true(not s.state.work_split.has("player"), "")
+	s.shift_work("wood", -1)
+	assert_true(_center(s).queue.is_empty(), "si ya no hacen falta, se anula")
+	assert_eq(int(s.state.stocks["food"]), food, "y se devuelve")
+	s.shift_work("wood", 1)
+	var goal: int = s.state.work_split["player"]["wood"]
+	for _i in 8:
+		s.end_turn()
+	assert_eq(_villagers(s).size(), before + 1)
+	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), goal, "nacen y van a lo que falta")
+	assert_true(_center(s).queue.is_empty())
 
 
-func test_picking_a_worker_cycles_and_adds() -> void:
+func test_taking_one_out_frees_it_for_another_job() -> void:
 	var s := _session()
-	s.set_work_split(1)
-	var none: Array[int] = []
-	var ids: Array[int] = []
-	for u: Unit in s.state.units.values():
-		if u.owner == "player" and u.kind == "villager" and WorkSplit.work_of(u) == "food":
-			ids.append(u.id)
-	assert_true(ids.size() >= 3)
-	s.state.units[ids[0]].order.auto = false # a este lo mandó el jugador: el último
-	var a: int = Hud.next_worker(s.state, "food", none, false)
-	assert_eq(a, ids[1])
-	assert_eq(Hud.next_worker(s.state, "food", [a] as Array[int], false), ids[2], "otro clic, el siguiente")
-	assert_eq(Hud.next_worker(s.state, "food", [ids[0]] as Array[int], false), ids[1], "y vuelve a empezar")
-	assert_true(not [a, ids[2]].has(Hud.next_worker(s.state, "food", [a, ids[2]] as Array[int], true)), "con Mayús, uno nuevo")
-	assert_eq(Hud.next_worker(s.state, "stone", none, false), -1)
+	var food: int = s.state.work_split["player"]["food"]
+	s.shift_work("food", -1)
+	assert_eq(int(WorkSplit.status(s.state, s.data, "player")["spare"]), 1)
+	s.shift_work("wood", 1)
+	assert_eq(int(WorkSplit.status(s.state, s.data, "player")["spare"]), 0)
+	assert_true(_center(s).queue.is_empty(), "va el que sobraba: no hace falta crear otro")
+	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), food - 1)
+
+
+func test_builders_go_alone_and_come_back() -> void:
+	var s := _session()
+	var goals: Dictionary = s.state.work_split["player"].duplicate()
+	assert_eq(s.order_site("house", _spot(s, "house"), 3)["reason"], "")
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 3)
+	var site: int = WorkSplit.builders(s.state, "player")[0].order.target_building_id
+	s.shift_crew(site, -1)
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 2)
+	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "el que sale vuelve a lo suyo")
+	WorkSplit.builders(s.state, "player")[0].dead = true
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 2, "si cae uno, va otro")
+	var copy: GameState = GameState.from_dict(s.state.to_dict())
+	assert_eq(copy.buildings[site].crew, 2, "se guarda")
+	for _i in 12:
+		s.end_turn()
+	assert_true(s.state.buildings[site].complete)
+	assert_true(WorkSplit.builders(s.state, "player").is_empty())
+	assert_eq(s.state.work_split["player"], goals, "el reparto no cambia")
+	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(goals["wood"]))
+
+
+func test_prefers_a_depot_with_a_forest_over_a_lone_tree() -> void:
+	var s := _session()
+	s.state.resources.clear()
+	var center: Vector2i = _center(s).origin
+	var lone: ResourceNode = _tree(s, center + Vector2i(-2, 0))
+	var camp := Building.new()
+	camp.id = s.state.new_id()
+	camp.kind = "lumber_camp"
+	camp.origin = center + Vector2i(8, 0)
+	camp.size = s.data.building_size(camp.kind)
+	camp.hp = 100
+	s.state.buildings[camp.id] = camp
+	for i in 8:
+		_tree(s, center + Vector2i(12, i - 4))
+	s.state.vision = null
+	var best: ResourceNode = WorkSplit._target(s.state, s.data, "player", "wood")
+	assert_true(best != null and best.id != lone.id, "el campamento con bosque")
+
+
+func _tree(s: GameSession, cell: Vector2i) -> ResourceNode:
+	var r := ResourceNode.new()
+	r.id = s.state.new_id()
+	r.type = "wood"
+	r.pos = cell
+	r.remaining = 100
+	s.state.resources[r.id] = r
+	return r

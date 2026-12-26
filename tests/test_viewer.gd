@@ -57,11 +57,7 @@ func test_rendirse_como_segundo_jugador_da_la_victoria_al_primero() -> void:
 func test_hud_cuenta_mis_aldeanos_y_mis_recolectores() -> void:
 	var s := _as_rival()
 	var vills: Array[int] = _ids(s, "rival", "villager")
-	assert_eq(Hud.idle_villager_count(s.state, "rival"), vills.size(), "todos inactivos al empezar")
 	s.order_move(vills.slice(0, 1), _tc(s, "rival").origin + Vector2i(3, 3))
-	assert_eq(Hud.idle_villager_count(s.state, "rival"), vills.size() - 1)
-	assert_eq(Hud.idle_villager_count(s.state, "player"), _ids(s, "player", "villager").size(), "los del otro no cambian")
-	assert_eq(Hud.next_idle_villager(s.state, -1, "rival"), vills[1], "el siguiente inactivo es mío")
 	var food: int = -1
 	for r: ResourceNode in s.state.resources.values():
 		if r.type == "food" and s.state.rival_vision.knows_resource(r.id) and (food < 0 or r.id < food):

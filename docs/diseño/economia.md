@@ -20,19 +20,27 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Las reservas solo cambian al depositar.
 - No hay textos flotantes en el juego (ni "+N" al recolectar, ni "N Oro" al depositar, ni "-N" de daño, ni "¡Obra terminada!"); la reserva del HUD y las animaciones ya lo muestran. Solo quedan partículas (polvo, astillas, chispas).
 
-## Reparto automático de aldeanos
+## Aldeanos autónomos
 
-- Cada jugador dice cuántos aldeanos quiere en cada recurso con los botones − y + del HUD, y los **libres van solos**:
-  los que empiezan la partida, los recién nacidos, los que terminan una obra y los que se quedan sin recurso
-  (`src/sim/work_split.gd`). Se aplica al resolver cada turno y al tocar los botones.
-- Sin tocar nada, el reparto sigue los pesos de `work_split.weights` en `data/game_config.json` (comida 4, madera 3,
-  oro 1, piedra 0). `+` trae un aldeano del recurso que más tiene; `−` lo manda a los demás.
-- Quien tiene una orden dada a mano **no se toca** mientras la cumple; solo pasa al reparto si el jugador quita gente de
-  un recurso en el que no hay nadie del reparto.
-- Cada aldeano va al recurso conocido con sitio más cercano a un depósito: hasta `per_resource` (3) por recurso, a
-  `max_distance` (14) casillas como mucho y nunca con un enemigo a la vista a `danger_radius` (6). La comida también se
-  saca de las granjas.
-- Está encendido al empezar; la casilla «Reparto solo» lo apaga. La IA usa su propio reparto (`ia.md`).
+- El jugador **no selecciona ni manda** a los aldeanos: dice cuántos quiere en cada recurso (− y + del HUD) y cuántos en cada
+  obra, y van solos (`src/sim/work_split.gd`). Se aplica al resolver cada turno, al tocar un botón y al colocar una obra.
+- **Los que faltan se crean solos.** Si pide más de los que hay, cada centro urbano encarga uno (nunca dos a la vez, para no
+  gastar toda la comida) y lo paga; al nacer va a lo que más falta. Si el número baja y ya no hace falta, el encargo se anula y se
+  devuelve la comida. El centro urbano ya no tiene el botón de entrenar aldeanos.
+- Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
+- Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
+- **Qué sitio eligen**: entre los recursos conocidos a `max_distance` (14) de un depósito, con hueco (`per_resource`, 3 por
+  recurso), el que menos cuesta: `distance_weight` (3) por casilla hasta el depósito, menos los recursos del mismo tipo a
+  `around_radius` (5) de ese depósito (hasta `around_max`, 12). Un campamento con bosque gana a un árbol suelto. La comida se saca
+  antes de las granjas con hueco. Va el aldeano más cercano.
+- Al acabar cada turno, hasta `moves_per_turn` (2) por recurso se pasan a un sitio mejor si gana `move_gain` (6) o más: así se
+  aprovecha un campamento nuevo.
+- **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6) y, si aparece uno, se van a otro.
+- Si un recurso no tiene sitio conocido y seguro, sus aldeanos ayudan mientras tanto en otro.
+- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 a los turnos de trabajo que cuesta
+  (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
+  seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
+- La IA manda a los suyos con sus propias reglas (`ia.md`).
 
 ## Depósitos (`accepts` en `data/buildings.json`)
 

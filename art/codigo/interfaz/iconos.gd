@@ -9,7 +9,7 @@ const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
-	"ui/army_form", "ui/army_split", "ui/repeat"]
+	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -81,6 +81,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/repeat":
 			l.escala = 0.88
 			_repetir(l)
+		"ui/relocate":
+			l.escala = 0.88
+			_yurta_en_carro(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -222,6 +225,17 @@ func _repetir(l: Lienzo) -> void:
 				l.capsula(antes, p, 1.4, 1.4, _m["oro"], "arco%d" % int(lado))
 			antes = p
 		l.cara([Vector3(2.8, 2.0, 5.5) * lado, Vector3(12.6, 2.0, 5.5) * lado, Vector3(7.7, 2.0, -2.5) * lado], _m["oro"], "punta%d" % int(lado))
+
+
+## Reubicar: yurta mongola de techo azul montada en un carro de dos ruedas.
+func _yurta_en_carro(l: Lienzo) -> void:
+	l.cara([Vector3(-9.5, 1.0, 5.0), Vector3(-2.0, 1.0, 11.5), Vector3(2.0, 1.0, 11.5), Vector3(9.5, 1.0, 5.0)], _m["azul"], "techo")
+	l.caja(Vector3(0, 0, 1.4), Basis(Vector3(7.6, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 3.6)), _m["piel"], "pared")
+	l.caja(Vector3(0, 3.4, 0.6), Basis(Vector3(1.7, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 2.6)), _m["rojo"], "puerta")
+	l.capsula(Vector3(-9.4, 1.0, -3.8), Vector3(9.4, 1.0, -3.8), 1.0, 1.0, _m["madera"], "carro")
+	for x: float in [-5.4, 5.4]:
+		l.elipsoide(Vector3(x, 4.0, -7.0), Basis(Vector3(3.8, 0, 0), Vector3(0, 1.4, 0), Vector3(0, 0, 3.8)), _m["oro"], "rueda%d" % int(x))
+		l.elipsoide(Vector3(x, 5.8, -7.0), Basis(Vector3(1.7, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 1.7)), _m["madera"], "eje%d" % int(x))
 
 
 ## Montar guardia: atalaya de piedra con almenas y ventana.

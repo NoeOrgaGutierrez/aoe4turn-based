@@ -143,6 +143,7 @@ func _start_loaded(slot: int) -> bool:
 	session.hold_resolution = true
 	if not session.load_game(r["state"]):
 		return false
+	session.set_work_split(1) # partidas de antes, con el reparto apagado
 	_pending_ui_state = r.get("ui_state", {}).duplicate(true)
 	_wire()
 	_saved_hash = _state_hash()
@@ -179,8 +180,6 @@ func _wire() -> void:
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(_on_monument_requested)
-	hud.idle_villager_pressed.connect(_on_idle_villager_pressed)
-	hud.worker_pressed.connect(_on_worker_pressed)
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
@@ -189,7 +188,12 @@ func _wire() -> void:
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.walk_now(session.shift_work(type, delta)))
-	hud.work_split_toggled.connect(func(on: bool) -> void: session.walk_now(session.set_work_split(int(on))))
+	hud.crew_shift_pressed.connect(func(delta: int) -> void:
+		if selection.build_kind != "":
+			selection.set_crew(selection.crew + delta)
+		else:
+			session.walk_now(session.shift_crew(selection.selected_building, delta)))
+	selection.placing_changed.connect(hud.set_placing)
 	hud.replay_pressed.connect(func() -> void:
 		hud.set_can_replay(false)
 		view.replay())
@@ -254,8 +258,8 @@ func _state_hash() -> int:
 
 # --- Menús ---
 
-## «Avanzar de edad»: ventana con los dos monumentos. Al elegir uno, un aldeano queda listo para colocarlo.
-func _on_monument_requested(building_id: int) -> void:
+## «Avanzar de edad»: ventana con los dos monumentos. Al elegir uno se coloca en el mapa.
+func _on_monument_requested(_building_id: int) -> void:
 	if session.is_resolving or Progress.next_age(session.state, session.data, session.me) == 0:
 		return
 	var panel := MonumentPanel.new(session.state, session.data, session.me, hud.selection_panel.monument_model(),
@@ -263,8 +267,7 @@ func _on_monument_requested(building_id: int) -> void:
 	_add_menu(panel)
 	panel.chosen.connect(func(kind: String) -> void:
 		panel.queue_free()
-		if selection.select_monument_builder(building_id):
-			selection.start_build(kind))
+		selection.start_build(kind))
 
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
@@ -386,14 +389,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_end_turn.call()
 			else:
 				hud.end_turn_pressed.emit()
-		KEY_PERIOD:
-			_on_idle_villager_pressed()
 		KEY_HOME:
 			_center_on_town_center()
 		KEY_DELETE:
 			_cancel_selection()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\nPunto: siguiente aldeano inactivo\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -504,30 +505,6 @@ func _on_end_turn_pressed() -> void:
 		hud.refresh()
 	else:
 		_end_turn.call()
-
-
-## Salta al siguiente aldeano inactivo: lo selecciona y centra la cámara en él.
-func _on_idle_villager_pressed() -> void:
-	var current: int = selection.selected[0] if selection.selected.size() == 1 else -1
-	var id: int = Hud.next_idle_villager(session.state, current, session.me)
-	if id < 0:
-		return
-	selection.select_unit(id)
-	camera.center_on(view.unit_world_pos(session.state.units[id]))
-
-
-func _on_worker_pressed(type: String, add: bool) -> void:
-	var id: int = Hud.next_worker(session.state, type, selection.selected, add, session.me)
-	if id < 0:
-		if not add:
-			hud.show_message("Nadie trabaja en eso ahora mismo.")
-		return
-	var ids: Array[int] = [id]
-	if add:
-		ids.append_array(selection.selected)
-		ids.sort()
-	selection.select_units(ids)
-	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 
 func _on_building_selected(id: int) -> void:

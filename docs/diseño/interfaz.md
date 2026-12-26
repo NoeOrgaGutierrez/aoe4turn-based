@@ -27,7 +27,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
   seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
   el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
-- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores) y, con aldeanos, un icono por edificio; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
+- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); sin nada seleccionado, un icono por edificio; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
   propias seleccionadas, al pasar el ratón por el mapa se ve la **ruta** hasta esa casilla: el tramo de este turno en verde, el
   resto en blanco a rayas, un punto con su número donde acaba cada turno y «Llega este turno» o «Llega en N turnos» (`GameSession.preview_group`; en
   un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Sobre
@@ -39,19 +39,20 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
   la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
-  máximo). Debajo, una fila con el icono de aldeano y cuántos están **inactivos** (sin orden activa;
-  `Hud.idle_villager_count`, con test), en ámbar si hay alguno (y los contadores por recurso: **solo aldeanos del jugador**, nunca los del rival, #222). La cámara empieza centrada en la base del jugador. El icono es un botón: cada clic selecciona el siguiente aldeano inactivo (por id, cíclico; `Hud.next_idle_villager`, con test) y centra la cámara en él. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+  máximo). Debajo, cuántos aldeanos están **construyendo** y una frase sobre los que vienen (`Hud.villagers_text`): «Aldeano nuevo en 2 turnos
+  (faltan 3)», por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
-  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Aldeanos: Mover, los dos del monumento de la edad
+  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, los dos del monumento de la edad
   siguiente y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
   obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
 - **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un
   recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
-- **Coger un aldeano**: el aldeano de la fila de cada recurso es un botón. Un clic selecciona a uno de los que trabajan ahí y lleva
-  la cámara hasta él (`Hud.next_worker`, primero los del reparto automático); otro clic pasa al siguiente y con `Mayús` se añade uno más.
-  Sigue trabajando hasta que recibe otra orden y, al acabar una obra, vuelve al reparto.
+- **Construir**: sin nada seleccionado, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al elegir un
+  edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; se recuerda de
+  una obra a otra). Con una obra propia seleccionada, la misma fila los cambia. Reglas en `economia.md`.
+- **Aldeanos**: no se seleccionan ni piden órdenes al terminar el turno. Con el ratón encima, el cuadro de información dice qué hacen.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
@@ -71,7 +72,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
   del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
-- **Atajos globales (#228)**: `Intro` termina turno (o lleva al siguiente grupo sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Punto` salta al siguiente aldeano inactivo, `Inicio` centra el
+- **Atajos globales (#228)**: `Intro` termina turno (o lleva al siguiente grupo sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
   centro urbano y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
@@ -95,8 +96,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - La columna inferior izquierda identifica civilización, cultura de la edad actual y edad («Ingleses · Cazadores de
   Britania / Edad de Piedra»); la cultura se deriva de `data/civilizations.json` y del progreso guardado.
-- Cada recurso lleva los botones − y + para quitar o poner un aldeano, con el número de los que trabajan en él, y abajo
-  la casilla «Reparto solo» (ver «Reparto automático de aldeanos» en `economia.md`).
+- Cada recurso lleva los botones − y + con «trabajando/los que quieres», en dorado si faltan (ver «Aldeanos autónomos» en
+  `economia.md`).
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez y sin saltos, **por pasos**: cada paso (una casilla) dura lo mismo para todas y en cada paso están en la casilla
   de la simulación; el golpe sale en su paso (#243, ver `turnos.md`). Animación siempre a ritmo normal

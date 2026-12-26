@@ -1,87 +1,279 @@
 class_name WorkSplit
 extends RefCounted
-## Reparto automático de aldeanos. Cada jugador dice cuántos quiere en cada recurso (`GameState.work_split`) y los que
-## están libres van solos: los inactivos, los recién nacidos y los que terminan una obra. Quien tiene una orden dada a mano
-## no se toca. Se aplica al acabar cada turno y al cambiar el reparto. Determinista y solo con lo que conoce su dueño.
+## Aldeanos autónomos. Cada jugador dice cuántos quiere en cada recurso (`GameState.work_split`) y cuántos en cada obra
+## (`Building.crew`); quién va a cada sitio lo decide esto, y los que falten se encargan solos en el centro urbano. Se aplica al
+## acabar cada turno, al cambiar un número y al colocar una obra. Determinista y solo con lo que conoce su dueño.
 
 const TYPES: Array[String] = ["food", "wood", "gold", "stone"]
 
 
-## Pone a trabajar a los aldeanos libres de `who` y pasa de un recurso a otro a los del reparto que sobren. Devuelve los ids
-## de los que reciben una orden nueva.
+## Reparto de salida: los aldeanos que ya hay, según los pesos de `data/`.
+static func start(state: GameState, data: GameData, who: String) -> void:
+	var weights: Dictionary = data.work_split_rules()["weights"]
+	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+	for _i in villagers(state, who).size():
+		var best: String = ""
+		for type in TYPES:
+			if int(weights[type]) > 0 and (best == "" or int(weights[type]) * (int(out[best]) + 1) > int(weights[best]) * (int(out[type]) + 1)):
+				best = type
+		out[best] += 1
+	state.work_split[who] = out
+
+
+## Pone a cada aldeano de `who` donde hace falta: primero las obras y luego los recursos. Quien ya está bien no se mueve.
+## Devuelve los ids de los que cambian.
 static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
 	var changed: Array[int] = []
-	var weights: Dictionary = state.work_split.get(who, {})
-	if weights.is_empty():
+	if not state.work_split.has(who):
 		return changed
-	var free: Array[Unit] = [] # sin nada que hacer
-	var mine: Array[Unit] = [] # ya puestos por el reparto
-	var counts: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	for u in _villagers(state, who):
-		if u.is_idle():
-			if u.guard == "":
-				free.append(u)
-		elif u.order.auto:
-			mine.append(u)
-		elif work_of(u) != "":
-			counts[work_of(u)] += 1
-	var targets: Dictionary = {}
-	var wanted: Dictionary = _wanted(state, data, who, weights, counts, mine, free.size() + mine.size(), targets)
-	for u in mine:
-		if int(wanted[work_of(u)]) > 0:
-			wanted[work_of(u)] -= 1
-		else:
+	_crew_sites(state, data, who, changed)
+	var goals: Dictionary = state.work_split[who]
+	var kept: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+	var free: Array[Unit] = []
+	for u in villagers(state, who):
+		var type: String = work_of(u)
+		if type != "" and not u.order.auto:
+			kept[type] += 1 # orden dada a mano (partidas guardadas de antes): la termina
+		elif type != "" and int(kept[type]) < int(goals.get(type, 0)) and not _threatened(state, data, who, u.order.target_pos):
+			kept[type] += 1
+		elif type != "" or u.is_idle():
 			free.append(u)
-	for type in TYPES:
-		for _i in int(wanted[type]):
-			if free.is_empty():
-				return changed
-			var goal: Variant = _target(state, data, who, type)
-			if goal == null:
-				break
-			var u: Unit = _nearest(free, goal)
+	var full: Dictionary = {} # recursos sin sitio conocido y seguro
+	while not free.is_empty():
+		var type: String = _most_needed(goals, kept, full)
+		if type == "":
+			break
+		var goal: Variant = _target(state, data, who, type)
+		if goal == null:
+			full[type] = true
+			continue
+		_send(free, type, goal, changed)
+		kept[type] += 1
+	# Los que no caben en lo suyo ayudan mientras tanto en otra cosa.
+	var waiting: int = 0
+	for type: String in full:
+		waiting += int(goals[type]) - int(kept[type])
+	for u: Unit in free.duplicate():
+		if waiting > 0 and work_of(u) != "" and not _threatened(state, data, who, u.order.target_pos):
 			free.erase(u)
-			_order(u, type, goal)
+			waiting -= 1
+	while waiting > 0 and not free.is_empty():
+		var best: String = ""
+		var goal: Variant = null
+		for type in TYPES:
+			if not full.has(type) and (best == "" or int(goals.get(type, 0)) > int(goals.get(best, 0))):
+				var at: Variant = _target(state, data, who, type)
+				if at != null:
+					best = type
+					goal = at
+		if goal == null:
+			break
+		_send(free, best, goal, changed)
+		waiting -= 1
+	for u in free: # sobran: esperan a que haga falta alguien
+		if not u.is_idle():
+			_stop(u)
 			changed.append(u.id)
 	return changed
 
 
-## Mueve un aldeano hacia `type` (`delta` 1) o fuera de él (-1), y deja ese reparto para los que vengan. Devuelve los ids
-## de los que cambian de trabajo.
+## Al acabar el turno, en cada recurso, quien trabaja en un sitio malo se pasa a otro claramente mejor (un campamento nuevo
+## junto al bosque), como mucho `moves_per_turn`.
+static func improve(state: GameState, data: GameData, who: String) -> void:
+	if not state.work_split.has(who):
+		return
+	var rules: Dictionary = data.work_split_rules()
+	for type in TYPES:
+		var places := Places.new(state, data, who, type)
+		if places.depots.is_empty():
+			continue
+		for _i in int(rules["moves_per_turn"]):
+			var worst: Unit = null
+			var worst_cost: int = 0
+			for u in villagers(state, who):
+				if work_of(u) != type or u.order.type != Order.TYPE_GATHER or not u.order.auto \
+						or not state.resources.has(u.order.target_resource_id):
+					continue
+				var cost: int = places.cost(state.resources[u.order.target_resource_id])
+				if worst == null or cost > worst_cost:
+					worst = u
+					worst_cost = cost
+			if worst == null:
+				break
+			var goal: Variant = _target(state, data, who, type)
+			if goal == null or not goal is ResourceNode or worst_cost - places.cost(goal) < int(rules["move_gain"]):
+				break
+			_order(worst, type, goal)
+
+
+## Un aldeano más (`delta` 1) o menos (-1) en `type`. Devuelve los ids de los que cambian de trabajo.
 static func shift(state: GameState, data: GameData, who: String, type: String, delta: int) -> Array[int]:
 	var none: Array[int] = []
 	if not TYPES.has(type) or absi(delta) != 1:
 		return none
-	var counts: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	var idle: int = 0
-	for u in _villagers(state, who):
-		if work_of(u) != "":
-			counts[work_of(u)] += 1
-		elif u.is_idle() and u.guard == "":
-			idle += 1
-	var from: String = type
-	var to: String = type
-	if delta > 0:
-		from = "" if idle > 0 else _most(counts, type)
-		if from == "" and idle == 0:
-			return none
-	else:
-		if int(counts[type]) == 0:
-			return none
-		to = ""
-		for other in TYPES: # el siguiente trabajo con más gente y sitio donde ir
-			if other != type and (to == "" or int(counts[other]) > int(counts[to])) and _target(state, data, who, other) != null:
-				to = other
-		if to == "":
-			return none
-	if _target(state, data, who, to) == null:
+	if not state.work_split.has(who):
+		start(state, data, who)
+	var goals: Dictionary = state.work_split[who]
+	if delta > 0 and wanted(state, who) >= data.population_cap():
 		return none
-	if from != "":
-		counts[from] -= 1
-		_release(state, who, from)
-	counts[to] += 1
-	state.work_split[who] = counts
-	return assign(state, data, who)
+	goals[type] = maxi(int(goals.get(type, 0)) + delta, 0)
+	var changed: Array[int] = assign(state, data, who)
+	staff(state, data, who)
+	return changed
+
+
+## Aldeanos que quiere tener `who` en total.
+static func wanted(state: GameState, who: String) -> int:
+	var total: int = 0
+	for type: String in state.work_split.get(who, {}):
+		total += int(state.work_split[who][type])
+	return total
+
+
+## Encarga los aldeanos que faltan, de uno en uno en cada centro urbano, y anula los encargos que ya no hacen falta.
+static func staff(state: GameState, data: GameData, who: String) -> void:
+	if not state.work_split.has(who):
+		return
+	var goal: int = wanted(state, who)
+	var have: int = villagers(state, who).size()
+	var centers: Array[Building] = _centers(state, data, who)
+	for b in centers:
+		have += _queued(b)
+	for b in centers:
+		for i in range(b.queue.size() - 1, -1, -1):
+			var job: Dictionary = b.queue[i]
+			if String(job.get("unit_kind", "")) == "villager" and have - int(job.get("count", 1)) >= goal:
+				have -= int(job.get("count", 1))
+				Building.cancel(state, b, i)
+	for b in centers:
+		if have < goal and _queued(b) == 0 and Building.queue_unit(state, data, b, "villager"):
+			have += _queued(b)
+
+
+## Cómo van los aldeanos de `who`: `missing` (faltan por nacer), `spare` (sin trabajo que hacer), `turns` (para el siguiente; 0
+## si no hay ninguno encargado) y `reason` (por qué no se encarga: motivo de `Building.can_queue`).
+static func status(state: GameState, data: GameData, who: String) -> Dictionary:
+	var have: int = villagers(state, who).size()
+	var out: Dictionary = {"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "",
+		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size()}
+	var centers: Array[Building] = _centers(state, data, who)
+	for b in centers:
+		var turns: int = 0
+		for job: Dictionary in b.queue:
+			turns += int(job["remaining"])
+			if String(job.get("unit_kind", "")) == "villager":
+				out["turns"] = turns if int(out["turns"]) == 0 else mini(int(out["turns"]), turns)
+				break
+	if int(out["missing"]) > 0 and int(out["turns"]) == 0:
+		out["reason"] = "no_center" if centers.is_empty() else Building.can_queue(state, data, centers[0], "villager")
+	return out
+
+
+static func _queued(b: Building) -> int:
+	var n: int = 0
+	for job: Dictionary in b.queue:
+		if String(job.get("unit_kind", "")) == "villager":
+			n += int(job.get("count", 1))
+	return n
+
+
+## Edificios en pie de `who` que crean aldeanos, el de la cola más corta primero.
+static func _centers(state: GameState, data: GameData, who: String) -> Array[Building]:
+	var out: Array[Building] = []
+	for b: Building in state.buildings.values():
+		if b.owner == who and b.complete and not b.is_ruined() and data.can_produce(b.kind, "villager"):
+			out.append(b)
+	out.sort_custom(func(a: Building, b: Building) -> bool:
+		return a.queue.size() < b.queue.size() if a.queue.size() != b.queue.size() else a.id < b.id)
+	return out
+
+
+# --- Obras ---
+
+## Aldeanos de `who` con orden de construir en `site_id` (-1 = en cualquier obra), por id.
+static func builders(state: GameState, who: String, site_id: int = -1) -> Array[Unit]:
+	return villagers(state, who).filter(func(u: Unit) -> bool:
+		return not u.is_idle() and u.order.type == Order.TYPE_BUILD and (site_id < 0 or u.order.target_building_id == site_id))
+
+
+## Cuántos aldeanos caben como mucho en una obra de `kind`: sus turnos de trabajo, sin pasar de los aldeanos que hay. En una
+## muralla, todos: se reparten por la línea.
+static func max_crew(state: GameState, data: GameData, who: String, kind: String) -> int:
+	var have: int = maxi(villagers(state, who).size(), 1)
+	kind = GameData.base_kind(kind)
+	return have if kind == WallBuilder.WALL_KIND else clampi(data.max_builders(kind), 1, have)
+
+
+## Los `count` aldeanos que irían a construir a `cell`: antes los que no hacen nada y luego los más cercanos.
+static func pick_builders(state: GameState, who: String, cell: Vector2i, count: int) -> Array[int]:
+	var pool: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle() or u.order.type != Order.TYPE_BUILD)
+	pool.sort_custom(func(a: Unit, b: Unit) -> bool:
+		if a.is_idle() != b.is_idle():
+			return a.is_idle()
+		var da: int = _apart(a.pos, cell)
+		var db: int = _apart(b.pos, cell)
+		return da < db if da != db else a.id < b.id)
+	var out: Array[int] = []
+	for u: Unit in pool.slice(0, count):
+		out.append(u.id)
+	return out
+
+
+## Lleva a cada obra los aldeanos que pide (`crew`) y suelta a los que sobran.
+static func _crew_sites(state: GameState, data: GameData, who: String, changed: Array[int]) -> void:
+	var ids: Array = state.buildings.keys()
+	ids.sort()
+	for id in ids:
+		var site: Building = state.buildings[id]
+		if site.owner != who or site.complete or site.is_ruined() or site.crew < 0:
+			continue
+		var at: Array[Unit] = builders(state, who, id)
+		while at.size() > site.crew:
+			var u: Unit = at.pop_back()
+			_stop(u)
+			changed.append(u.id)
+		if at.size() < site.crew:
+			for uid in pick_builders(state, who, site.origin, mini(site.crew, data.max_builders(site.kind)) - at.size()):
+				build_order(state.units[uid], site)
+				changed.append(uid)
+
+
+static func build_order(u: Unit, site: Building) -> void:
+	var o := Order.new()
+	o.auto = true
+	o.type = Order.TYPE_BUILD
+	o.target_building_id = site.id
+	o.target_pos = site.origin
+	u.order = o
+	u.path.clear()
+	u.state = Unit.State.MOVING_TO_TARGET
+
+
+# --- Recursos ---
+
+## El recurso al que le faltan más aldeanos, sin contar los de `full` ("" si no falta en ninguno).
+static func _most_needed(goals: Dictionary, kept: Dictionary, full: Dictionary) -> String:
+	var best: String = ""
+	var most: int = 0
+	for type in TYPES:
+		var gap: int = int(goals.get(type, 0)) - int(kept[type])
+		if gap > most and not full.has(type):
+			best = type
+			most = gap
+	return best
+
+
+static func _send(free: Array[Unit], type: String, goal: Variant, changed: Array[int]) -> void:
+	var u: Unit = _nearest(free, goal)
+	free.erase(u)
+	_order(u, type, goal)
+	changed.append(u.id)
+
+
+static func _stop(u: Unit) -> void:
+	u.order = null
+	u.path.clear()
+	u.state = Unit.State.IDLE
 
 
 ## Recurso en el que trabaja un aldeano ("" = en ninguno); cultivar es comida.
@@ -93,7 +285,7 @@ static func work_of(u: Unit) -> String:
 	return u.order.resource_type if u.order.type == Order.TYPE_GATHER and TYPES.has(u.order.resource_type) else ""
 
 
-static func _villagers(state: GameState, who: String) -> Array[Unit]:
+static func villagers(state: GameState, who: String) -> Array[Unit]:
 	var out: Array[Unit] = []
 	var ids: Array = state.units.keys()
 	ids.sort()
@@ -104,78 +296,84 @@ static func _villagers(state: GameState, who: String) -> Array[Unit]:
 	return out
 
 
-## Cuántos del reparto tocan a cada recurso: cada uno va donde más falta hace según los pesos y los que ya hay (`counts`, a
-## mano). Un recurso sin sitio conocido y seguro solo conserva a los que ya están.
-static func _wanted(state: GameState, data: GameData, who: String, weights: Dictionary, counts: Dictionary, mine: Array[Unit],
-		total: int, targets: Dictionary) -> Dictionary:
-	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	var placed: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	for u in mine:
-		placed[work_of(u)] += 1
-	for _i in total:
-		var best: String = ""
-		for type in TYPES:
-			if int(weights.get(type, 0)) <= 0:
-				continue
-			if int(out[type]) >= int(placed[type]):
-				if not targets.has(type):
-					targets[type] = _target(state, data, who, type) != null
-				if not targets[type]:
-					continue
-			if best == "" or int(weights[type]) * (int(counts[best]) + int(out[best]) + 1) \
-					> int(weights[best]) * (int(counts[type]) + int(out[type]) + 1):
-				best = type
-		if best == "":
-			break
-		out[best] += 1
-	return out
-
-
-## Recurso (o granja libre) donde mandar al siguiente: conocido, con sitio, sin enemigos a la vista cerca y lo más próximo a
-## un depósito propio que lo acepte. null si no hay.
-static func _target(state: GameState, data: GameData, who: String, type: String) -> Variant:
-	var rules: Dictionary = data.work_split_rules()
+## Lo que cuesta trabajar en cada recurso de un tipo: cuenta la distancia a un depósito propio y, a favor, los recursos con
+## sitio que ese depósito tiene alrededor. Así se prefiere un campamento junto a un bosque a un árbol suelto.
+class Places:
 	var depots: Array[Building] = []
-	for b: Building in state.buildings.values():
-		if b.owner == who and b.complete and not b.is_ruined() and data.accepts(b.kind).has(type):
-			depots.append(b)
-	if depots.is_empty():
-		return null
 	var busy: Dictionary = {} # id de recurso o de granja -> cuántos trabajan
-	for u in _villagers(state, who):
-		if work_of(u) != "":
-			var at: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
-			busy[at] = int(busy.get(at, 0)) + 1
+	var _rules: Dictionary
+	var _around: Array[int] = [] # recursos con sitio alrededor de cada depósito
+	var _ids: Array[int] = [] # recursos conocidos con sitio
+
+	func _init(state: GameState, data: GameData, who: String, type: String) -> void:
+		_rules = data.work_split_rules()
+		for b: Building in state.buildings.values():
+			if b.owner == who and b.complete and not b.is_ruined() and data.accepts(b.kind).has(type):
+				depots.append(b)
+		if depots.is_empty():
+			return
+		for u in WorkSplit.villagers(state, who):
+			if WorkSplit.work_of(u) != "":
+				var at: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
+				busy[at] = int(busy.get(at, 0)) + 1
+		var vision: Vision = state.vision_of(who)
+		_around.resize(depots.size())
+		for id: int in state.resources:
+			var r: ResourceNode = state.resources[id]
+			if r.type != type or r.remaining <= 0 or int(busy.get(id, 0)) >= int(_rules["per_resource"]) \
+					or (vision != null and not vision.knows_resource(id)):
+				continue
+			var near: bool = false
+			for i in depots.size():
+				var d: int = WorkSplit._gap(r.pos, depots[i])
+				near = near or d <= int(_rules["max_distance"])
+				if d <= int(_rules["around_radius"]):
+					_around[i] += 1
+			if near:
+				_ids.append(id)
+
+	func cost(r: ResourceNode) -> int:
+		var best: int = 1 << 30
+		for i in depots.size():
+			best = mini(best, WorkSplit._gap(r.pos, depots[i]) * int(_rules["distance_weight"]) \
+				- mini(_around[i], int(_rules["around_max"])))
+		return best
+
+	## Recursos con sitio y a mano, del mejor al peor (a igualdad, id menor).
+	func ranked(state: GameState) -> Array[ResourceNode]:
+		var costs: Dictionary = {}
+		for id in _ids:
+			costs[id] = cost(state.resources[id])
+		_ids.sort_custom(func(a: int, b: int) -> bool: return costs[a] < costs[b] if costs[a] != costs[b] else a < b)
+		var out: Array[ResourceNode] = []
+		for id in _ids:
+			out.append(state.resources[id])
+		return out
+
+
+## Granja libre o recurso donde mandar al siguiente: el mejor sitio (`Places`) conocido, con hueco, al que se llega y sin
+## enemigos a la vista cerca. null si no hay.
+static func _target(state: GameState, data: GameData, who: String, type: String) -> Variant:
+	var places := Places.new(state, data, who, type)
+	if places.depots.is_empty():
+		return null
 	if type == "food":
 		var farms: Array = state.buildings.keys()
 		farms.sort()
 		for id in farms:
 			var f: Building = state.buildings[id]
 			if f.owner == who and f.complete and not f.is_ruined() and data.is_farm(f.kind) \
-					and int(busy.get(id, 0)) < data.workers(f.kind) and not _threatened(state, data, who, f.origin):
+					and int(places.busy.get(id, 0)) < data.workers(f.kind) and not _threatened(state, data, who, f.origin):
 				return f
-	var vision: Vision = state.vision_of(who)
 	var reach: PackedInt32Array = PackedInt32Array()
-	var best: ResourceNode = null
-	var best_d: int = int(rules["max_distance"]) + 1
-	var ids: Array = state.resources.keys()
-	ids.sort()
-	for id in ids:
-		var r: ResourceNode = state.resources[id]
-		if r.type != type or r.remaining <= 0 or int(busy.get(id, 0)) >= int(rules["per_resource"]) \
-				or (vision != null and not vision.knows_resource(id)):
-			continue
-		var d: int = best_d
-		for b in depots:
-			d = mini(d, _gap(r.pos, b))
-		if d >= best_d or _threatened(state, data, who, r.pos):
+	for r in places.ranked(state):
+		if _threatened(state, data, who, r.pos):
 			continue
 		if reach.is_empty():
-			reach = Pathfinder.distance_field(state.map, depots[0].adjacent_cells()[0], who)
+			reach = Pathfinder.distance_field(state.map, places.depots[0].adjacent_cells()[0], who)
 		if _reachable(state.map, reach, r.pos):
-			best = r
-			best_d = d
-	return best
+			return r
+	return null
 
 
 static func _reachable(map: GameMap, field: PackedInt32Array, cell: Vector2i) -> bool:
@@ -208,11 +406,14 @@ static func _nearest(units: Array[Unit], goal: Variant) -> Unit:
 	var best: Unit = units[0]
 	var best_d: int = 1 << 30
 	for u in units:
-		var d: Vector2i = (u.pos - cell).abs()
-		if maxi(d.x, d.y) < best_d:
-			best_d = maxi(d.x, d.y)
+		if _apart(u.pos, cell) < best_d:
+			best_d = _apart(u.pos, cell)
 			best = u
 	return best
+
+
+static func _apart(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
 
 
 static func _order(u: Unit, type: String, goal: Variant) -> void:
@@ -230,24 +431,3 @@ static func _order(u: Unit, type: String, goal: Variant) -> void:
 	u.order = o
 	u.path.clear()
 	u.state = Unit.State.RETURNING if u.carry_amount > 0 and u.carry_type != type else Unit.State.GATHERING
-
-
-## El recurso con más gente, sin contar `skip` ("" si no hay nadie en los demás).
-static func _most(counts: Dictionary, skip: String) -> String:
-	var best: String = ""
-	for type in TYPES:
-		if type != skip and int(counts[type]) > 0 and (best == "" or int(counts[type]) > int(counts[best])):
-			best = type
-	return best
-
-
-## Si en `type` solo hay gente puesta a mano, uno pasa al reparto: el jugador acaba de pedir que cambie.
-static func _release(state: GameState, who: String, type: String) -> void:
-	var last: Unit = null
-	for u in _villagers(state, who):
-		if work_of(u) == type:
-			if u.order.auto:
-				return
-			last = u
-	if last != null:
-		last.order.auto = true
