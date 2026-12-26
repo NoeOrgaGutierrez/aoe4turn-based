@@ -481,6 +481,96 @@
     "render": "3d",
     "sheet": "res://assets/art/building/airfield_japon_age6_dano.png"
   },
+  "building/airfield_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_mongolia_age6.png"
+  },
+  "building/airfield_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      76,
+      181,
+      129
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -40
+        ]
+      ],
+      [
+        [
+          11,
+          7
+        ],
+        [
+          -21,
+          -40
+        ],
+        [
+          20,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/airfield_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/airfield_mongolia_age6_dano.png"
+  },
   "building/airfield_rus_age6": {
     "anchor": [
       96,
@@ -2852,6 +2942,456 @@
     "mask": "res://assets/art/building/archery_range_japon_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/archery_range_japon_age6_dano.png"
+  },
+  "building/archery_range_mongolia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      93,
+      160,
+      105
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age2.png"
+  },
+  "building/archery_range_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      93,
+      160,
+      105
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -38
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age2_dano.png"
+  },
+  "building/archery_range_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      96,
+      160,
+      103
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age3.png"
+  },
+  "building/archery_range_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      96,
+      160,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -39
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age3_dano.png"
+  },
+  "building/archery_range_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      166,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age4.png"
+  },
+  "building/archery_range_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      166,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age4_dano.png"
+  },
+  "building/archery_range_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      95,
+      158,
+      103
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age5.png"
+  },
+  "building/archery_range_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      95,
+      158,
+      103
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -32
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age5_dano.png"
+  },
+  "building/archery_range_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age6.png"
+  },
+  "building/archery_range_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      95,
+      175,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -25
+        ],
+        [
+          20,
+          -31
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/archery_range_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/archery_range_mongolia_age6_dano.png"
   },
   "building/archery_range_rus_age2": {
     "anchor": [
@@ -6140,6 +6680,567 @@
     "render": "3d",
     "sheet": "res://assets/art/building/barracks_japon_dano.png"
   },
+  "building/barracks_mongolia": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      84,
+      155,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia.png"
+  },
+  "building/barracks_mongolia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      92,
+      167,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age2.png"
+  },
+  "building/barracks_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      92,
+      167,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -21
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age2_dano.png"
+  },
+  "building/barracks_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      79,
+      167,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -80,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age3.png"
+  },
+  "building/barracks_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      79,
+      167,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -40
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -60
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age3_dano.png"
+  },
+  "building/barracks_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      78,
+      174,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -80,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age4.png"
+  },
+  "building/barracks_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      78,
+      174,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -34
+        ]
+      ],
+      [
+        [
+          11,
+          -54
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age4_dano.png"
+  },
+  "building/barracks_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      90,
+      165,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -69,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age5.png"
+  },
+  "building/barracks_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      12,
+      90,
+      165,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -32
+        ],
+        [
+          20,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age5_dano.png"
+  },
+  "building/barracks_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age6.png"
+  },
+  "building/barracks_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      92,
+      175,
+      112
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -14
+        ],
+        [
+          -21,
+          -35
+        ],
+        [
+          20,
+          -33
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_age6_dano.png"
+  },
+  "building/barracks_mongolia_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      18,
+      84,
+      155,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -24
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -34
+        ],
+        [
+          20,
+          -32
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/barracks_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/barracks_mongolia_dano.png"
+  },
   "building/barracks_rus": {
     "anchor": [
       96,
@@ -9158,6 +10259,491 @@
     "render": "3d",
     "sheet": "res://assets/art/building/blacksmith_japon_age6_dano.png"
   },
+  "building/blacksmith_mongolia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      153,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age2.png"
+  },
+  "building/blacksmith_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      27,
+      65,
+      152,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -52
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age2_dano.png"
+  },
+  "building/blacksmith_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      153,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age3.png"
+  },
+  "building/blacksmith_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      65,
+      160,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age3_dano.png"
+  },
+  "building/blacksmith_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      160,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age4.png"
+  },
+  "building/blacksmith_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      160,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -27
+        ],
+        [
+          -21,
+          -47
+        ]
+      ],
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -47
+        ],
+        [
+          20,
+          -62
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age4_dano.png"
+  },
+  "building/blacksmith_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      26,
+      65,
+      151,
+      131
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age5.png"
+  },
+  "building/blacksmith_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      25,
+      65,
+      152,
+      131
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -39
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age5_dano.png"
+  },
+  "building/blacksmith_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -1,
+        -93,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age6.png"
+  },
+  "building/blacksmith_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      66,
+      175,
+      138
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -35
+        ]
+      ],
+      [
+        [
+          11,
+          -18
+        ],
+        [
+          -21,
+          -39
+        ],
+        [
+          20,
+          -42
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/blacksmith_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/blacksmith_mongolia_age6_dano.png"
+  },
   "building/blacksmith_rus_age2": {
     "anchor": [
       96,
@@ -10184,6 +11770,108 @@
     "mask": "res://assets/art/building/factory_japon_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/factory_japon_age6_dano.png"
+  },
+  "building/factory_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        2,
+        -112,
+        1.6
+      ],
+      [
+        15,
+        -106,
+        1.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/factory_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_mongolia_age6.png"
+  },
+  "building/factory_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      5,
+      47,
+      181,
+      158
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -46
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/factory_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/factory_mongolia_age6_dano.png"
   },
   "building/factory_rus_age6": {
     "anchor": [
@@ -13160,6 +14848,571 @@
     "render": "3d",
     "sheet": "res://assets/art/building/farm_japon_age6_dano.png"
   },
+  "building/farm_mongolia_age2": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age2.png"
+  },
+  "building/farm_mongolia_age2_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age2_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age2_cultivo.png"
+  },
+  "building/farm_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      13,
+      180,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age2_dano.png"
+  },
+  "building/farm_mongolia_age3": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age3.png"
+  },
+  "building/farm_mongolia_age3_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age3_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age3_cultivo.png"
+  },
+  "building/farm_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      3,
+      13,
+      184,
+      93
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age3_dano.png"
+  },
+  "building/farm_mongolia_age4": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age4.png"
+  },
+  "building/farm_mongolia_age4_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      5,
+      15,
+      183,
+      90
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age4_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age4_cultivo.png"
+  },
+  "building/farm_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      4,
+      15,
+      184,
+      90
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -3
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age4_dano.png"
+  },
+  "building/farm_mongolia_age5": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age5.png"
+  },
+  "building/farm_mongolia_age5_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      6,
+      14,
+      181,
+      91
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age5_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age5_cultivo.png"
+  },
+  "building/farm_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      7,
+      13,
+      180,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age5_dano.png"
+  },
+  "building/farm_mongolia_age6": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age6.png"
+  },
+  "building/farm_mongolia_age6_cultivo": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      96
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age6_cultivo_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age6_cultivo.png"
+  },
+  "building/farm_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      64
+    ],
+    "body": [
+      8,
+      11,
+      177,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -2
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -20
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      112
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/farm_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/farm_mongolia_age6_dano.png"
+  },
   "building/farm_planted": {
     "anchor": [
       96,
@@ -15007,6 +17260,250 @@
     "mask": "res://assets/art/building/gate_japon_age6_tramos_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/gate_japon_age6_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_mongolia_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      24,
+      43,
+      66
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age3.png"
+  },
+  "building/gate_mongolia_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_mongolia_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      27,
+      44,
+      64
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age4.png"
+  },
+  "building/gate_mongolia_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_mongolia_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      32,
+      41,
+      58
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age5.png"
+  },
+  "building/gate_mongolia_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/gate_mongolia_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      8,
+      39,
+      48,
+      53
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age6.png"
+  },
+  "building/gate_mongolia_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/gate_mongolia_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/gate_mongolia_age6_tramos.png",
     "tramos": 10
   },
   "building/gate_rus_age3": {
@@ -18117,6 +20614,581 @@
     "mask": "res://assets/art/building/house_japon_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/house_japon_dano.png"
+  },
+  "building/house_mongolia": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      63,
+      98,
+      85
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -58,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia.png"
+  },
+  "building/house_mongolia_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      21,
+      91,
+      83,
+      65
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -40,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age2.png"
+  },
+  "building/house_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      91,
+      88,
+      65
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -14
+        ],
+        [
+          -14,
+          -32
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age2_dano.png"
+  },
+  "building/house_mongolia_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      90,
+      96,
+      63
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -42,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age3.png"
+  },
+  "building/house_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      90,
+      102,
+      64
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -31
+        ],
+        [
+          13,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age3_dano.png"
+  },
+  "building/house_mongolia_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      83,
+      114,
+      68
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -12,
+        -35,
+        0.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age4.png"
+  },
+  "building/house_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      8,
+      83,
+      113,
+      69
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          -25
+        ],
+        [
+          -14,
+          -31
+        ],
+        [
+          13,
+          -40
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age4_dano.png"
+  },
+  "building/house_mongolia_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      8,
+      71,
+      100,
+      85
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        10,
+        -14,
+        0.6
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age5.png"
+  },
+  "building/house_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      8,
+      71,
+      100,
+      85
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -39
+        ],
+        [
+          13,
+          -34
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age5_dano.png"
+  },
+  "building/house_mongolia_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      69,
+      114,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age6.png"
+  },
+  "building/house_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      69,
+      114,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -10
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -36
+        ],
+        [
+          13,
+          -48
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_age6_dano.png"
+  },
+  "building/house_mongolia_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      63,
+      100,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -3
+        ],
+        [
+          -14,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          -16
+        ],
+        [
+          -14,
+          -47
+        ],
+        [
+          13,
+          -53
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/house_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/house_mongolia_dano.png"
   },
   "building/house_rus": {
     "anchor": [
@@ -21491,6 +24563,553 @@
     "mask": "res://assets/art/building/lumber_camp_japon_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/lumber_camp_japon_dano.png"
+  },
+  "building/lumber_camp_mongolia": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      70,
+      88,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia.png"
+  },
+  "building/lumber_camp_mongolia_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      77,
+      94,
+      76
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age2.png"
+  },
+  "building/lumber_camp_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      10,
+      77,
+      102,
+      76
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -11
+        ],
+        [
+          -14,
+          -26
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -28
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age2_dano.png"
+  },
+  "building/lumber_camp_mongolia_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      76,
+      97,
+      77
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age3.png"
+  },
+  "building/lumber_camp_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      76,
+      97,
+      78
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -25
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -28
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age3_dano.png"
+  },
+  "building/lumber_camp_mongolia_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      74,
+      99,
+      79
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age4.png"
+  },
+  "building/lumber_camp_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      14,
+      74,
+      102,
+      79
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          -22
+        ],
+        [
+          -14,
+          -29
+        ],
+        [
+          13,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age4_dano.png"
+  },
+  "building/lumber_camp_mongolia_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      18,
+      66,
+      102,
+      88
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -63,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age5.png"
+  },
+  "building/lumber_camp_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      12,
+      66,
+      108,
+      88
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -11
+        ],
+        [
+          -14,
+          -24
+        ]
+      ],
+      [
+        [
+          7,
+          -16
+        ],
+        [
+          -14,
+          -26
+        ],
+        [
+          13,
+          -31
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age5_dano.png"
+  },
+  "building/lumber_camp_mongolia_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age6.png"
+  },
+  "building/lumber_camp_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      73,
+      118,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -30
+        ],
+        [
+          13,
+          -32
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_age6_dano.png"
+  },
+  "building/lumber_camp_mongolia_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      70,
+      89,
+      84
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -17
+        ]
+      ],
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -23
+        ],
+        [
+          13,
+          -23
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/lumber_camp_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/lumber_camp_mongolia_dano.png"
   },
   "building/lumber_camp_rus": {
     "anchor": [
@@ -24908,6 +28527,567 @@
     "render": "3d",
     "sheet": "res://assets/art/building/mill_japon_dano.png"
   },
+  "building/mill_mongolia": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      27,
+      117,
+      94,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia.png"
+  },
+  "building/mill_mongolia_age2": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      17,
+      124,
+      105,
+      74
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age2.png"
+  },
+  "building/mill_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      10,
+      124,
+      111,
+      76
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -35
+        ]
+      ],
+      [
+        [
+          7,
+          -9
+        ],
+        [
+          -14,
+          -40
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age2_dano.png"
+  },
+  "building/mill_mongolia_age3": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      107,
+      101
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -14,
+        -45,
+        "effect/aspas_mongolia_age3"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age3.png"
+  },
+  "building/mill_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      14,
+      98,
+      107,
+      101
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -40
+        ],
+        [
+          -14,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          -47
+        ],
+        [
+          -14,
+          -65
+        ],
+        [
+          13,
+          -67
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age3_dano.png"
+  },
+  "building/mill_mongolia_age4": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      102,
+      107,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -16,
+        -45,
+        "effect/aspas_mongolia_age4"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age4.png"
+  },
+  "building/mill_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      13,
+      102,
+      109,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -10
+        ],
+        [
+          -14,
+          -59
+        ]
+      ],
+      [
+        [
+          7,
+          -46
+        ],
+        [
+          -14,
+          -62
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age4_dano.png"
+  },
+  "building/mill_mongolia_age5": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      106,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "giros": [
+      [
+        -21,
+        -55,
+        "effect/aspas_mongolia_age5"
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age5.png"
+  },
+  "building/mill_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      15,
+      90,
+      106,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -61
+        ],
+        [
+          13,
+          -61
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age5_dano.png"
+  },
+  "building/mill_mongolia_age6": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age6.png"
+  },
+  "building/mill_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      5,
+      103,
+      118,
+      102
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -26
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -55
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_age6_dano.png"
+  },
+  "building/mill_mongolia_dano": {
+    "anchor": [
+      64,
+      176
+    ],
+    "body": [
+      21,
+      117,
+      100,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -20
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -28
+        ],
+        [
+          13,
+          -27
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mill_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mill_mongolia_dano.png"
+  },
   "building/mill_rus": {
     "anchor": [
       64,
@@ -28236,6 +32416,553 @@
     "render": "3d",
     "sheet": "res://assets/art/building/mining_camp_japon_dano.png"
   },
+  "building/mining_camp_mongolia": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      73,
+      94,
+      80
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia.png"
+  },
+  "building/mining_camp_mongolia_age2": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      77,
+      94,
+      76
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age2.png"
+  },
+  "building/mining_camp_mongolia_age2_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      23,
+      77,
+      94,
+      76
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -26
+        ],
+        [
+          13,
+          -36
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age2_dano.png"
+  },
+  "building/mining_camp_mongolia_age3": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      16,
+      73,
+      101,
+      79
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age3.png"
+  },
+  "building/mining_camp_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      73,
+      100,
+      79
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -19
+        ],
+        [
+          -14,
+          -34
+        ]
+      ],
+      [
+        [
+          7,
+          -21
+        ],
+        [
+          -14,
+          -36
+        ],
+        [
+          13,
+          -38
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age3_dano.png"
+  },
+  "building/mining_camp_mongolia_age4": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      71,
+      108,
+      82
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age4.png"
+  },
+  "building/mining_camp_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      17,
+      71,
+      108,
+      82
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -21
+        ],
+        [
+          -14,
+          -37
+        ]
+      ],
+      [
+        [
+          7,
+          -25
+        ],
+        [
+          -14,
+          -38
+        ],
+        [
+          13,
+          -42
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age4_dano.png"
+  },
+  "building/mining_camp_mongolia_age5": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      50,
+      98,
+      103
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -79,
+        1.2
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age5.png"
+  },
+  "building/mining_camp_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      20,
+      50,
+      98,
+      103
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -12
+        ],
+        [
+          -14,
+          -31
+        ],
+        [
+          13,
+          -34
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age5_dano.png"
+  },
+  "building/mining_camp_mongolia_age6": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age6.png"
+  },
+  "building/mining_camp_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      5,
+      60,
+      118,
+      97
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -34
+        ],
+        [
+          -14,
+          -6
+        ],
+        [
+          13,
+          -58
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_age6_dano.png"
+  },
+  "building/mining_camp_mongolia_dano": {
+    "anchor": [
+      64,
+      128
+    ],
+    "body": [
+      7,
+      73,
+      110,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -13
+        ]
+      ],
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -22
+        ],
+        [
+          13,
+          -22
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      160
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/mining_camp_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/mining_camp_mongolia_dano.png"
+  },
   "building/mining_camp_rus": {
     "anchor": [
       64,
@@ -31265,6 +35992,463 @@
     "render": "3d",
     "sheet": "res://assets/art/building/monument_japon_age6_dano.png"
   },
+  "building/monument_mongolia_age2": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      24,
+      180,
+      136,
+      92
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age2.png"
+  },
+  "building/monument_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      24,
+      180,
+      136,
+      92
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -9
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age2_dano.png"
+  },
+  "building/monument_mongolia_age3": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      131,
+      182,
+      154
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age3.png"
+  },
+  "building/monument_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      131,
+      182,
+      154
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -41
+        ],
+        [
+          -21,
+          -67
+        ]
+      ],
+      [
+        [
+          11,
+          -44
+        ],
+        [
+          -21,
+          -83
+        ],
+        [
+          20,
+          -96
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age3_dano.png"
+  },
+  "building/monument_mongolia_age4": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      157,
+      182,
+      128
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        -30,
+        -9,
+        0.67
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age4.png"
+  },
+  "building/monument_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      157,
+      182,
+      128
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -20
+        ],
+        [
+          -21,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          -38
+        ],
+        [
+          -21,
+          -66
+        ],
+        [
+          20,
+          -73
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age4_dano.png"
+  },
+  "building/monument_mongolia_age5": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      152,
+      182,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age5.png"
+  },
+  "building/monument_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      5,
+      152,
+      182,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -30
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -32
+        ],
+        [
+          -21,
+          -34
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age5_dano.png"
+  },
+  "building/monument_mongolia_age6": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      30,
+      122,
+      130,
+      152
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age6.png"
+  },
+  "building/monument_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      240
+    ],
+    "body": [
+      30,
+      122,
+      130,
+      152
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -44
+        ],
+        [
+          -21,
+          -65
+        ],
+        [
+          20,
+          -104
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      288
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/monument_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/monument_mongolia_age6_dano.png"
+  },
   "building/monument_rus_age2": {
     "anchor": [
       96,
@@ -33233,6 +38417,297 @@
     "mask": "res://assets/art/building/siege_workshop_japon_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_japon_age6_dano.png"
+  },
+  "building/siege_workshop_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      73,
+      160,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -75,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age4.png"
+  },
+  "building/siege_workshop_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      73,
+      160,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -70
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age4_dano.png"
+  },
+  "building/siege_workshop_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      81,
+      153,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -60,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age5.png"
+  },
+  "building/siege_workshop_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      81,
+      154,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -44
+        ],
+        [
+          20,
+          -57
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age5_dano.png"
+  },
+  "building/siege_workshop_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -62,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age6.png"
+  },
+  "building/siege_workshop_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      81,
+      175,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -44
+        ],
+        [
+          20,
+          -59
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age6_dano.png"
   },
   "building/siege_workshop_rus_age4": {
     "anchor": [
@@ -35807,6 +41282,456 @@
     "render": "3d",
     "sheet": "res://assets/art/building/stable_japon_age6_dano.png"
   },
+  "building/stable_mongolia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      91,
+      165,
+      106
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age2.png"
+  },
+  "building/stable_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      91,
+      165,
+      106
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -20
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age2_dano.png"
+  },
+  "building/stable_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      91,
+      165,
+      107
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age3.png"
+  },
+  "building/stable_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      91,
+      165,
+      107
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age3_dano.png"
+  },
+  "building/stable_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      172,
+      115
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age4.png"
+  },
+  "building/stable_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      83,
+      172,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -19
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -36
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age4_dano.png"
+  },
+  "building/stable_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      90,
+      163,
+      108
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age5.png"
+  },
+  "building/stable_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      14,
+      90,
+      163,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age5_dano.png"
+  },
+  "building/stable_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age6.png"
+  },
+  "building/stable_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -13
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -16
+        ],
+        [
+          -21,
+          -10
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/stable_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/stable_mongolia_age6_dano.png"
+  },
   "building/stable_rus_age2": {
     "anchor": [
       96,
@@ -38088,6 +44013,366 @@
     "mask": "res://assets/art/building/tower_japon_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/tower_japon_age6_dano.png"
+  },
+  "building/tower_mongolia_age3": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      17,
+      107,
+      89,
+      107
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age3.png"
+  },
+  "building/tower_mongolia_age3_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      16,
+      107,
+      90,
+      108
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -48
+        ],
+        [
+          -14,
+          -62
+        ]
+      ],
+      [
+        [
+          7,
+          -51
+        ],
+        [
+          -14,
+          -65
+        ],
+        [
+          13,
+          -65
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age3_dano.png"
+  },
+  "building/tower_mongolia_age4": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age4.png"
+  },
+  "building/tower_mongolia_age4_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      25,
+      79,
+      78,
+      133
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -89
+        ],
+        [
+          -14,
+          -78
+        ],
+        [
+          13,
+          -77
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age4_dano.png"
+  },
+  "building/tower_mongolia_age5": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      86,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age5.png"
+  },
+  "building/tower_mongolia_age5_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      21,
+      92,
+      86,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          7
+        ],
+        [
+          -14,
+          -6
+        ]
+      ],
+      [
+        [
+          7,
+          -62
+        ],
+        [
+          -14,
+          -90
+        ],
+        [
+          13,
+          -64
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age5_dano.png"
+  },
+  "building/tower_mongolia_age6": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age6.png"
+  },
+  "building/tower_mongolia_age6_dano": {
+    "anchor": [
+      64,
+      192
+    ],
+    "body": [
+      5,
+      79,
+      118,
+      142
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ]
+      ],
+      [
+        [
+          7,
+          -67
+        ],
+        [
+          -14,
+          -80
+        ],
+        [
+          13,
+          -94
+        ]
+      ],
+      [
+        [
+          7,
+          3
+        ],
+        [
+          -14,
+          -11
+        ],
+        [
+          13,
+          -11
+        ],
+        [
+          31,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      128,
+      224
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/tower_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/tower_mongolia_age6_dano.png"
   },
   "building/tower_rus_age3": {
     "anchor": [
@@ -41479,6 +47764,567 @@
     "render": "3d",
     "sheet": "res://assets/art/building/town_center_japon_dano.png"
   },
+  "building/town_center_mongolia": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      118,
+      153,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        3,
+        -84,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia.png"
+  },
+  "building/town_center_mongolia_age2": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      137,
+      155,
+      107
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        0,
+        -62,
+        0.93
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age2.png"
+  },
+  "building/town_center_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      137,
+      155,
+      107
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -15
+        ],
+        [
+          -21,
+          -48
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age2_dano.png"
+  },
+  "building/town_center_mongolia_age3": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      133,
+      166,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        2,
+        -74,
+        0.8
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age3.png"
+  },
+  "building/town_center_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      13,
+      133,
+      166,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -51
+        ]
+      ],
+      [
+        [
+          11,
+          -35
+        ],
+        [
+          -21,
+          -51
+        ],
+        [
+          20,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age3_dano.png"
+  },
+  "building/town_center_mongolia_age4": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      120,
+      178,
+      132
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age4.png"
+  },
+  "building/town_center_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      120,
+      178,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -22
+        ],
+        [
+          -21,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          -38
+        ],
+        [
+          -21,
+          -64
+        ],
+        [
+          20,
+          -74
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age4_dano.png"
+  },
+  "building/town_center_mongolia_age5": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      117,
+      178,
+      135
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age5.png"
+  },
+  "building/town_center_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      7,
+      117,
+      178,
+      135
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -27
+        ],
+        [
+          -21,
+          -61
+        ]
+      ],
+      [
+        [
+          11,
+          -33
+        ],
+        [
+          -21,
+          -65
+        ],
+        [
+          20,
+          -78
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age5_dano.png"
+  },
+  "building/town_center_mongolia_age6": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      104,
+      182,
+      149
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age6.png"
+  },
+  "building/town_center_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      5,
+      104,
+      182,
+      149
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -48
+        ],
+        [
+          20,
+          -76
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_age6_dano.png"
+  },
+  "building/town_center_mongolia_dano": {
+    "anchor": [
+      96,
+      208
+    ],
+    "body": [
+      17,
+      118,
+      153,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -38
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -49
+        ],
+        [
+          20,
+          -52
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      256
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/town_center_mongolia_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/town_center_mongolia_dano.png"
+  },
   "building/town_center_rus": {
     "anchor": [
       96,
@@ -43306,6 +50152,250 @@
     "sheet": "res://assets/art/building/wall_japon_age6_tramos.png",
     "tramos": 10
   },
+  "building/wall_mongolia_age3": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      38,
+      43,
+      52
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age3.png"
+  },
+  "building/wall_mongolia_age3_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age3_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age3_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_mongolia_age4": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      10,
+      44,
+      44,
+      47
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age4.png"
+  },
+  "building/wall_mongolia_age4_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age4_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age4_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_mongolia_age5": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      40,
+      41,
+      50
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age5.png"
+  },
+  "building/wall_mongolia_age5_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age5_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age5_tramos.png",
+    "tramos": 10
+  },
+  "building/wall_mongolia_age6": {
+    "anchor": [
+      32,
+      80
+    ],
+    "body": [
+      12,
+      45,
+      40,
+      45
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age6.png"
+  },
+  "building/wall_mongolia_age6_tramos": {
+    "anchor": [
+      32,
+      80
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -14
+        ]
+      ],
+      [
+        [
+          0,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      64,
+      96
+    ],
+    "frames": 40,
+    "loop": false,
+    "mask": "res://assets/art/building/wall_mongolia_age6_tramos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/wall_mongolia_age6_tramos.png",
+    "tramos": 10
+  },
   "building/wall_rus_age3": {
     "anchor": [
       32,
@@ -43879,6 +50969,72 @@
     "loop": true,
     "render": "3d",
     "sheet": "res://assets/art/effect/aspas_japon_age5.png"
+  },
+  "effect/aspas_mongolia_age3": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_mongolia_age3.png"
+  },
+  "effect/aspas_mongolia_age4": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_mongolia_age4.png"
+  },
+  "effect/aspas_mongolia_age5": {
+    "anchor": [
+      40,
+      56
+    ],
+    "body": [
+      14,
+      19,
+      52,
+      74
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      80,
+      112
+    ],
+    "frames": 8,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/effect/aspas_mongolia_age5.png"
   },
   "effect/aspas_rus_age3": {
     "anchor": [
