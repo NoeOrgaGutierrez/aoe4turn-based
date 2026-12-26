@@ -57,8 +57,10 @@ Los únicos límites fijos son de seguridad:
 
 ## Arte (issues con la etiqueta `area:arte`)
 
-**El arte lo dibujas tú con código Godot**, en pixel art isométrico: un script por asset en `art/codigo/`, con las piezas
-de `art/codigo/lib/`. Tarda segundos y se hace en tu misma sesión. Nada de IA de imágenes, Blender ni dibujos de fuera.
+**El arte lo haces tú con código Godot, modelado en 3D** y fotografiado a la hoja 2D del juego: un script por modelo en
+`art/codigo/3d/`, con las piezas de `taller.gd` y `piezas.gd` (sección "Modelos 3D" de `docs/ART.md`). El pixel art 2D de
+`art/codigo/lib/` queda solo para retocar lo que aún no se ha rehecho; las reglas de abajo que hablan de contorno de 1 píxel,
+rampas de tonos y `art/codigo/generar.gd` y `validar.gd` son para ese arte. Tarda segundos y se hace en tu misma sesión. Nada de IA de imágenes, Blender ni dibujos de fuera.
 
 - **Estilo**: el de `art/reference/estilo-isometrico.png` (ábrela siempre antes de empezar). Contorno oscuro de 1 píxel,
   rampas de 3-5 tonos por material, luz arriba a la izquierda, casilla de 64×32, personas de proporciones normales, textura

@@ -1,0 +1,262 @@
+extends SceneTree
+## Modela en 3D los edificios de `art/codigo/3d/edificios/`, los fotografía con la cámara isométrica del juego y guarda la
+## hoja, la máscara de color y su entrada del catálogo (docs/ART.md). Necesita pantalla: en la nube, xvfb-run.
+##
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar.gd -- casa_inglaterra [clave] [--vista [--fases]]
+##
+## `clave`: solo las hojas cuyo nombre la contenga. `--vista`: no guarda en `assets/`, solo la foto terminada en `.arte/`.
+##
+## Cada foto suma muchas luces con sombra: un sol cálido (varias, juntas, para que el borde sea suave) y un cielo azulado.
+
+const Taller := preload("res://art/codigo/3d/taller.gd")
+const Hoja := preload("res://art/codigo/lib/hoja.gd")
+const CARPETA := "res://art/codigo/3d/edificios/"
+## Píxeles por casilla: el lado de una casilla mide 1 y la casilla de 64×32 tiene 64 píxeles de diagonal.
+const PX := 45.2548
+## Cada foto se hace a este tamaño y se reduce (suaviza los bordes).
+const SS := 4
+const FASES := 4
+const SOLES := 8
+const CIELOS := 30
+
+var _vp: SubViewport
+var _luz: DirectionalLight3D
+var _suelo: MeshInstance3D
+var _luces: Array = []
+var _lut := PackedFloat32Array()
+var _tam: Vector2i
+var _ancla: Vector2
+
+
+func _initialize() -> void:
+	_trabajar.call_deferred()
+
+
+func _trabajar() -> void:
+	var pedidos: Array = Array(OS.get_cmdline_user_args())
+	var vista: bool = "--vista" in pedidos
+	var fases: bool = "--fases" in pedidos
+	pedidos.erase("--vista")
+	pedidos.erase("--fases")
+	if pedidos.is_empty() or not ResourceLoader.exists(CARPETA + String(pedidos[0]) + ".gd"):
+		printerr("Uso: -- <modelo> [clave] [--vista]. Hay: %s" % ", ".join(DirAccess.get_files_at(CARPETA)))
+		quit(1)
+		return
+	var modelo: RefCounted = load(CARPETA + String(pedidos[0]) + ".gd").new()
+	RenderingServer.render_loop_enabled = false # solo se dibuja cuando se hace una foto
+	_preparar_luces()
+	for clave: String in modelo.hojas():
+		if pedidos.size() > 1 and not clave.contains(String(pedidos[1])):
+			continue
+		var h: Dictionary = modelo.hojas()[clave]
+		_estudio(h.get("tamano", Vector2i(128, 160)), h.get("ancla", Vector2i(64, 128)))
+		if vista:
+			var fotos: Array = []
+			for f in ([0, 1, 2, 3] if fases else [3]):
+				fotos.append(await _retratar(modelo, clave, f, 0.0))
+			_guardar_vista(clave, fotos)
+		else:
+			await _hoja(modelo, clave, FASES, false)
+			if h.get("humo", true):
+				await _hoja(modelo, clave, 3, true)
+		_vp.queue_free()
+	quit()
+
+
+## Fases de obra (`animada` falsa) o ciclo del humo del edificio terminado.
+func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool) -> void:
+	var hoja := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
+	var masc := Image.create_empty(_tam.x * n, _tam.y, false, Image.FORMAT_RGBA8)
+	for i in n:
+		var r: Array = await _retratar(modelo, clave, 3 if animada else i, float(i) / n if animada else 0.0)
+		hoja.blit_rect(r[0], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
+		masc.blit_rect(r[1], Rect2i(Vector2i.ZERO, _tam), Vector2i(i * _tam.x, 0))
+	var nombre := clave + ("_anim" if animada else "")
+	var ruta := "res://assets/art/%s.png" % nombre
+	var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [_tam.x, _tam.y], "frames": n,
+		"directions": 1, "fps": 2.0 if animada else 1.0, "loop": animada, "anchor": [int(_ancla.x), int(_ancla.y)], "render": "3d"}
+	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": entrada})
+	print("%s: %s" % [nombre, "hecho" if error == "" else error])
+
+
+func _preparar_luces() -> void:
+	for i in 256:
+		_lut.append(Color8(i, i, i).srgb_to_linear().r)
+	var sol := Vector3(-0.42, 0.95, 0.80).normalized()
+	for i in SOLES:
+		var a := i * 2.399
+		var r := 0.05 * sqrt(float(i) / SOLES)
+		_luces.append([(sol + Vector3(cos(a), 0, sin(a)) * r).normalized(), Color(1.0, 0.90, 0.72) * 2.5 / SOLES])
+	for i in CIELOS:
+		var y := (i + 0.5) / CIELOS
+		var a := i * 2.399963
+		var q := sqrt(1 - y * y)
+		_luces.append([Vector3(cos(a) * q, y + 0.06, sin(a) * q).normalized(), Color(0.74, 0.82, 1.0) * 3.0 / CIELOS])
+
+
+func _estudio(tam: Vector2i, ancla: Vector2i) -> void:
+	_tam = tam
+	_ancla = ancla
+	_vp = SubViewport.new()
+	_vp.size = tam * SS
+	_vp.transparent_bg = true
+	_vp.own_world_3d = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(_vp)
+	_suelo = MeshInstance3D.new()
+	var plano := PlaneMesh.new()
+	plano.size = Vector2(16, 16)
+	_suelo.mesh = plano
+	var gris := StandardMaterial3D.new()
+	gris.albedo_color = Color(0.735, 0.735, 0.735)
+	gris.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	_suelo.material_override = gris
+	_vp.add_child(_suelo)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = tam.y / PX
+	cam.near = 0.1
+	cam.far = 40
+	_vp.add_child(cam)
+	cam.look_at_from_position(Vector3(cos(PI / 6) / sqrt(2), 0.5, cos(PI / 6) / sqrt(2)) * 16, Vector3.ZERO)
+	cam.position += cam.basis.y * ((_ancla.y - tam.y / 2.0) / PX) - cam.basis.x * ((_ancla.x - tam.x / 2.0) / PX)
+	var mundo := WorldEnvironment.new()
+	mundo.environment = Environment.new()
+	mundo.environment.background_mode = Environment.BG_COLOR
+	mundo.environment.background_color = Color.BLACK
+	mundo.environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	_vp.add_child(mundo)
+	_luz = DirectionalLight3D.new()
+	_luz.shadow_enabled = true
+	_luz.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_luz.directional_shadow_max_distance = 26
+	_luz.shadow_bias = 0.015
+	_luz.shadow_normal_bias = 0.4
+	_luz.light_specular = 0
+	_vp.add_child(_luz)
+
+
+## [imagen, máscara de color] del modelo en una fase; `humo` (0-1) es el momento del ciclo del humo.
+func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float) -> Array:
+	var t := Taller.new()
+	t.fase = fase
+	modelo.construir(t, clave, humo)
+	var nodo: Node3D = t.terminar()
+	_vp.add_child(nodo)
+	var n := _tam.x * _tam.y
+	var alfa := PackedByteArray()
+	var suma: Array = []
+	for pasada in 2: # 0: el modelo; 1: con el suelo, para saber cuánta sombra le da
+		_suelo.visible = pasada == 1
+		var buf := PackedFloat32Array()
+		buf.resize(n * 3)
+		for li: Array in _luces:
+			var d := await _foto(li[0])
+			var c: Color = li[1]
+			for i in n:
+				if pasada == 1 or d[i * 4 + 3] > 0:
+					buf[i * 3] += _lut[d[i * 4]] * c.r
+					buf[i * 3 + 1] += _lut[d[i * 4 + 1]] * c.g
+					buf[i * 3 + 2] += _lut[d[i * 4 + 2]] * c.b
+			if pasada == 0:
+				alfa = d
+		suma.append(buf)
+	_suelo.visible = false
+	for m: ShaderMaterial in t.mats.values():
+		m.set_shader_parameter("mascara", 1.0)
+	var masc := await _foto(_luces[0][0])
+	nodo.queue_free()
+	var r := _revelar(suma, alfa, masc)
+	for b: Array in t.bocanadas:
+		_bocanada(r[0], b[0], b[1], b[2])
+	return r
+
+
+## Bocanada de humo: una mancha redonda, suave y medio transparente en el punto `p` del modelo.
+func _bocanada(im: Image, p: Vector3, radio: float, fuerza: float) -> void:
+	var c := _ancla + Vector2((p.x - p.z) * 32.0, (p.x + p.z) * 16.0 - p.y * PX * cos(PI / 6))
+	var r := radio * PX
+	for y in range(int(c.y - r) - 1, int(c.y + r) + 2):
+		for x in range(int(c.x - r) - 1, int(c.x + r) + 2):
+			if x < 1 or y < 1 or x >= _tam.x - 1 or y >= _tam.y - 1:
+				continue
+			var d := Vector2(x + 0.5, y + 0.5) - c
+			var a := fuerza * (1.0 - smoothstep(0.35, 1.0, d.length() / r))
+			var luz := clampf(0.80 - (d.x + d.y) / r * 0.10, 0.6, 0.95)
+			if a > 0.02:
+				im.set_pixel(x, y, im.get_pixel(x, y).blend(Color(luz, luz, luz * 1.02, a)))
+
+
+func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Array:
+	var n := _tam.x * _tam.y
+	# Suelo sin sombra: el de las dos esquinas de arriba, lejos del edificio.
+	var claro := 1000.0
+	for x in 6:
+		claro = minf(claro, minf(suma[1][x * 3 + 1], suma[1][(_tam.x - 1 - x) * 3 + 1]))
+	claro *= 0.97
+	var sal := Image.create_empty(_tam.x, _tam.y, false, Image.FORMAT_RGBA8)
+	var color := Image.create_empty(_tam.x, _tam.y, false, Image.FORMAT_RGBA8)
+	var medio := Vector2(_ancla.x, _tam.y - _ancla.y)
+	for i in n:
+		var x := i % _tam.x
+		var y := i / _tam.x
+		var a := alfa[i * 4 + 3] / 255.0
+		# La sombra se apaga al llegar al borde de la huella: el edificio no pisa las casillas vecinas.
+		var q := (Vector2(x + 0.5, y + 0.5) - _ancla).abs() / medio
+		var dentro := 1.0 - (q.x if y < _ancla.y else q.x + q.y)
+		var sombra := 0.0
+		if a < 0.99:
+			sombra = smoothstep(0.10, 0.95, 1.0 - suma[1][i * 3 + 1] / claro) * 0.8 * smoothstep(0.0, 0.12, dentro)
+			sombra *= smoothstep(0.05, 0.45, float(y) / _tam.y)
+		var total := a + sombra * (1.0 - a)
+		if total < 0.03 or dentro <= 0.0:
+			continue
+		var c := Color.BLACK
+		if a > 0.004:
+			c = Color(_tono(suma[0][i * 3] / a), _tono(suma[0][i * 3 + 1] / a), _tono(suma[0][i * 3 + 2] / a)).linear_to_srgb()
+		var k := sombra * (1.0 - a)
+		sal.set_pixel(x, y, Color((c.r * a + 0.05 * k) / total, (c.g * a + 0.045 * k) / total, (c.b * a + 0.07 * k) / total, total))
+		if a > 0.02 and masc[i * 4] > 4:
+			color.set_pixel(x, y, Color(1, 1, 1, clampf(masc[i * 4] / 255.0 / a, 0, 1)))
+	return [sal, color]
+
+
+func _foto(hacia: Vector3) -> PackedByteArray:
+	_luz.look_at_from_position(hacia * 8, Vector3.ZERO, Vector3(0.01, 1, 0.02) if absf(hacia.y) < 0.98 else Vector3(1, 0, 0))
+	RenderingServer.render_loop_enabled = true
+	await process_frame
+	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+	var im := _vp.get_texture().get_image()
+	im.convert(Image.FORMAT_RGBA8)
+	var k := SS
+	while k > 1:
+		im.shrink_x2()
+		k /= 2
+	return im.get_data()
+
+
+## Curva suave: los blancos no se queman.
+func _tono(x: float) -> float:
+	return clampf(x * (1.0 + x * 0.12) / (1.0 + x * 0.35), 0, 1)
+
+
+## Fotos ampliadas ×4 sobre hierba y con el azul del jugador, para mirarlas.
+func _guardar_vista(clave: String, fotos: Array) -> void:
+	var lienzo := Image.create_empty(_tam.x * fotos.size(), _tam.y, false, Image.FORMAT_RGBA8)
+	lienzo.fill(Color(0.36, 0.52, 0.24))
+	for f in fotos.size():
+		var im: Image = fotos[f][0]
+		for y in _tam.y:
+			for x in _tam.x:
+				var c := im.get_pixel(x, y)
+				var w: float = fotos[f][1].get_pixel(x, y).a
+				var e := Color(0.2, 0.35, 0.8)
+				c = Color(lerpf(c.r, minf(c.r * e.r * 1.6, 1), w), lerpf(c.g, minf(c.g * e.g * 1.6, 1), w), lerpf(c.b, minf(c.b * e.b * 1.6, 1), w), c.a)
+				im.set_pixel(x, y, c)
+		lienzo.blend_rect(im, Rect2i(Vector2i.ZERO, _tam), Vector2i(f * _tam.x, 0))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.arte"))
+	var ruta := "res://.arte/%s.png" % clave.get_file()
+	lienzo.resize(lienzo.get_width() * 4, lienzo.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	lienzo.save_png(ruta)
+	print("míralo: ", ruta)

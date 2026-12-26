@@ -165,8 +165,8 @@ func test_world_art_is_strict_pixel_art() -> void:
 	var c := ArtCatalog.load_default()
 	var per_character := {}
 	for key: String in c.entries:
-		if not _pixel_art_checked(key):
-			continue
+		if not _pixel_art_checked(key) or c.entries[key].get("render", "") == "3d":
+			continue # los modelos 3D fotografiados llevan sombra y bordes suaves
 		var tex: Texture2D = c.get_texture(key)
 		if tex == null:
 			continue

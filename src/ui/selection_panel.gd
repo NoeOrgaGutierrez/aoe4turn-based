@@ -81,8 +81,7 @@ func refresh() -> void:
 		visible = false
 		_shown = false
 		return
-	var key: String = String(summary["portrait"])
-	_portrait.texture = art.get_texture(key) if key != "" and art.has_entry(key) else null
+	_refresh_portrait(String(summary["portrait"]))
 	_title.text = String(summary["title"])
 	_detail.text = String(summary["detail"])
 	if summary.has("life"):
@@ -98,6 +97,34 @@ func refresh() -> void:
 	if not _shown:
 		_shown = true
 		UiAnim.pop_in(self)
+
+
+## Retrato de lo seleccionado. Un edificio modelado en 3D enseña su propio dibujo del mapa, con su civilización, su edad
+## y el color de su dueño; el resto, el retrato común del catálogo.
+func _refresh_portrait(key: String) -> void:
+	_portrait.custom_minimum_size = Vector2(48, 48)
+	_portrait.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_portrait.texture = art.get_texture(key) if key != "" and art.has_entry(key) else null
+	if summary["mode"] != "building":
+		return
+	var b: Building = session.state.buildings[selected_building]
+	var age: int = b.monument_age if b.monument_age > 0 else session.state.age_of(b.owner)
+	var sheet: String = VisualState.building_sheet(b.kind, age, false, art, session.state.civ_of(b.owner))
+	var entry: Dictionary = art.get_entry(sheet)
+	if entry.get("render", "") != "3d":
+		return
+	var size_px := Vector2(entry["frame_size"][0], entry["frame_size"][1])
+	var portrait := AtlasTexture.new()
+	portrait.atlas = art.team_texture(sheet, session.data.player_color(b.owner))
+	var last := Vector2((int(entry["frames"]) - 1) * size_px.x, 0)
+	portrait.region = Rect2(last + Vector2(0, size_px.y - size_px.x), Vector2(size_px.x, size_px.x)) # sin el cielo de arriba
+	_portrait.custom_minimum_size = Vector2(84, 84)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.texture = portrait
 
 
 ## Un icono con su cantidad por cada tipo de unidad, solo cuando hay varias.

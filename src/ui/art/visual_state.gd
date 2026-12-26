@@ -124,6 +124,10 @@ static func art_key(base: String, civ: String, age: int, suffix: String, art: Ar
 static func building_sheet(kind: String, age: int, animated: bool, art: ArtCatalog, civ: String = "") -> String:
 	var base: String = "building/" + kind
 	if animated:
+		# Un dibujo propio de la civilización solo se anima con su propia hoja: la común sería otro edificio.
+		var still: String = art_key(base, civ, age, "", art)
+		if civ != "" and still.begins_with(base + "_" + civ):
+			return still + "_anim" if art.has_entry(still + "_anim") else still
 		var animation: String = art_key(base, civ, age, "_anim", art)
 		if art.has_entry(animation):
 			return animation
