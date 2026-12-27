@@ -89,6 +89,9 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		else:
 			total = mods.train_turns(String(job["unit_kind"]))
 		out["progress"] = {"current": total - int(job["remaining"]), "max": total}
+	if not b.inside.is_empty():
+		var safe: String = "%d aldeano%s a salvo" % [b.inside.size(), "" if b.inside.size() == 1 else "s"]
+		out["detail"] = safe if b.queue.is_empty() and out["detail"] == status_text(b, capacity) else "%s · %s" % [safe, out["detail"]]
 	return out
 
 

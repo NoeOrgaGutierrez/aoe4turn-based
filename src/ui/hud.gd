@@ -494,6 +494,8 @@ func _on_order_pressed(id: String) -> void:
 			session.name_vizier(parts[1])
 		"repeat":
 			session.toggle_repeat(selected_building)
+		"shelter":
+			session.set_shelter(int(parts[1]))
 		"double":
 			session.toggle_double(selected_building)
 		"train":
@@ -606,6 +608,12 @@ func no_place_text(type: String) -> String:
 
 ## Frase con los aldeanos que vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
 static func villagers_text(st: Dictionary, farms: bool = true) -> String:
+	var inside: int = int(st.get("inside", 0))
+	if bool(st.get("sheltering", false)):
+		var coming: int = int(st["on_the_way"])
+		return "%d a salvo%s" % [inside, "" if coming == 0 else " · %d de camino" % coming]
+	if inside > 0:
+		return "Al terminar el turno %s" % ("sale 1" if inside == 1 else "salen %d" % inside)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
 		return "Sin %s: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "explora el mapa"]

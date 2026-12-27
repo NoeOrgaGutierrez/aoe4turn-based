@@ -26,6 +26,10 @@ static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
 	var changed: Array[int] = []
 	if not state.work_split.has(who):
 		return changed
+	if state.sheltering.has(who):
+		Refuge.assign(state, data, who, changed)
+		if state.sheltering.has(who):
+			return changed
 	_crew_sites(state, data, who, changed)
 	var goals: Dictionary = state.work_split[who]
 	var kept: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
@@ -136,7 +140,7 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 	if not state.work_split.has(who):
 		return
 	var goal: int = 0 if state.villagers_stopped.has(who) else wanted(state, who)
-	var have: int = villagers(state, who).size()
+	var have: int = villagers(state, who).size() + Refuge.count_inside(state, who)
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
 		have += _queued(b)
@@ -153,10 +157,14 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 
 ## Cómo van los aldeanos de `who`: `missing` (faltan por nacer), `spare` (sin trabajo que hacer), `turns` (para el siguiente; 0
 ## si no hay ninguno encargado), `reason` (por qué no se encarga: motivo de `Building.can_queue`) y `no_place` (recurso para
-## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa) y `stopped` (producción parada).
+## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa). `inside` están a salvo, `on_the_way` van de
+## camino y `sheltering` dice si el aviso sigue dado (`Refuge`); `stopped`,
+## si la producción está parada.
 static func status(state: GameState, data: GameData, who: String) -> Dictionary:
-	var have: int = villagers(state, who).size()
-	var out: Dictionary = {"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": _without_place(state, data, who),
+	var inside: int = Refuge.count_inside(state, who)
+	var have: int = villagers(state, who).size() + inside
+	var out: Dictionary = {"inside": inside, "sheltering": state.sheltering.has(who), "on_the_way": Refuge.on_the_way(state, who),
+		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": _without_place(state, data, who),
 		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size()}
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
@@ -218,7 +226,7 @@ static func builders(state: GameState, who: String, site_id: int = -1) -> Array[
 ## Cuántos aldeanos caben como mucho en una obra de `kind`: sus turnos de trabajo, sin pasar de los aldeanos que hay. En una
 ## muralla, todos: se reparten por la línea.
 static func max_crew(state: GameState, data: GameData, who: String, kind: String) -> int:
-	var have: int = maxi(villagers(state, who).size(), 1)
+	var have: int = maxi(villagers(state, who).size() + Refuge.count_inside(state, who), 1)
 	kind = GameData.base_kind(kind)
 	return have if kind == WallBuilder.WALL_KIND else clampi(data.max_builders(kind), 1, have)
 
