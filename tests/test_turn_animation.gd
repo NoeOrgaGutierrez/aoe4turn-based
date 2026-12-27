@@ -167,6 +167,94 @@ func test_the_fallen_do_not_finish_their_walk() -> void:
 		assert_eq(a.position_of(3), _w(Vector2i(7, 5)), "los demás acaban su paseo")
 
 
+## Turno resuelto de verdad: cada unidad es `[bando, tipo, casilla, vida, orden]`; la orden es una casilla (mover) o el número de la
+## unidad a la que ataca.
+func _battle(units: Array) -> Array[Dictionary]:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	s.data.load_all()
+	s.state = GameState.new()
+	s.state.map = GameMap.create(48, 48)
+	s.state.vision = Vision.create(48, 48)
+	for d: Array in units:
+		var u := Unit.create(s.state.new_id(), d[1], d[2], s.data)
+		u.owner = d[0]
+		u.hp = d[3]
+		s.state.units[u.id] = u
+	s.state.vision.update(s.state, s.data)
+	var ids: Array = s.state.units.keys()
+	for i in units.size():
+		if units[i].size() > 4 and units[i][4] is Vector2i:
+			s.order_move([ids[i]] as Array[int], units[i][4])
+		elif units[i].size() > 4:
+			assert_true(s.order_attack([ids[i]] as Array[int], ids[units[i][4]])["ok"])
+	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
+	for i in events.size():
+		events[i]["n"] = i
+	return TurnAnimator.halt_fallen(events)
+
+
+## Todas las mezclas de andar, pegar y morir: cada golpe se ve, dado y recibido en la casilla en que ocurrió, y quien cae no vuelve
+## a moverse.
+func test_every_mix_of_walking_striking_and_dying_is_shown() -> void:
+	var p := Vector2i(10, 10)
+	var mixes: Dictionary = {
+		"anda, pega y lo mata un arquero que ya lo tenía a tiro": [["player", "spearman", p, 1, 1], ["neutral", "spearman", p + Vector2i(2, 0), 40],
+			["neutral", "archer", p + Vector2i(4, 0), 40]],
+		"los dos andan, pegan y mueren": [["player", "spearman", p, 1, 1], ["neutral", "raider", p + Vector2i(4, 0), 1]],
+		"ya pegados, mueren los dos": [["player", "spearman", p, 1, 1], ["neutral", "raider", p + Vector2i(1, 0), 1]],
+		"anda, pega y muere por la respuesta": [["player", "spearman", p, 1, 1], ["neutral", "spearman", p + Vector2i(2, 0), 40]],
+		"huye y lo matan al salir": [["player", "scout", p, 1, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40]],
+		"huye herido y sobrevive": [["player", "scout", p, 16, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40]],
+		"huye de dos y muere": [["player", "scout", p, 8, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40],
+			["neutral", "raider", p + Vector2i(-6, 1), 40]],
+		"varios contra uno que muere": [["player", "spearman", p, 40, 2], ["player", "spearman", p + Vector2i(0, 3), 40, 2],
+			["neutral", "raider", p + Vector2i(4, 0), 9]],
+		"dispara y muere": [["player", "archer", p, 1, 1], ["neutral", "raider", p + Vector2i(6, 0), 40]],
+	}
+	for title: String in mixes:
+		var events: Array[Dictionary] = _battle(mixes[title])
+		var blows: Array = events.filter(func(ev: Dictionary) -> bool: return String(ev["type"]) == "attacked")
+		assert_true(not blows.is_empty(), title + ": hay golpes")
+		for one_by_one: bool in [true, false]:
+			var a := TurnAnimator.build(events, _w, "normal", 12.0 if one_by_one else 3.0, {}, one_by_one)
+			var seen: Dictionary = {} # unidad -> animaciones, en orden
+			var fell_at: Dictionary = {}
+			var landed: Dictionary = {}
+			while not a.is_finished():
+				a.advance(STEP)
+				for ev: Dictionary in blows:
+					var now: bool = a.landed(IsoMapView._hit_of(ev))
+					assert_true(now or not landed.has(ev["n"]), title + ": la vida no vuelve a subir")
+					if now:
+						landed[ev["n"]] = true
+				for st in a.steps:
+					var uid: int = st["unit_id"]
+					var anim: String = a.anim_of(uid)
+					(seen.get_or_add(uid, []) as Array).append(anim)
+					if anim == "die":
+						assert_eq(a.position_of(uid), fell_at.get_or_add(uid, a.position_of(uid)), title + ": el caído no se mueve")
+			assert_eq(landed.size(), blows.size(), title + ": llegan todos los golpes")
+			for ev: Dictionary in blows:
+				var by: int = ev["attacker_id"]
+				if ev.has("counter") and not one_by_one:
+					continue
+				assert_true((seen[by] as Array).count("attack") >= 30, "%s (%s): se ve el golpe de %d" % [title, one_by_one, by])
+				if ev.has("counter") or not one_by_one:
+					continue
+				a.time = a.blow_start(ev)
+				a.advance(0.01)
+				assert_eq(a.anim_of(by) if a.step_of(by)["blows"].size() == 1 else "attack", "attack", title)
+				if a.position_of(by) != Vector2.INF:
+					assert_eq(a.position_of(by), _w(ev["from"]), title + ": pega desde donde pegó")
+			for ev in events:
+				if String(ev["type"]) == "died":
+					assert_eq((seen[int(ev["victim_id"])] as Array)[-1], "die", title + ": cae")
+				elif String(ev["type"]) == "moved" and a.is_finished() == false:
+					a.skip()
+					assert_eq(a.position_of(ev["unit_id"]), _w(ev["to"]), title + ": acaba donde la simulación")
+
+
 func test_killed_before_leaving_stays_put() -> void:
 	var events: Array[Dictionary] = [_moved(2, Vector2i(5, 0), [Vector2i(6, 0), Vector2i(7, 0)]),
 		{"type": "attacked", "attacker_id": 1, "victim_id": 2, "damage": 5, "from": Vector2i(4, 0),

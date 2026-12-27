@@ -133,7 +133,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   principio y la víctima se va). Sin `step` (eventos antiguos), golpea al acabar de andar.
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
   aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
-- **Quien muere no acaba su paseo** (Noe, 27 dic 2026): se queda en la casilla en la que da o recibe su primer golpe y cae ahí,
+- **Quien muere no acaba su paseo** (Noe, 27 dic 2026): da su golpe, si lo da, y cae en la casilla en la que da o recibe el último,
   y ahí sigue su resto hasta el turno siguiente; si ya lo tenían a tiro al empezar, ni se mueve
   (`TurnAnimator.halt_fallen`). Solo cambia lo que se ve: la simulación sigue resolviendo los golpes después de andar.
 
@@ -170,6 +170,8 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   terminados que entrenan o defienden y combates. Lo que pasa a 7 casillas o menos, o con las mismas unidades, es una escena.
 - `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
   cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. La barra de vida baja con cada golpe, no antes.
+- **Cada golpe, en su sitio** (Noe, 27 dic 2026): sale con los dos en la casilla en la que estaban al darse. Andan hasta ella, esperan
+  a que les toque, se ve el golpe entero y después siguen su camino o caen. Los golpes van en el orden de los pasos.
 - **Combates golpe a golpe**: los golpes de un combate se enseñan de uno en uno (cada uno con su respuesta detrás; si son muchos
   van más seguidos) y abajo a la derecha, sobre el minimapa, salen los tres últimos en pequeño y sin recuadro, para no tapar el combate: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
   arquero rival: −8, le quedan 7»). Verde si pega lo tuyo, rojo si te pegan. El botón «Combates», encima de «Repetir», abre el parte

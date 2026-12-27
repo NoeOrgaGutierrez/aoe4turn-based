@@ -60,7 +60,10 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 		a._place_strike(st, cell_to_world)
 	if one_by_one:
 		a._line_up(events, cell_to_world)
+	else:
+		a._place_deaths(events)
 	a._schedule(maxf(total_seconds, 0.0))
+	a.sync_blows()
 	return a
 
 
@@ -75,19 +78,26 @@ static func event_unit(ev: Dictionary) -> int:
 
 
 ## Los sucesos tal y como se enseñan: quien muere en el turno no acaba su paseo. Se queda en la casilla en la que da o recibe su
-## primer golpe y cae ahí; los golpes, la caída, la cámara y el sonido van a esa casilla. No cambia `events` (la simulación
+## último golpe y cae ahí; los golpes, la caída, la cámara y el sonido van a esa casilla. No cambia `events` (la simulación
 ## resuelve los golpes después de andar, así que sus sucesos traen el recorrido entero).
 static func halt_fallen(events: Array[Dictionary]) -> Array[Dictionary]:
 	var halt: Dictionary = {} # caído -> pasos que llega a andar
 	for ev in events:
 		if String(ev["type"]) == "died":
 			halt[int(ev["victim_id"])] = -1
+	var down: Dictionary = {} # a quienes ya han tumbado los golpes: el disparo de una torre, que va después, no cuenta
 	for ev in events:
-		if not String(ev["type"]) in ["attacked", "defense_shot"] or ev.has("counter") or int(ev.get("step", -1)) < 0:
+		if not String(ev["type"]) in ["attacked", "defense_shot"] or ev.has("counter"):
 			continue
-		for uid: int in [event_unit(ev), int(ev.get("victim_id", -1))]:
+		var victim: int = int(ev.get("victim_id", -1))
+		if String(ev["type"]) == "defense_shot" and down.has(victim):
+			continue
+		if victim >= 0 and int(ev.get("hp", 1)) <= 0:
+			down[victim] = true
+		var step: int = int(ev.get("step", -1))
+		for uid: int in [event_unit(ev), victim]:
 			if halt.has(uid):
-				halt[uid] = int(ev["step"]) if int(halt[uid]) < 0 else mini(int(halt[uid]), int(ev["step"]))
+				halt[uid] = maxi(int(halt[uid]), step if step >= 0 else 1 << 20) # sin paso: donde acaba
 	var out: Array[Dictionary] = []
 	var left: Dictionary = halt.duplicate()
 	var fell: Dictionary = {} # caído que no acaba su paseo -> casilla en la que se queda
@@ -122,10 +132,6 @@ static func halt_fallen(events: Array[Dictionary]) -> Array[Dictionary]:
 		var victim: int = int(ev.get("victim_id", -1))
 		if fell.has(victim):
 			ev["pos" if type == "died" else "to"] = fell[victim]
-		if type == "attacked" and fell.has(int(ev["attacker_id"])):
-			ev["from"] = fell[int(ev["attacker_id"])]
-			if int(ev.get("step", -1)) >= 0:
-				ev["step"] = mini(int(ev["step"]), int(halt[int(ev["attacker_id"])]))
 		out[i] = ev
 	return out
 
@@ -177,14 +183,14 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 				cells.append(ev["pos"])
 			st["cells"] = cells
 			st["_died"] = true
-			st["die_step"] = int(ev.get("step", 0)) # al dar la orden, cae tras recibir el golpe
 		"spawned":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 
 
 ## Golpes de un turno en el orden en que se cuentan: cada uno y, detrás, la respuesta de quien lo recibe. Los que salen a la vez
-## (un disparo que da a varios, o todos los que atacan al mismo edificio) van en el mismo grupo.
+## (un disparo que da a varios, o todos los que atacan al mismo edificio) van en el mismo grupo. Van por el paso en que se dieron;
+## las torres, que apuntan al final, las últimas.
 static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 	var out: Array[Array] = []
 	var answers: Array[Dictionary] = []
@@ -203,6 +209,11 @@ static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 			out.append([ev])
 		elif String(ev["type"]) == "attacked":
 			out[-1].append(ev)
+	var when: Dictionary = {} # golpe que abre el grupo -> [paso, puesto]
+	for i in out.size():
+		var steps_of: Array = out[i].map(func(ev: Dictionary) -> int: return int(ev.get("step", -1)))
+		when[out[i][0]] = [1 << 20 if steps_of.has(-1) else int(steps_of.max()), i]
+	out.sort_custom(func(a: Array, b: Array) -> bool: return when[a[0]] < when[b[0]])
 	for answer in answers:
 		var at: int = out.size()
 		for i in out.size():
@@ -219,63 +230,109 @@ static func blow_gap(count: int) -> int:
 	return 5 if count <= 6 else (4 if count <= 12 else 3)
 
 
-## Coloca los golpes uno detrás de otro cuando todos han llegado a donde pegan. Quien recibe un golpe y seguía andando espera ahí a
-## que acaben los suyos, para que no se vea el golpe lejos de él; quien muere cae tras el último.
+## Pasos que se queda quieto quien da un golpe y quien lo recibe, para que se vea entero antes de que siga andando o caiga.
+const HOLD_GIVEN := 3
+const HOLD_TAKEN := 2
+
+
+## Coloca los golpes uno detrás de otro. Cada uno sale con los dos en la casilla en la que estaban cuando se dio: andan hasta ella,
+## esperan a que les toque y después siguen su camino; quien muere cae tras su último golpe.
 func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
-	var at: int = 0
-	var stop: Dictionary = {} # unidad -> paso en el que da o recibe su primer golpe
-	for ev in events:
-		if not String(ev["type"]) in ["attacked", "defense_shot"]:
-			continue
-		for uid: int in [event_unit(ev), int(ev.get("victim_id", -1))]:
-			if uid < 0 or not _by_unit.has(uid) or ev.has("counter"):
-				continue
-			var end: int = maxi((_by_unit[uid]["cells"] as Array).size() - 1, 0)
-			var step: int = int(ev.get("step", -1))
-			stop[uid] = mini(int(stop.get(uid, end)), end if step < 0 else step)
-			at = maxi(at, int(stop[uid]))
 	var groups: Array[Array] = blow_groups(events)
-	var last: Dictionary = {} # unidad -> paso del último golpe que da o recibe
+	var at: int = 0
+	var index: Dictionary = {} # unidad -> por qué casilla de su recorrido va
+	var free: Dictionary = {} # unidad -> paso del reloj en el que puede seguir
+	var shown: Dictionary = {} # unidad -> casilla en cada paso del reloj, con las esperas
 	for st in steps:
 		st.erase("strike_step")
 		st.erase("shot")
 	for group in groups:
+		var goes: Dictionary = {} # unidad -> casilla de su recorrido en la que da o recibe este golpe
+		for ev: Dictionary in group:
+			for uid: int in [event_unit(ev), int(ev.get("victim_id", -1))]:
+				if uid < 0 or not _by_unit.has(uid):
+					continue
+				var now: int = int(index.get(uid, 0))
+				goes[uid] = maxi(int(goes.get(uid, now)), now if ev.has("counter") else _step_in_walk(uid, ev))
+		for uid: int in goes:
+			at = maxi(at, int(free.get(uid, 0)) + int(goes[uid]) - int(index.get(uid, 0)))
+		for uid: int in goes:
+			_walk_to(uid, goes[uid], index, free, shown)
 		for ev: Dictionary in group:
 			_blow_step[int(ev["n"])] = at
-			var st: Dictionary = _by_unit[event_unit(ev)]
-			var from: Vector2i = _cell_at(event_unit(ev), stop, ev["from"])
-			var to: Vector2i = _cell_at(int(ev.get("victim_id", -1)), stop, ev["to"])
+			var by: int = event_unit(ev)
+			var st: Dictionary = _by_unit[by]
+			var from: Vector2i = _cell_at(by, index, ev["from"])
+			var to: Vector2i = _cell_at(int(ev.get("victim_id", -1)), index, ev["to"])
 			var blow: Dictionary = {"step": at, "face": to - from}
 			if bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot":
 				blow["shot"] = {"from": cell_to_world.call(from), "to": cell_to_world.call(to)}
 			if not st.has("blows"):
 				st["blows"] = []
 			st["blows"].append(blow)
-			last[event_unit(ev)] = at
-			last[int(ev.get("victim_id", -1))] = at
+			free[int(ev.get("victim_id", -1))] = maxi(int(free.get(int(ev.get("victim_id", -1)), 0)), at + HOLD_TAKEN)
+			free[by] = at + HOLD_GIVEN
 		at += blow_gap(groups.size())
 	for st in steps:
-		if st.has("_died"):
-			st["die_step"] = int(last.get(int(st["unit_id"]), at)) + 2
 		var uid: int = int(st["unit_id"])
-		var cells: Array = st["cells"]
-		if stop.has(uid) and int(stop[uid]) < cells.size() - 1:
-			for i in int(last[uid]) + 2 - int(stop[uid]):
-				cells.insert(int(stop[uid]), cells[int(stop[uid])])
+		if st.has("_died"):
+			st["die_step"] = int(free.get(uid, at))
+		if index.has(uid) and not (st["cells"] as Array).is_empty():
+			var end: int = (st["cells"] as Array).size() - 1
+			if not st.has("_died") and int(index[uid]) < end:
+				_walk_to(uid, end, index, free, shown)
+			st["cells"] = shown[uid]
 			_finish_step(st, cell_to_world)
-	sync_blows()
+
+
+## Casilla de su recorrido en la que está `uid` cuando se da el golpe `ev`.
+func _step_in_walk(uid: int, ev: Dictionary) -> int:
+	var end: int = maxi((_by_unit[uid]["cells"] as Array).size() - 1, 0)
+	var step: int = int(ev.get("step", -1))
+	return end if step < 0 else mini(step, end)
+
+
+## Hace andar a `uid` hasta la casilla `to` de su recorrido, esperando antes donde está hasta que quede libre.
+func _walk_to(uid: int, to: int, index: Dictionary, free: Dictionary, shown: Dictionary) -> void:
+	var cells: Array = _by_unit[uid]["cells"]
+	var from: int = int(index.get(uid, 0))
+	index[uid] = to
+	if cells.is_empty():
+		return
+	if not shown.has(uid):
+		shown[uid] = [cells[0]]
+	var out: Array = shown[uid]
+	if to > from:
+		while out.size() <= int(free.get(uid, 0)):
+			out.append(out[-1])
+		out.append_array(cells.slice(from + 1, to + 1))
 
 
 ## Casilla en la que está `uid` mientras duran sus golpes.
-func _cell_at(uid: int, stop: Dictionary, fallback: Vector2i) -> Vector2i:
+func _cell_at(uid: int, index: Dictionary, fallback: Vector2i) -> Vector2i:
 	var cells: Array = _by_unit.get(uid, {}).get("cells", [])
-	return fallback if uid < 0 or cells.is_empty() else cells[mini(int(stop.get(uid, cells.size() - 1)), cells.size() - 1)]
+	return fallback if uid < 0 or cells.is_empty() else cells[mini(int(index.get(uid, cells.size() - 1)), cells.size() - 1)]
 
 
-## Golpe a golpe: deja en cada unidad el golpe que le toca ahora.
+## Sin golpe a golpe: quien muere da antes el suyo, si lo da, y cae tras el último que da o recibe.
+func _place_deaths(events: Array[Dictionary]) -> void:
+	for ev in events:
+		if not String(ev["type"]) in ["attacked", "defense_shot"]:
+			continue
+		var victim: Dictionary = _by_unit.get(int(ev.get("victim_id", -1)), {})
+		if victim.has("_died"):
+			victim["die_step"] = maxi(int(victim.get("die_step", 0)), _step_in_walk(int(ev["victim_id"]), ev) + HOLD_TAKEN)
+	for st in steps:
+		if st.has("_died") and st.has("strike_step"):
+			var blow: Dictionary = {"step": st["strike_step"], "face": st["face"]}
+			if st.has("shot"):
+				blow["shot"] = st["shot"]
+			st["blows"] = [blow]
+			st["die_step"] = maxi(int(st.get("die_step", 0)), int(st["strike_step"]) + HOLD_GIVEN)
+
+
+## Deja en cada unidad con varios golpes, o que pega y muere, lo que le toca ahora.
 func sync_blows() -> void:
-	if _blow_step.is_empty():
-		return
 	for st in steps:
 		if not st.has("blows"):
 			continue
@@ -295,7 +352,13 @@ func sync_blows() -> void:
 ## Instante en que empieza el golpe del evento `ev`.
 func blow_start(ev: Dictionary) -> float:
 	var n: int = int(ev.get("n", -1))
-	return step_time * float(_blow_step[n]) if _blow_step.has(n) else action_start(event_unit(ev))
+	return step_time * float(_blow_step[n]) if _blow_step.has(n) else _strike_start(event_unit(ev))
+
+
+## Instante del golpe de `uid` sin golpe a golpe: el de quien muere después cuenta aunque ya esté cayendo.
+func _strike_start(uid: int) -> float:
+	var st: Dictionary = _by_unit.get(uid, {})
+	return step_time * float(st["blows"][0]["step"]) if st.has("blows") else action_start(uid)
 
 
 ## ¿Ha llegado ya el golpe `hit` (`IsoMapView._hit_of`)? A distancia, cuando acaba el vuelo.
@@ -303,7 +366,7 @@ func landed(hit: Dictionary) -> bool:
 	var at: float = 0.95 if hit["ranged"] else 0.5
 	if _blow_step.has(hit["n"]):
 		return time >= step_time * float(_blow_step[hit["n"]]) + action_time * at
-	return hit["attacker"] < 0 or action_progress(hit["attacker"]) >= at
+	return hit["attacker"] < 0 or time >= duration or time >= _strike_start(hit["attacker"]) + action_time * at
 
 
 ## Animación de trabajo según el recurso (id -1 = granja).
@@ -342,7 +405,7 @@ func _place_strike(st: Dictionary, cell_to_world: Callable) -> void:
 	var to: Vector2i = st["strike_to"]
 	var victim: Dictionary = _by_unit.get(int(st["victim"]), {})
 	var vcells: Array = victim.get("cells", [])
-	if not vcells.is_empty() and not victim.has("_died"):
+	if not vcells.is_empty():
 		to = vcells[mini(k, vcells.size() - 1)]
 	st["face"] = to - from
 	if st.has("shot"):
@@ -449,6 +512,8 @@ func facing_of(uid: int) -> Vector2i:
 		seg = mini(int(step_now()), pts.size() - 2)
 	elif mt <= 0.0:
 		return Vector2i.ZERO
+	while seg > 0 and cells[seg + 1] == cells[seg]: # parada: mira hacia donde iba
+		seg -= 1
 	var d: Vector2i = (cells[seg + 1] as Vector2i) - (cells[seg] as Vector2i)
 	return Vector2i(signi(d.x), signi(d.y))
 
@@ -471,8 +536,8 @@ func action_start(uid: int) -> float:
 	var st: Dictionary = _by_unit.get(uid, {})
 	if st.has("strike_step") and String(st["action"]) == "attack":
 		return step_time * float(st["strike_step"])
-	if st.has("blows") or (st.has("_died") and not _blow_step.is_empty()):
-		return step_time * float(st.get("die_step", 0))
+	if st.has("die_step"):
+		return step_time * float(st["die_step"])
 	return move_phase
 
 
@@ -497,14 +562,15 @@ func anim_of(uid: int) -> String:
 	var st: Dictionary = _by_unit.get(uid, {})
 	if st.is_empty():
 		return "idle"
-	var walking: bool = float(st["move_time"]) > 0.0 and time < float(st["move_time"])
-	if walking:
+	var on_the_way: bool = float(st["move_time"]) > 0.0 and time < float(st["move_time"])
+	var k: int = int(step_now())
+	if on_the_way and k + 1 < (st["cells"] as Array).size() and st["cells"][k] != st["cells"][k + 1]:
 		return "walk_" + String(st["carry"]) if String(st["carry"]) != "" else "walk"
 	if String(st["action"]) == "attack":
 		return "attack" if is_striking(uid) and (_blow_step.is_empty() or action_progress(uid) < 1.0) else "idle" # el golpe sale en su paso
 	if String(st["action"]) == "die" and time < action_start(uid): # espera en pie a que le toque caer
 		return "idle"
-	if bool(st["_work"]) and String(st["action"]) != "deposit":
+	if bool(st["_work"]) and String(st["action"]) != "deposit" and (not on_the_way or String(st["action"]) == "die"):
 		return String(st["action"])
 	return "idle"
 
@@ -537,7 +603,7 @@ func active_shots() -> Array[Dictionary]:
 		if not st.has("shot") or not is_striking(int(st["unit_id"])):
 			continue
 		var p: float = action_progress(int(st["unit_id"]))
-		if p < SHOT_START or p > SHOT_END:
+		if p < SHOT_START or p >= SHOT_END:
 			continue
 		var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
 		var a: Vector2 = (st["shot"]["from"] as Vector2) + Vector2(0, -22)
