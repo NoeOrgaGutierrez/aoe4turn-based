@@ -842,12 +842,13 @@ func _refresh_pending() -> void:
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
+	_pending_text = text
 	if _work_message != "" and text != _work_pending:
 		if message_label.text == _work_message:
 			show_message("")
 		_work_message = ""
 	pending_plate.visible = text != ""
-	pending_label.show_text("{alert} " + text.trim_suffix(" sin órdenes"), ACCENT_COLOR)
+	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
 	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
@@ -861,6 +862,7 @@ func _refresh_pending() -> void:
 ## Aviso de los aldeanos que se ha enseñado al querer terminar el turno, y lo que pedía el rótulo entonces.
 var _work_message: String = ""
 var _work_pending: String = ""
+var _pending_text: String = ""
 
 
 ## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel.
@@ -878,7 +880,7 @@ func show_no_place(type: String) -> void:
 func _show_work_message(text: String, types: Array[String]) -> void:
 	show_message(text)
 	_work_message = text
-	_work_pending = pending_label.text
+	_work_pending = _pending_text
 	for type in types:
 		UiAnim.flash(_worker_labels[type])
 
