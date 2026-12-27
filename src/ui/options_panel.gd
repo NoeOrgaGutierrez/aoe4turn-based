@@ -47,6 +47,13 @@ func _init() -> void:
 	_camera_button = add_button("", func() -> void: _set_camera(not bool(options["guided_camera"])))
 	_camera_button.name = "CameraToggle"
 	_set_camera(bool(options["guided_camera"]), false)
+	add_label(MusicaSubida.CREDITO).name = "MusicCredit"
+	var lista := LinkButton.new()
+	lista.name = "MusicCreditLink"
+	lista.text = "Ver la lista de canciones"
+	lista.uri = MusicaSubida.LISTA_CREDITOS
+	lista.add_theme_font_size_override("font_size", 12)
+	box.add_child(lista)
 	var back := add_button("Cerrar", func() -> void: closed.emit())
 	back.grab_focus.call_deferred()
 

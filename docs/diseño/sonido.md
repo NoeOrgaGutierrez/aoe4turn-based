@@ -20,6 +20,8 @@ El audio refuerza las órdenes y hace legible lo que ocurre durante la resoluci�
   `general/` suenan en el menú y con las que no tengan ninguna. Al subirlas, un workflow de esa rama las publica junto al juego
   y suenan en todas las versiones sin volver a exportarlo (`MusicaSubida`). No van dentro del juego porque `index.pck` está
   cerca del límite de 100 MB por archivo de GitHub.
+- Las ocho civilizaciones tienen canciones de calma y de lucha de Kevin MacLeod (CC BY 4.0). Opciones nombra al autor y la
+  licencia y enlaza la lista: si se cambian las canciones, hay que ponerlo al día (`MusicaSubida.CREDITO`).
 - Si el nombre del archivo lleva `era1` … `era6` (`edad1` vale igual, o un tramo, `era2-4`), la canción solo suena en esas eras. Suenan primero las
   de la era en la que está el jugador; si no hay, las que no llevan era; si tampoco, las de la era anterior más cercana. Al
   avanzar de era, la que sonaba se apaga poco a poco y entra una de la nueva.
