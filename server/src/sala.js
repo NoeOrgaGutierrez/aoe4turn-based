@@ -75,8 +75,9 @@ export class Sala {
     return this.creada ? this.datos.fichas.length : 2;
   }
 
+  /** ¿Juega ya? Han entrado todos y, si la sala se creó con `espera`, el anfitrión le ha dado a empezar. */
   get completa() {
-    return this.creada && this.datos.fichas.every((f) => f !== null);
+    return this.creada && !this.datos.espera && this.datos.fichas.every((f) => f !== null);
   }
 
   /** Plazas que se han rendido o han caído (las salas de antes no lo guardan). */
@@ -106,6 +107,7 @@ export class Sala {
       case "ordenes": return this._ordenes(plaza, mensaje, ctx);
       case "rendirse": return this._rendirse(plaza, ctx);
       case "empezar": return this._empezar(plaza, ctx);
+      case "equipo": return this._equipo(plaza, mensaje, ctx);
       case "eliminado": return this._eliminado(plaza, mensaje);
       default: return sin(error("mensaje_desconocido"));
     }
@@ -127,6 +129,7 @@ export class Sala {
       version,
       semilla,
       mesa,
+      espera: m.espera === true,
       nombres: [nombreLimpio(m.nombre, "Jugador 1"), ...vacias(n - 1)],
       civs: [civLimpia(m.civ), ...vacias(n - 1, "")],
       colores: [colorLimpio(m.color), ...vacias(n - 1, "")],
@@ -247,18 +250,41 @@ export class Sala {
   }
 
   /**
-   * `empezar`: el anfitrión no espera más; las plazas libres se quitan (hacen falta al menos dos personas).
+   * `empezar`: el anfitrión da la salida; las plazas libres se quitan (hacen falta al menos dos personas).
    */
   _empezar(plaza, ctx) {
     const no = (motivo) => ({ plaza, respuestas: [error(motivo)], cambiado: false });
     if (plaza !== 0) return no("sin_plaza");
     if (this.completa) return { plaza, respuestas: [], cambiado: false };
     const d = this.datos;
-    const n = d.fichas.indexOf(null); // se ocupan en orden: las libres van al final
+    const libre = d.fichas.indexOf(null);
+    const n = libre < 0 ? this.plazas : libre; // se ocupan en orden: las libres van al final
     if (n < 2) return no("esperando_rival");
     for (const lista of [d.nombres, d.civs, d.colores, d.fichas, d.actual.ordenes, d.actual.sumas]) lista.length = n;
+    d.espera = false;
     d.tocada = ctx.ahora;
     return { plaza, respuestas: [{ para: "todos", msg: { t: "empieza", plazas: n } }], cambiado: true };
+  }
+
+  /**
+   * `equipo {sitio, equipo}`: antes de empezar, cambia el equipo (1 a 8) de un sitio de la mesa. El anfitrión, el de cualquiera; los
+   * demás, solo el suyo.
+   */
+  _equipo(plaza, m, ctx) {
+    const no = (motivo) => ({ plaza, respuestas: [error(motivo)], cambiado: false });
+    if (!this.creada) return no("no_existe");
+    if (plaza < 0) return no("sin_plaza");
+    const sitios = this.datos.mesa?.jugadores;
+    if (this.completa || !Array.isArray(sitios)) return { plaza, respuestas: [], cambiado: false };
+    const { sitio, equipo } = m;
+    if (!Number.isInteger(equipo) || equipo < 1 || equipo > MAX_PLAZAS) return no("mensaje_invalido");
+    if (!Number.isInteger(sitio) || sitio < 0 || sitio >= sitios.length || typeof sitios[sitio] !== "object" || sitios[sitio] === null) return no("mensaje_invalido");
+    // Los sitios sin máquina son de las personas, por orden de llegada.
+    const suyo = sitios.map((_, i) => i).filter((i) => !sitios[i]?.ai)[plaza];
+    if (plaza !== 0 && sitio !== suyo) return no("sin_plaza");
+    sitios[sitio].team = equipo;
+    this.datos.tocada = ctx.ahora;
+    return { plaza, respuestas: [{ para: "todos", msg: { t: "mesa", mesa: this.datos.mesa } }], cambiado: true };
   }
 
   /**
@@ -307,6 +333,7 @@ export class Sala {
       civs: d.civs ?? vacias(this.plazas, ""),
       colores: d.colores ?? vacias(this.plazas, ""),
       mesa: d.mesa ?? null,
+      espera: d.espera ?? false,
       fuera: this.fuera,
       listos: d.actual.ordenes.map((o) => o !== null),
       conectados,

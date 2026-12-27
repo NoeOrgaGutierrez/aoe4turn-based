@@ -340,7 +340,11 @@ func _refresh_players() -> void:
 	for who in state.players:
 		var out: bool = state.eliminated.has(who)
 		var l := Label.new()
-		l.text = "Tú" if who == session.me else state.name_of(who, session.data) + (" · eliminado" if out else "")
+		l.text = "Tú" if who == session.me else state.name_of(who, session.data)
+		if state.teams.has(who):
+			l.text += " · equipo %d" % int(state.teams[who])
+		if out and who != session.me:
+			l.text += " · eliminado"
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", 13)

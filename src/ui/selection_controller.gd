@@ -537,12 +537,13 @@ func villager_at(world: Vector2) -> int:
 	return -1
 
 
-## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220).
-func _enemy_at(world: Vector2) -> int:
+## Id de la unidad enemiga visible bajo el ratón (la más cercana al clic), o -1 (#220). Con `allies`, también las de los aliados.
+func _enemy_at(world: Vector2, allies: bool = false) -> int:
 	var best: int = -1
 	var best_d: float = CLICK_RADIUS
 	for u: Unit in session.state.units.values():
-		if u.owner == session.me or u.dead or not view.unit_shown(u):
+		if u.owner == session.me or u.dead or not view.unit_shown(u) \
+				or (not allies and session.state.allied(u.owner, session.me)):
 			continue
 		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
@@ -565,13 +566,14 @@ func _own_army_at(world: Vector2) -> int:
 	return best
 
 
-## Id de un edificio enemigo visible o recordado bajo el ratón, o -1.
-func _enemy_building_at(world: Vector2) -> int:
+## Id de un edificio enemigo visible o recordado bajo el ratón, o -1. Con `allies`, también los de los aliados.
+func _enemy_building_at(world: Vector2, allies: bool = false) -> int:
 	var id: int = _building_at(world)
 	if id < 0:
 		return -1
 	var building: Building = session.state.buildings.get(id)
-	if building == null or building.owner == session.me or building.is_ruined():
+	if building == null or building.owner == session.me or building.is_ruined() \
+			or (not allies and session.state.allied(building.owner, session.me)):
 		return -1
 	return id
 

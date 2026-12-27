@@ -90,6 +90,8 @@ func _run() -> void:
 	_ok(await _esperar(func() -> bool: return not (b["sala"] as Dictionary).is_empty() and a["entra"]), "Luis se une y Ana se entera")
 	a["sala"] = (a["p"] as PartidaRed).sala
 	_ok(a["sala"]["civs"] == ["francia", "rus"] and b["sala"]["civs"] == ["francia", "rus"], "cada uno con su civilización")
+	(a["p"] as PartidaRed).empezar_ya()
+	_ok(await _esperar(func() -> bool: return (a["p"] as PartidaRed).completa() and (b["p"] as PartidaRed).completa()), "Ana da la salida")
 	_empezar(a)
 	_empezar(b)
 	var sa: GameSession = a["s"]
