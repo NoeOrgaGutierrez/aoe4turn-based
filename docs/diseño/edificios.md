@@ -6,10 +6,10 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
-| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 10 | Produce aldeanos y exploradores (cola 5); acepta todo |
+| Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 5 constructores. Produce aldeanos y exploradores (cola 5); acepta todo |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
-| Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
+| Molino (`mill`) | 3×3 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
@@ -23,6 +23,15 @@ Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 1000, cuartel 480.
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
+
+## Varios centros urbanos
+
+- Desde la edad 2 se construyen más, como cualquier otro edificio y sin límite. Hacen lo mismo que el primero: población, depósito,
+  aldeanos y mejoras. Los aldeanos que faltan se reparten entre todos (`economia.md`).
+- Mientras quede uno terminado y en pie, el jugador no está eliminado; una obra no cuenta (`turnos.md`).
+- La exploración automática vuelve al primero que siga en pie. `Inicio` centra la cámara en uno y, al repetir, en el siguiente.
+- Los mongoles pagan por mover un centro urbano el 25 % de su coste, como con los demás edificios.
+- El rival todavía no construye más de uno.
 
 ## Colas adicionales y reubicación (#273, parte 2)
 

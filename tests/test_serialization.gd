@@ -131,8 +131,8 @@ func test_camps_and_sites_roundtrip() -> void:
 		var b := Building.new()
 		b.id = s.new_id()
 		b.kind = kind
-		b.size = Vector2i(2, 2)
-		b.origin = Vector2i(10 + 3 * n, 10)
+		b.size = data.building_size(kind)
+		b.origin = Vector2i(10 + 4 * n, 10)
 		n += 1
 		b.complete = kind != "mill"
 		if not b.complete:

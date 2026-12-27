@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Tests de 005 (granjas). Centro urbano en (2,2) (3×3); molino terminado en (8,2).
+## Tests de 005 (granjas). Centro urbano en (2,2) (3×3); molino (3×3) terminado en (7,2).
 
 
 func _session() -> GameSession:
@@ -20,11 +20,11 @@ func _session() -> GameSession:
 	return s
 
 
-func _mill(s: GameSession, origin: Vector2i = Vector2i(8, 2), complete: bool = true) -> Building:
+func _mill(s: GameSession, origin: Vector2i = Vector2i(7, 2), complete: bool = true) -> Building:
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "mill"
-	b.size = Vector2i(2, 2)
+	b.size = s.data.building_size("mill")
 	b.origin = origin
 	b.complete = complete
 	if not complete:
@@ -111,7 +111,7 @@ func test_aldeano_cultiva_sobre_la_granja() -> void:
 	assert_true(s.order_farm([u.id], f.id)["ok"])
 	_turns(s, 1)
 	assert_true(f.occupies(u.pos), "trabaja en sus casillas")
-	assert_eq(u.carry_amount, 2)
+	assert_eq(u.carry_amount, 5)
 
 
 func test_se_puede_cruzar_la_granja() -> void:
@@ -144,7 +144,7 @@ func test_rechazos_de_huella() -> void:
 	s.state.map.set_terrain(Vector2i(6, 2), GameMap.TERRAIN_WATER)
 	assert_eq(s.can_build(u.id, "farm", Vector2i(5, 2))["reason"], "blocked")
 	# Fuera del mapa (molino en el borde).
-	_mill(s, Vector2i(36, 2))
+	_mill(s, Vector2i(35, 2))
 	assert_eq(s.can_build(u.id, "farm", Vector2i(38, 2))["reason"], "out_of_bounds")
 
 
@@ -186,7 +186,7 @@ func test_varias_granjas_junto_al_mismo_molino() -> void:
 	_mill(s)
 	var u := _villager(s, Vector2i(20, 20))
 	assert_true(s.order_build([u.id], "farm", Vector2i(10, 2))["ok"], "primera")
-	assert_true(s.order_build([u.id], "farm", Vector2i(7, 4))["ok"], "segunda")
+	assert_true(s.order_build([u.id], "farm", Vector2i(7, 5))["ok"], "segunda")
 	assert_eq(int(s.state.stocks["wood"]), 380)
 
 
@@ -256,8 +256,8 @@ func test_camina_y_produce() -> void:
 			food += int(e["amount"])
 			assert_eq(e["resource_type"], "food")
 			assert_eq(int(e["resource_id"]), -1)
-	assert_eq(food, 2, "produce food_rate en el turno")
-	assert_eq(u.carry_amount, 2)
+	assert_eq(food, 5, "produce food_rate en el turno")
+	assert_eq(u.carry_amount, 5)
 
 
 func test_acumula_y_deposita_con_carga_llena() -> void:
@@ -267,8 +267,8 @@ func test_acumula_y_deposita_con_carga_llena() -> void:
 	var u := _villager(s, Vector2i(13, 3))
 	s.order_farm([u.id], f.id)
 	var before: int = int(s.state.stocks["food"])
-	_turns(s, 4)
-	assert_eq(u.carry_amount, 8, "acumula food_rate por turno")
+	_turns(s, 1)
+	assert_eq(u.carry_amount, 5, "acumula food_rate por turno")
 	assert_eq(int(s.state.stocks["food"]), before)
 	_turns(s, 2)
 	assert_true(int(s.state.stocks["food"]) > before, "depositó en el molino")

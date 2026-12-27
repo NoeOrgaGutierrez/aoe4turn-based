@@ -60,13 +60,13 @@
   "wall_distance": 13,
   "stone_share": 0,
   "share": {
-    "food": 50,
-    "wood": 45,
+    "food": 45,
+    "wood": 50,
     "gold": 5,
     "stone": 0
   },
   "share_by_age": {
-    "2": {"food": 45, "wood": 35, "gold": 20, "stone": 0},
+    "2": {"food": 40, "wood": 40, "gold": 20, "stone": 0},
     "3": {"food": 40, "wood": 25, "gold": 25, "stone": 10},
     "4": {"food": 35, "wood": 20, "gold": 30, "stone": 15},
     "6": {"food": 30, "wood": 15, "gold": 35, "stone": 20}
