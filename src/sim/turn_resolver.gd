@@ -44,11 +44,17 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	for u: Unit in state.units.values():
 		if not u.dead:
 			occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
+	events.append_array(Refuge.leave(state, occupied))
+	for who in state.work_split:
+		if events.any(func(ev: Dictionary) -> bool: return (state.units[ev["unit_id"]] as Unit).owner == who):
+			WorkSplit.assign(state, data, who) # los que acaban de salir se ponen en marcha ya
 	events.append_array(_move_phase(state, data, occupied))
 	for ev in events:
 		if ev["type"] == "moved":
 			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
 	events.append_array(_combat(state, data))
+	events.append_array(Refuge.leave(state, occupied)) # los de un centro urbano que acaba de caer
+	events.append_array(Refuge.enter(state, data, occupied))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
 	events.append_array(_relocate_buildings(state, data))
@@ -183,7 +189,9 @@ static func _disband(state: GameState, who: String) -> Array[Dictionary]:
 		if b.owner == who and not b.is_ruined():
 			b.hp = 0
 			_ruin(state, b)
+			b.inside.clear()
 	state.work_split.erase(who)
+	state.sheltering.erase(who)
 	return out
 
 
@@ -597,6 +605,25 @@ static func _build_walk(state: GameState, u: Unit, occupied: Dictionary, steps: 
 	return out
 
 
+## Orden de ponerse a salvo: camina hasta la puerta; entra tras los golpes (`Refuge.enter`).
+static func _shelter_walk(state: GameState, u: Unit, occupied: Dictionary, steps: int) -> Array[Dictionary]:
+	var b: Building = state.buildings.get(u.order.target_building_id)
+	if b == null or b.is_ruined():
+		_cancel(u)
+		return []
+	u.order.status = Order.STATUS_IN_PROGRESS
+	u.path.clear()
+	if b.is_adjacent(u.pos):
+		return []
+	u.state = Unit.State.MOVING_TO_TARGET
+	var start: Vector2i = u.pos
+	var traveled: Array[Vector2i] = []
+	_walk(state, u, b.adjacent_cells(), occupied, steps, traveled)
+	if traveled.is_empty():
+		return []
+	return [{"type": "moved", "unit_id": u.id, "from": start, "to": u.pos, "path": traveled}]
+
+
 ## Aporta esfuerzo a cada obra: 1 por aldeano adyacente con orden build activa (por id
 ## ascendente, hasta `max_builders`). Al llegar a `effort` la obra queda terminada, las órdenes
 ## pasan a completed y se emite `built`.
@@ -820,6 +847,7 @@ static func _trade_route_income(state: GameState, data: GameData) -> Array[Dicti
 		for u: Unit in state.units.values():
 			if u.owner == owner and not u.dead and u.kind == "villager":
 				villagers += 1
+		villagers += Refuge.count_inside(state, owner)
 		if villagers == 0:
 			continue
 		var per_route: int = mini(villagers, int(rules["max_villagers"])) * int(rules["gold_per_villager"])
@@ -936,6 +964,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return _farm_unit(state, data, u, occupied, steps)
 	if o.type == Order.TYPE_BUILD:
 		return _build_walk(state, u, occupied, steps)
+	if o.type == Order.TYPE_SHELTER:
+		return _shelter_walk(state, u, occupied, steps)
 	if o.type == Order.TYPE_EXPLORE:
 		return _explore_unit(state, data, u, occupied, steps)
 	if o.type == Order.TYPE_ATTACK:

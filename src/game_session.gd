@@ -408,6 +408,27 @@ func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
+## Pone a salvo a los aldeanos (`on` 1: van al centro urbano más cercano y se meten dentro) o los devuelve al trabajo (0: los de
+## camino ya; los de dentro salen al resolver el turno). Devuelve los que cambian de orden.
+func set_shelter(on: int, who: String = "") -> Array[int]:
+	who = _who(who)
+	_rec("set_shelter", [on], who)
+	var changed: Array[int] = []
+	if state == null or data == null or is_resolving or (on != 0) == state.sheltering.has(who) \
+			or (on != 0 and Refuge.places(state, data, who).is_empty()):
+		return changed
+	if not state.work_split.has(who):
+		WorkSplit.start(state, data, who)
+	if on != 0:
+		state.sheltering[who] = true
+	else:
+		state.sheltering.erase(who)
+		Refuge.cancel(state, who)
+	changed = WorkSplit.assign(state, data, who)
+	state_changed.emit()
+	return changed
+
+
 ## Para (1) o reanuda (0) la producción de aldeanos de `who`. Al pararla se anulan los encargados y se devuelve lo que
 ## costaron; al reanudarla se encargan los que falten.
 func stop_villagers(on: int, who: String = "") -> void:
@@ -452,6 +473,9 @@ func order_wall(desde: Vector2i, hasta: Vector2i, crew: int, who: String = "") -
 		"ids": [] as Array[int]}
 	if state == null or data == null:
 		return out
+	if state.sheltering.has(who):
+		out["reason"] = "sheltering"
+		return out
 	var ids: Array[int] = WorkSplit.pick_builders(state, who, desde, maxi(crew, 1))
 	if ids.is_empty():
 		return out
@@ -482,6 +506,8 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 ## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede).
 func can_place(kind: String, origin: Vector2i, who: String = "") -> String:
 	who = _who(who)
+	if state.sheltering.has(who):
+		return "sheltering"
 	var id: int = _builder_near(origin, who)
 	return "cannot_work" if id < 0 else Building.can_build(state, data, id, kind, origin, is_resolving)
 

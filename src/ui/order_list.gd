@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "shelter:<1|0>" | "queue:<n>" | "cancel_site",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -190,6 +190,12 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		var again: Dictionary = _entry("repeat", "repeat", "", {}, state, resolving, "", data)
 		again["active"] = b.repeat
 		out.append(again)
+	if data.shelters(b.kind):
+		var safe: bool = state.sheltering.has(b.owner)
+		var se: Dictionary = _entry("shelter:%d" % int(not safe), "unshelter" if safe else "shelter", "", {}, state, resolving, "", data)
+		se["active"] = safe
+		se["hotkey_source"] = "salvo" # la misma tecla para ir y para volver
+		out.append(se)
 	if can_relocate:
 		var cost: Dictionary = mods.building_cost(b.kind)
 		var multiplier: float = mods.relocation_cost_mult(b.kind)

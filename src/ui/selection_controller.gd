@@ -23,6 +23,7 @@ const BUILD_REASONS := {
 	"not_a_site": "Esa obra ya no existe o está terminada",
 	"site_full": "Obra llena",
 	"not_a_farm": "Eso no es una granja terminada",
+	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"not_a_builder": "El explorador no puede construir",
 	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
