@@ -105,7 +105,7 @@ Cliente → servidor:
 | `crear {nombre, version, prefijo, semilla, civ, color, plazas, mesa}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
 | `unirse {codigo, nombre, version, civ, color}` | Ocupa la primera plaza libre; responde `unido {ficha, plaza}` o `error {motivo}` (no existe, llena) |
 | `volver {codigo, ficha}` | Reconecta a su plaza; responde `sala {...}` con todo lo guardado |
-| `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; la primera vale, repetirla no cambia nada |
+| `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; mientras no se cierre se pueden mandar otra vez y valen las últimas |
 | `rendirse {}` | Se rinde |
 | `empezar {}` | El anfitrión empieza con los que hay (dos o más); las plazas libres se quitan |
 | `eliminado {plaza}` | Esa persona ha perdido su última base: el turno ya no la espera |
@@ -114,7 +114,7 @@ Servidor → cliente:
 
 | Mensaje | Cuándo |
 |---|---|
-| `sala {codigo, plaza, semilla, version, nombres, civs, colores, mesa, conectados, listos, fuera, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `sala {codigo, plaza, semilla, version, nombres, civs, colores, mesa, conectados, listos, fuera, turno, turnos: [...], enviadas, mias}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
 | `creada {codigo, ficha, plaza}` / `unido {ficha, plaza}` | Respuesta a `crear` / `unirse` (antes de `sala`) |
 | `entra {plaza, nombre, civ, color}` | A los que ya estaban, cuando se une alguien |
 | `empieza {plazas}` | El anfitrión no espera a más gente |
@@ -162,9 +162,12 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 
 ### Turnos en red
 
-- Se juega como contra la IA: los dos dan órdenes a la vez. Al pulsar "Terminar turno" se envían las órdenes y la
-  interfaz queda bloqueada como al resolver, con el cursor de espera y un aviso arriba **"Esperando a <nombre>…"**.
-  Las órdenes enviadas ya no se pueden cambiar.
+- Se juega como contra la IA: los dos dan órdenes a la vez. Al pulsar "Terminar turno" se envían las órdenes y sale
+  arriba **"Esperando a <nombre>…"**.
+- **Seguir jugando tras terminar** (pedido por Noe): mientras falte alguien se pueden dar y cambiar órdenes. Cada cambio se
+  manda enseguida y sustituye a lo anterior. En cuanto terminan todos, el turno se cierra **sin esperar a quien esté
+  haciendo cambios extra**: entra lo que haya llegado al servidor, y lo que llegue tarde se pierde. El botón de terminar
+  queda apagado y no avisa de tropas sin órdenes. Quien recarga la página mientras espera recupera lo que había mandado.
 - Cuando llegan las del rival, el turno se resuelve y se anima como siempre (visión congelada durante la animación, #210).
 - Si el rival ya terminó, se ve arriba **"<nombre> ya ha terminado su turno"**. Si no está conectado, **"<nombre> no
   está conectado; puedes terminar tu turno y seguir otro día"**.
@@ -203,14 +206,14 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 ### Hecho (partes 5, 6 y 7)
 
 - Cliente (`src/red/`): `ClienteSala` (WebSocket con cola hasta que abre), `PartidaRed` (crear, unirse, volver, órdenes,
-  rendirse; reintenta solo a 2, 4, 8… hasta 30 s y repite las órdenes no confirmadas), `JuegoRed` (une la sala con la
+  rendirse; reintenta solo a 2, 4, 8… hasta 30 s y repite las últimas órdenes no confirmadas), `JuegoRed` (une la sala con la
   sesión: empieza o reconstruye, envía al terminar el turno, resuelve al llegar las dos, rendición, línea de estado) y
   `RedGuardado` (`user://red.cfg`: ficha, amigo y turno por sala; `user://red/<sala>.json`: copia del inicio del último
   turno). Pantalla: `AmigoPanel` («Jugar con amigos»), línea de estado arriba en la HUD, pausa en red y pantalla final
   con el nombre del amigo. `main.gd` lee `?sala=` y `?ficha=` de la dirección (y la limpia) y vuelve a la sala tras
   «Volver a cargar».
-- La partida empieza para todos a la vez, cuando entra el último. Mientras se espera al otro, la
-  interfaz queda bloqueada como al resolver.
+- La partida empieza para todos a la vez, cuando entra el último. Mientras se espera a los demás se
+  puede seguir dando órdenes (`JuegoRed._mandar_cambios`); solo se bloquea para quien ya no juega.
 - Cada jugador elige su civilización en el panel, antes de crear o unirse (se recuerda para la próxima). Sin elegir, o en
   salas antiguas, la de por defecto.
 - La semilla de «Crear partida» es la del campo (como en «Nueva partida») o aleatoria.

@@ -25,7 +25,6 @@ const MOTIVOS := {
 	"ficha_invalida": "Ese enlace para volver no vale para esta partida.",
 	"codigo_ocupado": "No se ha podido crear la partida. Prueba otra vez.",
 	"terminada": "La partida ya ha terminado.",
-	"turno_equivocado": "El servidor esperaba otro turno.",
 	"esperando_rival": "Falta alguien por entrar.",
 	"plazas_invalidas": "No se ha podido crear la partida con esa lista de jugadores.",
 	"sin_servidor": "No hay servidor de partidas configurado en esta versión.",
@@ -56,6 +55,8 @@ var turno: int = 1
 var _primero: Dictionary = {}
 var _activa: bool = false
 var _pendiente: Dictionary = {}
+## Envíos de órdenes que el servidor aún no ha confirmado: solo con cero se da por recibido el último.
+var _sin_confirmar: int = 0
 var _espera: float = 2.0
 var _reintento: float = -1.0
 
@@ -131,10 +132,16 @@ func _empezar(primero: Dictionary, url: String) -> void:
 		fallo.emit(MOTIVOS["sin_conexion"])
 
 
-## Órdenes de esta plaza para `turno_n` (con la suma de control del inicio del turno). Se repiten al reconectar si el
-## servidor no las había recibido.
+## Órdenes de esta plaza para `turno_n` (con la suma de control del inicio del turno). Mientras el turno siga abierto
+## se pueden mandar otra vez, con más órdenes: valen las últimas. Lo que no se haya confirmado se repite al reconectar.
 func enviar_ordenes(turno_n: int, ordenes: Array, suma: String) -> void:
 	_pendiente = {"t": "ordenes", "turno": turno_n, "ordenes": ordenes, "suma": suma}
+	if cliente.esta_abierta(): # sin conexión, saldrán al volver a la sala
+		_mandar_pendiente()
+
+
+func _mandar_pendiente() -> void:
+	_sin_confirmar += 1
 	cliente.enviar(_pendiente)
 
 
@@ -174,6 +181,7 @@ func _on_abierta() -> void:
 
 
 func _on_cerrada() -> void:
+	_sin_confirmar = 0
 	conexion_cambiada.emit(false)
 	if _activa and ficha != "" and codigo != "":
 		_primero = {"t": "volver", "codigo": codigo, "ficha": ficha}
@@ -222,8 +230,8 @@ func procesar(d: Dictionary) -> void:
 			_activa = true
 			_recordar({"amigo": nombre_amigo(), "turno": turno})
 			# Órdenes enviadas que no llegaron antes de cortarse: se repiten.
-			if not _pendiente.is_empty() and int(_pendiente["turno"]) == turno and not bool(d.get("enviadas", false)):
-				cliente.enviar(_pendiente)
+			if not _pendiente.is_empty() and int(_pendiente["turno"]) == turno:
+				_mandar_pendiente()
 			sala_recibida.emit(d)
 		"entra":
 			var quien: int = int(d.get("plaza", 1))
@@ -244,7 +252,8 @@ func procesar(d: Dictionary) -> void:
 			conectados = d.get("conectados", conectados)
 			presencia_cambiada.emit(conectados)
 		"recibidas":
-			if not _pendiente.is_empty() and int(_pendiente["turno"]) == int(d.get("turno", -1)):
+			_sin_confirmar = maxi(_sin_confirmar - 1, 0)
+			if _sin_confirmar == 0 and not _pendiente.is_empty() and int(_pendiente["turno"]) == int(d.get("turno", -1)):
 				_pendiente = {}
 		"ha_terminado":
 			var quien_ya: int = int(d.get("plaza", 1 - plaza))
@@ -268,6 +277,8 @@ func procesar(d: Dictionary) -> void:
 			rendicion.emit(int(d.get("plaza", -1)))
 		"error":
 			var motivo: String = String(d.get("motivo", ""))
+			if motivo == "turno_equivocado":
+				return # un cambio que ha llegado con el turno ya cerrado: no entra, y el turno resuelto viene de camino
 			if motivo in ["no_existe", "llena", "ficha_invalida", "codigo_ocupado"]:
 				_activa = false
 				if motivo == "ficha_invalida" or motivo == "no_existe":

@@ -42,6 +42,7 @@ var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
 var status_label: Label
+var _turn_sent: bool = false
 var army_panel: ArmyPanel
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -629,9 +630,17 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
 func set_busy(busy: bool) -> void:
+	_turn_sent = false
 	end_turn_button.disabled = busy
 	_refresh_pending()
 	_refresh_build_button()
+
+
+## En red, turno ya terminado a la espera de los demás: el botón se apaga y no reclama nada, pero se puede seguir jugando.
+func set_turn_sent() -> void:
+	_turn_sent = true
+	end_turn_button.disabled = true
+	_refresh_pending()
 
 
 func refresh() -> void:
@@ -695,12 +704,16 @@ func _refresh_forecast() -> void:
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
 func _refresh_pending() -> void:
 	var text: String = ""
-	if session != null and session.state != null and not session.is_resolving and not session.is_over():
+	if session != null and session.state != null and not session.is_resolving and not session.is_over() and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
 	pending_label.text = text
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
+	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
+	if _turn_sent:
+		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben los demás."
+		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
 

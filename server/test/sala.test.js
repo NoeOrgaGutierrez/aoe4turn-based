@@ -124,13 +124,19 @@ test("el orden de llegada no cambia el reparto (siempre [plaza 0, plaza 1])", ()
   assert.deepEqual(uno(r, "turno").msg.ordenes, [["a"], ["b"]]);
 });
 
-test("repetir las órdenes del turno no cambia nada (vale la primera)", () => {
+test("mientras falte alguien se pueden cambiar las órdenes (valen las últimas)", () => {
   const { s } = salaConDos();
   s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a"], suma: "x" }, ctx());
-  const r = s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["otra"], suma: "y" }, ctx());
-  assert.ok(!r.cambiado);
+  assert.ok(!s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a"], suma: "x" }, ctx()).cambiado, "repetirlas no cambia nada");
+  const r = s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a", "b"], suma: "x" }, ctx());
+  assert.ok(r.cambiado);
   assert.equal(uno(r, "recibidas").msg.turno, 1);
-  assert.deepEqual(s.datos.actual.ordenes[0], ["a"]);
+  assert.equal(r.respuestas.length, 1, "a los demás no se les avisa otra vez");
+  assert.deepEqual(uno(s.manejar(1, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx()), "turno").msg.ordenes, [["a", "b"], []]);
+  const tarde = s.manejar(0, { t: "ordenes", turno: 1, ordenes: ["a", "b", "c"], suma: "x" }, ctx());
+  assert.equal(uno(tarde, "error").msg.motivo, "turno_equivocado");
+  assert.deepEqual(s.datos.turnos[0].ordenes[0], ["a", "b"], "el turno cerrado ya no cambia");
+  assert.equal(s.datos.actual.ordenes[0], null, "ni entra en el siguiente");
 });
 
 test("órdenes de otro turno, sin plaza, sin rival o mal formadas se rechazan", () => {

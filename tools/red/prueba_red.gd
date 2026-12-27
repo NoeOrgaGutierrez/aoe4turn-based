@@ -62,6 +62,18 @@ func _ordenes(s: GameSession, turno: int) -> void:
 			s.queue_unit(b.id, "villager")
 
 
+func _postura(turno: int) -> String:
+	return Unit.STANCE_HOLD if turno % 2 == 1 else Unit.STANCE_DEFENSIVE
+
+
+## Cambia la postura de la primera tropa de `s` y devuelve su id (-1 si no tiene).
+func _cambiar_postura(s: GameSession, turno: int) -> int:
+	for u: Unit in s.state.units.values():
+		if u.owner == s.me and not u.dead and s.data.is_military(u.kind) and s.set_stance([u.id] as Array[int], _postura(turno)):
+			return u.id
+	return -1
+
+
 func _run() -> void:
 	var turnos: int = int(OS.get_cmdline_user_args()[0]) if not OS.get_cmdline_user_args().is_empty() else 6
 	RedGuardado.archivo = "user://prueba_red.cfg"
@@ -88,6 +100,10 @@ func _run() -> void:
 		_ordenes(sa, t)
 		_ordenes(sb, t)
 		(a["j"] as JuegoRed).terminar_turno()
+		# Ana ya ha terminado, pero Luis no: sigue dando órdenes y también cuentan.
+		await process_frame
+		var extra: int = _cambiar_postura(sa, t)
+		await process_frame
 		if t == 3:
 			# Luis cierra el navegador con sus órdenes sin mandar y vuelve con su ficha en otro «navegador».
 			var ficha: String = (b["p"] as PartidaRed).ficha
@@ -105,6 +121,8 @@ func _run() -> void:
 		(b["j"] as JuegoRed).terminar_turno()
 		var ok: bool = await _esperar(func() -> bool: return sa.state.turn == t + 1 and sb.state.turn == t + 1 \
 				and not sa.is_resolving and not sb.is_resolving)
+		_ok(extra >= 0 and [sa, sb].all(func(s: GameSession) -> bool: return (s.state.units[extra] as Unit).stance == _postura(t)),
+			"turno %d: vale lo que Ana ordenó tras terminar" % t)
 		_ok(ok and sa.checksum() == sb.checksum(), "turno %d resuelto igual en los dos (%s)" % [t, sa.checksum().substr(0, 8)])
 	(b["j"] as JuegoRed).rendirse()
 	_ok(await _esperar(func() -> bool: return (a["p"] as PartidaRed).fuera == [1]), "Ana ve que Luis se rinde")
