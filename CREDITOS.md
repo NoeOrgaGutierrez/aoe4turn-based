@@ -51,5 +51,9 @@
 | otomanos/lucha 1 Ibn Al-Noor.mp3 | «Ibn Al-Noor», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ibn%20Al-Noor.mp3) |
 | otomanos/lucha 2 Old Road.mp3 | «Old Road», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Old%20Road.mp3) |
 | otomanos/lucha 3 Curse of the Scarab.mp3 | «Curse of the Scarab», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Curse%20of%20the%20Scarab.mp3) |
+| general/calma 1 Village Consort.mp3 | «Village Consort», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Village%20Consort.mp3) |
+| general/calma 2 Angevin.mp3 | «Angevin», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Angevin.mp3) |
+| general/calma 3 Shenyang.mp3 | «Shenyang», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Shenyang.mp3) |
+| general/calma 4 Tabuk.mp3 | «Tabuk», Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [original](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Tabuk.mp3) |
 
 Los temas de Kevin MacLeod tienen el volumen igualado y están recomprimidos a 128 kbps a partir de los originales.
