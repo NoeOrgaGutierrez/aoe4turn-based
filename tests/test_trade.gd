@@ -6,6 +6,7 @@ extends "res://tests/base_test.gd"
 func _world() -> GameSession:
 	var s := GameSession.new()
 	s._load_data()
+	plain_ground(s.data)
 	s.rival_ai_enabled = false
 	s.state = GameState.new()
 	s.state.set_player_count(3)

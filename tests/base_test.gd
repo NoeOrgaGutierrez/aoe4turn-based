@@ -23,6 +23,11 @@ func ensure_vision(state: GameState) -> void:
 	state.vision.update(state, data)
 
 
+## Sin oro, curación ni desgaste de las fronteras (`Territory`), para los tests que cuentan reservas o vida y no tratan de eso.
+func plain_ground(data: GameData) -> void:
+	data.config["frontier"].merge({"attrition_pct": 0, "home_heal_pct": 0, "gold_cells": 0}, true)
+
+
 ## Revela todo el mapa: los tests de reglas que no tratan de la niebla la ignoran con esto.
 func reveal_all(state: GameState) -> void:
 	if state.vision == null:

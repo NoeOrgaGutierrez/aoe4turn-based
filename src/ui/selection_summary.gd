@@ -127,8 +127,9 @@ static func _market_text(state: GameState, b: Building, data: GameData) -> Strin
 static func _income_text(state: GameState, b: Building, data: GameData) -> String:
 	var parts: Array[String] = []
 	var info: Dictionary = data.buildings[b.kind]
-	if b.kind == "town_center":
-		parts.append("Tu territorio: +%d de oro por turno" % Territory.gold(state, data, b.owner))
+	var land: int = Territory.gold(state, data, b.owner) if b.kind == "town_center" else 0
+	if land > 0:
+		parts.append("Tu territorio: +%d de oro por turno" % land)
 	if info.has("tree_income"):
 		parts.append("+%d de oro por turno" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
 	if info.has("extract"):
