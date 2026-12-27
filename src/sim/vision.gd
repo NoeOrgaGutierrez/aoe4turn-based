@@ -135,6 +135,8 @@ func _update_memory(state: GameState) -> void:
 			seen_buildings[id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
 				"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined(),
 				"hp": b.hp, "max_hp": b.max_hp}
+			if b.repairing:
+				seen_buildings[id]["repairing"] = true
 			if b.monument_age > 0:
 				seen_buildings[id]["monument_age"] = b.monument_age
 	for id in seen_buildings.keys():
@@ -217,6 +219,8 @@ func to_dict() -> Dictionary:
 			"size": [s["size"].x, s["size"].y], "complete": s["complete"],
 			"progress": s["progress"], "effort": s["effort"], "ruined": bool(s.get("ruined", false)),
 			"hp": int(s.get("hp", 0)), "max_hp": int(s.get("max_hp", 0))})
+		if s.get("repairing", false):
+			blds[-1]["repairing"] = true
 		if s.has("monument_age"):
 			blds[-1]["monument_age"] = s["monument_age"]
 	return {
@@ -245,6 +249,8 @@ static func from_dict(d: Dictionary) -> Vision:
 			"complete": bool(b["complete"]), "progress": int(b["progress"]),
 			"effort": int(b["effort"]), "ruined": bool(b.get("ruined", false)),
 			"hp": int(b.get("hp", 0)), "max_hp": int(b.get("max_hp", 0))}
+		if b.get("repairing", false):
+			v.seen_buildings[int(b["id"])]["repairing"] = true
 		if b.has("monument_age"):
 			v.seen_buildings[int(b["id"])]["monument_age"] = int(b["monument_age"])
 	return v

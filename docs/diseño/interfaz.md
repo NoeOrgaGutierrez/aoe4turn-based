@@ -61,6 +61,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
   y las acciones no se mueven del sitio.
 - **Repetir**: botón de los edificios que crean unidades (icono `ui/repeat`, dorado si está encendido). Reglas en `edificios.md`.
+- **Reparar / Quitar ruinas**: botones de un edificio propio en ruinas (iconos `ui/repair` y `ui/cancel`). Reglas en `edificios.md`.
 - **Poner a salvo / Volver al trabajo**: botón del centro urbano (icono `ui/shelter`, dorado con el aviso dado). El panel de aldeanos
   dice cuántos hay a salvo, de camino o a punto de salir, y el centro urbano, cuántos tiene dentro. Reglas en `economia.md`.
 - Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se

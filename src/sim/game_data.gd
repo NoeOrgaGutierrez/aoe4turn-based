@@ -806,6 +806,15 @@ func work_split_rules() -> Dictionary:
 	return config["work_split"]
 
 
+## Reparar unas ruinas (`Ruins`): parte del coste y del trabajo de construir el edificio.
+func repair_cost_mult() -> float:
+	return float(config["repair"]["cost_mult"])
+
+
+func repair_effort_mult() -> float:
+	return float(config["repair"]["effort_mult"])
+
+
 func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
 
