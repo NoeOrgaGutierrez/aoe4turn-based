@@ -9,7 +9,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 10 | Produce aldeanos (cola 5); acepta todo |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
-| Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
+| Molino (`mill`) | 3×3 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
