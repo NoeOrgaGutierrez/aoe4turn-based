@@ -53,8 +53,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
 - **Construir**: sin nada seleccionado, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al elegir un
-  edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; se recuerda de
-  una obra a otra). Con una obra propia seleccionada, la misma fila los cambia, también en el turno en que se coloca. Reglas en `economia.md`.
+  edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; cada
+  obra empieza con uno). Con una obra propia seleccionada, la misma fila los cambia, también en el turno en que se coloca. Reglas en `economia.md`.
 - **Aldeanos**: no se seleccionan ni piden órdenes al terminar el turno. Con el ratón encima, el cuadro de información dice qué hacen.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
