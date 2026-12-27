@@ -1,6 +1,6 @@
 class_name NewGamePanel
 extends MenuLayer
-## Nueva partida (#225): a la izquierda, la lista de jugadores (tú y de 0 a 7 máquinas, cada uno con su color, su
+## Nueva partida (#225): a la izquierda, la lista de jugadores (tú, o una máquina en tu lugar para solo mirar, y de 0 a 7 máquinas, cada uno con su color, su
 ## dificultad, su civilización y su equipo); a la derecha, el mapa. Los del mismo número de equipo son aliados. En línea (`online`) es la mesa que prepara quien
 ## crea la partida: además de máquinas, hay sitios para personas.
 
@@ -14,6 +14,8 @@ const HINTS := {
 	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
 }
 const PERSON := "Una persona"
+const YOU := "Tú"
+const YOU_HINT := "Juegas tú. Pon una IA en tu lugar para ver la partida sin jugar."
 const TEAM_HINT := "Mismo número de equipo = aliados: no se atacan, comparten lo que ven y ganan juntos."
 const RANDOM_CIV := "Al azar"
 const MAX_PLAYERS := 8
@@ -168,7 +170,12 @@ func _refresh() -> void:
 		_add_row(i)
 	_add.disabled = players.size() >= MAX_PLAYERS
 	var note: String = " (sin rivales, a tu aire)" if players.size() == 1 else ""
+	var watch: bool = only_watch()
+	_go.text = "Crear sala" if online else "Ver partida" if watch else "Empezar"
 	_go.disabled = false
+	if watch:
+		_go.disabled = players.size() < 2
+		note = " (pon al menos dos IA)" if players.size() < 2 else " (todos IA: solo miras)"
 	if online:
 		var people: int = players.filter(func(p: Dictionary) -> bool: return String(p["ai"]) == "").size()
 		_go.disabled = people < 2
@@ -178,7 +185,15 @@ func _refresh() -> void:
 		note = " (pon al menos dos equipos)"
 	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, note]
 	var civ: String = players[0]["civ"]
+	if watch:
+		_civ_hint.text = "Los turnos pasan solos y se ve todo el mapa. Puedes pausar y cambiar la velocidad."
+		return
 	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
+
+
+## ¿Va una máquina también en tu lugar? Entonces la partida solo se mira.
+func only_watch() -> bool:
+	return not online and String(players[0]["ai"]) != ""
 
 
 func _add_row(i: int) -> void:
@@ -190,9 +205,9 @@ func _add_row(i: int) -> void:
 	color.icon = _swatch(p["color"])
 	color.pressed.connect(func() -> void: _open_palette(i, color))
 	_rows.add_child(color)
-	if i == 0:
+	if i == 0 and online:
 		var you := Label.new()
-		you.text = "Tú"
+		you.text = YOU
 		you.custom_minimum_size.x = 150
 		_rows.add_child(you)
 	else:
@@ -200,11 +215,14 @@ func _add_row(i: int) -> void:
 		level.name = "Level%d" % (i + 1)
 		level.custom_minimum_size.x = 150
 		var kinds: Array[String] = _data.ai_difficulties().duplicate()
-		if online:
+		if online or i == 0:
 			kinds.push_front("")
 		for l in kinds:
-			level.add_item(PERSON if l == "" else String(NAMES.get(l, l)))
-			level.set_item_tooltip(level.item_count - 1, "Entra con el código de la sala." if l == "" else String(HINTS.get(l, "")))
+			level.add_item((PERSON if online else YOU) if l == "" else String(NAMES.get(l, l)))
+			level.set_item_tooltip(level.item_count - 1,
+				("Entra con el código de la sala." if online else YOU_HINT) if l == "" else String(HINTS.get(l, "")))
+		if i == 0:
+			level.tooltip_text = YOU_HINT
 		level.select(kinds.find(String(p["ai"])))
 		level.item_selected.connect(func(k: int) -> void:
 			p["ai"] = kinds[k]

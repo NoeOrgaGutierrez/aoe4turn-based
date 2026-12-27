@@ -138,7 +138,8 @@ func _start_new(seed_value: int, players: Array, map_type: String = "", map_size
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_match(seed_value, players, map_type, map_size)
-	session.set_work_split(1)
+	if not session.watching:
+		session.set_work_split(1)
 	_wire()
 
 
@@ -152,7 +153,8 @@ func _start_loaded(slot: int) -> bool:
 	session.hold_resolution = true
 	if not session.load_game(r["state"]):
 		return false
-	session.set_work_split(1) # partidas de antes, con el reparto apagado
+	if not session.watching:
+		session.set_work_split(1) # partidas de antes, con el reparto apagado
 	_pending_ui_state = r.get("ui_state", {}).duplicate(true)
 	_wire()
 	_unsaved = false
@@ -230,6 +232,67 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
+	if session.watching:
+		_wire_watch()
+
+
+## Partida entre máquinas: los turnos pasan solos y los mandos están en `WatchBar`.
+func _wire_watch() -> void:
+	var bar: WatchBar = hud.watch_bar
+	bar.show_options(SaveManager.load_options())
+	bar.turn_due.connect(func() -> void:
+		view.skip_animation() # si estaba repitiendo el turno anterior
+		session.end_turn())
+	bar.speed_picked.connect(func(speed: String) -> void: _change_option("anim_speed", speed))
+	bar.camera_picked.connect(func(guided: bool) -> void: _change_option("guided_camera", guided))
+	session.turn_started.connect(func(_turn: int) -> void: bar.new_turn())
+	hud.watch_table.player_pressed.connect(_center_on_base)
+
+
+## Cambia la velocidad o la cámara solo de esta partida: las opciones de cuando se juega no se tocan.
+func _change_option(key: String, value: Variant) -> void:
+	var options: Dictionary = {"anim_speed": view.anim_speed, "guided_camera": view.guided_camera}
+	options[key] = value
+	_apply_view_options(options)
+
+
+func _apply_view_options(options: Dictionary) -> void:
+	view.guided_camera = bool(options["guided_camera"])
+	view.set_anim_speed(String(options["anim_speed"]))
+	if hud.watch_bar != null:
+		hud.watch_bar.show_options(options)
+
+
+func _process(delta: float) -> void:
+	if not _started or not session.watching:
+		return
+	var menu: bool = _menu_open()
+	view.frozen = hud.watch_bar.frozen() or (menu and session.is_resolving)
+	if not menu:
+		hud.watch_bar.advance(delta)
+
+
+func _menu_open() -> bool:
+	return not find_children("*", "MenuLayer", false, false).is_empty() \
+		or not find_children("*", "ConfirmDialog", false, false).is_empty() \
+		or not find_children("*", "EndScreen", false, false).is_empty()
+
+
+## Lleva la cámara al centro urbano de `who` o, si no le queda, a cualquiera de sus unidades.
+func _center_on_base(who: String) -> void:
+	for b: Building in session.state.buildings.values():
+		if b.owner == who and b.kind == "town_center" and not b.is_ruined():
+			camera.center_on(view.cell_to_world(b.origin + Vector2i(1, 1)))
+			return
+	for u: Unit in session.state.units.values():
+		if u.owner == who and not u.dead:
+			camera.center_on(view.unit_world_pos(u))
+			return
+
+
+## De quién son la música y sus momentos de lucha: del jugador de la pantalla o, mirando, del primero que siga en pie.
+func _music_player() -> String:
+	return session.state.active_players()[0] if session.watching and not session.state.active_players().is_empty() else session.me
 
 
 const NO_WORKERS := "Ningún aldeano trabaja ahora en"
@@ -262,6 +325,8 @@ func _show_work_sites(type: String) -> void:
 ## Avisa cuando los aldeanos de un recurso se quedan sin ningún sitio descubierto donde ir. Solo al empezar a pasar: mientras
 ## sigue, ya lo dice el panel.
 func _warn_no_place() -> void:
+	if session.watching:
+		return
 	var type: String = String(WorkSplit.status(session.state, session.data, session.me)["no_place"])
 	if type != "" and type != _no_place:
 		hud.show_message(hud.no_place_text(type))
@@ -272,6 +337,8 @@ func _warn_no_place() -> void:
 
 ## Avisa cuando los aldeanos echan a correr de un enemigo. Mientras siguen, ya lo dice el panel; al parar, se quita.
 func _warn_fleeing() -> void:
+	if session.watching:
+		return
 	var count: int = int(WorkSplit.status(session.state, session.data, session.me)["fleeing"])
 	var showing: bool = _flee_text != "" and hud.message_label.text == _flee_text
 	if count > 0 and (_flee_text == "" or showing):
@@ -286,15 +353,18 @@ func _warn_fleeing() -> void:
 
 ## La música de fondo es la de la civilización, la era y la situación (calma o lucha) de quien juega en esta pantalla.
 func _set_music() -> void:
-	AudioHub.ambientar(session.civ_of(), session.age_of(), _situacion.en_lucha(session.state, session.data, session.me))
+	var who: String = _music_player()
+	AudioHub.ambientar(session.civ_of(who), session.age_of(who), _situacion.en_lucha(session.state, session.data, who))
 
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
-	_situacion.apuntar(events, session.state, session.me)
+	_situacion.apuntar(events, session.state, _music_player())
 	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
+	if session.watching: # nadie pulsa nada que lo quite: cada aviso dura un turno
+		hud.show_message("")
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden
 		hud.show_message(news)
@@ -395,9 +465,7 @@ func _open_new_game() -> void:
 func _open_options() -> void:
 	var p := OptionsPanel.new()
 	_add_menu(p)
-	p.changed.connect(func(o: Dictionary) -> void:
-		view.guided_camera = bool(o["guided_camera"])
-		view.set_anim_speed(String(o["anim_speed"])))
+	p.changed.connect(_apply_view_options)
 
 
 ## Panel de ranuras. Desde el menú principal carga en esta misma escena; desde la pausa recarga la escena con la ranura.
@@ -472,7 +540,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not find_children("*", "MenuLayer", false, false).is_empty() \
 			or not find_children("*", "EndScreen", false, false).is_empty():
 		return
-	if view.animator is TurnShow:
+	if session.watching and k.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		hud.watch_bar.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if view.animator is TurnShow and not (session.watching and k.keycode == KEY_ESCAPE):
 		if k.keycode == KEY_SPACE: # las demás teclas no hacen nada: así no se salta el turno sin querer
 			view.skip_animation()
 		get_viewport().set_input_as_handled()
@@ -480,7 +552,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if k.keycode == KEY_ESCAPE:
 		if selection.build_kind != "" or selection.move_mode or selection.attack_move or selection.relocate_building_id >= 0:
 			return # lo cancela `SelectionController`
-		if session.is_resolving and not session.is_over():
+		if session.is_resolving and not session.is_over() and not session.watching:
 			return
 		if view.work_type != "":
 			_show_work_sites("")
@@ -504,10 +576,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_center_on_town_center()
 		KEY_DELETE:
 			_cancel_selection()
-		KEY_F2:
+		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -524,7 +596,7 @@ func _key_letter(key: InputEventKey) -> String:
 func _center_on_town_center() -> void:
 	var centers: Array[int] = []
 	for building: Building in session.state.buildings.values():
-		if building.kind == "town_center" and building.owner == session.me and building.complete and building.hp > 0:
+		if building.kind == "town_center" and (building.owner == session.me or session.watching) and building.complete and building.hp > 0:
 			centers.append(building.id)
 	if centers.is_empty():
 		return
@@ -576,7 +648,7 @@ func _reload() -> void:
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
-	Enganches.al_terminar_partida(session.state.winner_for(session.me) == session.me)
+	Enganches.al_terminar_partida(session.watching or session.state.winner_for(session.me) == session.me)
 	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null and session.state.names.is_empty() else "", session.data)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
@@ -588,6 +660,9 @@ func _on_game_over(_winner: String) -> void:
 
 ## La cámara empieza sobre la base del jugador (no en el centro del mapa, que está en la niebla).
 func _center_on_start() -> void:
+	if session.watching:
+		_center_on_base(session.state.players[0])
+		return
 	var ids: Array = session.state.units.keys()
 	ids.sort()
 	for id: int in ids:

@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Como mucho estas escenas por turno: todo lo interesante, salvo en un turno desmesurado.
 const MAX_SCENES := 12
+## Mirando una partida entre máquinas se ve lo de todos: solo lo más importante, para que el turno no se eternice.
+const MAX_WATCHED := 4
 ## Lo que pasa a esta distancia o menos (en casillas) es la misma escena.
 const MERGE_RADIUS := 7
 const SCORE_AGE := 80
@@ -39,7 +41,7 @@ static func pick(events: Array[Dictionary], state: GameState, data: GameData, me
 		s["title"] = _title(s)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["score"] > b["score"] if a["score"] != b["score"] else a["order"] < b["order"])
-	return found.slice(0, MAX_SCENES)
+	return found.slice(0, MAX_WATCHED if me == GameSession.WATCHER else MAX_SCENES)
 
 
 static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, sees: Callable) -> Dictionary:
@@ -91,13 +93,14 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 				else "Conquistan: %s") % data.display_name(b.kind)
 			return it
 		"age_advanced":
-			if String(ev["owner"]) != me:
+			if String(ev["owner"]) != me and me != GameSession.WATCHER:
 				return {}
 			var b: Building = state.buildings.get(int(ev["building_id"]))
 			if b == null:
 				return {}
 			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_AGE, [] as Array[int])
-			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"]))
+			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"])) if String(ev["owner"]) == me \
+				else Hud.ages_news(state, data, [ev] as Array[Dictionary], me).trim_suffix(".")
 			return it
 		"treasure":
 			if String(ev["owner"]) != me:

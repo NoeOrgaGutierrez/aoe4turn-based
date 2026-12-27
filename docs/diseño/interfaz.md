@@ -166,6 +166,17 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
   derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
   palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
+- **Ver una partida solo entre IA** (Noe, 27 dic 2026): en la primera fila de «Nueva partida» se elige «Tú» o una IA. Con una IA
+  no juega nadie y el botón pasa a ser «Ver partida» (hacen falta al menos dos IA, de equipos distintos). Se ve todo el mapa, sin
+  niebla, y los turnos pasan solos. No hay nada que mandar: en vez de recursos, órdenes y «Terminar turno» salen
+  - los **mandos** (`WatchBar`): Pausar o Seguir (también `Intro`; para la animación donde esté), Turno siguiente (ve uno y para),
+    Repetir y Combates en pausa, la velocidad (Normal, Rápida, Sin animación) y si la cámara va sola a lo importante. Lo elegido ahí
+    vale para esa partida y no cambia las opciones de cuando se juega;
+  - la **tabla** (`WatchTable`), arriba a la derecha: edad, aldeanos, tropas y reservas de cada IA; pulsar un nombre lleva a su base.
+
+  Al hacer clic en un edificio se ve qué está produciendo. La cámara enseña como mucho las 4 cosas más importantes de cada turno, que
+  aquí son de todos. Un menú abierto para la partida. Se guarda y se carga como las demás, y la pantalla final dice quién gana.
+  Tests: `tests/test_watch_ai.gd`.
 - **Quién juega**: bajo «Rendirse» sale la lista con el color de cada uno y la **edad** en la que está, también contra uno solo («Franceses · Edad del Bronce»); los eliminados, apagados, y el equipo si hay aliados. La edad de
   todos es pública, aunque su base siga en la niebla, y cambia al acabar la animación del turno. Al llegar otro a una edad sale un aviso arriba a la izquierda. Lo de un aliado se
   selecciona en amarillo y pone «(aliado)». Cada
