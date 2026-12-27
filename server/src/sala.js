@@ -201,8 +201,14 @@ export class Sala {
     if (JSON.stringify(m.ordenes).length > MAX_ORDENES) return no("ordenes_grandes");
     if (typeof m.suma !== "string" || m.suma === "" || m.suma.length > MAX_SUMA) return no("suma_invalida");
     if (d.actual.ordenes[plaza] !== null) {
-      // La primera vale; repetirla (p. ej. al reconectar) no cambia nada.
-      return { plaza, respuestas: [{ para: "yo", msg: { t: "recibidas", turno: d.turno } }], cambiado: false };
+      // Ya había terminado, pero falta alguien: puede seguir cambiando sus órdenes y valen las últimas.
+      const cambiado = JSON.stringify(d.actual.ordenes[plaza]) !== JSON.stringify(m.ordenes);
+      if (cambiado) {
+        d.actual.ordenes[plaza] = m.ordenes;
+        d.actual.sumas[plaza] = m.suma;
+        d.tocada = ctx.ahora;
+      }
+      return { plaza, respuestas: [{ para: "yo", msg: { t: "recibidas", turno: d.turno } }], cambiado };
     }
     d.actual.ordenes[plaza] = m.ordenes;
     d.actual.sumas[plaza] = m.suma;

@@ -1,8 +1,8 @@
 class_name JuegoRed
 extends Node
 ## Une una partida en red (`PartidaRed`) con la sesión de juego (#230, partes 5 a 7): empieza o reconstruye la partida
-## con lo que manda el servidor, envía las órdenes del turno al pulsar «Terminar turno», resuelve cuando llegan las de
-## todos y avisa de lo que pasa (esperando, desconectado, desincronizada, rendición). No dibuja nada: dice qué
+## con lo que manda el servidor, envía las órdenes del turno al pulsar «Terminar turno» (y las que se den después, mientras
+## falte alguien), resuelve cuando llegan las de todos y avisa de lo que pasa (esperando, desconectado, desincronizada, rendición). No dibuja nada: dice qué
 ## mostrar con `estado_texto` y `aviso`.
 
 ## Texto para la línea de estado de arriba ("" = nada).
@@ -15,6 +15,8 @@ var partida: PartidaRed
 ## Suma de control del inicio del turno actual (la que se envía con las órdenes).
 var suma: String = ""
 var esperando: bool = false
+## Órdenes apuntadas en el último envío de este turno.
+var _mandadas: int = 0
 var _reconstruyendo: bool = false
 ## Bando de cada plaza: las máquinas ocupan bandos, pero no plazas.
 var _bandos: Array[String] = []
@@ -39,6 +41,7 @@ func _ready() -> void:
 		aviso.emit("desincronizada", t))
 	partida.rendicion.connect(on_rendicion)
 	session.turn_started.connect(_on_turn_started)
+	session.state_changed.connect(_on_state_changed)
 	session.game_over.connect(func(_w: String) -> void:
 		estado_texto.emit("")
 		RedGuardado.recordar(partida.config.prefijo, partida.codigo, {"terminada": true}))
@@ -141,26 +144,52 @@ func empezar(sala: Dictionary) -> void:
 		return
 	_acabar_si_no_queda_nadie()
 	_avisar_eliminados()
-	if bool(sala.get("enviadas", false)) or _estoy_fuera():
+	if bool(sala.get("enviadas", false)) and not _estoy_fuera(): # lo que ya había mandado, para verlo y seguir desde ahí
+		OrderLog.from_variant(sala.get("mias")).apply(session, session.me)
+		_esperar()
+	elif _estoy_fuera():
 		_esperar()
 	_actualizar_estado()
 
 
-## «Terminar turno» en red: envía las órdenes del turno y espera las de los demás.
+## «Terminar turno» en red: envía las órdenes del turno y espera las de los demás. Hasta que lleguen se puede seguir jugando.
 func terminar_turno() -> void:
 	if session.state == null or session.is_resolving or session.is_over() or esperando:
 		return
-	var ordenes: Array = session.order_log.entries if session.order_log != null else []
-	partida.enviar_ordenes(session.state.turn, ordenes, suma)
+	_enviar()
 	_esperar()
+
+
+func _enviar() -> void:
+	partida.enviar_ordenes(session.state.turn, _ordenes().duplicate(), suma)
+
+
+func _ordenes() -> Array:
+	return session.order_log.entries if session.order_log != null else []
 
 
 func _esperar() -> void:
 	if session.is_over():
 		return
 	esperando = true
-	session.is_resolving = true # nada de órdenes hasta resolver
+	_mandadas = _ordenes().size()
+	if _estoy_fuera():
+		session.is_resolving = true # solo mira: nada de órdenes
 	_actualizar_estado()
+
+
+## Con el turno ya terminado, cada orden nueva se manda enseguida: el turno puede cerrarse en cualquier momento. Las que se dan
+## en el mismo gesto van juntas.
+func _on_state_changed() -> void:
+	if esperando and not session.is_resolving and _ordenes().size() != _mandadas:
+		_mandar_cambios.call_deferred()
+
+
+func _mandar_cambios() -> void:
+	if not esperando or session.is_resolving or session.is_over() or _ordenes().size() == _mandadas:
+		return
+	_mandadas = _ordenes().size()
+	_enviar()
 
 
 ## Llegan las órdenes de todos para el turno `n`: se resuelve (y se anima) como siempre, en cuanto acabe el anterior.
@@ -307,4 +336,8 @@ func _actualizar_estado() -> void:
 		if not bool(partida.conectados[i]):
 			ausentes.append(nombre)
 	var texto: String = texto_estado(partida.cliente != null and partida.cliente.esta_abierta(), esperando, faltan, ausentes, listos)
-	estado_texto.emit("Ya no juegas; puedes mirar. " + texto if _estoy_fuera() else texto)
+	if _estoy_fuera():
+		texto = "Ya no juegas; puedes mirar. " + texto
+	elif esperando and not faltan.is_empty():
+		texto += "\nMientras tanto puedes seguir dando órdenes"
+	estado_texto.emit(texto)

@@ -177,8 +177,7 @@ func _wire() -> void:
 	if _juego_red != null:
 		_end_turn = func() -> void:
 			_juego_red.terminar_turno()
-			if _juego_red.esperando:
-				_set_busy(true)
+			_show_waiting()
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
@@ -608,6 +607,14 @@ func _set_busy(busy: bool) -> void:
 
 # --- Multijugador (#230) ---
 
+## Turno terminado y falta alguien: se puede seguir dando órdenes, salvo que ya no se juegue (rendido o eliminado).
+func _show_waiting() -> void:
+	if session.is_resolving and not session.is_over():
+		_set_busy(true)
+	elif _juego_red.esperando:
+		hud.set_turn_sent()
+
+
 func _open_friend(codigo: String) -> void:
 	var p := AmigoPanel.new(_red, _base_url(), codigo)
 	_add_menu(p)
@@ -639,8 +646,7 @@ func _start_network(sala: Dictionary) -> void:
 	_juego_red.empezar(sala)
 	_wire()
 	_juego_red.refrescar_estado()
-	if session.is_resolving and not session.is_over():
-		_set_busy(true)
+	_show_waiting()
 	var v: String = String(sala.get("version", ""))
 	if v != "" and v != _red.config.version:
 		hud.show_message("La partida se creó con otra versión del juego; puede desincronizarse.")

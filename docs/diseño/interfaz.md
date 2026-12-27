@@ -194,7 +194,7 @@ Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 - **Jugador local** (`GameSession.me`, hecho en la parte 4): niebla, minimapa, recursos, población, inactivos, colores de
   selección, órdenes, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`.
   Contra la IA, `me` = `player` y nada cambia. `--como=rival` juega como el segundo jugador (sin IA) para probarlo.
-- Al terminar el turno en red: interfaz bloqueada y aviso arriba "Esperando a <nombre>…"; "<nombre> ya ha terminado su
+- Al terminar el turno en red: aviso arriba "Esperando a <nombre>…" y botón de terminar apagado, pero se puede seguir dando órdenes; "<nombre> ya ha terminado su
   turno"; "<nombre> no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar"
   y "Salir al menú".
 - Pausa en red: Guardar y Cargar desactivados (con el motivo); "Enlace para volver" con "Copiar"; "Salir al menú" sin
