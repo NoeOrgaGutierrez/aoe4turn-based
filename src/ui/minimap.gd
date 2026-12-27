@@ -269,6 +269,9 @@ func _draw() -> void:
 	if _texture == null or session == null or session.state == null or camera == null:
 		return
 	draw_texture(_texture, _rect().position)
+	for site in view.work_sites: # dónde recogen el recurso elegido en el panel
+		var at: Vector2 = Vector2(site["cell"]) + Vector2(site["size"]) * 0.5
+		draw_arc(MinimapMath.point_to_minimap(at, _map_size(), _rect()), 4.0, 0.0, TAU, 16, Color(1.0, 0.9, 0.3), 1.5)
 	var poly: PackedVector2Array = MinimapMath.camera_polygon(_camera_corners(), _map_size(), _rect())
 	poly.append(poly[0])
 	draw_polyline(poly, CAMERA_COLOR, 1.0)

@@ -68,6 +68,9 @@ var preview_turns: int = 0
 var preview_stops: Array[int] = []
 ## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
 var plans: Dictionary = {}
+## Recurso cuyos sitios de trabajo se enseñan ("" = ninguno) y esos sitios (`WorkSites.of`).
+var work_type: String = ""
+var work_sites: Array[Dictionary] = []
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
@@ -175,6 +178,17 @@ func _update_plans() -> void:
 		var u: Unit = session.state.units.get(id)
 		if u != null and u.order != null and u.order.is_active():
 			plans[id] = TurnResolver.preview_unit(session.state, session.data, id)
+
+
+## Enseña dónde recogen `type` los aldeanos del jugador; "" lo quita.
+func show_work_sites(type: String) -> void:
+	work_type = type
+	_update_work_sites()
+	drawer.queue_redraw()
+
+
+func _update_work_sites() -> void:
+	work_sites = WorkSites.of(session.state, session.me, work_type)
 
 
 ## Edificio resaltado (-1 = ninguno).
@@ -573,6 +587,7 @@ func refresh() -> void:
 			steps += (ev.get("path", []) as Array).size()
 		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME)
 	_update_plans()
+	_update_work_sites()
 	drawer.queue_redraw()
 
 
@@ -948,6 +963,7 @@ class _EntityDrawer extends Node2D:
 		_draw_production(s)
 		_draw_build_ghost()
 		_draw_plans(s)
+		_draw_work_sites(s)
 		_draw_rally(s)
 		_draw_relics(s)
 		_draw_targets(s)
@@ -1139,6 +1155,36 @@ class _EntityDrawer extends Node2D:
 			if r != null:
 				draw_polyline(view._diamond(view.cell_to_world(r.pos), 22, 11) \
 					+ PackedVector2Array([view.cell_to_world(r.pos) + Vector2(0, -11)]), Color(1, 0.9, 0.3), 2.0)
+
+	## Sitios donde recogen el recurso elegido en el panel: cada uno con cuántos aldeanos tiene y una línea desde los que van.
+	func _draw_work_sites(s: GameState) -> void:
+		if view._animating:
+			return
+		var col := Color(1.0, 0.9, 0.3)
+		var badges: Array[Array] = []
+		for site in view.work_sites:
+			var size: Vector2i = site["size"]
+			var cell: Vector2i = site["cell"]
+			var p: Vector2 = (view.cell_to_world(cell) + view.cell_to_world(cell + size - Vector2i.ONE)) / 2.0
+			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (size.x + size.y) / 2.0
+			var edge: PackedVector2Array = view._diamond(p, hw, hw / 2.0)
+			draw_colored_polygon(edge, Color(col, 0.25))
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0, 0, 0, 0.5), 5.0)
+			draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.5)
+			for id: int in site["units"]:
+				if not s.units.has(id):
+					continue
+				var from: Vector2 = view.unit_world_pos(s.units[id])
+				_draw_ellipse(from, 14.0, 7.0, col)
+				if from.distance_to(p) > hw + IsoMapView.TILE_SIZE.x:
+					draw_dashed_line(from, p, Color(0, 0, 0, 0.45), 5.0, 10.0)
+					draw_dashed_line(from, p, col, 2.5, 10.0)
+			badges.append([p + Vector2(0, -hw / 2.0 - 26.0), (site["units"] as Array).size()])
+		for b in badges:
+			draw_circle(b[0], 11.0, Color(0.05, 0.05, 0.07, 0.95))
+			draw_circle(b[0], 9.5, col)
+			draw_string(ThemeDB.fallback_font, (b[0] as Vector2) + Vector2(-10, 5), str(b[1]), HORIZONTAL_ALIGNMENT_CENTER, 20, 14,
+				Color(0.05, 0.05, 0.07))
 
 	## Marcador del punto de reunión, solo con el edificio seleccionado.
 	func _draw_rally(s: GameState) -> void:

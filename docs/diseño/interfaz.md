@@ -41,6 +41,11 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, cuántos aldeanos están **construyendo** y una frase sobre los que vienen (`Hud.villagers_text`): «Aldeano nuevo en 2 turnos
   (faltan 3)», por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- **Dónde recogen** (`WorkSites`): el icono y la reserva de cada recurso son un botón. Al pulsarlo, el mapa marca cada árbol, mina,
+  arbusto, animal o granja donde trabajan los aldeanos, con cuántos hay, una línea desde los que van de camino y un aro en el
+  minimapa, y la cámara va a la zona con más aldeanos. Otro clic lleva a la zona siguiente (sitios a más de 8 casillas) y, tras la
+  última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
+  información de un recurso del mapa dice cuántos aldeanos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
   que les queda entre todas (si falta algo), las que están «sin orden» y las que se entrenan (+N). Un clic en la fila las selecciona a todas y lleva la cámara a la
   primera; otro clic, a la siguiente. El título («Ejército: 12») pliega y despliega el desglose. Sin tropas ni encargos no sale.
