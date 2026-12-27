@@ -109,10 +109,10 @@ static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
 						state.stats[other]["killed"] += 1
 
 
-## Eliminado (#223): sin centro urbano en pie (las ruinas no cuentan) y sin aldeanos vivos, aunque queden soldados.
+## Eliminado (#223): sin centro urbano en pie (ni las ruinas ni las obras cuentan) y sin aldeanos vivos, aunque queden soldados.
 static func is_eliminated(state: GameState, owner: String) -> bool:
 	for b: Building in state.buildings.values():
-		if b.owner == owner and b.kind == "town_center" and not b.is_ruined():
+		if b.owner == owner and b.kind == "town_center" and b.complete and not b.is_ruined():
 			return false
 	for u: Unit in state.units.values():
 		if u.owner == owner and u.kind == "villager" and not u.dead:
