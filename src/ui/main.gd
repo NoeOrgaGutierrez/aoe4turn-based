@@ -64,6 +64,9 @@ func _ready() -> void:
 		var players: Array = [{"civ": session.default_civ()}]
 		for i in range(1, int(get_meta("jugadores", 2))):
 			players.append({"ai": level})
+		var teams: PackedStringArray = String(get_meta("equipos", "")).split(",", false) # `tools/jugar`
+		for i in mini(teams.size(), players.size()):
+			players[i]["team"] = int(teams[i])
 		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), players, String(get_meta("mapa", "")))
 		return
 	_red = PartidaRed.new()
@@ -186,6 +189,7 @@ func _wire() -> void:
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(_on_monument_requested)
+	hud.send_requested.connect(_on_send_requested)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
 		selection.select_units(ids.duplicate())
 		_on_center_selected([focus] as Array[int]))
@@ -255,6 +259,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			var name: String = session.state.name_of(who, session.data)
 			hud.show_message(("Los %s quedan fuera de la partida." % name.to_lower())
 				if session.state.named_after_civ(who, session.data) else "%s queda fuera de la partida." % name)
+		elif String(event.get("type", "")) == "shipment" and session.me in [event["to"], event["owner"]]:
+			var got: bool = event["to"] == session.me
+			var what: String = "%d de %s" % [int(event["amount"]), String(OrderList.TYPE_NAMES[event["resource_type"]])]
+			hud.show_message("Has recibido %s%s." % [what, session.state.of_whom(String(event["owner"]), session.data)] if got
+				else "Tu envío ha llegado: %s para %s." % [what, session.state.name_of(String(event["to"]), session.data)])
 		elif String(event.get("type", "")) == "relic" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro cada turno.")
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
@@ -302,6 +311,14 @@ func _on_monument_requested(_building_id: int) -> void:
 	panel.chosen.connect(func(kind: String) -> void:
 		panel.queue_free()
 		selection.start_build(kind))
+
+
+## «Enviar a un aliado» en un mercado.
+func _on_send_requested(building_id: int) -> void:
+	if session.is_resolving or Trade.allies(session.state, session.me).is_empty():
+		return
+	_add_menu(TradePanel.new(session, building_id,
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:

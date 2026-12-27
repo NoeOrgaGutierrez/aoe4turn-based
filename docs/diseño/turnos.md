@@ -69,7 +69,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   que sin tocar nada es todos contra todos. No se puede empezar con todos en el mismo equipo.
 - Los aliados **no se atacan** (ni con órdenes, ni solos, ni las torres, ni de rebote), no se frenan con la zona de control, se **abren
   las puertas**, **comparten lo que ven** (también para disparar) y **ganan juntos**. Conocen la base del otro desde el turno 1.
-- No comparten recursos, población, depósitos, ejércitos ni auras o curas: cada uno lleva lo suyo.
+- Se pueden mandar recursos con el Mercado (`comercio.md`). No comparten población, depósitos, ejércitos ni auras o curas: cada uno lleva lo suyo.
 - La IA solo busca y ataca a los de otros equipos. No acude a defender a su aliado.
 - **Cómo está hecho**: `GameState.teams` (bando → número; vacío = todos contra todos, se guarda con la partida) y `allied(a, b)`, que es lo
   que se pregunta para saber si algo es enemigo. Tests en `tests/test_teams.gd`.

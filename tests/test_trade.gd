@@ -205,3 +205,49 @@ func test_every_map_has_posts_you_can_reach() -> void:
 						posts += 1
 						assert_eq(b.owner, Unit.OWNER_NEUTRAL)
 				assert_eq(posts, count, "%s, semilla %d" % [type, seed_value])
+
+
+func test_market_buttons_and_texts() -> void:
+	var s := _world()
+	var near: Building = _add(s, "market", "p3", Vector2i(30, 10))
+	var far: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(45, 10))
+	var m := _market(s)
+	s.state.ages["player"] = 2
+	var buttons: Callable = func() -> Dictionary:
+		var out: Dictionary = {}
+		for e in OrderList.for_selection(s.state, s.data, [] as Array[int], m.id, false):
+			out[e["id"]] = e
+		return out
+	var list: Dictionary = buttons.call()
+	assert_true(list.has("train:trader") and list.has("send") and not list.has("rally"), str(list.keys()))
+	assert_true(list["route:%d" % near.id]["active"], "sin elegir, el más cercano")
+	assert_true(s.set_trade_route(m.id, far.id))
+	list = buttons.call()
+	assert_true(list["route:%d" % far.id]["active"] and not list["route:%d" % near.id]["active"])
+	var u: Unit = _trader(s)
+	assert_true(SelectionSummary.summarize(s.state, s.data, [] as Array[int], m.id)["detail"].begins_with("1 comerciante · ruta: "))
+	s.send_resources(m.id, "p3", "wood", 100)
+	TurnResolver.resolve(s.state, s.data)
+	assert_true("de madera a" in SelectionSummary.summarize(s.state, s.data, [u.id] as Array[int], -1)["detail"] \
+		or u.cargo_to == "", "dice lo que lleva")
+	assert_true(SelectionSummary.summarize(s.state, s.data, [] as Array[int], far.id)["detail"].begins_with("Neutral"))
+	for e in OrderList.for_selection(s.state, s.data, [u.id] as Array[int], -1, false):
+		if e["id"] == "trade":
+			assert_true(e["active"], "ya está comerciando")
+
+
+func test_send_window() -> void:
+	var s := _world()
+	_add(s, "market", "p3", Vector2i(30, 10))
+	var m := _market(s)
+	var had: int = s.state.stocks_of("player")["wood"]
+	var p := TradePanel.new(s, m.id, func(_k: String) -> Texture2D: return null)
+	p._change("wood", 50)
+	p._change("wood", 50)
+	p._change("wood", -50)
+	p._send()
+	assert_eq(s.state.shipments, [{"market": m.id, "to": "p3", "type": "wood", "amount": 50}] as Array[Dictionary])
+	assert_eq(s.state.stocks_of("player")["wood"], had - 50)
+	p._cancel("p3", "wood")
+	assert_eq(s.state.stocks_of("player")["wood"], had)
+	p.free()

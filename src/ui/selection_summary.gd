@@ -70,6 +70,9 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
 			out["detail"] += " (aliado)"
+		if Trade.is_post(data, b):
+			out["detail"] = "Neutral · destino de rutas comerciales"
+			out.erase("life")
 		return out
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
@@ -77,6 +80,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["detail"] = "%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)]
 	elif b.queue.is_empty() and not b.waiting.is_empty():
 		out["detail"] = "Repetir: %s" % String(OrderList.REASONS.get(Building.can_queue(state, data, b, b.waiting[0]), "sigue el turno que viene")).to_lower()
+	elif b.queue.is_empty() and Trade.is_market(data, b):
+		out["detail"] = _market_text(state, b, data)
 	elif b.queue.is_empty() and _income_text(state, b, data) != "":
 		out["detail"] = _income_text(state, b, data)
 	elif not b.queue.is_empty():
@@ -93,6 +98,23 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		var safe: String = "%d aldeano%s a salvo" % [b.inside.size(), "" if b.inside.size() == 1 else "s"]
 		out["detail"] = safe if b.queue.is_empty() and out["detail"] == status_text(b, capacity) else "%s · %s" % [safe, out["detail"]]
 	return out
+
+
+## Cuántos comerciantes salen de este mercado, adónde van y lo que espera para los aliados.
+static func _market_text(state: GameState, b: Building, data: GameData) -> String:
+	var parts: Array[String] = []
+	var count: int = Trade.traders(state, data, b.owner, b.id).size()
+	parts.append("%d comerciante%s" % [count, "" if count == 1 else "s"])
+	var to: Building = Trade.route_of(state, data, b)
+	parts.append("sin destino: descubre un puesto comercial" if to == null else
+		"ruta: %d de oro por viaje" % Trade.gold_for(data, b, to))
+	var waiting: int = 0
+	for s in state.shipments:
+		if s["market"] == b.id:
+			waiting += int(s["amount"])
+	if waiting > 0:
+		parts.append("%d por enviar" % waiting)
+	return " · ".join(parts)
 
 
 ## Ingresos por turno y contador de caza del edificio ("" si no tiene).
@@ -142,6 +164,15 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail = "avanzando al ataque"
 	if data.units[u.kind].has("tax"):
 		detail += " · cobra %d de oro por turno" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
+	elif Trade.is_trader(data, u.kind):
+		if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE:
+			detail = "comerciando"
+			if u.cargo_to != "":
+				detail = "lleva %d de %s a %s" % [u.carry_amount, TYPE_NAMES[u.carry_type], state.name_of(u.cargo_to, data)]
+			elif u.carry_amount > 0:
+				detail = "vuelve con %d de oro" % u.carry_amount
+			elif u.state == Unit.State.IDLE:
+				detail = "espera en el mercado: descubre un puesto comercial"
 	elif not data.can_work(u.kind):
 		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
 				if u.attack > 0 else " · solo se mueve"

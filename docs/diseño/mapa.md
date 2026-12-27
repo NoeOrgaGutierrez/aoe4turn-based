@@ -70,6 +70,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   recogerlo, un aviso o la cámara del turno lo enseñan («Tesoro: +75 de madera»).
 - Números en `treasures` de `data/game_config.json`.
 
+## Puestos comerciales
+
+Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son el destino de las rutas del Mercado: ver `comercio.md`.
+
 ## Biomas (#210)
 
 - Cuatro biomas, definidos en `data/biomes.json` (nombre, terrenos, densidad de árboles, tipo de árbol, peso en el

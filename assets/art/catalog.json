@@ -29803,6 +29803,96 @@
     "render": "3d",
     "sheet": "res://assets/art/building/lumber_camp_rus_dano.png"
   },
+  "building/market_inglaterra_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      77,
+      148,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age2.png"
+  },
+  "building/market_inglaterra_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      76,
+      148,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age2_dano.png"
+  },
   "building/military_school": {
     "anchor": [
       96,
@@ -61351,6 +61441,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/lumber_camp.png"
   },
+  "ui/market": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/market.png"
+  },
   "ui/military_school": {
     "anchor": [
       12,
@@ -67794,6 +67899,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/rifleman.png"
   },
+  "ui/send": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/send.png"
+  },
   "ui/shelter": {
     "anchor": [
       12,
@@ -67989,6 +68109,51 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/town_center.png"
+  },
+  "ui/trade": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/trade.png"
+  },
+  "ui/trader": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/trader.png"
+  },
+  "ui/trading_post": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/trading_post.png"
   },
   "ui/villager": {
     "anchor": [

@@ -9,6 +9,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `mapa.md` | Mapa, terreno, cámara, niebla de guerra y exploración | `area:mapa` |
 | `unidades.md` | Unidades, selección, movimiento y órdenes | `area:unidades` |
 | `economia.md` | Recursos, recolección, campamentos, granjas y población | `area:economia` |
+| `comercio.md` | Mercado, comerciantes, rutas comerciales y envíos de recursos a aliados | `area:economia` |
 | `edificios.md` | Construcción, fases de obra, producción y colas | `area:edificios` |
 | `combate.md` | Vida, ataque, daño, muerte y saqueadores (diseño de #220, en construcción) | `area:combate` |
 | `ia.md` | Rival controlado por la máquina (diseño de #222; parte 1, segundo jugador, hecha) | `area:ia` |

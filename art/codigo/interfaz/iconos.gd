@@ -9,7 +9,8 @@ const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
-	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter"]
+	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
+	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -87,6 +88,23 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/shelter":
 			l.escala = 0.8
 			_a_salvo(l)
+		"ui/market":
+			l.escala = 0.85
+			_tenderete(l)
+		"ui/trading_post":
+			l.escala = 0.85
+			_tienda(l)
+		"ui/trader":
+			l.escala = 0.85
+			_saco(l, Vector3(0, 0, -1.0), 1.0)
+		"ui/trade":
+			l.escala = 0.85
+			_ida_y_vuelta(l)
+		"ui/send":
+			l.escala = 0.85
+			_saco(l, Vector3(-4.6, 0, -2.6), 0.74)
+			l.capsula(Vector3(0.0, 6.0, 6.0), Vector3(4.6, 6.0, 6.0), 2.0, 2.0, _m["azul"], "asta")
+			l.cara([Vector3(4.0, 6.0, 12.4), Vector3(12.0, 6.0, 6.0), Vector3(4.0, 6.0, -0.4)], _m["azul"], "punta")
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -266,3 +284,43 @@ func _hoguera(l: Lienzo) -> void:
 	l.elipsoide(Vector3(0, 2.0, -1.0), Basis(Vector3(3.4, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 5.0)), _m["oro"], "brasa")
 	l.capsula(Vector3(-9.0, 3.0, -9.0), Vector3(9.0, 3.0, -5.0), 2.0, 2.0, _m["madera"], "leno")
 	l.capsula(Vector3(9.0, 4.0, -9.0), Vector3(-9.0, 4.0, -5.0), 2.0, 2.0, _m["madera"], "leno2")
+
+
+## Mercado: puesto con toldo azul y blanco y fruta en el mostrador.
+func _tenderete(l: Lienzo) -> void:
+	for x: float in [-8.6, 8.6]:
+		l.capsula(Vector3(x, 0, -10.0), Vector3(x, 0, 5.0), 1.0, 1.0, _m["asta"], "poste%d" % int(x))
+	for i in 5:
+		var x := -10.0 + i * 4.0
+		l.cara([Vector3(x * 0.8, 2.0, 11.5), Vector3((x + 4.0) * 0.8, 2.0, 11.5), Vector3((x + 4.0) * 1.1, 2.0, 2.5), Vector3(x * 1.1, 2.0, 2.5)],
+			_m["azul"] if i % 2 == 0 else _m["roca"], "franja%d" % i)
+	l.caja(Vector3(0, 2.0, -7.6), Basis(Vector3(9.8, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 3.4)), _m["madera"], "mostrador")
+	for q: Array in [[-5.4, "rojo"], [0.0, "oro"], [5.4, "verde"]]:
+		_esfera(l, Vector3(q[0], 4.0, -2.8), 2.5, q[1], "fruta%d" % int(q[0]))
+
+
+## Puesto comercial: tienda redonda de lona a rayas con banderín.
+func _tienda(l: Lienzo) -> void:
+	for i in 5:
+		var x := -10.0 + i * 4.0
+		var lona: Variant = _m["rojo"] if i % 2 == 0 else _m["piel"]
+		l.cara([Vector3(x * 0.12, 1.0, 9.5), Vector3((x + 4.0) * 0.12, 1.0, 9.5), Vector3((x + 4.0) * 1.12, 1.0, -0.5), Vector3(x * 1.12, 1.0, -0.5)], lona, "techo%d" % i)
+		l.caja(Vector3((x + 2.0) * 0.95, 0, -5.6), Basis(Vector3(2.0, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 5.0)), lona, "pared%d" % i)
+	l.caja(Vector3(0, 3.0, -6.6), Basis(Vector3(2.2, 0, 0), Vector3(0, 0.6, 0), Vector3(0, 0, 4.0)), _m["madera"], "puerta")
+	l.cara([Vector3(0.4, 2.0, 13.4), Vector3(7.0, 2.0, 11.4), Vector3(0.4, 2.0, 9.0)], _m["oro"], "banderin")
+
+
+## Saco atado con una moneda delante.
+func _saco(l: Lienzo, c: Vector3, k: float) -> void:
+	l.elipsoide(c + Vector3(0, 0, -3.0) * k, Basis(Vector3(9.0 * k, 0, 0), Vector3(0, 6.0 * k, 0), Vector3(0, 0, 7.6 * k)), _m["madera"], "saco")
+	l.elipsoide(c + Vector3(0, 0, 8.6) * k, Basis(Vector3(4.8 * k, 0, 0), Vector3(0, 3.0 * k, 0), Vector3(0, 0, 3.0 * k)), _m["madera"], "boca")
+	l.elipsoide(c + Vector3(0, 1.0, 5.2) * k, Basis(Vector3(4.2 * k, 0, 0), Vector3(0, 3.4 * k, 0), Vector3(0, 0, 1.5 * k)), _m["rojo"], "cuerda")
+	l.elipsoide(c + Vector3(0, 6.6, -3.4) * k, Basis(Vector3(4.6 * k, 0, 0), Vector3(0, 1.4 * k, 0), Vector3(0, 0, 4.6 * k)), _m["oro"], "moneda")
+
+
+## Ruta: una flecha que va y otra que vuelve, con una moneda en medio.
+func _ida_y_vuelta(l: Lienzo) -> void:
+	for lado: float in [1.0, -1.0]:
+		l.capsula(Vector3(-9.0, 0, 7.4) * lado, Vector3(3.0, 0, 7.4) * lado, 1.7, 1.7, _m["azul"], "asta%d" % int(lado))
+		l.cara([Vector3(2.4, 0, 12.6) * lado, Vector3(11.0, 0, 7.4) * lado, Vector3(2.4, 0, 2.2) * lado], _m["azul"], "punta%d" % int(lado))
+	l.elipsoide(Vector3(0, 6.0, 0), Basis(Vector3(3.8, 0, 0), Vector3(0, 1.6, 0), Vector3(0, 0, 3.8)), _m["oro"], "moneda")
