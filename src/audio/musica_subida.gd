@@ -6,6 +6,9 @@ extends RefCounted
 ## Fuera de la web no hay lista y el juego sigue con la música sintetizada (`ListaMusica`).
 
 const BASE := "https://noeorgagutierrez.github.io/aoe4turn-based/musica/"
+## La licencia de las canciones subidas (CC BY 4.0) obliga a nombrar al autor; se ve en Opciones.
+const CREDITO := "Música de las civilizaciones: Kevin MacLeod (incompetech.com), licencia Creative Commons Atribución 4.0 (creativecommons.org/licenses/by/4.0). Volumen igualado y recomprimida."
+const LISTA_CREDITOS := "https://github.com/NoeOrgaGutierrez/aoe4turn-based/blob/musica/CREDITOS.md"
 ## Canciones del menú y de las civilizaciones que no tienen ninguna.
 const GENERAL := "general"
 ## Si la lista tarda más (s), se empieza con la música sintetizada.

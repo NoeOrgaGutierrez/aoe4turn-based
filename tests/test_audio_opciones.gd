@@ -89,3 +89,22 @@ func test_el_panel_avisa_al_hub_y_los_buses_siguen_a_los_deslizadores() -> void:
 	_reponer(copia)
 	AudioServer.set_bus_volume_db(0, volumen_master)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(AudioHub.BUS_MUSICA), false)
+
+
+func test_las_opciones_nombran_al_autor_y_la_licencia_de_la_musica() -> void:
+	var panel := OptionsPanel.new()
+	var credito: Label = panel.find_child("MusicCredit", true, false) as Label
+	assert_true(credito != null and credito.text.contains("Kevin MacLeod") and credito.text.contains("creativecommons.org/licenses/by/4.0"),
+		"la licencia CC BY obliga a nombrar al autor y la licencia")
+	var enlace: LinkButton = panel.find_child("MusicCreditLink", true, false) as LinkButton
+	assert_true(enlace != null and enlace.uri == MusicaSubida.LISTA_CREDITOS, "y enlaza la lista de canciones")
+	panel.free()
+
+
+func test_las_canciones_de_calma_y_lucha_se_reconocen_por_su_nombre() -> void:
+	var m := MusicaSubida.new()
+	m.leer_lista('{"china":["china/calma%201%20Shenyang.mp3?v=1","china/lucha%201%20Asian%20Drums.mp3?v=1"]}')
+	m.civ = "china"
+	assert_eq(m.disponibles(), ["china/calma%201%20Shenyang.mp3?v=1"], "en paz, la de calma")
+	m.lucha = true
+	assert_eq(m.disponibles(), ["china/lucha%201%20Asian%20Drums.mp3?v=1"], "combatiendo, la de lucha")
