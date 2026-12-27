@@ -14,6 +14,8 @@ signal crew_shift_pressed(delta: int)
 signal skip_scenes_pressed
 signal replay_pressed
 signal fights_pressed
+## El jugador quiere ver el panel de mejoras.
+signal techs_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -45,6 +47,7 @@ var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
 var status_label: Label
+var _turn_sent: bool = false
 var army_panel: ArmyPanel
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -339,6 +342,7 @@ func _ready() -> void:
 	army_panel.position = Vector2(12, 44)
 	add_child(army_panel)
 	_build_surrender()
+	_build_techs_button()
 
 
 ## Línea de estado de arriba (partida en red, #230); "" la oculta.
@@ -350,7 +354,32 @@ func set_status(text: String) -> void:
 var players_box: VBoxContainer
 
 
-## Quién juega, con su color, bajo «Rendirse»: solo con más de dos. Los eliminados, apagados.
+## Lo que la lista de jugadores dice de `who`: su nombre, su equipo si hay aliados y la edad en la que está.
+static func player_text(state: GameState, data: GameData, who: String, me: String) -> String:
+	var out: String = "Tú" if who == me else state.name_of(who, data)
+	if state.teams.has(who):
+		out += " · equipo %d" % int(state.teams[who])
+	if who != me and state.eliminated.has(who):
+		return out + " · eliminado"
+	return "%s · %s" % [out, data.age_name(state.age_of(who))]
+
+
+## Aviso de los demás jugadores que llegan a una edad en `events` ("" = ninguno). Con varios a la vez, cuántos: la lista dice quiénes.
+static func ages_news(state: GameState, data: GameData, events: Array[Dictionary], me: String) -> String:
+	var others: Array[Dictionary] = events.filter(func(e: Dictionary) -> bool:
+		return String(e.get("type", "")) == "age_advanced" and String(e.get("owner", "")) != me)
+	if others.is_empty():
+		return ""
+	if others.size() > 1:
+		return "%d jugadores avanzan de edad." % others.size()
+	var who: String = String(others[0]["owner"])
+	var name: String = state.name_of(who, data)
+	var age_name: String = data.age_name(int(others[0]["age"]))
+	return "Los %s avanzan a la %s." % [name.to_lower(), age_name] if state.named_after_civ(who, data) \
+		else "%s avanza a la %s." % [name, age_name]
+
+
+## Quién juega, con su color y su edad, bajo «Rendirse» (si hay alguien más). Los eliminados, apagados.
 func _refresh_players() -> void:
 	if players_box == null:
 		players_box = VBoxContainer.new()
@@ -367,16 +396,12 @@ func _refresh_players() -> void:
 		players_box.remove_child(c)
 		c.queue_free()
 	var state: GameState = session.state
-	if state.players.size() < 3:
+	if state.players.size() < 2:
 		return
 	for who in state.players:
 		var out: bool = state.eliminated.has(who)
 		var l := Label.new()
-		l.text = "Tú" if who == session.me else state.name_of(who, session.data)
-		if state.teams.has(who):
-			l.text += " · equipo %d" % int(state.teams[who])
-		if out and who != session.me:
-			l.text += " · eliminado"
+		l.text = player_text(state, session.data, who, session.me)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", 13)
@@ -437,6 +462,23 @@ func _build_surrender() -> void:
 	no.text = "Seguir jugando"
 	no.pressed.connect(func() -> void: surrender_confirm.visible = false)
 	h.add_child(no)
+
+
+## Botón «Mejoras», a la izquierda de «Rendirse»: abre el panel con todas las mejoras y su edad.
+func _build_techs_button() -> void:
+	var b := Button.new()
+	b.name = "TechsButton"
+	b.text = "Mejoras"
+	b.tooltip_text = "Todas las mejoras y la edad en que se desbloquea cada una (F2)"
+	b.theme = UI_THEME
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -216.0
+	b.offset_right = -118.0
+	b.offset_top = 12.0
+	b.offset_bottom = 40.0
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func() -> void: techs_pressed.emit())
+	add_child(b)
 
 
 ## Esc cierra la confirmación de rendirse si está abierta (#223); si no, llega a `main.gd`, que abre la pausa (#225).
@@ -672,9 +714,17 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
 func set_busy(busy: bool) -> void:
+	_turn_sent = false
 	end_turn_button.disabled = busy
 	_refresh_pending()
 	_refresh_build_button()
+
+
+## En red, turno ya terminado a la espera de los demás: el botón se apaga y no reclama nada, pero se puede seguir jugando.
+func set_turn_sent() -> void:
+	_turn_sent = true
+	end_turn_button.disabled = true
+	_refresh_pending()
 
 
 func refresh() -> void:
@@ -738,12 +788,16 @@ func _refresh_forecast() -> void:
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
 func _refresh_pending() -> void:
 	var text: String = ""
-	if session != null and session.state != null and not session.is_resolving and not session.is_over():
+	if session != null and session.state != null and not session.is_resolving and not session.is_over() and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
 	pending_label.text = text
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
+	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
+	if _turn_sent:
+		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben los demás."
+		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
 

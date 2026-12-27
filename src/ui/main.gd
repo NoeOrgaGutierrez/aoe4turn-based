@@ -180,8 +180,7 @@ func _wire() -> void:
 	if _juego_red != null:
 		_end_turn = func() -> void:
 			_juego_red.terminar_turno()
-			if _juego_red.esperando:
-				_set_busy(true)
+			_show_waiting()
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
@@ -190,6 +189,7 @@ func _wire() -> void:
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
+	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
 		selection.select_units(ids.duplicate())
 		_on_center_selected([focus] as Array[int]))
@@ -278,6 +278,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
+	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
+	if news != "": # antes que lo propio, que manda si coinciden
+		hud.show_message(news)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
@@ -346,6 +349,12 @@ func _on_send_requested(building_id: int) -> void:
 	if session.is_resolving or Trade.allies(session.state, session.me).is_empty():
 		return
 	_add_menu(TradePanel.new(session, building_id,
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
+
+
+## «Mejoras»: todas las de la partida, por edades.
+func _open_techs() -> void:
+	_add_menu(TechPanel.new(session.state, session.data, session.me, hud.selection_panel.building_model,
 		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
@@ -475,8 +484,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_center_on_town_center()
 		KEY_DELETE:
 			_cancel_selection()
+		KEY_F2:
+			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -616,6 +627,14 @@ func _set_busy(busy: bool) -> void:
 
 # --- Multijugador (#230) ---
 
+## Turno terminado y falta alguien: se puede seguir dando órdenes, salvo que ya no se juegue (rendido o eliminado).
+func _show_waiting() -> void:
+	if session.is_resolving and not session.is_over():
+		_set_busy(true)
+	elif _juego_red.esperando:
+		hud.set_turn_sent()
+
+
 func _open_friend(codigo: String) -> void:
 	var p := AmigoPanel.new(_red, _base_url(), codigo)
 	_add_menu(p)
@@ -647,8 +666,7 @@ func _start_network(sala: Dictionary) -> void:
 	_juego_red.empezar(sala)
 	_wire()
 	_juego_red.refrescar_estado()
-	if session.is_resolving and not session.is_over():
-		_set_busy(true)
+	_show_waiting()
 	var v: String = String(sala.get("version", ""))
 	if v != "" and v != _red.config.version:
 		hud.show_message("La partida se creó con otra versión del juego; puede desincronizarse.")
