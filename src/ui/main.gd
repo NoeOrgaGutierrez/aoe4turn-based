@@ -193,9 +193,7 @@ func _wire() -> void:
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
 	hud.techs_pressed.connect(_open_techs)
-	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
-		selection.select_units(ids.duplicate())
-		_on_center_selected([focus] as Array[int]))
+	hud.army_panel.troops_requested.connect(func(ids: Array[int]) -> void: selection.select_units(ids.duplicate()))
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
