@@ -239,7 +239,8 @@ static func relic_target(ai: RivalAI) -> Vector2i:
 ## ¿La ve ahora y no hay enemigos cerca?
 static func _relic_is_safe(ai: RivalAI, relic: Vector2i) -> bool:
 	return (ai._vision == null or ai._vision.is_visible(relic)) \
-			and ai._visible_enemy_near(relic, ai._p("engage_radius")) == null
+			and not RivalAIGuerra.visible_foes(ai).any(func(t: Unit) -> bool:
+				return RivalAI._cheb(t.pos, relic) <= ai._p("engage_radius"))
 
 
 ## Las tropas van a limpiar el campamento de la reliquia y se quedan allí hasta que un prelado la recoge.
