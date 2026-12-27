@@ -686,6 +686,8 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 			o.target_pos = b.origin
 			builders[i].order = o
 			builders[i].state = Unit.State.GATHERING
+	elif mode == "gather" and state.work_split.has(b.owner):
+		WorkSplit.start_at(state, data, b, builders)
 	elif mode == "gather":
 		var res: ResourceNode = _nearest_accepted(state, data, b)
 		if res == null:
@@ -1124,7 +1126,13 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	for _i in 64:
 		var res: ResourceNode = state.resources.get(o.target_resource_id)
 		if res == null:
-			res = _next_resource(state, o, u.owner)
+			if o.auto and state.work_split.has(u.owner):
+				res = WorkSplit.next_resource(state, data, u, o.resource_type)
+				if res != null:
+					o.target_resource_id = res.id
+					o.target_pos = res.pos
+			else:
+				res = _next_resource(state, o, u.owner)
 			if res == null and u.carry_amount == 0:
 				if o.resource_type == "food":
 					var farm: Building = _nearest_free_farm(state, data, u)
@@ -1192,18 +1200,20 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	return out
 
 
-## Viaje de depósito: camina al depósito más cercano que acepte la carga y deposita. Devuelve
+## Viaje de depósito: camina al depósito más cercano por ruta que acepte la carga y deposita. Devuelve
 ## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
 static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
 		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
-	var depot: Building = _depot(state, data, u.pos, u.carry_type, u.owner)
 	u.state = Unit.State.RETURNING
-	if depot == null:
-		return -1
+	var depots: Array[Building] = _depots(state, data, u.carry_type, u.owner)
+	var there := func() -> bool: return depots.any(func(b: Building) -> bool: return b.is_adjacent(u.pos))
 	var used: int = 0
-	if not depot.is_adjacent(u.pos):
-		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
-		if not depot.is_adjacent(u.pos):
+	if not there.call():
+		var goals: Array[Vector2i] = []
+		for b in depots:
+			goals.append_array(b.adjacent_cells())
+		used = _walk(state, u, goals, occupied, steps, traveled)
+		if not there.call():
 			return -1
 	u.state = Unit.State.DEPOSITING
 	var stocks: Dictionary = state.stocks_of(u.owner)
@@ -1341,24 +1351,16 @@ static func _next_resource(state: GameState, o: Order, owner: String = Unit.OWNE
 	return best
 
 
-## Edificio terminado más cercano a `pos` que acepta `type` (empate: id menor); null si no hay.
-static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String,
-		owner: String = Unit.OWNER_PLAYER) -> Building:
-	var best: Building = null
-	var best_d: int = 0
+## Edificios terminados de `owner` que aceptan `type`, por id.
+static func _depots(state: GameState, data: GameData, type: String, owner: String) -> Array[Building]:
+	var out: Array[Building] = []
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.owner != owner or not b.complete or b.is_ruined() or not state.mods_of(owner, data).accepts_type(b.kind, type):
-			continue
-		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
-		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))
-		var d: int = maxi(dx, dy)
-		if best == null or d < best_d:
-			best = b
-			best_d = d
-	return best
+		if b.owner == owner and b.complete and not b.is_ruined() and state.mods_of(owner, data).accepts_type(b.kind, type):
+			out.append(b)
+	return out
 
 
 ## Casillas a las que ir para golpear a la unidad en `at`: las vecinas (cuerpo a cuerpo) o las del anillo de su
