@@ -17,6 +17,8 @@ const BUILD_REASONS := {
 	"age": "Necesitas avanzar de edad",
 	"no_resources": "Sin recursos suficientes",
 	"out_of_bounds": "Fuera del mapa",
+	"enemy_frontier": "Eso está dentro de la frontera de otro jugador",
+	"outside_frontier": "Eso está fuera de tu frontera",
 	"blocked": "Zona ocupada o no transitable",
 	"no_room_to_displace": "Sin sitio para apartar las unidades",
 	"unreachable": "Los aldeanos no pueden llegar a esa zona",

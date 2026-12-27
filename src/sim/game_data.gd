@@ -815,6 +815,22 @@ func repair_effort_mult() -> float:
 	return float(config["repair"]["effort_mult"])
 
 
+## Casillas de frontera que da a su dueño un edificio de `kind` con la edad `age` (`Frontier`).
+func frontier_radius(kind: String, age: int) -> int:
+	var b: Dictionary = buildings.get(kind, {})
+	return int(b.get("frontier", config["frontier"]["default"])) + int(b.get("frontier_per_age", 0)) * (age - 1)
+
+
+## ¿Se conquista en vez de quedar en ruinas (`Conquest`)?
+func is_capturable(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("capturable", false))
+
+
+## Vida (%) con la que queda un edificio recién conquistado.
+func capture_hp_pct() -> int:
+	return int(config["frontier"]["capture_hp_pct"])
+
+
 func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
 

@@ -95,11 +95,14 @@ func _run() -> void:
 func _find_tc() -> Building:
 	var ids: Array = _state.buildings.keys()
 	ids.sort()
+	var home: Vector2i = _data.start_positions()[_state.players.find(who)]
+	var best: Building = null # el más cercano a su zona de inicio: uno conquistado lejos no pasa a ser su base
 	for id in ids:
 		var b: Building = _state.buildings[id]
-		if b.owner == who and b.kind == "town_center" and b.complete and not b.is_ruined():
-			return b
-	return null
+		if b.owner == who and b.kind == "town_center" and b.complete and not b.is_ruined() \
+				and (best == null or _dist_to(b, home) < _dist_to(best, home)):
+			best = b
+	return best
 
 
 func _own_buildings(kind: String = "") -> Array[Building]:
@@ -162,13 +165,16 @@ func _unlocked(kind: String) -> bool:
 	return _s.lock_reason(kind, who) == ""
 
 
-func _known_resources(type: String) -> Array[ResourceNode]:
+## Recursos conocidos de `type` que no están en terreno enemigo; con `inside`, solo donde ya puede recoger.
+func _known_resources(type: String, inside: bool = false) -> Array[ResourceNode]:
 	var out: Array[ResourceNode] = []
+	var frontier: Frontier = Frontier.of(_state, _data, who)
 	var ids: Array = _state.resources.keys()
 	ids.sort()
 	for id in ids:
 		var r: ResourceNode = _state.resources[id]
-		if r.type == type and (_vision == null or _vision.knows_resource(id)):
+		if r.type == type and (_vision == null or _vision.knows_resource(id)) \
+				and (frontier.can_gather(who, r.pos) if inside else not frontier.hostile(_state, who, r.pos)):
 			out.append(r)
 	return out
 
@@ -441,7 +447,7 @@ func _build_depots() -> void:
 			continue
 		var camp: String = _camp_for(type)
 		if camp == "" or _count_sites(camp) > 0 or (_saving_for_house() and not _own_buildings(camp).is_empty()) \
-				or _depot_distance(type, res.pos) <= _p("deposit_distance"):
+				or (_depot_distance(type, res.pos) <= _p("deposit_distance") and Frontier.of(_state, _data, who).can_gather(who, res.pos)):
 			continue
 		if not _can_pay(camp):
 			_needs_depot = _needs_depot or type in ["food", "wood"]
@@ -466,11 +472,11 @@ func _depot_distance(type: String, p: Vector2i) -> int:
 
 
 ## Recurso conocido de `type` más cercano al centro urbano; empate por id. Cuando ya puede cultivar, no va a por comida
-## a más de `mill_max_distance`.
-func _target_resource(type: String) -> ResourceNode:
+## a más de `mill_max_distance`. Con `inside`, solo dentro de su frontera; sin él, también donde podría poner un depósito.
+func _target_resource(type: String, inside: bool = false) -> ResourceNode:
 	var best: ResourceNode = null
 	var best_d: int = 0
-	for r in _known_resources(type):
+	for r in _known_resources(type, inside):
 		var d: int = _dist_to(_tc, r.pos)
 		if best == null or d < best_d:
 			best = r
@@ -545,11 +551,12 @@ func _assign_idle() -> void:
 	var count: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	var total: int = 0
 	var idle: Array[Unit] = []
+	var frontier: Frontier = Frontier.of(_state, _data, who)
 	for u in _villagers():
 		var o: Order = u.order
 		if _busy.has(u.id):
 			continue
-		if _idle(u):
+		if _idle(u) or (o.type == Order.TYPE_GATHER and not frontier.can_gather(who, o.target_pos)):
 			idle.append(u)
 		elif o.type == Order.TYPE_GATHER and count.has(o.resource_type):
 			count[o.resource_type] += 1
@@ -636,8 +643,8 @@ func _pick_type(share: Dictionary, count: Dictionary, villagers: int, _u: Unit) 
 
 func _available(type: String) -> bool:
 	if type == "food" and (_free_farm() != null or _farm_phase()):
-		return _free_farm() != null or _target_resource("food") != null
-	return _target_resource(type) != null
+		return _free_farm() != null or _target_resource("food", true) != null
+	return _target_resource(type, true) != null
 
 
 func _free_farm() -> Building:
@@ -663,7 +670,7 @@ func _send(u: Unit, type: String) -> bool:
 			if r["ok"]:
 				_busy[u.id] = true
 				return true
-	var res: ResourceNode = _target_resource(type)
+	var res: ResourceNode = _target_resource(type, true)
 	if res == null:
 		return false
 	var r2: Dictionary = _s.order_gather([u.id] as Array[int], res.id, who)

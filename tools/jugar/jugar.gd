@@ -33,7 +33,7 @@ extends SceneTree
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
-##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance
+##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
@@ -343,7 +343,7 @@ func _orden(p: PackedStringArray) -> bool:
 			if p.size() > 4:
 				building.effort = s.data.build_effort(building.kind)
 				building.progress = int(p[4])
-				building.complete = false
+				building.complete = building.progress >= building.effort
 			s.state.buildings[building.id] = building
 			s.state.rebuild_occupancy()
 			s.state.update_visions(s.data)

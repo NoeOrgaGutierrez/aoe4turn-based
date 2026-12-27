@@ -150,7 +150,7 @@ func _cell_colors(s: GameState, msize: Vector2i) -> PackedInt32Array:
 				_dim_rgba[y * msize.x + x] = packed[dim]
 	var v: Vision = s.vision_of(_me())
 	if v == null:
-		return _base_rgba
+		return _with_borders(s, _base_rgba.duplicate(), PackedByteArray())
 	var out := PackedInt32Array()
 	out.resize(msize.x * msize.y)
 	var unseen: int = _rgba8(UNSEEN)
@@ -163,6 +163,27 @@ func _cell_colors(s: GameState, msize: Vector2i) -> PackedInt32Array:
 			out[i] = _dim_rgba[i]
 		else:
 			out[i] = unseen
+	return _with_borders(s, out, exp)
+
+
+## Pinta las casillas del borde de cada frontera (`Frontier`) del color de su dueño: la propia entera y las demás en lo explorado.
+func _with_borders(s: GameState, out: PackedInt32Array, explored: PackedByteArray) -> PackedInt32Array:
+	var frontier: Frontier = Frontier.of(s, session.data, _me())
+	var colors: Dictionary = {}
+	var mine: int = GameState.SEATS.find(_me()) + 1
+	var w: int = frontier.width
+	var cells: PackedByteArray = frontier.cells
+	for i in cells.size():
+		var owner: int = cells[i]
+		if owner == 0 or (owner != mine and not explored.is_empty() and explored[i] == 0):
+			continue
+		var x: int = i % w
+		if (x == 0 or cells[i - 1] == owner) and (x == w - 1 or cells[i + 1] == owner) \
+				and (i < w or cells[i - w] == owner) and (i + w >= cells.size() or cells[i + w] == owner):
+			continue
+		if not colors.has(owner):
+			colors[owner] = _rgba8(_team(GameState.SEATS[owner - 1]))
+		out[i] = colors[owner]
 	return out
 
 

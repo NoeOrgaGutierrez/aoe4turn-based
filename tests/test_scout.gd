@@ -159,7 +159,7 @@ func test_next_resource_skips_unseen() -> void:
 	o.type = Order.TYPE_GATHER
 	o.resource_type = "wood"
 	o.target_pos = Vector2i(40, 40)
-	var next: ResourceNode = TurnResolver._next_resource(s.state, o)
+	var next: ResourceNode = TurnResolver._next_resource(s.state, s.data, o)
 	assert_true(next != null and next.id == seen.id, "elige el conocido aunque el otro esté más cerca")
 	assert_true(next.id != unseen.id)
 

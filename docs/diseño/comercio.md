@@ -29,6 +29,7 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
   las bases y en sitios a los que se llega andando.
 - Sirven a todos, no son de nadie y no se pueden atacar. Los comerciantes que van y vienen, sí.
 - Hay que descubrirlos. En el minimapa salen en dorado.
+- No dan frontera. El mercado sí la amplía, como los demás edificios (`fronteras.md`), y los comerciantes cruzan las de cualquiera.
 
 ## Envíos a un aliado
 

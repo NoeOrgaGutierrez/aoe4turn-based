@@ -162,6 +162,18 @@ func test_posts_must_be_discovered_and_cannot_be_attacked() -> void:
 	assert_eq(s.order_attack_building([] as Array[int], post.id)["reason"], "not_enemy")
 
 
+func test_market_grows_the_frontier_and_traders_cross_any() -> void:
+	var s := _world()
+	_add(s, "town_center", "rival", Vector2i(24, 10))
+	var post: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(50, 10))
+	var borders: Frontier = Frontier.of(s.state, s.data, "player")
+	assert_eq(borders.owner_at(_market(s).origin + Vector2i(0, -s.data.frontier_radius("market", 1))), "player", "el mercado da frontera")
+	assert_eq(borders.owner_at(post.origin), "", "el puesto comercial no es de nadie")
+	assert_eq(borders.owner_at(Vector2i(20, 10)), "rival", "la ruta pasa por tierra enemiga")
+	_trader(s)
+	assert_eq(_until(s, "income").get("amount"), Trade.gold_for(s.data, _market(s), post), "y el oro llega igual")
+
+
 func test_save_keeps_routes_and_shipments() -> void:
 	var s := _world()
 	_add(s, "market", "p3", Vector2i(40, 10))

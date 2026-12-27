@@ -279,7 +279,7 @@ static func cancel(state: GameState, b: Building, index: int, resolving: bool = 
 
 ## Motivo por el que `unit_id` no puede construir `kind` (`monument:<ventaja>` para un monumento, con los motivos de
 ## `Progress.can_raise_monument`) con esquina `origin`: "" si se puede, o
-## "resolving", "not_buildable", "age", "no_resources", "out_of_bounds", "blocked", "no_room_to_displace",
+## "resolving", "not_buildable", "age", "no_resources", "out_of_bounds", "enemy_frontier", "blocked", "no_room_to_displace",
 ## "not_near_dropoff", "unreachable" (research.md §5).
 static func can_build(state: GameState, data: GameData, unit_id: int, kind: String, origin: Vector2i,
 		resolving: bool = false) -> String:
@@ -316,6 +316,10 @@ static func can_build(state: GameState, data: GameData, unit_id: int, kind: Stri
 		for p in footprint:
 			if not vision.is_explored(p):
 				return "unexplored"
+	var frontier: Frontier = Frontier.of(state, data, owner)
+	for p in footprint:
+		if frontier.hostile(state, owner, p):
+			return "enemy_frontier"
 	for p in footprint:
 		if not state.map.is_walkable(p) or not state.map.is_buildable_ground(p):
 			return "blocked"
@@ -477,10 +481,11 @@ static func relocation_target_valid(state: GameState, data: GameData, b: Buildin
 	if target == b.origin or not CivIncome.has_vein(state, data, b.kind, target):
 		return false
 	var old_cells: Array[Vector2i] = b.cells()
+	var frontier: Frontier = Frontier.of(state, data, b.owner)
 	for y in b.size.y:
 		for x in b.size.x:
 			var cell: Vector2i = target + Vector2i(x, y)
-			if not state.map.is_buildable_ground(cell):
+			if not state.map.is_buildable_ground(cell) or frontier.hostile(state, b.owner, cell):
 				return false
 			if old_cells.has(cell):
 				continue

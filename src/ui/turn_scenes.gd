@@ -82,6 +82,14 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_RUINED, [] as Array[int])
 			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % data.display_name(b.kind)
 			return it
+		"captured":
+			if me != String(ev["owner"]) and me != String(ev["from"]) and not sees.call(ev["pos"]):
+				return {}
+			var b: Building = state.buildings[int(ev["building_id"])]
+			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_RUINED, [] as Array[int])
+			it["ruin"] = ("Conquistado: %s" if me == String(ev["owner"]) else "Te conquistan: %s" if me == String(ev["from"])
+				else "Conquistan: %s") % data.display_name(b.kind)
+			return it
 		"age_advanced":
 			if String(ev["owner"]) != me:
 				return {}

@@ -85,7 +85,7 @@ var work_split: Dictionary = {}
 var sheltering: Dictionary = {}
 ## Quien ha parado la producción de aldeanos (`WorkSplit.staff` no encarga ninguno): bando -> true.
 var villagers_stopped: Dictionary = {}
-## Quien ha quitado las ruinas de un centro urbano (true): cuenta como que lo tuvo.
+## Quien ha perdido un centro urbano que ya no está a su nombre (true): cuenta como que lo tuvo.
 var lost_center: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
