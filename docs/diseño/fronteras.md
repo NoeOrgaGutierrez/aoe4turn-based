@@ -62,7 +62,15 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
 - Sin nadie al lado queda en ruinas, y se conquista el turno en que llegue una tropa.
 - Mientras su dueño repara las ruinas es una obra: hay que volver a derribarla para conquistarla.
 - Queda con la mitad de su vida (`frontier.capture_hp_pct`), sin cola y a nombre del nuevo dueño: le da frontera, población y aldeanos.
-- Si había aldeanos a salvo dentro, salen antes. Los demás edificios del perdedor siguen siendo suyos.
+- Si había aldeanos a salvo dentro, salen antes.
+- **Con él pasa toda su ciudad** (Noe, 27 dic 2026: como en Rise of Nations, los edificios asociados al centro urbano son de quien lo
+  conquista). Son los del perdedor a los que llega la frontera de ese centro (14 casillas, y 2 más por edad) y que no tienen más cerca
+  otro centro urbano suyo: esos siguen con él, y también los que quedan más lejos.
+  - Pasan en el mismo turno, con la vida que tuvieran, sin cola: casas, granjas, campamentos, cuarteles, torres, murallas y puertas.
+  - Sirven al nuevo dueño para todo: población, depósito, frontera y entrenar sus propias tropas. Las torres le defienden.
+  - Los exclusivos de una civilización conservan su dibujo. Un monumento da su frontera, pero ni la edad ni la ventaja.
+  - Las ruinas pasan como ruinas. Las obras a medias se cancelan (se devuelve lo pagado si no habían empezado).
+  - Las tropas y los aldeanos no cambian de bando. Lo que esperaba en un mercado para un aliado vuelve a quien lo mandaba.
 - Quien pierde el último sigue en juego mientras le queden aldeanos (ver `turnos.md`).
 
 ## Cómo se ve
@@ -75,7 +83,8 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
 
 - `Frontier` (`src/sim/frontier.gd`) sale de los edificios: no se guarda. `Conquest` (`src/sim/conquest.gd`) corre tras los golpes y
   `Territory` (`src/sim/territory.gd`), al final del turno, con la visión ya al día. El oro lo cobra `CivIncome`.
-- `FrontierLayer` (`src/ui/frontier_layer.gd`) dibuja la línea. Tests en `tests/test_frontier.gd`.
+- `FrontierLayer` (`src/ui/frontier_layer.gd`) dibuja la línea. Tests en `tests/test_frontier.gd` y
+  `tests/test_city_capture.gd`. `Conquest.city_of` dice qué edificios van con cada centro; el evento `captured` los trae en `city`.
 
 ## Pendiente
 

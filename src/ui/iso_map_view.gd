@@ -360,15 +360,13 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	ghosts.clear()
 	_fallen.clear()
-	_captured_from.clear()
+	_captured_from = Conquest.owners_before(events)
 	_evolved_from.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	events = TurnAnimator.halt_fallen(events)
 	_all_events = events
 	for ev: Dictionary in events:
-		if String(ev["type"]) == "captured":
-			_captured_from[int(ev["building_id"])] = String(ev["from"])
 		if ev.has("evolved"):
 			_evolved_from.merge(ev["evolved"])
 		if String(ev["type"]) == "died":
@@ -800,7 +798,8 @@ func known_buildings() -> Array[Building]:
 			if _captured_from.has(out[i].id):
 				var before: Building = Building.from_dict(out[i].to_dict())
 				before.owner = _captured_from[before.id]
-				before.hp = 0 # los golpes que faltan por verse se suman aparte
+				if session.data.is_capturable(before.kind): # llegó a cero; los demás de su ciudad cambian de dueño como estaban
+					before.hp = 0 # los golpes que faltan por verse se suman aparte
 				out[i] = before
 	return out
 
@@ -1522,7 +1521,7 @@ class _EntityDrawer extends Node2D:
 	## granja terminada muestra su estado de cultivo; el resto, su animación discreta (FR-013/014/018).
 	func _building_sprite(b: Building) -> Array:
 		var age: int = _sprite_age(b)
-		var civ: String = view.session.state.civ_of(b.owner)
+		var civ: String = view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner))
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
 		# Una reparación no parte del solar: se dibuja desde la obra a medias.
@@ -1552,7 +1551,7 @@ class _EntityDrawer extends Node2D:
 		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if b.barrier == "" or not (b.complete or level == 3):
 			return false
-		var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false, view.art, view.session.state.civ_of(b.owner)) + "_tramos"
+		var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false, view.art, view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner))) + "_tramos"
 		if not view.art.has_entry(key):
 			return false
 		var entry: Dictionary = view.art.get_entry(key)
@@ -1612,7 +1611,7 @@ class _EntityDrawer extends Node2D:
 				continue # la producción del rival no se ve
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
-					view.art, view.session.state.civ_of(b.owner))
+					view.art, view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner)))
 			var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 4.0
 			var item: Dictionary = b.queue[0]
 			var data: GameData = view.session.data
@@ -1667,7 +1666,7 @@ class _EntityDrawer extends Node2D:
 			if hp < b.max_hp or hit > 0 or b.id == view.selected_building_id:
 				var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 				var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
-						view.art, view.session.state.civ_of(b.owner))
+						view.art, view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner)))
 				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp, hit)
 
@@ -1695,7 +1694,7 @@ class _EntityDrawer extends Node2D:
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,
-					view.art, view.session.state.civ_of(b.owner))
+					view.art, view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner)))
 			var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 30.0
 			var ratio: float = float(b.progress) / float(maxi(b.effort, 1))
 			var bar := Rect2(Vector2(center.x - 24, top), Vector2(48, 8))

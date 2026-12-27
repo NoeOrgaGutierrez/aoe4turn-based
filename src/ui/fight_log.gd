@@ -15,7 +15,7 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 	var taken: Dictionary = {} # edificios conquistados este turno
 	for ev in events:
 		if String(ev["type"]) == "captured":
-			taken["b%d" % int(ev["building_id"])] = true
+			taken["b%d" % int(ev["building_id"])] = true # los demás de su ciudad, no: siguen con su vida
 		var key: String = _target(ev)
 		if key != "" and not left.has(key):
 			left[key] = _hp_before(ev, events, state, me)
@@ -58,6 +58,7 @@ static func _hp_before(ev: Dictionary, events: Array[Dictionary], state: GameSta
 ## Nombre y dueño de cada uno: `u<id>` o `b<id>` -> [texto, bando]. Se numeran si hay varios iguales.
 static func _names(events: Array[Dictionary], state: GameState, data: GameData, me: String) -> Dictionary:
 	var who: Dictionary = {} # clave -> [tipo, bando]
+	var before: Dictionary = Conquest.owners_before(events)
 	for ev in events:
 		match String(ev["type"]):
 			"attacked", "defense_shot":
@@ -67,7 +68,7 @@ static func _names(events: Array[Dictionary], state: GameState, data: GameData, 
 						who["u%d" % u.id] = [u.kind, u.owner]
 				if ev.has("building_id"):
 					var b: Building = state.buildings.get(int(ev["building_id"]))
-					who["b%d" % int(ev["building_id"])] = [b.kind, b.owner] if b != null else ["wall", ""]
+					who["b%d" % int(ev["building_id"])] = [b.kind, before.get(b.id, b.owner)] if b != null else ["wall", ""]
 			"captured": # va detrás de los golpes: se nombra por quien lo tenía
 				who["b%d" % int(ev["building_id"])] = [String(ev["kind"]), String(ev["from"])]
 			"died":

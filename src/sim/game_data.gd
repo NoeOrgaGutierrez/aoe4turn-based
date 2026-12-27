@@ -280,6 +280,11 @@ func kind_civ(kind: String) -> String:
 	return String(units.get(kind, buildings.get(kind, {})).get("civ", ""))
 
 
+## Civilización con cuyo dibujo se ve un edificio de `kind` de alguien de `civ`: los exclusivos conservan el suyo al conquistarlos.
+func building_look(kind: String, civ: String) -> String:
+	return String(buildings.get(kind, {}).get("civ", civ))
+
+
 ## true si `civ` puede tener la unidad o el edificio: es suyo, o es común y no tiene una unidad propia que lo
 ## sustituya (`replaces`).
 func available_to(kind: String, civ: String) -> bool:

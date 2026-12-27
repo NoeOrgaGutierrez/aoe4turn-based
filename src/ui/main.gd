@@ -377,8 +377,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
 				session.data.advantage_description(String(event["advantage"]))])
 		elif String(event.get("type", "")) == "captured" and session.me in [event["owner"], event["from"]]:
-			hud.show_message("Has conquistado un centro urbano: tu frontera crece." if event["owner"] == session.me
-				else "Has perdido un centro urbano: lo han conquistado.")
+			var city: int = (event["city"] as Array).size()
+			var what: String = "un centro urbano" + ("" if city == 0 else " y el edificio de su ciudad" if city == 1
+				else " y los %d edificios de su ciudad" % city)
+			hud.show_message(("Has conquistado %s: tu frontera crece." if event["owner"] == session.me
+				else "Te han conquistado %s.") % what)
 		elif String(event.get("type", "")) == "eliminated":
 			var who: String = String(event["owner"])
 			var name: String = session.state.name_of(who, session.data)
