@@ -129,7 +129,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if to >= 0 and Trade.is_market(session.data, session.state.buildings[selected_building]) \
 					and session.set_trade_route(selected_building, to):
 				view.add_marker("rally", session.state.buildings[to].origin)
-				message.emit("Los comerciantes de este mercado irán a %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
+				message.emit("Este mercado comercia ahora con %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
 			elif troop >= 0:
 				if session.set_rally_army(selected_building, troop):
 					view.add_marker("rally", session.state.units[troop].pos)
