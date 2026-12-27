@@ -3,6 +3,22 @@
 Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de selección y de edificio, botones de
 órdenes y la animación del turno.
 
+## Iconos en vez de texto (Noe, 27 dic 2026)
+
+Lo que se puede decir con un **icono y un número al lado** no se escribe. Al dejar el ratón sobre un icono sale su nombre.
+
+- `IconText` pinta un texto en el que `{clave}` es el icono `ui/<clave>`; quien calcula el texto (`SelectionSummary`, `CombatTip`,
+  `Hud.villagers_text`, `FightLog`...) devuelve la cadena con las claves. `IconText.iconize` hace lo mismo con las descripciones de
+  `data/`: «un 20 % más de madera» sale con el icono; los nombres («Hachas de piedra») no se tocan. Tests: `tests/test_icon_text.gd`.
+- Iconos: vida `life`, ataque `attack`, armadura `armor`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
+  baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`.
+- Tropa seleccionada: vida, ataque, armadura y alcance en una fila; lo que hace, como icono junto al nombre.
+- Al entrenar, la ayuda del botón da vida, ataque, armadura, alcance y casillas por turno de esa tropa, con las mejoras ya contadas, y lo que
+  tarda junto al coste.
+- Atacar: «Tú ⚔ 8, Enemigo ⚔ 6» es lo que se quita cada bando por turno; debajo, los turnos hasta llegar y hasta que cae.
+- «Mejoras», «Rendirse», «Saltar», «Repetir», «Combates» y parar o crear aldeanos son botones solo con icono.
+- Siguen con palabras los nombres, los avisos, las explicaciones de reglas y los menús.
+
 ## Principios del rediseño (#182, parte 1)
 
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
@@ -39,16 +55,16 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
   la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
-  máximo). Debajo, cuántos aldeanos están **construyendo** y una frase sobre los que vienen (`Hud.villagers_text`): «Aldeano nuevo en 2 turnos
-  (faltan 3)», por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+  máximo). A su lado, cuántos aldeanos están **construyendo** y, debajo, una línea sobre los que vienen (`Hud.villagers_text`): cuándo sale el siguiente y
+  cuántos faltan, por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - **Dónde recogen** (`WorkSites`): el icono y la reserva de cada recurso son un botón. Al pulsarlo, el mapa marca cada árbol, mina,
   arbusto, animal o granja donde trabajan los aldeanos, con cuántos hay, una línea desde los que van de camino y un aro en el
   minimapa, y la cámara va a la zona con más aldeanos. Otro clic lleva a la zona siguiente (sitios a más de 8 casillas) y, tras la
   última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
   información de un recurso del mapa dice cuántos aldeanos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
-  que les queda entre todas (si falta algo), las que están «sin orden» y las que se entrenan (+N). Un clic en la fila las selecciona a todas y lleva la cámara a la
-  primera; otro clic, a la siguiente. El título («Ejército: 12») pliega y despliega el desglose. Sin tropas ni encargos no sale.
+  que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas y lleva la cámara a la
+  primera; otro clic, a la siguiente. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, «Avanzar de era»
   (`epocas.md`) y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
@@ -105,8 +121,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 ## Hoy
 
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
-- La columna inferior izquierda identifica civilización, cultura de la edad actual y edad («Ingleses · Cazadores de
-  Britania / Edad de Piedra»); la cultura se deriva de `data/civilizations.json` y del progreso guardado.
+- Sobre los recursos se ven la civilización y la edad en número romano; al pasar el ratón, el nombre de la edad y la cultura («Ingleses · Cazadores de
+  Britania / Edad de Piedra»). La cultura se deriva de `data/civilizations.json` y del progreso guardado.
 - Cada recurso lleva los botones − y + con «trabajando/los que quieres», en dorado si faltan (ver «Aldeanos autónomos» en
   `economia.md`).
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
@@ -181,7 +197,7 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   Al hacer clic en un edificio se ve qué está produciendo. La cámara enseña como mucho las 4 cosas más importantes de cada turno, que
   aquí son de todos. Un menú abierto para la partida. Se guarda y se carga como las demás, y la pantalla final dice quién gana.
   Tests: `tests/test_watch_ai.gd`.
-- **Quién juega**: bajo «Rendirse» sale la lista con el color de cada uno y la **edad** en la que está, también contra uno solo («Franceses · Edad del Bronce»); los eliminados, apagados, y el equipo si hay aliados. La edad de
+- **Quién juega**: bajo «Rendirse» sale la lista con el color de cada uno y la **edad** en la que está, también contra uno solo (el icono de edad y su número romano; el nombre, al pasar el ratón); los eliminados, apagados, y el equipo si hay aliados. La edad de
   todos es pública, aunque su base siga en la niebla, y cambia al acabar la animación del turno. Al llegar otro a una edad sale un aviso arriba a la izquierda. Lo de un aliado se
   selecciona en amarillo y pone «(aliado)». Cada
   jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).

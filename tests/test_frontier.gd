@@ -166,7 +166,7 @@ func test_el_desgaste_llega_al_acabar_el_turno_y_se_ve_en_el_panel() -> void:
 	_building(s, "town_center", "rival", Vector2i(55, 13))
 	var u := _unit(s, "spearman", "player", Vector2i(46, 7))
 	var worn: int = -Territory.change(s.state, s.data, u)
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, [u.id] as Array[int], -1)["life"]).contains("desgaste −%d" % worn))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, [u.id] as Array[int], -1)["life"]).contains("%d/%d (−%d)" % [u.hp, u.max_hp, worn]))
 	var events := TurnResolver.resolve(s.state, s.data)
 	assert_eq(u.hp, u.max_hp - worn)
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "attrition"))
@@ -181,7 +181,7 @@ func test_las_tropas_se_curan_en_casa() -> void:
 		u.hp = 5
 	var heal: int = roundi(home.max_hp * s.data.home_heal_pct() / 100.0)
 	assert_true(heal > 0)
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, [home.id] as Array[int], -1)["life"]).contains("se cura +%d" % heal))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, [home.id] as Array[int], -1)["life"]).contains("5/%d (+%d)" % [home.max_hp, heal]))
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq([home.hp, away.hp, scout.hp], [5 + heal, 5, 5], "solo las tropas y solo en casa")
 	home.hp = home.max_hp

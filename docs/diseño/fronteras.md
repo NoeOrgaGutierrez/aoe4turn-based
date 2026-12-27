@@ -53,7 +53,7 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
   (lo que se ve es lo que vale).
 - Solo a tropas de tierra de un jugador. No a exploradores, aldeanos, comerciantes, saqueadores ni aviones, ni en la frontera de un aliado.
 - Conquistar el centro urbano lo corta: el terreno pasa a ser propio.
-- Se avisa al resolver el turno («Desgaste: 5 tropas pierden vida…») y, al seleccionar una tropa, se ve cuánto pierde por turno.
+- Se avisa al resolver el turno («Desgaste: 5 tropas pierden vida…») y, al seleccionar una tropa, sale junto a su vida lo que pierde o recupera por turno: «21/22 (−1)».
 
 ## Conquistar un centro urbano
 

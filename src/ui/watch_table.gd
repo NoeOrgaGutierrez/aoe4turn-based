@@ -5,7 +5,7 @@ extends PanelContainer
 ## Se ha pulsado un jugador: hay que llevar la cámara a su base.
 signal player_pressed(who: String)
 
-const HEADS := {"villagers": ["ui/villager", "Aldeanos"], "troops": ["ui/attack_move", "Tropas"], "food": ["ui/food", "Comida"],
+const HEADS := {"villagers": ["ui/villager", "Aldeanos"], "troops": ["ui/attack", "Tropas"], "food": ["ui/food", "Comida"],
 	"wood": ["ui/wood", "Madera"], "gold": ["ui/gold", "Oro"], "stone": ["ui/stone", "Piedra"]}
 
 var _grid: GridContainer
@@ -17,10 +17,10 @@ static func rows(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var by_owner: Dictionary = {}
 	for who in state.players:
-		var row: Dictionary = {"who": who, "name": state.name_of(who, data), "age": data.age_name(state.age_of(who)),
+		var row: Dictionary = {"who": who, "name": state.name_of(who, data), "age": IconText.roman(state.age_of(who)), "age_name": data.age_name(state.age_of(who)),
 			"out": state.eliminated.has(who), "villagers": 0, "troops": 0}
 		if state.teams.has(who):
-			row["name"] += " · equipo %d" % int(state.teams[who])
+			row["name"] += " (%d)" % int(state.teams[who])
 		for type: String in GameData.RESOURCE_TYPES:
 			row[type] = int(state.stocks_of(who)[type])
 		by_owner[who] = row
@@ -54,15 +54,9 @@ func refresh(state: GameState, data: GameData) -> void:
 		_grid.remove_child(c)
 		c.queue_free()
 	_grid.add_child(Control.new())
-	_grid.add_child(Control.new())
+	_head("ui/age", "Edad")
 	for key: String in HEADS:
-		var icon := TextureRect.new()
-		icon.texture = _art.get_texture(HEADS[key][0])
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(34, 20)
-		icon.tooltip_text = HEADS[key][1]
-		_grid.add_child(icon)
+		_head(HEADS[key][0], HEADS[key][1])
 	for row in rows(state, data):
 		var who: String = row["who"]
 		var alpha: float = 0.45 if row["out"] else 1.0
@@ -71,7 +65,7 @@ func refresh(state: GameState, data: GameData) -> void:
 		b.flat = true
 		b.text = row["name"]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.tooltip_text = "Ir a su base"
+		b.tooltip_text = "%sIr a su base" % ("" if row["out"] else String(row["age_name"]) + ". ")
 		b.focus_mode = Control.FOCUS_NONE
 		b.disabled = row["out"]
 		b.add_theme_font_size_override("font_size", 13)
@@ -82,9 +76,19 @@ func refresh(state: GameState, data: GameData) -> void:
 		b.modulate.a = alpha
 		b.pressed.connect(func() -> void: player_pressed.emit(who))
 		_grid.add_child(b)
-		_cell("Eliminado" if row["out"] else String(row["age"]), alpha, HORIZONTAL_ALIGNMENT_LEFT)
+		_cell("×" if row["out"] else String(row["age"]), alpha, HORIZONTAL_ALIGNMENT_CENTER)
 		for key: String in HEADS:
 			_cell(str(row[key]), alpha, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _head(key: String, help: String) -> void:
+	var icon := TextureRect.new()
+	icon.texture = _art.get_texture(key)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(34, 20)
+	icon.tooltip_text = help
+	_grid.add_child(icon)
 
 
 func _cell(text: String, alpha: float, align: HorizontalAlignment) -> void:
