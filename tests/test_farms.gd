@@ -111,7 +111,7 @@ func test_aldeano_cultiva_sobre_la_granja() -> void:
 	assert_true(s.order_farm([u.id], f.id)["ok"])
 	_turns(s, 1)
 	assert_true(f.occupies(u.pos), "trabaja en sus casillas")
-	assert_eq(u.carry_amount, 2)
+	assert_eq(u.carry_amount, 5)
 
 
 func test_se_puede_cruzar_la_granja() -> void:
@@ -256,8 +256,8 @@ func test_camina_y_produce() -> void:
 			food += int(e["amount"])
 			assert_eq(e["resource_type"], "food")
 			assert_eq(int(e["resource_id"]), -1)
-	assert_eq(food, 2, "produce food_rate en el turno")
-	assert_eq(u.carry_amount, 2)
+	assert_eq(food, 5, "produce food_rate en el turno")
+	assert_eq(u.carry_amount, 5)
 
 
 func test_acumula_y_deposita_con_carga_llena() -> void:
@@ -267,8 +267,8 @@ func test_acumula_y_deposita_con_carga_llena() -> void:
 	var u := _villager(s, Vector2i(13, 3))
 	s.order_farm([u.id], f.id)
 	var before: int = int(s.state.stocks["food"])
-	_turns(s, 4)
-	assert_eq(u.carry_amount, 8, "acumula food_rate por turno")
+	_turns(s, 1)
+	assert_eq(u.carry_amount, 5, "acumula food_rate por turno")
 	assert_eq(int(s.state.stocks["food"]), before)
 	_turns(s, 2)
 	assert_true(int(s.state.stocks["food"]) > before, "depositó en el molino")

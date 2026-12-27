@@ -12,7 +12,7 @@ func test_unit_params() -> void:
 	assert_eq(d.move_per_turn("villager"), 4)
 	assert_eq(d.carry_capacity("villager"), 10)
 	for t in GameData.RESOURCE_TYPES:
-		assert_eq(d.gather_rate("villager", t), 5, t)
+		assert_eq(d.gather_rate("villager", t), 6 if t == "food" else 5, t)
 
 
 func test_resource_amounts() -> void:
@@ -158,7 +158,7 @@ func test_farm_data() -> void:
 	assert_eq(d.place_near("farm"), [] as Array[String])
 	assert_true(d.is_walkable_building("farm"))
 	assert_true(not d.is_walkable_building("mill"))
-	assert_eq(d.food_rate("farm"), 2)
+	assert_eq(d.food_rate("farm"), 5)
 	assert_eq(d.workers("farm"), 1)
 	assert_true(d.is_farm("farm"))
 	assert_true(not d.is_farm("mill"))

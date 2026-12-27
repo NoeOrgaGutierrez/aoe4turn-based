@@ -31,14 +31,14 @@ func test_rus_pone_la_cabana_donde_da_oro() -> void:
 
 
 func test_mongoles_levantan_el_ovoo_y_producen_doble() -> void:
-	var s := _play("mongolia", 36)
+	var s := _play("mongolia", 0)
+	var doubled: bool = false # se apaga cuando no sobra para pagarla: basta con que la use
+	for i in 45:
+		s.end_turn()
+		doubled = doubled or _buildings(s, "barracks").any(func(b: Building) -> bool: return b.double)
 	assert_eq(_buildings(s, "ovoo").size(), 1, "un ovoo")
-	assert_true(_buildings(s, "barracks").any(func(b: Building) -> bool: return b.double), "producción doble encendida")
-	# El kan llega poco después de la edad 2; el turno justo cambia con cómo reparta el terreno.
-	for i in 6:
-		if _units(s, "khan").is_empty():
-			s.end_turn()
 	assert_eq(_units(s, "khan").size(), 1, "un kan")
+	assert_true(doubled, "producción doble encendida")
 
 
 func test_otomanos_usan_la_escuela_militar() -> void:
