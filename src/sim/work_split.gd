@@ -410,7 +410,7 @@ static func _reachable(map: GameMap, field: PackedInt32Array, cell: Vector2i) ->
 static func _threatened(state: GameState, data: GameData, who: String, cell: Vector2i) -> bool:
 	var vision: Vision = state.vision_of(who)
 	for u: Unit in state.units.values():
-		if u.owner == who or u.dead or u.attack <= 0 or not data.is_military(u.kind):
+		if state.allied(u.owner, who) or u.dead or u.attack <= 0 or not data.is_military(u.kind):
 			continue
 		var d: Vector2i = (u.pos - cell).abs()
 		if maxi(d.x, d.y) <= int(data.work_split_rules()["danger_radius"]) and (vision == null or vision.is_visible(u.pos)):

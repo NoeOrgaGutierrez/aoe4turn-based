@@ -45,7 +45,7 @@ func _ready() -> void:
 
 
 ## La lista para `GameSession.new_match` de una sala: cada persona, en su sitio de la mesa por orden de llegada, con lo que
-## ha elegido (y su `plaza`), y las máquinas. Los sitios que sobran no juegan. Un color ya cogido se cambia por el del sitio.
+## ha elegido (y su `plaza`), y las máquinas, todos con su equipo y su `sitio` en la mesa. Los sitios que sobran no juegan. Un color ya cogido se cambia por el del sitio.
 static func jugadores(sala: Dictionary, palette: Array[String]) -> Array:
 	var nombres: Array = sala.get("nombres", [])
 	var mesa: Variant = sala.get("mesa")
@@ -53,10 +53,12 @@ static func jugadores(sala: Dictionary, palette: Array[String]) -> Array:
 	var out: Array = []
 	var plaza: int = 0
 	var usados: Array = []
-	for s: Variant in sitios:
+	for i in sitios.size():
+		var s: Variant = sitios[i]
 		var sitio: Dictionary = s if s is Dictionary else {}
 		var ai: String = String(sitio.get("ai", ""))
-		var p: Dictionary = {"ai": ai, "civ": String(sitio.get("civ", "")), "color": String(sitio.get("color", ""))}
+		var p: Dictionary = {"ai": ai, "civ": String(sitio.get("civ", "")), "color": String(sitio.get("color", "")),
+			"team": int(sitio.get("team", 0)), "sitio": i}
 		if ai == "":
 			if plaza >= nombres.size() or nombres[plaza] == null:
 				continue

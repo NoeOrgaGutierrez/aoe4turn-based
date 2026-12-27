@@ -121,7 +121,7 @@ static func _is_match(state: GameState) -> bool:
 	for b: Building in state.buildings.values():
 		if b.kind == "town_center":
 			seen[b.owner] = true
-	return state.players.size() > 1 and state.active_players().all(func(who: String) -> bool: return seen.has(who))
+	return state.active_sides().size() > 1 and state.active_players().all(func(who: String) -> bool: return seen.has(who))
 
 
 ## Comprobación de victoria al final del turno (#223): quién cae y, si la partida acaba, evento game_over.
@@ -142,7 +142,7 @@ static func _check_victory(state: GameState) -> Array[Dictionary]:
 	return out
 
 
-## `who` se rinde o se va: cae ya, y la partida acaba si queda uno solo o ninguna persona.
+## `who` se rinde o se va: cae ya, y la partida acaba si queda un solo equipo o ninguna persona.
 static func give_up(state: GameState, who: String) -> void:
 	if state.eliminated.has(who):
 		return
@@ -152,24 +152,29 @@ static func give_up(state: GameState, who: String) -> void:
 		_disband(state, who)
 
 
-## Gana el último en pie. Si ya no queda ninguna persona, la partida acaba y gana la máquina que más tiene.
+## Gana el último equipo en pie (`winner` es el primero de los suyos que queda). Si ya no queda ninguna persona, la partida acaba
+## y gana, de los equipos sin personas, el que más tiene.
 static func _decide(state: GameState) -> void:
 	var alive: Array[String] = state.active_players()
 	if alive.is_empty():
 		state.winner = "draw"
-	elif alive.size() == 1:
+	elif state.active_sides().size() == 1:
 		state.winner = alive[0]
 	elif state.players.any(func(who: String) -> bool: return not state.ai.has(who)) \
 			and alive.all(func(who: String) -> bool: return state.ai.has(who)):
 		var best: int = -1
-		for who in alive:
+		# Con las personas fuera pierden también sus equipos, mientras haya otro: rendirse con un aliado en pie no es ganar.
+		var rest: Array[String] = state.active_sides()
+		var without_people: Array[String] = rest.filter(func(side: String) -> bool:
+			return state.players.all(func(o: String) -> bool: return state.ai.has(o) or not state.allied(o, side)))
+		for who in without_people if not without_people.is_empty() else rest:
 			var n: int = 0
 			for e in state.units.values() + state.buildings.values():
-				if e.owner == who and e.hp > 0:
+				if e.hp > 0 and state.allied(e.owner, who):
 					n += 1
 			if n > best:
 				best = n
-				state.winner = who
+				state.winner = alive.filter(func(o: String) -> bool: return state.allied(o, who))[0]
 
 
 ## Lo que le queda a un jugador eliminado desaparece: sus tropas caen y sus edificios quedan en ruinas.
@@ -226,19 +231,19 @@ static func _nearest_cell(p: Vector2i, b: Building) -> Vector2i:
 static var _sight_pos: Dictionary = {}
 
 
-## ¿Ve el bando `owner` la casilla `cell`? Alguna unidad viva o edificio suyo la tiene dentro de su visión, con las
+## ¿Ve el bando `owner` la casilla `cell`? Alguna unidad viva o edificio suyo o de un aliado la tiene dentro de su visión, con las
 ## posiciones de `_sight_pos` (en los pasos 1..N, las del final del paso anterior) o, sin ellas, las actuales. No usa la
 ## niebla guardada, que se recalcula al acabar el turno.
 static func _sees(state: GameState, data: GameData, owner: String, cell: Vector2i) -> bool:
 	for u: Unit in state.units.values():
-		if u.owner != owner or u.dead:
+		if u.dead or not state.allied(u.owner, owner):
 			continue
-		var r: int = state.mods_of(owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
+		var r: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 		var d: Vector2i = cell - (_sight_pos.get(u.id, u.pos) as Vector2i)
 		if d.x * d.x + d.y * d.y <= r * r:
 			return true
 	for b: Building in state.buildings.values():
-		if b.owner != owner:
+		if not state.allied(b.owner, owner):
 			continue
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		if _dist2_to_building(cell, b) <= r * r:
@@ -298,7 +303,7 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	ids.sort()
 	for id in ids:
 		var t: Unit = state.units[id]
-		if t.dead or t.owner == u.owner or not data.can_target(u, t):
+		if t.dead or state.allied(t.owner, u.owner) or not data.can_target(u, t):
 			continue
 		var d: Vector2i = t.pos - u.pos
 		if d.x * d.x + d.y * d.y > r2:
@@ -398,7 +403,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 		# aunque el objetivo se haya alejado después.
 		if a.attack_unit_id >= 0:
 			var t: Unit = state.units.get(a.attack_unit_id)
-			if t != null and not t.dead and t.owner != a.owner:
+			if t != null and not t.dead and not state.allied(t.owner, a.owner):
 				hits.append({"a": a, "unit": t, "damage": _blow(state, data, a, t),
 					"from": _aimed_from(a), "to": t.pos, "step": _aimed_step(a)})
 				for s in UnitTraits.splash_hits(state, data, a, t):
@@ -473,7 +478,7 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> void:
 		var best: Unit = null
 		for id in ids:
 			var t: Unit = state.units[id]
-			if t.dead or t.owner == a.owner or int(left.get(id, t.hp)) <= 0 or not data.can_target(a, t) \
+			if t.dead or state.allied(t.owner, a.owner) or int(left.get(id, t.hp)) <= 0 or not data.can_target(a, t) \
 					or not _can_hit(state, data, a, t.pos):
 				continue
 			if best == null or int(left.get(id, t.hp)) < int(left.get(best.id, best.hp)):
@@ -486,7 +491,7 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> void:
 		bids.sort()
 		for bid in bids:
 			var b: Building = state.buildings[bid]
-			if b.owner != a.owner and b.owner != Unit.OWNER_NEUTRAL and not b.is_ruined() \
+			if not state.allied(b.owner, a.owner) and b.owner != Unit.OWNER_NEUTRAL and not b.is_ruined() \
 					and _can_hit_building(state, data, a, b):
 				a.attack_unit_id = -1
 				a.attack_building_id = bid
@@ -1411,19 +1416,19 @@ static func _find_covered(state: GameState, data: GameData) -> void:
 			(_covered.get_or_add(a.owner, {}) as Dictionary)[t.id] = true
 
 
-## Soldados que crean zona de control (#243): unidades vivas, militares y con ataque. Lista de [bando, casilla].
+## Soldados que crean zona de control (#243): unidades vivas, militares y con ataque. Lista de [equipo (`side_of`), casilla].
 static func _zoc_sources(state: GameState, data: GameData) -> Array:
 	var out: Array = []
 	for t: Unit in state.units.values():
 		if not t.dead and t.attack > 0 and data.is_military(t.kind):
-			out.append([t.owner, t.pos])
+			out.append([state.side_of(t.owner), t.pos])
 	return out
 
 
-## ¿Está `cell` en la zona de control de un soldado enemigo de `owner` (su casilla o una de las 8 vecinas)?
-static func _in_zoc(sources: Array, owner: String, cell: Vector2i) -> bool:
+## ¿Está `cell` en la zona de control de un soldado enemigo de `side` (su casilla o una de las 8 vecinas)?
+static func _in_zoc(sources: Array, side: String, cell: Vector2i) -> bool:
 	for src in sources:
-		if src[0] != owner and _cheb(src[1], cell) <= 1:
+		if src[0] != side and _cheb(src[1], cell) <= 1:
 			return true
 	return false
 ## Paso en que cada unidad apuntó su golpe este turno (id -> paso; 0 = paso 0), para animarlo en su paso (#243).
@@ -1494,7 +1499,7 @@ static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int
 	ids.sort()
 	for id in ids:
 		var t: Unit = state.units[id]
-		if not t.dead and t.owner != u.owner and data.can_target(u, t) and _can_hit(state, data, u, t.pos):
+		if not t.dead and not state.allied(t.owner, u.owner) and data.can_target(u, t) and _can_hit(state, data, u, t.pos):
 			c["tu"] = t
 			_chase_aim(c)
 			_aim_step[u.id] = step
@@ -1516,7 +1521,7 @@ static func _moving_aim(state: GameState, data: GameData, runners: Array[Unit], 
 		var best: Unit = null
 		for id in ids:
 			var t: Unit = state.units[id]
-			if not t.dead and t.owner != u.owner and data.can_target(u, t) and _can_hit(state, data, u, t.pos) \
+			if not t.dead and not state.allied(t.owner, u.owner) and data.can_target(u, t) and _can_hit(state, data, u, t.pos) \
 					and (best == null or _cheb(u.pos, t.pos) < _cheb(u.pos, best.pos)):
 				best = t
 		if best != null:
@@ -1615,10 +1620,10 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var valid: bool = u.attack > 0
 	if o.target_unit_id < 0 and o.target_building_id >= 0:
 		tb = state.buildings.get(o.target_building_id)
-		valid = valid and tb != null and not tb.is_ruined() and tb.owner != u.owner
+		valid = valid and tb != null and not tb.is_ruined() and not state.allied(tb.owner, u.owner)
 	else:
 		tu = state.units.get(o.target_unit_id)
-		valid = valid and tu != null and not tu.dead and tu.owner != u.owner
+		valid = valid and tu != null and not tu.dead and not state.allied(tu.owner, u.owner)
 	if not valid:
 		o.status = Order.STATUS_COMPLETED
 		u.path.clear()
@@ -1717,6 +1722,7 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.map.biome = state.map.biome
 	c.map.blocked = state.map.blocked.duplicate()
 	c.map.gates = state.map.gates
+	c.map.sides = state.sides
 	c.map.version = state.map.version
 	state.copy_progress_to(c)
 	for u: Unit in state.units.values():
@@ -1859,7 +1865,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			var u: Unit = c["u"]
 			if _chase_in_reach(state, data, c):
 				_chase_aim(c)
-			elif _in_zoc(sources, u.owner, u.pos):
+			elif _in_zoc(sources, state.side_of(u.owner), u.pos):
 				c["done"] = true
 				_zoc_stopped[u.id] = u.pos
 		# Al que ya se ha parado sin pegar y le llega su objetivo, le pega.
@@ -1870,7 +1876,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 				_aim_step[u.id] = k
 		for id in stepped:
 			var u: Unit = state.units[id]
-			if _in_zoc(sources, u.owner, u.pos):
+			if _in_zoc(sources, state.side_of(u.owner), u.pos):
 				_zoc_stopped[id] = u.pos
 		# Las quietas golpean a quien entre a su alcance en este paso.
 		for c in chasers:

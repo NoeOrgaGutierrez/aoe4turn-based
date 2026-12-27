@@ -16,6 +16,19 @@ const SEATS: Array[String] = [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL, "p3", "p4", "
 var players: Array[String] = [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]
 ## Los que ya han perdido, en el orden en que cayeron.
 var eliminated: Array[String] = []
+## Equipo (1 a 8) de cada bando; vacío = todos contra todos. Los del mismo número son aliados. Se asigna entero, no por partes.
+var teams: Dictionary = {}:
+	set(v):
+		teams = v
+		sides = {}
+		var first: Dictionary = {} # equipo -> su primer bando
+		for who in SEATS: # por orden de plaza, no el del diccionario: un guardado lo cambia
+			if teams.has(who):
+				sides[who] = first.get_or_add(teams[who], who)
+		if map != null:
+			map.sides = sides
+## Bando -> el primero de su equipo (derivado de `teams`, no se guarda).
+var sides: Dictionary = {}
 ## Bandos que lleva la máquina -> dificultad (clave de `data/ai.json`, `difficulties`).
 var ai: Dictionary = {Unit.OWNER_RIVAL: "normal"}
 ## Color (html) y nombre elegidos por bando; sin entrada, los de `data/players.json`.
@@ -102,6 +115,7 @@ func set_player_count(count: int) -> void:
 			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods]:
 		table.clear()
 	eliminated.clear()
+	teams = {}
 	for who in players:
 		stocks_by[who] = _no_stock()
 		ages[who] = 1
@@ -120,6 +134,30 @@ func set_player_count(count: int) -> void:
 ## Bandos que siguen en juego.
 func active_players() -> Array[String]:
 	return players.filter(func(who: String) -> bool: return not eliminated.has(who))
+
+
+## Quien representa al equipo de `who`: el primero de sus bandos, o él mismo si va solo.
+func side_of(who: String) -> String:
+	return sides.get(who, who)
+
+
+## ¿Son el mismo bando o del mismo equipo? Los aliados no se atacan, comparten lo que ven y ganan juntos.
+func allied(a: String, b: String) -> bool:
+	return a == b or (not sides.is_empty() and sides.get(a, a) == sides.get(b, b))
+
+
+## Equipos (bandos sueltos incluidos) que siguen en juego, cada uno por su representante.
+func active_sides() -> Array[String]:
+	var out: Array[String] = []
+	for who in active_players():
+		if not out.has(side_of(who)):
+			out.append(side_of(who))
+	return out
+
+
+## El resultado visto por `me`: si gana un aliado, gana él.
+func winner_for(me: String) -> String:
+	return me if winner != "" and allied(winner, me) else winner
 
 
 func color_of(who: String, data: GameData) -> Color:
@@ -193,6 +231,7 @@ func update_visions(data: GameData) -> void:
 
 
 func rebuild_occupancy() -> void:
+	map.sides = sides
 	map.rebuild_occupancy(resources, buildings)
 
 
@@ -330,6 +369,7 @@ func progress_from_dict(d: Dictionary) -> void:
 func copy_players_to(other: GameState) -> void:
 	other.players = players
 	other.eliminated = eliminated
+	other.teams = teams
 	other.ai = ai
 	other.ai_memories = ai_memories
 	other.stocks_by = stocks_by.duplicate(true)
@@ -386,6 +426,8 @@ func to_dict() -> Dictionary:
 		out["players"] = players.duplicate()
 	if not eliminated.is_empty():
 		out["eliminated"] = eliminated.duplicate()
+	if not teams.is_empty():
+		out["teams"] = teams.duplicate()
 	if ai.keys() != [Unit.OWNER_RIVAL]:
 		out["ai"] = ai.duplicate()
 	if not colors.is_empty():
@@ -425,6 +467,10 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.set_player_count((d["players"] as Array).size())
 	for who in d.get("eliminated", []):
 		s.eliminated.append(String(who))
+	var saved_teams: Dictionary = {}
+	for who in d.get("teams", {}):
+		saved_teams[String(who)] = int(d["teams"][who])
+	s.teams = saved_teams
 	for who in d.get("colors", {}):
 		s.colors[String(who)] = String(d["colors"][who])
 	for who in d.get("names", {}):

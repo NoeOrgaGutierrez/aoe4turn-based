@@ -14,6 +14,11 @@ const RESOURCE_COLORS := {
 ## Color de equipo del jugador local (el mismo tono azul que sus aldeanos).
 const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 
+## Color de selección de lo que no es del jugador local.
+func other_select_color(owner: String) -> Color:
+	return ALLY_SELECT_COLOR if session.state.allied(owner, session.me) else ENEMY_SELECT_COLOR
+
+
 ## Color de equipo de `owner` (`data/players.json`, #222); sin datos o sin jugador (neutrales), el del jugador local.
 func team_color(owner: String) -> Color:
 	if session == null or session.data == null or session.state == null or not session.state.players.has(owner):
@@ -44,6 +49,8 @@ signal fight_told(lines: Array[Dictionary])
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
 ## Selección de algo que no es del jugador local (rival o neutral): rojo, nunca verde (parece aliado).
 const ENEMY_SELECT_COLOR := Color(0.95, 0.25, 0.25)
+## Selección de algo de un aliado.
+const ALLY_SELECT_COLOR := Color(0.95, 0.85, 0.35)
 
 var layer: TileMapLayer
 ## Suelo y niebla de guerra, debajo de edificios, recursos y unidades.
@@ -908,7 +915,7 @@ class _EntityDrawer extends Node2D:
 			else:
 				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
-					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR
+					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == view.session.me else view.other_select_color((e as Unit).owner)
 					_draw_ellipse(pos, 14.0, 7.0, sel)
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		for it in items:
@@ -1398,7 +1405,7 @@ class _EntityDrawer extends Node2D:
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
-			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else IsoMapView.ENEMY_SELECT_COLOR, 3.0)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else view.other_select_color(b.owner), 3.0)
 
 	## Humo (tocado y ruinas) o fuego (ardiendo) en los puntos que marca la hoja de daños.
 	func _draw_fires(b: Building, pos: Vector2, level: int, spots: Array, tint: Color) -> void:

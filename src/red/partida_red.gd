@@ -11,8 +11,10 @@ signal presencia_cambiada(conectados: Array)
 ## `fuera`: plazas que ya no juegan (se han rendido o han caído).
 signal turno_cerrado(turno: int, ordenes: Array, fuera: Array)
 signal amigo_ha_terminado(turno: int)
-## La sala ya no espera a nadie más (el anfitrión no ha querido esperar a las plazas libres).
+## El anfitrión da la salida; las plazas que sigan libres se quitan.
 signal empieza
+## Alguien ha cambiado un equipo en la sala de espera.
+signal mesa_cambiada
 signal desincronizada(turno: int)
 signal rendicion(plaza: int)
 signal fallo(motivo: String)
@@ -92,9 +94,9 @@ static func enumerar(lista: Array) -> String:
 	return "%s y %s" % [", ".join(PackedStringArray(lista.slice(0, -1))), lista[-1]]
 
 
-## ¿Han entrado todas las personas que se esperaban?
+## ¿Han entrado todas las personas que se esperaban y ha dado la salida el anfitrión?
 func completa() -> bool:
-	return not sala.is_empty() and not nombres.has(null)
+	return not sala.is_empty() and not nombres.has(null) and not bool(sala.get("espera", false))
 
 
 ## `jugadores`: la lista de `NewGamePanel` (tú el primero; `ai` "" = una persona). Vacía: solo dos personas.
@@ -104,6 +106,7 @@ func crear(nombre: String, semilla_mapa: int, jugadores: Array = [], mapa: Strin
 		m["civ"] = String(jugadores[0].get("civ", ""))
 		m["color"] = String(jugadores[0].get("color", ""))
 		m["plazas"] = jugadores.filter(func(j: Dictionary) -> bool: return String(j["ai"]) == "").size()
+		m["espera"] = true
 		m["mesa"] = {"jugadores": jugadores, "mapa": mapa, "tam": tam}
 	_empezar(m, config.ws_url())
 
@@ -141,6 +144,11 @@ func enviar_ordenes(turno_n: int, ordenes: Array, suma: String) -> void:
 ## El anfitrión empieza con los que hay, sin esperar a las plazas libres.
 func empezar_ya() -> void:
 	cliente.enviar({"t": "empezar"})
+
+
+## Cambia el equipo de un sitio de la mesa (el anfitrión, el de cualquiera; los demás, el suyo).
+func cambiar_equipo(sitio: int, equipo: int) -> void:
+	cliente.enviar({"t": "equipo", "sitio": sitio, "equipo": equipo})
 
 
 ## Avisa de que esa persona ha perdido su última base, para que el turno no la espere.
@@ -238,8 +246,11 @@ func procesar(d: Dictionary) -> void:
 			var n_plazas: int = int(d.get("plazas", nombres.size()))
 			for lista: Array in [nombres, civs, colores, listos]:
 				lista.resize(mini(n_plazas, lista.size()))
-			sala.merge({"nombres": nombres, "civs": civs, "colores": colores}, true)
+			sala.merge({"nombres": nombres, "civs": civs, "colores": colores, "espera": false}, true)
 			empieza.emit()
+		"mesa":
+			sala["mesa"] = d.get("mesa")
+			mesa_cambiada.emit()
 		"presencia":
 			conectados = d.get("conectados", conectados)
 			presencia_cambiada.emit(conectados)

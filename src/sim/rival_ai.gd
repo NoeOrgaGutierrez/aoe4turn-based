@@ -906,7 +906,7 @@ func _dominant_enemy() -> String:
 	ids.sort()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == who or t.attack <= 0 or not _data.is_military(t.kind) \
+		if t.dead or _state.allied(t.owner, who) or t.attack <= 0 or not _data.is_military(t.kind) \
 				or (_vision != null and not _vision.is_visible(t.pos)):
 			continue
 		count[t.kind] = int(count.get(t.kind, 0)) + 1
@@ -976,7 +976,7 @@ func _threats() -> Array[Unit]:
 	var mine: Array[Building] = _own_buildings()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == who or (_vision != null and not _vision.is_visible(t.pos)):
+		if t.dead or _state.allied(t.owner, who) or (_vision != null and not _vision.is_visible(t.pos)):
 			continue
 		var best: int = 1000000
 		for b in mine:
@@ -1050,7 +1050,7 @@ func _known_enemy_buildings() -> Array[int]:
 	if _vision != null:
 		for id in _vision.seen_buildings:
 			var s: Dictionary = _vision.seen_buildings[id]
-			if s["owner"] == who or s.get("ruined", false):
+			if _state.allied(String(s["owner"]), who) or s.get("ruined", false):
 				continue
 			var entry: Array = [_cheb(_tc.origin, s["origin"]), int(id)]
 			if _data.is_barrier(String(s["kind"])):
@@ -1074,7 +1074,7 @@ func _visible_enemy_near(p: Vector2i, radius: int, attacker: Unit = null) -> Uni
 	ids.sort()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == who or (_vision != null and not _vision.is_visible(t.pos)) \
+		if t.dead or _state.allied(t.owner, who) or (_vision != null and not _vision.is_visible(t.pos)) \
 				or (attacker != null and not _data.can_target(attacker, t)):
 			continue
 		var d: int = _cheb(p, t.pos)
@@ -1098,7 +1098,7 @@ func _enemy_start() -> Vector2i:
 	var best: Vector2i = Pathfinder.NO_CELL
 	for other in _state.active_players():
 		var i: int = _state.players.find(other)
-		if other != who and i < starts.size() and mine < starts.size() \
+		if not _state.allied(other, who) and i < starts.size() and mine < starts.size() \
 				and (best == Pathfinder.NO_CELL or starts[i].distance_squared_to(starts[mine]) < best.distance_squared_to(starts[mine])):
 			best = starts[i]
 	return best
