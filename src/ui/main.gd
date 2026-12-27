@@ -185,6 +185,7 @@ func _wire() -> void:
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(_on_monument_requested)
+	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
 		selection.select_units(ids.duplicate())
 		_on_center_selected([focus] as Array[int]))
@@ -301,6 +302,12 @@ func _on_monument_requested(_building_id: int) -> void:
 	panel.chosen.connect(func(kind: String) -> void:
 		panel.queue_free()
 		selection.start_build(kind))
+
+
+## «Mejoras»: todas las de la partida, por edades.
+func _open_techs() -> void:
+	_add_menu(TechPanel.new(session.state, session.data, session.me, hud.selection_panel.building_model,
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
@@ -425,8 +432,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_center_on_town_center()
 		KEY_DELETE:
 			_cancel_selection()
+		KEY_F2:
+			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
