@@ -66,6 +66,7 @@ func test_dano_con_bonus_del_triangulo() -> void:
 func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	var s := _game()
 	s.state.civs = {"player": "rus", "rival": "rus"} # sin la alarma de los ingleses
+	s.data.config["frontier"]["attrition_pct"] = 0
 	var sp := _unit(s, "spearman", "player", Vector2i(20, 20))
 	var hs := _unit(s, "horseman", "rival", Vector2i(21, 20))
 	s.state.update_visions(s.data)

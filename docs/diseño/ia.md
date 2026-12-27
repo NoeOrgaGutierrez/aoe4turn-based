@@ -91,7 +91,8 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    del `age_army_pct` (60 %) de las tropas que tocan ni si ha visto un ejército bastante mayor. De las dos ventajas elige la que va antes en `option_priority`.
 6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`; en fácil no).
 
-Un recurso solo cuenta si está en su niebla (`knows_resource`) y nunca pone nada en la frontera de un enemigo.
+Un recurso solo cuenta si está en su niebla (`knows_resource`). Construye donde puede cualquiera (ver `fronteras.md`): si el recurso que
+quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo hace suyo, y si ni así llega, una casa que la acerque.
 
 ### Expansión, comercio y aliados
 

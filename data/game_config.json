@@ -18,7 +18,7 @@
   "trade": { "base": 30, "divisor": 45, "post_pairs": 1, "post_min_distance": 0.3 },
   "raider_camps": { "count": 3, "units": 3, "min_start_distance": 20, "min_camp_distance": 20, "leash": 8 },
   "defensive_leash": 3,
-  "frontier": { "default": 5, "capture_hp_pct": 50 },
+  "frontier": { "default": 5, "capture_hp_pct": 50, "attrition_pct": 4, "home_heal_pct": 5, "gold_cells": 600, "gold_max": 3 },
   "repair": { "cost_mult": 0.5, "effort_mult": 0.5 },
   "work_split": { "weights": { "food": 4, "wood": 3, "gold": 1, "stone": 0 }, "per_resource": 3, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4,
     "distance_weight": 20, "around_radius": 5, "around_max": 12, "moves_per_turn": 5, "move_gain": 40 },

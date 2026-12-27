@@ -35,12 +35,12 @@ static func _build(ai: RivalAI) -> void:
 		if def.has("max_owned") and have >= int(def["max_owned"]):
 			continue
 		if def.has("tree_income"):
-			var tree: ResourceNode = _best_wood(ai, def["tree_income"]) if have < ai._p("max_lodges") else null
+			var tree: ResourceNode = _best_wood(ai, kind, def["tree_income"]) if have < ai._p("max_lodges") else null
 			if tree != null:
 				ai._place_camp(kind, tree)
 				return
 		elif def.has("extract"):
-			var vein: ResourceNode = ai._target_resource(String(def["extract"]["type"]))
+			var vein: ResourceNode = ai._target_resource(String(def["extract"]["type"]), true)
 			if vein != null and RivalAI._dist_to(ai._tc, vein.pos) <= ai._p("mill_max_distance"):
 				ai._place_camp(kind, vein)
 				return
@@ -51,11 +51,11 @@ static func _build(ai: RivalAI) -> void:
 
 ## Árbol conocido con más árboles alrededor para una cabaña (al menos los de la mitad de su oro), cerca de la base y lejos de las otras
 ## cabañas (cada árbol cuenta para una sola). Empate: el más cercano al centro urbano, luego id menor. null si no hay.
-static func _best_wood(ai: RivalAI, rule: Dictionary) -> ResourceNode:
+static func _best_wood(ai: RivalAI, kind: String, rule: Dictionary) -> ResourceNode:
 	var radius: int = int(rule["radius"])
 	var near: Array[ResourceNode] = []
 	var cells: Dictionary = {}
-	for r in ai._known_resources("wood"):
+	for r in ai._known_resources("wood", true): # solo se construye dentro de la frontera
 		if RivalAI._dist_to(ai._tc, r.pos) > ai._p("mill_max_distance"):
 			continue
 		var taken: bool = false
@@ -77,7 +77,7 @@ static func _best_wood(ai: RivalAI, rule: Dictionary) -> ResourceNode:
 					trees += 1
 		trees = mini(trees, top)
 		var d: int = RivalAI._dist_to(ai._tc, r.pos)
-		if trees > best_trees or (best != null and trees == best_trees and d < best_d):
+		if (trees > best_trees or (best != null and trees == best_trees and d < best_d)) and ai._camp_spot(kind, r) != Pathfinder.NO_CELL:
 			best = r
 			best_trees = trees
 			best_d = d

@@ -368,6 +368,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden
 		hud.show_message(news)
+	for event in events: # antes que lo demás, que manda si coinciden
+		if String(event.get("type", "")) == "attrition" and event["owner"] == session.me:
+			hud.show_message("Desgaste: %s por estar en la frontera de un enemigo." % ("1 tropa pierde vida" if int(event["units"]) == 1
+				else "%d tropas pierden vida" % int(event["units"])))
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),

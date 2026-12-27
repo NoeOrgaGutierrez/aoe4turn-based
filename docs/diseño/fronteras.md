@@ -4,7 +4,8 @@ Cada jugador tiene un territorio alrededor de sus edificios, como en Rise of Nat
 recursos hay que construir más o conquistar centros urbanos enemigos.
 
 (Noe, 27 dic 2026: «que los aldeanos solo busquen recursos en los que están en tu frontera», «conquistar centros urbanos enemigos o
-construir tú más» y «todos los edificios deben hacer que tu frontera se expanda, pero el centro urbano es el que más».)
+construir tú más» y «todos los edificios deben hacer que tu frontera se expanda, pero el centro urbano es el que más». Ese mismo día,
+por la tarde, pidió el desgaste y «tampoco me gusta que pueda crear edificios fuera de la frontera».)
 
 ## Reglas
 
@@ -25,12 +26,34 @@ construir tú más» y «todos los edificios deben hacer que tu frontera se expa
 - Los **puestos comerciales** no son de nadie: no dan frontera. Los comerciantes cruzan todas las fronteras (`comercio.md`).
 - **Recoger**: los aldeanos solo van a recursos de su frontera, también al agotarse el suyo, y dejan el que quede fuera. Las
   granjas se cultivan siempre. Si no queda nada de un recurso dentro, sale el aviso y el panel lo dice.
-- **Ampliarla**: se construye también en tierra de nadie. Un campamento junto a un bosque lejano hace suyo ese bosque.
-- **No se construye ni se reubica en la frontera de un enemigo.** En la de un aliado, sí.
-- **Sin ningún centro urbano en pie**, los aldeanos recogen también en tierra de nadie, para poder rehacerse.
-- Igual para la máquina: no recoge fuera de su frontera ni pone depósitos en la ajena; si lo más cercano queda fuera, pone un campamento.
+- **Construir y reubicar**: solo dentro de la frontera propia o de la de un aliado, con la huella entera. En la de un enemigo, nada. En
+  tierra de nadie, solo un **centro urbano** (`outside_frontier` en `data/buildings.json`): con él se funda otra base.
+- **Ampliarla**: construyendo cerca del borde, que se va alejando, fundando centros urbanos o conquistándolos.
+- **Sin ningún centro urbano en pie** se recoge y se construye también en tierra de nadie, para poder rehacerse.
+- Las ruinas propias se reparan aunque hayan quedado fuera.
+- Igual para la máquina (ver `ia.md`).
 - **Niebla**: la frontera ajena es la de los edificios que se han visto, como se vieron. No delata nada, y las reglas de arriba
   usan esa misma frontera: lo que se ve es lo que vale.
+
+## Ventajas del territorio
+
+Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». Los números son de Claude (`frontier` en
+`data/game_config.json`).
+
+- **Oro**: 1 por turno por cada `gold_cells` (600) casillas propias, contando agua y bosque: 1 al empezar y `gold_max` (3) como mucho,
+  menos de lo que recoge un aldeano. (Noe: «que no te puedas subsistir con eso», «algo muy sutil».) Sale en la previsión de oro y en el
+  panel del centro urbano.
+- **Curación**: al acabar el turno, cada tropa que está en la frontera propia recupera el `home_heal_pct` (5 %) de su vida máxima, y al
+  menos 1, también si ha peleado. Se suma a la del prelado. No a exploradores ni aldeanos, ni en la frontera de un aliado.
+
+### Desgaste
+
+- Al acabar el turno, cada tropa que está en la frontera de un **enemigo** pierde el `frontier.attrition_pct` (4 %) de su vida máxima, y
+  al menos 1. **No mata**: la deja, como poco, con 1 de vida. Empieza cuando esa tropa o su dueño ya han visto el edificio que da la frontera
+  (lo que se ve es lo que vale).
+- Solo a tropas de tierra de un jugador. No a exploradores, aldeanos, comerciantes, saqueadores ni aviones, ni en la frontera de un aliado.
+- Conquistar el centro urbano lo corta: el terreno pasa a ser propio.
+- Se avisa al resolver el turno («Desgaste: 5 tropas pierden vida…») y, al seleccionar una tropa, se ve cuánto pierde por turno.
 
 ## Conquistar un centro urbano
 
@@ -50,7 +73,8 @@ construir tú más» y «todos los edificios deben hacer que tu frontera se expa
 
 ## Cómo está hecho
 
-- `Frontier` (`src/sim/frontier.gd`) sale de los edificios: no se guarda. `Conquest` (`src/sim/conquest.gd`) corre tras los golpes.
+- `Frontier` (`src/sim/frontier.gd`) sale de los edificios: no se guarda. `Conquest` (`src/sim/conquest.gd`) corre tras los golpes y
+  `Territory` (`src/sim/territory.gd`), al final del turno, con la visión ya al día. El oro lo cobra `CivIncome`.
 - `FrontierLayer` (`src/ui/frontier_layer.gd`) dibuja la línea. Tests en `tests/test_frontier.gd`.
 
 ## Pendiente
