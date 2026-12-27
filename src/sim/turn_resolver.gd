@@ -7,6 +7,9 @@ extends RefCounted
 ## `move_per_turn` pasos y puede extraer una vez por turno.
 
 
+## Una granja no se agota: se recoge todo lo que da el turno.
+const NO_LIMIT: int = 1 << 30
+
 ## Unidades por casilla al terminar el turno (`tile_capacity` de `data/game_config.json`); se fija en `resolve`.
 static var _capacity: int = 4
 
@@ -109,10 +112,10 @@ static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
 						state.stats[other]["killed"] += 1
 
 
-## Eliminado (#223): sin centro urbano en pie (las ruinas no cuentan) y sin aldeanos vivos, aunque queden soldados.
+## Eliminado (#223): sin centro urbano en pie (ni las ruinas ni las obras cuentan) y sin aldeanos vivos, aunque queden soldados.
 static func is_eliminated(state: GameState, owner: String) -> bool:
 	for b: Building in state.buildings.values():
-		if b.owner == owner and b.kind == "town_center" and not b.is_ruined():
+		if b.owner == owner and b.kind == "town_center" and b.complete and not b.is_ruined():
 			return false
 	for u: Unit in state.units.values():
 		if u.owner == owner and u.kind == "villager" and not u.dead:
@@ -686,6 +689,8 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 			o.target_pos = b.origin
 			builders[i].order = o
 			builders[i].state = Unit.State.GATHERING
+	elif mode == "gather" and state.work_split.has(b.owner):
+		WorkSplit.start_at(state, data, b, builders)
 	elif mode == "gather":
 		var res: ResourceNode = _nearest_accepted(state, data, b)
 		if res == null:
@@ -1124,7 +1129,13 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	for _i in 64:
 		var res: ResourceNode = state.resources.get(o.target_resource_id)
 		if res == null:
-			res = _next_resource(state, o, u.owner)
+			if o.auto and state.work_split.has(u.owner):
+				res = WorkSplit.next_resource(state, data, u, o.resource_type)
+				if res != null:
+					o.target_resource_id = res.id
+					o.target_pos = res.pos
+			else:
+				res = _next_resource(state, o, u.owner)
 			if res == null and u.carry_amount == 0:
 				if o.resource_type == "food":
 					var farm: Building = _nearest_free_farm(state, data, u)
@@ -1161,11 +1172,12 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 				break
 		if gathered:
 			break
+		# El turno que llena la carga se recoge entero, aunque pase de `carry_capacity`: si no, las mejoras de recogida se perderían.
 		var rate: int = int(u.gather_rate.get(res.type, 0))
 		if state.ai.has(u.owner):
 			rate = data.ai_gather(rate, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
-			mini(u.carry_capacity - u.carry_amount, res.remaining), UnitTraits.gather_permille(state, data, u))
+			res.remaining, UnitTraits.gather_permille(state, data, u))
 		if amount <= 0:
 			break
 		u.carry_type = res.type
@@ -1192,18 +1204,20 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	return out
 
 
-## Viaje de depósito: camina al depósito más cercano que acepte la carga y deposita. Devuelve
+## Viaje de depósito: camina al depósito más cercano por ruta que acepte la carga y deposita. Devuelve
 ## los pasos usados, o -1 si no hay depósito válido o no llega este turno (carga y orden intactas).
 static func _deposit_trip(state: GameState, data: GameData, u: Unit, occupied: Dictionary,
 		steps: int, traveled: Array[Vector2i], rest: Array[Dictionary]) -> int:
-	var depot: Building = _depot(state, data, u.pos, u.carry_type, u.owner)
 	u.state = Unit.State.RETURNING
-	if depot == null:
-		return -1
+	var depots: Array[Building] = _depots(state, data, u.carry_type, u.owner)
+	var there := func() -> bool: return depots.any(func(b: Building) -> bool: return b.is_adjacent(u.pos))
 	var used: int = 0
-	if not depot.is_adjacent(u.pos):
-		used = _walk(state, u, depot.adjacent_cells(), occupied, steps, traveled)
-		if not depot.is_adjacent(u.pos):
+	if not there.call():
+		var goals: Array[Vector2i] = []
+		for b in depots:
+			goals.append_array(b.adjacent_cells())
+		used = _walk(state, u, goals, occupied, steps, traveled)
+		if not there.call():
 			return -1
 	u.state = Unit.State.DEPOSITING
 	var stocks: Dictionary = state.stocks_of(u.owner)
@@ -1256,7 +1270,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		var food: int = data.food_rate(farm.kind)
 		if state.ai.has(u.owner):
 			food = data.ai_gather(food, state.ai[u.owner])
-		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount,
+		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, NO_LIMIT,
 			farm_permille(state, data, farm) * UnitTraits.gather_permille(state, data, u) / 1000)
 		if amount <= 0:
 			break
@@ -1341,24 +1355,16 @@ static func _next_resource(state: GameState, o: Order, owner: String = Unit.OWNE
 	return best
 
 
-## Edificio terminado más cercano a `pos` que acepta `type` (empate: id menor); null si no hay.
-static func _depot(state: GameState, data: GameData, pos: Vector2i, type: String,
-		owner: String = Unit.OWNER_PLAYER) -> Building:
-	var best: Building = null
-	var best_d: int = 0
+## Edificios terminados de `owner` que aceptan `type`, por id.
+static func _depots(state: GameState, data: GameData, type: String, owner: String) -> Array[Building]:
+	var out: Array[Building] = []
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.owner != owner or not b.complete or b.is_ruined() or not state.mods_of(owner, data).accepts_type(b.kind, type):
-			continue
-		var dx: int = maxi(maxi(b.origin.x - pos.x, 0), pos.x - (b.origin.x + b.size.x - 1))
-		var dy: int = maxi(maxi(b.origin.y - pos.y, 0), pos.y - (b.origin.y + b.size.y - 1))
-		var d: int = maxi(dx, dy)
-		if best == null or d < best_d:
-			best = b
-			best_d = d
-	return best
+		if b.owner == owner and b.complete and not b.is_ruined() and state.mods_of(owner, data).accepts_type(b.kind, type):
+			out.append(b)
+	return out
 
 
 ## Casillas a las que ir para golpear a la unidad en `at`: las vecinas (cuerpo a cuerpo) o las del anillo de su

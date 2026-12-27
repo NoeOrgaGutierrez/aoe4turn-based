@@ -4,6 +4,7 @@ const Taller := preload("res://art/codigo/3d/taller.gd")
 const Estilo := preload("res://art/codigo/3d/estilo.gd")
 const Piezas := preload("res://art/codigo/3d/piezas.gd")
 const Maquinas := preload("res://art/codigo/3d/maquinas.gd")
+const Granja := preload("res://art/codigo/3d/edificios/granja.gd")
 const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
@@ -21,7 +22,7 @@ var M: Maquinas
 func hojas() -> Dictionary:
 	var r := {}
 	for tipo in TIPOS:
-		r.merge(Estilo.hojas(tipo, {"tamano": Vector2i(128, 208), "ancla": Vector2i(64, 176)} if tipo == "mill" else {}))
+		r.merge(Estilo.hojas(tipo, {"tamano": Vector2i(192, 240), "ancla": Vector2i(96, 192)} if tipo == "mill" else {}))
 	return r
 
 
@@ -32,7 +33,8 @@ func construir(taller: Taller, clave: String, _momento: float) -> void:
 	M = Maquinas.new(T, P, E.edad)
 	T.alto_muro = 0.6
 	T.alto_techo = 1.2
-	E.solar(Vector3(-0.92, 0, -0.92), Vector3(0.92, 0, 0.92))
+	var borde := 1.42 if clave.contains("/mill_") else 0.92 # el molino ocupa 3×3 casillas; los campamentos, 2×2
+	E.solar(Vector3(-borde, 0, -borde), Vector3(borde, 0, borde))
 	for tipo in TIPOS:
 		if clave.contains("/" + tipo + "_"):
 			call("_" + tipo)
@@ -443,49 +445,61 @@ func _cinta(a: Vector3, b: Vector3) -> void:
 			T.viga(Vector3(q.x, 0.03, q.z) + z * 0.13 * s, q + z * 0.05 * s, 0.022, ACERO, "acero")
 
 
-func _volquete(p: Vector3) -> void:
+func _volquete(p: Vector3, carga := "piedra") -> void:
 	for q: Vector2 in [Vector2(-0.22, 0.13), Vector2(0.02, 0.13), Vector2(0.24, 0.13), Vector2(-0.22, -0.13), Vector2(0.24, -0.13)]:
 		T.torno("cuero", Transform3D(Basis(X, PI / 2), p + Vector3(q.x, 0.07, q.y)), [[-0.03, 0.07, 0.07], [0.03, 0.07, 0.07], [0.031, 0.035, 0.035], [0.032, 0.001, 0.001]], Color(0.07, 0.07, 0.07), 12)
 	T.caja("acero", p + Vector3(-0.30, 0.09, -0.10), p + Vector3(0.32, 0.13, 0.10), Estilo.HIERRO)
 	T.bloque("acero", Transform3D(Basis(Z, 0.05), p + Vector3(-0.10, 0.20, 0)), Vector3(0.42, 0.13, 0.27), AMARILLO, 0.0, -0.02)
-	_mena(p + Vector3(-0.10, 0.25, 0), Vector2(0.17, 0.11), "piedra")
+	if carga == "grano":
+		T.bola("paja", Transform3D(Basis(), p + Vector3(-0.10, 0.25, 0)), Vector3(0.20, 0.07, 0.12), Color(0.80, 0.64, 0.28), 14)
+	else:
+		_mena(p + Vector3(-0.10, 0.25, 0), Vector2(0.17, 0.11), carga)
 	T.bloque("equipo", Transform3D(Basis(), p + Vector3(0.24, 0.22, 0)), Vector3(0.16, 0.19, 0.24), Piezas.EQUIPO, 0.0, 0.015)
 	T.bloque("vidrio", Transform3D(Basis(), p + Vector3(0.322, 0.25, 0)), Vector3(0.008, 0.08, 0.19), Color(0.10, 0.16, 0.20))
 	T.bloque("vidrio", Transform3D(Basis(), p + Vector3(0.25, 0.25, 0.121)), Vector3(0.09, 0.08, 0.008), Color(0.10, 0.16, 0.20))
 
 
-# --- Molino ---
+# --- Molino (3×3 casillas) ---
 
 
 func _mill() -> void:
 	match E.edad:
 		1:
-			E.choza(Vector3(-0.38, 0, -0.42), 0.48, 0.95, 0.9)
+			E.choza(Vector3(-0.56, 0, -0.62), 0.66, 1.30, 0.9)
 			T.parte("detalle")
-			_moler(Vector3(0.40, 0, 0.18))
-			_moler(Vector3(0.10, 0, 0.58))
-			for i in 2: # secadero de plantas
-				var a := Vector3(0.36, 0, -0.62 + i * 0.30)
-				T.viga(a, a + Y * 0.44, 0.026, Piezas.TABLA)
-				T.viga(a + X * 0.44, a + Vector3(0.44, 0.44, 0), 0.026, Piezas.TABLA)
-				T.viga(a + Vector3(-0.03, 0.42, 0), a + Vector3(0.47, 0.42, 0), 0.022, Piezas.TABLA)
-				for j in 5:
-					T.miembro("paja", a + Vector3(0.06 + j * 0.08, 0.40, 0), a + Vector3(0.06 + j * 0.08, 0.22, 0.01), 0.012, 0.032, T.tono(Color(0.64, 0.52, 0.22), 0.16))
-			P.tinaja(Vector3(-0.44, 0, 0.36), 0.075, Color(0.50, 0.28, 0.17))
-			P.tinaja(Vector3(-0.62, 0, 0.30), 0.06, Color(0.42, 0.24, 0.15))
-			P.tinaja(Vector3(-0.50, 0, 0.56), 0.055, Color(0.55, 0.33, 0.20))
-			P.hoguera(Vector3(-0.16, 0, 0.36), 0.08)
-			_capazo_grano(Vector3(0.66, 0, 0.52))
+			_moler(Vector3(0.52, 0, 0.24))
+			_moler(Vector3(0.10, 0, 0.72))
+			_moler(Vector3(0.62, 0, 0.74))
+			for i in 3: # secadero de plantas
+				var a := Vector3(0.56, 0, -1.10 + i * 0.34)
+				T.viga(a, a + Y * 0.46, 0.028, Piezas.TABLA)
+				T.viga(a + X * 0.66, a + Vector3(0.66, 0.46, 0), 0.028, Piezas.TABLA)
+				T.viga(a + Vector3(-0.03, 0.44, 0), a + Vector3(0.69, 0.44, 0), 0.022, Piezas.TABLA)
+				for j in 8:
+					T.miembro("paja", a + Vector3(0.05 + j * 0.08, 0.42, 0), a + Vector3(0.05 + j * 0.08, 0.23, 0.01), 0.012, 0.032, T.tono(Color(0.64, 0.52, 0.22), 0.16))
+			for q: Array in [[-0.86, 0.36, 0.075], [-1.04, 0.28, 0.06], [-0.98, 0.52, 0.055], [-1.14, 0.44, 0.07]]:
+				P.tinaja(Vector3(q[0], 0, q[1]), q[2], T.tono(Color(0.48, 0.28, 0.17), 0.14))
+			P.hoguera(Vector3(-0.36, 0, 0.62), 0.09)
+			P.lena(Vector3(-0.92, 0, 0.94), 3, 0.34)
+			_capazo_grano(Vector3(1.08, 0, 0.44))
+			_capazo_grano(Vector3(0.32, 0, 1.12))
+			_gavillas([Vector2(1.14, 0.84), Vector2(1.02, 1.02), Vector2(1.20, 1.06)])
 		2:
-			E.redonda(Vector3(-0.30, 0, -0.32), 0.50, 0.42, 1.0, 0.785)
+			E.redonda(Vector3(-0.46, 0, -0.48), 0.70, 0.48, 1.36, 0.785)
 			T.parte("detalle")
-			_granero(Vector3(0.52, 0, -0.52))
-			_moler(Vector3(0.40, 0, 0.30))
-			_moler(Vector3(-0.02, 0, 0.66))
-			E.heno(Vector3(-0.62, 0, 0.56), 0.18)
-			_capazo_grano(Vector3(0.70, 0, 0.10))
-			E.saco(Vector3(0.62, 0, 0.62))
-			E.saco(Vector3(0.50, 0, 0.72), 0.052)
+			_granero(Vector3(0.92, 0, -0.86))
+			_granero(Vector3(0.94, 0, -0.10))
+			_moler(Vector3(0.56, 0, 0.56))
+			_moler(Vector3(0.10, 0, 0.94))
+			E.heno(Vector3(-0.98, 0, 0.80), 0.24)
+			E.heno(Vector3(-0.58, 0, 1.12), 0.18)
+			_capazo_grano(Vector3(0.96, 0, 0.52))
+			_capazo_grano(Vector3(0.42, 0, 1.16))
+			_gavillas([Vector2(1.16, 0.78), Vector2(1.04, 0.94), Vector2(1.22, 0.98)])
+			for q: Vector2 in [Vector2(0.80, 1.04), Vector2(0.70, 1.18), Vector2(0.90, 1.20)]:
+				E.saco(Vector3(q.x, 0, q.y))
+			P.cerca(Vector3(-1.36, 0, 0.44), Vector3(-1.36, 0, 1.32), 0.17)
+			P.cerca(Vector3(-1.36, 0, 1.36), Vector3(-0.30, 0, 1.36), 0.17)
 		3:
 			_molino_de_poste()
 		4, 5:
@@ -493,8 +507,8 @@ func _mill() -> void:
 		6:
 			_harinera()
 	T.parte("detalle")
-	_matas([Vector2(-0.88, 0.22), Vector2(0.88, 0.40), Vector2(0.84, -0.86), Vector2(0.16, 0.90)])
-	T.andamio(Vector3(-0.7, 0, 0.2), Vector3(0.3, 0, 0.2), Z * 0.16, 0.6)
+	_matas([Vector2(-1.38, 0.30), Vector2(1.36, 0.62), Vector2(1.32, -1.32), Vector2(0.20, 1.38), Vector2(-1.30, -0.90)])
+	T.andamio(Vector3(-0.95, 0, 0.36), Vector3(0.45, 0, 0.36), Z * 0.18, 0.8)
 
 
 ## Molino de mano: dos piedras redondas y harina.
@@ -509,6 +523,19 @@ func _moler(p: Vector3) -> void:
 func _capazo_grano(p: Vector3) -> void:
 	T.cilindro("paja", p, 0.065, 0.09, 0.10, Color(0.52, 0.38, 0.20), 12, true)
 	T.torno("paja", Transform3D(Basis(), p + Y * 0.095), [[0.0, 0.08, 0.08], [0.03, 0.055, 0.055], [0.045, 0.002, 0.002]], Color(0.80, 0.64, 0.28), 10)
+
+
+## Gavillas de trigo de pie, como las de la granja.
+func _gavillas(puntos: Array) -> void:
+	var g := Granja.new()
+	g.T = T
+	for q: Vector2 in puntos:
+		g._gavilla(Vector3(q.x, 0, q.y))
+
+
+## Muela gastada, apoyada de lado en el suelo.
+func _muela(p: Vector3) -> void:
+	T.torno("piedra", Transform3D(Basis(X, PI / 2 - 0.22), p + Y * 0.15), [[-0.03, 0.001, 0.001], [-0.029, 0.16, 0.16], [0.03, 0.16, 0.16], [0.031, 0.035, 0.035], [0.02, 0.001, 0.001]], Color(0.56, 0.54, 0.50), 18)
 
 
 func _granero(g: Vector3) -> void:
@@ -526,44 +553,49 @@ func _granero(g: Vector3) -> void:
 
 ## Molino de poste medieval: caja de tablas sobre un trípode, que se gira hacia el viento.
 func _molino_de_poste() -> void:
-	T.alto_muro = 1.3
-	T.alto_techo = 1.75
-	var c := Vector3(-0.12, 0, -0.16)
+	T.alto_muro = 1.72
+	T.alto_techo = 2.25
+	var c := Vector3(-0.24, 0, -0.30)
 	T.parte("cimiento")
-	T.cilindro("tierra", c, 0.70, 0.58, 0.08, Color(0.32, 0.30, 0.15), 24, true)
+	T.cilindro("tierra", c, 0.96, 0.82, 0.10, Color(0.32, 0.30, 0.15), 28, true)
 	T.parte("muro")
 	for q: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		T.caja("piedra", c + Vector3(q.x * 0.42 - 0.07, 0.06, q.y * 0.42 - 0.07), c + Vector3(q.x * 0.42 + 0.07, 0.17, q.y * 0.42 + 0.07), Piezas.PIEDRA[2], 0.01)
-		T.viga(c + Vector3(q.x * 0.42, 0.17, q.y * 0.42), c + Vector3(q.x * 0.05, 0.56, q.y * 0.05), 0.055, Piezas.ROBLE * 1.5)
-	T.viga(c + Y * 0.1, c + Y * 0.62, 0.11, Piezas.ROBLE * 1.5)
-	var a := c + Vector3(-0.32, 0.58, -0.38)
-	var b := c + Vector3(0.32, 1.30, 0.38)
+		T.caja("piedra", c + Vector3(q.x * 0.58 - 0.09, 0.08, q.y * 0.58 - 0.09), c + Vector3(q.x * 0.58 + 0.09, 0.22, q.y * 0.58 + 0.09), Piezas.PIEDRA[2], 0.01)
+		T.viga(c + Vector3(q.x * 0.58, 0.22, q.y * 0.58), c + Vector3(q.x * 0.06, 0.74, q.y * 0.06), 0.07, Piezas.ROBLE * 1.5)
+	T.viga(c + Y * 0.1, c + Y * 0.82, 0.14, Piezas.ROBLE * 1.5)
+	var a := c + Vector3(-0.44, 0.76, -0.52)
+	var b := c + Vector3(0.44, 1.72, 0.52)
 	T.caja("madera", a, b, Piezas.TABLA * 0.7)
-	for i in 9:
-		T.caja("madera", Vector3(lerpf(a.x, b.x, i / 9.0) + 0.003, a.y - 0.02, b.z), Vector3(lerpf(a.x, b.x, (i + 1) / 9.0) - 0.003, b.y, b.z + 0.02), T.tono(Color(0.46, 0.32, 0.19), 0.14))
-	for i in 10:
-		T.caja("madera", Vector3(b.x, a.y - 0.02, lerpf(a.z, b.z, i / 10.0) + 0.003), Vector3(b.x + 0.02, b.y, lerpf(a.z, b.z, (i + 1) / 10.0) - 0.003), T.tono(Color(0.46, 0.32, 0.19), 0.14))
+	for i in 12:
+		T.caja("madera", Vector3(lerpf(a.x, b.x, i / 12.0) + 0.003, a.y - 0.02, b.z), Vector3(lerpf(a.x, b.x, (i + 1) / 12.0) - 0.003, b.y, b.z + 0.02), T.tono(Color(0.46, 0.32, 0.19), 0.14))
+	for i in 14:
+		T.caja("madera", Vector3(b.x, a.y - 0.02, lerpf(a.z, b.z, i / 14.0) + 0.003), Vector3(b.x + 0.02, b.y, lerpf(a.z, b.z, (i + 1) / 14.0) - 0.003), T.tono(Color(0.46, 0.32, 0.19), 0.14))
 	for q: Vector2 in [Vector2(a.x, b.z), Vector2(b.x, b.z), Vector2(b.x, a.z)]:
-		T.viga(Vector3(q.x, a.y - 0.03, q.y), Vector3(q.x, b.y, q.y), 0.05, Piezas.ROBLE)
+		T.viga(Vector3(q.x, a.y - 0.03, q.y), Vector3(q.x, b.y, q.y), 0.06, Piezas.ROBLE)
+	T.viga(Vector3(b.x + 0.02, 1.24, a.z), Vector3(b.x + 0.02, 1.24, b.z), 0.045, Piezas.ROBLE)
 	T.parte("detalle") # el hastial de tablas
-	T.cara("madera", [Vector3(a.x, b.y, b.z + 0.01), Vector3(b.x, b.y, b.z + 0.01), Vector3(c.x, b.y + 0.36, b.z + 0.01)], Color(0.42, 0.29, 0.17), [Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 0.5, 0)], 0.3)
+	T.cara("madera", [Vector3(a.x, b.y, b.z + 0.01), Vector3(b.x, b.y, b.z + 0.01), Vector3(c.x, b.y + 0.48, b.z + 0.01)], Color(0.42, 0.29, 0.17), [Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 0.5, 0)], 0.3)
 	E.S.techo = "tablilla"
 	E.S.techo_c = TABLILLA
-	E.tejado(Vector3(a.x, b.y, a.z), b, Z, 0.36, 0.06, 0.05)
+	E.tejado(Vector3(a.x, b.y, a.z), b, Z, 0.48, 0.07, 0.06)
 	T.parte("detalle")
-	E.ventana(Vector3(b.x + 0.03, 1.02, c.z + 0.12), -Z, X, 0.12, 0.17)
-	_aspas(Vector3(c.x, 1.22, b.z + 0.10))
-	T.viga(Vector3(c.x, 1.22, b.z), Vector3(c.x, 1.22, b.z + 0.12), 0.06, Piezas.ROBLE)
-	# escalera y brazo de giro, por el costado
-	for s: float in [0.0, 0.20]:
-		T.viga(Vector3(b.x + 0.04, 0.60, c.z - 0.24 + s), Vector3(b.x + 0.44, 0.02, c.z - 0.24 + s), 0.03, Piezas.TABLA)
-	for i in 6:
-		T.viga(Vector3(b.x + 0.07 + i * 0.066, 0.56 - i * 0.095, c.z - 0.24), Vector3(b.x + 0.07 + i * 0.066, 0.56 - i * 0.095, c.z - 0.04), 0.02, Piezas.TABLA * 1.2, "madera", 0.05)
-	E.saco(Vector3(0.48, 0, 0.44))
-	E.saco(Vector3(0.62, 0, 0.36))
-	E.saco(Vector3(0.58, 0, 0.54), 0.052)
-	E.heno(Vector3(-0.70, 0, 0.62), 0.16)
-	P.barril(Vector3(0.76, 0, 0.60), 0.065, 0.17)
+	E.ventana(Vector3(b.x + 0.03, 1.46, c.z + 0.18), -Z, X, 0.14, 0.19)
+	E.puerta(Vector3(b.x + 0.03, 0.76, c.z - 0.22), -Z, X, 0.22, 0.38)
+	_aspas(Vector3(c.x, 1.62, b.z + 0.12))
+	T.viga(Vector3(c.x, 1.62, b.z), Vector3(c.x, 1.62, b.z + 0.14), 0.07, Piezas.ROBLE)
+	# escalera por el costado
+	for s: float in [0.0, 0.26]:
+		T.viga(Vector3(b.x + 0.05, 0.78, c.z - 0.35 + s), Vector3(b.x + 0.60, 0.03, c.z - 0.35 + s), 0.036, Piezas.TABLA)
+	for i in 7:
+		T.viga(Vector3(b.x + 0.09 + i * 0.074, 0.72 - i * 0.101, c.z - 0.35), Vector3(b.x + 0.09 + i * 0.074, 0.72 - i * 0.101, c.z - 0.09), 0.022, Piezas.TABLA * 1.2, "madera", 0.06)
+	for q: Vector2 in [Vector2(0.86, 0.50), Vector2(1.00, 0.42), Vector2(0.98, 0.60), Vector2(1.14, 0.52)]:
+		E.saco(Vector3(q.x, 0, q.y))
+	_carro(Vector3(-0.62, 0, 1.10), "grano")
+	E.heno(Vector3(-1.16, 0, 0.62), 0.20)
+	_muela(Vector3(0.50, 0, 0.84))
+	_gavillas([Vector2(0.92, 0.98), Vector2(1.10, 0.92), Vector2(1.02, 1.14)])
+	P.barril(Vector3(1.12, 0, -0.70), 0.075, 0.19)
+	P.barril(Vector3(1.20, 0, -0.52), 0.07, 0.18)
 
 
 ## Aspas: en obra terminada las pinta el juego girando (`effect/aspas_*`); aquí solo se marca su eje.
@@ -574,95 +606,103 @@ func _aspas(p: Vector3) -> void:
 ## Molino de torre: ochavado y encalado con tejadillo de barco (edad 4) o de ladrillo con cúpula blanca y galería (edad 5).
 func _molino_de_torre() -> void:
 	var moderno := E.edad == 5
-	var h := 1.55 if moderno else 1.22
+	var h := 2.02 if moderno else 1.64
 	T.alto_muro = h
-	T.alto_techo = h + 0.5
-	var c := Vector3(-0.14, 0, -0.18)
+	T.alto_techo = h + 0.68
+	var c := Vector3(-0.28, 0, -0.36)
 	T.parte("cimiento")
-	T.cilindro("piedra", c, 0.60, 0.58, 0.07, Piezas.PIEDRA[1], 8 if not moderno else 20)
+	T.cilindro("piedra", c, 0.80, 0.77, 0.09, Piezas.PIEDRA[1], 8 if not moderno else 24)
 	T.parte("muro")
-	var filas := 11
+	var filas := 14
 	if moderno:
-		E.rollo(c + Y * 0.07, 0.52, 0.34, h - 0.07, E.S.muro_c, "ladrillo", 0.045, 0.10)
+		E.rollo(c + Y * 0.09, 0.69, 0.45, h - 0.09, E.S.muro_c, "ladrillo", 0.045, 0.10)
 	for f in (0 if moderno else filas):
-		var r0 := lerpf(0.52, 0.34, float(f) / filas)
-		var r1 := lerpf(0.52, 0.34, (f + 1.0) / filas)
-		var y := 0.07 + (h - 0.07) * f / filas
-		T.cilindro("madera", c + Y * y, r0 + 0.012, r1, (h - 0.07) / filas, T.tono(Color(0.80, 0.74, 0.62), 0.05), 8, true) # tablas solapadas
+		var r0 := lerpf(0.69, 0.45, float(f) / filas)
+		var r1 := lerpf(0.69, 0.45, (f + 1.0) / filas)
+		var y := 0.09 + (h - 0.09) * f / filas
+		T.cilindro("madera", c + Y * y, r0 + 0.014, r1, (h - 0.09) / filas, T.tono(Color(0.80, 0.74, 0.62), 0.05), 8, true) # tablas solapadas
 	if moderno: # galería
 		T.parte("detalle")
-		T.cilindro("madera", c + Y * 0.62, 0.66, 0.66, 0.03, Piezas.TABLA * 1.1, 20, true)
-		for i in 20:
-			var a := TAU * i / 20
-			var q := c + Vector3(cos(a), 0, sin(a)) * 0.63
-			T.viga(q + Y * 0.64, q + Y * 0.80, 0.018, E.S.marco, "cal")
-			var e := TAU * (i + 1) / 20
-			T.viga(q + Y * 0.80, c + Vector3(cos(e), 0, sin(e)) * 0.63 + Y * 0.80, 0.018, E.S.marco, "cal")
+		T.cilindro("madera", c + Y * 0.82, 0.86, 0.86, 0.035, Piezas.TABLA * 1.1, 24, true)
+		for i in 24:
+			var a := TAU * i / 24
+			var d := Vector3(cos(a), 0, sin(a))
+			var e := TAU * (i + 1) / 24
+			T.viga(c + d * 0.83 + Y * 0.85, c + d * 0.83 + Y * 1.03, 0.020, E.S.marco, "cal")
+			T.viga(c + d * 0.83 + Y * 1.03, c + Vector3(cos(e), 0, sin(e)) * 0.83 + Y * 1.03, 0.020, E.S.marco, "cal")
 			if i % 2 == 0:
-				T.viga(c + Vector3(cos(a), 0, sin(a)) * 0.60 + Y * 0.62, c + Vector3(cos(a), 0, sin(a)) * 0.46 + Y * 0.42, 0.026, E.S.marco, "cal")
+				T.viga(c + d * 0.79 + Y * 0.82, c + d * 0.61 + Y * 0.56, 0.030, E.S.marco, "cal")
 	T.parte("techo")
 	if moderno:
-		T.torno("cal", Transform3D(Basis(), c + Y * h), [[0.0, 0.40, 0.40], [0.04, 0.40, 0.40], [0.14, 0.36, 0.36], [0.26, 0.25, 0.25], [0.34, 0.11, 0.11], [0.40, 0.04, 0.04], [0.52, 0.006, 0.006]], Color(0.84, 0.82, 0.76), 20)
-		T.bola("oro", Transform3D(Basis(), c + Y * (h + 0.50)), Vector3.ONE * 0.028, Estilo.ORO, 8)
+		T.torno("cal", Transform3D(Basis(), c + Y * h), [[0.0, 0.53, 0.53], [0.05, 0.53, 0.53], [0.18, 0.47, 0.47], [0.34, 0.33, 0.33], [0.45, 0.15, 0.15], [0.53, 0.05, 0.05], [0.68, 0.008, 0.008]], Color(0.84, 0.82, 0.76), 24)
+		T.bola("oro", Transform3D(Basis(), c + Y * (h + 0.66)), Vector3.ONE * 0.034, Estilo.ORO, 8)
 	else:
 		E.S.techo = "tablilla"
 		E.S.techo_c = TABLILLA
-		T.cilindro("madera", c + Y * h, 0.38, 0.38, 0.06, Piezas.TABLA, 8)
-		T.cono_paja(c + Y * (h + 0.06), 0.42, 0.42, E.S.techo_c, 6, Callable(), "madera")
+		T.cilindro("madera", c + Y * h, 0.50, 0.50, 0.07, Piezas.TABLA, 8)
+		T.cono_paja(c + Y * (h + 0.07), 0.56, 0.56, E.S.techo_c, 8, Callable(), "madera")
 	T.parte("detalle")
-	var frente := 0.70 if moderno else 0.55
+	var frente := 0.92 if moderno else 0.72
 	_aspas(Vector3(c.x, h + 0.02, c.z + frente))
-	T.viga(Vector3(c.x, h + 0.02, c.z + 0.30), Vector3(c.x, h + 0.02, c.z + frente), 0.055, Piezas.ROBLE * 1.4)
-	E.puerta(Vector3(c.x, 0.05, c.z + (0.50 if moderno else 0.49)), X, Z, 0.20, 0.36)
-	E.ventana(Vector3(c.x + (0.46 if moderno else 0.44), 0.42 if moderno else 0.55, c.z), -Z, X, 0.12, 0.17)
-	if moderno:
-		E.ventana(Vector3(c.x + 0.38, 1.10, c.z), -Z, X, 0.11, 0.15)
+	T.viga(Vector3(c.x, h + 0.02, c.z + 0.40), Vector3(c.x, h + 0.02, c.z + frente), 0.07, Piezas.ROBLE * 1.4)
+	E.puerta(Vector3(c.x, 0.07, c.z + (0.67 if moderno else 0.65)), X, Z, 0.24, 0.42)
+	E.ventana(Vector3(c.x + (0.665 if moderno else 0.57), 0.52 if moderno else 0.74, c.z), -Z, X, 0.14, 0.20)
+	E.ventana(Vector3(c.x + (0.555 if moderno else 0.47), 1.42 if moderno else 1.26, c.z), -Z, X, 0.13, 0.18)
 	# almacén
 	T.parte("cimiento")
-	E.zocalo(Vector3(0.50, 0, -0.80), Vector3(0.86, 0, 0.02), 0.07)
+	E.zocalo(Vector3(0.68, 0, -1.26), Vector3(1.26, 0, 0.02), 0.08)
 	E.S.merge(Estilo.ESTILOS[E.civ][E.edad - 1], true)
-	E.nave(Vector3(0.50, 0.06, -0.80), Vector3(0.86, 0.42, 0.02), Z)
+	E.nave(Vector3(0.68, 0.07, -1.26), Vector3(1.26, 0.54, 0.02), Z)
 	T.parte("detalle")
-	E.ventana(Vector3(0.87, 0.27, -0.38), -Z, X, 0.14, 0.16)
-	for q: Vector3 in [Vector3(0.40, 0, 0.36), Vector3(0.54, 0, 0.30), Vector3(0.50, 0, 0.46), Vector3(0.68, 0, 0.36)]:
-		E.saco(q)
-	_carro(Vector3(-0.52, 0, 0.66), "grano")
-	P.barril(Vector3(0.72, 0, 0.62), 0.07, 0.18)
+	E.ventana(Vector3(1.27, 0.33, -0.92), -Z, X, 0.15, 0.19)
+	E.ventana(Vector3(1.27, 0.33, -0.34), -Z, X, 0.15, 0.19)
+	E.puerta(Vector3(0.97, 0.06, 0.03), X, Z, 0.24, 0.38)
+	for q: Vector2 in [Vector2(0.62, 0.34), Vector2(0.76, 0.28), Vector2(0.72, 0.46), Vector2(0.56, 0.50), Vector2(1.24, 0.24)]:
+		E.saco(Vector3(q.x, 0, q.y))
+	_carro(Vector3(-0.66, 0, 1.12), "grano")
+	_muela(Vector3(0.28, 0, 0.92))
+	P.barril(Vector3(1.10, 0, 0.62), 0.075, 0.19)
+	P.barril(Vector3(1.20, 0, 0.78), 0.07, 0.18)
+	_gavillas([Vector2(0.76, 1.02), Vector2(0.94, 1.06), Vector2(0.84, 1.20)])
+	E.heno(Vector3(-1.18, 0, 0.62), 0.18)
 
 
 ## Harinera moderna: silos de acero, nave y tolva.
 func _harinera() -> void:
-	T.alto_muro = 1.2
-	T.alto_techo = 1.6
+	T.alto_muro = 1.6
+	T.alto_techo = 2.05
 	T.parte("muro")
 	for i in 2:
-		var c := Vector3(-0.56 + i * 0.58, 0.03, -0.56)
-		T.cilindro("cal", c, 0.29, 0.29, 0.08, Color(0.60, 0.59, 0.56), 24)
-		for f in 12:
-			T.cilindro("acero", c + Y * (0.08 + f * 0.088), 0.27, 0.27, 0.080, T.tono(ACERO * 1.15, 0.02), 24)
-			T.cilindro("acero", c + Y * (0.16 + f * 0.088), 0.262, 0.262, 0.008, ACERO * 0.7, 24)
-		T.cilindro("equipo", c + Y * 0.90, 0.274, 0.274, 0.10, Piezas.EQUIPO, 24)
+		var c := Vector3(-0.90 + i * 0.80, 0.03, -0.90)
+		T.cilindro("cal", c, 0.40, 0.40, 0.09, Color(0.60, 0.59, 0.56), 28)
+		for f in 16:
+			T.cilindro("acero", c + Y * (0.09 + f * 0.092), 0.37, 0.37, 0.084, T.tono(ACERO * 1.15, 0.02), 28)
+			T.cilindro("acero", c + Y * (0.174 + f * 0.092), 0.36, 0.36, 0.008, ACERO * 0.7, 28)
+		T.cilindro("equipo", c + Y * 1.18, 0.375, 0.375, 0.13, Piezas.EQUIPO, 28)
 		T.parte("techo")
-		T.cilindro("acero", c + Y * 1.136, 0.29, 0.06, 0.16, ACERO * 1.05, 24)
-		T.cilindro("acero", c + Y * 1.296, 0.06, 0.06, 0.05, ACERO, 12)
+		T.cilindro("acero", c + Y * 1.562, 0.40, 0.08, 0.22, ACERO * 1.05, 28)
+		T.cilindro("acero", c + Y * 1.782, 0.08, 0.08, 0.06, ACERO, 12)
 		T.parte("muro")
-	E.cuerpo(Vector3(0.38, 0.03, -0.80), Vector3(0.86, 0.90, -0.10))
-	E.azotea(Vector3(0.38, 0.90, -0.80), Vector3(0.86, 0.90, -0.10))
+	E.cuerpo(Vector3(0.50, 0.03, -1.28), Vector3(1.30, 1.16, -0.16))
+	E.azotea(Vector3(0.50, 1.16, -1.28), Vector3(1.30, 1.16, -0.16))
 	T.parte("detalle")
-	E.ventanas(Vector3(0.87, 0.62, -0.14), -Z, X, 0.62, 2, 0.13, 0.18)
-	E.puerta(Vector3(0.62, 0.03, -0.09), X, Z, 0.24, 0.36)
-	E.ventana(Vector3(0.62, 0.64, -0.09), X, Z, 0.17, 0.18)
+	for y: float in [0.42, 0.84]:
+		E.ventanas(Vector3(1.31, y, -0.22), -Z, X, 1.0, 3, 0.15, 0.20)
+	E.puerta(Vector3(0.90, 0.03, -0.15), X, Z, 0.28, 0.40)
+	for x: float in [0.72, 1.08]:
+		E.ventana(Vector3(x, 0.84, -0.15), X, Z, 0.17, 0.20)
 	for s: float in [-1.0, 1.0]: # pasarela y elevador
-		T.viga(Vector3(-0.56, 1.36, -0.56 + 0.05 * s), Vector3(0.46, 1.36, -0.56 + 0.05 * s), 0.026, AMARILLO, "acero")
-	T.viga(Vector3(-0.60, 1.34, -0.56), Vector3(0.50, 1.34, -0.56), 0.03, ACERO, "acero", 0.10)
-	T.viga(Vector3(0.46, 0.92, -0.56), Vector3(0.46, 1.40, -0.56), 0.07, ACERO, "acero")
-	E.toldo(Vector3(0.40, 0.46, -0.07), X, Z, 0.44, 0.24, 0.05)
-	# palés de sacos y remolque
-	for i in 2:
-		var q := Vector3(0.36 + i * 0.32, 0.03, 0.30)
+		T.viga(Vector3(-0.90, 1.88, -0.90 + 0.06 * s), Vector3(0.66, 1.88, -0.90 + 0.06 * s), 0.030, AMARILLO, "acero")
+	T.viga(Vector3(-0.95, 1.86, -0.90), Vector3(0.70, 1.86, -0.90), 0.035, ACERO, "acero", 0.12)
+	T.viga(Vector3(0.66, 1.16, -0.90), Vector3(0.66, 1.92, -0.90), 0.09, ACERO, "acero")
+	E.toldo(Vector3(0.60, 0.52, -0.13), X, Z, 0.60, 0.26, 0.05)
+	# palés de sacos y camión
+	for i in 5:
+		var q := Vector3(0.52 + (i % 3) * 0.34, 0.03, 0.42 + (i / 3) * 0.34)
 		T.caja("madera", q + Vector3(-0.12, 0, -0.10), q + Vector3(0.12, 0.03, 0.10), Piezas.TABLA * 1.3)
-		for f in 3:
+		for f in (3 if i % 2 == 0 else 2):
 			for k in 2:
 				T.bloque("tela", Transform3D(Basis(), q + Vector3(-0.055 + k * 0.11, 0.055 + f * 0.05, 0)), Vector3(0.10, 0.045, 0.18), T.tono(Color(0.82, 0.78, 0.68), 0.05), 0.004, 0.015)
-	_volquete(Vector3(-0.36, 0.03, 0.44))
-	E.farola(Vector3(0.80, 0, 0.72))
+	_volquete(Vector3(-0.66, 0.03, 0.40), "grano")
+	_volquete(Vector3(-0.72, 0.03, 0.96), "grano")
+	E.farola(Vector3(0.02, 0, 1.30))

@@ -20,7 +20,7 @@ func _camp(s: GameSession, kind: String, origin: Vector2i, complete: bool = true
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = kind
-	b.size = Vector2i(2, 2)
+	b.size = s.data.building_size(kind)
 	b.origin = origin
 	b.complete = complete
 	if not complete:
@@ -134,24 +134,27 @@ func test_mill_accepts_food_not_wood() -> void:
 	assert_true(deps.size() >= 1 and mill.is_adjacent(deps[0]["pos"]), "molino acepta comida")
 	var s2 := _session()
 	var m2 := _camp(s2, "mill", Vector2i(20, 20))
-	assert_true(TurnResolver._depot(s2.state, s2.data, Vector2i(23, 20), "wood") != m2, "molino no acepta madera")
+	assert_true(not TurnResolver._depots(s2.state, s2.data, "wood", "player").has(m2), "molino no acepta madera")
 
 
 func test_tie_goes_to_lowest_id() -> void:
 	var s := _session()
 	var a := _camp(s, "lumber_camp", Vector2i(20, 10))
-	_camp(s, "lumber_camp", Vector2i(20, 14))
-	var d: Building = TurnResolver._depot(s.state, s.data, Vector2i(19, 12), "wood")
-	assert_true(d != null and d.id == a.id, "empate -> menor id")
+	_camp(s, "lumber_camp", Vector2i(20, 15))
+	var u := _villager(s, Vector2i(18, 13))
+	u.carry_type = "wood"
+	u.carry_amount = 10
+	_go(s, u, _node(s, "wood", Vector2i(17, 13)))
+	var deps := _deposits(s, 3)
+	assert_true(deps.size() >= 1 and a.is_adjacent(deps[0]["pos"]), "empate -> menor id")
 
 
 func test_unfinished_site_is_not_depot() -> void:
 	var s := _session()
 	var site := _camp(s, "lumber_camp", Vector2i(20, 20), false)
-	var d: Building = TurnResolver._depot(s.state, s.data, Vector2i(23, 20), "wood")
-	assert_true(d != null and d != site, "la obra no cuenta")
-	if d != null:
-		assert_eq(d.kind, "town_center")
+	var kinds: Array = TurnResolver._depots(s.state, s.data, "wood", "player").map(func(b: Building) -> String: return b.kind)
+	assert_true(not TurnResolver._depots(s.state, s.data, "wood", "player").has(site), "la obra no cuenta")
+	assert_eq(kinds, ["town_center"])
 
 
 func test_partial_load_of_other_type_deposits_first() -> void:
@@ -253,3 +256,18 @@ func test_far_camp_does_not_worsen_cycle() -> void:
 		results.append(turns)
 	assert_true(results[0] < 200, "deposita")
 	assert_eq(results[1], results[0], "campamento lejano no empeora el ciclo")
+
+
+func test_deposits_at_the_nearest_depot_on_foot() -> void:
+	var s := _session()
+	var behind := _camp(s, "lumber_camp", Vector2i(20, 20))
+	var open := _camp(s, "lumber_camp", Vector2i(30, 20))
+	for y in range(5, 36): # un muro de árboles entre el aldeano y el campamento que está más cerca en línea recta
+		_node(s, "wood", Vector2i(23, y))
+	s.state.rebuild_occupancy()
+	var u := _villager(s, Vector2i(24, 20))
+	u.carry_type = "wood"
+	u.carry_amount = 10
+	_go(s, u, s.state.resources.values().filter(func(r: ResourceNode) -> bool: return r.pos == Vector2i(23, 20))[0])
+	var deps := _deposits(s, 3)
+	assert_true(deps.size() >= 1 and open.is_adjacent(deps[0]["pos"]) and not behind.is_adjacent(deps[0]["pos"]), "rodear cuesta más")

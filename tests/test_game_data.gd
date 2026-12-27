@@ -12,7 +12,7 @@ func test_unit_params() -> void:
 	assert_eq(d.move_per_turn("villager"), 4)
 	assert_eq(d.carry_capacity("villager"), 10)
 	for t in GameData.RESOURCE_TYPES:
-		assert_eq(d.gather_rate("villager", t), 5, t)
+		assert_eq(d.gather_rate("villager", t), 6 if t == "food" else 5, t)
 
 
 func test_resource_amounts() -> void:
@@ -73,7 +73,8 @@ func test_house_data() -> void:
 	assert_eq(d.building_population("town_center"), 10)
 	assert_eq(d.max_builders("house"), 6)
 	assert_true(d.is_buildable("house"))
-	assert_true(not d.is_buildable("town_center"))
+	assert_true(d.is_buildable("town_center"))
+	assert_true(not d.is_buildable("monument"))
 	assert_eq(d.population_cap(), 200)
 	assert_eq(d.initial_villagers(), 6)
 
@@ -96,7 +97,7 @@ func test_accepts_data() -> void:
 func test_camp_data() -> void:
 	var d := _data()
 	for k in ["lumber_camp", "mill", "mining_camp"]:
-		assert_eq(d.building_size(k), Vector2i(2, 2), k)
+		assert_eq(d.building_size(k), Vector2i(3, 3) if k == "mill" else Vector2i(2, 2), k)
 		assert_eq(d.building_cost(k), {"wood": 100}, k)
 		assert_eq(d.build_effort(k), 4, k)
 		assert_eq(d.max_builders(k), 4, k)
@@ -119,7 +120,7 @@ func test_barracks_data() -> void:
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
 	assert_eq(d.buildable_kinds(), ["airfield", "archery_range", "barracks", "blacksmith", "factory", "farm", "gate",
-		"house", "lumber_camp", "mill", "mining_camp", "siege_workshop", "stable", "tower", "wall"])
+		"house", "lumber_camp", "mill", "mining_camp", "siege_workshop", "stable", "tower", "town_center", "wall"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d
@@ -157,7 +158,7 @@ func test_farm_data() -> void:
 	assert_eq(d.place_near("farm"), [] as Array[String])
 	assert_true(d.is_walkable_building("farm"))
 	assert_true(not d.is_walkable_building("mill"))
-	assert_eq(d.food_rate("farm"), 2)
+	assert_eq(d.food_rate("farm"), 5)
 	assert_eq(d.workers("farm"), 1)
 	assert_true(d.is_farm("farm"))
 	assert_true(not d.is_farm("mill"))

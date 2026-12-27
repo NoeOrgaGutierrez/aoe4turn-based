@@ -39,7 +39,7 @@ func test_can_build_motivos() -> void:
 	var s := _session(100)
 	var u := _villager(s, Vector2i(9, 10))
 	assert_eq(s.can_build(u.id, "house", Vector2i(10, 10)), {"ok": true, "reason": ""})
-	assert_eq(s.can_build(u.id, "town_center", Vector2i(10, 10))["reason"], "not_buildable")
+	assert_eq(s.can_build(u.id, "no_existe", Vector2i(10, 10))["reason"], "not_buildable")
 	assert_eq(s.can_build(u.id, "house", Vector2i(39, 39))["reason"], "out_of_bounds")
 	assert_eq(s.can_build(u.id, "house", Vector2i(-1, 5))["reason"], "out_of_bounds")
 	assert_eq(s.can_build(u.id, "house", Vector2i(3, 3))["reason"], "blocked") # centro urbano
@@ -420,9 +420,25 @@ func test_camp_cancelar_reembolsa() -> void:
 		assert_eq(s.state.stocks["wood"], 0)
 		assert_true(s.cancel_construction(int(r["building_id"])), kind)
 		assert_eq(s.state.stocks["wood"], 100, "reembolso exacto: %s" % kind)
-		for c in [Vector2i(10, 10), Vector2i(11, 10), Vector2i(10, 11), Vector2i(11, 11)]:
+		for c in [Vector2i(10, 10), Vector2i(11, 10), Vector2i(10, 11), Vector2i(11, 11), Vector2i(12, 12)]:
 			assert_true(not s.state.map.blocked.has(c), "casilla libre %s" % str(c))
 		assert_eq(u.order.status, Order.STATUS_CANCELLED)
+
+
+## El molino ocupa 3×3 casillas, como el cuartel o la granja; los campamentos siguen en 2×2.
+func test_molino_ocupa_3x3() -> void:
+	for kind in CAMPS:
+		var s := _session(100)
+		var u := _villager(s, Vector2i(9, 10))
+		assert_true(s.order_build([u.id], kind, Vector2i(10, 10))["ok"], kind)
+		var lado: int = 3 if kind == "mill" else 2
+		for y in range(9, 14):
+			for x in range(9, 14):
+				var dentro: bool = x >= 10 and x < 10 + lado and y >= 10 and y < 10 + lado
+				assert_eq(s.state.map.blocked.has(Vector2i(x, y)), dentro, "%s: casilla %d,%d" % [kind, x, y])
+	var t := _session(100)
+	var v := _villager(t, Vector2i(9, 10))
+	assert_eq(t.can_build(v.id, "mill", Vector2i(38, 20))["reason"], "out_of_bounds", "no cabe en el borde")
 
 
 func test_camp_solape_mismo_turno() -> void:
