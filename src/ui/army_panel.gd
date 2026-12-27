@@ -6,7 +6,7 @@ extends PanelContainer
 ## Seleccionar `ids` y mirar a la unidad `focus`.
 signal troops_requested(ids: Array[int], focus: int)
 
-const PORTRAIT_PX := 24
+const PORTRAIT_PX := 28
 ## Filas por columna: con más tipos, otra columna, para no pisar la placa de la edad.
 const ROWS := 9
 const IDLE_COLOR := Color(1.0, 0.82, 0.35)
@@ -82,7 +82,8 @@ func _init(catalog: ArtCatalog = null) -> void:
 	_header.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_header.add_theme_font_size_override("font_size", 13)
 	_header.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
-	_header.tooltip_text = "Mostrar u ocultar el desglose"
+	_header.icon = IconText.texture("army_form")
+	_header.tooltip_text = "Ejército: mostrar u ocultar el desglose"
 	_header.pressed.connect(func() -> void:
 		_open = not _open
 		_columns.visible = _open
@@ -117,13 +118,13 @@ func refresh(session: GameSession) -> void:
 
 func _title() -> String:
 	var list: Array[Dictionary] = _shown[0]
-	return "%s Ejército: %d" % ["▾" if _open else "▸", total(list, "count")]
+	return "%d %s" % [total(list, "count"), "▾" if _open else "▸"]
 
 
 func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	var ids: Array[int] = r["ids"]
 	var b: Button = _flat_button("Troop_" + String(r["kind"]))
-	b.custom_minimum_size = Vector2(212, PORTRAIT_PX + 2)
+	b.custom_minimum_size = Vector2(136, PORTRAIT_PX + 2)
 	b.disabled = ids.is_empty()
 	b.tooltip_text = tooltip(r)
 	b.pressed.connect(func() -> void: _on_pressed(String(r["kind"]), ids, (r["cells"] as Dictionary).values()))
@@ -146,12 +147,14 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	middle.add_theme_constant_override("separation", 0)
 	line.add_child(middle)
-	var title: Label = _add_label(middle, String(r["name"]), TEXT_COLOR if int(r["count"]) > 0 else DIM_COLOR, 0)
-	title.clip_text = true
-	if int(r["count"]) > 0 and float(r["hp"]) < 1.0:
+	if int(r["count"]) > 0:
 		middle.add_child(_hp_bar(float(r["hp"])))
 	if int(r["idle"]) > 0:
-		_add_label(line, "%d sin orden" % int(r["idle"]), IDLE_COLOR, 0)
+		var idle := IconText.new(13)
+		idle.show_text("{alert}%d" % int(r["idle"]), IDLE_COLOR)
+		idle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		idle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(idle)
 	if int(r["training"]) > 0:
 		_add_label(line, "+%d" % int(r["training"]), DIM_COLOR, 0)
 	return b
@@ -186,7 +189,7 @@ func _portrait(kind: String, session: GameSession) -> Texture2D:
 
 func _hp_bar(part: float) -> ProgressBar:
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(0, 3)
+	bar.custom_minimum_size = Vector2(0, 4)
 	bar.show_percentage = false
 	bar.max_value = 1.0
 	bar.step = 0.01
@@ -204,7 +207,7 @@ func _add_label(to: Control, text: String, color: Color, width: int) -> Label:
 	l.text = text
 	l.custom_minimum_size = Vector2(width, 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_font_size_override("font_size", 14)
 	l.add_theme_color_override("font_color", color)
 	to.add_child(l)
 	return l

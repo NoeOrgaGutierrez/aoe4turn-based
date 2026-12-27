@@ -307,7 +307,7 @@ func test_stopping_production_makes_no_more_villagers() -> void:
 	for _i in 6:
 		s.end_turn()
 	assert_eq(_villagers(s).size(), before, "no nace ninguno aunque falten")
-	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "Producción parada (faltan 2)")
+	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "{villager_stop} Parados: faltan 2")
 	s.shift_work("food", -1)
 	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(s.state.work_split["player"]["wood"]) - 1, "el reparto sigue mandando a los que hay")
 	assert_true(GameState.from_dict(s.state.to_dict()).villagers_stopped.has("player"), "se guarda")

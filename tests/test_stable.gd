@@ -259,4 +259,4 @@ func test_panel_del_jinete_muestra_ataque_armadura_y_alcance() -> void:
 	var u := Unit.create(s.state.new_id(), "horseman", Vector2i(20, 20), s.data)
 	s.state.units[u.id] = u
 	var ids: Array[int] = [u.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["detail"]).contains("ataque 9 · armadura 1 · alcance 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["life"]).contains("{attack} 9  {armor} 1  {range} 1"))

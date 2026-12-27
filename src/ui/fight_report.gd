@@ -17,14 +17,13 @@ func _init(fights: Array[Dictionary]) -> void:
 		for l: Dictionary in fight["lines"]:
 			_line(col, String(l["text"]), 13, l["color"])
 		col.add_child(HSeparator.new())
-	scroll.custom_minimum_size = Vector2(560, clampf(col.get_combined_minimum_size().y + 8.0, 60.0, 380.0))
+	var fit := func() -> void: scroll.custom_minimum_size = Vector2(560, clampf(col.get_combined_minimum_size().y + 8.0, 60.0, 380.0))
+	col.minimum_size_changed.connect(fit) # los textos con iconos saben lo que ocupan al colocarse
+	fit.call()
 	add_button("Cerrar", closed.emit)
 
 
 func _line(col: VBoxContainer, text: String, font_size: int, color: Color) -> void:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
+	var l := IconText.new(font_size, 540.0)
+	l.show_text(text, color)
 	col.add_child(l)

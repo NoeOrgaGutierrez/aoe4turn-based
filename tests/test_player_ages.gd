@@ -13,11 +13,11 @@ func test_list_shows_everyones_age() -> void:
 	var who: Array[String] = s.state.players
 	s.state.ages[who[1]] = 2
 	var text := func(i: int) -> String: return Hud.player_text(s.state, s.data, who[i], who[0])
-	assert_eq(text.call(0), "Tú · equipo 1 · Edad de Piedra")
-	assert_eq(text.call(1), "%s · equipo 1 · Edad del Bronce" % s.state.name_of(who[1], s.data))
-	assert_eq(text.call(2), "Ana · equipo 2 · Edad de Piedra")
+	assert_eq(text.call(0), "Tú  {rally} 1  {age} I")
+	assert_eq(text.call(1), "%s  {rally} 1  {age} II" % s.state.name_of(who[1], s.data))
+	assert_eq(text.call(2), "Ana  {rally} 2  {age} I")
 	s.state.eliminated.append(who[2])
-	assert_eq(text.call(2), "Ana · equipo 2 · eliminado", "de quien ya no juega no se dice la edad")
+	assert_eq(text.call(2), "Ana  {rally} 2  {death}", "de quien ya no juega no se dice la edad")
 
 
 func test_news_of_others() -> void:
