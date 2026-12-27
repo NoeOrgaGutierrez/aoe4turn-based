@@ -68,6 +68,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
 	if b.owner != viewer:
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
+		if state.allied(b.owner, viewer):
+			out["detail"] += " (aliado)"
 		return out
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}

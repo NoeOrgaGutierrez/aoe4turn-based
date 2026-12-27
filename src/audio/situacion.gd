@@ -38,7 +38,7 @@ func en_lucha(state: GameState, data: GameData, quien: String) -> bool:
 func _amenaza(state: GameState, data: GameData, quien: String) -> bool:
 	var vision: Vision = state.vision_of(quien)
 	for e: Unit in state.units.values():
-		if e.owner == quien or e.owner == Unit.OWNER_NEUTRAL or e.dead or e.attack <= 0 or not data.is_military(e.kind):
+		if state.allied(e.owner, quien) or e.owner == Unit.OWNER_NEUTRAL or e.dead or e.attack <= 0 or not data.is_military(e.kind):
 			continue
 		var p: Vector2i = e.pos
 		if vision != null and not vision.is_visible(p):

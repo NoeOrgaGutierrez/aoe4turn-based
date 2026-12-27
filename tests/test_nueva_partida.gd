@@ -37,6 +37,24 @@ func test_lista_de_hasta_ocho_con_colores_distintos() -> void:
 	panel.free()
 
 
+func test_cada_jugador_tiene_equipo_del_1_al_8() -> void:
+	NewGamePanel._last = {}
+	var panel := NewGamePanel.new()
+	panel._add_player()
+	assert_eq(panel.players.map(func(p: Dictionary) -> int: return p["team"]), [1, 2, 3], "de serie, cada uno el suyo")
+	var select: OptionButton = panel._rows.get_node("Team2")
+	assert_eq(select.item_count, 8)
+	select.item_selected.emit(0)
+	assert_eq(panel.players[1]["team"], 1)
+	assert_true(not panel._go.disabled)
+	(panel._rows.get_node("Team3") as OptionButton).item_selected.emit(0)
+	assert_true(panel._go.disabled, "todos en el mismo equipo: no hay contra quien jugar")
+	panel._add_player()
+	assert_eq(panel.players[3]["team"], 2, "el primer equipo libre")
+	assert_true(not panel._go.disabled)
+	panel.free()
+
+
 func test_game_session_genera_el_tipo_y_tamano_seleccionados() -> void:
 	var session := GameSession.new()
 	session.new_game(42, "easy", "", "", "arena", 56)

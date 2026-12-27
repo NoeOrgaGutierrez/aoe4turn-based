@@ -1,7 +1,7 @@
 class_name AmigoPanel
 extends MenuLayer
 ## «Jugar con amigos» (#230): crear una partida (con la lista de jugadores de `NewGamePanel`, en línea), esperar en la sala
-## a que entren todos con el código o el enlace, unirse con un código y volver a las partidas en red guardadas en este navegador. La conexión la lleva `PartidaRed` (de `main.gd`);
+## a que entren todos con el código o el enlace y elegir ahí los equipos, unirse con un código y volver a las partidas en red guardadas en este navegador. La conexión la lleva `PartidaRed` (de `main.gd`);
 ## este panel solo la pide y enseña lo que pasa.
 
 var partida: PartidaRed
@@ -116,15 +116,15 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	_espera.add_child(_mesa)
 	_espera_label = Label.new()
 	_espera.add_child(_espera_label)
-	_ya_btn = add_button("Empezar con los que estamos", func() -> void: partida.empezar_ya(), _espera)
+	_ya_btn = add_button("Empezar", func() -> void: partida.empezar_ya(), _espera)
 	_ya_btn.name = "StartNowButton"
-	_ya_btn.tooltip_text = "Los sitios libres se quitan"
 	status_label = add_label("", 12, Color(1.0, 0.6, 0.5))
 	status_label.name = "StatusLabel"
 	add_button("Atrás", _atras)
 	if partida != null:
 		partida.sala_recibida.connect(_on_sala)
 		partida.amigo_entra.connect(func(_n: String) -> void: _on_sala(partida.sala))
+		partida.mesa_cambiada.connect(func() -> void: _on_sala(partida.sala))
 		partida.fallo.connect(func(t: String) -> void: status_label.text = t)
 		if not partida.disponible():
 			status_label.text = PartidaRed.MOTIVOS["sin_servidor"]
@@ -242,14 +242,35 @@ func _on_sala(d: Dictionary) -> void:
 		var l := Label.new()
 		l.text = f["texto"]
 		fila.add_child(l)
-		fila.modulate.a = 0.5 if f["libre"] else 1.0
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.modulate.a = 0.5 if f["libre"] else 1.0
+		if int(f["team"]) > 0:
+			var tag := Label.new()
+			tag.text = "Equipo"
+			fila.add_child(tag)
+			var sitio: int = f["sitio"]
+			var team := NewGamePanel.team_select(int(f["team"]), func(t: int) -> void: partida.cambiar_equipo(sitio, t))
+			team.name = "Team%d" % (sitio + 1)
+			team.disabled = partida.plaza != 0 and not f["mio"]
+			fila.add_child(team)
 	var dentro: int = partida.nombres.filter(func(n: Variant) -> bool: return n != null).size()
-	_espera_label.text = "Empieza sola cuando entren todos (%d de %d)." % [dentro, partida.nombres.size()]
-	_ya_btn.visible = partida.plaza == 0 and partida.nombres.size() > 2
-	_ya_btn.disabled = dentro < 2
+	var espera: bool = bool(d.get("espera", false))
+	var todos: bool = dentro == partida.nombres.size()
+	var solos: bool = NewGamePanel.one_team(JuegoRed.jugadores(d, _data.player_palette())) # sin contar los sitios libres
+	_espera_label.text = "Han entrado %d de %d." % [dentro, partida.nombres.size()]
+	if dentro >= 2 and solos:
+		_espera_label.text += " Hacen falta al menos dos equipos."
+	elif not espera:
+		_espera_label.text += " Empieza sola cuando entren todos."
+	elif partida.plaza != 0:
+		_espera_label.text += " Empieza cuando lo diga %s." % String(partida.nombres[0])
+	_ya_btn.visible = partida.plaza == 0 and (espera or partida.nombres.size() > 2)
+	_ya_btn.text = "Empezar" if todos else "Empezar con los que estamos"
+	_ya_btn.tooltip_text = "" if todos else "Los sitios libres se quitan"
+	_ya_btn.disabled = dentro < 2 or solos
 
 
-## Filas de la mesa: `{texto, color, libre}`, con los colores con los que se jugará.
+## Filas de la mesa: `{texto, color, libre, team, sitio, mio}`, con los colores con los que se jugará; `team` 0 = sala sin equipos.
 static func filas_mesa(sala: Dictionary, plaza: int, data: GameData) -> Array:
 	var palette: Array[String] = data.player_palette()
 	var nombres: Array = sala.get("nombres", [])
@@ -260,12 +281,17 @@ static func filas_mesa(sala: Dictionary, plaza: int, data: GameData) -> Array:
 		var quien: String = String(NewGamePanel.NAMES.get(j["ai"], j["ai"]))
 		if j.has("plaza"):
 			quien = String(j["name"]) + (" (tú)" if int(j["plaza"]) == plaza else "")
-		out.append({"texto": "%s · %s" % [quien, civ], "color": j["color"], "libre": false})
+		out.append({"texto": "%s · %s" % [quien, civ], "color": j["color"], "libre": false,
+			"team": int(j["team"]), "sitio": int(j["sitio"]), "mio": int(j.get("plaza", -1)) == plaza})
 	var usados: Array = out.map(func(f: Dictionary) -> String: return f["color"])
+	var sitios: Array = (mesa as Dictionary).get("jugadores", []) if mesa is Dictionary else []
+	var de_personas: Array = range(sitios.size()).filter(func(k: int) -> bool: return String(sitios[k].get("ai", "")) == "")
 	for i in nombres.size():
 		if nombres[i] == null:
 			var libres: Array = palette.filter(func(c: String) -> bool: return not usados.has(c))
-			out.append({"texto": "Sitio libre", "color": libres[0] if mesa is Dictionary and not libres.is_empty() else palette[i], "libre": true})
+			out.append({"texto": "Sitio libre", "color": libres[0] if mesa is Dictionary and not libres.is_empty() else palette[i], "libre": true,
+				"team": int(sitios[de_personas[i]].get("team", 0)) if i < de_personas.size() else 0,
+				"sitio": int(de_personas[i]) if i < de_personas.size() else -1, "mio": false})
 			usados.append(out[-1]["color"])
 	return out
 

@@ -87,7 +87,7 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 
 | Id | Nombre | Edad | Huella | Coste | Esfuerzo | Notas |
 |---|---|---|---|---|---|---|
-| `town_center` | Centro urbano | 1 | 3×3 | inicial | — | Aldeanos y avance de edad; vida 1000 |
+| `town_center` | Centro urbano | 1 (más, en la 2) | 3×3 | el primero, inicial; los demás, 300 madera + 200 piedra | 16 | Aldeanos y avance de edad; vida 1000 |
 | `house` | Choza / Casa | 1 | 2×2 | 50 madera | 6 | +5 población |
 | `lumber_camp`, `mill`, `mining_camp` | Campamentos y molino | 1 | 2×2 (molino, 3×3) | 100 madera | 4 | Depósitos (como hoy) |
 | `barracks` | Cuartel | 1 | 3×3 | 150 madera | 8 | Garrotero, hondero, lancero, espadachín, mosquetero, fusilero, soldado |

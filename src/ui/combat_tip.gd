@@ -60,8 +60,8 @@ func _process(delta: float) -> void:
 	var mate_id: int = -1 # aldeano propio
 	if not session.is_resolving and not view._animating \
 			and selection.build_kind == "" and selection.over_map and get_viewport().gui_get_hovered_control() == null:
-		unit_id = selection._enemy_at(world)
-		building_id = selection._enemy_building_at(world) if unit_id < 0 else -1
+		unit_id = selection._enemy_at(world, true)
+		building_id = selection._enemy_building_at(world, true) if unit_id < 0 else -1
 		if unit_id < 0 and building_id < 0 and selection._building_at(world) < 0:
 			mate_id = selection.villager_at(world)
 			find_id = selection._resource_at(world) if mate_id < 0 else -1
@@ -132,7 +132,8 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var title: String = data.display_name(kind)
 	if b != null and b.monument_age > 0:
 		title = data.monument_name(state.civ_of(b.owner), b.monument_age)
-	var out: Array[String] = [title + state.of_whom(u.owner if u != null else b.owner, data)]
+	var owner: String = u.owner if u != null else b.owner
+	var out: Array[String] = [title + state.of_whom(owner, data) + (" (aliado)" if state.allied(owner, who) else "")]
 	if u != null:
 		out.append("Vida %d/%d" % [u.hp, u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
 			data.unit_range(u)] if u.attack > 0 else ""))

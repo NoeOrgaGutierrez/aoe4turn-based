@@ -78,7 +78,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
   del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
 - **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
-  centro urbano y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
+  centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
   con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en
@@ -146,11 +146,13 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   arranca en el menú).
 - **Nueva partida** (`NewGamePanel`, Noe, 27 dic 2026: «una lista de jugadores al estilo age of empires»): a la izquierda, la
   **lista de 1 a 8 jugadores**. Tú eres la primera fila; «+ Añadir jugador» mete otra IA y «×» la quita. Cada fila tiene
-  su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil) y su civilización,
-  que puede ser «Al azar» (sale de la semilla y evita repetir). Debajo, la idea y la cultura de tu civilización. A la
+  su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil), su civilización,
+  que puede ser «Al azar» (sale de la semilla y evita repetir), y su **equipo**, del 1 al 8 (ver «Equipos» en `turnos.md`). Con todos en el
+  mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
   derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
   palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
-- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados. Cada
+- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados, y el equipo si hay aliados. Lo de un aliado se
+  selecciona en amarillo y pone «(aliado)». Cada
   jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
   antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No

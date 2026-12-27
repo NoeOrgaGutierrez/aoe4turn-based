@@ -18,7 +18,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 	var c: GameState = TurnResolver._known_copy(state, data, who)
 	var t: Unit = c.units.get(target_id)
 	var tb: Building = c.buildings.get(building_id)
-	if t == null and (tb == null or tb.is_ruined()):
+	if (t == null and (tb == null or tb.is_ruined())) or c.allied(t.owner if t != null else tb.owner, who):
 		return {}
 	var target_hp: int = t.hp if t != null else _known_hp(state, building_id, who)
 	var men: Array[Dictionary] = _attackers(c, data, ids, t, tb, who)
@@ -151,7 +151,7 @@ static func _answer(c: GameState, data: GameData, t: Unit, tb: Building, near: D
 static func _others(c: GameState, data: GameData, t: Unit, tb: Building, who: String) -> int:
 	var n: int = 0
 	for u: Unit in c.units.values():
-		if u != t and u.owner != who and not u.dead and u.attack > 0 and data.is_military(u.kind) \
+		if u != t and not c.allied(u.owner, who) and not u.dead and u.attack > 0 and data.is_military(u.kind) \
 				and (TurnResolver._cheb(u.pos, t.pos) if t != null else Defensas.footprint_distance(u.pos, tb)) <= NEARBY:
 			n += 1
 	return n
@@ -191,7 +191,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var foes: Array[Unit] = []
 	var stops: Dictionary = {} # casillas de zona de control: se entra, pero no se sigue
 	for u: Unit in state.units.values():
-		if u.owner == who or u.dead or (fog != null and not fog.is_visible(u.pos)):
+		if state.allied(u.owner, who) or u.dead or (fog != null and not fog.is_visible(u.pos)):
 			continue
 		foes.append(u)
 		if u.attack > 0 and data.is_military(u.kind):
@@ -227,7 +227,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 static func _known_towers(state: GameState, data: GameData, fog: Vision, who: String) -> Array[Building]:
 	var out: Array[Building] = []
 	for b: Building in state.buildings.values():
-		if b.owner == who or b.owner == Unit.OWNER_NEUTRAL or not data.is_defensive(b.kind):
+		if state.allied(b.owner, who) or b.owner == Unit.OWNER_NEUTRAL or not data.is_defensive(b.kind):
 			continue
 		var known: Dictionary = {"complete": b.complete, "ruined": b.is_ruined()} if fog == null else fog.seen_buildings.get(b.id, {})
 		if bool(known.get("complete", false)) and not bool(known.get("ruined", false)):

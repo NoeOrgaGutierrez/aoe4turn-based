@@ -269,6 +269,36 @@ test("el turno se cierra con las órdenes de todos y quien se rinde deja de cont
   assert.equal(de(manda(1, 3, "distinta"), "desincronizado").length, 1);
 });
 
+test("con `espera` la sala no empieza hasta que lo dice el anfitrión, y antes se eligen los equipos", () => {
+  const s = new Sala(null);
+  const mesa = { jugadores: [{ ai: "", team: 1 }, { ai: "easy", team: 2 }, { ai: "", team: 3 }, { ai: "", team: 4 }] };
+  s.manejar(-1, { t: "crear", nombre: "Ana", semilla: 1, plazas: 3, espera: true, mesa }, ctx());
+  s.manejar(-1, { t: "unirse", nombre: "Luis" }, ctx());
+  const r = s.manejar(-1, { t: "unirse", nombre: "Eva" }, ctx());
+  assert.equal(uno(r, "sala").msg.espera, true);
+  assert.ok(!s.completa, "están todos, pero falta la salida");
+  assert.equal(uno(s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "a" }, ctx()), "error").msg.motivo, "esperando_rival");
+
+  const equipos = () => s.datos.mesa.jugadores.map((j) => j.team);
+  const c = s.manejar(0, { t: "equipo", sitio: 1, equipo: 1 }, ctx());
+  assert.ok(c.cambiado);
+  assert.equal(uno(c, "mesa").para, "todos");
+  assert.equal(uno(c, "mesa").msg.mesa.jugadores[1].team, 1);
+  s.manejar(1, { t: "equipo", sitio: 2, equipo: 5 }, ctx()); // Luis, el suyo
+  assert.deepEqual(equipos(), [1, 1, 5, 4]);
+  assert.equal(uno(s.manejar(1, { t: "equipo", sitio: 3, equipo: 5 }, ctx()), "error").msg.motivo, "sin_plaza");
+  assert.equal(uno(s.manejar(-1, { t: "equipo", sitio: 3, equipo: 5 }, ctx()), "error").msg.motivo, "sin_plaza");
+  for (const [sitio, equipo] of [[9, 1], [-1, 1], [0, 0], [0, 9], [0, "2"], [0.5, 1]]) {
+    assert.equal(uno(s.manejar(0, { t: "equipo", sitio, equipo }, ctx()), "error").msg.motivo, "mensaje_invalido");
+  }
+  assert.deepEqual(equipos(), [1, 1, 5, 4]);
+
+  assert.equal(uno(s.manejar(1, { t: "empezar" }, ctx()), "error").msg.motivo, "sin_plaza");
+  assert.equal(uno(s.manejar(0, { t: "empezar" }, ctx()), "empieza").msg.plazas, 3);
+  assert.ok(s.completa);
+  assert.ok(!s.manejar(0, { t: "equipo", sitio: 1, equipo: 2 }, ctx()).cambiado, "ya empezada, no se cambian");
+});
+
 test("plazas y mesa fuera de rango se rechazan", () => {
   for (const plazas of [1, 9, 2.5, "x"]) {
     assert.equal(uno(new Sala(null).manejar(-1, { t: "crear", semilla: 1, plazas }, ctx()), "error").msg.motivo, "plazas_invalidas");
