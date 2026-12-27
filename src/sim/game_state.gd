@@ -573,15 +573,19 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	return s
 
 
-static func _memory_from(mem: Dictionary) -> Dictionary:
-	var ids: Array = []
-	for i in mem.get("wave_ids", []):
-		ids.append(int(i))
-	var out: Dictionary = {"wave_active": bool(mem.get("wave_active", false)), "wave_ids": ids,
-		"wave_start": int(mem.get("wave_start", 0)), "wave_number": int(mem.get("wave_number", 0))}
-	if mem.has("threat_since"):
-		out["threat_since"] = int(mem["threat_since"])
-	return out
+## La memoria de la IA leída de un guardado: JSON devuelve decimales y aquí todos los números son enteros.
+static func _memory_from(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_FLOAT:
+			return int(value)
+		TYPE_ARRAY:
+			return (value as Array).map(_memory_from)
+		TYPE_DICTIONARY:
+			var out: Dictionary = {}
+			for key in value:
+				out[key] = _memory_from(value[key])
+			return out
+	return value
 
 
 ## Los guardados de antes de los monumentos pueden traer un avance de edad en la cola del centro urbano: se devuelve lo

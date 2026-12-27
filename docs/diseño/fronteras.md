@@ -55,4 +55,4 @@ construir tú más» y «todos los edificios deben hacer que tu frontera se expa
 
 ## Pendiente
 
-- La máquina conquista si sus tropas tumban un centro urbano, pero aún no construye más centros urbanos para ampliar la frontera.
+- La máquina conquista si sus tropas tumban un centro urbano, y amplía su frontera con más centros urbanos (ver `ia.md`).

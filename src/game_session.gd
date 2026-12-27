@@ -453,6 +453,19 @@ func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
+## Fija de una vez cuántos aldeanos quiere `who` en cada recurso y encarga los que falten: lo mismo que pulsar − y + varias veces.
+## Lo usa la IA, que juega igual en todas las máquinas: no va en el registro de órdenes de la partida en red.
+func set_work_goals(goals: Dictionary, who: String = "") -> void:
+	who = _who(who)
+	if state == null or data == null or is_resolving:
+		return
+	if state.work_split.get(who, {}) != goals:
+		state.work_split[who] = goals.duplicate()
+		WorkSplit.assign(state, data, who)
+	WorkSplit.staff(state, data, who)
+	state_changed.emit()
+
+
 ## Pone a salvo a los aldeanos (`on` 1: van al centro urbano más cercano y se meten dentro) o los devuelve al trabajo (0: los de
 ## camino ya; los de dentro salen al resolver el turno). Devuelve los que cambian de orden.
 func set_shelter(on: int, who: String = "") -> Array[int]:

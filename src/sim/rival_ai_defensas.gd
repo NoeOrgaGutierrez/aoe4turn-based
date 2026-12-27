@@ -10,7 +10,7 @@ const TOWER := "tower"
 const WALL := "wall"
 const GATE := "gate"
 ## Motivos de fallo que no dependen de la casilla: no merece la pena probar otras.
-const GLOBAL_REASONS := ["not_buildable", "cannot_work", "resolving", "age", "no_resources"]
+const GLOBAL_REASONS := ["not_buildable", "cannot_work", "resolving", "age", "no_resources", "sheltering"]
 
 
 static func run(ai: RivalAI) -> void:
@@ -54,7 +54,7 @@ static func _build_towers(ai: RivalAI) -> void:
 
 ## Muralla corta de `2 × wall_half_length + 1` casillas con la puerta en medio, una sola vez, cuando ya tiene su primera
 ## torre (si quiere torres) y piedra para todo. La puerta la levanta un aldeano y a cada lado otro con una línea
-## (`build_wall_line`); al acabar un tramo siguen solos con el de al lado.
+## (`order_wall`); al acabar un tramo siguen solos con el de al lado.
 static func _build_wall(ai: RivalAI) -> void:
 	var half: int = ai._p("wall_half_length")
 	var mem: Dictionary = ai._mem()
@@ -64,14 +64,11 @@ static func _build_wall(ai: RivalAI) -> void:
 		return
 	var step: Vector2i = _across(ai)
 	var center: Vector2i = _wall_center(ai)
-	var builder: Unit = ai._nearest_worker(center, false)
-	if builder == null:
-		return
 	var gate: Vector2i = center
 	var placed: bool = false
 	for k in [0, 1, -1, 2, -2]:
 		gate = center + step * k
-		var r: Dictionary = ai._s.order_build([builder.id] as Array[int], GATE, gate, ai.who)
+		var r: Dictionary = ai._s.order_site(GATE, gate, 1, ai.who)
 		if r["ok"]:
 			placed = true
 			break
@@ -80,15 +77,8 @@ static func _build_wall(ai: RivalAI) -> void:
 	mem["wall_placed"] = true # si no cabe en ningún sitio, no lo vuelve a intentar
 	if not placed:
 		return
-	ai._busy[builder.id] = true
 	for side in [-1, 1]:
-		var helper: Unit = ai._nearest_worker(gate + step * side, false)
-		if helper == null:
-			continue
-		var r: Dictionary = ai._s.build_wall_line([helper.id] as Array[int], gate + step * side,
-			gate + step * side * half, ai.who)
-		if r["ok"]:
-			ai._busy[helper.id] = true
+		ai._s.order_wall(gate + step * side, gate + step * side * half, 1, ai.who)
 
 
 ## ¿Hay recursos para la puerta y los `2 × half` tramos?

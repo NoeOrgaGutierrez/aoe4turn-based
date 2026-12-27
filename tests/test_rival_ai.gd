@@ -201,6 +201,7 @@ func test_defiende_su_base_de_un_enemigo_visible() -> void:
 	s.state.update_visions(s.data)
 	for u in soldiers:
 		u.order = null
+	s.state.ai_memory.clear() # sin oleada fuera: todos están en casa
 	s.rival_ai_enabled = true
 	RivalAI.play(s)
 	var attacking: int = 0

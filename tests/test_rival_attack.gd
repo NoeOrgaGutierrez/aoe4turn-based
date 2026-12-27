@@ -96,7 +96,17 @@ func test_la_oleada_ataca_la_base_vista() -> void:
 	assert_true(bool(s.state.ai_memory["wave_active"]), "la oleada sale")
 	assert_eq((s.state.ai_memory["wave_ids"] as Array).size(), s.data.ai_param("wave_size"), "con todos los soldados")
 	for u in units:
-		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK and u.order.target_building_id == p.id,
+		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK_MOVE and RivalAI._dist_to(p, u.order.target_pos) <= 2,
+			"marchan juntos hacia el centro urbano del jugador")
+	for u in units: # ya encima, lo atacan
+		u.pos = p.origin + Vector2i(-2, -2)
+		u.order = null
+	s.state.update_visions(s.data)
+	RivalAI.play(s)
+	for u in units: # o a un aldeano que tenga al lado
+		var foe: Unit = s.state.units.get(u.order.target_unit_id) if u.order != null else null
+		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK
+			and (u.order.target_building_id == p.id or (foe != null and RivalAI._cheb(foe.pos, u.pos) <= 4)),
 			"cada soldado ataca el centro urbano del jugador")
 
 

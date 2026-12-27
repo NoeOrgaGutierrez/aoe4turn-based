@@ -186,6 +186,9 @@ func test_ia_no_cambia_por_lo_que_no_ve() -> void:
 
 func test_ia_contraataca_a_quien_vence() -> void:
 	var s := _game()
+	for id: int in s.state.units.keys(): # solo el lancero: con más tropas se reparten los golpes para tumbar a uno
+		if s.state.units[id].kind == "clubman":
+			s.state.units.erase(id)
 	var tc: Building = _rival_tc(s)
 	var me := _unit(s, "spearman", "rival", tc.origin + Vector2i(-3, -3))
 	# Un arquero algo más lejos y un jinete más cerca: el lancero va a por el jinete (11 > 7).
