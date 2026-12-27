@@ -1,7 +1,8 @@
 class_name NewGamePanel
 extends MenuLayer
 ## Nueva partida (#225): a la izquierda, la lista de jugadores (tú y de 0 a 7 máquinas, cada uno con su color, su
-## dificultad y su civilización); a la derecha, el mapa. Todos contra todos.
+## dificultad y su civilización); a la derecha, el mapa. Todos contra todos. En línea (`online`) es la mesa que prepara quien
+## crea la partida: además de máquinas, hay sitios para personas.
 
 ## `players`: la lista que pide `GameSession.new_match`, contigo el primero.
 signal start_requested(seed_value: int, players: Array, map_type: String, map_size: int)
@@ -12,22 +13,27 @@ const HINTS := {
 	"normal": "Equilibrada.",
 	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
 }
+const PERSON := "Una persona"
 const RANDOM_CIV := "Al azar"
 const MAX_PLAYERS := 8
 
 ## Lo último que se eligió, para no rehacerlo en cada partida.
 static var _last: Dictionary = {}
+static var _last_online: Dictionary = {}
+
+var online: bool = false
 
 var seed_edit: LineEdit
 var map_type: String = "continental"
 var map_size: int = 72
-## Un jugador por fila: {ai: dificultad ("" = tú), color: html, civ: id ("" = al azar)}.
+## Un jugador por fila: {ai: dificultad ("" = tú o, en línea, otra persona), color: html, civ: id ("" = al azar)}.
 var players: Array[Dictionary] = []
 var _map_hint: Label
 var _civ_hint: Label
 var _count_label: Label
 var _rows: GridContainer
 var _add: Button
+var _go: Button
 var _civ_ids: Array[String] = []
 var _map_types: Array[String] = []
 var _map_sizes: Array[Dictionary] = []
@@ -47,17 +53,19 @@ static func seed_from(text: String, fallback: int) -> int:
 	return absi(t.hash())
 
 
-func _init() -> void:
-	super._init("Nueva partida", 0.7, 860.0)
+func _init(for_friends: bool = false) -> void:
+	super._init("Partida con amigos" if for_friends else "Nueva partida", 0.7, 860.0)
+	online = for_friends
+	var last: Dictionary = _last_online if online else _last
 	_data = GameData.new()
 	_data.load_all()
 	_palette = _data.player_palette()
 	_civ_ids = _data.civ_ids()
-	map_type = String(_last.get("map_type", _data.default_map_type()))
-	map_size = int(_last.get("map_size", map_size))
-	players.assign((_last.get("players", [
+	map_type = String(last.get("map_type", _data.default_map_type()))
+	map_size = int(last.get("map_size", map_size))
+	players.assign((last.get("players", [
 		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ()},
-		{"ai": _data.ai_default_difficulty(), "color": _palette[1], "civ": ""},
+		{"ai": "" if online else _data.ai_default_difficulty(), "color": _palette[1], "civ": ""},
 	]) as Array).duplicate(true))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 28)
@@ -70,8 +78,9 @@ func _init() -> void:
 	box.add_child(row)
 	var back := add_button("Atrás", func() -> void: closed.emit(), row)
 	back.custom_minimum_size.x = 120
-	var go := add_button("Empezar", _start, row)
+	var go := add_button("Crear sala" if online else "Empezar", _start, row)
 	go.name = "StartButton"
+	_go = go
 	go.custom_minimum_size.x = 180
 	go.grab_focus.call_deferred()
 	_refresh()
@@ -151,7 +160,12 @@ func _refresh() -> void:
 	for i in players.size():
 		_add_row(i)
 	_add.disabled = players.size() >= MAX_PLAYERS
-	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, " (sin rivales, a tu aire)" if players.size() == 1 else ""]
+	var note: String = " (sin rivales, a tu aire)" if players.size() == 1 else ""
+	if online:
+		var people: int = players.filter(func(p: Dictionary) -> bool: return String(p["ai"]) == "").size()
+		_go.disabled = people < 2
+		note = " (pon al menos una persona más)" if people < 2 else ""
+	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, note]
 	var civ: String = players[0]["civ"]
 	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
 
@@ -165,7 +179,7 @@ func _add_row(i: int) -> void:
 	color.icon = _swatch(p["color"])
 	color.pressed.connect(func() -> void: _open_palette(i, color))
 	_rows.add_child(color)
-	if String(p["ai"]) == "":
+	if i == 0:
 		var you := Label.new()
 		you.text = "Tú"
 		you.custom_minimum_size.x = 150
@@ -174,11 +188,16 @@ func _add_row(i: int) -> void:
 		var level := OptionButton.new()
 		level.name = "Level%d" % (i + 1)
 		level.custom_minimum_size.x = 150
-		for l in _data.ai_difficulties():
-			level.add_item(String(NAMES.get(l, l)))
-			level.set_item_tooltip(level.item_count - 1, String(HINTS.get(l, "")))
-		level.select(_data.ai_difficulties().find(String(p["ai"])))
-		level.item_selected.connect(func(k: int) -> void: p["ai"] = _data.ai_difficulties()[k])
+		var kinds: Array[String] = _data.ai_difficulties().duplicate()
+		if online:
+			kinds.push_front("")
+		for l in kinds:
+			level.add_item(PERSON if l == "" else String(NAMES.get(l, l)))
+			level.set_item_tooltip(level.item_count - 1, "Entra con el código de la sala." if l == "" else String(HINTS.get(l, "")))
+		level.select(kinds.find(String(p["ai"])))
+		level.item_selected.connect(func(k: int) -> void:
+			p["ai"] = kinds[k]
+			_refresh())
 		_rows.add_child(level)
 	var civ := OptionButton.new()
 	civ.name = "Civ%d" % (i + 1)
@@ -188,6 +207,9 @@ func _add_row(i: int) -> void:
 		civ.add_item(_data.civ_name(id))
 	civ.select(_civ_ids.find(String(p["civ"])) + 1)
 	civ.item_selected.connect(func(k: int) -> void: _select_civ(i, k - 1))
+	if i > 0 and String(p["ai"]) == "":
+		civ.disabled = true # la elige al entrar
+		civ.text = "La que elija"
 	_rows.add_child(civ)
 	if i == 0:
 		_rows.add_child(Control.new())
@@ -209,7 +231,7 @@ func _add_player() -> void:
 		return
 	var used: Array = players.map(func(p: Dictionary) -> String: return p["color"])
 	var level: String = String(players[-1]["ai"])
-	players.append({"ai": level if level != "" else _data.ai_default_difficulty(), "civ": "",
+	players.append({"ai": level if level != "" or (online and players.size() > 1) else _data.ai_default_difficulty(), "civ": "",
 		"color": _palette.filter(func(c: String) -> bool: return not used.has(c))[0]})
 	_refresh()
 
@@ -253,7 +275,13 @@ static func _swatch(color: String) -> Texture2D:
 
 
 func _start() -> void:
-	_last = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size}
+	if _go.disabled:
+		return
+	var chosen: Dictionary = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size}
+	if online:
+		_last_online = chosen
+	else:
+		_last = chosen
 	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size)
 
 

@@ -185,7 +185,7 @@ test("volver con la ficha recupera la plaza, los turnos cerrados y las órdenes 
   assert.equal(rb.plaza, 1);
   const sb = uno(rb, "sala").msg;
   assert.equal(sb.turno, 2);
-  assert.deepEqual(sb.turnos, [{ turno: 1, ordenes: [["a1"], ["b1"]] }]);
+  assert.deepEqual(sb.turnos, [{ turno: 1, ordenes: [["a1"], ["b1"]], fuera: [] }]);
   assert.ok(sb.enviadas);
   assert.deepEqual(sb.mias, ["b2"]);
   assert.deepEqual(uno(rb, "presencia").msg.conectados, [true, true]);
@@ -224,4 +224,78 @@ test("cada jugador elige su civilización y los dos reciben las dos", () => {
   assert.deepEqual(uno(vuelta, "sala").msg.civs, ["francia", "rus"]);
   const otra = new Sala(null).manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 1, civ: "<b>" }, ctx());
   assert.deepEqual(uno(otra, "sala").msg.civs, ["", ""]); // lo que no es un id se ignora
+});
+
+/** Sala de tres personas y una máquina: Ana, Luis y Eva. */
+function salaConTres() {
+  const s = new Sala(null);
+  const mesa = { jugadores: [{ ai: "" }, { ai: "normal" }, { ai: "" }, { ai: "" }], mapa: "arena", tam: 72 };
+  s.manejar(-1, { t: "crear", nombre: "Ana", version: "v1", semilla: 42, plazas: 3, mesa, color: "#3359cc" }, ctx());
+  s.manejar(-1, { t: "unirse", nombre: "Luis" }, ctx());
+  return { s, mesa };
+}
+
+test("una sala de tres espera a las tres personas y reparte la mesa", () => {
+  const { s, mesa } = salaConTres();
+  assert.equal(uno(s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx()), "error").msg.motivo, "esperando_rival");
+  const r = s.manejar(-1, { t: "unirse", nombre: "Eva", color: "rojo" }, ctx({ conectados: [true, true] }));
+  assert.equal(r.plaza, 2);
+  const sala = uno(r, "sala").msg;
+  assert.deepEqual(sala.nombres, ["Ana", "Luis", "Eva"]);
+  assert.deepEqual(sala.mesa, mesa);
+  assert.deepEqual(sala.colores, ["#3359cc", "", ""]);
+  assert.deepEqual(sala.conectados, [true, true, true]);
+  assert.equal(uno(r, "entra").msg.plaza, 2);
+  assert.equal(uno(s.manejar(-1, { t: "unirse", nombre: "Otro" }, ctx()), "error").msg.motivo, "llena");
+});
+
+test("el turno se cierra con las órdenes de todos y quien se rinde deja de contar", () => {
+  const { s } = salaConTres();
+  s.manejar(-1, { t: "unirse", nombre: "Eva" }, ctx());
+  const manda = (plaza, turno, suma = "igual") => s.manejar(plaza, { t: "ordenes", turno, ordenes: [{ f: `o${plaza}`, a: [] }], suma }, ctx());
+  manda(0, 1);
+  assert.equal(de(manda(1, 1), "turno").length, 0);
+  const cierre = uno(manda(2, 1), "turno").msg;
+  assert.deepEqual(cierre.ordenes.map((o) => o[0].f), ["o0", "o1", "o2"]);
+  assert.deepEqual(cierre.fuera, []);
+  manda(0, 2);
+  manda(1, 2);
+  const r = s.manejar(2, { t: "rendirse" }, ctx()); // la que faltaba se va: el turno se cierra sin ella
+  assert.equal(uno(r, "rendido").msg.plaza, 2);
+  assert.deepEqual(uno(r, "turno").msg.fuera, [2]);
+  assert.deepEqual(uno(r, "turno").msg.ordenes[2], []);
+  assert.equal(uno(manda(2, 3), "error").msg.motivo, "terminada");
+  manda(0, 3);
+  assert.equal(de(manda(1, 3, "distinta"), "desincronizado").length, 1);
+});
+
+test("plazas y mesa fuera de rango se rechazan", () => {
+  for (const plazas of [1, 9, 2.5, "x"]) {
+    assert.equal(uno(new Sala(null).manejar(-1, { t: "crear", semilla: 1, plazas }, ctx()), "error").msg.motivo, "plazas_invalidas");
+  }
+  const mesa = { texto: "x".repeat(5000) };
+  assert.equal(uno(new Sala(null).manejar(-1, { t: "crear", semilla: 1, mesa }, ctx()), "error").msg.motivo, "mesa_invalida");
+});
+
+test("el anfitrión empieza sin esperar a los sitios libres", () => {
+  const s = new Sala(null);
+  s.manejar(-1, { t: "crear", nombre: "Ana", semilla: 1, plazas: 4 }, ctx());
+  assert.equal(uno(s.manejar(0, { t: "empezar" }, ctx()), "error").msg.motivo, "esperando_rival");
+  s.manejar(-1, { t: "unirse", nombre: "Luis" }, ctx());
+  assert.equal(uno(s.manejar(1, { t: "empezar" }, ctx()), "error").msg.motivo, "sin_plaza");
+  const r = s.manejar(0, { t: "empezar" }, ctx());
+  assert.deepEqual(uno(r, "empieza"), { para: "todos", msg: { t: "empieza", plazas: 2 } });
+  assert.deepEqual(s.datos.nombres, ["Ana", "Luis"]);
+  assert.equal(uno(s.manejar(-1, { t: "unirse", nombre: "Eva" }, ctx()), "error").msg.motivo, "llena");
+  assert.equal(de(s.manejar(0, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx()), "recibidas").length, 1);
+});
+
+test("a quien ha perdido su base ya no se le espera, lo diga quien lo diga", () => {
+  const { s } = salaConTres();
+  s.manejar(-1, { t: "unirse", nombre: "Eva" }, ctx());
+  for (const p of [0, 1]) s.manejar(p, { t: "ordenes", turno: 1, ordenes: [], suma: "x" }, ctx());
+  const r = s.manejar(0, { t: "eliminado", plaza: 2 }, ctx());
+  assert.deepEqual(uno(r, "turno").msg.fuera, [2]);
+  assert.deepEqual(s.manejar(1, { t: "eliminado", plaza: 2 }, ctx()).respuestas, []);
+  assert.equal(uno(s.manejar(1, { t: "eliminado", plaza: 9 }, ctx()), "error").msg.motivo, "mensaje_invalido");
 });

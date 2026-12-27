@@ -100,7 +100,7 @@ test("una partida entera por el Durable Object: crear, unirse, turnos, guardar y
   const sala = a2.recibidos.find((m) => m.t === "sala");
   assert.equal(sala.plaza, 0);
   assert.equal(sala.turno, 2);
-  assert.deepEqual(sala.turnos, [{ turno: 1, ordenes: [["a"], ["b"]] }]);
+  assert.deepEqual(sala.turnos, [{ turno: 1, ordenes: [["a"], ["b"]], fuera: [] }]);
   // Y el siguiente turno se guarda en su clave sin reescribir el anterior.
   await enviar(despierto.obj, a2, { t: "ordenes", turno: 2, ordenes: [], suma: "z" });
   assert.equal(almacen.m.get("meta").actual.ordenes[0].length, 0);

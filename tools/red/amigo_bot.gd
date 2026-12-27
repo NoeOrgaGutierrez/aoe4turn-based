@@ -1,8 +1,8 @@
 extends SceneTree
 ## Amigo de mentira para probar el multijugador (#230) jugando: crea una sala contra un servidor de verdad, escribe su
 ## código en `user://amigo_bot.txt` (y lo imprime) y juega solo: cada turno manda a su explorador a explorar y termina
-## enseguida. Si recibe un código como argumento, se une a esa sala en vez de crearla. Sale al acabar la partida.
-##   AOE_SERVIDOR=ws://127.0.0.1:8787 godot --headless --script tools/red/amigo_bot.gd -- [CODIGO]
+## enseguida. Si recibe un código (y un nombre) como argumentos, se une a esa sala en vez de crearla. Sale al acabar la partida.
+##   AOE_SERVIDOR=ws://127.0.0.1:8787 godot --headless --script tools/red/amigo_bot.gd -- [CODIGO [NOMBRE]]
 
 var _p: PartidaRed
 var _s: GameSession
@@ -26,9 +26,8 @@ func _run() -> void:
 	_p.sala_recibida.connect(_on_sala)
 	_p.amigo_entra.connect(func(n: String) -> void:
 		print("bot: entra ", n)
-		var sala: Dictionary = _pendiente
-		sala["nombres"] = ["Bot", n]
-		_empezar(sala))
+		_on_sala(_p.sala))
+	_p.empieza.connect(func() -> void: _on_sala(_p.sala))
 	_s.turn_started.connect(func(_t: int) -> void: _jugar.call_deferred())
 	_s.game_over.connect(func(w: String) -> void:
 		print("bot: fin, gana ", w)
@@ -37,10 +36,7 @@ func _run() -> void:
 	if args.is_empty():
 		_p.crear("Bot", 777)
 	else:
-		_p.unirse(args[0], "Bot")
-
-
-var _pendiente: Dictionary = {}
+		_p.unirse(args[0], args[1] if args.size() > 1 else "Bot")
 
 
 func _on_sala(sala: Dictionary) -> void:
@@ -50,11 +46,8 @@ func _on_sala(sala: Dictionary) -> void:
 	var f := FileAccess.open("user://amigo_bot.txt", FileAccess.WRITE)
 	f.store_string(String(sala.get("codigo", "")))
 	f.close()
-	var nombres: Array = sala.get("nombres", [])
-	if nombres.size() == 2 and nombres[1] != null:
+	if _p.completa():
 		_empezar(sala)
-	else:
-		_pendiente = sala
 
 
 func _empezar(sala: Dictionary) -> void:

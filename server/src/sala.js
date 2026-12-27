@@ -1,9 +1,10 @@
 // Lógica de una sala de multijugador (#230, parte 1). JavaScript puro: sin nada de Cloudflare, para poder probarla
 // con `node --test`. El Durable Object (`worker.js`) solo la envuelve: guarda `datos` y reparte los mensajes.
 //
-// Una sala tiene dos plazas: 0 = quien la crea (`player` en la simulación) y 1 = quien se une (`rival`).
-// Por cada turno guarda las órdenes y la suma de control de cada plaza; cuando están las dos, el turno se cierra y se
-// reparte a los dos (lockstep: cada navegador resuelve el turno por su cuenta). Ver docs/diseño/multijugador.md.
+// Una sala tiene de 2 a 8 plazas, una por persona: 0 = quien la crea y las demás, por orden de llegada. La partida
+// (qué bandos lleva la máquina, colores, mapa) va en `mesa`, que el servidor guarda y reparte sin mirarla.
+// Por cada turno guarda las órdenes y la suma de control de cada plaza; cuando están las de todos los que siguen, el turno
+// se cierra y se reparte (lockstep: cada navegador resuelve el turno por su cuenta). Ver docs/diseño/multijugador.md.
 
 // Sin I, L ni O (se confunden con 1 y 0).
 export const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -14,6 +15,9 @@ export const MAX_SUMA = 128;
 export const MAX_PREFIJO = 16;
 /** Tamaño máximo (en caracteres de JSON) de las órdenes de un turno. */
 export const MAX_ORDENES = 64 * 1024;
+export const MAX_PLAZAS = 8;
+/** Tamaño máximo (en caracteres de JSON) de `mesa`. */
+export const MAX_MESA = 4 * 1024;
 /** Una sala sin actividad durante este tiempo se borra. */
 export const CADUCIDAD_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -47,6 +51,12 @@ function civLimpia(c) {
   return typeof c === "string" && /^[a-z_]{1,24}$/.test(c) ? c : "";
 }
 
+function colorLimpio(c) {
+  return typeof c === "string" && /^#[0-9a-f]{6}$/.test(c) ? c : "";
+}
+
+const vacias = (n, valor = null) => Array(n).fill(valor);
+
 function error(motivo) {
   return { para: "yo", msg: { t: "error", motivo } };
 }
@@ -61,7 +71,20 @@ export class Sala {
     return this.datos !== null;
   }
 
-  /** Plaza (0 o 1) de una ficha, o -1. */
+  get plazas() {
+    return this.creada ? this.datos.fichas.length : 2;
+  }
+
+  get completa() {
+    return this.creada && this.datos.fichas.every((f) => f !== null);
+  }
+
+  /** Plazas que se han rendido o han caído (las salas de antes no lo guardan). */
+  get fuera() {
+    return this.datos.fuera ?? [];
+  }
+
+  /** Plaza de una ficha, o -1. */
   plazaDe(ficha) {
     if (!this.creada || typeof ficha !== "string" || ficha === "") return -1;
     return this.datos.fichas.indexOf(ficha);
@@ -69,7 +92,7 @@ export class Sala {
 
   /**
    * Procesa un mensaje de una conexión. `plaza` es la plaza ya asociada a la conexión (-1 si aún ninguna).
-   * `ctx`: `{codigo, prefijo, ahora, nuevaFicha(), conectados: [bool, bool]}` (lo pone quien envuelve la sala).
+   * `ctx`: `{codigo, prefijo, ahora, nuevaFicha(), conectados: [bool por plaza]}` (lo pone quien envuelve la sala).
    * Devuelve `{plaza, respuestas: [{para: "yo"|"todos"|"otro", msg}], cambiado}`; `plaza` es la de la conexión tras el
    * mensaje y `cambiado` dice si hay que guardar `datos`. Nunca lanza: lo inválido responde `error` sin cambiar nada.
    */
@@ -82,6 +105,8 @@ export class Sala {
       case "volver": return this._volver(plaza, mensaje, ctx);
       case "ordenes": return this._ordenes(plaza, mensaje, ctx);
       case "rendirse": return this._rendirse(plaza, ctx);
+      case "empezar": return this._empezar(plaza, ctx);
+      case "eliminado": return this._eliminado(plaza, mensaje);
       default: return sin(error("mensaje_desconocido"));
     }
   }
@@ -91,18 +116,25 @@ export class Sala {
     const version = String(m.version ?? "").slice(0, MAX_VERSION);
     const semilla = Number(m.semilla);
     if (!Number.isSafeInteger(semilla)) return { plaza, respuestas: [error("semilla_invalida")], cambiado: false };
+    const n = m.plazas === undefined ? 2 : Number(m.plazas);
+    if (!Number.isInteger(n) || n < 2 || n > MAX_PLAZAS) return { plaza, respuestas: [error("plazas_invalidas")], cambiado: false };
+    const mesa = m.mesa !== null && typeof m.mesa === "object" && !Array.isArray(m.mesa) ? m.mesa : null;
+    if (mesa !== null && JSON.stringify(mesa).length > MAX_MESA) return { plaza, respuestas: [error("mesa_invalida")], cambiado: false };
     const ficha = ctx.nuevaFicha();
     this.datos = {
       codigo: ctx.codigo,
       prefijo: ctx.prefijo ?? "",
       version,
       semilla,
-      nombres: [nombreLimpio(m.nombre, "Jugador 1"), null],
-      civs: [civLimpia(m.civ), ""],
-      fichas: [ficha, null],
+      mesa,
+      nombres: [nombreLimpio(m.nombre, "Jugador 1"), ...vacias(n - 1)],
+      civs: [civLimpia(m.civ), ...vacias(n - 1, "")],
+      colores: [colorLimpio(m.color), ...vacias(n - 1, "")],
+      fichas: [ficha, ...vacias(n - 1)],
+      fuera: [],
       turno: 1,
       turnos: [],
-      actual: { ordenes: [null, null], sumas: [null, null] },
+      actual: { ordenes: vacias(n), sumas: vacias(n) },
       rendido: -1,
       creada: ctx.ahora,
       tocada: ctx.ahora,
@@ -118,20 +150,23 @@ export class Sala {
   _unirse(plaza, m, ctx) {
     if (!this.creada) return { plaza, respuestas: [error("no_existe")], cambiado: false };
     if (plaza >= 0) return { plaza, respuestas: [error("ya_en_la_sala")], cambiado: false };
-    if (this.datos.fichas[1] !== null) return { plaza, respuestas: [error("llena")], cambiado: false };
+    const yo = this.datos.fichas.indexOf(null);
+    if (yo < 0) return { plaza, respuestas: [error("llena")], cambiado: false };
     const ficha = ctx.nuevaFicha();
-    this.datos.fichas[1] = ficha;
-    this.datos.nombres[1] = nombreLimpio(m.nombre, "Jugador 2");
-    this.datos.civs = [this.datos.civs?.[0] ?? "", civLimpia(m.civ)];
+    this.datos.fichas[yo] = ficha;
+    this.datos.nombres[yo] = nombreLimpio(m.nombre, `Jugador ${yo + 1}`);
+    this.datos.civs ??= vacias(this.plazas, "");
+    this.datos.civs[yo] = civLimpia(m.civ);
+    this.datos.colores ??= vacias(this.plazas, "");
+    this.datos.colores[yo] = colorLimpio(m.color);
     this.datos.tocada = ctx.ahora;
-    const yo = 1;
     const con = this._conectados(ctx, yo);
     return {
       plaza: yo,
       respuestas: [
         { para: "yo", msg: { t: "unido", ficha, plaza: yo } },
         { para: "yo", msg: this.mensajeSala(yo, con) },
-        { para: "otro", msg: { t: "entra", nombre: this.datos.nombres[1], civ: this.datos.civs[1] } },
+        { para: "otro", msg: { t: "entra", plaza: yo, nombre: this.datos.nombres[yo], civ: this.datos.civs[yo], color: this.datos.colores[yo] } },
         { para: "todos", msg: { t: "presencia", conectados: con } },
       ],
       cambiado: true,
@@ -156,7 +191,8 @@ export class Sala {
     if (plaza < 0) return no("sin_plaza");
     const d = this.datos;
     if (d.rendido >= 0) return no("terminada");
-    if (d.fichas[1] === null) return no("esperando_rival");
+    if (!this.completa) return no("esperando_rival");
+    if (this.fuera.includes(plaza)) return no("terminada");
     if (m.turno !== d.turno) return no("turno_equivocado");
     if (!Array.isArray(m.ordenes)) return no("ordenes_invalidas");
     if (JSON.stringify(m.ordenes).length > MAX_ORDENES) return no("ordenes_grandes");
@@ -168,31 +204,86 @@ export class Sala {
     d.actual.ordenes[plaza] = m.ordenes;
     d.actual.sumas[plaza] = m.suma;
     d.tocada = ctx.ahora;
-    const respuestas = [{ para: "yo", msg: { t: "recibidas", turno: d.turno } }, { para: "otro", msg: { t: "ha_terminado", turno: d.turno } }];
-    if (d.actual.ordenes[0] !== null && d.actual.ordenes[1] !== null) {
-      const cerrado = { turno: d.turno, ordenes: d.actual.ordenes, sumas: d.actual.sumas };
-      d.turnos.push(cerrado);
-      respuestas.push({ para: "todos", msg: { t: "turno", turno: cerrado.turno, ordenes: cerrado.ordenes } });
-      if (cerrado.sumas[0] !== cerrado.sumas[1]) respuestas.push({ para: "todos", msg: { t: "desincronizado", turno: cerrado.turno } });
-      d.turno += 1;
-      d.actual = { ordenes: [null, null], sumas: [null, null] };
-    }
+    const respuestas = [{ para: "yo", msg: { t: "recibidas", turno: d.turno } }, { para: "otro", msg: { t: "ha_terminado", turno: d.turno, plaza } }];
+    respuestas.push(...this._cerrar());
     return { plaza, respuestas, cambiado: true };
+  }
+
+  /** Cierra el turno si ya están las órdenes de todos los que siguen; devuelve lo que hay que repartir. */
+  _cerrar() {
+    const d = this.datos;
+    const siguen = d.fichas.map((_, i) => i).filter((i) => !this.fuera.includes(i));
+    if (siguen.length === 0 || siguen.some((i) => d.actual.ordenes[i] === null)) return [];
+    const respuestas = [];
+    const cerrado = { turno: d.turno, ordenes: d.actual.ordenes.map((o) => o ?? []), sumas: d.actual.sumas, fuera: [...this.fuera] };
+    d.turnos.push(cerrado);
+    respuestas.push({ para: "todos", msg: { t: "turno", turno: cerrado.turno, ordenes: cerrado.ordenes, fuera: cerrado.fuera } });
+    if (new Set(siguen.map((i) => cerrado.sumas[i])).size > 1) respuestas.push({ para: "todos", msg: { t: "desincronizado", turno: cerrado.turno } });
+    d.turno += 1;
+    d.actual = { ordenes: vacias(this.plazas), sumas: vacias(this.plazas) };
+    return respuestas;
   }
 
   _rendirse(plaza, ctx) {
     if (!this.creada) return { plaza, respuestas: [error("no_existe")], cambiado: false };
     if (plaza < 0) return { plaza, respuestas: [error("sin_plaza")], cambiado: false };
     if (this.datos.rendido >= 0) return { plaza, respuestas: [error("terminada")], cambiado: false };
-    this.datos.rendido = plaza;
+    if (this.fuera.includes(plaza)) return { plaza, respuestas: [], cambiado: false };
     this.datos.tocada = ctx.ahora;
-    return { plaza, respuestas: [{ para: "todos", msg: { t: "rendido", plaza } }], cambiado: true };
+    const respuestas = [{ para: "todos", msg: { t: "rendido", plaza } }];
+    if (this._bandos() === 2) {
+      this.datos.rendido = plaza; // solo eran dos: se acabó
+    } else {
+      // Los demás siguen; su baja entra en la partida al cerrarse el turno, igual para todos.
+      respuestas.push(...this._baja(plaza));
+    }
+    return { plaza, respuestas, cambiado: true };
+  }
+
+  /**
+   * `empezar`: el anfitrión no espera más; las plazas libres se quitan (hacen falta al menos dos personas).
+   */
+  _empezar(plaza, ctx) {
+    const no = (motivo) => ({ plaza, respuestas: [error(motivo)], cambiado: false });
+    if (plaza !== 0) return no("sin_plaza");
+    if (this.completa) return { plaza, respuestas: [], cambiado: false };
+    const d = this.datos;
+    const n = d.fichas.indexOf(null); // se ocupan en orden: las libres van al final
+    if (n < 2) return no("esperando_rival");
+    for (const lista of [d.nombres, d.civs, d.colores, d.fichas, d.actual.ordenes, d.actual.sumas]) lista.length = n;
+    d.tocada = ctx.ahora;
+    return { plaza, respuestas: [{ para: "todos", msg: { t: "empieza", plazas: n } }], cambiado: true };
+  }
+
+  /**
+   * `eliminado {plaza}`: esa persona ha perdido su última base y los demás siguen. Lo dice cualquiera de la sala, por si ella
+   * ya no está: si no, el turno la esperaría siempre.
+   */
+  _eliminado(plaza, m) {
+    const quien = m.plaza;
+    if (!Number.isInteger(quien) || quien < 0 || quien >= this.plazas) return { plaza, respuestas: [error("mensaje_invalido")], cambiado: false };
+    if (plaza < 0 || !this.completa || this.datos.rendido >= 0 || this.fuera.includes(quien)) return { plaza, respuestas: [], cambiado: false };
+    return { plaza, respuestas: this._baja(quien), cambiado: true };
+  }
+
+  /** La plaza deja de contar: el turno ya no la espera. Devuelve lo que hay que repartir. */
+  _baja(quien) {
+    this.datos.fuera = [...this.fuera, quien];
+    this.datos.actual.ordenes[quien] = null;
+    this.datos.actual.sumas[quien] = null;
+    return this.completa ? this._cerrar() : [];
+  }
+
+  /** Jugadores de la partida, contando los que lleva la máquina. */
+  _bandos() {
+    const lista = this.datos.mesa?.jugadores;
+    return this.plazas + (Array.isArray(lista) ? lista.filter((j) => j?.ai).length : 0);
   }
 
   /** Conectados contando ya la conexión de `yo` (quien envuelve la sala puede no haberla asociado aún). */
   _conectados(ctx, yo) {
-    const c = Array.isArray(ctx.conectados) ? [!!ctx.conectados[0], !!ctx.conectados[1]] : [false, false];
-    if (yo === 0 || yo === 1) c[yo] = true;
+    const c = vacias(this.plazas, false).map((_, i) => !!ctx.conectados?.[i]);
+    if (yo >= 0) c[yo] = true;
     return c;
   }
 
@@ -207,10 +298,14 @@ export class Sala {
       semilla: d.semilla,
       version: d.version,
       nombres: d.nombres,
-      civs: d.civs ?? ["", ""],
+      civs: d.civs ?? vacias(this.plazas, ""),
+      colores: d.colores ?? vacias(this.plazas, ""),
+      mesa: d.mesa ?? null,
+      fuera: this.fuera,
+      listos: d.actual.ordenes.map((o) => o !== null),
       conectados,
       turno: d.turno,
-      turnos: d.turnos.map((t) => ({ turno: t.turno, ordenes: t.ordenes })),
+      turnos: d.turnos.map((t) => ({ turno: t.turno, ordenes: t.ordenes, fuera: t.fuera ?? [] })),
       enviadas: d.actual.ordenes[yo] !== null,
       mias: d.actual.ordenes[yo],
       rendido: d.rendido,

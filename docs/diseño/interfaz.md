@@ -171,8 +171,8 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
 
 Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 
-- Menú principal: "Jugar con un amigo" → **Crear partida** (nombre, semilla; muestra código, enlace con "Copiar" y
-  "Esperando a que entre tu amigo…") o **Unirse** (nombre y código; el enlace `?sala=` lo rellena). Lista de partidas en
+- Menú principal: "Jugar con amigos" → **Crear partida…** (la misma lista de jugadores que «Nueva partida», con sitios para personas;
+  después, la sala de espera con el código, el enlace y quién ha entrado) o **Unirse** (nombre, civilización, color y código; el enlace `?sala=` lo rellena). Lista de partidas en
   red guardadas en el navegador para volver de un clic.
 - **Jugador local** (`GameSession.me`, hecho en la parte 4): niebla, minimapa, recursos, población, inactivos, colores de
   selección, órdenes, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`.

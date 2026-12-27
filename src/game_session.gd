@@ -130,6 +130,12 @@ func _rec(f: String, args: Array, who: String) -> void:
 ## de `rival` (listas como las de `OrderLog.entries`, vengan de la pantalla o de la red) y resuelve, sin IA. Así los dos
 ## navegadores llegan al mismo estado aunque cada uno haya visto antes solo sus propias órdenes.
 func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
+	resolve_orders({Unit.OWNER_PLAYER: player_orders, Unit.OWNER_RIVAL: rival_orders})
+
+
+## Lo mismo con las órdenes de cada persona (bando -> órdenes). `gone`: bandos que se han rendido y causan baja ahora. Las
+## máquinas (`state.ai`) juegan después, igual en todos los navegadores.
+func resolve_orders(orders: Dictionary, gone: Array = []) -> void:
 	if state == null or is_resolving or is_over():
 		return
 	if not turn_start.is_empty():
@@ -140,8 +146,12 @@ func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
 	log_owner = "" # lo que se aplica ahora no se vuelve a apuntar
 	order_log = null
 	set_block_signals(true)
-	OrderLog.from_variant(player_orders).apply(self, Unit.OWNER_PLAYER)
-	OrderLog.from_variant(rival_orders).apply(self, Unit.OWNER_RIVAL)
+	for who in state.players: # siempre en el mismo orden, llegaran como llegaran
+		if gone.has(who):
+			TurnResolver.give_up(state, who)
+		elif orders.has(who) and not state.eliminated.has(who):
+			OrderLog.from_variant(orders[who]).apply(self, who)
+	_play_ais()
 	set_block_signals(false)
 	log_owner = saved_owner
 	is_resolving = true
@@ -1206,16 +1216,22 @@ func cancel_construction(building_id: int, who: String = "") -> bool:
 	return true
 
 
+## Las órdenes de cada máquina que sigue en juego.
+func _play_ais() -> void:
+	if not rival_ai_enabled:
+		return
+	for who in state.active_players():
+		if state.ai.has(who):
+			RivalAI.play(self, who)
+
+
 ## Resuelve el turno. Ignorada durante la resolución.
 func end_turn() -> void:
 	if state == null or is_resolving or is_over():
 		return
-	if rival_ai_enabled:
-		set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
-		for who in state.active_players():
-			if state.ai.has(who):
-				RivalAI.play(self, who)
-		set_block_signals(false)
+	set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
+	_play_ais()
+	set_block_signals(false)
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
 	turn_resolved.emit(events)

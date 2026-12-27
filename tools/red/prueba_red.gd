@@ -69,16 +69,14 @@ func _run() -> void:
 	var a: Dictionary = _navegador("Ana")
 	var b: Dictionary = _navegador("Luis")
 	_ok((a["p"] as PartidaRed).disponible(), "hay servidor configurado (%s)" % (a["p"] as PartidaRed).config.servidor)
-	(a["p"] as PartidaRed).crear("Ana", 4242, "francia")
+	(a["p"] as PartidaRed).crear("Ana", 4242, [{"ai": "", "civ": "francia", "color": ""}, {"ai": "", "civ": "", "color": ""},
+		{"ai": "easy", "civ": "", "color": ""}], "llanura", 48)
 	_ok(await _esperar(func() -> bool: return not (a["sala"] as Dictionary).is_empty()), "Ana crea la sala")
 	var codigo: String = (a["p"] as PartidaRed).codigo
 	print("  código: ", codigo)
 	(b["p"] as PartidaRed).unirse(codigo.to_lower(), "Luis", "rus")
 	_ok(await _esperar(func() -> bool: return not (b["sala"] as Dictionary).is_empty() and a["entra"]), "Luis se une y Ana se entera")
-	var nombres: Array = (a["sala"]["nombres"] as Array).duplicate()
-	nombres[1] = "Luis"
-	a["sala"]["nombres"] = nombres
-	a["sala"]["civs"] = (a["p"] as PartidaRed).civs
+	a["sala"] = (a["p"] as PartidaRed).sala
 	_ok(a["sala"]["civs"] == ["francia", "rus"] and b["sala"]["civs"] == ["francia", "rus"], "cada uno con su civilización")
 	_empezar(a)
 	_empezar(b)
@@ -109,7 +107,11 @@ func _run() -> void:
 				and not sa.is_resolving and not sb.is_resolving)
 		_ok(ok and sa.checksum() == sb.checksum(), "turno %d resuelto igual en los dos (%s)" % [t, sa.checksum().substr(0, 8)])
 	(b["j"] as JuegoRed).rendirse()
-	_ok(await _esperar(func() -> bool: return sa.is_over() and sb.is_over()), "Luis se rinde: los dos ven el final")
-	_ok(sa.state.winner == "player" and sb.state.winner == "player", "gana Ana")
+	_ok(await _esperar(func() -> bool: return (a["p"] as PartidaRed).fuera == [1]), "Ana ve que Luis se rinde")
+	(a["j"] as JuegoRed).terminar_turno()
+	_ok(await _esperar(func() -> bool: return sa.state.turn == turnos + 2 and sb.state.turn == turnos + 2), "Ana sigue sin él contra la máquina")
+	_ok(sa.state.eliminated == ["rival"] and sa.checksum() == sb.checksum(), "Luis, que mira, ve lo mismo")
+	(a["j"] as JuegoRed).rendirse()
+	_ok(await _esperar(func() -> bool: return sa.is_over() and sb.is_over()), "Ana también se rinde: los dos ven el final")
 	print("Prueba de red: %s" % ("BIEN" if _fallos == 0 else "%d fallos" % _fallos))
 	quit(1 if _fallos > 0 else 0)
