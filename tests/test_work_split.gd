@@ -85,6 +85,28 @@ func test_builders_go_alone_and_come_back() -> void:
 	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(goals["wood"]))
 
 
+func test_new_site_is_known_to_its_owner_at_once() -> void:
+	var s := _session()
+	var id: int = s.order_site("house", _spot(s, "house"), 1)["building_id"]
+	var view := IsoMapView.new()
+	view.session = s
+	var drawn := func() -> bool: return view.known_buildings().any(func(b: Building) -> bool: return b.id == id)
+	assert_true(drawn.call() and view._knows_building(id), "se ve y se puede seleccionar sin pasar de turno")
+	s.me = "rival"
+	assert_true(not drawn.call() and not view._knows_building(id), "el rival no se entera")
+	s.me = "player"
+	assert_eq(WorkSplit.builders(s.state, "player", id).size(), 1)
+	s.shift_crew(id, 1)
+	assert_eq(WorkSplit.builders(s.state, "player", id).size(), 2, "admite más aldeanos en el mismo turno")
+	assert_true(s.cancel_construction(id))
+	assert_true(not drawn.call(), "al cancelarla se quita en el momento")
+	id = s.order_site("house", _spot(s, "house"), 1)["building_id"]
+	s.end_turn()
+	assert_true(s.cancel_construction(id))
+	assert_true(not drawn.call(), "también si ya se había visto un turno")
+	view.free()
+
+
 func test_prefers_a_depot_with_a_forest_over_a_lone_tree() -> void:
 	var s := _session()
 	s.state.resources.clear()

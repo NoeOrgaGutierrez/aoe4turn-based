@@ -645,11 +645,15 @@ func hovered_buildings(cell: Vector2i) -> Array[Building]:
 
 func _knows_building(id: int) -> bool:
 	var v: Vision = _drawn_vision()
-	return v == null or v.knows_building(id)
+	if v == null or v.knows_building(id):
+		return true
+	var b: Building = session.state.buildings.get(id)
+	return b != null and b.owner == session.me
 
 
 ## Edificios a dibujar: el estado real donde hay visión actual y la instantánea recordada donde no
-## (FR-007). Sin visión (tests antiguos) se muestra todo el estado.
+## (FR-007). Los propios salen siempre del estado: una obra se ve en cuanto se coloca y se va en cuanto se cancela.
+## Sin visión (tests antiguos) se muestra todo el estado.
 func known_buildings() -> Array[Building]:
 	var out: Array[Building] = []
 	var v: Vision = _drawn_vision()
@@ -658,10 +662,18 @@ func known_buildings() -> Array[Building]:
 			out.append(b)
 		return out
 	var ids: Array = v.seen_buildings.keys()
+	for b: Building in session.state.buildings.values():
+		if b.owner == session.me and not v.knows_building(b.id):
+			ids.append(b.id)
 	ids.sort()
 	for id in ids:
 		var live: Building = session.state.buildings.get(id)
+		if live != null and live.owner == session.me:
+			out.append(live)
+			continue
 		var snap: Dictionary = v.seen_buildings[id]
+		if live == null and not _animating and String(snap.get("owner", Unit.OWNER_PLAYER)) == session.me:
+			continue
 		if live != null and v._any_visible(live.origin, live.size):
 			out.append(live)
 			continue
@@ -1038,8 +1050,7 @@ class _EntityDrawer extends Node2D:
 						p + Vector2(0, -20)]), col)
 
 	## Plan de las unidades seleccionadas (#205): rastro hasta la casilla a la que llegarán el turno siguiente
-	## (el resto de la ruta, atenuado) y, si van a construir una obra aún no vista, la obra en su primera
-	## etapa semitransparente.
+	## (el resto de la ruta, atenuado).
 	func _draw_plans(s: GameState) -> void:
 		if view._animating:
 			return
@@ -1065,10 +1076,6 @@ class _EntityDrawer extends Node2D:
 				_draw_plan_target(pts[pts.size() - 1], plan["target"])
 			if plan.has("zoc_stop"):
 				_draw_zoc_stop(view.cell_to_world(plan["zoc_stop"]))
-			if u.order.type == Order.TYPE_BUILD:
-				var site: Building = s.buildings.get(u.order.target_building_id)
-				if site != null and not site.complete and not view._knows_building(site.id):
-					_draw_site_ghost(site)
 
 	## Objetivo del ataque en el plan (#220): círculo rojo en el enemigo y una línea desde donde acabará la unidad
 	## (continua si le golpeará este turno, discontinua si aún no llega).
@@ -1095,17 +1102,6 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(edge, Color(orange, 0.35))
 		draw_polyline(edge + PackedVector2Array([edge[0]]), orange, 2.5)
 		draw_line(p + Vector2(-8, 0), p + Vector2(8, 0), Color(1, 1, 1, 0.95), 3.0)
-
-	## Obra aún no vista, en su fase más temprana y semitransparente.
-	func _draw_site_ghost(site: Building) -> void:
-		var key: String = VisualState.building_sheet(site.kind, _sprite_age(site), false,
-				view.art, view.session.state.civ_of(site.owner))
-		if not view.art.has_entry(key):
-			return
-		var first: Vector2 = view.cell_to_world(site.origin)
-		var last: Vector2 = view.cell_to_world(site.origin + site.size - Vector2i.ONE)
-		_draw_frame(view.art.team_texture(key, view.team_color(site.owner)), view.art.get_entry(key),
-			(first + last) / 2.0, 0, Color(1, 1, 1, 0.55))
 
 	## Marca el recurso que están recolectando los aldeanos seleccionados.
 	func _draw_targets(s: GameState) -> void:

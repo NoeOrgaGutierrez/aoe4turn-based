@@ -75,7 +75,8 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   sobre **tierra pisada** en toda su huella (también las obras), que se funde con el suelo de alrededor (`GroundLayer`). Los
   sprites de los edificios **no llevan suelo propio**, salvo que forme parte del modelo (la acera de una casa moderna): la
   base visible es esa tierra. Es solo dibujo: no cambia reglas.
-- Al colocar se cobra el coste y aparece una obra que ocupa la huella. Los constructores van junto a la obra y cada
+- Al colocar se cobra el coste y aparece en el momento una obra que ocupa la huella: su dueño la ve, la selecciona, le cambia
+  los aldeanos o la cancela sin esperar al turno siguiente. El rival la ve, si la tiene a la vista, al resolver el turno. Los constructores van junto a la obra y cada
   uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
   aldeano puede seguirla.
 - Cancelar una obra sin progreso devuelve todo el coste; con progreso no devuelve nada.
@@ -171,7 +172,7 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
   por casilla.
 - (#205) Dada una huella cuyas unidades no caben en ninguna casilla adyacente, cuando se intenta colocar, entonces se
   rechaza con un motivo y no cambia el estado.
-- (#205) Dada una obra recién ordenada, cuando se selecciona un aldeano que la va a construir, entonces se ve la obra transparente en su primera fase junto a su rastro.
+- Dada una obra recién colocada, cuando aún no ha terminado el turno, entonces su dueño ya la ve y puede seleccionarla y mandarle más aldeanos; si la cancela, desaparece en el momento.
 
 - Dada una casa con 2 aldeanos construyendo, cuando pasan 3 turnos, entonces está terminada y la población máxima
   sube 5.

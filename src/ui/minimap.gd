@@ -220,8 +220,13 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 		for id in v.seen_resources:
 			var sr: Dictionary = v.seen_resources[id]
 			_plot(img, rect, msize, Vector2(sr["pos"]) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(sr["type"], Color.WHITE), 0)
+		for b: Building in s.buildings.values(): # lo propio, siempre como está: también la obra recién colocada
+			if b.owner == _me():
+				_plot_building(img, rect, msize, b.owner, b.origin, b.size, b.complete)
 		for id in v.seen_buildings:
 			var sb: Dictionary = v.seen_buildings[id]
+			if String(sb.get("owner", Unit.OWNER_PLAYER)) == _me():
+				continue
 			_plot_building(img, rect, msize, String(sb.get("owner", Unit.OWNER_PLAYER)), sb["origin"], sb["size"],
 				bool(sb["complete"]))
 	for id in s.units:
