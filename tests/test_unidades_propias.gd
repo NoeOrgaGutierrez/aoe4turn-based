@@ -39,11 +39,13 @@ func _dummy(s: GameState, data: GameData, pos: Vector2i) -> Unit:
 
 func test_la_unidad_propia_sustituye_a_la_comun_solo_en_su_civilizacion() -> void:
 	var data := _data()
-	assert_eq(data.producible_kinds("stable", 3, "francia"), ["royal_knight"] as Array[String])
-	assert_eq(data.producible_kinds("stable", 3, "mongolia"), ["knight", "mangudai"] as Array[String])
-	assert_eq(data.producible_kinds("stable", 3, "inglaterra"), ["knight"] as Array[String])
-	assert_eq(data.producible_kinds("barracks", 4, "rus").has("musketeer"), false)
-	assert_eq(data.producible_kinds("barracks", 5, "rus").has("strelets"), false, "el fusilero lo jubila")
+	var knights: Array = ["evolve_knight"]
+	assert_eq(data.producible_kinds("stable", 3, "francia", knights), ["royal_knight"] as Array[String])
+	assert_eq(data.producible_kinds("stable", 3, "mongolia", knights), ["knight", "mangudai"] as Array[String])
+	assert_eq(data.producible_kinds("stable", 3, "inglaterra", knights), ["knight"] as Array[String])
+	var guns: Array = ["evolve_archer", "evolve_crossbowman", "evolve_musketeer"]
+	assert_eq(data.producible_kinds("archery_range", 5, "rus", guns), ["strelets"] as Array[String])
+	assert_eq(data.producible_kinds("archery_range", 5, "rus", guns + ["evolve_rifleman"]), ["rifleman"] as Array[String], "el fusilero lo jubila")
 
 
 func test_caballero_real_carga_mas_fuerte() -> void:

@@ -114,8 +114,12 @@ static func available_techs(state: GameState, data: GameData, b: Building) -> Ar
 		if data.queue_capacity(b.kind) <= 0:
 			break # sin cola no se investiga (la casa japonesa que hace de molino solo recibe comida)
 		for id in data.techs_of(role):
-			if not state.has_tech(b.owner, id):
-				out.append(id)
+			if state.has_tech(b.owner, id):
+				continue
+			# De las evoluciones solo se enseña el paso siguiente de cada línea.
+			if data.tech_unit(id) != "" and data.tech_requires(id) != "" and not state.has_tech(b.owner, data.tech_requires(id)):
+				continue
+			out.append(id)
 	return out
 
 
@@ -193,9 +197,36 @@ static func complete(state: GameState, data: GameData, b: Building, job: Diction
 		var id: String = String(job["tech"])
 		if not state.has_tech(b.owner, id):
 			state.techs[b.owner].append(id)
+		var changed: Dictionary = evolve(state, data, b.owner, data.tech_unit(id)) if data.tech_unit(id) != "" else {}
 		state.refresh_units(b.owner, data)
 		out.append({"type": "researched", "owner": b.owner, "tech": id, "building_id": b.id, "pos": b.origin})
+		if not changed.is_empty():
+			out[-1]["evolved"] = changed
 	return out
+
+
+## Pasa a la tropa del paso `step` todas las de `owner` que iban por detrás en esa línea, con la misma parte de vida, y
+## también las que están en cola, en «Repetir» o en la escuela. Devuelve el tipo que era cada una: id -> tipo.
+static func evolve(state: GameState, data: GameData, owner: String, step: String) -> Dictionary:
+	var into: String = data.version_of(step, state.civ_of(owner))
+	var mods: Modifiers = state.mods_of(owner, data)
+	var changed: Dictionary = {}
+	for u: Unit in state.units.values():
+		if u.owner == owner and not u.dead and data.is_before(u.kind, step):
+			changed[u.id] = u.kind
+			u.become(into, data, mods)
+	for b: Building in state.buildings.values():
+		if b.owner != owner:
+			continue
+		for job in b.queue:
+			if data.is_before(String(job.get("unit_kind", "")), step):
+				job["unit_kind"] = into
+		for i in b.waiting.size():
+			if data.is_before(b.waiting[i], step):
+				b.waiting[i] = into
+		if data.is_before(b.school_kind, step):
+			b.school_kind = into
+	return changed
 
 
 static func select_dynasty(state: GameState, data: GameData, owner: String, choice_id: String) -> bool:

@@ -55,7 +55,8 @@
     "effects": [
       { "type": "relics", "target": "tower", "value": 2, "gold": 1 },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
-      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 }
+      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 },
+      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1 }
     ]
   },
   "francia": {
@@ -137,7 +138,8 @@
       { "type": "works_as", "target": "house", "value": "mill" },
       { "type": "works_as", "target": "mining_camp", "value": "blacksmith" },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
-      { "type": "stat_add", "target": "infantry", "stat": "armor", "value": 1 }
+      { "type": "stat_add", "target": "infantry", "stat": "armor", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "armor", "value": 1 }
     ]
   },
   "mongolia": {

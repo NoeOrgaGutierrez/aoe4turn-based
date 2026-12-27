@@ -19,6 +19,7 @@ var ai: Dictionary = {}
 ## Edades (`data/ages.json`), mejoras (`data/techs.json`) y civilizaciones (`data/civilizations.json`): ver `epocas.md`.
 var ages_data: Dictionary = {}
 var techs_data: Dictionary = {}
+var _evolutions: Dictionary = {} # paso -> mejora que lleva a él (derivado de `techs_data`)
 var civs_data: Dictionary = {}
 ## Monumentos por civilización y edad y sus ventajas (`data/monuments.json`).
 var monuments_data: Dictionary = {}
@@ -47,6 +48,7 @@ func load_all(dir: String = "res://data") -> bool:
 	ai = _read(dir + "/ai.json")
 	ages_data = _read(dir + "/ages.json")
 	techs_data = _read(dir + "/techs.json")
+	_evolutions = {}
 	civs_data = _read(dir + "/civilizations.json")
 	monuments_data = _read(dir + "/monuments.json")
 	map_types_data = _read(dir + "/map_types.json")
@@ -83,9 +85,10 @@ func description(kind: String) -> String:
 
 
 ## Tipo cuyo arte usa una unidad (`sprite` en `data/units.json`): una tropa sin dibujo propio todavía usa
-## uno provisional de otra. Sin `sprite`, el suyo.
-func sprite_kind(kind: String) -> String:
-	return String(units.get(kind, buildings.get(kind, {})).get("sprite", kind))
+## uno provisional de otra. Sin `sprite`, el suyo. Con `civ`, la versión de esa tropa que tiene la civilización.
+func sprite_kind(kind: String, civ: String = "") -> String:
+	var sprite: String = String(units.get(kind, buildings.get(kind, {})).get("sprite", kind))
+	return version_of(sprite, civ) if civ != "" and sprite != kind else sprite
 
 
 ## Clave del catálogo de arte del retrato de una unidad o edificio ("" si no tiene).
@@ -370,30 +373,80 @@ func lock_text(age: int) -> String:
 	return "Requiere %s" % age_name(age)
 
 
-## Unidades que `building_kind` ofrece con la edad `age`: las de su lista `produces` ya desbloqueadas y no sustituidas
-## por otra ya desbloqueada (cada edificio solo ofrece la mejor tropa de cada hueco). En el orden de datos.
-func producible_kinds(building_kind: String, age: int, civ: String = "") -> Array[String]:
+## Unidades que `building_kind` ofrece con la edad `age` y las mejoras `techs`: de cada línea, solo la tropa a la que ha
+## llegado el jugador (`step_status`). En el orden de datos.
+func producible_kinds(building_kind: String, age: int, civ: String = "", techs: Array = []) -> Array[String]:
 	var out: Array[String] = []
 	for k in buildings.get(building_kind, {}).get("produces", []):
 		var kind: String = String(k)
-		if kind_age(kind) > age or not available_to(kind, civ):
-			continue
-		if _superseded(kind, age):
-			continue
-		out.append(kind)
+		if kind_age(kind) <= age and available_to(kind, civ) and step_status(kind, age, techs) == "":
+			out.append(kind)
 	return out
 
 
-## ¿Hay una unidad que sustituya a `kind` (directa o en cadena) ya desbloqueada con la edad `age`?
-func _superseded(kind: String, age: int) -> bool:
-	var next: String = replaced_by(kind)
+# --- Evolución de tropas (`docs/diseño/evolucion.md`) ---
+
+## Paso de la línea que ocupa `kind`: la tropa común a la que sustituye (`replaces`) o acompaña (`alongside`), o ella misma.
+func step_of(kind: String) -> String:
+	var d: Dictionary = units.get(kind, {})
+	return String(d.get("replaces", d.get("alongside", kind)))
+
+
+## Mejora que lleva la línea hasta el paso `step`; "" si se tiene sin investigar nada.
+func evolution_to(step: String) -> String:
+	if _evolutions.is_empty():
+		for id in techs_data:
+			if techs_data[id].has("unit"):
+				_evolutions[String(techs_data[id]["unit"])] = String(id)
+	return String(_evolutions.get(step, ""))
+
+
+## "" si `kind` es la tropa que toca en su línea, "evolve" si aún falta su mejora o "superseded" si ya se ha pasado de ella.
+## Lo que no tiene mejora (el ingeniero que releva al prelado) cambia solo con la edad.
+func step_status(kind: String, age: int, techs: Array) -> String:
+	var step: String = step_of(kind)
+	var own: String = evolution_to(step)
+	if own != "" and not techs.has(own):
+		return "evolve"
+	var next: String = replaced_by(step)
+	if next == "":
+		return ""
+	var tech: String = evolution_to(next)
+	return "superseded" if (techs.has(tech) if tech != "" else kind_age(next) <= age) else ""
+
+
+## ¿Está `kind` en un paso anterior a `step` de su misma línea?
+func is_before(kind: String, step: String) -> bool:
+	var at: String = replaced_by(step_of(kind))
 	var guard: int = 0
-	while next != "" and units.has(next) and guard < 16:
-		if kind_age(next) <= age:
+	while at != "" and guard < 16:
+		if at == step:
 			return true
-		next = replaced_by(next)
+		at = replaced_by(at)
 		guard += 1
 	return false
+
+
+## La tropa del paso `step` en la civilización `civ`: la suya si lo sustituye (`replaces`) o la común.
+func version_of(step: String, civ: String) -> String:
+	for k: String in units:
+		if String(units[k].get("replaces", "")) == step and kind_civ(k) == civ:
+			return k
+	return step
+
+
+## Tropas de `civ` que comparten el paso `step`: la principal primero y las que la acompañan.
+func kinds_at(step: String, civ: String) -> Array[String]:
+	var out: Array[String] = [version_of(step, civ)]
+	for k: String in units:
+		if String(units[k].get("alongside", "")) == step and kind_civ(k) == civ:
+			out.append(k)
+	return out
+
+
+## Paso al que lleva la mejora `id` ("" si no es una evolución).
+func tech_unit(id: String) -> String:
+	return String(techs_data.get(id, {}).get("unit", ""))
 
 
 ## Ids de las mejoras, en el orden de `data/techs.json`.
@@ -408,16 +461,32 @@ func has_tech(id: String) -> bool:
 	return techs_data.has(id)
 
 
-func tech_name(id: String) -> String:
+## Nombre de la mejora; el de una evolución depende de la tropa de cada civilización.
+func tech_name(id: String, civ: String = "") -> String:
+	if tech_unit(id) != "":
+		return "Evolución a %s" % display_name(version_of(tech_unit(id), civ)).to_lower()
 	return String(techs_data.get(id, {}).get("name", id))
 
 
 ## Icono de la mejora, en el catálogo de arte.
 func tech_icon(id: String) -> String:
+	if tech_unit(id) != "":
+		return "ui/" + sprite_kind(tech_unit(id))
 	return String(techs_data.get(id, {}).get("icon", ""))
 
 
-func tech_description(id: String) -> String:
+func tech_description(id: String, civ: String = "") -> String:
+	var step: String = tech_unit(id)
+	if step != "":
+		var old: PackedStringArray = []
+		for k: String in units:
+			if replaced_by(step_of(k)) == step and available_to(k, civ):
+				old.append(plural_name(k))
+		var now: Array[String] = kinds_at(step, civ)
+		var text: String = "Todos tus %s pasan a ser %s, estén donde estén, y ya solo entrenas esa tropa." % [" y ".join(old), plural_name(now[0])]
+		for k in now.slice(1):
+			text += " También podrás entrenar %s." % plural_name(k)
+		return text
 	return String(techs_data.get(id, {}).get("description", ""))
 
 

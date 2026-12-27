@@ -195,6 +195,9 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 - **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
   `stable_queue` (1) jinetes en cola. Lo coloca a 10 casillas de su centro urbano hacia el jugador. Como con el campo de tiro,
   mientras ahorra para él solo esperan los depósitos (no las granjas, para no frenar la comida). Además, con `stable_min_soldiers` (4) soldados ya vivos, los edificios militares no entrenan tropas que cuesten madera hasta tener el establo (si no, la madera nunca llega a 200). El establo entrena el primero de todos, y mientras tiene la cola vacía y solo le falta comida para un jinete (80), los demás edificios esperan (si no, la comida se gasta cada turno antes de llegar a 80). Hasta la parte 6 (`composition`) eso hace que salgan más jinetes que otras tropas.
+- **Evoluciones** (`evolucion.md`; `_tech_wishes`): paga el paso siguiente de cada línea para la que tiene edificio, antes que
+  las demás mejoras y empezando por la que cambia más tropas. Espera a tener `evolve_min_troops` (2) de esa línea. No cuentan
+  para `max_techs`, así que también las paga en fácil. El reparto de aldeanos cuenta con la primera de la lista.
 - **Composición** (parte 6, hecha: `_dominant_enemy` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_matchups.gd`):
   sin trampas, solo con lo que **ve ahora** (su niebla propia). Cuenta las tropas enemigas visibles y toma el tipo más numeroso
   (empate: la unidad de id menor). Si tiene terminado un edificio que entrena la tropa que lo vence (`GameData.weak_against`, sacado

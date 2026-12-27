@@ -90,7 +90,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
   con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en
-  curso aparecen en la cola y se cancelan con reembolso.
+  curso aparecen en la cola y se cancelan con reembolso. De cada línea de tropas solo sale el paso siguiente, con el
+  retrato de la tropa nueva (`evolucion.md`).
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Desaparece al deseleccionar.
   La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.

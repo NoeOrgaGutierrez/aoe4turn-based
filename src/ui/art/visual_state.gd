@@ -133,12 +133,12 @@ static func art_key(base: String, civ: String, age: int, suffix: String, art: Ar
 
 
 ## Dibujo que representa a una tropa o edificio en paneles y botones: su retrato 3D o, si es un edificio, su propio modelo, con la
-## civilización y la edad de su dueño. "" si solo tiene el icono común.
-static func portrait_key(kind: String, civ: String, age: int, art: ArtCatalog) -> String:
+## civilización y la edad de su dueño. Si la tropa aún no tiene el suyo, el de `sprite`. "" si solo tiene el icono común.
+static func portrait_key(kind: String, civ: String, age: int, art: ArtCatalog, sprite: String = "") -> String:
 	for key: String in [art_key("ui/portrait_" + kind, civ, age, "", art), building_sheet(kind, age, false, art, civ)]:
 		if art.has_entry(key) and art.get_entry(key).get("render", "") == "3d":
 			return key
-	return ""
+	return portrait_key(sprite, civ, age, art) if sprite != "" and sprite != kind else ""
 
 
 ## Hoja de edificio por civilización y edad, conservando el fallback común.

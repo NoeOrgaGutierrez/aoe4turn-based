@@ -232,7 +232,7 @@ clase. Constante en `data/game_config.json`: `ranged_needs_sight` (true, ver Alc
 Son las propuestas del issue (afinables en `data/`); armadura del jinete, turnos de producción y visión (arquero 6,
 jinete 6) las he puesto yo.
 
-Triángulo: **lancero > jinete > arquero > lancero**. Daño con bonus:
+Triángulo: **lancero > jinete > arquero > lancero**, el mismo entre las tropas de cada edad (`evolucion.md`). Daño con bonus:
 `daño = max(min_damage, floor(ataque × bonus) − armadura)`, sin azar. Ejemplos: lancero contra jinete
 floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 2 golpes); arquero contra lancero floor(7,5)−1 = 6;
 arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Contra edificios no hay bonus.

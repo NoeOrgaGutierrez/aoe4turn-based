@@ -23,6 +23,8 @@ const REASONS := {
 	"population_cap": "Población al máximo: construye casas",
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
+	"evolve": "Antes hay que evolucionar esta línea",
+	"superseded": "Ya entrenas una tropa mejor",
 	"age": "Edad insuficiente",
 	"max_owned": "Ya tienes el máximo",
 	"monument": "Los monumentos no se reparan",
@@ -191,6 +193,10 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	for unit_kind: String in produces:
 		if not data.available_to(unit_kind, state.civ_of(b.owner)) or data.kind_age(unit_kind) > state.age_of(b.owner):
 			continue
+		# De cada línea, solo la tropa que toca; la que aún no toca se ve apagada si el edificio no tiene otra cosa que hacer.
+		var step: String = data.step_status(unit_kind, state.age_of(b.owner), state.techs_of(b.owner))
+		if step == "superseded" or (step == "evolve" and produces.size() > 1):
+			continue
 		if unit_kind == "villager" and state.work_split.has(b.owner):
 			continue # los encarga el contador de aldeanos
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
@@ -267,7 +273,11 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 		e["turns"] = turns
 		if q.has("tech"):
 			e["icon"] = data.tech_icon(String(q["tech"]))
-			e["name"] = data.tech_name(String(q["tech"]))
+			e["name"] = data.tech_name(String(q["tech"]), state.civ_of(b.owner))
+			if data.tech_unit(String(q["tech"])) != "":
+				e["kind"] = data.version_of(data.tech_unit(String(q["tech"])), state.civ_of(b.owner))
+				e["age"] = maxi(int(e["age"]), data.kind_age(e["kind"]))
+				e["sprite"] = data.sprite_kind(e["kind"], state.civ_of(b.owner))
 		else:
 			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
 		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
@@ -282,24 +292,29 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 static func _research(state: GameState, data: GameData, building: Building, tech_id: String,
 		resolving: bool) -> Dictionary:
 	var reason_code: String = Progress.can_research(state, data, building, tech_id, resolving)
-	var reason: String = _research_reason(data, tech_id, reason_code)
+	var civ: String = state.civ_of(building.owner)
+	var reason: String = _research_reason(data, tech_id, reason_code, civ)
 	var entry: Dictionary = _entry("research:" + tech_id, "research", "", data.tech_cost(tech_id),
 		state, resolving, reason, data)
 	entry["icon"] = data.tech_icon(tech_id)
-	entry["name"] = data.tech_name(tech_id)
-	entry["description"] = "%s Tarda %d turnos." % [data.tech_description(tech_id), data.tech_turns(tech_id)]
-	entry["hotkey_source"] = data.tech_name(tech_id)
+	entry["name"] = data.tech_name(tech_id, civ)
+	entry["description"] = "%s Tarda %d turnos." % [data.tech_description(tech_id, civ), data.tech_turns(tech_id)]
+	entry["hotkey_source"] = data.tech_name(tech_id, civ)
+	if data.tech_unit(tech_id) != "":
+		entry["kind"] = data.version_of(data.tech_unit(tech_id), civ)
+		entry["age"] = maxi(int(entry["age"]), data.kind_age(entry["kind"]))
+		entry["sprite"] = data.sprite_kind(entry["kind"], civ)
 	return entry
 
 
-static func _research_reason(data: GameData, tech_id: String, reason_code: String) -> String:
+static func _research_reason(data: GameData, tech_id: String, reason_code: String, civ: String = "") -> String:
 	match reason_code:
 		"":
 			return ""
 		"age":
 			return "Requiere %s" % data.age_name(data.tech_age(tech_id))
 		"requires":
-			return "Requiere %s" % data.tech_name(data.tech_requires(tech_id))
+			return "Requiere %s" % data.tech_name(data.tech_requires(tech_id), civ)
 		"researching":
 			return "Ya está en cola"
 		"researched":
@@ -400,7 +415,9 @@ static func _school_orders(out: Array[Dictionary], state: GameState, data: GameD
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
 static func matchup_text(data: GameData, unit_kind: String) -> String:
 	var parts: Array[String] = []
-	var common: Callable = func(k: String) -> bool: return data.kind_civ(k) == "" # sin las propias de cada civilización
+	# Sin las propias de cada civilización y solo las que puede encontrarse: de su edad, la anterior o la siguiente.
+	var common: Callable = func(k: String) -> bool:
+		return data.kind_civ(k) == "" and absi(data.kind_age(k) - data.kind_age(unit_kind)) <= 1
 	var strong: Array[String] = data.strong_against(unit_kind).filter(common)
 	if not strong.is_empty():
 		var names: Array[String] = []
@@ -462,6 +479,6 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 	return {
 		"id": id, "icon": icon, "name": entry_name, "description": description, "cost": cost, "missing": missing,
 		"enabled": reason == "", "active": false, "reason": String(REASONS.get(reason, reason)),
-		"hotkey_source": hotkey_source, "kind": kind, "civ": state.civ_of(_viewer), "age": maxi(state.age_of(_viewer), data.kind_age(kind)),
+		"hotkey_source": hotkey_source, "kind": kind, "sprite": data.sprite_kind(kind, state.civ_of(_viewer)), "civ": state.civ_of(_viewer), "age": maxi(state.age_of(_viewer), data.kind_age(kind)),
 		"color": state.color_of(_viewer, data),
 	}

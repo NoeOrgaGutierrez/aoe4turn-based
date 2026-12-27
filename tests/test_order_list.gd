@@ -328,6 +328,8 @@ func test_buildings_offer_research_with_data_cost_icon_and_tooltip() -> void:
 	var art := ArtCatalog.load_default()
 	for tech_id in s.data.tech_ids():
 		var building := _building(s, s.data.tech_building(tech_id))
+		if s.data.tech_unit(tech_id) != "": # de una línea solo se ofrece el paso siguiente
+			s.state.techs["player"] = [s.data.tech_requires(tech_id)]
 		var entry: Dictionary = _find(_orders(s, [] as Array[int], building.id), "research:" + tech_id)
 		assert_true(not entry.is_empty(), "se ofrece %s" % tech_id)
 		assert_eq(entry["name"], s.data.tech_name(tech_id))
