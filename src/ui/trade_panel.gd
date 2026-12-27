@@ -32,6 +32,13 @@ func _init(game: GameSession, building_id: int, icon_of: Callable) -> void:
 	box.add_child(_body)
 	add_button("Cerrar", closed.emit)
 	refresh()
+	session.turn_resolved.connect(_on_turn_resolved)
+
+
+## En red el turno puede pasar con la ventana abierta: se pone al día.
+func _on_turn_resolved(_events: Array[Dictionary]) -> void:
+	_note = ""
+	refresh()
 
 
 func refresh() -> void:
@@ -45,6 +52,8 @@ func refresh() -> void:
 	if market == null or allies.is_empty():
 		_line("Ya no se puede enviar nada desde aquí.")
 		return
+	if not ally in allies:
+		ally = allies[0]
 	var who := HBoxContainer.new()
 	who.alignment = BoxContainer.ALIGNMENT_CENTER
 	_body.add_child(who)
@@ -143,8 +152,8 @@ func _send() -> void:
 
 
 func _cancel(who: String, type: String) -> void:
-	session.cancel_shipment(market_id, who, type)
-	_note = "Cancelado: los recursos han vuelto a tus reservas."
+	var done: bool = session.cancel_shipment(market_id, who, type)
+	_note = "Cancelado: los recursos han vuelto a tus reservas." if done else "Ya no se puede cancelar: ha salido."
 	refresh()
 
 
