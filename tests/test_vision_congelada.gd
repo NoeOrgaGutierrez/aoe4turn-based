@@ -1,5 +1,6 @@
 extends "res://tests/base_test.gd"
-## Visión congelada durante la animación del turno (#210): todo cambio de visión se ve al empezar el turno siguiente.
+## Visión durante la animación del turno: la del turno anterior, que se abre según andan las unidades propias. Lo demás (lo que
+## se deja de ver, lo que cambia en lo ya conocido) se ve al empezar el turno siguiente (#210).
 
 
 func _view() -> IsoMapView:
@@ -33,6 +34,31 @@ func test_las_unidades_propias_se_dibujan_aunque_salgan_del_radio_congelado() ->
 	var far := Vector2i(s.map.width - 1, s.map.height - 1)
 	u.pos = far # ya ha llegado (estado final), fuera de la visión congelada
 	v._animating = true
-	assert_eq(v._drawn_vision().cell_state(far), Vision.UNSEEN, "su casilla no se revela durante la animación")
+	assert_eq(v._drawn_vision().cell_state(far), Vision.UNSEEN, "su casilla no se revela sin andar")
 	assert_true(v.unit_shown(u), "la unidad propia se sigue dibujando sobre la niebla")
+	v.free()
+
+
+func test_la_niebla_se_abre_al_andar_y_ensena_al_enemigo() -> void:
+	var v := _view()
+	var s: GameState = v.session.state
+	var u: Unit = s.units.values().filter(func(x: Unit) -> bool: return x.owner == "player" and x.kind == "scout")[0]
+	var from: Vector2i = u.pos
+	var path: Array[Vector2i] = []
+	for i in 12:
+		path.append(from + (Vector2i(i + 1, 0) if from.x < s.map.width / 2 else Vector2i(-i - 1, 0)))
+	var enemy: Unit = Unit.create(s.new_id(), "spearman", path[-1], v.session.data)
+	enemy.owner = "rival"
+	s.units[enemy.id] = enemy
+	assert_true(not v._shown_vision.is_visible(enemy.pos), "empieza en la niebla")
+	u.pos = path[-1]
+	s.update_visions(v.session.data)
+	var events: Array[Dictionary] = [{"type": "moved", "unit_id": u.id, "from": from, "to": u.pos, "path": path}]
+	v._on_turn_resolved(events)
+	v._open_fog()
+	assert_true(not v.unit_shown(enemy), "al echar a andar aún no se ve")
+	v.animator.skip()
+	v._open_fog()
+	assert_true(v.unit_shown(enemy), "al llegar se ve, sin esperar al turno siguiente")
+	assert_true(v._shown_vision.is_visible(from), "lo que se deja de ver no se tapa hasta el turno siguiente")
 	v.free()
