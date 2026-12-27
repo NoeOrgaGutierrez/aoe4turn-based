@@ -67,3 +67,79 @@ func test_edificio_que_hace_el_trabajo_de_otro() -> void:
 	assert_eq(_status(state, "melee_1"), "no_building")
 	_building(state, "mining_camp")
 	assert_eq(_status(state, "melee_1"), "available", "el campamento minero japonés hace de herrería")
+
+
+func _session() -> GameSession:
+	var s := GameSession.new()
+	s.state = _state()
+	s.data = _data
+	for t in GameData.RESOURCE_TYPES:
+		s.state.stocks[t] = 1000
+	return s
+
+
+func _panel(s: GameSession) -> TechPanel:
+	var none := func(_key: String) -> Texture2D: return null
+	return TechPanel.new(s, none, none)
+
+
+func _button(panel: TechPanel, name: String) -> Button:
+	return panel.find_child(name, true, false) as Button
+
+
+func test_se_pide_en_el_edificio_con_menos_cola() -> void:
+	var state := _session().state
+	assert_eq(TechPanel.place_for(state, _data, "player", "wood_axes")["building"], -1)
+	var busy: Building = _building(state, "lumber_camp")
+	busy.queue.append({"tech": "otra", "cost": {}, "remaining": 3})
+	assert_eq(TechPanel.place_for(state, _data, "player", "wood_axes"), {"building": busy.id, "reason": ""})
+	var free: Building = _building(state, "lumber_camp")
+	_building(state, "lumber_camp") # igual de libre: gana el más antiguo
+	assert_eq(TechPanel.place_for(state, _data, "player", "wood_axes"), {"building": free.id, "reason": ""})
+	free.relocate_remaining = 1
+	busy.hp = 0
+	assert_true(TechPanel.place_for(state, _data, "player", "wood_axes")["building"] > free.id, "ni en ruinas ni en traslado")
+	assert_eq(TechPanel.place_for(state, _data, "player", "wood_axes", true)["reason"], "resolving")
+
+
+func test_pedir_y_cancelar_desde_el_panel() -> void:
+	var s := _session()
+	var camp: Building = _building(s.state, "lumber_camp")
+	var before: Dictionary = s.state.stocks.duplicate()
+	var panel := _panel(s)
+	assert_eq(_button(panel, "Pedir_wood_saw"), null, "la de otra edad no se puede pedir")
+	_button(panel, "Pedir_wood_axes").pressed.emit()
+	assert_eq(camp.queue.size(), 1)
+	assert_eq(camp.queue[0]["tech"], "wood_axes")
+	assert_true(s.state.stocks != before, "se paga al pedirla")
+	assert_eq(_button(panel, "Pedir_wood_axes"), null, "el panel se pone al día")
+	_button(panel, "Cancelar_wood_axes").pressed.emit()
+	assert_eq(camp.queue.size(), 0)
+	assert_eq(s.state.stocks, before, "devuelve el coste")
+	for t in GameData.RESOURCE_TYPES:
+		s.state.stocks[t] = 0
+	panel.refresh()
+	assert_true(_button(panel, "Pedir_wood_axes").disabled, "sin recursos")
+	assert_eq(_button(panel, "Pedir_wood_axes").text, "Faltan recursos")
+	panel.free()
+
+
+func test_evolucion_desde_el_panel() -> void:
+	var s := _session()
+	s.state.ages["player"] = 2
+	var ran: Building = _building(s.state, "archery_range")
+	var panel := _panel(s)
+	assert_eq(_button(panel, "Pedir_evolve_archer").text, "Evolucionar")
+	_button(panel, "Pedir_evolve_archer").pressed.emit()
+	assert_eq(ran.queue.size(), 1)
+	assert_eq(ran.queue[0]["tech"], "evolve_archer")
+	panel.free()
+
+
+func test_primero_lo_que_se_puede_pedir_y_al_final_lo_investigado() -> void:
+	var state := _state()
+	_building(state, "mining_camp")
+	var order := func() -> Array: return TechPanel.columns(state, _data, "player")[0]["techs"].map(func(t: Dictionary) -> String: return t["id"])
+	assert_eq(order.call()[0], "mining_picks")
+	state.techs["player"].append("mining_picks")
+	assert_eq(order.call()[-1], "mining_picks")
