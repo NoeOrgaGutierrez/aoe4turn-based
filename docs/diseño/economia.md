@@ -8,8 +8,9 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Reservas iniciales: 350 de comida y 200 de cada otro recurso (`initial_stocks`, `data/game_config.json`) para que
   la partida arranque con más decisiones económicas. El HUD muestra siempre las
   reservas, el turno y la población actual / máxima.
-- Recolectar: el aldeano junto al recurso recoge `gather_rate` (5) por turno hasta su capacidad `carry_capacity`
-  (10). Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
+- Recolectar: el aldeano junto al recurso recoge `gather_rate` por turno (6 de comida, 5 de lo demás) hasta llenar
+  `carry_capacity` (10). El turno que la llena se recoge entero, aunque pase un poco de 10: así las mejoras de recogida
+  (+20 %...) se notan siempre. Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
 - Si llega con movimiento sobrante al recurso o al depósito, actúa en ese mismo turno.
 - Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
 - Al agotarse un recurso, los aldeanos que lo usaban y no son autónomos (los de la IA) buscan el siguiente del mismo tipo más cercano (en orden de id;
@@ -85,7 +86,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Edificio de 3×3 (`farm`), 60 de madera, esfuerzo 3. Se construye como cualquier edificio y en cualquier zona
   válida, sin necesidad de molino cerca. Es transitable.
 - Admite un solo aldeano (`workers` 1); cualquier orden que supere el límite se rechaza con motivo. Ese aldeano
-  produce `food_rate` (2) de comida por turno y la deposita en el depósito de comida más cercano.
+  produce `food_rate` (5) de comida por turno, lo mismo que rinde un leñador, y la deposita en el depósito de comida más cercano.
 - No se agota. Sin trabajador no produce; una granja en obra no admite trabajadores.
 - Al terminar la obra, el constructor (de id menor) empieza a cultivarla solo; los demás quedan inactivos (#201).
 
@@ -116,7 +117,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Dado un aldeano con 10 de madera junto a un campamento maderero, cuando se resuelve el turno, entonces las
   reservas de madera suben 10 y el aldeano vuelve al árbol.
 - Dado un aldeano con oro, entonces nunca deposita en un molino o en un campamento maderero.
-- Dada una granja con un aldeano, cuando pasan 5 turnos, entonces ha producido 10 de comida.
+- Dada una granja con un aldeano, cuando pasan 5 turnos, entonces ha producido 25 de comida.
 - Dada la población al máximo, cuando se encarga un aldeano, entonces se rechaza y no se descuenta comida.
 - Dado un aldeano que agota la comida, cuando deposita su carga, entonces empieza a cultivar en la granja libre
   más cercana; si todas están ocupadas o inaccesibles, queda inactivo.

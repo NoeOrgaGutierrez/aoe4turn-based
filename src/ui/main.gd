@@ -18,6 +18,7 @@ const BG_SEED := 20250101
 
 var _menu: MainMenu = null
 var _started: bool = false
+var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
 var _no_place: String = ""
 ## Termina el turno de verdad (en red, manda las órdenes).
@@ -429,7 +430,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_DELETE:
 			_cancel_selection()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -442,11 +443,17 @@ func _key_letter(key: InputEventKey) -> String:
 	return letter if letter.length() == 1 and "abcdefghijklmnopqrstuvwxyz".contains(letter) else ""
 
 
+## Centra la cámara en un centro urbano propio; al repetir, en el siguiente.
 func _center_on_town_center() -> void:
+	var centers: Array[int] = []
 	for building: Building in session.state.buildings.values():
 		if building.kind == "town_center" and building.owner == session.me and building.complete and building.hp > 0:
-			camera.center_on(view.cell_to_world(building.origin + Vector2i(1, 1)))
-			return
+			centers.append(building.id)
+	if centers.is_empty():
+		return
+	centers.sort()
+	_last_center = centers[(centers.find(_last_center) + 1) % centers.size()]
+	camera.center_on(view.cell_to_world((session.state.buildings[_last_center] as Building).origin + Vector2i(1, 1)))
 
 
 func _cancel_selection() -> void:

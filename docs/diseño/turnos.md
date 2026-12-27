@@ -76,7 +76,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 ## Victoria, derrota y resumen (#223)
 
-- **Eliminado** = sin centro urbano en pie (los arruinados no cuentan) y sin aldeanos vivos, aunque queden soldados.
+- **Eliminado** = sin centro urbano en pie (ni los arruinados ni las obras cuentan) y sin aldeanos vivos, aunque queden soldados.
   Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
   tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
   y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
