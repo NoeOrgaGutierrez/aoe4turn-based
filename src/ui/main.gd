@@ -21,6 +21,7 @@ var _started: bool = false
 var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
 var _no_place: String = ""
+var _flee_text: String = ""
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
@@ -219,7 +220,9 @@ func _wire() -> void:
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
-	session.turn_started.connect(func(_turn: int) -> void: _warn_no_place())
+	session.turn_started.connect(func(_turn: int) -> void:
+		_warn_no_place()
+		_warn_fleeing())
 	session.turn_started.connect(_autosave)
 	session.state_changed.connect(func() -> void: _unsaved = true)
 	if _juego_red != null:
@@ -265,6 +268,20 @@ func _warn_no_place() -> void:
 	elif type == "" and _no_place != "" and hud.message_label.text == hud.no_place_text(_no_place):
 		hud.show_message("")
 	_no_place = type
+
+
+## Avisa cuando los aldeanos echan a correr de un enemigo. Mientras siguen, ya lo dice el panel; al parar, se quita.
+func _warn_fleeing() -> void:
+	var count: int = int(WorkSplit.status(session.state, session.data, session.me)["fleeing"])
+	var showing: bool = _flee_text != "" and hud.message_label.text == _flee_text
+	if count > 0 and (_flee_text == "" or showing):
+		_flee_text = "%s de un enemigo cercano. Al pasar el peligro se vuelve al trabajo." % (
+			"1 aldeano huye" if count == 1 else "%d aldeanos huyen" % count)
+		hud.show_message(_flee_text)
+	elif count == 0:
+		if showing:
+			hud.show_message("")
+		_flee_text = ""
 
 
 ## La música de fondo es la de la civilización, la era y la situación (calma o lucha) de quien juega en esta pantalla.

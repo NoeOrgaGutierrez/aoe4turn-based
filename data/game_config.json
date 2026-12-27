@@ -20,7 +20,7 @@
   "defensive_leash": 3,
   "frontier": { "default": 5, "capture_hp_pct": 50 },
   "repair": { "cost_mult": 0.5, "effort_mult": 0.5 },
-  "work_split": { "weights": { "food": 4, "wood": 3, "gold": 1, "stone": 0 }, "per_resource": 3, "crowd_weight": 20, "danger_radius": 6,
+  "work_split": { "weights": { "food": 4, "wood": 3, "gold": 1, "stone": 0 }, "per_resource": 3, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4,
     "distance_weight": 20, "around_radius": 5, "around_max": 12, "moves_per_turn": 5, "move_gain": 40 },
   "population_cap": 200,
   "initial_stocks": { "food": 350, "wood": 200, "gold": 200, "stone": 200 }

@@ -21,8 +21,8 @@ static func start(state: GameState, data: GameData, who: String) -> void:
 
 
 ## Pone a cada aldeano de `who` donde hace falta: primero las obras y luego los recursos. Quien ya está bien no se mueve.
-## Devuelve los ids de los que cambian.
-static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
+## Los que tienen un enemigo cerca, o les acaba de pegar (`hits`), antes que nada huyen (`Flee`). Devuelve los ids de los que cambian.
+static func assign(state: GameState, data: GameData, who: String, hits: Dictionary = {}) -> Array[int]:
 	var changed: Array[int] = []
 	if not state.work_split.has(who):
 		return changed
@@ -30,12 +30,15 @@ static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
 		Refuge.assign(state, data, who, changed)
 		if state.sheltering.has(who):
 			return changed
-	_crew_sites(state, data, who, changed)
+	var fleeing: Dictionary = Flee.assign(state, data, who, changed, hits)
 	var places := Places.new(state, data, who)
+	_crew_sites(state, data, who, places, changed, fleeing)
 	var goals: Dictionary = state.work_split[who]
 	var kept: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	var free: Array[Unit] = []
 	for u in villagers(state, who):
+		if fleeing.has(u.id):
+			continue
 		var type: String = work_of(u)
 		if type != "" and not u.order.auto:
 			kept[type] += 1 # orden dada a mano (partidas guardadas de antes): la termina
@@ -186,13 +189,20 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 ## si no hay ninguno encargado), `reason` (por qué no se encarga: motivo de `Building.can_queue`) y `no_place` (recurso para
 ## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa). `inside` están a salvo, `on_the_way` van de
 ## camino y `sheltering` dice si el aviso sigue dado (`Refuge`); `stopped`,
-## si la producción está parada.
+## si la producción está parada. `fleeing` huyen de un enemigo y `hiding` esperan parados a que se vaya (no cuentan en `spare`).
 static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	var inside: int = Refuge.count_inside(state, who)
 	var have: int = villagers(state, who).size() + inside
 	var out: Dictionary = {"inside": inside, "sheltering": state.sheltering.has(who), "on_the_way": Refuge.on_the_way(state, who),
 		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": _without_place(state, data, who),
-		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size()}
+		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size(),
+		"fleeing": villagers(state, who).filter(Flee.running).size(), "hiding": 0}
+	if int(out["spare"]) > 0 and out["no_place"] == "" and not Flee.foes(state, data, who).is_empty():
+		var unmet: int = 0 # con sitio donde trabajar y enemigos a la vista, si están parados es por el peligro
+		for type in TYPES:
+			unmet += maxi(int(state.work_split.get(who, {}).get(type, 0)) - villagers(state, who).filter(func(u: Unit) -> bool: return work_of(u) == type).size(), 0)
+		out["hiding"] = mini(unmet, int(out["spare"]))
+		out["spare"] = int(out["spare"]) - int(out["hiding"])
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
 		var turns: int = 0
@@ -219,8 +229,10 @@ static func _without_place(state: GameState, data: GameData, who: String) -> Str
 	if spare > 0:
 		var places := Places.new(state, data, who)
 		for type in TYPES:
-			if int(at[type]) < int(goals.get(type, 0)) and places.best(type).is_empty():
-				return type
+			if int(at[type]) < int(goals.get(type, 0)):
+				places.risky = false
+				if places.best(type).is_empty() and not places.risky:
+					return type
 	return ""
 
 
@@ -265,9 +277,11 @@ static func max_site_crew(state: GameState, data: GameData, who: String, site: B
 	return mini(most, site.effort) if site.repairing else most
 
 
-## Los `count` aldeanos que irían a construir a `cell`: antes los que no hacen nada y luego los más cercanos.
-static func pick_builders(state: GameState, who: String, cell: Vector2i, count: int) -> Array[int]:
-	var pool: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle() or u.order.type != Order.TYPE_BUILD)
+## Los `count` aldeanos que irían a construir a `cell`: antes los que no hacen nada y luego los más cercanos. Los que huyen y los
+## de `busy` (id -> true), no.
+static func pick_builders(state: GameState, who: String, cell: Vector2i, count: int, busy: Dictionary = {}) -> Array[int]:
+	var pool: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool:
+		return not busy.has(u.id) and (u.is_idle() or (u.order.type != Order.TYPE_BUILD and not Flee.running(u))))
 	pool.sort_custom(func(a: Unit, b: Unit) -> bool:
 		if a.is_idle() != b.is_idle():
 			return a.is_idle()
@@ -280,8 +294,9 @@ static func pick_builders(state: GameState, who: String, cell: Vector2i, count: 
 	return out
 
 
-## Lleva a cada obra los aldeanos que pide (`crew`) y suelta a los que sobran.
-static func _crew_sites(state: GameState, data: GameData, who: String, changed: Array[int]) -> void:
+## Lleva a cada obra los aldeanos que pide (`crew`) y suelta a los que sobran. A una obra con un enemigo cerca no va nadie hasta
+## que pase el peligro.
+static func _crew_sites(state: GameState, data: GameData, who: String, places: Places, changed: Array[int], fleeing: Dictionary) -> void:
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
@@ -289,12 +304,14 @@ static func _crew_sites(state: GameState, data: GameData, who: String, changed: 
 		if site.owner != who or site.complete or site.is_ruined() or site.crew < 0:
 			continue
 		var at: Array[Unit] = builders(state, who, id)
-		while at.size() > site.crew:
+		var crew: int = 0 if site.cells().any(places.threatened) else site.crew
+		while at.size() > crew:
 			var u: Unit = at.pop_back()
 			_stop(u)
 			changed.append(u.id)
-		if at.size() < site.crew:
-			for uid in pick_builders(state, who, site.origin, mini(site.crew, data.max_builders(site.kind)) - at.size()):
+		if at.size() < crew:
+			for uid in pick_builders(state, who, site.origin, mini(crew, data.max_builders(site.kind)) - at.size(), fleeing):
+				places.leave(state.units[uid])
 				build_order(state.units[uid], site)
 				changed.append(uid)
 
@@ -379,7 +396,11 @@ class Places:
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
 	var _frontier: Frontier
+	var risky: bool = false # `best` ha descartado algún sitio por el peligro
+	var _foes: Array[Dictionary] = []
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
+	var _fields: Dictionary = {} # tipo -> pasos desde cada casilla hasta un depósito
+	var _routes: Dictionary = {} # id de recurso o de granja -> el viaje al depósito pasa cerca de un enemigo
 
 	func _init(state: GameState, data: GameData, who: String) -> void:
 		_state = state
@@ -387,6 +408,7 @@ class Places:
 		_who = who
 		_rules = data.work_split_rules()
 		_frontier = Frontier.of(state, data, who)
+		_foes = Flee.foes(state, data, who)
 		for u in WorkSplit.villagers(state, who):
 			_count(u, 1)
 
@@ -398,12 +420,12 @@ class Places:
 		if not farm.is_empty():
 			return farm
 		_find(type)
-		return _pick(_sites[type], units)
+		return _pick(type, _sites[type], units)
 
 	## La mejor granja libre, como `best`.
 	func best_farm(units: Array[Unit] = []) -> Dictionary:
 		_find("food")
-		return _pick(_farms, units)
+		return _pick("food", _farms, units)
 
 	## Lo que le cuesta a `u` el recurso en el que está, comparable con el `cost` de `best`. `FAR` si no se llega.
 	func cost(type: String, u: Unit) -> int:
@@ -417,27 +439,66 @@ class Places:
 	func _crowd(at: int) -> int:
 		return maxi(at + 1 - int(_rules["per_resource"]), 0) * int(_rules["crowd_weight"])
 
+	## `u` deja su trabajo por una obra.
+	func leave(u: Unit) -> void:
+		_count(u, -1)
+
 	func send(u: Unit, type: String, goal: Variant) -> void:
 		_count(u, -1)
 		WorkSplit._order(u, type, goal)
 		_count(u, 1)
 
-	## ¿Puede seguir `u` donde trabaja? Sin enemigos cerca y, si recoge, dentro de la frontera.
+	## ¿Puede seguir `u` donde trabaja? Sin enemigos cerca, ni ahí ni en el viaje al depósito, y, si recoge, dentro de la frontera.
 	func suits(u: Unit) -> bool:
+		if not _foes.is_empty() and not threatened(u.order.target_pos):
+			var type: String = WorkSplit.work_of(u)
+			var id: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
+			_find(type)
+			for site: Dictionary in (_farms if u.order.type == Order.TYPE_FARM else _sites[type]):
+				if site["goal"].id == id and _risky_route(type, site):
+					return false
 		return not threatened(u.order.target_pos) \
 			and (u.order.type != Order.TYPE_GATHER or _frontier.can_gather(_who, u.order.target_pos))
 
 	func threatened(cell: Vector2i) -> bool:
 		if not _danger.has(cell):
-			_danger[cell] = WorkSplit._threatened(_state, _data, _who, cell)
+			_danger[cell] = Flee.margin(_foes, cell) <= 0
 		return _danger[cell]
+
+	## ¿Pasa cerca de un enemigo el viaje de `site` al depósito?
+	func _risky_route(type: String, site: Dictionary) -> bool:
+		var id: int = site["goal"].id
+		if _foes.is_empty():
+			return false
+		if not _routes.has(id):
+			var field: PackedInt32Array = _fields[type]
+			var map: GameMap = _state.map
+			var c: Vector2i = site["stand"]
+			var left: int = field[c.y * map.width + c.x]
+			while left > 0 and not threatened(c):
+				left -= 1
+				for d in Pathfinder.NEIGHBORS:
+					if map.in_bounds(c + d) and field[(c.y + d.y) * map.width + c.x + d.x] == left:
+						c += d
+						break
+			_routes[id] = threatened(c)
+		return _routes[id]
+
+	## ¿Se acerca `u` a un enemigo al ir hasta `stand`?
+	func _risky_walk(u: Unit, stand: Vector2i) -> bool:
+		var box := Rect2i(u.pos, Vector2i.ONE).merge(Rect2i(stand, Vector2i.ONE))
+		if not _foes.any(func(f: Dictionary) -> bool:
+				var at: Vector2i = (f["tower"] as Building).origin if f.has("tower") else f["pos"]
+				return box.grow(int(f["reach"]) + 3).has_point(at)):
+			return false
+		return Pathfinder.find_path(_state.map, u.pos, stand, {}, _who).any(threatened)
 
 	func _count(u: Unit, delta: int) -> void:
 		if WorkSplit.work_of(u) != "":
 			var at: int = u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id
 			_busy[at] = int(_busy.get(at, 0)) + delta
 
-	func _pick(sites: Array[Dictionary], units: Array[Unit]) -> Dictionary:
+	func _pick(type: String, sites: Array[Dictionary], units: Array[Unit]) -> Dictionary:
 		var out: Dictionary = {}
 		for site in sites:
 			if not out.is_empty() and int(site["cost"]) >= int(out["cost"]):
@@ -448,15 +509,20 @@ class Places:
 				continue
 			var cost_here: int = int(site["cost"]) + (0 if goal is Building else _crowd(at))
 			var cell: Vector2i = (goal as Building).origin if goal is Building else (goal as ResourceNode).pos
+			if not out.is_empty() and cost_here >= int(out["cost"]):
+				continue
+			if threatened(cell) or _risky_route(type, site):
+				risky = true
+				continue
 			var unit: Unit = null
 			var walk: int = 0 if units.is_empty() else FAR
 			for u in units:
 				var d: int = WorkSplit._apart(u.pos, cell)
 				if d < walk and (out.is_empty() or cost_here + d < int(out["cost"])) \
-						and Pathfinder.reaches(_state.map, u.pos, site["stand"], _who):
+						and Pathfinder.reaches(_state.map, u.pos, site["stand"], _who) and not _risky_walk(u, site["stand"]):
 					unit = u
 					walk = d
-			if walk == FAR or (not out.is_empty() and cost_here + walk >= int(out["cost"])) or threatened(cell):
+			if walk == FAR or (not out.is_empty() and cost_here + walk >= int(out["cost"])):
 				continue
 			out = {"goal": goal, "steps": site["steps"], "cost": cost_here + walk, "unit": unit}
 		return out
@@ -477,6 +543,7 @@ class Places:
 			return
 		var map: GameMap = _state.map
 		var field: PackedInt32Array = Pathfinder.distance_field_from(map, doors, _who)
+		_fields[type] = field
 		var vision: Vision = _state.vision_of(_who)
 		var around: Array[int] = [] # recursos que tiene cerca cada depósito
 		around.resize(depots.size())
@@ -526,18 +593,6 @@ class Places:
 
 	static func _cheaper(a: Dictionary, b: Dictionary) -> bool:
 		return a["cost"] < b["cost"] if a["cost"] != b["cost"] else a["goal"].id < b["goal"].id
-
-
-## ¿Hay cerca un enemigo que pega y que el jugador ve?
-static func _threatened(state: GameState, data: GameData, who: String, cell: Vector2i) -> bool:
-	var vision: Vision = state.vision_of(who)
-	for u: Unit in state.units.values():
-		if state.allied(u.owner, who) or u.dead or u.attack <= 0 or not data.is_military(u.kind):
-			continue
-		var d: Vector2i = (u.pos - cell).abs()
-		if maxi(d.x, d.y) <= int(data.work_split_rules()["danger_radius"]) and (vision == null or vision.is_visible(u.pos)):
-			return true
-	return false
 
 
 static func _gap(cell: Vector2i, b: Building) -> int:
