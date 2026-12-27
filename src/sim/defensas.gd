@@ -50,7 +50,7 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 		var best_d: int = 0
 		for uid in uids:
 			var u: Unit = state.units[uid]
-			if u.dead or u.owner == b.owner:
+			if u.dead or state.allied(u.owner, b.owner):
 				continue
 			var d: int = footprint_distance(u.pos, b)
 			if d <= reach and (best == null or d < best_d):
@@ -108,7 +108,7 @@ static func reset_paths(state: GameState) -> void:
 ## ¿Hay alguna muralla o puerta de otro bando (en pie o en obra)?
 static func has_enemy_barrier(state: GameState, who: String) -> bool:
 	for b: Building in state.buildings.values():
-		if b.barrier != "" and b.owner != who and not b.is_ruined():
+		if b.barrier != "" and not state.allied(b.owner, who) and not b.is_ruined():
 			return true
 	return false
 
@@ -127,7 +127,7 @@ static func blocking_barrier_to(state: GameState, u: Unit, goals: Array[Vector2i
 	ids.sort()
 	for id in ids:
 		var b: Building = state.buildings[id]
-		if b.barrier != "" and b.owner != u.owner and not b.is_ruined():
+		if b.barrier != "" and not state.allied(b.owner, u.owner) and not b.is_ruined():
 			for c in b.cells():
 				enemy[c] = b
 	if enemy.is_empty() or goals.is_empty():
@@ -138,6 +138,7 @@ static func blocking_barrier_to(state: GameState, u: Unit, goals: Array[Vector2i
 	open.terrain = state.map.terrain
 	open.blocked = state.map.blocked.duplicate()
 	open.gates = state.map.gates
+	open.sides = state.sides
 	for c in enemy:
 		open.blocked.erase(c)
 	var best: Array[Vector2i] = []

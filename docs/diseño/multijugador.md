@@ -9,8 +9,8 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
 
 ## Alcance
 
-- Entra: partidas por internet de 2 a 8 bandos, con al menos 2 personas y el resto máquinas o personas, todos contra todos, desde el navegador, con amigos, gratis.
-- No entra: equipos, emparejamiento con desconocidos, chat, clasificación, cuentas de usuario, anticheat
+- Entra: partidas por internet de 2 a 8 bandos, con al menos 2 personas y el resto máquinas o personas, por equipos o todos contra todos, desde el navegador, con amigos, gratis.
+- No entra: emparejamiento con desconocidos, chat, clasificación, cuentas de usuario, anticheat
   (cada navegador simula la partida entera; con amigos no importa), avisos fuera del juego
   ("te toca", correo...), límite de tiempo por turno (más adelante, opcional).
 
@@ -102,22 +102,24 @@ Cliente → servidor:
 
 | Mensaje | Qué hace |
 |---|---|
-| `crear {nombre, version, prefijo, semilla, civ, color, plazas, mesa}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
+| `crear {nombre, version, prefijo, semilla, civ, color, plazas, mesa, espera}` | Crea la sala (con `espera`, no empieza hasta `empezar`); responde `creada {codigo, ficha, plaza: 0}` |
 | `unirse {codigo, nombre, version, civ, color}` | Ocupa la primera plaza libre; responde `unido {ficha, plaza}` o `error {motivo}` (no existe, llena) |
 | `volver {codigo, ficha}` | Reconecta a su plaza; responde `sala {...}` con todo lo guardado |
 | `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; la primera vale, repetirla no cambia nada |
 | `rendirse {}` | Se rinde |
 | `empezar {}` | El anfitrión empieza con los que hay (dos o más); las plazas libres se quitan |
+| `equipo {sitio, equipo}` | Antes de empezar, cambia el equipo de un sitio de la mesa (el anfitrión, cualquiera; los demás, el suyo) |
 | `eliminado {plaza}` | Esa persona ha perdido su última base: el turno ya no la espera |
 
 Servidor → cliente:
 
 | Mensaje | Cuándo |
 |---|---|
-| `sala {codigo, plaza, semilla, version, nombres, civs, colores, mesa, conectados, listos, fuera, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `sala {codigo, plaza, semilla, version, nombres, civs, colores, mesa, espera, conectados, listos, fuera, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
 | `creada {codigo, ficha, plaza}` / `unido {ficha, plaza}` | Respuesta a `crear` / `unirse` (antes de `sala`) |
 | `entra {plaza, nombre, civ, color}` | A los que ya estaban, cuando se une alguien |
-| `empieza {plazas}` | El anfitrión no espera a más gente |
+| `empieza {plazas}` | El anfitrión da la salida |
+| `mesa {mesa}` | A todos, cuando cambia un equipo |
 | `presencia {conectados: [bool por plaza]}` | Cuando alguien entra o se va |
 | `recibidas {turno}` | Al que envía órdenes (también si las repite) |
 | `ha_terminado {turno, plaza}` | A los demás, cuando uno ha enviado sus órdenes del turno |
@@ -154,7 +156,9 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - El menú principal suma **"Jugar con amigos"**, que abre un panel con dos opciones:
   - **Crear partida…**: abre la misma lista que "Nueva partida", con "Una persona" además de las dificultades de la IA (hace falta al menos
     una persona más). Al crearla se pasa a la **sala de espera**: el **código** en grande, el **enlace** (`…/?sala=KMTRQ`) con un botón
-    "Copiar" y la mesa, con quién ha entrado y los sitios libres. Empieza sola cuando entran todos; quien la creó puede "Empezar con los que estamos".
+    "Copiar" y la mesa, con quién ha entrado y los sitios libres. Cada fila
+    tiene su **equipo** (1 a 8): quien la creó cambia el de cualquiera, también el de las máquinas, y los demás el suyo. No empieza sola: quien
+    la creó pulsa **«Empezar»** (o «Empezar con los que estamos», que quita los sitios libres), así da tiempo a hacer los equipos.
   - **Unirse**: nombre, civilización, color y código (se escribe en mayúsculas; se aceptan minúsculas). Abrir el enlace `?sala=KMTRQ` lleva
     directo aquí con el código puesto.
 - **Volver a una partida**: el menú lista las salas guardadas en este navegador ("Partida con Ana · turno 12 · te toca" /

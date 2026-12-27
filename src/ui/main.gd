@@ -496,7 +496,7 @@ func _reload() -> void:
 func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
-	Enganches.al_terminar_partida(_winner == session.me)
+	Enganches.al_terminar_partida(session.state.winner_for(session.me) == session.me)
 	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null and session.state.names.is_empty() else "", session.data)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)

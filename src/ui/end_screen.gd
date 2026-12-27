@@ -10,7 +10,7 @@ const UI_THEME := preload("res://assets/ui/theme.tres")
 const TITLES := {"win": "¡Victoria!", "loss": "Derrota", "draw": "Empate"}
 const TITLE_COLORS := {"win": Color(0.85, 0.72, 0.42), "loss": Color(1.0, 0.45, 0.4), "draw": Color(0.9, 0.87, 0.78)}
 const ROW_NAMES := {
-	"turns": "Turnos jugados", "food": "Comida recogida", "wood": "Madera recogida", "gold": "Oro recogido",
+	"team": "Equipo", "turns": "Turnos jugados", "food": "Comida recogida", "wood": "Madera recogida", "gold": "Oro recogido",
 	"stone": "Piedra recogida", "produced": "Unidades producidas", "lost": "Unidades perdidas", "killed": "Unidades matadas",
 }
 
@@ -39,6 +39,8 @@ static func summary_rows(state: GameState, me: String = Unit.OWNER_PLAYER) -> Ar
 	var shown: Array[String] = [me]
 	shown.append_array(others(state, me))
 	var rows: Array = [[ROW_NAMES["turns"]] + shown.map(func(_who: String) -> int: return maxi(state.turn - 1, 0))]
+	if not state.teams.is_empty():
+		rows.push_front([ROW_NAMES["team"]] + shown.map(func(who: String) -> int: return int(state.teams[who])))
 	for t in ["food", "wood", "gold", "stone"]:
 		rows.append([ROW_NAMES[t]] + shown.map(func(who: String) -> int: return int(state.stats[who]["gathered"][t])))
 	for k in ["produced", "lost", "killed"]:
@@ -82,9 +84,9 @@ func _ready() -> void:
 	margin.add_child(box)
 	var title := Label.new()
 	title.name = "Title"
-	title.text = title_for(state.winner, me)
+	title.text = title_for(state.winner_for(me), me)
 	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", TITLE_COLORS.get(outcome_for(state.winner, me), Color.WHITE))
+	title.add_theme_color_override("font_color", TITLE_COLORS.get(outcome_for(state.winner_for(me), me), Color.WHITE))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	grid = GridContainer.new()
