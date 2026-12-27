@@ -157,8 +157,9 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 ## Tropas sin órdenes
 
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos (los aldeanos van solos).
-  El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra al
-  siguiente grupo de inactivos cercanos (5 casillas) o el ejército entero, esté donde esté. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
+  El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
+  la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
+  formado cuenta como una y se selecciona entero, esté donde esté. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - Para dejar a una unidad quieta a propósito: **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
   **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su
   postura. Se guardan con la partida y van en el registro de órdenes de la red (`set_guard`).
