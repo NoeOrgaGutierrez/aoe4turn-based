@@ -35,7 +35,7 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 	ids.sort()
 	for id in ids:
 		var o: Unit = state.units[id]
-		if o.id != t.id and not o.dead and o.owner != a.owner and data.can_target(a, o) \
+		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
 			out.append({"unit": o, "damage": maxi(int(damage(state, data, a, o) * float(rule["value"])), data.min_damage())})
 	return out

@@ -61,15 +61,28 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - (#222) Dados dos jugadores, cuando se resuelve el turno, entonces el resultado no depende de quién tiene el id menor
   en la fase de ataque y la visión de cada uno se calcula con sus propias unidades.
 
+## Equipos
+
+(Noe, 27 dic 2026: «indicar el equipo, que puedas ponerlo por números desde el 1 al 8».)
+
+- Cada jugador, persona o máquina, lleva un número de equipo del 1 al 8. **Mismo número = aliados.** De serie cada uno tiene el suyo, así
+  que sin tocar nada es todos contra todos. No se puede empezar con todos en el mismo equipo.
+- Los aliados **no se atacan** (ni con órdenes, ni solos, ni las torres, ni de rebote), no se frenan con la zona de control, se **abren
+  las puertas**, **comparten lo que ven** (también para disparar) y **ganan juntos**. Conocen la base del otro desde el turno 1.
+- No comparten recursos, población, depósitos, ejércitos ni auras o curas: cada uno lleva lo suyo.
+- La IA solo busca y ataca a los de otros equipos. No acude a defender a su aliado.
+- **Cómo está hecho**: `GameState.teams` (bando → número; vacío = todos contra todos, se guarda con la partida) y `allied(a, b)`, que es lo
+  que se pregunta para saber si algo es enemigo. Tests en `tests/test_teams.gd`.
+
 ## Victoria, derrota y resumen (#223)
 
 - **Eliminado** = sin centro urbano en pie (los arruinados no cuentan) y sin aldeanos vivos, aunque queden soldados.
   Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
-  tienen o tuvieron un centro urbano. **Todos contra todos**: gana el último en pie (`state.winner` = su bando); si caen a la
-  vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
+  tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
+  y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
 - Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso): sus tropas desaparecen, sus edificios
-  quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana la máquina que más
-  unidades y edificios tiene. Una partida de un solo jugador no acaba nunca.
+  quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana, de los equipos sin
+  personas, el que más unidades y edificios tiene: rendirse con una máquina aliada en pie es Derrota. Una partida de un solo jugador no acaba nunca.
 - Con ganador, la partida queda congelada: `resolve` no cambia nada, `end_turn` se ignora y no se aceptan órdenes
   (`GameSession.is_resolving` se queda activo). La señal `GameSession.game_over(winner)` sale al acabar las
   animaciones del turno (`finish_resolution`), no antes.
