@@ -29803,6 +29803,1401 @@
     "render": "3d",
     "sheet": "res://assets/art/building/lumber_camp_rus_dano.png"
   },
+  "building/market": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      77,
+      148,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market.png"
+  },
+  "building/market_alemania_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      73,
+      148,
+      127
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age2.png"
+  },
+  "building/market_alemania_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      73,
+      148,
+      127
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age2_dano.png"
+  },
+  "building/market_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      74,
+      148,
+      126
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age3.png"
+  },
+  "building/market_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      74,
+      148,
+      126
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -55
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age3_dano.png"
+  },
+  "building/market_alemania_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      78,
+      148,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age4.png"
+  },
+  "building/market_alemania_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      78,
+      148,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age4_dano.png"
+  },
+  "building/market_alemania_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age5.png"
+  },
+  "building/market_alemania_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age5_dano.png"
+  },
+  "building/market_alemania_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age6.png"
+  },
+  "building/market_alemania_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_alemania_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_alemania_age6_dano.png"
+  },
+  "building/market_anim": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      77,
+      147,
+      123
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 2,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_anim.png"
+  },
+  "building/market_china_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age2.png"
+  },
+  "building/market_china_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age2_dano.png"
+  },
+  "building/market_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      117
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age3.png"
+  },
+  "building/market_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      117
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age3_dano.png"
+  },
+  "building/market_china_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      117
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age4.png"
+  },
+  "building/market_china_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      117
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age4_dano.png"
+  },
+  "building/market_china_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age5.png"
+  },
+  "building/market_china_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age5_dano.png"
+  },
+  "building/market_china_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age6.png"
+  },
+  "building/market_china_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_china_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_china_age6_dano.png"
+  },
+  "building/market_francia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age2.png"
+  },
+  "building/market_francia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      83,
+      148,
+      117
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age2_dano.png"
+  },
+  "building/market_francia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      76,
+      148,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age3.png"
+  },
+  "building/market_francia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      76,
+      148,
+      125
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -51
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age3_dano.png"
+  },
+  "building/market_francia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      118
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age4.png"
+  },
+  "building/market_francia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      118
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -54
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age4_dano.png"
+  },
+  "building/market_francia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      81,
+      148,
+      119
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age5.png"
+  },
+  "building/market_francia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      81,
+      148,
+      119
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -53
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age5_dano.png"
+  },
+  "building/market_francia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age6.png"
+  },
+  "building/market_francia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_francia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_francia_age6_dano.png"
+  },
   "building/market_inglaterra_age2": {
     "anchor": [
       96,
@@ -29892,6 +31287,2166 @@
     "mask": "res://assets/art/building/market_inglaterra_age2_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/market_inglaterra_age2_dano.png"
+  },
+  "building/market_inglaterra_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      77,
+      148,
+      123
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age3.png"
+  },
+  "building/market_inglaterra_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      77,
+      148,
+      123
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age3_dano.png"
+  },
+  "building/market_inglaterra_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      80,
+      148,
+      120
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age4.png"
+  },
+  "building/market_inglaterra_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      80,
+      148,
+      120
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age4_dano.png"
+  },
+  "building/market_inglaterra_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age5.png"
+  },
+  "building/market_inglaterra_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      116
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age5_dano.png"
+  },
+  "building/market_inglaterra_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age6.png"
+  },
+  "building/market_inglaterra_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_inglaterra_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_inglaterra_age6_dano.png"
+  },
+  "building/market_japon_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      68,
+      148,
+      132
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age2.png"
+  },
+  "building/market_japon_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      68,
+      148,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -52
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age2_dano.png"
+  },
+  "building/market_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      118
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age3.png"
+  },
+  "building/market_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      118
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age3_dano.png"
+  },
+  "building/market_japon_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      83,
+      148,
+      117
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age4.png"
+  },
+  "building/market_japon_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      83,
+      148,
+      117
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -49
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age4_dano.png"
+  },
+  "building/market_japon_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age5.png"
+  },
+  "building/market_japon_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age5_dano.png"
+  },
+  "building/market_japon_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age6.png"
+  },
+  "building/market_japon_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_japon_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_japon_age6_dano.png"
+  },
+  "building/market_mongolia_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      87,
+      148,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age2.png"
+  },
+  "building/market_mongolia_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      88,
+      148,
+      112
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age2_dano.png"
+  },
+  "building/market_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      91,
+      148,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age3.png"
+  },
+  "building/market_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      91,
+      148,
+      109
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age3_dano.png"
+  },
+  "building/market_mongolia_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      83,
+      148,
+      116
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age4.png"
+  },
+  "building/market_mongolia_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      84,
+      148,
+      115
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age4_dano.png"
+  },
+  "building/market_mongolia_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      90,
+      148,
+      110
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age5.png"
+  },
+  "building/market_mongolia_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      90,
+      148,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age5_dano.png"
+  },
+  "building/market_mongolia_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age6.png"
+  },
+  "building/market_mongolia_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_mongolia_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_mongolia_age6_dano.png"
+  },
+  "building/market_otomanos_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      90,
+      148,
+      109
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age2.png"
+  },
+  "building/market_otomanos_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      90,
+      148,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age2_dano.png"
+  },
+  "building/market_otomanos_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      87,
+      148,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age3.png"
+  },
+  "building/market_otomanos_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      87,
+      148,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age3_dano.png"
+  },
+  "building/market_otomanos_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age4.png"
+  },
+  "building/market_otomanos_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -45
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age4_dano.png"
+  },
+  "building/market_otomanos_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age5.png"
+  },
+  "building/market_otomanos_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      110
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age5_dano.png"
+  },
+  "building/market_otomanos_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age6.png"
+  },
+  "building/market_otomanos_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_otomanos_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_otomanos_age6_dano.png"
+  },
+  "building/market_rus_age2": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      81,
+      148,
+      119
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age2_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age2.png"
+  },
+  "building/market_rus_age2_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      82,
+      148,
+      118
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age2_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age2_dano.png"
+  },
+  "building/market_rus_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      78,
+      148,
+      122
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age3.png"
+  },
+  "building/market_rus_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      78,
+      148,
+      122
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -52
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age3_dano.png"
+  },
+  "building/market_rus_age4": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      87,
+      148,
+      113
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age4.png"
+  },
+  "building/market_rus_age4_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      87,
+      148,
+      113
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -50
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age4_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age4_dano.png"
+  },
+  "building/market_rus_age5": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age5.png"
+  },
+  "building/market_rus_age5_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      19,
+      89,
+      148,
+      111
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age5_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age5_dano.png"
+  },
+  "building/market_rus_age6": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age6.png"
+  },
+  "building/market_rus_age6_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      8,
+      90,
+      175,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          11
+        ],
+        [
+          -21,
+          -10
+        ]
+      ],
+      [
+        [
+          11,
+          -10
+        ],
+        [
+          -21,
+          -30
+        ],
+        [
+          20,
+          -36
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/market_rus_age6_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/market_rus_age6_dano.png"
   },
   "building/military_school": {
     "anchor": [
@@ -57456,6 +61011,51 @@
     "render": "3d",
     "sheet": "res://assets/art/building/town_center_rus_dano.png"
   },
+  "building/trading_post": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      34,
+      88,
+      125,
+      101
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/trading_post_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/trading_post.png"
+  },
+  "building/trading_post_anim": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      34,
+      88,
+      123,
+      101
+    ],
+    "directions": 1,
+    "fps": 8.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "loop": true,
+    "render": "3d",
+    "sheet": "res://assets/art/building/trading_post_anim.png"
+  },
   "building/wall": {
     "anchor": [
       32,
@@ -64287,6 +67887,21 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_mangudai_mongolia_age4.png"
   },
+  "ui/portrait_market": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/market.png"
+  },
   "ui/portrait_military_school": {
     "anchor": [
       24,
@@ -66876,6 +70491,580 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/portrait_town_center.png"
+  },
+  "ui/portrait_trader": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/trader.png"
+  },
+  "ui/portrait_trader_alemania": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_alemania.png"
+  },
+  "ui/portrait_trader_alemania_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_alemania_age4.png"
+  },
+  "ui/portrait_trader_alemania_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_alemania_age5.png"
+  },
+  "ui/portrait_trader_alemania_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_china": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_china.png"
+  },
+  "ui/portrait_trader_china_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_china_age4.png"
+  },
+  "ui/portrait_trader_china_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_china_age5.png"
+  },
+  "ui/portrait_trader_china_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_francia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_francia.png"
+  },
+  "ui/portrait_trader_francia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_francia_age4.png"
+  },
+  "ui/portrait_trader_francia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_francia_age5.png"
+  },
+  "ui/portrait_trader_francia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_inglaterra": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_inglaterra.png"
+  },
+  "ui/portrait_trader_inglaterra_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_inglaterra_age4.png"
+  },
+  "ui/portrait_trader_inglaterra_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_inglaterra_age5.png"
+  },
+  "ui/portrait_trader_inglaterra_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_japon": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_japon.png"
+  },
+  "ui/portrait_trader_japon_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_japon_age4.png"
+  },
+  "ui/portrait_trader_japon_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_japon_age5.png"
+  },
+  "ui/portrait_trader_japon_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_mongolia": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_mongolia.png"
+  },
+  "ui/portrait_trader_mongolia_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_mongolia_age4.png"
+  },
+  "ui/portrait_trader_mongolia_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_mongolia_age5.png"
+  },
+  "ui/portrait_trader_mongolia_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_otomanos": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_otomanos.png"
+  },
+  "ui/portrait_trader_otomanos_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_otomanos_age4.png"
+  },
+  "ui/portrait_trader_otomanos_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_otomanos_age5.png"
+  },
+  "ui/portrait_trader_otomanos_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trader_rus": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_rus.png"
+  },
+  "ui/portrait_trader_rus_age4": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_rus_age4.png"
+  },
+  "ui/portrait_trader_rus_age5": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_rus_age5.png"
+  },
+  "ui/portrait_trader_rus_age6": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_trader_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_trader_camion_age6.png"
+  },
+  "ui/portrait_trading_post": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/trading_post.png"
   },
   "ui/portrait_villager": {
     "anchor": [
@@ -87249,6 +91438,1128 @@
     "mask": "res://assets/art/unit/tank_walk_rus_age6_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/tank_walk_rus_age6.png"
+  },
+  "unit/trader_idle": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_inglaterra.png"
+  },
+  "unit/trader_idle_alemania": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_alemania.png"
+  },
+  "unit/trader_idle_alemania_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_alemania_age4.png"
+  },
+  "unit/trader_idle_alemania_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_alemania_age5.png"
+  },
+  "unit/trader_idle_alemania_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_china": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_china.png"
+  },
+  "unit/trader_idle_china_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_china_age4.png"
+  },
+  "unit/trader_idle_china_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_china_age5.png"
+  },
+  "unit/trader_idle_china_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_francia": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_francia.png"
+  },
+  "unit/trader_idle_francia_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_francia_age4.png"
+  },
+  "unit/trader_idle_francia_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_francia_age5.png"
+  },
+  "unit/trader_idle_francia_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_inglaterra": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_inglaterra.png"
+  },
+  "unit/trader_idle_inglaterra_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_inglaterra_age4.png"
+  },
+  "unit/trader_idle_inglaterra_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_inglaterra_age5.png"
+  },
+  "unit/trader_idle_inglaterra_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_japon": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_japon.png"
+  },
+  "unit/trader_idle_japon_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_japon_age4.png"
+  },
+  "unit/trader_idle_japon_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_japon_age5.png"
+  },
+  "unit/trader_idle_japon_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_mongolia": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_mongolia.png"
+  },
+  "unit/trader_idle_mongolia_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_mongolia_age4.png"
+  },
+  "unit/trader_idle_mongolia_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_mongolia_age5.png"
+  },
+  "unit/trader_idle_mongolia_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_otomanos": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_otomanos.png"
+  },
+  "unit/trader_idle_otomanos_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_otomanos_age4.png"
+  },
+  "unit/trader_idle_otomanos_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_otomanos_age5.png"
+  },
+  "unit/trader_idle_otomanos_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_idle_rus": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_rus.png"
+  },
+  "unit/trader_idle_rus_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_rus_age4.png"
+  },
+  "unit/trader_idle_rus_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_rus_age5.png"
+  },
+  "unit/trader_idle_rus_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
+  },
+  "unit/trader_walk": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_inglaterra.png"
+  },
+  "unit/trader_walk_alemania": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_alemania_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_alemania.png"
+  },
+  "unit/trader_walk_alemania_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_alemania_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_alemania_age4.png"
+  },
+  "unit/trader_walk_alemania_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_alemania_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_alemania_age5.png"
+  },
+  "unit/trader_walk_alemania_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_china": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_china_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_china.png"
+  },
+  "unit/trader_walk_china_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_china_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_china_age4.png"
+  },
+  "unit/trader_walk_china_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_china_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_china_age5.png"
+  },
+  "unit/trader_walk_china_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_francia": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_francia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_francia.png"
+  },
+  "unit/trader_walk_francia_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_francia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_francia_age4.png"
+  },
+  "unit/trader_walk_francia_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_francia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_francia_age5.png"
+  },
+  "unit/trader_walk_francia_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_inglaterra": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_inglaterra_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_inglaterra.png"
+  },
+  "unit/trader_walk_inglaterra_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_inglaterra_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_inglaterra_age4.png"
+  },
+  "unit/trader_walk_inglaterra_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_inglaterra_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_inglaterra_age5.png"
+  },
+  "unit/trader_walk_inglaterra_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_japon": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_japon_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_japon.png"
+  },
+  "unit/trader_walk_japon_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_japon_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_japon_age4.png"
+  },
+  "unit/trader_walk_japon_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_japon_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_japon_age5.png"
+  },
+  "unit/trader_walk_japon_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_mongolia": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_mongolia_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_mongolia.png"
+  },
+  "unit/trader_walk_mongolia_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_mongolia_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_mongolia_age4.png"
+  },
+  "unit/trader_walk_mongolia_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_mongolia_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_mongolia_age5.png"
+  },
+  "unit/trader_walk_mongolia_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_otomanos": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_otomanos_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_otomanos.png"
+  },
+  "unit/trader_walk_otomanos_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_otomanos_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_otomanos_age4.png"
+  },
+  "unit/trader_walk_otomanos_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_otomanos_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_otomanos_age5.png"
+  },
+  "unit/trader_walk_otomanos_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
+  },
+  "unit/trader_walk_rus": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_rus_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_rus.png"
+  },
+  "unit/trader_walk_rus_age4": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_rus_age4_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_rus_age4.png"
+  },
+  "unit/trader_walk_rus_age5": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_rus_age5_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_rus_age5.png"
+  },
+  "unit/trader_walk_rus_age6": {
+    "anchor": [
+      48,
+      68
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      96
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/trader_walk_camion_age6_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/trader_walk_camion_age6.png"
   },
   "unit/villager_berries": {
     "anchor": [

@@ -33,7 +33,7 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 ## Envíos a un aliado
 
 - En un mercado propio, **«Enviar a un aliado»**: se elige a quién y cuánto de cada recurso.
-- Los recursos salen de las reservas al ordenarlo y **esperan en el mercado**. Cada comerciante que sale de él se lleva hasta 100, y el
+- Los recursos salen de las reservas al ordenarlo y **esperan en el mercado**. Cada comerciante que sale de él se lleva hasta 200, y el
   aliado los recibe cuando llega. Un envío grande necesita varios viajes o varios comerciantes.
 - Se entrega en el mercado más cercano del aliado y, si no tiene, en su centro urbano. Desde un mercado el comerciante vuelve con
   el oro de la ruta; desde un centro urbano, de vacío.
@@ -45,7 +45,7 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 ## Criterios de aceptación
 
 - Dado un mercado con un comerciante y un puesto descubierto, cuando va y vuelve, entonces entra el oro de la ruta y sale otra vez.
-- Dado un envío de 250 de madera, entonces las reservas bajan 250 al momento y el aliado recibe 100 cada vez que llega un viaje.
+- Dado un envío de 450 de madera, entonces las reservas bajan 450 al momento y el aliado recibe 200 cada vez que llega un viaje.
 - Dado un comerciante cargado, cuando muere, entonces nadie recibe esa carga.
 - Dado un envío que espera, cuando se cancela o cae el mercado, entonces los recursos vuelven.
 - Dado un aliado sin mercado, entonces recibe el envío en su centro urbano.

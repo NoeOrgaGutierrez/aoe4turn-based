@@ -12,7 +12,7 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 | Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 22 / 8 / 1 |
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5 / 0, alcance 4 |
 | Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
-| Comerciante (`trader`) | 7,0 | 4 | 100 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
+| Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
 | Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 18 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
