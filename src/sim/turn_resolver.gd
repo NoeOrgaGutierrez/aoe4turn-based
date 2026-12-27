@@ -44,11 +44,10 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	for u: Unit in state.units.values():
 		if not u.dead:
 			occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
-	events.append_array(_move_phase(state, data, occupied, -1))
-	for u: Unit in state.units.values():
-		u.steps_used = 0
-		u.trail.clear()
-		u.trail_free = 0
+	events.append_array(_move_phase(state, data, occupied))
+	for ev in events:
+		if ev["type"] == "moved":
+			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
 	events.append_array(_combat(state, data))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
@@ -239,6 +238,7 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	u.state = Unit.State.IDLE
 	var best_unit: Unit = null
 	var best_len: int = 0
+	var covered: Unit = null # enemigo que ya van a tumbar los que tienen orden: solo si no hay otra cosa
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
@@ -250,6 +250,10 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 			continue
 		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
 			continue # un saqueador (o una defensiva) no persigue más allá de su correa
+		if (_covered.get(u.owner, {}) as Dictionary).has(id):
+			if covered == null or _cheb(u.pos, t.pos) < _cheb(u.pos, covered.pos):
+				covered = t
+			continue
 		if best_unit != null and best_len == 0:
 			break # ya se encontró un objetivo a alcance; los siguientes no pueden mejorar
 		var can_hit: bool = _can_hit(state, data, u, t.pos)
@@ -264,6 +268,8 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 		if best_unit == null or n < best_len:
 			best_unit = t
 			best_len = n
+	if best_unit == null:
+		best_unit = covered
 	if best_unit != null:
 		return _chase(u, best_unit, null)
 	var best_b: Building = null
@@ -388,7 +394,7 @@ static func _blow(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 
 
 ## Los golpes no se desperdician: si a una unidad ya la tumban los primeros que llegan (empate: id menor), los demás pegan a otro
-## enemigo que tengan a su alcance y al que aún le quede vida: el que menos (empate: id menor). Sin otro, pegan al suyo.
+## enemigo que tengan a su alcance y al que aún le quede vida: el que menos (empate: id menor). Sin otro, a un edificio enemigo a su alcance; y sin él, al suyo.
 static func _spread_blows(state: GameState, data: GameData, ids: Array) -> void:
 	var aimed: Dictionary = {} # víctima -> atacantes
 	for id in ids:
@@ -420,6 +426,16 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> void:
 		if best != null:
 			a.attack_unit_id = best.id
 			left[best.id] = int(left.get(best.id, best.hp)) - _blow(state, data, a, best)
+			continue
+		var bids: Array = state.buildings.keys()
+		bids.sort()
+		for bid in bids:
+			var b: Building = state.buildings[bid]
+			if b.owner != a.owner and b.owner != Unit.OWNER_NEUTRAL and not b.is_ruined() \
+					and _can_hit_building(state, data, a, b):
+				a.attack_unit_id = -1
+				a.attack_building_id = bid
+				break
 
 
 ## Marca muerta a `u` (vida 0): suelta su carga y su orden, y quien la atacaba da la suya por cumplida.
@@ -851,7 +867,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		steps: int = -1) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if steps < 0:
-		steps = u.steps_left()
+		steps = u.pace()
 	var o: Order = u.order
 	if u.dead:
 		return out
@@ -915,7 +931,7 @@ static func _explore_unit(state: GameState, data: GameData, u: Unit, occupied: D
 static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: int = -1) -> Dictionary:
 	var o: Order = u.order
 	if steps < 0:
-		steps = u.steps_left()
+		steps = u.pace()
 	if o == null or not o.is_active() or (o.type != Order.TYPE_MOVE and o.type != Order.TYPE_ATTACK_MOVE):
 		return {}
 	var map: GameMap = state.map
@@ -1011,7 +1027,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.steps_left()
+		steps = u.pace()
 	var gathered: bool = false
 	o.status = Order.STATUS_IN_PROGRESS
 	u.path.clear()
@@ -1119,7 +1135,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 	var traveled: Array[Vector2i] = []
 	var start: Vector2i = u.pos
 	if steps < 0:
-		steps = u.steps_left()
+		steps = u.pace()
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
 	if farm == null or not farm.complete or not data.is_farm(farm.kind):
@@ -1319,6 +1335,27 @@ static var _aim_from: Dictionary = {}
 static var _zoc_stopped: Dictionary = {}
 
 
+## Bando -> enemigos que este turno ya tumban los suyos con orden de atacarles, si no se mueven: las tropas sin orden buscan antes a
+## otros enemigos.
+static var _covered: Dictionary = {}
+
+
+static func _find_covered(state: GameState, data: GameData) -> void:
+	_covered.clear()
+	var left: Dictionary = {} # [bando, enemigo] -> vida que le queda
+	for a: Unit in state.units.values():
+		if a.dead or a.attack <= 0 or a.is_idle() or a.order.type != Order.TYPE_ATTACK:
+			continue
+		var t: Unit = state.units.get(a.order.target_unit_id)
+		if t == null or t.dead or data.units[t.kind].has("deflect") or not data.can_target(a, t) \
+				or _cheb(a.pos, t.pos) - data.unit_range(a) > a.pace():
+			continue
+		var key: Array = [a.owner, t.id]
+		left[key] = int(left.get(key, t.hp)) - _blow(state, data, a, t)
+		if left[key] <= 0:
+			(_covered.get_or_add(a.owner, {}) as Dictionary)[t.id] = true
+
+
 ## Soldados que crean zona de control (#243): unidades vivas, militares y con ataque. Lista de [bando, casilla].
 static func _zoc_sources(state: GameState, data: GameData) -> Array:
 	var out: Array = []
@@ -1347,11 +1384,10 @@ static func _aimed_step(a: Unit) -> int:
 	return int(_aim_step.get(a.id, -1))
 
 
-## Registro de persecución de una unidad hacia una unidad `tu` o un edificio `tb` (uno de los dos). `trail`: casillas de `path` que ya
-## anduvo al recibir sus órdenes; hasta la `free` no golpea; `left`: las que puede andar en total.
+## Registro de persecución de una unidad hacia una unidad `tu` o un edificio `tb` (uno de los dos).
 static func _chase(u: Unit, tu: Unit, tb: Building) -> Dictionary:
 	return {"u": u, "tu": tu, "tb": tb, "start": u.pos, "traveled": [] as Array[Vector2i], "done": false,
-		"trail": 0, "free": 0, "left": u.steps_left(),
+		"left": u.pace(),
 		"path": [] as Array[Vector2i], "path_for": Vector2i(-9999, -9999),
 		"seen": tu.pos if tu != null else Vector2i(-1, -1)}
 
@@ -1674,8 +1710,8 @@ static func _plan_walks(state: GameState, data: GameData, walkers: Array, occupi
 ## 4. Acciones de economía (recolectar, depositar, construir, cultivar) por prioridad, desde el inicio del turno y
 ##    con las casillas que cada una ha andado en los pasos (si no la ha parado nada, su turno entero).
 ## 5. Casillas llenas: el perseguidor que acaba en una con `_capacity` retrocede por su recorrido.
-## `only_id` >= 0 (plan del turno): solo esa unidad se mueve; el resto queda quieto donde está.
-static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, only_id: int) -> Array[Dictionary]:
+## Con `only` (plan del turno), solo se mueven esas unidades; el resto queda quieto donde está.
+static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, only: Array[int] = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	_aim_from.clear()
 	_aim_step.clear()
@@ -1685,40 +1721,22 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	_route_freed.clear()
 	_route_memo_on = true
 	var order_ids: Array = _priority_ids(state)
-	# Lo andado al dar las órdenes se rehace paso a paso, con todos a la vez: cada unidad vuelve a donde empezó el turno y decide
-	# desde donde la dejó su dueño, con las demás donde empezaron.
-	var ahead: Dictionary = {} # id -> casilla en la que la dejó su dueño
-	if only_id < 0:
-		for u: Unit in state.units.values():
-			if not u.dead and not u.trail.is_empty():
-				ahead[u.id] = u.pos
-				u.pos = u.turn_pos
+	_find_covered(state, data)
 	# Paso 0 (posiciones de inicio): registros de persecución y golpes ya a alcance.
 	var chasers: Array[Dictionary] = []
 	var chasing: Dictionary = {}
 	var walkers: Array = []
 	for id in order_ids:
 		var u: Unit = state.units[id]
-		if u.dead or (only_id >= 0 and id != only_id):
+		if u.dead or (not only.is_empty() and not only.has(id)):
 			continue
-		var origin: Vector2i = u.pos
-		u.pos = ahead.get(id, origin)
 		var c: Dictionary = _chase_of(state, data, u)
-		u.pos = origin
 		if c.is_empty():
 			walkers.append(id)
 			continue
-		if ahead.has(id):
-			c["start"] = origin
-			c["path"] = u.trail.duplicate()
-			c["trail"] = u.trail.size()
-			c["free"] = u.trail_free if not u.is_idle() else u.trail.size()
-			c["left"] = u.trail.size() + (0 if c.get("hold", false) else u.steps_left())
 		chasers.append(c)
 		chasing[id] = true
 	for c in chasers:
-		if int(c["free"]) > 0 or (c.get("hold", false) and int(c["trail"]) > 0):
-			continue
 		if c.get("hold", false):
 			_hold_aim(state, data, c)
 		elif _chase_in_reach(state, data, c):
@@ -1731,29 +1749,15 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			runners.append(u)
 	_moving_aim(state, data, runners, 0)
 	# Recorrido planeado de las demás (no cambia el estado).
-	var origins: Dictionary = {}
-	var starts: Dictionary = {}
-	for id in walkers:
-		var u: Unit = state.units[id]
-		origins[id] = u.pos
-		u.pos = ahead.get(id, u.pos)
-		starts[id] = u.pos
 	var traces: Dictionary = _plan_walks(state, data, walkers, occupied)
-	for id in walkers:
-		var u: Unit = state.units[id]
-		u.pos = origins[id]
-		if ahead.has(id):
-			var trace: Array[Vector2i] = u.trail.duplicate()
-			trace.append_array(traces.get(id, []))
-			traces[id] = trace
 	var walked: Dictionary = {} # id -> casillas andadas en los pasos
-	var first: Dictionary = {} # id -> casilla al empezar los pasos
-	for u: Unit in state.units.values():
-		first[u.id] = u.pos
+	var starts: Dictionary = {} # id -> casilla al empezar los pasos
+	for id in walkers:
+		starts[id] = (state.units[id] as Unit).pos
 	# Pasos 1..N.
 	var max_steps: int = 0
 	for c in chasers:
-		if not c["done"] and (not c.get("hold", false) or int(c["trail"]) > 0):
+		if not c["done"] and not c.get("hold", false):
 			max_steps = maxi(max_steps, int(c["left"]))
 	for id in traces:
 		max_steps = maxi(max_steps, (traces[id] as Array).size())
@@ -1768,10 +1772,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		var moves: Array = [] # [registro, casilla]
 		for c in chasers:
 			var u: Unit = c["u"]
-			if c["done"] or k > int(c["left"]) or (c.get("hold", false) and k > int(c["trail"])):
-				continue
-			if k <= int(c["trail"]):
-				moves.append([c, (c["path"] as Array[Vector2i])[0]])
+			if c["done"] or k > int(c["left"]) or c.get("hold", false):
 				continue
 			var tpos: Vector2i = _chase_goal(state, data, c) if c["tu"] != null else Vector2i(-1, -1)
 			var path: Array[Vector2i] = c["path"]
@@ -1804,38 +1805,32 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		# Tras el paso: quien tiene a su objetivo a alcance apunta y se para; si no, quien ha entrado en la zona de
 		# control de un soldado enemigo (su casilla o una vecina, con las posiciones de final de este paso) se para.
 		var sources: Array = _zoc_sources(state, data)
-		# Lo que ya anduvo al recibir la orden solo lo corta quien se ha movido: los demás ya contaron entonces.
-		var newcomers: Array = []
-		for t: Unit in state.units.values():
-			if not t.dead and t.attack > 0 and t.pos != first[t.id] and data.is_military(t.kind):
-				newcomers.append([t.owner, t.pos])
 		for m in moves:
 			var c: Dictionary = m[0]
 			var u: Unit = c["u"]
-			if k >= int(c["free"]) and not c.get("hold", false) and _chase_in_reach(state, data, c):
+			if _chase_in_reach(state, data, c):
 				_chase_aim(c)
-			elif _in_zoc(newcomers if k <= int(c["trail"]) else sources, u.owner, u.pos):
+			elif _in_zoc(sources, u.owner, u.pos):
 				c["done"] = true
 				_zoc_stopped[u.id] = u.pos
 		# Al que ya se ha parado sin pegar y le llega su objetivo, le pega.
 		for c in chasers:
 			var u: Unit = c["u"]
-			if not c.get("hold", false) and not _has_aim(u) and k >= int(c["trail"]) and (c["done"] or k >= int(c["left"])) \
-					and _chase_in_reach(state, data, c):
+			if not c.get("hold", false) and not _has_aim(u) and (c["done"] or k >= int(c["left"])) and _chase_in_reach(state, data, c):
 				_chase_aim(c)
 				_aim_step[u.id] = k
 		for id in stepped:
 			var u: Unit = state.units[id]
-			if _in_zoc(newcomers if k <= u.trail.size() and ahead.has(id) else sources, u.owner, u.pos):
+			if _in_zoc(sources, u.owner, u.pos):
 				_zoc_stopped[id] = u.pos
 		# Las quietas golpean a quien entre a su alcance en este paso.
 		for c in chasers:
-			if c.get("hold", false) and not c["done"] and k >= int(c["trail"]):
+			if c.get("hold", false) and not c["done"]:
 				_hold_aim(state, data, c, k)
 		_moving_aim(state, data, runners, k)
 	_sight_pos.clear()
 	# Quien iba a atacar y no ha alcanzado a su objetivo pega al enemigo que tenga a su alcance (el que le ha cortado el paso).
-	if only_id < 0:
+	if only.is_empty():
 		for c in chasers:
 			if c["tu"] != null and not c.get("hold", false) and not _has_aim(c["u"]):
 				_hold_aim(state, data, c, max_steps)
@@ -1852,18 +1847,8 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		var n: int = (traces[id] as Array).size() if traces.has(id) else 0
 		var steps: int = int(walked.get(id, 0))
 		var u: Unit = state.units[id]
-		var trail: int = u.trail.size() if ahead.has(id) else 0
-		if steps < trail: # le han cortado el paso en lo que ya había andado
-			var cell: Vector2i = u.trail[steps - 1] if steps > 0 else u.turn_pos
-			_relocate(occupied, u.pos, cell)
-			u.pos = cell
-			u.path.clear()
-		u.steps_moved_this_turn += mini(steps, trail)
 		# Sin nada que la haya parado, su turno entero (igual que el plan); si no, solo lo andado.
-		var done: Array = _process_unit(state, data, u, occupied, -1 if steps >= n else maxi(steps - trail, 0))
-		if trail > 0:
-			_prepend_trail(done, u, mini(steps, trail))
-		out.append_array(done)
+		out.append_array(_process_unit(state, data, u, occupied, -1 if steps >= n else steps))
 	for c in chasers:
 		(c["u"] as Unit).pos = chaser_pos[(c["u"] as Unit).id]
 	_route_memo_on = false
@@ -1894,89 +1879,12 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		if u.attack_unit_id < 0 and u.attack_building_id < 0 and not c.get("hold", false):
 			u.state = Unit.State.MOVING_TO_TARGET
 		if not traveled.is_empty():
-			out.append({"type": "moved", "unit_id": u.id, "from": c["start"], "to": u.pos, "path": traveled, "trail": int(c["trail"])})
+			out.append({"type": "moved", "unit_id": u.id, "from": c["start"], "to": u.pos, "path": traveled})
 	occupied.clear()
 	for u: Unit in state.units.values():
 		if not u.dead:
 			occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
 	return out
-
-
-## Añade a los sucesos de `u` las `steps` casillas que anduvo al recibir sus órdenes, delante de lo que ande después. `trail` dice
-## cuántas son: su dueño ya las ha visto.
-static func _prepend_trail(events: Array, u: Unit, steps: int) -> void:
-	var path: Array[Vector2i] = u.trail.slice(0, steps)
-	for ev in events:
-		if ev["type"] == "moved":
-			path.append_array(ev["path"])
-			ev["from"] = u.turn_pos
-			ev["path"] = path
-			ev["trail"] = u.trail.size()
-			return
-	if not path.is_empty():
-		events.push_front({"type": "moved", "unit_id": u.id, "from": u.turn_pos, "to": path[-1], "path": path, "trail": u.trail.size()})
-
-
-## La unidad anda ya lo que le toca este turno según su orden, sin esperar a resolverlo: hasta su destino, hasta tener a
-## su objetivo a alcance (golpea al resolver) o hasta que se le acaban las casillas. Usa el mismo plan que se dibuja
-## (`preview_unit`), así que solo cuenta lo que sabe su dueño, y las demás unidades están donde empezaron el turno. Descubre
-## el mapa a su paso y se para en la zona de control de un enemigo que no se veía. Devuelve las casillas andadas.
-static func walk_now(state: GameState, data: GameData, unit_id: int) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	var u: Unit = state.units.get(unit_id)
-	if u == null or u.dead or u.is_idle():
-		return out
-	if u.trail_order != u.order: # lo andado con órdenes anteriores se respeta entero antes de golpear
-		u.trail_order = u.order
-		u.trail_free = u.trail.size()
-	if u.steps_left() == 0 or _delivers_first(state, u):
-		return out
-	var plan: Dictionary = preview_unit(state, data, unit_id)
-	var enemies: Array = []
-	for t: Unit in state.units.values():
-		if not t.dead and t.attack > 0 and t.owner != u.owner and data.is_military(t.kind):
-			enemies.append([t.owner, t.pos_for_others()])
-	var stopped: bool = plan.has("zoc_stop")
-	for cell: Vector2i in plan["turn"]:
-		if _at_work(state, u, out[-1] if not out.is_empty() else u.pos):
-			break
-		out.append(cell)
-		if _in_zoc(enemies, u.owner, cell):
-			stopped = stopped or u.order.type != Order.TYPE_ATTACK
-			break
-	if out.is_empty():
-		return out
-	if u.steps_used == 0:
-		u.turn_pos = u.pos
-	u.steps_used = u.move_per_turn if stopped else u.steps_used + out.size()
-	u.trail.append_array(out)
-	u.pos = out[-1]
-	u.path.clear()
-	var vision: Vision = state.vision_of(u.owner)
-	if vision != null:
-		vision.discover(out, state, state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind)))
-	return out
-
-
-## ¿Lleva una carga que tiene que entregar antes de ponerse con su orden? Ese viaje se hace al resolver.
-static func _delivers_first(state: GameState, u: Unit) -> bool:
-	if u.order.type != Order.TYPE_GATHER or u.carry_amount == 0:
-		return false
-	return u.carry_type != u.order.resource_type or u.carry_amount >= u.carry_capacity
-
-
-## ¿Está un aldeano en `cell` ya junto a su trabajo? Ahí se queda hasta que se resuelva el turno.
-static func _at_work(state: GameState, u: Unit, cell: Vector2i) -> bool:
-	match u.order.type:
-		Order.TYPE_GATHER:
-			return _unit_reach(cell, u.order.target_pos)
-		Order.TYPE_BUILD:
-			var site: Building = state.buildings.get(u.order.target_building_id)
-			return site != null and site.is_adjacent(cell)
-		Order.TYPE_FARM:
-			var farm: Building = state.buildings.get(u.order.target_building_id)
-			return farm != null and farm.occupies(cell)
-	return false
 
 
 ## Previsualización de la orden de una unidad (#205): sobre una copia de lo que sabe su dueño (`_known_copy`) hace lo
@@ -1993,20 +1901,13 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	var fog: Vision = state.vision_of(real.owner)
 	var copy: GameState = _known_copy(state, data, real.owner)
 	_capacity = data.tile_capacity()
+	_ready_to_plan(state, copy, unit_id)
 	var unit: Unit = copy.units[unit_id]
-	unit.path.clear() # la ruta guardada se calculó con el mapa real: el plan la recalcula con lo que se conoce
-	var chased: int = unit.order.target_unit_id if unit.order != null and unit.order.is_active() \
-			and unit.order.type == Order.TYPE_ATTACK else -1
-	if fog != null and state.units.has(chased) and not copy.units.has(chased):
-		# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
-		var last: Unit = Unit.from_dict(state.units[chased].to_dict())
-		last.pos = unit.order.target_pos
-		copy.units[chased] = last
 	var occupied: Dictionary = {}
 	for c: Unit in copy.units.values():
 		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
 	# Misma resolución por pasos que el turno, con el resto quieto donde está (#243).
-	for ev: Dictionary in _move_phase(copy, data, occupied, unit_id):
+	for ev: Dictionary in _move_phase(copy, data, occupied, [unit_id]):
 		if ev.get("type", "") == "moved":
 			for cell: Vector2i in ev["path"]:
 				turn.append(cell)
@@ -2028,6 +1929,59 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 			"hits": unit.attack_unit_id == o.target_unit_id,
 			"range": data.unit_range(unit)}
 	return out
+
+
+## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
+## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
+static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
+	var ends: Dictionary = {}
+	var units: Dictionary = {}
+	var buildings: Dictionary = {}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings}
+	var ids: Array[int] = []
+	for u: Unit in state.units.values():
+		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager":
+			ids.append(u.id)
+	if ids.is_empty():
+		return out
+	ids.sort()
+	var copy: GameState = _known_copy(state, data, who)
+	_capacity = data.tile_capacity()
+	for id in ids:
+		_ready_to_plan(state, copy, id)
+	var occupied: Dictionary = {}
+	for c: Unit in copy.units.values():
+		c.steps_moved_this_turn = 0
+		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
+	_move_phase(copy, data, occupied, ids)
+	for id in ids:
+		var u: Unit = copy.units[id]
+		if u.pos != (state.units[id] as Unit).pos:
+			ends[id] = u.pos
+		if u.attack <= 0:
+			continue
+		var t: Unit = copy.units.get(u.attack_unit_id)
+		var b: Building = copy.buildings.get(u.attack_building_id)
+		if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
+			var damage: int = _blow(copy, data, u, t)
+			units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))
+		elif b != null:
+			buildings[b.id] = int(buildings.get(b.id, 0)) + state.mods_of(who, data).charged_damage(u.kind, u.steps_moved_this_turn,
+				UnitTraits.building_damage(copy, data, u, b), data.min_damage())
+	return out
+
+
+## Prepara en `copy` (lo que sabe su dueño) a la unidad `id` para planear su orden.
+static func _ready_to_plan(state: GameState, copy: GameState, id: int) -> void:
+	var unit: Unit = copy.units[id]
+	unit.path.clear() # la ruta guardada se calculó con el mapa real: el plan la recalcula con lo que se conoce
+	var chased: int = unit.order.target_unit_id if unit.order != null and unit.order.is_active() \
+			and unit.order.type == Order.TYPE_ATTACK else -1
+	if state.units.has(chased) and not copy.units.has(chased):
+		# Su objetivo, donde lo vio por última vez (lo que sabe el jugador).
+		var last: Unit = Unit.from_dict(state.units[chased].to_dict())
+		last.pos = unit.order.target_pos
+		copy.units[chased] = last
 
 
 ## Copia de lo que `who` sabe del mundo, independiente del estado real (el plan puede modificarla): el mapa que
@@ -2059,11 +2013,8 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.map.biome = source.biome
 	c.map.blocked = source.blocked.duplicate()
 	for u: Unit in state.units.values():
-		if fog == null or u.owner == who or fog.is_visible(u.pos_for_others()):
-			var known: Unit = Unit.from_dict(u.to_dict())
-			if u.owner != who:
-				known.pos = u.pos_for_others()
-			c.units[u.id] = known
+		if fog == null or u.owner == who or fog.is_visible(u.pos):
+			c.units[u.id] = Unit.from_dict(u.to_dict())
 	for b: Building in state.buildings.values():
 		if fog == null or b.owner == who:
 			c.buildings[b.id] = Building.from_dict(b.to_dict())

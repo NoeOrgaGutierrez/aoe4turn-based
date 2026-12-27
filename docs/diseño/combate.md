@@ -118,18 +118,23 @@ tirar un centro urbano; para eso están los cañones.
 
 Reglas iguales para personas, máquina y saqueadores, y para cualquier número de bandos (Noe, 26 dic 2026):
 
-- Al ordenar atacar, la unidad **anda ya** hasta tener a su objetivo a alcance, pero **los golpes de todos salen a la vez al
-  terminar el turno**. No importa quién dio antes la orden ni quién terminó antes. Si dos se matan a la vez, caen los dos.
-- Hasta entonces hay una **previsión** (`CombatForecast.planned`): sobre cada enemigo atacado sale el daño que le harán los
+- Al ordenar atacar se ve la silueta de la unidad donde acabará (ver "Silueta en el destino" en `turnos.md`), y **los golpes de
+  todos salen a la vez al terminar el turno**. No importa quién dio antes la orden ni quién terminó antes. Si dos se matan a la
+  vez, caen los dos.
+- Hasta entonces hay una **previsión** (`TurnResolver.preview_side`): sobre cada enemigo atacado sale el daño que le harán los
   ataques ya ordenados («−16» o «Cae») y su trozo de barra en claro, contando con que se quede donde está.
 - **Atacan solo las que hacen falta** (`CombatForecast.enough`): si unas pocas tumban este turno al enemigo, van las más
   cercanas y las demás siguen seleccionadas y libres para otra orden, con un aviso. Repetir el clic las manda también.
-- **Lo andado se cruza paso a paso** (ver "Andar al dar la orden" en `turnos.md`): dos ejércitos que se buscan se paran donde se
+- **Los movimientos se cruzan paso a paso**: dos ejércitos que se buscan se paran donde se
   encuentran y luchan. A quien se retira solo se le pega si se le alcanza; irse cuando ya lo tenían pegado al empezar el turno
   cuesta el golpe.
 - **Los golpes no se desperdician** (`TurnResolver._spread_blows`): cuando los primeros golpes que llegan ya tumban a una unidad,
-  los demás van a otro enemigo a su alcance, al que menos vida le quede. Quien no llega a su objetivo pega al enemigo que
+  los demás van a otro enemigo a su alcance, al que menos vida le quede, y solo si no hay ninguno, a un edificio enemigo a su alcance. Quien no llega a su objetivo pega al enemigo que
   tenga a mano (el que le ha cortado el paso), y si su objetivo viene hasta él, le pega.
+- **Las tropas sin orden buscan a otro**: no van a por el enemigo que este turno ya tumban las que tienen orden de atacarle
+  (`TurnResolver._find_covered`), salvo que no vean a nadie más.
+- En la repetición, **todos los que atacan al mismo edificio pegan a la vez** (`TurnAnimator.blow_groups`); los golpes entre unidades
+  se cuentan uno a uno.
 - Los ataques de varios turnos siguen solos, y el ataque automático de las tropas sin órdenes también.
 
 ## Ver el resultado antes de atacar

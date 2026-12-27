@@ -23,8 +23,7 @@ func test_an_army_moves_at_the_pace_of_its_slowest_and_arrives_together() -> voi
 	var ids: Array[int] = [spear.id, horse.id]
 	assert_true(s.set_army(ids, 1))
 	s.order_move(ids, spear.pos + Vector2i(0, 12))
-	s.walk_now(ids)
-	assert_eq(horse.steps_used, spear.move_per_turn, "el jinete espera al lancero")
+	assert_eq(horse.pace(), spear.move_per_turn, "el jinete espera al lancero")
 	var copy: Unit = Unit.from_dict(JSON.parse_string(JSON.stringify(horse.to_dict())))
 	assert_eq([copy.army, copy.pace()], [horse.army, spear.move_per_turn], "se guarda")
 	s.order_move([horse.id] as Array[int], spear.pos + Vector2i(0, 12))

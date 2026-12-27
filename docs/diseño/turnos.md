@@ -8,9 +8,9 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 ## Reglas
 
-- Las órdenes se dan durante el turno. La unidad **anda ya** lo que le toca de la orden (ver "Andar al dar la orden"); los
-  golpes, la economía, la producción y las obras se resuelven al terminar el turno. Las órdenes que se dan mientras se
-  resuelve se ignoran.
+- Las órdenes se dan durante el turno y nada se mueve hasta terminarlo: se ve la previsión (ver "Silueta en el destino") y todo,
+  movimientos, golpes, economía, producción y obras, se resuelve a la vez. Las órdenes que se dan mientras se resuelve se
+  ignoran.
 - **Ver lo que va a pasar (#205):** al seleccionar una unidad con orden, la pantalla dibuja lo que hará el turno siguiente (ver `unidades.md`,
   "Plan del turno siguiente"). No hay una simulación aparte: la previsualización ejecuta la misma resolución de esa
   unidad sobre una **copia** del estado (`TurnResolver.preview_unit`), así que el resultado es el mostrado, no
@@ -131,28 +131,20 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
   aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
 
-## Andar al dar la orden
+## Silueta en el destino
 
-- Cada orden de la pantalla va seguida de `GameSession.walk_now`: la unidad anda en el momento hasta su destino, hasta tener
-  a su objetivo a alcance, hasta quedar junto a su trabajo o hasta gastar su movimiento (`Unit.steps_used`; le quedan
-  `steps_left()`, que puede usar con otra orden). El mapa se descubre a su paso. **No se deshace.**
-- El recorrido es el del plan del turno (`preview_unit`), así que solo usa lo que sabe el jugador. La zona de control para
-  igual y gasta el resto del movimiento, también la de un enemigo que no se veía.
-- Si la orden es atacar, el golpe sale al resolver, a la vez que los de todos: ver «Golpes simultáneos» en `combate.md`.
-- Lo que no se hace al andar: recoger, entregar una carga pendiente, construir y cultivar. Eso llega al resolver, con las
-  casillas que queden, así que el ritmo de la economía no cambia. Una orden de varios turnos sigue sola al resolver los
-  siguientes.
-- **El otro jugador lo ve al resolver el turno.** La IA decide con las posiciones del inicio del turno
-  (`Unit.pos_for_others()`), y lo mismo hacen la visión, los objetivos y la zona de control del otro jugador en red.
-- **Al resolver, lo andado se rehace paso a paso** (`Unit.trail`), con todos los bandos a la vez: cada unidad vuelve a donde
-  empezó el turno y anda sus casillas al mismo tiempo que las demás. Si se cruza con un soldado enemigo que también se ha movido,
-  se para ahí; los que no se han movido ya contaron al dar la orden. Quien da varias órdenes anda primero lo de las anteriores y
-  no golpea hasta acabarlo (`trail_free`). El suceso `moved` lleva el recorrido entero y en `trail` cuántas casillas vio ya su
-  dueño: a él solo se le enseña el resto, salvo que se lo hayan cortado; los demás lo ven entero.
-- La orden va en el registro de red como `walk_now`. En pantalla es un paseo rápido que no bloquea nada: se pueden dar más
-  órdenes mientras andan.
-- Criterio: dada una unidad con movimiento 4 y una orden a 3 casillas, cuando se da la orden, entonces llega al momento; con
-  otra orden anda 1 más, y al terminar el turno no vuelve a andar.
+- Al dar una orden a una tropa o a un explorador, la unidad se queda en su sitio y su **silueta semitransparente** aparece donde
+  acabará este turno, tanto al mover como al atacar, explorar o avanzar atacando. Sigue ahí aunque se deje de seleccionar, y
+  también con las órdenes de varios turnos. Los aldeanos no la llevan: van solos.
+- Sale de `TurnResolver.preview_side`: la misma resolución por pasos, con todas las órdenes del jugador juntas, sobre una copia de lo
+  que él sabe. Da también el daño previsto a cada enemigo («−16», «Cae»).
+- Hasta terminar el turno se puede **cambiar de idea** sin coste. El mapa se descubre y los tesoros se cogen al resolver, por
+  todo el recorrido (`Treasures.claim`).
+- El movimiento se ve **una sola vez**, al resolver, con todos los bandos a la vez y paso a paso: si la unidad se encuentra con
+  alguien por el camino, se para ahí aunque la silueta estuviera más lejos.
+- Criterio: dada una unidad con movimiento 4 y una orden a 25 casillas, cuando se da, entonces la unidad no se mueve y su silueta
+  sale a 4 casillas; con otra orden, la silueta cambia y al resolver vale la última.
+- Sustituye (27 dic 2026) a andar en el momento de dar la orden: al cruzarse con el rival, la unidad parecía volver atrás y andar otra vez.
 
 ## Tropas sin órdenes
 

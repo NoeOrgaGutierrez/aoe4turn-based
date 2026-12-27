@@ -53,16 +53,13 @@ func test_walking_past_it_takes_it_and_the_turn_pays() -> void:
 	var s := _session()
 	var scout: Unit = _unit(s, "player", "scout")
 	var start: Vector2i = scout.pos
-	var cell: Vector2i = Pathfinder.nearest_free(s.state.map, start + Vector2i(4, 0))
+	var cell: Vector2i = Pathfinder.nearest_free(s.state.map, start + Vector2i(2, 0))
 	s.state.treasures.assign([{"pos": cell, "type": "gold", "amount": 50}])
 	var gold: int = s.state.stocks["gold"]
-	for target in [cell, start]:
-		s.order_move([scout.id] as Array[int], target)
-		s.walk_now([scout.id] as Array[int])
-	assert_true(Treasures._dist(scout.pos, cell) > 1, "ya se ha ido de allí")
-	assert_eq(s.state.stocks["gold"], gold, "se cobra al acabar el turno")
+	s.order_move([scout.id] as Array[int], start + Vector2i(12, 0))
 	s.state = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	s.end_turn()
+	assert_true(Treasures._dist(s.state.units[scout.id].pos, cell) > 1, "ha seguido su camino")
 	assert_eq(s.state.stocks["gold"], gold + 50, "")
 	assert_true(s.state.treasures.is_empty(), "")
 

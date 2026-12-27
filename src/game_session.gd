@@ -3,10 +3,6 @@ extends RefCounted
 ## Fachada entre la UI y la simulación (contracts/game-session.md).
 
 signal state_changed
-## Una unidad ha andado al recibir su orden (`walk_now`): casilla de salida y las que ha recorrido.
-signal unit_walked(unit_id: int, from: Vector2i, cells: Array[Vector2i])
-## Una unidad propia ha pasado por un tesoro (`Treasures.claim`): se cobra al resolver.
-signal treasure_taken(treasure: Dictionary)
 signal turn_resolved(events: Array[Dictionary])
 signal turn_started(turn: int)
 ## La partida ha acabado (#223): "player", "rival" o "draw". Se emite al acabar la resolución del turno (tras las
@@ -322,43 +318,6 @@ func _army_pace(unit: Unit, ids: Array[int]) -> int:
 	return slowest
 
 
-## Las unidades andan ya lo que les toca de la orden que tienen y, si era atacar y llegan, dan su golpe, sin esperar a que
-## termine el turno (la pantalla lo pide al dar cada orden). No se puede deshacer: descubre el mapa. El otro jugador lo ve cuando se resuelve el turno.
-func walk_now(unit_ids: Array[int], who: String = "") -> void:
-	who = _who(who)
-	_rec("walk_now", [unit_ids], who)
-	if state == null or data == null or is_resolving:
-		return
-	var walked: bool = false
-	for id in _nearest_attackers_first(_own_units(unit_ids, who)):
-		var from: Vector2i = state.units[id].pos if state.units.has(id) else Vector2i.ZERO
-		var cells: Array[Vector2i] = TurnResolver.walk_now(state, data, id)
-		if not cells.is_empty():
-			unit_walked.emit(id, from, cells)
-			walked = true
-			for t in Treasures.claim(state, who, cells):
-				treasure_taken.emit(t)
-	if walked:
-		var vision: Vision = state.vision_of(who)
-		if vision != null:
-			vision.update(state, data)
-		state_changed.emit()
-
-
-## `ids` con los que atacan ordenados por lo que les falta para llegar a su objetivo: los de cerca cogen sitio antes.
-func _nearest_attackers_first(ids: Array[int]) -> Array[int]:
-	var far: Dictionary = {}
-	for i in ids.size():
-		var u: Unit = state.units.get(ids[i])
-		var goal: Unit = state.units.get(u.order.target_unit_id) if u != null and not u.is_idle() and u.order.type == Order.TYPE_ATTACK else null
-		var gap: int = maxi(TurnResolver._cheb(u.pos, goal.pos_for_others()) - data.unit_range(u), 0) if goal != null else 0
-		far[ids[i]] = [gap, i]
-	var out: Array[int] = ids.duplicate()
-	out.sort_custom(func(a: int, b: int) -> bool:
-		return far[a][0] < far[b][0] if far[a][0] != far[b][0] else far[a][1] < far[b][1])
-	return out
-
-
 ## Enciende (1) o apaga (0) el reparto automático de aldeanos de `who`. Al encenderlo, los que están libres se ponen a
 ## trabajar ya; al apagarlo, cada uno sigue con lo que hace. Devuelve los que cambian de trabajo.
 func set_work_split(on: int, who: String = "") -> Array[int]:
@@ -503,7 +462,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if target.dead or target.owner == who:
 		return {"ok": false, "reason": "not_enemy"}
 	var vision: Vision = state.vision_of(who)
-	if vision != null and not vision.is_visible(target.pos_for_others()):
+	if vision != null and not vision.is_visible(target.pos):
 		return {"ok": false, "reason": "unexplored"}
 	var ids: Array[int] = _own_units(unit_ids, who)
 	var changed: bool = false
@@ -515,7 +474,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 		var order := Order.new()
 		order.type = Order.TYPE_ATTACK
 		order.target_unit_id = target_id
-		order.target_pos = target.pos_for_others()
+		order.target_pos = target.pos
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -969,12 +928,9 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
 		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
-				and (fog == null or fog.is_visible(t.pos_for_others())):
-			foes.append([t.owner, t.pos_for_others()])
-	var left: int = maxi(pace - unit.steps_used, 0)
-	if left == 0 and not path.is_empty():
-		stops.append(0) # este turno ya no anda
-		left = pace
+				and (fog == null or fog.is_visible(t.pos)):
+			foes.append([t.owner, t.pos])
+	var left: int = pace
 	for i in path.size():
 		left -= 1
 		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, unit.owner, path[i]):

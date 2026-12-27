@@ -195,20 +195,17 @@ func _wire() -> void:
 	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
-	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.walk_now(session.shift_work(type, delta)))
+	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
 	hud.crew_shift_pressed.connect(func(delta: int) -> void:
 		if selection.build_kind != "":
 			selection.set_crew(selection.crew + delta)
 		else:
-			session.walk_now(session.shift_crew(selection.selected_building, delta)))
+			session.shift_crew(selection.selected_building, delta))
 	selection.placing_changed.connect(hud.set_placing)
 	hud.replay_pressed.connect(func() -> void:
 		hud.set_can_replay(false)
 		view.replay())
 	session.turn_resolved.connect(_on_turn_resolved)
-	session.treasure_taken.connect(func(t: Dictionary) -> void:
-		hud.show_message("Tesoro recogido: +%d de %s al acabar el turno" % [int(t["amount"]), Hud.BAR_NAMES[t["type"]].to_lower()])
-		AudioHub.reproducir(Sonidos.TRABAJO_DEPOSITAR, view.cell_to_world(t["pos"])))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
 	session.turn_started.connect(func(_turn: int) -> void: _warn_no_place())

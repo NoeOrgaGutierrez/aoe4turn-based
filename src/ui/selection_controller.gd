@@ -201,7 +201,6 @@ func _move_input(event: InputEvent) -> bool:
 				if session.order_attack_move(selected, cell)["ok"]:
 					view.add_marker("attack", cell)
 					_sonar_orden()
-					session.walk_now(selected)
 			else:
 				_order_at(get_global_mouse_position())
 			cancel_move()
@@ -662,7 +661,6 @@ func _order_at(mouse: Vector2) -> void:
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
 			_sonar_orden()
-			session.walk_now(going)
 			_keep_spare(going)
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
@@ -670,34 +668,29 @@ func _order_at(mouse: Vector2) -> void:
 		if attacked["ok"]:
 			view.add_marker("attack", session.state.buildings[enemy_building_id].origin)
 			_sonar_orden()
-			session.walk_now(selected)
 	elif farm_id >= 0:
 		var tilled: Dictionary = session.order_farm(selected, farm_id)
 		message.emit("" if tilled["ok"] else String(BUILD_REASONS.get(tilled["reason"], "")))
 		if tilled["ok"]:
 			view.add_marker("build", session.state.buildings[farm_id].origin)
 			_sonar_orden()
-			session.walk_now(selected)
 	elif site_id >= 0:
 		var help: Dictionary = session.order_help_build(selected, site_id)
 		message.emit("" if help["ok"] else String(BUILD_REASONS.get(help["reason"], "")))
 		if help["ok"]:
 			view.add_marker("build", session.state.buildings[site_id].origin)
 			_sonar_orden()
-			session.walk_now(selected)
 	elif res_id >= 0:
 		var gathered: Dictionary = session.order_gather(selected, res_id)
 		message.emit("" if gathered["ok"] else String(BUILD_REASONS.get(gathered["reason"], "")))
 		if gathered["ok"]:
 			view.add_marker("gather", session.state.resources[res_id].pos)
 			_sonar_orden()
-			session.walk_now(selected)
 	else:
 		if session.state.map.in_bounds(cell):
 			session.order_move(selected, cell)
 			view.add_marker("move", cell)
 			_sonar_orden()
-			session.walk_now(selected)
 
 
 ## Si bastan las de `going` para tumbar al enemigo, las demás siguen seleccionadas y libres para mandarles otra cosa.
@@ -712,10 +705,9 @@ func _keep_spare(going: Array[int]) -> void:
 		"" if spare.size() == 1 else "s", "" if spare.size() == 1 else "n"])
 
 
-## Suena la orden y los aldeanos elegidos echan a andar.
+## Suena la orden de los aldeanos elegidos.
 func _sonar_obra(ids: Array[int]) -> void:
 	Enganches.al_dar_orden_de_seleccion(ids, session.state, session.data)
-	session.walk_now(ids)
 
 
 func _sonar_orden() -> void:

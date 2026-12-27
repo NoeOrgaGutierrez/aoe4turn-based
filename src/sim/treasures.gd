@@ -36,7 +36,7 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 		pairs += 1
 
 
-## `who` coge los tesoros por los que pasa andando (`GameSession.walk_now`), sobre o junto a `cells`: ya son suyos aunque
+## `who` coge los tesoros por los que pasa andando este turno, sobre o junto a `cells`: ya son suyos aunque
 ## siga su camino, y los cobra al resolver el turno. Devuelve los cogidos.
 static func claim(state: GameState, who: String, cells: Array[Vector2i]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

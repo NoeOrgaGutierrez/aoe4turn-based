@@ -128,13 +128,20 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 
 
 ## Golpes de un turno en el orden en que se cuentan: cada uno y, detrás, la respuesta de quien lo recibe. Los que salen a la vez
-## (un disparo que da a varios) van en el mismo grupo.
+## (un disparo que da a varios, o todos los que atacan al mismo edificio) van en el mismo grupo.
 static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 	var out: Array[Array] = []
 	var answers: Array[Dictionary] = []
+	var sieges: Dictionary = {} # edificio atacado -> su grupo
 	for ev in events:
 		if ev.has("counter"):
 			answers.append(ev)
+		elif String(ev["type"]) == "attacked" and ev.has("building_id"):
+			if sieges.has(ev["building_id"]):
+				(sieges[ev["building_id"]] as Array).append(ev)
+			else:
+				sieges[ev["building_id"]] = [ev]
+				out.append(sieges[ev["building_id"]])
 		elif String(ev["type"]) == "defense_shot" or (String(ev["type"]) == "attacked" \
 				and (out.is_empty() or int(out[-1][0].get("attacker_id", -1)) != int(ev["attacker_id"]))):
 			out.append([ev])

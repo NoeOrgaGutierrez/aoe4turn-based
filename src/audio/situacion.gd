@@ -40,7 +40,7 @@ func _amenaza(state: GameState, data: GameData, quien: String) -> bool:
 	for e: Unit in state.units.values():
 		if e.owner == quien or e.owner == Unit.OWNER_NEUTRAL or e.dead or e.attack <= 0 or not data.is_military(e.kind):
 			continue
-		var p: Vector2i = e.pos_for_others()
+		var p: Vector2i = e.pos
 		if vision != null and not vision.is_visible(p):
 			continue
 		for u: Unit in state.units.values():
