@@ -148,7 +148,7 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	line.add_child(middle)
 	var title: Label = _add_label(middle, String(r["name"]), TEXT_COLOR if int(r["count"]) > 0 else DIM_COLOR, 0)
 	title.clip_text = true
-	if int(r["count"]) > 0:
+	if int(r["count"]) > 0 and float(r["hp"]) < 1.0:
 		middle.add_child(_hp_bar(float(r["hp"])))
 	if int(r["idle"]) > 0:
 		_add_label(line, "%d sin orden" % int(r["idle"]), IDLE_COLOR, 0)

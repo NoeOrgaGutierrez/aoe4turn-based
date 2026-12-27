@@ -166,7 +166,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
   cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. La barra de vida baja con cada golpe, no antes.
 - **Combates golpe a golpe**: los golpes de un combate se enseñan de uno en uno (cada uno con su respuesta detrás; si son muchos
-  van más seguidos) y bajo el rótulo sale una línea por golpe: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
+  van más seguidos) y abajo a la derecha, sobre el minimapa, salen los tres últimos en pequeño y sin recuadro, para no tapar el combate: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
   arquero rival: −8, le quedan 7»). Verde si pega lo tuyo, rojo si te pegan. El botón «Combates», encima de «Repetir», abre el parte
   del turno con todos los combates (`FightLog`, `FightReport`). El daño sigue siendo simultáneo: solo cambia cómo se cuenta.
 - La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Mientras

@@ -1421,7 +1421,7 @@ class _EntityDrawer extends Node2D:
 	func _sprite_height(e: Dictionary) -> float:
 		return float(e["anchor"][1]) - (float(e["body"][1]) if e.has("body") else 0.0)
 
-	## Barras de vida (#220): de unidades y edificios seleccionados o dañados. Verde > 50 %, amarilla > 25 %, roja.
+	## Barras de vida (#220): de unidades y edificios dañados o por recibir un golpe, y del edificio seleccionado. Verde > 50 %, amarilla > 25 %, roja.
 	## Los muertos y las ruinas no la llevan.
 	func _draw_health_bars(s: GameState) -> void:
 		var plan: Dictionary = {} if view._animating else view._planned
@@ -1430,7 +1430,7 @@ class _EntityDrawer extends Node2D:
 				continue
 			var hp: int = view.shown_unit_hp(u)
 			var hit: int = int(plan.get("units", {}).get(u.id, 0))
-			if hp > 0 and (hp < u.max_hp or hit > 0 or view.selected_ids.has(u.id)):
+			if hp > 0 and (hp < u.max_hp or hit > 0):
 				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp, hit)
 		for b: Building in view.known_buildings():
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
