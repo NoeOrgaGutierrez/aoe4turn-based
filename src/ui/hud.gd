@@ -5,6 +5,8 @@ extends CanvasLayer
 signal end_turn_pressed
 ## Un aldeano más o menos en un recurso.
 signal work_shift_pressed(type: String, delta: int)
+## El jugador pulsó un recurso del panel para ver en el mapa dónde lo recogen.
+signal work_sites_pressed(type: String)
 ## Parar (true) o reanudar (false) la producción de aldeanos.
 signal stop_villagers_pressed(on: bool)
 ## Un aldeano más o menos en la obra que se está colocando o en la seleccionada.
@@ -12,6 +14,8 @@ signal crew_shift_pressed(delta: int)
 signal skip_scenes_pressed
 signal replay_pressed
 signal fights_pressed
+## El jugador quiere ver el panel de mejoras.
+signal techs_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -42,6 +46,7 @@ var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
 var status_label: Label
+var _turn_sent: bool = false
 var army_panel: ArmyPanel
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
@@ -78,6 +83,7 @@ var fights_button: Button
 var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
 const FIGHT_LINES := 3
+var _site_buttons: Dictionary = {} # tipo -> Button con su icono y su reserva
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
@@ -153,10 +159,13 @@ func _build_resource_column() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(icon)
 		var value := Label.new()
 		value.custom_minimum_size = Vector2(46, 0)
-		row.add_child(value)
+		if key == "population":
+			row.add_child(icon)
+			row.add_child(value)
+		else:
+			row.add_child(_site_button(key, icon, value))
 		if key != "population":
 			var workers := Label.new()
 			workers.text = "0"
@@ -208,6 +217,32 @@ func _build_resource_column() -> void:
 			"gold": gold_label = value
 			"stone": stone_label = value
 			"population": population_label = value
+
+
+## El icono y la reserva de un recurso, como botón que enseña en el mapa dónde lo recogen los aldeanos.
+func _site_button(type: String, icon: TextureRect, value: Label) -> Button:
+	var b: Button = _small_button("Ver_" + type, "")
+	b.custom_minimum_size = Vector2(76, 24)
+	b.toggle_mode = true
+	b.tooltip_text = "%s: pulsa para ver en el mapa dónde trabajan tus aldeanos" % String(BAR_NAMES[type])
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	var inside := HBoxContainer.new()
+	inside.add_theme_constant_override("separation", 6)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_child(icon)
+	inside.add_child(value)
+	b.add_child(inside)
+	b.pressed.connect(func() -> void: work_sites_pressed.emit(type))
+	_site_buttons[type] = b
+	return b
+
+
+## Deja marcado el recurso cuyos sitios se están enseñando en el mapa ("" = ninguno).
+func set_work_sites(type: String) -> void:
+	for k: String in _site_buttons:
+		(_site_buttons[k] as Button).set_pressed_no_signal(k == type)
 
 
 ## Botón bajo, de los que caben en una fila de la columna de recursos.
@@ -306,6 +341,7 @@ func _ready() -> void:
 	army_panel.position = Vector2(12, 44)
 	add_child(army_panel)
 	_build_surrender()
+	_build_techs_button()
 
 
 ## Línea de estado de arriba (partida en red, #230); "" la oculta.
@@ -425,6 +461,23 @@ func _build_surrender() -> void:
 	no.text = "Seguir jugando"
 	no.pressed.connect(func() -> void: surrender_confirm.visible = false)
 	h.add_child(no)
+
+
+## Botón «Mejoras», a la izquierda de «Rendirse»: abre el panel con todas las mejoras y su edad.
+func _build_techs_button() -> void:
+	var b := Button.new()
+	b.name = "TechsButton"
+	b.text = "Mejoras"
+	b.tooltip_text = "Todas las mejoras y la edad en que se desbloquea cada una (F2)"
+	b.theme = UI_THEME
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -216.0
+	b.offset_right = -118.0
+	b.offset_top = 12.0
+	b.offset_bottom = 40.0
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func() -> void: techs_pressed.emit())
+	add_child(b)
 
 
 ## Esc cierra la confirmación de rendirse si está abierta (#223); si no, llega a `main.gd`, que abre la pausa (#225).
@@ -654,9 +707,17 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
 func set_busy(busy: bool) -> void:
+	_turn_sent = false
 	end_turn_button.disabled = busy
 	_refresh_pending()
 	_refresh_build_button()
+
+
+## En red, turno ya terminado a la espera de los demás: el botón se apaga y no reclama nada, pero se puede seguir jugando.
+func set_turn_sent() -> void:
+	_turn_sent = true
+	end_turn_button.disabled = true
+	_refresh_pending()
 
 
 func refresh() -> void:
@@ -720,12 +781,16 @@ func _refresh_forecast() -> void:
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
 func _refresh_pending() -> void:
 	var text: String = ""
-	if session != null and session.state != null and not session.is_resolving and not session.is_over():
+	if session != null and session.state != null and not session.is_resolving and not session.is_over() and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
 	pending_label.text = text
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
+	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
+	if _turn_sent:
+		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben los demás."
+		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
 

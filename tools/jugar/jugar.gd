@@ -112,8 +112,13 @@ func _jugar(lineas: PackedStringArray) -> void:
 func _terminar(s: GameSession) -> void:
 	var turno: int = s.state.turn
 	await _orden(PackedStringArray(["tecla", "MAYUS+Enter"]))
-	if not s.is_resolving and not s.is_over() and s.state.turn == turno:
+	if not s.is_resolving and not s.is_over() and s.state.turn == turno and not _esperando_a_otros():
 		s.end_turn()
+
+
+## En red, turno terminado a la espera de los demás (se puede seguir dando órdenes).
+func _esperando_a_otros() -> bool:
+	return _main._juego_red != null and _main._juego_red.esperando
 
 
 func _orden(p: PackedStringArray) -> bool:
@@ -414,7 +419,7 @@ func _orden(p: PackedStringArray) -> bool:
 			return true
 		"esperar_turno":
 			var espera: int = 0
-			while s.is_resolving and espera < MAX_ESPERA_TURNO:
+			while (s.is_resolving or _esperando_a_otros()) and espera < MAX_ESPERA_TURNO:
 				await _frames(10)
 				espera += 10
 			print("  turno %d" % s.state.turn)

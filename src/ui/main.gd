@@ -177,8 +177,7 @@ func _wire() -> void:
 	if _juego_red != null:
 		_end_turn = func() -> void:
 			_juego_red.terminar_turno()
-			if _juego_red.esperando:
-				_set_busy(true)
+			_show_waiting()
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
@@ -186,6 +185,7 @@ func _wire() -> void:
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
 	hud.monument_requested.connect(_on_monument_requested)
+	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
 		selection.select_units(ids.duplicate())
 		_on_center_selected([focus] as Array[int]))
@@ -201,6 +201,7 @@ func _wire() -> void:
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
+	hud.work_sites_pressed.connect(_on_work_sites_pressed)
 	hud.stop_villagers_pressed.connect(func(on: bool) -> void: session.stop_villagers(1 if on else 0))
 	hud.crew_shift_pressed.connect(func(delta: int) -> void:
 		if selection.build_kind != "":
@@ -222,6 +223,33 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
+
+
+const NO_WORKERS := "Ningún aldeano trabaja ahora en"
+## Zona que se está enseñando del recurso elegido en el panel.
+var _work_zone: int = 0
+
+
+## Clic en un recurso del panel: enseña en el mapa dónde lo recogen y lleva la cámara allí. Otro clic, a la zona siguiente; tras
+## la última, lo quita.
+func _on_work_sites_pressed(type: String) -> void:
+	var zones: Array[Vector2i] = WorkSites.zones(WorkSites.of(session.state, session.me, type))
+	_work_zone = _work_zone + 1 if view.work_type == type else 0
+	if session.is_resolving or _work_zone >= zones.size():
+		if zones.is_empty():
+			hud.show_message("%s %s." % [NO_WORKERS, String(Hud.BAR_NAMES[type]).to_lower()])
+		_show_work_sites("")
+		return
+	if hud.message_label.text.begins_with(NO_WORKERS):
+		hud.show_message("")
+	_show_work_sites(type)
+	camera.center_on(view.cell_to_world(zones[_work_zone]))
+
+
+func _show_work_sites(type: String) -> void:
+	view.show_work_sites(type)
+	hud.set_work_sites(type)
+	hud.minimap.queue_redraw()
 
 
 ## Avisa cuando los aldeanos de un recurso se quedan sin ningún sitio descubierto donde ir. Solo al empezar a pasar: mientras
@@ -305,6 +333,12 @@ func _on_monument_requested(_building_id: int) -> void:
 	panel.chosen.connect(func(kind: String) -> void:
 		panel.queue_free()
 		selection.start_build(kind))
+
+
+## «Mejoras»: todas las de la partida, por edades.
+func _open_techs() -> void:
+	_add_menu(TechPanel.new(session.state, session.data, session.me, hud.selection_panel.building_model,
+		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
 func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
@@ -411,6 +445,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return # lo cancela `SelectionController`
 		if session.is_resolving and not session.is_over():
 			return
+		if view.work_type != "":
+			_show_work_sites("")
+			get_viewport().set_input_as_handled()
+			return
 		_open_pause()
 		get_viewport().set_input_as_handled()
 		return
@@ -429,8 +467,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_center_on_town_center()
 		KEY_DELETE:
 			_cancel_selection()
+		KEY_F2:
+			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -570,6 +610,14 @@ func _set_busy(busy: bool) -> void:
 
 # --- Multijugador (#230) ---
 
+## Turno terminado y falta alguien: se puede seguir dando órdenes, salvo que ya no se juegue (rendido o eliminado).
+func _show_waiting() -> void:
+	if session.is_resolving and not session.is_over():
+		_set_busy(true)
+	elif _juego_red.esperando:
+		hud.set_turn_sent()
+
+
 func _open_friend(codigo: String) -> void:
 	var p := AmigoPanel.new(_red, _base_url(), codigo)
 	_add_menu(p)
@@ -601,8 +649,7 @@ func _start_network(sala: Dictionary) -> void:
 	_juego_red.empezar(sala)
 	_wire()
 	_juego_red.refrescar_estado()
-	if session.is_resolving and not session.is_over():
-		_set_busy(true)
+	_show_waiting()
 	var v: String = String(sala.get("version", ""))
 	if v != "" and v != _red.config.version:
 		hud.show_message("La partida se creó con otra versión del juego; puede desincronizarse.")
