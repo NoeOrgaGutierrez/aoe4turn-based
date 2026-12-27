@@ -8,8 +8,11 @@ extends Node
 signal sala_recibida(d: Dictionary)
 signal amigo_entra(nombre: String)
 signal presencia_cambiada(conectados: Array)
-signal turno_cerrado(turno: int, ordenes: Array)
+## `fuera`: plazas que ya no juegan (se han rendido o han caído).
+signal turno_cerrado(turno: int, ordenes: Array, fuera: Array)
 signal amigo_ha_terminado(turno: int)
+## La sala ya no espera a nadie más (el anfitrión no ha querido esperar a las plazas libres).
+signal empieza
 signal desincronizada(turno: int)
 signal rendicion(plaza: int)
 signal fallo(motivo: String)
@@ -18,11 +21,13 @@ signal conexion_cambiada(conectada: bool)
 ## Textos de los errores del servidor para la pantalla.
 const MOTIVOS := {
 	"no_existe": "No existe ninguna partida con ese código.",
-	"llena": "La partida está llena: ya hay dos jugadores.",
+	"llena": "La partida está llena: no quedan sitios libres.",
 	"ficha_invalida": "Ese enlace para volver no vale para esta partida.",
 	"codigo_ocupado": "No se ha podido crear la partida. Prueba otra vez.",
 	"terminada": "La partida ya ha terminado.",
 	"turno_equivocado": "El servidor esperaba otro turno.",
+	"esperando_rival": "Falta alguien por entrar.",
+	"plazas_invalidas": "No se ha podido crear la partida con esa lista de jugadores.",
 	"sin_servidor": "No hay servidor de partidas configurado en esta versión.",
 	"sin_conexion": "No se puede conectar con el servidor.",
 }
@@ -37,6 +42,12 @@ var nombres: Array = ["", ""]
 var conectados: Array = [false, false]
 ## Civilización elegida por cada plaza ("" = la de por defecto).
 var civs: Array = ["", ""]
+var colores: Array = ["", ""]
+## Plazas que ya han mandado sus órdenes de este turno, y las que ya no juegan.
+var listos: Array = [false, false]
+var fuera: Array = []
+## Lo último que ha dicho el servidor de la sala, con los que han entrado después.
+var sala: Dictionary = {}
 var semilla: int = 0
 var version: String = ""
 ## Turno que espera el servidor (el primero sin cerrar).
@@ -66,21 +77,41 @@ func disponible() -> bool:
 	return config.disponible()
 
 
-## Nombre del otro jugador ("" si aún no ha entrado).
+## Nombres de las demás personas que han entrado («Ana», «Ana y Luis», «Ana, Luis y Eva»; "" si no hay nadie aún).
 func nombre_amigo() -> String:
-	if plaza < 0:
-		return ""
-	var n: Variant = nombres[1 - plaza]
-	return String(n) if n != null else ""
+	var otros: Array = []
+	for i in nombres.size():
+		if plaza >= 0 and i != plaza and nombres[i] != null and String(nombres[i]) != "":
+			otros.append(String(nombres[i]))
+	return enumerar(otros)
 
 
-func crear(nombre: String, semilla_mapa: int, civ: String = "") -> void:
-	_empezar({"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa, "civ": civ}, config.ws_url())
+static func enumerar(lista: Array) -> String:
+	if lista.size() < 2:
+		return "" if lista.is_empty() else String(lista[0])
+	return "%s y %s" % [", ".join(PackedStringArray(lista.slice(0, -1))), lista[-1]]
 
 
-func unirse(codigo_sala: String, nombre: String, civ: String = "") -> void:
+## ¿Han entrado todas las personas que se esperaban?
+func completa() -> bool:
+	return not sala.is_empty() and not nombres.has(null)
+
+
+## `jugadores`: la lista de `NewGamePanel` (tú el primero; `ai` "" = una persona). Vacía: solo dos personas.
+func crear(nombre: String, semilla_mapa: int, jugadores: Array = [], mapa: String = "", tam: int = 0) -> void:
+	var m: Dictionary = {"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa}
+	if not jugadores.is_empty():
+		m["civ"] = String(jugadores[0].get("civ", ""))
+		m["color"] = String(jugadores[0].get("color", ""))
+		m["plazas"] = jugadores.filter(func(j: Dictionary) -> bool: return String(j["ai"]) == "").size()
+		m["mesa"] = {"jugadores": jugadores, "mapa": mapa, "tam": tam}
+	_empezar(m, config.ws_url())
+
+
+func unirse(codigo_sala: String, nombre: String, civ: String = "", color: String = "") -> void:
 	codigo = codigo_sala.strip_edges().to_upper()
-	_empezar({"t": "unirse", "codigo": codigo, "nombre": nombre, "version": config.version, "civ": civ}, config.ws_url(codigo))
+	_empezar({"t": "unirse", "codigo": codigo, "nombre": nombre, "version": config.version, "civ": civ, "color": color},
+		config.ws_url(codigo))
 
 
 func volver(codigo_sala: String, ficha_sala: String) -> void:
@@ -105,6 +136,16 @@ func _empezar(primero: Dictionary, url: String) -> void:
 func enviar_ordenes(turno_n: int, ordenes: Array, suma: String) -> void:
 	_pendiente = {"t": "ordenes", "turno": turno_n, "ordenes": ordenes, "suma": suma}
 	cliente.enviar(_pendiente)
+
+
+## El anfitrión empieza con los que hay, sin esperar a las plazas libres.
+func empezar_ya() -> void:
+	cliente.enviar({"t": "empezar"})
+
+
+## Avisa de que esa persona ha perdido su última base, para que el turno no la espere.
+func avisar_eliminado(quien: int) -> void:
+	cliente.enviar({"t": "eliminado", "plaza": quien})
 
 
 func rendirse() -> void:
@@ -166,10 +207,14 @@ func procesar(d: Dictionary) -> void:
 			_activa = true
 			_recordar({"ficha": ficha, "plaza": plaza})
 		"sala":
+			sala = d
 			codigo = String(d.get("codigo", codigo))
 			plaza = int(d.get("plaza", plaza))
 			nombres = d.get("nombres", nombres)
 			civs = d.get("civs", ["", ""])
+			colores = d.get("colores", ["", ""])
+			listos = d.get("listos", nombres.map(func(_n: Variant) -> bool: return false))
+			fuera = (d.get("fuera", []) as Array).map(func(p: Variant) -> int: return int(p))
 			conectados = d.get("conectados", conectados)
 			semilla = int(d.get("semilla", 0))
 			version = String(d.get("version", ""))
@@ -181,11 +226,20 @@ func procesar(d: Dictionary) -> void:
 				cliente.enviar(_pendiente)
 			sala_recibida.emit(d)
 		"entra":
-			if plaza >= 0:
-				nombres[1 - plaza] = String(d.get("nombre", ""))
-				civs[1 - plaza] = String(d.get("civ", ""))
+			var quien: int = int(d.get("plaza", 1))
+			if quien >= 0 and quien < nombres.size() and quien != plaza:
+				nombres[quien] = String(d.get("nombre", ""))
+				civs[quien] = String(d.get("civ", ""))
+				colores[quien] = String(d.get("color", ""))
+				sala.merge({"nombres": nombres, "civs": civs, "colores": colores}, true)
 				_recordar({"amigo": nombre_amigo()})
 			amigo_entra.emit(String(d.get("nombre", "")))
+		"empieza":
+			var n_plazas: int = int(d.get("plazas", nombres.size()))
+			for lista: Array in [nombres, civs, colores, listos]:
+				lista.resize(mini(n_plazas, lista.size()))
+			sala.merge({"nombres": nombres, "civs": civs, "colores": colores}, true)
+			empieza.emit()
 		"presencia":
 			conectados = d.get("conectados", conectados)
 			presencia_cambiada.emit(conectados)
@@ -193,6 +247,9 @@ func procesar(d: Dictionary) -> void:
 			if not _pendiente.is_empty() and int(_pendiente["turno"]) == int(d.get("turno", -1)):
 				_pendiente = {}
 		"ha_terminado":
+			var quien_ya: int = int(d.get("plaza", 1 - plaza))
+			if quien_ya >= 0 and quien_ya < listos.size():
+				listos[quien_ya] = true
 			amigo_ha_terminado.emit(int(d.get("turno", 0)))
 		"turno":
 			var n: int = int(d.get("turno", 0))
@@ -200,11 +257,14 @@ func procesar(d: Dictionary) -> void:
 			if not _pendiente.is_empty() and int(_pendiente["turno"]) == n:
 				_pendiente = {}
 			_recordar({"turno": turno})
-			turno_cerrado.emit(n, d.get("ordenes", [[], []]))
+			listos.fill(false)
+			fuera = (d.get("fuera", []) as Array).map(func(p: Variant) -> int: return int(p))
+			turno_cerrado.emit(n, d.get("ordenes", [[], []]), fuera)
 		"desincronizado":
 			desincronizada.emit(int(d.get("turno", 0)))
 		"rendido":
-			_recordar({"terminada": true})
+			if int(d.get("plaza", -1)) == plaza:
+				_recordar({"terminada": true})
 			rendicion.emit(int(d.get("plaza", -1)))
 		"error":
 			var motivo: String = String(d.get("motivo", ""))

@@ -136,18 +136,20 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 ## Silueta en el destino
 
-- Al dar una orden a una tropa o a un explorador, la unidad se queda en su sitio y su **silueta semitransparente** aparece donde
-  acabará este turno, tanto al mover como al atacar, explorar o avanzar atacando. Sigue ahí aunque se deje de seleccionar, y
+- Al dar una orden a una tropa o a un explorador, la unidad se queda en su sitio y su **silueta semitransparente** hace lo
+  mandado una y otra vez, como un holograma: anda hasta donde acabará este turno y, si llega a su objetivo, pega o dispara; espera un
+  momento y vuelve a empezar (`IsoMapView._loops`). Vale para mover, atacar, explorar y avanzar atacando. Sigue ahí aunque se deje de seleccionar, y
   también con las órdenes de varios turnos. Los aldeanos no la llevan: van solos.
 - Sale de `TurnResolver.preview_side`: la misma resolución por pasos, con todas las órdenes del jugador juntas, sobre una copia de lo
   que él sabe. Da también el daño previsto a cada enemigo («−16», «Cae»).
 - Hasta terminar el turno se puede **cambiar de idea** sin coste. El mapa se descubre y los tesoros se cogen al resolver, por
   todo el recorrido (`Treasures.claim`).
-- El movimiento se ve **una sola vez**, al resolver, con todos los bandos a la vez y paso a paso: si la unidad se encuentra con
+- La unidad se mueve de verdad **una sola vez**, al resolver, con todos los bandos a la vez y paso a paso: si la unidad se encuentra con
   alguien por el camino, se para ahí aunque la silueta estuviera más lejos.
 - Criterio: dada una unidad con movimiento 4 y una orden a 25 casillas, cuando se da, entonces la unidad no se mueve y su silueta
   sale a 4 casillas; con otra orden, la silueta cambia y al resolver vale la última.
 - Sustituye (27 dic 2026) a andar en el momento de dar la orden: al cruzarse con el rival, la unidad parecía volver atrás y andar otra vez.
+- El bucle (Noe, 27 dic 2026) sustituye a la silueta quieta en el destino: así se ve qué se le ha mandado.
 
 ## Tropas sin órdenes
 

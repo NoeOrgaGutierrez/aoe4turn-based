@@ -27,3 +27,6 @@ __pycache__/
 # Sonidos exportados para revisarlos (audio/codigo/exportar.gd)
 .audio/
 .arte_cerrojo/
+
+# Estado local de wrangler dev (servidor de salas)
+server/.wrangler/

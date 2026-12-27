@@ -1,14 +1,14 @@
 class_name AmigoPanel
 extends MenuLayer
-## «Jugar con un amigo» (#230): crear una partida (código y enlace para el amigo, y esperar a que entre), unirse con un
-## código y volver a las partidas en red guardadas en este navegador. La conexión la lleva `PartidaRed` (de `main.gd`);
+## «Jugar con amigos» (#230): crear una partida (con la lista de jugadores de `NewGamePanel`, en línea), esperar en la sala
+## a que entren todos con el código o el enlace, unirse con un código y volver a las partidas en red guardadas en este navegador. La conexión la lleva `PartidaRed` (de `main.gd`);
 ## este panel solo la pide y enseña lo que pasa.
 
 var partida: PartidaRed
 var name_edit: LineEdit
 var civ_select: OptionButton
 var _civ_ids: Array[String] = []
-var seed_edit: LineEdit
+var _colors: HBoxContainer
 var code_edit: LineEdit
 var status_label: Label
 var _inicio: VBoxContainer
@@ -16,8 +16,11 @@ var _espera: VBoxContainer
 var _codigo_label: Label
 var _enlace_label: Label
 var _base: String = ""
-var _sala: Dictionary = {}
+var _data: GameData
 var _copiar_btn: Button
+var _mesa: VBoxContainer
+var _espera_label: Label
+var _ya_btn: Button
 
 
 ## Enlace para el amigo: la página del juego con `?sala=CODIGO` (y el prefijo de la preview, si hay).
@@ -40,9 +43,11 @@ static func texto_sala(s: Dictionary) -> String:
 
 
 func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String = "") -> void:
-	super._init("Jugar con un amigo", 0.7, 380.0)
+	super._init("Jugar con amigos", 0.7, 400.0)
 	partida = red
 	_base = base_url
+	_data = GameData.new()
+	_data.load_all()
 	_inicio = VBoxContainer.new()
 	_inicio.add_theme_constant_override("separation", 8)
 	box.add_child(_inicio)
@@ -55,19 +60,15 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	name_edit.placeholder_text = "Jugador"
 	name_edit.text = String(_opcion("nombre", ""))
 	_inicio.add_child(name_edit)
-	_add_civs()
-	var sem := Label.new()
-	sem.text = "Semilla del mapa al crear (vacía = aleatoria)"
-	_inicio.add_child(sem)
-	seed_edit = LineEdit.new()
-	seed_edit.name = "SeedEdit"
-	seed_edit.placeholder_text = "Aleatoria"
-	_inicio.add_child(seed_edit)
-	var crear := add_button("Crear partida", _crear, _inicio)
+	var crear := add_button("Crear partida…", _preparar, _inicio)
 	crear.name = "CreateButton"
+	crear.tooltip_text = "Eliges cuántas personas y máquinas juegan, y el mapa"
 	var cod := Label.new()
-	cod.text = "Código de tu amigo"
+	cod.text = "O entra en la de un amigo, con su código"
+	cod.add_theme_color_override("font_color", ACCENT)
 	_inicio.add_child(cod)
+	_add_civs()
+	_add_colors()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	_inicio.add_child(row)
@@ -95,7 +96,7 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	_espera.visible = false
 	box.add_child(_espera)
 	var l1 := Label.new()
-	l1.text = "Pásale a tu amigo este código:"
+	l1.text = "Entrad con este código:"
 	_espera.add_child(l1)
 	_codigo_label = Label.new()
 	_codigo_label.name = "CodeLabel"
@@ -109,14 +110,21 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	_espera.add_child(_enlace_label)
 	_copiar_btn = add_button("Copiar enlace", _copiar, _espera)
 	_copiar_btn.name = "CopyButton"
-	var w := Label.new()
-	w.text = "Esperando a que entre tu amigo…"
-	_espera.add_child(w)
+	_mesa = VBoxContainer.new()
+	_mesa.name = "Seats"
+	_mesa.add_theme_constant_override("separation", 4)
+	_espera.add_child(_mesa)
+	_espera_label = Label.new()
+	_espera.add_child(_espera_label)
+	_ya_btn = add_button("Empezar con los que estamos", func() -> void: partida.empezar_ya(), _espera)
+	_ya_btn.name = "StartNowButton"
+	_ya_btn.tooltip_text = "Los sitios libres se quitan"
 	status_label = add_label("", 12, Color(1.0, 0.6, 0.5))
 	status_label.name = "StatusLabel"
 	add_button("Atrás", _atras)
 	if partida != null:
 		partida.sala_recibida.connect(_on_sala)
+		partida.amigo_entra.connect(func(_n: String) -> void: _on_sala(partida.sala))
 		partida.fallo.connect(func(t: String) -> void: status_label.text = t)
 		if not partida.disponible():
 			status_label.text = PartidaRed.MOTIVOS["sin_servidor"]
@@ -127,9 +135,7 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 
 ## Civilización con la que juega este jugador; se recuerda de una partida a otra.
 func _add_civs() -> void:
-	var data := GameData.new()
-	if not data.load_all():
-		return
+	var data: GameData = _data
 	var titulo := Label.new()
 	titulo.text = "Tu civilización"
 	_inicio.add_child(titulo)
@@ -150,6 +156,27 @@ func _add_civs() -> void:
 	elegir.call(maxi(antes, 0))
 
 
+## Color que se pide al unirse; si ya lo tiene otro, toca el de ese sitio.
+func _add_colors() -> void:
+	_colors = HBoxContainer.new()
+	_colors.name = "Colors"
+	_colors.tooltip_text = "Tu color. Si ya lo tiene otro, te toca uno libre."
+	_inicio.add_child(_colors)
+	var group := ButtonGroup.new()
+	var palette: Array[String] = _data.player_palette()
+	var antes: String = String(_opcion("color", palette[1]))
+	for c in palette:
+		var b := Button.new()
+		b.icon = NewGamePanel._swatch(c)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = c == antes
+		b.tooltip_text = _colors.tooltip_text
+		b.pressed.connect(func() -> void: _guardar_opcion("color", c))
+		_colors.add_child(b)
+	_guardar_opcion("color", antes)
+
+
 func _civ() -> String:
 	if civ_select == null:
 		return ""
@@ -164,9 +191,17 @@ func _nombre() -> String:
 	return n
 
 
-func _crear() -> void:
-	status_label.text = "Creando la partida…"
-	partida.crear(_nombre(), NewGamePanel.seed_from(seed_edit.text, int(Time.get_unix_time_from_system()) % 1000000007), _civ())
+## Quién juega y en qué mapa; al aceptar se crea la sala.
+func _preparar() -> void:
+	var nombre: String = _nombre()
+	var p := NewGamePanel.new(true)
+	p.layer = layer + 1
+	add_child(p)
+	p.closed.connect(p.queue_free)
+	p.start_requested.connect(func(semilla: int, players: Array, map_type: String, map_size: int) -> void:
+		p.queue_free()
+		status_label.text = "Creando la partida…"
+		partida.crear(nombre, semilla % 1000000007, players, map_type, map_size))
 
 
 func _unirse() -> void:
@@ -175,7 +210,7 @@ func _unirse() -> void:
 		status_label.text = "El código tiene 5 letras."
 		return
 	status_label.text = "Entrando…"
-	partida.unirse(c, _nombre(), _civ())
+	partida.unirse(c, _nombre(), _civ(), String(_opcion("color", "")))
 
 
 func _volver(s: Dictionary) -> void:
@@ -183,10 +218,9 @@ func _volver(s: Dictionary) -> void:
 	partida.volver(String(s.get("codigo", "")), String(s.get("ficha", "")))
 
 
+## La sala de espera: el código y la mesa, con quién ha entrado ya.
 func _on_sala(d: Dictionary) -> void:
-	_sala = d
-	var nombres: Array = d.get("nombres", [])
-	if nombres.size() == 2 and nombres[1] != null:
+	if partida.completa():
 		return # empieza la partida (main.gd)
 	_inicio.visible = false
 	_espera.visible = true
@@ -194,6 +228,46 @@ func _on_sala(d: Dictionary) -> void:
 	_codigo_label.text = String(d.get("codigo", ""))
 	_enlace_label.text = enlace_amigo(_base, String(d.get("codigo", "")), partida.config.prefijo)
 	_copiar_btn.text = "Copiar enlace" if _enlace_label.text != "" else "Copiar código"
+	for c in _mesa.get_children():
+		_mesa.remove_child(c)
+		c.queue_free()
+	for f: Dictionary in filas_mesa(d, partida.plaza, _data):
+		var fila := HBoxContainer.new()
+		fila.add_theme_constant_override("separation", 8)
+		_mesa.add_child(fila)
+		var color := TextureRect.new()
+		color.texture = NewGamePanel._swatch(f["color"])
+		color.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		fila.add_child(color)
+		var l := Label.new()
+		l.text = f["texto"]
+		fila.add_child(l)
+		fila.modulate.a = 0.5 if f["libre"] else 1.0
+	var dentro: int = partida.nombres.filter(func(n: Variant) -> bool: return n != null).size()
+	_espera_label.text = "Empieza sola cuando entren todos (%d de %d)." % [dentro, partida.nombres.size()]
+	_ya_btn.visible = partida.plaza == 0 and partida.nombres.size() > 2
+	_ya_btn.disabled = dentro < 2
+
+
+## Filas de la mesa: `{texto, color, libre}`, con los colores con los que se jugará.
+static func filas_mesa(sala: Dictionary, plaza: int, data: GameData) -> Array:
+	var palette: Array[String] = data.player_palette()
+	var nombres: Array = sala.get("nombres", [])
+	var mesa: Variant = sala.get("mesa")
+	var out: Array = []
+	for j: Dictionary in JuegoRed.jugadores(sala, palette):
+		var civ: String = data.civ_name(j["civ"]) if data.has_civ(j["civ"]) else "civilización al azar"
+		var quien: String = String(NewGamePanel.NAMES.get(j["ai"], j["ai"]))
+		if j.has("plaza"):
+			quien = String(j["name"]) + (" (tú)" if int(j["plaza"]) == plaza else "")
+		out.append({"texto": "%s · %s" % [quien, civ], "color": j["color"], "libre": false})
+	var usados: Array = out.map(func(f: Dictionary) -> String: return f["color"])
+	for i in nombres.size():
+		if nombres[i] == null:
+			var libres: Array = palette.filter(func(c: String) -> bool: return not usados.has(c))
+			out.append({"texto": "Sitio libre", "color": libres[0] if mesa is Dictionary and not libres.is_empty() else palette[i], "libre": true})
+			usados.append(out[-1]["color"])
+	return out
 
 
 func _copiar() -> void:

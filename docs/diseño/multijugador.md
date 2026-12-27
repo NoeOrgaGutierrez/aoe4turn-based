@@ -2,25 +2,28 @@
 
 (Diseño de #230. **Estado:** se hace por partes; lo ya hecho lo dice cada sección con «Hecho (parte K)».)
 
-Dos amigos juegan una partida, cada uno en su navegador y en su casa, sin instalar nada. Uno crea la partida y le pasa
-un código o un enlace al otro. Los dos dan órdenes a la vez, pulsan "Terminar turno" y, cuando han llegado las órdenes de
-los dos, cada navegador resuelve el turno por su cuenta y llega al mismo resultado. Se puede jugar seguido o "por
+De 2 a 8 amigos juegan una partida, mezclados con máquinas si quieren, cada uno en su navegador y en su casa, sin instalar nada. Uno
+crea la partida y pasa un código o un enlace a los demás. Todos dan órdenes a la vez, pulsan "Terminar turno" y, cuando han llegado las
+órdenes de todos, cada navegador resuelve el turno por su cuenta y llega al mismo resultado. Se puede jugar seguido o "por
 correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes de cada turno.
 
 ## Alcance
 
-- Entra: partidas de 2 jugadores humanos por internet, desde el navegador, con amigos, gratis.
-- No entra: más de 2 jugadores, emparejamiento con desconocidos, chat, clasificación, cuentas de usuario, anticheat
-  (cada navegador simula la partida entera; con amigos no importa), mezclar humanos e IA, avisos fuera del juego
+- Entra: partidas por internet de 2 a 8 bandos, con al menos 2 personas y el resto máquinas o personas, todos contra todos, desde el navegador, con amigos, gratis.
+- No entra: equipos, emparejamiento con desconocidos, chat, clasificación, cuentas de usuario, anticheat
+  (cada navegador simula la partida entera; con amigos no importa), avisos fuera del juego
   ("te toca", correo...), límite de tiempo por turno (más adelante, opcional).
 
 ## Cómo funciona
 
 - **Lockstep por órdenes.** Por la red viajan solo **las órdenes de cada turno**, nunca el estado. La simulación ya es
   determinista (`turnos.md`): mismo estado + mismas órdenes = mismo resultado en los dos navegadores.
-- **Quién es quién.** Quien crea la partida es `player` (zona 1, su color de `data/players.json`) y quien se une es
-  `rival` (zona 2, su color). La simulación no cambia: el segundo jugador es el mismo `rival` de #222, pero sin IA
-  (`rival_ai_enabled = false`) y con sus órdenes llegando por la red. Cada pantalla se dibuja **desde su jugador**
+- **Quién es quién.** Quien crea la sala prepara la **mesa** (la lista de `NewGamePanel`: sitios para personas y máquinas, colores y
+  mapa). Una **plaza** es una persona, numerada por orden de llegada (0 = quien la crea); los **bandos** (`GameState.SEATS`) van por orden
+  de la mesa, así que una máquina ocupa bando y no plaza (`JuegoRed.jugadores`, `owner_de`). Al entrar se elige civilización y color; si ese
+  color ya está cogido, toca el de su sitio. Las salas de antes, sin mesa, siguen siendo `player` y `rival`.
+- **Las máquinas** juegan en cada navegador justo después de aplicar las órdenes de las personas y antes de resolver. La IA es determinista,
+  así que da lo mismo en todos y no viaja nada por la red. Cada pantalla se dibuja **desde su jugador**
   (ver "Ver la partida como el segundo jugador").
 - **Constitución II.** La red no entra en `src/sim/`. La simulación solo recibe órdenes, vengan de la pantalla, de la IA o
   de la red. Lo de red vive en `src/red/` (cliente) y `server/` (servidor).
@@ -42,12 +45,14 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
   escritorio: copia del inicio del turno ~5 ms, volver a ella ~16 ms, suma de control ~20 ms.
 - Durante el turno cada jugador ve sus órdenes aplicadas como hoy (plan del turno, obra semitransparente, cola).
 - **Al resolver**, cada navegador vuelve al estado del **inicio del turno** (copia guardada al empezarlo), aplica el
-  registro de `player` y después el de `rival` (siempre en ese orden, también en el navegador del invitado) y resuelve.
-  Así los dos aplican exactamente lo mismo en el mismo orden, aunque las órdenes de uno dependan de las del otro (ids
+  registro de cada persona por orden de bando (`GameSession.resolve_orders`; el mismo en todos los navegadores), juegan las máquinas y resuelve.
+  Así todos aplican exactamente lo mismo en el mismo orden, aunque las órdenes de uno dependan de las del otro (ids
   nuevos, dos obras en la misma casilla).
 - **Choque**: si los dos colocan una obra en la misma casilla en el mismo turno, se queda la de `player` (va primero) y
   la del invitado se rechaza al aplicarla (no se cobra). Es raro y no merece más reglas.
-- **Rendirse** no es una orden del turno: se envía al momento y el servidor lo reparte; los dos ven la pantalla final.
+- **Rendirse** no es una orden del turno: se envía al momento y el servidor lo reparte. Si solo eran dos bandos, o si no queda ninguna persona
+  o solo un bando, la partida acaba ahí. Si no, su baja (`fuera`) entra al cerrarse el turno, los demás siguen y quien se va puede quedarse mirando.
+- **Quien pierde su última base** tampoco se espera más: cualquiera de la sala se lo dice al servidor (`eliminado`), por si ya no está.
 
 ### Suma de control
 
@@ -97,31 +102,34 @@ Cliente → servidor:
 
 | Mensaje | Qué hace |
 |---|---|
-| `crear {nombre, version, prefijo, semilla, civ}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
-| `unirse {codigo, nombre, version, civ}` | Ocupa la plaza 1; responde `unido {ficha, plaza: 1}` o `error {motivo}` (no existe, llena) |
+| `crear {nombre, version, prefijo, semilla, civ, color, plazas, mesa}` | Crea la sala; responde `creada {codigo, ficha, plaza: 0}` |
+| `unirse {codigo, nombre, version, civ, color}` | Ocupa la primera plaza libre; responde `unido {ficha, plaza}` o `error {motivo}` (no existe, llena) |
 | `volver {codigo, ficha}` | Reconecta a su plaza; responde `sala {...}` con todo lo guardado |
 | `ordenes {turno, ordenes, suma}` | Órdenes de su plaza para ese turno; la primera vale, repetirla no cambia nada |
 | `rendirse {}` | Se rinde |
+| `empezar {}` | El anfitrión empieza con los que hay (dos o más); las plazas libres se quitan |
+| `eliminado {plaza}` | Esa persona ha perdido su última base: el turno ya no la espera |
 
 Servidor → cliente:
 
 | Mensaje | Cuándo |
 |---|---|
-| `sala {codigo, plaza, semilla, version, nombres, civs, conectados, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
+| `sala {codigo, plaza, semilla, version, nombres, civs, colores, mesa, conectados, listos, fuera, turno, turnos: [...], enviadas}` | Al crear, unirse o volver: todo lo necesario para reconstruir la partida |
 | `creada {codigo, ficha, plaza}` / `unido {ficha, plaza}` | Respuesta a `crear` / `unirse` (antes de `sala`) |
-| `entra {nombre, civ}` | Al anfitrión, cuando se une el amigo |
-| `presencia {conectados: [bool, bool]}` | Cuando alguien entra o se va |
+| `entra {plaza, nombre, civ, color}` | A los que ya estaban, cuando se une alguien |
+| `empieza {plazas}` | El anfitrión no espera a más gente |
+| `presencia {conectados: [bool por plaza]}` | Cuando alguien entra o se va |
 | `recibidas {turno}` | Al que envía órdenes (también si las repite) |
-| `ha_terminado {turno}` | Al otro, cuando uno ha enviado sus órdenes del turno |
-| `turno {turno, ordenes: [de player, de rival]}` | Cuando ya están las dos órdenes de un turno |
-| `desincronizado {turno}` | Si las dos sumas de un turno no coinciden |
+| `ha_terminado {turno, plaza}` | A los demás, cuando uno ha enviado sus órdenes del turno |
+| `turno {turno, ordenes: [por plaza], fuera: [plazas]}` | Cuando ya están las órdenes de todos los que siguen |
+| `desincronizado {turno}` | Si las sumas de un turno no coinciden |
 | `rendido {plaza}` | Alguien se ha rendido |
 | `error {motivo}` | Mensaje mal formado, turno equivocado, ficha falsa... (no cambia nada) |
 
 Las salas no aceptan órdenes de un turno que no sea el actual, ni de una plaza que no es la de la ficha, ni antes de que
 entre el amigo, ni con la partida terminada. Motivos de `error`: `mensaje_invalido`, `mensaje_desconocido`,
 `codigo_ocupado`, `semilla_invalida`, `no_existe`, `llena`, `ya_en_la_sala`, `ficha_invalida`, `sin_plaza`, `terminada`,
-`esperando_rival`, `turno_equivocado`, `ordenes_invalidas`, `ordenes_grandes` (más de 64 KB), `suma_invalida`.
+`esperando_rival`, `plazas_invalidas`, `mesa_invalida` (más de 4 KB), `turno_equivocado`, `ordenes_invalidas`, `ordenes_grandes` (más de 64 KB), `suma_invalida`.
 Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 
 ## Despliegue
@@ -143,11 +151,11 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 
 ### Menú
 
-- El menú principal suma **"Jugar con un amigo"**, que abre un panel con dos opciones:
-  - **Crear partida**: nombre (por defecto "Jugador 1") y semilla (como en "Nueva partida"; sin dificultad). Al crearla
-    aparece el **código** en grande, el **enlace** (`…/?sala=KMTRQ`) con un botón "Copiar" y "Esperando a que entre tu
-    amigo…". Cuando entra, empieza la partida.
-  - **Unirse**: nombre y código (se escribe en mayúsculas; se aceptan minúsculas). Abrir el enlace `?sala=KMTRQ` lleva
+- El menú principal suma **"Jugar con amigos"**, que abre un panel con dos opciones:
+  - **Crear partida…**: abre la misma lista que "Nueva partida", con "Una persona" además de las dificultades de la IA (hace falta al menos
+    una persona más). Al crearla se pasa a la **sala de espera**: el **código** en grande, el **enlace** (`…/?sala=KMTRQ`) con un botón
+    "Copiar" y la mesa, con quién ha entrado y los sitios libres. Empieza sola cuando entran todos; quien la creó puede "Empezar con los que estamos".
+  - **Unirse**: nombre, civilización, color y código (se escribe en mayúsculas; se aceptan minúsculas). Abrir el enlace `?sala=KMTRQ` lleva
     directo aquí con el código puesto.
 - **Volver a una partida**: el menú lista las salas guardadas en este navegador ("Partida con Ana · turno 12 · te toca" /
   "esperando a Ana") para entrar de un clic.
@@ -198,14 +206,14 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
   rendirse; reintenta solo a 2, 4, 8… hasta 30 s y repite las órdenes no confirmadas), `JuegoRed` (une la sala con la
   sesión: empieza o reconstruye, envía al terminar el turno, resuelve al llegar las dos, rendición, línea de estado) y
   `RedGuardado` (`user://red.cfg`: ficha, amigo y turno por sala; `user://red/<sala>.json`: copia del inicio del último
-  turno). Pantalla: `AmigoPanel` («Jugar con un amigo»), línea de estado arriba en la HUD, pausa en red y pantalla final
+  turno). Pantalla: `AmigoPanel` («Jugar con amigos»), línea de estado arriba en la HUD, pausa en red y pantalla final
   con el nombre del amigo. `main.gd` lee `?sala=` y `?ficha=` de la dirección (y la limpia) y vuelve a la sala tras
   «Volver a cargar».
-- La partida empieza para el anfitrión cuando entra el amigo, y para el amigo al unirse. Mientras se espera al otro, la
+- La partida empieza para todos a la vez, cuando entra el último. Mientras se espera al otro, la
   interfaz queda bloqueada como al resolver.
 - Cada jugador elige su civilización en el panel, antes de crear o unirse (se recuerda para la próxima). Sin elegir, o en
   salas antiguas, la de por defecto.
-- La semilla de «Crear partida» es la del campo (como en «Nueva partida») o aleatoria. Sin dificultad (no hay IA).
+- La semilla de «Crear partida» es la del campo (como en «Nueva partida») o aleatoria.
 - La lista «Tus partidas» del panel enseña las 5 últimas salas de este navegador y de esta versión (prefijo).
 - Si el servidor dice que la sala no existe o que la ficha no vale, la sala se olvida en este navegador.
 - Pruebas: `tests/test_red_partida.gd` (sin red) y, contra un servidor de verdad (`cd server && npx wrangler dev`),
@@ -219,7 +227,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - **Registro de llamadas en vez de copiar órdenes de unidades**: cubre todas las órdenes (colas, puntos de reunión,
   cancelar obra, posturas) sin una lista aparte, y aplica las mismas validaciones que la pantalla y la IA.
 - **Reaplicar desde el inicio del turno** con `player` primero: el resultado no depende de quién pulsó antes.
-- **Anfitrión = `player`, invitado = `rival`**: no hace falta tocar la simulación ni los guardados; solo la pantalla.
+- **El servidor no sabe jugar**: guarda la mesa sin mirarla (solo cuenta los bandos) y reparte órdenes; caer o rendirse se lo dicen los clientes.
 - **Servidor**: Cloudflare Worker + Durable Object (#230). Descartados Supabase (pausa a los 7 días), Firebase (sin SDK
   web para Godot), Render/Fly (se duerme o pide tarjeta) y WebRTC (necesita señalización y no guarda la partida).
 - **Lógica de sala en JS puro con `node --test`**: tests sin Cloudflare ni `npm install`; `wrangler` solo para desplegar.
@@ -231,7 +239,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 
 - Dado el menú, cuando un jugador elige "Crear partida", entonces recibe un código de 5 letras y un enlace para su amigo.
 - Dado un código válido, cuando el amigo elige "Unirse" (o abre el enlace), entonces los dos entran en la misma partida,
-  cada uno en su zona de inicio y con su color; un tercero recibe "La partida está llena".
+  cada uno en su zona de inicio y con su color; quien llega sin sitio recibe "La partida está llena".
 - Dado un turno, cuando los dos dan órdenes y pulsan "Terminar turno", entonces el turno se resuelve en los dos
   navegadores al llegar las dos órdenes, y mientras tanto se ve "Esperando a <nombre>".
 - Dados dos clientes con el mismo estado y las mismas órdenes, cuando resuelven el turno, entonces sus estados (y sus sumas

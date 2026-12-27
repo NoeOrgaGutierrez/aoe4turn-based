@@ -225,12 +225,96 @@ func test_volver_con_ordenes_ya_enviadas_queda_esperando() -> void:
 
 
 func test_textos_de_estado() -> void:
-	assert_eq(JuegoRed.texto_estado(false, true, "Luis", true, false), "Sin conexión, reintentando…")
-	assert_eq(JuegoRed.texto_estado(true, true, "Luis", true, false), "Esperando a Luis…")
-	assert_true(JuegoRed.texto_estado(true, true, "Luis", false, false).contains("no está conectado"))
-	assert_eq(JuegoRed.texto_estado(true, false, "Luis", true, true), "Luis ya ha terminado su turno")
-	assert_true(JuegoRed.texto_estado(true, false, "Luis", false, false).contains("seguir otro día"))
-	assert_eq(JuegoRed.texto_estado(true, false, "Luis", true, false), "")
+	assert_eq(JuegoRed.texto_estado(false, true, ["Luis"], [], []), "Sin conexión, reintentando…")
+	assert_eq(JuegoRed.texto_estado(true, true, ["Luis"], [], []), "Esperando a Luis…")
+	assert_eq(JuegoRed.texto_estado(true, true, ["Luis", "Eva"], [], ["Ana"]), "Esperando a Luis y Eva…")
+	assert_true(JuegoRed.texto_estado(true, true, ["Luis"], ["Luis"], []).contains("no está conectado"))
+	assert_eq(JuegoRed.texto_estado(true, false, [], [], ["Luis"]), "Luis ya ha terminado su turno")
+	assert_eq(JuegoRed.texto_estado(true, false, [], [], ["Ana", "Luis", "Eva"]), "Ana, Luis y Eva ya han terminado su turno")
+	assert_true(JuegoRed.texto_estado(true, false, ["Luis"], ["Luis"], []).contains("seguir otro día"))
+	assert_eq(JuegoRed.texto_estado(true, false, ["Luis"], [], []), "")
+
+
+const MESA := {"jugadores": [{"ai": "", "civ": "rus", "color": "#3359cc"}, {"ai": "easy", "civ": "", "color": ""},
+	{"ai": "", "civ": "", "color": ""}, {"ai": "", "civ": "", "color": ""}], "mapa": "llanura", "tam": 48}
+
+
+func _sala_tres(plaza: int, turnos: Array = [], extra: Dictionary = {}) -> Dictionary:
+	var palette: Array[String] = _palette()
+	var mesa: Dictionary = MESA.duplicate(true)
+	for i in 4:
+		mesa["jugadores"][i]["color"] = palette[i]
+	var d: Dictionary = {"mesa": mesa, "nombres": ["Ana", "Luis", "Eva"], "civs": ["rus", "japon", ""],
+		"colores": [palette[0], palette[1], palette[5]], "conectados": [true, true, true], "fuera": [], "listos": [false, false, false]}
+	d.merge(extra, true)
+	return _sala(plaza, turnos, d)
+
+
+func _palette() -> Array[String]:
+	var data := GameData.new()
+	data.load_all()
+	return data.player_palette()
+
+
+func test_la_mesa_junta_personas_y_maquinas() -> void:
+	var palette: Array[String] = _palette()
+	var lista: Array = JuegoRed.jugadores(_sala_tres(0), palette)
+	assert_eq(lista.map(func(p: Dictionary) -> Array: return [p.get("name", ""), p["ai"], p["color"]]),
+		[["Ana", "", palette[0]], ["", "easy", palette[1]], ["Luis", "", palette[2]], ["Eva", "", palette[5]]],
+		"el color de Luis lo tiene la máquina: le toca el de su sitio")
+	var sin_eva: Array = JuegoRed.jugadores(_sala_tres(0, [], {"nombres": ["Ana", "Luis"]}), palette)
+	assert_eq(sin_eva.size(), 3, "un sitio que sobra no juega")
+
+
+func test_tres_personas_y_una_maquina_llegan_a_lo_mismo() -> void:
+	_setup()
+	var juegos: Array = []
+	for plaza in 3:
+		RedGuardado.carpeta = TMP_DIR + ["", "_x", "_y"][plaza]
+		var j: Array = _juego(plaza)
+		j[1].procesar(_sala_tres(plaza))
+		(j[2] as JuegoRed).empezar(_sala_tres(plaza))
+		(j[0] as GameSession).hold_resolution = false
+		juegos.append(j)
+	assert_eq(juegos.map(func(j: Array) -> String: return j[0].me), ["player", "p3", "p4"], "la máquina ocupa el segundo bando")
+	var turnos: Array = []
+	for turn in range(1, 5):
+		var ordenes: Array = []
+		for i in 3:
+			if turn == 4 and i == 2:
+				ordenes.append([]) # Eva se rinde en el turno 4
+				continue
+			var s: GameSession = juegos[i][0]
+			for u: Unit in s.state.units.values():
+				if u.owner == s.me and u.kind == "scout":
+					s.order_explore([u.id] as Array[int])
+			(juegos[i][2] as JuegoRed).terminar_turno()
+			ordenes.append((juegos[i][1].cliente as ClienteFalso).enviados[-1]["ordenes"])
+		var msg: Dictionary = {"t": "turno", "turno": turn, "ordenes": ordenes, "fuera": [2] if turn == 4 else []}
+		turnos.append(msg)
+		for i in 3:
+			RedGuardado.carpeta = TMP_DIR + ["", "_x", "_y"][i]
+			if turn == 4:
+				juegos[i][1].procesar({"t": "rendido", "plaza": 2})
+			juegos[i][1].procesar(msg)
+			assert_eq((juegos[i][0] as GameSession).checksum(), (juegos[0][0] as GameSession).checksum(), "turno %d, plaza %d" % [turn, i])
+	var st: GameState = (juegos[0][0] as GameSession).state
+	assert_eq(st.turn, 5)
+	assert_eq(st.eliminated, ["p4"] as Array[String], "Eva ya no juega y los demás siguen")
+	assert_eq(st.winner, "")
+	assert_true((juegos[2][2] as JuegoRed).esperando, "Eva solo mira")
+	RedGuardado.carpeta = TMP_DIR + "_b"
+	var otra: Array = _juego(1)
+	otra[1].procesar(_sala_tres(1, turnos, {"fuera": [2]}))
+	(otra[2] as JuegoRed).empezar(_sala_tres(1, turnos, {"fuera": [2]}))
+	assert_eq((otra[0] as GameSession).checksum(), (juegos[0][0] as GameSession).checksum(), "reconstruida desde el servidor")
+	# Luis también se va: solo queda Ana con la máquina, así que sigue.
+	juegos[0][1].procesar({"t": "rendido", "plaza": 1})
+	assert_eq(st.winner, "")
+	juegos[0][1].procesar({"t": "rendido", "plaza": 0})
+	assert_true((juegos[0][0] as GameSession).state.winner != "", "sin personas se acaba")
+	RedGuardado.carpeta = TMP_DIR
+	_end()
 
 
 func test_enlaces_y_parametros() -> void:

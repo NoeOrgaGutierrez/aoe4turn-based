@@ -1982,11 +1982,13 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 
 ## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
 ## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
+## `events`: id -> lo que hará cada una (`moved` y `attacked`, como los de `resolve`), para enseñarlo.
 static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
 	var ends: Dictionary = {}
 	var units: Dictionary = {}
 	var buildings: Dictionary = {}
-	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings}
+	var events: Dictionary = {}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager":
@@ -2002,7 +2004,9 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	for c: Unit in copy.units.values():
 		c.steps_moved_this_turn = 0
 		occupied[c.pos] = int(occupied.get(c.pos, 0)) + 1
-	_move_phase(copy, data, occupied, ids)
+	for ev in _move_phase(copy, data, occupied, ids):
+		if String(ev["type"]) == "moved":
+			(events.get_or_add(int(ev["unit_id"]), [] as Array[Dictionary]) as Array[Dictionary]).append(ev)
 	for id in ids:
 		var u: Unit = copy.units[id]
 		if u.pos != (state.units[id] as Unit).pos:
@@ -2011,6 +2015,9 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 			continue
 		var t: Unit = copy.units.get(u.attack_unit_id)
 		var b: Building = copy.buildings.get(u.attack_building_id)
+		if t != null or b != null:
+			(events.get_or_add(id, [] as Array[Dictionary]) as Array[Dictionary]).append({"type": "attacked", "attacker_id": id,
+				"from": u.pos, "to": t.pos if t != null else b.origin + b.size / 2, "ranged": data.unit_range(u) > 1})
 		if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
 			var damage: int = _blow(copy, data, u, t)
 			units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))

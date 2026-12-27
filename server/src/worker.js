@@ -107,10 +107,10 @@ export class SalaDO {
   }
 
   conectados() {
-    const c = [false, false];
+    const c = Array(this.sala?.plazas ?? 2).fill(false);
     for (const ws of this.ctx.getWebSockets()) {
       const p = ws.deserializeAttachment()?.plaza ?? -1;
-      if (p === 0 || p === 1) c[p] = true;
+      if (p >= 0 && p < c.length) c[p] = true;
     }
     return c;
   }

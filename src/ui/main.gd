@@ -30,7 +30,6 @@ var _unsaved: bool = true
 var _red: PartidaRed = null
 var _juego_red: JuegoRed = null
 ## Sala creada por nosotros a la espera de que entre el amigo.
-var _pending_sala: Dictionary = {}
 ## Sala a la que volver al recargar la escena (desincronización o enlace): {codigo, ficha}.
 static var pending_room: Dictionary = {}
 
@@ -70,7 +69,8 @@ func _ready() -> void:
 	_red.name = "PartidaRed"
 	add_child(_red)
 	_red.sala_recibida.connect(_on_sala_red)
-	_red.amigo_entra.connect(_on_amigo_red)
+	_red.amigo_entra.connect(func(_nombre: String) -> void: _on_sala_red(_red.sala))
+	_red.empieza.connect(func() -> void: _on_sala_red(_red.sala))
 	var room: Dictionary = pending_room if not pending_room.is_empty() else _room_from_url()
 	pending_room = {}
 	if String(room.get("ficha", "")) != "":
@@ -489,7 +489,7 @@ func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
 	Enganches.al_terminar_partida(_winner == session.me)
-	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null else "", session.data)
+	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null and session.state.names.is_empty() else "", session.data)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
 	screen.new_game_requested.connect(func() -> void:
@@ -562,27 +562,18 @@ func _set_busy(busy: bool) -> void:
 func _open_friend(codigo: String) -> void:
 	var p := AmigoPanel.new(_red, _base_url(), codigo)
 	_add_menu(p)
-	# La partida empieza en `_on_sala_red` / `_on_amigo_red`, que cierran los menús.
+	# La partida empieza en `_on_sala_red`, que cierra los menús.
 
 
-## La sala está lista: si ya están los dos, empieza (o sigue) la partida en red.
+## Novedades de la sala: si ya están todos, empieza (o sigue) la partida en red.
 func _on_sala_red(sala: Dictionary) -> void:
-	var nombres: Array = sala.get("nombres", [])
-	if nombres.size() == 2 and nombres[1] != null:
+	if _red.completa():
 		_start_network(sala)
-	else:
-		_pending_sala = sala
-
-
-## El amigo entra en la sala que hemos creado: empieza la partida.
-func _on_amigo_red(nombre: String) -> void:
-	if _pending_sala.is_empty() or _juego_red != null:
-		return
-	var nombres: Array = (_pending_sala.get("nombres", ["", null]) as Array).duplicate()
-	nombres[1] = nombre
-	_pending_sala["nombres"] = nombres
-	_pending_sala["civs"] = _red.civs
-	_start_network(_pending_sala)
+	elif _menu == null and _juego_red == null: # se vuelve a una sala que aún espera gente
+		hud.set_status("")
+		_show_menu()
+		_open_friend("")
+		(find_children("*", "AmigoPanel", false, false)[0] as AmigoPanel)._on_sala(sala)
 
 
 func _start_network(sala: Dictionary) -> void:
@@ -590,7 +581,6 @@ func _start_network(sala: Dictionary) -> void:
 		return # ya se juega: un `sala` de una reconexión no reinicia nada
 	for m: Node in find_children("*", "MenuLayer", false, false):
 		m.queue_free()
-	_pending_sala = {}
 	_enter_game()
 	_juego_red = JuegoRed.new(session, _red)
 	_juego_red.name = "JuegoRed"
@@ -608,6 +598,14 @@ func _start_network(sala: Dictionary) -> void:
 
 
 func _on_aviso_red(tipo: String, turno: int) -> void:
+	if tipo == "fuera":
+		var f := ConfirmDialog.new("Te has rendido. Los demás siguen jugando.", [["Seguir mirando", "stay"], ["Salir al menú", "menu"]])
+		add_child(f)
+		f.answered.connect(func(id: String) -> void:
+			f.queue_free()
+			if id == "menu":
+				_red.salir()
+				_reload())
 	if tipo != "desincronizada":
 		return
 	var d := ConfirmDialog.new("La partida se ha desincronizado en el turno %d." % turno,
