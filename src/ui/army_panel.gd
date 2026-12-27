@@ -177,7 +177,7 @@ func _on_pressed(kind: String, ids: Array[int], stops: Array) -> void:
 
 
 func _portrait(kind: String, session: GameSession) -> Texture2D:
-	var key: String = VisualState.portrait_key(kind, session.civ_of(), session.age_of(), art)
+	var key: String = VisualState.portrait_key(kind, session.civ_of(), session.age_of(), art, session.data.sprite_kind(kind, session.civ_of()))
 	if key != "":
 		return art.portrait_texture(key, session.state.color_of(session.me, session.data), PORTRAIT_PX)
 	key = session.data.portrait_key(kind)

@@ -48,8 +48,10 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.bonus_vs("horseman", "archer"), 1.5)
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
 	assert_eq(d.bonus_vs("spearman", "archer"), 1.0, "sin bonus fuera del triángulo")
-	assert_eq(d.strong_against("spearman"), ["horseman", "knight", "royal_knight", "warrior_monk", "khan", "mangudai"] as Array[String])
-	assert_eq(d.weak_against("horseman"), ["spearman", "musketeer", "rifleman", "soldier", "strelets", "redcoat", "janissary"] as Array[String])
+	assert_eq(d.strong_against("spearman"), ["horseman", "knight", "cuirassier", "dragoon", "tank",
+		"royal_knight", "warrior_monk", "khan", "mangudai"] as Array[String])
+	assert_eq(d.weak_against("horseman"), ["spearman", "swordsman", "halberdier", "machine_gunner", "anti_tank",
+		"samurai", "landsknecht"] as Array[String])
 
 
 func test_dano_con_bonus_del_triangulo() -> void:
@@ -98,9 +100,9 @@ func test_tooltip_dice_contra_que_es_fuerte() -> void:
 	assert_true(d.load_all())
 	assert_eq(OrderList.matchup_text(d, "spearman"),
 		"Fuerte contra jinetes y caballeros (×1,5). Débil contra honderos, arqueros y ballesteros.")
-	assert_eq(OrderList.matchup_text(d, "archer"), "Fuerte contra lanceros (×1,5). Débil contra jinetes y caballeros.")
+	assert_eq(OrderList.matchup_text(d, "archer"), "Fuerte contra lanceros y espadachines (×1,5). Débil contra jinetes y caballeros.")
 	assert_eq(OrderList.matchup_text(d, "horseman"),
-		"Fuerte contra honderos, arqueros y ballesteros (×1,5). Débil contra lanceros, mosqueteros, fusileros y soldados.")
+		"Fuerte contra honderos, arqueros y ballesteros (×1,5). Débil contra lanceros y espadachines.")
 	assert_eq(OrderList.matchup_text(d, "villager"), "")
 
 
@@ -119,7 +121,8 @@ func test_el_boton_de_entrenar_lleva_el_texto() -> void:
 	barracks.complete = true
 	barracks.init_hp(s.data)
 	s.state.buildings[barracks.id] = barracks
-	s.state.ages["player"] = 6
+	s.state.ages["player"] = 2
+	s.state.techs["player"] = ["evolve_spearman"]
 	var entries: Array[Dictionary] = OrderList.for_selection(s.state, s.data, [] as Array[int], barracks.id, false)
 	var found: bool = false
 	for e in entries:
@@ -133,6 +136,7 @@ func test_el_boton_de_entrenar_lleva_el_texto() -> void:
 func _comp_setup(enemy_kind: String, visible_enemy: bool) -> Array:
 	var s := _game()
 	s.state.ages["rival"] = 2
+	s.state.techs["rival"] = ["evolve_spearman", "evolve_archer"]
 	var tc: Building = _rival_tc(s)
 	var barr: Building = _rival_building(s, "barracks", tc.origin + Vector2i(-6, -6))
 	var arch: Building = _rival_building(s, "archery_range", tc.origin + Vector2i(-10, -6))

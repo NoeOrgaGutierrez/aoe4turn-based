@@ -53,7 +53,7 @@ static func status(state: GameState, data: GameData, who: String, id: String) ->
 		"locked_age":
 			text = "" # ya lo dice la cabecera de su columna
 		"locked_requires":
-			text = "Antes: %s" % data.tech_name(data.tech_requires(id))
+			text = "Antes: %s" % data.tech_name(data.tech_requires(id), state.civ_of(who))
 		"available":
 			text = "Disponible"
 			if not _has_place(state, data, who, id):
@@ -157,12 +157,12 @@ func _card(tech: Dictionary, model_of: Callable, icon_of: Callable) -> Control:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 0)
 	head.add_child(names)
-	names.add_child(_text(_data.tech_name(id), 15, ACCENT))
+	names.add_child(_text(_data.tech_name(id, _state.civ_of(_who)), 15, ACCENT))
 	var where: PackedStringArray = []
 	for kind in places(_state, _data, _who, id):
 		where.append(_data.display_name(kind))
 	names.add_child(_text(" o ".join(where), 12, MUTED_COLOR))
-	col.add_child(_text(_data.tech_description(id), 13, TEXT_COLOR))
+	col.add_child(_text(_data.tech_description(id, _state.civ_of(_who)), 13, TEXT_COLOR))
 	var price := HBoxContainer.new()
 	price.add_theme_constant_override("separation", 4)
 	col.add_child(price)

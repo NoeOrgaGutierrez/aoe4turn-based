@@ -8,6 +8,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 |---|---|---|
 | `mapa.md` | Mapa, terreno, cámara, niebla de guerra y exploración | `area:mapa` |
 | `unidades.md` | Unidades, selección, movimiento y órdenes | `area:unidades` |
+| `evolucion.md` | Líneas de tropas y su evolución por edades | `area:unidades` |
 | `economia.md` | Recursos, recolección, campamentos, granjas y población | `area:economia` |
 | `comercio.md` | Mercado, comerciantes, rutas comerciales y envíos de recursos a aliados | `area:economia` |
 | `fronteras.md` | Fronteras, dónde se recoge y se construye, y conquista de centros urbanos | `area:economia`, `area:combate` |

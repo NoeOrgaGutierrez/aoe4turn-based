@@ -96,7 +96,7 @@ static func _train(ai: RivalAI) -> void:
 			ai._s.toggle_double(b.id, ai.who)
 	if not ai._tc.queue.is_empty() or not ai._threats().is_empty() or ai._own_buildings("barracks").is_empty():
 		return
-	for kind in ai._data.producible_kinds(ai._tc.kind, ai._age(), ai._state.civ_of(ai.who)):
+	for kind in ai._data.producible_kinds(ai._tc.kind, ai._age(), ai._state.civ_of(ai.who), ai._state.techs_of(ai.who)):
 		var def: Dictionary = ai._data.units[kind]
 		if not def.has("max_owned") or not ai._afford(ai._unit_cost(kind)):
 			continue

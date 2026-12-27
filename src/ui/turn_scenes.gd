@@ -103,6 +103,14 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"])) if String(ev["owner"]) == me \
 				else Hud.ages_news(state, data, [ev] as Array[Dictionary], me).trim_suffix(".")
 			return it
+		"researched":
+			var step: String = data.tech_unit(String(ev["tech"]))
+			var b: Building = state.buildings.get(int(ev["building_id"]))
+			if String(ev["owner"]) != me or step == "" or b == null:
+				return {}
+			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_BUILT, [] as Array[int])
+			it["news"] = "Ya tienes %s" % data.plural_name(data.version_of(step, state.civ_of(me)))
+			return it
 		"treasure":
 			if String(ev["owner"]) != me:
 				return {}

@@ -7,8 +7,11 @@ extends RefCounted
 ## Tropas que puede enseñar `b` con la edad de su dueño, en el orden de datos.
 static func kinds(state: GameState, data: GameData, b: Building) -> Array[String]:
 	var out: Array[String] = []
-	for from in data.buildings[b.kind].get("school", {}).get("from", []):
-		out.append_array(data.producible_kinds(String(from), state.age_of(b.owner), state.civ_of(b.owner)))
+	var rule: Dictionary = data.buildings[b.kind].get("school", {})
+	for from in rule.get("from", []):
+		for kind in data.producible_kinds(String(from), state.age_of(b.owner), state.civ_of(b.owner), state.techs_of(b.owner)):
+			if not out.has(kind) and not rule.get("except", []).has(kind):
+				out.append(kind)
 	return out
 
 

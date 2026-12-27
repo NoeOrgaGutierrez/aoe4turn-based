@@ -190,6 +190,8 @@ static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 						errs.append("%s.%s.%s debe ser un %s > 0" % [kind, rule, key, "número" if key == "value" else "entero"])
 			if entry.has("replaces") and (not d.units.has(String(entry["replaces"])) or not entry.has("civ")):
 				errs.append("%s.replaces debe ser una unidad común y %s tener civ" % [kind, kind])
+			if entry.has("alongside") and (not d.units.has(String(entry["alongside"])) or not entry.has("civ")):
+				errs.append("%s.alongside debe ser una unidad común y %s tener civ" % [kind, kind])
 			if entry.has("deflect") and (not _is_num(entry["deflect"]) or float(entry["deflect"]) <= 0.0 or float(entry["deflect"]) >= 1.0):
 				errs.append("%s.deflect debe ser un número entre 0 y 1" % kind)
 			if entry.has("shots") and (not _is_int(entry["shots"]) or int(entry["shots"]) < 2):
@@ -380,7 +382,13 @@ static func _validate_techs(d: GameData, errs: Array[String]) -> void:
 		if t.has("requires") and not d.techs_data.has(String(t["requires"])):
 			errs.append("%s.requires no es una mejora" % w)
 		var effects: Variant = t.get("effects")
-		if not effects is Array or effects.is_empty():
+		if t.has("unit"):
+			var step: String = String(t["unit"])
+			if not d.units.has(step) or not d.units.keys().any(func(k: String) -> bool: return d.replaced_by(k) == step):
+				errs.append("%s.unit debe ser una unidad que releve a otra (`replaced_by`)" % w)
+			elif int(t.get("age", 1)) != d.kind_age(step):
+				errs.append("%s.age debe ser la edad de %s" % [w, step])
+		elif not effects is Array or effects.is_empty():
 			errs.append("%s necesita al menos un efecto" % w)
 		else:
 			for e in effects:
