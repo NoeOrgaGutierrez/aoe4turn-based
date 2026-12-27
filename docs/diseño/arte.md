@@ -62,7 +62,7 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 - Edificios que ocupan exactamente su huella, con fases de obra propias que anticipan el edificio terminado y una
   obra avanzada sin piezas en el aire.
 - Orden de dibujo por profundidad: lo que está más abajo en pantalla tapa a lo de detrás. Las unidades tapadas por
-  un edificio se ven como silueta con contorno del color del jugador (issue #160).
+  un edificio se ven como silueta con contorno del color del jugador (issue #160), que no rodea la sombra.
 - Iconos y retratos del menú son el mismo dibujo que el del mapa. El aldeano es la misma persona en todos los
   fotogramas y se distingue del explorador a primera vista.
 

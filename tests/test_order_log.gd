@@ -60,7 +60,6 @@ func _play_player(s: GameSession, turn: int) -> void:
 		s.queue_unit(tc.id, "villager", "player")
 		s.set_rally_point(tc.id, tc.origin + Vector2i(3, 3), -1, "player")
 		s.order_explore(_ids(s, "player", "scout"), "player")
-		s.walk_now(_ids(s, "player"), "player")
 	elif turn == 3:
 		s.order_build(vills.slice(0, 1), "house", tc.origin + Vector2i(-3, 0), "player")
 

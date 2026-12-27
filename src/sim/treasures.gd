@@ -36,10 +36,12 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 		pairs += 1
 
 
-## `who` coge los tesoros por los que pasa andando (`GameSession.walk_now`), sobre o junto a `cells`: ya son suyos aunque
+## `who` coge los tesoros por los que pasa andando este turno, sobre o junto a `cells`: ya son suyos aunque
 ## siga su camino, y los cobra al resolver el turno. Devuelve los cogidos.
 static func claim(state: GameState, who: String, cells: Array[Vector2i]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if state.stocks_of(who).is_empty(): # los saqueadores y los lobos no cogen nada
+		return out
 	for t: Dictionary in state.treasures:
 		if taken_by(t, who) or UnitTraits.guarded(state, t["pos"], who) \
 				or not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1):

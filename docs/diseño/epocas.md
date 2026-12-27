@@ -34,8 +34,9 @@ Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos v
 | 5 Industrial | 900 comida + 700 oro + 400 piedra | 30 |
 | 6 Moderna | 1200 comida + 1000 oro + 600 piedra | 36 |
 
-- Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Lo bloqueado se ve desactivado con el motivo
-  «Requiere Edad del Bronce».
+- Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Los **edificios y unidades de edades
+  más avanzadas no salen** en los menús hasta llegar a su edad (Noe, 27 dic 2026). Una mejora bloqueada sí se ve,
+  desactivada y con el motivo «Requiere Edad del Bronce».
 - El HUD muestra la edad y la civilización. El centro urbano tiene la acción «Avanzar a…», que abre una ventana
   (`MonumentPanel`) con los dos monumentos, uno al lado del otro: dibujo, ventaja, coste y trabajo. Al elegir uno se coloca
   en el mapa. También salen los primeros en el panel «Construir». La obra enseña su progreso.

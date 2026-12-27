@@ -100,11 +100,14 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	return with_hotkeys(out)
 
 
-## Lo que se puede construir, sin nada seleccionado: los dos monumentos de la edad siguiente y un botón por edificio.
+## Lo que se puede construir, sin nada seleccionado: los dos monumentos de la edad siguiente y un botón por edificio de las edades
+## a las que ya se ha llegado.
 static func build_menu(state: GameState, data: GameData, resolving: bool, viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
 	_viewer = viewer
 	var out: Array[Dictionary] = _monuments(state, data, resolving)
 	for kind in data.buildable_kinds(state.civ_of(viewer)):
+		if data.kind_age(kind) > state.age_of(viewer):
+			continue # lo de edades más avanzadas no se enseña
 		out.append(_build(state, data, kind, resolving))
 	return with_hotkeys(out)
 
@@ -154,7 +157,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	if produces.is_empty() and all_techs.is_empty() and not can_relocate:
 		return out
 	for unit_kind: String in produces:
-		if not data.available_to(unit_kind, state.civ_of(b.owner)):
+		if not data.available_to(unit_kind, state.civ_of(b.owner)) or data.kind_age(unit_kind) > state.age_of(b.owner):
 			continue
 		if unit_kind == "villager" and state.work_split.has(b.owner):
 			continue # los encarga el contador de aldeanos
@@ -387,11 +390,7 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 	var reason: String = ""
 	if data.max_owned(kind) > 0 and Building.owned_count(state, _viewer, kind) >= data.max_owned(kind):
 		reason = "max_owned"
-	if not resolving and data.kind_age(kind) > state.age_of(_viewer):
-		reason = "age"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
-	if reason == "age":
-		e["reason"] = "Requiere %s" % data.age_name(data.kind_age(kind))
 	e["name"] = data.display_name(kind)
 	e["description"] = data.description(kind)
 	return e

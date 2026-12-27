@@ -83,7 +83,7 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 ## que ya van a por ella. Todas si no basta con unas pocas, si la golpean varios turnos o si ya caía sin ellas (el jugador insiste).
 static func enough(state: GameState, data: GameData, ids: Array[int], target_id: int, who: String) -> Array[int]:
 	var t: Unit = state.units.get(target_id)
-	var left: int = t.hp - int(planned(state, data, who)["units"].get(target_id, 0)) if t != null else 0
+	var left: int = t.hp - int(TurnResolver.preview_side(state, data, who)["units"].get(target_id, 0)) if t != null else 0
 	if left <= 0:
 		return ids
 	var c: GameState = TurnResolver._known_copy(state, data, who)
@@ -97,34 +97,12 @@ static func enough(state: GameState, data: GameData, ids: Array[int], target_id:
 		var u: Unit = m["u"]
 		if int(m["far"]) > int(m["steps"]):
 			break
-		u.steps_moved_this_turn = u.steps_used + int(m["far"])
+		u.steps_moved_this_turn = int(m["far"])
 		left -= _deflected(data, TurnResolver._blow(c, data, u, c.units[target_id]), t, out.is_empty())
 		out.append(u.id)
 		if left <= 0:
 			return out
 	return ids
-
-
-## Daño que harán este turno los ataques ya ordenados por `who` a quien tienen a alcance, si se queda donde está:
-## `{units: {id: daño}, buildings: {id: daño}}`.
-static func planned(state: GameState, data: GameData, who: String) -> Dictionary:
-	var units: Dictionary = {}
-	var buildings: Dictionary = {}
-	for u: Unit in state.units.values():
-		if u.owner != who or u.dead or u.attack <= 0 or u.is_idle() or u.order.type != Order.TYPE_ATTACK:
-			continue
-		var before: int = u.steps_moved_this_turn
-		u.steps_moved_this_turn = u.steps_used
-		var t: Unit = state.units.get(u.order.target_unit_id)
-		var b: Building = state.buildings.get(u.order.target_building_id)
-		if t != null:
-			if not t.dead and data.can_target(u, t) and TurnResolver._cheb(u.pos, t.pos_for_others()) <= maxi(data.unit_range(u), 1):
-				units[t.id] = int(units.get(t.id, 0)) + _deflected(data, TurnResolver._blow(state, data, u, t), t, not units.has(t.id))
-		elif b != null and not b.is_ruined() and Defensas.footprint_distance(u.pos, b) <= maxi(data.unit_range(u), 1):
-			buildings[b.id] = int(buildings.get(b.id, 0)) + state.mods_of(who, data).charged_damage(u.kind, u.steps_used,
-				UnitTraits.building_damage(state, data, u, b), data.min_damage())
-		u.steps_moved_this_turn = before
-	return {"units": units, "buildings": buildings}
 
 
 static func _deflected(data: GameData, damage: int, t: Unit, first: bool) -> int:
@@ -151,7 +129,7 @@ static func _attackers(c: GameState, data: GameData, ids: Array[int], t: Unit, t
 			if steps < 0:
 				continue
 			far = maxi(steps - reach, 1)
-		out.append({"u": u, "far": far, "steps": u.steps_left(), "gap": mini(straight, reach), "spot": spot})
+		out.append({"u": u, "far": far, "steps": u.pace(), "gap": mini(straight, reach), "spot": spot})
 	return out
 
 
@@ -202,7 +180,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 		var u: Unit = state.units.get(id)
 		if u == null or u.owner != who or u.dead:
 			continue
-		steps = u.steps_left() if lead == null else mini(steps, u.steps_left())
+		steps = u.pace() if lead == null else mini(steps, u.pace())
 		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
 		if lead == null:
 			lead = u
@@ -213,17 +191,17 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var foes: Array[Unit] = []
 	var stops: Dictionary = {} # casillas de zona de control: se entra, pero no se sigue
 	for u: Unit in state.units.values():
-		if u.owner == who or u.dead or (fog != null and not fog.is_visible(u.pos_for_others())):
+		if u.owner == who or u.dead or (fog != null and not fog.is_visible(u.pos)):
 			continue
 		foes.append(u)
 		if u.attack > 0 and data.is_military(u.kind):
 			for y in range(-1, 2):
 				for x in range(-1, 2):
-					stops[u.pos_for_others() + Vector2i(x, y)] = true
+					stops[u.pos + Vector2i(x, y)] = true
 	var cells: Dictionary = _steps_from(map, lead.pos, steps, who, lead.flying, stops)
 	var threat: Dictionary = {}
 	for f in foes:
-		var at: Vector2i = f.pos_for_others()
+		var at: Vector2i = f.pos
 		if hit_range > 0 and data.can_target(lead, f) and cells.keys().any(func(p: Vector2i) -> bool:
 				return TurnResolver._cheb(p, at) <= hit_range):
 			targets.append(f.id)

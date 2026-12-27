@@ -26,10 +26,10 @@ const BUILDING_FPS := 2.0
 ## Tinte de lo recordado (explorado sin visión actual): equivale al velo oscurecido de la niebla,
 ## que va por debajo de las entidades y ya no las oscurece.
 const REMEMBERED_TINT := Color(0.55, 0.55, 0.55)
+## Silueta de la unidad en el sitio al que llegará este turno.
+const GOAL_TINT := Color(1, 1, 1, 0.5)
 ## Silueta con el color del equipo de una unidad tapada por un edificio o recurso.
 const OCCLUDED_TINT := Color(0.55, 0.75, 1.0, 0.7)
-## Contorno de 1 píxel con el color del equipo alrededor de la silueta de la unidad tapada.
-const OCCLUDED_OUTLINE := Color(0.35, 0.6, 1.0)
 
 ## Menos partículas en web para mantener los fps (FR-029).
 var reduced_effects: bool = OS.has_feature("web")
@@ -80,14 +80,8 @@ var _last_hints: Dictionary = {}
 ## Golpes del turno que se está animando: `[{attacker, victim, building, damage, ranged}]`. La vida baja al recibirlos.
 var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
-## Unidades que están andando porque acaban de recibir su orden: id -> su `TurnAnimator`. No bloquean la partida.
-var _walks: Dictionary = {}
-## Daño previsto de los ataques ya ordenados (`CombatForecast.planned`).
+## Lo que harán este turno las órdenes dadas (`TurnResolver.preview_side`): dónde acaba cada tropa y el daño a los atacados.
 var _planned: Dictionary = {}
-## Lo que se ve mientras andan: se va descubriendo casilla a casilla a su paso.
-var _walk_vision: Vision = null
-## Andar al dar la orden va algo más rápido que al resolver el turno.
-const WALK_SPEED := 1.6
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -143,7 +137,6 @@ func bind(game_session: GameSession) -> void:
 	show_final_state() # al cargar una partida no hay transición (edge case)
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
-	session.unit_walked.connect(_on_unit_walked)
 	refresh()
 
 
@@ -207,8 +200,8 @@ func set_wall_preview(cells: Array[Vector2i], validity: Array[bool]) -> void:
 
 ## Posición en pantalla de la unidad (con animación en curso si la hay).
 func unit_world_pos(u: Unit) -> Vector2:
-	var a: TurnAnimator = _animator_of(u.id)
-	if a != null:
+	if animator != null:
+		var a: TurnAnimator = animator
 		var p: Vector2 = a.position_of(u.id)
 		if p != Vector2.INF:
 			return p + UnitSlots.offset_of(session.state.units, u.id)
@@ -235,61 +228,11 @@ func skip_animation() -> void:
 ## Muestra edificios, recursos y unidades en su estado final, sin animación (p. ej. al cargar).
 func show_final_state() -> void:
 	animator = null
-	_walks.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
 	_facing.clear()
 	_sync_shown_resources()
-
-
-## Las que andaban llegan de golpe (se resuelve el turno o se carga otra partida).
-func _end_walks() -> void:
-	if not _walks.is_empty():
-		_shown_vision = _walk_vision
-	_walks.clear()
-
-
-## Lo que mueve ahora a la unidad: su paseo al recibir la orden o la animación del turno (null = nada).
-func _animator_of(uid: int) -> TurnAnimator:
-	return _walks.get(uid, animator)
-
-
-## La unidad anda ya lo que le toca de la orden que acaba de recibir. Si aún estaba andando, sigue desde donde iba.
-func _on_unit_walked(uid: int, from: Vector2i, cells: Array[Vector2i]) -> void:
-	if anim_speed == "skip" or _shown_vision == null or _animating:
-		return
-	if _walks.is_empty():
-		_walk_vision = _shown_vision.duplicate()
-	var before: TurnAnimator = _walks.get(uid)
-	var path: Array[Vector2i] = cells.duplicate()
-	if before != null:
-		var done: Array = before.step_of(uid)["cells"]
-		from = done[0]
-		for i in range(done.size() - 1, 0, -1):
-			path.push_front(done[i])
-	var u: Unit = session.state.units[uid]
-	var walk: TurnAnimator = TurnAnimator.build([{"type": "moved", "unit_id": uid, "from": from, "to": path[-1], "path": path}],
-		cell_to_world, "normal", INF, {uid: {"carry": u.carry_type if u.carry_amount > 0 else ""}})
-	if before != null:
-		walk.time = before.time
-	_walks[uid] = walk
-
-
-## Los paseos propios que el jugador ya vio al dar la orden no se enseñan otra vez, salvo que se los hayan cortado.
-func _without_seen_walks(events: Array[Dictionary]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for ev in events:
-		var seen: int = int(ev.get("trail", 0))
-		var u: Unit = session.state.units.get(int(ev.get("unit_id", -1)))
-		if seen == 0 or u == null or u.owner != session.me or (ev["path"] as Array).size() < seen:
-			out.append(ev)
-		elif (ev["path"] as Array).size() > seen:
-			var rest: Dictionary = ev.duplicate()
-			rest["from"] = ev["path"][seen - 1]
-			rest["path"] = (ev["path"] as Array).slice(seen)
-			out.append(rest)
-	return out
 
 
 static func _hit_of(ev: Dictionary) -> Dictionary:
@@ -298,31 +241,9 @@ static func _hit_of(ev: Dictionary) -> Dictionary:
 		"ranged": bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot"}
 
 
-## Avanza los paseos; cada casilla nueva que pisan descubre el mapa alrededor.
-func _advance_walks(delta: float) -> void:
-	if _walks.is_empty():
-		return
-	var stepped: bool = false
-	for uid: int in _walks.keys():
-		var walk: TurnAnimator = _walks[uid]
-		var k: int = int(walk.step_now())
-		walk.advance(delta * WALK_SPEED)
-		var u: Unit = session.state.units.get(uid)
-		if u != null and u.owner == session.me and int(walk.step_now()) > k:
-			_walk_vision.discover([walk.cell_at_step(uid, int(walk.step_now()))] as Array[Vector2i], session.state,
-				session.state.mods_of(u.owner, session.data).vision_radius(u.kind, session.data.vision_radius(u.kind)))
-			stepped = true
-		if walk.is_finished():
-			_walks.erase(uid)
-			stepped = true
-	if stepped:
-		_sync_shown_resources()
-	drawer.queue_redraw()
-
-
 ## Animación de la hoja del aldeano: la del turno si la hay; si no, según lo que hace en reposo.
 func unit_anim(u: Unit) -> String:
-	var playing: TurnAnimator = _animator_of(u.id)
+	var playing: TurnAnimator = animator
 	if playing != null:
 		var a: String = playing.anim_of(u.id)
 		if a != "idle":
@@ -353,7 +274,7 @@ func _rest_anim(u: Unit) -> String:
 
 ## Fila de dirección del aldeano: la de su movimiento, o la de su objetivo si trabaja parado.
 func unit_facing(u: Unit) -> int:
-	var playing: TurnAnimator = _animator_of(u.id)
+	var playing: TurnAnimator = animator
 	if playing != null:
 		var d: Vector2i = playing.facing_of(u.id)
 		if playing.anim_of(u.id) == "attack" and playing.strike_facing_of(u.id) != Vector2i.ZERO:
@@ -384,12 +305,10 @@ func _work_target(u: Unit) -> Variant:
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
-	_end_walks()
 	ghosts.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	_all_events = events
-	events = _without_seen_walks(events)
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "died":
 			var g := Unit.new()
@@ -565,7 +484,6 @@ func _update_hover() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_advance_walks(delta)
 	_update_hover()
 	if not markers.is_empty():
 		markers.advance(delta)
@@ -612,7 +530,9 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
-	_planned = CombatForecast.planned(session.state, session.data, session.me)
+	_planned = TurnResolver.preview_side(session.state, session.data, session.me)
+	for id: int in _planned.get("ends", {}): # mira hacia donde va
+		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
 	_update_plans()
 	drawer.queue_redraw()
 
@@ -638,8 +558,6 @@ var _shown_vision: Vision = null
 func _drawn_vision() -> Vision:
 	if _animating and _shown_vision != null:
 		return _shown_vision
-	if not _walks.is_empty():
-		return _walk_vision
 	return session.state.vision_of(session.me)
 
 
@@ -657,7 +575,7 @@ static func hp_color(ratio: float) -> Color:
 
 func unit_shown(u: Unit) -> bool:
 	var v: Vision = _drawn_vision()
-	if u.owner == session.me and (_animating or _walks.has(u.id)):
+	if u.owner == session.me and _animating:
 		return true
 	return v == null or v.is_visible(u.pos)
 
@@ -742,7 +660,7 @@ func _sync_shown_resources() -> void:
 	if session == null or session.state == null:
 		return
 	# La niebla se lee al terminar la animación del turno (contrato «Señales y turno»).
-	var mine: Vision = session.state.vision_of(session.me) if _walks.is_empty() else _walk_vision
+	var mine: Vision = session.state.vision_of(session.me)
 	_shown_vision = mine.duplicate() if mine != null else null
 	var v: Vision = mine
 	if v == null:
@@ -903,6 +821,20 @@ class _EntityDrawer extends Node2D:
 			if not screen.has_point(up):
 				continue
 			items.append([up, 1, u, up.y])
+		# Las que tienen orden de andar se quedan en su sitio hasta que acabe el turno: en el destino sale su silueta.
+		var goals: Dictionary = {} if view._animating else view._planned.get("ends", {})
+		var places: Dictionary = {}
+		for id: int in goals:
+			if s.units.has(id):
+				var there := Unit.new()
+				there.id = id
+				there.kind = s.units[id].kind
+				there.pos = goals[id]
+				places[id] = there
+		for id: int in places:
+			var gp: Vector2 = view.cell_to_world(goals[id]) + UnitSlots.offset_of(places, id)
+			if screen.has_point(gp):
+				items.append([gp, 2, s.units[id], gp.y])
 		for g: Unit in view.ghosts.values():
 			var gp: Vector2 = view.unit_world_pos(g)
 			if screen.has_point(gp) and view.unit_shown(g):
@@ -919,6 +851,8 @@ class _EntityDrawer extends Node2D:
 				_draw_resource(pos, e, _tint_for(e["pos"], Vector2i.ONE))
 			elif e is Building:
 				_draw_building(pos, e, _tint_for(e.origin, e.size))
+			elif it[1] == 2:
+				_draw_unit(pos, e as Unit, IsoMapView.GOAL_TINT)
 			else:
 				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
@@ -1554,21 +1488,28 @@ class _EntityDrawer extends Node2D:
 		return false
 
 	var _outline_cache: Dictionary = {}
+	## Opacidad desde la que un píxel es de la figura y no de su sombra.
+	const OPAQUE := 0.75
 
 	## Textura con solo el contorno exterior (1 px) de la hoja, en el color del equipo.
-	func _outline_texture(key: String, tex: Texture2D) -> Texture2D:
+	func _outline_texture(key: String, tex: Texture2D, color: Color) -> Texture2D:
 		if tex == null:
 			return null
+		key += color.to_html(false)
 		if not _outline_cache.has(key):
-			# Con copias nativas de la silueta: una a una, los píxeles de una hoja paran el juego una décima.
-			var shape: Image = tex.get_image().duplicate()
-			shape.convert(Image.FORMAT_RGBA4444) # quita lo casi transparente
+			# Con copias nativas: una a una, los píxeles de una hoja paran el juego una décima. La sombra es translúcida y no
+			# cuenta: solo lo opaco. Cada bit de la máscara pasa a dos bytes iguales, que leídos como RGBA4444 son un píxel.
+			var mask := BitMap.new()
+			mask.create_from_image_alpha(tex.get_image(), OPAQUE)
+			var shape: Image = mask.convert_to_image()
+			shape.resize(shape.get_width() * 2, shape.get_height(), Image.INTERPOLATE_NEAREST)
+			shape = Image.create_from_data(shape.get_width() / 2, shape.get_height(), false, Image.FORMAT_RGBA4444, shape.get_data())
 			shape.convert(Image.FORMAT_RGBA8)
 			var all := Rect2i(Vector2i.ZERO, shape.get_size())
 			var out := Image.create_empty(all.size.x, all.size.y, false, Image.FORMAT_RGBA8)
 			var blank: Image = out.duplicate()
 			var solid: Image = out.duplicate()
-			solid.fill(Color(IsoMapView.OCCLUDED_OUTLINE, 1.0))
+			solid.fill(color.lightened(0.3))
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				out.blit_rect_mask(solid, shape, all, d)
 			out.blit_rect_mask(blank, shape, all, Vector2i.ZERO)
@@ -1594,7 +1535,7 @@ class _EntityDrawer extends Node2D:
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]
 			var anchor: Array = e["anchor"]
-			var playing: TurnAnimator = view._animator_of(u.id)
+			var playing: TurnAnimator = view.animator
 			var t: float = playing.time if playing != null else view._clock
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
 			if playing != null and anim in ["attack", "die"]:
@@ -1607,7 +1548,7 @@ class _EntityDrawer extends Node2D:
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))
 			if outlined:
-				var otex: Texture2D = _outline_texture(key, tex)
+				var otex: Texture2D = _outline_texture(key, tex, view.team_color(u.owner))
 				if otex != null:
 					draw_texture_rect_region(otex, dest, src)
 			draw_texture_rect_region(tex, dest, src, tint)

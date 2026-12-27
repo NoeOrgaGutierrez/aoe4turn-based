@@ -49,6 +49,7 @@ func test_empty_selection_has_no_orders() -> void:
 
 func test_build_menu_has_every_buildable() -> void:
 	var s := _session()
+	s.state.ages["player"] = s.data.age_count()
 	var list := _menu(s)
 	assert_eq(list.size(), s.data.buildable_kinds().size())
 	for k in s.data.buildable_kinds():
@@ -89,16 +90,16 @@ func test_build_disabled_without_resources_with_reason_and_missing() -> void:
 	assert_true(String(e["description"]) != "", "la descripción sale de data/")
 
 
-func test_build_disabled_until_required_age() -> void:
+func test_later_ages_are_not_shown() -> void:
 	var s := _session()
 	s.state.stocks["wood"] = 50
 	s.state.stocks["stone"] = 125
-	var e := _find(_menu(s), "build:tower")
-	assert_true(not e["enabled"], "age=%d, required=%d, reason=%s" % [
-		s.state.age_of("player"), s.data.kind_age("tower"), e["reason"]])
-	assert_eq(e["reason"], "Requiere Edad del Hierro")
+	assert_true(_find(_menu(s), "build:tower").is_empty(), "un edificio de otra edad")
+	var units: Array[Dictionary] = _orders(s, [] as Array[int], _building(s, "barracks").id)
+	for kind: String in s.data.buildings["barracks"]["produces"]:
+		assert_eq(not _find(units, "train:" + kind).is_empty(), s.data.kind_age(kind) <= 1 and s.data.available_to(kind, ""), kind)
 	s.state.ages["player"] = 3
-	e = _find(_menu(s), "build:tower")
+	var e := _find(_menu(s), "build:tower")
 	assert_true(e["enabled"])
 
 

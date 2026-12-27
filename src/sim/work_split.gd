@@ -412,8 +412,8 @@ static func _threatened(state: GameState, data: GameData, who: String, cell: Vec
 	for u: Unit in state.units.values():
 		if u.owner == who or u.dead or u.attack <= 0 or not data.is_military(u.kind):
 			continue
-		var d: Vector2i = (u.pos_for_others() - cell).abs()
-		if maxi(d.x, d.y) <= int(data.work_split_rules()["danger_radius"]) and (vision == null or vision.is_visible(u.pos_for_others())):
+		var d: Vector2i = (u.pos - cell).abs()
+		if maxi(d.x, d.y) <= int(data.work_split_rules()["danger_radius"]) and (vision == null or vision.is_visible(u.pos)):
 			return true
 	return false
 
