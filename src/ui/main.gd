@@ -190,6 +190,7 @@ func _wire() -> void:
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
+	hud.demolish_requested.connect(_on_demolish_requested)
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
 	hud.market_requested.connect(_on_market_requested)
@@ -599,7 +600,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -625,6 +626,29 @@ func _center_on_town_center() -> void:
 	camera.center_on(view.cell_to_world((session.state.buildings[_last_center] as Building).origin + Vector2i(1, 1)))
 
 
+## Pregunta antes de eliminar un edificio propio. Si no se puede, dice por qué.
+func _on_demolish_requested(building_id: int) -> void:
+	var b: Building = session.state.buildings.get(building_id)
+	if session.watching or b == null or b.owner != session.me:
+		return
+	var reason: String = Demolition.can_demolish(session.state, session.data, b, session.is_resolving)
+	if reason != "":
+		hud.show_message(String(OrderList.REASONS.get(reason, "Ahora no se puede eliminar")))
+		return
+	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.data.display_name(b.kind)
+	if not b.queue.is_empty():
+		text += " Sí se devuelve lo que tiene en cola."
+	var homes: int = session.data.building_population(b.kind)
+	if homes > 0:
+		text += " Perderás sitio para %d de población." % homes
+	var d := ConfirmDialog.new(text, [["Eliminar", "yes"], ["Cancelar", "no"]])
+	add_child(d)
+	d.answered.connect(func(id: String) -> void:
+		d.queue_free()
+		if id == "yes" and not session.demolish_building(building_id):
+			hud.show_message("Ya no se puede eliminar"))
+
+
 func _cancel_selection() -> void:
 	if selection.move_mode:
 		selection.cancel_move()
@@ -639,6 +663,8 @@ func _cancel_selection() -> void:
 			session.cancel_construction(building.id)
 		elif not building.queue.is_empty():
 			session.cancel_queued(building.id, 0)
+		else:
+			_on_demolish_requested(building.id)
 	elif not selection.selected.is_empty():
 		session.cancel_orders(selection.selected)
 
