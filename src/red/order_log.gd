@@ -50,6 +50,7 @@ const FUNCS := {
 	"set_trade_route": ["int", "int"],
 	"set_trader_route": ["ids", "int"],
 	"set_trade_paused": ["int", "int"],
+	"exchange": ["str", "int"],
 	"order_trade": ["ids"],
 	"send_resources": ["int", "str", "str", "int"],
 	"cancel_shipment": ["int", "str", "str"],
@@ -201,6 +202,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"set_trade_route": s.set_trade_route(a[0], a[1], who)
 		"set_trader_route": s.set_trader_route(a[0], a[1], who)
 		"set_trade_paused": s.set_trade_paused(a[0], a[1], who)
+		"exchange": s.exchange(a[0], a[1], who)
 		"order_trade": s.order_trade(a[0], who)
 		"send_resources": s.send_resources(a[0], a[1], a[2], a[3], who)
 		"cancel_shipment": s.cancel_shipment(a[0], a[1], a[2], who)

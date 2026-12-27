@@ -362,3 +362,63 @@ func test_market_window_breakdown() -> void:
 	_add(s, "town_center", "rival", Vector2i(30, 10))
 	assert_true(MarketPanel.destination_rows(s.state, s.data, m)[0]["danger"], "avisa si se cruza tierra enemiga")
 	p.free()
+
+
+func test_exchange_moves_stocks_and_price() -> void:
+	var s := _world()
+	assert_eq(s.exchange("wood", 1), "")
+	assert_eq([s.state.stocks_of("player")["gold"], s.state.stocks_of("player")["wood"]], [380, 600])
+	assert_eq(Exchange.gold_for(s.state, s.data, "player", "wood", 1), 125, "el siguiente cuesta más")
+	assert_eq(Exchange.gold_for(s.state, s.data, "rival", "wood", 1), 120, "los precios son de cada uno")
+	assert_eq(s.exchange("food", -2), "")
+	assert_eq([s.state.stocks_of("player")["gold"], s.state.stocks_of("player")["food"]], [380 + 80 + 76, 300])
+	var copy := GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
+	assert_eq(copy.market_prices, s.state.market_prices)
+	for i in 4:
+		TurnResolver.resolve(s.state, s.data)
+	assert_eq(Exchange.price(s.state, s.data, "player", "wood"), 100)
+	assert_true(s.state.market_prices.is_empty(), "todo vuelve a su precio")
+
+
+func test_what_cannot_be_exchanged() -> void:
+	var s := _world()
+	assert_eq(s.exchange("wood", 5), "no_resources")
+	assert_eq(s.exchange("stone", -6), "no_resources")
+	assert_eq(s.exchange("gold", 1), "nothing")
+	assert_eq(s.exchange("wood", 0), "nothing")
+	assert_eq(s.exchange("wood", 1000000), "nothing", "lo que llega de la red no puede atascar el juego")
+	assert_eq(s.exchange("wood", 1, "rival"), "no_market")
+	var m := _market(s)
+	m.hp = 0
+	TurnResolver._ruin(s.state, m)
+	assert_eq(s.exchange("wood", 1), "no_market", "en ruinas no vale")
+	assert_eq(s.state.stocks_of("player"), {"food": 500, "wood": 500, "gold": 500, "stone": 500})
+
+
+func test_exchange_never_makes_gold_from_nothing() -> void:
+	for start in [20, 60, 100, 200, 300]:
+		for lots in [1, 5, 20]:
+			for first in [1, -1]:
+				var s := _world()
+				for t: String in s.state.stocks_of("player"):
+					s.state.stocks_of("player")[t] = 100000
+				s.state.market_prices["player"] = {"wood": start}
+				s.exchange("wood", lots * first)
+				s.exchange("wood", -lots * first)
+				assert_eq(s.state.stocks_of("player")["wood"], 100000)
+				assert_true(s.state.stocks_of("player")["gold"] < 100000, "precio %d, %d lotes" % [start, lots * first])
+
+
+func test_exchange_by_network_and_window() -> void:
+	var s := _world()
+	var log := OrderLog.new()
+	log.add("exchange", ["stone", 1])
+	OrderLog.from_variant(log.to_text()).apply(s, "player")
+	assert_eq([s.state.stocks_of("player")["gold"], s.state.stocks_of("player")["stone"]], [344, 600])
+	var p := ExchangePanel.new(s)
+	p._pick(5)
+	assert_true((p._body.find_child("Comprar_wood", true, false) as Button).disabled, "no llega el oro para 500")
+	p._exchange("wood", -5)
+	assert_eq(s.state.stocks_of("player")["wood"], 0)
+	assert_true((p._body.find_child("Vender_wood", true, false) as Button).disabled)
+	p.free()

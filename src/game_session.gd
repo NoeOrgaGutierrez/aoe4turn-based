@@ -852,6 +852,19 @@ func send_resources(building_id: int, ally: String, type: String, amount: int, w
 	return reason
 
 
+## Compra con oro `lots` lotes de `type` o los vende (negativo) en su mercado. Devuelve el motivo si no se puede ("" = hecho).
+func exchange(type: String, lots: int, who: String = "") -> String:
+	who = _who(who)
+	_rec("exchange", [type, lots], who)
+	if state == null or data == null or is_resolving:
+		return "resolving"
+	var reason: String = Exchange.can_exchange(state, data, who, type, lots)
+	if reason == "":
+		Exchange.apply(state, data, who, type, lots)
+		state_changed.emit()
+	return reason
+
+
 ## Recupera lo que aún espera en el mercado de un envío.
 func cancel_shipment(building_id: int, ally: String, type: String, who: String = "") -> bool:
 	who = _who(who)

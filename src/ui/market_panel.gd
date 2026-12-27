@@ -5,6 +5,7 @@ extends MenuLayer
 ## más. Solo da órdenes a la sesión.
 
 signal send_requested
+signal exchange_requested
 signal unit_pressed(id: int)
 signal building_pressed(id: int)
 
@@ -193,6 +194,8 @@ func _actions(market: Building, traders: Array[Dictionary], places: Array[Dictio
 	stop.tooltip_text = "Los comerciantes vuelven a sus rutas" if market.trade_paused \
 		else "Los comerciantes vuelven y esperan en el mercado. Los que llevan un envío lo entregan antes"
 	_toggle(stop, market.trade_paused)
+	var swap: Button = _button("Intercambiar", "Intercambiar", exchange_requested.emit, row)
+	swap.tooltip_text = "Comprar o vender comida, madera y piedra por oro"
 	if not Trade.allies(session.state, session.me).is_empty():
 		var send: Button = _button("Enviar", "Enviar", send_requested.emit, row)
 		send.custom_minimum_size.x = 96

@@ -1,7 +1,7 @@
 # Comercio: Mercado, rutas y envíos a aliados
 
-El **Mercado** sirve para dos cosas: sacar oro de una ruta comercial, como en Age of Empires IV, y dar recursos a un aliado. Lo que
-se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden quitar.
+El **Mercado** sirve para tres cosas: sacar oro de una ruta comercial, como en Age of Empires IV, intercambiar oro por otros recursos y
+dar recursos a un aliado. Lo que se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden quitar.
 
 ## Mercado y comerciantes
 
@@ -46,6 +46,17 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
 - Hay que descubrirlos. En el minimapa salen en dorado.
 - No dan frontera. El mercado sí la amplía, como los demás edificios (`fronteras.md`), y los comerciantes cruzan las de cualquiera.
 
+## Intercambiar oro por recursos
+
+Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedra con oro, o las vende. Es al momento y sin comerciantes.
+
+- Va por lotes de 100, de uno en uno o de cinco en cinco. Precio normal de un lote: 100 de oro la comida y la madera, 130 la piedra.
+- El mercado se queda un 20 %: comprar cuesta un 20 % más que el precio y vender da un 20 % menos (120 y 80 a precio normal).
+- Cada lote comprado sube el precio de ese recurso 4 de oro y cada lote vendido lo baja 4, entre 20 y 300. Cada turno vuelve 2 hacia
+  el normal.
+- Los precios son de cada jugador (`GameState.market_prices`), da igual cuántos mercados tenga. Números en `trade.exchange` de
+  `data/game_config.json`; reglas en `Exchange`. La máquina no intercambia.
+
 ## Envíos a un aliado
 
 - En un mercado propio, **«Enviar a un aliado»**: se elige a quién y cuánto de cada recurso, de 50 en 50 o por viajes enteros (+200).
@@ -66,11 +77,15 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
 - Dado un envío que espera, cuando se cancela o cae el mercado, entonces los recursos vuelven.
 - Dados dos comerciantes con destinos distintos, entonces cada uno va al suyo aunque cambie el del mercado.
 - Dado un mercado con el comercio parado, entonces sus comerciantes esperan en él y al reanudarlo siguen solos.
+- Dado un mercado en pie y oro, cuando se compra un lote, entonces entra al momento, cuesta más el siguiente y el precio baja con los turnos.
+- Dado cualquier precio, entonces comprar y volver a vender siempre pierde oro.
 - Dado un aliado sin mercado, entonces recibe el envío en su centro urbano.
 - Dado cualquier mapa, entonces hay puestos comerciales y se llega andando a ellos.
 
 ## Decisiones
 
+- Los precios son de cada jugador, y no de la partida como en Age of Empires IV, porque los turnos son a la vez: con precios comunes, lo que
+  compra otro cambiaría lo que ya has pagado.
 - El envío viaja de verdad, con comerciantes, porque Noe pidió que no fuera instantáneo y que pasara por el Mercado.
 - Se cobra al ordenarlo, y no al salir, para que nadie prometa lo que luego gasta.
 - Los recursos de un envío van **antes** que la ruta: el siguiente comerciante que salga lleva el envío.

@@ -67,6 +67,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(UnitTraits.end_turn(state, data))
 	events.append_array(CivIncome.collect(state, data))
 	events.append_array(Treasures.collect(state))
+	Exchange.recover(state, data)
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
