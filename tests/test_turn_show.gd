@@ -52,7 +52,7 @@ func test_each_scene_waits_for_the_camera() -> void:
 	var s := GameState.new()
 	var ev: Array[Dictionary] = _battle(s)
 	var picked: Array[Dictionary] = TurnScenes.pick(ev, s, GameData.new(), "player", func(_c: Vector2i) -> bool: return true)
-	var show: TurnShow = TurnShow.build_show(ev, picked, _w, "normal", 1.5, {}, func(_from: Variant, _to: Vector2) -> bool: return false)
+	var show: TurnShow = TurnShow.build_show(ev, picked, _w, "normal", 1.5, {}, func(_from: Variant, _to: Rect2) -> bool: return false)
 	var second: Dictionary = show.scenes[1]
 	show.advance(show.scenes[0]["play"] + 1.9)
 	assert_eq(show.anim_of(3), "die", "en la primera escena cae el lancero")
@@ -63,6 +63,63 @@ func test_each_scene_waits_for_the_camera() -> void:
 	assert_eq(show.anim_of(3), "die", "los caídos siguen en el suelo")
 	show.skip()
 	assert_true(show.is_finished() and show.scene_now().is_empty(), "")
+
+
+## La cámara encuadra todo lo de la escena (también por dónde andan) sin que lo tapen los paneles, más cerca si es pequeña.
+func test_camera_frames_everything_in_the_scene() -> void:
+	var s := GameState.new()
+	var screen := Vector2(1280, 720)
+	var clear := Rect2(CameraController.CLEAR.position * screen, CameraController.CLEAR.size * screen).grow(0.5)
+	var zooms: Array[float] = []
+	for steps: int in [1, 14]:
+		_soldier(s, 1, "player", Vector2i(10, 10))
+		_soldier(s, 2, "rival", Vector2i(11, 10))
+		var path: Array[Vector2i] = []
+		for i in range(steps - 1, -1, -1):
+			path.append(Vector2i(10, 10 + i))
+		var events: Array[Dictionary] = [
+			{"type": "moved", "unit_id": 1, "from": Vector2i(10, 10 + steps), "to": Vector2i(10, 10), "path": path},
+			_hit(1, 2, Vector2i(10, 10), Vector2i(11, 10))]
+		var picked: Array[Dictionary] = TurnScenes.pick(events, s, GameData.new(), "player", func(_c: Vector2i) -> bool: return true)
+		var area: Rect2 = TurnShow.scene_area(picked[0], events, _w)
+		var shot: Dictionary = CameraController.shot(area, screen)
+		zooms.append(shot["zoom"])
+		for c: Vector2i in path + ([Vector2i(11, 10), Vector2i(10, 10 + steps)] as Array[Vector2i]):
+			assert_true(clear.has_point((_w(c) - shot["position"]) * float(shot["zoom"]) + screen / 2.0), "se ve la casilla %s" % c)
+	assert_eq(zooms[0], CameraController.CLOSEST, "un duelo se ve de cerca")
+	assert_true(zooms[1] < zooms[0], "si hay más que ver, se aleja")
+
+
+func test_buildings_are_framed_whole() -> void:
+	var s := GameState.new()
+	var b := Building.new()
+	b.id = 1
+	b.kind = "barracks"
+	b.owner = "player"
+	b.origin = Vector2i(20, 20)
+	b.size = Vector2i(4, 4)
+	s.buildings[1] = b
+	var events: Array[Dictionary] = [{"type": "ruined", "building_id": 1, "pos": Vector2i(20, 20)}]
+	var picked: Array[Dictionary] = TurnScenes.pick(events, s, GameData.new(), "player", func(_c: Vector2i) -> bool: return true)
+	var area: Rect2 = TurnShow.scene_area(picked[0], events, _w)
+	for c: Vector2i in [Vector2i(20, 20), Vector2i(23, 23), Vector2i(20, 23), Vector2i(23, 20)]:
+		assert_true(area.has_point(_w(c)), "se ve la esquina %s" % c)
+
+
+## Al acabar, la cámara se queda donde estaba enseñando lo último, sin volver atrás.
+func test_camera_stays_at_the_last_scene() -> void:
+	var cam := CameraController.new()
+	cam.set_bounds(Rect2(-5000, -5000, 10000, 10000))
+	var area := Rect2(900, 700, 300, 200)
+	cam.start_following()
+	cam.travel_to(area, 0.5)
+	while cam.is_travelling():
+		cam._advance_travel(0.1)
+	cam.stop_following()
+	assert_true(not cam.is_travelling() and not cam.following, "no vuelve a ningún sitio")
+	var target: Dictionary = CameraController.shot(area, cam._screen())
+	assert_true(cam.position.distance_to(target["position"]) < 0.1 and is_equal_approx(cam.zoom.x, target["zoom"]), "sigue en el último encuadre")
+	cam.free()
 
 
 ## El parte cuenta los golpes en orden, cada respuesta detrás de su golpe, con la vida que queda tras cada uno.

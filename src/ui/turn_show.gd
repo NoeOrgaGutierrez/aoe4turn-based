@@ -12,7 +12,12 @@ const FIGHT_STEP := {"normal": 0.25, "fast": 0.12}
 ## Lo mínimo que se queda la cámara en una escena sin nada que animar.
 const MIN_SCENE := {"normal": 1.1, "fast": 0.6}
 
-## Escenas con su sitio en el reloj: `{world, title, at (sale la cámara), play (empieza), end, pan}`.
+## Lo que se deja alrededor de las casillas de una escena para que quepan los dibujos, que suben mucho más que su casilla.
+const MARGIN_SIDE := 64.0
+const MARGIN_TOP := 110.0
+const MARGIN_BOTTOM := 40.0
+
+## Escenas con su sitio en el reloj: `{area (lo que se encuadra), title, at (sale la cámara), play (empieza), end, pan}`.
 var scenes: Array[Dictionary] = []
 var _parts: Array[TurnAnimator] = []
 var _starts: Array[float] = []
@@ -20,8 +25,8 @@ var _events: Array = []
 var _part_of: Dictionary = {}
 
 
-## `in_view`: Callable(desde: Vector2 o null, mundo) -> bool; si el punto ya se ve con la cámara en `desde` (null = donde
-## está ahora), la cámara no viaja.
+## `in_view`: Callable(desde: Rect2 o null, zona: Rect2) -> bool; si la cámara, encuadrando `desde` (null = como está ahora), ya
+## está puesta para `zona`, no viaja.
 static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cell_to_world: Callable, speed_name: String,
 		total_seconds: float, unit_hints: Dictionary, in_view: Callable) -> TurnShow:
 	var show := TurnShow.new()
@@ -48,23 +53,38 @@ static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cel
 	var clock: float = 0.0
 	var camera: Variant = null
 	for i in picked.size():
-		var world: Vector2 = cell_to_world.call(picked[i]["cell"])
-		var pan: float = 0.0 if in_view.call(camera, world) else float(PAN[speed_name])
+		var area: Rect2 = scene_area(picked[i], by_scene[i], cell_to_world)
+		var pan: float = 0.0 if in_view.call(camera, area) else float(PAN[speed_name])
 		var fight: bool = picked[i].has("fight")
 		var part: TurnAnimator = TurnAnimator.build(by_scene[i], cell_to_world, speed_name,
 			_fight_seconds(by_scene[i], speed_name) if fight else total_seconds, unit_hints, fight)
 		var play: float = clock + pan
 		var end: float = play + maxf(part.duration, MIN_SCENE[speed_name]) + float(HOLD[speed_name])
-		show.scenes.append({"world": world, "title": picked[i]["title"], "at": clock, "play": play, "end": end, "pan": pan,
+		show.scenes.append({"area": area, "title": picked[i]["title"], "at": clock, "play": play, "end": end, "pan": pan,
 			"part": i, "events": by_scene[i]})
 		show._add_part(part, play, by_scene[i])
 		if pan > 0.0:
-			camera = world
+			camera = area
 		clock = end
 	var others: TurnAnimator = TurnAnimator.build(rest, cell_to_world, speed_name, total_seconds, unit_hints)
 	show._add_part(others, 0.0, rest)
 	show.duration = maxf(clock, others.duration)
 	return show
+
+
+## Zona del mundo en la que cabe todo lo de una escena: sus casillas, los edificios enteros, quién pega a quién y por dónde
+## andan los que salen en ella.
+static func scene_area(scene: Dictionary, events: Array[Dictionary], cell_to_world: Callable) -> Rect2:
+	var cells: Array = (scene["show"] as Array).duplicate()
+	for ev in events:
+		for k in ["from", "to", "pos"]:
+			if ev.get(k) is Vector2i:
+				cells.append(ev[k])
+		cells.append_array(ev.get("path", []))
+	var out := Rect2(cell_to_world.call(cells[0]), Vector2.ZERO)
+	for c: Vector2i in cells:
+		out = out.expand(cell_to_world.call(c))
+	return out.grow_individual(MARGIN_SIDE, MARGIN_TOP, MARGIN_SIDE, MARGIN_BOTTOM)
 
 
 ## Lo que dura un combate: andar, todos los golpes uno a uno, la última caída y el gesto final.

@@ -430,7 +430,7 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
 			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
 		return
-	var show: TurnShow = TurnShow.build_show(events, _last_scenes, cell_to_world, anim_speed, seconds, hints, camera.would_see)
+	var show: TurnShow = TurnShow.build_show(events, _last_scenes, cell_to_world, anim_speed, seconds, hints, camera.is_set_for)
 	animator = show
 	_sound_cues = []
 	var parts: Array[Dictionary] = show.parts()
@@ -488,7 +488,7 @@ func _follow_scene() -> void:
 		return
 	_scene = now
 	if not now.is_empty() and now["pan"] > 0.0:
-		camera.travel_to(now["world"], now["pan"])
+		camera.travel_to(now["area"], now["pan"])
 	scene_changed.emit(String(now.get("title", "")))
 
 

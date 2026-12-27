@@ -7,16 +7,18 @@ const EDGE_MARGIN: float = 12.0
 const ZOOM_MIN: float = 0.4
 const ZOOM_MAX: float = 2.5
 const ZOOM_STEP: float = 1.1
-## Segundos que tarda en volver al sitio del jugador tras enseñar el turno.
-const RETURN_TIME: float = 0.5
+## Lo más que se acerca sola para enseñar algo pequeño.
+const CLOSEST: float = 1.6
+## Parte de la pantalla libre de paneles, en la que se encuadra lo que pasa en el turno.
+const CLEAR := Rect2(0.15, 0.15, 0.7, 0.47)
 
 var bounds: Rect2 = Rect2()
 var _dragging: bool = false
 ## Enseñando el turno: el jugador no la mueve (ni teclas, ni bordes, ni arrastre) hasta que acaba o lo salta.
 var following: bool = false
-## Dónde estaba al empezar, para volver al acabar (INF = no ha viajado).
-var _home: Vector2 = Vector2.INF
 var _from: Vector2 = Vector2.ZERO
+var _from_zoom: float = 1.0
+var _to_zoom: float = 1.0
 var _to: Vector2 = Vector2.INF
 var _travel: float = 0.0
 var _travel_time: float = 0.0
@@ -37,18 +39,13 @@ func center_on(world: Vector2) -> void:
 
 ## Empieza a enseñar un turno.
 func start_following() -> void:
-	if not following: # si estaba repitiendo el turno anterior, se vuelve a donde se estaba antes de repetirlo
-		_home = Vector2.INF
 	following = true
 	_dragging = false
 
 
-## Acaba: vuelve con suavidad a donde estaba el jugador.
+## Acaba: el jugador vuelve a mover la cámara, que se queda en lo último que ha enseñado.
 func stop_following() -> void:
 	following = false
-	if _home != Vector2.INF:
-		_travel_from_here(_home, RETURN_TIME)
-	_home = Vector2.INF
 
 
 ## El jugador coge la cámara: se corta el viaje.
@@ -56,25 +53,32 @@ func take_over() -> void:
 	_to = Vector2.INF
 
 
-## Viaja con suavidad hasta un punto del mundo.
-func travel_to(world: Vector2, seconds: float) -> void:
-	if _home == Vector2.INF:
-		_home = position
-	_travel_from_here(world, seconds)
-
-
-func _travel_from_here(world: Vector2, seconds: float) -> void:
+## Viaja con suavidad, acercándose o alejándose, hasta encuadrar una zona del mundo.
+func travel_to(area: Rect2, seconds: float) -> void:
+	var target: Dictionary = shot(area, _screen())
 	_from = position
-	_to = world
+	_from_zoom = zoom.x
+	_to = target["position"]
+	_to_zoom = target["zoom"]
 	_travel = 0.0
 	_travel_time = maxf(seconds, 0.01)
 
 
-## Con la cámara en `from` (null = donde está), ¿se ve bien `world`? El borde y los paneles de abajo no cuentan.
-func would_see(from: Variant, world: Vector2) -> bool:
-	var half: Vector2 = get_viewport_rect().size / zoom * 0.5
-	var d: Vector2 = world - (position if from == null else from as Vector2)
-	return absf(d.x) < half.x * 0.7 and d.y > -half.y * 0.7 and d.y < half.y * 0.25
+## Encuadre de una zona del mundo en una pantalla de tamaño `screen`: `{position, zoom}` con los que se ve entera en `CLEAR`,
+## lo más cerca posible.
+static func shot(area: Rect2, screen: Vector2) -> Dictionary:
+	var clear: Vector2 = screen * CLEAR.size
+	var z: float = clampf(minf(clear.x / maxf(area.size.x, 1.0), clear.y / maxf(area.size.y, 1.0)), ZOOM_MIN, CLOSEST)
+	return {"position": area.get_center() - (CLEAR.get_center() - Vector2(0.5, 0.5)) * screen / z, "zoom": z}
+
+
+## Con la cámara encuadrando `from` (null = como está ahora), ¿está ya puesta para `area`? Entonces no hace falta viajar.
+func is_set_for(from: Variant, area: Rect2) -> bool:
+	var screen: Vector2 = _screen()
+	var now: Dictionary = {"position": position, "zoom": zoom.x} if from == null else shot(from, screen)
+	var target: Dictionary = shot(area, screen)
+	return (now["position"] as Vector2).distance_to(target["position"]) * float(target["zoom"]) < 24.0 \
+		and absf(float(now["zoom"]) / float(target["zoom"]) - 1.0) < 0.05
 
 
 func is_travelling() -> bool:
@@ -83,7 +87,9 @@ func is_travelling() -> bool:
 
 func _advance_travel(delta: float) -> void:
 	_travel = minf(_travel + delta / _travel_time, 1.0)
-	position = _from.lerp(_to, smoothstep(0.0, 1.0, _travel))
+	var t: float = smoothstep(0.0, 1.0, _travel)
+	position = _from.lerp(_to, t)
+	zoom = Vector2.ONE * _from_zoom * pow(_to_zoom / _from_zoom, t)
 	_clamp()
 	if _travel >= 1.0:
 		_to = Vector2.INF
@@ -141,10 +147,17 @@ func _set_zoom(z: float) -> void:
 	_clamp()
 
 
-## Mantiene el centro de la cámara dentro de los límites del mapa.
+## Tamaño de la pantalla; fuera del árbol (tests), el de la ventana por defecto.
+func _screen() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(1152, 648)
+
+
+## Mantiene el centro de la cámara dentro de los límites del mapa. Por abajo puede pasarse un poco, para que los paneles no
+## tapen la esquina sur.
 func _clamp() -> void:
 	if bounds.size == Vector2.ZERO:
 		return
+	var below: float = (0.5 - CLEAR.get_center().y) * _screen().y / zoom.y
 	position = Vector2(
 		clampf(position.x, bounds.position.x, bounds.end.x),
-		clampf(position.y, bounds.position.y, bounds.end.y))
+		clampf(position.y, bounds.position.y, bounds.end.y + below))
