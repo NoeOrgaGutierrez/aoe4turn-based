@@ -16,6 +16,9 @@ const OF_TERRAIN := {
 }
 ## Casillas de agua desde la orilla hasta el azul más oscuro.
 const DEEP_AT := 4
+## Lado de la textura de azar y lo que se corre el dibujo en cada canal.
+const NOISE := 256
+const SHIFTS: Array[int] = [0, 41, 17, 51]
 const LIGHT := {Vision.UNSEEN: 0, Vision.EXPLORED: 132, Vision.VISIBLE: 255}
 
 var _size := Vector2i.ZERO
@@ -39,8 +42,31 @@ func setup(art: ArtCatalog, origin: Vector2) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.set_shader_parameter("suelos", layers)
+	m.set_shader_parameter("azar", ImageTexture.create_from_image(noise()))
 	m.set_shader_parameter("origen", origin)
 	material = m
+
+
+## Azar que usa el shader para que las orillas y la niebla serpenteen: un valor por punto y, en los otros tres canales, el mismo
+## dibujo corrido, que hace de azar distinto.
+static func noise() -> Image:
+	var values := PackedByteArray()
+	values.resize(NOISE * NOISE)
+	for y in NOISE:
+		var py: float = fmod(y * 0.1137, 1.0)
+		for x in NOISE:
+			var px: float = fmod(x * 0.1031, 1.0)
+			var d: float = px * (py + 33.33) + py * (px + 33.33)
+			values[y * NOISE + x] = int(fmod((px + py + d * 2.0) * (px + d) * 17.0, 1.0) * 255.0)
+	var data := PackedByteArray()
+	data.resize(NOISE * NOISE * 4)
+	for i in NOISE * NOISE:
+		var x: int = i % NOISE
+		@warning_ignore("integer_division")
+		var y: int = i / NOISE
+		for c in 4:
+			data[i * 4 + c] = values[(y + SHIFTS[c]) % NOISE * NOISE + (x + SHIFTS[c]) % NOISE]
+	return Image.create_from_data(NOISE, NOISE, false, Image.FORMAT_RGBA8, data)
 
 
 func clear() -> void:
