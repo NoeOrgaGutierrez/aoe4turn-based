@@ -145,3 +145,5 @@ jobs:
 
           # Las fusiones hechas con GITHUB_TOKEN no disparan otros workflows: los lanzamos a mano.
           gh workflow run flujo-fusion.yml --repo "$REPO" -f pr="$TARGET"
+          # Publica develop en /dev/ y, de paso, borra la preview del PR recién fusionado.
+          gh workflow run web-preview.yml --repo "$REPO" --ref develop || echo "::warning::No se pudo lanzar Web preview para develop."
