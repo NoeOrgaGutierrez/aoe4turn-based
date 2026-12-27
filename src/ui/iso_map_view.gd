@@ -42,6 +42,8 @@ var reduced_effects: bool = OS.has_feature("web")
 signal animation_finished
 ## Empieza una escena del turno con este rótulo ("" = ya no hay).
 signal scene_changed(title: String)
+## Empieza (o acaba) un turno con combates enseñado por la cámara: la pantalla se queda sin paneles.
+signal cinema_changed(on: bool)
 ## Lo que ha pasado hasta ahora en el combate que enseña la cámara (`FightLog.lines`).
 signal fight_told(lines: Array[Dictionary])
 
@@ -93,6 +95,9 @@ var _last_hints: Dictionary = {}
 ## Golpes del turno que se está animando: `[{attacker, victim, building, damage, ranged}]`. La vida baja al recibirlos.
 var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
+var _shot_at: float = -1.0
+var _shown_title: String = ""
+var _fight_lines: Array[Dictionary] = [] # todas las de la escena; se cuentan según salen los golpes
 ## Lo que harán este turno las órdenes dadas (`TurnResolver.preview_side`): dónde acaba cada tropa y el daño a los atacados.
 var _planned: Dictionary = {}
 ## Siluetas de esas órdenes: id -> el recorrido y el golpe de la unidad, que se repiten hasta terminar el turno.
@@ -239,8 +244,9 @@ func unit_world_pos(u: Unit) -> Vector2:
 	if animator != null:
 		var a: TurnAnimator = animator
 		var p: Vector2 = a.position_of(u.id)
-		if p != Vector2.INF:
-			return p + UnitSlots.offset_of(session.state.units, u.id)
+		if p == Vector2.INF:
+			p = cell_to_world(shown_cell(u))
+		return p + a.nudge_of(u.id) + UnitSlots.offset_of(session.state.units, u.id)
 	return cell_to_world(shown_cell(u)) + UnitSlots.offset_of(session.state.units, u.id)
 
 
@@ -273,6 +279,9 @@ func skip_animation() -> void:
 
 ## Muestra edificios, recursos y unidades en su estado final, sin animación (p. ej. al cargar).
 func show_final_state() -> void:
+	if camera != null and camera.cinema:
+		camera.cinema = false
+		cinema_changed.emit(false)
 	animator = null
 	_fallen.clear()
 	_animating = false
@@ -430,6 +439,8 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
 			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
 		return
+	camera.cinema = not session.watching and _last_scenes.any(func(scene: Dictionary) -> bool: return scene.has("fight"))
+	cinema_changed.emit(camera.cinema)
 	var show: TurnShow = TurnShow.build_show(events, _last_scenes, cell_to_world, anim_speed, seconds, hints, camera.is_set_for)
 	animator = show
 	_sound_cues = []
@@ -480,16 +491,28 @@ func _follow_scene() -> void:
 	if not animator is TurnShow:
 		return
 	var now: Dictionary = (animator as TurnShow).scene_now()
-	var blows: Array[Dictionary] = (animator as TurnShow).blows_so_far(now)
-	if blows.size() != _told or now.get("part", -1) != _scene.get("part", -1):
-		_told = blows.size()
-		fight_told.emit(FightLog.lines(now.get("events", [] as Array[Dictionary]), session.state, session.data, session.me).slice(0, _told))
-	if now.get("part", -1) == _scene.get("part", -1):
+	var changed: bool = now.get("part", -1) != _scene.get("part", -1)
+	var title: String = (animator as TurnShow).title_now()
+	if title != _shown_title:
+		_shown_title = title
+		scene_changed.emit(title)
+	if changed:
+		_fight_lines = FightLog.lines(now.get("events", [] as Array[Dictionary]), session.state, session.data, session.me)
+	var blows: int = (animator as TurnShow).blows_so_far(now).size()
+	if blows != _told or changed:
+		_told = blows
+		fight_told.emit(_fight_lines.slice(0, _told))
+	if not changed:
+		var shot: Dictionary = (animator as TurnShow).shot_now()
+		if not shot.is_empty() and shot["at"] != _shot_at:
+			_shot_at = shot["at"]
+			if camera.worth_moving(shot["area"]):
+				camera.travel_to(shot["area"], shot["pan"])
 		return
 	_scene = now
-	if not now.is_empty() and now["pan"] > 0.0:
-		camera.travel_to(now["area"], now["pan"])
-	scene_changed.emit(String(now.get("title", "")))
+	_shot_at = -1.0
+	if not now.is_empty() and (now["pan"] > 0.0 or not camera.is_set_for(null, now["area"])):
+		camera.travel_to(now["area"], maxf(now["pan"], 0.3))
 
 
 ## Daño que aún no se ha visto llegar a una unidad (o a un edificio): la barra de vida baja con cada golpe.
@@ -520,6 +543,9 @@ func shown_hp(b: Building) -> int:
 func _finish_animation() -> void:
 	if animator is TurnShow:
 		camera.stop_following()
+		camera.leave_cinema(0.4)
+		cinema_changed.emit(false)
+		_shown_title = ""
 		scene_changed.emit("")
 		_told = 0
 		fight_told.emit([] as Array[Dictionary])
@@ -546,7 +572,7 @@ func _update_hover() -> void:
 	if session == null or session.state == null:
 		return
 	var c: Vector2i = world_to_cell(get_global_mouse_position())
-	if not session.state.map.in_bounds(c):
+	if not session.state.map.in_bounds(c) or (camera != null and camera.cinema):
 		c = Vector2i(-1, -1)
 	if c != hover_cell:
 		hover_cell = c
@@ -570,7 +596,7 @@ func _process(delta: float) -> void:
 	if frozen:
 		drawer.queue_redraw()
 		return
-	animator.advance(delta)
+	animator.advance(delta * ((animator as TurnShow).pace() if animator is TurnShow else 1.0))
 	_follow_scene()
 	_open_fog()
 	_reproducir_sonidos_hasta(animator.time)

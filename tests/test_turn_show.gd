@@ -158,3 +158,100 @@ func test_enemies_in_sight_are_the_ones_seen_when_the_turn_ends() -> void:
 	var got: Array[Dictionary] = TurnScenes.pick(events, s, GameData.new(), "player", before, after)
 	assert_eq(got.map(func(it: Dictionary) -> Array: return it["seen"]), [[Vector2i(30, 10)], [Vector2i(31, 40)]], "")
 	assert_eq(got[0]["title"], "Enemigos a la vista", "")
+
+
+## Orden de los golpes: `[quién, a quién, paso, extra]`; `dead`: los que mueren. Devuelve los grupos como `["1>2", ...]`.
+func _order(hits: Array, dead: Array = []) -> Array:
+	var events: Array[Dictionary] = []
+	for h: Array in hits:
+		var ev: Dictionary = {"n": events.size(), "type": "attacked", "attacker_id": h[0], "victim_id": h[1], "step": h[2], "damage": 5}
+		if h.size() > 3:
+			ev[h[3]] = true
+		events.append(ev)
+	for uid: int in dead:
+		events.append({"type": "died", "victim_id": uid, "pos": Vector2i.ZERO})
+	return TurnAnimator.blow_groups(events).map(func(g: Array) -> String:
+		return "+".join(g.map(func(ev: Dictionary) -> String: return "%d>%d" % [ev["attacker_id"], ev["victim_id"]])))
+
+
+func test_blows_are_told_so_that_they_make_sense() -> void:
+	assert_eq(_order([[1, 10, 0], [2, 20, 0], [3, 10, 0], [4, 20, 0]]), ["1>10", "3>10", "2>20", "4>20"],
+		"se acaba con uno antes de pasar al siguiente")
+	assert_eq(_order([[1, 10, 0], [3, 10, 0], [10, 1, 0]], [10]), ["1>10", "10>1", "3>10"], "quien muere pega antes de caer")
+	assert_eq(_order([[1, 10, 0], [3, 10, 0], [10, 1, 0], [11, 1, 0]], [10]), ["1>10", "10>1", "3>10", "11>1"], "se le remata antes de seguir con los suyos")
+	assert_eq(_order([[1, 10, 0], [10, 1, 0]], [10]), ["10>1", "1>10"], "también si solo le dan una vez")
+	assert_eq(_order([[1, 10, 0], [10, 1, 0]], [1, 10]), ["1>10+10>1"], "si se matan los dos, a la vez")
+	assert_eq(_order([[1, 2, 0], [2, 3, 0], [3, 1, 0], [4, 5, 0]], [1, 2, 3]).size(), 2, "y si son tres en corro, los tres")
+	assert_eq(_order([[1, 10, 1], [2, 10, 0, "ranged"], [3, 10, 0, "ranged"]]), ["2>10+3>10", "1>10"], "los arqueros abren, juntos")
+	assert_eq(_order([[1, 10, 0], [3, 10, 0], [10, 1, -1, "counter"]]), ["1>10", "10>1", "3>10"], "la respuesta, detrás de su golpe")
+
+
+## Con cualquier mezcla no se pierde ni se repite ningún golpe, y nadie pega después de caer.
+func test_nobody_strikes_after_falling() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for round in 200:
+		var hits: Array = []
+		for a in range(1, 10):
+			var v: int = rng.randi_range(1, 9)
+			if v != a:
+				hits.append([a, v, rng.randi_range(0, 4)] + (["ranged"] if rng.randf() < 0.3 else []))
+		var dead: Array = range(1, 10).filter(func(uid: int) -> bool:
+			return rng.randf() < 0.6 and hits.any(func(h: Array) -> bool: return h[1] == uid))
+		var groups: Array = _order(hits, dead)
+		assert_eq("+".join(groups).split("+").size(), hits.size(), "están todos los golpes")
+		for uid: int in dead:
+			var gives: int = -1
+			var takes: int = -1
+			for i in groups.size():
+				for blow: String in (groups[i] as String).split("+"):
+					if blow.begins_with("%d>" % uid):
+						gives = i
+					if blow.ends_with(">%d" % uid):
+						takes = i
+			assert_true(gives <= takes, "%d pega antes de caer: %s" % [uid, groups])
+
+
+func test_camera_closes_on_each_clash_and_slows_the_last_kill() -> void:
+	var s := GameState.new()
+	for d: Array in [[1, "player", 10], [2, "rival", 11], [3, "player", 16], [4, "rival", 17]]:
+		_soldier(s, d[0], d[1], Vector2i(d[2], 10))
+	var events: Array[Dictionary] = [_hit(1, 2, Vector2i(10, 10), Vector2i(11, 10)), _hit(3, 4, Vector2i(16, 10), Vector2i(17, 10)),
+		{"type": "died", "victim_id": 4, "owner": "rival", "kind": "spearman", "pos": Vector2i(17, 10)}]
+	var picked: Array[Dictionary] = TurnScenes.pick(events, s, GameData.new(), "player", func(_c: Vector2i) -> bool: return true)
+	var show: TurnShow = TurnShow.build_show(events, picked, _w, "normal", 1.5, {}, func(_from: Variant, _to: Rect2) -> bool: return true)
+	assert_eq(show.scenes.size(), 1, "una sola batalla")
+	var shots: Array = show.scenes[0]["shots"]
+	assert_eq(shots.size(), 2, "con dos choques")
+	assert_true((shots[0]["area"] as Rect2).has_point(_w(Vector2i(11, 10))) and not (shots[0]["area"] as Rect2).has_point(_w(Vector2i(17, 10))), "")
+	assert_true((shots[1]["area"] as Rect2).has_point(_w(Vector2i(17, 10))), "")
+	assert_true(show.shot_now().is_empty(), "primero se ve entera")
+	assert_eq(show.title_now(), "Combate", "y sin decir cómo acaba")
+	var slow: Array[float] = []
+	while not show.is_finished():
+		show.advance(0.02)
+		if show.pace() < 1.0:
+			slow.append(show.time)
+			assert_eq(show.shot_now(), shots[1], "cámara lenta en el golpe que mata")
+	show.time = show.scenes[0]["end"] - 0.1
+	show._sync()
+	assert_eq(show.title_now(), "Combate · caen 1", "las bajas, después")
+	assert_true(not slow.is_empty() and slow[-1] - slow[0] < 1.0, "y solo un momento")
+
+
+func test_panels_leave_during_a_fight_and_the_camera_frames_with_them_gone() -> void:
+	var cam := CameraController.new()
+	cam.set_bounds(Rect2(-5000, -5000, 10000, 10000))
+	cam.start_following()
+	cam.cinema = true
+	var area := Rect2(900, 700, 200, 180)
+	cam.travel_to(area, 0.01)
+	cam._advance_travel(1.0)
+	assert_true(not cam.worth_moving(area), "ya está encuadrado")
+	assert_true(cam.worth_moving(Rect2(3000, 700, 200, 180)), "otro sitio sí merece ir")
+	cam.stop_following()
+	cam.leave_cinema(0.01)
+	cam._advance_travel(1.0)
+	var target: Dictionary = CameraController.shot(area, cam._screen())
+	assert_true(cam.position.distance_to(target["position"]) < 0.1, "al volver los paneles, lo último sigue a la vista")
+	cam.free()

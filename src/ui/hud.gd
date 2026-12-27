@@ -76,6 +76,13 @@ var crew_info: IconText
 var pending := PendingOrders.new()
 var pending_plate: PanelContainer
 var pending_label: IconText
+## Franjas negras de un combate (`set_cinema`).
+const BAR_HEIGHT := 56.0
+const CINEMA_TIME := 0.35
+var cinema_bars: Control
+var _bars: float = 0.0
+var _cinema: bool = false
+var _cinema_tween: Tween = null
 var scene_plate: PanelContainer
 var scene_label: Label
 var replay_button: Button
@@ -876,6 +883,27 @@ func show_scene(title: String) -> void:
 	scene_label.text = title
 
 
+## Enseñando un combate: los paneles se apartan y entran dos franjas negras, como en el cine. Solo quedan el rótulo, el botón de
+## saltar, los golpes y los avisos.
+func set_cinema(on: bool) -> void:
+	if on == _cinema:
+		return
+	_cinema = on
+	if _cinema_tween != null:
+		_cinema_tween.kill()
+	_cinema_tween = create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	for c in get_children():
+		if c is Control and not c in [scene_plate, fight_box, message_label, cinema_bars]:
+			_cinema_tween.tween_property(c, "modulate:a", 0.0 if on else 1.0, CINEMA_TIME)
+	_cinema_tween.tween_method(_set_bars, _bars, 1.0 if on else 0.0, CINEMA_TIME)
+	fight_box.offset_bottom = -BAR_HEIGHT - 8.0 if on else ($RightBar as Control).offset_top - 8.0
+
+
+func _set_bars(shown: float) -> void:
+	_bars = shown
+	cinema_bars.queue_redraw()
+
+
 ## Golpes que han salido ya en el combate de la escena (`FightLog.lines`); vacío lo quita.
 func show_fight(lines: Array[Dictionary]) -> void:
 	fight_box.visible = not lines.is_empty()
@@ -906,6 +934,14 @@ func set_has_fights(has: bool) -> void:
 
 
 func _build_scene_plate() -> void:
+	cinema_bars = Control.new()
+	cinema_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cinema_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cinema_bars.draw.connect(func() -> void:
+		var h: float = BAR_HEIGHT * _bars
+		cinema_bars.draw_rect(Rect2(0, 0, cinema_bars.size.x, h), Color.BLACK)
+		cinema_bars.draw_rect(Rect2(0, cinema_bars.size.y - h, cinema_bars.size.x, h), Color.BLACK))
+	add_child(cinema_bars)
 	scene_plate = PanelContainer.new()
 	scene_plate.theme = UI_THEME
 	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
