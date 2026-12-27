@@ -64,7 +64,7 @@ func update_from(map: GameMap, vision: Vision, dirt: Dictionary) -> bool:
 	var resized: bool = _size != Vector2i(map.width, map.height)
 	_cells = cells
 	_size = Vector2i(map.width, map.height)
-	var img := Image.create_from_data(map.width, map.height, false, Image.FORMAT_RGB8, cells)
+	var img := Image.create_from_data(_size.x, _size.y, false, Image.FORMAT_RGB8, _cells)
 	if _texture == null or resized:
 		_texture = ImageTexture.create_from_image(img)
 		if material != null:
@@ -74,6 +74,18 @@ func update_from(map: GameMap, vision: Vision, dirt: Dictionary) -> bool:
 	else:
 		_texture.update(img)
 	return true
+
+
+## Enseña como visibles las casillas `opened` (índices), con el suelo que tienen en `target` (`build_cells`). Es lo que se hace
+## mientras se anima el turno: rehacer el mapa entero a cada paso se notaría.
+func open(opened: PackedInt32Array, target: PackedByteArray) -> void:
+	if target.size() != _cells.size() or _texture == null:
+		return
+	for i in opened:
+		_cells[i * 3] = target[i * 3]
+		_cells[i * 3 + 1] = target[i * 3 + 1]
+		_cells[i * 3 + 2] = LIGHT[Vision.VISIBLE]
+	_texture.update(Image.create_from_data(_size.x, _size.y, false, Image.FORMAT_RGB8, _cells))
 
 
 ## Tres bytes por casilla: suelo, profundidad del agua y luz.
