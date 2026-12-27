@@ -7,7 +7,7 @@ const UNSEEN: int = 0
 const EXPLORED: int = 1
 const VISIBLE: int = 2
 
-## Jugador al que pertenece esta niebla (#222): solo sus unidades y edificios ven por ella.
+## Jugador al que pertenece esta niebla (#222): solo ven por ella sus unidades y edificios y los de sus aliados.
 var owner: String = Unit.OWNER_PLAYER
 var width: int = 0
 var height: int = 0
@@ -83,12 +83,12 @@ func update(state: GameState, data: GameData) -> void:
 	visible.fill(0)
 	for id in _sorted(state.units):
 		var u: Unit = state.units[id]
-		if u.owner != owner or u.dead:
-			continue # solo ven las unidades vivas de su dueño
-		_reveal(u.pos, Vector2i.ONE, state.mods_of(owner, data).vision_radius(u.kind, data.vision_radius(u.kind)))
+		if u.dead or not state.allied(u.owner, owner):
+			continue # solo ven las unidades vivas de su dueño y de sus aliados
+		_reveal(u.pos, Vector2i.ONE, state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind)))
 	for id in _sorted(state.buildings):
 		var b: Building = state.buildings[id]
-		if b.owner != owner:
+		if not state.allied(b.owner, owner):
 			continue
 		var r: int = data.vision_radius(b.kind) if b.complete else data.site_vision()
 		_reveal(b.origin, b.size, r)

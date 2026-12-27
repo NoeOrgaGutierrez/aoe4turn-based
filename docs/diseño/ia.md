@@ -8,8 +8,8 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 
 ## Alcance
 
-- Entra: de 0 a 7 rivales con IA, cada uno con su dificultad (tres en los datos), todos contra todos.
-- No entra: alianzas, multijugador en red, diplomacia, y otras victorias (la conquista llegó con #223, ver `turnos.md`).
+- Entra: de 0 a 7 rivales con IA, cada uno con su dificultad (tres en los datos), por equipos o todos contra todos (ver «Equipos» en `turnos.md`).
+- No entra: que la IA ayude a su aliado, multijugador en red, diplomacia, y otras victorias (la conquista llegó con #223, ver `turnos.md`).
 
 ## De 1 a 8 jugadores
 

@@ -40,8 +40,9 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 	_begin()
 
 
-## Partida de 1 a 8 jugadores, todos contra todos. `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
-## `ai` (dificultad; "" = persona), `color` (html) y `name`. `map_size` es el lado para dos: con más, crece.
+## Partida de 1 a 8 jugadores. `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
+## `ai` (dificultad; "" = persona), `color` (html), `name` y `team` (1 a 8; los del
+## mismo número son aliados, y sin él o sin repetir ninguno van todos contra todos). `map_size` es el lado para dos: con más, crece.
 func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0) -> void:
 	if not _load_data():
 		return
@@ -63,6 +64,7 @@ func new_match(seed_value: int, list: Array, map_type: String = "", map_size: in
 			state.ai[who] = String(p["ai"])
 		if String(p.get("color", "")) != "":
 			state.colors[who] = String(p["color"])
+	_set_teams(list)
 	for i in list.size(): # el nombre escrito o el de su pueblo, numerado si se repite
 		var who: String = state.players[i]
 		var name: String = String(list[i].get("name", ""))
@@ -74,6 +76,31 @@ func new_match(seed_value: int, list: Array, map_type: String = "", map_size: in
 		state.names[who] = name
 	Progress.apply_civs(state, data)
 	_begin()
+
+
+## Equipos de la partida: solo si hay aliados y alguien contra quien jugar. Los aliados se conocen las bases desde el principio.
+func _set_teams(list: Array) -> void:
+	var teams: Dictionary = {}
+	for i in list.size():
+		teams[state.players[i]] = int(list[i].get("team", 0)) if int(list[i].get("team", 0)) > 0 else -1 - i
+	var count: int = _distinct(teams.values())
+	if count < 2 or count == list.size():
+		return
+	state.teams = teams
+	for b: Building in state.buildings.values():
+		if b.kind != "town_center":
+			continue
+		for who in state.players:
+			if who != b.owner and state.allied(who, b.owner):
+				state.vision_of(who).discover(b.adjacent_cells(), state, data.start_explored() - 1)
+	state.update_visions(data)
+
+
+static func _distinct(values: Array) -> int:
+	var seen: Dictionary = {}
+	for v: Variant in values:
+		seen[v] = true
+	return seen.size()
 
 
 func default_civ() -> String:
@@ -561,7 +588,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	if state == null or data == null or is_resolving or not state.units.has(target_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Unit = state.units[target_id]
-	if target.dead or target.owner == who:
+	if target.dead or state.allied(target.owner, who):
 		return {"ok": false, "reason": "not_enemy"}
 	var vision: Vision = state.vision_of(who)
 	if vision != null and not vision.is_visible(target.pos):
@@ -570,7 +597,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	var changed: bool = false
 	for id in ids:
 		var unit: Unit = state.units.get(id)
-		if unit == null or unit.dead or unit.attack <= 0 or unit.owner == target.owner \
+		if unit == null or unit.dead or unit.attack <= 0 or state.allied(unit.owner, target.owner) \
 				or not data.can_target(unit, target):
 			continue
 		var order := Order.new()
@@ -595,7 +622,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Building = state.buildings[building_id]
-	if target.hp <= 0 or target.owner == who:
+	if target.hp <= 0 or state.allied(target.owner, who):
 		return {"ok": false, "reason": "not_enemy"}
 	if not _knows_building(building_id, who):
 		return {"ok": false, "reason": "unexplored"}
@@ -1029,13 +1056,13 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var foes: Array = []
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
-		if t.owner != unit.owner and not t.dead and t.attack > 0 and data.is_military(t.kind) \
+		if not state.allied(t.owner, unit.owner) and not t.dead and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos)):
-			foes.append([t.owner, t.pos])
+			foes.append([state.side_of(t.owner), t.pos])
 	var left: int = pace
 	for i in path.size():
 		left -= 1
-		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, unit.owner, path[i]):
+		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, state.side_of(unit.owner), path[i]):
 			stops.append(i + 1)
 			left = pace
 	result["turns"] = stops.size()
