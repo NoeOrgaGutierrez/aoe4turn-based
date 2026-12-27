@@ -13,7 +13,7 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 |---|---|
 | Casa de los ingleses | Choza de pieles y ramas · casa redonda celta · casa medieval de paja · casa Tudor · casa victoriana de ladrillo · casa moderna |
 | Centro urbano de los ingleses | Campamento con gran tienda y colmillos de mamut · castro con casa redonda y empalizada · salón de piedra con torre almenada · lonja Tudor con torre del reloj · ayuntamiento victoriano · centro cívico |
-| Resto de edificios de los ingleses: cuartel, arquería, establo, taller, monasterio, mercado, fábrica, aeródromo, campamentos, molino, granja, torre, muralla, puerta y cinco monumentos | Todas en las que existen |
+| Resto de edificios de los ingleses: cuartel, arquería, establo, taller, monasterio, fábrica, aeródromo, campamentos, molino, granja, torre, muralla, puerta y cinco monumentos | Todas en las que existen |
 | Unidades de las ocho civilizaciones: aldeano con todos sus oficios y cargas, explorador, infantería, tiradores, caballería, pólvora, artillería, tanque, caza y sus tropas únicas | Todas en las que existen |
 | Neutrales: saqueador y lobo | Un solo dibujo |
 | Retratos de todas las tropas, por civilización y edad | Todas en las que existen |
@@ -25,6 +25,9 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Todos los edificios de los mongoles: tiendas de pieles · yurta de fieltro pardo · yurta imperial · yurta sobre tarima con pabellón · casa encalada de recinto · casa con yurta en el patio | Todas |
 | Todos los edificios de los otomanos: casas cúbicas de adobe · casa hitita · casa selyúcida de cúpula · casa de voladizos · mansión de madera junto al agua · bloque de viviendas | Todas |
 | Edificios únicos: cabaña de caza de los rus, ovoo de los mongoles y escuela militar de los otomanos | Todas |
+| Mercado de las ocho civilizaciones: lonja con toldo, tres puestos y un carro (furgoneta en la edad 6) | 2 a 6 |
+| Puesto comercial neutral: gran tienda de lona a rayas con puestos y pozo | Un solo dibujo |
+| Comerciante: a pie con una mula cargada y la ropa de los aldeanos de su civilización; camión en la edad 6 | 2 a 6 |
 | Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.

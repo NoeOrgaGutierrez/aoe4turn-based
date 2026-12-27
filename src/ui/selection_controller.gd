@@ -127,7 +127,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			var rid: int = _resource_at(m)
 			var c: Vector2i = view.world_to_cell(m)
 			var troop: int = _own_army_at(m)
-			if troop >= 0:
+			var to: int = _building_at(m)
+			if to >= 0 and Trade.is_market(session.data, session.state.buildings[selected_building]) \
+					and session.set_trade_route(selected_building, to):
+				view.add_marker("rally", session.state.buildings[to].origin)
+				message.emit("Este mercado comercia ahora con %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
+			elif troop >= 0:
 				if session.set_rally_army(selected_building, troop):
 					view.add_marker("rally", session.state.units[troop].pos)
 					message.emit("Las tropas nuevas se unirán a ese ejército.")
@@ -568,14 +573,14 @@ func _own_army_at(world: Vector2) -> int:
 	return best
 
 
-## Id de un edificio enemigo visible o recordado bajo el ratón, o -1. Con `allies`, también los de los aliados.
+## Id de un edificio enemigo visible o recordado bajo el ratón, o -1. Con `allies`, también los de los aliados y los neutrales.
 func _enemy_building_at(world: Vector2, allies: bool = false) -> int:
 	var id: int = _building_at(world)
 	if id < 0:
 		return -1
 	var building: Building = session.state.buildings.get(id)
 	if building == null or building.owner == session.me or building.is_ruined() \
-			or (not allies and session.state.allied(building.owner, session.me)):
+			or (not allies and (building.owner == Unit.OWNER_NEUTRAL or session.state.allied(building.owner, session.me))):
 		return -1
 	return id
 
@@ -659,7 +664,11 @@ func _order_at(mouse: Vector2) -> void:
 	var farm_id: int = _farm_at(mouse)
 	var enemy_id: int = _enemy_at(mouse)
 	var enemy_building_id: int = _enemy_building_at(mouse)
-	if enemy_id >= 0:
+	var market_id: int = _building_at(mouse)
+	if market_id >= 0 and _trades_at(session.state.buildings[market_id]) and session.order_trade(selected):
+		view.add_marker("rally", session.state.buildings[market_id].origin)
+		_sonar_orden()
+	elif enemy_id >= 0:
 		var going: Array[int] = CombatForecast.enough(session.state, session.data, selected, enemy_id, session.me)
 		var attacked: Dictionary = session.order_attack(going, enemy_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -696,6 +705,12 @@ func _order_at(mouse: Vector2) -> void:
 			session.order_move(selected, cell)
 			view.add_marker("move", cell)
 			_sonar_orden()
+
+
+## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto o en el de un aliado.
+func _trades_at(b: Building) -> bool:
+	return selected.all(func(id: int) -> bool: return session.state.units.has(id) and Trade.is_trader(session.data, session.state.units[id].kind)) \
+		and b.complete and (Trade.is_post(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
 
 
 ## Si bastan las de `going` para tumbar al enemigo, las demás siguen seleccionadas y libres para mandarles otra cosa.

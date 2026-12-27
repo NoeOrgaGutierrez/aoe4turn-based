@@ -14,6 +14,8 @@ const TYPE_ATTACK := "attack"
 const TYPE_ATTACK_MOVE := "attack_move"
 ## Ponerse a salvo dentro de `target_building_id` (`Refuge`).
 const TYPE_SHELTER := "shelter"
+## Comerciar (`Trade`): `target_building_id` es el edificio al que va ahora (-1 = lo decide al empezar el turno).
+const TYPE_TRADE := "trade"
 const STATUS_PENDING := "pending"
 const STATUS_IN_PROGRESS := "in_progress"
 const STATUS_COMPLETED := "completed"

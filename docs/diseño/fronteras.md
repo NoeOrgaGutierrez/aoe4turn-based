@@ -15,13 +15,14 @@ construir tú más» y «todos los edificios deben hacer que tu frontera se expa
 |---|---|
 | Centro urbano | 14, y 2 más por cada edad (24 en la sexta) |
 | Monumento | 8 |
-| Campamentos, molino, cuartel, campo de tiro, establo y torre | 6 |
+| Campamentos, molino, cuartel, campo de tiro, establo, torre y mercado | 6 |
 | Casa y los demás | 5 |
 | Granja | 3 |
 | Muralla y puerta | 1 |
 
 - **Entre dos jugadores**, la casilla es de quien llega con más fuerza (casillas de su edificio menos la distancia; empate, el
   edificio más antiguo). Una casa en el borde no le quita terreno a un centro urbano.
+- Los **puestos comerciales** no son de nadie: no dan frontera. Los comerciantes cruzan todas las fronteras (`comercio.md`).
 - **Recoger**: los aldeanos solo van a recursos de su frontera, también al agotarse el suyo, y dejan el que quede fuera. Las
   granjas se cultivan siempre. Si no queda nada de un recurso dentro, sale el aviso y el panel lo dice.
 - **Ampliarla**: se construye también en tierra de nadie. Un campamento junto a un bosque lejano hace suyo ese bosque.

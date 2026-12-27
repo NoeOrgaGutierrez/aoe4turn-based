@@ -9,6 +9,7 @@ const WATER := Color(0.16, 0.3, 0.5)
 const UNSEEN := Color(0.0, 0.0, 0.0, 0.0)
 const BACKDROP := Color(0.05, 0.05, 0.06)
 const REMEMBERED_SHADE := 0.55
+const POST_COLOR := Color(0.95, 0.80, 0.35) # puestos comerciales
 const CAMERA_COLOR := Color(0.95, 0.9, 0.75)
 const RESOURCE_COLORS := {
 	"wood": Color(0.1, 0.3, 0.12),
@@ -262,7 +263,7 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 
 func _plot_building(img: Image, rect: Rect2, msize: Vector2i, owner: String, origin: Vector2i, bsize: Vector2i,
 		complete: bool) -> void:
-	var team: Color = _team(owner)
+	var team: Color = POST_COLOR if owner == Unit.OWNER_NEUTRAL else _team(owner)
 	var col: Color = team if complete else team.darkened(0.4)
 	_plot(img, rect, msize, Vector2(origin) + Vector2(bsize) * 0.5, col, 1)
 

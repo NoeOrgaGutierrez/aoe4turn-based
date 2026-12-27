@@ -75,17 +75,21 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 	var aba := Vector3(1, 0, 1).normalized() * 2.0 # un paso hacia abajo en pantalla, sobre el suelo
 	var mats: Array = []
 	for i in n:
+		var cuerpo: Node3D = null
 		for d in 8:
-			var taller := Taller.new()
-			taller.parte("cimiento") # las unidades no tienen fases de obra
-			modelo.construir(taller, clave, i, n)
+			if cuerpo == null or modelo.get("claves") != null: # las 8 direcciones comparten malla, salvo en los retratos (una tropa por celda)
+				var taller := Taller.new()
+				taller.parte("cimiento") # las unidades no tienen fases de obra
+				modelo.construir(taller, clave, i, n)
+				cuerpo = taller.terminar()
+				cuerpo.transform = taller.postura
+				mats.append_array(taller.mats.values())
+			else:
+				cuerpo = cuerpo.duplicate()
 			var nodo := Node3D.new()
-			var cuerpo: Node3D = taller.terminar()
-			cuerpo.transform = taller.postura
 			nodo.add_child(cuerpo)
 			nodo.rotation.y = -d * PI / 4
 			_vp.add_child(nodo)
-			mats.append_array(taller.mats.values())
 			var px := Vector2(i * t.x + ancla.x, d * t.y + ancla.y) - Vector2(s) / 2.0
 			nodo.position = der * px.x / PX + aba * px.y / PX
 	var suelo := MeshInstance3D.new()

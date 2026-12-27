@@ -35,6 +35,7 @@ var session: GameSession = null
 signal build_requested(kind: String)
 signal relocate_requested(building_id: int)
 signal monument_requested(building_id: int)
+signal send_requested(building_id: int)
 
 var order_grid: OrderGrid
 ## Franja «En cola» del edificio, entre la cabecera y las acciones: al aparecer sube la cabecera y las acciones no se mueven.
@@ -578,6 +579,12 @@ func _on_order_pressed(id: String) -> void:
 			session.research_tech(selected_building, parts[1])
 		"advance_age":
 			monument_requested.emit(selected_building)
+		"trade":
+			session.order_trade(selected_ids)
+		"route":
+			session.set_trade_route(selected_building, int(parts[1]))
+		"send":
+			send_requested.emit(selected_building)
 		"queue":
 			session.cancel_queued(selected_building, int(parts[1]))
 		"repair":

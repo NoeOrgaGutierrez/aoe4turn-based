@@ -35,6 +35,7 @@ var _anim: String
 var _i: int
 var _f: float
 var _montado := false
+var _base := Vector3.ZERO
 
 
 func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, base := Vector3.ZERO, montado := false) -> void:
@@ -44,6 +45,7 @@ func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, 
 	_i = i
 	_f = float(i) / n
 	_montado = montado
+	_base = base
 	var anda := anim.begins_with("walk") and not montado
 	var w := TAU * _f
 	var ata: bool = anim == "attack"
@@ -143,7 +145,7 @@ func _piernas(cad: Transform3D, anda: bool, planta: bool) -> Array:
 		else:
 			pie += Vector3(s * 0.022, 0, 0.05 if s > 0 else -0.045)
 		pies.append(pie)
-		_pierna(cad * Vector3(s * 0.052, 0.01, 0), pie, pun, s)
+		_pierna(cad * Vector3(s * 0.052, 0.01, 0), pie if _montado else pie + _base, pun, s)
 	return pies
 
 
