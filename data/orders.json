@@ -15,6 +15,8 @@
   "army_split": { "name": "Deshacer ejército", "icon": "ui/army_split", "description": "Las tropas seleccionadas vuelven a ir cada una por su cuenta." },
   "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." },
   "repeat": { "name": "Repetir", "icon": "ui/repeat", "description": "Cada unidad que salga se vuelve a encargar sola mientras haya recursos y sitio. Para dejar de repetir una, cancela su encargo." },
+  "shelter": { "name": "Poner a salvo", "icon": "ui/shelter", "description": "Todos tus aldeanos dejan lo que hacen y se meten en el centro urbano más cercano. Dentro no les pueden atacar, pero no trabajan." },
+  "unshelter": { "name": "Volver al trabajo", "icon": "ui/shelter", "description": "Los aldeanos salen al terminar el turno y vuelven a lo que hacían." },
   "double": { "name": "Producción doble", "icon": "ui/population", "description": "Cada encargo hace dos unidades a la vez." },
   "school": { "name": "Enseñar", "icon": "ui/population", "description": "La escuela entregará esta tropa." },
   "vizier": { "name": "Nombrar visir", "icon": "ui/population", "description": "Mejora para toda la partida." },
