@@ -1,30 +1,41 @@
 class_name TechPanel
 extends MenuLayer
 ## Panel «Mejoras»: todas las que se investigan en los edificios, en una columna por la edad que las desbloquea, con su
-## edificio, lo que hacen, lo que cuestan y cómo las lleva el jugador. Solo se consulta: se encargan en su edificio.
+## edificio, lo que hacen, lo que cuestan y cómo las lleva el jugador. Las que ya puede pedir llevan un botón que las encarga
+## en el edificio que antes la acabaría; las que están en cola, uno para cancelarlas.
 
 const COLUMN_WIDTH := 236.0
 const GAP := 12
 const MODEL_PX := 40
 const DONE_COLOR := Color(0.55, 0.85, 0.5)
 const TEXT_COLOR := Color(0.95, 0.93, 0.87)
+const WORST_LAST: Array[String] = ["", "no_resources", "queue_full", "relocating"]
 const MUTED_COLOR := Color(0.66, 0.64, 0.6)
 
 var _scroll: ScrollContainer
 var _columns: HBoxContainer
+var _stock: HBoxContainer
+var _session: GameSession
 var _state: GameState
 var _data: GameData
 var _who: String
+var _model_of: Callable
+var _icon_of: Callable
 
 
-## Una columna por edad, hasta la última con mejoras: `{age, reached, techs: [{id, status, text}]}`.
+## Una columna por edad, hasta la última con mejoras: `{age, reached, techs: [{id, status, text}]}`. Arriba, lo que se puede
+## pedir o está en cola (juntas, para que no salte de sitio al pedirla); al final, lo ya investigado.
 static func columns(state: GameState, data: GameData, who: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for age in range(1, last_age(data) + 1):
-		var techs: Array[Dictionary] = []
+		var groups: Array[Array] = [[], [], []]
 		for id in data.tech_ids():
 			if data.tech_age(id) == age:
-				techs.append(status(state, data, who, id))
+				var tech: Dictionary = status(state, data, who, id)
+				groups[0 if tech["status"] in ["available", "researching"] else 2 if tech["status"] == "researched" else 1].append(tech)
+		var techs: Array[Dictionary] = []
+		for group in groups:
+			techs.append_array(group)
 		out.append({"age": age, "reached": age <= state.age_of(who), "techs": techs})
 	return out
 
@@ -80,26 +91,85 @@ static func _has_place(state: GameState, data: GameData, who: String, id: String
 	return false
 
 
+## Dónde encargaría `who` la mejora: `{building, reason}`, con `reason` como en `Progress.can_research` ("" si se puede) o
+## "relocating". De los que pueden, el que tiene menos turnos en cola (a igualdad, el más antiguo). `building` es -1 si no
+## tiene ningún edificio que la investigue.
+static func place_for(state: GameState, data: GameData, who: String, id: String, resolving: bool = false) -> Dictionary:
+	var out: Dictionary = {"building": -1, "reason": "no_building"}
+	var kinds: Array[String] = places(state, data, who, id)
+	var least: int = 0
+	for b: Building in state.buildings.values():
+		if b.owner != who or not b.complete or b.is_ruined() or not kinds.has(b.kind):
+			continue
+		var reason: String = Progress.can_research(state, data, b, id, resolving)
+		if b.relocate_remaining > 0 and not resolving:
+			reason = "relocating"
+		var wait: int = 0
+		for job in b.queue:
+			wait += int(job["remaining"])
+		# Si ninguno puede, cuenta el motivo del que está más cerca de poder: «Cola llena» solo si lo están todas.
+		var rank: int = WORST_LAST.find(reason)
+		var best: int = WORST_LAST.find(out["reason"])
+		if out["building"] == -1 or rank < best or (rank == best and wait < least):
+			out = {"building": b.id, "reason": reason}
+			least = wait
+	return out
+
+
+## Dónde está en cola la mejora: `{building, index}`, o vacío si no lo está.
+static func queued_at(state: GameState, who: String, id: String) -> Dictionary:
+	for b: Building in state.buildings.values():
+		if b.owner == who:
+			for i in b.queue.size():
+				if String(b.queue[i].get("tech", "")) == id:
+					return {"building": b.id, "index": i}
+	return {}
+
+
 ## `model_of`: tipo de edificio -> Texture2D. `icon_of`: clave de icono -> Texture2D (null = sin dibujo).
-func _init(state: GameState, data: GameData, who: String, model_of: Callable, icon_of: Callable) -> void:
-	_state = state
-	_data = data
-	_who = who
+func _init(session: GameSession, model_of: Callable, icon_of: Callable) -> void:
+	_session = session
+	_state = session.state
+	_data = session.data
+	_who = session.me
+	_model_of = model_of
+	_icon_of = icon_of
 	super._init("Mejoras", 0.6, 0.0)
+	_stock = HBoxContainer.new()
+	_stock.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stock.add_theme_constant_override("separation", 4)
+	box.add_child(_stock)
 	_scroll = ScrollContainer.new()
 	box.add_child(_scroll)
 	_columns = HBoxContainer.new()
 	_columns.add_theme_constant_override("separation", GAP)
 	_scroll.add_child(_columns)
-	for column in columns(state, data, who):
-		_columns.add_child(_column(column, model_of, icon_of))
-	if last_age(data) < data.age_count():
+	refresh()
+	if last_age(_data) < _data.age_count():
 		var rest: PackedStringArray = []
-		for age in range(last_age(data) + 1, data.age_count() + 1):
-			rest.append(data.age_name(age))
+		for age in range(last_age(_data) + 1, _data.age_count() + 1):
+			rest.append(_data.age_name(age))
 		var note: Label = add_label("Sin mejoras nuevas: %s." % ", ".join(rest), 12, MUTED_COLOR)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_button("Cerrar", closed.emit)
+	# Al encargar algo y, con la ventana abierta mientras pasa el turno, al resolverse y al poder dar órdenes otra vez.
+	session.state_changed.connect(refresh)
+	session.turn_started.connect(func(_turn: int) -> void: refresh())
+
+
+## Vuelve a pintar tus reservas y las columnas.
+func refresh() -> void:
+	for holder: Node in [_stock, _columns]:
+		for c in holder.get_children():
+			holder.remove_child(c)
+			c.queue_free()
+	for t: String in GameData.RESOURCE_TYPES:
+		_stock.add_child(_picture(_icon_of.call("ui/" + t), 20))
+		_stock.add_child(_word(str(int(_state.stocks_of(_who).get(t, 0)))))
+	for column in columns(_state, _data, _who):
+		_columns.add_child(_column(column))
+	if is_inside_tree():
+		_fit()
 
 
 func _ready() -> void:
@@ -115,7 +185,7 @@ func _fit() -> void:
 		minf(need.y + (10.0 if need.x > room.x else 0.0), room.y))
 
 
-func _column(column: Dictionary, model_of: Callable, icon_of: Callable) -> Control:
+func _column(column: Dictionary) -> Control:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(COLUMN_WIDTH, 0)
 	col.add_theme_constant_override("separation", 8)
@@ -128,11 +198,11 @@ func _column(column: Dictionary, model_of: Callable, icon_of: Callable) -> Contr
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(sub)
 	for tech: Dictionary in column["techs"]:
-		col.add_child(_card(tech, model_of, icon_of))
+		col.add_child(_card(tech))
 	return col
 
 
-func _card(tech: Dictionary, model_of: Callable, icon_of: Callable) -> Control:
+func _card(tech: Dictionary) -> Control:
 	var id: String = tech["id"]
 	var code: String = tech["status"]
 	var open: bool = code in ["available", "researching", "researched"]
@@ -152,7 +222,7 @@ func _card(tech: Dictionary, model_of: Callable, icon_of: Callable) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
-	head.add_child(_picture(model_of.call(_data.tech_building(id)), MODEL_PX))
+	head.add_child(_picture(_model_of.call(_data.tech_building(id)), MODEL_PX))
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 0)
@@ -169,15 +239,40 @@ func _card(tech: Dictionary, model_of: Callable, icon_of: Callable) -> Control:
 	var cost: Dictionary = _data.tech_cost(id)
 	for t: String in GameData.RESOURCE_TYPES:
 		if int(cost.get(t, 0)) > 0:
-			price.add_child(_picture(icon_of.call("ui/" + t), 18))
+			price.add_child(_picture(_icon_of.call("ui/" + t), 18))
 			price.add_child(_word(str(int(cost[t]))))
 	price.add_child(_word("· %s" % CombatTip._turns(_data.tech_turns(id))))
-	if tech["text"] != "":
+	if tech["text"] != "" and code != "available": # la disponible lo dice con su botón
 		col.add_child(_text(String(tech["text"]), 13,
 			DONE_COLOR if code == "researched" else ACCENT if open else MUTED_COLOR))
 	if not open:
 		head.modulate.a = 0.75
+	elif code == "available":
+		col.add_child(_order_button(id))
+	elif code == "researching":
+		var at: Dictionary = queued_at(_state, _who, id)
+		var cancel: Button = add_button("Cancelar", func() -> void:
+			_session.cancel_queued(int(at["building"]), int(at["index"])), col)
+		cancel.name = "Cancelar_" + id
+		cancel.tooltip_text = "Recuperas lo que costó"
+		cancel.disabled = _session.is_resolving
 	return frame
+
+
+## Botón que encarga la mejora; apagado y con el motivo si ahora no se puede.
+func _order_button(id: String) -> Button:
+	var place: Dictionary = place_for(_state, _data, _who, id, _session.is_resolving)
+	var reason: String = place["reason"]
+	var text: String = "Evolucionar" if _data.tech_unit(id) != "" else "Investigar"
+	if reason != "":
+		text = String(OrderList.REASONS.get(reason, reason))
+	var b := Button.new()
+	b.name = "Pedir_" + id
+	b.text = text
+	b.disabled = reason != ""
+	b.custom_minimum_size = Vector2(0, 30)
+	b.pressed.connect(func() -> void: _session.research_tech(int(place["building"]), id))
+	return b
 
 
 func _picture(texture: Texture2D, px: int) -> TextureRect:
