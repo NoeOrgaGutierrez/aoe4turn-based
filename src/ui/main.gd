@@ -201,6 +201,7 @@ func _wire() -> void:
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
+	hud.work_sites_pressed.connect(_on_work_sites_pressed)
 	hud.stop_villagers_pressed.connect(func(on: bool) -> void: session.stop_villagers(1 if on else 0))
 	hud.crew_shift_pressed.connect(func(delta: int) -> void:
 		if selection.build_kind != "":
@@ -222,6 +223,33 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
+
+
+const NO_WORKERS := "Ningún aldeano trabaja ahora en"
+## Zona que se está enseñando del recurso elegido en el panel.
+var _work_zone: int = 0
+
+
+## Clic en un recurso del panel: enseña en el mapa dónde lo recogen y lleva la cámara allí. Otro clic, a la zona siguiente; tras
+## la última, lo quita.
+func _on_work_sites_pressed(type: String) -> void:
+	var zones: Array[Vector2i] = WorkSites.zones(WorkSites.of(session.state, session.me, type))
+	_work_zone = _work_zone + 1 if view.work_type == type else 0
+	if session.is_resolving or _work_zone >= zones.size():
+		if zones.is_empty():
+			hud.show_message("%s %s." % [NO_WORKERS, String(Hud.BAR_NAMES[type]).to_lower()])
+		_show_work_sites("")
+		return
+	if hud.message_label.text.begins_with(NO_WORKERS):
+		hud.show_message("")
+	_show_work_sites(type)
+	camera.center_on(view.cell_to_world(zones[_work_zone]))
+
+
+func _show_work_sites(type: String) -> void:
+	view.show_work_sites(type)
+	hud.set_work_sites(type)
+	hud.minimap.queue_redraw()
 
 
 ## Avisa cuando los aldeanos de un recurso se quedan sin ningún sitio descubierto donde ir. Solo al empezar a pasar: mientras
@@ -407,6 +435,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if selection.build_kind != "" or selection.move_mode or selection.attack_move or selection.relocate_building_id >= 0:
 			return # lo cancela `SelectionController`
 		if session.is_resolving and not session.is_over():
+			return
+		if view.work_type != "":
+			_show_work_sites("")
+			get_viewport().set_input_as_handled()
 			return
 		_open_pause()
 		get_viewport().set_input_as_handled()
