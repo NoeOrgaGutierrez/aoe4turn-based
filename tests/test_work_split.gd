@@ -113,23 +113,128 @@ func test_new_site_is_known_to_its_owner_at_once() -> void:
 	view.free()
 
 
-func test_prefers_a_depot_with_a_forest_over_a_lone_tree() -> void:
-	var s := _session()
-	s.state.resources.clear()
-	var center: Vector2i = _center(s).origin
-	var lone: ResourceNode = _tree(s, center + Vector2i(-2, 0))
-	var camp := Building.new()
-	camp.id = s.state.new_id()
-	camp.kind = "lumber_camp"
-	camp.origin = center + Vector2i(8, 0)
-	camp.size = s.data.building_size(camp.kind)
-	camp.hp = 100
-	s.state.buildings[camp.id] = camp
-	for i in 8:
-		_tree(s, center + Vector2i(12, i - 4))
-	s.state.vision = null
-	var best: ResourceNode = WorkSplit._target(s.state, s.data, "player", "wood")
-	assert_true(best != null and best.id != lone.id, "el campamento con bosque")
+## Campo abierto con un centro urbano en (2, 2), `n` aldeanos junto a él y el reparto en `goals`.
+func _field(n: int, goals: Dictionary) -> GameSession:
+	var s := GameSession.new()
+	s.data = GameData.new()
+	s.data.load_all()
+	s.state = GameState.new()
+	s.state.map = GameMap.create(60, 40)
+	_built(s, "town_center", Vector2i(2, 2))
+	for i in n:
+		var u := Unit.create(s.state.new_id(), "villager", Vector2i(6, 2 + i), s.data)
+		s.state.units[u.id] = u
+	s.state.work_split["player"] = {"food": 0, "wood": 0, "gold": 0, "stone": 0}.merged(goals, true)
+	return s
+
+
+func _built(s: GameSession, kind: String, cell: Vector2i) -> Building:
+	var b := Building.new()
+	b.id = s.state.new_id()
+	b.kind = kind
+	b.origin = cell
+	b.size = s.data.building_size(kind)
+	b.walkable = s.data.is_walkable_building(kind)
+	b.init_hp(s.data)
+	s.state.buildings[b.id] = b
+	s.state.rebuild_occupancy()
+	return b
+
+
+func _node(s: GameSession, type: String, cell: Vector2i) -> ResourceNode:
+	var r: ResourceNode = _tree(s, cell)
+	r.type = type
+	s.state.rebuild_occupancy()
+	return r
+
+
+func _goals(s: GameSession) -> Array:
+	return _villagers(s).map(func(u: Unit) -> int:
+		return u.order.target_building_id if u.order.type == Order.TYPE_FARM else u.order.target_resource_id)
+
+
+func test_goes_to_what_is_next_to_the_depot_in_every_resource() -> void:
+	for type in WorkSplit.TYPES:
+		var s := _field(1, {type: 1})
+		_built(s, {"food": "mill", "wood": "lumber_camp", "gold": "mining_camp", "stone": "mining_camp"}[type], Vector2i(14, 10))
+		for i in 12: # muchos juntos, pero lejos del centro urbano
+			_node(s, type, Vector2i(9, 2 + i))
+		var near: ResourceNode = _node(s, type, Vector2i(17, 10)) # uno solo, pegado al campamento
+		WorkSplit.assign(s.state, s.data, "player")
+		assert_eq(_goals(s), [near.id], "%s: el que está al lado del depósito" % type)
+
+
+func test_at_the_same_distance_prefers_the_depot_with_more_around() -> void:
+	var s := _field(0, {})
+	_built(s, "lumber_camp", Vector2i(20, 10))
+	_node(s, "wood", Vector2i(6, 3))
+	for i in 5:
+		_node(s, "wood", Vector2i(23, 8 + i))
+	var best: ResourceNode = WorkSplit.Places.new(s.state, s.data, "player").best("wood")["goal"]
+	assert_eq(best.pos.x, 23)
+
+
+func test_distance_is_walked_and_enclosed_trees_are_left_out() -> void:
+	var s := _field(1, {"wood": 1})
+	for y in 30: # muro de piedra: al otro lado hay un árbol cerca en línea recta
+		_node(s, "stone", Vector2i(7, y))
+	_node(s, "wood", Vector2i(8, 3))
+	var here: ResourceNode = _node(s, "wood", Vector2i(3, 12))
+	for d in Pathfinder.NEIGHBORS: # y otro más cerca, pero rodeado
+		_node(s, "stone", Vector2i(3, 8) + d)
+	_node(s, "wood", Vector2i(3, 8))
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(_goals(s), [here.id])
+
+
+func test_when_it_runs_out_the_next_one_is_by_the_depot_and_with_room() -> void:
+	var s := _field(4, {"wood": 4})
+	_built(s, "lumber_camp", Vector2i(20, 10))
+	var gone: ResourceNode = _node(s, "wood", Vector2i(23, 10))
+	gone.remaining = 5
+	_node(s, "wood", Vector2i(26, 10)) # el más cercano al agotado, más lejos del campamento
+	var near: ResourceNode = _node(s, "wood", Vector2i(18, 10))
+	for u in _villagers(s):
+		u.pos = Vector2i(22, 10)
+		WorkSplit._order(u, "wood", gone)
+	s.end_turn()
+	assert_true(not s.state.resources.has(gone.id), "agotado")
+	assert_eq(_goals(s).count(near.id), 3, "al que está pegado al campamento, los que caben")
+
+
+func test_moves_to_a_new_camp_when_it_is_worth_it() -> void:
+	var s := _field(3, {"wood": 3})
+	var far: ResourceNode = _node(s, "wood", Vector2i(16, 3))
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(_goals(s), [far.id, far.id, far.id])
+	_built(s, "lumber_camp", Vector2i(10, 8))
+	var near: ResourceNode = _node(s, "wood", Vector2i(9, 8))
+	WorkSplit.improve(s.state, s.data, "player")
+	assert_eq(_goals(s), [near.id, near.id, near.id])
+
+
+func test_all_farms_are_used_before_other_food() -> void:
+	var s := _field(3, {"food": 3})
+	var bush: ResourceNode = _node(s, "food", Vector2i(5, 6))
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(_goals(s), [bush.id, bush.id, bush.id])
+	var far: Building = _built(s, "farm", Vector2i(20, 20))
+	var near: Building = _built(s, "farm", Vector2i(8, 8))
+	WorkSplit.assign(s.state, s.data, "player")
+	var at: Array = _goals(s)
+	assert_true(at.has(far.id) and at.has(near.id) and at.has(bush.id), "una persona por granja y el que sobra, a las bayas")
+
+
+func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
+	var s := _field(4, {"wood": 4})
+	_node(s, "wood", Vector2i(6, 8))
+	var camp: Building = _built(s, "lumber_camp", Vector2i(20, 10))
+	var a: ResourceNode = _node(s, "wood", Vector2i(19, 10))
+	var b: ResourceNode = _node(s, "wood", Vector2i(19, 11))
+	for u in _villagers(s):
+		u.pos = Vector2i(20, 12)
+	TurnResolver._auto_work(s.state, s.data, camp, _villagers(s))
+	assert_eq(_goals(s).count(a.id) + _goals(s).count(b.id), 4, "repartidos: no caben más de 3 en un árbol")
 
 
 func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> void:
@@ -147,7 +252,7 @@ func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> vo
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), all, "sin comida, ayudan con la madera")
 	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "food", "y se avisa")
-	for x in range(20, 27): # bayas lejos, más allá de `max_distance`
+	for x in range(20, 27): # bayas lejos
 		if s.state.map.is_walkable(center + Vector2i(x, 0)):
 			_tree(s, center + Vector2i(x, 0)).type = "food"
 	WorkSplit.assign(s.state, s.data, "player")
