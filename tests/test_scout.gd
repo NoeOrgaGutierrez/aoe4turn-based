@@ -162,3 +162,54 @@ func test_next_resource_skips_unseen() -> void:
 	var next: ResourceNode = TurnResolver._next_resource(s.state, o)
 	assert_true(next != null and next.id == seen.id, "elige el conocido aunque el otro esté más cerca")
 	assert_true(next.id != unseen.id)
+
+
+# --- Crear exploradores en el centro urbano ---
+
+func _town_center(s: GameSession) -> Building:
+	for b: Building in s.state.buildings.values():
+		if b.kind == "town_center" and b.owner == "player":
+			return b
+	return null
+
+
+func _scouts(s: GameSession) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for u: Unit in s.state.units.values():
+		if u.kind == "scout" and u.is_player() and not u.dead:
+			out.append(u)
+	return out
+
+
+## Todas las civilizaciones lo ofrecen desde la primera edad; cuesta y tarda lo que dicen los datos y nace listo para explorar.
+func test_town_center_trains_scouts() -> void:
+	var s := GameSession.new()
+	s.new_game(7)
+	for civ in s.data.civ_ids():
+		assert_true("scout" in s.data.producible_kinds("town_center", 1, civ), civ)
+	var tc := _town_center(s)
+	s.state.work_split.erase("player") # sin encargos de aldeanos por medio
+	tc.queue.clear()
+	s.state.stocks["food"] = 1000
+	var cost: int = int(s.data.units["scout"]["cost"]["food"])
+	var before: int = _scouts(s).size()
+	assert_true(s.queue_unit(tc.id, "scout"))
+	assert_eq(int(s.state.stocks["food"]), 1000 - cost, "se paga al encargar")
+	var turns: int = int(tc.queue[0]["remaining"])
+	assert_eq(turns, s.state.mods_of("player", s.data).train_turns("scout"))
+	for _i in turns:
+		assert_eq(_scouts(s).size(), before, "aún no ha salido")
+		s.end_turn()
+	var all := _scouts(s)
+	assert_eq(all.size(), before + 1, "sale el explorador")
+	var born: Unit = all[-1] if all[-1].id > all[0].id else all[0]
+	assert_true(s.order_explore([born.id]), "puede explorar solo")
+
+
+func test_train_scout_needs_food() -> void:
+	var s := GameSession.new()
+	s.new_game(7)
+	var tc := _town_center(s)
+	s.state.stocks["food"] = int(s.data.units["scout"]["cost"]["food"]) - 1
+	assert_eq(s.can_queue(tc.id, "scout")["reason"], "no_resources")
+	assert_true(not s.queue_unit(tc.id, "scout"))

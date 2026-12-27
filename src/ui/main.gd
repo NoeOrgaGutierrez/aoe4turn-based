@@ -200,6 +200,7 @@ func _wire() -> void:
 	view.scene_changed.connect(hud.show_scene)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
+	hud.stop_villagers_pressed.connect(func(on: bool) -> void: session.stop_villagers(1 if on else 0))
 	hud.crew_shift_pressed.connect(func(delta: int) -> void:
 		if selection.build_kind != "":
 			selection.set_crew(selection.crew + delta)

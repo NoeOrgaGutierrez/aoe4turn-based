@@ -1,6 +1,6 @@
 # Unidades, selección, movimiento y órdenes
 
-El jugador controla aldeanos (recogen, construyen, cultivan) y un explorador (rápido, ve lejos, no trabaja).
+El jugador controla aldeanos (recogen, construyen, cultivan) y exploradores (rápidos, ven lejos, no trabajan).
 Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se resuelve al terminarlo (ver `turnos.md`).
 
 ## Unidades (`data/units.json`)
@@ -36,7 +36,8 @@ tiene hojas de quieto, andando, golpe y muerte (`unit/spearman_idle`/`_walk`/`_a
 
 Se mueven por casillas (ver "Movimiento por casillas"). El explorador no puede
 recolectar, construir, trabajar en granjas ni depositar (`can_work: false`): esas órdenes se rechazan con un
-motivo y el HUD no las ofrece. Produce el centro urbano (aldeanos) y, con #220, el cuartel (lanceros).
+motivo y el HUD no las ofrece. Se empieza con uno y se crean más en el centro urbano desde la primera edad,
+sin límite propio (ocupan población). Produce el centro urbano (aldeanos y exploradores) y, con #220, el cuartel (lanceros).
 
 ## Selección y órdenes
 

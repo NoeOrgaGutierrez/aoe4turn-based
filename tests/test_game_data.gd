@@ -180,7 +180,7 @@ func test_vision_data() -> void:
 	assert_true(d.move_per_turn("scout") >= 2 * d.move_per_turn("villager"), "SC-003")
 	assert_eq(d.carry_capacity("scout"), 0)
 	for b in d.buildings:
-		assert_true(not d.can_produce(String(b), "scout"), String(b))
+		assert_eq(d.can_produce(String(b), "scout"), String(b) == "town_center", String(b))
 
 
 func test_vision_validation() -> void:
@@ -191,7 +191,6 @@ func test_vision_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.units["scout"]["can_work"] = true, "scout trabaja")
 	_invalid(func(d: GameData) -> void: d.units["scout"]["move_per_turn"] = 7, "scout < 2x aldeano")
 	_invalid(func(d: GameData) -> void: d.units["scout"]["carry_capacity"] = 5, "scout carga")
-	_invalid(func(d: GameData) -> void: d.buildings["town_center"]["produces"].append("scout"), "edificio produce scout")
 
 
 func test_farm_validation() -> void:
