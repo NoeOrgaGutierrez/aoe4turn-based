@@ -33,6 +33,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   hay; los que mueran no se reponen. Al reanudarla se encargan los que falten. Se guarda con la partida.
 - Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
 - Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
+  Mientras espere, el turno no termina (`turnos.md`).
 - **Qué sitio eligen**: el recurso conocido, dentro de su frontera (ver `fronteras.md`) y al que se llega, con menos pasos andando
   hasta un depósito que lo acepte (`distance_weight`, 20 por paso); después cuenta lo que tarda el aldeano en ir (1 por casilla).
   Lo que hay alrededor del depósito (`around_radius` 5, hasta `around_max` 12) solo desempata: un bosque nunca gana a un árbol
@@ -49,7 +50,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   pasa cerca de él; si aparece uno, se van a otro. A una obra con un enemigo cerca tampoco va nadie hasta que se vaya.
 - Fuera de la frontera no van (Noe, 27 dic 2026; antes iban a cualquier sitio descubierto y acababan en zonas enemigas).
 - Si dentro no queda ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
-  diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
+  diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio. Hasta que se baje el número, el turno no termina (`turnos.md`).
 - **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los
   turnos de trabajo que cuesta (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
