@@ -23,6 +23,8 @@ var _vision: Vision
 var _weights: Dictionary = {}
 ## Recursos que conoce este turno (`_known_resources`): se consultan muchas veces.
 var _known: Dictionary = {}
+var _taken: Dictionary = {}
+var _taken_count: int = -1
 var _tc: Building = null
 ## Lo que la IA no gasta en tropas, mejoras ni edificios extra este turno porque ahorra para la edad siguiente.
 var _reserved: Dictionary = {}
@@ -173,20 +175,22 @@ func _unlocked(kind: String) -> bool:
 
 ## Recursos conocidos de `type` que no están en terreno enemigo; con `inside`, solo donde ya puede recoger.
 func _known_resources(type: String, inside: bool = false) -> Array[ResourceNode]:
-	var key: String = type + (":in" if inside else "")
-	if _known.has(key):
-		return _known[key]
-	var out: Array[ResourceNode] = []
-	var frontier: Frontier = Frontier.of(_state, _data, who)
-	var ids: Array = _state.resources.keys()
-	ids.sort()
-	for id in ids:
-		var r: ResourceNode = _state.resources[id]
-		if r.type == type and (_vision == null or _vision.knows_resource(id)) \
-				and (frontier.can_gather(who, r.pos) if inside else not frontier.hostile(_state, who, r.pos)):
-			out.append(r)
-	_known[key] = out
-	return out
+	if _known.is_empty():
+		var frontier: Frontier = Frontier.of(_state, _data, who)
+		for t in WorkSplit.TYPES:
+			_known[t] = [] as Array[ResourceNode]
+			_known[t + ":in"] = [] as Array[ResourceNode]
+		var ids: Array = _state.resources.keys()
+		ids.sort()
+		for id in ids:
+			if _vision != null and not _vision.knows_resource(id):
+				continue
+			var r: ResourceNode = _state.resources[id]
+			if _known.has(r.type) and not frontier.hostile(_state, who, r.pos):
+				_known[r.type].append(r)
+				if frontier.can_gather(who, r.pos):
+					_known[r.type + ":in"].append(r)
+	return _known.get(type + (":in" if inside else ""), [] as Array[ResourceNode])
 
 
 static func _dist_to(b: Building, p: Vector2i) -> int:
@@ -424,6 +428,7 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 ## Hueco cómodo: huella dentro del mapa y libre, y (salvo granjas) con una casilla libre alrededor para pasar.
 func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 	var m: int = 0 if walkable_ok else 1
+	var taken: Dictionary = _taken_cells()
 	for y in range(origin.y - m, origin.y + size.y + m):
 		for x in range(origin.x - m, origin.x + size.x + m):
 			var p := Vector2i(x, y)
@@ -432,10 +437,20 @@ func _free_spot(origin: Vector2i, size: Vector2i, walkable_ok: bool) -> bool:
 			if _vision != null and not _vision.is_explored(p):
 				return false
 			var inside: bool = p.x >= origin.x and p.x < origin.x + size.x and p.y >= origin.y and p.y < origin.y + size.y
-			for b: Building in _state.buildings.values():
-				if b.occupies(p) and (inside or not b.walkable):
-					return false
+			if taken.has(p) and (inside or not taken[p]):
+				return false
 	return true
+
+
+## Casillas con edificio -> si se puede andar por ellas. Se rehace cuando cambia el número de edificios.
+func _taken_cells() -> Dictionary:
+	if _taken_count != _state.buildings.size():
+		_taken_count = _state.buildings.size()
+		_taken.clear()
+		for b: Building in _state.buildings.values():
+			for c in b.cells():
+				_taken[c] = b.walkable and bool(_taken.get(c, true))
+	return _taken
 
 
 # --- 4. Depósitos ---
@@ -488,21 +503,24 @@ func _short_of_patch(type: String) -> int:
 	if type in ["gold", "stone"]:
 		people = 1
 	var frontier: Frontier = Frontier.of(_state, _data, who)
-	var depots: Array[Rect2i] = _depot_reach(type)
+	var depots: Dictionary = _depot_reach(type)
 	for r in _known_resources(type):
 		if people <= 0:
 			break
-		if depots.any(func(box: Rect2i) -> bool: return box.has_point(r.pos)) and frontier.can_gather(who, r.pos):
+		if depots.has(r.pos) and frontier.can_gather(who, r.pos):
 			people -= _p("patch_workers")
 	return people
 
 
 ## Casillas a `patch_radius` o menos de cada depósito propio de `type`.
-func _depot_reach(type: String) -> Array[Rect2i]:
-	var out: Array[Rect2i] = []
+func _depot_reach(type: String) -> Dictionary:
+	var out: Dictionary = {}
 	for b in _own_buildings():
 		if b.complete and _mods().accepts_type(b.kind, type):
-			out.append(Rect2i(b.origin, b.size).grow(_p("patch_radius")))
+			var box: Rect2i = Rect2i(b.origin, b.size).grow(_p("patch_radius"))
+			for y in range(box.position.y, box.end.y):
+				for x in range(box.position.x, box.end.x):
+					out[Vector2i(x, y)] = true
 	return out
 
 
@@ -510,27 +528,31 @@ func _depot_reach(type: String) -> Array[Rect2i]:
 ## null si a menos de `center_max_distance` (`mill_max_distance` para la comida, si ya cultiva) no hay ningún grupo de `patch_min` (en las
 ## minas basta con una). Con `any` vale cualquiera.
 func _best_patch(type: String, any: bool) -> ResourceNode:
-	var depots: Array[Rect2i] = _depot_reach(type)
+	var depots: Dictionary = _depot_reach(type)
 	var far: int = _p("mill_max_distance") if type == "food" and _farm_phase() else _p("center_max_distance")
 	var enemy: Vector2i = _enemy_start()
 	var all: Array[ResourceNode] = _known_resources(type).filter(func(r: ResourceNode) -> bool:
 		var d: int = _dist_to(_tc, r.pos)
-		return d <= far and (enemy == Pathfinder.NO_CELL or d < _cheb(r.pos, enemy)) and not depots.any(func(box: Rect2i) -> bool: return box.has_point(r.pos)))
+		return d <= far and (enemy == Pathfinder.NO_CELL or d < _cheb(r.pos, enemy)) and not depots.has(r.pos))
 	var at: Dictionary = {}
 	for r in all:
 		at[r.pos] = true
 	var reach: int = _p("patch_radius")
+	var big: int = _p("patch_big")
+	var cost: int = _p("patch_distance_cost")
 	var scores: Dictionary = {}
 	var ranked: Array[ResourceNode] = []
 	for r in all:
 		var around: int = 0
 		for y in range(-reach, reach + 1):
+			if around >= big:
+				break # más no cuentan
 			for x in range(-reach, reach + 1):
 				if at.has(r.pos + Vector2i(x, y)):
 					around += 1
 		if around < _p("patch_min") and not any and type in ["food", "wood"]:
 			continue
-		scores[r.id] = mini(around, _p("patch_big")) * 10 - _dist_to(_tc, r.pos) * _p("patch_distance_cost")
+		scores[r.id] = mini(around, big) * 10 - _dist_to(_tc, r.pos) * cost
 		ranked.append(r)
 	ranked.sort_custom(func(a: ResourceNode, b: ResourceNode) -> bool:
 		return scores[a.id] > scores[b.id] if scores[a.id] != scores[b.id] else a.id < b.id)
