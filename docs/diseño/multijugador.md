@@ -172,7 +172,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
   manda enseguida y sustituye a lo anterior. En cuanto terminan todos, el turno se cierra **sin esperar a quien esté
   haciendo cambios extra**: entra lo que haya llegado al servidor, y lo que llegue tarde se pierde. El botón de terminar
   queda apagado y no avisa de tropas sin órdenes. Quien recarga la página mientras espera recupera lo que había mandado.
-- Cuando llegan las del rival, el turno se resuelve y se anima como siempre (visión congelada durante la animación, #210).
+- Cuando llegan las del rival, el turno se resuelve y se anima como siempre (la niebla se abre según andan las unidades propias, ver `mapa.md`).
 - Si el rival ya terminó, se ve arriba **"<nombre> ya ha terminado su turno"**. Si no está conectado, **"<nombre> no
   está conectado; puedes terminar tu turno y seguir otro día"**.
 - Sin conexión con el servidor: aviso "Sin conexión, reintentando…" y se reintenta solo (cada 2, 4, 8… s, hasta 30 s).

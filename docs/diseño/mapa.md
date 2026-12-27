@@ -182,7 +182,11 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Visión circular sin bloqueo por terreno: simple y legible (spec 007, issue #23).
 - La niebla se dibuja con frontera suave entre casillas (explorada y visible) y por debajo de edificios y unidades (issue #160); la de lo nunca visto es opaca y sin frontera suave, porque un velo semitransparente dejaría ver el terreno de debajo.
 
-- **Visión congelada durante la animación** (decisión de Noe, #210): toda la visión que se dibuja (niebla, sombreado de árboles y edificios recordados, unidades, minimapa) solo cambia cuando empieza el turno siguiente, al acabar la animación. Durante ella la vista usa una copia de la visión del turno anterior (`Vision.duplicate()`, incluye las casillas visibles). Las unidades propias se siguen dibujando aunque salgan del radio congelado (se ven caminar sobre la niebla) pero no revelan casillas nuevas; el minimapa no se repinta durante la animación.
+- **Visión durante la animación** (Noe, 27 dic 2026; cambia lo de #210): la niebla se abre según andan las unidades propias, así que al
+  enemigo que se descubre se le ve en ese momento. Solo se abre lo que quedará explorado al acabar el turno. Lo que se deja de ver
+  no se tapa, y lo que cambia en lo ya conocido (recursos, minimapa) no se actualiza, hasta que empieza el turno siguiente. Una unidad ajena se
+  dibuja mientras la casilla por la que va se ve. La vista usa una copia de la visión del turno anterior (`Vision.duplicate()`) y la
+  abre con `Vision.open`.
 
 - (#222) Dado el rival, entonces su visión y su niebla son propias: una casilla que ve el rival no se revela al jugador ni al revés.
 - (#222) Dada una partida nueva, entonces la zona 2 tiene el centro urbano, los aldeanos y el explorador del rival y la zona 1, los del jugador, en posiciones espejo.
