@@ -3,7 +3,7 @@ extends RefCounted
 ## Población derivada del estado (no se persiste).
 
 
-## Unidades vivas + unidades encargadas en la cola de los edificios del jugador `owner` (las mejoras y los avances de
+## Unidades vivas (también las que están a salvo dentro de un edificio) + unidades encargadas en la cola de los edificios del jugador `owner` (las mejoras y los avances de
 ## edad en cola no ocupan población).
 static func current(state: GameState, owner: String = Unit.OWNER_PLAYER) -> int:
 	var n: int = 0
@@ -12,6 +12,7 @@ static func current(state: GameState, owner: String = Unit.OWNER_PLAYER) -> int:
 			n += 1
 	for b: Building in state.buildings.values():
 		if b.owner == owner:
+			n += b.inside.size()
 			for e in b.queue:
 				if e.has("unit_kind"):
 					n += int(e.get("count", 1))

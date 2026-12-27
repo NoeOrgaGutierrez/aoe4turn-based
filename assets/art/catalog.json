@@ -67794,6 +67794,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/rifleman.png"
   },
+  "ui/shelter": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/shelter.png"
+  },
   "ui/siege_workshop": {
     "anchor": [
       12,

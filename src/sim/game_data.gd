@@ -195,6 +195,11 @@ func accepts(kind: String) -> Array[String]:
 	return out
 
 
+## ¿Pueden ponerse a salvo dentro los aldeanos?
+func shelters(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("shelters", false))
+
+
 func accepts_type(kind: String, resource_type: String) -> bool:
 	return resource_type in accepts(kind)
 
