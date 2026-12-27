@@ -27,7 +27,7 @@ const BUILDING_FPS := 2.0
 ## que va por debajo de las entidades y ya no las oscurece.
 const REMEMBERED_TINT := Color(0.55, 0.55, 0.55)
 ## Silueta de la unidad en el sitio al que llegará este turno.
-const GOAL_TINT := Color(1, 1, 1, 0.5)
+const GOAL_TINT := Color(0.75, 0.95, 1.0, 0.55)
 ## Silueta con el color del equipo de una unidad tapada por un edificio o recurso.
 const OCCLUDED_TINT := Color(0.55, 0.75, 1.0, 0.7)
 
@@ -82,6 +82,8 @@ var _hits: Array[Dictionary] = []
 var _scene: Dictionary = {}
 ## Lo que harán este turno las órdenes dadas (`TurnResolver.preview_side`): dónde acaba cada tropa y el daño a los atacados.
 var _planned: Dictionary = {}
+## Siluetas de esas órdenes: id -> el recorrido y el golpe de la unidad, que se repiten hasta terminar el turno.
+var _loops: Dictionary = {}
 ## Sonidos sincronizados con la animación actual.
 var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
@@ -109,6 +111,11 @@ var _shown_resources: Dictionary = {}
 var _peaks: Array[Dictionary] = []
 # Redibujado de los aldeanos en reposo (trabajando) y último fotograma dibujado.
 const UNIT_REDRAW_FPS := 8.0
+## Con siluetas en marcha, para que anden sin saltos.
+const LOOP_REDRAW_FPS := 30.0
+## Segundos que la silueta se queda al final antes de volver a empezar, y los que tarda en aparecer o irse.
+const LOOP_REST := 0.7
+const LOOP_FADE := 0.25
 ## Fotogramas por segundo del fuego y el humo de los edificios dañados.
 const FIRE_FPS := 8.0
 var _unit_frame: int = 0
@@ -242,7 +249,9 @@ static func _hit_of(ev: Dictionary) -> Dictionary:
 
 
 ## Animación de la hoja del aldeano: la del turno si la hay; si no, según lo que hace en reposo.
-func unit_anim(u: Unit) -> String:
+func unit_anim(u: Unit, sim: TurnAnimator = null) -> String:
+	if sim != null:
+		return sim.anim_of(u.id)
 	var playing: TurnAnimator = animator
 	if playing != null:
 		var a: String = playing.anim_of(u.id)
@@ -273,12 +282,16 @@ func _rest_anim(u: Unit) -> String:
 
 
 ## Fila de dirección del aldeano: la de su movimiento, o la de su objetivo si trabaja parado.
-func unit_facing(u: Unit) -> int:
-	var playing: TurnAnimator = animator
+func unit_facing(u: Unit, sim: TurnAnimator = null) -> int:
+	var playing: TurnAnimator = sim if sim != null else animator
 	if playing != null:
 		var d: Vector2i = playing.facing_of(u.id)
 		if playing.anim_of(u.id) == "attack" and playing.strike_facing_of(u.id) != Vector2i.ZERO:
 			d = playing.strike_facing_of(u.id)
+		if sim != null and d == Vector2i.ZERO: # espera el momento de pegar mirando a su objetivo
+			d = sim.strike_facing_of(u.id)
+		if sim != null:
+			return SpriteAnimator.direction_index(d)
 		if d != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(d)
 			return _facing[u.id]
@@ -490,7 +503,7 @@ func _process(delta: float) -> void:
 		drawer.queue_redraw()
 	if not _animating:
 		var f: int = int(_clock * BUILDING_FPS)
-		var uf: int = int(_clock * UNIT_REDRAW_FPS)
+		var uf: int = int(_clock * (UNIT_REDRAW_FPS if _loops.is_empty() else LOOP_REDRAW_FPS))
 		if f != _idle_frame or uf != _unit_frame:
 			_idle_frame = f
 			_unit_frame = uf
@@ -533,8 +546,24 @@ func refresh() -> void:
 	_planned = TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
+	_loops.clear()
+	for id: int in _planned.get("events", {}):
+		var events: Array[Dictionary] = _planned["events"][id]
+		var steps: int = 0
+		for ev in events:
+			steps += (ev.get("path", []) as Array).size()
+		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME)
 	_update_plans()
 	drawer.queue_redraw()
+
+
+## Pone la silueta de `id` en el momento del bucle que toca y devuelve su opacidad: aparece, hace lo suyo, espera y se va.
+func _advance_loop(id: int) -> float:
+	var sim: TurnAnimator = _loops[id]
+	var length: float = sim.duration + LOOP_REST
+	var t: float = fmod(_clock, length)
+	sim.time = minf(t, sim.duration)
+	return clampf(minf(t, length - t) / LOOP_FADE, 0.0, 1.0)
 
 
 ## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios.
@@ -821,7 +850,7 @@ class _EntityDrawer extends Node2D:
 			if not screen.has_point(up):
 				continue
 			items.append([up, 1, u, up.y])
-		# Las que tienen orden de andar se quedan en su sitio hasta que acabe el turno: en el destino sale su silueta.
+		# Las que tienen orden se quedan en su sitio hasta que acabe el turno: su silueta anda hasta el destino y pega, en bucle.
 		var goals: Dictionary = {} if view._animating else view._planned.get("ends", {})
 		var places: Dictionary = {}
 		for id: int in goals:
@@ -831,10 +860,21 @@ class _EntityDrawer extends Node2D:
 				there.kind = s.units[id].kind
 				there.pos = goals[id]
 				places[id] = there
-		for id: int in places:
-			var gp: Vector2 = view.cell_to_world(goals[id]) + UnitSlots.offset_of(places, id)
+		for id: int in ({} if view._animating else view._loops):
+			if not s.units.has(id):
+				continue
+			var fade: float = view._advance_loop(id)
+			var sim: TurnAnimator = view._loops[id]
+			var u: Unit = s.units[id]
+			var slot: Vector2 = UnitSlots.offset_of(s.units, id)
+			var gp: Vector2 = sim.position_of(id)
+			if gp == Vector2.INF:
+				gp = view.cell_to_world(u.pos) + slot # pega desde donde está
+			else:
+				var walk: float = float(sim.step_of(id)["move_time"])
+				gp += slot.lerp(UnitSlots.offset_of(places, id), clampf(sim.time / maxf(walk, 0.001), 0.0, 1.0))
 			if screen.has_point(gp):
-				items.append([gp, 2, s.units[id], gp.y])
+				items.append([gp, 2, u, gp.y, Color(IsoMapView.GOAL_TINT, IsoMapView.GOAL_TINT.a * fade)])
 		for g: Unit in view.ghosts.values():
 			var gp: Vector2 = view.unit_world_pos(g)
 			if screen.has_point(gp) and view.unit_shown(g):
@@ -852,7 +892,7 @@ class _EntityDrawer extends Node2D:
 			elif e is Building:
 				_draw_building(pos, e, _tint_for(e.origin, e.size))
 			elif it[1] == 2:
-				_draw_unit(pos, e as Unit, IsoMapView.GOAL_TINT)
+				_draw_unit(pos, e as Unit, it[4], true, view._loops[(e as Unit).id])
 			else:
 				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
 				if view.selected_ids.has((e as Unit).id):
@@ -1133,6 +1173,9 @@ class _EntityDrawer extends Node2D:
 		var shots: Array[Dictionary] = []
 		if view.animator != null:
 			shots = view.animator.active_shots()
+		else:
+			for sim: TurnAnimator in view._loops.values():
+				shots.append_array(sim.active_shots())
 		var v: Vision = view._drawn_vision()
 		for sh in shots:
 			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
@@ -1527,15 +1570,16 @@ class _EntityDrawer extends Node2D:
 		return Color(1, 1, 1)
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
-	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false) -> void:
-		var anim: String = view.unit_anim(u)
+	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false,
+			sim: TurnAnimator = null) -> void:
+		var anim: String = view.unit_anim(u, sim)
 		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art,
 				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner), u.kind)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]
 			var anchor: Array = e["anchor"]
-			var playing: TurnAnimator = view.animator
+			var playing: TurnAnimator = sim if sim != null else view.animator
 			var t: float = playing.time if playing != null else view._clock
 			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
 			if playing != null and anim in ["attack", "die"]:
@@ -1543,13 +1587,13 @@ class _EntityDrawer extends Node2D:
 				frame = mini(int(playing.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)
 			if anim == "die" and not key.ends_with("_die"):
 				tint.a *= 1.0 - playing.action_progress(u.id) if playing != null else 1.0
-			var row: int = view.unit_facing(u)
+			var row: int = view.unit_facing(u, sim)
 			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))
 			if outlined:
 				var otex: Texture2D = _outline_texture(key, tex, view.team_color(u.owner))
 				if otex != null:
-					draw_texture_rect_region(otex, dest, src)
+					draw_texture_rect_region(otex, dest, src, Color(1, 1, 1, tint.a) if sim != null else Color.WHITE)
 			draw_texture_rect_region(tex, dest, src, tint)
 			return

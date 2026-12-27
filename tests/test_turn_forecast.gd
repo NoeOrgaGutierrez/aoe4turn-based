@@ -48,6 +48,8 @@ func test_attack_forecast_matches_the_turn() -> void:
 	s.order_attack([a.id] as Array[int], b.id)
 	var plan: Dictionary = TurnResolver.preview_side(s.state, s.data, "player")
 	assert_eq(plan["ends"][a.id].x, 12, "llegará a su lado")
+	assert_eq((plan["events"][a.id] as Array).map(func(e: Dictionary) -> String: return e["type"]), ["moved", "attacked"],
+		"la silueta anda y pega")
 	b.stance = Unit.STANCE_HOLD
 	s.end_turn()
 	assert_eq(b.hp, b.max_hp - int(plan["units"][b.id]), "hace el daño previsto")
