@@ -352,8 +352,8 @@ func _ui_state() -> Dictionary:
 
 # --- Menús ---
 
-## «Avanzar de edad»: ventana con los dos monumentos. Al elegir uno se coloca en el mapa.
-func _on_monument_requested(_building_id: int) -> void:
+## «Avanzar de era»: ventana con los dos monumentos. Al elegir uno se coloca en el mapa.
+func _on_monument_requested() -> void:
 	if session.is_resolving or Progress.next_age(session.state, session.data, session.me) == 0:
 		return
 	var panel := MonumentPanel.new(session.state, session.data, session.me, hud.selection_panel.monument_model(),

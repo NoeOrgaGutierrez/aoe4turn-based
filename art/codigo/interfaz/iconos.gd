@@ -10,7 +10,7 @@ const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "t
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
-	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair"]
+	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -108,6 +108,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/repair":
 			l.escala = 0.88
 			_martillo(l)
+		"ui/advance_age":
+			l.escala = 0.8
+			_avanzar_de_era(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -276,6 +279,16 @@ func _martillo(l: Lienzo) -> void:
 	l.capsula(Vector3(-8.5, 0, -9.0), Vector3(2.4, 0, 3.4), 1.7, 1.5, _m["madera"], "mango")
 	l.capsula(Vector3(-4.0, 3.0, 9.4), Vector3(8.6, 3.0, -1.6), 3.4, 3.4, _m["roca"], "cabeza")
 	l.capsula(Vector3(1.4, 4.6, 4.7), Vector3(3.2, 4.6, 3.1), 3.7, 3.7, _m["rojo"], "cinta")
+
+
+## Avanzar de era: flecha dorada que sube entre las dos columnas de un monumento, de capiteles azules.
+func _avanzar_de_era(l: Lienzo) -> void:
+	l.caja(Vector3(0, 0, -10.6), Basis(Vector3(12.0, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 1.8)), _m["roca"], "base")
+	for x: float in [-9.6, 9.6]:
+		l.caja(Vector3(x, 0, -3.4), Basis(Vector3(1.7, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 5.6)), _m["roca"], "columna%d" % int(x))
+		l.caja(Vector3(x, 1.0, 3.4), Basis(Vector3(2.7, 0, 0), Vector3(0, 2.4, 0), Vector3(0, 0, 1.4)), _m["azul"], "capitel%d" % int(x))
+	l.caja(Vector3(0, 5.0, -1.6), Basis(Vector3(2.5, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 6.4)), _m["oro"], "asta")
+	l.cara([Vector3(-7.6, 6.0, 4.4), Vector3(0, 6.0, 13.0), Vector3(7.6, 6.0, 4.4)], _m["oro"], "punta")
 
 
 ## Montar guardia: atalaya de piedra con almenas y ventana.
