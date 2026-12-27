@@ -82,11 +82,17 @@ static func _unexplored_seen_from(vision: Vision, p: Vector2i, r: int) -> int:
 	return gain
 
 
-## Centro urbano del jugador `owner` (el de menor id).
+## Centro urbano del jugador `owner`: el de menor id que esté terminado y en pie o, si no hay ninguno, el de menor id.
 static func town_center(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Building:
+	var fallback: Building = null
 	var ids: Array = state.buildings.keys()
 	ids.sort()
 	for id in ids:
-		if state.buildings[id].kind == "town_center" and state.buildings[id].owner == owner:
-			return state.buildings[id]
-	return null
+		var b: Building = state.buildings[id]
+		if b.kind != "town_center" or b.owner != owner:
+			continue
+		if b.complete and not b.is_ruined():
+			return b
+		if fallback == null:
+			fallback = b
+	return fallback

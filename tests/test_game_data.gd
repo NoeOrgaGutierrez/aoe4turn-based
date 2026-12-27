@@ -73,7 +73,8 @@ func test_house_data() -> void:
 	assert_eq(d.building_population("town_center"), 10)
 	assert_eq(d.max_builders("house"), 6)
 	assert_true(d.is_buildable("house"))
-	assert_true(not d.is_buildable("town_center"))
+	assert_true(d.is_buildable("town_center"))
+	assert_true(not d.is_buildable("monument"))
 	assert_eq(d.population_cap(), 200)
 	assert_eq(d.initial_villagers(), 6)
 
@@ -119,7 +120,7 @@ func test_barracks_data() -> void:
 func test_buildable_kinds_sorted() -> void:
 	var d := _data()
 	assert_eq(d.buildable_kinds(), ["airfield", "archery_range", "barracks", "blacksmith", "factory", "farm", "gate",
-		"house", "lumber_camp", "mill", "mining_camp", "siege_workshop", "stable", "tower", "wall"])
+		"house", "lumber_camp", "mill", "mining_camp", "siege_workshop", "stable", "tower", "town_center", "wall"])
 	var s := GameSession.new()
 	assert_eq(s.buildable_kinds(), [] as Array[String], "sin datos")
 	s.data = d

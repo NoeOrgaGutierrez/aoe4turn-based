@@ -39,7 +39,7 @@ func test_can_build_motivos() -> void:
 	var s := _session(100)
 	var u := _villager(s, Vector2i(9, 10))
 	assert_eq(s.can_build(u.id, "house", Vector2i(10, 10)), {"ok": true, "reason": ""})
-	assert_eq(s.can_build(u.id, "town_center", Vector2i(10, 10))["reason"], "not_buildable")
+	assert_eq(s.can_build(u.id, "no_existe", Vector2i(10, 10))["reason"], "not_buildable")
 	assert_eq(s.can_build(u.id, "house", Vector2i(39, 39))["reason"], "out_of_bounds")
 	assert_eq(s.can_build(u.id, "house", Vector2i(-1, 5))["reason"], "out_of_bounds")
 	assert_eq(s.can_build(u.id, "house", Vector2i(3, 3))["reason"], "blocked") # centro urbano
