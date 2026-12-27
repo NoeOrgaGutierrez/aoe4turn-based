@@ -361,6 +361,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	ghosts.clear()
 	_fallen.clear()
 	_captured_from.clear()
+	_evolved_from.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	events = TurnAnimator.halt_fallen(events)
@@ -368,6 +369,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for ev: Dictionary in events:
 		if String(ev["type"]) == "captured":
 			_captured_from[int(ev["building_id"])] = String(ev["from"])
+		if ev.has("evolved"):
+			_evolved_from.merge(ev["evolved"])
 		if String(ev["type"]) == "died":
 			_fallen[int(ev["victim_id"])] = ev["pos"]
 		if String(ev["type"]) in ["died", "sheltered"]: # ya no están en el estado: se dibujan hasta que caen o entran
@@ -522,6 +525,7 @@ func _finish_animation() -> void:
 		fight_told.emit([] as Array[Dictionary])
 	animator = null
 	_captured_from.clear()
+	_evolved_from.clear()
 	ghosts.clear()
 	_animating = false
 	_sound_cues.clear()
@@ -620,6 +624,13 @@ func refresh() -> void:
 
 ## Edificios conquistados en el turno que se está viendo -> quien los tenía: cambian de dueño al acabar la animación.
 var _captured_from: Dictionary = {}
+## Tropas que han evolucionado en el turno que se está viendo -> lo que eran: luchan y andan así hasta que acaba la animación.
+var _evolved_from: Dictionary = {}
+
+
+## Tipo con el que se dibuja ahora una unidad.
+func shown_kind(u: Unit) -> String:
+	return String(_evolved_from.get(u.id, u.kind)) if _animating else u.kind
 
 
 ## Fronteras que conoce el jugador. Al colocar un edificio, cómo quedarían con él. Mientras se resuelve el turno siguen como estaban.
@@ -1329,10 +1340,12 @@ class _EntityDrawer extends Node2D:
 	func _shot_kind(unit_id: int) -> String:
 		if view.session == null or not view.session.state.units.has(unit_id):
 			return "flecha"
-		var kind: String = view.session.state.units[unit_id].kind
+		var kind: String = view.shown_kind(view.session.state.units[unit_id])
 		var own: Dictionary = {"slinger": "piedra", "nest_of_bees": "cohetes", "great_bombard": "bolaño"}
 		if own.has(kind):
 			return own[kind]
+		if view.session.data.units[kind].has("shot"):
+			return String(view.session.data.units[kind]["shot"])
 		return {"gun": "bala", "siege": "obus", "armor": "obus", "air": "misil"}.get(view.session.data.unit_class(kind), "flecha")
 
 	## Disparos en vuelo (#221): la flecha es una línea de madera con punta clara y plumas que sigue el arco; las armas de
@@ -1614,7 +1627,8 @@ class _EntityDrawer extends Node2D:
 				var unit_kind: String = String(item.get("unit_kind", ""))
 				icon = "icon/" + data.sprite_kind(unit_kind)
 				var s: GameState = view.session.state
-				model = VisualState.portrait_key(unit_kind, s.civ_of(b.owner), s.age_of(b.owner), view.art)
+				model = VisualState.portrait_key(unit_kind, s.civ_of(b.owner), s.age_of(b.owner), view.art,
+					data.sprite_kind(unit_kind, s.civ_of(b.owner)))
 				total = data.train_turns(unit_kind)
 			if not view.art.has_entry(icon):
 				icon = "icon/villager"
@@ -1743,8 +1757,9 @@ class _EntityDrawer extends Node2D:
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false,
 			sim: TurnAnimator = null) -> void:
 		var anim: String = view.unit_anim(u, sim)
-		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(u.kind), anim, view.art,
-				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner), u.kind)
+		var kind: String = view.shown_kind(u)
+		var key: String = VisualState.unit_sheet(view.session.data.sprite_kind(kind, view.session.state.civ_of(u.owner)), anim, view.art,
+				view.session.state.civ_of(u.owner), view.session.state.age_of(u.owner), kind)
 		if view.art.has_entry(key):
 			var e: Dictionary = view.art.get_entry(key)
 			var fs: Array = e["frame_size"]

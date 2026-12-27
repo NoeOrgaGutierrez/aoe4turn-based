@@ -142,23 +142,23 @@ los que están en marcha.
 | Industrial | Autofortalecimiento: armas de fuego y asedio un 10 % más baratas · República: tropas de tierra un 15 % más rápidas |
 | Moderna | Economía planificada: +15 % de oro y piedra · Reforma y apertura: +8 % de todos los recursos |
 
-Unidades propias. Las que dicen «en lugar de» ocultan la tropa común a esa civilización (`replaces`); las demás se suman.
+Unidades propias; cuándo salen y a qué evolucionan está en `evolucion.md`. Las que dicen «en lugar de» ocultan la tropa común a esa civilización (`replaces`); las demás se suman.
 
 | Unidad | Edad y edificio | Qué la distingue |
 |---|---|---|
 | Caballero real (franceses) | Hierro, establo | En lugar del caballero. Su carga llega a ×1,5 |
 | Ballestero con pavés (franceses) | Hierro, campo de tiro | En lugar del ballestero. +2 de armadura el turno que no se mueve |
 | Monje guerrero (rus) | Hierro, establo | El turno que golpea, las tropas a 3 casillas tienen +1 de ataque y armadura |
-| Strelets (rus) | Pólvora, cuartel | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
+| Strelets (rus) | Pólvora, campo de tiro | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
 | Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
 | Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
 | Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
 | Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y sin armadura |
-| Casaca roja (ingleses) | Pólvora, cuartel | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
+| Casaca roja (ingleses) | Pólvora, campo de tiro | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
 | Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |
 | Ozutsu (japoneses) | Pólvora, cuartel | Arma de fuego muy fuerte, lenta y de corto alcance, buena contra edificios |
 | Lansquenete (alemanes) | Pólvora, cuartel | La mitad del daño también a los enemigos a 1 casilla del objetivo |
-| Jenízaro (otomanos) | Pólvora, cuartel | En lugar del mosquetero. Algo más débil y mucho más barato |
+| Jenízaro (otomanos) | Pólvora, campo de tiro | En lugar del mosquetero. Algo más débil y mucho más barato |
 | Gran bombarda (otomanos) | Pólvora, taller de asedio | Alcance 8 y daño enorme, muy lenta y frágil |
 | Mangudai (mongoles) | Hierro, establo | Con la orden de mover dispara una vez por turno sin pararse |
 

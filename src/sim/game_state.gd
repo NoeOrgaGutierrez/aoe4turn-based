@@ -4,8 +4,8 @@ extends RefCounted
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
 ## 5: segundo jugador (#222). 6: ganador y estadísticas (#223). 7: civilizaciones históricas (#273).
-const SAVE_VERSION := 7
-const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, SAVE_VERSION]
+const SAVE_VERSION := 8
+const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, SAVE_VERSION]
 
 var turn: int = 1
 var seed: int = 0
@@ -560,6 +560,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		data.load_all()
 	s._refund_queued_ages()
 	s._migrate_civilizations(data)
+	if save_version < 8:
+		s._grant_evolutions(data)
 	if d.has("vision"):
 		s.vision = Vision.from_dict(d["vision"])
 	else:
@@ -623,6 +625,15 @@ func _migrate_civilizations(data: GameData) -> void:
 			building.max_hp = mods.building_hp(building.kind, data.max_hp(building.kind))
 			building.hp = clampi(int(round(health_ratio * building.max_hp)), 0, building.max_hp)
 		refresh_units(who, data)
+
+
+## Los guardados de antes de las evoluciones daban cada tropa solo con la edad: se dan por hechas las de su edad.
+func _grant_evolutions(data: GameData) -> void:
+	for who in players:
+		for id in data.tech_ids():
+			if data.tech_unit(id) != "" and data.tech_age(id) <= age_of(who) and not has_tech(who, id):
+				techs[who].append(id)
+				Progress.evolve(self, data, who, data.tech_unit(id))
 
 
 static func _sorted_ids(entities: Dictionary) -> Array:

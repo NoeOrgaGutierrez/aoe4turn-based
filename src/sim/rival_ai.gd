@@ -340,14 +340,11 @@ func _wishes() -> Array[String]:
 	return out
 
 
-## Investiga una mejora por turno como mucho (la primera de `tech_priority` que pueda y pague), hasta `max_techs` entre
-## las ya hechas y las que están en cola. Con enemigos encima, las tropas van antes.
+## Investiga una mejora por turno como mucho (la primera de `_tech_wishes` que pague). Con enemigos encima, las tropas van antes.
 func _research() -> void:
-	if _techs_left() <= 0 or not _threats().is_empty():
+	if not _threats().is_empty():
 		return
-	for tech in _data.ai_tech_priority():
-		if _s.tech_state(tech, who) != "available":
-			continue
+	for tech in _tech_wishes():
 		for b in _own_buildings():
 			if not _mods().roles(b.kind).has(_data.tech_building(tech)):
 				continue
@@ -357,12 +354,35 @@ func _research() -> void:
 				return
 
 
-## Mejoras que aún puede investigar con su dificultad, sin contar las que están en cola.
+## Mejoras que quiere ahora, por orden: las evoluciones de las líneas para las que tiene edificio (primero la que cambia más
+## tropas) y luego las de `tech_priority`, hasta `max_techs`.
+func _tech_wishes() -> Array[String]:
+	var ranked: Array = []
+	for tech in _data.tech_ids():
+		var step: String = _data.tech_unit(tech)
+		if step == "" or _s.tech_state(tech, who) != "available" or _own_buildings(_data.tech_building(tech)).is_empty():
+			continue
+		var troops: int = _soldiers().filter(func(u: Unit) -> bool: return _data.is_before(u.kind, step)).size()
+		if troops < _p("evolve_min_troops"):
+			continue # aún no merece la pena: antes, más tropas de esa línea
+		ranked.append([troops, ranked.size(), tech])
+	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out: Array[String] = []
+	for r in ranked:
+		out.append(String(r[2]))
+	if _techs_left() > 0:
+		for tech in _data.ai_tech_priority():
+			if _s.tech_state(tech, who) == "available":
+				out.append(tech)
+	return out
+
+
+## Mejoras que aún puede investigar con su dificultad, sin contar las que están en cola. Las evoluciones van aparte.
 func _techs_left() -> int:
-	var done: int = _state.techs.get(who, []).size()
+	var done: int = _state.techs_of(who).filter(func(id: String) -> bool: return _data.tech_unit(id) == "").size()
 	for b in _own_buildings():
 		for e in b.queue:
-			if e.has("tech"):
+			if e.has("tech") and _data.tech_unit(String(e["tech"])) == "":
 				done += 1
 	return _p("max_techs") - done
 
@@ -774,7 +794,7 @@ func _military_buildings() -> Array[Building]:
 ## Tropas que puede entrenar `b` ahora y que la IA usa con su edad (peso > 0 en `ai.json`), en el orden de datos.
 func _candidates(b: Building, weights: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for k in _data.producible_kinds(b.kind, _age(), _state.civ_of(who)):
+	for k in _data.producible_kinds(b.kind, _age(), _state.civ_of(who), _state.techs_of(who)):
 		if int(weights.get(k, 0)) > 0:
 			out.append(k)
 	return out
@@ -910,7 +930,7 @@ func _dominant_enemy() -> String:
 
 ## ¿Hay un establo terminado sin cola al que solo le falta comida para entrenar su mejor jinete (hay oro y población)?
 func _stable_waits_for_food() -> bool:
-	var kinds: Array[String] = _data.producible_kinds("stable", _age(), _state.civ_of(who))
+	var kinds: Array[String] = _data.producible_kinds("stable", _age(), _state.civ_of(who), _state.techs_of(who))
 	if kinds.is_empty():
 		return false
 	var cost: Dictionary = _unit_cost(kinds[0])

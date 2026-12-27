@@ -9,6 +9,7 @@ func _session() -> GameSession:
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
+	s.state.techs["player"] = ["evolve_spearman"]
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "barracks"

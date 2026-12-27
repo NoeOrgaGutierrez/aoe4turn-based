@@ -89,5 +89,21 @@
     "building": "blacksmith", "icon": "ui/blacksmith", "age": 4, "cost": { "food": 300, "gold": 200 }, "turns": 5,
     "requires": "armor_1",
     "effects": [{ "type": "stat_add", "target": "land", "stat": "armor", "value": 1 }]
-  }
+  },
+  "evolve_archer": { "unit": "archer", "building": "archery_range", "age": 2, "cost": { "food": 50, "wood": 25 }, "turns": 2 },
+  "evolve_crossbowman": { "unit": "crossbowman", "building": "archery_range", "age": 3, "cost": { "food": 100, "gold": 100 }, "turns": 3, "requires": "evolve_archer" },
+  "evolve_musketeer": { "unit": "musketeer", "building": "archery_range", "age": 4, "cost": { "food": 175, "gold": 225 }, "turns": 4, "requires": "evolve_crossbowman" },
+  "evolve_rifleman": { "unit": "rifleman", "building": "archery_range", "age": 5, "cost": { "food": 250, "gold": 350 }, "turns": 4, "requires": "evolve_musketeer" },
+  "evolve_soldier": { "unit": "soldier", "building": "archery_range", "age": 6, "cost": { "food": 400, "gold": 500 }, "turns": 5, "requires": "evolve_rifleman" },
+  "evolve_spearman": { "unit": "spearman", "building": "barracks", "age": 2, "cost": { "food": 50, "wood": 25 }, "turns": 2 },
+  "evolve_swordsman": { "unit": "swordsman", "building": "barracks", "age": 3, "cost": { "food": 100, "gold": 100 }, "turns": 3, "requires": "evolve_spearman" },
+  "evolve_halberdier": { "unit": "halberdier", "building": "barracks", "age": 4, "cost": { "food": 175, "gold": 225 }, "turns": 4, "requires": "evolve_swordsman" },
+  "evolve_machine_gunner": { "unit": "machine_gunner", "building": "barracks", "age": 5, "cost": { "food": 250, "gold": 350 }, "turns": 4, "requires": "evolve_halberdier" },
+  "evolve_anti_tank": { "unit": "anti_tank", "building": "barracks", "age": 6, "cost": { "food": 400, "gold": 500 }, "turns": 5, "requires": "evolve_machine_gunner" },
+  "evolve_knight": { "unit": "knight", "building": "stable", "age": 3, "cost": { "food": 125, "gold": 125 }, "turns": 3 },
+  "evolve_cuirassier": { "unit": "cuirassier", "building": "stable", "age": 4, "cost": { "food": 225, "gold": 275 }, "turns": 4, "requires": "evolve_knight" },
+  "evolve_dragoon": { "unit": "dragoon", "building": "stable", "age": 5, "cost": { "food": 325, "gold": 400 }, "turns": 4, "requires": "evolve_cuirassier" },
+  "evolve_tank": { "unit": "tank", "building": "stable", "age": 6, "cost": { "food": 500, "gold": 700 }, "turns": 6, "requires": "evolve_dragoon" },
+  "evolve_artillery": { "unit": "artillery", "building": "siege_workshop", "age": 5, "cost": { "wood": 250, "gold": 350 }, "turns": 4 },
+  "evolve_rocket_launcher": { "unit": "rocket_launcher", "building": "siege_workshop", "age": 6, "cost": { "wood": 350, "gold": 550 }, "turns": 5, "requires": "evolve_artillery" }
 }

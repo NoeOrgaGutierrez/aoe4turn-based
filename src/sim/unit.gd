@@ -83,6 +83,15 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	return u
 
 
+## Pasa a ser de tipo `new_kind` (evolución) sin moverse ni perder la orden, con la misma parte de vida que tenía.
+func become(new_kind: String, data: GameData, mods: Modifiers) -> void:
+	var before: Vector2i = Vector2i(hp, maxi(max_hp, 1))
+	kind = new_kind
+	flying = data.is_flying(new_kind)
+	mods.apply_to_unit(self)
+	hp = clampi(ceili(float(before.x * max_hp) / before.y), 1, max_hp)
+
+
 func to_dict() -> Dictionary:
 	var path_arr: Array = []
 	for p in path:

@@ -17,6 +17,7 @@ func _barracks(s: GameSession) -> Building:
 	b.queue.clear()
 	s.state.buildings[b.id] = b
 	s.state.ages["player"] = 2
+	s.state.techs["player"] = ["evolve_spearman"]
 	return b
 
 

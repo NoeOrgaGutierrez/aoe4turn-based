@@ -150,7 +150,7 @@ func wall_neighbours(buildings: Dictionary, data: GameData) -> int:
 
 
 ## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving", "ruined",
-## "not_producible", "age" (aún no se ha alcanzado su edad), "queue_full", "population_cap", "no_resources".
+## "not_producible", "age" (aún no se ha alcanzado su edad), "evolve" (falta su mejora), "superseded" (ya se hace otra mejor), "queue_full", "population_cap", "no_resources".
 static func can_queue(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
@@ -163,6 +163,9 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 		return "not_producible"
 	if data.kind_age(kind) > state.age_of(b.owner):
 		return "age"
+	var step: String = data.step_status(kind, state.age_of(b.owner), state.techs_of(b.owner))
+	if step != "":
+		return step
 	if b.queue.size() >= state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)):
 		return "queue_full"
 	var count: int = batch_size(state, data, b)
@@ -205,7 +208,7 @@ static func queue_waiting(state: GameState, data: GameData, b: Building) -> void
 			continue
 		if reason == "":
 			queue_unit(state, data, b, b.waiting[i])
-		elif reason != "not_producible":
+		elif not reason in ["not_producible", "superseded"]:
 			return # faltan recursos, población o sitio: se reintenta cada turno
 		b.waiting.remove_at(i)
 

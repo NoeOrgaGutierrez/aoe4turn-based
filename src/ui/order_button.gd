@@ -50,7 +50,7 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	_turns.text = str(e["turns"]) if e.has("turns") else ""
 	_model.texture = null
 	if String(e.get("kind", "")) != "":
-		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog)
+		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog, String(e.get("sprite", "")))
 		if model != "":
 			icon = null
 			_model.texture = catalog.portrait_texture(model, e["color"], PORTRAIT_PX)
