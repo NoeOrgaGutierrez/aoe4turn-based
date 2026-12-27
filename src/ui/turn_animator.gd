@@ -122,7 +122,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["cells"] = cells
 			st["_died"] = true
 			st["die_step"] = int(ev.get("step", 0)) # al dar la orden, cae tras recibir el golpe
-		"spawned":
+		"spawned", "came_out":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 

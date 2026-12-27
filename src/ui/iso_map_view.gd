@@ -323,15 +323,15 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		events[i]["n"] = i
 	_all_events = events
 	for ev: Dictionary in events:
-		if String(ev["type"]) == "died":
+		if String(ev["type"]) in ["died", "sheltered"]: # ya no están en el estado: se dibujan hasta que caen o entran
 			var g := Unit.new()
-			g.id = int(ev["victim_id"])
+			g.id = TurnAnimator.event_unit(ev)
 			if session.state.units.has(g.id):
 				continue
 			g.kind = String(ev["kind"])
 			g.pos = ev["pos"]
 			g.owner = String(ev.get("owner", Unit.OWNER_PLAYER))
-			g.dead = true
+			g.dead = ev["type"] == "died"
 			ghosts[g.id] = g
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
@@ -607,6 +607,11 @@ func unit_shown(u: Unit) -> bool:
 	if u.owner == session.me and _animating:
 		return true
 	return v == null or v.is_visible(u.pos)
+
+
+## ¿Ha llegado ya a la puerta quien se pone a salvo este turno?
+func has_entered(id: int) -> bool:
+	return animator == null or float(animator.step_of(id).get("move_time", 0.0)) <= 0.0 or animator.time >= animator.action_start(id)
 
 
 ## Id del bioma de una casilla (`meadow`, `forest`, `desert`, `snow`): elige el árbol que se dibuja.
@@ -888,6 +893,8 @@ class _EntityDrawer extends Node2D:
 			if screen.has_point(gp):
 				items.append([gp, 2, u, gp.y, Color(IsoMapView.GOAL_TINT, IsoMapView.GOAL_TINT.a * fade)])
 		for g: Unit in view.ghosts.values():
+			if not g.dead and view.has_entered(g.id):
+				continue
 			var gp: Vector2 = view.unit_world_pos(g)
 			if screen.has_point(gp) and view.unit_shown(g):
 				items.append([gp, 1, g, gp.y])

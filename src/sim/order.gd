@@ -12,6 +12,8 @@ const TYPE_EXPLORE := "explore"
 const TYPE_ATTACK := "attack"
 ## Avanzar atacando (#243, parte 6): ir a `target_pos` atacando por el camino a los enemigos que se vean.
 const TYPE_ATTACK_MOVE := "attack_move"
+## Ponerse a salvo dentro de `target_building_id` (`Refuge`).
+const TYPE_SHELTER := "shelter"
 const STATUS_PENDING := "pending"
 const STATUS_IN_PROGRESS := "in_progress"
 const STATUS_COMPLETED := "completed"
