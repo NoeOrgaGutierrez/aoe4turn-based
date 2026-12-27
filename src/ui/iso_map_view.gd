@@ -55,6 +55,7 @@ const ALLY_SELECT_COLOR := Color(0.95, 0.85, 0.35)
 var layer: TileMapLayer
 ## Suelo y niebla de guerra, debajo de edificios, recursos y unidades.
 var ground: GroundLayer
+var borders: FrontierLayer
 var art: ArtCatalog
 var visual: VisualState
 var drawer: _EntityDrawer
@@ -144,6 +145,8 @@ func _ready() -> void:
 	ground = GroundLayer.new()
 	ground.setup(art, cell_to_world(Vector2i.ZERO))
 	add_child(ground)
+	borders = FrontierLayer.new()
+	add_child(borders)
 	drawer = _EntityDrawer.new()
 	drawer.view = self
 	drawer.y_sort_enabled = true
@@ -212,6 +215,7 @@ func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -
 	build_valid = valid
 	build_cell_validity.clear()
 	build_kind = kind
+	_update_borders()
 	drawer.queue_redraw()
 
 
@@ -354,11 +358,14 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	ghosts.clear()
 	_fallen.clear()
+	_captured_from.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	events = TurnAnimator.halt_fallen(events)
 	_all_events = events
 	for ev: Dictionary in events:
+		if String(ev["type"]) == "captured":
+			_captured_from[int(ev["building_id"])] = String(ev["from"])
 		if String(ev["type"]) == "died":
 			_fallen[int(ev["victim_id"])] = ev["pos"]
 		if String(ev["type"]) in ["died", "sheltered"]: # ya no están en el estado: se dibujan hasta que caen o entran
@@ -388,6 +395,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		ghosts.clear()
 		_animating = false
 		_sync_shown_resources()
+		_update_borders()
 		animation_finished.emit.call_deferred()
 	else:
 		_animating = true
@@ -511,11 +519,13 @@ func _finish_animation() -> void:
 		_told = 0
 		fight_told.emit([] as Array[Dictionary])
 	animator = null
+	_captured_from.clear()
 	ghosts.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
+	_update_borders()
 	animation_finished.emit()
 	drawer.queue_redraw()
 
@@ -578,6 +588,7 @@ func refresh() -> void:
 	if session == null or session.state == null:
 		_shown_key = []
 		ground.clear()
+		borders.clear()
 		return
 	var m: GameMap = session.state.map
 	var key: Array = [m.get_instance_id(), session.state.seed, m.width, m.height, m.terrain, m.biome]
@@ -586,6 +597,7 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
+	_update_borders()
 	_planned = TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
@@ -599,6 +611,25 @@ func refresh() -> void:
 	_update_plans()
 	_update_work_sites()
 	drawer.queue_redraw()
+
+
+## Edificios conquistados en el turno que se está viendo -> quien los tenía: cambian de dueño al acabar la animación.
+var _captured_from: Dictionary = {}
+
+
+## Fronteras que conoce el jugador. Al colocar un edificio, cómo quedarían con él. Mientras se resuelve el turno siguen como estaban.
+func _update_borders() -> void:
+	if _animating or session == null or session.state == null:
+		return
+	var extra: Building = null
+	var kind: String = GameData.base_kind(build_kind)
+	if not build_cells.is_empty() and build_valid and kind != "" and kind != WallBuilder.WALL_KIND:
+		extra = Building.new()
+		extra.kind = kind
+		extra.owner = session.me
+		extra.origin = build_cells[0]
+		extra.size = session.data.building_size(kind)
+	borders.show_frontier(self, Frontier.of(session.state, session.data, session.me, extra), _drawn_vision())
 
 
 ## Pone la silueta de `id` en el momento del bucle que toca y devuelve su opacidad: aparece, hace lo suyo, espera y se va.
@@ -747,6 +778,18 @@ func _knows_building(id: int) -> bool:
 ## (FR-007). Los propios salen siempre del estado: una obra se ve en cuanto se coloca y se va en cuanto se cancela.
 ## Sin visión (tests antiguos) se muestra todo el estado.
 func known_buildings() -> Array[Building]:
+	var out: Array[Building] = _known_buildings()
+	if _animating and not _captured_from.is_empty():
+		for i in out.size():
+			if _captured_from.has(out[i].id):
+				var before: Building = Building.from_dict(out[i].to_dict())
+				before.owner = _captured_from[before.id]
+				before.hp = 0 # los golpes que faltan por verse se suman aparte
+				out[i] = before
+	return out
+
+
+func _known_buildings() -> Array[Building]:
 	var out: Array[Building] = []
 	var v: Vision = _drawn_vision()
 	if v == null:

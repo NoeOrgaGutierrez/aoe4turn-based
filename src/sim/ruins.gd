@@ -62,6 +62,7 @@ static func repair(state: GameState, data: GameData, b: Building, resolving: boo
 ## Deja de reparar: vuelve a ser ruinas.
 static func stop_repair(b: Building) -> void:
 	b.repairing = false
+	b.complete = true # como cualquier edificio caído: si es un centro urbano, se puede conquistar
 	b.hp = 0
 	b.progress = 0
 	b.crew = -1

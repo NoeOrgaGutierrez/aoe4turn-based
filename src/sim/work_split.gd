@@ -39,7 +39,7 @@ static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
 		var type: String = work_of(u)
 		if type != "" and not u.order.auto:
 			kept[type] += 1 # orden dada a mano (partidas guardadas de antes): la termina
-		elif type != "" and int(kept[type]) < int(goals.get(type, 0)) and not places.threatened(u.order.target_pos):
+		elif type != "" and int(kept[type]) < int(goals.get(type, 0)) and places.suits(u):
 			kept[type] += 1
 		elif type != "" or u.is_idle():
 			free.append(u)
@@ -60,7 +60,7 @@ static func assign(state: GameState, data: GameData, who: String) -> Array[int]:
 	for type: String in full:
 		waiting += int(goals[type]) - int(kept[type])
 	for u: Unit in free.duplicate():
-		if waiting > 0 and work_of(u) != "" and not places.threatened(u.order.target_pos):
+		if waiting > 0 and work_of(u) != "" and places.suits(u):
 			free.erase(u)
 			waiting -= 1
 	while waiting > 0 and not free.is_empty():
@@ -363,7 +363,7 @@ static func next_resource(state: GameState, data: GameData, u: Unit, type: Strin
 	return Places.new(state, data, u.owner).best(type, [u] as Array[Unit]).get("goal") as ResourceNode
 
 
-## Sitios donde puede trabajar la gente de `who`, del mejor al peor. Lo que cuesta cada uno es, sobre todo, los pasos que hay
+## Sitios donde puede trabajar la gente de `who` (los recursos, solo los de su frontera), del mejor al peor. Lo que cuesta cada uno es, sobre todo, los pasos que hay
 ## andando hasta un depósito propio (se hacen en cada viaje) y luego los que da el aldeano para llegar (una sola vez); a igual
 ## distancia, se prefiere un depósito con muchos recursos alrededor. Desde `per_resource` aldeanos, cada uno de más en el mismo
 ## recurso cuesta como `crowd_weight`: se reparten por un bosque, pero nadie cruza el mapa teniendo una mina al lado.
@@ -378,6 +378,7 @@ class Places:
 	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand, near, room}, el mejor primero
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
+	var _frontier: Frontier
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
 
 	func _init(state: GameState, data: GameData, who: String) -> void:
@@ -385,6 +386,7 @@ class Places:
 		_data = data
 		_who = who
 		_rules = data.work_split_rules()
+		_frontier = Frontier.of(state, data, who)
 		for u in WorkSplit.villagers(state, who):
 			_count(u, 1)
 
@@ -419,6 +421,11 @@ class Places:
 		_count(u, -1)
 		WorkSplit._order(u, type, goal)
 		_count(u, 1)
+
+	## ¿Puede seguir `u` donde trabaja? Sin enemigos cerca y, si recoge, dentro de la frontera.
+	func suits(u: Unit) -> bool:
+		return not threatened(u.order.target_pos) \
+			and (u.order.type != Order.TYPE_GATHER or _frontier.can_gather(_who, u.order.target_pos))
 
 	func threatened(cell: Vector2i) -> bool:
 		if not _danger.has(cell):
@@ -475,7 +482,8 @@ class Places:
 		around.resize(depots.size())
 		for id: int in _state.resources:
 			var r: ResourceNode = _state.resources[id]
-			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)):
+			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)) \
+					or not _frontier.can_gather(_who, r.pos):
 				continue
 			var near: Array[int] = []
 			for i in depots.size():

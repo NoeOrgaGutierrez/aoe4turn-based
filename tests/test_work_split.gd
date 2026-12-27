@@ -256,7 +256,7 @@ func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 	assert_eq(_goals(s).count(a.id) + _goals(s).count(b.id), 4, "se quedan en los dos de al lado")
 
 
-func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> void:
+func test_without_food_in_the_frontier_they_help_elsewhere_and_the_player_is_told() -> void:
 	var s := _session()
 	s.state.vision = null
 	s.state.resources.clear()
@@ -274,6 +274,9 @@ func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> vo
 	for x in range(20, 27): # bayas lejos
 		if s.state.map.is_walkable(center + Vector2i(x, 0)):
 			_tree(s, center + Vector2i(x, 0)).type = "food"
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), 0, "fuera de la frontera no van")
+	s.data.buildings["town_center"]["frontier"] = 30
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), all, "dejan la madera y van a las bayas lejanas")
 	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "")

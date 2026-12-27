@@ -806,6 +806,22 @@ func work_split_rules() -> Dictionary:
 	return config["work_split"]
 
 
+## Casillas de frontera que da a su dueño un edificio de `kind` con la edad `age` (`Frontier`).
+func frontier_radius(kind: String, age: int) -> int:
+	var b: Dictionary = buildings.get(kind, {})
+	return int(b.get("frontier", config["frontier"]["default"])) + int(b.get("frontier_per_age", 0)) * (age - 1)
+
+
+## ¿Se conquista en vez de quedar en ruinas (`Conquest`)?
+func is_capturable(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("capturable", false))
+
+
+## Vida (%) con la que queda un edificio recién conquistado.
+func capture_hp_pct() -> int:
+	return int(config["frontier"]["capture_hp_pct"])
+
+
 ## Reparar unas ruinas (`Ruins`): parte del coste y del trabajo de construir el edificio.
 func repair_cost_mult() -> float:
 	return float(config["repair"]["cost_mult"])

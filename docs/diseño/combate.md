@@ -104,7 +104,7 @@ tirar un centro urbano; para eso están los cañones.
   destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
 - **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
   población, visión ni objetivos, y suelta lo que lleve. Su animación de muerte se reproduce en ese mismo turno;
-  al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 pasa a **ruinas**: deja
+  al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 (salvo un centro urbano conquistado, ver `fronteras.md`) pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
   como obstáculo, hasta que su dueño lo repara o quita las ruinas (`edificios.md`).
 - No hay curación en este pedido. La vida se guarda con la partida.
