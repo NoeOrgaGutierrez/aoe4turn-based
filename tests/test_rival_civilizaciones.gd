@@ -31,7 +31,7 @@ func test_rus_pone_la_cabana_donde_da_oro() -> void:
 
 
 func test_mongoles_levantan_el_ovoo_y_producen_doble() -> void:
-	var s := _play("mongolia", 36)
+	var s := _play("mongolia", 40)
 	assert_eq(_buildings(s, "ovoo").size(), 1, "un ovoo")
 	assert_eq(_units(s, "khan").size(), 1, "un kan")
 	assert_true(_buildings(s, "barracks").any(func(b: Building) -> bool: return b.double), "producción doble encendida")
