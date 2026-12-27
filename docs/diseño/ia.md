@@ -48,7 +48,7 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales
   se pueden seleccionar para ver su vida, pero sin acciones. La niebla que se dibuja es la del jugador.
-- La visión congelada durante la animación (#210) sigue igual: los rivales nuevos se ven al empezar el turno siguiente.
+- Los rivales nuevos se ven durante la animación, en cuanto una unidad propia los descubre al andar (ver `mapa.md`).
 
 ## Cómo piensa la IA
 
@@ -95,7 +95,7 @@ cargar no cambia lo que hace. Parámetros en `data/ai.json`. Cada turno, en este
 5. **Granjas**: la "fase de granjas" empieza en `farm_after_turn` (25) o cuando no queda comida silvestre conocida pasados
    `farm_wait_turns` (10, para que el explorador encuentre bayas). Entonces construye granjas (una a la vez, junto al
    molino o al centro urbano) hasta tantas como aldeanos de comida objetivo (`share.food`, máx. `max_farms` 8).
-6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 50 / madera 45 / oro 5 / piedra 0; el oro solo con
+6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 45 / madera 50 / oro 5 / piedra 0; el oro solo con
    `gold_after_villagers` (12) aldeanos). Cada inactivo va al recurso con más déficit que **se pueda conseguir**: comida =
    granja libre (`order_farm`) o bayas conocidas; los demás, el recurso conocido más cercano al centro urbano. De los
    ocupados cambia uno por turno, sin carga, del recurso que sobra al que falta. El oro y la piedra dejan de recogerse con

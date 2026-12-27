@@ -238,8 +238,13 @@ func unit_world_pos(u: Unit) -> Vector2:
 	return cell_to_world(shown_cell(u)) + UnitSlots.offset_of(session.state.units, u.id)
 
 
-## Casilla en la que se enseña una unidad: la suya, o donde cayó si ha muerto este turno.
+## Casilla en la que se enseña una unidad: por la que va si se está animando el turno; si no, la suya, o donde cayó si ha
+## muerto este turno.
 func shown_cell(u: Unit) -> Vector2i:
+	if _animating and animator != null:
+		var p: Vector2 = animator.position_of(u.id)
+		if p != Vector2.INF:
+			return layer.local_to_map(p)
 	return _fallen.get(u.id, u.pos) if u.dead else u.pos
 
 
@@ -393,8 +398,10 @@ func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
 	if camera == null or not guided_camera or anim_speed == "skip":
 		return []
 	var v: Vision = _shown_vision if _shown_vision != null else session.state.vision_of(session.me)
+	var after: Vision = session.state.vision_of(session.me)
 	return TurnScenes.pick(events, session.state, session.data, session.me,
-		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell))
+		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell),
+		func(cell: Vector2i) -> bool: return after == null or after.is_visible(cell))
 
 
 ## Prepara la animación y el sonido de `events`, por escenas si las hay.
@@ -402,6 +409,8 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 	var seconds: float = visual.turn_duration(anim_speed)
 	var ctx: Dictionary = GuionSonoro.contexto(session)
 	_scene = {}
+	_lit.clear()
+	_open_ground.clear()
 	_sound_cue_index = 0
 	if _last_scenes.is_empty():
 		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
@@ -544,6 +553,7 @@ func _process(delta: float) -> void:
 		return
 	animator.advance(delta)
 	_follow_scene()
+	_open_fog()
 	_reproducir_sonidos_hasta(animator.time)
 	if animator.is_finished():
 		_finish_animation()
@@ -600,22 +610,66 @@ func _advance_loop(id: int) -> float:
 	return clampf(minf(t, length - t) / LOOP_FADE, 0.0, 1.0)
 
 
-## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios.
-func _dirt_cells() -> Dictionary:
+## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios. Con `v`, las que conoce esa visión.
+func _dirt_cells(v: Vision = null) -> Dictionary:
 	var out := {}
-	for r: Dictionary in _shown_resources.values():
+	for r: Dictionary in (v.seen_resources if v != null else _shown_resources).values():
 		if r["type"] == "gold" or r["type"] == "stone":
 			out[r["pos"]] = true
-	for b: Building in known_buildings():
-		for y in b.size.y:
-			for x in b.size.x:
-				out[b.origin + Vector2i(x, y)] = true
+	var places: Array = v.seen_buildings.values() if v != null else known_buildings()
+	for b in places:
+		for y in b["size"].y:
+			for x in b["size"].x:
+				out[b["origin"] + Vector2i(x, y)] = true
 	return out
 
 
-## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
-## real al terminar. Toda la visión (niebla, árboles, edificios, unidades, minimapa) cambia al empezar el turno siguiente.
+## Visión que se dibuja. Durante la animación del turno es una copia de la del turno anterior que se va abriendo según andan las
+## unidades propias (`_open_fog`); al terminar, la real. Lo que se deja de ver no se tapa hasta entonces.
 var _shown_vision: Vision = null
+## Unidad propia -> casilla desde la que ya ha abierto la niebla en esta animación; `escena N` -> true.
+var _lit: Dictionary = {}
+## Suelo tal y como quedará al acabar el turno, del que se copian las casillas que se abren.
+var _open_ground := PackedByteArray()
+## Casillas que se destapan alrededor de un enemigo avistado cuando la cámara llega a él.
+const SIGHTED_RADIUS := 3
+
+
+## Abre la niebla alrededor de las unidades propias según andan y, al llegar a su escena, alrededor de los enemigos avistados.
+func _open_fog() -> void:
+	var after: Vision = session.state.vision_of(session.me)
+	if _shown_vision == null or after == null:
+		return
+	var lit: Array = []
+	for u: Unit in session.state.units.values():
+		if u.owner != session.me or u.dead or animator.position_of(u.id) == Vector2.INF:
+			continue
+		var cell: Vector2i = shown_cell(u)
+		if _lit.get(u.id) != cell:
+			_lit[u.id] = cell
+			lit.append([cell, session.state.mods_of(u.owner, session.data).vision_radius(u.kind, session.data.vision_radius(u.kind))])
+	if not _scene.is_empty() and animator.time >= float(_scene["play"]) and not _lit.has("escena %d" % _scene["part"]):
+		_lit["escena %d" % _scene["part"]] = true
+		for c: Vector2i in _last_scenes[_scene["part"]].get("seen", []):
+			for y in range(-SIGHTED_RADIUS, SIGHTED_RADIUS + 1):
+				for x in range(-SIGHTED_RADIUS, SIGHTED_RADIUS + 1):
+					if x * x + y * y <= SIGHTED_RADIUS * SIGHTED_RADIUS and after.is_visible(c + Vector2i(x, y)):
+						lit.append([c + Vector2i(x, y), 0])
+	var opened: PackedInt32Array = _shown_vision.open(lit, after, session.state)
+	if opened.is_empty():
+		return
+	for id in _shown_vision.seen_resources:
+		if not _shown_resources.has(id):
+			_show_resource(id, _shown_vision.seen_resources[id])
+	if _open_ground.is_empty():
+		_open_ground = GroundLayer.build_cells(session.state.map, after, _dirt_cells(after))
+	ground.open(opened, _open_ground)
+	_place_peaks()
+
+
+func _show_resource(id: int, seen: Dictionary) -> void:
+	_shown_resources[id] = {"type": seen["type"], "pos": seen["pos"], "remaining": seen["remaining"],
+		"kind": seen.get("kind", ""), "amount": session.data.resource_amount(seen["type"], seen.get("kind", ""))}
 
 
 func _drawn_vision() -> Vision:
@@ -625,8 +679,7 @@ func _drawn_vision() -> Vision:
 
 
 ## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
-## Durante la animación las unidades propias se siguen dibujando aunque salgan del radio congelado: se ven caminar
-## sobre la niebla sin revelar casillas nuevas, que se descubren al empezar el turno siguiente.
+## Durante la animación las propias se dibujan siempre y las demás, mientras la casilla por la que van se ve.
 ## Color de la barra de vida: verde (> 50 %), amarillo (> 25 %) o rojo.
 static func hp_color(ratio: float) -> Color:
 	if ratio > 0.5:
@@ -750,9 +803,7 @@ func _sync_shown_resources() -> void:
 	else:
 		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
 		for id in v.seen_resources:
-			var sr: Dictionary = v.seen_resources[id]
-			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
-				"kind": sr.get("kind", ""), "amount": session.data.resource_amount(sr["type"], sr.get("kind", ""))}
+			_show_resource(id, v.seen_resources[id])
 	if ground.update_from(session.state.map, mine, _dirt_cells()):
 		_place_peaks()
 	if drawer != null:

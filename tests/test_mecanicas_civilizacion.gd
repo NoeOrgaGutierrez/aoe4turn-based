@@ -124,7 +124,10 @@ func test_mongoles_mueven_el_centro_urbano_y_apartan_a_quien_este_debajo() -> vo
 	var s := _session("mongolia")
 	var tc := _building(s, "town_center", Vector2i(10, 10))
 	var u := _unit(s, "villager", Vector2i(21, 21))
+	for t in ["wood", "stone"]:
+		s.state.stocks_of("player")[t] = 100
 	assert_true(s.relocate_building(tc.id, Vector2i(20, 20)))
+	assert_eq([s.state.stocks_of("player")["wood"], s.state.stocks_of("player")["stone"]], [25, 50], "paga el 25 %")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.buildings[tc.id].origin, Vector2i(20, 20))
 	assert_true(not s.state.buildings[tc.id].occupies(s.state.units[u.id].pos))

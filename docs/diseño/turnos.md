@@ -76,7 +76,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 ## Victoria, derrota y resumen (#223)
 
-- **Eliminado** = sin centro urbano en pie (los arruinados no cuentan) y sin aldeanos vivos, aunque queden soldados.
+- **Eliminado** = sin centro urbano en pie (ni los arruinados ni las obras cuentan) y sin aldeanos vivos, aunque queden soldados.
   Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
   tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
   y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
@@ -190,6 +190,8 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   van más seguidos) y abajo a la derecha, sobre el minimapa, salen los tres últimos en pequeño y sin recuadro, para no tapar el combate: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
   arquero rival: −8, le quedan 7»). Verde si pega lo tuyo, rojo si te pegan. El botón «Combates», encima de «Repetir», abre el parte
   del turno con todos los combates (`FightLog`, `FightReport`). El daño sigue siendo simultáneo: solo cambia cómo se cuenta.
+- **Enemigos a la vista** (Noe, 27 dic 2026): los que no se veían al empezar el turno y se ven al acabarlo, vengan ellos o los descubra el
+  jugador al moverse. Cuando la cámara llega, la niebla de su alrededor ya está abierta. No se anuncia a quien no se verá después.
 - La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Mientras
   enseña el turno, ni las flechas ni el ratón la mueven: se ven todas las escenas. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
 - Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`; las demás teclas no hacen nada). El botón «Repetir», junto al de terminar
@@ -236,7 +238,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
    Los aldeanos **andan en los pasos** (como el resto); solo sus **acciones de economía** (recolectar, depositar, construir,
    cultivar) se resuelven por prioridad (bando rotatorio, luego id) **después** de los pasos y **antes de los golpes** (✅ hecho),
    con el aldeano en la casilla donde haya acabado (no cambia el reparto ni el ritmo de recursos; un aldeano que muere en el
-   turno aún entrega lo que llevaba, como antes). La visión sigue congelada durante la animación (#210).
+   turno aún entrega lo que llevaba, como antes). La niebla se abre según andan las unidades propias (ver `mapa.md`).
 
 ### Reglas del paso
 
