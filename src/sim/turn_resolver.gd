@@ -527,6 +527,9 @@ static func _bury(state: GameState, u: Unit) -> Array[Dictionary]:
 ## Deja en ruinas un edificio sin vida: pierde la cola y quien lo atacaba da su orden por cumplida.
 static func _ruin(state: GameState, b: Building) -> Dictionary:
 	b.queue.clear()
+	Building.release_builders(state, b.id)
+	if b.repairing:
+		Ruins.stop_repair(b)
 	_complete_attacks(state, -1, b.id)
 	return {"type": "ruined", "building_id": b.id, "pos": b.origin, "kind": b.kind, "removed": b.barrier != ""}
 
@@ -656,6 +659,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		if b.progress < b.effort:
 			continue
 		b.complete = true
+		b.repairing = false
 		var builders: Array[Unit] = []
 		for uid in unit_ids:
 			var u: Unit = state.units[uid]

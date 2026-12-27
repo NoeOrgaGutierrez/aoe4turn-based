@@ -41,6 +41,11 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, cuántos aldeanos están **construyendo** y una frase sobre los que vienen (`Hud.villagers_text`): «Aldeano nuevo en 2 turnos
   (faltan 3)», por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- **Dónde recogen** (`WorkSites`): el icono y la reserva de cada recurso son un botón. Al pulsarlo, el mapa marca cada árbol, mina,
+  arbusto, animal o granja donde trabajan los aldeanos, con cuántos hay, una línea desde los que van de camino y un aro en el
+  minimapa, y la cámara va a la zona con más aldeanos. Otro clic lleva a la zona siguiente (sitios a más de 8 casillas) y, tras la
+  última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
+  información de un recurso del mapa dice cuántos aldeanos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
   que les queda entre todas (si falta algo), las que están «sin orden» y las que se entrenan (+N). Un clic en la fila las selecciona a todas y lleva la cámara a la
   primera; otro clic, a la siguiente. El título («Ejército: 12») pliega y despliega el desglose. Sin tropas ni encargos no sale.
@@ -61,6 +66,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
   y las acciones no se mueven del sitio.
 - **Repetir**: botón de los edificios que crean unidades (icono `ui/repeat`, dorado si está encendido). Reglas en `edificios.md`.
+- **Reparar / Quitar ruinas**: botones de un edificio propio en ruinas (iconos `ui/repair` y `ui/cancel`). Reglas en `edificios.md`.
 - **Poner a salvo / Volver al trabajo**: botón del centro urbano (icono `ui/shelter`, dorado con el aviso dado). El panel de aldeanos
   dice cuántos hay a salvo, de camino o a punto de salir, y el centro urbano, cuántos tiene dentro. Reglas en `economia.md`.
 - Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
@@ -134,6 +140,15 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - «Rendirse» es un botón arriba a la derecha, con confirmación (`Esc` cierra la confirmación si está abierta);
   lleva a la pantalla de Derrota. `Esc` en partida abre la pausa (#225).
 
+## Panel «Mejoras» (Noe, 27 dic 2026)
+
+Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `TechPanel` con **todas** las mejoras de `data/techs.json`
+en una columna por la edad que las desbloquea (las edades sin mejoras se nombran debajo). Cada una enseña su edificio (con el
+modelo de tu civilización y todos los que valen: el campamento minero japonés hace de herrería), lo que hace, lo que cuesta,
+lo que tarda y cómo la llevas: apagada si aún no has llegado a su edad, «Antes: …» (falta la mejora previa), «Te falta el edificio», «Disponible»,
+«En cola», «Investigando: N turnos» o «Investigada». Solo se consulta: se siguen encargando en su edificio. `Esc` o «Cerrar» lo
+quitan. Tests: `tests/test_tech_panel.gd`.
+
 ## Menú principal, pausa y guardado (#225)
 
 Todos los menús son `MenuLayer` (`src/ui/menu_layer.gd`): fondo oscuro, panel con `assets/ui/theme.tres` y una columna.
@@ -151,7 +166,8 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
   derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
   palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
-- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados, y el equipo si hay aliados. Lo de un aliado se
+- **Quién juega**: bajo «Rendirse» sale la lista con el color de cada uno y la **edad** en la que está, también contra uno solo («Franceses · Edad del Bronce»); los eliminados, apagados, y el equipo si hay aliados. La edad de
+  todos es pública, aunque su base siga en la niebla, y cambia al acabar la animación del turno. Al llegar otro a una edad sale un aviso arriba a la izquierda. Lo de un aliado se
   selecciona en amarillo y pone «(aliado)». Cada
   jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
@@ -180,7 +196,7 @@ Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 - **Jugador local** (`GameSession.me`, hecho en la parte 4): niebla, minimapa, recursos, población, inactivos, colores de
   selección, órdenes, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`.
   Contra la IA, `me` = `player` y nada cambia. `--como=rival` juega como el segundo jugador (sin IA) para probarlo.
-- Al terminar el turno en red: interfaz bloqueada y aviso arriba "Esperando a <nombre>…"; "<nombre> ya ha terminado su
+- Al terminar el turno en red: aviso arriba "Esperando a <nombre>…" y botón de terminar apagado, pero se puede seguir dando órdenes; "<nombre> ya ha terminado su
   turno"; "<nombre> no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar"
   y "Salir al menú".
 - Pausa en red: Guardar y Cargar desactivados (con el motivo); "Enlace para volver" con "Copiar"; "Salir al menú" sin

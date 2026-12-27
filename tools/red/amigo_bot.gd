@@ -3,6 +3,7 @@ extends SceneTree
 ## código en `user://amigo_bot.txt` (y lo imprime) y juega solo: cada turno manda a su explorador a explorar y termina
 ## enseguida. Si recibe un código (y un nombre) como argumentos, se une a esa sala en vez de crearla. Sale al acabar la partida.
 ##   AOE_SERVIDOR=ws://127.0.0.1:8787 godot --headless --script tools/red/amigo_bot.gd -- [CODIGO [NOMBRE]]
+## Con BOT_ESPERA=N tarda N segundos en terminar cada turno, para probar lo que se ve mientras se le espera.
 
 var _p: PartidaRed
 var _s: GameSession
@@ -63,5 +64,8 @@ func _jugar() -> void:
 	for u: Unit in _s.state.units.values():
 		if u.owner == _s.me and u.kind == "scout" and (u.order == null or not u.order.is_active()):
 			_s.order_explore([u.id] as Array[int])
+	var espera: float = float(OS.get_environment("BOT_ESPERA"))
+	if espera > 0.0:
+		await create_timer(espera).timeout
 	print("bot: termina el turno ", _s.state.turn)
 	_j.terminar_turno()

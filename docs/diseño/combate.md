@@ -106,7 +106,7 @@ tirar un centro urbano; para eso están los cañones.
   población, visión ni objetivos, y suelta lo que lleve. Su animación de muerte se reproduce en ese mismo turno;
   al empezar el siguiente desaparece (se elimina del estado en esa resolución). Un edificio con vida 0 (salvo un centro urbano conquistado, ver `fronteras.md`) pasa a **ruinas**: deja
   de funcionar (sin población, depósito ni producción; la cola queda parada y se pierde) y sigue ocupando su huella
-  como obstáculo.
+  como obstáculo, hasta que su dueño lo repara o quita las ruinas (`edificios.md`).
 - No hay curación en este pedido. La vida se guarda con la partida.
 - `charge` (#273, parte 2): la caballería francesa que recorre al menos 4 casillas antes de golpear multiplica el daño
   final del golpe por 1,25 (redondeo hacia abajo, respetando `min_damage`). Sin ese recorrido no recibe el bono; no se
@@ -187,8 +187,8 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
   en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
   El muerto muestra su caída en la animación del turno en que llega a 0 de vida; queda apagado como resto hasta que
-  desaparece al empezar el turno siguiente. Con la **visión congelada**
-  durante la animación (#210), los enemigos nuevos se ven al empezar el turno siguiente.
+  desaparece al empezar el turno siguiente. A los enemigos nuevos se les ve
+  durante la animación, en cuanto la niebla se abre al andar (ver `mapa.md`).
 
 ## Criterios de aceptación
 

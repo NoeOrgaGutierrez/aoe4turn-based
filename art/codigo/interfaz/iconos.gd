@@ -9,7 +9,7 @@ const TAMANO := Vector2i(24, 24)
 const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": Vector2i(12, 12)}
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
-	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter"]
+	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter", "ui/repair"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -87,6 +87,9 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/shelter":
 			l.escala = 0.8
 			_a_salvo(l)
+		"ui/repair":
+			l.escala = 0.88
+			_martillo(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -248,6 +251,13 @@ func _a_salvo(l: Lienzo) -> void:
 	l.elipsoide(Vector3(0, 4.0, -8.4), Basis(Vector3(4.6, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 3.8)), _m["azul"], "cuerpo")
 	_esfera(l, Vector3(0, 5.0, -1.8), 3.3, "piel", "cabeza")
 	l.elipsoide(Vector3(0, 5.6, 0.2), Basis(Vector3(3.4, 0, 0), Vector3(0, 2.8, 0), Vector3(0, 0, 1.7)), _m["madera"], "pelo")
+
+
+## Reparar: martillo de hierro con mango de madera y cinta roja.
+func _martillo(l: Lienzo) -> void:
+	l.capsula(Vector3(-8.5, 0, -9.0), Vector3(2.4, 0, 3.4), 1.7, 1.5, _m["madera"], "mango")
+	l.capsula(Vector3(-4.0, 3.0, 9.4), Vector3(8.6, 3.0, -1.6), 3.4, 3.4, _m["roca"], "cabeza")
+	l.capsula(Vector3(1.4, 4.6, 4.7), Vector3(3.2, 4.6, 3.1), 3.7, 3.7, _m["rojo"], "cinta")
 
 
 ## Montar guardia: atalaya de piedra con almenas y ventana.

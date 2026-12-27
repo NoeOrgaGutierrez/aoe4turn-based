@@ -69,6 +69,9 @@ var preview_turns: int = 0
 var preview_stops: Array[int] = []
 ## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
 var plans: Dictionary = {}
+## Recurso cuyos sitios de trabajo se enseñan ("" = ninguno) y esos sitios (`WorkSites.of`).
+var work_type: String = ""
+var work_sites: Array[Dictionary] = []
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
@@ -180,6 +183,17 @@ func _update_plans() -> void:
 			plans[id] = TurnResolver.preview_unit(session.state, session.data, id)
 
 
+## Enseña dónde recogen `type` los aldeanos del jugador; "" lo quita.
+func show_work_sites(type: String) -> void:
+	work_type = type
+	_update_work_sites()
+	drawer.queue_redraw()
+
+
+func _update_work_sites() -> void:
+	work_sites = WorkSites.of(session.state, session.me, work_type)
+
+
 ## Edificio resaltado (-1 = ninguno).
 func set_selected_building(id: int) -> void:
 	selected_building_id = id
@@ -228,8 +242,13 @@ func unit_world_pos(u: Unit) -> Vector2:
 	return cell_to_world(shown_cell(u)) + UnitSlots.offset_of(session.state.units, u.id)
 
 
-## Casilla en la que se enseña una unidad: la suya, o donde cayó si ha muerto este turno.
+## Casilla en la que se enseña una unidad: por la que va si se está animando el turno; si no, la suya, o donde cayó si ha
+## muerto este turno.
 func shown_cell(u: Unit) -> Vector2i:
+	if _animating and animator != null:
+		var p: Vector2 = animator.position_of(u.id)
+		if p != Vector2.INF:
+			return layer.local_to_map(p)
 	return _fallen.get(u.id, u.pos) if u.dead else u.pos
 
 
@@ -387,8 +406,10 @@ func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
 	if camera == null or not guided_camera or anim_speed == "skip":
 		return []
 	var v: Vision = _shown_vision if _shown_vision != null else session.state.vision_of(session.me)
+	var after: Vision = session.state.vision_of(session.me)
 	return TurnScenes.pick(events, session.state, session.data, session.me,
-		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell))
+		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell),
+		func(cell: Vector2i) -> bool: return after == null or after.is_visible(cell))
 
 
 ## Prepara la animación y el sonido de `events`, por escenas si las hay.
@@ -396,6 +417,8 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 	var seconds: float = visual.turn_duration(anim_speed)
 	var ctx: Dictionary = GuionSonoro.contexto(session)
 	_scene = {}
+	_lit.clear()
+	_open_ground.clear()
 	_sound_cue_index = 0
 	if _last_scenes.is_empty():
 		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
@@ -540,6 +563,7 @@ func _process(delta: float) -> void:
 		return
 	animator.advance(delta)
 	_follow_scene()
+	_open_fog()
 	_reproducir_sonidos_hasta(animator.time)
 	if animator.is_finished():
 		_finish_animation()
@@ -585,6 +609,7 @@ func refresh() -> void:
 			steps += (ev.get("path", []) as Array).size()
 		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME)
 	_update_plans()
+	_update_work_sites()
 	drawer.queue_redraw()
 
 
@@ -616,22 +641,66 @@ func _advance_loop(id: int) -> float:
 	return clampf(minf(t, length - t) / LOOP_FADE, 0.0, 1.0)
 
 
-## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios.
-func _dirt_cells() -> Dictionary:
+## Casillas de tierra pisada que el jugador conoce: bajo las minas y bajo los edificios. Con `v`, las que conoce esa visión.
+func _dirt_cells(v: Vision = null) -> Dictionary:
 	var out := {}
-	for r: Dictionary in _shown_resources.values():
+	for r: Dictionary in (v.seen_resources if v != null else _shown_resources).values():
 		if r["type"] == "gold" or r["type"] == "stone":
 			out[r["pos"]] = true
-	for b: Building in known_buildings():
-		for y in b.size.y:
-			for x in b.size.x:
-				out[b.origin + Vector2i(x, y)] = true
+	var places: Array = v.seen_buildings.values() if v != null else known_buildings()
+	for b in places:
+		for y in b["size"].y:
+			for x in b["size"].x:
+				out[b["origin"] + Vector2i(x, y)] = true
 	return out
 
 
-## Visión que se dibuja: durante la animación del turno es la del turno anterior (copia hecha al acabar el anterior), y la
-## real al terminar. Toda la visión (niebla, árboles, edificios, unidades, minimapa) cambia al empezar el turno siguiente.
+## Visión que se dibuja. Durante la animación del turno es una copia de la del turno anterior que se va abriendo según andan las
+## unidades propias (`_open_fog`); al terminar, la real. Lo que se deja de ver no se tapa hasta entonces.
 var _shown_vision: Vision = null
+## Unidad propia -> casilla desde la que ya ha abierto la niebla en esta animación; `escena N` -> true.
+var _lit: Dictionary = {}
+## Suelo tal y como quedará al acabar el turno, del que se copian las casillas que se abren.
+var _open_ground := PackedByteArray()
+## Casillas que se destapan alrededor de un enemigo avistado cuando la cámara llega a él.
+const SIGHTED_RADIUS := 3
+
+
+## Abre la niebla alrededor de las unidades propias según andan y, al llegar a su escena, alrededor de los enemigos avistados.
+func _open_fog() -> void:
+	var after: Vision = session.state.vision_of(session.me)
+	if _shown_vision == null or after == null:
+		return
+	var lit: Array = []
+	for u: Unit in session.state.units.values():
+		if u.owner != session.me or u.dead or animator.position_of(u.id) == Vector2.INF:
+			continue
+		var cell: Vector2i = shown_cell(u)
+		if _lit.get(u.id) != cell:
+			_lit[u.id] = cell
+			lit.append([cell, session.state.mods_of(u.owner, session.data).vision_radius(u.kind, session.data.vision_radius(u.kind))])
+	if not _scene.is_empty() and animator.time >= float(_scene["play"]) and not _lit.has("escena %d" % _scene["part"]):
+		_lit["escena %d" % _scene["part"]] = true
+		for c: Vector2i in _last_scenes[_scene["part"]].get("seen", []):
+			for y in range(-SIGHTED_RADIUS, SIGHTED_RADIUS + 1):
+				for x in range(-SIGHTED_RADIUS, SIGHTED_RADIUS + 1):
+					if x * x + y * y <= SIGHTED_RADIUS * SIGHTED_RADIUS and after.is_visible(c + Vector2i(x, y)):
+						lit.append([c + Vector2i(x, y), 0])
+	var opened: PackedInt32Array = _shown_vision.open(lit, after, session.state)
+	if opened.is_empty():
+		return
+	for id in _shown_vision.seen_resources:
+		if not _shown_resources.has(id):
+			_show_resource(id, _shown_vision.seen_resources[id])
+	if _open_ground.is_empty():
+		_open_ground = GroundLayer.build_cells(session.state.map, after, _dirt_cells(after))
+	ground.open(opened, _open_ground)
+	_place_peaks()
+
+
+func _show_resource(id: int, seen: Dictionary) -> void:
+	_shown_resources[id] = {"type": seen["type"], "pos": seen["pos"], "remaining": seen["remaining"],
+		"kind": seen.get("kind", ""), "amount": session.data.resource_amount(seen["type"], seen.get("kind", ""))}
 
 
 func _drawn_vision() -> Vision:
@@ -641,8 +710,7 @@ func _drawn_vision() -> Vision:
 
 
 ## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
-## Durante la animación las unidades propias se siguen dibujando aunque salgan del radio congelado: se ven caminar
-## sobre la niebla sin revelar casillas nuevas, que se descubren al empezar el turno siguiente.
+## Durante la animación las propias se dibujan siempre y las demás, mientras la casilla por la que van se ve.
 ## Color de la barra de vida: verde (> 50 %), amarillo (> 25 %) o rojo.
 static func hp_color(ratio: float) -> Color:
 	if ratio > 0.5:
@@ -754,6 +822,7 @@ func _known_buildings() -> Array[Building]:
 		g.progress = snap["progress"]
 		g.effort = snap["effort"]
 		g.monument_age = int(snap.get("monument_age", 0))
+		g.repairing = bool(snap.get("repairing", false))
 		g.hp = int(snap.get("hp", 0))
 		g.max_hp = int(snap.get("max_hp", 0))
 		if live != null:
@@ -778,9 +847,7 @@ func _sync_shown_resources() -> void:
 	else:
 		# Lo nunca visto no se dibuja (FR-006); lo recordado sale de la instantánea (FR-007).
 		for id in v.seen_resources:
-			var sr: Dictionary = v.seen_resources[id]
-			_shown_resources[id] = {"type": sr["type"], "pos": sr["pos"], "remaining": sr["remaining"],
-				"kind": sr.get("kind", ""), "amount": session.data.resource_amount(sr["type"], sr.get("kind", ""))}
+			_show_resource(id, v.seen_resources[id])
 	if ground.update_from(session.state.map, mine, _dirt_cells()):
 		_place_peaks()
 	if drawer != null:
@@ -991,6 +1058,7 @@ class _EntityDrawer extends Node2D:
 		_draw_production(s)
 		_draw_build_ghost()
 		_draw_plans(s)
+		_draw_work_sites(s)
 		_draw_rally(s)
 		_draw_relics(s)
 		_draw_targets(s)
@@ -1182,6 +1250,36 @@ class _EntityDrawer extends Node2D:
 			if r != null:
 				draw_polyline(view._diamond(view.cell_to_world(r.pos), 22, 11) \
 					+ PackedVector2Array([view.cell_to_world(r.pos) + Vector2(0, -11)]), Color(1, 0.9, 0.3), 2.0)
+
+	## Sitios donde recogen el recurso elegido en el panel: cada uno con cuántos aldeanos tiene y una línea desde los que van.
+	func _draw_work_sites(s: GameState) -> void:
+		if view._animating:
+			return
+		var col := Color(1.0, 0.9, 0.3)
+		var badges: Array[Array] = []
+		for site in view.work_sites:
+			var size: Vector2i = site["size"]
+			var cell: Vector2i = site["cell"]
+			var p: Vector2 = (view.cell_to_world(cell) + view.cell_to_world(cell + size - Vector2i.ONE)) / 2.0
+			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (size.x + size.y) / 2.0
+			var edge: PackedVector2Array = view._diamond(p, hw, hw / 2.0)
+			draw_colored_polygon(edge, Color(col, 0.25))
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0, 0, 0, 0.5), 5.0)
+			draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.5)
+			for id: int in site["units"]:
+				if not s.units.has(id):
+					continue
+				var from: Vector2 = view.unit_world_pos(s.units[id])
+				_draw_ellipse(from, 14.0, 7.0, col)
+				if from.distance_to(p) > hw + IsoMapView.TILE_SIZE.x:
+					draw_dashed_line(from, p, Color(0, 0, 0, 0.45), 5.0, 10.0)
+					draw_dashed_line(from, p, col, 2.5, 10.0)
+			badges.append([p + Vector2(0, -hw / 2.0 - 26.0), (site["units"] as Array).size()])
+		for b in badges:
+			draw_circle(b[0], 11.0, Color(0.05, 0.05, 0.07, 0.95))
+			draw_circle(b[0], 9.5, col)
+			draw_string(ThemeDB.fallback_font, (b[0] as Vector2) + Vector2(-10, 5), str(b[1]), HORIZONTAL_ALIGNMENT_CENTER, 20, 14,
+				Color(0.05, 0.05, 0.07))
 
 	## Marcador del punto de reunión, solo con el edificio seleccionado.
 	func _draw_rally(s: GameState) -> void:
@@ -1409,7 +1507,9 @@ class _EntityDrawer extends Node2D:
 		var civ: String = view.session.state.civ_of(b.owner)
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
-		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
+		# Una reparación no parte del solar: se dibuja desde la obra a medias.
+		var stage: int = view.visual.build_stage(b.kind, b.progress + (b.effort if b.repairing else 0),
+				b.effort * (2 if b.repairing else 1), b.complete)
 		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if level > 0 and (b.complete or level == 3) and view.art.has_entry(key + "_dano"):
 			return [key + "_dano", level - 1]
@@ -1572,7 +1672,7 @@ class _EntityDrawer extends Node2D:
 	## Barra de avance de una obra propia, sobre el sprite (sin tapar unidades; FR-028). De las ajenas solo se ve la fase.
 	func _draw_site_bars(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
-			if b.complete or b.owner != view.session.me or not view.art.has_entry("building/" + b.kind):
+			if b.complete or b.is_ruined() or b.owner != view.session.me or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,

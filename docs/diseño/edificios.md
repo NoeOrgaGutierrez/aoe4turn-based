@@ -33,6 +33,18 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - Los mongoles pagan por mover un centro urbano el 25 % de su coste, como con los demás edificios.
 - El rival todavía no construye más de uno.
 
+## Ruinas: reparar o quitar (`src/sim/ruins.gd`)
+
+- Al seleccionar unas ruinas propias salen dos botones: **Reparar** y **Quitar ruinas**. Las de otro jugador solo se miran.
+- **Reparar** cuesta la mitad de los recursos y del trabajo de construirlo (`repair` en `data/game_config.json`, redondeado hacia
+  arriba). Las ruinas pasan a ser una obra: va un aldeano, se suben con + y −, no funciona hasta terminar y vuelve con toda la vida.
+  Se dibuja desde la obra a medias.
+- Dejar de reparar, o que la destruyan otra vez, la devuelve a ruinas; si no se había empezado, cancelarla devuelve el coste.
+- No se reparan los monumentos (terminado ya dio su ventaja; a medias, se levanta otro) ni un edificio con máximo si ya hay otro.
+- **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Quitar las del centro urbano no
+  evita la derrota (`turnos.md`).
+- Murallas y puertas no dejan ruinas. El rival todavía no repara ni quita las suyas.
+
 ## Colas adicionales y reubicación (#273, parte 2)
 
 - `production_slot` aumenta la capacidad efectiva de la cola sin cambiar el límite de `data/buildings.json`. Los otomanos
@@ -165,6 +177,8 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 
 ## Criterios de aceptación
 
+- Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.
+- Dadas unas ruinas propias, cuando se quitan, entonces se puede construir otra cosa en su sitio en ese mismo turno.
 - (#221) Dado un aldeano con 150 madera, cuando construye el campo de tiro, entonces al acabar ofrece «Arquero» y, tras 3
   turnos, aparece un arquero junto al edificio; coste, cola, población y cancelación como el cuartel.
 - (#221) Dado un aldeano con 200 madera, cuando construye el establo, entonces ofrece «Jinete» (80 comida + 60 oro, 4 turnos);

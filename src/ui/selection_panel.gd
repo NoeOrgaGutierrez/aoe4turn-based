@@ -128,6 +128,13 @@ func monument_model() -> Texture2D:
 	return _model("monument", session.me, Progress.next_age(session.state, session.data, session.me), MonumentPanel.MODEL_PX)
 
 
+## Un edificio del jugador, tal como lo tiene en su edad, para el panel de mejoras.
+func building_model(kind: String) -> Texture2D:
+	var model: Texture2D = _model(kind, session.me, 0, TechPanel.MODEL_PX)
+	var key: String = String(session.data.buildings[kind].get("portrait", ""))
+	return model if model != null else (art.get_texture(key) if art.has_entry(key) else null)
+
+
 ## Dueño de las unidades seleccionadas.
 func _owner() -> String:
 	for id in selected_ids:

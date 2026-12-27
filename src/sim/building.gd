@@ -35,6 +35,8 @@ var monument_age: int = 0
 var advantage: String = ""
 ## Obra: aldeanos que su dueño quiere en ella (`WorkSplit`); -1 = no lo lleva el reparto (la IA, los tramos de muralla).
 var crew: int = -1
+## La obra repara unas ruinas (`Ruins`): al cancelarla vuelven a serlo.
+var repairing: bool = false
 ## Producción doble encendida: cada encargo hace dos unidades y cuesta piedra (`double_production`).
 var double: bool = false
 ## «Repetir» encendido: cada unidad que sale se vuelve a encargar. `waiting`: las que aún no se han podido pagar o no caben.
@@ -131,6 +133,8 @@ func to_dict() -> Dictionary:
 		out["advantage"] = advantage
 	if crew >= 0 and not complete:
 		out["crew"] = crew
+	if repairing:
+		out["repairing"] = true
 	if not inside.is_empty():
 		out["inside"] = inside.map(func(u: Unit) -> Dictionary: return u.to_dict())
 	return out
@@ -437,28 +441,36 @@ static func _displace_units(state: GameState, _data: GameData, moves: Dictionary
 			u.path = Pathfinder.find_path(state.map, u.pos, o.target_pos, {}, u.owner)
 
 
-## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella y cancela las
-## órdenes build asociadas. false si no es una obra o se está resolviendo.
+## Cancela una obra: reembolsa el coste solo si no hay progreso, libera la huella (una reparación vuelve a ser ruinas) y
+## cancela las órdenes build asociadas. false si no es una obra, si está en ruinas o se está resolviendo.
 static func cancel_site(state: GameState, data: GameData, building_id: int, resolving: bool = false) -> bool:
 	if resolving or not state.buildings.has(building_id):
 		return false
 	var b: Building = state.buildings[building_id]
-	if b.complete:
+	if b.complete or b.is_ruined():
 		return false
 	if b.progress == 0:
 		var cost: Dictionary = b.paid if not b.paid.is_empty() else data.building_cost(b.kind)
 		var stocks: Dictionary = state.stocks_of(b.owner)
 		for t in cost:
 			stocks[t] = int(stocks.get(t, 0)) + int(cost[t])
+	release_builders(state, building_id)
+	if b.repairing:
+		Ruins.stop_repair(b)
+		return true
+	state.buildings.erase(building_id)
+	state.rebuild_occupancy()
+	return true
+
+
+## Los que construían en `building_id` quedan sin orden.
+static func release_builders(state: GameState, building_id: int) -> void:
 	for u: Unit in state.units.values():
 		var o: Order = u.order
 		if o != null and o.type == Order.TYPE_BUILD and o.target_building_id == building_id and o.is_active():
 			o.status = Order.STATUS_CANCELLED
 			u.path.clear()
 			u.state = Unit.State.IDLE
-	state.buildings.erase(building_id)
-	state.rebuild_occupancy()
-	return true
 
 
 static func relocation_target_valid(state: GameState, data: GameData, b: Building, target: Vector2i) -> bool:
@@ -550,6 +562,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
 	b.crew = int(d.get("crew", -1))
+	b.repairing = bool(d.get("repairing", false))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
 	b.armor = int(d.get("armor", 0))

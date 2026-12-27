@@ -26,6 +26,10 @@ const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone":
 
 ## Estado del edificio: avance de la obra o cola de producción.
 static func status_text(b: Building, queue_capacity: int) -> String:
+	if b.is_ruined():
+		return "Ya no funciona"
+	if b.repairing:
+		return "En reparación %d/%d" % [b.progress, b.effort]
 	if not b.complete:
 		return "En obras %d/%d" % [b.progress, b.effort]
 	if b.queue.is_empty():
@@ -70,6 +74,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
 			out["detail"] += " (aliado)"
+		return out
+	if b.is_ruined():
 		return out
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}

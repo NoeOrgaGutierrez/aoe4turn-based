@@ -97,6 +97,9 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 		var fog: Vision = state.vision_of(session.me)
 		info = find_lines(state, session.data, r.kind, r.type,
 			r.remaining if fog == null else int(fog.seen_resources[find_id]["remaining"]), session.me)
+		var workers: int = WorkSites.workers_at(state, session.me, find_id)
+		if workers > 0:
+			info.insert(1, "Aquí trabaja 1 aldeano" if workers == 1 else "Aquí trabajan %d aldeanos" % workers)
 	else:
 		f = CombatForecast.fight(state, session.data, selection.selected, unit_id, building_id, session.me)
 		info = enemy_lines(state, session.data, unit_id, building_id, session.me)
