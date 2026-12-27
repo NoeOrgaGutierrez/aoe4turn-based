@@ -21,7 +21,7 @@ func _camp(s: GameSession, kind: String, origin: Vector2i, complete: bool = true
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = kind
-	b.size = Vector2i(2, 2)
+	b.size = s.data.building_size(kind)
 	b.origin = origin
 	b.complete = complete
 	if not complete:

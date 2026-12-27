@@ -50,7 +50,7 @@ func test_resolution_time_with_camps() -> void:
 		var b := Building.new()
 		b.id = s.state.new_id()
 		b.kind = kinds[i % 3]
-		b.size = Vector2i(2, 2)
+		b.size = s.data.building_size(b.kind)
 		b.origin = Vector2i(8 + 6 * i, 40)
 		s.state.buildings[b.id] = b
 	s.state.rebuild_occupancy()
