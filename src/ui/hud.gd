@@ -5,6 +5,8 @@ extends CanvasLayer
 signal end_turn_pressed
 ## Un aldeano más o menos en un recurso.
 signal work_shift_pressed(type: String, delta: int)
+## El jugador pulsó un recurso del panel para ver en el mapa dónde lo recogen.
+signal work_sites_pressed(type: String)
 ## Parar (true) o reanudar (false) la producción de aldeanos.
 signal stop_villagers_pressed(on: bool)
 ## Un aldeano más o menos en la obra que se está colocando o en la seleccionada.
@@ -80,6 +82,7 @@ var fights_button: Button
 var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
 const FIGHT_LINES := 3
+var _site_buttons: Dictionary = {} # tipo -> Button con su icono y su reserva
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
@@ -155,10 +158,13 @@ func _build_resource_column() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		icon.custom_minimum_size = Vector2(24, 24)
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(icon)
 		var value := Label.new()
 		value.custom_minimum_size = Vector2(46, 0)
-		row.add_child(value)
+		if key == "population":
+			row.add_child(icon)
+			row.add_child(value)
+		else:
+			row.add_child(_site_button(key, icon, value))
 		if key != "population":
 			var workers := Label.new()
 			workers.text = "0"
@@ -210,6 +216,32 @@ func _build_resource_column() -> void:
 			"gold": gold_label = value
 			"stone": stone_label = value
 			"population": population_label = value
+
+
+## El icono y la reserva de un recurso, como botón que enseña en el mapa dónde lo recogen los aldeanos.
+func _site_button(type: String, icon: TextureRect, value: Label) -> Button:
+	var b: Button = _small_button("Ver_" + type, "")
+	b.custom_minimum_size = Vector2(76, 24)
+	b.toggle_mode = true
+	b.tooltip_text = "%s: pulsa para ver en el mapa dónde trabajan tus aldeanos" % String(BAR_NAMES[type])
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	var inside := HBoxContainer.new()
+	inside.add_theme_constant_override("separation", 6)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_child(icon)
+	inside.add_child(value)
+	b.add_child(inside)
+	b.pressed.connect(func() -> void: work_sites_pressed.emit(type))
+	_site_buttons[type] = b
+	return b
+
+
+## Deja marcado el recurso cuyos sitios se están enseñando en el mapa ("" = ninguno).
+func set_work_sites(type: String) -> void:
+	for k: String in _site_buttons:
+		(_site_buttons[k] as Button).set_pressed_no_signal(k == type)
 
 
 ## Botón bajo, de los que caben en una fila de la columna de recursos.
