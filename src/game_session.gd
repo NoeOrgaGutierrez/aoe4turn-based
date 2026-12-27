@@ -524,10 +524,41 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	if site.complete:
 		return changed
 	var now: int = site.crew if site.crew >= 0 else WorkSplit.builders(state, who, building_id).size()
-	site.crew = clampi(now + delta, 0, WorkSplit.max_crew(state, data, who, site.kind))
+	site.crew = clampi(now + delta, 0, WorkSplit.max_site_crew(state, data, who, site))
 	changed = WorkSplit.assign(state, data, who)
 	state_changed.emit()
 	return changed
+
+
+## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra. Devuelve `{ok, reason, ids}`.
+func repair_building(building_id: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("repair_building", [building_id], who)
+	var out: Dictionary = {"ok": false, "reason": "not_found", "ids": [] as Array[int]}
+	if state == null or data == null or not _own_building(building_id, who):
+		return out
+	var b: Building = state.buildings[building_id]
+	out["reason"] = Ruins.can_repair(state, data, b, is_resolving)
+	if not Ruins.repair(state, data, b, is_resolving):
+		return out
+	b.crew = 1
+	if not state.work_split.has(who):
+		WorkSplit.start(state, data, who)
+	out["ids"] = WorkSplit.assign(state, data, who)
+	out["ok"] = true
+	state_changed.emit()
+	return out
+
+
+## Quita unas ruinas propias y deja libre su terreno. false si no lo son.
+func clear_ruins(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("clear_ruins", [building_id], who)
+	if state == null or data == null or not _own_building(building_id, who) \
+			or not Ruins.clear(state, state.buildings[building_id], is_resolving):
+		return false
+	state_changed.emit()
+	return true
 
 
 ## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede).

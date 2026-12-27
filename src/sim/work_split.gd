@@ -259,6 +259,12 @@ static func max_crew(state: GameState, data: GameData, who: String, kind: String
 	return have if kind == WallBuilder.WALL_KIND else clampi(data.max_builders(kind), 1, have)
 
 
+## Cuántos caben en la obra `site`: en una reparación, como mucho sus turnos de trabajo.
+static func max_site_crew(state: GameState, data: GameData, who: String, site: Building) -> int:
+	var most: int = max_crew(state, data, who, site.kind)
+	return mini(most, site.effort) if site.repairing else most
+
+
 ## Los `count` aldeanos que irían a construir a `cell`: antes los que no hacen nada y luego los más cercanos.
 static func pick_builders(state: GameState, who: String, cell: Vector2i, count: int) -> Array[int]:
 	var pool: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle() or u.order.type != Order.TYPE_BUILD)
