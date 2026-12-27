@@ -40,8 +40,8 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   tardan más, pero traen lo que se les pide.
 - Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
   diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
-- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 a los turnos de trabajo que cuesta
-  (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
+- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los
+  turnos de trabajo que cuesta (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
 - La IA manda a los suyos con sus propias reglas (`ia.md`).
 
