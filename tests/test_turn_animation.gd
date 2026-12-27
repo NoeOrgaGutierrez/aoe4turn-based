@@ -143,6 +143,40 @@ func test_shot_flies_on_its_step_to_where_the_victim_was() -> void:
 	assert_eq(a.active_shots().size(), 1, "la flecha vuela al principio del turno")
 
 
+func test_the_fallen_do_not_finish_their_walk() -> void:
+	# Le pegan en el paso 1 de 4 y muere: no se le ve llegar a su destino, ni golpe a golpe ni con la cámara quitada.
+	var path: Array[Vector2i] = [Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0), Vector2i(9, 0)]
+	var events: Array[Dictionary] = [_moved(2, Vector2i(5, 0), path), _moved(3, Vector2i(5, 5), [Vector2i(6, 5), Vector2i(7, 5)]),
+		{"type": "attacked", "attacker_id": 1, "victim_id": 2, "damage": 5, "from": Vector2i(6, 1),
+			"to": Vector2i(9, 0), "hp": 0, "ranged": false, "step": 1, "n": 2},
+		{"type": "died", "victim_id": 2, "kind": "spearman", "pos": Vector2i(9, 0), "owner": "player", "n": 3}]
+	var shown: Array[Dictionary] = TurnAnimator.halt_fallen(events)
+	assert_eq(shown[3]["pos"], Vector2i(6, 0), "cae donde le pegan")
+	assert_eq(shown[2]["to"], Vector2i(6, 0), "y ahí va el golpe")
+	assert_eq(events[3]["pos"], Vector2i(9, 0), "los sucesos de la simulación no cambian")
+	assert_eq((events[0]["path"] as Array).size(), 4)
+	for one_by_one: bool in [false, true]:
+		var a := TurnAnimator.build(shown, _w, "normal", 3.0, {}, one_by_one)
+		var seen: Array[String] = []
+		while not a.is_finished():
+			a.advance(STEP)
+			assert_true(a.position_of(2).x <= _w(Vector2i(6, 0)).x, "no pasa de la casilla del golpe")
+			if seen.is_empty() or seen[-1] != a.anim_of(2):
+				seen.append(a.anim_of(2))
+		assert_eq(seen, ["walk", "idle", "die"] as Array[String], "anda, recibe el golpe y cae")
+		assert_eq(a.position_of(3), _w(Vector2i(7, 5)), "los demás acaban su paseo")
+
+
+func test_killed_before_leaving_stays_put() -> void:
+	var events: Array[Dictionary] = [_moved(2, Vector2i(5, 0), [Vector2i(6, 0), Vector2i(7, 0)]),
+		{"type": "attacked", "attacker_id": 1, "victim_id": 2, "damage": 5, "from": Vector2i(4, 0),
+			"to": Vector2i(7, 0), "hp": 0, "ranged": false, "step": 0},
+		{"type": "died", "victim_id": 2, "kind": "spearman", "pos": Vector2i(7, 0), "owner": "player"}]
+	var a := _anim(TurnAnimator.halt_fallen(events))
+	a.skip()
+	assert_eq(a.position_of(2), _w(Vector2i(5, 0)), "muere sin moverse")
+
+
 func test_total_duration_within_limit_normal() -> void:
 	var a := _anim(_events_mixed())
 	assert_true(a.duration > 0.0, "hay animación")

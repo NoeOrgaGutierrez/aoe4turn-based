@@ -133,6 +133,9 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   principio y la víctima se va). Sin `step` (eventos antiguos), golpea al acabar de andar.
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
   aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
+- **Quien muere no acaba su paseo** (Noe, 27 dic 2026): se queda en la casilla en la que da o recibe su primer golpe y cae ahí,
+  y ahí sigue su resto hasta el turno siguiente; si ya lo tenían a tiro al empezar, ni se mueve
+  (`TurnAnimator.halt_fallen`). Solo cambia lo que se ve: la simulación sigue resolviendo los golpes después de andar.
 
 ## Silueta en el destino
 

@@ -74,6 +74,62 @@ static func event_unit(ev: Dictionary) -> int:
 	return int(ev.get("unit_id", -1))
 
 
+## Los sucesos tal y como se enseñan: quien muere en el turno no acaba su paseo. Se queda en la casilla en la que da o recibe su
+## primer golpe y cae ahí; los golpes, la caída, la cámara y el sonido van a esa casilla. No cambia `events` (la simulación
+## resuelve los golpes después de andar, así que sus sucesos traen el recorrido entero).
+static func halt_fallen(events: Array[Dictionary]) -> Array[Dictionary]:
+	var halt: Dictionary = {} # caído -> pasos que llega a andar
+	for ev in events:
+		if String(ev["type"]) == "died":
+			halt[int(ev["victim_id"])] = -1
+	for ev in events:
+		if not String(ev["type"]) in ["attacked", "defense_shot"] or ev.has("counter") or int(ev.get("step", -1)) < 0:
+			continue
+		for uid: int in [event_unit(ev), int(ev.get("victim_id", -1))]:
+			if halt.has(uid):
+				halt[uid] = int(ev["step"]) if int(halt[uid]) < 0 else mini(int(halt[uid]), int(ev["step"]))
+	var out: Array[Dictionary] = []
+	var left: Dictionary = halt.duplicate()
+	var fell: Dictionary = {} # caído que no acaba su paseo -> casilla en la que se queda
+	for ev in events:
+		var uid: int = int(ev.get("unit_id", -1))
+		if String(ev["type"]) != "moved" or int(halt.get(uid, -1)) < 0:
+			out.append(ev)
+			continue
+		var path: Array = ev["path"]
+		var steps_left: int = left[uid]
+		left[uid] = maxi(steps_left - path.size(), 0)
+		if path.size() <= steps_left:
+			out.append(ev)
+			continue
+		if not fell.has(uid):
+			fell[uid] = path[steps_left - 1] if steps_left > 0 else ev["from"]
+		if steps_left > 0:
+			var short: Dictionary = ev.duplicate()
+			short["path"] = path.slice(0, steps_left)
+			short["to"] = fell[uid]
+			out.append(short)
+	if fell.is_empty():
+		return events
+	# El trabajo al que iba tampoco se ve.
+	out = out.filter(func(ev: Dictionary) -> bool:
+		return not (String(ev["type"]) in ["gathered", "deposited"] and fell.has(int(ev["unit_id"]))))
+	for i in out.size():
+		var type: String = String(out[i]["type"])
+		if not type in ["attacked", "defense_shot", "died"]:
+			continue
+		var ev: Dictionary = out[i].duplicate()
+		var victim: int = int(ev.get("victim_id", -1))
+		if fell.has(victim):
+			ev["pos" if type == "died" else "to"] = fell[victim]
+		if type == "attacked" and fell.has(int(ev["attacker_id"])):
+			ev["from"] = fell[int(ev["attacker_id"])]
+			if int(ev.get("step", -1)) >= 0:
+				ev["step"] = mini(int(ev["step"]), int(halt[int(ev["attacker_id"])]))
+		out[i] = ev
+	return out
+
+
 static func _new_step(uid: int) -> Dictionary:
 	return {"unit_id": uid, "cells": [], "path_points": [], "length": 0.0, "move_time": 0.0,
 		"action": "walk", "carry": "", "effects": [], "_work": false}
@@ -446,7 +502,7 @@ func anim_of(uid: int) -> String:
 		return "walk_" + String(st["carry"]) if String(st["carry"]) != "" else "walk"
 	if String(st["action"]) == "attack":
 		return "attack" if is_striking(uid) and (_blow_step.is_empty() or action_progress(uid) < 1.0) else "idle" # el golpe sale en su paso
-	if String(st["action"]) == "die" and not _blow_step.is_empty() and time < action_start(uid):
+	if String(st["action"]) == "die" and time < action_start(uid): # espera en pie a que le toque caer
 		return "idle"
 	if bool(st["_work"]) and String(st["action"]) != "deposit":
 		return String(st["action"])
