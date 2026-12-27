@@ -140,6 +140,8 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	if u != null:
 		out.append("Vida %d/%d" % [u.hp, u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
 			data.unit_range(u)] if u.attack > 0 else ""))
+	elif Trade.is_post(data, b):
+		out.append("Neutral")
 	else:
 		out.append("Vida %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
 		if data.is_defensive(kind):

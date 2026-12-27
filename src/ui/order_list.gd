@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -59,6 +59,8 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var guards: Dictionary = {} # cómo están las que no tienen orden: de guardia, descansando o "" (sin decidir)
 	var armies: Dictionary = {} # ejército de cada soldado seleccionado (0 = ninguno)
 	var troops: int = 0
+	var traders: int = 0
+	var trading: int = 0 # comerciantes que ya están en su ruta
 	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
@@ -67,6 +69,9 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			if su.is_idle():
 				idle = true
 				guards[su.guard] = true
+			if Trade.is_trader(data, su.kind):
+				traders += 1
+				trading += int(su.order != null and su.order.is_active() and su.order.type == Order.TYPE_TRADE)
 			if data.is_military(su.kind):
 				armies[su.army] = true
 				troops += 1
@@ -95,6 +100,10 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
 	elif troops > 0 and not armies.has(0):
 		out.append(_entry("army:split", "army_split", "", {}, state, resolving, "", data))
+	if traders > 0:
+		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
+		tr["active"] = trading == traders
+		out.append(tr)
 	if idle:
 		for g: String in Unit.GUARDS:
 			var ge: Dictionary = _entry("guard:" + g, g, "", {}, state, resolving, "", data)
@@ -195,7 +204,9 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		out.append(_age_order(state, data, b, resolving))
 	for tech_id in Progress.available_techs(state, data, b):
 		out.append(_research(state, data, b, tech_id, resolving))
-	if not produces.is_empty():
+	if Trade.is_market(data, b):
+		_market_orders(out, state, data, b, resolving)
+	elif not produces.is_empty():
 		var rally: Dictionary = _entry("rally", "rally", "", {}, state, false, "", data)
 		if int(b.rally.get("army", 0)) != 0:
 			rally["description"] = "Las tropas nuevas se unen a un ejército. Clic derecho en el mapa para cambiarlo."
@@ -203,6 +214,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			rally["description"] = "Las unidades nuevas van a (%d, %d). Clic derecho en el mapa para cambiarlo." % [
 				int(b.rally["pos"][0]), int(b.rally["pos"][1])]
 		out.append(rally)
+	if not produces.is_empty():
 		var again: Dictionary = _entry("repeat", "repeat", "", {}, state, resolving, "", data)
 		again["active"] = b.repeat
 		out.append(again)
@@ -357,6 +369,29 @@ static func _monuments(state: GameState, data: GameData, resolving: bool) -> Arr
 		e["hotkey_source"] = data.advantage_name(id)
 		out.append(e)
 	return out
+
+
+## Mercado: un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.
+static func _market_orders(out: Array[Dictionary], state: GameState, data: GameData, b: Building, resolving: bool) -> void:
+	var current: Building = Trade.route_of(state, data, b)
+	for to in Trade.destinations(state, data, b.owner):
+		var e: Dictionary = _entry("route:%d" % to.id, "trade_route", "", {}, state, resolving, "", data)
+		var turns: int = Trade.trip_turns(data, b, to)
+		e["active"] = to == current
+		e["target"] = str(to.id)
+		e["icon"] = "ui/" + to.kind
+		e["name"] = "Comerciar con %s" % route_name(state, data, to)
+		e["description"] = "Cada viaje trae %d de oro y tarda unos %d turnos entre ir y volver." % [Trade.gold_for(data, b, to), turns * 2]
+		out.append(e)
+	if not Trade.allies(state, b.owner).is_empty():
+		out.append(_entry("send", "send", "", {}, state, resolving, "", data))
+
+
+## «el puesto comercial (12, 40)» o «el mercado de los franceses».
+static func route_name(state: GameState, data: GameData, to: Building) -> String:
+	if Trade.is_post(data, to):
+		return "el puesto comercial (%d, %d)" % [to.origin.x, to.origin.y]
+	return "el mercado%s" % state.of_whom(to.owner, data)
 
 
 ## Escuela militar: la tropa que entrega (la elegida, encendida) y los visires que se pueden nombrar.

@@ -205,7 +205,9 @@ func test_second_zone_is_empty_and_reserved() -> void:
 	var data := _data()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		assert_eq(s.buildings.size(), 2, "un centro urbano por jugador")
+		var owned: Array = s.buildings.values().filter(func(b: Building) -> bool: return b.owner != Unit.OWNER_NEUTRAL)
+		assert_eq(owned.size(), 2, "un centro urbano por jugador")
+		assert_eq(s.buildings.size() - owned.size(), 2, "y una pareja de puestos comerciales neutrales")
 		var res_cells: Dictionary = {}
 		for r: ResourceNode in s.resources.values():
 			res_cells[r.pos] = true

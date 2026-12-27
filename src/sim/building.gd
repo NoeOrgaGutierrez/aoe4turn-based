@@ -51,6 +51,8 @@ var relocate_remaining: int = 0
 var relocate_paid: Dictionary = {}
 ## Aldeanos a salvo dentro (`Refuge`): no están en `GameState.units` hasta que salen.
 var inside: Array[Unit] = []
+## Destino elegido para los comerciantes de un mercado (`Trade.route_of`); -1 = el más cercano.
+var trade_route: int = -1
 
 
 ## Casillas ocupadas por el edificio.
@@ -133,6 +135,8 @@ func to_dict() -> Dictionary:
 		out["advantage"] = advantage
 	if crew >= 0 and not complete:
 		out["crew"] = crew
+	if trade_route >= 0:
+		out["trade_route"] = trade_route
 	if repairing:
 		out["repairing"] = true
 	if not inside.is_empty():
@@ -562,6 +566,7 @@ static func from_dict(d: Dictionary) -> Building:
 	b.monument_age = int(d.get("monument_age", 0))
 	b.advantage = String(d.get("advantage", ""))
 	b.crew = int(d.get("crew", -1))
+	b.trade_route = int(d.get("trade_route", -1))
 	b.repairing = bool(d.get("repairing", false))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))

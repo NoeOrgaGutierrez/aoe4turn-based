@@ -46,6 +46,10 @@ const FUNCS := {
 	"set_school": ["int", "str"],
 	"name_vizier": ["str"],
 	"choose_dynasty": ["str"],
+	"set_trade_route": ["int", "int"],
+	"order_trade": ["ids"],
+	"send_resources": ["int", "str", "str", "int"],
+	"cancel_shipment": ["int", "str", "str"],
 }
 
 ## Como mucho estas órdenes por turno y estos ids por orden (lo que llega de la red no puede atascar el juego).
@@ -190,6 +194,10 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"toggle_double": s.toggle_double(a[0], who)
 		"relocate_building": s.relocate_building(a[0], a[1], who)
 		"choose_dynasty": s.choose_dynasty(a[0], who)
+		"set_trade_route": s.set_trade_route(a[0], a[1], who)
+		"order_trade": s.order_trade(a[0], who)
+		"send_resources": s.send_resources(a[0], a[1], a[2], a[3], who)
+		"cancel_shipment": s.cancel_shipment(a[0], a[1], a[2], who)
 
 
 ## Suma de control del estado (SHA-256 del JSON con las claves ordenadas): igual en los dos navegadores si la partida

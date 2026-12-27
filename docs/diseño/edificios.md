@@ -15,6 +15,8 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, armadura 3, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 480, armadura 3, visión 4. Produce jinetes (cola de 5) |
+| Mercado (`market`) | 3×3 | 150 madera | 8 | 0 | Edad 2; vida 420, armadura 3, visión 4. Produce comerciantes (cola de 5); ver `comercio.md` |
+| Puesto comercial (`trading_post`) | 3×3 | — | — | 0 | Neutral, sale en el mapa y no se puede atacar; ver `comercio.md` |
 | Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 400, armadura 5, visión 8; alcance 6 y ataque 6 |
 | Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 400, armadura 8; bloquea a todos |
 | Puerta (`gate`, #227) | 1×1 | 30 piedra | 2 | 0 | Edad 3; vida 400, armadura 8; solo deja pasar a su dueño |

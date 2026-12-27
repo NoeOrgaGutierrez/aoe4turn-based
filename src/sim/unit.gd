@@ -49,6 +49,9 @@ var post: Vector2i = NO_HOME
 var guard: String = ""
 ## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
 var army: int = 0
+## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
+var market: int = -1
+var cargo_to: String = ""
 
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
@@ -118,6 +121,10 @@ func to_dict() -> Dictionary:
 		out["guard"] = guard
 	if army != 0:
 		out["army"] = army
+	if market >= 0:
+		out["market"] = market
+	if cargo_to != "":
+		out["cargo_to"] = cargo_to
 	return out
 
 
@@ -155,6 +162,8 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
 	u.army = int(d.get("army", 0))
+	u.market = int(d.get("market", -1))
+	u.cargo_to = String(d.get("cargo_to", ""))
 	return u
 
 

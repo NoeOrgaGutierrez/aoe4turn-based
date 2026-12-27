@@ -350,8 +350,8 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	bids.sort()
 	for bid in bids:
 		var b: Building = state.buildings[bid]
-		if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL:
-			continue # solo los neutrales atacan edificios (del jugador)
+		if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL or b.owner == Unit.OWNER_NEUTRAL:
+			continue # solo los neutrales atacan edificios (de los jugadores)
 		var d2: int = _dist2_to_building(u.pos, b)
 		if anchor != Unit.NO_HOME and _cheb(b.origin, anchor) > leash:
 			continue
@@ -515,6 +515,7 @@ static func _bury(state: GameState, u: Unit) -> Array[Dictionary]:
 	u.dead = true
 	u.carry_amount = 0
 	u.carry_type = ""
+	u.cargo_to = ""
 	u.path.clear()
 	u.state = Unit.State.IDLE
 	if u.order != null and u.order.is_active():
@@ -527,6 +528,7 @@ static func _bury(state: GameState, u: Unit) -> Array[Dictionary]:
 ## Deja en ruinas un edificio sin vida: pierde la cola y quien lo atacaba da su orden por cumplida.
 static func _ruin(state: GameState, b: Building) -> Dictionary:
 	b.queue.clear()
+	Trade.close(state, b)
 	Building.release_builders(state, b.id)
 	if b.repairing:
 		Ruins.stop_repair(b)
@@ -784,6 +786,8 @@ static func spawn(state: GameState, data: GameData, b: Building, kind: String, o
 	state.units[u.id] = u
 	occupied[cell] = int(occupied.get(cell, 0)) + 1
 	u.order = _rally_order(state, data, b, u, occupied)
+	if Trade.is_trader(data, kind):
+		Trade.start(u, b.id)
 	if data.is_military(kind):
 		if int(b.rally.get("army", 0)) != 0 and state.units.values().any(func(o: Unit) -> bool:
 				return o.army == int(b.rally["army"]) and o.owner == b.owner and not o.dead):
@@ -984,6 +988,8 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return _shelter_walk(state, u, occupied, steps)
 	if o.type == Order.TYPE_EXPLORE:
 		return _explore_unit(state, data, u, occupied, steps)
+	if o.type == Order.TYPE_TRADE:
+		return Trade.step(state, data, u, occupied, steps)
 	if o.type == Order.TYPE_ATTACK:
 		return out # la persecución se resuelve por pasos (`_move_phase`)
 	var ev: Dictionary = _move_unit(state, u, occupied, steps)
@@ -2040,7 +2046,7 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
-		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager":
+		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager" and u.order.type != Order.TYPE_TRADE:
 			ids.append(u.id)
 	if ids.is_empty():
 		return out

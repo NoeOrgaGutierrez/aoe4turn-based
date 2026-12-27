@@ -1057,7 +1057,7 @@ func _known_enemy_buildings() -> Array[int]:
 	if _vision != null:
 		for id in _vision.seen_buildings:
 			var s: Dictionary = _vision.seen_buildings[id]
-			if _state.allied(String(s["owner"]), who) or s.get("ruined", false):
+			if _state.allied(String(s["owner"]), who) or s["owner"] == Unit.OWNER_NEUTRAL or s.get("ruined", false):
 				continue
 			var entry: Array = [_cheb(_tc.origin, s["origin"]), int(id)]
 			if _data.is_barrier(String(s["kind"])):
