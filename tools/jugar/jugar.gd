@@ -28,7 +28,7 @@ extends SceneTree
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
-##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
+##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
@@ -293,7 +293,10 @@ func _orden(p: PackedStringArray) -> bool:
 			var edad: int = int(p[1])
 			if edad < 1 or edad > s.data.age_count():
 				return false
-			s.state.ages[s.me] = edad
+			var quien: String = p[2] if p.size() > 2 else s.me
+			if not s.state.players.has(quien):
+				return false
+			s.state.ages[quien] = edad
 			WorldProgression.apply(s.state, s.data)
 			s.state.update_visions(s.data)
 			s.state_changed.emit()
