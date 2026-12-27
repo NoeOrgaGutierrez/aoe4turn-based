@@ -34,7 +34,7 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 signal relocate_requested(building_id: int)
-signal monument_requested(building_id: int)
+signal monument_requested
 signal send_requested(building_id: int)
 
 var order_grid: OrderGrid
@@ -578,7 +578,7 @@ func _on_order_pressed(id: String) -> void:
 		"research":
 			session.research_tech(selected_building, parts[1])
 		"advance_age":
-			monument_requested.emit(selected_building)
+			monument_requested.emit()
 		"trade":
 			session.order_trade(selected_ids)
 		"route":

@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -12,8 +12,8 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Sin selección, `build_menu`: dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
-## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar. Ruinas: reparar y quitar.
+## Sin selección, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar.
 
 const REASONS := {
 	"no_resources": "Faltan recursos",
@@ -112,11 +112,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	return with_hotkeys(out)
 
 
-## Lo que se puede construir, sin nada seleccionado: los dos monumentos de la edad siguiente y un botón por edificio de las edades
+## Lo que se puede construir, sin nada seleccionado: «Avanzar de era» y un botón por edificio de las edades
 ## a las que ya se ha llegado.
 static func build_menu(state: GameState, data: GameData, resolving: bool, viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
 	_viewer = viewer
-	var out: Array[Dictionary] = _monuments(state, data, resolving)
+	var out: Array[Dictionary] = _advance_age(state, data, resolving)
 	for kind in data.buildable_kinds(state.civ_of(viewer)):
 		if data.kind_age(kind) > state.age_of(viewer):
 			continue # lo de edades más avanzadas no se enseña
@@ -200,8 +200,6 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		de["description"] = "Cada encargo hace dos unidades en el tiempo de una. Cuesta el doble y %d de piedra más." % \
 			int(mods.double_production()["stone"])
 		out.append(de)
-	if b.kind == "town_center":
-		out.append(_age_order(state, data, b, resolving))
 	for tech_id in Progress.available_techs(state, data, b):
 		out.append(_research(state, data, b, tech_id, resolving))
 	if Trade.is_market(data, b):
@@ -317,24 +315,24 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 			return "No se puede investigar: %s" % reason_code
 
 
-## Centro urbano: avanzar de edad (abre la ventana con los dos monumentos).
-static func _age_order(state: GameState, data: GameData, town_center: Building, resolving: bool) -> Dictionary:
-	var target: int = Progress.next_age(state, data, town_center.owner)
-	var cost: Dictionary = data.age_cost(target) if target > 0 else {}
-	var reason: String = _age_reason(Progress.can_advance(state, data, town_center.owner))
-	var entry: Dictionary = _entry("advance_age", "age", "", cost, state, resolving, reason, data)
-	entry["icon"] = "ui/town_center"
+## «Avanzar de era»: abre la ventana con los dos monumentos (vacío en la última edad). Sin recursos también se abre, para ver
+## qué dan y qué cuestan; se enciende cuando ya se puede pagar.
+static func _advance_age(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
+	var target: int = Progress.next_age(state, data, _viewer)
 	if target == 0:
-		entry["name"] = "Edad máxima alcanzada"
-		entry["description"] = "No hay más edades disponibles."
-		return entry
-	entry["name"] = "Avanzar a %s" % data.age_name(target)
-	entry["description"] = "Construye %s con un aldeano. Eliges una de dos ventajas." % \
-		data.monument_name(state.civ_of(town_center.owner), target)
-	return entry
+		return []
+	var reason: String = Progress.can_advance(state, data, _viewer)
+	var entry: Dictionary = _entry("advance_age", "advance_age", "", data.age_cost(target), state, resolving, age_reason(reason), data)
+	entry["description"] = "Pasa a %s construyendo %s. Eliges una de dos ventajas." % [
+		data.age_name(target), data.monument_name(state.civ_of(_viewer), target)]
+	entry["active"] = reason == "" and not resolving
+	if reason == "no_resources" and not resolving:
+		entry["enabled"] = true
+	return [entry]
 
 
-static func _age_reason(reason_code: String) -> String:
+## Por qué no se puede avanzar de edad, a partir del código de `Progress.can_advance`.
+static func age_reason(reason_code: String) -> String:
 	match reason_code:
 		"":
 			return ""
@@ -348,27 +346,6 @@ static func _age_reason(reason_code: String) -> String:
 			return "Faltan recursos"
 		_:
 			return "No se puede avanzar: %s" % reason_code
-
-
-## Un botón por cada ventaja del monumento de la edad siguiente (ninguno en la última edad).
-static func _monuments(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var target: int = Progress.next_age(state, data, _viewer)
-	if target == 0:
-		return out
-	var civ: String = state.civ_of(_viewer)
-	var reason: String = _age_reason(Progress.can_advance(state, data, _viewer))
-	for id in data.monument_advantages(civ, target):
-		var e: Dictionary = _entry("build:monument:" + id, "build", "", data.age_cost(target), state, resolving,
-			reason, data)
-		e["icon"] = data.advantage_icon(id)
-		e["name"] = "%s: %s" % [data.monument_name(civ, target), data.advantage_name(id)]
-		e["description"] = "Monumento para avanzar a %s. %s Son %d turnos de trabajo de un aldeano; pueden ayudar hasta %d." % [
-			data.age_name(target), data.advantage_description(id), state.mods_of(_viewer, data).age_effort(target),
-			data.max_builders("monument")]
-		e["hotkey_source"] = data.advantage_name(id)
-		out.append(e)
-	return out
 
 
 ## Mercado: un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.

@@ -50,8 +50,8 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   que les queda entre todas (si falta algo), las que están «sin orden» y las que se entrenan (+N). Un clic en la fila las selecciona a todas y lleva la cámara a la
   primera; otro clic, a la siguiente. El título («Ejército: 12») pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
-  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, los dos del monumento de la edad
-  siguiente y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
+  a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, «Avanzar de era»
+  (`epocas.md`) y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
   obra: cancelar. Ya no existe `BuildingPanel`: todo vive
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
 - **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un

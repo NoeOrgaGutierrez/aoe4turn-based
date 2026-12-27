@@ -37,9 +37,9 @@ Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos v
 - Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Los **edificios y unidades de edades
   más avanzadas no salen** en los menús hasta llegar a su edad (Noe, 27 dic 2026). Una mejora bloqueada sí se ve,
   desactivada y con el motivo «Requiere Edad del Bronce».
-- El HUD muestra la edad y la civilización. El centro urbano tiene la acción «Avanzar a…», que abre una ventana
-  (`MonumentPanel`) con los dos monumentos, uno al lado del otro: dibujo, ventaja, coste y trabajo. Al elegir uno se coloca
-  en el mapa. También salen los primeros en el panel «Construir». La obra enseña su progreso.
+- El HUD muestra la edad y la civilización. El panel «Construir» empieza por el botón «Avanzar de era» (icono
+  `ui/advance_age`, dorado cuando ya se puede pagar; ya no está en el centro urbano), que abre una ventana (`MonumentPanel`) con los dos monumentos, uno al lado del otro: dibujo, ventaja, coste y trabajo. Al elegir uno se coloca
+  en el mapa. Sin recursos la ventana también se abre, con «Construir» apagado. En la última edad el botón no sale. La obra enseña su progreso.
 - Al terminar el avance se avisa y el centro urbano cambia de dibujo. El rival avanza con las mismas reglas.
 - Clave de arte por edad: `ArtCatalog` busca `<clave>_age<N>` (la mayor N ≤ edad del dueño, desde 2) y, si no existe,
   `<clave>`. Así `building/town_center_age2..6` y `building/house_age2..6` son opcionales y no piden código.

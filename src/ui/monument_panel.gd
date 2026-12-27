@@ -1,7 +1,7 @@
 class_name MonumentPanel
 extends MenuLayer
 ## Ventana de avanzar de edad: los dos monumentos posibles, uno al lado del otro, con la ventaja que da cada uno, lo que
-## cuestan y lo que tardan. Elegir uno emite `chosen` con el encargo de obra (`monument:<ventaja>`).
+## cuestan y lo que tardan. Si aún no se puede pagar se ve igual, con «Construir» apagado y el motivo. Elegir uno emite `chosen` con el encargo de obra (`monument:<ventaja>`).
 
 signal chosen(kind: String)
 
@@ -19,8 +19,9 @@ func _init(state: GameState, data: GameData, who: String, model: Texture2D, icon
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	box.add_child(row)
+	var reason: String = OrderList.age_reason(Progress.can_advance(state, data, who))
 	for id in data.monument_advantages(civ, target):
-		row.add_child(_card(data, id, data.monument_name(civ, target), model, icon_of.call(data.advantage_icon(id))))
+		row.add_child(_card(data, id, data.monument_name(civ, target), model, icon_of.call(data.advantage_icon(id)), reason == ""))
 	var costs: PackedStringArray = []
 	var cost: Dictionary = data.age_cost(target)
 	for t: String in GameData.RESOURCE_TYPES:
@@ -29,10 +30,13 @@ func _init(state: GameState, data: GameData, who: String, model: Texture2D, icon
 	var info: Label = add_label("Cuesta %s. Son %d turnos de trabajo de un aldeano; pueden ayudar hasta %d." % [
 		" y ".join(costs), state.mods_of(who, data).age_effort(target), data.max_builders("monument")])
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if reason != "":
+		var why: Label = add_label(reason, 14, OrderButton.BAD_COLOR)
+		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_button("Ahora no", closed.emit)
 
 
-func _card(data: GameData, id: String, monument: String, model: Texture2D, icon: Texture2D) -> Control:
+func _card(data: GameData, id: String, monument: String, model: Texture2D, icon: Texture2D, can_build: bool) -> Control:
 	var frame := PanelContainer.new()
 	frame.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	var style := StyleBoxFlat.new()
@@ -58,6 +62,7 @@ func _card(data: GameData, id: String, monument: String, model: Texture2D, icon:
 	col.add_child(what)
 	var b: Button = add_button("Construir", func() -> void: chosen.emit("monument:" + id), col)
 	b.name = "Monumento_" + id
+	b.disabled = not can_build
 	return frame
 
 
