@@ -61,7 +61,10 @@ func _ready() -> void:
 		session.me = Unit.OWNER_RIVAL
 		session.rival_ai_enabled = false
 	if level != "":
-		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), level, String(get_meta("mapa", "")))
+		var players: Array = [{"civ": session.default_civ()}]
+		for i in range(1, int(get_meta("jugadores", 2))):
+			players.append({"ai": level})
+		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), players, String(get_meta("mapa", "")))
 		return
 	_red = PartidaRed.new()
 	_red.name = "PartidaRed"
@@ -108,8 +111,7 @@ func _show_background() -> void:
 	var bg := GameSession.new()
 	bg.new_game(BG_SEED, "normal")
 	bg.state.units.clear()
-	bg.state.vision = null
-	bg.state.rival_vision = null
+	bg.state.visions.clear()
 	view.bind(bg)
 	camera.set_bounds(view.world_bounds())
 	camera.make_current()
@@ -127,11 +129,10 @@ func _enter_game() -> void:
 	hud.visible = true
 
 
-func _start_new(seed_value: int, level: String, map_type: String = "", map_size: int = 0,
-		player_civ: String = "") -> void:
+func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0) -> void:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_game(seed_value, level, player_civ, "", map_type, map_size)
+	session.new_match(seed_value, players, map_type, map_size)
 	session.set_work_split(1)
 	_wire()
 
@@ -244,6 +245,11 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
 				session.data.advantage_description(String(event["advantage"]))])
+		elif String(event.get("type", "")) == "eliminated":
+			var who: String = String(event["owner"])
+			var name: String = session.state.name_of(who, session.data)
+			hud.show_message(("Los %s quedan fuera de la partida." % name.to_lower())
+				if session.state.named_after_civ(who, session.data) else "%s queda fuera de la partida." % name)
 		elif String(event.get("type", "")) == "relic" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro cada turno.")
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
@@ -302,10 +308,9 @@ func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 func _open_new_game() -> void:
 	var p := NewGamePanel.new()
 	_add_menu(p)
-	p.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int,
-			player_civ: String) -> void:
+	p.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int) -> void:
 		p.queue_free()
-		_start_new(seed_value, level, map_type, map_size, player_civ))
+		_start_new(seed_value, players, map_type, map_size))
 
 
 func _open_options() -> void:
@@ -481,7 +486,7 @@ func _on_game_over(_winner: String) -> void:
 	_set_busy(false)
 	hud.set_game_over()
 	Enganches.al_terminar_partida(_winner == session.me)
-	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null else "Rival")
+	var screen := EndScreen.new(session.state, session.me, _red.nombre_amigo() if _juego_red != null else "", session.data)
 	add_child(screen)
 	screen.keep_watching.connect(screen.queue_free)
 	screen.new_game_requested.connect(func() -> void:

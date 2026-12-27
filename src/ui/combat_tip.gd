@@ -132,7 +132,7 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var title: String = data.display_name(kind)
 	if b != null and b.monument_age > 0:
 		title = data.monument_name(state.civ_of(b.owner), b.monument_age)
-	var out: Array[String] = [title + ("" if (u.owner if u != null else b.owner) == Unit.OWNER_NEUTRAL else " del rival")]
+	var out: Array[String] = [title + state.of_whom(u.owner if u != null else b.owner, data)]
 	if u != null:
 		out.append("Vida %d/%d" % [u.hp, u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
 			data.unit_range(u)] if u.attack > 0 else ""))

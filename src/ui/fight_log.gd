@@ -83,5 +83,5 @@ static func _names(events: Array[Dictionary], state: GameState, data: GameData, 
 			var name: String = "alguien" if kind[0] == "" else data.display_name(kind[0]).to_lower()
 			if keys.size() > 1:
 				name += " %d" % (i + 1)
-			out[keys[i]] = [("tu " + name) if kind[1] == me else (name + (" rival" if kind[1] in [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL] else "")), kind[1]]
+			out[keys[i]] = [("tu " + name) if kind[1] == me else (name + state.of_whom(kind[1], data)), kind[1]]
 	return out

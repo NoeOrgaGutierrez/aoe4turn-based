@@ -1,28 +1,39 @@
 extends "res://tests/base_test.gd"
 
 
-func test_panel_emite_tipo_y_tamano_elegidos() -> void:
+func test_panel_emite_jugadores_tipo_y_tamano_elegidos() -> void:
+	NewGamePanel._last = {}
 	var panel := NewGamePanel.new()
 	panel.seed_edit.text = "123"
 	panel._select_map_type(panel._map_types.find("rios"))
 	panel._select_map_size(0)
+	panel._select_civ(0, panel._civ_ids.find("otomanos"))
+	panel._add_player()
 	var emitted: Array = []
-	panel._select_civ(panel._civ_ids.find("otomanos"))
-	panel.start_requested.connect(func(seed_value: int, level: String, map_type: String, map_size: int,
-			player_civ: String) -> void:
-		emitted.assign([seed_value, level, map_type, map_size, player_civ]))
+	panel.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int) -> void:
+		emitted.assign([seed_value, players.size(), players[0]["civ"], players[2]["ai"], map_type, map_size]))
 
 	panel._start()
 
-	assert_eq(emitted, [123, "normal", "rios", 56, "otomanos"])
+	assert_eq(emitted, [123, 3, "otomanos", "normal", "rios", 56])
 	panel.free()
+	var again := NewGamePanel.new()
+	assert_eq(again.players.size(), 3, "recuerda la última lista")
+	again.free()
+	NewGamePanel._last = {}
 
 
-func test_selector_muestra_ocho_civilizaciones_y_empieza_con_la_predeterminada() -> void:
+func test_lista_de_hasta_ocho_con_colores_distintos() -> void:
+	NewGamePanel._last = {}
 	var panel := NewGamePanel.new()
-	assert_eq(panel._civ_ids.size(), 8)
-	assert_eq(panel.player_civ, "inglaterra")
-	assert_eq(panel._civ_select.item_count, 8)
+	for i in 10:
+		panel._add_player()
+	assert_eq(panel.players.size(), 8)
+	panel._pick_color(0, panel.players[4]["color"])
+	var colors: Dictionary = {}
+	for p in panel.players:
+		colors[p["color"]] = true
+	assert_eq(colors.size(), 8, "al coger el color de otro, se lo cambian")
 	panel.free()
 
 

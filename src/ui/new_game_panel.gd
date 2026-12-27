@@ -1,31 +1,39 @@
 class_name NewGamePanel
 extends MenuLayer
-## Nueva partida (#225): semilla, dificultad, tipo y tamaño del mapa.
+## Nueva partida (#225): a la izquierda, la lista de jugadores (tú y de 0 a 7 máquinas, cada uno con su color, su
+## dificultad y su civilización); a la derecha, el mapa. Todos contra todos.
 
-signal start_requested(seed_value: int, level: String, map_type: String, map_size: int, player_civ: String)
+## `players`: la lista que pide `GameSession.new_match`, contigo el primero.
+signal start_requested(seed_value: int, players: Array, map_type: String, map_size: int)
 
-const NAMES := {"easy": "Fácil", "normal": "Normal", "hard": "Difícil"}
+const NAMES := {"easy": "IA fácil", "normal": "IA normal", "hard": "IA difícil"}
 const HINTS := {
-	"easy": "Rival con menos aldeanos y tropas; ataca más tarde.",
-	"normal": "Rival equilibrado.",
-	"hard": "Rival con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
+	"easy": "Con menos aldeanos y tropas; ataca más tarde.",
+	"normal": "Equilibrada.",
+	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
 }
+const RANDOM_CIV := "Al azar"
+const MAX_PLAYERS := 8
+
+## Lo último que se eligió, para no rehacerlo en cada partida.
+static var _last: Dictionary = {}
 
 var seed_edit: LineEdit
-var level: String = "normal"
 var map_type: String = "continental"
 var map_size: int = 72
-var player_civ: String = "inglaterra"
-var _hint: Label
+## Un jugador por fila: {ai: dificultad ("" = tú), color: html, civ: id ("" = al azar)}.
+var players: Array[Dictionary] = []
 var _map_hint: Label
 var _civ_hint: Label
-var _buttons: Dictionary = {}
+var _count_label: Label
+var _rows: GridContainer
+var _add: Button
 var _civ_ids: Array[String] = []
 var _map_types: Array[String] = []
 var _map_sizes: Array[Dictionary] = []
 var _map_type_select: OptionButton
 var _map_size_select: OptionButton
-var _civ_select: OptionButton
+var _palette: Array[String] = []
 var _data: GameData
 
 
@@ -40,90 +48,219 @@ static func seed_from(text: String, fallback: int) -> int:
 
 
 func _init() -> void:
-	super._init("Nueva partida", 0.7, 440.0)
+	super._init("Nueva partida", 0.7, 860.0)
 	_data = GameData.new()
 	_data.load_all()
-	var data: GameData = _data
-	level = data.ai_default_difficulty()
-	map_type = data.default_map_type()
-	_map_types = data.map_type_ids()
-	for size_info: Variant in data.map_sizes():
-		if typeof(size_info) == TYPE_DICTIONARY:
-			_map_sizes.append(size_info)
-	add_label("Semilla del mapa (vacía = aleatoria)")
-	seed_edit = LineEdit.new()
-	seed_edit.name = "SeedEdit"
-	seed_edit.placeholder_text = "Aleatoria"
-	seed_edit.text_submitted.connect(func(_t: String) -> void: _start())
-	box.add_child(seed_edit)
-	add_label("Dificultad del rival")
+	_palette = _data.player_palette()
+	_civ_ids = _data.civ_ids()
+	map_type = String(_last.get("map_type", _data.default_map_type()))
+	map_size = int(_last.get("map_size", map_size))
+	players.assign((_last.get("players", [
+		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ()},
+		{"ai": _data.ai_default_difficulty(), "color": _palette[1], "civ": ""},
+	]) as Array).duplicate(true))
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 28)
+	box.add_child(columns)
+	columns.add_child(_players_column())
+	columns.add_child(_map_column())
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
-	for l in data.ai_difficulties():
-		var b := add_button(String(NAMES.get(l, l)), func() -> void: _select(l), row)
-		b.name = String(l).capitalize() + "Button"
-		b.toggle_mode = true
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_buttons[l] = b
-	_hint = add_label("", 11)
-	_hint.custom_minimum_size = Vector2(0, 30)
-	_select(level)
-	add_label("Tipo de mapa")
+	var back := add_button("Atrás", func() -> void: closed.emit(), row)
+	back.custom_minimum_size.x = 120
+	var go := add_button("Empezar", _start, row)
+	go.name = "StartButton"
+	go.custom_minimum_size.x = 180
+	go.grab_focus.call_deferred()
+	_refresh()
+
+
+func _players_column() -> Control:
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	_count_label = _heading("", col)
+	_rows = GridContainer.new()
+	_rows.columns = 4
+	_rows.add_theme_constant_override("h_separation", 8)
+	_rows.add_theme_constant_override("v_separation", 6)
+	col.add_child(_rows)
+	_add = add_button("+ Añadir jugador", _add_player, col)
+	_add.name = "AddPlayer"
+	_civ_hint = _text(col)
+	return col
+
+
+func _map_column() -> Control:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 270
+	col.add_theme_constant_override("separation", 8)
+	_heading("Mapa", col)
+	_map_types = _data.map_type_ids()
 	_map_type_select = OptionButton.new()
 	for id in _map_types:
-		_map_type_select.add_item(String(data.map_type(id).get("name", id)))
+		_map_type_select.add_item(String(_data.map_type(id).get("name", id)))
 	_map_type_select.item_selected.connect(_select_map_type)
-	box.add_child(_map_type_select)
-	_map_hint = add_label("", 11)
-	_map_hint.custom_minimum_size = Vector2(0, 32)
-	add_label("Tamaño")
+	col.add_child(_map_type_select)
+	_map_hint = _text(col)
+	_map_hint.custom_minimum_size.y = 48
+	_heading("Tamaño", col)
 	_map_size_select = OptionButton.new()
-	for size_info: Dictionary in _map_sizes:
+	for size_info: Variant in _data.map_sizes():
+		_map_sizes.append(size_info)
 		_map_size_select.add_item(String(size_info.get("name", size_info.get("id", ""))))
-		if String(size_info.get("id", "")) == "normal":
-			map_size = int(size_info.get("size", map_size))
+		if int(size_info["size"]) == map_size:
+			_map_size_select.select(_map_sizes.size() - 1)
 	_map_size_select.item_selected.connect(_select_map_size)
-	box.add_child(_map_size_select)
-	_sync_map_options(data)
-	add_label("Civilización")
-	_civ_ids = data.civ_ids()
-	_civ_select = OptionButton.new()
+	col.add_child(_map_size_select)
+	_text(col).text = "Con más de dos jugadores el mapa crece para que quepan."
+	_heading("Semilla", col)
+	seed_edit = LineEdit.new()
+	seed_edit.name = "SeedEdit"
+	seed_edit.placeholder_text = "Vacía = aleatoria"
+	seed_edit.text_submitted.connect(func(_t: String) -> void: _start())
+	col.add_child(seed_edit)
+	_map_type_select.select(maxi(_map_types.find(map_type), 0))
+	_select_map_type(_map_type_select.selected)
+	return col
+
+
+func _heading(text: String, parent: Node) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_color_override("font_color", ACCENT)
+	parent.add_child(l)
+	return l
+
+
+func _text(parent: Node) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 11)
+	parent.add_child(l)
+	return l
+
+
+## Rehace las filas: color, quién lo lleva, civilización y quitar.
+func _refresh() -> void:
+	for c in _rows.get_children():
+		_rows.remove_child(c)
+		c.queue_free()
+	for i in players.size():
+		_add_row(i)
+	_add.disabled = players.size() >= MAX_PLAYERS
+	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, " (sin rivales, a tu aire)" if players.size() == 1 else ""]
+	var civ: String = players[0]["civ"]
+	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
+
+
+func _add_row(i: int) -> void:
+	var p: Dictionary = players[i]
+	var color := Button.new()
+	color.name = "Color%d" % (i + 1)
+	color.custom_minimum_size = Vector2(34, 34)
+	color.tooltip_text = "Cambiar de color"
+	color.icon = _swatch(p["color"])
+	color.pressed.connect(func() -> void: _open_palette(i, color))
+	_rows.add_child(color)
+	if String(p["ai"]) == "":
+		var you := Label.new()
+		you.text = "Tú"
+		you.custom_minimum_size.x = 150
+		_rows.add_child(you)
+	else:
+		var level := OptionButton.new()
+		level.name = "Level%d" % (i + 1)
+		level.custom_minimum_size.x = 150
+		for l in _data.ai_difficulties():
+			level.add_item(String(NAMES.get(l, l)))
+			level.set_item_tooltip(level.item_count - 1, String(HINTS.get(l, "")))
+		level.select(_data.ai_difficulties().find(String(p["ai"])))
+		level.item_selected.connect(func(k: int) -> void: p["ai"] = _data.ai_difficulties()[k])
+		_rows.add_child(level)
+	var civ := OptionButton.new()
+	civ.name = "Civ%d" % (i + 1)
+	civ.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	civ.add_item(RANDOM_CIV)
 	for id in _civ_ids:
-		_civ_select.add_item(data.civ_name(id))
-	_civ_select.item_selected.connect(_select_civ)
-	box.add_child(_civ_select)
-	_civ_hint = add_label("", 11)
-	_civ_hint.custom_minimum_size = Vector2(0, 38)
-	var default_civ_index: int = _civ_ids.find(data.default_player_civ())
-	_civ_select.select(maxi(default_civ_index, 0))
-	_select_civ(maxi(default_civ_index, 0))
-	var go := add_button("Empezar", _start)
-	go.name = "StartButton"
-	go.grab_focus.call_deferred()
-	add_button("Atrás", func() -> void: closed.emit())
+		civ.add_item(_data.civ_name(id))
+	civ.select(_civ_ids.find(String(p["civ"])) + 1)
+	civ.item_selected.connect(func(k: int) -> void: _select_civ(i, k - 1))
+	_rows.add_child(civ)
+	if i == 0:
+		_rows.add_child(Control.new())
+		return
+	var out := Button.new()
+	out.name = "Remove%d" % (i + 1)
+	out.text = "×"
+	out.tooltip_text = "Quitar"
+	out.custom_minimum_size = Vector2(34, 34)
+	out.pressed.connect(func() -> void:
+		players.remove_at(i)
+		_refresh())
+	_rows.add_child(out)
 
 
-func _select(l: String) -> void:
-	level = l
-	for k: String in _buttons:
-		(_buttons[k] as Button).button_pressed = k == l
-	_hint.text = String(HINTS.get(l, ""))
+## Otra máquina, con la dificultad de la última y el primer color libre.
+func _add_player() -> void:
+	if players.size() >= MAX_PLAYERS:
+		return
+	var used: Array = players.map(func(p: Dictionary) -> String: return p["color"])
+	var level: String = String(players[-1]["ai"])
+	players.append({"ai": level if level != "" else _data.ai_default_difficulty(), "civ": "",
+		"color": _palette.filter(func(c: String) -> bool: return not used.has(c))[0]})
+	_refresh()
+
+
+func _open_palette(i: int, from: Control) -> void:
+	var menu := PopupPanel.new()
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.1, 0.1, 0.13)
+	back.border_color = ACCENT
+	back.set_border_width_all(1)
+	back.set_content_margin_all(6)
+	menu.add_theme_stylebox_override("panel", back)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	menu.add_child(grid)
+	for c in _palette:
+		var b := Button.new()
+		b.icon = _swatch(c)
+		b.pressed.connect(func() -> void:
+			menu.hide()
+			_pick_color(i, c))
+		grid.add_child(b)
+	menu.popup_hide.connect(menu.queue_free)
+	add_child(menu)
+	menu.popup(Rect2i(Vector2i(from.global_position) + Vector2i(0, int(from.size.y) + 4), Vector2i.ZERO))
+
+
+## Pone el color `c` al jugador `i`; si lo tenía otro, se lo cambian.
+func _pick_color(i: int, c: String) -> void:
+	for p in players:
+		if p["color"] == c:
+			p["color"] = players[i]["color"]
+	players[i]["color"] = c
+	_refresh()
+
+
+static func _swatch(color: String) -> Texture2D:
+	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	img.fill(Color.html(color))
+	return ImageTexture.create_from_image(img)
 
 
 func _start() -> void:
-	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), level, map_type, map_size,
-			player_civ)
+	_last = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size}
+	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size)
 
 
-func _select_civ(index: int) -> void:
-	if index < 0 or index >= _civ_ids.size():
-		return
-	player_civ = _civ_ids[index]
-	_civ_hint.text = "%s\n%s" % [
-		_data.civ_description(player_civ),
-		_data.civ_culture(player_civ, 1)
-	]
+## Civilización del jugador `i`: índice en `_civ_ids`, o -1 para al azar.
+func _select_civ(i: int, index: int) -> void:
+	players[i]["civ"] = _civ_ids[index] if index >= 0 else ""
+	_refresh()
 
 
 func _select_map_type(index: int) -> void:
@@ -137,15 +274,3 @@ func _select_map_size(index: int) -> void:
 	if index < 0 or index >= _map_sizes.size():
 		return
 	map_size = int(_map_sizes[index].get("size", 0))
-
-
-func _sync_map_options(data: GameData) -> void:
-	var type_index: int = _map_types.find(map_type)
-	_map_type_select.select(maxi(type_index, 0))
-	_map_hint.text = String(data.map_type(map_type).get("description", ""))
-	var size_index: int = 0
-	for i in _map_sizes.size():
-		if int(_map_sizes[i].get("size", 0)) == map_size:
-			size_index = i
-			break
-	_map_size_select.select(size_index)

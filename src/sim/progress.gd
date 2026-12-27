@@ -23,10 +23,16 @@ static func assign_civs(state: GameState, data: GameData, player_civ: String, ri
 		player_civ = data.default_player_civ()
 	if not data.has_civ(rival_civ) or rival_civ == "":
 		rival_civ = pick_rival_civ(data, state.seed, player_civ)
-	state.civs["player"] = player_civ
-	state.civs["rival"] = rival_civ
+	state.civs[Unit.OWNER_PLAYER] = player_civ
+	if state.players.has(Unit.OWNER_RIVAL):
+		state.civs[Unit.OWNER_RIVAL] = rival_civ
+	apply_civs(state, data)
+
+
+## Aplica las civilizaciones de `state.civs` a las unidades iniciales y a los centros urbanos.
+static func apply_civs(state: GameState, data: GameData) -> void:
 	state._mods.clear()
-	for who in ["player", "rival"]:
+	for who in state.players:
 		var mods: Modifiers = state.mods_of(who, data)
 		for b: Building in state.buildings.values():
 			if b.owner == who:
@@ -168,7 +174,7 @@ static func finish_monument(state: GameState, data: GameData, b: Building) -> Ar
 			"pos": b.origin})
 		if data.has_dynasty_choice(state.civ_of(b.owner)):
 			var options: Array[Dictionary] = data.dynasty_choice_options(state.civ_of(b.owner), age)
-			if b.owner == Unit.OWNER_RIVAL:
+			if state.ai.has(b.owner):
 				var choice: Dictionary = options[posmod(state.seed + age, options.size())]
 				_select_dynasty(state, data, b.owner, age, String(choice["id"]))
 			else:

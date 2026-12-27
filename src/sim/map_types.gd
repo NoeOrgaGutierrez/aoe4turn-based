@@ -17,6 +17,33 @@ static func layout(size: int, base_radius: int) -> Dictionary:
 	return {"start_radius": radius, "start_positions": [[start, start], [size - 1 - start, size - 1 - start]]}
 
 
+## Lado del mapa para `count` jugadores a partir del elegido para dos: crece para que todos tengan sitio.
+static func size_for(size: int, count: int, scale: Dictionary) -> int:
+	return mini(roundi(float(size) * float(scale.get(str(count), 1.0))), MAX_SIZE)
+
+
+## Zonas de inicio de tres o más jugadores: repartidas en círculo, a la misma distancia del centro y de sus vecinos. Con
+## 4 y 8 el círculo se gira para que ninguna caiga en la diagonal por la que van el río y la cordillera.
+static func ring(size: int, base_radius: int, count: int) -> Dictionary:
+	var step: float = TAU / float(count)
+	var first: float = -PI * 0.75 + (step * 0.5 if count % 4 == 0 else 0.0)
+	var radius: int = mini(base_radius, maxi(8, int(size * 0.2)))
+	while radius > 8 and (float(size - 1) * 0.5 - radius - 1.0) * 2.0 * sin(step * 0.5) / sqrt(2.0) < 2.0 * radius + 3.0:
+		radius -= 1
+	var middle: float = float(size - 1) * 0.5
+	var far: float = middle - radius - 1.0
+	var out: Array = []
+	for i in count:
+		var a: float = first + step * i
+		out.append([roundi(middle + cos(a) * far), roundi(middle + sin(a) * far)])
+	return {"start_radius": radius, "start_positions": out}
+
+
+## Recuento pensado para dos jugadores, con `count`.
+static func per_players(base: int, count: int) -> int:
+	return base if count <= 2 else roundi(float(base) * float(count) * 0.5)
+
+
 ## Recuento de elementos de un mapa de `w`×`h` a partir del de referencia (72×72): al menos 1 si `base` > 0.
 static func scaled(base: int, w: int, h: int) -> int:
 	if base <= 0:

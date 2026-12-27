@@ -18,14 +18,15 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 	var size := Vector2i(state.map.width, state.map.height)
 	var types: Array = (cfg["amounts"] as Dictionary).keys()
 	var pairs: int = 0
+	var wanted: int = MapTypes.per_players(int(cfg["pairs"]), state.players.size())
 	for _attempt in 2000:
-		if pairs >= int(cfg["pairs"]):
+		if pairs >= wanted:
 			return
 		var c := Vector2i(rng.randi_range(2, size.x - 3), rng.randi_range(2, size.y - 3))
 		var m: Vector2i = MapGenerator.mirror(c, size)
 		var near: int = 1 << 30
 		for s in starts:
-			near = mini(near, _dist(c, s))
+			near = mini(near, mini(_dist(c, s), _dist(m, s)))
 		if near < int(cfg["min_start_distance"]) or near > int(cfg["max_start_distance"]) \
 				or not _fits(state, c, reach, int(cfg["spacing"])) or not _fits(state, m, reach, int(cfg["spacing"])) \
 				or _dist(c, m) < int(cfg["spacing"]):
@@ -43,8 +44,8 @@ static func claim(state: GameState, who: String, cells: Array[Vector2i]) -> Arra
 	if state.stocks_of(who).is_empty(): # los saqueadores y los lobos no cogen nada
 		return out
 	for t: Dictionary in state.treasures:
-		if taken_by(t, who) or UnitTraits.guarded(state, t["pos"], who) \
-				or not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1):
+		if not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1) \
+				or taken_by(t, who) or UnitTraits.guarded(state, t["pos"], who):
 			continue
 		t["taken"] = t.get("taken", []) + [who]
 		out.append(t)
@@ -56,7 +57,7 @@ static func taken_by(t: Dictionary, who: String) -> bool:
 
 
 ## Se lleva el tesoro quien pasó por él andando o acaba el turno encima o al lado, si ya no lo guarda ningún saqueador. Si son
-## los dos jugadores en el mismo turno, se reparte a medias.
+## varios jugadores en el mismo turno, se reparte a partes iguales.
 static func collect(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for t: Dictionary in state.treasures.duplicate():
@@ -79,7 +80,7 @@ static func collect(state: GameState) -> Array[Dictionary]:
 
 static func _takers(state: GameState, cell: Vector2i) -> Array[String]:
 	var out: Array[String] = []
-	for who: String in ["player", "rival"]:
+	for who: String in state.players:
 		if state.units.values().any(func(u: Unit) -> bool: return u.owner == who and not u.dead and _dist(u.pos, cell) <= 1):
 			out.append(who)
 	return out

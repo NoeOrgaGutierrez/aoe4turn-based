@@ -422,5 +422,5 @@ static func _entry(id: String, order: String, kind: String, cost: Dictionary, st
 		"id": id, "icon": icon, "name": entry_name, "description": description, "cost": cost, "missing": missing,
 		"enabled": reason == "", "active": false, "reason": String(REASONS.get(reason, reason)),
 		"hotkey_source": hotkey_source, "kind": kind, "civ": state.civ_of(_viewer), "age": maxi(state.age_of(_viewer), data.kind_age(kind)),
-		"color": data.player_color(_viewer),
+		"color": state.color_of(_viewer, data),
 	}

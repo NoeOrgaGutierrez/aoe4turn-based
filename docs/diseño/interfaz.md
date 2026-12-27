@@ -123,7 +123,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 ## Pantalla final y rendirse (#223)
 
 - Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
-  «Derrota» o «Empate» y una tabla con una columna por jugador (Tú / Rival): turnos jugados, comida, madera, oro y piedra
+  «Derrota» o «Empate» y una tabla con una columna por jugador, con su nombre y su color: turnos jugados, comida, madera, oro y piedra
   recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
 - Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
   partida» vuelve al menú principal con el panel «Nueva partida» abierto y «Menú» al menú principal.
@@ -140,11 +140,14 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   (Salir no se muestra en la web). Continuar y Cargar se desactivan si no hay guardados legibles.
   `--dificultad=` y el metadato `dificultad` se saltan el menú y empiezan ya (lo usa `tools/jugar`; con `JUGAR_MENU=1`
   arranca en el menú).
-- **Nueva partida** (`NewGamePanel`): semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la
-  misma palabra da el mismo mapa), dificultad del rival (Fácil / Normal / Difícil, con su descripción), tipo y tamaño
-  del mapa y civilización del jugador. La civilización muestra su idea y cultura de la Edad de Piedra; Inglaterra es la
-  predeterminada. El rival elige otra civilización válida de forma determinista con la semilla. Sustituye al antiguo
-  selector de dificultad.
+- **Nueva partida** (`NewGamePanel`, Noe, 27 dic 2026: «una lista de jugadores al estilo age of empires»): a la izquierda, la
+  **lista de 1 a 8 jugadores**. Tú eres la primera fila; «+ Añadir jugador» mete otra IA y «×» la quita. Cada fila tiene
+  su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil) y su civilización,
+  que puede ser «Al azar» (sale de la semilla y evita repetir). Debajo, la idea y la cultura de tu civilización. A la
+  derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
+  palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
+- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados. Cada
+  jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
   antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No
   se abre mientras se resuelve el turno. Con la partida acabada, Guardar está desactivado.

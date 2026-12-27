@@ -64,13 +64,16 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 ## Victoria, derrota y resumen (#223)
 
 - **Eliminado** = sin centro urbano en pie (los arruinados no cuentan) y sin aldeanos vivos, aunque queden soldados.
-  Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo en partidas de dos jugadores
-  (cada uno tiene o tuvo un centro urbano). Si cae uno, gana el otro (`state.winner` = "player" o "rival"); si caen los
-  dos a la vez, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
+  Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
+  tienen o tuvieron un centro urbano. **Todos contra todos**: gana el último en pie (`state.winner` = su bando); si caen a la
+  vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
+- Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso): sus tropas desaparecen, sus edificios
+  quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana la máquina que más
+  unidades y edificios tiene. Una partida de un solo jugador no acaba nunca.
 - Con ganador, la partida queda congelada: `resolve` no cambia nada, `end_turn` se ignora y no se aceptan órdenes
   (`GameSession.is_resolving` se queda activo). La señal `GameSession.game_over(winner)` sale al acabar las
   animaciones del turno (`finish_resolution`), no antes.
-- **Rendirse**: `GameSession.surrender()` da la victoria al rival al instante, sin resolver. La IA no se rinde nunca.
+- **Rendirse**: `GameSession.surrender()` elimina al jugador al instante, sin resolver (con dos, gana el otro). La IA no se rinde nunca.
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).

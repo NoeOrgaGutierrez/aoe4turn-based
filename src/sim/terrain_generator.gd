@@ -51,6 +51,7 @@ static func build(map: GameMap, seed_value: int, data: GameData, map_type: Strin
 		for x in g.w:
 			if g._near_start(Vector2(x, y), float(g.protect)):
 				g.keep[y * g.w + x] = 1
+				g.keep[(g.h - 1 - y) * g.w + g.w - 1 - x] = 1 # el relieve se estampa por parejas
 	if g.cfg.has("lakes"):
 		g._lakes(g.cfg["lakes"])
 	if g.cfg.has("river"):
@@ -76,9 +77,9 @@ func is_rock(p: Vector2i) -> bool:
 	return relief[p.y * w + p.x] == ROCK
 
 
-## ¿Se puede llegar de una base a la otra pisando solo tierra y vado?
+## ¿Se puede llegar de una base a las demás pisando solo tierra y vado?
 func connected() -> bool:
-	return _reach(starts[0], starts[1])
+	return starts.all(func(s: Vector2i) -> bool: return _reach(starts[0], s))
 
 
 # --- Lagos -------------------------------------------------------------------------------------------------------
@@ -369,12 +370,15 @@ func ensure_connected() -> void:
 		for x in w:
 			if not _passable(y * w + x):
 				grid.set_point_weight_scale(Vector2i(x, y), OBSTACLE_COST)
-	for c in grid.get_id_path(starts[0], starts[1]):
-		# Paso de 2 casillas de ancho (la propia y la de al lado).
-		for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
-			var q: Vector2i = c + d
-			_put_if(q.x, q.y, DEEP, FORD)
-			_put_if(q.x, q.y, ROCK, OPEN)
+	for start in starts.slice(1):
+		if _reach(starts[0], start):
+			continue
+		for c in grid.get_id_path(starts[0], start):
+			# Paso de 2 casillas de ancho (la propia y la de al lado).
+			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+				var q: Vector2i = c + d
+				_put_if(q.x, q.y, DEEP, FORD)
+				_put_if(q.x, q.y, ROCK, OPEN)
 
 
 # --- Salida ------------------------------------------------------------------------------------------------------

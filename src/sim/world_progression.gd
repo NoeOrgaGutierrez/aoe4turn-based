@@ -10,7 +10,9 @@ const RESOURCE_MIN_DISTANCE: int = 5
 static func apply(state: GameState, data: GameData) -> void:
 	if state == null or data == null:
 		return
-	var highest_age: int = maxi(state.age_of(Unit.OWNER_PLAYER), state.age_of(Unit.OWNER_RIVAL))
+	var highest_age: int = 1
+	for who in state.players:
+		highest_age = maxi(highest_age, state.age_of(who))
 	for event in data.world_events():
 		var event_id: String = String(event["id"])
 		if int(event["age"]) > highest_age or state.world_events.has(event_id):
@@ -77,7 +79,7 @@ static func _valid_cell(state: GameState, data: GameData, p: Vector2i, staged: A
 	for start in data.start_positions():
 		if _cheb(p, start) <= data.start_radius():
 			return false
-	for owner in [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]:
+	for owner in state.players:
 		var vision: Vision = state.vision_of(owner)
 		if vision != null and vision.is_explored(p):
 			return false

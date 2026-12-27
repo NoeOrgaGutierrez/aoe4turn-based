@@ -23,10 +23,14 @@ static func place(s: GameState, data: GameData, used: Dictionary, reach: PackedB
 	for kind in _animal_kinds(data):
 		var total: int = MapTypes.scaled(int(counts.get(kind, 0)), s.map.width, s.map.height)
 		var pairs: int = (total + 1) / 2
+		var near_count: int = 0
+		if kind == "deer" and pairs > 0: # cada base, con caza a mano; por parejas, basta la mitad si van enfrentadas
+			var n: int = data.start_positions().size()
+			near_count = n / 2 if n % 2 == 0 else n
+			pairs = maxi(pairs, near_count)
 		for i in pairs:
-			# La primera pareja de ciervos queda a una distancia razonable de las bases: caza a mano desde el principio.
-			var near: bool = kind == "deer" and i == 0
-			var anchor: Vector2i = _herd(s, data, rng, kind, used, reach, herds, near)
+			# Las primeras parejas de ciervos quedan a una distancia razonable de las bases: caza a mano desde el principio.
+			var anchor: Vector2i = _herd(s, data, rng, kind, used, reach, herds, i if i < near_count else -1)
 			if anchor != Pathfinder.NO_CELL:
 				herds.append(anchor)
 				herds.append(MapGenerator.mirror(anchor, Vector2i(s.map.width, s.map.height)))
@@ -44,9 +48,9 @@ static func _animal_kinds(data: GameData) -> Array[String]:
 	return out
 
 
-## Coloca una manada de `kind` y su espejo. Devuelve el punto central de la manada o NO_CELL si no cabe.
+## Coloca una manada de `kind` y su espejo. `near` >= 0: junto a esa base. Devuelve el punto central de la manada o NO_CELL si no cabe.
 static func _herd(s: GameState, data: GameData, rng: RandomNumberGenerator, kind: String, used: Dictionary,
-		reach: PackedByteArray, herds: Array[Vector2i], near: bool) -> Vector2i:
+		reach: PackedByteArray, herds: Array[Vector2i], near: int) -> Vector2i:
 	var info: Dictionary = data.fauna_data["animals"][kind]
 	var cfg: Dictionary = data.fauna_data["herds"]
 	var size := Vector2i(s.map.width, s.map.height)
@@ -56,13 +60,12 @@ static func _herd(s: GameState, data: GameData, rng: RandomNumberGenerator, kind
 	var near_max: int = data.start_radius() + int(cfg["near_start_max"])
 	for attempt in TRIES:
 		var p := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
-		if near:
-			var base: int = _cheb(p, starts[0])
-			if base > near_max:
+		if near >= 0:
+			if _cheb(p, starts[near]) > near_max:
 				continue
 		if not _pair_ok(s, used, reach, allowed, p):
 			continue
-		if _cheb(p, starts[0]) <= zone or _cheb(p, starts[1]) <= zone:
+		if _too_near(p, starts, zone, size):
 			continue
 		var apart: bool = true
 		for h in herds:
@@ -81,7 +84,7 @@ static func _herd(s: GameState, data: GameData, rng: RandomNumberGenerator, kind
 			var q: Vector2i = p + Vector2i(rng.randi_range(-spread, spread), rng.randi_range(-spread, spread))
 			if cells.has(q) or MapGenerator.mirror(q, size) in cells or not _pair_ok(s, used, reach, allowed, q):
 				continue
-			if _cheb(q, starts[0]) <= zone or _cheb(q, starts[1]) <= zone:
+			if _too_near(q, starts, zone, size):
 				continue
 			cells.append(q)
 		for c in cells:
@@ -121,7 +124,7 @@ static func _den(s: GameState, data: GameData, rng: RandomNumberGenerator, used:
 		if not s.map.in_bounds(p) or _cheb(p, q) < apart_min:
 			continue
 		var min_start: int = int(camps["min_start_distance"])
-		if _cheb(p, starts[0]) < min_start or _cheb(p, starts[1]) < min_start:
+		if _too_near(p, starts, min_start - 1, size):
 			continue
 		var apart: bool = true
 		for o in others:
@@ -158,6 +161,12 @@ static func _den_cells(s: GameState, used: Dictionary, reach: PackedByteArray, c
 						and reach[p.y * s.map.width + p.x] == 1:
 					out.append(p)
 	return out
+
+
+## ¿Están `p` o su espejo a `dist` casillas o menos de alguna base?
+static func _too_near(p: Vector2i, starts: Array[Vector2i], dist: int, size: Vector2i) -> bool:
+	var q: Vector2i = MapGenerator.mirror(p, size)
+	return starts.any(func(s: Vector2i) -> bool: return _cheb(p, s) <= dist or _cheb(q, s) <= dist)
 
 
 static func _add(s: GameState, data: GameData, used: Dictionary, kind: String, p: Vector2i) -> void:

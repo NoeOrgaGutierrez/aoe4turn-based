@@ -637,22 +637,34 @@ func player_color(owner: String) -> Color:
 	return Color.html(String(players_data.get(owner, {}).get("color", "#ffffff")))
 
 
+## Nombre del jugador `owner` si no se ha puesto otro.
+func player_name(owner: String) -> String:
+	return String(players_data.get(owner, {}).get("name", owner))
+
+
+## Colores que se pueden elegir, en el orden de `data/players.json`.
+func player_palette() -> Array[String]:
+	var out: Array[String] = []
+	for who in GameState.SEATS:
+		out.append(String(players_data[who]["color"]))
+	return out
+
+
 ## Índice en `start_positions` de la zona de inicio de `owner` (-1 si no tiene).
 func player_start(owner: String) -> int:
 	return int(players_data.get(owner, {}).get("start", -1))
 
 
 func _validate_players() -> void:
-	for owner in ["player", "rival"]:
+	for owner in GameState.SEATS:
 		var p: Dictionary = players_data.get(owner, {})
 		if p.is_empty():
 			errors.append("players.json: falta el jugador '%s'" % owner)
 			continue
 		if not String(p.get("color", "")).is_valid_html_color():
 			errors.append("players.json: %s.color no es un color válido" % owner)
-		if not _is_int(p.get("start", null)) or int(p["start"]) < 0 \
-				or int(p["start"]) >= config.get("start_positions", []).size():
-			errors.append("players.json: %s.start debe ser un índice de start_positions" % owner)
+		if not _is_int(p.get("start", null)) or int(p["start"]) != GameState.SEATS.find(owner):
+			errors.append("players.json: %s.start debe ser su plaza" % owner)
 
 
 func map_size() -> Vector2i:
@@ -672,26 +684,35 @@ func start_radius() -> int:
 	return int(config.get("start_radius", 14))
 
 
-## Pasa la partida a un mapa cuadrado de `size` casillas (p. ej. 56, 72 o 96): cambia en `config` el tamaño, el radio y
-## las zonas de inicio, que quedan en espejo de 180°. `size <= 0` (o el de `game_config.json`) vuelve a lo configurado.
-func use_map_size(size: int) -> void:
+## Pasa la partida a un mapa cuadrado de `size` casillas (p. ej. 56, 72 o 96) con sitio para `count` jugadores: cambia en
+## `config` el tamaño, el radio y las zonas de inicio, que con dos quedan en espejo de 180°. `size <= 0` (o el de
+## `game_config.json`) vuelve a lo configurado.
+func use_map_size(size: int, count: int = 2) -> void:
 	if _base_layout.is_empty():
 		return
 	var base_w: int = int(_base_layout["map_width"])
 	if size <= 0 or (size == base_w and size == int(_base_layout["map_height"])):
-		if _size_overridden:
-			config["map_width"] = _base_layout["map_width"]
-			config["map_height"] = _base_layout["map_height"]
-			config["start_positions"] = _base_layout["start_positions"].duplicate(true)
-			config["start_radius"] = _base_layout["start_radius"]
-			_size_overridden = false
-		return
-	var layout: Dictionary = MapTypes.layout(size, int(_base_layout["start_radius"]))
+		if count <= 2:
+			if _size_overridden:
+				config["map_width"] = _base_layout["map_width"]
+				config["map_height"] = _base_layout["map_height"]
+				config["start_positions"] = _base_layout["start_positions"].duplicate(true)
+				config["start_radius"] = _base_layout["start_radius"]
+				_size_overridden = false
+			return
+		size = base_w
+	var radius: int = int(_base_layout["start_radius"])
+	var layout: Dictionary = MapTypes.layout(size, radius) if count <= 2 else MapTypes.ring(size, radius, count)
 	config["map_width"] = size
 	config["map_height"] = size
 	config["start_positions"] = layout["start_positions"]
 	config["start_radius"] = layout["start_radius"]
 	_size_overridden = true
+
+
+## Lado del mapa para `count` jugadores a partir del elegido (`player_scale` de `map_types.json`).
+func map_size_for(size: int, count: int) -> int:
+	return MapTypes.size_for(size, count, map_types_data.get("player_scale", {}))
 
 
 ## Tipos de mapa elegibles, en el orden del archivo (el primero es el de por defecto si `default` falta).

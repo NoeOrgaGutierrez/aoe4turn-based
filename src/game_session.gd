@@ -32,14 +32,64 @@ var _log_muted: int = 0
 ## defecto (`valle`) y, para el rival, una de las otras elegida por la semilla.
 func new_game(seed_value: int, difficulty: String = "", player_civ: String = "", rival_civ: String = "",
 		map_type: String = "", map_size: int = 0) -> void:
+	if not _load_data():
+		return
+	state = MapGenerator.generate(seed_value, data, map_type, map_size)
+	Progress.assign_civs(state, data, player_civ, rival_civ)
+	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
+	_begin()
+
+
+## Partida de 1 a 8 jugadores, todos contra todos. `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
+## `ai` (dificultad; "" = persona), `color` (html) y `name`. `map_size` es el lado para dos: con más, crece.
+func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0) -> void:
+	if not _load_data():
+		return
+	state = MapGenerator.generate(seed_value, data, map_type, data.map_size_for(map_size, list.size()), list.size())
+	state.ai.clear()
+	var used: Array = list.map(func(p: Dictionary) -> String: return String(p.get("civ", "")))
+	for i in list.size():
+		var who: String = state.players[i]
+		var p: Dictionary = list[i]
+		var civ: String = String(p.get("civ", ""))
+		if not data.has_civ(civ):
+			var free: Array = data.civ_ids().filter(func(id: String) -> bool: return not used.has(id))
+			if free.is_empty():
+				free = data.civ_ids()
+			civ = free[posmod(hash([seed_value, "civ", i]), free.size())]
+			used.append(civ)
+		state.civs[who] = civ
+		if String(p.get("ai", "")) != "":
+			state.ai[who] = String(p["ai"])
+		if String(p.get("color", "")) != "":
+			state.colors[who] = String(p["color"])
+	for i in list.size(): # el nombre escrito o el de su pueblo, numerado si se repite
+		var who: String = state.players[i]
+		var name: String = String(list[i].get("name", ""))
+		if name == "":
+			name = data.civ_name(state.civ_of(who))
+			var same: Array = state.players.filter(func(o: String) -> bool: return state.civ_of(o) == state.civ_of(who))
+			if same.size() > 1:
+				name += " %d" % (same.find(who) + 1)
+		state.names[who] = name
+	Progress.apply_civs(state, data)
+	_begin()
+
+
+func default_civ() -> String:
+	return data.default_player_civ() if _load_data() else ""
+
+
+func _load_data() -> bool:
 	if data == null:
 		data = GameData.new()
 		if not data.load_all():
 			push_error("GameSession: datos inválidos: %s" % str(data.errors))
-			return
-	state = MapGenerator.generate(seed_value, data, map_type, map_size)
-	Progress.assign_civs(state, data, player_civ, rival_civ)
-	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
+			return false
+	return true
+
+
+func _begin() -> void:
 	is_resolving = false
 	_begin_turn_log()
 	state_changed.emit()
@@ -51,12 +101,10 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 func load_game(loaded: GameState) -> bool:
 	if loaded == null:
 		return false
-	if data == null:
-		data = GameData.new()
-		if not data.load_all():
-			push_error("GameSession: datos inválidos: %s" % str(data.errors))
-			return false
+	if not _load_data():
+		return false
 	state = loaded
+	data.use_map_size(state.map.width, state.players.size()) # las zonas de inicio salen del tamaño y de cuántos juegan
 	is_resolving = loaded.winner != ""
 	_begin_turn_log()
 	state_changed.emit()
@@ -123,8 +171,11 @@ func _who(who: String) -> String:
 	return me if who == "" else who
 
 
-## El otro jugador (para el que se rinde, el ganador es el otro).
+## Un contrario de `who` que siga en juego (con dos, el otro).
 func opponent_of(who: String) -> String:
+	for other in state.active_players():
+		if other != who:
+			return other
 	return Unit.OWNER_RIVAL if who == Unit.OWNER_PLAYER else Unit.OWNER_PLAYER
 
 
@@ -1161,7 +1212,9 @@ func end_turn() -> void:
 		return
 	if rival_ai_enabled:
 		set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
-		RivalAI.play(self)
+		for who in state.active_players():
+			if state.ai.has(who):
+				RivalAI.play(self, who)
 		set_block_signals(false)
 	is_resolving = true
 	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
@@ -1222,12 +1275,16 @@ func surrender() -> void:
 	concede(me)
 
 
-## `who` se rinde (#230: en red llega del servidor, también mientras se espera al otro): gana el otro y la partida queda
-## congelada.
+## `who` se rinde (#230: en red llega del servidor, también mientras se espera a los demás). Con dos gana el otro; con más,
+## la partida sigue mientras quede alguna persona y más de un jugador.
 func concede(who: String) -> void:
 	if state == null or is_over():
 		return
-	state.winner = opponent_of(who)
-	is_resolving = true # congelada: sin más órdenes
+	TurnResolver.give_up(state, who)
+	if state.players.size() == 1:
+		state.winner = "draw" # nadie contra quien perder
+	if state.winner != "":
+		is_resolving = true # congelada: sin más órdenes
 	state_changed.emit()
-	game_over.emit(state.winner)
+	if state.winner != "":
+		game_over.emit(state.winner)

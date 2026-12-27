@@ -16,9 +16,9 @@ const TEAM_COLOR := Color(0.2, 0.35, 0.8)
 
 ## Color de equipo de `owner` (`data/players.json`, #222); sin datos o sin jugador (neutrales), el del jugador local.
 func team_color(owner: String) -> Color:
-	if session == null or session.data == null or not session.data.players_data.has(owner):
+	if session == null or session.data == null or session.state == null or not session.state.players.has(owner):
 		return TEAM_COLOR
-	return session.data.player_color(owner)
+	return session.state.color_of(owner, session.data)
 
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
@@ -1409,7 +1409,7 @@ class _EntityDrawer extends Node2D:
 			var ratio: float = clampf(1.0 - float(item.get("remaining", 0)) / float(total), 0.0, 1.0)
 			var bar := Rect2(Vector2(center.x - 20, top + 12), Vector2(40, 6))
 			if model != "":
-				draw_texture(view.art.portrait_texture(model, view.session.data.player_color(b.owner), 28), Vector2(center.x - 14, top - 18))
+				draw_texture(view.art.portrait_texture(model, view.team_color(b.owner), 28), Vector2(center.x - 14, top - 18))
 			elif view.art.has_entry(icon):
 				_draw_frame(view.art.team_texture(icon, IsoMapView.TEAM_COLOR), view.art.get_entry(icon),
 					Vector2(center.x, top + 6), 0)
