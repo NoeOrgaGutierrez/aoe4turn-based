@@ -1,1 +1,67 @@
-{}
+{
+ "inglaterra": [
+  "inglaterra/calma%201%20Village%20Consort.mp3?v=7201df51",
+  "inglaterra/calma%202%20Midnight%20Tale.mp3?v=e09dc275",
+  "inglaterra/calma%203%20Minstrel%20Guild.mp3?v=d531f993",
+  "inglaterra/lucha%201%20New%20Hero%20in%20Town.mp3?v=ee87f1e8",
+  "inglaterra/lucha%202%20Heavy%20Interlude.mp3?v=219791fe",
+  "inglaterra/lucha%203%20Strength%20of%20the%20Titans.mp3?v=5d08e014"
+ ],
+ "francia": [
+  "francia/calma%201%20Angevin.mp3?v=c071f9ed",
+  "francia/calma%202%20Teller%20of%20the%20Tales.mp3?v=c8fd1cef",
+  "francia/calma%203%20Thatched%20Villagers.mp3?v=64cb7443",
+  "francia/lucha%201%20Angevin%20B.mp3?v=e0c289bd",
+  "francia/lucha%202%20Heroic%20Age.mp3?v=ef547d5d",
+  "francia/lucha%203%20Five%20Armies.mp3?v=53b0abdf"
+ ],
+ "alemania": [
+  "alemania/calma%201%20Suonatore%20di%20Liuto.mp3?v=765295e6",
+  "alemania/calma%202%20Pippin%20the%20Hunchback.mp3?v=512f2149",
+  "alemania/calma%203%20Folk%20Round.mp3?v=547118a6",
+  "alemania/lucha%201%20Master%20Disorder.mp3?v=e7a83c5f",
+  "alemania/lucha%202%20Clenched%20Teeth.mp3?v=0df4d37d",
+  "alemania/lucha%203%20Clash%20Defiant.mp3?v=416d9f13"
+ ],
+ "rus": [
+  "rus/calma%201%20Song%20of%20the%20Volga%20Boatmen.mp3?v=09357396",
+  "rus/calma%202%20Miri%27s%20Magic%20Dance.mp3?v=9edc7f30",
+  "rus/calma%203%20Ancient%20Rite.mp3?v=5e84c158",
+  "rus/lucha%201%20The%20Pyre.mp3?v=da574599",
+  "rus/lucha%202%20Exciting%20Trailer.mp3?v=fe4a5ec1",
+  "rus/lucha%203%20Stoneworld%20Battle.mp3?v=bd3916e5"
+ ],
+ "china": [
+  "china/calma%201%20Shenyang.mp3?v=2884292d",
+  "china/calma%202%20Guzheng%20City.mp3?v=a11369cf",
+  "china/calma%203%20Ripples.mp3?v=159e7328",
+  "china/calma%204%20Nu%20Flute.mp3?v=20e14fd1",
+  "china/lucha%201%20Asian%20Drums.mp3?v=9c619b9c",
+  "china/lucha%202%20Eastern%20Thought.mp3?v=1755dd10",
+  "china/lucha%203%20Round%20Drums.mp3?v=579c5732"
+ ],
+ "japon": [
+  "japon/calma%201%20Senbazuru.mp3?v=367adbf9",
+  "japon/calma%202%20Ishikari%20Lore.mp3?v=9d250490",
+  "japon/calma%203%20Finding%20Movement.mp3?v=5eb95c0d",
+  "japon/lucha%201%20Mountain%20Emperor.mp3?v=1d970679",
+  "japon/lucha%202%20Big%20Drumming.mp3?v=8cef65ab",
+  "japon/lucha%203%20Grim%20League.mp3?v=d8acbfdb"
+ ],
+ "mongolia": [
+  "mongolia/calma%201%20The%20Sky%20of%20our%20Ancestors.mp3?v=97c5ecec",
+  "mongolia/calma%202%20Rite%20of%20Passage.mp3?v=898713c6",
+  "mongolia/calma%203%20Shamanistic.mp3?v=58b99570",
+  "mongolia/lucha%201%20Cartoon%20Battle.mp3?v=3b31c97b",
+  "mongolia/lucha%202%20Firebrand.mp3?v=a9e4d18b",
+  "mongolia/lucha%203%20Tikopia.mp3?v=5c82b29f"
+ ],
+ "otomanos": [
+  "otomanos/calma%201%20Desert%20City.mp3?v=511240c5",
+  "otomanos/calma%202%20Mystery%20Bazaar.mp3?v=b981250a",
+  "otomanos/calma%203%20Tabuk.mp3?v=6d97854a",
+  "otomanos/lucha%201%20Ibn%20Al-Noor.mp3?v=4e3a17f8",
+  "otomanos/lucha%202%20Old%20Road.mp3?v=d268be4f",
+  "otomanos/lucha%203%20Curse%20of%20the%20Scarab.mp3?v=2b5306a6"
+ ]
+}
