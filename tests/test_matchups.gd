@@ -118,6 +118,7 @@ func test_el_boton_de_entrenar_lleva_el_texto() -> void:
 	barracks.complete = true
 	barracks.init_hp(s.data)
 	s.state.buildings[barracks.id] = barracks
+	s.state.ages["player"] = 6
 	var entries: Array[Dictionary] = OrderList.for_selection(s.state, s.data, [] as Array[int], barracks.id, false)
 	var found: bool = false
 	for e in entries:
