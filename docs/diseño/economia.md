@@ -45,7 +45,8 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Al acabar un depósito, quienes lo han construido se quedan en lo que tenga más cerca, si hacen falta en ese recurso.
 - Al acabar cada turno, hasta `moves_per_turn` (5) por recurso se pasan a un sitio mejor si gana `move_gain` (40: dos pasos por
   viaje, descontando el paseo) o más: así se aprovecha un campamento nuevo.
-- **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6) y, si aparece uno, se van a otro.
+- **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6), ni si el viaje al depósito o el camino hasta allí
+  pasa cerca de él; si aparece uno, se van a otro. A una obra con un enemigo cerca tampoco va nadie hasta que se vaya.
 - Fuera de la frontera no van (Noe, 27 dic 2026; antes iban a cualquier sitio descubierto y acababan en zonas enemigas).
 - Si dentro no queda ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
   diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
@@ -53,6 +54,18 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   turnos de trabajo que cuesta (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
 - La IA manda a los suyos con sus propias reglas (`ia.md`).
+
+## Huir (`src/sim/flee.gd`)
+
+- Los aldeanos **huyen solos** (Noe, 27 dic 2026): al acabar el turno, quien tenga una tropa enemiga a la vista a `danger_radius`
+  (6; si dispara más lejos, su alcance + 1), una torre enemiga conocida a tiro, o acabe de recibir un golpe aunque no vea de quién,
+  deja lo que hace (también las obras) y el turno siguiente corre a su paso, 4 casillas. No se mete en el centro urbano.
+- Va a la casilla que más lo aleja de todos los enemigos, hasta `flee_margin` (4) de sobra, y mejor cuanto más cerca de un centro
+  urbano propio sin enemigos. Conserva la carga. Acorralado, se queda quieto.
+- Mientras siga en peligro, sigue huyendo. Fuera de él, trabaja en un sitio seguro si lo hay o espera, y vuelve a lo suyo cuando el
+  enemigo se va. Los números por recurso y por obra no cambian. El panel dice cuántos huyen y cuántos esperan.
+- Saqueadores y lobos solo asustan hasta donde persiguen (`raider_camps.leash` desde su puesto).
+- Los turnos son simultáneos: un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. La IA no huye.
 
 ## Ponerse a salvo (`src/sim/refuge.gd`)
 

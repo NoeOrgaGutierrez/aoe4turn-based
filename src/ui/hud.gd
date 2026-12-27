@@ -686,7 +686,7 @@ func no_place_text(type: String) -> String:
 		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
 
 
-## Frase con los aldeanos que vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
+## Frase con los aldeanos que huyen, vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
 static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 	var inside: int = int(st.get("inside", 0))
 	if bool(st.get("sheltering", false)):
@@ -694,6 +694,12 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 		return "%d a salvo%s" % [inside, "" if coming == 0 else " · %d de camino" % coming]
 	if inside > 0:
 		return "Al terminar el turno %s" % ("sale 1" if inside == 1 else "salen %d" % inside)
+	var fleeing: int = int(st.get("fleeing", 0))
+	var hiding: int = int(st.get("hiding", 0))
+	if fleeing > 0:
+		return "%s del enemigo%s" % ["Huye 1" if fleeing == 1 else "Huyen %d" % fleeing, "" if hiding == 0 else " · %d a la espera" % hiding]
+	if hiding > 0:
+		return "%s a que se vaya el enemigo" % ("Espera 1" if hiding == 1 else "Esperan %d" % hiding)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
 		return "Sin %s: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "amplía tu frontera"]

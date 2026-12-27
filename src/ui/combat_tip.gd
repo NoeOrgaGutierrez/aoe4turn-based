@@ -154,7 +154,11 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[String]:
 	var doing: String = "Sin trabajo: sube un número en el contador"
 	var type: String = WorkSplit.work_of(u)
-	if type != "":
+	if Flee.running(u):
+		doing = "Huye de un enemigo"
+	elif u.is_idle() and int(WorkSplit.status(state, data, u.owner)["hiding"]) > 0:
+		doing = "Espera a que se vaya el enemigo"
+	elif type != "":
 		doing = "Trabaja en %s" % String(Hud.BAR_NAMES[type]).to_lower()
 	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
 		doing = "Construye: %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()

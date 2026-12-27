@@ -70,8 +70,14 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
+	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
+	for ev in events:
+		if ev.has("attacker_id") and ev.has("victim_id"):
+			var foe: Unit = state.units.get(int(ev["attacker_id"]))
+			if foe != null and not foe.dead:
+				hits[int(ev["victim_id"])] = foe
 	for who in state.work_split:
-		WorkSplit.assign(state, data, who)
+		WorkSplit.assign(state, data, who, hits)
 		WorkSplit.improve(state, data, who)
 		WorkSplit.staff(state, data, who)
 	_count_stats(state, events)
