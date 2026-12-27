@@ -19,9 +19,24 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 - Destinos: los **puestos comerciales** que el jugador ha descubierto y los **mercados de sus aliados**. Ni el propio ni el del enemigo.
 - Sin elegir nada va al más cercano. Se cambia con los botones de destino del mercado o con clic derecho en el destino; los
   comerciantes que van de vacío cambian de rumbo en el momento.
+- Cada comerciante puede tener **su propio destino** (`Unit.route`), que manda sobre el de su mercado. Si deja de valer, vuelve al del
+  mercado. Clic derecho con comerciantes seleccionados en un destino se lo pone; en un mercado propio, se lo quita.
+- **Parar el comercio** (`Building.trade_paused`): los comerciantes de ese mercado que van de vacío dan la vuelta y esperan en él; los
+  que llevan oro lo descargan y los que llevan un envío lo entregan antes. Lo que espera en el mercado no sale hasta reanudarlo.
 - Oro por viaje, con `d` casillas entre los dos edificios: `d × (d + 30) / 45`. Una ruta larga da más oro **también por turno**, pero
   está más expuesta. Ejemplos: 15 casillas, 15 de oro; 30, 40; 50, 88.
 - Números en `trade` de `data/game_config.json` y `trader.load` de `data/units.json`.
+
+## Ventana «Comerciantes y rutas»
+
+En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar el turno.
+
+- Arriba, cuántos comerciantes tiene, el oro por turno que dan entre todos (aproximado: cuenta en línea recta) y el que viene de camino.
+- **Destinos**, primero el que más renta: comerciantes que van a él, oro por viaje, turnos de ida y vuelta y oro por turno de cada uno.
+  Un aviso si la línea recta cruza la frontera conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
+- **Comerciantes**, uno por fila: adónde va, turnos que le faltan, qué lleva y su vida si está herido. Un desplegable le da un destino
+  propio («Auto» es el del mercado). «Ver» lo selecciona y lleva la cámara a él.
+- Botones: entrenar otro, repetir, repartirlos por igual entre los destinos, parar o reanudar el comercio y enviar a un aliado.
 
 ## Puestos comerciales
 
@@ -33,7 +48,7 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 
 ## Envíos a un aliado
 
-- En un mercado propio, **«Enviar a un aliado»**: se elige a quién y cuánto de cada recurso.
+- En un mercado propio, **«Enviar a un aliado»**: se elige a quién y cuánto de cada recurso, de 50 en 50 o por viajes enteros (+200).
 - Los recursos salen de las reservas al ordenarlo y **esperan en el mercado**. Cada comerciante que sale de él se lleva hasta 200, y el
   aliado los recibe cuando llega. Un envío grande necesita varios viajes o varios comerciantes.
 - Se entrega en el mercado más cercano del aliado y, si no tiene, en su centro urbano. Desde un mercado el comerciante vuelve con
@@ -49,6 +64,8 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 - Dado un envío de 450 de madera, entonces las reservas bajan 450 al momento y el aliado recibe 200 cada vez que llega un viaje.
 - Dado un comerciante cargado, cuando muere, entonces nadie recibe esa carga.
 - Dado un envío que espera, cuando se cancela o cae el mercado, entonces los recursos vuelven.
+- Dados dos comerciantes con destinos distintos, entonces cada uno va al suyo aunque cambie el del mercado.
+- Dado un mercado con el comercio parado, entonces sus comerciantes esperan en él y al reanudarlo siguen solos.
 - Dado un aliado sin mercado, entonces recibe el envío en su centro urbano.
 - Dado cualquier mapa, entonces hay puestos comerciales y se llega andando a ellos.
 

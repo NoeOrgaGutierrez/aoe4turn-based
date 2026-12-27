@@ -666,6 +666,8 @@ func _order_at(mouse: Vector2) -> void:
 	var enemy_building_id: int = _enemy_building_at(mouse)
 	var market_id: int = _building_at(mouse)
 	if market_id >= 0 and _trades_at(session.state.buildings[market_id]) and session.order_trade(selected):
+		var post: Building = session.state.buildings[market_id]
+		session.set_trader_route(selected, -1 if post.owner == session.me else market_id)
 		view.add_marker("rally", session.state.buildings[market_id].origin)
 		_sonar_orden()
 	elif enemy_id >= 0:

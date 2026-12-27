@@ -271,3 +271,94 @@ func test_send_window() -> void:
 	s.turn_resolved.emit([] as Array[Dictionary])
 	assert_true(not "Esperando a un comerciante" in labels.call(), "al pasar el turno la ventana se pone al día")
 	p.free()
+
+
+## Mercado con un puesto cerca y otro lejos: [sesión, mercado, cerca, lejos].
+func _two_routes() -> Array:
+	var s := _world()
+	var near: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(20, 10))
+	var far: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(45, 10))
+	return [s, _market(s), near, far]
+
+
+func test_each_trader_can_have_its_own_route() -> void:
+	var w: Array = _two_routes()
+	var s: GameSession = w[0]
+	var a := _trader(s)
+	var b := _trader(s)
+	assert_true(s.set_trader_route([b.id] as Array[int], w[3].id))
+	TurnResolver.resolve(s.state, s.data)
+	assert_eq([Trade.trip_of(s.state, s.data, a)["goal"], Trade.trip_of(s.state, s.data, b)["goal"]], [w[2], w[3]])
+	assert_true(s.set_trade_route(w[1].id, w[2].id))
+	assert_eq(b.order.target_building_id, w[3].id, "cambiar la del mercado no toca al que tiene la suya")
+	assert_true(s.set_trader_route([b.id] as Array[int], -1))
+	assert_eq(b.order.target_building_id, w[2].id, "sin la suya, la del mercado, y ya mismo")
+	assert_true(not s.set_trader_route([b.id] as Array[int], w[1].id), "su mercado no es un destino")
+	assert_true(not s.set_trader_route([b.id] as Array[int], w[3].id, "rival"), "ni se mandan los de otro")
+	b.route = 9999
+	assert_eq(Trade.route_for(s.state, s.data, b, w[1]), w[2], "si su destino ya no vale, el del mercado")
+
+
+func test_paused_trade_brings_them_home_and_resumes() -> void:
+	var w: Array = _two_routes()
+	var s: GameSession = w[0]
+	var m: Building = w[1]
+	s.set_trade_route(m.id, w[3].id)
+	var u := _trader(s)
+	TurnResolver.resolve(s.state, s.data)
+	TurnResolver.resolve(s.state, s.data)
+	assert_true(s.set_trade_paused(m.id, 1))
+	assert_eq(Trade.trip_of(s.state, s.data, u)["doing"], "back")
+	for i in 6:
+		TurnResolver.resolve(s.state, s.data)
+	assert_true(m.is_adjacent(u.pos), "espera en el mercado")
+	assert_eq(Trade.trip_of(s.state, s.data, u)["doing"], "wait")
+	assert_eq(s.state.stocks_of("player")["gold"], 500)
+	assert_true(s.set_trade_paused(m.id, 0))
+	assert_eq(_until(s, "income").get("amount"), Trade.gold_for(s.data, m, w[3]), "y al reanudar sigue solo")
+
+
+func test_paused_trade_still_delivers_what_is_on_the_way() -> void:
+	var s := _world()
+	_add(s, "market", "p3", Vector2i(40, 10))
+	_trader(s)
+	s.send_resources(_market(s).id, "p3", "wood", 300)
+	TurnResolver.resolve(s.state, s.data)
+	s.set_trade_paused(_market(s).id, 1)
+	assert_eq(_until(s, "shipment").get("amount"), 200)
+	assert_true(_until(s, "shipment", 20).is_empty(), "lo que esperaba en el mercado no sale")
+	assert_eq(s.state.shipments[0]["amount"], 100)
+
+
+func test_trader_options_are_saved_and_travel() -> void:
+	var w: Array = _two_routes()
+	var s: GameSession = w[0]
+	var u := _trader(s)
+	var log := OrderLog.new()
+	log.add("set_trader_route", [[u.id], w[3].id])
+	log.add("set_trade_paused", [w[1].id, 1])
+	OrderLog.from_variant(log.to_text()).apply(s, "player")
+	assert_eq([u.route, w[1].trade_paused], [w[3].id, true])
+	assert_eq([Unit.from_dict(u.to_dict()).route, Building.from_dict(w[1].to_dict()).trade_paused], [w[3].id, true])
+
+
+func test_market_window_breakdown() -> void:
+	var w: Array = _two_routes()
+	var s: GameSession = w[0]
+	var m: Building = w[1]
+	for i in 3:
+		_trader(s)
+	var p := MarketPanel.new(s, m.id)
+	p._spread()
+	var counts := func() -> Array: return MarketPanel.destination_rows(s.state, s.data, m).map(func(r: Dictionary) -> Array: return [r["id"], r["count"]])
+	assert_eq(counts.call(), [[w[3].id, 2], [w[2].id, 1]], "primero el que más renta")
+	TurnResolver.resolve(s.state, s.data)
+	var rows: Array[Dictionary] = MarketPanel.trader_rows(s.state, s.data, m)
+	assert_eq(rows.map(func(r: Dictionary) -> Building: return r["goal"]), [w[3], w[2], w[3]])
+	assert_true(String(rows[0]["text"]).begins_with("Va al puesto comercial (45, 10)  {turn} "), rows[0]["text"])
+	p._all_to(w[2].id)
+	assert_eq(counts.call(), [[w[3].id, 0], [w[2].id, 3]])
+	assert_true(not MarketPanel.destination_rows(s.state, s.data, m)[0]["danger"])
+	_add(s, "town_center", "rival", Vector2i(30, 10))
+	assert_true(MarketPanel.destination_rows(s.state, s.data, m)[0]["danger"], "avisa si se cruza tierra enemiga")
+	p.free()

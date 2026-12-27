@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
@@ -372,8 +372,9 @@ static func age_reason(reason_code: String) -> String:
 			return "No se puede avanzar: %s" % reason_code
 
 
-## Mercado: un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.
+## Mercado: la ventana de sus comerciantes, un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.
 static func _market_orders(out: Array[Dictionary], state: GameState, data: GameData, b: Building, resolving: bool) -> void:
+	out.append(_entry("market", "market", "", {}, state, resolving, "", data))
 	var current: Building = Trade.route_of(state, data, b)
 	for to in Trade.destinations(state, data, b.owner):
 		var e: Dictionary = _entry("route:%d" % to.id, "trade_route", "", {}, state, resolving, "", data)

@@ -107,7 +107,7 @@ static func _market_text(state: GameState, b: Building, data: GameData) -> Strin
 	var count: int = Trade.traders(state, data, b.owner, b.id).size()
 	parts.append("{trader} %d" % count)
 	var to: Building = Trade.route_of(state, data, b)
-	parts.append("sin destino: descubre un puesto comercial" if to == null else
+	parts.append("comercio parado" if b.trade_paused else "sin destino: descubre un puesto comercial" if to == null else
 		"{trade} +%d {gold}" % Trade.gold_for(data, b, to))
 	var waiting: int = 0
 	for s in state.shipments:
@@ -175,8 +175,12 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 				detail = "{%s} %d → %s" % [u.carry_type, u.carry_amount, state.name_of(u.cargo_to, data)]
 			elif u.carry_amount > 0:
 				detail = "{gold} %d" % u.carry_amount
-			elif u.state == Unit.State.IDLE:
-				detail = "Descubre un puesto comercial"
+			var trip: Dictionary = Trade.trip_of(state, data, u)
+			if trip["doing"] == "wait":
+				var home: Building = Trade.home_of(state, data, u)
+				detail = "Comercio parado" if home != null and home.trade_paused else "Descubre un puesto comercial"
+			elif trip["turns"] > 0:
+				detail += " · {turn} %d" % trip["turns"]
 	elif not data.can_work(u.kind):
 		stats = u.attack > 0
 	elif u.carry_amount > 0:
