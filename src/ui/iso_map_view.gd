@@ -89,6 +89,8 @@ var _sound_cues: Array[Dictionary] = []
 var _sound_cue_index: int = 0
 ## Unidades muertas que ya no están en el estado y aún deben dibujarse durante una animación.
 var ghosts: Dictionary = {}
+# Caídos del último turno -> casilla en la que se les ha visto caer (su `pos` es a donde iban).
+var _fallen: Dictionary = {}
 ## Velocidad elegida (`normal|fast|skip`, FR-022); la guarda quien la cambia (HUD/main).
 var anim_speed: String = "normal"
 var _animating: bool = false
@@ -212,7 +214,12 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = a.position_of(u.id)
 		if p != Vector2.INF:
 			return p + UnitSlots.offset_of(session.state.units, u.id)
-	return cell_to_world(u.pos) + UnitSlots.offset_of(session.state.units, u.id)
+	return cell_to_world(shown_cell(u)) + UnitSlots.offset_of(session.state.units, u.id)
+
+
+## Casilla en la que se enseña una unidad: la suya, o donde cayó si ha muerto este turno.
+func shown_cell(u: Unit) -> Vector2i:
+	return _fallen.get(u.id, u.pos) if u.dead else u.pos
 
 
 ## Cambia la velocidad de animación; si el turno se está animando y se elige `skip`, termina ya.
@@ -235,6 +242,7 @@ func skip_animation() -> void:
 ## Muestra edificios, recursos y unidades en su estado final, sin animación (p. ej. al cargar).
 func show_final_state() -> void:
 	animator = null
+	_fallen.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -319,10 +327,14 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
 	ghosts.clear()
+	_fallen.clear()
 	for i in events.size():
 		events[i]["n"] = i
+	events = TurnAnimator.halt_fallen(events)
 	_all_events = events
 	for ev: Dictionary in events:
+		if String(ev["type"]) == "died":
+			_fallen[int(ev["victim_id"])] = ev["pos"]
 		if String(ev["type"]) in ["died", "sheltered"]: # ya no están en el estado: se dibujan hasta que caen o entran
 			var g := Unit.new()
 			g.id = TurnAnimator.event_unit(ev)
@@ -606,7 +618,7 @@ func unit_shown(u: Unit) -> bool:
 	var v: Vision = _drawn_vision()
 	if u.owner == session.me and _animating:
 		return true
-	return v == null or v.is_visible(u.pos)
+	return v == null or v.is_visible(shown_cell(u))
 
 
 ## ¿Ha llegado ya a la puerta quien se pone a salvo este turno?

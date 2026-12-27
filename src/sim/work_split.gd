@@ -135,10 +135,11 @@ static func wanted(state: GameState, who: String) -> int:
 
 
 ## Encarga los aldeanos que faltan, de uno en uno en cada centro urbano, y anula los encargos que ya no hacen falta.
+## Con la producción parada (`GameState.villagers_stopped`) no encarga ninguno y anula los que haya.
 static func staff(state: GameState, data: GameData, who: String) -> void:
 	if not state.work_split.has(who):
 		return
-	var goal: int = wanted(state, who)
+	var goal: int = 0 if state.villagers_stopped.has(who) else wanted(state, who)
 	var have: int = villagers(state, who).size() + Refuge.count_inside(state, who)
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
@@ -157,12 +158,13 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 ## Cómo van los aldeanos de `who`: `missing` (faltan por nacer), `spare` (sin trabajo que hacer), `turns` (para el siguiente; 0
 ## si no hay ninguno encargado), `reason` (por qué no se encarga: motivo de `Building.can_queue`) y `no_place` (recurso para
 ## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa). `inside` están a salvo, `on_the_way` van de
-## camino y `sheltering` dice si el aviso sigue dado (`Refuge`).
+## camino y `sheltering` dice si el aviso sigue dado (`Refuge`); `stopped`,
+## si la producción está parada.
 static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	var inside: int = Refuge.count_inside(state, who)
 	var have: int = villagers(state, who).size() + inside
 	var out: Dictionary = {"inside": inside, "sheltering": state.sheltering.has(who), "on_the_way": Refuge.on_the_way(state, who),
-		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "no_place": _without_place(state, data, who),
+		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": _without_place(state, data, who),
 		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size()}
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:

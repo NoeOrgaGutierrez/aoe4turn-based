@@ -19,6 +19,7 @@ const FUNCS := {
 	"set_army": ["ids", "int"],
 	"shift_work": ["str", "int"],
 	"set_work_split": ["int"],
+	"stop_villagers": ["int"],
 	"order_site": ["str", "cell", "int"],
 	"order_wall": ["cell", "cell", "int"],
 	"shift_crew": ["int", "int"],
@@ -160,6 +161,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"set_army": s.set_army(a[0], a[1], who)
 		"shift_work": s.shift_work(a[0], a[1], who)
 		"set_work_split": s.set_work_split(a[0], who)
+		"stop_villagers": s.stop_villagers(a[0], who)
 		"order_site": s.order_site(a[0], a[1], a[2], who)
 		"order_wall": s.order_wall(a[0], a[1], a[2], who)
 		"shift_crew": s.shift_crew(a[0], a[1], who)

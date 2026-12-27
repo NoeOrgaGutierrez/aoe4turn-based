@@ -429,6 +429,21 @@ func set_shelter(on: int, who: String = "") -> Array[int]:
 	return changed
 
 
+## Para (1) o reanuda (0) la producción de aldeanos de `who`. Al pararla se anulan los encargados y se devuelve lo que
+## costaron; al reanudarla se encargan los que falten.
+func stop_villagers(on: int, who: String = "") -> void:
+	who = _who(who)
+	_rec("stop_villagers", [on], who)
+	if state == null or data == null or is_resolving or (on != 0) == state.villagers_stopped.has(who):
+		return
+	if on == 0:
+		state.villagers_stopped.erase(who)
+	else:
+		state.villagers_stopped[who] = true
+	WorkSplit.staff(state, data, who)
+	state_changed.emit()
+
+
 ## Coloca una obra de `kind` con `crew` aldeanos, que se eligen solos (`WorkSplit`). Devuelve `{ok, reason, building_id, ids}`.
 func order_site(kind: String, origin: Vector2i, crew: int, who: String = "") -> Dictionary:
 	who = _who(who)

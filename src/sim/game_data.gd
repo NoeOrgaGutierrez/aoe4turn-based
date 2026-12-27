@@ -1262,8 +1262,6 @@ func _validate_vision() -> void:
 		var b: Dictionary = buildings[kind]
 		if not b.has("vision") or not _is_int(b["vision"]) or int(b["vision"]) < 1:
 			errors.append("buildings.json: %s.vision debe ser un entero >= 1" % kind)
-		if b.has("produces") and typeof(b["produces"]) == TYPE_ARRAY and "scout" in b["produces"]:
-			errors.append("buildings.json: %s no puede producir 'scout' en esta versión" % kind)
 	_validate_start_zones()
 	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
 		errors.append("game_config.json: site_vision debe ser un entero >= 1")
