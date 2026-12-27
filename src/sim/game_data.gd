@@ -797,7 +797,8 @@ func raider_camps() -> Dictionary:
 
 ## Unidades que caben en una casilla al terminar el turno (#190).
 ## Casillas que persigue una unidad con postura defensiva desde su puesto (#243, parte 5).
-## Aldeanos autónomos (`WorkSplit`): pesos de salida, aldeanos por recurso, distancia a la que un enemigo a la vista lo hace
+## Aldeanos autónomos (`WorkSplit`): pesos de salida, aldeanos que trabajan holgados en un recurso (`per_resource`; cada uno de más
+## cuesta `crowd_weight`), distancia a la que un enemigo a la vista lo hace
 ## peligroso y lo que pesa cada cosa al elegir sitio: `distance_weight` por paso hasta el depósito, más los pasos del aldeano hasta
 ## allí, menos los recursos a `around_radius` del depósito (hasta `around_max`, menos que un paso: solo desempata). Con
 ## `move_gain` de ventaja se cambian, hasta `moves_per_turn`.

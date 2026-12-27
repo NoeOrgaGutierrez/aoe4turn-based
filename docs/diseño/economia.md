@@ -32,10 +32,13 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   hay; los que mueran no se reponen. Al reanudarla se encargan los que falten. Se guarda con la partida.
 - Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
 - Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
-- **Qué sitio eligen**: el recurso conocido, con hueco (`per_resource`, 3 por recurso) y al que se llega, con menos pasos andando
+- **Qué sitio eligen**: el recurso conocido y al que se llega, con menos pasos andando
   hasta un depósito que lo acepte (`distance_weight`, 20 por paso); después cuenta lo que tarda el aldeano en ir (1 por casilla).
   Lo que hay alrededor del depósito (`around_radius` 5, hasta `around_max` 12) solo desempata: un bosque nunca gana a un árbol
   pegado al campamento. Vale igual para comida, madera, oro y piedra, y al agotarse un recurso se elige el siguiente así.
+- **Cuántos en cada recurso**: hasta `per_resource` (3) sin más; cada uno de más cuenta como un paso más de distancia
+  (`crowd_weight`, 20). Así se reparten por un bosque, pero en una mina suelta junto al centro urbano se quedan todos los que
+  quepan (4 por casilla de alrededor) en vez de irse a otra lejana.
 - **Las granjas, antes que otra comida**: mientras haya una granja libre, los de comida van a ella (la que esté mejor), también
   los que ya recogían bayas o caza. Solo los que no caben en las granjas sacan comida de otro sitio.
 - Al acabar un depósito, quienes lo han construido se quedan en lo que tenga más cerca, si hacen falta en ese recurso.

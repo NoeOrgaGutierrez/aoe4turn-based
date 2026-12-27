@@ -131,7 +131,8 @@ static func improve(state: GameState, data: GameData, who: String) -> void:
 			if moved >= int(rules["moves_per_turn"]):
 				break
 			var site: Dictionary = places.best(type, [w[1]] as Array[Unit])
-			if not site.is_empty() and int(w[0]) - int(site["cost"]) >= int(rules["move_gain"]):
+			# Se vuelve a mirar lo que cuesta el suyo: si otro acaba de irse, está menos lleno.
+			if not site.is_empty() and places.cost(type, w[1]) - int(site["cost"]) >= int(rules["move_gain"]):
 				places.send(w[1], type, site["goal"])
 				moved += 1
 
@@ -358,7 +359,8 @@ static func next_resource(state: GameState, data: GameData, u: Unit, type: Strin
 
 ## Sitios donde puede trabajar la gente de `who`, del mejor al peor. Lo que cuesta cada uno es, sobre todo, los pasos que hay
 ## andando hasta un depósito propio (se hacen en cada viaje) y luego los que da el aldeano para llegar (una sola vez); a igual
-## distancia, se prefiere un depósito con muchos recursos alrededor.
+## distancia, se prefiere un depósito con muchos recursos alrededor. Desde `per_resource` aldeanos, cada uno de más en el mismo
+## recurso cuesta como `crowd_weight`: se reparten por un bosque, pero nadie cruza el mapa teniendo una mina al lado.
 class Places:
 	const FAR := 1 << 30
 
@@ -367,7 +369,7 @@ class Places:
 	var _who: String
 	var _rules: Dictionary
 	var _busy: Dictionary = {} # id de recurso o de granja -> cuántos trabajan
-	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand}, el mejor primero
+	var _sites: Dictionary = {} # tipo -> sitios {goal, steps, cost, stand, near, room}, el mejor primero
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
@@ -400,7 +402,12 @@ class Places:
 		_find(type)
 		if not _costs.has(u.order.target_resource_id):
 			return FAR
-		return int(_costs[u.order.target_resource_id]) + WorkSplit._apart(u.pos, u.order.target_pos)
+		var id: int = u.order.target_resource_id
+		return int(_costs[id]) + _crowd(int(_busy.get(id, 1)) - 1) + WorkSplit._apart(u.pos, u.order.target_pos)
+
+	## Lo que añade a un recurso que ya haya `at` aldeanos en él.
+	func _crowd(at: int) -> int:
+		return maxi(at + 1 - int(_rules["per_resource"]), 0) * int(_rules["crowd_weight"])
 
 	func send(u: Unit, type: String, goal: Variant) -> void:
 		_count(u, -1)
@@ -423,21 +430,22 @@ class Places:
 			if not out.is_empty() and int(site["cost"]) >= int(out["cost"]):
 				break # los que quedan no mejoran ni con el aldeano al lado
 			var goal: Variant = site["goal"]
-			var room: int = _data.workers((goal as Building).kind) if goal is Building else int(_rules["per_resource"])
-			if int(_busy.get(goal.id, 0)) >= room:
+			var at: int = int(_busy.get(goal.id, 0))
+			if at >= int(site["room"]):
 				continue
+			var cost_here: int = int(site["cost"]) + (0 if goal is Building else _crowd(at))
 			var cell: Vector2i = (goal as Building).origin if goal is Building else (goal as ResourceNode).pos
 			var unit: Unit = null
 			var walk: int = 0 if units.is_empty() else FAR
 			for u in units:
 				var d: int = WorkSplit._apart(u.pos, cell)
-				if d < walk and (out.is_empty() or int(site["cost"]) + d < int(out["cost"])) \
+				if d < walk and (out.is_empty() or cost_here + d < int(out["cost"])) \
 						and Pathfinder.reaches(_state.map, u.pos, site["stand"], _who):
 					unit = u
 					walk = d
-			if walk == FAR or threatened(cell):
+			if walk == FAR or (not out.is_empty() and cost_here + walk >= int(out["cost"])) or threatened(cell):
 				continue
-			out = {"goal": goal, "steps": site["steps"], "cost": int(site["cost"]) + walk, "unit": unit}
+			out = {"goal": goal, "steps": site["steps"], "cost": cost_here + walk, "unit": unit}
 		return out
 
 	## Calcula los sitios de `type`: lo conocido por su dueño, con los pasos de verdad hasta el depósito más cercano.
@@ -489,14 +497,18 @@ class Places:
 	func _add(to: Array[Dictionary], goal: Variant, cells: Array[Vector2i], field: PackedInt32Array, near: Array[int]) -> void:
 		var steps: int = -1
 		var stand: Vector2i = Pathfinder.NO_CELL
+		var open: int = 0
 		for c in cells:
 			if _state.map.in_bounds(c):
 				var d: int = field[c.y * _state.map.width + c.x]
+				open += 1 if d >= 0 else 0
 				if d >= 0 and (steps < 0 or d < steps):
 					steps = d
 					stand = c
 		if steps >= 0:
-			to.append({"goal": goal, "steps": steps, "cost": steps * int(_rules["distance_weight"]), "stand": stand, "near": near})
+			# En un recurso caben los que tengan casilla al lado; en una granja, sus trabajadores.
+			var room: int = _data.workers((goal as Building).kind) if goal is Building else open * _data.tile_capacity()
+			to.append({"goal": goal, "steps": steps, "cost": steps * int(_rules["distance_weight"]), "stand": stand, "near": near, "room": room})
 
 	static func _cheaper(a: Dictionary, b: Dictionary) -> bool:
 		return a["cost"] < b["cost"] if a["cost"] != b["cost"] else a["goal"].id < b["goal"].id

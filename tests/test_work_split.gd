@@ -199,7 +199,26 @@ func test_when_it_runs_out_the_next_one_is_by_the_depot_and_with_room() -> void:
 		WorkSplit._order(u, "wood", gone)
 	s.end_turn()
 	assert_true(not s.state.resources.has(gone.id), "agotado")
-	assert_eq(_goals(s).count(near.id), 3, "al que está pegado al campamento, los que caben")
+	assert_eq(_goals(s).count(near.id), 4, "al que está pegado al campamento")
+
+
+func test_a_mine_by_the_town_center_beats_a_far_one_for_everybody() -> void:
+	for type: String in WorkSplit.TYPES:
+		var s := _field(8, {type: 8})
+		var near: ResourceNode = _node(s, type, Vector2i(6, 1))
+		_node(s, type, Vector2i(50, 30))
+		WorkSplit.assign(s.state, s.data, "player")
+		assert_eq(_goals(s).count(near.id), 8, "%s: nadie cruza el mapa" % type)
+		WorkSplit.improve(s.state, s.data, "player")
+		assert_eq(_goals(s).count(near.id), 8)
+
+
+func test_they_spread_when_the_next_one_is_as_close() -> void:
+	var s := _field(6, {"wood": 6})
+	var a: ResourceNode = _node(s, "wood", Vector2i(1, 6))
+	var b: ResourceNode = _node(s, "wood", Vector2i(4, 6))
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq([_goals(s).count(a.id), _goals(s).count(b.id)], [3, 3])
 
 
 func test_moves_to_a_new_camp_when_it_is_worth_it() -> void:
@@ -234,7 +253,7 @@ func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 	for u in _villagers(s):
 		u.pos = Vector2i(20, 12)
 	TurnResolver._auto_work(s.state, s.data, camp, _villagers(s))
-	assert_eq(_goals(s).count(a.id) + _goals(s).count(b.id), 4, "repartidos: no caben más de 3 en un árbol")
+	assert_eq(_goals(s).count(a.id) + _goals(s).count(b.id), 4, "se quedan en los dos de al lado")
 
 
 func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> void:
