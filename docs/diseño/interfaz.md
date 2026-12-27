@@ -139,6 +139,15 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 - «Rendirse» es un botón arriba a la derecha, con confirmación (`Esc` cierra la confirmación si está abierta);
   lleva a la pantalla de Derrota. `Esc` en partida abre la pausa (#225).
 
+## Panel «Mejoras» (Noe, 27 dic 2026)
+
+Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `TechPanel` con **todas** las mejoras de `data/techs.json`
+en una columna por la edad que las desbloquea (las edades sin mejoras se nombran debajo). Cada una enseña su edificio (con el
+modelo de tu civilización y todos los que valen: el campamento minero japonés hace de herrería), lo que hace, lo que cuesta,
+lo que tarda y cómo la llevas: apagada si aún no has llegado a su edad, «Antes: …» (falta la mejora previa), «Te falta el edificio», «Disponible»,
+«En cola», «Investigando: N turnos» o «Investigada». Solo se consulta: se siguen encargando en su edificio. `Esc` o «Cerrar» lo
+quitan. Tests: `tests/test_tech_panel.gd`.
+
 ## Menú principal, pausa y guardado (#225)
 
 Todos los menús son `MenuLayer` (`src/ui/menu_layer.gd`): fondo oscuro, panel con `assets/ui/theme.tres` y una columna.

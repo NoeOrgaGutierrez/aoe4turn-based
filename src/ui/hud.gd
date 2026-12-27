@@ -14,6 +14,8 @@ signal crew_shift_pressed(delta: int)
 signal skip_scenes_pressed
 signal replay_pressed
 signal fights_pressed
+## El jugador quiere ver el panel de mejoras.
+signal techs_pressed
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -339,6 +341,7 @@ func _ready() -> void:
 	army_panel.position = Vector2(12, 44)
 	add_child(army_panel)
 	_build_surrender()
+	_build_techs_button()
 
 
 ## Línea de estado de arriba (partida en red, #230); "" la oculta.
@@ -437,6 +440,23 @@ func _build_surrender() -> void:
 	no.text = "Seguir jugando"
 	no.pressed.connect(func() -> void: surrender_confirm.visible = false)
 	h.add_child(no)
+
+
+## Botón «Mejoras», a la izquierda de «Rendirse»: abre el panel con todas las mejoras y su edad.
+func _build_techs_button() -> void:
+	var b := Button.new()
+	b.name = "TechsButton"
+	b.text = "Mejoras"
+	b.tooltip_text = "Todas las mejoras y la edad en que se desbloquea cada una (F2)"
+	b.theme = UI_THEME
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -216.0
+	b.offset_right = -118.0
+	b.offset_top = 12.0
+	b.offset_bottom = 40.0
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func() -> void: techs_pressed.emit())
+	add_child(b)
 
 
 ## Esc cierra la confirmación de rendirse si está abierta (#223); si no, llega a `main.gd`, que abre la pausa (#225).
