@@ -178,3 +178,19 @@ func test_sin_nadie_al_lado_queda_en_ruinas() -> void:
 	_unit(s, "spearman", "player", Vector2i(30, 14))
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(b.owner, "rival", "ni un aldeano ni una tropa lejos lo conquistan")
+
+
+func test_se_conquista_un_centro_urbano_que_estaban_reparando() -> void:
+	var s := _session()
+	var b := _building(s, "town_center", "rival", Vector2i(40, 13))
+	b.hp = 0
+	s.state.stocks_by["rival"] = {"food": 5000, "wood": 5000, "gold": 5000, "stone": 5000}
+	_unit(s, "villager", "rival", Vector2i(60, 3))
+	assert_true(Ruins.repair(s.state, s.data, b), "el dueño lo repara")
+	_unit(s, "spearman", "player", Vector2i(39, 14))
+	assert_eq(Conquest.apply(s.state, s.data, []).size(), 0, "en obras y en pie no se conquista")
+	Ruins.stop_repair(b)
+	assert_eq(Conquest.apply(s.state, s.data, []).size(), 1, "al caer otra vez, sí")
+	assert_eq(b.owner, "player")
+	assert_true(b.complete and not b.repairing and b.hp > 0, "queda terminado y en pie")
+	assert_true(s.state.lost_center.has("rival"), "cuenta como que lo tuvo")

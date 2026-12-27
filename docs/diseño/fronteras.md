@@ -37,6 +37,7 @@ construir tú más» y «todos los edificios deben hacer que tu frontera se expa
 - Un centro urbano (`capturable`) que se queda sin vida pasa, al acabar el turno, a quien tenga **tropas de tierra pegadas a él**, si no
   queda ninguna del dueño ni de sus aliados. Los aldeanos no conquistan, y las tropas que disparan de lejos tampoco.
 - Sin nadie al lado queda en ruinas, y se conquista el turno en que llegue una tropa.
+- Mientras su dueño repara las ruinas es una obra: hay que volver a derribarla para conquistarla.
 - Queda con la mitad de su vida (`frontier.capture_hp_pct`), sin cola y a nombre del nuevo dueño: le da frontera, población y aldeanos.
 - Si había aldeanos a salvo dentro, salen antes. Los demás edificios del perdedor siguen siendo suyos.
 - Quien pierde el último sigue en juego mientras le queden aldeanos (ver `turnos.md`).
