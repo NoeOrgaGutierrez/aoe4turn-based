@@ -2,6 +2,12 @@ extends "res://tests/base_test.gd"
 ## Aldeanos autónomos (`WorkSplit`): el jugador dice cuántos quiere y ellos van, nacen y construyen solos.
 
 
+## Sin la huella bajo el ratón, que necesita el mapa en pantalla.
+class NoGhost extends SelectionController:
+	func _update_ghost() -> void:
+		pass
+
+
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
@@ -157,3 +163,49 @@ func _tree(s: GameSession, cell: Vector2i) -> ResourceNode:
 	r.remaining = 100
 	s.state.resources[r.id] = r
 	return r
+
+
+func test_stopping_production_makes_no_more_villagers() -> void:
+	var s := _session()
+	var before: int = _villagers(s).size()
+	var food: int = s.state.stocks["food"]
+	s.shift_work("wood", 1)
+	s.stop_villagers(1)
+	assert_true(_center(s).queue.is_empty(), "se anula el encargado")
+	assert_eq(int(s.state.stocks["food"]), food, "y se devuelve")
+	s.shift_work("wood", 1)
+	for _i in 6:
+		s.end_turn()
+	assert_eq(_villagers(s).size(), before, "no nace ninguno aunque falten")
+	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "Producción parada (faltan 2)")
+	s.shift_work("food", -1)
+	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(s.state.work_split["player"]["wood"]) - 1, "el reparto sigue mandando a los que hay")
+	assert_true(GameState.from_dict(s.state.to_dict()).villagers_stopped.has("player"), "se guarda")
+	s.stop_villagers(0)
+	assert_eq(_center(s).queue.size(), 1, "al reanudar se encarga el que falta")
+	assert_true(not GameState.from_dict(s.state.to_dict()).villagers_stopped.has("player"))
+
+
+func test_stopping_production_is_only_for_who_asks() -> void:
+	var s := _session()
+	s.set_work_split(1, "rival")
+	s.stop_villagers(1, "rival")
+	s.shift_work("wood", 1)
+	s.shift_work("wood", 1, "rival")
+	assert_eq(_center(s).queue.size(), 1)
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival":
+			assert_true(b.queue.is_empty(), "el rival la tiene parada")
+
+
+func test_each_new_site_starts_with_one_villager() -> void:
+	var s := _session()
+	var ui := NoGhost.new()
+	ui.session = s
+	var shown: Array[int] = []
+	ui.placing_changed.connect(func(info: Dictionary) -> void: shown.append(int(info.get("crew", 0))))
+	ui.start_build("house")
+	ui.set_crew(3)
+	ui.start_build("house")
+	assert_eq(shown, [1, 3, 1] as Array[int], "no se recuerda de una obra a otra")
+	ui.free()

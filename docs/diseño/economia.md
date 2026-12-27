@@ -27,6 +27,9 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - **Los que faltan se crean solos.** Si pide más de los que hay, cada centro urbano encarga uno (nunca dos a la vez, para no
   gastar toda la comida) y lo paga; al nacer va a lo que más falta. Si el número baja y ya no hace falta, el encargo se anula y se
   devuelve la comida. El centro urbano ya no tiene el botón de entrenar aldeanos.
+- **Parar la producción**: el botón «Parar aldeanos» de la fila de población deja de crear aldeanos hasta que se pulse otra vez
+  («Crear aldeanos»). Al pararla se anula el que esté encargado y se devuelve la comida. Los números siguen repartiendo a los que
+  hay; los que mueran no se reponen. Al reanudarla se encargan los que falten. Se guarda con la partida.
 - Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
 - Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
 - **Qué sitio eligen**: entre los recursos conocidos a `max_distance` (14) de un depósito, con hueco (`per_resource`, 3 por
@@ -40,8 +43,8 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   tardan más, pero traen lo que se les pide.
 - Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
   diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
-- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 a los turnos de trabajo que cuesta
-  (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
+- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los
+  turnos de trabajo que cuesta (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
 - La IA manda a los suyos con sus propias reglas (`ia.md`).
 

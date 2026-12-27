@@ -5,6 +5,8 @@ extends CanvasLayer
 signal end_turn_pressed
 ## Un aldeano más o menos en un recurso.
 signal work_shift_pressed(type: String, delta: int)
+## Parar (true) o reanudar (false) la producción de aldeanos.
+signal stop_villagers_pressed(on: bool)
 ## Un aldeano más o menos en la obra que se está colocando o en la seleccionada.
 signal crew_shift_pressed(delta: int)
 signal skip_scenes_pressed
@@ -58,6 +60,7 @@ var age_label: Label
 ## Aldeanos construyendo, y cómo van los que faltan por nacer.
 var builders_label: Label
 var villagers_label: Label
+var stop_button: Button
 ## Título del panel sin nada seleccionado, y la fila de aldeanos de la obra.
 var build_title: Label
 var crew_row: HBoxContainer
@@ -176,6 +179,11 @@ func _build_resource_column() -> void:
 			_forecast_labels[key] = forecast
 		resources_box.add_child(row)
 		if key == "population":
+			stop_button = _small_button("PararAldeanos", "")
+			stop_button.custom_minimum_size.x = 112.0
+			stop_button.pressed.connect(func() -> void:
+				stop_villagers_pressed.emit(not session.state.villagers_stopped.has(session.me)))
+			row.add_child(stop_button)
 			var build_row := HBoxContainer.new()
 			build_row.add_theme_constant_override("separation", 6)
 			var build_icon := TextureRect.new()
@@ -202,10 +210,10 @@ func _build_resource_column() -> void:
 			"population": population_label = value
 
 
-## Botón para poner (+1) o quitar (-1) un aldeano de un recurso.
-func _work_button(text: String, type: String, delta: int) -> Button:
+## Botón bajo, de los que caben en una fila de la columna de recursos.
+func _small_button(node_name: String, text: String) -> Button:
 	var b := Button.new()
-	b.name = ("Mas_" if delta > 0 else "Menos_") + type
+	b.name = node_name
 	b.text = text
 	b.add_theme_font_size_override("font_size", 12)
 	b.custom_minimum_size = Vector2(20, 20)
@@ -214,6 +222,12 @@ func _work_button(text: String, type: String, delta: int) -> Button:
 		box.set_content_margin_all(0.0)
 		b.add_theme_stylebox_override(st, box)
 	b.focus_mode = Control.FOCUS_NONE
+	return b
+
+
+## Botón para poner (+1) o quitar (-1) un aldeano de un recurso.
+func _work_button(text: String, type: String, delta: int) -> Button:
+	var b: Button = _small_button(("Mas_" if delta > 0 else "Menos_") + type, text)
 	if type == "crew":
 		b.tooltip_text = "Un aldeano %s en la obra" % ("más" if delta > 0 else "menos")
 		b.pressed.connect(func() -> void: crew_shift_pressed.emit(delta))
@@ -596,6 +610,8 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
 		return "Sin %s: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "explora el mapa"]
 	var missing: int = int(st["missing"])
+	if bool(st.get("stopped", false)):
+		return "Producción parada" + ("" if missing == 0 else " (falta 1)" if missing == 1 else " (faltan %d)" % missing)
 	if missing > 0:
 		if int(st["turns"]) > 0:
 			return "Aldeano nuevo en %s%s" % [CombatTip._turns(int(st["turns"])), "" if missing == 1 else " (faltan %d)" % missing]
@@ -640,6 +656,11 @@ func refresh() -> void:
 	builders_label.text = str(WorkSplit.builders(s, session.me).size())
 	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me),
 		session.kind_age("farm") <= session.age_of())
+	var stopped: bool = s.villagers_stopped.has(session.me)
+	stop_button.text = "Crear aldeanos" if stopped else "Parar aldeanos"
+	stop_button.tooltip_text = "Vuelve a crear los aldeanos que falten." if stopped \
+		else "No se crean más aldeanos hasta que lo vuelvas a pulsar.\nSi hay uno en camino, se anula y recuperas la comida."
+	stop_button.add_theme_color_override("font_color", FULL_COLOR if stopped else NORMAL_COLOR)
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)

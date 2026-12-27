@@ -74,7 +74,7 @@ static func _fight_seconds(events: Array[Dictionary], speed_name: String) -> flo
 	for ev in events:
 		if String(ev["type"]) == "moved":
 			walk = maxi(walk, (ev["path"] as Array).size())
-	return float(2 * walk + groups * TurnAnimator.blow_gap(groups) + 2) * float(FIGHT_STEP[speed_name]) + TurnAnimator.WORK_MAX
+	return float(2 * walk + groups * TurnAnimator.blow_gap(groups) + TurnAnimator.HOLD_GIVEN) * float(FIGHT_STEP[speed_name]) + TurnAnimator.WORK_MAX
 
 
 ## Golpes de la escena `scene` que ya han empezado, en orden: eventos.

@@ -1,12 +1,12 @@
 # Edificios: construcción, fases de obra y producción
 
-Los aldeanos construyen casas, campamentos y granjas con madera. El centro urbano produce aldeanos en cola.
+Los aldeanos construyen casas, campamentos y granjas con madera. El centro urbano produce aldeanos y exploradores en cola.
 
 ## Edificios (`data/buildings.json`)
 
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
-| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 10 | Produce aldeanos (cola 5); acepta todo |
+| Centro urbano (`town_center`) | 3×3 | — (inicial) | — | 10 | Produce aldeanos y exploradores (cola 5); acepta todo |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 2×2 | 100 madera | 4 | 0 | Depósito de comida |
@@ -94,6 +94,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
 - Los aldeanos los encarga el contador de aldeanos (`economia.md`), no un botón. Su encargo se ve en la cola, pero no se
   cancela ahí: se quita bajando un número.
+- El centro urbano ofrece el explorador desde la primera edad (80 de comida, 3 turnos).
 - El centro urbano también ofrece «Avanzar a…», que abre la ventana para elegir el monumento de la edad siguiente
   (`civilizaciones.md`); muestra el coste y el motivo si no se puede.
 - Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
