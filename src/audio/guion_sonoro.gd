@@ -170,6 +170,8 @@ static func _pasos(out: Array[Dictionary], animador: TurnAnimator, cell_to_world
 		var caballo: bool = String(ctx["unidades"].get(uid, {}).get("kind", "")) == "horseman"
 		var sonido: StringName = Sonidos.PASO_CABALLO if caballo else Sonidos.PASO_SUELO
 		for k in range(1, celdas.size(), 2):
+			if celdas[k] == celdas[k - 1]:
+				continue # parada mientras duran los golpes
 			_poner(out, float(k) * animador.step_time, sonido, celdas[k], _dueno_unidad(ctx, uid), cell_to_world, ctx)
 
 

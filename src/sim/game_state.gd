@@ -68,6 +68,8 @@ var civs: Dictionary = {"player": "", "rival": ""}
 var techs: Dictionary = {"player": [], "rival": []}
 ## Aldeanos que cada jugador quiere en cada recurso (`WorkSplit`): bando -> {recurso: peso}. Sin entrada = sin reparto.
 var work_split: Dictionary = {}
+## Quien ha parado la producción de aldeanos (`WorkSplit.staff` no encarga ninguno): bando -> true.
+var villagers_stopped: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -98,7 +100,7 @@ func _init() -> void:
 ## Deja la partida con los `count` primeros bandos, sin nada hecho.
 func set_player_count(count: int) -> void:
 	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
-	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, dynasty_choices,
+	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, villagers_stopped, dynasty_choices,
 			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods]:
 		table.clear()
 	eliminated.clear()
@@ -281,6 +283,8 @@ func progress_to_dict() -> Dictionary:
 			p["viziers"] = viziers[who].duplicate()
 		if work_split.has(who):
 			p["work_split"] = work_split[who].duplicate()
+		if villagers_stopped.has(who):
+			p["villagers_stopped"] = true
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -315,6 +319,9 @@ func progress_from_dict(d: Dictionary) -> void:
 			work_split[who] = {}
 			for t in p["work_split"]:
 				work_split[who][String(t)] = int(p["work_split"][t])
+		villagers_stopped.erase(who)
+		if p.get("villagers_stopped", false):
+			villagers_stopped[who] = true
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -343,6 +350,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.civs = civs.duplicate()
 	other.techs = techs.duplicate(true)
 	other.work_split = work_split.duplicate(true)
+	other.villagers_stopped = villagers_stopped.duplicate()
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()

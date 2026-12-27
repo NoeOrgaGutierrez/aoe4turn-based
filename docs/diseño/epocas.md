@@ -56,7 +56,7 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 | Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Arm | Alc | Mov | Coste | Turnos | Vis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 0 | 1 | 4 | 50 comida | 2 | 4 |
-| `scout` | Explorador | — (solo inicial) | — | cavalry | 16 | 0 | 0 | 1 | 8 | — | — | 8 |
+| `scout` | Explorador | 1 | centro urbano | infantry | 16 | 0 | 0 | 1 | 8 | 80 comida | 3 | 8 |
 | `clubman` | Garrotero | 1 | cuartel | infantry | 20 | 7 | 0 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
 | `slinger` | Hondero | 1 | cuartel | archer | 12 | 4 | 0 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
 | `spearman` | Lancero | 2 | cuartel | spear | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
