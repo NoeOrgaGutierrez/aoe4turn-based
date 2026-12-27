@@ -861,8 +861,10 @@ func _refresh_pending() -> void:
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
-	if message_label.text.begins_with(IDLE_VILLAGERS) and not text.contains("sin hacer nada"):
-		show_message("")
+	if _work_message != "" and text != _work_pending:
+		if message_label.text == _work_message:
+			show_message("")
+		_work_message = ""
 	pending_plate.visible = text != ""
 	pending_label.text = text
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
@@ -875,14 +877,28 @@ func _refresh_pending() -> void:
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
 
 
-const IDLE_VILLAGERS := "Pulsa + en un recurso para darle"
+## Aviso de los aldeanos que se ha enseñado al querer terminar el turno, y lo que pedía el rótulo entonces.
+var _work_message: String = ""
+var _work_pending: String = ""
 
 
-## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel. Se quita solo al arreglarlo.
+## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel.
 func show_idle_villagers(count: int) -> void:
-	show_message("%s trabajo: %s sin hacer nada." % [IDLE_VILLAGERS + ("" if count == 1 else "s"),
-		"tienes 1 aldeano" if count == 1 else "tienes %d aldeanos" % count])
-	for type: String in _worker_labels:
+	_show_work_message("Pulsa + en un recurso para %s sin hacer nada." % ("darle trabajo: tienes 1 aldeano" if count == 1 \
+		else "darles trabajo: tienes %d aldeanos" % count), STOCK_KEYS)
+
+
+## Dice qué hacer con un recurso que no queda en la frontera y destaca su número.
+func show_no_place(type: String) -> void:
+	_show_work_message("No queda %s en tu frontera. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
+
+
+## El aviso se quita solo en cuanto cambia lo que falta.
+func _show_work_message(text: String, types: Array[String]) -> void:
+	show_message(text)
+	_work_message = text
+	_work_pending = pending_label.text
+	for type in types:
 		UiAnim.flash(_worker_labels[type])
 
 

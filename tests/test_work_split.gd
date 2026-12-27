@@ -384,4 +384,39 @@ func test_idle_villagers_the_player_cannot_help_do_not_hold_the_turn() -> void:
 		WorkSplit._stop(v)
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_true(_villagers(s).all(func(v: Unit) -> bool: return v.is_idle()))
-	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty(), "sin sitio donde trabajar no bloquea")
+	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty())
+	# El turno se para por los recursos sin sitio, y siempre se puede arreglar bajando sus números.
+	for x: Unit in s.state.units.values():
+		if x.kind != "villager":
+			x.guard = Unit.GUARD
+	var p := PendingOrders.new()
+	for _i in 20:
+		var next: Dictionary = p.next(s.state, s.data, "player", [] as Array[int])
+		if next.is_empty():
+			break
+		assert_true(next.has("no_place"))
+		s.shift_work(next["no_place"], -1)
+	assert_eq(p.text(s.state, s.data, "player"), "", "con los números a cero no bloquea aunque estén parados")
+
+
+func test_a_resource_without_place_holds_the_turn_until_its_number_goes_down() -> void:
+	var s := _session()
+	s.state.vision = null
+	for u: Unit in s.state.units.values():
+		if u.owner != "player":
+			s.state.units.erase(u.id)
+		elif u.kind != "villager":
+			u.guard = Unit.GUARD
+	for r: ResourceNode in s.state.resources.values():
+		if r.type == "gold":
+			s.state.resources.erase(r.id)
+	s.shift_work("food", -1)
+	s.shift_work("gold", 1)
+	var p := PendingOrders.new()
+	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "ayuda en otra cosa")
+	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {"no_place": "gold"})
+	assert_eq(p.text(s.state, s.data, "player"), "Sin oro en tu frontera")
+	s.shift_work("gold", -1)
+	assert_eq(p.text(s.state, s.data, "player"), "1 aldeano sin hacer nada", "queda libre")
+	s.shift_work("wood", 1)
+	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {})

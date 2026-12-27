@@ -194,7 +194,7 @@ static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	var inside: int = Refuge.count_inside(state, who)
 	var have: int = villagers(state, who).size() + inside
 	var out: Dictionary = {"inside": inside, "sheltering": state.sheltering.has(who), "on_the_way": Refuge.on_the_way(state, who),
-		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": _without_place(state, data, who),
+		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": without_place(state, data, who),
 		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size(),
 		"fleeing": villagers(state, who).filter(Flee.running).size(), "hiding": 0}
 	if int(out["spare"]) > 0 and out["no_place"] == "" and not Flee.foes(state, data, who).is_empty():
@@ -233,7 +233,8 @@ static func idle(state: GameState, data: GameData, who: String) -> Array[int]:
 	return out
 
 
-static func _without_place(state: GameState, data: GameData, who: String) -> String:
+## Recurso para el que hay aldeanos de sobra, pero ningún sitio donde mandarlos ("" si no pasa). Bajando su número deja de pasar.
+static func without_place(state: GameState, data: GameData, who: String) -> String:
 	var goals: Dictionary = state.work_split.get(who, {})
 	var at: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	var spare: int = 0 # parados o en un recurso donde sobran
