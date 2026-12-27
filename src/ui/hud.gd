@@ -40,6 +40,7 @@ var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
 var status_label: Label
+var army_panel: ArmyPanel
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
@@ -287,6 +288,10 @@ func _ready() -> void:
 	status_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
 	status_label.add_theme_constant_override("outline_size", 6)
 	add_child(status_label)
+	army_panel = ArmyPanel.new(art)
+	army_panel.theme = UI_THEME
+	army_panel.position = Vector2(12, 44)
+	add_child(army_panel)
 	_build_surrender()
 
 
@@ -634,6 +639,7 @@ func refresh() -> void:
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
+	army_panel.refresh(session)
 	_refresh_pending()
 	_refresh_build_button()
 	if orders_panel.visible and not was_visible:
