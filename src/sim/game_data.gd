@@ -900,6 +900,11 @@ func repair_effort_mult() -> float:
 	return float(config["repair"]["effort_mult"])
 
 
+## Con tropas enemigas a estas casillas o menos no se puede eliminar un centro urbano (`Demolition`).
+func demolish_enemy_radius() -> int:
+	return int(config["demolish"]["enemy_radius"])
+
+
 func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
 
