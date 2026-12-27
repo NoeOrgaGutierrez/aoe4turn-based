@@ -22,14 +22,11 @@ func _init(state: GameState, data: GameData, who: String, model: Texture2D, icon
 	var reason: String = OrderList.age_reason(Progress.can_advance(state, data, who))
 	for id in data.monument_advantages(civ, target):
 		row.add_child(_card(data, id, data.monument_name(civ, target), model, icon_of.call(data.advantage_icon(id)), reason == ""))
-	var costs: PackedStringArray = []
-	var cost: Dictionary = data.age_cost(target)
-	for t: String in GameData.RESOURCE_TYPES:
-		if int(cost.get(t, 0)) > 0:
-			costs.append("%d de %s" % [int(cost[t]), String(Hud.BAR_NAMES[t]).to_lower()])
-	var info: Label = add_label("Cuesta %s. Son %d turnos de trabajo de un aldeano; pueden ayudar hasta %d." % [
-		" y ".join(costs), state.mods_of(who, data).age_effort(target), data.max_builders("monument")])
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var info := IconText.new(16, CARD_WIDTH)
+	info.show_text("%s     {turn} %d     {villager} máx. %d" % [IconText.cost(data.age_cost(target)), state.mods_of(who, data).age_effort(target),
+		data.max_builders("monument")], IconText.DEFAULT_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
+	info.tooltip_text = "Coste, turnos de trabajo de un aldeano y cuántos pueden ayudar"
+	box.add_child(info)
 	if reason != "":
 		var why: Label = add_label(reason, 14, OrderButton.BAD_COLOR)
 		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -57,7 +54,8 @@ func _card(data: GameData, id: String, monument: String, model: Texture2D, icon:
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	head.add_child(title)
 	col.add_child(head)
-	var what: Label = _text(data.advantage_description(id), 15, Color(0.95, 0.93, 0.87))
+	var what := IconText.new(15, CARD_WIDTH - 26.0)
+	what.show_text(IconText.iconize(data.advantage_description(id)), Color(0.95, 0.93, 0.87), HORIZONTAL_ALIGNMENT_CENTER)
 	what.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(what)
 	var b: Button = add_button("Construir", func() -> void: chosen.emit("monument:" + id), col)

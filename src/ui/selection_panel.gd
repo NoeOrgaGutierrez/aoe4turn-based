@@ -8,6 +8,9 @@ extends PanelContainer
 const PORTRAIT_PX := 84
 const GROUP_PX := 32
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
+## Ancho en el que se parten los textos largos (la ventaja de un monumento).
+const WRAP := 160.0
+const LONG_TEXT := 40
 const DIM_COLOR := Color(0.9, 0.87, 0.78, 0.75)
 
 var session: GameSession = null
@@ -17,8 +20,8 @@ var selected_building: int = -1
 var summary: Dictionary = SelectionSummary.empty()
 
 var _portrait: TextureRect
-var _title: Label
-var _detail: Label
+var _title: IconText
+var _detail: IconText
 var _bar: ProgressBar
 var _groups: HBoxContainer
 var _shown: bool = false
@@ -40,13 +43,9 @@ func _ready() -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(col)
-	_title = Label.new()
-	_title.add_theme_color_override("font_color", ACCENT_COLOR)
-	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title = IconText.new()
 	col.add_child(_title)
-	_detail = Label.new()
-	_detail.add_theme_color_override("font_color", DIM_COLOR)
-	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_detail = IconText.new(13)
 	col.add_child(_detail)
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
@@ -85,15 +84,23 @@ func refresh() -> void:
 		_shown = false
 		return
 	_refresh_portrait(String(summary["portrait"]))
-	_title.text = String(summary["title"])
-	_detail.text = String(summary["detail"])
-	if summary.has("life"):
-		_detail.text += ("\n" if _detail.text != "" else "") + String(summary["life"])
+	# Lo que hace una unidad, si es solo un icono, va junto al nombre.
+	var doing: String = String(summary["detail"])
+	var beside: bool = summary["mode"] == "unit" and IconText.length(doing) <= 2
+	_title.show_text(String(summary["title"]) + ("  " + doing if beside else ""), ACCENT_COLOR)
+	var lines: PackedStringArray = []
 	if session.watching and session.state.buildings.has(selected_building):
 		var whose: String = session.state.of_whom((session.state.buildings[selected_building] as Building).owner, session.data).strip_edges()
 		if whose != "":
-			_detail.text = "%s\n%s" % [whose.left(1).to_upper() + whose.substr(1), _detail.text]
-	_detail.visible = _detail.text != ""
+			lines.append(whose.left(1).to_upper() + whose.substr(1))
+	for line: String in ["" if beside else doing, summary.get("life", "")]:
+		if line != "":
+			lines.append(line)
+	_detail.visible = not lines.is_empty()
+	var long: bool = Array(lines).any(func(l: String) -> bool: return IconText.length(l) > LONG_TEXT)
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if long else TextServer.AUTOWRAP_OFF
+	_detail.custom_minimum_size.x = WRAP if long else 0.0
+	_detail.show_text("\n".join(lines), DIM_COLOR)
 	var progress: Dictionary = summary["progress"]
 	_bar.visible = not progress.is_empty()
 	if not progress.is_empty():

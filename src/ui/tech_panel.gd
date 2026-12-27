@@ -60,7 +60,7 @@ static func status(state: GameState, data: GameData, who: String, id: String) ->
 			text = "En cola"
 			for b: Building in state.buildings.values():
 				if b.owner == who and not b.queue.is_empty() and String(b.queue[0].get("tech", "")) == id:
-					text = "Investigando: %s" % CombatTip._turns(int(b.queue[0]["remaining"]))
+					text = "Investigando: %d {turn}" % int(b.queue[0]["remaining"])
 		"locked_age":
 			text = "" # ya lo dice la cabecera de su columna
 		"locked_requires":
@@ -175,6 +175,7 @@ func refresh() -> void:
 func _ready() -> void:
 	_fit()
 	get_viewport().size_changed.connect(_fit)
+	_columns.minimum_size_changed.connect(_fit) # los textos con iconos saben lo que ocupan al colocarse
 
 
 ## La lista ocupa lo que necesita; si no cabe en la ventana, se desplaza.
@@ -193,10 +194,8 @@ func _column(column: Dictionary) -> Control:
 	var head: Label = _text(_data.age_name(age), 16, ACCENT if column["reached"] else MUTED_COLOR)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(head)
-	var when: String = "Tu edad" if age == _state.age_of(_who) else "Ya desbloqueada" if column["reached"] else "Sin desbloquear"
-	var sub: Label = _text(when, 12, TEXT_COLOR if column["reached"] else MUTED_COLOR)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(sub)
+	head.tooltip_text = "Tu edad" if age == _state.age_of(_who) else "Ya desbloqueada" if column["reached"] else "Sin desbloquear"
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	for tech: Dictionary in column["techs"]:
 		col.add_child(_card(tech))
 	return col
@@ -222,7 +221,8 @@ func _card(tech: Dictionary) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
-	head.add_child(_picture(_model_of.call(_data.tech_building(id)), MODEL_PX))
+	var place: TextureRect = _picture(_model_of.call(_data.tech_building(id)), MODEL_PX)
+	head.add_child(place)
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 0)
@@ -231,19 +231,12 @@ func _card(tech: Dictionary) -> Control:
 	var where: PackedStringArray = []
 	for kind in places(_state, _data, _who, id):
 		where.append(_data.display_name(kind))
-	names.add_child(_text(" o ".join(where), 12, MUTED_COLOR))
-	col.add_child(_text(_data.tech_description(id, _state.civ_of(_who)), 13, TEXT_COLOR))
-	var price := HBoxContainer.new()
-	price.add_theme_constant_override("separation", 4)
-	col.add_child(price)
-	var cost: Dictionary = _data.tech_cost(id)
-	for t: String in GameData.RESOURCE_TYPES:
-		if int(cost.get(t, 0)) > 0:
-			price.add_child(_picture(_icon_of.call("ui/" + t), 18))
-			price.add_child(_word(str(int(cost[t]))))
-	price.add_child(_word("· %s" % CombatTip._turns(_data.tech_turns(id))))
+	place.tooltip_text = "Se investiga en: %s" % " o ".join(where)
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(_rich(IconText.iconize(_data.tech_description(id, _state.civ_of(_who))), TEXT_COLOR))
+	col.add_child(_rich("%s  {turn} %d" % [IconText.cost(_data.tech_cost(id)), _data.tech_turns(id)], TEXT_COLOR))
 	if tech["text"] != "" and code != "available": # la disponible lo dice con su botón
-		col.add_child(_text(String(tech["text"]), 13,
+		col.add_child(_rich(String(tech["text"]),
 			DONE_COLOR if code == "researched" else ACCENT if open else MUTED_COLOR))
 	if not open:
 		head.modulate.a = 0.75
@@ -282,6 +275,13 @@ func _picture(texture: Texture2D, px: int) -> TextureRect:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	return r
+
+
+## Texto con iconos, partido en líneas al ancho de la tarjeta.
+func _rich(text: String, color: Color) -> IconText:
+	var l := IconText.new(13, COLUMN_WIDTH - 18.0)
+	l.show_text(text, color)
+	return l
 
 
 ## Texto corto de una sola línea, para ir en fila con otros.

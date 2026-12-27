@@ -75,11 +75,11 @@ func _apply_active(active: bool) -> void:
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	return build_tooltip(entry, art)
+	return build_tooltip(entry)
 
 
 ## Cuadro emergente de una entrada de `OrderList`.
-static func build_tooltip(e: Dictionary, catalog: ArtCatalog) -> Control:
+static func build_tooltip(e: Dictionary) -> Control:
 	var panel := PanelContainer.new()
 	panel.theme = load("res://assets/ui/theme.tres")
 	var box := VBoxContainer.new()
@@ -90,32 +90,29 @@ static func build_tooltip(e: Dictionary, catalog: ArtCatalog) -> Control:
 	title.text = "%s%s" % [String(e.get("name", "")), " [%s]" % hotkey.to_upper() if hotkey != "" else ""]
 	title.add_theme_color_override("font_color", ACCENT_COLOR)
 	box.add_child(title)
-	var description := String(e.get("description", ""))
+	var stats := String(e.get("stats", ""))
+	if stats != "":
+		var s := IconText.new(15)
+		s.show_text(stats)
+		box.add_child(s)
+	var description := IconText.iconize(String(e.get("description", "")))
 	if description != "":
-		var d := Label.new()
-		d.text = description
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(TIP_WIDTH, 0)
-		d.add_theme_color_override("font_color", DIM_COLOR)
+		var d := IconText.new(15, TIP_WIDTH)
+		d.show_text(description, DIM_COLOR)
 		box.add_child(d)
 	var cost: Dictionary = e.get("cost", {})
-	if not cost.is_empty():
+	if not cost.is_empty() or e.has("takes"):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		var missing: Array = e.get("missing", [])
 		for t: String in cost:
-			var key := "ui/" + t
-			if catalog != null and catalog.has_entry(key):
-				var ic := TextureRect.new()
-				ic.texture = catalog.get_texture(key)
-				ic.custom_minimum_size = Vector2(24, 24)
-				ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-				row.add_child(ic)
-			var n := Label.new()
-			n.text = "%d" % int(cost[t])
-			if t in missing:
-				n.add_theme_color_override("font_color", BAD_COLOR)
+			var n := IconText.new()
+			n.show_text("{%s} %d" % [t, int(cost[t])], BAD_COLOR if t in missing else IconText.DEFAULT_COLOR)
 			row.add_child(n)
+		if e.has("takes"):
+			var turns := IconText.new()
+			turns.show_text("{turn} %d" % int(e["takes"]))
+			row.add_child(turns)
 		box.add_child(row)
 	var reason := String(e.get("reason", ""))
 	if reason != "":

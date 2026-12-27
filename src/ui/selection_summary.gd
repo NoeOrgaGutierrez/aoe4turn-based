@@ -6,7 +6,8 @@ extends RefCounted
 ## {
 ##   "mode": "empty" | "unit" | "units" | "building",
 ##   "title": nombre ("Aldeano", "3 aldeanos", "5 unidades", "Casa"),
-##   "detail": una línea de estado ("" si no hay),
+##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
+##   "life": su vida y, en una tropa, ataque, armadura y alcance (no está si no se sabe),
 ##   "portrait": clave del catálogo de arte ("" si no hay),
 ##   "count": cuántas unidades hay seleccionadas (0 con un edificio),
 ##   "groups": [{"kind", "name", "portrait", "count"}] por tipo de unidad, en orden alfabético,
@@ -14,27 +15,21 @@ extends RefCounted
 ## }
 ## Un edificio seleccionado manda sobre las unidades (son excluyentes en el juego).
 
-const STATE_NAMES := {
-	Unit.State.IDLE: "inactivo",
-	Unit.State.MOVING_TO_TARGET: "en marcha",
-	Unit.State.GATHERING: "recolectando",
-	Unit.State.RETURNING: "volviendo",
-	Unit.State.DEPOSITING: "depositando",
-}
-const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
+## Icono de lo que hace una unidad; recolectando se ve el recurso.
+const STATE_ICONS := {Unit.State.IDLE: "{alert}", Unit.State.MOVING_TO_TARGET: "{move}", Unit.State.RETURNING: "{move}"}
 
 
 ## Estado del edificio: avance de la obra o cola de producción.
 static func status_text(b: Building, queue_capacity: int) -> String:
 	if b.is_ruined():
-		return "Ya no funciona"
+		return "" # ya lo dice la línea de la vida
 	if b.repairing:
-		return "En reparación %d/%d" % [b.progress, b.effort]
+		return "{repair} %d/%d" % [b.progress, b.effort]
 	if not b.complete:
-		return "En obras %d/%d" % [b.progress, b.effort]
+		return "{repair} %d/%d" % [b.progress, b.effort]
 	if b.queue.is_empty():
-		return "Inactivo"
-	return "Produciendo (cola %d/%d)" % [b.queue.size(), queue_capacity]
+		return ""
+	return "Cola %d/%d" % [b.queue.size(), queue_capacity]
 
 
 static func empty() -> Dictionary:
@@ -69,7 +64,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	var capacity: int = state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)) \
 		if produces else 0
 	out["detail"] = status_text(b, capacity)
-	out["life"] = "En ruinas" if b.is_ruined() else "Vida %d/%d" % [b.hp, b.max_hp]
+	out["life"] = "En ruinas" if b.is_ruined() else "{life} %d/%d" % [b.hp, b.max_hp]
 	if b.owner != viewer:
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
@@ -83,7 +78,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	if not b.complete:
 		out["progress"] = {"current": b.progress, "max": b.effort}
 	elif b.monument_age > 0:
-		out["detail"] = "%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)]
+		out["detail"] = IconText.iconize("%s: %s" % [data.advantage_name(b.advantage), data.advantage_description(b.advantage)])
 	elif b.queue.is_empty() and not b.waiting.is_empty():
 		out["detail"] = "Repetir: %s" % String(OrderList.REASONS.get(Building.can_queue(state, data, b, b.waiting[0]), "sigue el turno que viene")).to_lower()
 	elif b.queue.is_empty() and Trade.is_market(data, b):
@@ -96,12 +91,12 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		var total: int
 		if job.has("tech"):
 			total = data.tech_turns(String(job["tech"]))
-			out["detail"] = "Investigando mejora"
+			out["detail"] = "" # la mejora sale en la franja de la cola
 		else:
 			total = mods.train_turns(String(job["unit_kind"]))
 		out["progress"] = {"current": total - int(job["remaining"]), "max": total}
 	if not b.inside.is_empty():
-		var safe: String = "%d aldeano%s a salvo" % [b.inside.size(), "" if b.inside.size() == 1 else "s"]
+		var safe: String = "{shelter} %d" % b.inside.size()
 		out["detail"] = safe if b.queue.is_empty() and out["detail"] == status_text(b, capacity) else "%s · %s" % [safe, out["detail"]]
 	return out
 
@@ -110,16 +105,16 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 static func _market_text(state: GameState, b: Building, data: GameData) -> String:
 	var parts: Array[String] = []
 	var count: int = Trade.traders(state, data, b.owner, b.id).size()
-	parts.append("%d comerciante%s" % [count, "" if count == 1 else "s"])
+	parts.append("{trader} %d" % count)
 	var to: Building = Trade.route_of(state, data, b)
 	parts.append("sin destino: descubre un puesto comercial" if to == null else
-		"ruta: %d de oro por viaje" % Trade.gold_for(data, b, to))
+		"{trade} +%d {gold}" % Trade.gold_for(data, b, to))
 	var waiting: int = 0
 	for s in state.shipments:
 		if s["market"] == b.id:
 			waiting += int(s["amount"])
 	if waiting > 0:
-		parts.append("%d por enviar" % waiting)
+		parts.append("{move} %d" % waiting)
 	return " · ".join(parts)
 
 
@@ -128,19 +123,19 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 	var parts: Array[String] = []
 	var info: Dictionary = data.buildings[b.kind]
 	if info.has("tree_income"):
-		parts.append("+%d de oro por turno" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
+		parts.append("+%d {gold}" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
 	if info.has("extract"):
-		parts.append("+%d de piedra por turno" % int(info["extract"]["amount"]) \
+		parts.append("+%d {stone}" % int(info["extract"]["amount"]) \
 			if CivIncome.has_vein(state, data, b.kind, b.origin) else "Veta agotada: muévelo a otra")
 	var thresholds: Array[int] = data.hunt_thresholds(state.civ_of(b.owner))
 	if not thresholds.is_empty() and (info.has("tree_income") or b.kind == "town_center"):
 		var points: int = int(state.hunt_points.get(b.owner, 0))
 		var level: int = data.hunt_level(state.civ_of(b.owner), points)
-		parts.append("Recompensa de caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
+		parts.append("Caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
 	if info.has("school"):
 		var kind: String = MilitarySchool.current(state, data, b)
 		var wait: int = maxi(int(info["school"]["every"]) - b.school_turns, 1)
-		parts.append("%s en %d turno%s" % [data.display_name(kind), wait, "" if wait == 1 else "s"])
+		parts.append("%s en %d {turn}" % [data.display_name(kind), wait])
 		var named: int = state.viziers.get(b.owner, []).size()
 		var steps: Array = data.vizier_thresholds(state.civ_of(b.owner))
 		if MilitarySchool.pending_viziers(state, data, b.owner) > 0:
@@ -152,7 +147,7 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 		parts.append("Reliquias: %d" % int(state.relics_held.get(b.owner, 0)))
 	var ring: Dictionary = state.mods_of(b.owner, data).farm_ring()
 	if not ring.is_empty() and b.kind == ring["building"]:
-		parts.append("Rango %d: granjas a %d casillas +%d %%" % [state.age_of(b.owner), ring["radius"], roundi(float(ring["value"]) * 100)])
+		parts.append("{farm} +%d %% a %d casillas" % [roundi(float(ring["value"]) * 100), ring["radius"]])
 	return " · ".join(parts)
 
 
@@ -163,32 +158,37 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	out["portrait"] = data.portrait_key(u.kind)
 	out["count"] = 1
 	out["groups"] = [_group_entry(u.kind, 1, data)]
-	var detail: String = String(STATE_NAMES.get(u.state, ""))
-	if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK:
-		detail = "atacando"
-	elif u.order != null and u.order.is_active() and u.order.type == Order.TYPE_ATTACK_MOVE:
-		detail = "avanzando al ataque"
+	var detail: String = String(STATE_ICONS.get(u.state, ""))
+	if u.guard != "" and u.is_idle():
+		detail = "{%s}" % u.guard
+	elif u.state == Unit.State.GATHERING and u.order != null:
+		detail = "{%s}" % (u.order.resource_type if u.order.resource_type != "" else "food")
+	elif u.order != null and u.order.is_active():
+		detail = {Order.TYPE_ATTACK: "{attack_move}", Order.TYPE_ATTACK_MOVE: "{attack_move}", Order.TYPE_EXPLORE: "{explore}"}.get(u.order.type, detail)
+	var stats: bool = false
 	if data.units[u.kind].has("tax"):
-		detail += " · cobra %d de oro por turno" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
+		detail += "  +%d {gold}" % int(CivIncome.tax_gold(state, data, u.owner).get(u.id, 0))
 	elif Trade.is_trader(data, u.kind):
 		if u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE:
-			detail = "comerciando"
+			detail = "{trade}"
 			if u.cargo_to != "":
-				detail = "lleva %d de %s a %s" % [u.carry_amount, TYPE_NAMES[u.carry_type], state.name_of(u.cargo_to, data)]
+				detail = "{%s} %d → %s" % [u.carry_type, u.carry_amount, state.name_of(u.cargo_to, data)]
 			elif u.carry_amount > 0:
-				detail = "vuelve con %d de oro" % u.carry_amount
+				detail = "{gold} %d" % u.carry_amount
 			elif u.state == Unit.State.IDLE:
-				detail = "espera en el mercado: descubre un puesto comercial"
+				detail = "Descubre un puesto comercial"
 	elif not data.can_work(u.kind):
-		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
-				if u.attack > 0 else " · solo se mueve"
+		stats = u.attack > 0
 	elif u.carry_amount > 0:
-		detail += " · carga %d/%d %s" % [u.carry_amount, maxi(u.carry_amount, u.carry_capacity), TYPE_NAMES.get(u.carry_type, u.carry_type)]
-	else:
-		detail += " · sin carga"
+		detail += "  {%s} %d/%d" % [u.carry_type, u.carry_amount, maxi(u.carry_amount, u.carry_capacity)]
 	out["detail"] = detail
-	out["life"] = "Vida %d/%d" % [u.hp, u.max_hp]
+	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
 	return out
+
+
+## Vida, ataque, armadura y alcance de una tropa, cada uno con su icono.
+static func stats_text(u: Unit, data: GameData) -> String:
+	return "{life} %d/%d  {attack} %d  {armor} %d  {range} %d" % [u.hp, u.max_hp, u.attack, u.armor, data.unit_range(u)]
 
 
 static func _group(units: Array[Unit], data: GameData) -> Dictionary:
@@ -213,7 +213,7 @@ static func _group(units: Array[Unit], data: GameData) -> Dictionary:
 		pace = mini(pace, u.move_per_turn)
 		if u.army == 0 or u.army != units[0].army:
 			return out
-	out["detail"] = "Ejército · avanza %d casillas por turno" % pace
+	out["detail"] = "{army_form}  {speed} %d" % pace
 	return out
 
 

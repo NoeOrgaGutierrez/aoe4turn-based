@@ -106,8 +106,9 @@ func _row(type: String) -> Control:
 	icon.texture = _icon_of.call("ui/" + type)
 	icon.custom_minimum_size = Vector2(28, 28)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.tooltip_text = "%s que tienes" % String(OrderList.TYPE_NAMES[type]).capitalize()
 	row.add_child(icon)
-	var l: Label = _line("%s (tienes %d)" % [String(OrderList.TYPE_NAMES[type]).capitalize(), have], Color(0.95, 0.93, 0.87), row)
+	var l: Label = _line(str(have), Color(0.95, 0.93, 0.87), row)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = add_button("−", _change.bind(type, -STEP), row)
 	less.name = "Menos_" + type

@@ -70,8 +70,8 @@ func test_panel_muestra_ataque_armadura_y_alcance() -> void:
 	s.state.units[sp.id] = sp
 	var ids_a: Array[int] = [a.id]
 	var ids_s: Array[int] = [sp.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["detail"]).contains("ataque 5 · armadura 0 · alcance 4"))
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["detail"]).contains("ataque 8 · armadura 1 · alcance 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["life"]).contains("{attack} 5  {armor} 0  {range} 4"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["life"]).contains("{attack} 8  {armor} 1  {range} 1"))
 
 
 func test_hojas_e_iconos_del_arquero_en_el_catalogo() -> void:
