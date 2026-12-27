@@ -537,11 +537,17 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
+## Aviso de que no queda ningún sitio descubierto para `type`, con lo que se puede hacer.
+func no_place_text(type: String) -> String:
+	return "Tus aldeanos no conocen más sitios de %s: %s." % [String(BAR_NAMES[type]).to_lower(),
+		"haz granjas o explora" if type == "food" and session.kind_age("farm") <= session.age_of() else "explora con tu explorador"]
+
+
 ## Frase con los aldeanos que vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
 static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin %s cerca: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "explora"]
+		return "Sin %s: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "explora el mapa"]
 	var missing: int = int(st["missing"])
 	if missing > 0:
 		if int(st["turns"]) > 0:

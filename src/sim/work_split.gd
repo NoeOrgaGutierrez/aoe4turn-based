@@ -350,7 +350,7 @@ class Places:
 					_around[i] += 1
 			if gap <= int(_rules["max_distance"]):
 				_ids.append(id)
-			elif gap <= int(_rules["far_distance"]):
+			else:
 				_far.append(id)
 
 	func cost(r: ResourceNode) -> int:

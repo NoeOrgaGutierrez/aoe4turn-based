@@ -36,9 +36,10 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Al acabar cada turno, hasta `moves_per_turn` (2) por recurso se pasan a un sitio mejor si gana `move_gain` (6) o más: así se
   aprovecha un campamento nuevo.
 - **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6) y, si aparece uno, se van a otro.
-- Si no queda sitio a `max_distance`, van al más cercano que conozcan hasta `far_distance` (30): tardan más, pero traen lo que se
-  les pide.
-- Si tampoco hay, sus aldeanos ayudan mientras tanto en otro recurso y el HUD lo dice («Sin comida cerca: haz granjas»). Vuelven solos en cuanto haya sitio.
+- Si no queda sitio a `max_distance`, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté:
+  tardan más, pero traen lo que se les pide.
+- Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
+  diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
 - **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 a los turnos de trabajo que cuesta
   (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
