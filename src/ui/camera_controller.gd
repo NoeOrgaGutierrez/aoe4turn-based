@@ -37,9 +37,10 @@ func center_on(world: Vector2) -> void:
 
 ## Empieza a enseñar un turno.
 func start_following() -> void:
+	if not following: # si estaba repitiendo el turno anterior, se vuelve a donde se estaba antes de repetirlo
+		_home = Vector2.INF
 	following = true
 	_dragging = false
-	_home = Vector2.INF
 
 
 ## Acaba: vuelve con suavidad a donde estaba el jugador.

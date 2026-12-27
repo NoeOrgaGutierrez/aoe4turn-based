@@ -121,24 +121,60 @@ func _reveal(origin: Vector2i, size: Vector2i, r: int) -> void:
 				explored[i] = 1
 
 
+## Abre la niebla que se dibuja mientras se anima el turno: descubre `lit` ([casilla, radio] cada uno), solo lo que `after` (la
+## visión al acabar) tiene explorado, para no enseñar nada que después se vuelva a tapar. Apunta lo que aún no se conocía; lo ya
+## conocido se queda como estaba. Devuelve las casillas abiertas (`y * ancho + x`).
+func open(lit: Array, after: Vision, state: GameState) -> PackedInt32Array:
+	var opened := PackedInt32Array()
+	for l: Array in lit:
+		var c: Vector2i = l[0]
+		var r: int = l[1]
+		for y in range(maxi(c.y - r, 0), mini(c.y + r, height - 1) + 1):
+			for x in range(maxi(c.x - r, 0), mini(c.x + r, width - 1) + 1):
+				var i: int = y * width + x
+				if visible[i] == 0 and after.explored[i] == 1 and (x - c.x) * (x - c.x) + (y - c.y) * (y - c.y) <= r * r:
+					visible[i] = 1
+					explored[i] = 1
+					opened.append(i)
+	if opened.is_empty():
+		return opened
+	for id in state.resources:
+		if not seen_resources.has(id) and is_visible(state.resources[id].pos):
+			_remember_resource(state.resources[id])
+	for id in state.buildings:
+		var b: Building = state.buildings[id]
+		if not seen_buildings.has(id) and _any_visible(b.origin, b.size):
+			_remember_building(b)
+	_revision += 1
+	return opened
+
+
+func _remember_resource(r: ResourceNode) -> void:
+	seen_resources[r.id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining, "kind": r.kind}
+
+
+func _remember_building(b: Building) -> void:
+	seen_buildings[b.id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
+		"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined(),
+		"hp": b.hp, "max_hp": b.max_hp}
+	if b.repairing:
+		seen_buildings[b.id]["repairing"] = true
+	if b.monument_age > 0:
+		seen_buildings[b.id]["monument_age"] = b.monument_age
+
+
 func _update_memory(state: GameState) -> void:
 	for id in state.resources:
 		var r: ResourceNode = state.resources[id]
 		if is_visible(r.pos):
-			seen_resources[id] = {"type": r.type, "pos": r.pos, "remaining": r.remaining, "kind": r.kind}
+			_remember_resource(r)
 	for id in seen_resources.keys():
 		if not state.resources.has(id) and is_visible(seen_resources[id]["pos"]):
 			seen_resources.erase(id)
 	for id in state.buildings:
 		var b: Building = state.buildings[id]
 		if _any_visible(b.origin, b.size):
-			seen_buildings[id] = {"kind": b.kind, "owner": b.owner, "origin": b.origin, "size": b.size,
-				"complete": b.complete, "progress": b.progress, "effort": b.effort, "ruined": b.is_ruined(),
-				"hp": b.hp, "max_hp": b.max_hp}
-			if b.repairing:
-				seen_buildings[id]["repairing"] = true
-			if b.monument_age > 0:
-				seen_buildings[id]["monument_age"] = b.monument_age
+			_remember_building(b)
 	for id in seen_buildings.keys():
 		if not state.buildings.has(id) \
 				and _any_visible(seen_buildings[id]["origin"], seen_buildings[id]["size"]):

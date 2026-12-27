@@ -4,7 +4,7 @@ extends RefCounted
 ## importante primero, para que la cámara vaya de una a otra (`TurnShow`). Lógica pura: no toca la escena ni la cámara.
 ##
 ## Cada escena: `{cell: casilla central, title: rótulo, units y buildings: {id: true} que la protagonizan,
-## score}`.
+## score}`; con enemigos recién avistados, `seen`: sus casillas.
 
 ## Como mucho estas escenas por turno: todo lo interesante, salvo en un turno desmesurado.
 const MAX_SCENES := 12
@@ -20,13 +20,16 @@ const SCORE_BUILT := 20
 const SCORE_HIT := 10
 
 
-## `sees`: Callable(casilla) -> bool, lo que el jugador ve durante la animación.
-static func pick(events: Array[Dictionary], state: GameState, data: GameData, me: String, sees: Callable) -> Array[Dictionary]:
+## `sees`: Callable(casilla) -> bool, lo que el jugador veía al empezar el turno. `sees_after`: lo que ve al acabarlo.
+static func pick(events: Array[Dictionary], state: GameState, data: GameData, me: String, sees: Callable,
+		sees_after: Callable = sees) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for ev in events:
 		var it: Dictionary = _item(ev, state, data, me, sees)
 		if not it.is_empty():
 			_add(found, it)
+	for it in _sighted(events, state, me, sees, sees_after):
+		_add(found, it)
 	for ev in events:
 		if ev.has("building_id"):
 			for s in found:
@@ -101,14 +104,23 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_BUILT, [] as Array[int])
 			it["news"] = "Terminado: %s" % data.display_name(b.kind)
 			return it
-		"moved":
-			var u: Unit = state.units.get(int(ev["unit_id"]))
-			if u == null or u.owner == me or u.dead or u.attack <= 0 or sees.call(ev["from"]) or not sees.call(ev["to"]):
-				return {}
-			var it: Dictionary = _new(ev["to"], SCORE_ENEMY_SEEN, [u.id] as Array[int])
-			it["seen"] = true
-			return it
 	return {}
+
+
+## Enemigos que no se veían al empezar el turno y se ven al acabarlo, porque vienen ellos o porque el jugador se ha movido.
+static func _sighted(events: Array[Dictionary], state: GameState, me: String, sees: Callable, sees_after: Callable) -> Array[Dictionary]:
+	var from: Dictionary = {} # unidad -> casilla en la que empezó el turno
+	for ev in events:
+		if String(ev["type"]) == "moved" and not from.has(int(ev["unit_id"])):
+			from[int(ev["unit_id"])] = ev["from"]
+	var out: Array[Dictionary] = []
+	for u: Unit in state.units.values():
+		if u.owner == me or u.dead or u.attack <= 0 or sees.call(from.get(u.id, u.pos)) or not sees_after.call(u.pos):
+			continue
+		var it: Dictionary = _new(u.pos, SCORE_ENEMY_SEEN, [u.id] as Array[int])
+		it["seen"] = [u.pos]
+		out.append(it)
+	return out
 
 
 ## Obras que se anuncian: las que entrenan, investigan o defienden (no casas, granjas, depósitos ni tramos de muralla).
@@ -146,7 +158,9 @@ static func _add(found: Array[Dictionary], it: Dictionary) -> void:
 		(it["cells"] as Array).append_array(s["cells"])
 		for k in ["lost", "killed"]:
 			it[k] = int(it.get(k, 0)) + int(s.get(k, 0))
-		for k in ["fight", "seen", "siege", "ruin", "news"]:
+		if s.has("seen"):
+			it["seen"] = (it.get("seen", []) as Array) + (s["seen"] as Array)
+		for k in ["fight", "siege", "ruin", "news"]:
 			if s.has(k):
 				it[k] = s[k]
 		var sum := Vector2i.ZERO

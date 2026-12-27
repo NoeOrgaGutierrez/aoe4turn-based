@@ -152,7 +152,7 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail += (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor, data.attack_range(u.kind)]) \
 				if u.attack > 0 else " · solo se mueve"
 	elif u.carry_amount > 0:
-		detail += " · carga %d/%d %s" % [u.carry_amount, u.carry_capacity, TYPE_NAMES.get(u.carry_type, u.carry_type)]
+		detail += " · carga %d/%d %s" % [u.carry_amount, maxi(u.carry_amount, u.carry_capacity), TYPE_NAMES.get(u.carry_type, u.carry_type)]
 	else:
 		detail += " · sin carga"
 	out["detail"] = detail

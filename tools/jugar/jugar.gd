@@ -28,7 +28,7 @@ extends SceneTree
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
-##   edad N                       coloca la partida en esa edad y materializa sus eventos; vista rápida de arte y mundo
+##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
@@ -112,8 +112,13 @@ func _jugar(lineas: PackedStringArray) -> void:
 func _terminar(s: GameSession) -> void:
 	var turno: int = s.state.turn
 	await _orden(PackedStringArray(["tecla", "MAYUS+Enter"]))
-	if not s.is_resolving and not s.is_over() and s.state.turn == turno:
+	if not s.is_resolving and not s.is_over() and s.state.turn == turno and not _esperando_a_otros():
 		s.end_turn()
+
+
+## En red, turno terminado a la espera de los demás (se puede seguir dando órdenes).
+func _esperando_a_otros() -> bool:
+	return _main._juego_red != null and _main._juego_red.esperando
 
 
 func _orden(p: PackedStringArray) -> bool:
@@ -288,7 +293,10 @@ func _orden(p: PackedStringArray) -> bool:
 			var edad: int = int(p[1])
 			if edad < 1 or edad > s.data.age_count():
 				return false
-			s.state.ages[s.me] = edad
+			var quien: String = p[2] if p.size() > 2 else s.me
+			if not s.state.players.has(quien):
+				return false
+			s.state.ages[quien] = edad
 			WorldProgression.apply(s.state, s.data)
 			s.state.update_visions(s.data)
 			s.state_changed.emit()
@@ -411,7 +419,7 @@ func _orden(p: PackedStringArray) -> bool:
 			return true
 		"esperar_turno":
 			var espera: int = 0
-			while s.is_resolving and espera < MAX_ESPERA_TURNO:
+			while (s.is_resolving or _esperando_a_otros()) and espera < MAX_ESPERA_TURNO:
 				await _frames(10)
 				espera += 10
 			print("  turno %d" % s.state.turn)

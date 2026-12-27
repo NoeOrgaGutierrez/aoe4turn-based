@@ -83,3 +83,21 @@ func test_fight_log_tells_each_blow() -> void:
 	var texts: Array = FightLog.lines(events, state, data, "player").map(func(l: Dictionary) -> String: return l["text"])
 	assert_eq(texts, ["Tu lancero 1 → lancero del rival: −7, le quedan 8", "Responde lancero del rival → tu lancero 1: −7, le quedan 15",
 		"Tu lancero 2 → lancero del rival: −7, le quedan 1"])
+
+
+## «Enemigos a la vista» sale por el que viene y por el que se descubre al andar, y solo si se sigue viendo al acabar el turno.
+func test_enemies_in_sight_are_the_ones_seen_when_the_turn_ends() -> void:
+	var s := GameState.new()
+	_soldier(s, 1, "rival", Vector2i(30, 10)) # quieto: lo descubre el jugador
+	_soldier(s, 2, "rival", Vector2i(10, 50)) # entra donde el jugador ya no ve
+	_soldier(s, 3, "rival", Vector2i(31, 40)) # llega andando
+	_soldier(s, 4, "rival", Vector2i(12, 80)) # ya se veía
+	var events: Array[Dictionary] = []
+	for m: Array in [[2, Vector2i(10, 51)], [3, Vector2i(35, 40)]]:
+		var to: Vector2i = (s.units[m[0]] as Unit).pos
+		events.append({"type": "moved", "unit_id": m[0], "from": m[1], "to": to, "path": [to] as Array[Vector2i]})
+	var before := func(c: Vector2i) -> bool: return c.x < 20 and c.y != 51
+	var after := func(c: Vector2i) -> bool: return c.x < 32 and c.y != 50
+	var got: Array[Dictionary] = TurnScenes.pick(events, s, GameData.new(), "player", before, after)
+	assert_eq(got.map(func(it: Dictionary) -> Array: return it["seen"]), [[Vector2i(30, 10)], [Vector2i(31, 40)]], "")
+	assert_eq(got[0]["title"], "Enemigos a la vista", "")
