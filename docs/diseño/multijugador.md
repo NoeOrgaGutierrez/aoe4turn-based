@@ -165,7 +165,7 @@ Nombres de hasta 20 caracteres (vacío = «Jugador 1» / «Jugador 2»).
 - Se juega como contra la IA: los dos dan órdenes a la vez. Al pulsar "Terminar turno" se envían las órdenes y la
   interfaz queda bloqueada como al resolver, con el cursor de espera y un aviso arriba **"Esperando a <nombre>…"**.
   Las órdenes enviadas ya no se pueden cambiar.
-- Cuando llegan las del rival, el turno se resuelve y se anima como siempre (visión congelada durante la animación, #210).
+- Cuando llegan las del rival, el turno se resuelve y se anima como siempre (la niebla se abre según andan las unidades propias, ver `mapa.md`).
 - Si el rival ya terminó, se ve arriba **"<nombre> ya ha terminado su turno"**. Si no está conectado, **"<nombre> no
   está conectado; puedes terminar tu turno y seguir otro día"**.
 - Sin conexión con el servidor: aviso "Sin conexión, reintentando…" y se reintenta solo (cada 2, 4, 8… s, hasta 30 s).

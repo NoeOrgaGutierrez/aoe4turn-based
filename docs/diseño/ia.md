@@ -48,7 +48,7 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales
   se pueden seleccionar para ver su vida, pero sin acciones. La niebla que se dibuja es la del jugador.
-- La visión congelada durante la animación (#210) sigue igual: los rivales nuevos se ven al empezar el turno siguiente.
+- Los rivales nuevos se ven durante la animación, en cuanto una unidad propia los descubre al andar (ver `mapa.md`).
 
 ## Cómo piensa la IA
 
