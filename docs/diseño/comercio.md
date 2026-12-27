@@ -57,8 +57,4 @@ se da no llega al momento: lo lleva un comerciante, y por el camino se lo pueden
 - El envío viaja de verdad, con comerciantes, porque Noe pidió que no fuera instantáneo y que pasara por el Mercado.
 - Se cobra al ordenarlo, y no al salir, para que nadie prometa lo que luego gasta.
 - Los recursos de un envío van **antes** que la ruta: el siguiente comerciante que salga lleva el envío.
-- La máquina todavía no construye mercados ni manda nada, pero puede recibir.
-
-## Pendiente
-
-- Que la máquina comercie y ayude a sus aliados.
+- La máquina construye su Mercado, comercia y manda a sus aliados lo que le sobra; en fácil, no (ver `ia.md`).

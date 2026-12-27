@@ -33,7 +33,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - Mientras quede uno terminado y en pie, el jugador no está eliminado; una obra no cuenta (`turnos.md`).
 - La exploración automática vuelve al primero que siga en pie. `Inicio` centra la cámara en uno y, al repetir, en el siguiente.
 - Los mongoles pagan por mover un centro urbano el 25 % de su coste, como con los demás edificios.
-- El rival todavía no construye más de uno.
+- El rival también construye más: hasta 2 en normal y 3 en difícil (`max_town_centers`).
 
 ## Ruinas: reparar o quitar (`src/sim/ruins.gd`)
 
@@ -45,7 +45,7 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 - No se reparan los monumentos (terminado ya dio su ventaja; a medias, se levanta otro) ni un edificio con máximo si ya hay otro.
 - **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Quitar las del centro urbano no
   evita la derrota (`turnos.md`).
-- Murallas y puertas no dejan ruinas. El rival todavía no repara ni quita las suyas.
+- Murallas y puertas no dejan ruinas. El rival también repara y quita las suyas (en fácil, no).
 
 ## Colas adicionales y reubicación (#273, parte 2)
 
