@@ -723,8 +723,11 @@ func order_trade(unit_ids: Array[int], who: String = "") -> bool:
 	var changed: bool = false
 	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units[id]
-		if Trade.is_trader(data, u.kind) and (u.cargo_to != "" or Trade.home_of(state, data, u) != null):
-			Trade.start(u)
+		if not Trade.is_trader(data, u.kind):
+			continue
+		var home: Building = Trade.home_of(state, data, u)
+		if u.cargo_to != "" or home != null:
+			Trade.start(u, home.id if home != null else -1)
 			changed = true
 	if changed:
 		state_changed.emit()
