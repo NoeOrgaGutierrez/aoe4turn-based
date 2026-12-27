@@ -127,6 +127,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	if not MapConnectivity.ensure(s, ring[0], keep):
 		return null
 	Treasures.place(s, data, reach)
+	Trade.place_posts(s, data, reach)
 	for who in s.players:
 		s.visions[who] = Vision.create(size.x, size.y, who)
 	for b: Building in s.buildings.values():

@@ -20,5 +20,8 @@
   "double": { "name": "Producción doble", "icon": "ui/population", "description": "Cada encargo hace dos unidades a la vez." },
   "school": { "name": "Enseñar", "icon": "ui/population", "description": "La escuela entregará esta tropa." },
   "vizier": { "name": "Nombrar visir", "icon": "ui/population", "description": "Mejora para toda la partida." },
+  "trade": { "name": "Comerciar", "icon": "ui/trade", "description": "Vuelve a su ruta: va y viene solo entre su mercado y el destino, y trae oro." },
+  "trade_route": { "name": "Ruta", "icon": "ui/trade", "description": "Los comerciantes de este mercado van y vienen de allí." },
+  "send": { "name": "Enviar a un aliado", "icon": "ui/send", "description": "Manda recursos a un aliado. Los llevan los comerciantes de este mercado y llegan cuando llegan ellos." },
   "relocate": { "name": "Reubicar", "icon": "ui/relocate", "description": "Recoge este edificio y vuelve a montarlo en otra casilla." }
 }

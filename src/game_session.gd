@@ -622,7 +622,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 	if state == null or data == null or is_resolving or not state.buildings.has(building_id):
 		return {"ok": false, "reason": "not_found"}
 	var target: Building = state.buildings[building_id]
-	if target.hp <= 0 or state.allied(target.owner, who):
+	if target.hp <= 0 or state.allied(target.owner, who) or target.owner == Unit.OWNER_NEUTRAL:
 		return {"ok": false, "reason": "not_enemy"}
 	if not _knows_building(building_id, who):
 		return {"ok": false, "reason": "unexplored"}
@@ -695,6 +695,64 @@ func can_queue(building_id: int, unit_kind: String, who: String = "") -> Diction
 		return {"ok": false, "reason": "not_producible"}
 	var reason: String = Building.can_queue(state, data, state.buildings[building_id], unit_kind, is_resolving)
 	return {"ok": reason == "", "reason": reason}
+
+
+## Destino de los comerciantes del mercado `building_id`: un puesto comercial o el mercado de un aliado. false si no vale.
+func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_trade_route", [building_id, target_id], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who) \
+			or not Trade.is_market(data, state.buildings[building_id]) \
+			or not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id):
+		return false
+	(state.buildings[building_id] as Building).trade_route = target_id
+	for u in Trade.traders(state, data, who, building_id): # los que van de vacío cambian de rumbo ya
+		if u.carry_amount == 0 and u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE \
+				and u.order.target_building_id >= 0 and u.order.target_building_id != building_id:
+			u.order.target_building_id = target_id
+	state_changed.emit()
+	return true
+
+
+## Los comerciantes de `unit_ids` vuelven a su ruta. false si ninguno puede.
+func order_trade(unit_ids: Array[int], who: String = "") -> bool:
+	who = _who(who)
+	_rec("order_trade", [unit_ids], who)
+	if state == null or data == null or is_resolving:
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units[id]
+		if Trade.is_trader(data, u.kind) and (u.cargo_to != "" or Trade.home_of(state, data, u) != null):
+			Trade.start(u)
+			changed = true
+	if changed:
+		state_changed.emit()
+	return changed
+
+
+## Manda recursos a un aliado desde un mercado propio: se apartan ya y los llevan los comerciantes. Devuelve el motivo si no se
+## puede ("" = hecho).
+func send_resources(building_id: int, ally: String, type: String, amount: int, who: String = "") -> String:
+	who = _who(who)
+	_rec("send_resources", [building_id, ally, type, amount], who)
+	if state == null or data == null or is_resolving:
+		return "resolving"
+	var reason: String = Trade.can_send(state, data, who, building_id, ally, type, amount)
+	if reason == "":
+		Trade.send(state, building_id, ally, type, amount)
+		state_changed.emit()
+	return reason
+
+
+## Recupera lo que aún espera en el mercado de un envío.
+func cancel_shipment(building_id: int, ally: String, type: String, who: String = "") -> bool:
+	who = _who(who)
+	_rec("cancel_shipment", [building_id, ally, type], who)
+	if state == null or is_resolving or not Trade.cancel(state, who, building_id, ally, type):
+		return false
+	state_changed.emit()
+	return true
 
 
 ## Encarga una unidad (paga al instante). false y sin cambios si no se puede.
@@ -1320,7 +1378,7 @@ func forecast_stock_delta(who: String = "") -> Dictionary:
 		return {}
 	for id: int in preview_state.units.keys():
 		var u: Unit = preview_state.units[id]
-		if u.owner != owner or u.kind != "villager":
+		if u.owner != owner or not (u.kind == "villager" or Trade.is_trader(data, u.kind)):
 			preview_state.units.erase(id)
 	for other in preview_state.work_split.keys():
 		if other != owner:

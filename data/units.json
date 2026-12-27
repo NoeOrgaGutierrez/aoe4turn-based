@@ -35,6 +35,24 @@
     "attack": 0,
     "age": 1
   },
+  "trader": {
+    "name": "Comerciante",
+    "description": "Va y viene solo entre su mercado y un puesto comercial o el mercado de un aliado, y vuelve con oro: más cuanto más lejos. También lleva los recursos que mandas a tus aliados (100 por viaje). No lucha: si cae, se pierde lo que lleva.",
+    "plural": "comerciantes",
+    "portrait": "ui/portrait_trader",
+    "trader": { "load": 100 },
+    "move_per_turn": 7,
+    "carry_capacity": 0,
+    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
+    "cost": { "food": 60, "wood": 60 },
+    "train_turns": 3,
+    "vision": 4,
+    "can_work": false,
+    "hp": 24,
+    "armor": 0,
+    "attack": 0,
+    "age": 2
+  },
   "official": {
     "name": "Funcionario",
     "description": "Solo los chinos, hasta 4. Cobra 1 de oro por turno por cada edificio propio a 4 casillas (hasta 5). Cada edificio paga a un solo funcionario. No trabaja ni lucha.",
