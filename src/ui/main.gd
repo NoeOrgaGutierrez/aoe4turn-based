@@ -446,9 +446,9 @@ func _on_send_requested(building_id: int) -> void:
 		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
-## «Mejoras»: todas las de la partida, por edades.
+## «Mejoras»: todas las de la partida, por edades; se piden desde ahí.
 func _open_techs() -> void:
-	_add_menu(TechPanel.new(session.state, session.data, session.me, hud.selection_panel.building_model,
+	_add_menu(TechPanel.new(session, hud.selection_panel.building_model,
 		func(key: String) -> Texture2D: return hud.art.get_texture(key) if hud.art.has_entry(key) else null))
 
 
