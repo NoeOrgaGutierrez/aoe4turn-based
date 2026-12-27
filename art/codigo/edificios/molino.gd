@@ -1,5 +1,5 @@
 extends RefCounted
-## Molino de viento de 2×2 casillas: torre de yeso sobre zócalo de sillería con puerta y ventana, gorro de paja cónico,
+## Molino de viento de 3×3 casillas: torre de yeso sobre zócalo de sillería con puerta y ventana, gorro de paja cónico,
 ## cuatro aspas con vela, sacos, barriles, gavillas de trigo y una muela. Mismos helpers y nivel de detalle que la casa.
 ## `building/mill` son las cuatro fases de obra: solar, zócalo de piedra y andamio, torre con el armazón del gorro y terminado.
 ## `building/mill_anim` hace girar las aspas. Los iconos salen del mismo dibujo.
@@ -8,11 +8,19 @@ const Lienzo := preload("res://art/codigo/lib/lienzo.gd")
 const Texturas := preload("res://art/codigo/lib/texturas.gd")
 const Edificio := preload("res://art/codigo/lib/edificio.gd")
 
-const TAMANO := Vector2i(128, 160)
-const ANCLA := Vector2i(64, 128)
+const TAMANO := Vector2i(192, 240)
+const ANCLA := Vector2i(96, 192)
+## El dibujo está medido para 2×2 casillas; así llena las 3×3.
+const ESCALA := 1.45
+## La cabaña de caza (2×2) usa el mismo dibujo a su tamaño mientras no haya uno de su civilización.
+const TAMANO_CABANA := Vector2i(128, 160)
+const ANCLA_CABANA := Vector2i(64, 128)
 const HOJAS := {
 	"building/mill": {"fotogramas": 4, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO, "ancla": ANCLA},
 	"building/mill_anim": {"fotogramas": 3, "fps": 2.0, "bucle": true, "direcciones": 1, "tamano": TAMANO, "ancla": ANCLA},
+	"building/hunting_lodge": {"fotogramas": 4, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": TAMANO_CABANA, "ancla": ANCLA_CABANA},
+	"building/hunting_lodge_anim": {"fotogramas": 3, "fps": 2.0, "bucle": true, "direcciones": 1, "tamano": TAMANO_CABANA,
+		"ancla": ANCLA_CABANA},
 	"ui/mill": {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": Vector2i(24, 24),
 		"ancla": Vector2i(12, 12)},
 	"ui/portrait_mill": {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "tamano": Vector2i(48, 48),
@@ -48,6 +56,14 @@ func fotograma(clave: String, _d: int, i: int) -> Lienzo:
 			var l := _lienzo()
 			_molino(l, 3, i / 3.0, true)
 			return l
+		"building/hunting_lodge":
+			var l := Lienzo.new(TAMANO_CABANA.x, TAMANO_CABANA.y, Vector2(ANCLA_CABANA))
+			_molino(l, i, 0.0, true)
+			return l
+		"building/hunting_lodge_anim":
+			var l := Lienzo.new(TAMANO_CABANA.x, TAMANO_CABANA.y, Vector2(ANCLA_CABANA))
+			_molino(l, 3, i / 3.0, true)
+			return l
 		"ui/mill":
 			var l := Lienzo.new(24, 24, Vector2(12, 18))
 			l.escala = 0.14
@@ -61,7 +77,9 @@ func fotograma(clave: String, _d: int, i: int) -> Lienzo:
 
 
 func _lienzo() -> Lienzo:
-	return Lienzo.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
+	var l := Lienzo.new(TAMANO.x, TAMANO.y, Vector2(ANCLA))
+	l.escala = ESCALA
+	return l
 
 
 ## Altura en píxeles de pantalla a unidades del mundo (las del torno).

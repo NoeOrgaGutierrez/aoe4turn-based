@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Tests de 005 (granjas). Centro urbano en (2,2) (3×3); molino terminado en (8,2).
+## Tests de 005 (granjas). Centro urbano en (2,2) (3×3); molino (3×3) terminado en (7,2).
 
 
 func _session() -> GameSession:
@@ -20,11 +20,11 @@ func _session() -> GameSession:
 	return s
 
 
-func _mill(s: GameSession, origin: Vector2i = Vector2i(8, 2), complete: bool = true) -> Building:
+func _mill(s: GameSession, origin: Vector2i = Vector2i(7, 2), complete: bool = true) -> Building:
 	var b := Building.new()
 	b.id = s.state.new_id()
 	b.kind = "mill"
-	b.size = Vector2i(2, 2)
+	b.size = s.data.building_size("mill")
 	b.origin = origin
 	b.complete = complete
 	if not complete:
@@ -144,7 +144,7 @@ func test_rechazos_de_huella() -> void:
 	s.state.map.set_terrain(Vector2i(6, 2), GameMap.TERRAIN_WATER)
 	assert_eq(s.can_build(u.id, "farm", Vector2i(5, 2))["reason"], "blocked")
 	# Fuera del mapa (molino en el borde).
-	_mill(s, Vector2i(36, 2))
+	_mill(s, Vector2i(35, 2))
 	assert_eq(s.can_build(u.id, "farm", Vector2i(38, 2))["reason"], "out_of_bounds")
 
 
@@ -186,7 +186,7 @@ func test_varias_granjas_junto_al_mismo_molino() -> void:
 	_mill(s)
 	var u := _villager(s, Vector2i(20, 20))
 	assert_true(s.order_build([u.id], "farm", Vector2i(10, 2))["ok"], "primera")
-	assert_true(s.order_build([u.id], "farm", Vector2i(7, 4))["ok"], "segunda")
+	assert_true(s.order_build([u.id], "farm", Vector2i(7, 5))["ok"], "segunda")
 	assert_eq(int(s.state.stocks["wood"]), 380)
 
 

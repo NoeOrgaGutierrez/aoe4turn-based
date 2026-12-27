@@ -97,7 +97,7 @@ func test_accepts_data() -> void:
 func test_camp_data() -> void:
 	var d := _data()
 	for k in ["lumber_camp", "mill", "mining_camp"]:
-		assert_eq(d.building_size(k), Vector2i(2, 2), k)
+		assert_eq(d.building_size(k), Vector2i(3, 3) if k == "mill" else Vector2i(2, 2), k)
 		assert_eq(d.building_cost(k), {"wood": 100}, k)
 		assert_eq(d.build_effort(k), 4, k)
 		assert_eq(d.max_builders(k), 4, k)
