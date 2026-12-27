@@ -145,10 +145,8 @@ static func _spending(ai: RivalAI) -> Dictionary:
 	if next <= mini(ai._p("max_age"), ai._data.age_count()) and ai._state.turn + turns >= ai._p("age%d_turn" % next) \
 			and not Progress.monument_in_progress(ai._state, ai.who):
 		_add(out, ai._data.age_cost(next), 1)
-	for tech in ai._data.ai_tech_priority():
-		if ai._techs_left() > 0 and ai._s.tech_state(tech, ai.who) == "available":
-			_add(out, ai._data.tech_cost(tech), 1)
-			break
+	for tech in ai._tech_wishes().slice(0, 1):
+		_add(out, ai._data.tech_cost(tech), 1)
 	for kind in ai._wishes():
 		_add(out, ai._mods().building_cost(kind), 1)
 	return out

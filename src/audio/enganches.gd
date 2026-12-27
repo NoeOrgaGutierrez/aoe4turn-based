@@ -32,6 +32,10 @@ const ATAQUE_POR_TIPO := {
 	"slinger": Sonidos.COMBATE_HONDA,
 	"musketeer": Sonidos.COMBATE_MOSQUETE,
 	"rifleman": Sonidos.COMBATE_FUSIL,
+	"soldier": Sonidos.COMBATE_FUSIL,
+	"machine_gunner": Sonidos.COMBATE_FUSIL,
+	"anti_tank": Sonidos.COMBATE_CANON,
+	"dragoon": Sonidos.COMBATE_FUSIL,
 	"cannon": Sonidos.COMBATE_CANON,
 	"tank": Sonidos.COMBATE_TANQUE_DISPARO,
 	"fighter": Sonidos.COMBATE_CAZA_RAFAGA,
@@ -41,6 +45,7 @@ const ATAQUE_POR_CLASE := {
 	"spear": Sonidos.COMBATE_LANZA,
 	"cavalry": Sonidos.COMBATE_ESPADA,
 	"archer": Sonidos.COMBATE_FLECHA,
+	"gun": Sonidos.COMBATE_MOSQUETE,
 	"siege": Sonidos.COMBATE_CANON,
 	"armor": Sonidos.COMBATE_TANQUE_DISPARO,
 }

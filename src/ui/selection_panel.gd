@@ -129,7 +129,8 @@ func _refresh_portrait(key: String) -> void:
 
 ## Dibujo 3D de `kind` a `px` píxeles, o null si solo tiene arte común. `age` 0: la de su dueño.
 func _model(kind: String, who: String, age: int, px: int) -> Texture2D:
-	var key: String = VisualState.portrait_key(kind, session.state.civ_of(who), age if age > 0 else session.state.age_of(who), art)
+	var key: String = VisualState.portrait_key(kind, session.state.civ_of(who), age if age > 0 else session.state.age_of(who), art,
+		session.data.sprite_kind(kind, session.state.civ_of(who)))
 	return art.portrait_texture(key, session.state.color_of(who, session.data), px) if key != "" else null
 
 

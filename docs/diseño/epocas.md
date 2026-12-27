@@ -18,10 +18,10 @@ mamuts y lobos; más tarde, ruinas, bandidos y alijos. La partida es más corta 
 |---|---|---|---|
 | 1 | `stone` | Edad de Piedra | Centro urbano, choza (`house`), campamentos, molino, cuartel (garrotero, hondero) |
 | 2 | `bronze` | Edad del Bronce | Granja, campo de tiro, establo, forja; lancero, arquero, jinete |
-| 3 | `iron` | Edad del Hierro | Torre, muralla, puerta; espadachín, ballestero, caballero |
-| 4 | `gunpowder` | Edad de la Pólvora | Taller de asedio; mosquetero, cañón |
-| 5 | `industrial` | Edad Industrial | Fusilero, artillería |
-| 6 | `modern` | Edad Moderna | Fábrica, aeródromo; soldado, tanque, caza |
+| 3 | `iron` | Edad del Hierro | Torre, muralla, puerta; espadachín, ballestero, caballero (cada línea, pagando su evolución) |
+| 4 | `gunpowder` | Edad de la Pólvora | Taller de asedio; mosquetero, alabardero, coracero, cañón |
+| 5 | `industrial` | Edad Industrial | Fusilero, ametrallador, dragón, artillería |
+| 6 | `modern` | Edad Moderna | Fábrica, aeródromo; soldado, anticarro, tanque, lanzacohetes, caza |
 
 Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos ventajas (reglas, nombres y ventajas en
 `civilizaciones.md`). El esfuerzo son aldeano-turnos: 12 son cuatro turnos con tres aldeanos.
@@ -49,9 +49,8 @@ Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos v
 ## Unidades (`data/units.json`)
 
 Clases (`class`): `infantry`, `spear`, `archer`, `cavalry` (ya existen) y nuevas `gun`, `siege`, `armor`, `air`.
-Ventajas (`bonus`, multiplicador del ataque contra una clase): lancero ×1,5 caballería; arquero ×1,5 lancero; jinete ×1,5
-arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado ×1,5 `armor` y `air`; cañón/artillería
-`siege` ×3 contra edificios (`building_bonus`); tanque ×1,5 `gun` y `siege`; caza ×1,5 `armor` y `siege`, ×0,7 contra `gun`.
+Ventajas (`bonus`, multiplicador del ataque contra una clase): el triángulo de `evolucion.md`; soldado ×1,5 `air`; asedio ×3
+contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caza ×1,5 `armor` y `siege`, ×0,7 contra `gun`.
 
 | Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Arm | Alc | Mov | Coste | Turnos | Vis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -62,23 +61,26 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 | `spearman` | Lancero | 2 | cuartel | spear | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
 | `archer` | Arquero | 2 | campo de tiro | archer | 15 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | 6 |
 | `horseman` | Jinete | 2 | establo | cavalry | 34 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | 6 |
-| `swordsman` | Espadachín | 3 | cuartel | infantry | 30 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
+| `swordsman` | Espadachín | 3 | cuartel | spear | 30 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
 | `crossbowman` | Ballestero | 3 | campo de tiro | archer | 19 | 8 | 1 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
 | `knight` | Caballero | 3 | establo | cavalry | 38 | 12 | 3 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
-| `musketeer` | Mosquetero | 4 | cuartel | gun | 34 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
+| `musketeer` | Mosquetero | 4 | campo de tiro | gun | 34 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
+| `halberdier` | Alabardero | 4 | cuartel | spear | 42 | 16 | 3 | 1 | 4 | 75 comida + 45 oro | 3 | 5 |
+| `cuirassier` | Coracero | 4 | establo | cavalry | 48 | 17 | 4 | 1 | 7 | 100 comida + 110 oro | 4 | 6 |
 | `cannon` | Cañón | 4 | taller de asedio | siege | 40 | 30 | 0 | 7 | 3 | 100 madera + 120 oro | 5 | 6 |
-| `rifleman` | Fusilero | 5 | cuartel | gun | 46 | 20 | 2 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
+| `rifleman` | Fusilero | 5 | campo de tiro | gun | 46 | 20 | 2 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
+| `machine_gunner` | Ametrallador | 5 | cuartel | spear | 52 | 20 | 3 | 4 | 4 | 80 comida + 70 oro | 3 | 6 |
+| `dragoon` | Dragón | 5 | establo | cavalry | 58 | 19 | 4 | 3 | 7 | 100 comida + 130 oro | 4 | 6 |
 | `artillery` | Artillería | 5 | taller de asedio | siege | 55 | 40 | 1 | 9 | 3 | 120 madera + 160 oro | 5 | 7 |
-| `soldier` | Soldado | 6 | cuartel | gun | 62 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
-| `tank` | Tanque | 6 | fábrica | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
+| `soldier` | Soldado | 6 | campo de tiro | gun | 62 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
+| `anti_tank` | Anticarro | 6 | cuartel | spear | 58 | 24 | 3 | 6 | 5 | 70 comida + 100 oro | 3 | 7 |
+| `rocket_launcher` | Lanzacohetes | 6 | taller de asedio | siege | 68 | 48 | 2 | 10 | 4 | 140 madera + 200 oro | 5 | 7 |
+| `tank` | Tanque | 6 | establo y fábrica | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
 | `fighter` | Caza | 6 | aeródromo | air | 60 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
 | `raider` | Saqueador | neutral | — | infantry | 18 | 6 | 0 | 1 | 4 | — | — | 5 |
 | `wolf` | Lobo | neutral | — | infantry | 16 | 7 | 0 | 1 | 6 | — | — | 5 |
 
-- `replaced_by`: un edificio de producción solo ofrece la mejor tropa de cada "hueco" cuando ya hay una posterior:
-  garrotero → espadachín → soldado (hueco cuerpo a cuerpo); hondero → arquero (en el campo de tiro) → ballestero;
-  lancero → mosquetero → fusilero (hueco de pica y pólvora); jinete → caballero; cañón → artillería. Así cada edificio
-  muestra pocos botones.
+- Qué entrena cada edificio y cómo pasa una tropa a la siguiente (`replaced_by`) está en `evolucion.md`.
 - El caza **vuela**: se mueve en línea recta ignorando agua, montañas, edificios y recursos, y puede acabar sobre
   ellos; solo lo golpean con `range` ≥ 2 o `bonus` contra `air`. El tanque no cruza agua ni montaña.
 - Las tropas nuevas sin dibujo propio usan temporalmente el de otra (`"sprite"` en los datos, como ya hace el arquero).
@@ -90,15 +92,15 @@ arquero; (nuevas) mosquetero/fusilero/soldado `gun` ×1,3 caballería; soldado �
 | `town_center` | Centro urbano | 1 (más, en la 2) | 3×3 | el primero, inicial; los demás, 300 madera + 200 piedra | 16 | Aldeanos y avance de edad; vida 1000 |
 | `house` | Choza / Casa | 1 | 2×2 | 50 madera | 6 | +5 población |
 | `lumber_camp`, `mill`, `mining_camp` | Campamentos y molino | 1 | 2×2 (molino, 3×3) | 100 madera | 4 | Depósitos (como hoy) |
-| `barracks` | Cuartel | 1 | 3×3 | 150 madera | 8 | Garrotero, hondero, lancero, espadachín, mosquetero, fusilero, soldado |
+| `barracks` | Cuartel | 1 | 3×3 | 150 madera | 8 | Línea cuerpo a cuerpo y honderos |
 | `farm` | Granja | 2 | 3×3 | 60 madera | 3 | Como hoy |
-| `archery_range` | Campo de tiro | 2 | 3×3 | 150 madera | 8 | Arquero, ballestero |
-| `stable` | Establo | 2 | 3×3 | 200 madera | 10 | Jinete, caballero |
-| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras militares (#226) |
+| `archery_range` | Campo de tiro | 2 | 3×3 | 150 madera | 8 | Línea de tiradores |
+| `stable` | Establo | 2 | 3×3 | 200 madera | 10 | Línea de caballería |
+| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras de ataque y armadura (#226) |
 | `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 400, armadura 5 (#227) |
 | `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 400, armadura 8 |
 | `gate` | Puerta | 3 | 1×1 | 30 piedra | 2 | Solo pasan las unidades del dueño |
-| `siege_workshop` | Taller de asedio | 4 | 3×3 | 200 madera + 100 oro | 10 | Cañón, artillería |
+| `siege_workshop` | Taller de asedio | 4 | 3×3 | 200 madera + 100 oro | 10 | Línea de asedio |
 | `factory` | Fábrica | 6 | 3×3 | 250 piedra + 200 oro | 12 | Tanque |
 | `airfield` | Aeródromo | 6 | 3×3 | 250 piedra + 250 oro | 12 | Caza |
 
