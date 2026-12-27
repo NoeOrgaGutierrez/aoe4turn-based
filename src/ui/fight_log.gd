@@ -7,7 +7,7 @@ const THEIRS := Color(1.0, 0.58, 0.5)
 const OTHERS := Color(0.9, 0.87, 0.78)
 
 
-## Una frase por golpe de `events` (en el orden de `TurnAnimator.blow_groups`): `{text, color}`.
+## Una línea por golpe, con iconos de `IconText`, de `events` (en el orden de `TurnAnimator.blow_groups`): `{text, color}`.
 static func lines(events: Array[Dictionary], state: GameState, data: GameData, me: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var names: Dictionary = _names(events, state, data, me)
@@ -24,10 +24,10 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 			var key: String = _target(ev)
 			left[key] = maxi(int(left[key]) - int(ev["damage"]), 0)
 			var by: String = "b%d" % int(ev["building_id"]) if String(ev["type"]) == "defense_shot" else "u%d" % int(ev["attacker_id"])
-			var end: String = "le quedan %d" % left[key]
+			var end: String = "{life} %d" % left[key]
 			if int(left[key]) == 0:
-				end = "cae" if key.begins_with("u") else "conquistado" if taken.has(key) else "queda en ruinas"
-			var text: String = "%s%s → %s: −%d, %s" % ["responde " if ev.has("counter") else "", names[by][0], names[key][0],
+				end = "{death}" if key.begins_with("u") else "conquistado" if taken.has(key) else "queda en ruinas"
+			var text: String = "%s%s {attack} %s: −%d  %s" % ["responde " if ev.has("counter") else "", names[by][0], names[key][0],
 				int(ev["damage"]), end]
 			out.append({"text": text.left(1).to_upper() + text.substr(1),
 				"color": MINE if names[by][1] == me else (THEIRS if names[key][1] == me else OTHERS)})

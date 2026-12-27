@@ -76,7 +76,7 @@
   },
   "clubman": {
     "name": "Garrotero",
-    "description": "Guerrero con garrote: barato y duro, ataca cuerpo a cuerpo. No trabaja.",
+    "description": "Cuerpo a cuerpo: barato y duro.",
     "plural": "garroteros",
     "portrait": "ui/portrait_spearman",
     "sprite": "spearman",
@@ -97,7 +97,7 @@
   },
   "slinger": {
     "name": "Hondero",
-    "description": "Lanza piedras con una honda desde lejos (alcance 3). Frágil.",
+    "description": "A distancia. Frágil.",
     "plural": "honderos",
     "portrait": "ui/portrait_archer",
     "sprite": "archer",
@@ -120,7 +120,7 @@
   },
   "spearman": {
     "name": "Lancero",
-    "description": "Soldado con lanza: resistente y de ataque cuerpo a cuerpo. No trabaja.",
+    "description": "Cuerpo a cuerpo, resistente.",
     "plural": "lanceros",
     "portrait": "ui/portrait_spearman",
     "move_per_turn": 4,
@@ -141,7 +141,7 @@
   },
   "archer": {
     "name": "Arquero",
-    "description": "Soldado con arco, frágil. Ataca a distancia (alcance 4) a lo que ve.",
+    "description": "A distancia. Frágil.",
     "plural": "arqueros",
     "portrait": "ui/portrait_archer",
     "move_per_turn": 4,
@@ -163,7 +163,7 @@
   },
   "horseman": {
     "name": "Jinete",
-    "description": "Soldado a caballo: rápido y con mucha vida, pero caro (comida y oro).",
+    "description": "Rápido y resistente, pero caro.",
     "plural": "jinetes",
     "portrait": "ui/portrait_horseman",
     "move_per_turn": 7,
@@ -184,7 +184,7 @@
   },
   "swordsman": {
     "name": "Espadachín",
-    "description": "Infantería de hierro: dura y con buen ataque cuerpo a cuerpo. No trabaja.",
+    "description": "Cuerpo a cuerpo, duro y fuerte.",
     "plural": "espadachines",
     "portrait": "ui/portrait_spearman",
     "sprite": "spearman",
@@ -206,7 +206,7 @@
   },
   "crossbowman": {
     "name": "Ballestero",
-    "description": "Dispara virotes a distancia (alcance 5). Frágil, pero pega fuerte.",
+    "description": "A distancia. Frágil, pero pega fuerte.",
     "plural": "ballesteros",
     "portrait": "ui/portrait_archer",
     "sprite": "archer",
@@ -229,7 +229,7 @@
   },
   "knight": {
     "name": "Caballero",
-    "description": "Caballería pesada: muy resistente y rápida, pero cara.",
+    "description": "Muy resistente y rápido, pero caro.",
     "plural": "caballeros",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -251,7 +251,7 @@
   },
   "musketeer": {
     "name": "Mosquetero",
-    "description": "Dispara pólvora a distancia (alcance 5).",
+    "description": "A distancia, con pólvora.",
     "plural": "mosqueteros",
     "portrait": "ui/portrait_archer",
     "sprite": "archer",
@@ -274,7 +274,7 @@
   },
   "halberdier": {
     "name": "Alabardero",
-    "description": "Infantería de alabarda: aguanta la pólvora y derriba jinetes cuerpo a cuerpo. No trabaja.",
+    "description": "Aguanta la pólvora y derriba jinetes.",
     "plural": "alabarderos",
     "portrait": "ui/portrait_spearman",
     "sprite": "swordsman",
@@ -296,7 +296,7 @@
   },
   "cuirassier": {
     "name": "Coracero",
-    "description": "Caballería pesada con coraza y sable: muy rápida y resistente, pero cara.",
+    "description": "Muy rápido y resistente, pero caro.",
     "plural": "coraceros",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -318,7 +318,7 @@
   },
   "cannon": {
     "name": "Cañón",
-    "description": "Asedio: lento, de gran alcance (7) y devastador contra edificios.",
+    "description": "Lento. Devastador contra edificios.",
     "plural": "cañones",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -341,7 +341,7 @@
   },
   "rifleman": {
     "name": "Fusilero",
-    "description": "Infantería con fusil (alcance 6).",
+    "description": "A distancia, con fusil.",
     "plural": "fusileros",
     "portrait": "ui/portrait_archer",
     "sprite": "archer",
@@ -364,7 +364,7 @@
   },
   "machine_gunner": {
     "name": "Ametrallador",
-    "description": "Infantería con ametralladora (alcance 4): frena las cargas de la caballería.",
+    "description": "Frena las cargas de la caballería.",
     "plural": "ametralladores",
     "portrait": "ui/portrait_archer",
     "sprite": "rifleman",
@@ -388,7 +388,7 @@
   },
   "dragoon": {
     "name": "Dragón",
-    "description": "Caballería con carabina (alcance 3): dispara desde la silla y llega enseguida a todas partes.",
+    "description": "Caballería que dispara desde la silla.",
     "plural": "dragones",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -412,7 +412,7 @@
   },
   "artillery": {
     "name": "Artillería",
-    "description": "Asedio pesado: gran alcance (9) y devastadora contra edificios.",
+    "description": "Lenta. Devastadora contra edificios.",
     "plural": "artillerías",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -435,7 +435,7 @@
   },
   "soldier": {
     "name": "Soldado",
-    "description": "Infantería moderna con fusil de asalto (alcance 6). También alcanza bien a los aviones.",
+    "description": "A distancia. También alcanza bien a los aviones.",
     "plural": "soldados",
     "portrait": "ui/portrait_spearman",
     "sprite": "spearman",
@@ -457,7 +457,7 @@
   },
   "anti_tank": {
     "name": "Anticarro",
-    "description": "Infantería con lanzacohetes (alcance 6): la mejor respuesta a los tanques.",
+    "description": "La mejor respuesta a los tanques.",
     "plural": "anticarros",
     "portrait": "ui/portrait_spearman",
     "sprite": "soldier",
@@ -480,7 +480,7 @@
   },
   "rocket_launcher": {
     "name": "Lanzacohetes",
-    "description": "Camión con cohetes: el asedio de más alcance (10), y se mueve algo más rápido que la artillería.",
+    "description": "El asedio de más alcance.",
     "plural": "lanzacohetes",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
@@ -503,7 +503,7 @@
   },
   "tank": {
     "name": "Tanque",
-    "description": "Vehículo blindado: muchísima vida y armadura. No cruza agua ni montañas.",
+    "description": "Muy blindado. No cruza agua ni montañas.",
     "plural": "tanques",
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",

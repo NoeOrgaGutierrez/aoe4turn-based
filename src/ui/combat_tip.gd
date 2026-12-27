@@ -99,7 +99,7 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 			r.remaining if fog == null else int(fog.seen_resources[find_id]["remaining"]), session.me)
 		var workers: int = WorkSites.workers_at(state, session.me, find_id)
 		if workers > 0:
-			info.insert(1, "Aquí trabaja 1 aldeano" if workers == 1 else "Aquí trabajan %d aldeanos" % workers)
+			info[1] += "   {villager} %d" % workers
 		if session.watching:
 			info = info.slice(0, 2) # lo demás es para quien juega
 	else:
@@ -119,13 +119,9 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 
 
 func _line(text: String, color: Color) -> void:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_color_override("font_color", color)
+	var l := IconText.new(16, WRAP if IconText.length(text) > LONG_TEXT else 0.0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if text.length() > LONG_TEXT:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = WRAP
+	l.show_text(text, color)
 	_box.add_child(l)
 
 
@@ -140,15 +136,15 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var owner: String = u.owner if u != null else b.owner
 	var out: Array[String] = [title + state.of_whom(owner, data) + (" (aliado)" if state.allied(owner, who) else "")]
 	if u != null:
-		out.append("Vida %d/%d" % [u.hp, u.max_hp] + (" · ataque %d · armadura %d · alcance %d" % [u.attack, u.armor,
-			data.unit_range(u)] if u.attack > 0 else ""))
+		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else "{life} %d/%d" % [u.hp, u.max_hp])
 	elif Trade.is_post(data, b):
 		out.append("Neutral")
 	else:
-		out.append("Vida %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
+		out.append("{life} %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
 		if data.is_defensive(kind):
-			out[-1] += " · dispara a %d casillas" % int(data.defense(kind)["range"])
-	out.append(data.description(kind))
+			out[-1] += "  {range} %d" % int(data.defense(kind)["range"])
+	if data.kind_civ(kind) != "" or not data.is_military(kind): # de las tropas comunes ya lo dicen sus números
+		out.append(IconText.iconize(data.description(kind)))
 	if u != null and data.is_military(kind):
 		out.append(OrderList.matchup_text(data, kind))
 	return out.filter(func(l: String) -> bool: return l != "")
@@ -163,52 +159,46 @@ static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[Strin
 	elif u.is_idle() and int(WorkSplit.status(state, data, u.owner)["hiding"]) > 0:
 		doing = "Espera a que se vaya el enemigo"
 	elif type != "":
-		doing = "Trabaja en %s" % String(Hud.BAR_NAMES[type]).to_lower()
+		doing = "{%s} Recogiendo" % type
 	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
-		doing = "Construye: %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()
-	return [data.display_name(u.kind), doing, "Vida %d/%d" % [u.hp, u.max_hp]]
+		doing = "{repair} %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()
+	return [data.display_name(u.kind), doing, "{life} %d/%d" % [u.hp, u.max_hp]]
 
 
 ## Para qué sirve un animal u otro hallazgo del mapa: nombre, lo que le queda y cómo se aprovecha.
 static func find_lines(state: GameState, data: GameData, kind: String, type: String, left: int, who: String) -> Array[String]:
-	var resource: String = String(Hud.BAR_NAMES[type]).to_lower()
 	var animal: Dictionary = data.fauna_data.get("animals", {}).get(kind, {})
 	var info: Dictionary = data.world_resources().get(kind, animal)
-	var out: Array[String] = [String(info.get("name", PLAIN_NAMES[type])), "Le quedan %d de %s" % [left, resource]]
+	var out: Array[String] = [String(info.get("name", PLAIN_NAMES[type])), "{%s} %d" % [type, left]]
 	if animal.is_empty():
-		out.append("Tus aldeanos lo recogen solos según su contador")
 		return out
 	var rate: int = data.fauna_rate_pct(kind)
-	out.append("Se recoge %s que las bayas" % ("el doble de rápido" if rate == 200 else "un %d %% más rápido" % (rate - 100)))
-	out.append("No ataca. Tus aldeanos lo cazan solos")
+	out.append("+%d %% de rapidez frente a las bayas" % (rate - 100))
 	var bounty: int = state.mods_of(who, data).hunt_bounty(kind)
 	if bounty > 0:
-		out.append("Al agotarlo ganas %d de oro" % bounty)
+		out.append("Al agotarlo: +%d {gold}" % bounty)
 	return out
 
 
-## Frases del pronóstico `f`, cada una con su color.
+## Pronóstico `f` en líneas con icono y número, cada una con su color. El ataque es lo que quita cada bando por turno.
 static func lines(f: Dictionary) -> Array[Array]:
-	var out: Array[Array] = []
-	if int(f["damage"]) > 0:
-		out.append(["Le quitas %d por turno" % int(f["damage"]), PLAIN])
-	out.append(["Te quita %d por turno" % int(f["received"]) if int(f["received"]) > 0 else "No se defiende", PLAIN])
+	var out: Array[Array] = [["Tú {attack} %d   Enemigo {attack} %d" % [int(f["damage"]), int(f["received"])], PLAIN]]
 	if int(f["arrive"]) > 1:
-		out.append(["Primer golpe en %d turnos" % int(f["arrive"]), PLAIN])
+		out.append(["Llegas: %d {turn}" % int(f["arrive"]), PLAIN])
 	if int(f["turns"]) > 0:
-		var end: String = "Cae en %s" % _turns(int(f["turns"]))
+		var end: String = "Cae: %d {turn}" % int(f["turns"])
 		if int(f["lost_turn"]) > 0:
-			out.append([end + ", pero tú también", WARN])
+			out.append([end + "  pero tú también", WARN])
 		elif int(f["losses"]) > 0:
-			out.append(["%s y pierdes %s" % [end, "1 tropa" if int(f["losses"]) == 1 else "%d tropas" % int(f["losses"])], WARN])
+			out.append([end + "   Pierdes: %d {death}" % int(f["losses"]), WARN])
 		else:
 			out.append([end, GOOD])
 	elif int(f["lost_turn"]) > 0:
-		out.append(["Pierdes: aguantas %s" % _turns(int(f["lost_turn"])), BAD])
+		out.append(["Pierdes: aguantas %d {turn}" % int(f["lost_turn"]), BAD])
 	else:
-		out.append(["Tardarías más de %d turnos" % CombatForecast.MAX_TURNS, BAD])
+		out.append(["Cae: más de %d {turn}" % CombatForecast.MAX_TURNS, BAD])
 	if int(f["others"]) > 0:
-		out.append(["Hay %s cerca" % ("otro enemigo" if int(f["others"]) == 1 else "otros %d enemigos" % int(f["others"])), WARN])
+		out.append(["Cerca: +%d {attack_move}" % int(f["others"]), WARN])
 	return out
 
 

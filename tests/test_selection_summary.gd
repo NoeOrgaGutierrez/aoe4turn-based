@@ -48,12 +48,12 @@ func test_single_villager() -> void:
 	assert_eq(r["title"], "Aldeano")
 	assert_eq(r["portrait"], "ui/portrait_villager")
 	assert_eq(int(r["count"]), 1)
-	assert_eq(r["detail"], "inactivo · sin carga")
+	assert_eq(r["detail"], "{alert}")
 	u.carry_type = "wood"
 	u.carry_amount = 4
 	u.carry_capacity = 10
 	u.state = Unit.State.RETURNING
-	assert_eq(_sum(s, [u.id] as Array[int])["detail"], "volviendo · carga 4/10 madera")
+	assert_eq(_sum(s, [u.id] as Array[int])["detail"], "{move}  {wood} 4/10")
 
 
 func test_single_scout_only_moves() -> void:
@@ -62,7 +62,7 @@ func test_single_scout_only_moves() -> void:
 	var r: Dictionary = _sum(s, [u.id] as Array[int])
 	assert_eq(r["title"], "Explorador")
 	assert_eq(r["portrait"], "ui/portrait_scout")
-	assert_true(String(r["detail"]).contains("solo se mueve"), "el explorador solo se mueve")
+	assert_true(not String(r["life"]).contains("{attack}"), "el explorador no ataca")
 
 
 func test_several_units_of_one_kind() -> void:
@@ -103,7 +103,7 @@ func test_building_idle_and_queue_progress() -> void:
 	assert_eq(r["mode"], "building")
 	assert_eq(r["title"], "Centro urbano")
 	assert_eq(r["portrait"], "ui/portrait_town_center")
-	assert_eq(r["detail"], "Inactivo")
+	assert_eq(r["detail"], "")
 	assert_true(r["progress"].is_empty(), "sin cola no hay avance")
 	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 1})
 	r = _sum(s, [] as Array[int], b.id)
@@ -130,7 +130,7 @@ func test_building_under_construction_shows_progress() -> void:
 	b.progress = 2
 	var r: Dictionary = _sum(s, [] as Array[int], b.id)
 	assert_eq(r["title"], "Casa")
-	assert_eq(r["detail"], "En obras 2/6")
+	assert_eq(r["detail"], "{repair} 2/6")
 	assert_eq(int(r["progress"]["current"]), 2)
 	assert_eq(int(r["progress"]["max"]), 6)
 

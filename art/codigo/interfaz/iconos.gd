@@ -1,5 +1,5 @@
 extends RefCounted
-## Iconos de la interfaz (017): comida, madera, oro, piedra, población, cancelar y punto de reunión, de 24×24. Mismo
+## Iconos de la interfaz (017), de 24×24: recursos, órdenes y los de los números del HUD (vida, ataque, armadura...). Mismo
 ## estilo que el mapa: volúmenes con contorno oscuro de 1 píxel y luz arriba a la izquierda. Los materiales se
 ## comparten entre iconos (rojo de bayas y de la X, marrón de troncos y del asta...) para no pasar de 32 colores.
 
@@ -10,7 +10,9 @@ const HOJA := {"fotogramas": 1, "fps": 1.0, "bucle": false, "direcciones": 1, "t
 const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "ui/cancel", "ui/rally", "ui/move", "ui/explore",
 	"ui/stance_aggressive", "ui/stance_defensive", "ui/stance_hold", "ui/attack_move", "ui/guard", "ui/rest",
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
-	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age"]
+	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
+	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
+	"ui/skip", "ui/villager_stop"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
 const VERDE := [Color8(26, 58, 30), Color8(62, 112, 40), Color8(118, 170, 62)]
@@ -18,6 +20,7 @@ const MADERA := [Color8(46, 29, 21), Color8(92, 60, 36), Color8(140, 96, 56)]
 const PIEL := [Color8(140, 84, 54), Color8(198, 132, 88), Color8(234, 176, 126)]
 const ORO := [Color8(150, 98, 10), Color8(222, 164, 24), Color8(255, 226, 96)]
 const ROCA := [Color8(64, 66, 72), Color8(106, 108, 112), Color8(150, 152, 152), Color8(190, 190, 184)]
+const BLANCO := [Color8(150, 152, 152), Color8(214, 214, 204), Color8(244, 242, 232)]
 const AZUL := [Color8(24, 52, 130), Color8(36, 92, 200), Color8(88, 150, 240)]
 
 var _m := {}
@@ -35,7 +38,7 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 	_m = {
 		"rojo": l.material(ROJO), "verde": l.material(VERDE), "madera": l.material(MADERA),
 		"asta": l.material(MADERA, false, true), "piel": l.material(PIEL), "oro": l.material(ORO),
-		"roca": l.material(ROCA), "azul": l.material(AZUL),
+		"roca": l.material(ROCA), "azul": l.material(AZUL), "blanco": l.material(BLANCO),
 	}
 	match clave:
 		"ui/food":
@@ -111,6 +114,46 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/advance_age":
 			l.escala = 0.8
 			_avanzar_de_era(l)
+		"ui/attack":
+			l.escala = 0.9
+			_espadas(l)
+		"ui/armor":
+			l.escala = 0.84
+			_coraza(l)
+		"ui/range":
+			l.escala = 0.9
+			_arco(l)
+		"ui/life":
+			l.escala = 0.9
+			_corazon(l)
+		"ui/speed":
+			l.escala = 0.78
+			_bota(l)
+		"ui/turn":
+			l.escala = 0.84
+			_reloj_de_arena(l)
+		"ui/alert":
+			l.escala = 0.9
+			_aviso(l)
+		"ui/death":
+			l.escala = 0.9
+			_calavera(l)
+		"ui/age":
+			l.escala = 0.84
+			_columna(l)
+		"ui/techs":
+			l.escala = 0.9
+			_libro(l)
+		"ui/surrender":
+			l.escala = 0.9
+			_bandera_blanca(l)
+		"ui/skip":
+			l.escala = 0.9
+			_saltar(l)
+		"ui/villager_stop":
+			l.escala = 0.8
+			_aldeano(l, Vector3(-1.6, 0, 0), 1.25)
+			_tachado(l)
 		"ui/rest":
 			l.escala = 0.88
 			_hoguera(l)
@@ -160,13 +203,13 @@ func _piedra(l: Lienzo) -> void:
 ## Dos aldeanos de pecho para arriba, el de atrás más pequeño.
 func _poblacion(l: Lienzo) -> void:
 	for p: Array in [[-4.8, -3.0, 0.84], [3.4, 1.0, 1.0]]:
-		var o := Vector3(p[0], p[1], 0.0)
-		var k: float = p[2]
-		l.elipsoide(o + Vector3(0, 0, -6.4 * k), Basis(Vector3(6.2 * k, 0, 0), Vector3(0, 3.4 * k, 0), Vector3(0, 0, 4.6 * k)),
-			_m["azul"], "cuerpo")
-		_esfera(l, o + Vector3(0, 0, 3.4 * k), 4.0 * k, "piel", "cabeza")
-		l.elipsoide(o + Vector3(0, -0.8, 5.6 * k), Basis(Vector3(4.2 * k, 0, 0), Vector3(0, 3.6 * k, 0), Vector3(0, 0, 2.2 * k)),
-			_m["madera"], "pelo")
+		_aldeano(l, Vector3(p[0], p[1], 0.0), p[2])
+
+
+func _aldeano(l: Lienzo, o: Vector3, k: float) -> void:
+	l.elipsoide(o + Vector3(0, 0, -6.4 * k), Basis(Vector3(6.2 * k, 0, 0), Vector3(0, 3.4 * k, 0), Vector3(0, 0, 4.6 * k)), _m["azul"], "cuerpo")
+	_esfera(l, o + Vector3(0, 0, 3.4 * k), 4.0 * k, "piel", "cabeza")
+	l.elipsoide(o + Vector3(0, -0.8, 5.6 * k), Basis(Vector3(4.2 * k, 0, 0), Vector3(0, 3.6 * k, 0), Vector3(0, 0, 2.2 * k)), _m["madera"], "pelo")
 
 
 ## Aspa roja gruesa.
@@ -347,3 +390,114 @@ func _ida_y_vuelta(l: Lienzo) -> void:
 		l.capsula(Vector3(-9.0, 0, 7.4) * lado, Vector3(3.0, 0, 7.4) * lado, 1.7, 1.7, _m["azul"], "asta%d" % int(lado))
 		l.cara([Vector3(2.4, 0, 12.6) * lado, Vector3(11.0, 0, 7.4) * lado, Vector3(2.4, 0, 2.2) * lado], _m["azul"], "punta%d" % int(lado))
 	l.elipsoide(Vector3(0, 6.0, 0), Basis(Vector3(3.8, 0, 0), Vector3(0, 1.6, 0), Vector3(0, 0, 3.8)), _m["oro"], "moneda")
+
+
+## Ataque: dos espadas cruzadas.
+func _espadas(l: Lienzo) -> void:
+	for lado: float in [-1.0, 1.0]:
+		var y: float = lado * 1.5 + 1.5
+		l.capsula(Vector3(-3.6 * lado, y, -3.6), Vector3(9.6 * lado, y, 9.8), 1.9, 1.0, _m["blanco"], "hoja%d" % int(lado))
+		l.capsula(Vector3(-7.4 * lado, y, -1.0), Vector3(-1.0 * lado, y, -7.4), 1.4, 1.4, _m["oro"], "gavilan%d" % int(lado))
+		l.capsula(Vector3(-5.4 * lado, y, -5.4), Vector3(-9.6 * lado, y, -9.6), 1.6, 1.6, _m["rojo"], "puno%d" % int(lado))
+
+
+## Armadura: peto de acero con hombreras y ribete dorado.
+func _coraza(l: Lienzo) -> void:
+	for x: float in [-7.8, 7.8]:
+		l.elipsoide(Vector3(x, 0, 5.6), Basis(Vector3(4.2, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 4.0)), _m["blanco"], "hombrera%d" % int(x))
+	l.cara([Vector3(-6.8, 2.0, 9.6), Vector3(-3.0, 2.0, 9.6), Vector3(0, 2.0, 6.0), Vector3(3.0, 2.0, 9.6), Vector3(6.8, 2.0, 9.6),
+		Vector3(7.4, 2.0, -1.0), Vector3(5.4, 2.0, -6.0), Vector3(-5.4, 2.0, -6.0), Vector3(-7.4, 2.0, -1.0)], _m["roca"], "peto")
+	l.capsula(Vector3(0, 3.6, 4.0), Vector3(0, 3.6, -5.0), 0.9, 0.9, _m["blanco"], "nervio")
+	l.caja(Vector3(0, 3.0, -8.4), Basis(Vector3(6.2, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 1.7)), _m["oro"], "cinto")
+
+
+## Alcance: arco tensado con la flecha hacia la derecha.
+func _arco(l: Lienzo) -> void:
+	var antes := Vector3.ZERO
+	for i in 7:
+		var a: float = lerpf(-1.25, 1.25, i / 6.0)
+		var p := Vector3(cos(a) * 11.0 - 5.0, 0, sin(a) * 11.4)
+		if i > 0:
+			l.capsula(antes, p, 1.6, 1.6, _m["madera"], "arco")
+		antes = p
+	for z: float in [-10.4, 10.4]:
+		l.capsula(Vector3(-1.6, 1.0, z), Vector3(-7.6, 1.0, 0), 0.6, 0.6, _m["blanco"], "cuerda")
+	l.capsula(Vector3(-8.6, 3.0, 0), Vector3(7.0, 3.0, 0), 1.0, 1.0, _m["oro"], "flecha")
+	l.cara([Vector3(6.4, 4.0, 3.6), Vector3(12.4, 4.0, 0), Vector3(6.4, 4.0, -3.6)], _m["rojo"], "punta")
+
+
+## Vida: corazón rojo con brillo.
+func _corazon(l: Lienzo) -> void:
+	for x: float in [-4.7, 4.7]:
+		_esfera(l, Vector3(x, 0, 3.6), 5.9, "rojo", "corazon")
+	l.cara([Vector3(-10.0, 0, 0.6), Vector3(10.0, 0, 0.6), Vector3(0, 0, -11.0)], _m["rojo"], "corazon")
+	l.capsula(Vector3(-5.0, 0, 0.0), Vector3(0, 0, -7.6), 4.4, 2.0, _m["rojo"], "corazon")
+	l.capsula(Vector3(5.0, 0, 0.0), Vector3(0, 0, -7.6), 4.4, 2.0, _m["rojo"], "corazon")
+
+
+## Casillas por turno: bota con vuelta dorada.
+func _bota(l: Lienzo) -> void:
+	l.capsula(Vector3(-3.6, 0, 7.0), Vector3(-3.6, 0, -4.4), 4.2, 3.8, _m["madera"], "bota")
+	l.capsula(Vector3(-3.0, 0, -5.4), Vector3(6.4, 0, -6.2), 3.9, 3.2, _m["madera"], "bota")
+	l.caja(Vector3(-3.6, 1.0, 9.0), Basis(Vector3(5.6, 0, 0), Vector3(0, 4.4, 0), Vector3(0, 0, 1.9)), _m["oro"], "vuelta")
+	l.caja(Vector3(1.4, 1.0, -10.4), Basis(Vector3(9.0, 0, 0), Vector3(0, 4.0, 0), Vector3(0, 0, 1.3)), _m["roca"], "suela")
+
+
+## Turnos: reloj de arena.
+func _reloj_de_arena(l: Lienzo) -> void:
+	l.cara([Vector3(-6.0, 0, 9.0), Vector3(6.0, 0, 9.0), Vector3(1.0, 0, 0), Vector3(6.0, 0, -9.0), Vector3(-6.0, 0, -9.0), Vector3(-1.0, 0, 0)],
+		_m["blanco"], "vidrio")
+	l.cara([Vector3(-3.9, 2.0, 5.4), Vector3(3.9, 2.0, 5.4), Vector3(0, 2.0, 0.4)], _m["oro"], "arena")
+	l.cara([Vector3(-5.0, 2.0, -8.4), Vector3(5.0, 2.0, -8.4), Vector3(0, 2.0, -3.2)], _m["oro"], "arena2")
+	for z: float in [-10.2, 10.2]:
+		l.caja(Vector3(0, 3.0, z), Basis(Vector3(8.0, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 1.6)), _m["madera"], "tapa%d" % int(z))
+
+
+## Sin órdenes: admiración dorada.
+func _aviso(l: Lienzo) -> void:
+	l.capsula(Vector3(0, 0, 8.6), Vector3(0, 0, -1.6), 3.5, 1.9, _m["oro"], "palo")
+	_esfera(l, Vector3(0, 0, -8.4), 2.9, "oro", "punto")
+
+
+## Baja: calavera.
+func _calavera(l: Lienzo) -> void:
+	l.caja(Vector3(0, 0, -7.0), Basis(Vector3(4.6, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 3.6)), _m["blanco"], "craneo")
+	l.elipsoide(Vector3(0, 0, 2.4), Basis(Vector3(9.4, 0, 0), Vector3(0, 6.0, 0), Vector3(0, 0, 8.4)), _m["blanco"], "craneo")
+	for x: float in [-3.9, 3.9]:
+		l.elipsoide(Vector3(x, 7.0, 4.6), Basis(Vector3(2.7, 0, 0), Vector3(0, 0.8, 0), Vector3(0, 0, 2.9)), _m["madera"], "ojo%d" % int(x))
+	l.elipsoide(Vector3(0, 7.0, -0.6), Basis(Vector3(1.1, 0, 0), Vector3(0, 0.8, 0), Vector3(0, 0, 1.4)), _m["madera"], "nariz")
+	for x: float in [-1.8, 1.8]:
+		l.capsula(Vector3(x, 5.0, -5.6), Vector3(x, 5.0, -8.0), 0.5, 0.5, _m["madera"], "diente")
+
+
+## Edad: templete con frontón dorado y tres columnas.
+func _columna(l: Lienzo) -> void:
+	l.cara([Vector3(-11.4, 1.0, 4.0), Vector3(0, 1.0, 11.6), Vector3(11.4, 1.0, 4.0)], _m["oro"], "fronton")
+	l.caja(Vector3(0, 0, 2.6), Basis(Vector3(10.4, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 1.5)), _m["roca"], "dintel")
+	for x: float in [-7.6, 0.0, 7.6]:
+		l.caja(Vector3(x, 0, -3.8), Basis(Vector3(1.9, 0, 0), Vector3(0, 2.0, 0), Vector3(0, 0, 5.0)), _m["roca"], "columna%d" % int(x))
+	l.caja(Vector3(0, 1.0, -9.8), Basis(Vector3(11.4, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 1.6)), _m["roca"], "base")
+
+
+## Mejoras: libro abierto con una flecha dorada que sube.
+func _libro(l: Lienzo) -> void:
+	for lado: float in [-1.0, 1.0]:
+		l.cara([Vector3(0, 0, -10.4), Vector3(11.6 * lado, 0, -7.6), Vector3(11.6 * lado, 0, 5.4), Vector3(0, 0, 2.6)], _m["azul"], "tapa%d" % int(lado))
+		l.cara([Vector3(0.6 * lado, 1.0, -7.8), Vector3(9.8 * lado, 1.0, -5.4), Vector3(9.8 * lado, 1.0, 7.4), Vector3(0.6 * lado, 1.0, 4.6)],
+			_m["blanco"], "hoja%d" % int(lado))
+	l.caja(Vector3(0, 5.0, -1.0), Basis(Vector3(1.9, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 5.4)), _m["oro"], "asta")
+	l.cara([Vector3(-6.0, 6.0, 4.0), Vector3(0, 6.0, 12.0), Vector3(6.0, 6.0, 4.0)], _m["oro"], "punta")
+
+
+## Rendirse: bandera blanca.
+func _bandera_blanca(l: Lienzo) -> void:
+	l.capsula(Vector3(-7.0, 0, -11.0), Vector3(-7.0, 0, 11.0), 1.3, 1.3, _m["asta"], "asta")
+	l.cara([Vector3(-5.6, 1.0, 10.4), Vector3(2.0, 1.0, 8.6), Vector3(10.4, 1.0, 10.4), Vector3(10.4, 1.0, -1.6), Vector3(2.0, 1.0, -3.4),
+		Vector3(-5.6, 1.0, -1.6)], _m["blanco"], "pano")
+
+
+## Saltar: dos puntas azules hacia la derecha y un tope.
+func _saltar(l: Lienzo) -> void:
+	for x: float in [-10.0, -1.6]:
+		l.cara([Vector3(x, 0, 8.6), Vector3(x + 8.6, 0, 0), Vector3(x, 0, -8.6)], _m["azul"], "punta%d" % int(x))
+	l.caja(Vector3(9.2, 0, 0), Basis(Vector3(1.7, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 8.4)), _m["azul"], "tope")

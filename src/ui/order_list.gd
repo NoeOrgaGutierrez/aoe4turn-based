@@ -7,6 +7,8 @@ extends RefCounted
 ##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
+##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
+##   "takes": turnos que tarda (solo al entrenar o investigar),
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
@@ -194,6 +196,12 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			continue # los encarga el contador de aldeanos
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, Building.queue_cost(state, data, b, unit_kind), state, resolving, reason, data)
+		te["takes"] = mods.train_turns(unit_kind)
+		if data.attack(unit_kind) > 0:
+			var sample: Unit = Unit.create(-1, unit_kind, b.origin, data)
+			mods.apply_to_unit(sample)
+			te["stats"] = "{life} %d  {attack} %d  {armor} %d  {range} %d  {speed} %d" % [sample.max_hp, sample.attack, sample.armor,
+				data.unit_range(sample), sample.move_per_turn]
 		var matchup: String = matchup_text(data, unit_kind)
 		if matchup != "":
 			te["description"] += " " + matchup
@@ -291,7 +299,8 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 		state, resolving, reason, data)
 	entry["icon"] = data.tech_icon(tech_id)
 	entry["name"] = data.tech_name(tech_id, civ)
-	entry["description"] = "%s Tarda %d turnos." % [data.tech_description(tech_id, civ), data.tech_turns(tech_id)]
+	entry["description"] = data.tech_description(tech_id, civ)
+	entry["takes"] = data.tech_turns(tech_id)
 	entry["hotkey_source"] = data.tech_name(tech_id, civ)
 	if data.tech_unit(tech_id) != "":
 		entry["kind"] = data.version_of(data.tech_unit(tech_id), civ)
