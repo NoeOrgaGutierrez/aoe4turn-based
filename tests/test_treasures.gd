@@ -74,3 +74,13 @@ func test_an_exploring_scout_goes_for_a_known_treasure() -> void:
 	for _i in 4:
 		s.end_turn()
 	assert_true(s.state.treasures.is_empty(), "lo ha recogido")
+
+
+## Un saqueador que pasa por un tesoro no lo coge.
+func test_raiders_do_not_take_treasures() -> void:
+	var s := GameState.new()
+	s.map = GameMap.create(10, 10)
+	s.treasures = [{"pos": Vector2i(3, 3), "type": "gold", "amount": 50}] as Array[Dictionary]
+	assert_true(Treasures.claim(s, Unit.OWNER_NEUTRAL, [Vector2i(3, 3)] as Array[Vector2i]).is_empty())
+	assert_true(Treasures.collect(s).is_empty())
+	assert_eq(s.treasures.size(), 1)
