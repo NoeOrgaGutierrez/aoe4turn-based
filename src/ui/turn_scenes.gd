@@ -4,7 +4,7 @@ extends RefCounted
 ## importante primero, para que la cámara vaya de una a otra (`TurnShow`). Lógica pura: no toca la escena ni la cámara.
 ##
 ## Cada escena: `{cell: casilla central, title: rótulo, units y buildings: {id: true} que la protagonizan,
-## score}`; con enemigos recién avistados, `seen`: sus casillas.
+## score, show: casillas que tienen que verse}`; con enemigos recién avistados, `seen`: sus casillas.
 
 ## Como mucho estas escenas por turno: todo lo interesante, salvo en un turno desmesurado.
 const MAX_SCENES := 12
@@ -59,6 +59,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var it: Dictionary = _new(ev["to"], SCORE_HIT, ids)
 			it["fight"] = true
 			if b != null:
+				(it["show"] as Array).append_array(_corners(b))
 				it["score"] = SCORE_BUILDING_HIT
 				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % data.display_name(b.kind)
 			return it
@@ -81,14 +82,14 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var b: Building = state.buildings.get(int(ev["building_id"]))
 			if b == null or (b.owner != me and not sees.call(ev["pos"])):
 				return {}
-			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_RUINED, [] as Array[int])
+			var it: Dictionary = _new_at(b, SCORE_RUINED)
 			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % data.display_name(b.kind)
 			return it
 		"captured":
 			if me != String(ev["owner"]) and me != String(ev["from"]) and not sees.call(ev["pos"]):
 				return {}
 			var b: Building = state.buildings[int(ev["building_id"])]
-			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_RUINED, [] as Array[int])
+			var it: Dictionary = _new_at(b, SCORE_RUINED)
 			it["ruin"] = ("Conquistado: %s" if me == String(ev["owner"]) else "Te conquistan: %s" if me == String(ev["from"])
 				else "Conquistan: %s") % data.display_name(b.kind)
 			return it
@@ -98,7 +99,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var b: Building = state.buildings.get(int(ev["building_id"]))
 			if b == null:
 				return {}
-			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_AGE, [] as Array[int])
+			var it: Dictionary = _new_at(b, SCORE_AGE)
 			it["news"] = "Avanzas a la %s" % data.age_name(int(ev["age"])) if String(ev["owner"]) == me \
 				else Hud.ages_news(state, data, [ev] as Array[Dictionary], me).trim_suffix(".")
 			return it
@@ -112,7 +113,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var b: Building = state.buildings.get(int(ev["building_id"]))
 			if b == null or b.owner != me or not _matters(b, data):
 				return {}
-			var it: Dictionary = _new(b.origin + b.size / 2, SCORE_BUILT, [] as Array[int])
+			var it: Dictionary = _new_at(b, SCORE_BUILT)
 			it["news"] = "Terminado: %s" % data.display_name(b.kind)
 			return it
 	return {}
@@ -144,7 +145,19 @@ static func _new(cell: Vector2i, score: int, ids: Array[int]) -> Dictionary:
 	var units: Dictionary = {}
 	for id in ids:
 		units[id] = true
-	return {"cell": cell, "score": score, "units": units, "buildings": {}}
+	return {"cell": cell, "score": score, "units": units, "buildings": {}, "show": [cell]}
+
+
+## Escena de un edificio: se ve entero.
+static func _new_at(b: Building, score: int) -> Dictionary:
+	var it: Dictionary = _new(b.origin + b.size / 2, score, [] as Array[int])
+	it["show"] = _corners(b)
+	return it
+
+
+static func _corners(b: Building) -> Array:
+	var far: Vector2i = b.origin + b.size - Vector2i.ONE
+	return [b.origin, far, Vector2i(b.origin.x, far.y), Vector2i(far.x, b.origin.y)]
 
 
 ## Un suceso de edificio es de la escena que tiene su casilla.
@@ -167,6 +180,7 @@ static func _add(found: Array[Dictionary], it: Dictionary) -> void:
 		it["score"] += s["score"]
 		(it["units"] as Dictionary).merge(s["units"])
 		(it["cells"] as Array).append_array(s["cells"])
+		(it["show"] as Array).append_array(s["show"])
 		for k in ["lost", "killed"]:
 			it[k] = int(it.get(k, 0)) + int(s.get(k, 0))
 		if s.has("seen"):
