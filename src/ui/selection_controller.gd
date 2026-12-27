@@ -49,8 +49,8 @@ var selected_building: int = -1
 var control_groups: ControlGroups = ControlGroups.new()
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
-## Aldeanos que irán a la obra que se coloca; se recuerda de una a otra.
-var crew: int = 2
+## Aldeanos que irán a la obra que se coloca; cada obra empieza con uno.
+var crew: int = 1
 ## Edificio en modo colocación de traslado.
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
@@ -223,7 +223,7 @@ func start_build(kind: String) -> void:
 	cancel_move()
 	_select_building(-1)
 	build_kind = kind
-	set_crew(crew)
+	set_crew(1)
 	message.emit(("Arrastra para trazar la muralla" if kind == "wall" else "Pulsa en el mapa para colocar")
 		+ " (clic derecho o Esc cancela). Con 1 a 9 eliges cuántos aldeanos van")
 	_update_ghost()

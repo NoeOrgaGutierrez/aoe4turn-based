@@ -2,6 +2,12 @@ extends "res://tests/base_test.gd"
 ## Aldeanos autónomos (`WorkSplit`): el jugador dice cuántos quiere y ellos van, nacen y construyen solos.
 
 
+## Sin la huella bajo el ratón, que necesita el mapa en pantalla.
+class NoGhost extends SelectionController:
+	func _update_ghost() -> void:
+		pass
+
+
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
@@ -190,3 +196,16 @@ func test_stopping_production_is_only_for_who_asks() -> void:
 	for b: Building in s.state.buildings.values():
 		if b.owner == "rival":
 			assert_true(b.queue.is_empty(), "el rival la tiene parada")
+
+
+func test_each_new_site_starts_with_one_villager() -> void:
+	var s := _session()
+	var ui := NoGhost.new()
+	ui.session = s
+	var shown: Array[int] = []
+	ui.placing_changed.connect(func(info: Dictionary) -> void: shown.append(int(info.get("crew", 0))))
+	ui.start_build("house")
+	ui.set_crew(3)
+	ui.start_build("house")
+	assert_eq(shown, [1, 3, 1] as Array[int], "no se recuerda de una obra a otra")
+	ui.free()
