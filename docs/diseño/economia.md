@@ -12,7 +12,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   (10). Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
 - Si llega con movimiento sobrante al recurso o al depósito, actúa en ese mismo turno.
 - Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
-- Al agotarse un recurso, los aldeanos que lo usaban buscan el siguiente del mismo tipo más cercano (en orden de id;
+- Al agotarse un recurso, los aldeanos que lo usaban y no son autónomos (los de la IA) buscan el siguiente del mismo tipo más cercano (en orden de id;
   empate por menor y, luego x).
 - Si se agotan todos los recursos de comida conocidos y el aldeano ya ha depositado su carga, busca una granja
   terminada, no arruinada, accesible y con un puesto libre de su propietario; elige la más cercana al origen
@@ -32,15 +32,21 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   hay; los que mueran no se reponen. Al reanudarla se encargan los que falten. Se guarda con la partida.
 - Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
 - Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
-- **Qué sitio eligen**: entre los recursos conocidos a `max_distance` (14) de un depósito, con hueco (`per_resource`, 3 por
-  recurso), el que menos cuesta: `distance_weight` (3) por casilla hasta el depósito, menos los recursos del mismo tipo a
-  `around_radius` (5) de ese depósito (hasta `around_max`, 12). Un campamento con bosque gana a un árbol suelto. La comida se saca
-  antes de las granjas con hueco. Va el aldeano más cercano.
-- Al acabar cada turno, hasta `moves_per_turn` (2) por recurso se pasan a un sitio mejor si gana `move_gain` (6) o más: así se
-  aprovecha un campamento nuevo.
+- **Qué sitio eligen**: el recurso conocido y al que se llega, con menos pasos andando
+  hasta un depósito que lo acepte (`distance_weight`, 20 por paso); después cuenta lo que tarda el aldeano en ir (1 por casilla).
+  Lo que hay alrededor del depósito (`around_radius` 5, hasta `around_max` 12) solo desempata: un bosque nunca gana a un árbol
+  pegado al campamento. Vale igual para comida, madera, oro y piedra, y al agotarse un recurso se elige el siguiente así.
+- **Cuántos en cada recurso**: hasta `per_resource` (3) sin más; cada uno de más cuenta como un paso más de distancia
+  (`crowd_weight`, 20). Así se reparten por un bosque, pero en una mina suelta junto al centro urbano se quedan todos los que
+  quepan (4 por casilla de alrededor) en vez de irse a otra lejana.
+- **Las granjas, antes que otra comida**: mientras haya una granja libre, los de comida van a ella (la que esté mejor), también
+  los que ya recogían bayas o caza. Solo los que no caben en las granjas sacan comida de otro sitio.
+- Al acabar un depósito, quienes lo han construido se quedan en lo que tenga más cerca, si hacen falta en ese recurso.
+- Al acabar cada turno, hasta `moves_per_turn` (5) por recurso se pasan a un sitio mejor si gana `move_gain` (40: dos pasos por
+  viaje, descontando el paseo) o más: así se aprovecha un campamento nuevo.
 - **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6) y, si aparece uno, se van a otro.
-- Si no queda sitio a `max_distance`, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté:
-  tardan más, pero traen lo que se les pide.
+- Si cerca no queda sitio, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté: tardan más,
+  pero traen lo que se les pide.
 - Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
   diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio.
 - **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los

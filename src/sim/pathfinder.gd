@@ -27,6 +27,7 @@ static var _component_cache: Array[Dictionary] = []
 ## costar explorar medio mapa, y un ejército que va al mismo sitio los calcula una sola vez.
 const GUIDED_FROM := 16
 static var _guide_cache: Dictionary = {}
+static var _from_cache: Dictionary = {} # lo último de `distance_field_from`
 static var _work_g := PackedInt64Array()
 static var _work_came := PackedInt32Array()
 static var _work_closed := PackedByteArray()
@@ -63,7 +64,7 @@ static func _component_labels(map: GameMap, who: String) -> PackedInt32Array:
 			if framed[start] != 0 and labels[start] < 0:
 				component += 1
 				labels[start] = component
-				_flood(framed, map.width + 2, start, labels, false)
+				_flood(framed, map.width + 2, PackedInt32Array([start]), labels, false)
 		labels = _unframed(labels, map.width)
 	_component_cache.push_front({"width": map.width, "walkable": walk, "labels": labels})
 	if _component_cache.size() > 8:
@@ -315,6 +316,29 @@ static func distance_field(map: GameMap, from: Vector2i, who: String = "") -> Pa
 	return _guide(map, from, map.walkable_grid_for(who))
 
 
+## Como `distance_field`, desde la más cercana de las casillas transitables de `cells` (p. ej. las que rodean los depósitos).
+static func distance_field_from(map: GameMap, cells: Array[Vector2i], who: String = "") -> PackedInt32Array:
+	var walk: PackedByteArray = map.walkable_grid_for(who)
+	var starts := PackedInt32Array()
+	for c in cells:
+		if map.in_bounds(c) and walk[c.y * map.width + c.x] != 0:
+			starts.append((c.y + 1) * (map.width + 2) + c.x + 1)
+	if _from_cache.get("starts") == starts and _from_cache["width"] == map.width and _from_cache["walk"] == walk:
+		return _from_cache["field"]
+	var field := PackedInt32Array()
+	field.resize((map.width + 2) * (map.height + 2))
+	field.fill(-1)
+	_flood(_framed(walk, map.width), map.width + 2, starts, field, true)
+	field = _unframed(field, map.width)
+	_from_cache = {"starts": starts, "width": map.width, "walk": walk, "field": field}
+	return field
+
+
+## ¿Se puede ir andando de `from` a `to`?
+static func reaches(map: GameMap, from: Vector2i, to: Vector2i, who: String = "") -> bool:
+	return from == to or _connected(map, from, to, who)
+
+
 ## ¿Sigue valiendo `path` (casillas tras `from`) para las unidades de `who`? Cada casilla transitable para él y
 ## sin cortar esquinas en los pasos diagonales; no mira las unidades.
 static func path_is_clear(map: GameMap, from: Vector2i, path: Array[Vector2i], who: String = "") -> bool:
@@ -341,7 +365,7 @@ static func _distance_field(map: GameMap, from: Vector2i, walk: PackedByteArray)
 	var field := PackedInt32Array()
 	field.resize((w + 2) * (map.height + 2))
 	field.fill(-1)
-	_flood(_framed(walk, w), w + 2, (from.y + 1) * (w + 2) + from.x + 1, field, true)
+	_flood(_framed(walk, w), w + 2, PackedInt32Array([(from.y + 1) * (w + 2) + from.x + 1]), field, true)
 	return _unframed(field, w)
 
 
@@ -365,17 +389,19 @@ static func _unframed(framed: PackedInt32Array, w: int) -> PackedInt32Array:
 	return out
 
 
-## Recorre desde `start` todo lo que se alcanza andando (8 vecinos, sin cortar esquinas) por la rejilla con marco `walk`, de
+## Recorre desde `starts` todo lo que se alcanza andando (8 vecinos, sin cortar esquinas) por la rejilla con marco `walk`, de
 ## `w` de ancho, y escribe en `field` (-1 = sin visitar) los pasos hasta cada casilla o, sin `count`, el valor que haya en
-## `start`.
-static func _flood(walk: PackedByteArray, w: int, start: int, field: PackedInt32Array, count: bool) -> void:
+## ellas.
+static func _flood(walk: PackedByteArray, w: int, starts: PackedInt32Array, field: PackedInt32Array, count: bool) -> void:
 	if count:
-		field[start] = 0
+		for start in starts:
+			field[start] = 0
 	var add: int = 1 if count else 0
 	var queue := PackedInt32Array()
-	queue.resize(walk.size())
-	queue[0] = start
-	var tail: int = 1
+	queue.resize(walk.size() + starts.size())
+	for i in starts.size():
+		queue[i] = starts[i]
+	var tail: int = starts.size()
 	var head: int = 0
 	while head < tail:
 		var c: int = queue[head]
