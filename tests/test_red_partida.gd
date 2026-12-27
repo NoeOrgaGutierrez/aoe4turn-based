@@ -84,12 +84,21 @@ func test_ordenes_sin_confirmar_se_repiten_al_volver() -> void:
 	var c: ClienteFalso = p.cliente
 	assert_eq(c.enviados.size(), 1)
 	# Se corta antes de que llegue: al volver, el servidor dice que no las tiene.
+	p._on_cerrada()
 	p.procesar(_sala(1, [], {"enviadas": false}))
 	assert_eq(c.enviados.size(), 2, "se vuelven a mandar")
 	assert_eq(c.enviados[1]["turno"], 1)
 	p.procesar({"t": "recibidas", "turno": 1})
 	p.procesar(_sala(1, [], {"enviadas": true}))
 	assert_eq(c.enviados.size(), 2, "ya confirmadas: no se repiten")
+	# Dos envíos seguidos y solo se confirma el primero: el último se repite aunque el servidor ya tenga órdenes.
+	p.enviar_ordenes(1, ["a"], "suma")
+	p.enviar_ordenes(1, ["a", "b"], "suma")
+	p.procesar({"t": "recibidas", "turno": 1})
+	p._on_cerrada()
+	p.procesar(_sala(1, [], {"enviadas": true}))
+	assert_eq(c.enviados.size(), 5)
+	assert_eq(c.enviados[-1]["ordenes"], ["a", "b"])
 	_end()
 
 
@@ -142,7 +151,7 @@ func test_dos_navegadores_juegan_turnos_por_la_red_falsa() -> void:
 					s.order_explore([u.id] as Array[int])
 		(a[2] as JuegoRed).terminar_turno()
 		(b[2] as JuegoRed).terminar_turno()
-		assert_true(sa.is_resolving and (a[2] as JuegoRed).esperando, "esperando al otro")
+		assert_true(not sa.is_resolving and (a[2] as JuegoRed).esperando, "esperando al otro, sin bloquear")
 		var ea: Dictionary = (a[1].cliente as ClienteFalso).enviados[-1]
 		var eb: Dictionary = (b[1].cliente as ClienteFalso).enviados[-1]
 		assert_eq(ea["suma"], eb["suma"], "turno %d: misma suma al empezar" % turn)
@@ -156,6 +165,52 @@ func test_dos_navegadores_juegan_turnos_por_la_red_falsa() -> void:
 		assert_eq(sa.state.turn, turn + 1)
 		assert_eq(sa.checksum(), sb.checksum(), "turno %d: mismo estado" % turn)
 		assert_true(not sa.is_resolving, "se puede volver a ordenar")
+	_end()
+
+
+func _explorador(s: GameSession) -> Unit:
+	for u: Unit in s.state.units.values():
+		if u.owner == s.me and u.kind == "scout":
+			return u
+	return null
+
+
+func test_seguir_dando_ordenes_tras_terminar_el_turno() -> void:
+	_setup()
+	var a: Array = _juego(0)
+	var s: GameSession = a[0]
+	var j: JuegoRed = a[2]
+	var c: ClienteFalso = a[1].cliente
+	j.empezar(_sala(0))
+	s.hold_resolution = false # sin vista que anime
+	j.terminar_turno()
+	assert_eq(c.enviados.size(), 1)
+	var scout: Unit = _explorador(s)
+	s.order_explore([scout.id] as Array[int])
+	j._mandar_cambios() # en el juego, al acabar el fotograma
+	assert_eq(c.enviados.size(), 2, "la orden de después también se manda")
+	assert_eq(c.enviados[1]["ordenes"], [{"f": "order_explore", "a": [[scout.id]]}])
+	assert_eq(c.enviados[0]["ordenes"], [], "el primer envío no se toca")
+	j._mandar_cambios()
+	j.terminar_turno()
+	assert_eq(c.enviados.size(), 2, "sin nada nuevo no se manda nada")
+	# Al recargar la página mientras espera, sigue desde lo que había mandado.
+	RedGuardado.carpeta = TMP_DIR + "_b"
+	var b: Array = _juego(0)
+	(b[2] as JuegoRed).empezar(_sala(0, [], {"enviadas": true, "mias": c.enviados[1]["ordenes"]}))
+	assert_true((b[2] as JuegoRed).esperando and not (b[0] as GameSession).is_resolving)
+	assert_eq(_explorador(b[0]).order.type, Order.TYPE_EXPLORE, "ve sus órdenes")
+	assert_eq((b[0] as GameSession).order_log.entries.size(), 1, "y no las pierde al añadir otra")
+	assert_eq((b[2] as JuegoRed).suma, j.suma, "la suma es la del inicio del turno")
+	RedGuardado.carpeta = TMP_DIR
+	# Una orden que no llega a tiempo no entra: vale lo que reparte el servidor.
+	s.cancel_orders([scout.id] as Array[int])
+	a[1].procesar({"t": "turno", "turno": 1, "ordenes": [c.enviados[1]["ordenes"], []]})
+	j._mandar_cambios()
+	assert_eq(c.enviados.size(), 2, "cerrado el turno ya no se manda")
+	assert_eq(s.state.turn, 2)
+	assert_true(not j.esperando)
+	assert_eq(_explorador(s).order.type, Order.TYPE_EXPLORE)
 	_end()
 
 
@@ -220,7 +275,7 @@ func test_volver_con_ordenes_ya_enviadas_queda_esperando() -> void:
 	(a[2] as JuegoRed).empezar(_sala(0, [], {"enviadas": true, "mias": []}))
 	(a[0] as GameSession).hold_resolution = false # sin vista que anime
 	assert_true((a[2] as JuegoRed).esperando)
-	assert_true((a[0] as GameSession).is_resolving, "sin órdenes hasta que llegue el turno")
+	assert_true(not (a[0] as GameSession).is_resolving, "puede seguir dando órdenes")
 	_end()
 
 
