@@ -1,7 +1,7 @@
 class_name NewGamePanel
 extends MenuLayer
 ## Nueva partida (#225): a la izquierda, la lista de jugadores (tú y de 0 a 7 máquinas, cada uno con su color, su
-## dificultad y su civilización); a la derecha, el mapa. Todos contra todos. En línea (`online`) es la mesa que prepara quien
+## dificultad, su civilización y su equipo); a la derecha, el mapa. Los del mismo número de equipo son aliados. En línea (`online`) es la mesa que prepara quien
 ## crea la partida: además de máquinas, hay sitios para personas.
 
 ## `players`: la lista que pide `GameSession.new_match`, contigo el primero.
@@ -14,6 +14,7 @@ const HINTS := {
 	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
 }
 const PERSON := "Una persona"
+const TEAM_HINT := "Mismo número de equipo = aliados: no se atacan, comparten lo que ven y ganan juntos."
 const RANDOM_CIV := "Al azar"
 const MAX_PLAYERS := 8
 
@@ -26,7 +27,7 @@ var online: bool = false
 var seed_edit: LineEdit
 var map_type: String = "continental"
 var map_size: int = 72
-## Un jugador por fila: {ai: dificultad ("" = tú o, en línea, otra persona), color: html, civ: id ("" = al azar)}.
+## Un jugador por fila: {ai: dificultad ("" = tú o, en línea, otra persona), color: html, civ: id ("" = al azar), team: 1 a 8}.
 var players: Array[Dictionary] = []
 var _map_hint: Label
 var _civ_hint: Label
@@ -64,8 +65,8 @@ func _init(for_friends: bool = false) -> void:
 	map_type = String(last.get("map_type", _data.default_map_type()))
 	map_size = int(last.get("map_size", map_size))
 	players.assign((last.get("players", [
-		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ()},
-		{"ai": "" if online else _data.ai_default_difficulty(), "color": _palette[1], "civ": ""},
+		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ(), "team": 1},
+		{"ai": "" if online else _data.ai_default_difficulty(), "color": _palette[1], "civ": "", "team": 2},
 	]) as Array).duplicate(true))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 28)
@@ -92,12 +93,13 @@ func _players_column() -> Control:
 	col.add_theme_constant_override("separation", 8)
 	_count_label = _heading("", col)
 	_rows = GridContainer.new()
-	_rows.columns = 4
+	_rows.columns = 5
 	_rows.add_theme_constant_override("h_separation", 8)
 	_rows.add_theme_constant_override("v_separation", 6)
 	col.add_child(_rows)
 	_add = add_button("+ Añadir jugador", _add_player, col)
 	_add.name = "AddPlayer"
+	_text(col).text = TEAM_HINT
 	_civ_hint = _text(col)
 	return col
 
@@ -157,14 +159,23 @@ func _refresh() -> void:
 	for c in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
+	for title: String in ["", "Jugador", "Civilización", "Equipo", ""]:
+		var l := Label.new()
+		l.text = title
+		l.add_theme_font_size_override("font_size", 11)
+		_rows.add_child(l)
 	for i in players.size():
 		_add_row(i)
 	_add.disabled = players.size() >= MAX_PLAYERS
 	var note: String = " (sin rivales, a tu aire)" if players.size() == 1 else ""
+	_go.disabled = false
 	if online:
 		var people: int = players.filter(func(p: Dictionary) -> bool: return String(p["ai"]) == "").size()
 		_go.disabled = people < 2
 		note = " (pon al menos una persona más)" if people < 2 else ""
+	if players.size() > 1 and one_team(players):
+		_go.disabled = true
+		note = " (pon al menos dos equipos)"
 	_count_label.text = "Jugadores: %d de %d%s" % [players.size(), MAX_PLAYERS, note]
 	var civ: String = players[0]["civ"]
 	_civ_hint.text = "Tu civilización se elige al azar." if civ == "" else "%s\n%s" % [_data.civ_description(civ), _data.civ_culture(civ, 1)]
@@ -211,6 +222,11 @@ func _add_row(i: int) -> void:
 		civ.disabled = true # la elige al entrar
 		civ.text = "La que elija"
 	_rows.add_child(civ)
+	var team := team_select(int(p["team"]), func(t: int) -> void:
+		p["team"] = t
+		_refresh())
+	team.name = "Team%d" % (i + 1)
+	_rows.add_child(team)
 	if i == 0:
 		_rows.add_child(Control.new())
 		return
@@ -225,14 +241,33 @@ func _add_row(i: int) -> void:
 	_rows.add_child(out)
 
 
-## Otra máquina, con la dificultad de la última y el primer color libre.
+## Selector de equipo, del 1 al 8; llama a `on_pick` con el número elegido.
+static func team_select(current: int, on_pick: Callable) -> OptionButton:
+	var b := OptionButton.new()
+	b.custom_minimum_size.x = 62
+	b.tooltip_text = TEAM_HINT
+	for t in range(1, MAX_PLAYERS + 1):
+		b.add_item(str(t))
+	b.select(clampi(current, 1, MAX_PLAYERS) - 1)
+	b.item_selected.connect(func(k: int) -> void: on_pick.call(k + 1))
+	return b
+
+
+## ¿Van todos en el mismo equipo? Así no habría contra quien jugar.
+static func one_team(list: Array) -> bool:
+	return list.all(func(p: Dictionary) -> bool: return int(p.get("team", 0)) > 0 and int(p["team"]) == int(list[0]["team"]))
+
+
+## Otra máquina, con la dificultad de la última y el primer color y el primer equipo libres.
 func _add_player() -> void:
 	if players.size() >= MAX_PLAYERS:
 		return
 	var used: Array = players.map(func(p: Dictionary) -> String: return p["color"])
 	var level: String = String(players[-1]["ai"])
+	var teams: Array = players.map(func(p: Dictionary) -> int: return p["team"])
 	players.append({"ai": level if level != "" or (online and players.size() > 1) else _data.ai_default_difficulty(), "civ": "",
-		"color": _palette.filter(func(c: String) -> bool: return not used.has(c))[0]})
+		"color": _palette.filter(func(c: String) -> bool: return not used.has(c))[0],
+		"team": range(1, MAX_PLAYERS + 1).filter(func(t: int) -> bool: return not teams.has(t))[0]})
 	_refresh()
 
 

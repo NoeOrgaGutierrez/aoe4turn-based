@@ -36,6 +36,8 @@ var _grid_version: int = -1
 ## Puertas completas y vivas: casilla -> dueño (derivado, no se serializa). Su casilla está también en `blocked`
 ## (cerrada para todos); `is_walkable_for` y `walkable_grid_for` la abren para el dueño y sus aliados.
 var gates: Dictionary = {}
+## Bando -> el primero de su equipo (`GameState.sides`; no se serializa): las puertas se abren también a los aliados.
+var sides: Dictionary = {}
 ## Contador de cambios de la ocupación (cada `rebuild_occupancy`; derivado, no se serializa): quien guarda rutas
 ## lo compara para saber si debe volver a comprobarlas.
 var version: int = 0
@@ -116,10 +118,10 @@ func walkable_grid() -> PackedByteArray:
 	return grid
 
 
-## ¿Pueden pasar las unidades de `who` por la puerta de `gate_owner`? Su dueño y sus aliados (por ahora solo el
-## propio dueño; punto único para los equipos). Los neutrales nunca.
-static func gate_allows(gate_owner: String, who: String) -> bool:
-	return who != "" and who != Unit.OWNER_NEUTRAL and gate_owner == who
+## ¿Pueden pasar las unidades de `who` por la puerta de `gate_owner`? Su dueño y sus aliados. Los neutrales nunca.
+func gate_allows(gate_owner: String, who: String) -> bool:
+	return who != "" and who != Unit.OWNER_NEUTRAL \
+		and (gate_owner == who or (not sides.is_empty() and sides.get(gate_owner, gate_owner) == sides.get(who, who)))
 
 
 ## Como `is_walkable`, pero las puertas completas de `who` (o de sus aliados) cuentan como transitables.

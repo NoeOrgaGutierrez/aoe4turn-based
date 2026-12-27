@@ -266,6 +266,38 @@ func test_la_mesa_junta_personas_y_maquinas() -> void:
 	assert_eq(sin_eva.size(), 3, "un sitio que sobra no juega")
 
 
+func test_equipos_en_la_sala_de_espera() -> void:
+	_setup()
+	var p := _partida()
+	p.procesar({"t": "unido", "codigo": "KMTRQ", "ficha": "f", "plaza": 1})
+	var sala: Dictionary = _sala_tres(1, [], {"espera": true, "nombres": ["Ana", "Luis", null]})
+	for i in 4:
+		sala["mesa"]["jugadores"][i]["team"] = i + 1
+	p.procesar(sala)
+	var data := GameData.new()
+	data.load_all()
+	var filas: Array = AmigoPanel.filas_mesa(p.sala, 1, data)
+	assert_eq(filas.map(func(f: Dictionary) -> Array: return [f["team"], f["sitio"], f["mio"], f["libre"]]),
+		[[1, 0, false, false], [2, 1, false, false], [3, 2, true, false], [4, 3, false, true]], "Luis es el tercero de la mesa; el cuarto está libre")
+	p.cambiar_equipo(2, 1)
+	assert_eq((p.cliente as ClienteFalso).enviados[-1], {"t": "equipo", "sitio": 2, "equipo": 1})
+	var avisos: Array = []
+	p.mesa_cambiada.connect(func() -> void: avisos.append(1))
+	var mesa: Dictionary = sala["mesa"].duplicate(true)
+	mesa["jugadores"][2]["team"] = 1.0 # como llega por JSON
+	p.procesar({"t": "mesa", "mesa": mesa})
+	assert_eq(avisos.size(), 1)
+	p.procesar({"t": "entra", "plaza": 2, "nombre": "Eva"})
+	assert_true(not p.completa(), "están todos, pero espera la salida del anfitrión")
+	p.procesar({"t": "empieza", "plazas": 3})
+	assert_true(p.completa())
+	var s := GameSession.new()
+	JuegoRed.new(s, p).empezar(p.sala)
+	assert_true(s.state.allied("player", "p3"), "Ana y Luis van juntos")
+	assert_true(not s.state.allied("player", "rival") and not s.state.allied("p3", "p4"))
+	_end()
+
+
 func test_tres_personas_y_una_maquina_llegan_a_lo_mismo() -> void:
 	_setup()
 	var juegos: Array = []
