@@ -54,11 +54,11 @@ func test_extraction_is_min_of_rate_gap_remaining() -> void:
 	assert_eq(u.carry_type, "wood")
 	assert_eq(s.state.resources[rid].remaining, 95, "baja lo mismo que gana")
 	assert_eq(int(s.state.stocks["wood"]), 0, "las reservas no cambian hasta depositar")
-	# Hueco de carga menor que la tasa.
+	# Hueco de carga menor que la tasa: el turno se recoge entero.
 	u.carry_amount = 8
 	s.end_turn()
-	assert_eq(u.carry_amount, 10, "no supera la capacidad")
-	assert_eq(s.state.resources[rid].remaining, 93, "solo extrae el hueco (2)")
+	assert_eq(u.carry_amount, 13, "el turno que llena la carga no se pierde")
+	assert_eq(s.state.resources[rid].remaining, 90)
 
 
 func test_extraction_limited_by_remaining() -> void:
@@ -96,7 +96,7 @@ func test_arrival_with_spare_movement_acts_same_turn() -> void:
 	s.end_turn()
 	var up: Vector2i = s.state.units[uid].pos
 	assert_true(maxi(absi(up.x - 8), absi(up.y - 3)) == 1, "llega junto al recurso")
-	assert_eq(s.state.units[uid].carry_amount, 5, "recolecta tras llegar")
+	assert_eq(s.state.units[uid].carry_amount, 6, "recolecta tras llegar")
 	# Llena, junto al centro urbano: deposita y vuelve a recolectar en un solo turno.
 	var s2 := _session([Vector2i(6, 3)], [["wood", Vector2i(8, 3), 100]])
 	var u2: Unit = s2.state.units[_unit_ids(s2)[0]]
@@ -249,3 +249,17 @@ func test_ten_turns_conservation() -> void:
 		carried += u.carry_amount
 	assert_true(stocks_after > stocks_before, "las reservas han aumentado")
 	assert_eq(total_before - total_after, (stocks_after - stocks_before) + carried, "SC-002: lo extraído = depositado + transportado")
+
+
+## Con todo al lado del depósito, una mejora del 20 % tiene que dar un 20 % más (antes se perdía al llenar la carga).
+func test_gather_upgrades_are_not_lost_when_the_load_fills() -> void:
+	var got: Array[int] = []
+	for techs: Array in [[], ["wood_axes"]]:
+		var s := _session([Vector2i(5, 3)], [["wood", Vector2i(6, 3), 1000]])
+		s.state.techs["player"] = techs
+		s.order_gather([_unit_ids(s)[0]], _res_ids(s)[0])
+		for _i in 20:
+			s.end_turn()
+		got.append(1000 - int(s.state.resources[_res_ids(s)[0]].remaining))
+	assert_eq(got[0], 100, "5 por turno")
+	assert_eq(got[1], 120, "6 por turno con la mejora")
