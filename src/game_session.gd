@@ -40,7 +40,7 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 	_begin()
 
 
-## Partida de 1 a 8 jugadores. `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
+## Partida de 1 a 8 jugadores; si todos son máquinas, solo se mira (`watching`). `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
 ## `ai` (dificultad; "" = persona), `color` (html), `name` y `team` (1 a 8; los del
 ## mismo número son aliados, y sin él o sin repetir ninguno van todos contra todos). `map_size` es el lado para dos: con más, crece.
 func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0) -> void:
@@ -75,6 +75,7 @@ func new_match(seed_value: int, list: Array, map_type: String = "", map_size: in
 				name += " %d" % (same.find(who) + 1)
 		state.names[who] = name
 	Progress.apply_civs(state, data)
+	_choose_viewer()
 	_begin()
 
 
@@ -133,6 +134,7 @@ func load_game(loaded: GameState) -> bool:
 	state = loaded
 	data.use_map_size(state.map.width, state.players.size()) # las zonas de inicio salen del tamaño y de cuántos juegan
 	is_resolving = loaded.winner != ""
+	_choose_viewer()
 	_begin_turn_log()
 	state_changed.emit()
 	turn_started.emit(state.turn)
@@ -201,6 +203,22 @@ const HUMAN := Unit.OWNER_PLAYER
 ## Jugador de esta pantalla (#230, parte 4): `player` contra la IA; en red, el invitado es `rival`. Las órdenes sin
 ## `who` (las de la pantalla) son suyas, y la pantalla se dibuja desde él (niebla, recursos, selección...).
 var me: String = HUMAN
+
+## `me` de quien solo mira una partida entre máquinas: no es ningún bando, así que lo ve todo (no tiene niebla) y sus órdenes no
+## valen sobre nada.
+const WATCHER := "espectador"
+
+## ¿Se está mirando una partida en la que no juega ninguna persona?
+var watching: bool:
+	get: return me == WATCHER
+
+
+## Pone a mirar si todos los bandos los lleva la máquina; si no, deja de mirar.
+func _choose_viewer() -> void:
+	if state.players.size() > 1 and state.players.all(func(who: String) -> bool: return state.ai.has(who)):
+		me = WATCHER
+	elif watching:
+		me = HUMAN
 
 
 ## `who` vacío = el jugador de esta pantalla.
@@ -1469,7 +1487,7 @@ func surrender() -> void:
 ## `who` se rinde (#230: en red llega del servidor, también mientras se espera a los demás). Con dos gana el otro; con más,
 ## la partida sigue mientras quede alguna persona y más de un jugador.
 func concede(who: String) -> void:
-	if state == null or is_over():
+	if state == null or is_over() or not state.players.has(who):
 		return
 	TurnResolver.give_up(state, who)
 	if state.players.size() == 1:

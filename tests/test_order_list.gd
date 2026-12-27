@@ -121,20 +121,19 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_eq(list[1]["id"], "train:scout")
 	assert_true(list[1]["enabled"])
 	assert_eq(list[1]["cost"], {"food": 80})
-	assert_eq(list[2]["id"], "advance_age")
-	assert_true(not list[2]["enabled"], "faltan recursos para avanzar")
-	assert_eq(list[3]["id"], "research:baskets")
-	assert_eq(list[3]["name"], "Cestas")
-	assert_eq(list[4]["id"], "rally")
-	assert_true(String(list[4]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
+	assert_true(_find(list, "advance_age").is_empty(), "avanzar de era está en «Construir»")
+	assert_eq(list[2]["id"], "research:baskets")
+	assert_eq(list[2]["name"], "Cestas")
+	assert_eq(list[3]["id"], "rally")
+	assert_true(String(list[3]["description"]).contains("Clic derecho"), "indica cómo fijarlo")
 	tc.rally = {"pos": [3, 4], "resource_id": -1, "resource_type": ""}
 	assert_true(String(_find(_orders(s, [] as Array[int], tc.id), "rally")["description"]).contains("(3, 4)"))
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	tc.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	list = _orders(s, [] as Array[int], tc.id)
-	assert_eq(list[5]["id"], "repeat")
-	assert_eq(list[6]["id"], "shelter:1")
-	assert_eq(list.size(), 7, "los encargos no se mezclan con las acciones")
+	assert_eq(list[4]["id"], "repeat")
+	assert_eq(list[5]["id"], "shelter:1")
+	assert_eq(list.size(), 6, "los encargos no se mezclan con las acciones")
 	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
 	assert_eq(queued.size(), 2)
 	assert_eq(queued[1]["id"], "queue:1")
@@ -144,23 +143,45 @@ func test_town_center_train_rally_and_queue() -> void:
 	assert_true(OrderList.queue_of(s.state, s.data, tc.id, false, "rival").is_empty(), "la cola ajena no se ve")
 
 
-func test_monument_orders_offer_two_advantages() -> void:
+func test_advance_age_is_one_button_in_the_build_menu() -> void:
 	var s := _session()
 	s.state.civs["player"] = "inglaterra"
-	var town_center := _building(s, "town_center")
 	s.state.stocks = {"food": 150, "wood": 75, "gold": 0, "stone": 0}
-	var entry: Dictionary = _find(_orders(s, [] as Array[int], town_center.id), "advance_age")
-	assert_true(entry["enabled"], "puede pagar")
-	assert_eq(entry["name"], "Avanzar a Edad del Bronce")
-	for advantage in ["graneros", "vigias"]:
-		var e: Dictionary = _find(_menu(s), "build:monument:" + advantage)
-		assert_true(e["enabled"], advantage)
-		assert_eq(e["cost"], {"food": 150, "wood": 75})
+	var entry: Dictionary = _menu(s)[0]
+	assert_eq(entry["id"], "advance_age", "el primero de «Construir»")
+	assert_eq(entry["name"], "Avanzar de era")
+	assert_eq(entry["cost"], {"food": 150, "wood": 75})
+	assert_true(String(entry["description"]).contains("Edad del Bronce"), "dice a qué edad se pasa")
+	assert_true(entry["enabled"] and entry["active"], "encendido: se puede pagar")
+	assert_true(_menu(s).all(func(e: Dictionary) -> bool: return not String(e["id"]).begins_with("build:monument")),
+		"los monumentos se eligen en la ventana")
+	assert_true(not _menu(s, true)[0]["enabled"], "resolviendo el turno no se abre")
 	s.state.stocks["food"] = 149
-	entry = _find(_menu(s), "build:monument:graneros")
+	entry = _menu(s)[0]
+	assert_true(entry["enabled"] and not entry["active"], "sin recursos se abre para mirar, apagado")
 	assert_eq(entry["reason"], "Faltan recursos")
+	assert_eq(entry["missing"], ["food"] as Array[String])
+	s.state.stocks["food"] = 150
+	var site := _building(s, "house", false)
+	site.kind = "monument"
+	site.monument_age = 2
+	entry = _menu(s)[0]
+	assert_true(not entry["enabled"], "con un monumento en obras no se abre")
+	assert_eq(entry["reason"], "Ya tienes un monumento en obras")
 	s.state.ages["player"] = 6
-	assert_true(_find(_menu(s), "build:monument:graneros").is_empty(), "no hay más edades")
+	assert_true(_find(_menu(s), "advance_age").is_empty(), "no hay más edades")
+
+
+func test_monument_window_only_builds_when_affordable() -> void:
+	var s := _session()
+	s.state.civs["player"] = "inglaterra"
+	for food: int in [149, 150]:
+		s.state.stocks = {"food": food, "wood": 75, "gold": 0, "stone": 0}
+		var panel := MonumentPanel.new(s.state, s.data, "player", null, func(_key: String) -> Texture2D: return null)
+		for advantage in ["graneros", "vigias"]:
+			var b := panel.find_child("Monumento_" + advantage, true, false) as Button
+			assert_eq(b.disabled, food < 150, advantage)
+		panel.free()
 
 
 func test_train_disabled_reasons() -> void:
@@ -274,7 +295,7 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "train:scout", "advance_age", "research:baskets", "repeat", "shelter:1"] as Array[String],
+	assert_eq(emitted, ["train:villager", "train:scout", "research:baskets", "repeat", "shelter:1"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")

@@ -81,6 +81,8 @@ var animator: TurnAnimator = null
 var camera: CameraController = null
 ## Con `false` la cámara no se mueve al resolver (opción del jugador).
 var guided_camera: bool = true
+## La animación del turno se queda donde está (pausa de quien solo mira).
+var frozen: bool = false
 ## Eventos y escenas del último turno, para volver a verlo.
 var _last_events: Array[Dictionary] = []
 ## Todo lo del último turno, también lo que ya se vio al dar la orden (para el parte de combates).
@@ -561,6 +563,9 @@ func _process(delta: float) -> void:
 			_unit_frame = uf
 			drawer.queue_redraw()
 		return
+	if frozen:
+		drawer.queue_redraw()
+		return
 	animator.advance(delta)
 	_follow_scene()
 	_open_fog()
@@ -598,7 +603,7 @@ func refresh() -> void:
 	elif not _animating:
 		_sync_shown_resources()
 	_update_borders()
-	_planned = TurnResolver.preview_side(session.state, session.data, session.me)
+	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
 	_loops.clear()

@@ -64679,6 +64679,21 @@
     "render": "3d",
     "sheet": "res://assets/art/resource/tree_snow_5.png"
   },
+  "ui/advance_age": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/advance_age.png"
+  },
   "ui/airfield": {
     "anchor": [
       12,

@@ -29,6 +29,16 @@ static func title_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
 	return String(TITLES.get(outcome_for(winner, me), ""))
 
 
+## Quién ha ganado, para quien solo miraba: «Ganan los franceses», o todo el equipo.
+static func watcher_title(state: GameState, data: GameData) -> String:
+	if state.winner == "draw":
+		return TITLES["draw"]
+	if state.teams.has(state.winner) and state.players.any(func(o: String) -> bool: return o != state.winner and state.allied(o, state.winner)):
+		return "Gana el equipo %d" % int(state.teams[state.winner])
+	var name: String = state.name_of(state.winner, data)
+	return "Ganan los %s" % name.to_lower() if state.named_after_civ(state.winner, data) else "Gana %s" % name
+
+
 ## Los demás jugadores, por orden de plaza.
 static func others(state: GameState, me: String) -> Array[String]:
 	return state.players.filter(func(who: String) -> bool: return who != me)
@@ -36,8 +46,9 @@ static func others(state: GameState, me: String) -> Array[String]:
 
 ## Filas del resumen: [nombre, valor de `me`, valor de cada uno de los demás]. Los turnos jugados son los mismos para todos.
 static func summary_rows(state: GameState, me: String = Unit.OWNER_PLAYER) -> Array:
-	var shown: Array[String] = [me]
-	shown.append_array(others(state, me))
+	var shown: Array[String] = others(state, me)
+	if state.players.has(me):
+		shown.push_front(me)
 	var rows: Array = [[ROW_NAMES["turns"]] + shown.map(func(_who: String) -> int: return maxi(state.turn - 1, 0))]
 	if not state.teams.is_empty():
 		rows.push_front([ROW_NAMES["team"]] + shown.map(func(who: String) -> int: return int(state.teams[who])))
@@ -84,18 +95,21 @@ func _ready() -> void:
 	margin.add_child(box)
 	var title := Label.new()
 	title.name = "Title"
-	title.text = title_for(state.winner_for(me), me)
+	var watching: bool = not state.players.has(me)
+	title.text = watcher_title(state, data) if watching else title_for(state.winner_for(me), me)
 	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", TITLE_COLORS.get(outcome_for(state.winner_for(me), me), Color.WHITE))
+	title.add_theme_color_override("font_color", TITLE_COLORS.get(
+		"win" if watching and state.winner != "draw" else outcome_for(state.winner_for(me), me), Color.WHITE))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	grid = GridContainer.new()
-	grid.columns = state.players.size() + 1
+	grid.columns = state.players.size() + 1 # con el nombre de la fila
 	grid.add_theme_constant_override("h_separation", 32 if state.players.size() < 4 else 18)
 	grid.add_theme_constant_override("v_separation", 4)
 	box.add_child(grid)
 	grid.add_child(_cell("", HORIZONTAL_ALIGNMENT_LEFT))
-	grid.add_child(_head("Tú", me))
+	if not watching:
+		grid.add_child(_head("Tú", me))
 	for who in others(state, me):
 		grid.add_child(_head(other_name if other_name != "" else state.name_of(who, data) if data != null else "Rival", who))
 	for row: Array in summary_rows(state, me):
