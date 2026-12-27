@@ -580,6 +580,12 @@ func _on_order_pressed(id: String) -> void:
 			monument_requested.emit(selected_building)
 		"queue":
 			session.cancel_queued(selected_building, int(parts[1]))
+		"repair":
+			var repaired: Dictionary = session.repair_building(selected_building)
+			if repaired["ok"]:
+				Enganches.al_dar_orden_de_seleccion(repaired["ids"], session.state, session.data)
+		"clear_ruins":
+			session.clear_ruins(selected_building)
 		"cancel_site":
 			session.cancel_construction(selected_building)
 
@@ -642,7 +648,7 @@ func _refresh_crew() -> void:
 	var site: Building = session.state.buildings.get(selected_building) if selected_building >= 0 else null
 	if info.is_empty() and site != null and site.owner == session.me and not site.complete and not site.is_ruined():
 		var at: int = WorkSplit.builders(session.state, session.me, site.id).size()
-		info = {"crew": site.crew if site.crew >= 0 else at, "max": WorkSplit.max_crew(session.state, session.data, session.me, site.kind),
+		info = {"crew": site.crew if site.crew >= 0 else at, "max": WorkSplit.max_site_crew(session.state, session.data, session.me, site),
 			"turns": ceili(float(site.effort - site.progress) / float(at)) if at > 0 else 0}
 	crew_row.visible = not info.is_empty()
 	if info.is_empty():

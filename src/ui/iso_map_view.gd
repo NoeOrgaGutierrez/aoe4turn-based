@@ -779,6 +779,7 @@ func known_buildings() -> Array[Building]:
 		g.progress = snap["progress"]
 		g.effort = snap["effort"]
 		g.monument_age = int(snap.get("monument_age", 0))
+		g.repairing = bool(snap.get("repairing", false))
 		g.hp = int(snap.get("hp", 0))
 		g.max_hp = int(snap.get("max_hp", 0))
 		if live != null:
@@ -1463,7 +1464,9 @@ class _EntityDrawer extends Node2D:
 		var civ: String = view.session.state.civ_of(b.owner)
 		var key: String = VisualState.building_sheet(b.kind, age, false, view.art, civ)
 		var frames: int = int(view.art.get_entry(key)["frames"])
-		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
+		# Una reparación no parte del solar: se dibuja desde la obra a medias.
+		var stage: int = view.visual.build_stage(b.kind, b.progress + (b.effort if b.repairing else 0),
+				b.effort * (2 if b.repairing else 1), b.complete)
 		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if level > 0 and (b.complete or level == 3) and view.art.has_entry(key + "_dano"):
 			return [key + "_dano", level - 1]
@@ -1626,7 +1629,7 @@ class _EntityDrawer extends Node2D:
 	## Barra de avance de una obra propia, sobre el sprite (sin tapar unidades; FR-028). De las ajenas solo se ve la fase.
 	func _draw_site_bars(_s: GameState) -> void:
 		for b: Building in view.known_buildings():
-			if b.complete or b.owner != view.session.me or not view.art.has_entry("building/" + b.kind):
+			if b.complete or b.is_ruined() or b.owner != view.session.me or not view.art.has_entry("building/" + b.kind):
 				continue
 			var center: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
 			var key: String = VisualState.building_sheet(b.kind, _sprite_age(b), false,

@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "shelter:<1|0>" | "queue:<n>" | "cancel_site",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "build:monument:<ventaja>" | "train:<unidad>" | "advance_age" | "rally" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -13,7 +13,7 @@ extends RefCounted
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Sin selección, `build_menu`: dos botones del monumento para avanzar de edad (uno por ventaja) y uno por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
-## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar.
+## reunión, avanzar de edad y un botón por encargo en cola. Obra: cancelar. Ruinas: reparar y quitar.
 
 const REASONS := {
 	"no_resources": "Faltan recursos",
@@ -25,6 +25,9 @@ const REASONS := {
 	"not_producible": "No disponible",
 	"age": "Edad insuficiente",
 	"max_owned": "Ya tienes el máximo",
+	"monument": "Los monumentos no se reparan",
+	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
+	"cannot_work": "No te quedan aldeanos",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -139,9 +142,22 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	var out: Array[Dictionary] = []
 	if b.owner != _viewer:
 		return out # los edificios del rival solo se miran
+	if b.is_ruined():
+		var fix: Dictionary = _entry("repair", "repair", "", Ruins.repair_cost(state, data, b), state, resolving,
+				Ruins.can_repair(state, data, b, resolving), data)
+		fix["description"] += " Son %d turnos de trabajo de un aldeano." % Ruins.repair_effort(data, b.kind)
+		if not data.is_monument(b.kind):
+			out.append(fix)
+		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
+		return out
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)
-		if b.progress == 0:
+		if b.repairing:
+			e["name"] = "Dejar de reparar"
+			e["description"] = "Vuelve a quedar en ruinas."
+			if b.progress == 0:
+				e["description"] += " Sin empezar se devuelve todo el coste."
+		elif b.progress == 0:
 			e["description"] += " Con la obra sin empezar se devuelve todo el coste."
 		out.append(e)
 		return out
