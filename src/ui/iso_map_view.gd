@@ -746,8 +746,6 @@ func _drawn_vision() -> Vision:
 	return session.state.vision_of(session.me)
 
 
-## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo donde hay visión actual (FR-007).
-## Durante la animación las propias se dibujan siempre y las demás, mientras la casilla por la que van se ve.
 ## Color de la barra de vida: verde (> 50 %), amarillo (> 25 %) o rojo.
 static func hp_color(ratio: float) -> Color:
 	if ratio > 0.5:
@@ -757,7 +755,11 @@ static func hp_color(ratio: float) -> Color:
 	return Color(0.9, 0.2, 0.2)
 
 
+## Si se dibuja (y se puede seleccionar) la unidad. Fuera de la animación, solo las vivas y donde hay visión actual (FR-007).
+## Durante la animación las propias se dibujan siempre y las demás, mientras la casilla por la que van se ve.
 func unit_shown(u: Unit) -> bool:
+	if u.dead and not _animating: # sigue en el estado hasta el turno siguiente, pero ya ha caído
+		return false
 	var v: Vision = _drawn_vision()
 	if u.owner == session.me and _animating:
 		return true
@@ -1791,12 +1793,8 @@ class _EntityDrawer extends Node2D:
 			_outline_cache[key] = ImageTexture.create_from_image(out)
 		return _outline_cache[key]
 
-	## Tinte de una unidad: los saqueadores (neutrales) rojizos y los muertos casi transparentes.
+	## Tinte de una unidad: los saqueadores (neutrales) rojizos.
 	func _unit_tint(u: Unit) -> Color:
-		# Un muerto espera apagado a desaparecer; mientras se anima el turno en que cae se ve entero (da sus últimos
-		# golpes), y el que ya se está cayendo (fantasma) también.
-		if u.dead and not view.ghosts.has(u.id) and not view._animating:
-			return Color(0.6, 0.6, 0.6, 0.4)
 		if u.owner == Unit.OWNER_NEUTRAL and not VisualState.OWN_SHEETS.has(view.session.data.sprite_kind(u.kind)):
 			return Color(1.0, 0.55, 0.5) # sin arte propio, el enemigo se distingue con un tinte rojizo
 		return Color(1, 1, 1)
