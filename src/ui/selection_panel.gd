@@ -79,7 +79,7 @@ func set_building(id: int) -> void:
 func refresh() -> void:
 	if session == null or session.state == null:
 		return
-	summary = SelectionSummary.summarize(session.state, session.data, selected_ids, selected_building, session.me)
+	summary = SelectionSummary.summarize(session.state, session.data, selected_ids, selected_building, _viewer())
 	if summary["mode"] == "empty":
 		visible = false
 		_shown = false
@@ -89,6 +89,10 @@ func refresh() -> void:
 	_detail.text = String(summary["detail"])
 	if summary.has("life"):
 		_detail.text += ("\n" if _detail.text != "" else "") + String(summary["life"])
+	if session.watching and session.state.buildings.has(selected_building):
+		var whose: String = session.state.of_whom((session.state.buildings[selected_building] as Building).owner, session.data).strip_edges()
+		if whose != "":
+			_detail.text = "%s\n%s" % [whose.left(1).to_upper() + whose.substr(1), _detail.text]
 	_detail.visible = _detail.text != ""
 	var progress: Dictionary = summary["progress"]
 	_bar.visible = not progress.is_empty()
@@ -100,6 +104,12 @@ func refresh() -> void:
 	if not _shown:
 		_shown = true
 		UiAnim.pop_in(self)
+
+
+## Desde quién se mira lo seleccionado: quien solo mira la partida ve cada edificio como su dueño, con lo que hace.
+func _viewer() -> String:
+	var b: Building = session.state.buildings.get(selected_building)
+	return b.owner if session.watching and b != null else session.me
 
 
 ## Retrato de lo seleccionado: el modelo 3D de esa tropa o edificio, con la civilización, la edad y el color de su dueño; si no lo

@@ -491,6 +491,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Partida acabada (#223): fuera el botón de rendirse y el de terminar turno.
 func set_game_over() -> void:
+	if session.watching:
+		watch_table.refresh(session.state, session.data)
 	surrender_button.visible = false
 	surrender_confirm.visible = false
 	end_turn_button.disabled = true
@@ -600,6 +602,11 @@ func _on_order_pressed(id: String) -> void:
 func _refresh_build_button() -> void:
 	if session == null or session.state == null:
 		return
+	if session.watching: # de un edificio se ve qué es y qué hace, sin nada que ordenar
+		orders_panel.visible = selected_building >= 0
+		for n: CanvasItem in [build_title, crew_row, queue_box, order_grid]:
+			n.visible = false
+		return
 	orders_panel.visible = true
 	var nothing: bool = selected_ids.is_empty() and selected_building < 0
 	build_title.visible = nothing
@@ -615,14 +622,61 @@ func _refresh_build_button() -> void:
 
 func bind(game_session: GameSession) -> void:
 	session = game_session
+	if session.watching:
+		_build_watch()
 	session.state_changed.connect(refresh)
 	session.turn_started.connect(func(_turn: int) -> void:
+		if session.watching:
+			watch_table.refresh(session.state, session.data)
+			return
 		_refresh_players()
 		army_panel.refresh(session)
 		_forecast_timer.start())
 	selection_panel.bind(session)
-	_refresh_players()
+	if not session.watching:
+		_refresh_players()
 	refresh()
+
+
+## Mandos y marcador de quien mira una partida entre máquinas; null si se juega.
+var watch_bar: WatchBar = null
+var watch_table: WatchTable = null
+
+
+## Mirando no hay nada que mandar: fuera recursos, tropas, terminar turno, mejoras y rendirse. En su lugar, los mandos y la tabla.
+func _build_watch() -> void:
+	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent(), army_panel, end_turn_button, surrender_button, $TechsButton]:
+		n.visible = false
+	var back: StyleBox = ($BottomBar as PanelContainer).get_theme_stylebox("panel")
+	($RightBar as Control).offset_left = -292.0
+	orders_panel.offset_left = 0.0
+	orders_panel.offset_right = 280.0
+	orders_panel.offset_top = 0.0
+	watch_bar = WatchBar.new(session)
+	watch_bar.theme = UI_THEME
+	watch_bar.add_theme_stylebox_override("panel", back)
+	watch_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT) # junto al minimapa: a la izquierda va el edificio elegido
+	watch_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	watch_bar.offset_right = -300.0
+	watch_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(watch_bar)
+	for b: Button in [replay_button, fights_button]:
+		b.reparent(watch_bar.turn_row, false)
+		b.visible = true
+		b.disabled = true
+		b.add_theme_font_size_override("font_size", 13)
+	# El rótulo de la escena, a la izquierda: en el centro lo taparía la tabla.
+	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	scene_plate.grow_horizontal = Control.GROW_DIRECTION_END
+	scene_plate.position = Vector2(12, 44)
+	watch_table = WatchTable.new(art)
+	watch_table.theme = UI_THEME
+	watch_table.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	watch_table.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	watch_table.offset_right = -12.0
+	watch_table.offset_top = 12.0
+	add_child(watch_table)
+	watch_table.refresh(session.state, session.data)
 
 
 func set_selection(ids: Array[int]) -> void:
@@ -742,6 +796,10 @@ func set_turn_sent() -> void:
 func refresh() -> void:
 	if session == null or session.state == null:
 		return
+	if session.watching:
+		watch_bar.refresh()
+		_refresh_build_button()
+		return
 	var s: GameState = session.state
 	var was_visible: bool = orders_panel.visible
 	var age_name: String = session.data.age_name(session.age_of())
@@ -783,7 +841,7 @@ func refresh() -> void:
 
 ## Lo que cambiará cada reserva este turno. Simula el turno, así que se calcula cuando el jugador lleva un momento sin dar órdenes.
 func _refresh_forecast() -> void:
-	if session == null or session.state == null or session.is_resolving:
+	if session == null or session.state == null or session.is_resolving or session.watching:
 		return
 	var forecast: Dictionary = session.forecast_stock_delta(session.me)
 	for k: String in _forecast_labels:
@@ -800,7 +858,8 @@ func _refresh_forecast() -> void:
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
 func _refresh_pending() -> void:
 	var text: String = ""
-	if session != null and session.state != null and not session.is_resolving and not session.is_over() and not _turn_sent:
+	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
+			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
 	pending_label.text = text
@@ -858,11 +917,13 @@ func show_fight(lines: Array[Dictionary]) -> void:
 
 ## Botón para volver a ver el último turno, encima de «Terminar turno».
 func set_can_replay(can: bool) -> void:
-	replay_button.visible = can
+	replay_button.visible = can or watch_bar != null # en la barra no se quita, para que no salte
+	replay_button.disabled = not can
 
 
 func set_has_fights(has: bool) -> void:
-	fights_button.visible = has
+	fights_button.visible = has or watch_bar != null
+	fights_button.disabled = not has
 
 
 func _build_scene_plate() -> void:
