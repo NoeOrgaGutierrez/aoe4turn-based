@@ -7,6 +7,9 @@ extends RefCounted
 ## `move_per_turn` pasos y puede extraer una vez por turno.
 
 
+## Una granja no se agota: se recoge todo lo que da el turno.
+const NO_LIMIT: int = 1 << 30
+
 ## Unidades por casilla al terminar el turno (`tile_capacity` de `data/game_config.json`); se fija en `resolve`.
 static var _capacity: int = 4
 
@@ -1169,11 +1172,12 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 				break
 		if gathered:
 			break
+		# El turno que llena la carga se recoge entero, aunque pase de `carry_capacity`: si no, las mejoras de recogida se perderían.
 		var rate: int = int(u.gather_rate.get(res.type, 0))
 		if state.ai.has(u.owner):
 			rate = data.ai_gather(rate, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
-			mini(u.carry_capacity - u.carry_amount, res.remaining), UnitTraits.gather_permille(state, data, u))
+			res.remaining, UnitTraits.gather_permille(state, data, u))
 		if amount <= 0:
 			break
 		u.carry_type = res.type
@@ -1266,7 +1270,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		var food: int = data.food_rate(farm.kind)
 		if state.ai.has(u.owner):
 			food = data.ai_gather(food, state.ai[u.owner])
-		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount,
+		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, NO_LIMIT,
 			farm_permille(state, data, farm) * UnitTraits.gather_permille(state, data, u) / 1000)
 		if amount <= 0:
 			break

@@ -95,7 +95,7 @@ cargar no cambia lo que hace. Parámetros en `data/ai.json`. Cada turno, en este
 5. **Granjas**: la "fase de granjas" empieza en `farm_after_turn` (25) o cuando no queda comida silvestre conocida pasados
    `farm_wait_turns` (10, para que el explorador encuentre bayas). Entonces construye granjas (una a la vez, junto al
    molino o al centro urbano) hasta tantas como aldeanos de comida objetivo (`share.food`, máx. `max_farms` 8).
-6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 50 / madera 45 / oro 5 / piedra 0; el oro solo con
+6. **Reparto de aldeanos inactivos**: reparto objetivo `share` (comida 45 / madera 50 / oro 5 / piedra 0; el oro solo con
    `gold_after_villagers` (12) aldeanos). Cada inactivo va al recurso con más déficit que **se pueda conseguir**: comida =
    granja libre (`order_farm`) o bayas conocidas; los demás, el recurso conocido más cercano al centro urbano. De los
    ocupados cambia uno por turno, sin carga, del recurso que sobra al que falta. El oro y la piedra dejan de recogerse con
