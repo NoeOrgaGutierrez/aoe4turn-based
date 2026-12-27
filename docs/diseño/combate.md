@@ -168,7 +168,7 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
 
 ## Qué ve el jugador
 
-- **Barra de vida** sobre unidades y edificios: se ve al **seleccionar** y siempre que la vida **no esté al máximo**; verde
+- **Barra de vida** sobre unidades y edificios: se ve cuando la vida **no está al máximo** (y en un edificio, también al **seleccionarlo**); verde
   (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
 - **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en una unidad enemiga
   visible o un edificio enemigo visible/recordado con unidades propias seleccionadas da la orden `attack`; el cursor

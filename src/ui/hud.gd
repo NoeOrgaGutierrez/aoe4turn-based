@@ -71,11 +71,10 @@ var scene_plate: PanelContainer
 var scene_label: Label
 var replay_button: Button
 var fights_button: Button
-## Golpes del combate que enseña la cámara, debajo del rótulo.
-var fight_plate: PanelContainer
+## Últimos golpes del combate que enseña la cámara, sobre el minimapa.
 var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
-const FIGHT_LINES := 7
+const FIGHT_LINES := 3
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
@@ -512,6 +511,7 @@ func bind(game_session: GameSession) -> void:
 	session.state_changed.connect(refresh)
 	session.turn_started.connect(func(_turn: int) -> void:
 		_refresh_players()
+		army_panel.refresh(session)
 		_forecast_timer.start())
 	selection_panel.bind(session)
 	_refresh_players()
@@ -639,7 +639,8 @@ func refresh() -> void:
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
-	army_panel.refresh(session)
+	if not session.is_resolving: # las bajas y heridas se cuentan cuando ya se han visto
+		army_panel.refresh(session)
 	_refresh_pending()
 	_refresh_build_button()
 	if orders_panel.visible and not was_visible:
@@ -699,7 +700,7 @@ func show_scene(title: String) -> void:
 
 ## Golpes que han salido ya en el combate de la escena (`FightLog.lines`); vacío lo quita.
 func show_fight(lines: Array[Dictionary]) -> void:
-	fight_plate.visible = not lines.is_empty()
+	fight_box.visible = not lines.is_empty()
 	for c in fight_box.get_children():
 		fight_box.remove_child(c)
 		c.queue_free()
@@ -707,12 +708,14 @@ func show_fight(lines: Array[Dictionary]) -> void:
 	for i in range(from, lines.size()):
 		var l := Label.new()
 		l.text = String(lines[i]["text"])
-		l.add_theme_font_size_override("font_size", 14)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 12)
 		l.add_theme_color_override("font_color", lines[i]["color"])
-		l.modulate.a = 1.0 if i == lines.size() - 1 else 0.7
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+		l.add_theme_constant_override("outline_size", 4)
+		l.modulate.a = 0.95 - 0.25 * (lines.size() - 1 - i)
 		fight_box.add_child(l)
-	fight_plate.reset_size()
-	fight_plate.position.x = (fight_plate.get_viewport_rect().size.x - fight_plate.size.x) / 2.0
 
 
 ## Botón para volver a ver el último turno, encima de «Terminar turno».
@@ -769,17 +772,19 @@ func _build_scene_plate() -> void:
 	fights_button.offset_bottom = -174.0
 	fights_button.pressed.connect(func() -> void: fights_pressed.emit())
 	add_child(fights_button)
-	fight_plate = PanelContainer.new()
-	fight_plate.theme = UI_THEME
-	fight_plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	fight_plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	fight_plate.offset_top = 62.0
-	fight_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# En la esquina, sobre el minimapa y sin recuadro: el combate se ve en el centro y no se tapa.
 	fight_box = VBoxContainer.new()
-	fight_box.add_theme_constant_override("separation", 2)
-	fight_plate.add_child(fight_box)
-	fight_plate.visible = false
-	add_child(fight_plate)
+	fight_box.name = "FightLines"
+	fight_box.theme = UI_THEME
+	fight_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fight_box.add_theme_constant_override("separation", 0)
+	fight_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	fight_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	fight_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	fight_box.offset_right = -12.0
+	fight_box.offset_bottom = ($RightBar as Control).offset_top - 8.0
+	fight_box.visible = false
+	add_child(fight_box)
 
 
 ## Destaca el recurso que cambia y avisa cuando la población llega al máximo (FR-030, FR-032).
