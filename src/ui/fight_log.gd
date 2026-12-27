@@ -12,7 +12,10 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 	var out: Array[Dictionary] = []
 	var names: Dictionary = _names(events, state, data, me)
 	var left: Dictionary = {} # objetivo -> vida antes del siguiente golpe
+	var taken: Dictionary = {} # edificios conquistados este turno
 	for ev in events:
+		if String(ev["type"]) == "captured":
+			taken["b%d" % int(ev["building_id"])] = true
 		var key: String = _target(ev)
 		if key != "" and not left.has(key):
 			left[key] = _hp_before(ev, events, state, me)
@@ -23,7 +26,7 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 			var by: String = "b%d" % int(ev["building_id"]) if String(ev["type"]) == "defense_shot" else "u%d" % int(ev["attacker_id"])
 			var end: String = "le quedan %d" % left[key]
 			if int(left[key]) == 0:
-				end = "queda en ruinas" if key.begins_with("b") else "cae"
+				end = "cae" if key.begins_with("u") else "conquistado" if taken.has(key) else "queda en ruinas"
 			var text: String = "%s%s → %s: −%d, %s" % ["responde " if ev.has("counter") else "", names[by][0], names[key][0],
 				int(ev["damage"]), end]
 			out.append({"text": text.left(1).to_upper() + text.substr(1),
@@ -46,6 +49,7 @@ static func _hp_before(ev: Dictionary, events: Array[Dictionary], state: GameSta
 	for other in events:
 		if _target(other) == _target(ev):
 			total += int(other["damage"])
+		dead = dead or (String(other["type"]) == "captured" and ev.has("building_id") and int(other["building_id"]) == int(ev["building_id"]))
 		dead = dead or (String(other["type"]) == "died" and ev.has("victim_id") and int(other["victim_id"]) == int(ev["victim_id"]))
 	var thing: Variant = state.units.get(int(ev["victim_id"])) if ev.has("victim_id") else state.buildings.get(int(ev["building_id"]))
 	return total + (0 if dead or thing == null else int(thing.hp))
@@ -64,6 +68,8 @@ static func _names(events: Array[Dictionary], state: GameState, data: GameData, 
 				if ev.has("building_id"):
 					var b: Building = state.buildings.get(int(ev["building_id"]))
 					who["b%d" % int(ev["building_id"])] = [b.kind, b.owner] if b != null else ["wall", ""]
+			"captured": # va detrás de los golpes: se nombra por quien lo tenía
+				who["b%d" % int(ev["building_id"])] = [String(ev["kind"]), String(ev["from"])]
 			"died":
 				who["u%d" % int(ev["victim_id"])] = [String(ev["kind"]), String(ev["owner"])]
 	for ev in events: # quien ya no está y no se sabe quién era

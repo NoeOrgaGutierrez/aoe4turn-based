@@ -85,6 +85,8 @@ var work_split: Dictionary = {}
 var sheltering: Dictionary = {}
 ## Quien ha parado la producción de aldeanos (`WorkSplit.staff` no encarga ninguno): bando -> true.
 var villagers_stopped: Dictionary = {}
+## Quien ha perdido un centro urbano que ya no está a su nombre (true): cuenta como que lo tuvo.
+var lost_center: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -116,7 +118,7 @@ func _init() -> void:
 func set_player_count(count: int) -> void:
 	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
 	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, villagers_stopped, dynasty_choices,
-			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering]:
+			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center]:
 		table.clear()
 	eliminated.clear()
 	teams = {}
@@ -332,6 +334,8 @@ func progress_to_dict() -> Dictionary:
 			p["sheltering"] = true
 		if villagers_stopped.has(who):
 			p["villagers_stopped"] = true
+		if lost_center.has(who):
+			p["lost_center"] = true
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -372,6 +376,9 @@ func progress_from_dict(d: Dictionary) -> void:
 		villagers_stopped.erase(who)
 		if p.get("villagers_stopped", false):
 			villagers_stopped[who] = true
+		lost_center.erase(who)
+		if p.get("lost_center", false):
+			lost_center[who] = true
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -403,6 +410,7 @@ func copy_progress_to(other: GameState) -> void:
 	other.work_split = work_split.duplicate(true)
 	other.sheltering = sheltering.duplicate()
 	other.villagers_stopped = villagers_stopped.duplicate()
+	other.lost_center = lost_center.duplicate()
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()

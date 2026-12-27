@@ -42,7 +42,7 @@ func _wave_setup(s: GameSession, know_player_base: bool, unit_count: int = -1) -
 	return out
 
 
-func test_atacar_un_edificio_le_quita_vida_y_lo_arruina() -> void:
+func test_atacar_un_centro_urbano_le_quita_vida_y_lo_conquista() -> void:
 	var s := _game()
 	var target: Building = _tc(s, "player")
 	var u := _spear(s, "rival", target.origin + Vector2i(-1, -1))
@@ -54,7 +54,7 @@ func test_atacar_un_edificio_le_quita_vida_y_lo_arruina() -> void:
 	assert_true(target.hp < target.max_hp, "el edificio recibe daño")
 	target.hp = 1
 	s.end_turn()
-	assert_true(target.is_ruined(), "queda en ruinas")
+	assert_eq(target.owner, "rival", "sin defensores, lo conquista")
 	assert_eq(u.order.status, Order.STATUS_COMPLETED, "la orden se completa")
 
 
@@ -182,4 +182,4 @@ func test_sin_jugador_el_rival_crece_y_llega_a_atacar() -> void:
 	assert_true(int(s.state.ai_memory.get("wave_number", 0)) >= 1 or bool(s.state.ai_memory.get("wave_active", false)),
 		"ha lanzado una oleada")
 	var p: Building = _tc(s, "player")
-	assert_true(p.hp < p.max_hp, "su oleada ha dañado el centro urbano del jugador (%d/%d)" % [p.hp, p.max_hp])
+	assert_true(p == null or p.hp < p.max_hp, "su oleada ha dañado o conquistado el centro urbano del jugador")
