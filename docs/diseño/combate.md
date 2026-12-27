@@ -383,8 +383,8 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 
 - Daño simultáneo con la vida del inicio de la fase (todo el combate, sin ventaja por id).
-- Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); refugiarse en el centro urbano sería otro
-  pedido. No atacan.
+- Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); también se pueden refugiar en el
+  centro urbano con «Poner a salvo». No atacan.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
   ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros. Los neutrales no se pueden seleccionar.
@@ -399,4 +399,4 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 
 ## Pendiente
 
-- Curar; botín de los campamentos; refugio de aldeanos.
+- Curar; botín de los campamentos.

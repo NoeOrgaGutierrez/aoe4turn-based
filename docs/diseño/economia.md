@@ -48,6 +48,19 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
 - La IA manda a los suyos con sus propias reglas (`ia.md`).
 
+## Ponerse a salvo (`src/sim/refuge.gd`)
+
+- El centro urbano (`shelters` en `data/buildings.json`) tiene el botón **Poner a salvo**: todos los aldeanos del jugador, también
+  los que construyen, dejan lo que hacen y van al centro urbano en pie más cercano. Los que nacen con el aviso dado van también.
+- Entran al acabar el turno en que llegan a la puerta, **después de los golpes**: por el camino y en la puerta aún les pueden pegar.
+  Si llevaban carga, la dejan. No hay límite de sitio.
+- Dentro (`Building.inside`) no están en el mapa: ni trabajan, ni dan visión, ni les pueden atacar. Cuentan en la población y no se
+  encargan otros en su lugar. No añaden defensa al edificio ni se curan.
+- El mismo botón pasa a **Volver al trabajo**: los de camino vuelven ya; los de dentro salen al resolver el turno y se ponen en
+  marcha en él, con los mismos números por recurso y por obra.
+- Si el centro urbano cae, salen vivos junto a las ruinas y van a otro; si no queda ninguno, se acaba el aviso.
+- Con el aviso dado no se pueden colocar obras. La IA no lo usa todavía.
+
 ## Depósitos (`accepts` en `data/buildings.json`)
 
 | Edificio | Acepta |

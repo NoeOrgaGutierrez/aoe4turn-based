@@ -47,6 +47,8 @@ var school_turns: int = 0
 var relocate_target: Vector2i = Vector2i(-1, -1)
 var relocate_remaining: int = 0
 var relocate_paid: Dictionary = {}
+## Aldeanos a salvo dentro (`Refuge`): no están en `GameState.units` hasta que salen.
+var inside: Array[Unit] = []
 
 
 ## Casillas ocupadas por el edificio.
@@ -129,6 +131,8 @@ func to_dict() -> Dictionary:
 		out["advantage"] = advantage
 	if crew >= 0 and not complete:
 		out["crew"] = crew
+	if not inside.is_empty():
+		out["inside"] = inside.map(func(u: Unit) -> Dictionary: return u.to_dict())
 	return out
 
 
@@ -552,6 +556,8 @@ static func from_dict(d: Dictionary) -> Building:
 	b.relocate_remaining = int(d.get("relocate_remaining", 0))
 	for t in d.get("relocate_paid", {}):
 		b.relocate_paid[String(t)] = int(d["relocate_paid"][t])
+	for u in d.get("inside", []):
+		b.inside.append(Unit.from_dict(u))
 	var r: Dictionary = d.get("rally", {})
 	if not r.is_empty():
 		b.rally = {"pos": [int(r["pos"][0]), int(r["pos"][1])], "resource_id": int(r["resource_id"]),

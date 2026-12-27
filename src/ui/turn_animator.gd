@@ -183,7 +183,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 				cells.append(ev["pos"])
 			st["cells"] = cells
 			st["_died"] = true
-		"spawned":
+		"spawned", "came_out":
 			st["cells"] = [ev["pos"]]
 			st["effects"].append({"type": "dust", "pos": cell_to_world.call(ev["pos"])})
 
