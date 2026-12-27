@@ -147,8 +147,11 @@ Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `Tech
 en una columna por la edad que las desbloquea (las edades sin mejoras se nombran debajo). Cada una enseña su edificio (con el
 modelo de tu civilización y todos los que valen: el campamento minero japonés hace de herrería), lo que hace, lo que cuesta,
 lo que tarda y cómo la llevas: apagada si aún no has llegado a su edad, «Antes: …» (falta la mejora previa), «Te falta el edificio», «Disponible»,
-«En cola», «Investigando: N turnos» o «Investigada». Solo se consulta: se siguen encargando en su edificio. `Esc` o «Cerrar» lo
-quitan. Tests: `tests/test_tech_panel.gd`.
+«En cola», «Investigando: N turnos» o «Investigada». **Se piden desde ahí** (Noe, 27 dic 2026): las disponibles llevan el botón
+«Investigar» («Evolucionar» en las de tropas), que las paga y las encarga como si lo hicieras en el edificio. Si tienes varios
+que valen, va al que menos turnos tiene en cola. Si ahora no se puede, el botón sale apagado con el motivo («Faltan recursos»,
+«Cola llena»...). Las que están en cola se cancelan ahí mismo y devuelven su coste. En cada columna van primero las que se pueden pedir o están en cola y al final las investigadas. Arriba se ven tus reservas, y el panel sigue
+abierto para pedir varias. También se siguen pudiendo encargar en su edificio. `Esc` o «Cerrar» lo quitan. Tests: `tests/test_tech_panel.gd`.
 
 ## Menú principal, pausa y guardado (#225)
 
