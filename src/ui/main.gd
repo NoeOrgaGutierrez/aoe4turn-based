@@ -19,6 +19,7 @@ const BG_SEED := 20250101
 var _menu: MainMenu = null
 var _started: bool = false
 var _situacion := Situacion.new()
+var _no_place: String = ""
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
 var _pending_ui_state: Dictionary = {}
@@ -210,6 +211,7 @@ func _wire() -> void:
 		AudioHub.reproducir(Sonidos.TRABAJO_DEPOSITAR, view.cell_to_world(t["pos"])))
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
+	session.turn_started.connect(func(_turn: int) -> void: _warn_no_place())
 	session.turn_started.connect(_autosave)
 	session.state_changed.connect(func() -> void: _unsaved = true)
 	if _juego_red != null:
@@ -217,6 +219,17 @@ func _wire() -> void:
 	else:
 		hud.surrender_confirmed.connect(session.surrender)
 	session.game_over.connect(_on_game_over)
+
+
+## Avisa cuando los aldeanos de un recurso se quedan sin ningún sitio descubierto donde ir. Solo al empezar a pasar: mientras
+## sigue, ya lo dice el panel.
+func _warn_no_place() -> void:
+	var type: String = String(WorkSplit.status(session.state, session.data, session.me)["no_place"])
+	if type != "" and type != _no_place:
+		hud.show_message(hud.no_place_text(type))
+	elif type == "" and _no_place != "" and hud.message_label.text == hud.no_place_text(_no_place):
+		hud.show_message("")
+	_no_place = type
 
 
 ## La música de fondo es la de la civilización, la era y la situación (calma o lucha) de quien juega en esta pantalla.
