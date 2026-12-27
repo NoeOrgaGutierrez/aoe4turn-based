@@ -36,3 +36,20 @@ static func soldado(c: Color, piel: Color) -> Dictionary:
 ## Infante del siglo XIX: casaca del jugador, pantalón `pantalon` y tocado `cabeza` de color `casco`.
 static func fusilero(piel: Color, pantalon: Color, cabeza: String, casco: Color, cambios := {}) -> Dictionary:
 	return {"piel": piel, "torso": ["equipo", EQ], "falda": ["equipo", EQ, 0.09], "brazo": ["equipo", EQ], "pierna": ["tela", pantalon], "cana": 0.45, "bota": NEGRO, "correas": Color(0.40, 0.27, 0.15), "cabeza": cabeza, "casco": casco, "barba": false, "botones": true, "mochila": Color(0.36, 0.27, 0.17), "arma": "fusil", "bayoneta": true, "ataque": "fusil"}.merged(cambios, true)
+
+
+## Ametrallador del siglo XIX tardío: el infante de `fusilero` con gabán, cintas de cartuchos y ametralladora de tambor.
+static func ametrallador(piel: Color, pantalon: Color, cabeza: String, casco: Color, cambios := {}) -> Dictionary:
+	return fusilero(piel, pantalon, cabeza, casco, {"falda": ["equipo", EQ, 0.17], "correas": TRANS, "cananas": true, "hombros": ["cuero", Color(0.36, 0.27, 0.17)],
+		"botones": false, "bayoneta": false, "arma": "ametralladora"}).merged(cambios, true)
+
+
+## Dragón: jinete con casaca del jugador, botas altas y carabina.
+static func dragon(piel: Color, pantalon: Color, cabeza: String, casco: Color, cambios := {}) -> Dictionary:
+	return {"piel": piel, "torso": ["equipo", EQ], "falda": ["equipo", EQ, 0.10], "brazo": ["equipo", EQ], "pierna": ["tela", pantalon], "cana": 0.95, "bota": NEGRO, "guante": CREMA, "correas": BLANCO,
+		"hombros": ["oro", ORO], "botones": true, "cabeza": cabeza, "casco": casco, "arma": "carabina", "ataque": "fusil"}.merged(cambios, true)
+
+
+## Anticarro actual: el soldado con lanzagranadas al hombro y cohetes a la espalda.
+static func anticarro(c: Color, piel: Color, cambios := {}) -> Dictionary:
+	return soldado(c, piel).merged({"mochila": TRANS, "espalda": "cohetes", "falda": ["cuero", c * 0.7, 0.05], "arma": "lanzagranadas", "ataque": "cohete"}, true).merged(cambios, true)
