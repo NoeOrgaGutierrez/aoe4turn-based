@@ -245,6 +245,9 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_music()
 	hud.set_can_replay(false)
 	hud.set_has_fights(false)
+	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
+	if news != "": # antes que lo propio, que manda si coinciden
+		hud.show_message(news)
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),

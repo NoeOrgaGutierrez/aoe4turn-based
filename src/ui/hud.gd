@@ -317,7 +317,32 @@ func set_status(text: String) -> void:
 var players_box: VBoxContainer
 
 
-## Quién juega, con su color, bajo «Rendirse»: solo con más de dos. Los eliminados, apagados.
+## Lo que la lista de jugadores dice de `who`: su nombre, su equipo si hay aliados y la edad en la que está.
+static func player_text(state: GameState, data: GameData, who: String, me: String) -> String:
+	var out: String = "Tú" if who == me else state.name_of(who, data)
+	if state.teams.has(who):
+		out += " · equipo %d" % int(state.teams[who])
+	if who != me and state.eliminated.has(who):
+		return out + " · eliminado"
+	return "%s · %s" % [out, data.age_name(state.age_of(who))]
+
+
+## Aviso de los demás jugadores que llegan a una edad en `events` ("" = ninguno). Con varios a la vez, cuántos: la lista dice quiénes.
+static func ages_news(state: GameState, data: GameData, events: Array[Dictionary], me: String) -> String:
+	var others: Array[Dictionary] = events.filter(func(e: Dictionary) -> bool:
+		return String(e.get("type", "")) == "age_advanced" and String(e.get("owner", "")) != me)
+	if others.is_empty():
+		return ""
+	if others.size() > 1:
+		return "%d jugadores avanzan de edad." % others.size()
+	var who: String = String(others[0]["owner"])
+	var name: String = state.name_of(who, data)
+	var age_name: String = data.age_name(int(others[0]["age"]))
+	return "Los %s avanzan a la %s." % [name.to_lower(), age_name] if state.named_after_civ(who, data) \
+		else "%s avanza a la %s." % [name, age_name]
+
+
+## Quién juega, con su color y su edad, bajo «Rendirse» (si hay alguien más). Los eliminados, apagados.
 func _refresh_players() -> void:
 	if players_box == null:
 		players_box = VBoxContainer.new()
@@ -334,16 +359,12 @@ func _refresh_players() -> void:
 		players_box.remove_child(c)
 		c.queue_free()
 	var state: GameState = session.state
-	if state.players.size() < 3:
+	if state.players.size() < 2:
 		return
 	for who in state.players:
 		var out: bool = state.eliminated.has(who)
 		var l := Label.new()
-		l.text = "Tú" if who == session.me else state.name_of(who, session.data)
-		if state.teams.has(who):
-			l.text += " · equipo %d" % int(state.teams[who])
-		if out and who != session.me:
-			l.text += " · eliminado"
+		l.text = player_text(state, session.data, who, session.me)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", 13)

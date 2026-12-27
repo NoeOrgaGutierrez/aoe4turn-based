@@ -151,7 +151,8 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
   derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
   palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
-- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados, y el equipo si hay aliados. Lo de un aliado se
+- **Quién juega**: bajo «Rendirse» sale la lista con el color de cada uno y la **edad** en la que está, también contra uno solo («Franceses · Edad del Bronce»); los eliminados, apagados, y el equipo si hay aliados. La edad de
+  todos es pública, aunque su base siga en la niebla, y cambia al acabar la animación del turno. Al llegar otro a una edad sale un aviso arriba a la izquierda. Lo de un aliado se
   selecciona en amarillo y pone «(aliado)». Cada
   jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
