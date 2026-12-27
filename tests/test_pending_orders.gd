@@ -35,14 +35,43 @@ func test_guard_lasts_until_another_order_and_rest_only_one_turn() -> void:
 	assert_true(_all_idle(s).has(ids[0]), "al llegar vuelve a pedir órdenes")
 
 
-func test_next_visits_every_group_and_then_reminds_the_idle_town_center_once() -> void:
+func test_next_goes_one_by_one_through_all_without_repeating() -> void:
 	var s := _session()
 	var p := PendingOrders.new()
-	var groups: Array[Array] = PendingOrders.groups(s.state, s.data, "player")
-	assert_eq(groups.size(), 2, "los aldeanos, juntos; el explorador, aparte")
-	var first: Dictionary = p.next(s.state, s.data, "player", [] as Array[int])
-	var second: Dictionary = p.next(s.state, s.data, "player", first["units"])
-	assert_true(first["units"] != second["units"])
+	var ids := _all_idle(s)
+	var seen: Array[int] = []
+	var current: Array[int] = []
+	for i in ids.size():
+		current = p.next(s.state, s.data, "player", current)["units"]
+		assert_eq(current.size(), 1, "de una en una")
+		assert_true(not seen.has(current[0]), "sin repetir hasta verlas todas")
+		seen.append(current[0])
+	var again: Array[int] = p.next(s.state, s.data, "player", current)["units"]
+	assert_true(again != current and ids.has(again[0]), "vistas todas, otra vuelta")
+
+
+func test_next_goes_to_the_nearest_and_does_not_go_back_after_an_order() -> void:
+	var s := _session()
+	var p := PendingOrders.new()
+	var ids := _all_idle(s)
+	s.set_guard(ids.slice(4), Unit.GUARD)
+	var base: Vector2i = (s.state.units[ids[0]] as Unit).pos
+	for i in 4:
+		(s.state.units[ids[i]] as Unit).pos = base + Vector2i([0, 9, 2, 5][i], 0)
+	var current: Array[int] = p.next(s.state, s.data, "player", [] as Array[int])["units"]
+	assert_eq(current, [ids[0]] as Array[int])
+	current = p.next(s.state, s.data, "player", current)["units"]
+	assert_eq(current, [ids[2]] as Array[int], "la más cercana, no la de id siguiente")
+	s.set_guard(current, Unit.GUARD)
+	current = p.next(s.state, s.data, "player", current)["units"]
+	assert_eq(current, [ids[3]] as Array[int], "tras ordenar una, sigue; no vuelve a la primera")
+	s.set_guard([ids[0], ids[1]] as Array[int], Unit.GUARD)
+	assert_eq(p.next(s.state, s.data, "player", current)["units"], current, "si solo queda esa, se queda en ella")
+
+
+func test_idle_town_center_is_reminded_once_per_turn() -> void:
+	var s := _session()
+	var p := PendingOrders.new()
 	s.set_guard(_all_idle(s), Unit.GUARD)
 	assert_eq(p.text(s.state, s.data, "player"), "Centro urbano parado")
 	assert_true(p.next(s.state, s.data, "player", [] as Array[int]).has("building"))
