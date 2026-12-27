@@ -104,6 +104,29 @@ func test_prefers_a_depot_with_a_forest_over_a_lone_tree() -> void:
 	assert_true(best != null and best.id != lone.id, "el campamento con bosque")
 
 
+func test_without_food_nearby_they_go_far_and_if_none_the_player_is_told() -> void:
+	var s := _session()
+	s.state.vision = null
+	s.state.resources.clear()
+	var center: Vector2i = _center(s).origin
+	_tree(s, center + Vector2i(-2, 0)).remaining = 1000
+	_tree(s, center + Vector2i(-2, 1)).remaining = 1000
+	_tree(s, center + Vector2i(-2, 2)).remaining = 1000
+	var all: int = _villagers(s).size()
+	for u in _villagers(s):
+		WorkSplit._stop(u)
+	s.state.work_split["player"] = {"food": all, "wood": 0, "gold": 0, "stone": 0}
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), all, "sin comida, ayudan con la madera")
+	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "food", "y se avisa")
+	for x in range(20, 27): # bayas lejos, más allá de `max_distance`
+		if s.state.map.is_walkable(center + Vector2i(x, 0)):
+			_tree(s, center + Vector2i(x, 0)).type = "food"
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), all, "dejan la madera y van a las bayas lejanas")
+	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "")
+
+
 func _tree(s: GameSession, cell: Vector2i) -> ResourceNode:
 	var r := ResourceNode.new()
 	r.id = s.state.new_id()

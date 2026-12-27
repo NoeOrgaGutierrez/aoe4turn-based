@@ -151,10 +151,11 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 
 
 ## Cómo van los aldeanos de `who`: `missing` (faltan por nacer), `spare` (sin trabajo que hacer), `turns` (para el siguiente; 0
-## si no hay ninguno encargado) y `reason` (por qué no se encarga: motivo de `Building.can_queue`).
+## si no hay ninguno encargado), `reason` (por qué no se encarga: motivo de `Building.can_queue`) y `no_place` (recurso para
+## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa).
 static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	var have: int = villagers(state, who).size()
-	var out: Dictionary = {"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "",
+	var out: Dictionary = {"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "no_place": _without_place(state, data, who),
 		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size()}
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
@@ -167,6 +168,23 @@ static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	if int(out["missing"]) > 0 and int(out["turns"]) == 0:
 		out["reason"] = "no_center" if centers.is_empty() else Building.can_queue(state, data, centers[0], "villager")
 	return out
+
+
+static func _without_place(state: GameState, data: GameData, who: String) -> String:
+	var goals: Dictionary = state.work_split.get(who, {})
+	var at: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+	var spare: int = 0 # parados o en un recurso donde sobran
+	for u in villagers(state, who):
+		var type: String = work_of(u)
+		if type != "":
+			at[type] += 1
+		if u.is_idle() or (type != "" and int(at[type]) > int(goals.get(type, 0))):
+			spare += 1
+	if spare > 0:
+		for type in TYPES:
+			if int(at[type]) < int(goals.get(type, 0)) and _target(state, data, who, type) == null:
+				return type
+	return ""
 
 
 static func _queued(b: Building) -> int:
@@ -304,6 +322,7 @@ class Places:
 	var _rules: Dictionary
 	var _around: Array[int] = [] # recursos con sitio alrededor de cada depósito
 	var _ids: Array[int] = [] # recursos conocidos con sitio
+	var _far: Array[int] = [] # los que están más allá de `max_distance`: solo si no queda nada mejor
 
 	func _init(state: GameState, data: GameData, who: String, type: String) -> void:
 		_rules = data.work_split_rules()
@@ -323,14 +342,16 @@ class Places:
 			if r.type != type or r.remaining <= 0 or int(busy.get(id, 0)) >= int(_rules["per_resource"]) \
 					or (vision != null and not vision.knows_resource(id)):
 				continue
-			var near: bool = false
+			var gap: int = 1 << 30
 			for i in depots.size():
 				var d: int = WorkSplit._gap(r.pos, depots[i])
-				near = near or d <= int(_rules["max_distance"])
+				gap = mini(gap, d)
 				if d <= int(_rules["around_radius"]):
 					_around[i] += 1
-			if near:
+			if gap <= int(_rules["max_distance"]):
 				_ids.append(id)
+			elif gap <= int(_rules["far_distance"]):
+				_far.append(id)
 
 	func cost(r: ResourceNode) -> int:
 		var best: int = 1 << 30
@@ -339,15 +360,16 @@ class Places:
 				- mini(_around[i], int(_rules["around_max"])))
 		return best
 
-	## Recursos con sitio y a mano, del mejor al peor (a igualdad, id menor).
+	## Recursos con sitio, del mejor al peor (a igualdad, id menor): los que están a mano y detrás los lejanos.
 	func ranked(state: GameState) -> Array[ResourceNode]:
-		var costs: Dictionary = {}
-		for id in _ids:
-			costs[id] = cost(state.resources[id])
-		_ids.sort_custom(func(a: int, b: int) -> bool: return costs[a] < costs[b] if costs[a] != costs[b] else a < b)
 		var out: Array[ResourceNode] = []
-		for id in _ids:
-			out.append(state.resources[id])
+		for ids: Array[int] in [_ids, _far]:
+			var costs: Dictionary = {}
+			for id in ids:
+				costs[id] = cost(state.resources[id])
+			ids.sort_custom(func(a: int, b: int) -> bool: return costs[a] < costs[b] if costs[a] != costs[b] else a < b)
+			for id in ids:
+				out.append(state.resources[id])
 		return out
 
 

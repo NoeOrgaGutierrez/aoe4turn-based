@@ -537,8 +537,11 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
-## Frase con los aldeanos que vienen o sobran (`WorkSplit.status`).
-static func villagers_text(st: Dictionary) -> String:
+## Frase con los aldeanos que vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
+static func villagers_text(st: Dictionary, farms: bool = true) -> String:
+	var no_place: String = String(st.get("no_place", ""))
+	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
+		return "Sin %s cerca: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "explora"]
 	var missing: int = int(st["missing"])
 	if missing > 0:
 		if int(st["turns"]) > 0:
@@ -582,7 +585,8 @@ func refresh() -> void:
 	if not session.is_resolving:
 		_forecast_timer.start()
 	builders_label.text = str(WorkSplit.builders(s, session.me).size())
-	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me))
+	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me),
+		session.kind_age("farm") <= session.age_of())
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
