@@ -43,7 +43,7 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
   apuntan; vacío contra la IA), `order_log`, `turn_start` (copia del estado al empezar cada turno),
   `resolve_with_orders(de_player, de_rival)` y `checksum()`. Tests en `tests/test_order_log.gd`. Coste medido en
   escritorio: copia del inicio del turno ~5 ms, volver a ella ~16 ms, suma de control ~20 ms.
-- Durante el turno cada jugador ve sus órdenes aplicadas como hoy (plan del turno, obra semitransparente, cola).
+- Durante el turno cada jugador ve sus órdenes aplicadas como hoy (plan del turno, obra recién colocada, cola).
 - **Al resolver**, cada navegador vuelve al estado del **inicio del turno** (copia guardada al empezarlo), aplica el
   registro de cada persona por orden de bando (`GameSession.resolve_orders`; el mismo en todos los navegadores), juegan las máquinas y resuelve.
   Así todos aplican exactamente lo mismo en el mismo orden, aunque las órdenes de uno dependan de las del otro (ids

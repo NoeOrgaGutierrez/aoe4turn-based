@@ -54,7 +54,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
 - **Construir**: sin nada seleccionado, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al elegir un
   edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; se recuerda de
-  una obra a otra). Con una obra propia seleccionada, la misma fila los cambia. Reglas en `economia.md`.
+  una obra a otra). Con una obra propia seleccionada, la misma fila los cambia, también en el turno en que se coloca. Reglas en `economia.md`.
 - **Aldeanos**: no se seleccionan ni piden órdenes al terminar el turno. Con el ratón encima, el cuadro de información dice qué hacen.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
@@ -82,8 +82,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en
   curso aparecen en la cola y se cancelan con reembolso.
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
-  a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Si va a
-  construir una obra aún no vista, se ve la obra en su fase más temprana, semitransparente. Desaparece al deseleccionar.
+  a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Desaparece al deseleccionar.
   La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.
 - **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
   «Avanzar atacando» en las órdenes (detalle en `combate.md`).
