@@ -47,6 +47,16 @@ Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
   evita la derrota (`turnos.md`).
 - Murallas y puertas no dejan ruinas. El rival también repara y quita las suyas (en fácil, no).
 
+## Eliminar edificios (`src/sim/demolition.gd`)
+
+- Cualquier edificio propio terminado, dañado o no, también murallas, puertas, granjas y monumentos (su ventaja no se pierde).
+- Es inmediato: el terreno queda libre en ese turno. No devuelve su coste, pero sí lo que tuviera encargado y los recursos que
+  esperaban en un mercado. Los demás jugadores se enteran cuando vuelven a ver el sitio.
+- Los aldeanos de una granja eliminada pasan a otro trabajo. La población que daba se pierde; nadie muere por pasarse del máximo.
+- No se puede eliminar el único centro urbano en pie, ni uno con tropas enemigas a la vista a 8 casillas o menos (`demolish` en
+  `data/game_config.json`): así no se evita la conquista. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
+- La máquina no elimina edificios.
+
 ## Colas adicionales y reubicación (#273, parte 2)
 
 - `production_slot` aumenta la capacidad efectiva de la cola sin cambiar el límite de `data/buildings.json`. Los otomanos
@@ -179,6 +189,8 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 
 ## Criterios de aceptación
 
+- Dado un edificio propio terminado, cuando se elimina, entonces desaparece en ese momento, se puede construir en su sitio y solo vuelve lo encargado.
+- Dado el único centro urbano, o uno con tropas enemigas cerca, cuando se intenta eliminar, entonces se rechaza con el motivo.
 - Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.
 - Dadas unas ruinas propias, cuando se quitan, entonces se puede construir otra cosa en su sitio en ese mismo turno.
 - (#221) Dado un aldeano con 150 madera, cuando construye el campo de tiro, entonces al acabar ofrece «Arquero» y, tras 3

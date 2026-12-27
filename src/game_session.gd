@@ -592,6 +592,18 @@ func clear_ruins(building_id: int, who: String = "") -> bool:
 	return true
 
 
+## Elimina un edificio propio terminado (`Demolition`) y da otro trabajo a los que tenía. false si no se puede.
+func demolish_building(building_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("demolish_building", [building_id], who)
+	if state == null or data == null or not _own_building(building_id, who) \
+			or not Demolition.demolish(state, data, state.buildings[building_id], is_resolving):
+		return false
+	WorkSplit.assign(state, data, who)
+	state_changed.emit()
+	return true
+
+
 ## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede).
 func can_place(kind: String, origin: Vector2i, who: String = "") -> String:
 	who = _who(who)

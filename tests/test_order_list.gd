@@ -133,7 +133,8 @@ func test_town_center_train_rally_and_queue() -> void:
 	list = _orders(s, [] as Array[int], tc.id)
 	assert_eq(list[4]["id"], "repeat")
 	assert_eq(list[5]["id"], "shelter:1")
-	assert_eq(list.size(), 6, "los encargos no se mezclan con las acciones")
+	assert_eq(list[6]["id"], "demolish")
+	assert_eq(list.size(), 7, "los encargos no se mezclan con las acciones")
 	var queued: Array[Dictionary] = OrderList.queue_of(s.state, s.data, tc.id, false, "player")
 	assert_eq(queued.size(), 2)
 	assert_eq(queued[1]["id"], "queue:1")
@@ -216,9 +217,9 @@ func test_site_only_offers_cancel() -> void:
 	assert_true(not String(_orders(s, [] as Array[int], site.id)[0]["description"]).contains("sin empezar"))
 
 
-func test_finished_house_has_no_orders() -> void:
+func test_finished_house_can_only_be_demolished() -> void:
 	var s := _session()
-	assert_eq(_orders(s, [] as Array[int], _building(s, "house").id).size(), 0)
+	assert_eq(_orders(s, [] as Array[int], _building(s, "house").id).map(func(e: Dictionary) -> String: return e["id"]), ["demolish"])
 
 
 func test_every_order_icon_exists_in_catalog() -> void:
@@ -295,7 +296,7 @@ func test_grid_emits_ids_and_tooltip_builds() -> void:
 	grid.order_pressed.connect(func(id: String) -> void: emitted.append(id))
 	for c in grid.get_children():
 		(c as OrderButton).pressed.emit()
-	assert_eq(emitted, ["train:villager", "train:scout", "research:baskets", "repeat", "shelter:1"] as Array[String],
+	assert_eq(emitted, ["train:villager", "train:scout", "research:baskets", "repeat", "shelter:1", "demolish"] as Array[String],
 		"el punto de reunión no emite")
 	var btn := grid.get_child(0) as OrderButton
 	assert_true(btn.tooltip_text.ends_with("[A]"), "el tooltip muestra el atajo calculado desde los datos")

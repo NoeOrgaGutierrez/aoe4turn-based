@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
@@ -13,7 +13,7 @@ extends RefCounted
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Sin selección, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
-## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar.
+## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
 
 const REASONS := {
 	"no_resources": "Faltan recursos",
@@ -28,6 +28,9 @@ const REASONS := {
 	"monument": "Los monumentos no se reparan",
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
+	"occupied": "Hay aldeanos a salvo dentro",
+	"last_center": "Es tu único centro urbano",
+	"under_siege": "Hay tropas enemigas cerca",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -51,7 +54,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if state == null or data == null:
 		return out
 	if building_id >= 0 and state.buildings.has(building_id):
-		return with_hotkeys(_building_orders(state, data, state.buildings[building_id], resolving))
+		var b: Building = state.buildings[building_id]
+		out = _building_orders(state, data, b, resolving)
+		if b.owner == viewer and b.complete and not b.is_ruined(): # la última, para no quitarle la tecla a las demás
+			out.append(_entry("demolish", "demolish", "", {}, state, resolving, Demolition.can_demolish(state, data, b, resolving), data))
+		return with_hotkeys(out)
 	var any_unit: bool = false
 	var any_scout: bool = false
 	var exploring: bool = false

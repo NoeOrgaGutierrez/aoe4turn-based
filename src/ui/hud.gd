@@ -34,6 +34,8 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 signal relocate_requested(building_id: int)
+## «Eliminar» un edificio: `main.gd` pide confirmación.
+signal demolish_requested(building_id: int)
 signal monument_requested
 signal send_requested(building_id: int)
 
@@ -595,6 +597,8 @@ func _on_order_pressed(id: String) -> void:
 				Enganches.al_dar_orden_de_seleccion(repaired["ids"], session.state, session.data)
 		"clear_ruins":
 			session.clear_ruins(selected_building)
+		"demolish":
+			demolish_requested.emit(selected_building)
 		"cancel_site":
 			session.cancel_construction(selected_building)
 
