@@ -192,7 +192,9 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   del turno con todos los combates (`FightLog`, `FightReport`). El daño sigue siendo simultáneo: solo cambia cómo se cuenta.
 - **Enemigos a la vista** (Noe, 27 dic 2026): los que no se veían al empezar el turno y se ven al acabarlo, vengan ellos o los descubra el
   jugador al moverse. Cuando la cámara llega, la niebla de su alrededor ya está abierta. No se anuncia a quien no se verá después.
-- La cámara solo viaja si la escena no se ve bien desde donde está, y al acabar vuelve a donde estaba el jugador. Mientras
+- **Encuadre** (Noe, 27 dic 2026): en cada escena la cámara va hasta ella y se acerca o se aleja para que quepa todo lo que
+  ocurre: quién pega a quién, por dónde andan y los edificios enteros, sin que lo tapen los paneles. Un duelo se ve de cerca (×1,6
+  como mucho) y una batalla repartida, de lejos. Al acabar **se queda en el último suceso**, con ese mismo zoom; al saltar, donde esté. Mientras
   enseña el turno, ni las flechas ni el ratón la mueven: se ven todas las escenas. Un turno sin nada destacable se ve como siempre, con la cámara quieta.
 - Rótulo arriba con lo que pasa y botón «Saltar» (o `Espacio`; las demás teclas no hacen nada). El botón «Repetir», junto al de terminar
   turno, vuelve a enseñar el último turno. En Opciones se puede quitar («La cámara enseña el turno»).
