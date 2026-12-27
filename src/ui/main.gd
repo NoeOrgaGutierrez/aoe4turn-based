@@ -692,6 +692,9 @@ func _on_end_turn_pressed() -> void:
 	if next.has("units"):
 		selection.select_units(next["units"])
 		camera.center_on(view.unit_world_pos(session.state.units[next["units"][0]]))
+	elif next.has("villagers"):
+		camera.center_on(view.unit_world_pos(session.state.units[next["villagers"][0]]))
+		hud.show_idle_villagers((next["villagers"] as Array).size())
 	elif next.has("building"):
 		selection.select_building(next["building"])
 		var b: Building = session.state.buildings[next["building"]]

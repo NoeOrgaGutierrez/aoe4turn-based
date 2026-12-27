@@ -1,7 +1,7 @@
 class_name PendingOrders
 extends RefCounted
-## Lo que falta por ordenar antes de terminar el turno. Las tropas sin órdenes lo impiden (y los aldeanos, si no van solos), y se
-## atienden de una en una (un ejército, entero); un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
+## Lo que falta por ordenar antes de terminar el turno. Las tropas sin órdenes lo impiden y se atienden de una en una (un ejército,
+## entero); también los aldeanos sin hacer nada, que se arreglan subiendo un número (`WorkSplit.idle`). Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
 
 ## Centros urbanos ya recordados este turno.
 var _seen: Dictionary = {}
@@ -71,12 +71,18 @@ func text(state: GameState, data: GameData, who: String) -> String:
 		parts.append("%d tropa%s" % [troops, "" if troops == 1 else "s"])
 	if workers > 0:
 		parts.append("%d aldeano%s" % [workers, "" if workers == 1 else "s"])
+	var out: Array[String] = []
 	if not parts.is_empty():
-		return " y ".join(parts) + " sin órdenes"
+		out.append(" y ".join(parts) + " sin órdenes")
+	var idle: int = WorkSplit.idle(state, data, who).size()
+	if idle > 0:
+		out.append("%d aldeano%s sin hacer nada" % [idle, "" if idle == 1 else "s"])
+	if not out.is_empty():
+		return " · ".join(out)
 	return "" if idle_centers(state, data, who).is_empty() else "Centro urbano parado"
 
 
-## Lo siguiente que atender: {"units": ids}, {"building": id} (queda recordado) o {} si no falta nada. Desde lo que hay
+## Lo siguiente que atender: {"units": ids}, {"villagers": ids} (no se seleccionan: solo se enseñan), {"building": id} (queda recordado) o {} si no falta nada. Desde lo que hay
 ## seleccionado (`current`) pasa a lo más cercano que no se haya visto en esta vuelta; vistas todas, empieza otra.
 func next(state: GameState, data: GameData, who: String, current: Array[int]) -> Dictionary:
 	var all: Array[Array] = groups(state, data, who)
@@ -95,6 +101,9 @@ func next(state: GameState, data: GameData, who: String, current: Array[int]) ->
 		for id in ids:
 			_visited[id] = true
 		return {"units": ids}
+	var idle: Array[int] = WorkSplit.idle(state, data, who)
+	if not idle.is_empty():
+		return {"villagers": idle}
 	var centers: Array[int] = idle_centers(state, data, who)
 	if centers.is_empty():
 		return {}

@@ -861,6 +861,8 @@ func _refresh_pending() -> void:
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
+	if message_label.text.begins_with(IDLE_VILLAGERS) and not text.contains("sin hacer nada"):
+		show_message("")
 	pending_plate.visible = text != ""
 	pending_label.text = text
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
@@ -871,6 +873,17 @@ func _refresh_pending() -> void:
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
+
+
+const IDLE_VILLAGERS := "Pulsa + en un recurso para darle"
+
+
+## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel. Se quita solo al arreglarlo.
+func show_idle_villagers(count: int) -> void:
+	show_message("%s trabajo: %s sin hacer nada." % [IDLE_VILLAGERS + ("" if count == 1 else "s"),
+		"tienes 1 aldeano" if count == 1 else "tienes %d aldeanos" % count])
+	for type: String in _worker_labels:
+		UiAnim.flash(_worker_labels[type])
 
 
 func _build_pending_plate() -> void:

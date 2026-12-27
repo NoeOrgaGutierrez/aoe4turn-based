@@ -216,6 +216,23 @@ static func status(state: GameState, data: GameData, who: String) -> Dictionary:
 	return out
 
 
+## Aldeanos de `who` sin hacer nada que se pondrían a trabajar si el jugador subiera algún número, por id. No cuentan los que él no
+## puede arreglar: con un enemigo cerca, camino de ponerse a salvo o sin ningún sitio seguro al que llegar.
+static func idle(state: GameState, data: GameData, who: String) -> Array[int]:
+	var out: Array[int] = []
+	if not state.work_split.has(who) or state.sheltering.has(who):
+		return out
+	var still: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle())
+	if still.is_empty():
+		return out
+	var places := Places.new(state, data, who)
+	for u in still:
+		if not places.threatened(u.pos) \
+				and TYPES.any(func(type: String) -> bool: return not places.best(type, [u] as Array[Unit]).is_empty()):
+			out.append(u.id)
+	return out
+
+
 static func _without_place(state: GameState, data: GameData, who: String) -> String:
 	var goals: Dictionary = state.work_split.get(who, {})
 	var at: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
