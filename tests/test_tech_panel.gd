@@ -50,7 +50,7 @@ func test_estado_de_una_mejora() -> void:
 	var camp: Building = _building(state, "lumber_camp")
 	assert_eq(_status(state, "wood_axes"), "available")
 	camp.queue.append({"tech": "wood_axes", "cost": {}, "remaining": 2})
-	assert_eq(TechPanel.status(state, _data, "player", "wood_axes")["text"], "Investigando: 2 turnos")
+	assert_eq(TechPanel.status(state, _data, "player", "wood_axes")["text"], "Investigando: 2 {turn}")
 	state.ages["player"] = 3
 	assert_eq(TechPanel.status(state, _data, "player", "wood_saw")["text"], "Antes: Hachas de piedra")
 	camp.queue.clear()

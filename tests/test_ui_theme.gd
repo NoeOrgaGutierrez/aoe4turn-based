@@ -72,13 +72,13 @@ func test_changed_stocks_detects_only_changes() -> void:
 func test_panel_texts() -> void:
 	assert_eq(OrderList.cost_text({"food": 50}), "50 comida")
 	var b := Building.new()
-	assert_eq(SelectionSummary.status_text(b, 5), "Inactivo")
+	assert_eq(SelectionSummary.status_text(b, 5), "")
 	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 2})
-	assert_eq(SelectionSummary.status_text(b, 5), "Produciendo (cola 1/5)")
+	assert_eq(SelectionSummary.status_text(b, 5), "Cola 1/5")
 	b.complete = false
 	b.effort = 10
 	b.progress = 4
-	assert_eq(SelectionSummary.status_text(b, 0), "En obras 4/10")
+	assert_eq(SelectionSummary.status_text(b, 0), "{repair} 4/10")
 
 
 func test_build_reasons_cover_unexplored() -> void:

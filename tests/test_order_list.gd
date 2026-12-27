@@ -337,7 +337,7 @@ func test_buildings_offer_research_with_data_cost_icon_and_tooltip() -> void:
 		assert_true(art.has_entry(String(entry["icon"])), "icono de %s" % tech_id)
 		assert_eq(entry["cost"], s.data.tech_cost(tech_id))
 		assert_true(String(entry["description"]).contains(s.data.tech_description(tech_id)))
-		assert_true(String(entry["description"]).contains("%d turnos" % s.data.tech_turns(tech_id)))
+		assert_eq(int(entry["takes"]), s.data.tech_turns(tech_id))
 
 
 func test_research_orders_show_age_prerequisite_and_accept_the_order() -> void:

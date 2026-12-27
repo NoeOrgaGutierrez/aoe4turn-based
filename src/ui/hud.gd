@@ -64,20 +64,20 @@ var wood_label: Label
 var gold_label: Label
 var stone_label: Label
 var population_label: Label
-var age_label: Label
+var age_label: IconText
 ## Aldeanos construyendo, y cómo van los que faltan por nacer.
-var builders_label: Label
-var villagers_label: Label
+var builders_label: IconText
+var villagers_label: IconText
 var stop_button: Button
 ## Título del panel sin nada seleccionado, y la fila de aldeanos de la obra.
-var build_title: Label
+var build_title: IconText
 var crew_row: HBoxContainer
 var crew_label: Label
-var crew_info: Label
+var crew_info: IconText
 ## Lo que pide órdenes antes de terminar el turno y el rótulo que lo dice, encima del minimapa.
 var pending := PendingOrders.new()
 var pending_plate: PanelContainer
-var pending_label: Label
+var pending_label: IconText
 var scene_plate: PanelContainer
 var scene_label: Label
 var replay_button: Button
@@ -132,10 +132,7 @@ static func gatherer_counts(state: GameState, owner: String = Unit.OWNER_PLAYER)
 
 ## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
 func _build_resource_column() -> void:
-	age_label = Label.new()
-	age_label.add_theme_color_override("font_color", ACCENT_COLOR)
-	age_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	age_label.custom_minimum_size = Vector2(218, 0)
+	age_label = IconText.new()
 	# Placa propia encima de la barra: crece hacia arriba y nunca pisa la columna de recursos.
 	var bar: PanelContainer = $BottomBar
 	var plate := PanelContainer.new()
@@ -192,27 +189,14 @@ func _build_resource_column() -> void:
 		resources_box.add_child(row)
 		if key == "population":
 			stop_button = _small_button("PararAldeanos", "")
-			stop_button.custom_minimum_size.x = 112.0
+			stop_button.custom_minimum_size = Vector2(30, 24)
+			stop_button.expand_icon = true
 			stop_button.pressed.connect(func() -> void:
 				stop_villagers_pressed.emit(not session.state.villagers_stopped.has(session.me)))
 			row.add_child(stop_button)
-			var build_row := HBoxContainer.new()
-			build_row.add_theme_constant_override("separation", 6)
-			var build_icon := TextureRect.new()
-			build_icon.texture = art.get_texture("ui/villager")
-			build_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			build_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			build_icon.custom_minimum_size = Vector2(24, 24)
-			build_row.add_child(build_icon)
-			var build_name := Label.new()
-			build_name.text = "Construyendo"
-			build_row.add_child(build_name)
-			builders_label = Label.new()
-			build_row.add_child(builders_label)
-			resources_box.add_child(build_row)
-			villagers_label = Label.new()
-			villagers_label.add_theme_font_size_override("font_size", 12)
-			villagers_label.add_theme_color_override("font_color", ACCENT_COLOR)
+			builders_label = IconText.new()
+			row.add_child(builders_label)
+			villagers_label = IconText.new(13)
 			resources_box.add_child(villagers_label)
 		match key:
 			"food": food_label = value
@@ -311,9 +295,9 @@ func _ready() -> void:
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	orders_box.add_child(selection_panel)
-	build_title = Label.new()
-	build_title.text = "Construir"
-	build_title.add_theme_color_override("font_color", ACCENT_COLOR)
+	build_title = IconText.new()
+	build_title.show_text("{repair}")
+	build_title.tooltip_text = "Construir"
 	orders_box.add_child(build_title)
 	_build_crew_row()
 	_build_queue_box()
@@ -360,10 +344,10 @@ var players_box: VBoxContainer
 static func player_text(state: GameState, data: GameData, who: String, me: String) -> String:
 	var out: String = "Tú" if who == me else state.name_of(who, data)
 	if state.teams.has(who):
-		out += " · equipo %d" % int(state.teams[who])
+		out += "  {rally} %d" % int(state.teams[who])
 	if who != me and state.eliminated.has(who):
-		return out + " · eliminado"
-	return "%s · %s" % [out, data.age_name(state.age_of(who))]
+		return out + "  {death}"
+	return "%s  {age} %s" % [out, IconText.roman(state.age_of(who))]
 
 
 ## Aviso de los demás jugadores que llegan a una edad en `events` ("" = ninguno). Con varios a la vez, cuántos: la lista dice quiénes.
@@ -391,7 +375,7 @@ func _refresh_players() -> void:
 		players_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		players_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		players_box.offset_right = -12.0
-		players_box.offset_top = 48.0
+		players_box.offset_top = 50.0
 		players_box.add_theme_constant_override("separation", 0)
 		add_child(players_box)
 	for c in players_box.get_children():
@@ -402,12 +386,10 @@ func _refresh_players() -> void:
 		return
 	for who in state.players:
 		var out: bool = state.eliminated.has(who)
-		var l := Label.new()
-		l.text = player_text(state, session.data, who, session.me)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_size_override("font_size", 13)
-		l.add_theme_color_override("font_color", state.color_of(who, session.data).lightened(0.35))
+		var l := IconText.new(14)
+		l.show_text(player_text(state, session.data, who, session.me), state.color_of(who, session.data).lightened(0.35))
+		l.size_flags_horizontal = Control.SIZE_SHRINK_END
+		l.tooltip_text = "Eliminado" if out else session.data.age_name(state.age_of(who))
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		l.add_theme_constant_override("outline_size", 4)
 		l.modulate.a = 0.5 if out else 1.0
@@ -422,13 +404,13 @@ var surrender_confirm: PanelContainer
 func _build_surrender() -> void:
 	surrender_button = Button.new()
 	surrender_button.name = "SurrenderButton"
-	surrender_button.text = "Rendirse"
+	IconText.icon_button(surrender_button, "surrender", "Rendirse")
 	surrender_button.theme = UI_THEME
 	surrender_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	surrender_button.offset_left = -110.0
+	surrender_button.offset_left = -52.0
 	surrender_button.offset_right = -12.0
 	surrender_button.offset_top = 12.0
-	surrender_button.offset_bottom = 40.0
+	surrender_button.offset_bottom = 44.0
 	surrender_button.focus_mode = Control.FOCUS_NONE
 	surrender_button.pressed.connect(func() -> void: surrender_confirm.visible = true)
 	add_child(surrender_button)
@@ -470,14 +452,13 @@ func _build_surrender() -> void:
 func _build_techs_button() -> void:
 	var b := Button.new()
 	b.name = "TechsButton"
-	b.text = "Mejoras"
-	b.tooltip_text = "Todas las mejoras y la edad en que se desbloquea cada una (F2)"
+	IconText.icon_button(b, "techs", "Mejoras: todas, y la edad en que se desbloquea cada una (F2)")
 	b.theme = UI_THEME
 	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	b.offset_left = -216.0
-	b.offset_right = -118.0
+	b.offset_left = -98.0
+	b.offset_right = -58.0
 	b.offset_top = 12.0
-	b.offset_bottom = 40.0
+	b.offset_bottom = 44.0
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func() -> void: techs_pressed.emit())
 	add_child(b)
@@ -523,10 +504,9 @@ func _build_queue_box() -> void:
 	col.add_theme_constant_override("separation", 4)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_box.add_child(col)
-	var title := Label.new()
-	title.text = "En cola · turnos que faltan"
-	title.add_theme_font_size_override("font_size", 12)
-	title.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+	var title := IconText.new(12)
+	title.show_text("{turn}")
+	title.tooltip_text = "En cola, con los turnos que faltan"
 	col.add_child(title)
 	queue_grid = OrderGrid.new()
 	queue_grid.order_pressed.connect(_on_order_pressed)
@@ -668,7 +648,6 @@ func _build_watch() -> void:
 		b.reparent(watch_bar.turn_row, false)
 		b.visible = true
 		b.disabled = true
-		b.add_theme_font_size_override("font_size", 13)
 	# El rótulo de la escena, a la izquierda: en el centro lo taparía la tabla.
 	scene_plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	scene_plate.grow_horizontal = Control.GROW_DIRECTION_END
@@ -719,7 +698,7 @@ func _refresh_crew() -> void:
 	if info.is_empty():
 		return
 	crew_label.text = str(info["crew"])
-	crew_info.text = "de %d%s" % [info["max"], "" if int(info["turns"]) == 0 else " · %s" % CombatTip._turns(int(info["turns"]))]
+	crew_info.show_text("/ %d%s" % [info["max"], "" if int(info["turns"]) == 0 else "   {turn} %d" % int(info["turns"])])
 
 
 func _build_crew_row() -> void:
@@ -739,7 +718,7 @@ func _build_crew_row() -> void:
 	crew_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crew_row.add_child(crew_label)
 	crew_row.add_child(_work_button("+", "crew", 1))
-	crew_info = Label.new()
+	crew_info = IconText.new()
 	crew_row.add_child(crew_info)
 	crew_row.visible = false
 	orders_box.add_child(crew_row)
@@ -751,35 +730,39 @@ func no_place_text(type: String) -> String:
 		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
 
 
-## Frase con los aldeanos que huyen, vienen, sobran o no tienen dónde ir (`WorkSplit.status`). `farms`: ya se pueden hacer granjas.
+## Aldeanos que huyen, vienen, sobran o no tienen dónde ir (`WorkSplit.status`), con iconos; "" si no hay nada que contar.
+## `farms`: ya se pueden hacer granjas.
 static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 	var inside: int = int(st.get("inside", 0))
 	if bool(st.get("sheltering", false)):
 		var coming: int = int(st["on_the_way"])
-		return "%d a salvo%s" % [inside, "" if coming == 0 else " · %d de camino" % coming]
+		return "{shelter} %d%s" % [inside, "" if coming == 0 else "  {move} %d" % coming]
 	if inside > 0:
-		return "Al terminar el turno %s" % ("sale 1" if inside == 1 else "salen %d" % inside)
+		return "{shelter} %s %d" % ["Sale" if inside == 1 else "Salen", inside]
 	var fleeing: int = int(st.get("fleeing", 0))
 	var hiding: int = int(st.get("hiding", 0))
-	if fleeing > 0:
-		return "%s del enemigo%s" % ["Huye 1" if fleeing == 1 else "Huyen %d" % fleeing, "" if hiding == 0 else " · %d a la espera" % hiding]
-	if hiding > 0:
-		return "%s a que se vaya el enemigo" % ("Espera 1" if hiding == 1 else "Esperan %d" % hiding)
+	if fleeing > 0 or hiding > 0:
+		var parts: PackedStringArray = []
+		if fleeing > 0:
+			parts.append("%s %d" % ["Huye" if fleeing == 1 else "Huyen", fleeing])
+		if hiding > 0:
+			parts.append("%s %d" % ["Espera" if hiding == 1 else "Esperan", hiding])
+		return "{villager} " + " · ".join(parts)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin %s: %s" % [String(BAR_NAMES[no_place]).to_lower(), "haz granjas" if no_place == "food" and farms else "amplía tu frontera"]
+		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "amplía tu frontera"]
 	var missing: int = int(st["missing"])
 	if bool(st.get("stopped", false)):
-		return "Producción parada" + ("" if missing == 0 else " (falta 1)" if missing == 1 else " (faltan %d)" % missing)
+		return "{villager_stop} Parados" + ("" if missing == 0 else ": faltan %d" % missing)
 	if missing > 0:
 		if int(st["turns"]) > 0:
-			return "Aldeano nuevo en %s%s" % [CombatTip._turns(int(st["turns"])), "" if missing == 1 else " (faltan %d)" % missing]
-		var why: String = {"no_resources": "sin comida", "population_cap": "haz casas", "queue_full": "cola llena",
-			"no_center": "sin centro urbano"}.get(String(st["reason"]), "en breve")
-		return "%s: %s" % ["Falta 1 aldeano" if missing == 1 else "Faltan %d aldeanos" % missing, why]
+			return "{villager} +1  {turn} %d%s" % [int(st["turns"]), "" if missing == 1 else "  (faltan %d)" % missing]
+		var why: String = {"no_resources": "sin {food}", "population_cap": "haz {house}", "queue_full": "cola llena",
+			"no_center": "sin {town_center}"}.get(String(st["reason"]), "en breve")
+		return "{villager} +%d: %s" % [missing, why]
 	if int(st["spare"]) > 0:
-		return "%d sin trabajo: sube un número" % int(st["spare"])
-	return "Sube un número para crear más"
+		return "{villager} %d sin trabajo" % int(st["spare"])
+	return ""
 
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
@@ -809,8 +792,8 @@ func refresh() -> void:
 	var age_name: String = session.data.age_name(session.age_of())
 	var civ_name: String = session.data.civ_name(session.civ_of())
 	var culture: String = session.data.civ_culture(session.civ_of(), session.age_of())
-	age_label.text = age_name if civ_name == "" else "%s · %s\n%s" % [civ_name, culture, age_name]
-	age_label.tooltip_text = age_label.text
+	age_label.show_text(("%s  {age} %s" % [civ_name, IconText.roman(session.age_of())]).strip_edges(), ACCENT_COLOR)
+	age_label.tooltip_text = age_name if civ_name == "" else "%s · %s\n%s" % [civ_name, culture, age_name]
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])
 	wood_label.text = str(stocks["wood"])
@@ -824,14 +807,12 @@ func refresh() -> void:
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
 	if not session.is_resolving:
 		_forecast_timer.start()
-	builders_label.text = str(WorkSplit.builders(s, session.me).size())
-	villagers_label.text = villagers_text(WorkSplit.status(s, session.data, session.me),
-		session.kind_age("farm") <= session.age_of())
+	builders_label.show_text("{repair} %d" % WorkSplit.builders(s, session.me).size())
+	villagers_label.show_text(villagers_text(WorkSplit.status(s, session.data, session.me),
+		session.kind_age("farm") <= session.age_of()), ACCENT_COLOR)
 	var stopped: bool = s.villagers_stopped.has(session.me)
-	stop_button.text = "Crear aldeanos" if stopped else "Parar aldeanos"
-	stop_button.tooltip_text = "Vuelve a crear los aldeanos que falten." if stopped \
-		else "No se crean más aldeanos hasta que lo vuelvas a pulsar.\nSi hay uno en camino, se anula y recuperas la comida."
-	stop_button.add_theme_color_override("font_color", FULL_COLOR if stopped else NORMAL_COLOR)
+	IconText.icon_button(stop_button, "villager" if stopped else "villager_stop", "Crear aldeanos: vuelven a salir los que falten." if stopped \
+		else "Parar aldeanos: no se crean más hasta que lo vuelvas a pulsar.\nSi hay uno en camino, se anula y recuperas la comida.")
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
@@ -866,7 +847,7 @@ func _refresh_pending() -> void:
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
 	pending_plate.visible = text != ""
-	pending_label.text = text
+	pending_label.show_text("{alert} " + text.trim_suffix(" sin órdenes"), ACCENT_COLOR)
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
 	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
@@ -886,8 +867,8 @@ func _build_pending_plate() -> void:
 	pending_plate.offset_bottom = -210.0
 	pending_plate.offset_top = -210.0
 	pending_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pending_label = Label.new()
-	pending_label.add_theme_color_override("font_color", ACCENT_COLOR)
+	pending_label = IconText.new()
+	pending_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pending_plate.add_child(pending_label)
 	pending_plate.visible = false
 	add_child(pending_plate)
@@ -907,12 +888,10 @@ func show_fight(lines: Array[Dictionary]) -> void:
 		c.queue_free()
 	var from: int = maxi(lines.size() - FIGHT_LINES, 0)
 	for i in range(from, lines.size()):
-		var l := Label.new()
-		l.text = String(lines[i]["text"])
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var l := IconText.new(13)
+		l.show_text(String(lines[i]["text"]), lines[i]["color"])
+		l.size_flags_horizontal = Control.SIZE_SHRINK_END
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", lines[i]["color"])
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 		l.add_theme_constant_override("outline_size", 4)
 		l.modulate.a = 0.95 - 0.25 * (lines.size() - 1 - i)
@@ -944,8 +923,7 @@ func _build_scene_plate() -> void:
 	row.add_child(scene_label)
 	var skip := Button.new()
 	skip.name = "SkipScenes"
-	skip.text = "Saltar"
-	skip.tooltip_text = "Ir al final del turno (Espacio)"
+	IconText.icon_button(skip, "skip", "Saltar: ir al final del turno (Espacio)")
 	skip.focus_mode = Control.FOCUS_NONE
 	skip.pressed.connect(func() -> void: skip_scenes_pressed.emit())
 	row.add_child(skip)
@@ -953,13 +931,11 @@ func _build_scene_plate() -> void:
 	add_child(scene_plate)
 	replay_button = Button.new()
 	replay_button.name = "ReplayButton"
-	replay_button.text = "Repetir"
 	replay_button.theme = UI_THEME
-	replay_button.add_theme_font_size_override("font_size", 12)
-	replay_button.tooltip_text = "Volver a ver el último turno"
+	IconText.icon_button(replay_button, "repeat", "Repetir: volver a ver el último turno")
 	replay_button.focus_mode = Control.FOCUS_NONE
 	replay_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	replay_button.offset_left = -344.0
+	replay_button.offset_left = -320.0
 	replay_button.offset_right = -280.0
 	replay_button.offset_top = -170.0
 	replay_button.offset_bottom = -138.0
@@ -968,9 +944,7 @@ func _build_scene_plate() -> void:
 	add_child(replay_button)
 	fights_button = replay_button.duplicate(0)
 	fights_button.name = "FightsButton"
-	fights_button.text = "Combates"
-	fights_button.tooltip_text = "Qué ha pasado en cada combate del último turno"
-	fights_button.offset_left = -356.0
+	IconText.icon_button(fights_button, "attack", "Combates: qué ha pasado en cada uno en el último turno")
 	fights_button.offset_top = -206.0
 	fights_button.offset_bottom = -174.0
 	fights_button.pressed.connect(func() -> void: fights_pressed.emit())
