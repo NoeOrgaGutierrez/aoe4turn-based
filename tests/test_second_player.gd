@@ -148,10 +148,8 @@ func test_el_rival_deposita_solo_en_lo_suyo() -> void:
 	var s := _game()
 	var p_tc: Building = _tc(s, "player")
 	var r_tc: Building = _tc(s, "rival")
-	var d1: Building = TurnResolver._depot(s.state, s.data, r_tc.origin, "wood", "rival")
-	assert_eq(d1.id, r_tc.id)
-	var d2: Building = TurnResolver._depot(s.state, s.data, r_tc.origin, "wood", "player")
-	assert_eq(d2.id, p_tc.id, "cada uno su depósito aunque el ajeno esté más lejos")
+	assert_eq(TurnResolver._depots(s.state, s.data, "wood", "rival"), [r_tc] as Array[Building])
+	assert_eq(TurnResolver._depots(s.state, s.data, "wood", "player"), [p_tc] as Array[Building], "cada uno, los suyos")
 	# Un aldeano del rival que recolecta deposita en las reservas del rival.
 	var vill: Unit = _units_of(s, "rival", "villager")[0]
 	vill.carry_type = "wood"

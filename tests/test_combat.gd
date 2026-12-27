@@ -277,9 +277,9 @@ func test_ruined_building_is_not_a_depot() -> void:
 	tc.origin = Vector2i(10, 10)
 	tc.init_hp(s.data)
 	s.state.buildings[tc.id] = tc
-	assert_true(TurnResolver._depot(s.state, s.data, Vector2i(9, 9), "wood") == tc)
+	assert_true(TurnResolver._depots(s.state, s.data, "wood", "player") == ([tc] as Array[Building]))
 	tc.hp = 0
-	assert_true(TurnResolver._depot(s.state, s.data, Vector2i(9, 9), "wood") == null)
+	assert_true(TurnResolver._depots(s.state, s.data, "wood", "player").is_empty())
 
 
 func test_combat_is_deterministic_and_survives_save_load() -> void:
