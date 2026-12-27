@@ -81,5 +81,5 @@ func test_fight_log_tells_each_blow() -> void:
 		{"n": 2, "type": "attacked", "attacker_id": ids[2], "victim_id": ids[0], "damage": 7, "hp": 15, "step": 0, "counter": true},
 	]
 	var texts: Array = FightLog.lines(events, state, data, "player").map(func(l: Dictionary) -> String: return l["text"])
-	assert_eq(texts, ["Tu lancero 1 → lancero rival: −7, le quedan 8", "Responde lancero rival → tu lancero 1: −7, le quedan 15",
-		"Tu lancero 2 → lancero rival: −7, le quedan 1"])
+	assert_eq(texts, ["Tu lancero 1 → lancero del rival: −7, le quedan 8", "Responde lancero del rival → tu lancero 1: −7, le quedan 15",
+		"Tu lancero 2 → lancero del rival: −7, le quedan 1"])

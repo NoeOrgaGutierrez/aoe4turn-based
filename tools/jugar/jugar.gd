@@ -6,7 +6,8 @@ extends SceneTree
 ##     xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
 ##         --script tools/jugar/jugar.gd -- .jugar/guion.txt
 ##
-## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia.
+## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia. Con
+## JUGAR_JUGADORES=1..8 se juega contra más (o menos) máquinas.
 ## JUGAR_SEMILLA=N fija el mapa y JUGAR_MAPA=TIPO elige su tipo (`data/map_types.json`: rios, montanas, arido...).
 ## Con JUGAR_COMO=rival se juega como el segundo jugador (zona 2, su niebla y sus recursos; sin IA), como el invitado en red (#230).
 ##
@@ -74,6 +75,8 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
 	_main = (load("res://src/ui/main.tscn") as PackedScene).instantiate()
 	if OS.get_environment("JUGAR_MENU") != "1":
+		if OS.get_environment("JUGAR_JUGADORES") != "":
+			_main.set_meta("jugadores", int(OS.get_environment("JUGAR_JUGADORES")))
 		_main.set_meta("dificultad", OS.get_environment("JUGAR_DIFICULTAD") if OS.get_environment("JUGAR_DIFICULTAD") != "" else "normal")
 	if OS.get_environment("JUGAR_COMO") != "":
 		_main.set_meta("como", OS.get_environment("JUGAR_COMO"))

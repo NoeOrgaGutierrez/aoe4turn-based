@@ -10,7 +10,7 @@ const TOWER := "tower"
 const WALL := "wall"
 const GATE := "gate"
 ## Motivos de fallo que no dependen de la casilla: no merece la pena probar otras.
-const GLOBAL_REASONS := ["not_buildable", "cannot_work", "resolving"]
+const GLOBAL_REASONS := ["not_buildable", "cannot_work", "resolving", "age", "no_resources"]
 
 
 static func run(ai: RivalAI) -> void:
@@ -23,7 +23,7 @@ static func run(ai: RivalAI) -> void:
 static func _ready(ai: RivalAI, after_key: String) -> bool:
 	if ai._own_buildings("barracks").is_empty() or ai._saving_for_archery() or ai._saving_for_stable():
 		return false
-	return Population.current(ai._state, RivalAI.WHO) >= ai._p(after_key)
+	return Population.current(ai._state, ai.who) >= ai._p(after_key)
 
 
 ## Paso que va a lo ancho de la salida (perpendicular a la dirección hacia el otro jugador): recto o en diagonal.
@@ -71,7 +71,7 @@ static func _build_wall(ai: RivalAI) -> void:
 	var placed: bool = false
 	for k in [0, 1, -1, 2, -2]:
 		gate = center + step * k
-		var r: Dictionary = ai._s.order_build([builder.id] as Array[int], GATE, gate, RivalAI.WHO)
+		var r: Dictionary = ai._s.order_build([builder.id] as Array[int], GATE, gate, ai.who)
 		if r["ok"]:
 			placed = true
 			break
@@ -86,7 +86,7 @@ static func _build_wall(ai: RivalAI) -> void:
 		if helper == null:
 			continue
 		var r: Dictionary = ai._s.build_wall_line([helper.id] as Array[int], gate + step * side,
-			gate + step * side * half, RivalAI.WHO)
+			gate + step * side * half, ai.who)
 		if r["ok"]:
 			ai._busy[helper.id] = true
 

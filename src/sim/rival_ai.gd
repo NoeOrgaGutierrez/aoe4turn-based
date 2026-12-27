@@ -5,7 +5,8 @@ extends RefCounted
 ## interfaz, así que costes, población, niebla y alcance los valida el juego. No guarda memoria: todo sale del estado
 ## (guardar y cargar no cambia lo que hace) y no usa azar. Desempates fijos: id menor, luego y menor, luego x menor.
 
-const WHO := Unit.OWNER_RIVAL
+## Bando que lleva esta IA.
+var who: String = Unit.OWNER_RIVAL
 ## Parámetro de `data/ai.json` con la cola máxima de cada edificio militar.
 const QUEUE_PARAM := {"barracks": "barracks_queue", "archery_range": "archery_queue", "stable": "stable_queue",
 	"siege_workshop": "siege_queue", "factory": "factory_queue", "airfield": "airfield_queue"}
@@ -25,20 +26,21 @@ var _reserved: Dictionary = {}
 var _needs_depot: bool = false
 
 
-static func play(session: GameSession) -> void:
+static func play(session: GameSession, owner: String = Unit.OWNER_RIVAL) -> void:
 	if session.state == null or session.data == null or session.is_resolving:
 		return
 	var ai := RivalAI.new()
+	ai.who = owner
 	ai._s = session
 	ai._state = session.state
 	ai._data = session.data
-	ai._vision = session.state.vision_of(WHO)
+	ai._vision = session.state.vision_of(owner)
 	ai._run()
 
 
 ## Parámetro de la IA con la dificultad de la partida.
 func _p(key: String) -> int:
-	return _data.ai_param(key, _state.ai_difficulty)
+	return _data.ai_param(key, String(_state.ai.get(who, "normal")))
 
 
 ## Reparto de aldeanos por recurso: el de `ai.json` y, con la dificultad, `stone_share` puntos más de piedra (los
@@ -64,8 +66,8 @@ func _run() -> void:
 	_tc = _find_tc()
 	if _tc == null:
 		return
-	if MilitarySchool.pending_viziers(_state, _data, WHO) > 0:
-		_s.name_vizier(String(MilitarySchool.vizier_options(_state, _data, WHO)[0]["id"]), WHO)
+	if MilitarySchool.pending_viziers(_state, _data, who) > 0:
+		_s.name_vizier(String(MilitarySchool.vizier_options(_state, _data, who)[0]["id"]), who)
 	_build_depots()
 	_advance_age()
 	RivalAICivs.build_and_train(self)
@@ -95,7 +97,7 @@ func _find_tc() -> Building:
 	ids.sort()
 	for id in ids:
 		var b: Building = _state.buildings[id]
-		if b.owner == WHO and b.kind == "town_center" and b.complete and not b.is_ruined():
+		if b.owner == who and b.kind == "town_center" and b.complete and not b.is_ruined():
 			return b
 	return null
 
@@ -106,7 +108,7 @@ func _own_buildings(kind: String = "") -> Array[Building]:
 	ids.sort()
 	for id in ids:
 		var b: Building = _state.buildings[id]
-		if b.owner == WHO and not b.is_ruined() and (kind == "" or b.kind == kind):
+		if b.owner == who and not b.is_ruined() and (kind == "" or b.kind == kind):
 			out.append(b)
 	return out
 
@@ -117,7 +119,7 @@ func _villagers() -> Array[Unit]:
 	ids.sort()
 	for id in ids:
 		var u: Unit = _state.units[id]
-		if u.owner == WHO and not u.dead and _data.can_work(u.kind):
+		if u.owner == who and not u.dead and _data.can_work(u.kind):
 			out.append(u)
 	return out
 
@@ -127,7 +129,7 @@ static func _idle(u: Unit) -> bool:
 
 
 func _stock(type: String) -> int:
-	return int(_state.stocks_of(WHO).get(type, 0))
+	return int(_state.stocks_of(who).get(type, 0))
 
 
 func _can_pay(kind: String) -> bool:
@@ -136,11 +138,11 @@ func _can_pay(kind: String) -> bool:
 
 ## Edad actual del rival (1-6) y sus efectos (civilización, mejoras y edad): los costes que paga ya los llevan aplicados.
 func _age() -> int:
-	return _state.age_of(WHO)
+	return _state.age_of(who)
 
 
 func _mods() -> Modifiers:
-	return _state.mods_of(WHO, _data)
+	return _state.mods_of(who, _data)
 
 
 func _unit_cost(kind: String) -> Dictionary:
@@ -157,7 +159,7 @@ func _afford(cost: Dictionary) -> bool:
 
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?
 func _unlocked(kind: String) -> bool:
-	return _s.lock_reason(kind, WHO) == ""
+	return _s.lock_reason(kind, who) == ""
 
 
 func _known_resources(type: String) -> Array[ResourceNode]:
@@ -224,7 +226,7 @@ func _train_villagers() -> void:
 		return
 	if _army_short() and _stock("food") < int(_unit_cost("villager").get("food", 0)) + _p("army_food"):
 		return # la comida es para la tropa que falta
-	_s.queue_unit(_tc.id, "villager", WHO)
+	_s.queue_unit(_tc.id, "villager", who)
 
 
 ## ¿Tiene dónde entrenar y menos tropas de las que tocan? Las que tocan son `early_military_units` o, si es más,
@@ -250,7 +252,7 @@ func _villager_target() -> int:
 ## `max_age` de la dificultad y sin otro monumento en obras.
 func _target_age() -> int:
 	var next: int = _age() + 1
-	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, WHO) \
+	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, who) \
 			or _villagers().size() < _p("age_min_villagers") + 2 * (next - 2):
 		return 0
 	return next if _state.turn >= _p("age%d_turn" % next) else 0
@@ -264,9 +266,9 @@ func _advance_age() -> void:
 	var target: int = 0 if _needs_depot else _target_age()
 	if target == 0:
 		return
-	var r: Dictionary = _s.can_advance_age(WHO)
+	var r: Dictionary = _s.can_advance_age(who)
 	if r["ok"]:
-		var options: Array[String] = _data.monument_advantages(_state.civ_of(WHO), target)
+		var options: Array[String] = _data.monument_advantages(_state.civ_of(who), target)
 		if options.is_empty():
 			return
 		_place("monument:" + options[posmod(_state.seed + target, options.size())], _tc.origin + _tc.size / 2, false)
@@ -297,7 +299,7 @@ func _build_extras() -> void:
 func _wants_extra(kind: String, plan: Dictionary) -> bool:
 	if not _unlocked(kind) or _count_sites(kind) > 0 or _own_buildings(kind).size() >= int(plan["max"]):
 		return false
-	if Population.current(_state, WHO) < int(plan["after_pop"]):
+	if Population.current(_state, who) < int(plan["after_pop"]):
 		return false
 	for b in _own_buildings():
 		if b.kind != kind and _mods().roles(b.kind).has(kind):
@@ -308,7 +310,7 @@ func _wants_extra(kind: String, plan: Dictionary) -> bool:
 ## Investiga una mejora por turno como mucho (la primera de `tech_priority` que pueda y pague), hasta `max_techs` entre
 ## las ya hechas y las que están en cola. Con enemigos encima, las tropas van antes.
 func _research() -> void:
-	var done: int = _state.techs.get(WHO, []).size()
+	var done: int = _state.techs.get(who, []).size()
 	for b in _own_buildings():
 		for e in b.queue:
 			if e.has("tech"):
@@ -316,14 +318,14 @@ func _research() -> void:
 	if done >= _p("max_techs") or not _threats().is_empty():
 		return
 	for tech in _data.ai_tech_priority():
-		if _s.tech_state(tech, WHO) != "available":
+		if _s.tech_state(tech, who) != "available":
 			continue
 		for b in _own_buildings():
 			if not _mods().roles(b.kind).has(_data.tech_building(tech)):
 				continue
-			var r: Dictionary = _s.can_research(b.id, tech, WHO)
+			var r: Dictionary = _s.can_research(b.id, tech, who)
 			if r["ok"] and _afford(r["cost"]):
-				_s.research_tech(b.id, tech, WHO)
+				_s.research_tech(b.id, tech, who)
 				return
 
 
@@ -331,7 +333,7 @@ func _research() -> void:
 
 ## Población que aún cabe.
 func _room() -> int:
-	return Population.maximum(_state, _data, WHO) - Population.current(_state, WHO)
+	return Population.maximum(_state, _data, who) - Population.current(_state, who)
 
 
 ## Casi sin sitio y sin casa en obras: la madera es para la casa, porque sin ella no sale nadie más.
@@ -341,7 +343,7 @@ func _saving_for_house() -> bool:
 
 ## ¿Está ya en el tope de población de la partida? Más casas no servirían.
 func _at_population_cap() -> bool:
-	return Population.maximum(_state, _data, WHO) >= _data.population_cap()
+	return Population.maximum(_state, _data, who) >= _data.population_cap()
 
 
 func _build_house() -> void:
@@ -371,11 +373,11 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 	for origin in cells:
 		if not _free_spot(origin, size, walkable_ok):
 			continue
-		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, WHO)
+		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, who)
 		if r["ok"]:
 			_busy[worker.id] = true
 			return int(r["building_id"])
-		if r["reason"] in ["not_buildable", "cannot_work", "resolving"]:
+		if r["reason"] in ["not_buildable", "cannot_work", "resolving", "age", "no_resources"]:
 			break # no depende de la casilla (p. ej. edificio aún no disponible): no sigue probando
 	return -1
 
@@ -414,7 +416,7 @@ func _help_sites() -> void:
 			var w: Unit = _nearest_worker(site.origin, site.kind != "house" or _room() > 2)
 			if w == null:
 				break
-			var r: Dictionary = _s.order_help_build([w.id] as Array[int], site.id, WHO)
+			var r: Dictionary = _s.order_help_build([w.id] as Array[int], site.id, who)
 			_busy[w.id] = true
 			if not r["ok"]:
 				break
@@ -496,7 +498,7 @@ func _place_camp(kind: String, res: ResourceNode) -> void:
 	for origin in cells:
 		if not _free_spot(origin, size, false):
 			continue
-		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, WHO)
+		var r: Dictionary = _s.order_build([worker.id] as Array[int], kind, origin, who)
 		if r["ok"]:
 			_busy[worker.id] = true
 			return
@@ -608,7 +610,7 @@ func _rebalance_to_farms(share: Dictionary, count: Dictionary, villagers: int) -
 		if _busy.has(u.id) or u.order == null or not u.order.is_active() or u.order.type != Order.TYPE_GATHER \
 				or u.order.resource_type != over:
 			continue
-		if _s.order_farm([u.id] as Array[int], farm.id, WHO)["ok"]:
+		if _s.order_farm([u.id] as Array[int], farm.id, who)["ok"]:
 			_busy[u.id] = true
 		return
 
@@ -657,14 +659,14 @@ func _send(u: Unit, type: String) -> bool:
 	if type == "food":
 		var farm: Building = _free_farm()
 		if farm != null:
-			var r: Dictionary = _s.order_farm([u.id] as Array[int], farm.id, WHO)
+			var r: Dictionary = _s.order_farm([u.id] as Array[int], farm.id, who)
 			if r["ok"]:
 				_busy[u.id] = true
 				return true
 	var res: ResourceNode = _target_resource(type)
 	if res == null:
 		return false
-	var r2: Dictionary = _s.order_gather([u.id] as Array[int], res.id, WHO)
+	var r2: Dictionary = _s.order_gather([u.id] as Array[int], res.id, who)
 	if r2["ok"]:
 		_busy[u.id] = true
 	return bool(r2["ok"])
@@ -678,11 +680,11 @@ func _explore() -> void:
 	all.sort()
 	for id in all:
 		var u: Unit = _state.units[id]
-		if u.owner == WHO and not u.dead and _data.can_explore(u.kind) \
+		if u.owner == who and not u.dead and _data.can_explore(u.kind) \
 				and (u.order == null or u.order.type != Order.TYPE_EXPLORE or not u.order.is_active()):
 			ids.append(id)
 	if not ids.is_empty():
-		_s.order_explore(ids, WHO)
+		_s.order_explore(ids, who)
 
 
 # --- 8. Cuartel y soldados (parte 3) ---
@@ -693,7 +695,7 @@ func _soldiers() -> Array[Unit]:
 	ids.sort()
 	for id in ids:
 		var u: Unit = _state.units[id]
-		if u.owner == WHO and not u.dead and u.attack > 0 and _data.is_military(u.kind):
+		if u.owner == who and not u.dead and u.attack > 0 and _data.is_military(u.kind):
 			out.append(u)
 	return out
 
@@ -729,7 +731,7 @@ func _wants_archery_range() -> bool:
 	if not _unlocked("archery_range") or _own_buildings("archery_range").size() >= _p("max_archery_ranges") \
 			or _count_sites("archery_range") > 0:
 		return false
-	return Population.current(_state, WHO) >= _p("archery_after_pop")
+	return Population.current(_state, who) >= _p("archery_after_pop")
 
 
 ## Lo mismo para el primer establo (#221 parte 4): espera depósitos, pero no las granjas.
@@ -748,7 +750,7 @@ func _build_stable() -> void:
 func _wants_stable() -> bool:
 	if not _unlocked("stable") or _own_buildings("stable").size() >= _p("max_stables") or _count_sites("stable") > 0:
 		return false
-	return Population.current(_state, WHO) >= _p("stable_after_pop")
+	return Population.current(_state, who) >= _p("stable_after_pop")
 
 
 func _wants_barracks() -> bool:
@@ -756,17 +758,16 @@ func _wants_barracks() -> bool:
 	if have >= _p("max_barracks") or _count_sites("barracks") > 0:
 		return false
 	if have == 0:
-		return Population.current(_state, WHO) >= _p("barracks_after_pop")
+		return Population.current(_state, who) >= _p("barracks_after_pop")
 	return _villagers().size() >= _p("second_barracks_villagers")
 
 
 ## Paso de `n` casillas desde el centro urbano hacia la zona del otro jugador (por simetría del mapa, sin ver nada).
 func _toward_enemy(n: int) -> Vector2i:
-	var starts: Array[Vector2i] = _data.start_positions()
-	var mine: int = _data.player_start(WHO)
-	if mine < 0 or starts.size() < 2:
+	var enemy: Vector2i = _enemy_start()
+	if enemy == Pathfinder.NO_CELL:
 		return Vector2i.ZERO
-	var d: Vector2 = Vector2(starts[0 if mine != 0 else 1] - starts[mine])
+	var d: Vector2 = Vector2(enemy - _data.start_positions()[_state.players.find(who)])
 	if d == Vector2.ZERO:
 		return Vector2i.ZERO
 	return Vector2i((d.normalized() * float(n)).round())
@@ -784,7 +785,7 @@ func _military_buildings() -> Array[Building]:
 ## Tropas que puede entrenar `b` ahora y que la IA usa con su edad (peso > 0 en `ai.json`), en el orden de datos.
 func _candidates(b: Building, weights: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for k in _data.producible_kinds(b.kind, _age(), _state.civ_of(WHO)):
+	for k in _data.producible_kinds(b.kind, _age(), _state.civ_of(who)):
 		if int(weights.get(k, 0)) > 0:
 			out.append(k)
 	return out
@@ -890,7 +891,7 @@ func _train_soldiers() -> void:
 			if _villagers().size() < _villager_target() and not _army_short() \
 					and _stock("food") < int(cost.get("food", 0)) + int(_unit_cost("villager").get("food", 0)):
 				break
-			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, WHO):
+			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, who):
 				break
 			counts[unit_kind] = int(counts.get(unit_kind, 0)) + 1
 			total += 1
@@ -905,7 +906,7 @@ func _dominant_enemy() -> String:
 	ids.sort()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == WHO or t.attack <= 0 or not _data.is_military(t.kind) \
+		if t.dead or t.owner == who or t.attack <= 0 or not _data.is_military(t.kind) \
 				or (_vision != null and not _vision.is_visible(t.pos)):
 			continue
 		count[t.kind] = int(count.get(t.kind, 0)) + 1
@@ -946,7 +947,7 @@ func _best_target(u: Unit, threats: Array[Unit]) -> Unit:
 
 ## ¿Hay un establo terminado sin cola al que solo le falta comida para entrenar su mejor jinete (hay oro y población)?
 func _stable_waits_for_food() -> bool:
-	var kinds: Array[String] = _data.producible_kinds("stable", _age(), _state.civ_of(WHO))
+	var kinds: Array[String] = _data.producible_kinds("stable", _age(), _state.civ_of(who))
 	if kinds.is_empty():
 		return false
 	var cost: Dictionary = _unit_cost(kinds[0])
@@ -963,7 +964,7 @@ func _set_rally() -> void:
 	var target: Vector2i = _tc.origin + _tc.size / 2 + _toward_enemy(_p("rally_distance"))
 	for b in _military_buildings():
 		if b.complete and b.rally.is_empty():
-			_s.set_rally_point(b.id, target, -1, WHO)
+			_s.set_rally_point(b.id, target, -1, who)
 
 
 ## Enemigos visibles (del bando contrario) a `defend_radius` de algún edificio propio, el más cercano primero.
@@ -975,7 +976,7 @@ func _threats() -> Array[Unit]:
 	var mine: Array[Building] = _own_buildings()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == WHO or (_vision != null and not _vision.is_visible(t.pos)):
+		if t.dead or t.owner == who or (_vision != null and not _vision.is_visible(t.pos)):
 			continue
 		var best: int = 1000000
 		for b in mine:
@@ -1014,9 +1015,9 @@ func _military() -> void:
 		if not threats.is_empty():
 			var best: Unit = _best_target(u, threats)
 			if best != null:
-				_s.order_attack([u.id] as Array[int], best.id, WHO)
+				_s.order_attack([u.id] as Array[int], best.id, who)
 		elif _cheb(u.pos, rally) > 3:
-			_s.order_move([u.id] as Array[int], rally, WHO)
+			_s.order_move([u.id] as Array[int], rally, who)
 
 
 func _rally_pos() -> Vector2i:
@@ -1029,7 +1030,7 @@ func _rally_pos() -> Vector2i:
 # --- 9. Oleadas (parte 4) ---
 
 func _mem() -> Dictionary:
-	return _state.ai_memory
+	return _state.memory_of(who)
 
 
 func _wave_ids() -> Array:
@@ -1049,7 +1050,7 @@ func _known_enemy_buildings() -> Array[int]:
 	if _vision != null:
 		for id in _vision.seen_buildings:
 			var s: Dictionary = _vision.seen_buildings[id]
-			if s["owner"] == WHO or s.get("ruined", false):
+			if s["owner"] == who or s.get("ruined", false):
 				continue
 			var entry: Array = [_cheb(_tc.origin, s["origin"]), int(id)]
 			if _data.is_barrier(String(s["kind"])):
@@ -1073,7 +1074,7 @@ func _visible_enemy_near(p: Vector2i, radius: int, attacker: Unit = null) -> Uni
 	ids.sort()
 	for id in ids:
 		var t: Unit = _state.units[id]
-		if t.dead or t.owner == WHO or (_vision != null and not _vision.is_visible(t.pos)) \
+		if t.dead or t.owner == who or (_vision != null and not _vision.is_visible(t.pos)) \
 				or (attacker != null and not _data.can_target(attacker, t)):
 			continue
 		var d: int = _cheb(p, t.pos)
@@ -1086,9 +1087,21 @@ func _visible_enemy_near(p: Vector2i, radius: int, attacker: Unit = null) -> Uni
 ## Casilla a la que marcha una oleada que aún no ha visto la base: junto a la zona del otro lado, lo bastante cerca
 ## para descubrir el centro urbano al llegar.
 func _zone_target() -> Vector2i:
+	var enemy: Vector2i = _enemy_start()
+	return (enemy if enemy != Pathfinder.NO_CELL else _tc.origin) - _toward_enemy(3)
+
+
+## Zona de inicio del contrario más cercano que sigue en juego (empate: la primera plaza); NO_CELL si no queda ninguno.
+func _enemy_start() -> Vector2i:
 	var starts: Array[Vector2i] = _data.start_positions()
-	var mine: int = _data.player_start(WHO)
-	return starts[0 if mine != 0 else 1] - _toward_enemy(3)
+	var mine: int = _state.players.find(who)
+	var best: Vector2i = Pathfinder.NO_CELL
+	for other in _state.active_players():
+		var i: int = _state.players.find(other)
+		if other != who and i < starts.size() and mine < starts.size() \
+				and (best == Pathfinder.NO_CELL or starts[i].distance_squared_to(starts[mine]) < best.distance_squared_to(starts[mine])):
+			best = starts[i]
+	return best
 
 
 func _attack_waves() -> void:
@@ -1143,10 +1156,10 @@ func _attack_waves() -> void:
 			var active: bool = o != null and o.is_active()
 			var marching: bool = active and (o.type == Order.TYPE_MOVE or o.type == Order.TYPE_ATTACK_MOVE)
 			if foe != null and (not active or marching):
-				_s.order_attack([u.id] as Array[int], foe.id, WHO)
+				_s.order_attack([u.id] as Array[int], foe.id, who)
 			elif not active or (marching and _cheb(o.target_pos, zone) > 4):
 				# Avanzar atacando (#243, parte 6): por el camino atacan a lo que vean.
-				_s.order_attack_move([u.id] as Array[int], zone, WHO)
+				_s.order_attack_move([u.id] as Array[int], zone, who)
 		return
 	for u in members:
 		var foe: Unit = _visible_enemy_near(u.pos, _p("engage_radius"), u)
@@ -1154,9 +1167,9 @@ func _attack_waves() -> void:
 		var active: bool = o != null and o.is_active()
 		if foe != null and (not active or (o.type == Order.TYPE_ATTACK and o.target_unit_id < 0
 				and _cheb(u.pos, foe.pos) <= 3)):
-			_s.order_attack([u.id] as Array[int], foe.id, WHO)
+			_s.order_attack([u.id] as Array[int], foe.id, who)
 		elif not active or o.type == Order.TYPE_MOVE:
-			_s.order_attack_building([u.id] as Array[int], _nearest_target(u.pos, targets), WHO)
+			_s.order_attack_building([u.id] as Array[int], _nearest_target(u.pos, targets), who)
 
 
 ## Del edificio objetivo más cercano a la unidad (entre los conocidos; empate por id).
@@ -1175,7 +1188,7 @@ func _nearest_target(p: Vector2i, targets: Array[int]) -> int:
 func _end_wave(members: Array[Unit]) -> void:
 	var rally: Vector2i = _rally_pos()
 	for u in members:
-		_s.order_move([u.id] as Array[int], rally, WHO)
+		_s.order_move([u.id] as Array[int], rally, who)
 	var mem: Dictionary = _mem()
 	mem["wave_active"] = false
 	mem["wave_ids"] = []

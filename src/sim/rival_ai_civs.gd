@@ -26,7 +26,7 @@ static func place_units(ai: RivalAI) -> void:
 static func _build(ai: RivalAI) -> void:
 	if ai._own_buildings("barracks").is_empty():
 		return
-	var civ: String = ai._state.civ_of(RivalAI.WHO)
+	var civ: String = ai._state.civ_of(ai.who)
 	for kind: String in ai._data.buildings:
 		var def: Dictionary = ai._data.buildings[kind]
 		if String(def.get("civ", "")) != civ or not ai._unlocked(kind) or not ai._can_pay(kind) or ai._count_sites(kind) > 0:
@@ -93,10 +93,10 @@ static func _train(ai: RivalAI) -> void:
 		if ai._data.buildings[b.kind].has("school") and b.complete and b.school_turns == 0:
 			_choose_school(ai, b)
 		elif ai._data.is_military_building(b.kind) and b.complete and b.double != _wants_double(ai):
-			ai._s.toggle_double(b.id, RivalAI.WHO)
+			ai._s.toggle_double(b.id, ai.who)
 	if not ai._tc.queue.is_empty() or not ai._threats().is_empty() or ai._own_buildings("barracks").is_empty():
 		return
-	for kind in ai._data.producible_kinds(ai._tc.kind, ai._age(), ai._state.civ_of(RivalAI.WHO)):
+	for kind in ai._data.producible_kinds(ai._tc.kind, ai._age(), ai._state.civ_of(ai.who)):
 		var def: Dictionary = ai._data.units[kind]
 		if not def.has("max_owned") or not ai._afford(ai._unit_cost(kind)):
 			continue
@@ -105,7 +105,7 @@ static func _train(ai: RivalAI) -> void:
 			limit = mini(limit, ai._p("max_prelates"))
 			if _units_with(ai, "gather_aura").size() >= limit:
 				continue # el prelado y el ingeniero hacen lo mismo
-		if _units_of(ai, kind) < limit and ai._s.queue_unit(ai._tc.id, kind, RivalAI.WHO):
+		if _units_of(ai, kind) < limit and ai._s.queue_unit(ai._tc.id, kind, ai.who):
 			return
 
 
@@ -119,7 +119,7 @@ static func _choose_school(ai: RivalAI, b: Building) -> void:
 	var none: Array[String] = []
 	var kind: String = ai._pick_unit(kinds, weights, ai._kind_counts(), none)
 	if kind != "" and kind != b.school_kind:
-		ai._s.set_school(b.id, kind, RivalAI.WHO)
+		ai._s.set_school(b.id, kind, ai.who)
 
 
 ## Compensa la producción doble si hay un ovoo en pie y, además de lo reservado, piedra y `double_min_stock` de comida
@@ -134,7 +134,7 @@ static func _wants_double(ai: RivalAI) -> bool:
 static func _units_of(ai: RivalAI, kind: String) -> int:
 	var n: int = 0
 	for u: Unit in ai._state.units.values():
-		if u.owner == RivalAI.WHO and not u.dead and u.kind == kind:
+		if u.owner == ai.who and not u.dead and u.kind == kind:
 			n += 1
 	return n
 
@@ -146,7 +146,7 @@ static func _units_with(ai: RivalAI, rule: String) -> Array[Unit]:
 	ids.sort()
 	for id in ids:
 		var u: Unit = ai._state.units[id]
-		if u.owner == RivalAI.WHO and not u.dead and ai._data.units[u.kind].has(rule):
+		if u.owner == ai.who and not u.dead and ai._data.units[u.kind].has(rule):
 			out.append(u)
 	return out
 
@@ -188,7 +188,7 @@ static func _place_prelates(ai: RivalAI) -> void:
 		for u in priests:
 			if RivalAI._cheb(u.pos, relic) < RivalAI._cheb(carrier.pos, relic):
 				carrier = u
-		ai._s.order_move([carrier.id] as Array[int], relic, RivalAI.WHO)
+		ai._s.order_move([carrier.id] as Array[int], relic, ai.who)
 		priests.erase(carrier)
 	var work: Array[Vector2i] = []
 	for v in ai._villagers():
@@ -215,7 +215,7 @@ static func _go_to_best(ai: RivalAI, u: Unit, spots: Array[Vector2i], count: Cal
 			best = n
 			target = p
 	if best > 0 and (best >= now + 2 or now == 0):
-		ai._s.order_move([u.id] as Array[int], target, RivalAI.WHO)
+		ai._s.order_move([u.id] as Array[int], target, ai.who)
 
 
 # --- Reliquias ---
@@ -249,5 +249,5 @@ static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> bool:
 		return false
 	for u in soldiers:
 		if RivalAI._idle(u) and RivalAI._cheb(u.pos, relic) > 2:
-			ai._s.order_attack_move([u.id] as Array[int], relic, RivalAI.WHO)
+			ai._s.order_attack_move([u.id] as Array[int], relic, ai.who)
 	return true

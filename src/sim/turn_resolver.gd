@@ -72,7 +72,10 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 
 ## Suma a `state.stats` lo que cuentan los eventos del turno (#223): recogido, producido, perdido y matado.
 static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
+	var last_hit: Dictionary = {} # unidad -> bando del último que le pegó
 	for ev in events:
+		if ev.has("attacker_id") and ev.has("victim_id") and state.units.has(int(ev["attacker_id"])):
+			last_hit[int(ev["victim_id"])] = state.units[int(ev["attacker_id"])].owner
 		match String(ev["type"]):
 			"gathered":
 				var u: Unit = state.units.get(int(ev["unit_id"]))
@@ -93,8 +96,11 @@ static func _count_stats(state: GameState, events: Array[Dictionary]) -> void:
 				var v: Unit = state.units.get(int(ev["victim_id"]))
 				if v != null and state.stats.has(v.owner):
 					state.stats[v.owner]["lost"] += 1
-					var other: String = Unit.OWNER_RIVAL if v.owner == Unit.OWNER_PLAYER else Unit.OWNER_PLAYER
-					state.stats[other]["killed"] += 1
+					var other: String = String(last_hit.get(v.id, ""))
+					if state.players.size() == 2:
+						other = state.players[1] if v.owner == state.players[0] else state.players[0]
+					if state.stats.has(other):
+						state.stats[other]["killed"] += 1
 
 
 ## Eliminado (#223): sin centro urbano en pie (las ruinas no cuentan) y sin aldeanos vivos, aunque queden soldados.
@@ -108,27 +114,76 @@ static func is_eliminated(state: GameState, owner: String) -> bool:
 	return true
 
 
-## true si es una partida de dos jugadores: cada uno tiene o tuvo un centro urbano (también en ruinas). Los estados
-## armados a mano para probar otras reglas no la tienen, y así no acaban sin querer.
-static func _is_duel(state: GameState) -> bool:
+## true si es una partida entre varios: cada uno tiene o tuvo un centro urbano (también en ruinas). Los estados
+## armados a mano para probar otras reglas no la tienen, y así no acaban sin querer. Tampoco acaba la de un solo jugador.
+static func _is_match(state: GameState) -> bool:
 	var seen: Dictionary = {}
 	for b: Building in state.buildings.values():
 		if b.kind == "town_center":
 			seen[b.owner] = true
-	return seen.has(Unit.OWNER_PLAYER) and seen.has(Unit.OWNER_RIVAL)
+	return state.players.size() > 1 and state.active_players().all(func(who: String) -> bool: return seen.has(who))
 
 
-## Comprobación de victoria al final del turno (#223). Evento game_over si la partida acaba.
+## Comprobación de victoria al final del turno (#223): quién cae y, si la partida acaba, evento game_over.
 static func _check_victory(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not _is_duel(state):
+	if not _is_match(state):
 		return out
-	var me: bool = is_eliminated(state, Unit.OWNER_PLAYER)
-	var rv: bool = is_eliminated(state, Unit.OWNER_RIVAL)
-	if not me and not rv:
+	var fallen: Array[String] = state.active_players().filter(func(who: String) -> bool: return is_eliminated(state, who))
+	if fallen.is_empty():
 		return out
-	state.winner = "draw" if me and rv else (Unit.OWNER_RIVAL if me else Unit.OWNER_PLAYER)
-	out.append({"type": "game_over", "winner": state.winner})
+	state.eliminated.append_array(fallen)
+	_decide(state)
+	if state.winner != "":
+		out.append({"type": "game_over", "winner": state.winner})
+		return out
+	for who in fallen:
+		out.append_array(_disband(state, who))
+	return out
+
+
+## `who` se rinde o se va: cae ya, y la partida acaba si queda uno solo o ninguna persona.
+static func give_up(state: GameState, who: String) -> void:
+	if state.eliminated.has(who):
+		return
+	state.eliminated.append(who)
+	_decide(state)
+	if state.winner == "":
+		_disband(state, who)
+
+
+## Gana el último en pie. Si ya no queda ninguna persona, la partida acaba y gana la máquina que más tiene.
+static func _decide(state: GameState) -> void:
+	var alive: Array[String] = state.active_players()
+	if alive.is_empty():
+		state.winner = "draw"
+	elif alive.size() == 1:
+		state.winner = alive[0]
+	elif state.players.any(func(who: String) -> bool: return not state.ai.has(who)) \
+			and alive.all(func(who: String) -> bool: return state.ai.has(who)):
+		var best: int = -1
+		for who in alive:
+			var n: int = 0
+			for e in state.units.values() + state.buildings.values():
+				if e.owner == who and e.hp > 0:
+					n += 1
+			if n > best:
+				best = n
+				state.winner = who
+
+
+## Lo que le queda a un jugador eliminado desaparece: sus tropas caen y sus edificios quedan en ruinas.
+static func _disband(state: GameState, who: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{"type": "eliminated", "owner": who}]
+	for u: Unit in state.units.values():
+		if u.owner == who and not u.dead:
+			u.hp = 0
+			_bury(state, u)
+	for b: Building in state.buildings.values():
+		if b.owner == who and not b.is_ruined():
+			b.hp = 0
+			_ruin(state, b)
+	state.work_split.erase(who)
 	return out
 
 
@@ -748,7 +803,7 @@ static func _relocate_buildings(state: GameState, data: GameData) -> Array[Dicti
 
 static func _trade_route_income(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for owner in [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]:
+	for owner in state.players:
 		var rules: Dictionary = state.mods_of(owner, data).trade_route_rules()
 		if rules.is_empty():
 			continue
@@ -1072,8 +1127,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		if gathered:
 			break
 		var rate: int = int(u.gather_rate.get(res.type, 0))
-		if u.owner == Unit.OWNER_RIVAL:
-			rate = data.ai_gather(rate, state.ai_difficulty)
+		if state.ai.has(u.owner):
+			rate = data.ai_gather(rate, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
 			mini(u.carry_capacity - u.carry_amount, res.remaining), UnitTraits.gather_permille(state, data, u))
 		if amount <= 0:
@@ -1164,8 +1219,8 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		if produced:
 			break
 		var food: int = data.food_rate(farm.kind)
-		if u.owner == Unit.OWNER_RIVAL:
-			food = data.ai_gather(food, state.ai_difficulty)
+		if state.ai.has(u.owner):
+			food = data.ai_gather(food, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, u.carry_capacity - u.carry_amount,
 			farm_permille(state, data, farm) * UnitTraits.gather_permille(state, data, u) / 1000)
 		if amount <= 0:
@@ -1655,8 +1710,6 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.turn = state.turn
 	c.seed = state.seed
 	c.next_id = state.next_id
-	c.ai_difficulty = state.ai_difficulty
-	c.ai_memory = state.ai_memory
 	c.map = GameMap.new()
 	c.map.width = state.map.width
 	c.map.height = state.map.height
@@ -1665,8 +1718,6 @@ static func _plan_copy(state: GameState) -> GameState:
 	c.map.blocked = state.map.blocked.duplicate()
 	c.map.gates = state.map.gates
 	c.map.version = state.map.version
-	c.stocks = state.stocks.duplicate()
-	c.rival_stocks = state.rival_stocks.duplicate()
 	state.copy_progress_to(c)
 	for u: Unit in state.units.values():
 		var copy: Unit = Unit.from_dict(u.to_dict())
@@ -1675,8 +1726,6 @@ static func _plan_copy(state: GameState) -> GameState:
 	for r: ResourceNode in state.resources.values():
 		c.resources[r.id] = ResourceNode.from_dict(r.to_dict())
 	c.buildings = state.buildings
-	c.vision = state.vision
-	c.rival_vision = state.rival_vision
 	return c
 
 
@@ -1993,12 +2042,7 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 	c.turn = state.turn
 	c.seed = state.seed
 	c.next_id = state.next_id
-	c.ai_difficulty = state.ai_difficulty
-	c.ai_memory = state.ai_memory
-	c.stocks = state.stocks.duplicate()
-	c.rival_stocks = state.rival_stocks.duplicate()
-	c.vision = state.vision
-	c.rival_vision = state.rival_vision
+	state.copy_players_to(c)
 	c.ages = state.ages # las mejoras cuentan en la visión, la carga y los bonus del plan
 	c.civs = state.civs
 	c.techs = state.techs

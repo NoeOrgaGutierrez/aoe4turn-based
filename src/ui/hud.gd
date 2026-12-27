@@ -40,6 +40,7 @@ var selected_building: int = -1
 var orders_panel: PanelContainer
 var message_label: Label
 var status_label: Label
+var army_panel: ArmyPanel
 
 const UI_THEME := preload("res://assets/ui/theme.tres")
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
@@ -287,6 +288,10 @@ func _ready() -> void:
 	status_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
 	status_label.add_theme_constant_override("outline_size", 6)
 	add_child(status_label)
+	army_panel = ArmyPanel.new(art)
+	army_panel.theme = UI_THEME
+	army_panel.position = Vector2(12, 44)
+	add_child(army_panel)
 	_build_surrender()
 
 
@@ -294,6 +299,42 @@ func _ready() -> void:
 func set_status(text: String) -> void:
 	status_label.text = text
 	status_label.visible = text != ""
+
+
+var players_box: VBoxContainer
+
+
+## Quién juega, con su color, bajo «Rendirse»: solo con más de dos. Los eliminados, apagados.
+func _refresh_players() -> void:
+	if players_box == null:
+		players_box = VBoxContainer.new()
+		players_box.name = "Players"
+		players_box.theme = UI_THEME
+		players_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		players_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		players_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		players_box.offset_right = -12.0
+		players_box.offset_top = 48.0
+		players_box.add_theme_constant_override("separation", 0)
+		add_child(players_box)
+	for c in players_box.get_children():
+		players_box.remove_child(c)
+		c.queue_free()
+	var state: GameState = session.state
+	if state.players.size() < 3:
+		return
+	for who in state.players:
+		var out: bool = state.eliminated.has(who)
+		var l := Label.new()
+		l.text = "Tú" if who == session.me else state.name_of(who, session.data) + (" · eliminado" if out else "")
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", state.color_of(who, session.data).lightened(0.35))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("outline_size", 4)
+		l.modulate.a = 0.5 if out else 1.0
+		players_box.add_child(l)
 
 
 var surrender_button: Button
@@ -469,8 +510,11 @@ func _refresh_build_button() -> void:
 func bind(game_session: GameSession) -> void:
 	session = game_session
 	session.state_changed.connect(refresh)
-	session.turn_started.connect(func(_turn: int) -> void: _forecast_timer.start())
+	session.turn_started.connect(func(_turn: int) -> void:
+		_refresh_players()
+		_forecast_timer.start())
 	selection_panel.bind(session)
+	_refresh_players()
 	refresh()
 
 
@@ -595,6 +639,7 @@ func refresh() -> void:
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
+	army_panel.refresh(session)
 	_refresh_pending()
 	_refresh_build_button()
 	if orders_panel.visible and not was_visible:

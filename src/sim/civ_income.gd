@@ -7,7 +7,7 @@ extends RefCounted
 
 static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for owner in [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]:
+	for owner in state.players:
 		var lodges: Dictionary = tree_gold(state, data, owner)
 		for id in lodges:
 			_pay(state, out, owner, "gold", int(lodges[id]), state.buildings[id].origin)

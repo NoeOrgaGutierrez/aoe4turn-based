@@ -41,6 +41,9 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
   máximo). Debajo, cuántos aldeanos están **construyendo** y una frase sobre los que vienen (`Hud.villagers_text`): «Aldeano nuevo en 2 turnos
   (faltan 3)», por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
+  que les queda entre todas, las que están «sin orden» y las que se entrenan (+N). Un clic en la fila las selecciona a todas y lleva la cámara a la
+  primera; otro clic, a la siguiente. El título («Ejército: 12») pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, los dos del monumento de la edad
   siguiente y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
@@ -123,7 +126,7 @@ Todo lo que el jugador ve y toca fuera del mapa: recursos, turno, paneles de sel
 ## Pantalla final y rendirse (#223)
 
 - Al acabar la resolución de un turno con ganador (tras las animaciones) aparece `EndScreen`: título «¡Victoria!»,
-  «Derrota» o «Empate» y una tabla con una columna por jugador (Tú / Rival): turnos jugados, comida, madera, oro y piedra
+  «Derrota» o «Empate» y una tabla con una columna por jugador, con su nombre y su color: turnos jugados, comida, madera, oro y piedra
   recogidos, unidades producidas, perdidas y matadas (`EndScreen.summary_rows`, con test).
 - Botones: «Seguir mirando» cierra la pantalla y deja ver el mapa congelado (sin órdenes ni terminar turno) y «Nueva
   partida» vuelve al menú principal con el panel «Nueva partida» abierto y «Menú» al menú principal.
@@ -140,11 +143,14 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   (Salir no se muestra en la web). Continuar y Cargar se desactivan si no hay guardados legibles.
   `--dificultad=` y el metadato `dificultad` se saltan el menú y empiezan ya (lo usa `tools/jugar`; con `JUGAR_MENU=1`
   arranca en el menú).
-- **Nueva partida** (`NewGamePanel`): semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la
-  misma palabra da el mismo mapa), dificultad del rival (Fácil / Normal / Difícil, con su descripción), tipo y tamaño
-  del mapa y civilización del jugador. La civilización muestra su idea y cultura de la Edad de Piedra; Inglaterra es la
-  predeterminada. El rival elige otra civilización válida de forma determinista con la semilla. Sustituye al antiguo
-  selector de dificultad.
+- **Nueva partida** (`NewGamePanel`, Noe, 27 dic 2026: «una lista de jugadores al estilo age of empires»): a la izquierda, la
+  **lista de 1 a 8 jugadores**. Tú eres la primera fila; «+ Añadir jugador» mete otra IA y «×» la quita. Cada fila tiene
+  su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil) y su civilización,
+  que puede ser «Al azar» (sale de la semilla y evita repetir). Debajo, la idea y la cultura de tu civilización. A la
+  derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
+  palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
+- **Quién juega**: con más de dos, bajo «Rendirse» sale la lista con el color de cada uno; los eliminados, apagados. Cada
+  jugador se llama como su pueblo («Franceses», «Franceses 2»), y así se nombra lo suyo («Arquero de los franceses»).
 - **Pausa** (`PauseMenu`, `Esc` en partida): Seguir jugando, Guardar, Cargar, Opciones y Salir al menú. Si algo usa `Esc`
   antes (colocar un edificio, mover, avanzar atacando, la confirmación de rendirse), cancela eso y no abre la pausa. No
   se abre mientras se resuelve el turno. Con la partida acabada, Guardar está desactivado.

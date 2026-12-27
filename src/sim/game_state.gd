@@ -10,27 +10,53 @@ const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, SAVE_VERSION]
 var turn: int = 1
 var seed: int = 0
 var map: GameMap = null
-## Reservas del jugador por tipo (solo cambian al depositar, FR-012).
-var stocks: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-## Reservas del rival (#222), con las mismas reglas.
-var rival_stocks: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+## Bandos posibles, por orden de plaza. El primero es quien crea la partida; `rival` se llama así desde que solo había dos.
+const SEATS: Array[String] = [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL, "p3", "p4", "p5", "p6", "p7", "p8"]
+## Bandos de esta partida (de 1 a 8), por orden de plaza.
+var players: Array[String] = [Unit.OWNER_PLAYER, Unit.OWNER_RIVAL]
+## Los que ya han perdido, en el orden en que cayeron.
+var eliminated: Array[String] = []
+## Bandos que lleva la máquina -> dificultad (clave de `data/ai.json`, `difficulties`).
+var ai: Dictionary = {Unit.OWNER_RIVAL: "normal"}
+## Color (html) y nombre elegidos por bando; sin entrada, los de `data/players.json`.
+var colors: Dictionary = {}
+var names: Dictionary = {}
+## Reservas de cada bando por tipo (solo cambian al depositar, FR-012).
+var stocks_by: Dictionary = {Unit.OWNER_PLAYER: _no_stock(), Unit.OWNER_RIVAL: _no_stock()}
+## Las de los dos primeros bandos, con nombre propio.
+var stocks: Dictionary:
+	get: return stocks_by[Unit.OWNER_PLAYER]
+	set(v): stocks_by[Unit.OWNER_PLAYER] = v
+var rival_stocks: Dictionary:
+	get: return stocks_by.get(Unit.OWNER_RIVAL, {})
+	set(v): stocks_by[Unit.OWNER_RIVAL] = v
 var next_id: int = 1
 # Entidades por id.
 var units: Dictionary = {}
 var buildings: Dictionary = {}
 var resources: Dictionary = {}
-## Niebla de guerra y memoria de lo visto (spec 007). null en estados armados a mano.
-var vision: Vision = null
-## Niebla del rival (#222): lo que ve y recuerda él, nunca lo que ve el jugador. null en estados armados a mano.
-var rival_vision: Vision = null
-## Memoria de la IA del rival (#222, parte 4): oleada en marcha (`wave_active`, `wave_ids`, `wave_start`) y cuántas
-## ha lanzado (`wave_number`). Vacío = ninguna. Se guarda con la partida.
-var ai_memory: Dictionary = {}
+## Niebla de guerra y memoria de lo visto por cada bando (spec 007): lo que ve y recuerda él, nunca lo que ven los demás.
+## Sin entrada en estados armados a mano.
+var visions: Dictionary = {}
+var vision: Vision:
+	get: return visions.get(Unit.OWNER_PLAYER)
+	set(v): _set_vision(Unit.OWNER_PLAYER, v)
+var rival_vision: Vision:
+	get: return visions.get(Unit.OWNER_RIVAL)
+	set(v): _set_vision(Unit.OWNER_RIVAL, v)
+## Memoria de cada IA (#222, parte 4): oleada en marcha (`wave_active`, `wave_ids`, `wave_start`) y cuántas ha lanzado
+## (`wave_number`). Sin entrada = ninguna. Se guarda con la partida.
+var ai_memories: Dictionary = {}
+var ai_memory: Dictionary:
+	get: return memory_of(Unit.OWNER_RIVAL)
+	set(v): ai_memories[Unit.OWNER_RIVAL] = v
 ## Eventos de mundo ya materializados por edad; evita que reaparezcan tras guardar/cargar.
 var world_events: Array[String] = []
-## Dificultad de la IA del rival (#222, parte 5): clave de `data/ai.json` (`difficulties`). Se guarda con la partida.
-var ai_difficulty: String = "normal"
-## Resultado de la partida (#223): "" = en juego, "player", "rival" o "draw" (los dos eliminados a la vez).
+## Dificultad de la IA del segundo bando.
+var ai_difficulty: String:
+	get: return String(ai.get(Unit.OWNER_RIVAL, "normal"))
+	set(v): ai[Unit.OWNER_RIVAL] = v
+## Resultado de la partida (#223): "" = en juego, el bando que gana o "draw" (caen a la vez los últimos).
 var winner: String = ""
 ## Estadísticas por jugador (#223): `gathered` (por tipo), `produced`, `lost` y `killed`. Se guardan con la partida.
 var stats: Dictionary = {}
@@ -69,6 +95,73 @@ func _init() -> void:
 	stats = {"player": GameState.new_stats(), "rival": GameState.new_stats()}
 
 
+## Deja la partida con los `count` primeros bandos, sin nada hecho.
+func set_player_count(count: int) -> void:
+	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
+	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, dynasty_choices,
+			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods]:
+		table.clear()
+	eliminated.clear()
+	for who in players:
+		stocks_by[who] = _no_stock()
+		ages[who] = 1
+		civs[who] = ""
+		techs[who] = []
+		dynasty_choices[who] = {}
+		advantages[who] = {}
+		hunt_points[who] = 0
+		relics_held[who] = 0
+		troops_made[who] = 0
+		viziers[who] = []
+		gather_frac[who] = {}
+		stats[who] = GameState.new_stats()
+
+
+## Bandos que siguen en juego.
+func active_players() -> Array[String]:
+	return players.filter(func(who: String) -> bool: return not eliminated.has(who))
+
+
+func color_of(who: String, data: GameData) -> Color:
+	return Color.html(colors[who]) if colors.has(who) else data.player_color(who)
+
+
+## Nombre que se enseña de un bando; con solo dos y sin nombre, «el rival».
+func name_of(who: String, data: GameData) -> String:
+	return String(names.get(who, data.player_name(who)))
+
+
+## Final de un nombre para decir de quién es algo ajeno: «arquero del rival», «arquero de los franceses», «arquero de Ana».
+func of_whom(who: String, data: GameData) -> String:
+	if not players.has(who):
+		return ""
+	if not names.has(who):
+		return " del rival"
+	return " de los " + name_of(who, data).to_lower() if named_after_civ(who, data) else " de " + name_of(who, data)
+
+
+## ¿Se llama como su pueblo («Franceses», «Franceses 2»)?
+func named_after_civ(who: String, data: GameData) -> bool:
+	return name_of(who, data).begins_with(data.civ_name(civ_of(who)))
+
+
+func memory_of(who: String) -> Dictionary:
+	if not ai_memories.has(who):
+		ai_memories[who] = {}
+	return ai_memories[who]
+
+
+func _set_vision(who: String, v: Vision) -> void:
+	if v == null:
+		visions.erase(who)
+	else:
+		visions[who] = v
+
+
+static func _no_stock() -> Dictionary:
+	return {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+
+
 static func new_stats() -> Dictionary:
 	return {"gathered": {"food": 0, "wood": 0, "gold": 0, "stone": 0}, "produced": 0, "lost": 0, "killed": 0}
 
@@ -83,30 +176,20 @@ func new_id() -> int:
 	return i
 
 
-## Reservas del jugador `owner` ("player" o "rival"); vacías para quien no es jugador (neutrales).
+## Reservas del jugador `owner`; vacías para quien no es jugador (neutrales).
 func stocks_of(owner: String) -> Dictionary:
-	if owner == Unit.OWNER_PLAYER:
-		return stocks
-	if owner == Unit.OWNER_RIVAL:
-		return rival_stocks
-	return {}
+	return stocks_by.get(owner, {})
 
 
 ## Niebla del jugador `owner`; null si no tiene (neutrales o estados sin niebla).
 func vision_of(owner: String) -> Vision:
-	if owner == Unit.OWNER_PLAYER:
-		return vision
-	if owner == Unit.OWNER_RIVAL:
-		return rival_vision
-	return null
+	return visions.get(owner)
 
 
 ## Recalcula la niebla de cada jugador que la tiene.
 func update_visions(data: GameData) -> void:
-	if vision != null:
-		vision.update(self, data)
-	if rival_vision != null:
-		rival_vision.update(self, data)
+	for v: Vision in visions.values():
+		v.update(self, data)
 
 
 func rebuild_occupancy() -> void:
@@ -176,7 +259,7 @@ func refresh_units(owner: String, data: GameData) -> void:
 
 func progress_to_dict() -> Dictionary:
 	var out: Dictionary = {}
-	for who in ["player", "rival"]:
+	for who in players:
 		var p: Dictionary = {}
 		if age_of(who) != 1:
 			p["age"] = age_of(who)
@@ -213,7 +296,7 @@ func progress_to_dict() -> Dictionary:
 
 
 func progress_from_dict(d: Dictionary) -> void:
-	for who in ["player", "rival"]:
+	for who in players:
 		var p: Dictionary = d.get(who, {})
 		ages[who] = int(p.get("age", 1))
 		civs[who] = String(p.get("civ", ""))
@@ -243,8 +326,19 @@ func progress_from_dict(d: Dictionary) -> void:
 	_mods.clear()
 
 
+## Copia quién juega (y la niebla, compartida: los planes solo la leen).
+func copy_players_to(other: GameState) -> void:
+	other.players = players
+	other.eliminated = eliminated
+	other.ai = ai
+	other.ai_memories = ai_memories
+	other.stocks_by = stocks_by.duplicate(true)
+	other.visions = visions.duplicate()
+
+
 ## Copia profunda del progreso de los jugadores (para el plan de resolución).
 func copy_progress_to(other: GameState) -> void:
+	copy_players_to(other)
 	other.ages = ages.duplicate()
 	other.civs = civs.duplicate()
 	other.techs = techs.duplicate(true)
@@ -286,8 +380,25 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
-	if not ai_memory.is_empty():
+	if not memory_of(Unit.OWNER_RIVAL).is_empty():
 		out["ai_memory"] = ai_memory.duplicate(true)
+	if players != ([Unit.OWNER_PLAYER, Unit.OWNER_RIVAL] as Array[String]):
+		out["players"] = players.duplicate()
+	if not eliminated.is_empty():
+		out["eliminated"] = eliminated.duplicate()
+	if ai.keys() != [Unit.OWNER_RIVAL]:
+		out["ai"] = ai.duplicate()
+	if not colors.is_empty():
+		out["colors"] = colors.duplicate()
+	if not names.is_empty():
+		out["names"] = names.duplicate()
+	var more: Dictionary = {} # del tercero en adelante
+	for who in players.slice(2):
+		more[who] = {"stocks": stocks_by[who].duplicate(), "ai_memory": memory_of(who).duplicate(true)}
+		if visions.has(who):
+			more[who]["vision"] = visions[who].to_dict()
+	if not more.is_empty():
+		out["more_players"] = more
 	if not world_events.is_empty():
 		out["world_events"] = world_events.duplicate()
 	var progress: Dictionary = progress_to_dict()
@@ -310,10 +421,20 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.turn = int(d["turn"])
 	s.seed = int(d["seed"])
 	s.map = GameMap.from_dict(d["map"])
-	for t in d["player"]["stocks"]:
-		s.stocks[t] = int(d["player"]["stocks"][t])
-	for t in d.get("rival", {}).get("stocks", {}):
-		s.rival_stocks[t] = int(d["rival"]["stocks"][t])
+	if d.has("players"):
+		s.set_player_count((d["players"] as Array).size())
+	for who in d.get("eliminated", []):
+		s.eliminated.append(String(who))
+	for who in d.get("colors", {}):
+		s.colors[String(who)] = String(d["colors"][who])
+	for who in d.get("names", {}):
+		s.names[String(who)] = String(d["names"][who])
+	var more: Dictionary = d.get("more_players", {})
+	var stocks_saved: Dictionary = {Unit.OWNER_PLAYER: d["player"], Unit.OWNER_RIVAL: d.get("rival", {})}
+	stocks_saved.merge(more)
+	for who in s.players:
+		for t in stocks_saved.get(who, {}).get("stocks", {}):
+			s.stocks_by[who][t] = int(stocks_saved[who]["stocks"][t])
 	s.next_id = int(d["next_id"])
 	for p in d.get("relics", []):
 		s.relics.append(Vector2i(int(p[0]), int(p[1])))
@@ -321,24 +442,26 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:
 			s.treasures[-1]["taken"] = (t as Array).slice(4)
-	s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
+	if d.has("ai"):
+		s.ai.clear()
+		for who in d["ai"]:
+			s.ai[String(who)] = String(d["ai"][who])
+	else:
+		s.ai_difficulty = String(d.get("ai_difficulty", "normal"))
 	s.winner = String(d.get("winner", ""))
 	s.progress_from_dict(d.get("progress", {}))
-	for who in ["player", "rival"]:
+	for who in s.players:
 		var st: Dictionary = d.get("stats", {}).get(who, {})
 		for k in ["produced", "lost", "killed"]:
 			s.stats[who][k] = int(st.get(k, 0))
 		for t in st.get("gathered", {}):
 			s.stats[who]["gathered"][t] = int(st["gathered"][t])
-	var mem: Dictionary = d.get("ai_memory", {})
-	if not mem.is_empty():
-		var ids: Array = []
-		for i in mem.get("wave_ids", []):
-			ids.append(int(i))
-		s.ai_memory = {"wave_active": bool(mem.get("wave_active", false)), "wave_ids": ids,
-			"wave_start": int(mem.get("wave_start", 0)), "wave_number": int(mem.get("wave_number", 0))}
-		if mem.has("threat_since"):
-			s.ai_memory["threat_since"] = int(mem["threat_since"])
+	var memories: Dictionary = {Unit.OWNER_RIVAL: d.get("ai_memory", {})}
+	for who in more:
+		memories[who] = more[who].get("ai_memory", {})
+	for who in memories:
+		if not memories[who].is_empty():
+			s.ai_memories[who] = _memory_from(memories[who])
 	for event_id in d.get("world_events", []):
 		s.world_events.append(String(event_id))
 	for u in d["units"]:
@@ -362,8 +485,22 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.vision = Vision.create(s.map.width, s.map.height)
 	if d.has("rival_vision"):
 		s.rival_vision = Vision.from_dict(d["rival_vision"])
+	for who in more:
+		if more[who].has("vision"):
+			s.visions[who] = Vision.from_dict(more[who]["vision"])
 	s.update_visions(data)
 	return s
+
+
+static func _memory_from(mem: Dictionary) -> Dictionary:
+	var ids: Array = []
+	for i in mem.get("wave_ids", []):
+		ids.append(int(i))
+	var out: Dictionary = {"wave_active": bool(mem.get("wave_active", false)), "wave_ids": ids,
+		"wave_start": int(mem.get("wave_start", 0)), "wave_number": int(mem.get("wave_number", 0))}
+	if mem.has("threat_since"):
+		out["threat_since"] = int(mem["threat_since"])
+	return out
 
 
 ## Los guardados de antes de los monumentos pueden traer un avance de edad en la cola del centro urbano: se devuelve lo
@@ -382,7 +519,7 @@ func _refund_queued_ages() -> void:
 ## Convierte civilizaciones antiguas/desconocidas y recalcula sus bonos sin alterar la proporción de daño.
 func _migrate_civilizations(data: GameData) -> void:
 	var changed: Array[String] = []
-	for who in ["player", "rival"]:
+	for who in players:
 		var old_id: String = civ_of(who)
 		var new_id: String = data.migrate_civ_id(old_id)
 		if old_id != new_id:

@@ -8,8 +8,19 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
 
 ## Alcance
 
-- Entra: un rival con IA en mapas de dos jugadores; tres dificultades en los datos.
-- No entra: varios rivales, alianzas, multijugador en red, diplomacia, y otras victorias (la conquista llegó con #223, ver `turnos.md`).
+- Entra: de 0 a 7 rivales con IA, cada uno con su dificultad (tres en los datos), todos contra todos.
+- No entra: alianzas, multijugador en red, diplomacia, y otras victorias (la conquista llegó con #223, ver `turnos.md`).
+
+## De 1 a 8 jugadores
+
+- `GameState.players` lleva los bandos por orden de plaza (`SEATS`: `player`, `rival`, `p3`… `p8`) y `GameState.ai`, los que lleva
+  la máquina con su dificultad. Reservas (`stocks_by`), niebla (`visions`) y memoria de la IA (`memory_of`) van por bando;
+  `stocks`, `rival_stocks`, `vision` y `rival_vision` son atajos a los dos primeros.
+- `GameSession.new_match` crea la partida. Al terminar el turno juega cada IA (`RivalAI.play(sesión, bando)`), por orden de plaza, con
+  las mismas reglas para todas y sin ver lo que ordenan las demás más que en el mapa.
+- Mientras no conoce una base ajena, marcha hacia la **zona de inicio más cercana** de quien siga en juego; así las IA también se
+  atacan entre ellas y no van todas a por ti.
+- Tests en `tests/test_many_players.gd`.
 
 ## Segundo jugador (parte 1, hecha)
 
@@ -32,7 +43,7 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 - Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
   (3) aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
   recursos garantizados. Mismas reservas iniciales: sin ventaja.
-- **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (jugador azul, rival rojo anaranjado distinto del
+- **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (ocho; se eligen al crear la partida. De serie, jugador azul, rival rojo anaranjado distinto del
   rojo de los saqueadores). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales

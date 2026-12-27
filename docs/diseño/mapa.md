@@ -38,7 +38,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 ## Zonas de inicio (#210)
 
-- Hay **dos zonas de inicio**, opuestas por una simetría de giro de 180° del mapa (casilla `(x, y)` ↔ `(w-1-x, h-1-y)`),
+- Con uno o dos jugadores hay **dos zonas de inicio**, opuestas por una simetría de giro de 180° del mapa (casilla `(x, y)` ↔ `(w-1-x, h-1-y)`),
   centradas según `data/game_config.json` y ajustadas al tamaño elegido. Las separa una ruta larga.
 - El jugador y el rival ocupan sus zonas con centro urbano, aldeanos y explorador. Las posiciones iniciales, reservas y
   recursos garantizados se reflejan para mantener el equilibrio.
@@ -52,6 +52,10 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   Los recursos garantizados se colocan a 4-7 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
 - Cada jugador **ya conoce** su zona al empezar (`start_explored`, 12 casillas alrededor del centro urbano) con sus
   recursos, para poner a trabajar a todos desde el primer turno.
+- **Con 3 a 8 jugadores** las zonas van en círculo, a la misma distancia del centro (`MapTypes.ring`), y el mapa crece
+  (`player_scale` de `map_types.json`: ×1,15 con 3, ×1,7 con 8). Un giro no puede repetir ocho bases, así que cada zona recibe
+  los mismos recursos (bosque, bayas, oro y piedra) a las mismas distancias, colocados al azar. Cada base tiene ciervos cerca; los
+  tesoros y los campamentos de saqueadores aumentan con los jugadores. Se comprueba que se llega andando de una base a todas.
 
 ## Tesoros (`src/sim/treasures.gd`)
 

@@ -29,31 +29,36 @@ static func title_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
 	return String(TITLES.get(outcome_for(winner, me), ""))
 
 
-## Filas del resumen: [nombre, valor de `me`, valor del otro]. Los turnos jugados son los mismos para los dos.
+## Los demás jugadores, por orden de plaza.
+static func others(state: GameState, me: String) -> Array[String]:
+	return state.players.filter(func(who: String) -> bool: return who != me)
+
+
+## Filas del resumen: [nombre, valor de `me`, valor de cada uno de los demás]. Los turnos jugados son los mismos para todos.
 static func summary_rows(state: GameState, me: String = Unit.OWNER_PLAYER) -> Array:
-	var other: String = Unit.OWNER_RIVAL if me == Unit.OWNER_PLAYER else Unit.OWNER_PLAYER
-	var p: Dictionary = state.stats[me]
-	var r: Dictionary = state.stats[other]
-	var turns: int = maxi(state.turn - 1, 0)
-	var rows: Array = [[ROW_NAMES["turns"], turns, turns]]
+	var shown: Array[String] = [me]
+	shown.append_array(others(state, me))
+	var rows: Array = [[ROW_NAMES["turns"]] + shown.map(func(_who: String) -> int: return maxi(state.turn - 1, 0))]
 	for t in ["food", "wood", "gold", "stone"]:
-		rows.append([ROW_NAMES[t], int(p["gathered"][t]), int(r["gathered"][t])])
+		rows.append([ROW_NAMES[t]] + shown.map(func(who: String) -> int: return int(state.stats[who]["gathered"][t])))
 	for k in ["produced", "lost", "killed"]:
-		rows.append([ROW_NAMES[k], int(p[k]), int(r[k])])
+		rows.append([ROW_NAMES[k]] + shown.map(func(who: String) -> int: return int(state.stats[who][k])))
 	return rows
 
 
 var state: GameState
 var grid: GridContainer
-## Jugador de la pantalla y nombre del otro (#230: en red, el del amigo).
+## Jugador de la pantalla y nombre del otro (#230: en red, el del amigo); vacío, el de la partida.
 var me: String = Unit.OWNER_PLAYER
-var other_name: String = "Rival"
+var other_name: String = ""
+var data: GameData
 
 
-func _init(game_state: GameState = null, viewer: String = Unit.OWNER_PLAYER, other: String = "Rival") -> void:
+func _init(game_state: GameState = null, viewer: String = Unit.OWNER_PLAYER, other: String = "", game_data: GameData = null) -> void:
 	state = game_state
 	me = viewer
 	other_name = other
+	data = game_data
 
 
 func _ready() -> void:
@@ -83,18 +88,18 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	grid = GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 32)
+	grid.columns = state.players.size() + 1
+	grid.add_theme_constant_override("h_separation", 32 if state.players.size() < 4 else 18)
 	grid.add_theme_constant_override("v_separation", 4)
 	box.add_child(grid)
-	for h in ["", "Tú", other_name]:
-		var l := _cell(h, HORIZONTAL_ALIGNMENT_RIGHT if h != "" else HORIZONTAL_ALIGNMENT_LEFT)
-		l.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
-		grid.add_child(l)
+	grid.add_child(_cell("", HORIZONTAL_ALIGNMENT_LEFT))
+	grid.add_child(_head("Tú", me))
+	for who in others(state, me):
+		grid.add_child(_head(other_name if other_name != "" else state.name_of(who, data) if data != null else "Rival", who))
 	for row: Array in summary_rows(state, me):
 		grid.add_child(_cell(String(row[0]), HORIZONTAL_ALIGNMENT_LEFT))
-		grid.add_child(_cell(str(row[1]), HORIZONTAL_ALIGNMENT_RIGHT))
-		grid.add_child(_cell(str(row[2]), HORIZONTAL_ALIGNMENT_RIGHT))
+		for value in row.slice(1):
+			grid.add_child(_cell(str(value), HORIZONTAL_ALIGNMENT_RIGHT))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
@@ -118,4 +123,11 @@ func _cell(text: String, align: HorizontalAlignment) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
+	return l
+
+
+## Nombre de un jugador en la cabecera, con su color aclarado para que se lea.
+func _head(text: String, who: String) -> Label:
+	var l := _cell(text, HORIZONTAL_ALIGNMENT_RIGHT)
+	l.add_theme_color_override("font_color", state.color_of(who, data).lightened(0.35) if data != null else Color(0.85, 0.72, 0.42))
 	return l

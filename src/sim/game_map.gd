@@ -29,7 +29,10 @@ var blocked: Dictionary = {}
 var _grid: PackedByteArray = PackedByteArray()
 var _grid_width: int = -1
 var _grid_terrain: PackedInt32Array = PackedInt32Array()
-var _grid_blocked: Dictionary = {}
+## Casillas ocupadas y versión con que se hizo la rejilla: fuera de `rebuild_occupancy` solo se añaden o se quitan casillas,
+## así que basta el número (comparar el diccionario entero en cada ruta era lo más lento del turno).
+var _grid_blocked: int = -1
+var _grid_version: int = -1
 ## Puertas completas y vivas: casilla -> dueño (derivado, no se serializa). Su casilla está también en `blocked`
 ## (cerrada para todos); `is_walkable_for` y `walkable_grid_for` la abren para el dueño y sus aliados.
 var gates: Dictionary = {}
@@ -94,7 +97,7 @@ func is_buildable_ground(p: Vector2i) -> bool:
 ## si han cambiado (comparar es mucho más barato que recorrer el mapa, y A* la pide cientos de veces por turno).
 func walkable_grid() -> PackedByteArray:
 	if _grid.size() == terrain.size() and _grid_width == width and _grid_terrain == terrain \
-			and _grid_blocked == blocked:
+			and _grid_version == version and _grid_blocked == blocked.size():
 		return _grid
 	var grid := PackedByteArray()
 	grid.resize(width * height)
@@ -108,7 +111,8 @@ func walkable_grid() -> PackedByteArray:
 	_grid = grid
 	_grid_width = width
 	_grid_terrain = terrain
-	_grid_blocked = blocked.duplicate()
+	_grid_version = version
+	_grid_blocked = blocked.size()
 	return grid
 
 
