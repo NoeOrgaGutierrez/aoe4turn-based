@@ -63,8 +63,6 @@ func test_colores_de_jugador_distintos_en_los_datos() -> void:
 	assert_eq(d.player_start("player"), 0)
 	assert_eq(d.player_start("rival"), 1)
 	var c: Color = d.player_color("rival")
-	var raider := Color(0.9, 0.2, 0.15)
-	assert_true(absf(c.r - raider.r) + absf(c.g - raider.g) + absf(c.b - raider.b) > 0.2, "distinto del rojo de los saqueadores")
 
 
 func test_reservas_por_jugador() -> void:

@@ -25,7 +25,7 @@ var civs_data: Dictionary = {}
 var monuments_data: Dictionary = {}
 ## Tipos de mapa y tamaños elegibles (`data/map_types.json`).
 var map_types_data: Dictionary = {}
-## Caza y guaridas de lobos (`data/fauna.json`).
+## Caza (`data/fauna.json`).
 var fauna_data: Dictionary = {}
 ## Descubrimientos neutrales que aparecen al avanzar de edad (`data/world.json`).
 var world_data: Dictionary = {}
@@ -891,26 +891,20 @@ func mine_rules() -> Dictionary:
 	return out
 
 
-## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro de cada
-## campamento y cuánto se desvía un explorador automático a por uno.
+## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro junto a
+## cada reliquia y cuánto se desvía un explorador automático a por uno.
 func treasure_rules() -> Dictionary:
 	var out: Dictionary = {"pairs": 0, "amounts": {}, "min_start_distance": 14, "max_start_distance": 50, "spacing": 8,
-		"camp_gold": 0, "detour": 8}
+		"relic_gold": 0, "detour": 8}
 	out.merge(config.get("treasures", {}), true)
 	return out
 
 
-## Campamentos de saqueadores (#220, parte 5): `count`, `units` por campamento, distancias mínimas (Chebyshev) a las
-## zonas de inicio y entre campamentos, y `leash` (hasta dónde persiguen desde su campamento).
-func raider_camps() -> Dictionary:
-	var c: Dictionary = config.get("raider_camps", {})
-	return {
-		"count": int(c.get("count", 0)),
-		"units": int(c.get("units", 3)),
-		"min_start_distance": int(c.get("min_start_distance", 20)),
-		"min_camp_distance": int(c.get("min_camp_distance", 20)),
-		"leash": int(c.get("leash", 8)),
-	}
+## Reliquias del mapa: pares espejados y distancias mínimas (Chebyshev) a las zonas de inicio y entre ellas.
+func relic_rules() -> Dictionary:
+	var out: Dictionary = {"pairs": 0, "min_start_distance": 20, "min_distance": 20}
+	out.merge(config.get("relics", {}), true)
+	return out
 
 
 ## Unidades que caben en una casilla al terminar el turno (#190).
@@ -1692,14 +1686,8 @@ func _validate_world() -> void:
 			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
 		if not _is_int(event.get("pairs", 0)) or int(event.get("pairs", 0)) < 1:
 			errors.append("world.json: %s.pairs debe ser un entero > 0" % id)
-		var has_resource: bool = event.has("resource")
-		var has_unit: bool = event.has("unit")
-		if has_resource == has_unit:
-			errors.append("world.json: %s debe definir solo 'resource' o 'unit'" % id)
-		elif has_resource and not resource_defs.has(String(event["resource"])):
+		if not resource_defs.has(String(event.get("resource", ""))):
 			errors.append("world.json: %s.resource no existe" % id)
-		elif has_unit and not units.has(String(event["unit"])):
-			errors.append("world.json: %s.unit no existe" % id)
 		var types: Variant = event.get("resource_types", [])
 		if typeof(types) != TYPE_ARRAY:
 			errors.append("world.json: %s.resource_types debe ser una lista" % id)

@@ -308,11 +308,11 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 
 
 ## Ataque automático (#220): una unidad militar inactiva elige al enemigo más cercano por ruta (empate: id
-## menor) dentro de su visión (unidades antes que edificios) y lo persigue. Devuelve su registro de persecución
+## menor) dentro de su visión y lo persigue; los edificios solo se atacan con una orden. Devuelve su registro de persecución
 ## (`_chase`) o `{}` si no hay objetivo (entonces vuelve a casa). No cambia sus órdenes.
 static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var anchor: Vector2i = _anchor(u)
-	var leash: int = _leash(data, u)
+	var leash: int = data.defensive_leash()
 	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 	var r2: int = radius * radius
 	u.state = Unit.State.IDLE
@@ -328,8 +328,8 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 		var d: Vector2i = t.pos - u.pos
 		if d.x * d.x + d.y * d.y > r2:
 			continue
-		if anchor != Unit.NO_HOME and _cheb(t.pos, anchor) > leash:
-			continue # un saqueador (o una defensiva) no persigue más allá de su correa
+		if anchor != Unit.NO_POST and _cheb(t.pos, anchor) > leash:
+			continue # una defensiva no persigue más allá de su correa
 		if (_covered.get(u.owner, {}) as Dictionary).has(id):
 			if covered == null or _cheb(u.pos, t.pos) < _cheb(u.pos, covered.pos):
 				covered = t
@@ -350,48 +350,19 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 			best_len = n
 	if best_unit == null:
 		best_unit = covered
-	if best_unit != null:
-		return _chase(u, best_unit, null)
-	var best_b: Building = null
-	var best_d: int = 0
-	var bids: Array = state.buildings.keys()
-	bids.sort()
-	for bid in bids:
-		var b: Building = state.buildings[bid]
-		if b.is_ruined() or u.owner != Unit.OWNER_NEUTRAL or b.owner == Unit.OWNER_NEUTRAL:
-			continue # solo los neutrales atacan edificios (de los jugadores)
-		var d2: int = _dist2_to_building(u.pos, b)
-		if anchor != Unit.NO_HOME and _cheb(b.origin, anchor) > leash:
-			continue
-		if d2 <= r2 and (best_b == null or d2 < best_d):
-			best_b = b
-			best_d = d2
-	if best_b == null:
-		return {}
-	return _chase(u, null, best_b)
+	return {} if best_unit == null else _chase(u, best_unit, null)
 
 
-## Punto del que no se aleja una unidad inactiva: el campamento de un saqueador o el puesto de una defensiva (#243,
-## parte 5). NO_HOME = sin correa (agresiva del jugador o del rival).
+## Punto del que no se aleja una unidad inactiva: el puesto de una defensiva (#243, parte 5). NO_POST = sin correa (agresiva).
 static func _anchor(u: Unit) -> Vector2i:
-	if u.home != Unit.NO_HOME:
-		return u.home
-	if u.stance == Unit.STANCE_DEFENSIVE:
-		return u.post
-	return Unit.NO_HOME
+	return u.post if u.stance == Unit.STANCE_DEFENSIVE else Unit.NO_POST
 
 
-static func _leash(data: GameData, u: Unit) -> int:
-	if u.home != Unit.NO_HOME:
-		return int(data.raider_camps()["leash"])
-	return data.defensive_leash()
-
-
-## Una unidad inactiva sin enemigos a la vista (o que se ha pasado de su correa) vuelve a su campamento o a su puesto
-## (defensiva) y queda quieta.
+## Una unidad inactiva sin enemigos a la vista (o que se ha pasado de su correa) vuelve a su puesto (defensiva)
+## y queda quieta.
 static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps: int) -> Array[Dictionary]:
 	var anchor: Vector2i = _anchor(u)
-	if anchor == Unit.NO_HOME or u.pos == anchor:
+	if anchor == Unit.NO_POST or u.pos == anchor:
 		return []
 	var start: Vector2i = u.pos
 	var traveled: Array[Vector2i] = []
@@ -1654,12 +1625,12 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 				var h: Dictionary = _chase(u, null, null)
 				h["hold"] = true
 				return h
-			if u.stance == Unit.STANCE_DEFENSIVE and u.post == Unit.NO_HOME:
+			if u.stance == Unit.STANCE_DEFENSIVE and u.post == Unit.NO_POST:
 				u.post = u.pos
 			return _auto_target(state, data, u)
 		return {}
 	if u.stance == Unit.STANCE_DEFENSIVE:
-		u.post = Unit.NO_HOME # con una orden, el puesto será donde vuelva a quedar inactiva
+		u.post = Unit.NO_POST # con una orden, el puesto será donde vuelva a quedar inactiva
 	if o.type == Order.TYPE_ATTACK_MOVE:
 		# Avanzar atacando (#243, parte 6): como una agresiva, persigue al enemigo más cercano que ve; sin ninguno,
 		# sigue hacia su casilla (como mover, en `_process_unit`).

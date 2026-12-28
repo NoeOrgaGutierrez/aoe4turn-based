@@ -212,8 +212,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 		var hit: Dictionary = _steps_from(map, at, f.move_per_turn, f.owner, f.flying, {})
 		_grow(hit, r)
 		for p: Vector2i in hit:
-			if f.home == Unit.NO_HOME or TurnResolver._cheb(p, f.home) <= int(data.raider_camps().get("leash", 0)):
-				threat[p] = true
+			threat[p] = true
 	var towers: Array[Building] = _known_towers(state, data, fog, who)
 	for p: Vector2i in cells:
 		if threat.has(p) or towers.any(func(b: Building) -> bool:

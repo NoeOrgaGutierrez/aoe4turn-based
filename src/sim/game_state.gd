@@ -97,7 +97,7 @@ var pending_dynasty: Dictionary = {}
 var advantages: Dictionary = {"player": {}, "rival": {}}
 ## Oro ganado cazando: jugador -> puntos de su contador de recompensa (`hunt_levels`).
 var hunt_points: Dictionary = {"player": 0, "rival": 0}
-## Casillas de los campamentos de saqueadores que aún guardan una reliquia (`relics`).
+## Casillas del mapa donde aún hay una reliquia.
 var relics: Array[Vector2i] = []
 ## Tesoros por recoger (`Treasures`): {pos, type, amount}.
 var treasures: Array[Dictionary] = []
@@ -565,6 +565,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	for event_id in d.get("world_events", []):
 		s.world_events.append(String(event_id))
 	for u in d["units"]:
+		if String(u["owner"]) == Unit.OWNER_NEUTRAL: # saqueadores y lobos de partidas anteriores: ya no existen
+			continue
 		var unit: Unit = Unit.from_dict(u)
 		s.units[unit.id] = unit
 	for b in d["buildings"]:

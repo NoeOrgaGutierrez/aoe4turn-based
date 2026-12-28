@@ -65,7 +65,6 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   urbano propio sin enemigos. Conserva la carga. Acorralado, se queda quieto.
 - Mientras siga en peligro, sigue huyendo. Fuera de él, trabaja en un sitio seguro si lo hay o espera, y vuelve a lo suyo cuando el
   enemigo se va. Los números por recurso y por obra no cambian. El panel dice cuántos huyen y cuántos esperan.
-- Saqueadores y lobos solo asustan hasta donde persiguen (`raider_camps.leash` desde su puesto).
 - Los turnos son simultáneos: un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. La IA no huye.
 
 ## Ponerse a salvo (`src/sim/refuge.gd`)
@@ -112,7 +111,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 ## Caza y rutas comerciales (#273, parte 2)
 
 - El efecto `hunt_bounty` entrega oro cuando se agota por completo un recurso de fauna del tipo indicado. Rus
-  obtiene 60 al agotar un mamut y 15 al agotar un ciervo, y ese oro sube su recolección de comida por niveles.
+  obtiene 60 al agotar un bisonte y 15 al agotar un ciervo, y ese oro sube su recolección de comida por niveles.
 - Al terminar el turno se cobran los ingresos propios (`CivIncome`): cabaña de caza (rus), funcionario (chinos) y
   ovoo (mongoles). Reglas y números en `civilizaciones.md`.
 - El efecto `trade_route` activa rutas automáticas entre un centro urbano y cada depósito propio terminado que tenga
@@ -121,7 +120,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Criterios de aceptación (#273, parte 2)
 
-- Dado un mamut agotado por Rus, entonces se reciben 60 de oro una sola vez y suben 60 los puntos de caza.
+- Dado un bisonte agotado por Rus, entonces se reciben 60 de oro una sola vez y suben 60 los puntos de caza.
 - Dada una ruta española válida con 12 aldeanos, entonces da 10 de oro en el turno; dos rutas válidas dan el ingreso
   de cada ruta, mientras que una distancia menor o un camino bloqueado no da oro.
 

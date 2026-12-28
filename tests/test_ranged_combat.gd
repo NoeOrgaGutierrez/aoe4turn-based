@@ -32,11 +32,11 @@ func _attacks(events: Array[Dictionary]) -> Array[Dictionary]:
 	return out
 
 
-## Arquero propio en (10,10) y saqueador a `gap` casillas en x, con la niebla puesta.
+## Arquero propio en (10,10) y garrotero a `gap` casillas en x, con la niebla puesta.
 func _duel(gap: int) -> Array:
 	var s := _session()
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(10 + gap, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(10 + gap, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	return [s, a, r]
 
@@ -55,7 +55,7 @@ func test_dispara_a_cuatro_casillas_sin_acercarse() -> void:
 	var ev: Array[Dictionary] = _tick(s)
 	assert_eq((d[1] as Unit).pos, Vector2i(10, 10), "no se mueve")
 	var at: Array[Dictionary] = _attacks(ev)
-	assert_eq(at.size(), 2, "el arquero dispara y el saqueador (que no llega) no")
+	assert_eq(at.size(), 2, "el arquero dispara y el garrotero (que no llega) no")
 	assert_eq(at[0]["attacker_id"], (d[1] as Unit).id)
 	assert_eq(at[0]["victim_id"], (d[2] as Unit).id)
 	assert_eq(at[0]["damage"], 5, "ataque 5 − armadura 0")
@@ -68,7 +68,7 @@ func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
 	var s: GameSession = d[0]
 	assert_true(s.order_attack([d[1].id], d[2].id)["ok"])
 	var ev: Array[Dictionary] = _tick(s)
-	var gap: int = maxi(absi((d[1] as Unit).pos.x - 15), absi((d[1] as Unit).pos.y - 10)) # el saqueador se mueve
+	var gap: int = maxi(absi((d[1] as Unit).pos.x - 15), absi((d[1] as Unit).pos.y - 10)) # el garrotero se mueve
 	assert_eq(gap, 4, "avanza solo hasta tener alcance (una casilla)")
 	assert_eq((d[1] as Unit).pos.x, 11)
 	assert_eq(_attacks(ev).size() > 0, true, "y dispara en el mismo turno")
@@ -78,8 +78,7 @@ func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
 func test_lejos_camina_y_se_para_a_alcance_no_pegado() -> void:
 	var d: Array = _duel(15)
 	var s: GameSession = d[0]
-	# El saqueador queda quieto (sin visión de él hasta acercarse): se le ve al ordenar.
-	(d[2] as Unit).home = (d[2] as Unit).pos
+	# El garrotero queda quieto (sin visión de él hasta acercarse): se le ve al ordenar.
 	(d[1] as Unit).order = Order.new()
 	(d[1] as Unit).order.type = Order.TYPE_ATTACK
 	(d[1] as Unit).order.target_unit_id = (d[2] as Unit).id
@@ -94,8 +93,7 @@ func test_sin_ver_al_objetivo_no_dispara_y_se_acerca_hasta_verlo() -> void:
 	var s := _session()
 	s.data.units["archer"]["vision"] = 2 # el arquero apenas ve
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(13, 10), "neutral")
-	r.home = r.pos
+	var r := _add(s, "clubman", Vector2i(13, 10), "rival")
 	a.order = Order.new()
 	a.order.type = Order.TYPE_ATTACK
 	a.order.target_unit_id = r.id
@@ -110,7 +108,7 @@ func test_no_dispara_sin_ver_aunque_este_en_alcance() -> void:
 	var s := _session()
 	s.data.units["archer"]["vision"] = 1
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(13, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(13, 10), "rival")
 	assert_true(not TurnResolver._can_hit(s.state, s.data, a, r.pos), "a 3 casillas pero fuera de su visión")
 	s.data.units["archer"]["vision"] = 3
 	assert_true(TurnResolver._can_hit(s.state, s.data, a, r.pos), "en cuanto la ve, dispara")
@@ -123,7 +121,7 @@ func test_ve_otra_unidad_aliada() -> void:
 	var s := _session()
 	s.data.units["archer"]["vision"] = 1
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(13, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(13, 10), "rival")
 	_add(s, "scout", Vector2i(12, 10)) # un compañero la ve por él
 	assert_true(TurnResolver._can_hit(s.state, s.data, a, r.pos), "la visión es del bando, no solo del arquero")
 
@@ -132,8 +130,7 @@ func test_grupo_mixto_cada_uno_a_su_alcance() -> void:
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
 	var ar := _add(s, "archer", Vector2i(10, 11))
-	var r := _add(s, "raider", Vector2i(20, 10), "neutral")
-	r.home = r.pos
+	var r := _add(s, "clubman", Vector2i(20, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	# Se ve al enemigo a 10 casillas porque lo ve algún compañero: lo forzamos con una visión amplia.
 	s.state.vision.visible.fill(1)
@@ -161,7 +158,7 @@ func test_arquero_pegado_dispara_igual() -> void:
 func test_dano_simultaneo_arquero_y_lancero() -> void:
 	var s := _session()
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var sp := _add(s, "spearman", Vector2i(14, 10), "neutral")
+	var sp := _add(s, "spearman", Vector2i(14, 10), "rival")
 	a.hp = 6
 	sp.hp = 8
 	a.order = Order.new()
@@ -203,8 +200,7 @@ func test_arquero_ataca_edificio_a_distancia() -> void:
 func test_ataque_automatico_se_para_al_tener_alcance() -> void:
 	var s := _session()
 	var a := _add(s, "archer", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(15, 10), "neutral")
-	r.home = r.pos
+	var r := _add(s, "clubman", Vector2i(15, 10), "rival")
 	var ev: Array[Dictionary] = _tick(s)
 	assert_eq(a.pos.x, 11, "se acerca solo lo justo (una casilla)")
 	assert_eq(maxi(absi(a.pos.x - 15), absi(a.pos.y - 10)), 4)

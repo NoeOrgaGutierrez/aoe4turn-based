@@ -43,7 +43,7 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.unit_class("spearman"), "spear")
 	assert_eq(d.unit_class("archer"), "archer")
 	assert_eq(d.unit_class("horseman"), "cavalry")
-	assert_eq(d.unit_class("raider"), "infantry")
+	assert_eq(d.unit_class("clubman"), "infantry")
 	assert_eq(d.bonus_vs("spearman", "cavalry"), 1.5)
 	assert_eq(d.bonus_vs("horseman", "archer"), 1.5)
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
@@ -62,7 +62,7 @@ func test_dano_con_bonus_del_triangulo() -> void:
 	assert_eq(d.damage_vs("archer", 5, "spearman", 1), 6, "arquero contra lancero: floor(7,5) − 1")
 	assert_eq(d.damage_vs("archer", 5, "horseman", 1), 4, "arquero contra jinete, sin bonus")
 	assert_eq(d.damage_vs("horseman", 9, "spearman", 1), 8, "jinete contra lancero, sin bonus")
-	assert_eq(d.damage_vs("spearman", 8, "raider", 0), 8, "los saqueadores no tienen clase de triángulo")
+	assert_eq(d.damage_vs("spearman", 8, "clubman", 0), 8, "los garroteros no tienen clase de triángulo")
 
 
 func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:

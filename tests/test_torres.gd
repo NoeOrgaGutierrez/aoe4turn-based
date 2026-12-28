@@ -74,7 +74,7 @@ func test_datos_de_la_torre() -> void:
 func test_dano_de_la_torre_con_armadura_y_bonus() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(d.defense_damage("tower", "raider", 0), 6)
+	assert_eq(d.defense_damage("tower", "clubman", 0), 6)
 	assert_eq(d.defense_damage("tower", "spearman", 1), 5)
 	assert_eq(d.defense_damage("tower", "spearman", 99), 1, "daño mínimo")
 	d.buildings["tower"]["defense"]["bonus"] = {"cavalry": 2.0}

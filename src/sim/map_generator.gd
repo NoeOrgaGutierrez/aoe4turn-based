@@ -124,7 +124,7 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	if not MapConnectivity.ensure(s, ring[0], keep):
 		return null
 	reach = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, ring[0])
-	_place_raider_camps(s, data, reach)
+	_place_relics(s, data, reach)
 	FaunaGenerator.place(s, data, used, reach, type)
 	# Una manada puede haber tapado un paso estrecho: se comprueba otra vez (como mucho borra algún animal).
 	if not MapConnectivity.ensure(s, ring[0], keep):
@@ -205,48 +205,25 @@ static func _place_rival(s: GameState, data: GameData, tc: Building) -> void:
 		taken[cell] = true
 
 
-## Campamentos de saqueadores neutrales (#220, parte 5). Usa su propio generador sembrado con la semilla (no gasta
-## números del `rng` del mapa, así recursos y árboles siguen siendo los mismos). Cada campamento es un grupo de
-## `units` saqueadores quietos en terreno transitable y libre, a `min_start_distance` de las zonas de inicio y a
-## `min_camp_distance` de los otros campamentos.
-static func _place_raider_camps(s: GameState, data: GameData, reach: PackedByteArray = PackedByteArray()) -> void:
-	var cfg: Dictionary = data.raider_camps()
-	var count: int = MapTypes.per_players(int(cfg["count"]), s.players.size())
-	if count <= 0 or not data.units.has("raider"):
-		return
+## Reliquias (`relics` de `game_config.json`): pares espejados en casillas a las que se llega, lejos de las bases y entre sí.
+## Cada una guarda además oro (`Treasures`). Usa su propio generador sembrado con la semilla: no gasta números del `rng` del mapa.
+static func _place_relics(s: GameState, data: GameData, reach: PackedByteArray) -> void:
+	var cfg: Dictionary = data.relic_rules()
+	var wanted: int = MapTypes.per_players(int(cfg["pairs"]), s.players.size()) * 2
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([s.seed, "raider_camps"])
-	var centers: Array[Vector2i] = []
+	rng.seed = hash([s.seed, "relics"])
 	var starts: Array[Vector2i] = data.start_positions()
+	var gap: int = int(cfg["min_distance"])
 	for attempt in 2000:
-		if centers.size() >= count:
-			break
+		if s.relics.size() >= wanted:
+			return
 		var c := Vector2i(rng.randi_range(2, s.map.width - 3), rng.randi_range(2, s.map.height - 3))
-		if _far_from(c, starts, int(cfg["min_start_distance"])) and _far_from(c, centers, int(cfg["min_camp_distance"])) \
-				and _camp_cells(s, c, int(cfg["units"]), reach).size() >= int(cfg["units"]):
-			centers.append(c)
-	for c in centers:
-		s.relics.append(c)
-		var cells: Array[Vector2i] = _camp_cells(s, c, int(cfg["units"]), reach)
-		for i in int(cfg["units"]):
-			var u := Unit.create(s.new_id(), "raider", cells[i], data)
-			u.owner = Unit.OWNER_NEUTRAL
-			u.home = cells[i] # cada uno guarda su puesto
-			s.units[u.id] = u
-
-
-## Casillas libres y transitables junto a `c` (la propia y sus 8 vecinas, en orden fijo) para colocar un campamento.
-## `reach`: si no está vacío, solo las casillas a las que se llega desde las bases.
-static func _camp_cells(s: GameState, c: Vector2i, count: int, reach: PackedByteArray = PackedByteArray()) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	# Del centro hacia fuera, para que formen un grupo y no una fila.
-	for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1),
-			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
-		var p: Vector2i = c + d
-		if s.map.in_bounds(p) and s.map.is_walkable(p) and out.size() < count \
-				and (reach.is_empty() or reach[p.y * s.map.width + p.x] == 1):
-			out.append(p)
-	return out
+		var m: Vector2i = mirror(c, Vector2i(s.map.width, s.map.height))
+		var pair: Array[Vector2i] = [c, m]
+		if _far_from(c, [m] as Array[Vector2i], gap) and pair.all(func(p: Vector2i) -> bool:
+				return s.map.is_walkable(p) and reach[p.y * s.map.width + p.x] == 1 \
+					and _far_from(p, starts, int(cfg["min_start_distance"])) and _far_from(p, s.relics, gap)):
+			s.relics.append_array(pair)
 
 
 static func _far_from(c: Vector2i, others: Array[Vector2i], dist: int) -> bool:

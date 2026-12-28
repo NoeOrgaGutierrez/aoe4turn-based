@@ -12,7 +12,7 @@ const MAX_COLORES_EDIFICIO := 96
 ## mayor: al hachear, la herramienta sube sobre la cabeza y baja a la altura del pecho).
 const VAIVEN := 5
 ## Retratos de unidad: un busto cortado por la celda, que la llena.
-const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "raider", "clubman", "crossbowman", "slinger",
+const RETRATOS := ["villager", "scout", "spearman", "archer", "horseman", "clubman", "crossbowman", "slinger",
 	"swordsman", "musketeer", "rifleman", "soldier", "cannon", "artillery", "tank", "fighter"]
 ## Trozos sueltos que puede tener un fotograma de una hoja que declara `vuelo` (la sombra en el suelo y la nave en el aire).
 const TROZOS_VUELO := 3

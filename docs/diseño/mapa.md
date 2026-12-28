@@ -32,8 +32,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - `TerrainGenerator` genera relieve de agua profunda, vados y montañas según el tipo. El agua profunda y la montaña
   bloquean el paso; el vado es transitable, pero ninguno de los tres permite construir. `MapConnectivity` garantiza
   una ruta entre ambas zonas de inicio y los recursos garantizados.
-- `FaunaGenerator` coloca manadas de mamuts y ciervos y guaridas de lobos según `data/fauna.json` y el tipo de mapa.
-  Los recursos de fauna se recolectan como comida; los lobos son neutrales. Qué da cada animal lo dice el
+- `FaunaGenerator` coloca manadas de bisontes y ciervos según `data/fauna.json` y el tipo de mapa.
+  Los recursos de fauna se recolectan como comida. Qué da cada animal lo dice el
   cuadro de información (ver `interfaz.md`).
 
 ## Zonas de inicio (#210)
@@ -55,7 +55,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - **Con 3 a 8 jugadores** las zonas van en círculo, a la misma distancia del centro (`MapTypes.ring`), y el mapa crece
   (`player_scale` de `map_types.json`: ×1,15 con 3, ×1,7 con 8). Un giro no puede repetir ocho bases, así que cada zona recibe
   los mismos recursos (bosque, bayas, oro y piedra) a las mismas distancias, colocados al azar. Cada base tiene ciervos cerca; los
-  tesoros y los campamentos de saqueadores aumentan con los jugadores. Se comprueba que se llega andando de una base a todas.
+  tesoros y las reliquias aumentan con los jugadores. Se comprueba que se llega andando de una base a todas.
 
 ## Oro y piedra por el mapa (`src/sim/mine_generator.gd`)
 
@@ -73,7 +73,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 - Premian explorar desde el primer turno: 6 pares espejados de tesoros sueltos (75 de comida, 75 de madera o 50 de oro) a
   14-50 casillas de una base, los mismos y a la misma distancia para los dos jugadores.
-- Cada campamento de saqueadores guarda 150 de oro, que no se puede coger mientras viva alguno de sus saqueadores.
+- Junto a cada reliquia hay 150 de oro (`relic_gold`), sin nadie que lo guarde. Las reliquias son 2 pares espejados (`relics` de
+  `game_config.json`), a 20 casillas o más de las bases y entre sí; recoger la reliquia misma es cosa de los alemanes (`civilizaciones.md`).
 - Se lo lleva quien **pasa por encima o al lado** con cualquier unidad: al andar con la orden queda recogido en ese momento
   (`Treasures.claim`), aunque la unidad siga su camino, y los recursos llegan al acabar el turno. Si pasan los dos jugadores el
   mismo turno, a medias. En lo que se anda al resolver cuenta dónde se acaba.
@@ -110,7 +111,7 @@ Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son 
   un suelo hecho en 3D que se repite sin costuras (`ground/*`, `art/codigo/3d/terreno/suelos.gd`) y las casillas vecinas se funden
   con una frontera irregular; el centro de cada casilla es siempre de su terreno. El agua tiene playa, espuma y olas, y se
   oscurece hasta 4 casillas de la orilla; el **vado** deja ver el lecho de piedras; la **montaña** es suelo de roca con picos
-  encima (altos y nevados dentro de la cordillera, bajos en el borde). Ciervos y mamuts se dibujan como tales.
+  encima (altos y nevados dentro de la cordillera, bajos en el borde). Ciervos y bisontes se dibujan como tales.
   El minimapa usa el `color` de cada bioma.
 - Agua, vados y montañas se generan según el tipo de mapa. `MapConnectivity` mantiene una ruta entre las bases y los
   recursos garantizados.

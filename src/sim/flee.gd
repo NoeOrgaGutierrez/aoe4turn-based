@@ -7,8 +7,8 @@ extends RefCounted
 const FAR := 1 << 20
 
 
-## Lo que da miedo a `who`: tropas enemigas a la vista y torres que conoce, como {pos | tower, reach, home, leash}. `reach` son las
-## casillas a las que es peligroso; quien guarda un puesto (`home`) solo lo es hasta donde persigue (`leash`).
+## Lo que da miedo a `who`: tropas enemigas a la vista y torres que conoce, como {pos | tower, reach}. `reach` son las
+## casillas a las que es peligroso.
 static func foes(state: GameState, data: GameData, who: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var vision: Vision = state.vision_of(who)
@@ -17,22 +17,19 @@ static func foes(state: GameState, data: GameData, who: String) -> Array[Diction
 				and (vision == null or vision.is_visible(u.pos)):
 			out.append(_foe(data, u))
 	for b in CombatForecast._known_towers(state, data, vision, who):
-		out.append({"tower": b, "reach": int(data.defense(b.kind)["range"]), "home": Unit.NO_HOME, "leash": 0})
+		out.append({"tower": b, "reach": int(data.defense(b.kind)["range"])})
 	return out
 
 
 static func _foe(data: GameData, u: Unit) -> Dictionary:
 	var hits: int = data.unit_range(u)
-	return {"pos": u.pos, "reach": maxi(int(data.work_split_rules()["danger_radius"]), hits + 1), "home": u.home,
-		"leash": int(data.raider_camps().get("leash", 0)) + hits}
+	return {"pos": u.pos, "reach": maxi(int(data.work_split_rules()["danger_radius"]), hits + 1)}
 
 
 ## Casillas que le sobran a `cell` para estar fuera del alcance de todos (0 o menos = hay peligro; `FAR` si no hay nadie).
 static func margin(from: Array[Dictionary], cell: Vector2i) -> int:
 	var out: int = FAR
 	for f in from:
-		if f["home"] != Unit.NO_HOME and WorkSplit._apart(cell, f["home"]) > int(f["leash"]):
-			continue
 		var d: int = Defensas.footprint_distance(cell, f["tower"]) if f.has("tower") else WorkSplit._apart(cell, f["pos"])
 		out = mini(out, d - int(f["reach"]))
 	return out

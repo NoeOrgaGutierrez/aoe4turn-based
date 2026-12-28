@@ -25,7 +25,6 @@ const ORDEN_POR_CLASE := {
 ## Sonido del golpe o disparo por id de unidad (los ids de las épocas que aún no existen ya están previstos).
 const ATAQUE_POR_TIPO := {
 	"villager": Sonidos.COMBATE_GARROTE,
-	"raider": Sonidos.COMBATE_GARROTE,
 	"spearman": Sonidos.COMBATE_LANZA,
 	"horseman": Sonidos.COMBATE_ESPADA,
 	"archer": Sonidos.COMBATE_FLECHA,
