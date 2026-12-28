@@ -128,7 +128,6 @@
   "extra_buildings": {
     "blacksmith": {"after_pop": 16, "max": 1, "toward": 13},
     "siege_workshop": {"after_pop": 0, "max": 1, "toward": 6},
-    "factory": {"after_pop": 0, "max": 1, "toward": 9},
     "airfield": {"after_pop": 0, "max": 1, "toward": 12}
   },
   "default_difficulty": "normal",

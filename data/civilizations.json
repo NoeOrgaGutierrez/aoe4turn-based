@@ -135,8 +135,8 @@
     ],
     "effects": [
       { "type": "farm_ring", "target": "town_center", "value": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35], "radius": 3 },
-      { "type": "works_as", "target": "house", "value": "mill" },
-      { "type": "works_as", "target": "mining_camp", "value": "blacksmith" },
+      { "type": "works_as", "target": "house", "value": "mill", "note": "También recibe comida, como un molino." },
+      { "type": "works_as", "target": "mining_camp", "value": "blacksmith", "note": "También investiga las mejoras de ataque y armadura: hace de herrería." },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
       { "type": "stat_add", "target": "infantry", "stat": "armor", "value": 1 },
       { "type": "stat_add", "target": "spear", "stat": "armor", "value": 1 }

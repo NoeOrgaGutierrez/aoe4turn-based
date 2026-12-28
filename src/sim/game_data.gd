@@ -281,10 +281,12 @@ func kind_civ(kind: String) -> String:
 
 
 ## true si `civ` puede tener la unidad o el edificio: es suyo, o es común y no tiene una unidad propia que lo
-## sustituya (`replaces`).
+## sustituya (`replaces`) ni está entre las que no lo necesitan (`not_for`).
 func available_to(kind: String, civ: String) -> bool:
 	if kind_civ(kind) != "":
 		return kind_civ(kind) == civ
+	if buildings.get(kind, {}).get("not_for", []).has(civ):
+		return false
 	if civ != "" and units.has(kind):
 		for k in units:
 			if String(units[k].get("replaces", "")) == kind and kind_civ(k) == civ:
@@ -1179,7 +1181,7 @@ func ai_tech_priority() -> Array[String]:
 	return out
 
 
-## Edificios extra de la IA (forja, taller de asedio, fábrica, aeródromo): tipo -> {after_pop, max, toward}.
+## Edificios extra de la IA (forja, taller de asedio, aeródromo): tipo -> {after_pop, max, toward}.
 func ai_extra_buildings() -> Dictionary:
 	return ai.get("extra_buildings", {})
 

@@ -459,7 +459,7 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 		reason = "max_owned"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
 	e["name"] = data.display_name(kind)
-	e["description"] = data.description(kind)
+	e["description"] = (data.description(kind) + " " + state.mods_of(_viewer, data).roles_note(kind)).strip_edges()
 	return e
 
 

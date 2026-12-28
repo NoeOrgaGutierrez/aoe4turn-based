@@ -230,7 +230,8 @@ tengan sus edificios y unidades en `data/`. Empieza con `support_after_villagers
 - **Prelados** (alemanes): hasta `max_prelates` (2), donde más aldeanos recogen cerca de la base. Con `relic_party` (4)
   tropas, y sin oleada en marcha, estas limpian el campamento de la **reliquia** conocida más cercana (hasta
   `relic_max_distance`, 60) y esperan allí a que un prelado la recoja; hasta entonces no sale otra oleada.
-- **Granjas** (japoneses): junto al centro urbano, que las mejora. No construye herrería si ya tiene campamento minero.
+- **Granjas** (japoneses): junto al centro urbano, que las mejora. No tiene herrería: cuando la querría, y si aún no tiene campamento
+  minero, pone uno, a ser posible junto a oro o piedra.
 - Mueve sus depósitos agotados (mongoles, ver Expansión). Pruebas: `tests/test_rival_civilizaciones.gd`.
 
 ### Defensas (#227, hechas)
