@@ -62,3 +62,23 @@ func test_la_niebla_se_abre_al_andar_y_ensena_al_enemigo() -> void:
 	assert_true(v.unit_shown(enemy), "al llegar se ve, sin esperar al turno siguiente")
 	assert_true(v._shown_vision.is_visible(from), "lo que se deja de ver no se tapa hasta el turno siguiente")
 	v.free()
+
+
+func test_el_caido_deja_de_verse_al_acabar_la_animacion() -> void:
+	var v := _view()
+	var s: GameState = v.session.state
+	var at: Vector2i = s.units.values()[0].pos
+	for owner: String in ["player", "rival"]:
+		var u: Unit = Unit.create(s.new_id(), "spearman", at, v.session.data)
+		u.owner = owner
+		u.hp = 0
+		u.dead = true
+		s.units[u.id] = u
+		var events: Array[Dictionary] = [{"type": "died", "victim_id": u.id, "kind": u.kind, "pos": at, "owner": owner}]
+		v._on_turn_resolved(events)
+		assert_true(v.unit_shown(u), "se le ve caer (%s)" % owner)
+		v.skip_animation()
+		assert_true(s.units.has(u.id), "sigue en el estado hasta el turno siguiente")
+		assert_true(not v.unit_shown(u), "pero ya no se ve (%s)" % owner)
+		assert_true(not v.hovered_units(at).has(u), "ni se resalta")
+	v.free()

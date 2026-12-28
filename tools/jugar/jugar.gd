@@ -31,6 +31,7 @@ extends SceneTree
 ##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
+##   agotar TIPO                  quita del mapa todo lo que haya de ese recurso (food, wood, gold, stone)
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
@@ -318,6 +319,13 @@ func _orden(p: PackedStringArray) -> bool:
 		"estado_edad":
 			print("  ", s.can_advance_age())
 			return true
+		"agotar":
+			if p.size() < 2:
+				return false
+			for r: ResourceNode in s.state.resources.values():
+				if r.type == p[1]:
+					s.state.resources.erase(r.id)
+			s.state_changed.emit()
 		"recursos":
 			if p.size() < 3 or not s.state.stocks.has(p[1]):
 				return false

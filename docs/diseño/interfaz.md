@@ -63,8 +63,8 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
   última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
   información de un recurso del mapa dice cuántos aldeanos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
-  que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas y lleva la cámara a la
-  primera; otro clic, a la siguiente. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
+  que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas
+  y la cámara no se mueve. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, «Avanzar de era»
   (`epocas.md`) y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);
@@ -76,13 +76,15 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - **Construir**: sin nada seleccionado, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al elegir un
   edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; cada
   obra empieza con uno). Con una obra propia seleccionada, la misma fila los cambia, también en el turno en que se coloca. Reglas en `economia.md`.
-- **Aldeanos**: no se seleccionan ni piden órdenes al terminar el turno. Con el ratón encima, el cuadro de información dice qué hacen.
+- **Aldeanos**: no se seleccionan. Si alguno está sin hacer nada, o no queda sitio para un recurso, el turno no termina (`turnos.md`). Con el ratón encima, el cuadro de información dice qué hacen.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
   y las acciones no se mueven del sitio.
 - **Repetir**: botón de los edificios que crean unidades (icono `ui/repeat`, dorado si está encendido). Reglas en `edificios.md`.
 - **Reparar / Quitar ruinas**: botones de un edificio propio en ruinas (iconos `ui/repair` y `ui/cancel`). Reglas en `edificios.md`.
+- **Eliminar**: último botón de un edificio propio terminado (icono `ui/cancel`), y `Supr` si no tiene cola. Siempre pide
+  confirmación; si no se puede, el botón sale apagado con el motivo. Reglas en `edificios.md`.
 - **Poner a salvo / Volver al trabajo**: botón del centro urbano (icono `ui/shelter`, dorado con el aviso dado). El panel de aldeanos
   dice cuántos hay a salvo, de camino o a punto de salir, y el centro urbano, cuántos tiene dentro. Reglas en `economia.md`.
 - Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
@@ -100,7 +102,7 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
   del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
 - **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
-  centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra. No se usan combinaciones
+  centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra; sin nada que cancelar, elimina el edificio. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.
 - **Mejoras (#226)**: al seleccionar un edificio que investiga, la cuadrícula muestra cada mejora aún no investigada
   con su icono, coste, duración y efecto; las bloqueadas indican la edad o mejora previa que falta. Las mejoras en

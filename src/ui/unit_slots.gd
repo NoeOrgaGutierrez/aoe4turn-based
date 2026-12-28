@@ -25,6 +25,23 @@ static func offset_of(units: Dictionary, unit_id: int) -> Vector2:
 			mates.append(other)
 	if mates.size() <= 1:
 		return Vector2.ZERO
+	return _spread(mates).get(unit_id, Vector2.ZERO)
+
+
+## Desplazamiento de todas las unidades que no están solas en su casilla: id -> lo que da `offset_of`.
+static func offsets(units: Dictionary) -> Dictionary:
+	var by_cell: Dictionary = {}
+	for u: Unit in units.values():
+		(by_cell.get_or_add(u.pos, [] as Array[Unit]) as Array[Unit]).append(u)
+	var out: Dictionary = {}
+	for mates: Array[Unit] in by_cell.values():
+		if mates.size() > 1:
+			out.merge(_spread(mates))
+	return out
+
+
+static func _spread(mates: Array[Unit]) -> Dictionary:
+	var out: Dictionary = {}
 	mates.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var cursor: int = 0
 	for m: Unit in mates:
@@ -32,10 +49,9 @@ static func offset_of(units: Dictionary, unit_id: int) -> Vector2:
 		if span > 1 and cursor % 2 == 1:
 			cursor += 1
 		var first: int = mini(cursor, OFFSETS.size() - span)
-		if m.id == unit_id:
-			var sum := Vector2.ZERO
-			for k in span:
-				sum += OFFSETS[first + k]
-			return sum / span
+		var sum := Vector2.ZERO
+		for k in span:
+			sum += OFFSETS[first + k]
+		out[m.id] = sum / span
 		cursor += span
-	return Vector2.ZERO
+	return out
