@@ -46,9 +46,15 @@ var TROPAS := [
 	["musketeer", 4, {"torso": ["tela", GRANA], "sobre": ["equipo", R.EQ], "falda": ["equipo", R.EQ, 0.13], "orla": R.ORO, "brazo": ["tela", GRANA], "pierna": ["tela", R.NEGRO * 2.2], "cana": 0.85, "bota": F.CUERO * 1.3, "cabeza": "sombrero", "casco": Color(0.17, 0.12, 0.10), "pluma": R.BLANCO, "correas": R.ORO, "arma": "mosquete", "ataque": "fusil"}, {}],
 	["rifleman", 5, R.fusilero(PIEL, GRANA * 1.2, "quepis", GRANA * 1.15), {}],
 	["soldier", 6, R.soldado(Color(0.34, 0.33, 0.22), PIEL), {}],
+
+	["halberdier", 4, {"torso": ["equipo", R.EQ], "sobre": ["acero", F.ACERO], "falda": ["tela", GRANA, 0.15], "orla": R.ORO, "brazo": ["equipo", R.EQ], "guante": F.ACERO, "pierna": ["tela", R.BLANCO], "cana": 0.0, "bota": R.NEGRO, "hombros": ["acero", F.ACERO * 1.1], "cabeza": "morrion", "casco": R.ORO, "pluma": R.EQ, "arma": "alabarda", "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["cuero", F.CUERO * 1.6], "sobre": ["acero", F.ACERO * 1.15], "falda": ["laminas", F.ACERO, 0.13], "cinto": R.EQ, "hombros": ["acero", F.ACERO * 1.15], "brazo": ["equipo", R.EQ], "pierna": ["tela", GRANA], "cana": 0.98, "bota": R.NEGRO, "guante": R.CREMA, "capa": ["equipo", R.EQ, 0.22], "cabeza": "coracero", "pluma": R.BLANCO, "arma": "espada"}, {"pelo": Color(0.20, 0.12, 0.08), "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(PIEL, GRANA * 1.2, "quepis", GRANA * 1.15), {}],
+	["dragoon", 5, R.dragon(PIEL, GRANA * 1.2, "dragon", R.ORO), {"pelo": Color(0.28, 0.15, 0.08), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(Color(0.34, 0.33, 0.22), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

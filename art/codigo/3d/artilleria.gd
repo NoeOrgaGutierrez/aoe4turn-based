@@ -44,6 +44,8 @@ func construir(taller: Taller, tipo: String, edad: int, anim: String, i: int, n:
 			_bombarda()
 		"fighter":
 			_caza()
+		"rocket_launcher":
+			_lanzacohetes()
 		_:
 			_todoterreno()
 	if anim == "die":
@@ -313,6 +315,67 @@ func _caza() -> void:
 			T.bola("luz", Transform3D(Basis(), Vector3(0.205 * s, -0.095, z - 0.19)), Vector3(0.020, 0.020, 0.055), Color(1.0, 0.75, 0.30), 8)
 
 
+## Camión de tres ejes con el lanzador sobre la caja: dos contenedores grandes o un haz de tubos, según el país.
+func _lanzacohetes() -> void:
+	var v := VERDE
+	var bota := 0.006 * sin(TAU * _i / _n) if _anim == "walk" else 0.0
+	var o := Vector3(0, bota, 0)
+	for z: float in [0.33, -0.14, -0.36]:
+		for s: float in [-1.0, 1.0]:
+			_rueda(Vector3(0.165 * s, 0.10, z), 0.10, _giro() * 2.0, false)
+			T.torno("acero", Transform3D(Basis(Z, -PI / 2 * s), Vector3(0.200 * s, 0.10, z)), [[0.0, 0.050, 0.050], [0.006, 0.046, 0.046], [0.010, 0.001, 0.001]], v * 1.2, 10)
+	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.165, -0.03)), Vector3(0.22, 0.06, 0.96), HIERRO * 1.4)
+	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.205, -0.22)), Vector3(0.37, 0.035, 0.56), v)
+	for s: float in [-1.0, 1.0]:
+		T.bloque("acero", Transform3D(Basis(), o + Vector3(0.165 * s, 0.215, -0.25)), Vector3(0.09, 0.02, 0.44), v * 0.9)
+	# cabina
+	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.275, 0.33)), Vector3(0.36, 0.17, 0.28), v, 0.0, 0.015)
+	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.415, 0.30)), Vector3(0.33, 0.13, 0.21), v * 1.1, 0.0, 0.02)
+	T.bloque("equipo", Transform3D(Basis(), o + Vector3(0, 0.484, 0.30)), Vector3(0.25, 0.010, 0.15), EQUIPO)
+	T.bloque("vidrio", Transform3D(Basis(X, -0.12), o + Vector3(0, 0.420, 0.409)), Vector3(0.28, 0.085, 0.010), Color(0.16, 0.26, 0.30))
+	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.190, 0.478)), Vector3(0.38, 0.050, 0.030), v * 0.75)
+	for s: float in [-1.0, 1.0]:
+		T.bloque("vidrio", Transform3D(Basis(), o + Vector3(0.167 * s, 0.425, 0.31)), Vector3(0.008, 0.075, 0.12), Color(0.16, 0.26, 0.30))
+		T.bloque("equipo", Transform3D(Basis(), o + Vector3(0.182 * s, 0.285, 0.32)), Vector3(0.008, 0.075, 0.18), EQUIPO)
+		T.bloque("luz", Transform3D(Basis(), o + Vector3(0.13 * s, 0.245, 0.474)), Vector3(0.045, 0.035, 0.010), Color(1.0, 0.94, 0.75))
+	T.viga(o + Vector3(-0.14, 0.47, 0.22), o + Vector3(-0.15, 0.78, 0.18), 0.007, HIERRO, "acero")
+	# lanzador, que se levanta para disparar
+	var sube: float = [0.42, 0.62, 0.62, 0.62][_i % 4] if _anim == "attack" else 0.20
+	T.cilindro("acero", o + Vector3(0, 0.22, -0.26), 0.12, 0.10, 0.06, v * 0.85, 14)
+	var b := Transform3D(Basis(X, -sube), o + Vector3(0, 0.40 + 0.10 * (sube - 0.20), -0.22))
+	for s: float in [-1.0, 1.0]:
+		T.viga(o + Vector3(0.10 * s, 0.25, -0.28), b * Vector3(0.10 * s, -0.09, -0.05), 0.030, v * 0.8, "acero")
+	var cajas: bool = _civ in ["inglaterra", "francia", "alemania", "japon"]
+	var fila := 3 if cajas else 7
+	var pisos := 2 if cajas else 4
+	var paso := 0.098 if cajas else 0.047
+	var r := 0.034 if cajas else 0.019
+	if cajas:
+		T.bloque("acero", b, Vector3(0.33, 0.215, 0.54), v * 1.12, 0.0, 0.010)
+		T.bloque("acero", b * Transform3D(Basis(), Vector3(0, 0, 0.272)), Vector3(0.30, 0.19, 0.008), v * 0.7)
+	else:
+		T.bloque("acero", b * Transform3D(Basis(), Vector3(0, -0.105, 0)), Vector3(0.33, 0.020, 0.50), v * 0.8)
+	for z: float in [-0.19, 0.17]: # bandas del jugador
+		T.bloque("equipo", b * Transform3D(Basis(), Vector3(0, 0.0, z)), Vector3(0.345, 0.225, 0.050), EQUIPO)
+	for j in pisos:
+		for i in fila:
+			var q := Vector3((i - (fila - 1) / 2.0) * paso, (j - (pisos - 1) / 2.0) * paso, 0.278)
+			if not cajas:
+				T.miembro("acero", b * (q - Vector3(0, 0, 0.55)), b * q, r * 1.15, r * 1.15, v * (1.15 if (i + j) % 2 else 1.0))
+			T.torno("vidrio", b * Transform3D(Basis(X, PI / 2), q), [[0.0, r, r], [0.004, r, r], [0.005, 0.001, 0.001]], Color(0.04, 0.04, 0.04), 9)
+			var sale: bool = _anim == "attack" and _i >= 2 and (i * 2 + j) % 3 == 0
+			if not sale:
+				T.miembro("acero", b * q, b * (q + Vector3(0, 0, r * 1.3)), r * 0.75, 0.002, Color(0.70, 0.68, 0.60))
+			else:
+				var lejos := (0.10 if _i == 2 else 0.34) + 0.05 * ((i + j) % 2)
+				T.miembro("cal", b * (q + Vector3(0, 0, lejos)), b * (q + Vector3(0, 0, lejos + r * 4.0)), r * 0.7, 0.003, Color(0.82, 0.80, 0.74))
+				T.miembro("luz", b * (q + Vector3(0, 0, lejos)), b * (q + Vector3(0, 0, lejos - r * 3.4)), r * 0.9, 0.003, Color(1.0, 0.74, 0.24))
+	if _anim == "attack" and _i >= 2:
+		for i in 14:
+			var a := i * 2.4
+			T.bola("cal", b * Transform3D(Basis(), Vector3(sin(a) * 0.13, cos(i * 1.7) * 0.09, -0.31 - 0.016 * i * (1.0 if _i == 2 else 1.5))), Vector3.ONE * (0.042 + 0.007 * (i % 4)), Color(0.82, 0.82, 0.80), 8)
+
+
 func _todoterreno() -> void:
 	var v := VERDE
 	var bota := 0.008 * sin(TAU * _i / _n) if _anim == "walk" else 0.0
@@ -343,7 +406,7 @@ func _todoterreno() -> void:
 ## Restos ardiendo: humo negro y llamas cada vez mayores.
 func _arder(tipo: String) -> void:
 	var k := float(_i) / (_n - 1)
-	var alto := 0.30 if tipo != "fighter" else 0.05
+	var alto: float = {"fighter": 0.05, "rocket_launcher": 0.50}.get(tipo, 0.30)
 	for i in int(10 * k) + 2:
 		var a := i * 2.399
 		var r := 0.035 * sqrt(i)
@@ -351,5 +414,7 @@ func _arder(tipo: String) -> void:
 	for i in 6:
 		var a := i * 1.7 + _i
 		T.torno("luz", Transform3D(Basis(), Vector3(cos(a) * 0.13, alto - 0.05, sin(a) * 0.15)), [[0.0, 0.04, 0.04], [0.06, 0.045, 0.045], [0.14 + 0.09 * k, 0.002, 0.002]], Color(1.0, 0.42 + 0.06 * (i % 3), 0.08), 8)
-	if tipo in ["cannon", "artillery", "nest_of_bees", "great_bombard"]:
+	if tipo == "rocket_launcher": # vencido sobre las ruedas de un lado
+		T.postura = Transform3D(Basis(Z, 0.10 * k), Vector3.ZERO)
+	elif tipo in ["cannon", "artillery", "nest_of_bees", "great_bombard"]:
 		T.postura = Transform3D(Basis(Z, 0.28 * k), Vector3(0, -0.02 * k, 0))

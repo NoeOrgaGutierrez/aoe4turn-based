@@ -33,6 +33,8 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 					h["tamano"].y += 16
 			elif anim == "chop": # el hachazo sale por un lado
 				h.merge({"tamano": Vector2i(72, 72), "ancla": Vector2i(36, 56)})
+			elif tr[2].get("arma", "") == "lanzagranadas":
+				h.merge({"tamano": Vector2i(92, 88), "ancla": Vector2i(46, 64)})
 			elif tr[2].get("arma", "") == "pica":
 				var tumbada: bool = anim in ["attack", "die"]
 				h.merge({"tamano": Vector2i(168, 120) if tumbada else Vector2i(80, 112), "ancla": Vector2i(84, 80) if tumbada else Vector2i(40, 90)})
