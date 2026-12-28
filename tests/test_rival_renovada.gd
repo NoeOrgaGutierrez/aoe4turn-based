@@ -89,6 +89,7 @@ func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
 	s.state.rebuild_occupancy()
 	s.rival_ai_enabled = true
 	for _i in 30:
+		s.state.stocks_of("rival").merge({"food": 1000, "wood": 1000}, true) # solo le falta lo de las minas
 		s.end_turn()
 	assert_true(veins.any(func(r: ResourceNode) -> bool: return r.remaining < s.data.resource_amount(r.type)), "saca de una veta")
 
