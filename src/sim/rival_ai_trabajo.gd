@@ -115,6 +115,9 @@ static func _planned(ai: RivalAI, fixed: Dictionary) -> Dictionary:
 		out[type] = (int(fixed[type]) * (100 - pull) + plan * pull) / 10
 		if int(need[type]) == 0 and ai._stock(type) >= ai._p("hoard_limit"):
 			out[type] = 0 # le sobra: nadie lo recoge
+	if int(out["food"]) + int(out["wood"]) == 0: # quizá no haya oro ni piedra a mano: mejor recoger de más que estar parados
+		out["food"] = 1
+		out["wood"] = 1
 	return out
 
 

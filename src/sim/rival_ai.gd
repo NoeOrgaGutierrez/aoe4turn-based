@@ -30,8 +30,12 @@ var _tc: Building = null
 var _reserved: Dictionary = {}
 ## Con `plan_ahead`, lo que guarda para ese depósito: sin madera para el siguiente campamento se quedaría sin nada.
 var _depot_savings: Dictionary = {}
+## Lo que guarda para fundar otro centro urbano (`RivalAIExpansion.save`).
+var _center_savings: Dictionary = {}
 ## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
 var _needs_depot: bool = false
+## Está a punto de perder un centro urbano (`RivalAIApuros`): no levanta nada.
+var _doomed: bool = false
 
 
 static func play(session: GameSession, owner: String = Unit.OWNER_RIVAL) -> void:
@@ -78,8 +82,10 @@ func _run() -> void:
 	if MilitarySchool.pending_viziers(_state, _data, who) > 0:
 		_s.name_vizier(_best_option(MilitarySchool.vizier_options(_state, _data, who).map(func(v: Dictionary) -> String: return v["id"])), who)
 	RivalAIGuerra.shelter(self)
+	RivalAIApuros.run(self)
 	_build_depots()
 	_advance_age()
+	RivalAIExpansion.save(self)
 	RivalAICivs.build_and_train(self)
 	RivalAITrabajo.run(self)
 	_build_house()
@@ -163,7 +169,8 @@ func _unit_cost(kind: String) -> Dictionary:
 ## ¿Alcanza lo que hay, sin tocar lo reservado para la edad siguiente, para pagar `cost`?
 func _afford(cost: Dictionary) -> bool:
 	for t in cost:
-		if _stock(t) - int(_reserved.get(t, 0)) - int(_depot_savings.get(t, 0)) < int(cost[t]):
+		if _stock(t) - int(_reserved.get(t, 0)) - int(_depot_savings.get(t, 0)) \
+				- int(_center_savings.get(t, 0)) < int(cost[t]):
 			return false
 	return true
 
@@ -415,11 +422,12 @@ func _build_house() -> void:
 	_place("house", _tc.origin + _tc.size / 2, false)
 
 
-## Pone una obra de `kind` en la primera casilla libre (y, x) más cercana a `center`, dentro de `build_radius`; los aldeanos van solos.
+## Pone una obra de `kind` en la primera casilla libre (y, x) más cercana a `center`, dentro de `build_radius` y lejos de los enemigos; los aldeanos van solos.
 ## `walkable_ok`: puede tocar otros edificios (granjas). Devuelve el id de la obra o -1.
 func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
-	if _villagers().is_empty():
+	if _villagers().is_empty() or _doomed:
 		return -1
+	var threats: Array[Unit] = _threats()
 	var size: Vector2i = _data.building_size(GameData.base_kind(kind))
 	var radius: int = _p("build_radius")
 	var cells: Array[Vector2i] = []
@@ -434,7 +442,8 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 		return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var frontier: Frontier = Frontier.of(_state, _data, who)
 	for origin in cells:
-		if not _free_spot(origin, size, walkable_ok) or not frontier.allows(_state, _data, who, GameData.base_kind(kind), origin, size):
+		if not _free_spot(origin, size, walkable_ok) or not frontier.allows(_state, _data, who, GameData.base_kind(kind), origin, size) \
+				or threats.any(func(t: Unit) -> bool: return _cheb(t.pos, origin) <= _p("site_danger")):
 			continue
 		var r: Dictionary = _s.order_site(kind, origin, RivalAITrabajo.crew(self, kind), who)
 		if r["ok"]:
