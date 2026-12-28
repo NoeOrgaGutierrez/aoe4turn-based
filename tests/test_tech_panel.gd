@@ -62,7 +62,7 @@ func test_estado_de_una_mejora() -> void:
 func test_edificio_que_hace_el_trabajo_de_otro() -> void:
 	var state := _state("japon")
 	state.ages["player"] = 2
-	assert_eq(TechPanel.places(state, _data, "player", "melee_1"), ["blacksmith", "mining_camp"] as Array[String])
+	assert_eq(TechPanel.places(state, _data, "player", "melee_1"), ["mining_camp"] as Array[String], "no tienen herrería")
 	assert_eq(TechPanel.places(state, _data, "player", "plough"), ["mill"] as Array[String], "la casa no investiga")
 	assert_eq(_status(state, "melee_1"), "no_building")
 	_building(state, "mining_camp")

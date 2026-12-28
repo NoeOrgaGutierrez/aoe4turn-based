@@ -157,6 +157,7 @@ func test_el_triangulo_se_mantiene_en_todas_las_edades() -> void:
 			assert_eq(d.bonus_vs(loser, d.unit_class(winner)), 1.0, "%s no gana a %s" % [loser, winner])
 
 
+## Ya no se construye, pero las de partidas guardadas siguen funcionando.
 func test_la_fabrica_pide_haber_llegado_al_tanque() -> void:
 	var s := _session("inglaterra", 6)
 	var f := _building(s, "factory", Vector2i(10, 10))

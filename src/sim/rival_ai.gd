@@ -170,7 +170,7 @@ func _afford(cost: Dictionary) -> bool:
 
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?
 func _unlocked(kind: String) -> bool:
-	return _s.lock_reason(kind, who) == ""
+	return _data.available_to(kind, _state.civ_of(who)) and _s.lock_reason(kind, who) == ""
 
 
 ## Recursos conocidos de `type` que no están en terreno enemigo; con `inside`, solo donde ya puede recoger.
@@ -296,16 +296,32 @@ func _best_option(options: Array, age: int = 0) -> String:
 	return options[posmod(_state.seed + age, options.size())]
 
 
-## Edificios de `ai.json -> extra_buildings` (herrería, taller de asedio, fábrica, aeródromo): uno por turno como mucho.
+## Edificios de `ai.json -> extra_buildings` (herrería, taller de asedio, aeródromo): uno por turno como mucho. Si su
+## civilización no tiene uno, pone el que hace su trabajo.
 func _build_extras() -> void:
 	if _needs_depot or _saving_for_house():
 		return
 	var extra: Dictionary = _data.ai_extra_buildings()
-	for kind: String in extra:
-		if not _wants_extra(kind, extra[kind]):
+	for id: String in extra:
+		var kind: String = _extra_kind(id)
+		if not _wants_extra(kind, extra[id]):
 			continue
-		if _place(kind, _tc.origin + _tc.size / 2 + _toward_enemy(int(extra[kind]["toward"])), false) >= 0:
+		if _data.auto_work(kind) == "gather": # ya que lo pone, junto a lo que recoge
+			for type in _data.accepts(kind):
+				var res: ResourceNode = _target_resource(type, true)
+				if res != null and _place_camp(kind, res) >= 0:
+					return
+		if _place(kind, _tc.origin + _tc.size / 2 + _toward_enemy(int(extra[id]["toward"])), false) >= 0:
 			return
+
+
+## El edificio `id` o, si su civilización no lo tiene, el que hace su trabajo (`works_as`).
+func _extra_kind(id: String) -> String:
+	if not _data.available_to(id, _state.civ_of(who)):
+		for kind in _data.buildable_kinds(_state.civ_of(who)):
+			if _mods().roles(kind).has(id):
+				return kind
+	return id
 
 
 func _wants_extra(kind: String, plan: Dictionary) -> bool:
@@ -317,9 +333,6 @@ func _needs_extra(kind: String, plan: Dictionary) -> bool:
 		return false
 	if Population.current(_state, who) < int(plan["after_pop"]):
 		return false
-	for b in _own_buildings():
-		if b.kind != kind and _mods().roles(b.kind).has(kind):
-			return false # otro edificio ya hace su trabajo
 	return true
 
 
@@ -334,8 +347,8 @@ func _wishes() -> Array[String]:
 		out.append("stable")
 	var extra: Dictionary = _data.ai_extra_buildings()
 	for kind: String in extra:
-		if _needs_extra(kind, extra[kind]):
-			out.append(kind)
+		if _needs_extra(_extra_kind(kind), extra[kind]):
+			out.append(_extra_kind(kind))
 	out.append_array(RivalAIExpansion.wishes(self))
 	return out
 

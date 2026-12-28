@@ -39,6 +39,7 @@ static func pick(events: Array[Dictionary], state: GameState, data: GameData, me
 					s["buildings"][int(ev["building_id"])] = true
 	for s in found:
 		s["title"] = _title(s)
+		s["opening"] = _title(s, false)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["score"] > b["score"] if a["score"] != b["score"] else a["order"] < b["order"])
 	return found.slice(0, MAX_WATCHED if me == GameSession.WATCHER else MAX_SCENES)
@@ -210,13 +211,16 @@ static func _share_unit(a: Dictionary, b: Dictionary) -> bool:
 	return false
 
 
-static func _title(s: Dictionary) -> String:
+## Rótulo de una escena; sin `tally`, sin decir aún cómo acaba el combate.
+static func _title(s: Dictionary, tally: bool = true) -> String:
 	for k in ["news", "ruin"]:
 		if s.has(k):
 			return s[k]
 	if not s.has("fight"):
 		return "Enemigos a la vista"
 	var out: String = String(s.get("siege", "Combate"))
+	if not tally:
+		return out
 	if int(s.get("lost", 0)) > 0:
 		out += " · pierdes %d" % s["lost"]
 	if int(s.get("killed", 0)) > 0:
