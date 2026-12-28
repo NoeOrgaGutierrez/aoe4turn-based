@@ -26,6 +26,28 @@ dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o da
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
+## Nombre según la era (`age_names` en `data/buildings.json`)
+
+El nombre de un edificio sigue a lo que hace en la edad de su dueño, igual que su dibujo. Solo cambia el nombre: función, coste,
+tropas y atajo de teclado son los mismos, y los guardados no cambian.
+
+| Edificio | Hasta entonces | Pólvora (4) | Industrial (5) | Moderna (6) |
+|---|---|---|---|---|
+| `barracks` | Cuartel | | Cuartel de infantería | Base de infantería |
+| `archery_range` | Campo de tiro | Escuela de tiro | | Academia de tiro |
+| `stable` | Establo | | Cuartel de caballería | Base de blindados |
+| `siege_workshop` | | Taller de asedio | Parque de artillería | Base de artillería |
+| `blacksmith` | Herrería | Armería | Fábrica de armas | Centro de armamento |
+| `tower` | Torre | | Fortín | Torre de defensa |
+| `lumber_camp` | Campamento maderero | | Aserradero | Planta maderera |
+| `mining_camp` | Campamento minero | | Mina | Planta minera |
+| `mill` | Molino | | | Silo |
+
+- Cambia al avanzar de edad, aunque la tropa del edificio aún no haya evolucionado (`evolucion.md`).
+- El de otro jugador se llama como en la edad de ese jugador. Un edificio conquistado toma la del nuevo dueño.
+- Los demás (centro urbano, casa, granja, mercado, muralla, puerta y los propios de una civilización) hacen siempre lo mismo y no
+  cambian de nombre.
+
 ## Varios centros urbanos
 
 - Desde la edad 2 se construyen más, como cualquier otro edificio y sin límite. Hacen lo mismo que el primero: población, depósito,
@@ -189,6 +211,8 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 
 ## Criterios de aceptación
 
+- Dado un establo propio, cuando se llega a la Edad Moderna, entonces se llama «Base de blindados» en la selección, en «Construir», en
+  los avisos y en los combates, con el mismo atajo de teclado; el de un rival en la Edad del Bronce sigue siendo «Establo».
 - Dado un edificio propio terminado, cuando se elimina, entonces desaparece en ese momento, se puede construir en su sitio y solo vuelve lo encargado.
 - Dado el único centro urbano, o uno con tropas enemigas cerca, cuando se intenta eliminar, entonces se rechaza con el motivo.
 - Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.

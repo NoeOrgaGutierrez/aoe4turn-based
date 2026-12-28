@@ -101,14 +101,15 @@ func completa() -> bool:
 
 
 ## `jugadores`: la lista de `NewGamePanel` (tú el primero; `ai` "" = una persona). Vacía: solo dos personas.
-func crear(nombre: String, semilla_mapa: int, jugadores: Array = [], mapa: String = "", tam: int = 0) -> void:
+func crear(nombre: String, semilla_mapa: int, jugadores: Array = [], mapa: String = "", tam: int = 0,
+		opciones: Dictionary = {}) -> void:
 	var m: Dictionary = {"t": "crear", "nombre": nombre, "version": config.version, "semilla": semilla_mapa}
 	if not jugadores.is_empty():
 		m["civ"] = String(jugadores[0].get("civ", ""))
 		m["color"] = String(jugadores[0].get("color", ""))
 		m["plazas"] = jugadores.filter(func(j: Dictionary) -> bool: return String(j["ai"]) == "").size()
 		m["espera"] = true
-		m["mesa"] = {"jugadores": jugadores, "mapa": mapa, "tam": tam}
+		m["mesa"] = {"jugadores": jugadores, "mapa": mapa, "tam": tam, "opciones": opciones}
 	_empezar(m, config.ws_url())
 
 

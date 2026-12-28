@@ -125,7 +125,8 @@ func empezar(sala: Dictionary) -> void:
 		var semilla: int = int(sala.get("semilla", 0))
 		if con_mesa:
 			var mesa: Dictionary = sala["mesa"]
-			session.new_match(semilla, lista, String(mesa.get("mapa", "")), int(mesa.get("tam", 0)))
+			session.new_match(semilla, lista, String(mesa.get("mapa", "")), int(mesa.get("tam", 0)),
+				mesa["opciones"] if mesa.get("opciones") is Dictionary else {})
 		else: # salas de antes de la lista de jugadores
 			var civs: Array = sala.get("civs", ["", ""])
 			session.new_game(semilla, "normal", String(civs[0]), String(civs[1]))

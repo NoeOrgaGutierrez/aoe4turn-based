@@ -71,6 +71,29 @@ func test_construye_otro_centro_urbano_tambien_en_facil() -> void:
 		assert_eq(_count(s, "town_center"), 2, "centros urbanos en %s" % level)
 
 
+## Con las minas de su base agotadas acerca la frontera y sigue sacando oro de las vetas del mapa (`MineGenerator`).
+func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
+	var s := _game()
+	s.state.ai.erase("player")
+	var veins: Array[ResourceNode] = []
+	var cells: Array[Vector2i] = []
+	for r: ResourceNode in s.state.resources.values():
+		if r.type in MineGenerator.TYPES:
+			if MapGenerator._far_from(r.pos, s.data.start_positions(), s.data.start_radius() + 3):
+				veins.append(r)
+				cells.append(r.pos)
+			else:
+				s.state.resources.erase(r.id)
+	s.state.vision_of("rival").discover(cells, s.state, 2)
+	s.state.stocks_of("rival").merge({"gold": 0, "stone": 0}, true)
+	s.state.rebuild_occupancy()
+	s.rival_ai_enabled = true
+	for _i in 30:
+		s.state.stocks_of("rival").merge({"food": 1000, "wood": 1000}, true) # solo le falta lo de las minas
+		s.end_turn()
+	assert_true(veins.any(func(r: ResourceNode) -> bool: return r.remaining < s.data.resource_amount(r.type)), "saca de una veta")
+
+
 func test_mercado_con_ruta_y_comerciantes() -> void:
 	var s := _game()
 	var tc: Building = _tc(s, "rival")
@@ -156,7 +179,7 @@ func test_ocupa_las_ruinas_de_un_centro_urbano_enemigo() -> void:
 	_know(s, foe)
 	var men: Array[Unit] = []
 	for i in 4:
-		men.append(_unit(s, "spearman", "rival", foe.origin + Vector2i(-5 - i % 2, -5)))
+		men.append(_unit(s, "spearman", "rival", foe.origin + Vector2i(-3 - i % 2, -3))) # llegan en un turno, sin árboles por medio
 	for id: int in s.state.units.keys():
 		if s.state.units[id].owner == "player":
 			s.state.units.erase(id)

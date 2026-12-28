@@ -20,6 +20,8 @@ var _data: GameData
 var _copiar_btn: Button
 var _mesa: VBoxContainer
 var _espera_label: Label
+## Opciones de la partida que no son las de siempre, para que las vean todos antes de empezar.
+var _opciones_label: Label
 var _ya_btn: Button
 
 
@@ -114,6 +116,12 @@ func _init(red: PartidaRed = null, base_url: String = "", codigo_inicial: String
 	_mesa.name = "Seats"
 	_mesa.add_theme_constant_override("separation", 4)
 	_espera.add_child(_mesa)
+	_opciones_label = Label.new()
+	_opciones_label.name = "MatchOptions"
+	_opciones_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_opciones_label.add_theme_font_size_override("font_size", 12)
+	_opciones_label.add_theme_color_override("font_color", ACCENT)
+	_espera.add_child(_opciones_label)
 	_espera_label = Label.new()
 	_espera.add_child(_espera_label)
 	_ya_btn = add_button("Empezar", func() -> void: partida.empezar_ya(), _espera)
@@ -198,10 +206,10 @@ func _preparar() -> void:
 	p.layer = layer + 1
 	add_child(p)
 	p.closed.connect(p.queue_free)
-	p.start_requested.connect(func(semilla: int, players: Array, map_type: String, map_size: int) -> void:
+	p.start_requested.connect(func(semilla: int, players: Array, map_type: String, map_size: int, options: Dictionary) -> void:
 		p.queue_free()
 		status_label.text = "Creando la partida…"
-		partida.crear(nombre, semilla % 1000000007, players, map_type, map_size))
+		partida.crear(nombre, semilla % 1000000007, players, map_type, map_size, options))
 
 
 func _unirse() -> void:
@@ -253,6 +261,10 @@ func _on_sala(d: Dictionary) -> void:
 			team.name = "Team%d" % (sitio + 1)
 			team.disabled = partida.plaza != 0 and not f["mio"]
 			fila.add_child(team)
+	var mesa: Variant = d.get("mesa")
+	var opciones: Variant = (mesa as Dictionary).get("opciones") if mesa is Dictionary else null
+	_opciones_label.text = _data.options_text(opciones) if opciones is Dictionary else ""
+	_opciones_label.visible = _opciones_label.text != ""
 	var dentro: int = partida.nombres.filter(func(n: Variant) -> bool: return n != null).size()
 	var espera: bool = bool(d.get("espera", false))
 	var todos: bool = dentro == partida.nombres.size()

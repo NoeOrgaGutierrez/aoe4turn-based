@@ -194,9 +194,9 @@ func test_defiende_su_base_de_un_enemigo_visible() -> void:
 	for x: Building in s.state.buildings.values():
 		if x.owner == "rival" and x.kind == "town_center":
 			tc = x
-	# Un saqueador pegado al centro urbano: lo ve el rival y está dentro de defend_radius.
-	var inv := Unit.create(s.state.new_id(), "raider", tc.origin + Vector2i(-2, -2), s.data)
-	inv.owner = Unit.OWNER_NEUTRAL
+	# Un garrotero pegado al centro urbano: lo ve el rival y está dentro de defend_radius.
+	var inv := Unit.create(s.state.new_id(), "clubman", tc.origin + Vector2i(-2, -2), s.data)
+	inv.owner = Unit.OWNER_PLAYER
 	s.state.units[inv.id] = inv
 	s.state.update_visions(s.data)
 	for u in soldiers:
@@ -216,8 +216,8 @@ func test_no_ataca_lo_que_no_ve() -> void:
 	_play(s, 80)
 	var soldiers := _soldiers(s, "rival")
 	# Fuera de su visión: la esquina de la zona del jugador.
-	var inv := Unit.create(s.state.new_id(), "raider", Vector2i(2, 2), s.data)
-	inv.owner = Unit.OWNER_NEUTRAL
+	var inv := Unit.create(s.state.new_id(), "clubman", Vector2i(2, 2), s.data)
+	inv.owner = Unit.OWNER_PLAYER
 	s.state.units[inv.id] = inv
 	for u in soldiers:
 		u.order = null

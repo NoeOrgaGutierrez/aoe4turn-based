@@ -47,7 +47,7 @@ static func build(data: GameData, p_civ: String, p_age: int, techs: Array, choic
 			m._effects[type] = []
 		m._effects[type].append(e)
 	for t in GameData.RESOURCE_TYPES:
-		var mult: float = 1.0
+		var mult: float = data.pace_gather_mult()
 		for e in m._effects.get("gather_mult", []):
 			if String(e.get("target", "all")) in [t, "all"]:
 				mult *= float(e["value"])

@@ -145,7 +145,7 @@ static func _spending(ai: RivalAI) -> Dictionary:
 		var farms: int = mini(ai._p("max_farms"), count(ai) * int(ai._share()["food"]) / 100)
 		_add(out, ai._mods().building_cost("farm"), clampi(farms - ai._own_buildings("farm").size(), 0, 4))
 	var next: int = ai._age() + 1
-	if next <= mini(ai._p("max_age"), ai._data.age_count()) and ai._state.turn + turns >= ai._p("age%d_turn" % next) \
+	if next <= ai._last_age() and ai._state.turn + turns >= ai._age_turn(next) \
 			and not Progress.monument_in_progress(ai._state, ai.who):
 		_add(out, ai._data.age_cost(next), 1)
 	for tech in ai._tech_wishes().slice(0, 1):

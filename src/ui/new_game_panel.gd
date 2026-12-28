@@ -1,11 +1,11 @@
 class_name NewGamePanel
 extends MenuLayer
 ## Nueva partida (#225): a la izquierda, la lista de jugadores (tú, o una máquina en tu lugar para solo mirar, y de 0 a 7 máquinas, cada uno con su color, su
-## dificultad, su civilización y su equipo); a la derecha, el mapa. Los del mismo número de equipo son aliados. En línea (`online`) es la mesa que prepara quien
+## dificultad, su civilización y su equipo); en medio, el mapa; a la derecha, las opciones de la partida (`data/match_options.json`). Los del mismo número de equipo son aliados. En línea (`online`) es la mesa que prepara quien
 ## crea la partida: además de máquinas, hay sitios para personas.
 
-## `players`: la lista que pide `GameSession.new_match`, contigo el primero.
-signal start_requested(seed_value: int, players: Array, map_type: String, map_size: int)
+## `players` y `options`: los que pide `GameSession.new_match`, contigo el primero.
+signal start_requested(seed_value: int, players: Array, map_type: String, map_size: int, options: Dictionary)
 
 const NAMES := {"easy": "IA fácil", "normal": "IA normal", "hard": "IA difícil"}
 const HINTS := {
@@ -31,6 +31,10 @@ var map_type: String = "continental"
 var map_size: int = 72
 ## Un jugador por fila: {ai: dificultad ("" = tú o, en línea, otra persona), color: html, civ: id ("" = al azar), team: 1 a 8}.
 var players: Array[Dictionary] = []
+## Opciones de la partida: id -> valor elegido.
+var options: Dictionary = {}
+var _option_selects: Dictionary = {}
+var _option_hints: Dictionary = {}
 var _map_hint: Label
 var _civ_hint: Label
 var _count_label: Label
@@ -57,7 +61,7 @@ static func seed_from(text: String, fallback: int) -> int:
 
 
 func _init(for_friends: bool = false) -> void:
-	super._init("Partida con amigos" if for_friends else "Nueva partida", 0.7, 860.0)
+	super._init("Partida con amigos" if for_friends else "Nueva partida", 0.7, 1070.0)
 	online = for_friends
 	var last: Dictionary = _last_online if online else _last
 	_data = GameData.new()
@@ -71,10 +75,13 @@ func _init(for_friends: bool = false) -> void:
 		{"ai": "" if online else _data.ai_default_difficulty(), "color": _palette[1], "civ": "", "team": 2},
 	]) as Array).duplicate(true))
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 28)
+	columns.add_theme_constant_override("separation", 24)
 	box.add_child(columns)
 	columns.add_child(_players_column())
 	columns.add_child(_map_column())
+	for id in _data.option_ids():
+		options[id] = last.get("options", {}).get(id, _data.option_default(id))
+	columns.add_child(_options_column())
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 12)
@@ -108,7 +115,7 @@ func _players_column() -> Control:
 
 func _map_column() -> Control:
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 270
+	col.custom_minimum_size.x = 250
 	col.add_theme_constant_override("separation", 8)
 	_heading("Mapa", col)
 	_map_types = _data.map_type_ids()
@@ -138,6 +145,49 @@ func _map_column() -> Control:
 	_map_type_select.select(maxi(_map_types.find(map_type), 0))
 	_select_map_type(_map_type_select.selected)
 	return col
+
+
+## Un desplegable por opción y, debajo, lo que hace si no está como siempre.
+func _options_column() -> Control:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 230
+	col.add_theme_constant_override("separation", 4)
+	_heading("Opciones", col)
+	for id in _data.option_ids():
+		_text(col).text = _data.option_name(id)
+		var select := OptionButton.new()
+		select.name = "Option_" + id
+		var values: Array[Dictionary] = _data.option_values(id)
+		for v in values:
+			select.add_item(v["name"])
+			select.set_item_tooltip(select.item_count - 1, v["description"])
+		select.item_selected.connect(func(k: int) -> void: _select_option(id, values[k]["value"]))
+		col.add_child(select)
+		_option_selects[id] = select
+		_option_hints[id] = _text(col)
+	_show_options()
+	return col
+
+
+## La era inicial no puede pasar de la era final: al mover una, la otra la acompaña.
+func _select_option(id: String, value: Variant) -> void:
+	options[id] = value
+	if id == "start_age":
+		options["end_age"] = maxi(int(options["end_age"]), int(value))
+	elif id == "end_age":
+		options["start_age"] = mini(int(options["start_age"]), int(value))
+	_show_options()
+
+
+func _show_options() -> void:
+	for id: String in _option_selects:
+		var values: Array[Dictionary] = _data.option_values(id)
+		for k in values.size():
+			if values[k]["value"] == options[id]:
+				(_option_selects[id] as OptionButton).select(k)
+				var hint: Label = _option_hints[id]
+				hint.text = values[k]["description"]
+				hint.visible = options[id] != _data.option_default(id)
 
 
 func _heading(text: String, parent: Node) -> Label:
@@ -330,12 +380,12 @@ static func _swatch(color: String) -> Texture2D:
 func _start() -> void:
 	if _go.disabled:
 		return
-	var chosen: Dictionary = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size}
+	var chosen: Dictionary = {"players": players.duplicate(true), "map_type": map_type, "map_size": map_size, "options": options.duplicate()}
 	if online:
 		_last_online = chosen
 	else:
 		_last = chosen
-	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size)
+	start_requested.emit(seed_from(seed_edit.text, int(Time.get_unix_time_from_system())), players, map_type, map_size, options.duplicate())
 
 
 ## Civilización del jugador `i`: índice en `_civ_ids`, o -1 para al azar.

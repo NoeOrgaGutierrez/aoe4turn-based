@@ -28,7 +28,6 @@ static func _spawn_event(state: GameState, data: GameData, event: Dictionary) ->
 	var staged: Array[Vector2i] = []
 	var resource_types: Array[String] = []
 	var options: Array = event.get("resource_types", [])
-	var is_resource: bool = event.has("resource")
 	var occupied_units: Dictionary = {}
 	for unit: Unit in state.units.values():
 		occupied_units[unit.pos] = true
@@ -37,43 +36,36 @@ static func _spawn_event(state: GameState, data: GameData, event: Dictionary) ->
 		for attempt in PLACEMENT_TRIES:
 			var p := Vector2i(rng.randi_range(0, state.map.width - 1), rng.randi_range(0, state.map.height - 1))
 			var q: Vector2i = MapGenerator.mirror(p, Vector2i(state.map.width, state.map.height))
-			if not _valid_cell(state, data, p, staged, occupied_units, is_resource) \
-					or not _valid_cell(state, data, q, staged, occupied_units, is_resource):
+			if not _valid_cell(state, data, p, staged, occupied_units) \
+					or not _valid_cell(state, data, q, staged, occupied_units):
 				continue
-			if is_resource and (not _spaced_from_specials(state, p, staged) or not _spaced_from_specials(state, q, staged)):
+			if not _spaced_from_specials(state, p, staged) or not _spaced_from_specials(state, q, staged):
 				continue
 			staged.append(p)
 			staged.append(q)
-			if is_resource:
-				var choices: Array = options if not options.is_empty() else [data.world_resources()[String(event["resource"])]["type"]]
-				resource_types.append(String(choices[rng.randi_range(0, choices.size() - 1)]))
+			var choices: Array = options if not options.is_empty() else [data.world_resources()[String(event["resource"])]["type"]]
+			resource_types.append(String(choices[rng.randi_range(0, choices.size() - 1)]))
 			found = true
 			break
 		if not found:
 			return false
 	for pair_index in pairs:
-		var kind: String = String(event.get("resource", ""))
+		var kind: String = String(event["resource"])
 		for offset in 2:
 			var pos: Vector2i = staged[pair_index * 2 + offset]
-			if is_resource:
-				var node := ResourceNode.new()
-				node.id = state.new_id()
-				node.type = resource_types[pair_index] if kind == "cache" else String(data.world_resources()[kind]["type"])
-				node.kind = kind
-				node.pos = pos
-				node.remaining = data.resource_amount(node.type, kind)
-				state.resources[node.id] = node
-			else:
-				var unit := Unit.create(state.new_id(), String(event["unit"]), pos, data)
-				unit.owner = Unit.OWNER_NEUTRAL
-				unit.home = pos
-				state.units[unit.id] = unit
+			var node := ResourceNode.new()
+			node.id = state.new_id()
+			node.type = resource_types[pair_index] if kind == "cache" else String(data.world_resources()[kind]["type"])
+			node.kind = kind
+			node.pos = pos
+			node.remaining = data.resource_amount(node.type, kind)
+			state.resources[node.id] = node
 	state.rebuild_occupancy()
 	return true
 
 
 static func _valid_cell(state: GameState, data: GameData, p: Vector2i, staged: Array[Vector2i],
-		occupied_units: Dictionary, require_clear_neighbors: bool) -> bool:
+		occupied_units: Dictionary) -> bool:
 	if not state.map.is_walkable(p) or not state.map.is_buildable_ground(p) or staged.has(p) or occupied_units.has(p):
 		return false
 	for start in data.start_positions():
@@ -83,8 +75,6 @@ static func _valid_cell(state: GameState, data: GameData, p: Vector2i, staged: A
 		var vision: Vision = state.vision_of(owner)
 		if vision != null and vision.is_explored(p):
 			return false
-	if not require_clear_neighbors:
-		return true
 	for direction in DIRS:
 		var neighbor: Vector2i = p + direction
 		if not state.map.is_walkable(neighbor) or staged.has(neighbor):

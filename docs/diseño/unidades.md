@@ -13,7 +13,6 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5 / 0, alcance 4 |
 | Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
 | Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
-| Saqueador (`raider`, #220) | 4,0 | 5 | 0 | no | no se produce (neutral) | — | 18 / 6 / 0 |
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
@@ -30,7 +29,7 @@ Triángulo (parte 6): `class` en `data/units.json` (`spear` lancero, `archer`, `
 `cavalry`, arquero contra `spear`, jinete contra `archer`). Ver `combate.md`.
 Arte del arquero (parte 2): capucha verde, jubón corto del color del jugador sobre cuero, calzas pardas, carcaj a la espalda
 y arco largo en la mano; hojas quieto y andando (`unit/archer_idle`/`_walk`), disparo (`unit/archer_attack`, 4 fotogramas: tensa con la flecha
-puesta, tira a fondo, suelta y recoge; no se repite) y caída hacia atrás con el arco soltado en el suelo (`unit/archer_die`, 5 fotogramas; parte 3), retrato e iconos (`ui/portrait_archer`, `icon/archer`, `ui/archer`). El lancero y el saqueador son soldados (`military: true`): no
+puesta, tira a fondo, suelta y recoge; no se repite) y caída hacia atrás con el arco soltado en el suelo (`unit/archer_die`, 5 fotogramas; parte 3), retrato e iconos (`ui/portrait_archer`, `icon/archer`, `ui/archer`). El lancero es un soldado (`military: true`): no
 recolectan ni construyen (`can_work: false`) y atacan solos si están inactivos. El lancero se produce en el cuartel (cola y punto de reunión como el centro urbano). Arte (parte 3): casco de hierro
 con cresta, sobreveste del color del jugador sobre cuero, calzas pardas y lanza de asta de madera con punta de hierro;
 tiene hojas de quieto, andando, golpe y muerte (`unit/spearman_idle`/`_walk`/`_attack`/`_die`).

@@ -20,11 +20,11 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 	return u
 
 
-## Lancero propio y saqueador a `gap` casillas de distancia en x; la visión se calcula para que el enemigo se vea.
+## Lancero propio y garrotero a `gap` casillas de distancia en x; la visión se calcula para que el enemigo se vea.
 func _duel(gap: int) -> Array:
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(10 + gap, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(10 + gap, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	return [s, sp, r]
 
@@ -47,7 +47,7 @@ func test_order_attack_sets_a_persistent_order() -> void:
 func test_scout_cannot_attack_and_state_is_unchanged() -> void:
 	var s := _session()
 	var sc := _add(s, "scout", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(12, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(12, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	var before: Dictionary = s.state.to_dict()
 	var res: Dictionary = s.order_attack([sc.id], r.id)
@@ -62,7 +62,7 @@ func test_cannot_attack_own_or_missing_or_unseen() -> void:
 	var b := _add(s, "spearman", Vector2i(11, 10))
 	assert_eq(s.order_attack([a.id], b.id)["reason"], "not_enemy")
 	assert_eq(s.order_attack([a.id], 999)["reason"], "not_found")
-	var far := _add(s, "raider", Vector2i(40, 40), "neutral")
+	var far := _add(s, "clubman", Vector2i(40, 40), "rival")
 	s.state.vision.update(s.state, s.data)
 	assert_eq(s.order_attack([a.id], far.id)["reason"], "unexplored", "solo se ataca lo que se ve")
 
@@ -90,7 +90,7 @@ func test_player_can_order_attack_against_an_enemy_building() -> void:
 func test_villager_can_be_ordered_to_attack() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(11, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	assert_true(s.order_attack([v.id], r.id)["ok"])
 	_tick(s)
@@ -110,10 +110,10 @@ func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
 	# #243: se acabó "golpea solo si le sobra movimiento": llegar con 4 de 4 casillas golpea igual.
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(15, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(15, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	s.order_attack([sp.id], r.id)
-	r.attack = 0 # el saqueador no se mueve ni golpea: solo importa el lancero
+	r.attack = 0 # el garrotero no se mueve ni golpea: solo importa el lancero
 	_tick(s)
 	assert_eq(TurnResolver._cheb(sp.pos, r.pos), 1, "4 pasos y queda adyacente")
 	assert_eq(r.hp, r.max_hp - 8, "y golpea en el turno en que entra a alcance")
@@ -122,10 +122,10 @@ func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
 func test_chases_far_target_over_several_turns() -> void:
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(30, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(30, 10), "rival")
 	r.attack = 0
 	s.state.vision.update(s.state, s.data)
-	# Fuera de la visión (5) del saqueador: no se mueve; el lancero le persigue.
+	# Fuera de la visión (5) del garrotero: no se mueve; el lancero le persigue.
 	s.state.vision.explored.fill(1)
 	s.state.vision.visible.fill(1)
 	s.order_attack([sp.id], r.id)
@@ -148,7 +148,7 @@ func test_attacks_until_the_target_dies_then_goes_idle() -> void:
 	while not r.dead and turns < 10:
 		_tick(s)
 		turns += 1
-	assert_true(r.dead, "el saqueador muere")
+	assert_true(r.dead, "el garrotero muere")
 	assert_eq(turns, 3, "18 de vida a 8 por turno")
 	assert_true(not sp.order.is_active(), "la orden se da por cumplida en cuanto muere")
 	_tick(s)
@@ -215,7 +215,7 @@ func test_plan_shows_target_and_whether_it_hits() -> void:
 func test_plan_target_far_away_does_not_hit_yet() -> void:
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(30, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(30, 10), "rival")
 	s.state.vision.update(s.state, s.data)
 	s.state.vision.visible.fill(1)
 	s.order_attack([sp.id], r.id)
@@ -240,8 +240,8 @@ func test_died_event_carries_owner_and_kind() -> void:
 	var events: Array[Dictionary] = _tick(s)
 	var died: Array = events.filter(func(e: Dictionary) -> bool: return e["type"] == "died")
 	assert_eq(died.size(), 1)
-	assert_eq(died[0]["kind"], "raider")
-	assert_eq(died[0]["owner"], "neutral")
+	assert_eq(died[0]["kind"], "clubman")
+	assert_eq(died[0]["owner"], "rival")
 	assert_true((d[2] as Unit).dead, "muere en el turno en que llega a cero")
 	assert_true(s.state.units.has((d[2] as Unit).id), "se conserva hasta que termina la animación")
 	_tick(s)
@@ -262,7 +262,7 @@ func test_animator_plays_strike_facing_the_target() -> void:
 	assert_true(a.has_unit(id))
 	a.advance(a.duration)
 	assert_eq(a.anim_of(id), "attack")
-	assert_eq(a.strike_facing_of(id), Vector2i(1, 0), "mira hacia el saqueador")
+	assert_eq(a.strike_facing_of(id), Vector2i(1, 0), "mira hacia el garrotero")
 
 
 func test_animator_plays_death_in_the_turn_the_unit_is_killed() -> void:
@@ -286,7 +286,7 @@ func test_attack_and_die_sheets_fall_back_to_idle() -> void:
 	assert_true(c.load_entries({"unit/villager_idle": entry, "unit/spearman_idle": entry, "unit/spearman_attack": entry}))
 	assert_eq(VisualState.unit_sheet("spearman", "attack", c), "unit/spearman_attack")
 	assert_eq(VisualState.unit_sheet("spearman", "die", c), "unit/spearman_idle", "sin hoja de muerte: quieto")
-	assert_eq(VisualState.unit_sheet("raider", "attack", c), "unit/villager_idle")
+	assert_eq(VisualState.unit_sheet("clubman", "attack", c), "unit/villager_idle")
 	assert_eq(VisualState.unit_sheet("villager", "die", c), "unit/villager_idle")
 
 

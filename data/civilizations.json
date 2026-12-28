@@ -12,7 +12,7 @@
       "Rusia moderna"
     ],
     "effects": [
-      { "type": "hunt_bounty", "target": "mammoth", "value": 60 },
+      { "type": "hunt_bounty", "target": "bison", "value": 60 },
       { "type": "hunt_bounty", "target": "deer", "value": 15 },
       { "type": "hunt_levels", "target": "food", "value": 0.05, "thresholds": [30, 90, 180] },
       { "type": "gather_mult", "target": "food", "value": 1.1 },
