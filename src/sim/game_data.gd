@@ -842,6 +842,14 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
+## Vetas de oro y piedra repartidas por el mapa (`MineGenerator`): `count` en un mapa de 72×72, `vein` minas por veta y `spacing`
+## casillas entre ellas.
+func mine_rules() -> Dictionary:
+	var out: Dictionary = {"count": 0, "vein": 1, "spacing": 12}
+	out.merge(config.get("mines", {}), true)
+	return out
+
+
 ## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro de cada
 ## campamento y cuánto se desvía un explorador automático a por uno.
 func treasure_rules() -> Dictionary:
