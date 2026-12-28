@@ -724,9 +724,9 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
-## Aviso de que no queda ningún sitio en la frontera para `type`, con lo que se puede hacer.
+## Aviso de que no queda ningún sitio conocido para `type`, con lo que se puede hacer.
 func no_place_text(type: String) -> String:
-	return "No queda %s en tu frontera: %samplíala construyendo cerca de donde haya." % [String(BAR_NAMES[type]).to_lower(),
+	return "No conoces más sitios de %s: %sexplora el mapa." % [String(BAR_NAMES[type]).to_lower(),
 		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
 
 
@@ -750,7 +750,7 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 		return "{villager} " + " · ".join(parts)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "amplía tu frontera"]
+		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "explora"]
 	var missing: int = int(st["missing"])
 	if bool(st.get("stopped", false)):
 		return "{villager_stop} Parados" + ("" if missing == 0 else ": faltan %d" % missing)
@@ -875,9 +875,9 @@ func show_idle_villagers(count: int) -> void:
 		else "darles trabajo: tienes %d aldeanos" % count), STOCK_KEYS)
 
 
-## Dice qué hacer con un recurso que no queda en la frontera y destaca su número.
+## Dice qué hacer con un recurso del que no se conocen más sitios y destaca su número.
 func show_no_place(type: String) -> void:
-	_show_work_message("No queda %s en tu frontera. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
+	_show_work_message("No conoces más sitios de %s. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
 
 
 ## El aviso se quita solo en cuanto cambia lo que falta.

@@ -80,7 +80,7 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    y vuelven. Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
    turnos siguientes (tropas, edad, mejoras y edificios que quiere), mezclado al `plan_pct` (60 %) con el reparto fijo por edad
    (`share`, `share_by_age`). Cambia de recurso a uno por turno como mucho, para no perder viajes. El oro y la piedra esperan a
-   `gold_after_villagers` (12) aldeanos y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
+   `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
 2. **Depósitos**: cuando los aldeanos de un recurso no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers`, 2 por
    recurso), pone otro donde más haya junto y más cerca. El de madera se adelanta y se ahorra para él: sin madera no hay nada más.
 3. **Granjas**: desde `farm_after_turn` (25) o sin comida silvestre a mano; una por aldeano de comida, hasta `max_farms`, y
@@ -91,8 +91,8 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    del `age_army_pct` (60 %) de las tropas que tocan ni si ha visto un ejército bastante mayor. De las dos ventajas elige la que va antes en `option_priority`.
 6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`; en fácil no).
 
-Un recurso solo cuenta si está en su niebla (`knows_resource`). Construye donde puede cualquiera (ver `fronteras.md`): si el recurso que
-quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo hace suyo, y si ni así llega, una casa que la acerque.
+Un recurso solo cuenta si está en su niebla (`knows_resource`). Pone el depósito pegado al recurso, esté o no en su
+frontera, y nunca construye en la de un enemigo.
 
 ### Expansión, comercio y aliados
 
@@ -135,12 +135,11 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   `wave_max`, y al menos `wave_pct` por cada 100 aldeanos), y si cree que gana a lo que ha visto (`attack_pct`). A los
   `wave_patience` (25) turnos sin salir se conforma con menos.
 - **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Los refuerzos salen de `wave_size` en `wave_size`.
-- **Objetivo**: solo edificios que ha visto. Primero el centro urbano (se conquista y decide la partida), luego los militares y torres, y al final
+- **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   zona de inicio del contrario más cercano (por simetría) o a lo que quede sin explorar junto a ella.
 - **Pelear** (`engage`): da a cada enemigo los golpes justos para tumbarlo, empezando por el que más daño hace para la vida que le
   queda; los demás van al que mejor castigan. Quien dispara andando (mangudai) tira y se aparta. El asedio sigue con los edificios.
-- **Conquistar**: con el centro urbano en ruinas o a punto de caer, dos tropas de tierra se pegan a él y se lo quedan.
 - **Retirarse**: si ha perdido más de la mitad sin ir ganando, o si lo que tiene delante le supera (`retreat_pct`). Antes, si con los que vienen
   detrás ganaría, retrocede hasta ellos. La oleada cuenta como lanzada.
 - **Volver a defender**: si el centro urbano baja del `recall_hp_pct` (50 %) de su vida, o si los de casa no pueden y la oleada está más cerca de casa.

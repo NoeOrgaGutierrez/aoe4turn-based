@@ -7,7 +7,6 @@ func _session(units: Array[Vector2i], nodes: Array) -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	plain_ground(s.data)
-	s.data.buildings["town_center"]["frontier"] = 40 # aquí no se prueba la frontera
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	var tc := Building.new()

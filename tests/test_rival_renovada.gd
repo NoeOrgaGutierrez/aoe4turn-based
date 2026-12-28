@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes, conquista y a salvo. En fácil, nada de eso.
+## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes y a salvo. En fácil, nada de eso.
 
 
 func _game(level: String = "normal", people: int = 24) -> GameSession:
@@ -149,24 +149,19 @@ func test_retira_la_oleada_si_el_enemigo_es_mucho_mayor() -> void:
 		assert_eq(bool(s.state.memory_of("rival")["wave_active"]), level == "easy", "en %s" % level)
 
 
-func test_ocupa_las_ruinas_de_un_centro_urbano_enemigo() -> void:
+func test_unas_ruinas_ya_no_son_un_objetivo() -> void:
 	var s := _game()
 	var foe: Building = _tc(s, "player")
-	foe.hp = 0
 	_know(s, foe)
-	var men: Array[Unit] = []
-	for i in 4:
-		men.append(_unit(s, "spearman", "rival", foe.origin + Vector2i(-5 - i % 2, -5)))
-	for id: int in s.state.units.keys():
-		if s.state.units[id].owner == "player":
-			s.state.units.erase(id)
-	s.state.memory_of("rival").merge({"wave_active": true, "wave_ids": men.map(func(u: Unit) -> int: return u.id), "wave_start": 4,
-		"wave_number": 0}, true)
-	s.state.update_visions(s.data)
-	for _i in 6:
-		RivalAI.play(s)
-		s.end_turn()
-	assert_eq(foe.owner, "rival", "se queda con el centro urbano")
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	assert_eq(int(RivalAIGuerra._objective(ai, foe.origin).get("id", -1)), foe.id, "en pie, el centro urbano es lo primero")
+	ai._vision.seen_buildings[foe.id]["ruined"] = true
+	assert_true(RivalAIGuerra._objective(ai, foe.origin).is_empty(), "en ruinas, se va a otra cosa")
 
 
 func test_pone_a_salvo_a_los_aldeanos_y_los_devuelve() -> void:

@@ -57,7 +57,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
 	events.append_array(_combat(state, data))
 	events.append_array(Refuge.leave(state, occupied)) # los de un centro urbano que acaba de caer
-	events.append_array(Conquest.apply(state, data, events))
 	events.append_array(Refuge.enter(state, data, occupied))
 	events.append_array(_build(state, data))
 	events.append_array(_produce(state, data, occupied))
@@ -725,7 +724,6 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> ResourceNode:
 	var best: ResourceNode = null
 	var best_d: int = data.auto_work_range(b.kind) + 1
-	var frontier: Frontier = Frontier.of(state, data, b.owner)
 	var ids: Array = state.resources.keys()
 	ids.sort()
 	for id in ids:
@@ -733,7 +731,7 @@ static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> 
 		if not data.accepts_type(b.kind, r.type):
 			continue
 		var vision: Vision = state.vision_of(b.owner)
-		if (vision != null and not vision.knows_resource(id)) or not frontier.can_gather(b.owner, r.pos):
+		if vision != null and not vision.knows_resource(id):
 			continue
 		var dx: int = maxi(b.origin.x - r.pos.x, maxi(r.pos.x - (b.origin.x + b.size.x - 1), 0))
 		var dy: int = maxi(b.origin.y - r.pos.y, maxi(r.pos.y - (b.origin.y + b.size.y - 1), 0))
@@ -1352,7 +1350,6 @@ static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Bui
 
 ## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).
 static func _next_resource(state: GameState, data: GameData, o: Order, owner: String = Unit.OWNER_PLAYER) -> ResourceNode:
-	var frontier: Frontier = Frontier.of(state, data, owner)
 	var vision: Vision = state.vision_of(owner)
 	var best: ResourceNode = null
 	var best_d: int = 0
@@ -1362,7 +1359,7 @@ static func _next_resource(state: GameState, data: GameData, o: Order, owner: St
 		var r: ResourceNode = state.resources[id]
 		if r.type != o.resource_type:
 			continue
-		if (vision != null and not vision.knows_resource(id)) or not frontier.can_gather(owner, r.pos):
+		if vision != null and not vision.knows_resource(id):
 			continue
 		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
 		if best == null or d < best_d \

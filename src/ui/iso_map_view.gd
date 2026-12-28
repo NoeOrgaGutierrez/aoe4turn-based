@@ -372,15 +372,12 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	ghosts.clear()
 	_fallen.clear()
-	_captured_from.clear()
 	_evolved_from.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	events = TurnAnimator.halt_fallen(events)
 	_all_events = events
 	for ev: Dictionary in events:
-		if String(ev["type"]) == "captured":
-			_captured_from[int(ev["building_id"])] = String(ev["from"])
 		if ev.has("evolved"):
 			_evolved_from.merge(ev["evolved"])
 		if String(ev["type"]) == "died":
@@ -536,7 +533,6 @@ func _finish_animation() -> void:
 		_told = 0
 		fight_told.emit([] as Array[Dictionary])
 	animator = null
-	_captured_from.clear()
 	_evolved_from.clear()
 	ghosts.clear()
 	_animating = false
@@ -638,8 +634,6 @@ func refresh() -> void:
 	drawer.queue_redraw()
 
 
-## Edificios conquistados en el turno que se está viendo -> quien los tenía: cambian de dueño al acabar la animación.
-var _captured_from: Dictionary = {}
 ## Tropas que han evolucionado en el turno que se está viendo -> lo que eran: luchan y andan así hasta que acaba la animación.
 var _evolved_from: Dictionary = {}
 
@@ -832,18 +826,6 @@ func _knows_building(id: int) -> bool:
 ## (FR-007). Los propios salen siempre del estado: una obra se ve en cuanto se coloca y se va en cuanto se cancela.
 ## Sin visión (tests antiguos) se muestra todo el estado.
 func known_buildings() -> Array[Building]:
-	var out: Array[Building] = _known_buildings()
-	if _animating and not _captured_from.is_empty():
-		for i in out.size():
-			if _captured_from.has(out[i].id):
-				var before: Building = Building.from_dict(out[i].to_dict())
-				before.owner = _captured_from[before.id]
-				before.hp = 0 # los golpes que faltan por verse se suman aparte
-				out[i] = before
-	return out
-
-
-func _known_buildings() -> Array[Building]:
 	var out: Array[Building] = []
 	var v: Vision = _drawn_vision()
 	if v == null:

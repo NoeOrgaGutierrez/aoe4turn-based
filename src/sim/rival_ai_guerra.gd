@@ -1,6 +1,6 @@
 class_name RivalAIGuerra
 extends RefCounted
-## Tropas de la IA del rival: comparar fuerzas, repartir golpes, oleadas, incursiones, defensa propia y de los aliados, conquista, tesoros y
+## Tropas de la IA del rival: comparar fuerzas, repartir golpes, oleadas, incursiones, defensa propia y de los aliados, tesoros y
 ## campamentos. Es una parte de `RivalAI` (mismas reglas). Solo cuenta lo que ve o recuerda haber visto (`seen` en su memoria).
 
 const NONE := Pathfinder.NO_CELL
@@ -519,7 +519,7 @@ static func _advance(ai: RivalAI, members: Array[Unit]) -> void:
 	var target: Dictionary = _objective(ai, at)
 	if foes.is_empty() and _wait_for_all(ai, members, at, target):
 		return
-	if ai._p("focus") > 0 and not target.get("capturable", false) and _last_sighting(ai, true) != NONE:
+	if ai._p("focus") > 0 and not target.get("center", false) and _last_sighting(ai, true) != NONE:
 		target = {} # sin centro urbano a la vista, lo que le queda al enemigo son sus aldeanos: a por ellos (`_search`)
 	var free: Array[Unit] = members.duplicate()
 	if not foes.is_empty():
@@ -536,9 +536,6 @@ static func _advance(ai: RivalAI, members: Array[Unit]) -> void:
 	if target.is_empty():
 		_search(ai, members, free)
 		return
-	if target["ruined"]:
-		_occupy(ai, free, target)
-		return
 	var far: Array[Unit] = free.filter(func(u: Unit) -> bool: return RivalAI._cheb(u.pos, target["origin"]) > ai._p("siege_distance"))
 	if ai._p("focus") > 0:
 		_march(ai, far, target["origin"])
@@ -548,8 +545,6 @@ static func _advance(ai: RivalAI, members: Array[Unit]) -> void:
 		var o: Order = u.order
 		if RivalAI._idle(u) or o.type != Order.TYPE_ATTACK or o.target_unit_id >= 0 or o.target_building_id != int(target["id"]):
 			ai._s.order_attack_building([u.id] as Array[int], int(target["id"]), ai.who)
-	if target["capturable"] and foes.is_empty():
-		_storm(ai, free, target)
 
 
 ## Una oleada estirada llega de tres en tres y cae de tres en tres: mientras no estén juntos `together_pct` de cada 100, la vanguardia
@@ -566,8 +561,7 @@ static func _wait_for_all(ai: RivalAI, members: Array[Unit], at: Vector2i, targe
 	return true
 
 
-## Edificio enemigo que ha visto y le conviene más: cerca, con el centro urbano por delante de los demás (se conquista y decide la
-## partida) y mejor sin torres alrededor. Las murallas solo si no conoce otra cosa. {} si no conoce ninguno.
+## Edificio enemigo que ha visto y le conviene más: cerca, con el centro urbano por delante de los demás (decide la partida) y mejor sin torres alrededor. Las murallas solo si no conoce otra cosa. {} si no conoce ninguno.
 static func _objective(ai: RivalAI, at: Vector2i) -> Dictionary:
 	var best: Dictionary = {}
 	var best_key: int = 0
@@ -579,65 +573,24 @@ static func _objective(ai: RivalAI, at: Vector2i) -> Dictionary:
 	for id: int in ids:
 		var s: Dictionary = ai._vision.seen_buildings[id]
 		var kind: String = String(s["kind"])
-		var capturable: bool = ai._data.is_capturable(kind)
+		var center: bool = kind == "town_center"
 		if ai._state.allied(String(s["owner"]), ai.who) or s["owner"] == Unit.OWNER_NEUTRAL:
 			continue
-		if s.get("ruined", false) and not (smart and capturable and s["complete"] and ai._state.buildings.has(id)):
+		if s.get("ruined", false):
 			continue
 		var key: int = RivalAI._cheb(at, s["origin"])
 		if ai._data.is_barrier(kind):
 			key += 10000
 		elif smart:
 			var armed: bool = ai._data.is_military_building(kind) or ai._data.is_defensive(kind)
-			key += 0 if capturable else (25 if armed else ECONOMY)
+			key += 0 if center else (25 if armed else ECONOMY)
 			key += _towers_near(ai, s["origin"], 8).size() * 6
 		if best.is_empty() or key < best_key:
-			best = {"id": id, "origin": s["origin"], "size": s["size"], "ruined": s.get("ruined", false), "capturable": capturable}
+			best = {"id": id, "origin": s["origin"], "size": s["size"], "center": center}
 			best_key = key
 	if best_key >= ECONOMY and smart and ai._enemy_start() != NONE and not ai._vision.is_explored(ai._enemy_start()):
 		return {} # aún no ha visto la base: no se entretiene por el camino
 	return best
-
-
-## Unas ruinas de centro urbano: dos de tierra se pegan a ellas y se las quedan.
-static func _occupy(ai: RivalAI, men: Array[Unit], target: Dictionary) -> void:
-	var walkers: Array[Unit] = men.filter(func(u: Unit) -> bool: return not u.flying)
-	walkers.sort_custom(func(a: Unit, b: Unit) -> bool:
-		var da: int = RivalAI._cheb(a.pos, target["origin"])
-		var db: int = RivalAI._cheb(b.pos, target["origin"])
-		return da < db if da != db else a.id < b.id)
-	for u: Unit in walkers.slice(0, 2):
-		var door: Vector2i = _door(ai, u, target)
-		if door != NONE:
-			ai._s.order_move([u.id] as Array[int], door, ai.who)
-	_march(ai, men.filter(func(u: Unit) -> bool: return not walkers.slice(0, 2).has(u)), target["origin"])
-
-
-## Casilla libre pegada al edificio más cercana a `u`.
-static func _door(ai: RivalAI, u: Unit, target: Dictionary) -> Vector2i:
-	var best: Vector2i = NONE
-	var box := Rect2i(target["origin"], target["size"])
-	for y in range(box.position.y - 1, box.end.y + 1):
-		for x in range(box.position.x - 1, box.end.x + 1):
-			var c := Vector2i(x, y)
-			if not box.has_point(c) and ai._state.map.in_bounds(c) and ai._state.map.is_walkable(c) \
-					and (best == NONE or RivalAI._cheb(u.pos, c) < RivalAI._cheb(u.pos, best)):
-				best = c
-	return best
-
-
-## Si el centro urbano está a punto de caer y nadie está pegado a él, se acercan dos: los que tiran de lejos no lo conquistan.
-static func _storm(ai: RivalAI, men: Array[Unit], target: Dictionary) -> void:
-	var b: Building = ai._state.buildings.get(int(target["id"]))
-	if b == null or (ai._vision != null and not ai._vision.is_visible(b.origin)):
-		return
-	var hit: int = 0
-	for u in men:
-		if not u.flying and ai._data.unit_range(u) <= 1:
-			return
-		hit += UnitTraits.building_damage(ai._state, ai._data, u, b)
-	if b.hp <= hit * 2:
-		_occupy(ai, men.slice(0, 2), target)
 
 
 ## Sin nada conocido que atacar: va a donde vio a alguien por última vez; si no, a la zona de inicio del contrario; y si allí no

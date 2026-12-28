@@ -40,7 +40,7 @@ static func _build(ai: RivalAI) -> void:
 				ai._place_camp(kind, tree)
 				return
 		elif def.has("extract"):
-			var vein: ResourceNode = ai._target_resource(String(def["extract"]["type"]), true)
+			var vein: ResourceNode = ai._target_resource(String(def["extract"]["type"]))
 			if vein != null and RivalAI._dist_to(ai._tc, vein.pos) <= ai._p("mill_max_distance"):
 				ai._place_camp(kind, vein)
 				return
@@ -55,7 +55,7 @@ static func _best_wood(ai: RivalAI, kind: String, rule: Dictionary) -> ResourceN
 	var radius: int = int(rule["radius"])
 	var near: Array[ResourceNode] = []
 	var cells: Dictionary = {}
-	for r in ai._known_resources("wood", true): # solo se construye dentro de la frontera
+	for r in ai._known_resources("wood"):
 		if RivalAI._dist_to(ai._tc, r.pos) > ai._p("mill_max_distance"):
 			continue
 		var taken: bool = false
