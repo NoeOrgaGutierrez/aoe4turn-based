@@ -61,12 +61,13 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
 - **Edificios de una sola civilización** (cabaña de caza, ovoo, escuela militar): `edificios/unicos.gd`, uno por función.
 - **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
   no tiene hoja propia de una tropa, el juego usa la común.
-- **Retratos**: `generar_retratos.gd -- china` (con `--vista`, solo la foto). Cada tropa sale en `ui/portrait_<tropa>_<civ>_age<N>`.
+- **Retratos**: `generar_retratos.gd -- china` (con `--vista`, solo la foto; con `/dragoon_`, solo esa tropa y mucha menos memoria). Cada tropa sale en `ui/portrait_<tropa>_<civ>_age<N>`.
 - **Tropa nueva**: una línea en `TROPAS` de `unidades/<civ>.gd` con su traje; cascos, escudos y armas, en `figura.gd`. Mira que el arma
   no toque el borde de la celda (`Tropa.hojas` da el tamaño según el arma).
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
 - **Peso**: `project.godot` importa las imágenes sin rellenar de color lo transparente (`fix_alpha_border`): la descarga web
-  ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: vigila `index.pck`.
+  ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: el juego web se publica en trozos
+  (`scripts/partir_web.py`), así que ese límite ya no frena el arte, pero cada MB alarga la descarga.
 - **Al terminar**: `python3 art/codigo/3d/comprimir.py assets/art/building/<hojas>.png`.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
 - **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).

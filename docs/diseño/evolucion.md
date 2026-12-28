@@ -70,6 +70,9 @@ de fuego ya no tienen ventaja contra la caballería. El garrotero sigue fuera de
 - De Claude, sin confirmar: costes y estadísticas; las tropas de pólvora salen del campo de tiro y no del cuartel; la escuela
   militar otomana no regala tanques.
 
-## Pendiente
+## Aspecto
 
-- Dibujo propio del alabardero, coracero, ametrallador, dragón, anticarro y lanzacohetes: usan el de otra tropa.
+Cada tropa tiene su dibujo por civilización (`art/codigo/3d/unidades/`). Las seis que llegaron con la evolución: alabardero
+(peto y alabarda de hoja ancha), coracero (coraza, capa y espada o sable), ametrallador (cintas de cartuchos y ametralladora
+de tambor), dragón (jinete con carabina), anticarro (lanzagranadas al hombro y cohetes a la espalda) y lanzacohetes (camión
+con dos filas de contenedores o un haz de tubos, según el país).

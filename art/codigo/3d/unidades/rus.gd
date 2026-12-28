@@ -49,9 +49,15 @@ var TROPAS := [
 	["strelets", 4, {"torso": ["equipo", R.EQ], "falda": ["equipo", R.EQ, 0.24], "orla": R.ORO, "brazo": ["equipo", R.EQ], "pierna": ["tela", LINO], "cana": 0.8, "bota": Color(0.72, 0.52, 0.16), "correas": Color(0.60, 0.42, 0.22), "botones": true, "cabeza": "piel", "casco": R.EQ, "pelo_gorro": OSO, "pelo": RUBIO, "arma": "mosquete", "ataque": "fusil"}, {}],
 	["rifleman", 5, R.fusilero(PIEL, Color(0.20, 0.24, 0.30), "quepis", Color(0.18, 0.26, 0.20), {"falda": ["equipo", R.EQ, 0.16], "cana": 0.85, "barba": true, "pelo": RUBIO}), {}],
 	["soldier", 6, R.soldado(Color(0.23, 0.30, 0.18), PIEL), {}],
+
+	["halberdier", 4, {"torso": ["malla", F.MALLA], "sobre": ["laminas", F.ACERO], "falda": ["equipo", R.EQ, 0.21], "orla": R.ORO, "capa": ["equipo", R.EQ, 0.30], "brazo": ["malla", F.MALLA], "guante": F.ACERO, "pierna": ["tela", R.ROJO], "cana": 0.8, "bota": Color(0.55, 0.40, 0.18), "hombros": ["laminas", F.ACERO], "cabeza": "conico", "casco": R.ORO, "pelo": RUBIO, "arma": "alabarda", "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["malla", F.MALLA], "sobre": ["acero", F.ACERO * 1.1], "falda": ["laminas", F.ACERO, 0.16], "cinto": R.ROJO, "hombros": ["cuero", OSO], "brazo": ["equipo", R.EQ], "pierna": ["tela", R.ROJO], "cana": 0.9, "bota": Color(0.55, 0.40, 0.18), "capa": ["equipo", R.EQ, 0.30], "cabeza": "conico", "pluma": R.EQ, "pelo": RUBIO, "arma": "sable"}, {"pelo": Color(0.24, 0.14, 0.09), "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(PIEL, Color(0.20, 0.24, 0.30), "papaja", R.NEGRO, {"pelo_gorro": OSO * 1.2, "cana": 0.85, "barba": true, "pelo": RUBIO}), {}],
+	["dragoon", 5, R.dragon(PIEL, Color(0.20, 0.24, 0.30), "papaja", R.NEGRO, {"pelo_gorro": R.NEGRO * 1.4, "pelo": RUBIO, "falda": ["equipo", R.EQ, 0.16]}), {"pelo": Color(0.56, 0.50, 0.44), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(Color(0.23, 0.30, 0.18), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

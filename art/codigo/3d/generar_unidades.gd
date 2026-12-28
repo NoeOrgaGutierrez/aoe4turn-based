@@ -2,9 +2,9 @@ extends SceneTree
 ## Hojas de unidades (`unidades/`): columnas = fotogramas, filas = las 8 direcciones. Se fotografía la hoja entera de una vez, con la misma
 ## luz que los edificios, y se guarda con su máscara de color y su entrada en el catálogo (docs/ART.md).
 ##
-##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar_unidades.gd -- inglaterra [clave] [--vista]
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar_unidades.gd -- inglaterra [clave...] [--vista]
 ##
-## `clave`: solo las hojas cuyo nombre la contenga (con `@` al final, acaba ahí). `--vista`: no guarda, solo deja la hoja ampliada en `.arte/`.
+## `clave`: solo las hojas cuyo nombre contenga alguna (con `@` al final, acaba ahí). `--vista`: no guarda, solo deja la hoja ampliada en `.arte/`.
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const PX := 45.2548
@@ -30,7 +30,7 @@ func _trabajar() -> void:
 	_preparar_luces()
 	var hojas: Dictionary = modelo.hojas()
 	for clave: String in hojas:
-		if pedidos.size() > 1 and not (clave + "@").contains(String(pedidos[1])):
+		if pedidos.size() > 1 and not pedidos.slice(1).any(func(p: String) -> bool: return (clave + "@").contains(p)):
 			continue
 		var h: Dictionary = hojas[clave]
 		var r: Array = await _hoja(modelo, clave, h)

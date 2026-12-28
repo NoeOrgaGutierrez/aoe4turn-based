@@ -56,9 +56,15 @@ var TROPAS := [
 	["musketeer", 4, {"torso": ["equipo", R.EQ], "sobre": ["cuero", BAYO], "falda": ["equipo", R.EQ, 0.21], "orla": AZAFRAN, "brazo": ["equipo", R.EQ], "cana": 0.6, "correas": F.CUERO, "cabeza": "piel", "casco": R.ROJO, "pelo_gorro": LOBO, "pelo": PELO, "arma": "mosquete", "ataque": "fusil"}, {}],
 	["rifleman", 5, R.fusilero(PIEL, BAYO * 0.8, "piel", R.ROJO, {"pelo_gorro": R.NEGRO * 1.5, "pelo": PELO, "falda": ["equipo", R.EQ, 0.21], "cinto": AZAFRAN, "cana": 0.6}), {}],
 	["soldier", 6, R.soldado(Color(0.48, 0.41, 0.26), PIEL), {}],
+
+	["halberdier", 4, {"torso": ["malla", F.MALLA], "sobre": ["laminas", F.ACERO], "falda": ["laminas", R.ORO, 0.21], "hombros": ["laminas", R.ORO], "capa": ["equipo", R.EQ, 0.26], "cinto": AZAFRAN, "brazo": ["equipo", R.EQ], "cana": 0.6, "cabeza": "conico", "cofia": LOBO, "pluma": R.EQ, "pelo": PELO, "arma": "alabarda", "borla": true, "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["equipo", R.EQ], "sobre": ["laminas", F.ACERO], "falda": ["laminas", F.ACERO, 0.18], "hombros": ["cuero", LOBO], "cinto": AZAFRAN, "capa": ["equipo", R.EQ, 0.24], "brazo": ["equipo", R.EQ], "cana": 0.7, "cabeza": "conico", "cofia": F.ACERO * 0.7, "pluma": AZAFRAN, "pelo": PELO, "arma": "sable", "escudo": "rodela"}, {"pelo": BAYO, "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(PIEL, BAYO * 0.8, "piel", R.ROJO, {"pelo_gorro": R.NEGRO * 1.5, "pelo": PELO, "falda": ["equipo", R.EQ, 0.22], "cinto": AZAFRAN, "cana": 0.6}), {}],
+	["dragoon", 5, R.dragon(PIEL, BAYO * 0.8, "piel", CIELO, {"pelo_gorro": LOBO, "pelo": PELO, "falda": ["equipo", R.EQ, 0.18], "cinto": AZAFRAN, "hombros": ["cuero", LOBO], "correas": F.CUERO}), {"pelo": Color(0.46, 0.30, 0.17), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(Color(0.48, 0.41, 0.26), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

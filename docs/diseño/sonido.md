@@ -18,8 +18,8 @@ El audio refuerza las órdenes y hace legible lo que ocurre durante la resoluci�
 - La música de fondo depende de la civilización de quien juega en esa pantalla. Las canciones (`.mp3` u `.ogg`) se suben a la
   rama [`musica`](https://github.com/NoeOrgaGutierrez/aoe4turn-based/tree/musica), en la carpeta de cada civilización; las de
   `general/` suenan en el menú y con las que no tengan ninguna. Al subirlas, un workflow de esa rama las publica junto al juego
-  y suenan en todas las versiones sin volver a exportarlo (`MusicaSubida`). No van dentro del juego porque `index.pck` está
-  cerca del límite de 100 MB por archivo de GitHub.
+  y suenan en todas las versiones sin volver a exportarlo (`MusicaSubida`). No van dentro del juego para no
+  alargar la descarga.
 - Las ocho civilizaciones tienen canciones de calma y de lucha de Kevin MacLeod (CC BY 4.0). Opciones nombra al autor y la
   licencia y enlaza la lista: si se cambian las canciones, hay que ponerlo al día (`MusicaSubida.CREDITO`).
 - Si el nombre del archivo lleva `era1` … `era6` (`edad1` vale igual, o un tramo, `era2-4`), la canción solo suena en esas eras. Suenan primero las
