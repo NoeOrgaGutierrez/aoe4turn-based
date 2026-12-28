@@ -167,10 +167,14 @@ func _unit_cost(kind: String) -> Dictionary:
 ## ¿Alcanza lo que hay, sin tocar lo reservado para la edad siguiente, para pagar `cost`?
 func _afford(cost: Dictionary) -> bool:
 	for t in cost:
-		if _stock(t) - int(_reserved.get(t, 0)) - int(_depot_savings.get(t, 0)) \
-				- int(_center_savings.get(t, 0)) < int(cost[t]):
+		if _stock(t) - _saved(t) < int(cost[t]):
 			return false
 	return true
+
+
+## Lo que guarda de `type` para la edad siguiente, un depósito u otro centro urbano.
+func _saved(type: String) -> int:
+	return int(_reserved.get(type, 0)) + int(_depot_savings.get(type, 0)) + int(_center_savings.get(type, 0))
 
 
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?

@@ -38,6 +38,8 @@ signal relocate_requested(building_id: int)
 signal demolish_requested(building_id: int)
 signal monument_requested
 signal send_requested(building_id: int)
+signal market_requested(building_id: int)
+signal exchange_requested
 
 var order_grid: OrderGrid
 ## Franja «En cola» del edificio, entre la cabecera y las acciones: al aparecer sube la cabecera y las acciones no se mueven.
@@ -567,6 +569,10 @@ func _on_order_pressed(id: String) -> void:
 			session.order_trade(selected_ids)
 		"route":
 			session.set_trade_route(selected_building, int(parts[1]))
+		"market":
+			market_requested.emit(selected_building)
+		"exchange":
+			exchange_requested.emit()
 		"send":
 			send_requested.emit(selected_building)
 		"queue":

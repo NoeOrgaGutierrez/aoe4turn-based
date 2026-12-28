@@ -232,3 +232,60 @@ func test_se_cura_antes_de_salir() -> void:
 		s.state.update_visions(s.data)
 		RivalAI.play(s)
 		assert_eq(bool(s.state.memory_of("rival").get("wave_active", false)), not hurt, "heridos: %s" % hurt)
+
+
+## Rival con Mercado y las reservas dadas, con la parte de intercambiar a solas.
+func _exchanging(level: String, stocks: Dictionary, reserved: Dictionary = {}) -> GameSession:
+	var s := _game(level)
+	_building(s, "market", "rival", _tc(s, "rival").origin + Vector2i(-8, 6))
+	s.state.stocks_of("rival").merge(stocks, true)
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	ai._reserved = reserved
+	RivalAIExpansion._exchange(ai)
+	return s
+
+
+func test_compra_lo_que_le_falta_con_el_oro_que_sobra() -> void:
+	var stocks: Dictionary = {"food": 300, "wood": 0, "gold": 700, "stone": 0}
+	assert_eq(_exchanging("normal", stocks).state.stocks_of("rival"), {"food": 300, "wood": 100, "gold": 580, "stone": 0})
+	assert_eq(_exchanging("easy", stocks).state.stocks_of("rival")["wood"], 100, "en fácil también")
+	var saving: GameSession = _exchanging("normal", stocks, {"gold": 650})
+	assert_eq(saving.state.stocks_of("rival")["gold"], 700, "no toca el oro que ahorra para la edad")
+
+
+func test_vende_lo_que_le_sobra_si_le_falta_oro() -> void:
+	var s := _exchanging("normal", {"food": 900, "wood": 350, "gold": 0, "stone": 0}, {"food": 100, "gold": 300})
+	assert_eq(s.state.stocks_of("rival"), {"food": 700, "wood": 350, "gold": 156, "stone": 0})
+	s = _exchanging("normal", {"food": 380, "wood": 350, "gold": 0, "stone": 0})
+	assert_eq(s.state.stocks_of("rival")["gold"], 0, "se queda con lo que necesita")
+
+
+func test_evita_las_rutas_con_enemigos_y_para_si_no_hay_otra() -> void:
+	var s := _game("hard")
+	var tc: Building = _tc(s, "rival")
+	var m: Building = _building(s, "market", "rival", tc.origin + Vector2i(-8, 6))
+	var far: Building = _building(s, "trading_post", Unit.OWNER_NEUTRAL, m.origin - Vector2i(32, 0))
+	var other: Building = _building(s, "trading_post", Unit.OWNER_NEUTRAL, m.origin - Vector2i(0, 30))
+	_know(s, far)
+	_know(s, other)
+	var a: Unit = _unit(s, "trader", "rival", m.origin + Vector2i(-1, 0))
+	var b: Unit = _unit(s, "trader", "rival", m.origin + Vector2i(-1, 1))
+	var foe: Unit = _unit(s, "spearman", "player", m.origin - Vector2i(12, 0))
+	var run := func(at: Vector2i) -> void:
+		foe.pos = at
+		s.state.update_visions(s.data)
+		s.state.vision_of("rival").visible.fill(1)
+		RivalAI.play(s)
+	run.call(Vector2i(1, 1))
+	assert_eq([m.trade_route, a.route, b.route], [far.id, -1, other.id], "sin peligro, repartidos y el mejor de base")
+	run.call(m.origin - Vector2i(12, 0))
+	assert_eq([m.trade_route, b.route, m.trade_paused], [other.id, -1, false], "todos por la segura")
+	run.call(m.origin - Vector2i(1, 1))
+	assert_true(m.trade_paused, "sin ruta segura, esperan en el mercado")
+	run.call(Vector2i(1, 1))
+	assert_true(not m.trade_paused, "y siguen cuando se van")

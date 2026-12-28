@@ -69,6 +69,15 @@ static func route_of(state: GameState, data: GameData, market: Building) -> Buil
 	return best
 
 
+## Destino de `u`, que sale de `market`: el suyo propio o, si no tiene o ya no vale, el de su mercado. null si no hay ninguno.
+static func route_for(state: GameState, data: GameData, u: Unit, market: Building) -> Building:
+	if u.route >= 0:
+		for b in destinations(state, data, u.owner):
+			if b.id == u.route:
+				return b
+	return route_of(state, data, market)
+
+
 ## Oro de un viaje de ida y vuelta entre dos edificios. Crece más que la distancia: una ruta larga renta más por turno.
 static func gold_for(data: GameData, from: Building, to: Building) -> int:
 	var d: int = Building.gap(from, to)
@@ -78,6 +87,75 @@ static func gold_for(data: GameData, from: Building, to: Building) -> int:
 ## Turnos de un viaje entre dos edificios, en línea recta.
 static func trip_turns(data: GameData, from: Building, to: Building) -> int:
 	return ceili(float(maxi(Building.gap(from, to) - 1, 1)) / float(data.move_per_turn("trader")))
+
+
+## Oro por turno de un comerciante que va y viene entre dos edificios, contado en línea recta.
+static func gold_per_turn(data: GameData, from: Building, to: Building) -> float:
+	return float(gold_for(data, from, to)) / float(trip_turns(data, from, to) * 2)
+
+
+## ¿Pasa la línea recta entre dos edificios por la frontera de un enemigo, según lo que conoce `who`?
+static func crosses_enemy(state: GameState, data: GameData, who: String, from: Building, to: Building) -> bool:
+	var borders: Frontier = Frontier.of(state, data, who)
+	var a: Vector2i = from.origin + from.size / 2
+	var b: Vector2i = to.origin + to.size / 2
+	var steps: int = maxi(maxi(absi(b.x - a.x), absi(b.y - a.y)), 1)
+	for i in steps + 1:
+		if borders.hostile(state, who, Vector2i((Vector2(a).lerp(Vector2(b), float(i) / steps)).round())):
+			return true
+	return false
+
+
+## ¿Está `p` a `radius` casillas o menos de la línea recta entre dos edificios?
+static func near_route(from: Building, to: Building, p: Vector2i, radius: int) -> bool:
+	var a := Vector2(from.origin + from.size / 2)
+	var b := Vector2(to.origin + to.size / 2)
+	return Geometry2D.get_closest_point_to_segment(Vector2(p), a, b).distance_to(Vector2(p)) <= radius
+
+
+static func is_trading(u: Unit) -> bool:
+	return u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE
+
+
+## Qué hace `u` ahora: `{doing, goal, turns}`. `doing`: "out" (va a por oro), "deliver" (lleva un envío), "back" (vuelve al
+## mercado), "wait" (espera en él) u "off" (no comercia). `goal`: edificio al que va, o null. `turns`: lo que le falta, en línea recta.
+static func trip_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
+	if not is_trading(u):
+		return {"doing": "off", "goal": null, "turns": 0}
+	var home: Building = home_of(state, data, u)
+	var doing: String = "back"
+	var goal: Building = home
+	if u.cargo_to != "":
+		var to: Building = state.buildings.get(u.order.target_building_id)
+		doing = "deliver"
+		goal = to if to != null and to.owner == u.cargo_to and _works(to) else delivery_of(state, data, u.cargo_to, u.pos)
+	elif u.carry_amount == 0 and home != null:
+		var aim: int = u.order.target_building_id
+		var leaves: bool = aim < 0 and home.is_adjacent(u.pos)
+		if not home.trade_paused and (leaves or (aim >= 0 and aim != home.id)):
+			doing = "out"
+			goal = route_for(state, data, u, home)
+			for b in destinations(state, data, u.owner):
+				if b.id == aim:
+					goal = b
+		if goal == null or (doing == "back" and home.is_adjacent(u.pos)):
+			doing = "wait"
+			goal = null
+	if goal == null:
+		return {"doing": "wait", "goal": null, "turns": 0}
+	return {"doing": doing, "goal": goal, "turns": ceili(float(maxi(_far(u.pos, goal) - 1, 0)) / float(maxi(u.move_per_turn, 1)))}
+
+
+## Los comerciantes de `who` que van de vacío toman ya el rumbo que les toca: a su destino o, con el comercio parado, a su mercado.
+## Los que están en el mercado lo deciden al salir.
+static func redirect(state: GameState, data: GameData, who: String) -> void:
+	for u in traders(state, data, who):
+		var home: Building = home_of(state, data, u)
+		if home == null or not is_trading(u) or u.carry_amount > 0 or home.is_adjacent(u.pos):
+			continue
+		var to: Building = home if home.trade_paused else route_for(state, data, u, home)
+		if to != null:
+			u.order.target_building_id = to.id
 
 
 ## Dónde se le entrega a `ally` lo que sale de `from`: su mercado más cercano o, si no tiene, su centro urbano. null si no
@@ -218,7 +296,7 @@ static func step(state: GameState, data: GameData, u: Unit, occupied: Dictionary
 			_unload(state, u, rest)
 			o.target_building_id = -1
 			if not _load(state, data, u, home):
-				u.state = Unit.State.IDLE # aún no conoce ningún destino: espera en el mercado
+				u.state = Unit.State.IDLE # sin destino o con el comercio parado: espera en el mercado
 				break
 		else:
 			_arrive(state, data, u, home, goal, rest)
@@ -239,7 +317,7 @@ static func _goal(state: GameState, data: GameData, u: Unit, home: Building) -> 
 		if to != null:
 			return to
 		u.cargo_to = "" # ya no hay a quién dárselo: lo trae de vuelta
-	if u.carry_amount == 0 and u.order.target_building_id >= 0:
+	if u.carry_amount == 0 and u.order.target_building_id >= 0 and not (home != null and home.trade_paused):
 		for b in destinations(state, data, u.owner):
 			if b.id == u.order.target_building_id:
 				return b
@@ -255,9 +333,11 @@ static func _unload(state: GameState, u: Unit, out: Array[Dictionary]) -> void:
 
 
 ## Salida del mercado `home`: con el primer envío que espere en él o, si no hay, de vacío hacia el destino de la ruta. false si no hay
-## adónde ir.
+## adónde ir o el comercio está parado.
 static func _load(state: GameState, data: GameData, u: Unit, home: Building) -> bool:
 	u.market = home.id
+	if home.trade_paused:
+		return false
 	for s: Dictionary in state.shipments.duplicate():
 		if s["market"] != home.id:
 			continue
@@ -273,7 +353,7 @@ static func _load(state: GameState, data: GameData, u: Unit, home: Building) -> 
 		if int(s["amount"]) <= 0:
 			state.shipments.erase(s)
 		return true
-	var route: Building = route_of(state, data, home)
+	var route: Building = route_for(state, data, u, home)
 	if route == null:
 		return false
 	u.order.target_building_id = route.id
