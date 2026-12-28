@@ -224,12 +224,12 @@ func test_la_ia_espera_a_la_poblacion_para_el_establo() -> void:
 	assert_eq(_own(s, "stable", false).size(), 0)
 
 
-func test_en_facil_la_ia_no_hace_establo() -> void:
+func test_en_facil_la_ia_hace_un_establo_como_mucho() -> void:
 	var s := _game("easy")
 	for i in 200:
 		s.end_turn()
-	assert_eq(_own(s, "stable", false).size(), 0)
-	assert_eq(s.data.ai_param("max_stables", "easy"), 0)
+	assert_true(_own(s, "stable", false).size() <= 1)
+	assert_eq(s.data.ai_param("max_stables", "easy"), 1)
 	assert_eq(s.data.ai_param("max_stables", "normal"), 1)
 	assert_eq(s.data.ai_param("max_stables", "hard"), 1)
 

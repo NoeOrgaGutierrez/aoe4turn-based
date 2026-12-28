@@ -67,7 +67,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - No se reparan los monumentos (terminado ya dio su ventaja; a medias, se levanta otro) ni un edificio con máximo si ya hay otro.
 - **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Quitar las del centro urbano no
   evita la derrota (`turnos.md`).
-- Murallas y puertas no dejan ruinas. El rival también repara y quita las suyas (en fácil, no).
+- Murallas y puertas no dejan ruinas. El rival también repara y quita las suyas.
 
 ## Eliminar edificios (`src/sim/demolition.gd`)
 

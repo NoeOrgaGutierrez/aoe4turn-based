@@ -54,6 +54,18 @@ static func rebuild(ai: RivalAI) -> void:
 	RivalAIGuerra.run(ai)
 
 
+## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
+## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
+static func save(ai: RivalAI) -> void:
+	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._army_short() \
+			or ai._saving_for_house() or not ai._threats().is_empty():
+		return
+	var cost: Dictionary = ai._mods().building_cost("town_center")
+	ai._center_savings = {"stone": int(cost.get("stone", 0))}
+	if ai._stock("stone") >= int(cost.get("stone", 0)):
+		ai._center_savings = cost
+
+
 static func _wants_center(ai: RivalAI) -> bool:
 	return ai._own_buildings("town_center").size() < ai._p("max_town_centers") and ai._count_sites("town_center") == 0 \
 		and ai._unlocked("town_center") and RivalAITrabajo.count(ai) >= ai._p("center_after_villagers") \
@@ -61,11 +73,17 @@ static func _wants_center(ai: RivalAI) -> bool:
 
 
 static func _new_center(ai: RivalAI) -> void:
+	var saved: Dictionary = ai._center_savings
+	ai._center_savings = {}
+	if not _found_center(ai):
+		ai._center_savings = saved
+
+
+static func _found_center(ai: RivalAI) -> bool:
 	if ai._needs_depot or ai._saving_for_house() or not _wants_center(ai) or not ai._can_pay("town_center") or not ai._threats().is_empty():
-		return
+		return false
 	var spot: Vector2i = _center_spot(ai)
-	if spot != Pathfinder.NO_CELL:
-		ai._place("town_center", spot, false)
+	return spot != Pathfinder.NO_CELL and ai._place("town_center", spot, false) >= 0
 
 
 ## Mina conocida fuera de su frontera con más recursos alrededor, más cerca de él que del enemigo; si no hay, junto a su base.
@@ -176,7 +194,7 @@ static func _split_routes(ai: RivalAI, market: Building, safe: Array[Building]) 
 		i += 1
 
 
-## Intercambia en el Mercado hasta `exchange_lots` lotes por turno: compra con el oro que sobra lo que le falta para la edad que ahorra o
+## Intercambia en el Mercado hasta `exchange_lots` lotes por turno: compra con el oro que sobra lo que le falta para lo que ahorra (edad, centro urbano) o
 ## para no quedarse a cero (`exchange_floor`), y si lo que falta es oro vende de lo que más le sobra (`exchange_keep` se lo queda). Nunca paga
 ## ni cobra con el precio a más de `exchange_price_pct` del normal, salvo que venda lo que pasa de `exchange_over`, que no le sirve parado.
 static func _exchange(ai: RivalAI) -> void:
@@ -190,9 +208,9 @@ static func _exchange(ai: RivalAI) -> void:
 static func _exchange_one(ai: RivalAI) -> bool:
 	var swing: int = ai._p("exchange_price_pct")
 	var spare: Callable = func(type: String) -> int:
-		return ai._stock(type) - int(ai._reserved.get(type, 0)) - ai._p("exchange_keep")
+		return ai._stock(type) - ai._saved(type) - ai._p("exchange_keep")
 	var lacks: Callable = func(type: String) -> int:
-		return maxi(int(ai._reserved.get(type, 0)), 0 if type == "stone" else ai._p("exchange_floor")) - ai._stock(type)
+		return maxi(ai._saved(type), 0 if type == "stone" else ai._p("exchange_floor")) - ai._stock(type)
 	var short: String = ""
 	var extra: String = ""
 	for type in Exchange.TYPES:

@@ -11,7 +11,7 @@ const NAMES := {"easy": "IA fácil", "normal": "IA normal", "hard": "IA difícil
 const HINTS := {
 	"easy": "Con menos aldeanos y tropas; ataca más tarde.",
 	"normal": "Equilibrada.",
-	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 15 % más.",
+	"hard": "Con más aldeanos y tropas, ataca antes y recolecta un 20 % más.",
 }
 const PERSON := "Una persona"
 const YOU := "Tú"

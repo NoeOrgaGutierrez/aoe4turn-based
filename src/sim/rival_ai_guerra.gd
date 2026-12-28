@@ -26,9 +26,24 @@ static func run(ai: RivalAI) -> void:
 	var threats: Array[Unit] = _threats(ai)
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
+	_stances(ai, soldiers, home)
 	if not _reacts(ai, threats):
 		return
 	_defend(ai, home, threats)
+
+
+## Los de casa, a la defensiva: no salen detrás del primero que pase. Los que están fuera, agresivos.
+static func _stances(ai: RivalAI, soldiers: Array[Unit], home: Array[Unit]) -> void:
+	if ai._p("focus") <= 0:
+		return
+	var away: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not home.has(u))
+	ai._s.set_stance(_ids(home), Unit.STANCE_DEFENSIVE, ai.who)
+	ai._s.set_stance(_ids(away), Unit.STANCE_AGGRESSIVE, ai.who)
+
+
+## Los que están en forma para salir: con el `heal_pct` de su vida o más. Los demás se curan antes en su frontera.
+static func _fit(ai: RivalAI, men: Array[Unit]) -> Array[Unit]:
+	return men.filter(func(u: Unit) -> bool: return u.hp * 100 >= u.max_hp * ai._p("heal_pct"))
 
 
 # --- Lo que ve y lo que recuerda ---
@@ -323,7 +338,8 @@ static func _defend(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> voi
 		engage(ai, fighters, threats)
 		return
 	var free: Array[Unit] = home.filter(func(u: Unit) -> bool: return RivalAI._idle(u) or u.order.type != Order.TYPE_ATTACK or u.order.target_unit_id < 0)
-	if free.is_empty() or _help_ally(ai, free) or _loot(ai, free):
+	var fit: Array[Unit] = _fit(ai, free)
+	if free.is_empty() or (not fit.is_empty() and (_help_ally(ai, fit) or _loot(ai, fit))):
 		return
 	_gather(ai, free, ai._rally_pos())
 
@@ -398,21 +414,27 @@ static func _march(ai: RivalAI, men: Array[Unit], at: Vector2i) -> void:
 static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> Array[Unit]:
 	var mem: Dictionary = ai._mem()
 	if not mem.get("wave_active", false):
-		if not _can_launch(ai, soldiers, threats):
+		var ready: Array[Unit] = _fit(ai, soldiers)
+		if not _can_launch(ai, ready, threats):
 			return soldiers
 		mem["wave_active"] = true
-		mem["wave_ids"] = _ids(soldiers)
-		mem["wave_start"] = soldiers.size()
+		mem["wave_ids"] = _ids(ready)
+		mem["wave_start"] = ready.size()
 		mem["wave_number"] = int(mem.get("wave_number", 0))
 		if ai._p("focus") > 0:
-			ai._s.set_army(_ids(soldiers), 1, ai.who) # al paso del más lento: llegan juntos
+			ai._s.set_army(_ids(ready), 1, ai.who) # al paso del más lento: llegan juntos
 	var members: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem["wave_ids"].has(u.id))
 	var home: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not mem["wave_ids"].has(u.id) and not mem.get("raid_ids", []).has(u.id))
 	var raiders: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
+	for u in _hurt(ai, members):
+		members.erase(u)
+		home.append(u)
+		mem["wave_start"] = int(mem["wave_start"]) - 1
 	# Refuerzos: cuando los que esperan son tantos como la primera oleada y al menos un tercio de la que está fuera, salen a unirse a ella.
-	if home.size() >= maxi(ai._p("wave_size"), members.size() / 3) and threats.is_empty():
-		members.append_array(home)
-		home = []
+	var fit: Array[Unit] = _fit(ai, home)
+	if fit.size() >= maxi(ai._p("wave_size"), members.size() / 3) and threats.is_empty():
+		members.append_array(fit)
+		home = home.filter(func(u: Unit) -> bool: return not fit.has(u))
 		mem["wave_start"] = members.size()
 	mem["wave_ids"] = _ids(members)
 	if members.is_empty() or _should_retreat(ai, members):
@@ -422,6 +444,20 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 		return members + home + raiders # la defensa los usa y luego siguen
 	_advance(ai, members)
 	return home + raiders
+
+
+## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a curarse a su frontera.
+static func _hurt(ai: RivalAI, members: Array[Unit]) -> Array[Unit]:
+	var out: Array[Unit] = members.filter(func(u: Unit) -> bool: return u.hp * 100 < u.max_hp * ai._p("hurt_pct"))
+	if out.is_empty():
+		return out
+	var foes: Array[Unit] = visible_foes(ai)
+	out = out.filter(func(u: Unit) -> bool: return not foes.any(func(t: Unit) -> bool:
+		return t.attack > 0 and RivalAI._cheb(t.pos, u.pos) <= t.move_per_turn + ai._data.unit_range(t)))
+	if not out.is_empty():
+		ai._s.set_army(_ids(out), 0, ai.who)
+		ai._s.order_move(_ids(out), ai._rally_pos(), ai.who)
+	return out
 
 
 ## Sale con `wave_size` tropas, más las de cada oleada anterior y las de cada edad (y al menos `wave_pct` por cada 100 aldeanos), si cree que gana a lo que ha visto
@@ -537,7 +573,10 @@ static func _wait_for_all(ai: RivalAI, members: Array[Unit], at: Vector2i, targe
 		return false
 	var late: Array[Unit] = members.filter(func(u: Unit) -> bool: return not together.has(u))
 	_march(ai, late, at)
-	_gather(ai, together, at)
+	if Frontier.of(ai._state, ai._data, ai.who).hostile(ai._state, ai.who, at): # esperar en tierra enemiga desgasta: va a su encuentro
+		ai._s.order_move(_ids(together), _center(late), ai.who)
+	else:
+		_gather(ai, together, at)
 	return true
 
 

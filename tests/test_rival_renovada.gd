@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes y a salvo. En fácil, nada de eso.
+## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes, a salvo y lo que hace en apuros.
 
 
 func _game(level: String = "normal", people: int = 24) -> GameSession:
@@ -62,13 +62,13 @@ func _know(s: GameSession, b: Building) -> void:
 		"complete": b.complete, "progress": 0, "effort": 0, "ruined": b.is_ruined()}
 
 
-func test_construye_otro_centro_urbano_salvo_en_facil() -> void:
+func test_construye_otro_centro_urbano_tambien_en_facil() -> void:
 	for level: String in ["normal", "easy"]:
 		var s := _game(level)
 		for _i in 3:
 			RivalAI.play(s)
 			s.state.stocks_of("rival").merge({"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}, true)
-		assert_eq(_count(s, "town_center"), 1 if level == "easy" else 2, "centros urbanos en %s" % level)
+		assert_eq(_count(s, "town_center"), 2, "centros urbanos en %s" % level)
 
 
 ## Con las minas de su base agotadas pone un campamento junto a las vetas del mapa (`MineGenerator`).
@@ -225,6 +225,35 @@ func test_olvida_a_quien_ya_no_esta_donde_lo_vio() -> void:
 	assert_true(not s.state.memory_of("rival").has("seen"), "ve la casilla vacía: lo olvida")
 
 
+func test_cancela_la_obra_sin_empezar_que_va_a_perder() -> void:
+	var s := _game()
+	var tc: Building = _tc(s, "rival")
+	var site: Building = _building(s, "stable", "rival", tc.origin + Vector2i(-6, -9))
+	site.complete = false
+	site.progress = 0
+	for i in 5:
+		_unit(s, "swordsman", "player", site.origin + Vector2i(i, -2))
+	s.state.update_visions(s.data)
+	RivalAI.play(s)
+	assert_true(not s.state.buildings.has(site.id), "recupera lo pagado")
+	for b: Building in s.state.buildings.values():
+		if b.kind == "stable":
+			assert_true(RivalAI._cheb(b.origin, site.origin) > 4, "y no la vuelve a poner junto al enemigo")
+
+
+func test_se_cura_antes_de_salir() -> void:
+	for hurt: bool in [true, false]:
+		var s := _game()
+		var tc: Building = _tc(s, "rival")
+		for i in 12:
+			var u: Unit = _unit(s, "spearman", "rival", tc.origin + Vector2i(-4 - i % 4, -4))
+			if hurt:
+				u.hp = u.max_hp / 2
+		s.state.update_visions(s.data)
+		RivalAI.play(s)
+		assert_eq(bool(s.state.memory_of("rival").get("wave_active", false)), not hurt, "heridos: %s" % hurt)
+
+
 ## Rival con Mercado y las reservas dadas, con la parte de intercambiar a solas.
 func _exchanging(level: String, stocks: Dictionary, reserved: Dictionary = {}) -> GameSession:
 	var s := _game(level)
@@ -244,7 +273,7 @@ func _exchanging(level: String, stocks: Dictionary, reserved: Dictionary = {}) -
 func test_compra_lo_que_le_falta_con_el_oro_que_sobra() -> void:
 	var stocks: Dictionary = {"food": 300, "wood": 0, "gold": 700, "stone": 0}
 	assert_eq(_exchanging("normal", stocks).state.stocks_of("rival"), {"food": 300, "wood": 100, "gold": 580, "stone": 0})
-	assert_eq(_exchanging("easy", stocks).state.stocks_of("rival"), stocks, "en fácil no intercambia")
+	assert_eq(_exchanging("easy", stocks).state.stocks_of("rival")["wood"], 100, "en fácil también")
 	var saving: GameSession = _exchanging("normal", stocks, {"gold": 650})
 	assert_eq(saving.state.stocks_of("rival")["gold"], 700, "no toca el oro que ahorra para la edad")
 

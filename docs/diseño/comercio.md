@@ -89,4 +89,4 @@ Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedr
 - El envío viaja de verdad, con comerciantes, porque Noe pidió que no fuera instantáneo y que pasara por el Mercado.
 - Se cobra al ordenarlo, y no al salir, para que nadie prometa lo que luego gasta.
 - Los recursos de un envío van **antes** que la ruta: el siguiente comerciante que salga lleva el envío.
-- La máquina construye su Mercado, comercia, intercambia y manda a sus aliados lo que le sobra; en fácil, no (ver `ia.md`).
+- La máquina construye su Mercado, comercia, intercambia y manda a sus aliados lo que le sobra; en fácil, poco (ver `ia.md`).

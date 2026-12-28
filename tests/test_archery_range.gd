@@ -250,13 +250,13 @@ func test_la_ia_espera_a_la_poblacion_para_el_campo_de_tiro() -> void:
 	assert_eq(_own(s, "archery_range", false).size(), 0)
 
 
-func test_en_facil_la_ia_no_hace_campo_de_tiro() -> void:
+func test_en_facil_la_ia_hace_un_campo_de_tiro_como_mucho() -> void:
 	var s := GameSession.new()
 	s.new_game(7, "easy")
 	for i in 130:
 		s.end_turn()
-	assert_eq(_own(s, "archery_range", false).size(), 0)
-	assert_eq(s.data.ai_param("max_archery_ranges", "easy"), 0)
+	assert_true(_own(s, "archery_range", false).size() <= 1)
+	assert_eq(s.data.ai_param("max_archery_ranges", "easy"), 1)
 	assert_eq(s.data.ai_param("max_archery_ranges", "hard"), 2)
 
 

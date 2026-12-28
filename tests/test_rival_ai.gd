@@ -178,8 +178,8 @@ func test_los_lanceros_se_reunen_hacia_el_jugador() -> void:
 	var rally := Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1]))
 	var tc: Building = null
 	for x: Building in s.state.buildings.values():
-		if x.owner == "rival" and x.kind == "town_center":
-			tc = x
+		if x.owner == "rival" and x.kind == "town_center" and (tc == null or x.id < tc.id):
+			tc = x # el primero: puede haber fundado otro más cerca del jugador
 	var starts: Array[Vector2i] = s.data.start_positions()
 	assert_true(rally.distance_to(Vector2(starts[0])) < tc.origin.distance_to(Vector2(starts[0])),
 		"la reunión está más cerca de la zona del jugador que el centro urbano")
