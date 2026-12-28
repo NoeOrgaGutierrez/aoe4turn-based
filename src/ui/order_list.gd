@@ -34,7 +34,6 @@ const REASONS := {
 	"cannot_work": "No te quedan aldeanos",
 	"occupied": "Hay aldeanos a salvo dentro",
 	"last_center": "Es tu único centro urbano",
-	"under_siege": "Hay tropas enemigas cerca",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 

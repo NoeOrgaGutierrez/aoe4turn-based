@@ -96,7 +96,7 @@ func test_no_se_puede_construir_pero_la_que_hay_vale() -> void:
 	b.size = s.data.building_size("blacksmith")
 	b.init_hp(s.data)
 	s.state.buildings[b.id] = b
-	assert_eq(TechPanel.place_for(s.state, s.data, "player", "melee_1"), {"building": b.id, "reason": ""}, "conquistada o de una partida guardada")
+	assert_eq(TechPanel.place_for(s.state, s.data, "player", "melee_1"), {"building": b.id, "reason": ""}, "de una partida guardada")
 
 
 func test_not_for_se_valida() -> void:

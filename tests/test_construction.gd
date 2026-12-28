@@ -37,7 +37,6 @@ func _build_order(site: Building) -> Order:
 
 func test_can_build_motivos() -> void:
 	var s := _session(100)
-	s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 	var u := _villager(s, Vector2i(9, 10))
 	assert_eq(s.can_build(u.id, "house", Vector2i(10, 10)), {"ok": true, "reason": ""})
 	assert_eq(s.can_build(u.id, "no_existe", Vector2i(10, 10))["reason"], "not_buildable")
@@ -63,7 +62,6 @@ func test_can_build_motivos() -> void:
 
 func test_unreachable() -> void:
 	var s := _session(100)
-	s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 	var u := _villager(s, Vector2i(0, 39))
 	# Muro de agua que aísla la esquina (0..2, 37..39).
 	for x in 4:
@@ -363,7 +361,6 @@ const CAMPS: Array[String] = ["lumber_camp", "mill", "mining_camp"]
 func test_camp_can_build_y_rechazos() -> void:
 	for kind in CAMPS:
 		var s := _session(100)
-		s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 		var u := _villager(s, Vector2i(9, 10))
 		assert_eq(s.can_build(u.id, kind, Vector2i(10, 10)), {"ok": true, "reason": ""}, kind)
 		assert_eq(s.can_build(u.id, kind, Vector2i(3, 3))["reason"], "blocked", kind)
@@ -503,7 +500,6 @@ func test_construir_sobre_grupo_respeta_capacidad() -> void:
 
 func test_construir_sin_sitio_para_apartar_rechaza() -> void:
 	var s := _session(100)
-	s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 	var builder := _villager(s, Vector2i(5, 5))
 	# Huella 2x2 rodeada de agua: las unidades no tienen a dónde ir.
 	for y in range(29, 33):

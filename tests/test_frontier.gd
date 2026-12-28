@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Fronteras y conquista de centros urbanos (docs/diseño/fronteras.md).
+## Fronteras: qué terreno es de cada uno y lo que da (docs/diseño/fronteras.md).
 
 
 func _session() -> GameSession:
@@ -75,66 +75,45 @@ func test_entre_dos_gana_el_que_llega_con_mas_fuerza() -> void:
 	assert_eq(_of(s).owner_at(Vector2i(25, 14)), "rival", "una casa no le quita el terreno a un centro urbano")
 
 
-func test_los_aldeanos_solo_recogen_en_su_frontera() -> void:
+func test_se_recoge_en_cualquier_sitio() -> void:
 	var s := _session()
 	s.state.work_split["player"] = {"food": 0, "wood": 1, "gold": 0, "stone": 0}
 	var u := _unit(s, "villager", "player", Vector2i(9, 14))
 	var far := _resource(s, "wood", Vector2i(30, 14))
+	assert_eq(_of(s).owner_at(far.pos), "", "en tierra de nadie")
 	WorkSplit.assign(s.state, s.data, "player")
-	assert_true(u.is_idle(), "no sale de la frontera")
+	assert_eq(u.order.target_resource_id, far.id)
+	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "")
+
+
+func test_en_la_frontera_enemiga_solo_recogen_junto_a_un_deposito_propio() -> void:
+	var s := _session()
+	s.state.work_split["player"] = {"food": 0, "wood": 1, "gold": 0, "stone": 0}
+	var u := _unit(s, "villager", "player", Vector2i(9, 14))
+	_building(s, "town_center", "rival", Vector2i(55, 13))
+	var tree := _resource(s, "wood", Vector2i(48, 14))
+	assert_eq(_of(s).owner_at(tree.pos), "rival")
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_true(u.is_idle(), "nadie se mete solo en la base del rival")
 	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "wood", "y se avisa")
-	assert_eq(s.order_gather([u.id] as Array[int], far.id)["reason"], "outside_frontier")
-	var camp := _building(s, "lumber_camp", "player", Vector2i(27, 14))
+	var camp := _building(s, "lumber_camp", "player", Vector2i(45, 14))
 	WorkSplit.assign(s.state, s.data, "player")
-	assert_eq(u.order.target_resource_id, far.id, "con un campamento al lado ya es suyo")
+	assert_eq(u.order.target_resource_id, tree.id, "con un campamento al lado, sí")
 	camp.hp = 0
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_true(u.is_idle(), "si lo pierde, lo deja")
 
 
-func test_sin_centro_urbano_recogen_en_tierra_de_nadie() -> void:
-	var s := _session()
-	s.state.buildings.values()[0].hp = 0
-	_building(s, "town_center", "rival", Vector2i(55, 13))
-	assert_true(_of(s).can_gather("player", Vector2i(30, 14)))
-	assert_true(not _of(s).can_gather("player", Vector2i(52, 14)), "en la del rival, no")
-
-
-func test_solo_se_construye_dentro_de_la_frontera() -> void:
+func test_se_construye_y_se_traslada_a_cualquier_sitio() -> void:
 	var s := _session()
 	s.state.stocks_of("player").merge({"wood": 1000}, true)
 	_building(s, "town_center", "rival", Vector2i(55, 13))
 	var u := _unit(s, "villager", "player", Vector2i(45, 14))
-	assert_eq(s.can_build(u.id, "house", Vector2i(46, 14))["reason"], "enemy_frontier")
-	assert_eq(s.can_build(u.id, "house", Vector2i(30, 14))["reason"], "build_outside_frontier", "en tierra de nadie, tampoco")
-	var edge: int = 7 + s.data.frontier_radius("town_center", 1)
-	assert_eq(s.can_build(u.id, "house", Vector2i(edge - 1, 14))["reason"], "", "en la propia, sí")
-	assert_eq(s.can_build(u.id, "house", Vector2i(edge, 14))["reason"], "build_outside_frontier", "tiene que caber entera")
+	assert_eq([_of(s).owner_at(Vector2i(30, 14)), _of(s).owner_at(Vector2i(46, 14))], ["", "rival"])
+	assert_eq(s.can_build(u.id, "lumber_camp", Vector2i(30, 14))["reason"], "", "en tierra de nadie")
+	assert_eq(s.can_build(u.id, "lumber_camp", Vector2i(46, 14))["reason"], "", "y en la de un enemigo")
 	var camp := _building(s, "lumber_camp", "player", Vector2i(20, 14))
-	assert_true(not Building.relocation_target_valid(s.state, s.data, camp, Vector2i(35, 14)), "ni se traslada fuera")
-	assert_true(Building.relocation_target_valid(s.state, s.data, camp, Vector2i(18, 11)))
-	s.state.teams = {"player": 1, "rival": 1}
-	assert_eq(s.can_build(u.id, "house", Vector2i(46, 14))["reason"], "", "en la de un aliado, también")
-
-
-func test_un_centro_urbano_se_pone_tambien_en_tierra_de_nadie() -> void:
-	var s := _session()
-	s.state.ages["player"] = 2
-	s.state.stocks_of("player").merge({"wood": 1000, "stone": 1000}, true)
-	_building(s, "town_center", "rival", Vector2i(60, 13))
-	var u := _unit(s, "villager", "player", Vector2i(35, 14))
-	assert_eq(s.can_build(u.id, "town_center", Vector2i(36, 14))["reason"], "")
-	assert_eq(s.can_build(u.id, "town_center", Vector2i(52, 14))["reason"], "enemy_frontier")
-
-
-func test_sin_centro_urbano_se_construye_en_tierra_de_nadie() -> void:
-	var s := _session()
-	s.state.stocks_of("player").merge({"wood": 1000}, true)
-	s.state.buildings.values()[0].hp = 0
-	_building(s, "town_center", "rival", Vector2i(55, 13))
-	var u := _unit(s, "villager", "player", Vector2i(30, 14))
-	assert_eq(s.can_build(u.id, "house", Vector2i(31, 14))["reason"], "", "para poder rehacerse")
-	assert_eq(s.can_build(u.id, "house", Vector2i(50, 14))["reason"], "enemy_frontier")
+	assert_true(Building.relocation_target_valid(s.state, s.data, camp, Vector2i(35, 14)))
 
 
 func test_desgaste_en_la_frontera_enemiga() -> void:
@@ -204,7 +183,7 @@ func test_el_territorio_da_oro() -> void:
 	assert_eq(Territory.gold(s.state, s.data, "player"), 1, "con un tope")
 
 
-func test_la_maquina_acerca_la_frontera_a_lo_que_le_falta() -> void:
+func test_la_maquina_pone_el_campamento_junto_al_recurso() -> void:
 	var s := _session()
 	s.state.ai["player"] = "normal"
 	s.state.stocks_of("player").merge({"wood": 1000}, true)
@@ -214,23 +193,14 @@ func test_la_maquina_acerca_la_frontera_a_lo_que_le_falta() -> void:
 	ai._s = s
 	ai._state = s.state
 	ai._data = s.data
-	var near := _resource(s, "wood", Vector2i(26, 14)) # a 5 casillas del borde
 	var far := _resource(s, "wood", Vector2i(45, 14))
-	var id: int = ai._place_camp("lumber_camp", near)
-	assert_true(id >= 0, "desde el borde ya lo hace suyo")
-	s.state.buildings[id].complete = true
-	assert_true(_of(s).can_gather("player", near.pos))
-	assert_eq(ai._place_camp("lumber_camp", far), -1)
-	var before: int = _reach(s)
-	ai._reach_for(far)
-	for b: Building in s.state.buildings.values():
-		b.complete = true
-	assert_true(_reach(s) > before, "una casa en el borde la acerca")
-
-
-## Última casilla propia hacia el este.
-func _reach(s: GameSession) -> int:
-	return range(70).filter(func(x: int) -> bool: return _of(s).owner_at(Vector2i(x, 14)) == "player").max()
+	assert_true(not ai._at_hand("wood"))
+	var id: int = ai._place_camp("lumber_camp", far)
+	assert_true(id >= 0, "aunque esté fuera de su frontera")
+	var camp: Building = s.state.buildings[id]
+	assert_true(camp.is_adjacent(far.pos) or RivalAI._dist_to(camp, far.pos) <= 2, "pegado a él")
+	camp.complete = true
+	assert_true(ai._at_hand("wood"))
 
 
 func test_no_delata_lo_que_no_se_ha_visto() -> void:
@@ -259,60 +229,19 @@ func _siege(s: GameSession, at: Vector2i) -> Building:
 	return b
 
 
-func test_se_conquista_un_centro_urbano() -> void:
+func test_un_centro_urbano_se_destruye_como_cualquier_edificio() -> void:
 	var s := _session()
 	var b := _siege(s, Vector2i(39, 14))
 	var events := TurnResolver.resolve(s.state, s.data)
-	assert_eq(b.owner, "player")
-	assert_eq(b.hp, b.max_hp / 2, "con media vida")
-	assert_true(b.queue.is_empty())
-	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["type"] == "captured").size(), 1)
-	assert_true(not events.any(func(e: Dictionary) -> bool: return e["type"] == "ruined"), "no se derrumba")
-	assert_eq(_of(s).owner_at(Vector2i(45, 14)), "player", "y con él, su frontera")
+	assert_eq([b.owner, b.is_ruined()], ["rival", true], "en ruinas y de quien era, aunque tenga una tropa al lado")
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e["type"] == "ruined").size(), 1)
+	assert_eq(_of(s).owner_at(Vector2i(45, 14)), "", "y su frontera desaparece")
+	TurnResolver.resolve(s.state, s.data)
+	assert_eq(b.owner, "rival", "tampoco cambia de dueño después")
 	assert_eq(s.state.winner, "", "le queda un aldeano")
-	var copy: GameState = GameState.from_dict(s.state.to_dict())
-	for u: Unit in copy.units.values():
+	for u: Unit in s.state.units.values():
 		if u.owner == "rival":
 			u.hp = 0
 			u.dead = true
-	TurnResolver.resolve(copy, s.data)
-	assert_eq(copy.winner, "player", "sin centro ni aldeanos pierde, también tras guardar y cargar")
-
-
-func test_con_un_defensor_al_lado_no_se_conquista_hasta_que_cae() -> void:
-	var s := _session()
-	var b := _siege(s, Vector2i(39, 14))
-	var guard := _unit(s, "clubman", "rival", Vector2i(43, 14))
-	guard.hp = 1000
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq([b.owner, b.is_ruined()], ["rival", true], "en ruinas mientras lo defiendan")
-	guard.hp = 0
-	guard.dead = true
-	TurnResolver.resolve(s.state, s.data)
-	assert_eq([b.owner, b.is_ruined()], ["player", false])
-
-
-func test_sin_nadie_al_lado_queda_en_ruinas() -> void:
-	var s := _session()
-	var b := _building(s, "town_center", "rival", Vector2i(40, 13))
-	b.hp = 0
-	_unit(s, "villager", "player", Vector2i(39, 14))
-	_unit(s, "spearman", "player", Vector2i(30, 14))
-	TurnResolver.resolve(s.state, s.data)
-	assert_eq(b.owner, "rival", "ni un aldeano ni una tropa lejos lo conquistan")
-
-
-func test_se_conquista_un_centro_urbano_que_estaban_reparando() -> void:
-	var s := _session()
-	var b := _building(s, "town_center", "rival", Vector2i(40, 13))
-	b.hp = 0
-	s.state.stocks_by["rival"] = {"food": 5000, "wood": 5000, "gold": 5000, "stone": 5000}
-	_unit(s, "villager", "rival", Vector2i(60, 3))
-	assert_true(Ruins.repair(s.state, s.data, b), "el dueño lo repara")
-	_unit(s, "spearman", "player", Vector2i(39, 14))
-	assert_eq(Conquest.apply(s.state, s.data, []).size(), 0, "en obras y en pie no se conquista")
-	Ruins.stop_repair(b)
-	assert_eq(Conquest.apply(s.state, s.data, []).size(), 1, "al caer otra vez, sí")
-	assert_eq(b.owner, "player")
-	assert_true(b.complete and not b.repairing and b.hp > 0, "queda terminado y en pie")
-	assert_true(s.state.lost_center.has("rival"), "cuenta como que lo tuvo")
+	assert_eq(s.state.winner, "player", "sin centro ni aldeanos pierde")

@@ -86,14 +86,14 @@ static func split(ai: RivalAI, total: int) -> Dictionary:
 	return out
 
 
-## Peso de cada recurso en el reparto. Oro y piedra, solo con `gold_after_villagers` aldeanos y si conoce dónde sacarlos.
+## Peso de cada recurso en el reparto. Oro y piedra, solo con `gold_after_villagers` aldeanos y si tiene dónde sacarlos a mano.
 static func weights(ai: RivalAI) -> Dictionary:
 	if ai._weights.is_empty():
 		var out: Dictionary = ai._share()
 		if ai._p("plan_ahead") > 0:
 			out = _planned(ai, out)
 		for type in ["gold", "stone"]:
-			if count(ai) < ai._p("gold_after_villagers") or ai._target_resource(type, true) == null:
+			if count(ai) < ai._p("gold_after_villagers") or not ai._at_hand(type):
 				out[type] = 0
 		ai._weights = out
 	return ai._weights

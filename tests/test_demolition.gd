@@ -97,17 +97,10 @@ func test_what_cannot_be_demolished() -> void:
 	assert_eq(Demolition.can_demolish(s.state, s.data, house), "ruined")
 
 
-func test_a_second_town_center_unless_the_enemy_is_near() -> void:
+func test_a_second_town_center() -> void:
 	var s := _session()
 	var second: Building = _building(s, "town_center")
 	assert_eq(Demolition.can_demolish(s.state, s.data, second), "")
-	var foe: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "rival" and s.data.is_military(u.kind))[0]
-	var home: Vector2i = foe.pos
-	foe.pos = second.origin + Vector2i(-2, 0)
-	s.state.vision_of("player").update(s.state, s.data)
-	assert_eq(Demolition.can_demolish(s.state, s.data, second), "under_siege")
-	assert_eq(Demolition.can_demolish(s.state, s.data, _building(s, "house")), "", "lo demás sí se elimina")
-	foe.pos = home
 	second.inside.append(WorkSplit.villagers(s.state, "player")[0])
 	assert_eq(Demolition.can_demolish(s.state, s.data, second), "occupied")
 	second.inside.clear()

@@ -924,16 +924,6 @@ func frontier_radius(kind: String, age: int) -> int:
 	return int(b.get("frontier", config["frontier"]["default"])) + int(b.get("frontier_per_age", 0)) * (age - 1)
 
 
-## ¿Se conquista en vez de quedar en ruinas (`Conquest`)?
-func is_capturable(kind: String) -> bool:
-	return bool(buildings.get(kind, {}).get("capturable", false))
-
-
-## ¿Se puede levantar en tierra de nadie? Los demás, solo dentro de la frontera (`Frontier.build_reason`).
-func builds_outside(kind: String) -> bool:
-	return bool(buildings.get(kind, {}).get("outside_frontier", false))
-
-
 ## Vida (%) que pierde cada turno una tropa en la frontera de un enemigo (`Territory`).
 func attrition_pct() -> int:
 	return int(config["frontier"]["attrition_pct"])
@@ -954,11 +944,6 @@ func territory_gold_max() -> int:
 	return int(config["frontier"]["gold_max"])
 
 
-## Vida (%) con la que queda un edificio recién conquistado.
-func capture_hp_pct() -> int:
-	return int(config["frontier"]["capture_hp_pct"])
-
-
 ## Reparar unas ruinas (`Ruins`): parte del coste y del trabajo de construir el edificio.
 func repair_cost_mult() -> float:
 	return float(config["repair"]["cost_mult"])
@@ -966,11 +951,6 @@ func repair_cost_mult() -> float:
 
 func repair_effort_mult() -> float:
 	return float(config["repair"]["effort_mult"])
-
-
-## Con tropas enemigas a estas casillas o menos no se puede eliminar un centro urbano (`Demolition`).
-func demolish_enemy_radius() -> int:
-	return int(config["demolish"]["enemy_radius"])
 
 
 func defensive_leash() -> int:

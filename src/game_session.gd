@@ -638,8 +638,6 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> D
 	if not _knows_resource(resource_id, who):
 		return {"ok": false, "reason": "unexplored"}
 	var res: ResourceNode = state.resources[resource_id]
-	if not Frontier.of(state, data, who).can_gather(who, res.pos):
-		return {"ok": false, "reason": "outside_frontier"}
 	var ids: Array[int] = _workers(_own_units(unit_ids, who))
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}

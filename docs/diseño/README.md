@@ -11,7 +11,7 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `evolucion.md` | Líneas de tropas y su evolución por edades | `area:unidades` |
 | `economia.md` | Recursos, recolección, campamentos, granjas y población | `area:economia` |
 | `comercio.md` | Mercado, comerciantes, rutas comerciales y envíos de recursos a aliados | `area:economia` |
-| `fronteras.md` | Fronteras, dónde se recoge y se construye, y conquista de centros urbanos | `area:economia`, `area:combate` |
+| `fronteras.md` | Fronteras y las ventajas que dan: oro, curación y desgaste | `area:economia`, `area:combate` |
 | `edificios.md` | Construcción, fases de obra, producción y colas | `area:edificios` |
 | `combate.md` | Vida, ataque, daño y muerte (diseño de #220, en construcción) | `area:combate` |
 | `ia.md` | Rival controlado por la máquina (diseño de #222; parte 1, segundo jugador, hecha) | `area:ia` |
