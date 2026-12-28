@@ -58,7 +58,10 @@ func test_era_final_no_deja_avanzar() -> void:
 	var s: GameSession = _match({"start_age": 2, "end_age": 2})
 	assert_eq(Progress.next_age(s.state, s.data, "player"), 0)
 	assert_eq(s.can_advance_age()["reason"], "max_age")
-	assert_eq(TechPanel.columns(s.state, s.data, "player").size(), 2, "ni se enseñan las mejoras de después")
+	assert_eq(TechPanel.ages(s.data, "gather"), [1, 2] as Array[int], "ni se enseñan las mejoras de después")
+	for group in TechPanel.groups(s.data):
+		for line in TechPanel.lines(s.state, s.data, "player", group):
+			assert_true(int((line.keys() as Array).max()) <= 2)
 	assert_eq(s.data.use_options({"start_age": 5, "end_age": 3}), {"start_age": 5, "end_age": 5}, "la final nunca va antes que la inicial")
 
 

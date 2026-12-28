@@ -476,6 +476,20 @@ func tech_unit(id: String) -> String:
 	return String(techs_data.get(id, {}).get("unit", ""))
 
 
+## Tipo de la mejora, según lo que hace: "troops" (evoluciona una tropa), "gather" (los aldeanos recogen más), "combat" (ataque,
+## armadura, vida...) u "other" (lo demás).
+func tech_group(id: String) -> String:
+	if tech_unit(id) != "":
+		return "troops"
+	for e: Dictionary in techs_data.get(id, {}).get("effects", []):
+		match String(e.get("type", "")):
+			"gather_mult", "carry_add":
+				return "gather"
+			"stat_add", "stat_mult":
+				return "combat"
+	return "other"
+
+
 ## Ids de las mejoras, en el orden de `data/techs.json`.
 func tech_ids() -> Array[String]:
 	var out: Array[String] = []
