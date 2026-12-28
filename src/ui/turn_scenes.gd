@@ -26,8 +26,9 @@ const SCORE_HIT := 10
 static func pick(events: Array[Dictionary], state: GameState, data: GameData, me: String, sees: Callable,
 		sees_after: Callable = sees) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	var before: Dictionary = Conquest.owners_before(events)
 	for ev in events:
-		var it: Dictionary = _item(ev, state, data, me, sees)
+		var it: Dictionary = _item(ev, state, data, me, sees, before)
 		if not it.is_empty():
 			_add(found, it)
 	for it in _sighted(events, state, me, sees, sees_after):
@@ -45,13 +46,14 @@ static func pick(events: Array[Dictionary], state: GameState, data: GameData, me
 	return found.slice(0, MAX_WATCHED if me == GameSession.WATCHER else MAX_SCENES)
 
 
-static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, sees: Callable) -> Dictionary:
+## `before`: dueño que tenían los edificios conquistados este turno (`Conquest.owners_before`).
+static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, sees: Callable, before: Dictionary) -> Dictionary:
 	match String(ev["type"]):
 		"attacked":
 			var a: Unit = state.units.get(int(ev["attacker_id"]))
 			var v: Unit = state.units.get(int(ev.get("victim_id", -1)))
 			var b: Building = state.buildings.get(int(ev.get("building_id", -1)))
-			var mine: bool = (a != null and a.owner == me) or (v != null and v.owner == me) or (b != null and b.owner == me)
+			var mine: bool = (a != null and a.owner == me) or (v != null and v.owner == me) or (b != null and before.get(b.id, b.owner) == me)
 			if not mine and not (sees.call(ev["from"]) and sees.call(ev["to"])):
 				return {}
 			var ids: Array[int] = [int(ev["attacker_id"])]
@@ -62,7 +64,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			if b != null:
 				(it["show"] as Array).append_array(_corners(b))
 				it["score"] = SCORE_BUILDING_HIT
-				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % data.display_name(b.kind)
+				it["siege"] = ("Atacan: %s" if before.get(b.id, b.owner) == me else "Asedio: %s") % data.display_name(b.kind)
 			return it
 		"defense_shot":
 			var v: Unit = state.units.get(int(ev["victim_id"]))
@@ -81,10 +83,11 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			return it
 		"ruined":
 			var b: Building = state.buildings.get(int(ev["building_id"]))
-			if b == null or (b.owner != me and not sees.call(ev["pos"])):
+			var mine: bool = b != null and before.get(b.id, b.owner) == me
+			if b == null or (not mine and not sees.call(ev["pos"])):
 				return {}
 			var it: Dictionary = _new_at(b, SCORE_RUINED)
-			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % data.display_name(b.kind)
+			it["ruin"] = ("Has perdido: %s" if mine else "Destruido: %s") % data.display_name(b.kind)
 			return it
 		"captured":
 			if me != String(ev["owner"]) and me != String(ev["from"]) and not sees.call(ev["pos"]):
@@ -93,6 +96,9 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			var it: Dictionary = _new_at(b, SCORE_RUINED)
 			it["ruin"] = ("Conquistado: %s" if me == String(ev["owner"]) else "Te conquistan: %s" if me == String(ev["from"])
 				else "Conquistan: %s") % data.display_name(b.kind)
+			var city: int = (ev["city"] as Array).size()
+			if city > 0:
+				it["ruin"] += " y %d edificio%s" % [city, "" if city == 1 else "s"]
 			return it
 		"age_advanced":
 			if String(ev["owner"]) != me and me != GameSession.WATCHER:

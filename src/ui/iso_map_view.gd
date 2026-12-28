@@ -381,15 +381,13 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	ghosts.clear()
 	_fallen.clear()
-	_captured_from.clear()
+	_captured_from = Conquest.owners_before(events)
 	_evolved_from.clear()
 	for i in events.size():
 		events[i]["n"] = i
 	events = TurnAnimator.halt_fallen(events)
 	_all_events = events
 	for ev: Dictionary in events:
-		if String(ev["type"]) == "captured":
-			_captured_from[int(ev["building_id"])] = String(ev["from"])
 		if ev.has("evolved"):
 			_evolved_from.merge(ev["evolved"])
 		if String(ev["type"]) == "died":
@@ -864,7 +862,8 @@ func known_buildings() -> Array[Building]:
 			if _captured_from.has(out[i].id):
 				var before: Building = Building.from_dict(out[i].to_dict())
 				before.owner = _captured_from[before.id]
-				before.hp = 0 # los golpes que faltan por verse se suman aparte
+				if session.data.is_capturable(before.kind): # llegó a cero; los demás de su ciudad cambian de dueño como estaban
+					before.hp = 0 # los golpes que faltan por verse se suman aparte
 				out[i] = before
 	return out
 
@@ -1042,7 +1041,7 @@ class _EntityDrawer extends Node2D:
 	var _sheets: Dictionary = {}
 
 	func _building_sheet(b: Building, animated: bool) -> String:
-		var civ: String = view.session.state.civ_of(b.owner)
+		var civ: String = view.session.data.building_look(b.kind, view.session.state.civ_of(b.owner))
 		var age: int = _sprite_age(b)
 		var id: Array = [b.kind, age, animated, civ]
 		if not _sheets.has(id):
