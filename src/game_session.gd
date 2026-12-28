@@ -34,6 +34,7 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 		map_type: String = "", map_size: int = 0) -> void:
 	if not _load_data():
 		return
+	data.use_options({})
 	state = MapGenerator.generate(seed_value, data, map_type, map_size)
 	Progress.assign_civs(state, data, player_civ, rival_civ)
 	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
@@ -43,10 +44,13 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 ## Partida de 1 a 8 jugadores; si todos son máquinas, solo se mira (`watching`). `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
 ## `ai` (dificultad; "" = persona), `color` (html), `name` y `team` (1 a 8; los del
 ## mismo número son aliados, y sin él o sin repetir ninguno van todos contra todos). `map_size` es el lado para dos: con más, crece.
-func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0) -> void:
+## `options`: las de `GameData.use_options` (recursos, ritmo, era inicial y final).
+func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0, options: Dictionary = {}) -> void:
 	if not _load_data():
 		return
+	var chosen: Dictionary = data.use_options(options)
 	state = MapGenerator.generate(seed_value, data, map_type, data.map_size_for(map_size, list.size()), list.size())
+	state.options = chosen
 	state.ai.clear()
 	var used: Array = list.map(func(p: Dictionary) -> String: return String(p.get("civ", "")))
 	for i in list.size():
@@ -75,6 +79,7 @@ func new_match(seed_value: int, list: Array, map_type: String = "", map_size: in
 				name += " %d" % (same.find(who) + 1)
 		state.names[who] = name
 	Progress.apply_civs(state, data)
+	Progress.start_at_age(state, data)
 	_choose_viewer()
 	_begin()
 
@@ -132,6 +137,7 @@ func load_game(loaded: GameState) -> bool:
 	if not _load_data():
 		return false
 	state = loaded
+	data.use_options(state.options)
 	data.use_map_size(state.map.width, state.players.size()) # las zonas de inicio salen del tamaño y de cuántos juegan
 	is_resolving = loaded.winner != ""
 	_choose_viewer()

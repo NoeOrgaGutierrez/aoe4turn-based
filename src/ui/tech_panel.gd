@@ -40,12 +40,12 @@ static func columns(state: GameState, data: GameData, who: String) -> Array[Dict
 	return out
 
 
-## Última edad que desbloquea alguna mejora.
+## Última edad de la partida que desbloquea alguna mejora.
 static func last_age(data: GameData) -> int:
 	var last: int = 0
 	for id in data.tech_ids():
 		last = maxi(last, data.tech_age(id))
-	return last
+	return mini(last, data.last_age())
 
 
 ## Cómo lleva `who` la mejora: `{id, status, text}`. `status` es el de `Progress.tech_state` o "no_building" (podría
@@ -145,9 +145,9 @@ func _init(session: GameSession, model_of: Callable, icon_of: Callable) -> void:
 	_columns.add_theme_constant_override("separation", GAP)
 	_scroll.add_child(_columns)
 	refresh()
-	if last_age(_data) < _data.age_count():
+	if last_age(_data) < _data.last_age():
 		var rest: PackedStringArray = []
-		for age in range(last_age(_data) + 1, _data.age_count() + 1):
+		for age in range(last_age(_data) + 1, _data.last_age() + 1):
 			rest.append(_data.age_name(age))
 		var note: Label = add_label("Sin mejoras nuevas: %s." % ", ".join(rest), 12, MUTED_COLOR)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -82,7 +82,8 @@ func _run() -> void:
 	var b: Dictionary = _navegador("Luis")
 	_ok((a["p"] as PartidaRed).disponible(), "hay servidor configurado (%s)" % (a["p"] as PartidaRed).config.servidor)
 	(a["p"] as PartidaRed).crear("Ana", 4242, [{"ai": "", "civ": "francia", "color": ""}, {"ai": "", "civ": "", "color": ""},
-		{"ai": "easy", "civ": "", "color": ""}], "llanura", 48)
+		{"ai": "easy", "civ": "", "color": ""}], "llanura", 48,
+		{"resources": "high", "pace": "fast", "start_age": 2, "end_age": 3})
 	_ok(await _esperar(func() -> bool: return not (a["sala"] as Dictionary).is_empty()), "Ana crea la sala")
 	var codigo: String = (a["p"] as PartidaRed).codigo
 	print("  código: ", codigo)
@@ -98,6 +99,7 @@ func _run() -> void:
 	var sb: GameSession = b["s"]
 	_ok(sa.me == "player" and sb.me == "rival", "Ana es el jugador 1 y Luis el 2")
 	_ok(sa.checksum() == sb.checksum(), "mismo mapa en los dos")
+	_ok(sa.state.options.size() == 4 and sa.state.options == sb.state.options and sb.data.last_age() == 3, "las opciones que eligió Ana valen para los dos")
 	for t in range(1, turnos + 1):
 		_ordenes(sa, t)
 		_ordenes(sb, t)

@@ -27,6 +27,7 @@ extends SceneTree
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (mammoth, deer, ruins...)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
+##   elegir NODO TEXTO            elige esa entrada de un desplegable (p. ej. `elegir Option_pace Rápido`)
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
@@ -250,6 +251,18 @@ func _orden(p: PackedStringArray) -> bool:
 				if buscado in b.name.to_lower() or buscado in _texto(b).to_lower() or buscado in b.tooltip_text.to_lower():
 					await _clic(_centro(b), false)
 					return true
+			return false
+		"elegir": # un desplegable: por nombre de nodo y texto de lo elegido
+			for b: BaseButton in _botones():
+				if not b is OptionButton or b.name.to_lower() != p[1].to_lower():
+					continue
+				var menu: OptionButton = b
+				for k in menu.item_count:
+					if " ".join(p.slice(2)).to_lower() == menu.get_item_text(k).to_lower():
+						menu.select(k)
+						menu.item_selected.emit(k)
+						await _frames(3)
+						return true
 			return false
 		"escribir":
 			for e: Node in _main.find_children("*", "LineEdit", true, false):

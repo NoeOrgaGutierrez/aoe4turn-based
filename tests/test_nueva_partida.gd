@@ -10,7 +10,7 @@ func test_panel_emite_jugadores_tipo_y_tamano_elegidos() -> void:
 	panel._select_civ(0, panel._civ_ids.find("otomanos"))
 	panel._add_player()
 	var emitted: Array = []
-	panel.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int) -> void:
+	panel.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int, _options: Dictionary) -> void:
 		emitted.assign([seed_value, players.size(), players[0]["civ"], players[2]["ai"], map_type, map_size]))
 
 	panel._start()
