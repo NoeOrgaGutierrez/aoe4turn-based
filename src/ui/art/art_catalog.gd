@@ -72,6 +72,17 @@ func get_texture(key: String, mask: bool = false) -> Texture2D:
 	return _textures[path]
 
 
+## Lo que ocupa en el mundo el dibujo de una clave puesto en `pos`; vacío si no existe. Los modelos 3D dicen qué parte del
+## fotograma es el objeto, sin su sombra (`body`).
+func body_rect(key: String, pos: Vector2) -> Rect2:
+	if not has_entry(key):
+		return Rect2()
+	var e: Dictionary = get_entry(key)
+	var body: Array = e.get("body", [0, 0, e["frame_size"][0], e["frame_size"][1]])
+	return Rect2(pos + Vector2(int(body[0]) - int(e["anchor"][0]), int(body[1]) - int(e["anchor"][1])),
+		Vector2(int(body[2]), int(body[3])))
+
+
 ## Material con el color de equipo sobre la máscara de la entrada (null si no tiene máscara).
 func team_material(key: String, color: Color) -> ShaderMaterial:
 	var mask := get_texture(key, true)

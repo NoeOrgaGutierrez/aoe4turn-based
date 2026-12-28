@@ -434,8 +434,7 @@ func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
 		return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var frontier: Frontier = Frontier.of(_state, _data, who)
 	for origin in cells:
-		if not _free_spot(origin, size, walkable_ok) or frontier.hostile(_state, who, origin) \
-				or frontier.hostile(_state, who, origin + size - Vector2i.ONE):
+		if not _free_spot(origin, size, walkable_ok) or not frontier.allows(_state, _data, who, GameData.base_kind(kind), origin, size):
 			continue
 		var r: Dictionary = _s.order_site(kind, origin, RivalAITrabajo.crew(self, kind), who)
 		if r["ok"]:
@@ -511,7 +510,8 @@ func _build_depots() -> void:
 			if type == "wood" and _p("plan_ahead") > 0:
 				_depot_savings = _mods().building_cost(camp)
 			continue
-		_place_camp(camp, res)
+		if _place_camp(camp, res) < 0:
+			_reach_for(res)
 
 
 ## Aldeanos que quiere recogiendo `type` del mapa (sin los de las granjas) para los que no hay recursos a mano de un depósito: cada
@@ -576,11 +576,11 @@ func _best_patch(type: String, any: bool) -> ResourceNode:
 		ranked.append(r)
 	ranked.sort_custom(func(a: ResourceNode, b: ResourceNode) -> bool:
 		return scores[a.id] > scores[b.id] if scores[a.id] != scores[b.id] else a.id < b.id)
-	var size: Vector2i = _data.building_size(_camp_for(type))
+	var camp: String = _camp_for(type)
 	for r: ResourceNode in ranked.slice(0, _p("patch_tries")): # en medio de un bosque no hay hueco para el campamento
-		if _camp_cells(size, r).any(func(c: Vector2i) -> bool: return _free_spot(c, size, false)):
+		if _camp_spot(camp, r) != Pathfinder.NO_CELL:
 			return r
-	return null
+	return ranked[0] if not ranked.is_empty() else null # todos fuera de la frontera: `_reach_for`
 
 
 func _camp_for(type: String) -> String:
@@ -614,14 +614,56 @@ func _target_resource(type: String, inside: bool = false) -> ResourceNode:
 	return best
 
 
-## Pega un depósito `kind` a `res`. Devuelve el id de la obra o -1.
+## Pone un depósito `kind` para `res` (`_camp_spot`) o, si no cabe pegado a él, lo más cerca que se pueda. Devuelve el id de la obra o -1.
 func _place_camp(kind: String, res: ResourceNode) -> int:
-	for origin in _camp_cells(_data.building_size(kind), res):
-		if _free_spot(origin, _data.building_size(kind), false):
-			var r: Dictionary = _s.order_site(kind, origin, RivalAITrabajo.crew(self, kind), who)
-			if r["ok"]:
-				return int(r["building_id"])
-	return -1
+	var origin: Vector2i = _camp_spot(kind, res)
+	if origin == Pathfinder.NO_CELL and _data.auto_work(kind) == "gather":
+		origin = _edge_spot(kind, res.pos, _data.frontier_radius(kind, _age()))
+	if origin == Pathfinder.NO_CELL:
+		return -1
+	var r: Dictionary = _s.order_site(kind, origin, RivalAITrabajo.crew(self, kind), who)
+	return int(r["building_id"]) if r["ok"] else -1
+
+
+## Dónde poner el depósito `kind` para `res`: pegado a él y, si no se puede porque queda fuera de la frontera, en el hueco más cercano desde
+## el que lo hace suyo. NO_CELL si no hay.
+func _camp_spot(kind: String, res: ResourceNode) -> Vector2i:
+	var size: Vector2i = _data.building_size(kind)
+	var frontier: Frontier = Frontier.of(_state, _data, who)
+	for origin in _camp_cells(size, res):
+		if frontier.allows(_state, _data, who, kind, origin, size) and _free_spot(origin, size, false):
+			return origin
+	if frontier.owner_at(res.pos) == who or _data.auto_work(kind) != "gather": # una cabaña o un ovoo lejos no sirven
+		return Pathfinder.NO_CELL
+	return _edge_spot(kind, res.pos, _data.frontier_radius(kind, _age()))
+
+
+## Hueco para `kind` dentro de la frontera a `reach` casillas o menos de `p`, el más cercano. NO_CELL si no hay.
+func _edge_spot(kind: String, p: Vector2i, reach: int) -> Vector2i:
+	var size: Vector2i = _data.building_size(kind)
+	var frontier: Frontier = Frontier.of(_state, _data, who)
+	var best: Vector2i = Pathfinder.NO_CELL
+	var best_d: int = reach * reach + 1
+	for y in range(maxi(p.y - reach - size.y, 0), mini(p.y + reach + 1, frontier.height)):
+		for x in range(maxi(p.x - reach - size.x, 0), mini(p.x + reach + 1, frontier.width)):
+			var c := Vector2i(x, y)
+			if frontier.owner_at(c) != who:
+				continue
+			var d: int = (p.clamp(c, c + size - Vector2i.ONE) - p).length_squared()
+			if d < best_d and frontier.allows(_state, _data, who, kind, c, size) and _free_spot(c, size, false):
+				best = c
+				best_d = d
+	return best
+
+
+## `res` queda demasiado lejos hasta para un depósito: acerca la frontera con una casa en el borde, de una en una.
+func _reach_for(res: ResourceNode) -> void:
+	if Frontier.of(_state, _data, who).owner_at(res.pos) == who or _count_sites("house") > 0 or not _can_pay("house"):
+		return
+	var spot: Vector2i = _edge_spot("house", res.pos, _p("center_max_distance"))
+	if spot != Pathfinder.NO_CELL:
+		_s.order_site("house", spot, RivalAITrabajo.crew(self, "house"), who)
+
 
 
 ## Esquinas donde un edificio de `size` queda pegado a `res`, la mejor primero.

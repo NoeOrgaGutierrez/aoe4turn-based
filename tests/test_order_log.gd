@@ -218,10 +218,17 @@ func test_si_los_dos_construyen_en_la_misma_casilla_gana_el_jugador() -> void:
 	for s in [a, b]:
 		reveal_all(s.state)
 		s.state.rival_vision.explored.fill(1)
+		for who in ["player", "rival"]: # un centro urbano es lo único que los dos pueden poner en el mismo sitio
+			s.state.ages[who] = 2
+			s.state.stocks_of(who).merge({"wood": 300, "stone": 200}, true)
 		s.turn_start = s.state.to_dict()
-	var spot: Vector2i = _tc(a, "player").origin + Vector2i(-4, 0)
-	var ra: Dictionary = a.order_build(_ids(a, "player", "villager").slice(0, 1), "house", spot, "player")
-	var rb: Dictionary = b.order_build(_ids(b, "rival", "villager").slice(0, 1), "house", spot, "rival")
+	var men_a: Array[int] = _ids(a, "player", "villager").slice(0, 1)
+	var men_b: Array[int] = _ids(b, "rival", "villager").slice(0, 1)
+	var spot := Vector2i(50, 50)
+	while spot.x < 80 and not (a.can_build(men_a[0], "town_center", spot, "player")["ok"] and b.can_build(men_b[0], "town_center", spot, "rival")["ok"]):
+		spot.x += 1
+	var ra: Dictionary = a.order_build(men_a, "town_center", spot, "player")
+	var rb: Dictionary = b.order_build(men_b, "town_center", spot, "rival")
 	assert_true(ra["ok"] and rb["ok"], "cada uno la ve colocada en su navegador: %s %s" % [ra["reason"], rb["reason"]])
 	var pa: Variant = _wire(a)
 	var pb: Variant = _wire(b)
@@ -233,7 +240,7 @@ func test_si_los_dos_construyen_en_la_misma_casilla_gana_el_jugador() -> void:
 		if bld.origin == spot:
 			owners.append(bld.owner)
 	assert_eq(owners, ["player"] as Array[String], "se queda la obra del jugador")
-	assert_eq(a.state.rival_stocks["wood"], 200, "al rival no se le cobra")
+	assert_eq(a.state.rival_stocks["wood"], 300, "al rival no se le cobra")
 
 
 func test_la_suma_de_control_cambia_si_cambia_el_estado() -> void:

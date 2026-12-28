@@ -190,12 +190,11 @@ func _wire() -> void:
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
+	hud.demolish_requested.connect(_on_demolish_requested)
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
 	hud.techs_pressed.connect(_open_techs)
-	hud.army_panel.troops_requested.connect(func(ids: Array[int], focus: int) -> void:
-		selection.select_units(ids.duplicate())
-		_on_center_selected([focus] as Array[int]))
+	hud.army_panel.troops_requested.connect(func(ids: Array[int]) -> void: selection.select_units(ids.duplicate()))
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
@@ -369,6 +368,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden
 		hud.show_message(news)
+	for event in events: # antes que lo demás, que manda si coinciden
+		if String(event.get("type", "")) == "attrition" and event["owner"] == session.me:
+			hud.show_message("Desgaste: %s por estar en la frontera de un enemigo." % ("1 tropa pierde vida" if int(event["units"]) == 1
+				else "%d tropas pierden vida" % int(event["units"])))
 	for event in events:
 		if String(event.get("type", "")) == "age_advanced" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has avanzado a %s. Ventaja: %s" % [session.data.age_name(int(event["age"])),
@@ -580,7 +583,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -606,6 +609,29 @@ func _center_on_town_center() -> void:
 	camera.center_on(view.cell_to_world((session.state.buildings[_last_center] as Building).origin + Vector2i(1, 1)))
 
 
+## Pregunta antes de eliminar un edificio propio. Si no se puede, dice por qué.
+func _on_demolish_requested(building_id: int) -> void:
+	var b: Building = session.state.buildings.get(building_id)
+	if session.watching or b == null or b.owner != session.me:
+		return
+	var reason: String = Demolition.can_demolish(session.state, session.data, b, session.is_resolving)
+	if reason != "":
+		hud.show_message(String(OrderList.REASONS.get(reason, "Ahora no se puede eliminar")))
+		return
+	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.data.display_name(b.kind)
+	if not b.queue.is_empty():
+		text += " Sí se devuelve lo que tiene en cola."
+	var homes: int = session.data.building_population(b.kind)
+	if homes > 0:
+		text += " Perderás sitio para %d de población." % homes
+	var d := ConfirmDialog.new(text, [["Eliminar", "yes"], ["Cancelar", "no"]])
+	add_child(d)
+	d.answered.connect(func(id: String) -> void:
+		d.queue_free()
+		if id == "yes" and not session.demolish_building(building_id):
+			hud.show_message("Ya no se puede eliminar"))
+
+
 func _cancel_selection() -> void:
 	if selection.move_mode:
 		selection.cancel_move()
@@ -620,6 +646,8 @@ func _cancel_selection() -> void:
 			session.cancel_construction(building.id)
 		elif not building.queue.is_empty():
 			session.cancel_queued(building.id, 0)
+		else:
+			_on_demolish_requested(building.id)
 	elif not selection.selected.is_empty():
 		session.cancel_orders(selection.selected)
 
@@ -693,6 +721,11 @@ func _on_end_turn_pressed() -> void:
 	if next.has("units"):
 		selection.select_units(next["units"])
 		camera.center_on(view.unit_world_pos(session.state.units[next["units"][0]]))
+	elif next.has("no_place"):
+		hud.show_no_place(next["no_place"])
+	elif next.has("villagers"):
+		camera.center_on(view.unit_world_pos(session.state.units[next["villagers"][0]]))
+		hud.show_idle_villagers((next["villagers"] as Array).size())
 	elif next.has("building"):
 		selection.select_building(next["building"])
 		var b: Building = session.state.buildings[next["building"]]

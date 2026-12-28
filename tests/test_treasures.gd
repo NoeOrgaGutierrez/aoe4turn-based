@@ -6,6 +6,7 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
+	plain_ground(s.data)
 	return s
 
 

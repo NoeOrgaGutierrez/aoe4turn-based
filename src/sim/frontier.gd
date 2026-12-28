@@ -108,6 +108,11 @@ func owner_at(cell: Vector2i) -> String:
 	return "" if seat == 0 else GameState.SEATS[seat - 1]
 
 
+## Casillas de `who`.
+func size_of(who: String) -> int:
+	return cells.count(GameState.SEATS.find(who) + 1)
+
+
 ## ¿Pueden recoger ahí los aldeanos de `who`? Solo en su frontera; sin ningún centro urbano en pie, también en tierra de nadie,
 ## para que pueda rehacerse.
 func can_gather(who: String, cell: Vector2i) -> bool:
@@ -115,7 +120,25 @@ func can_gather(who: String, cell: Vector2i) -> bool:
 	return owner == who or (owner == "" and not _seated.has(GameState.SEATS.find(who)))
 
 
-## ¿Es de un enemigo de `who`? Ahí no se construye.
+## Motivo por el que `who` no puede poner en `cell` un edificio de `kind` ("" = puede): solo en su frontera o en la de un aliado. En
+## tierra de nadie, los que fundan (`GameData.builds_outside`) y, sin ningún centro urbano en pie, todos.
+func build_reason(state: GameState, data: GameData, who: String, kind: String, cell: Vector2i) -> String:
+	var owner: String = owner_at(cell)
+	if owner == "":
+		return "" if data.builds_outside(kind) or not _seated.has(GameState.SEATS.find(who)) else "build_outside_frontier"
+	return "" if state.allied(owner, who) else "enemy_frontier"
+
+
+## ¿Cabe ahí entera la huella de `size`? Ver `build_reason`.
+func allows(state: GameState, data: GameData, who: String, kind: String, origin: Vector2i, size: Vector2i) -> bool:
+	for y in size.y:
+		for x in size.x:
+			if build_reason(state, data, who, kind, origin + Vector2i(x, y)) != "":
+				return false
+	return true
+
+
+## ¿Es de un enemigo de `who`?
 func hostile(state: GameState, who: String, cell: Vector2i) -> bool:
 	var owner: String = owner_at(cell)
 	return owner != "" and not state.allied(owner, who)

@@ -34,6 +34,8 @@ var session: GameSession = null
 
 signal build_requested(kind: String)
 signal relocate_requested(building_id: int)
+## «Eliminar» un edificio: `main.gd` pide confirmación.
+signal demolish_requested(building_id: int)
 signal monument_requested
 signal send_requested(building_id: int)
 
@@ -582,6 +584,8 @@ func _on_order_pressed(id: String) -> void:
 				Enganches.al_dar_orden_de_seleccion(repaired["ids"], session.state, session.data)
 		"clear_ruins":
 			session.clear_ruins(selected_building)
+		"demolish":
+			demolish_requested.emit(selected_building)
 		"cancel_site":
 			session.cancel_construction(selected_building)
 
@@ -849,8 +853,13 @@ func _refresh_pending() -> void:
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
+	_pending_text = text
+	if _work_message != "" and text != _work_pending:
+		if message_label.text == _work_message:
+			show_message("")
+		_work_message = ""
 	pending_plate.visible = text != ""
-	pending_label.show_text("{alert} " + text.trim_suffix(" sin órdenes"), ACCENT_COLOR)
+	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
 	end_icon.modulate.a = 0.35 if _turn_sent else 1.0
@@ -859,6 +868,32 @@ func _refresh_pending() -> void:
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
+
+
+## Aviso de los aldeanos que se ha enseñado al querer terminar el turno, y lo que pedía el rótulo entonces.
+var _work_message: String = ""
+var _work_pending: String = ""
+var _pending_text: String = ""
+
+
+## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel.
+func show_idle_villagers(count: int) -> void:
+	_show_work_message("Pulsa + en un recurso para %s sin hacer nada." % ("darle trabajo: tienes 1 aldeano" if count == 1 \
+		else "darles trabajo: tienes %d aldeanos" % count), STOCK_KEYS)
+
+
+## Dice qué hacer con un recurso que no queda en la frontera y destaca su número.
+func show_no_place(type: String) -> void:
+	_show_work_message("No queda %s en tu frontera. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
+
+
+## El aviso se quita solo en cuanto cambia lo que falta.
+func _show_work_message(text: String, types: Array[String]) -> void:
+	show_message(text)
+	_work_message = text
+	_work_pending = _pending_text
+	for type in types:
+		UiAnim.flash(_worker_labels[type])
 
 
 func _build_pending_plate() -> void:

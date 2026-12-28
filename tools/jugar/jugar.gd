@@ -31,6 +31,7 @@ extends SceneTree
 ##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
+##   agotar TIPO                  quita del mapa todo lo que haya de ese recurso (food, wood, gold, stone)
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
@@ -43,7 +44,7 @@ extends SceneTree
 ##   iniciar_turno                como terminar_turno pero SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
 ##   saltar_turnos N              pasa N turnos sin animaciones (la IA del rival juega; para llegar a la parte que se quiere ver)
-##   danar TIPO FRACCION         deja los edificios de ese tipo con esa parte de su vida (0 = ruinas)
+##   danar TIPO FRACCION         deja los edificios (0 = ruinas) o las unidades de ese tipo con esa parte de su vida
 ##   derrotar_rival               deja al rival sin centro urbano ni aldeanos (pierde al acabar el turno; prueba la pantalla final)
 ##   escribir TEXTO               escribe en el campo de texto visible de un menú (semilla, nombre de ranura)
 ##   escribir_en NOMBRE TEXTO     escribe en el campo de texto con ese nombre de nodo (NameEdit, CodeEdit, SeedEdit…)
@@ -318,6 +319,13 @@ func _orden(p: PackedStringArray) -> bool:
 		"estado_edad":
 			print("  ", s.can_advance_age())
 			return true
+		"agotar":
+			if p.size() < 2:
+				return false
+			for r: ResourceNode in s.state.resources.values():
+				if r.type == p[1]:
+					s.state.resources.erase(r.id)
+			s.state_changed.emit()
 		"recursos":
 			if p.size() < 3 or not s.state.stocks.has(p[1]):
 				return false
@@ -449,6 +457,9 @@ func _orden(p: PackedStringArray) -> bool:
 			for b: Building in s.state.buildings.values():
 				if b.kind == p[1]:
 					b.hp = int(b.max_hp * float(p[2]))
+			for u: Unit in s.state.units.values():
+				if u.kind == p[1] and not u.dead:
+					u.hp = maxi(int(u.max_hp * float(p[2])), 1)
 			s.state.update_visions(s.data)
 			s.state_changed.emit()
 			return true

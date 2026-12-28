@@ -122,6 +122,9 @@ static func _market_text(state: GameState, b: Building, data: GameData) -> Strin
 static func _income_text(state: GameState, b: Building, data: GameData) -> String:
 	var parts: Array[String] = []
 	var info: Dictionary = data.buildings[b.kind]
+	var land: int = Territory.gold(state, data, b.owner) if b.kind == "town_center" else 0
+	if land > 0:
+		parts.append("Territorio +%d {gold}" % land)
 	if info.has("tree_income"):
 		parts.append("+%d {gold}" % int(CivIncome.tree_gold(state, data, b.owner).get(b.id, 0)))
 	if info.has("extract"):
@@ -183,6 +186,10 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail += "  {%s} %d/%d" % [u.carry_type, u.carry_amount, maxi(u.carry_amount, u.carry_capacity)]
 	out["detail"] = detail
 	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
+	var change: int = Territory.change(state, data, u)
+	if change != 0: # lo que gana o pierde al acabar el turno por estar en esa frontera
+		var hp: String = "%d/%d" % [u.hp, u.max_hp]
+		out["life"] = String(out["life"]).replace(hp, "%s (%s)" % [hp, "−%d" % -change if change < 0 else "+%d" % change])
 	return out
 
 

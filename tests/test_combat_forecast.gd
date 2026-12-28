@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
+	plain_ground(s.data)
 	s.rival_ai_enabled = false
 	for id in s.state.units.keys():
 		s.state.units.erase(id)

@@ -4,7 +4,8 @@ name: Web preview
 #   - cada PR a develop      → https://<usuario>.github.io/<repo>/pr-N/
 #   - develop                → https://<usuario>.github.io/<repo>/dev/
 #   - cada release (tag vX)  → https://<usuario>.github.io/<repo>/  (raíz)
-# Al cerrar un PR se borra su carpeta.
+# Al publicar, y al cerrar un PR sin fusionar, se borran las carpetas de todos los PR que ya no están abiertos
+# (scripts/limpiar_previews.sh). Al fusionar no hace falta un borrado aparte: develop se publica a continuación.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -107,6 +108,7 @@ jobs:
           W="$RUNNER_TEMP/pages"
           git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
           for i in 1 2 3 4 5 6; do
+            bash scripts/limpiar_previews.sh "$W"
             mkdir -p "$W/$DEST"
             cp -r build/web/. "$W/$DEST/"
             echo "$VERSION" > "$W/$DEST/version.txt"
@@ -124,19 +126,20 @@ jobs:
 
       # El enlace solo se da cuando la página está desplegada de verdad: subir a gh-pages no basta, GitHub
       # Pages tarda un par de minutos en publicarla. Se espera a que sirva el version.txt de este commit
-      # (con un parámetro distinto en cada intento para saltarse la caché de Pages).
+      # (con un parámetro distinto en cada intento para saltarse la caché de Pages). Cada subida a gh-pages cancela
+      # el despliegue anterior: con varios PR publicando a la vez, el primero sale con el último. De ahí los 20 minutos.
       - name: Esperar a que GitHub Pages lo sirva
         if: github.event.pull_request.number
         env:
           URL: ${{ steps.dest.outputs.url }}
           VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
-          for i in $(seq 1 60); do
+          for i in $(seq 1 120); do
             GOT=$(curl -fsSL "${URL}version.txt?v=${VERSION:0:8}-$i-$RANDOM" 2>/dev/null | tr -d '[:space:]' || true)
             [ "$GOT" = "$VERSION" ] && { echo "Publicado: $URL (${VERSION:0:8})"; exit 0; }
             sleep 10
           done
-          echo "::error::GitHub Pages no sirve ${VERSION:0:8} en $URL tras 10 minutos."; exit 1
+          echo "::error::GitHub Pages no sirve ${VERSION:0:8} en $URL tras 20 minutos."; exit 1
 
       - name: Enlace en el PR y en el issue
         if: github.event.pull_request.number
@@ -167,35 +170,37 @@ jobs:
           python3 "$RUNNER_TEMP/panel.py" preview-fallida "$PR" --run-url "$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
 
   cleanup:
-    if: github.event.action == 'closed'
+    if: github.event.action == 'closed' && github.event.pull_request.merged != true
     runs-on: ubuntu-latest
     steps:
-      - name: Borrar la preview del PR
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+
+      - name: Borrar las previews de los PR cerrados
         # Mismo reintento que al publicar: otro workflow puede haber escrito en gh-pages mientras tanto.
         env:
           GH_TOKEN: ${{ github.token }}
-          D: pr-${{ github.event.pull_request.number }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           W="$RUNNER_TEMP/pages"
           git clone -q --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$W"
           for i in 1 2 3 4 5 6; do
-            [ -d "$W/$D" ] || { echo "No hay preview que borrar."; exit 0; }
-            git -C "$W" rm -rq "$D"
-            git -C "$W" commit -qm "preview: borrar $D"
+            bash scripts/limpiar_previews.sh "$W"
+            git -C "$W" diff --cached --quiet && { echo "No hay previews que borrar."; exit 0; }
+            git -C "$W" commit -qm "preview: borrar las de PR cerrados"
             git -C "$W" push -q origin gh-pages && exit 0
             echo "gh-pages ha cambiado mientras tanto; reintento ($i)."
             sleep $((i * 5))
             git -C "$W" fetch -q --depth 1 origin gh-pages
             git -C "$W" reset -q --hard origin/gh-pages
           done
-          echo "::error::No he podido borrar $D de gh-pages tras 6 intentos."; exit 1
+          echo "::error::No he podido borrar las previews viejas de gh-pages tras 6 intentos."; exit 1
 
       # PR cerrado sin fusionar: su resumen y sus fotos salen del panel del issue (los fusionados los
       # quita flujo-fusion.yml, que además apuntan la fusión en el historial).
       - name: Quitarlo del panel del issue
-        if: github.event.pull_request.merged != true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
