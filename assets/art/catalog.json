@@ -64694,6 +64694,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/advance_age.png"
   },
+  "ui/age": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/age.png"
+  },
   "ui/airfield": {
     "anchor": [
       12,
@@ -64708,6 +64723,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/airfield.png"
+  },
+  "ui/alert": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/alert.png"
   },
   "ui/archer": {
     "anchor": [
@@ -64739,6 +64769,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/archery_range.png"
   },
+  "ui/armor": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/armor.png"
+  },
   "ui/army_form": {
     "anchor": [
       12,
@@ -64768,6 +64813,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/army_split.png"
+  },
+  "ui/attack": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/attack.png"
   },
   "ui/attack_move": {
     "anchor": [
@@ -64889,6 +64949,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/cursor_wait.png"
+  },
+  "ui/death": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/death.png"
   },
   "ui/explore": {
     "anchor": [
@@ -65040,6 +65115,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/mill.png"
+  },
+  "ui/life": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/life.png"
   },
   "ui/lumber_camp": {
     "anchor": [
@@ -72859,6 +72949,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/rally.png"
   },
+  "ui/range": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/range.png"
+  },
   "ui/relocate": {
     "anchor": [
       12,
@@ -72979,6 +73084,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/siege_workshop.png"
   },
+  "ui/skip": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/skip.png"
+  },
   "ui/slinger": {
     "anchor": [
       12,
@@ -73023,6 +73143,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/spearman.png"
+  },
+  "ui/speed": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/speed.png"
   },
   "ui/stable": {
     "anchor": [
@@ -73099,6 +73234,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/stone.png"
   },
+  "ui/surrender": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/surrender.png"
+  },
   "ui/swordsman": {
     "anchor": [
       12,
@@ -73113,6 +73263,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/swordsman.png"
+  },
+  "ui/techs": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/techs.png"
   },
   "ui/tower": {
     "anchor": [
@@ -73190,6 +73355,21 @@
     "loop": false,
     "sheet": "res://assets/art/ui/trading_post.png"
   },
+  "ui/turn": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/turn.png"
+  },
   "ui/villager": {
     "anchor": [
       12,
@@ -73204,6 +73384,21 @@
     "frames": 1,
     "loop": false,
     "sheet": "res://assets/art/ui/villager.png"
+  },
+  "ui/villager_stop": {
+    "anchor": [
+      12,
+      12
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      24,
+      24
+    ],
+    "frames": 1,
+    "loop": false,
+    "sheet": "res://assets/art/ui/villager_stop.png"
   },
   "ui/wall": {
     "anchor": [

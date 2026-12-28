@@ -20,7 +20,7 @@ var session: GameSession
 ## Fila de los botones del turno; el HUD mete aquí «Repetir» y «Combates».
 var turn_row: HBoxContainer
 var _rest: float = 0.0
-var _turn: Label
+var _turn: IconText
 var _play: Button
 var _next: Button
 var _camera: Button
@@ -38,8 +38,9 @@ func _init(game_session: GameSession) -> void:
 	rows.add_theme_constant_override("separation", 6)
 	margin.add_child(rows)
 	turn_row = _row(rows)
-	_turn = Label.new()
-	_turn.custom_minimum_size.x = 90
+	_turn = IconText.new()
+	_turn.custom_minimum_size.x = 60
+	_turn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	turn_row.add_child(_turn)
 	_play = _button("PlayButton", "", toggle, turn_row)
 	_play.custom_minimum_size.x = 90
@@ -76,7 +77,7 @@ func _button(node_name: String, text: String, action: Callable, parent: Node) ->
 
 
 func refresh() -> void:
-	_turn.text = "Turno %d" % (session.state.turn if session.state != null else 1)
+	_turn.show_text("{turn} %d" % (session.state.turn if session.state != null else 1))
 	_play.text = "Pausar" if playing else "Seguir"
 	_play.disabled = session.is_over()
 	_next.disabled = session.is_over()

@@ -70,6 +70,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
+	events.append_array(Territory.apply(state, data))
 	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
 	for ev in events:
 		if ev.has("attacker_id") and ev.has("victim_id"):

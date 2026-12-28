@@ -4,16 +4,18 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
+##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
+##   "takes": turnos que tarda (solo al entrenar o investigar),
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
 ## Sin selección, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
-## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar.
+## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
 
 const REASONS := {
 	"no_resources": "Faltan recursos",
@@ -30,6 +32,9 @@ const REASONS := {
 	"monument": "Los monumentos no se reparan",
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
+	"occupied": "Hay aldeanos a salvo dentro",
+	"last_center": "Es tu único centro urbano",
+	"under_siege": "Hay tropas enemigas cerca",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
 
@@ -53,7 +58,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	if state == null or data == null:
 		return out
 	if building_id >= 0 and state.buildings.has(building_id):
-		return with_hotkeys(_building_orders(state, data, state.buildings[building_id], resolving))
+		var b: Building = state.buildings[building_id]
+		out = _building_orders(state, data, b, resolving)
+		if b.owner == viewer and b.complete and not b.is_ruined(): # la última, para no quitarle la tecla a las demás
+			out.append(_entry("demolish", "demolish", "", {}, state, resolving, Demolition.can_demolish(state, data, b, resolving), data))
+		return with_hotkeys(out)
 	var any_unit: bool = false
 	var any_scout: bool = false
 	var exploring: bool = false
@@ -194,6 +203,12 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 			continue # los encarga el contador de aldeanos
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, Building.queue_cost(state, data, b, unit_kind), state, resolving, reason, data)
+		te["takes"] = mods.train_turns(unit_kind)
+		if data.attack(unit_kind) > 0:
+			var sample: Unit = Unit.create(-1, unit_kind, b.origin, data)
+			mods.apply_to_unit(sample)
+			te["stats"] = "{life} %d  {attack} %d  {armor} %d  {range} %d  {speed} %d" % [sample.max_hp, sample.attack, sample.armor,
+				data.unit_range(sample), sample.move_per_turn]
 		var matchup: String = matchup_text(data, unit_kind)
 		if matchup != "":
 			te["description"] += " " + matchup
@@ -291,7 +306,8 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 		state, resolving, reason, data)
 	entry["icon"] = data.tech_icon(tech_id)
 	entry["name"] = data.tech_name(tech_id, civ)
-	entry["description"] = "%s Tarda %d turnos." % [data.tech_description(tech_id, civ), data.tech_turns(tech_id)]
+	entry["description"] = data.tech_description(tech_id, civ)
+	entry["takes"] = data.tech_turns(tech_id)
 	entry["hotkey_source"] = data.tech_name(tech_id, civ)
 	if data.tech_unit(tech_id) != "":
 		entry["kind"] = data.version_of(data.tech_unit(tech_id), civ)

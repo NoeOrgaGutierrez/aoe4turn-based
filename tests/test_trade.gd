@@ -6,6 +6,7 @@ extends "res://tests/base_test.gd"
 func _world() -> GameSession:
 	var s := GameSession.new()
 	s._load_data()
+	plain_ground(s.data)
 	s.rival_ai_enabled = false
 	s.state = GameState.new()
 	s.state.set_player_count(3)
@@ -237,10 +238,10 @@ func test_market_buttons_and_texts() -> void:
 	list = buttons.call()
 	assert_true(list["route:%d" % far.id]["active"] and not list["route:%d" % near.id]["active"])
 	var u: Unit = _trader(s)
-	assert_true(SelectionSummary.summarize(s.state, s.data, [] as Array[int], m.id)["detail"].begins_with("1 comerciante · ruta: "))
+	assert_true(SelectionSummary.summarize(s.state, s.data, [] as Array[int], m.id)["detail"].begins_with("{trader} 1 · {trade} +"))
 	s.send_resources(m.id, "p3", "wood", 100)
 	TurnResolver.resolve(s.state, s.data)
-	assert_true("de madera a" in SelectionSummary.summarize(s.state, s.data, [u.id] as Array[int], -1)["detail"] \
+	assert_true("{wood} 100 → " in SelectionSummary.summarize(s.state, s.data, [u.id] as Array[int], -1)["detail"] \
 		or u.cargo_to == "", "dice lo que lleva")
 	assert_true(SelectionSummary.summarize(s.state, s.data, [] as Array[int], far.id)["detail"].begins_with("Neutral"))
 	for e in OrderList.for_selection(s.state, s.data, [u.id] as Array[int], -1, false):

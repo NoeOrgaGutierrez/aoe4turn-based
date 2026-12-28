@@ -80,7 +80,7 @@ func test_runs_away_towards_home_and_comes_back() -> void:
 	assert_true(_center(s).inside.is_empty(), "sin refugiarse")
 	var st: Dictionary = WorkSplit.status(s.state, s.data, "player")
 	assert_eq([st["hiding"], st["spare"], st["no_place"]], [2, 0, ""])
-	assert_eq(Hud.villagers_text(st), "Esperan 2 a que se vaya el enemigo")
+	assert_eq(Hud.villagers_text(st), "{villager} Esperan 2")
 	s.state.units.erase(foe.id)
 	s.end_turn()
 	assert_true(_villagers(s).all(func(u: Unit) -> bool:
@@ -180,5 +180,5 @@ func test_shelter_comes_first_and_soldiers_of_an_ally_do_not_scare() -> void:
 
 
 func test_texts() -> void:
-	assert_eq(Hud.villagers_text({"fleeing": 3, "hiding": 1, "missing": 0}), "Huyen 3 del enemigo · 1 a la espera")
-	assert_eq(Hud.villagers_text({"fleeing": 1, "missing": 0}), "Huye 1 del enemigo")
+	assert_eq(Hud.villagers_text({"fleeing": 3, "hiding": 1, "missing": 0}), "{villager} Huyen 3 · Espera 1")
+	assert_eq(Hud.villagers_text({"fleeing": 1, "missing": 0}), "{villager} Huye 1")
