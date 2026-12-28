@@ -56,21 +56,17 @@ func test_new_units_and_buildings_start_at_full_hp() -> void:
 	s.new_game(5)
 	for u: Unit in s.state.units.values():
 		assert_eq(u.hp, u.max_hp)
-		assert_true(u.owner in ["player", "rival", "neutral"], "dueño válido para %s" % u.kind)
-		if u.kind in ["raider", "wolf"]:
-			assert_eq(u.owner, "neutral", "%s es neutral" % u.kind)
-		else:
-			assert_true(u.owner in ["player", "rival"], "el resto es de un jugador")
+		assert_true(u.owner in ["player", "rival"], "%s es de un jugador: no hay tropas neutrales" % u.kind)
 	for b: Building in s.state.buildings.values():
 		assert_eq(b.hp, s.state.mods_of(b.owner, s.data).building_hp(b.kind, s.data.max_hp(b.kind)))
 
 
-func test_raider_attacks_adjacent_villager() -> void:
+func test_foe_attacks_adjacent_villager() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(11, 10), "rival")
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
-	assert_eq(v.hp, v.max_hp - 6)
+	assert_eq(v.hp, v.max_hp - 7)
 	assert_eq(r.hp, r.max_hp, "el aldeano no se defiende solo")
 	var hit: bool = false
 	for ev in events:
@@ -79,19 +75,19 @@ func test_raider_attacks_adjacent_villager() -> void:
 	assert_true(hit, "evento attacked")
 
 
-func test_raider_walks_and_attacks_in_same_turn() -> void:
+func test_foe_walks_and_attacks_in_same_turn() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(14, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(14, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.pos.x, 11, "se acerca hasta quedar adyacente")
-	assert_eq(v.hp, v.max_hp - 6, "y golpea en el mismo turno")
+	assert_eq(v.hp, v.max_hp - 7, "y golpea en el mismo turno")
 
 
-func test_raider_ignores_enemy_beyond_vision() -> void:
+func test_foe_ignores_enemy_beyond_vision() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(20, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(20, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.pos, Vector2i(20, 10))
 	assert_eq(v.hp, v.max_hp)
@@ -100,7 +96,7 @@ func test_raider_ignores_enemy_beyond_vision() -> void:
 func test_villager_does_not_attack_on_its_own() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(11, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.hp, r.max_hp)
 	assert_eq(v.pos, Vector2i(10, 10))
@@ -108,8 +104,8 @@ func test_villager_does_not_attack_on_its_own() -> void:
 
 func test_no_friendly_fire() -> void:
 	var s := _session()
-	var a := _add(s, "raider", Vector2i(10, 10), "neutral")
-	var b := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var a := _add(s, "clubman", Vector2i(10, 10), "rival")
+	var b := _add(s, "clubman", Vector2i(11, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(a.hp, a.max_hp)
 	assert_eq(b.hp, b.max_hp)
@@ -117,8 +113,8 @@ func test_no_friendly_fire() -> void:
 
 func test_simultaneous_kill_both_die() -> void:
 	var s := _session()
-	var a := _add(s, "raider", Vector2i(10, 10), "player")
-	var b := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var a := _add(s, "clubman", Vector2i(10, 10), "player")
+	var b := _add(s, "clubman", Vector2i(11, 10), "rival")
 	a.hp = 5
 	b.hp = 5
 	TurnResolver.resolve(s.state, s.data)
@@ -128,18 +124,18 @@ func test_simultaneous_kill_both_die() -> void:
 
 func test_order_by_id_gives_no_advantage() -> void:
 	var s := _session()
-	var low := _add(s, "raider", Vector2i(10, 10), "player")
-	var high := _add(s, "raider", Vector2i(11, 10), "neutral")
+	var low := _add(s, "clubman", Vector2i(10, 10), "player")
+	var high := _add(s, "clubman", Vector2i(11, 10), "rival")
 	low.hp = 6
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(low.dead, "el de id menor, con vida justa, muere")
-	assert_eq(high.hp, high.max_hp - 6, "pero el golpe del muerto cuenta igualmente")
+	assert_eq(high.hp, high.max_hp - 7, "pero el golpe del muerto cuenta igualmente")
 
 
 func test_dead_unit_disappears_next_turn_and_does_not_count() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	_add(s, "raider", Vector2i(11, 10), "neutral")
+	_add(s, "clubman", Vector2i(11, 10), "rival")
 	v.hp = 3
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
 	assert_true(v.dead)
@@ -165,7 +161,7 @@ func test_dead_unit_disappears_next_turn_and_does_not_count() -> void:
 func test_dead_unit_drops_cargo_and_stops_acting() -> void:
 	var s := _session()
 	var v := _add(s, "villager", Vector2i(10, 10))
-	_add(s, "raider", Vector2i(11, 10), "neutral")
+	_add(s, "clubman", Vector2i(11, 10), "rival")
 	v.hp = 1
 	v.carry_type = "wood"
 	v.carry_amount = 5
@@ -186,33 +182,33 @@ func test_attacked_villager_keeps_working() -> void:
 	reveal_all(s.state)
 	var v := _add(s, "villager", Vector2i(12, 10))
 	s.order_gather([v.id], tree.id)
-	_add(s, "raider", Vector2i(12, 11), "neutral")
+	_add(s, "clubman", Vector2i(12, 11), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(v.order.type, Order.TYPE_GATHER)
 	assert_true(v.order.is_active(), "sigue con su orden")
 	assert_true(v.hp < v.max_hp)
 
 
-func test_neutral_units_do_not_count_or_see() -> void:
+func test_enemy_units_do_not_count_or_see() -> void:
 	var s := _session()
-	_add(s, "raider", Vector2i(30, 30), "neutral")
+	_add(s, "clubman", Vector2i(30, 30), "rival")
 	s.state.vision.update(s.state, s.data)
 	assert_eq(Population.current(s.state), 0)
 	assert_true(not (s.state.vision.is_explored(Vector2i(30, 30))), "no ve por el jugador")
 
 
-func test_player_military_attacks_neutral_automatically() -> void:
+func test_player_military_attacks_enemy_automatically() -> void:
 	var s := _session()
-	var mine := _add(s, "raider", Vector2i(10, 10), "player")
-	var foe := _add(s, "raider", Vector2i(13, 10), "neutral")
+	var mine := _add(s, "clubman", Vector2i(10, 10), "player")
+	var foe := _add(s, "clubman", Vector2i(13, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(foe.hp < foe.max_hp and mine.hp < mine.max_hp, "se golpean")
 
 
 func test_auto_attack_keeps_existing_order() -> void:
 	var s := _session()
-	var mine := _add(s, "raider", Vector2i(10, 10), "player")
-	_add(s, "raider", Vector2i(11, 10), "neutral")
+	var mine := _add(s, "clubman", Vector2i(10, 10), "player")
+	_add(s, "clubman", Vector2i(11, 10), "rival")
 	s.order_move([mine.id], Vector2i(10, 20))
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(mine.order.type, Order.TYPE_MOVE)
@@ -221,7 +217,7 @@ func test_auto_attack_keeps_existing_order() -> void:
 
 func test_picks_nearest_then_lowest_id() -> void:
 	var s := _session()
-	var r := _add(s, "raider", Vector2i(10, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(10, 10), "rival")
 	var far := _add(s, "villager", Vector2i(10, 14))
 	var near := _add(s, "villager", Vector2i(10, 12))
 	TurnResolver.resolve(s.state, s.data)
@@ -230,16 +226,22 @@ func test_picks_nearest_then_lowest_id() -> void:
 	assert_true(r.pos.y >= 11)
 
 
-func test_raider_attacks_building_only_without_units_in_sight() -> void:
+func test_idle_troops_do_not_attack_buildings_without_an_order() -> void:
 	var s := _session()
 	var h := _house(s, Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(12, 10), "neutral")
+	var r := _add(s, "clubman", Vector2i(12, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(h.hp, 300 - (6 - 3), "daño = ataque − armadura del edificio")
-	var v := _add(s, "villager", Vector2i(13, 11))
+	assert_eq(h.hp, 300)
+	_order_building(r, h)
 	TurnResolver.resolve(s.state, s.data)
-	assert_true(v.hp < v.max_hp, "con una unidad a la vista prefiere la unidad")
-	assert_eq(r.owner, "neutral")
+	assert_eq(h.hp, 300 - (7 - 3), "daño = ataque − armadura del edificio")
+
+
+func _order_building(u: Unit, b: Building) -> void:
+	u.order = Order.new()
+	u.order.type = Order.TYPE_ATTACK
+	u.order.target_building_id = b.id
+	u.order.target_pos = b.origin
 
 
 func test_building_at_zero_hp_is_ruined_and_stops_working() -> void:
@@ -249,7 +251,7 @@ func test_building_at_zero_hp_is_ruined_and_stops_working() -> void:
 	b.queue.append({"unit_kind": "villager", "cost": {"food": 50}, "remaining": 2})
 	var maximum_before: int = Population.maximum(s.state, s.data)
 	b.hp = 2
-	_add(s, "raider", Vector2i(12, 10), "neutral")
+	_order_building(_add(s, "clubman", Vector2i(12, 10), "rival"), b)
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
 	assert_true(b.is_ruined())
 	assert_eq(b.hp, 0)
@@ -288,7 +290,7 @@ func test_combat_is_deterministic_and_survives_save_load() -> void:
 	for s in [a, b]:
 		_add(s, "villager", Vector2i(10, 10))
 		_add(s, "villager", Vector2i(10, 12))
-		_add(s, "raider", Vector2i(14, 11), "neutral")
+		_add(s, "clubman", Vector2i(14, 11), "rival")
 	for i in 3:
 		TurnResolver.resolve(a.state, a.data)
 	TurnResolver.resolve(b.state, b.data)
@@ -301,73 +303,14 @@ func test_combat_is_deterministic_and_survives_save_load() -> void:
 	assert_eq(a.state.units[2].hp, b.state.units[2].hp)
 
 
-# --- Parte 5: campamentos y correa (leash) ---
-
-func _camp_raider(s: GameSession, at: Vector2i) -> Unit:
-	var r := _add(s, "raider", at, "neutral")
-	r.home = at
-	return r
-
-
-func test_raider_idle_at_camp_stays_still_without_enemies() -> void:
+func test_idle_player_spearman_attacks_foe_in_vision_but_villager_does_not() -> void:
 	var s := _session()
-	var r := _camp_raider(s, Vector2i(20, 20))
-	TurnResolver.resolve(s.state, s.data)
-	assert_eq(r.pos, Vector2i(20, 20))
-
-
-func test_raider_attacks_enemy_that_enters_its_vision() -> void:
-	var s := _session()
-	var r := _camp_raider(s, Vector2i(20, 20))
-	var l := _add(s, "spearman", Vector2i(20, 24))
-	TurnResolver.resolve(s.state, s.data)
-	assert_true(r.pos != Vector2i(20, 20), "sale a por el lancero")
-	assert_true(l.hp < l.max_hp or r.hp < r.max_hp or maxi(absi(r.pos.x - l.pos.x), absi(r.pos.y - l.pos.y)) <= 1,
-		"se acerca y golpea")
-
-
-func test_raider_does_not_chase_beyond_leash_and_goes_back() -> void:
-	var s := _session()
-	var leash: int = int(s.data.raider_camps()["leash"])
-	var r := _camp_raider(s, Vector2i(10, 10))
-	# Un aldeano fuera de la correa pero dentro de la visión: se ignora.
-	var v := _add(s, "villager", Vector2i(10 + leash + 1, 10))
-	r.pos = Vector2i(10 + leash, 10)
-	TurnResolver.resolve(s.state, s.data)
-	assert_eq(v.hp, v.max_hp, "no le ataca fuera de la correa")
-	assert_true(r.pos.x < 10 + leash, "vuelve hacia su puesto")
-	for i in 4:
-		TurnResolver.resolve(s.state, s.data)
-	assert_eq(r.pos, Vector2i(10, 10), "acaba en su puesto, quieto")
-
-
-func test_raider_returns_when_enemy_is_gone() -> void:
-	var s := _session()
-	var r := _camp_raider(s, Vector2i(10, 10))
-	var l := _add(s, "spearman", Vector2i(14, 10))
-	TurnResolver.resolve(s.state, s.data)
-	l.dead = true
-	TurnResolver.resolve(s.state, s.data)
-	for i in 3:
-		TurnResolver.resolve(s.state, s.data)
-	assert_eq(r.pos, Vector2i(10, 10), "vuelve al puesto al perder al enemigo")
-
-
-func test_idle_player_spearman_attacks_raider_in_vision_but_villager_does_not() -> void:
-	var s := _session()
-	var r := _camp_raider(s, Vector2i(20, 20))
+	var r := _add(s, "clubman", Vector2i(20, 20), "rival")
 	var l := _add(s, "spearman", Vector2i(20, 25))
 	var v := _add(s, "villager", Vector2i(30, 30))
-	_add(s, "raider", Vector2i(32, 30), "neutral").home = Vector2i(40, 40) # lejos de su puesto, no ataca
+	_add(s, "clubman", Vector2i(32, 30), "rival").stance = Unit.STANCE_HOLD # a la vista, pero no va a por él
 	var before: Vector2i = v.pos
 	TurnResolver.resolve(s.state, s.data)
-	assert_true(r.hp < r.max_hp, "el lancero inactivo golpea al saqueador sin recibir orden")
+	assert_true(r.hp < r.max_hp, "el lancero inactivo golpea al garrotero sin recibir orden")
 	assert_true(l.order == null or not l.order.is_active(), "y no se le cambia la orden")
 	assert_eq(v.pos, before, "el aldeano inactivo no ataca ni huye")
-
-
-func test_home_roundtrips_in_save() -> void:
-	var s := _session()
-	var r := _camp_raider(s, Vector2i(20, 21))
-	var copy: GameState = GameState.from_dict(s.state.to_dict(), s.data)
-	assert_eq((copy.units[r.id] as Unit).home, Vector2i(20, 21))

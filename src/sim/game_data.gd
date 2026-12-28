@@ -25,10 +25,19 @@ var civs_data: Dictionary = {}
 var monuments_data: Dictionary = {}
 ## Tipos de mapa y tamaños elegibles (`data/map_types.json`).
 var map_types_data: Dictionary = {}
-## Caza y guaridas de lobos (`data/fauna.json`).
+## Caza (`data/fauna.json`).
 var fauna_data: Dictionary = {}
 ## Descubrimientos neutrales que aparecen al avanzar de edad (`data/world.json`).
 var world_data: Dictionary = {}
+## Opciones que se eligen al crear la partida (`data/match_options.json`, `docs/diseño/opciones.md`).
+var options_data: Dictionary = {}
+## Las de la partida en curso, ya limpias (`use_options`), y lo que cambian.
+var start_age: int = 1
+var end_age: int = 0 # 0 = la última que haya
+var _stocks_pct: int = 100
+var _amount_pct: int = 100
+var _gather_pct: int = 100
+var _work_pct: int = 100
 var errors: Array[String] = []
 ## Tamaño y zonas de inicio de `game_config.json`, para volver a ellos tras `use_map_size`.
 var _base_layout: Dictionary = {}
@@ -54,8 +63,10 @@ func load_all(dir: String = "res://data") -> bool:
 	map_types_data = _read(dir + "/map_types.json")
 	fauna_data = _read(dir + "/fauna.json")
 	world_data = _read(dir + "/world.json")
+	options_data = _read(dir + "/match_options.json")
 	_base_layout = {}
 	_size_overridden = false
+	use_options({})
 	_validate()
 	if errors.is_empty():
 		_base_layout = {"map_width": config["map_width"], "map_height": config["map_height"],
@@ -67,9 +78,14 @@ func move_per_turn(kind: String) -> int:
 	return int(units[kind]["move_per_turn"])
 
 
-## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo.
-func display_name(kind: String) -> String:
+## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo. El de un edificio cambia con la
+## edad de su dueño, `age`, según lo que hace entonces (`age_names`); el de un edificio concreto, en `GameState.building_name`.
+func display_name(kind: String, age: int = 1) -> String:
 	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
+	var by_age: Dictionary = d.get("age_names", {})
+	for a in range(age, 1, -1):
+		if by_age.has(str(a)):
+			return String(by_age[str(a)])
 	return String(d.get("name", kind))
 
 
@@ -105,12 +121,16 @@ func gather_rate(kind: String, resource_type: String) -> int:
 	return int(units[kind]["gather_rate"][resource_type])
 
 
+## Lo que trae un recurso nuevo, con la abundancia de la partida.
 func resource_amount(resource_type: String, kind: String = "") -> int:
+	var base: int = 0
 	if kind != "" and fauna_data.get("animals", {}).has(kind):
-		return int(fauna_data["animals"][kind]["amount"])
-	if kind != "" and world_data.get("resources", {}).has(kind):
-		return int(world_data["resources"][kind]["amount"])
-	return int(resources[resource_type]["amount"])
+		base = int(fauna_data["animals"][kind]["amount"])
+	elif kind != "" and world_data.get("resources", {}).has(kind):
+		base = int(world_data["resources"][kind]["amount"])
+	else:
+		base = int(resources[resource_type]["amount"])
+	return base * _amount_pct / 100
 
 
 ## Definiciones de recursos neutrales que aparecen al avanzar de edad.
@@ -144,7 +164,7 @@ func unit_cost(kind: String) -> Dictionary:
 
 
 func train_turns(kind: String) -> int:
-	return int(units[kind]["train_turns"])
+	return paced(int(units[kind]["train_turns"]))
 
 
 func queue_capacity(building_kind: String) -> int:
@@ -172,7 +192,7 @@ func building_cost(kind: String) -> Dictionary:
 
 ## Esfuerzo total (aldeano-turnos) para construir el edificio.
 func build_effort(kind: String) -> int:
-	return int(buildings[kind].get("effort", 0))
+	return paced(int(buildings[kind].get("effort", 0)))
 
 
 ## Población que aporta el edificio cuando está terminado.
@@ -182,7 +202,7 @@ func building_population(kind: String) -> int:
 
 ## Máximo de constructores simultáneos: `max_builders` o, si no lo dice, los turnos que cuesta construir (`effort`).
 func max_builders(kind: String) -> int:
-	return int(buildings[kind].get("max_builders", buildings[kind].get("effort", 0)))
+	return int(buildings[kind].get("max_builders", build_effort(kind)))
 
 
 func is_buildable(kind: String) -> bool:
@@ -351,6 +371,11 @@ func age_count() -> int:
 	return ages_data.get("ages", {}).size()
 
 
+## Última edad a la que se puede llegar en esta partida (la era final elegida).
+func last_age() -> int:
+	return end_age if end_age > 0 else age_count()
+
+
 ## Coste (copia) de avanzar a la edad `age`; vacío para la 1.
 func age_cost(age: int) -> Dictionary:
 	var out: Dictionary = {}
@@ -362,7 +387,7 @@ func age_cost(age: int) -> Dictionary:
 
 ## Esfuerzo base (aldeano-turnos) del monumento que da paso a la edad `age`.
 func age_effort(age: int) -> int:
-	return int(ages_data.get("ages", {}).get(str(age), {}).get("effort", 0))
+	return paced(int(ages_data.get("ages", {}).get(str(age), {}).get("effort", 0)))
 
 
 ## Efectos que da alcanzar la edad `age` (se suman a los de la civilización y las mejoras).
@@ -451,6 +476,20 @@ func tech_unit(id: String) -> String:
 	return String(techs_data.get(id, {}).get("unit", ""))
 
 
+## Tipo de la mejora, según lo que hace: "troops" (evoluciona una tropa), "gather" (los aldeanos recogen más), "combat" (ataque,
+## armadura, vida...) u "other" (lo demás).
+func tech_group(id: String) -> String:
+	if tech_unit(id) != "":
+		return "troops"
+	for e: Dictionary in techs_data.get(id, {}).get("effects", []):
+		match String(e.get("type", "")):
+			"gather_mult", "carry_add":
+				return "gather"
+			"stat_add", "stat_mult":
+				return "combat"
+	return "other"
+
+
 ## Ids de las mejoras, en el orden de `data/techs.json`.
 func tech_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -502,7 +541,7 @@ func tech_age(id: String) -> int:
 
 
 func tech_turns(id: String) -> int:
-	return int(techs_data.get(id, {}).get("turns", 1))
+	return paced(int(techs_data.get(id, {}).get("turns", 1)))
 
 
 ## Mejora que hay que tener investigada antes ("" si ninguna).
@@ -844,26 +883,28 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
-## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro de cada
-## campamento y cuánto se desvía un explorador automático a por uno.
+## Vetas de oro y piedra repartidas por el mapa (`MineGenerator`): `count` en un mapa de 72×72, `vein` minas por veta y `spacing`
+## casillas entre ellas.
+func mine_rules() -> Dictionary:
+	var out: Dictionary = {"count": 0, "vein": 1, "spacing": 12}
+	out.merge(config.get("mines", {}), true)
+	return out
+
+
+## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro junto a
+## cada reliquia y cuánto se desvía un explorador automático a por uno.
 func treasure_rules() -> Dictionary:
 	var out: Dictionary = {"pairs": 0, "amounts": {}, "min_start_distance": 14, "max_start_distance": 50, "spacing": 8,
-		"camp_gold": 0, "detour": 8}
+		"relic_gold": 0, "detour": 8}
 	out.merge(config.get("treasures", {}), true)
 	return out
 
 
-## Campamentos de saqueadores (#220, parte 5): `count`, `units` por campamento, distancias mínimas (Chebyshev) a las
-## zonas de inicio y entre campamentos, y `leash` (hasta dónde persiguen desde su campamento).
-func raider_camps() -> Dictionary:
-	var c: Dictionary = config.get("raider_camps", {})
-	return {
-		"count": int(c.get("count", 0)),
-		"units": int(c.get("units", 3)),
-		"min_start_distance": int(c.get("min_start_distance", 20)),
-		"min_camp_distance": int(c.get("min_camp_distance", 20)),
-		"leash": int(c.get("leash", 8)),
-	}
+## Reliquias del mapa: pares espejados y distancias mínimas (Chebyshev) a las zonas de inicio y entre ellas.
+func relic_rules() -> Dictionary:
+	var out: Dictionary = {"pairs": 0, "min_start_distance": 20, "min_distance": 20}
+	out.merge(config.get("relics", {}), true)
+	return out
 
 
 ## Unidades que caben en una casilla al terminar el turno (#190).
@@ -1189,8 +1230,97 @@ func ai_extra_buildings() -> Dictionary:
 func initial_stocks() -> Dictionary:
 	var out: Dictionary = {}
 	for t in RESOURCE_TYPES:
-		out[t] = int(config["initial_stocks"][t])
+		out[t] = int(config["initial_stocks"][t]) * _stocks_pct / 100
 	return out
+
+
+# --- Opciones de la partida (`data/match_options.json`) ---
+
+## Pone las opciones de la partida: `resources` y `pace` (ids de sus `values`), `start_age` y `end_age` (1 a 6). Lo que falte o no
+## valga queda como siempre. Devuelve las que cambian algo, que son las que se guardan con la partida.
+func use_options(chosen: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for id: String in ["resources", "pace"]:
+		var value: String = str(chosen.get(id, ""))
+		if options_data.get(id, {}).get("values", {}).has(value) and value != option_default(id):
+			out[id] = value
+	start_age = clampi(int(chosen.get("start_age", 1)), 1, maxi(age_count(), 1))
+	end_age = clampi(int(chosen.get("end_age", age_count())), start_age, maxi(age_count(), 1))
+	if start_age > 1:
+		out["start_age"] = start_age
+	if end_age < age_count():
+		out["end_age"] = end_age
+	var resource_rules: Dictionary = _option_rules("resources", out)
+	var pace_rules: Dictionary = _option_rules("pace", out)
+	_amount_pct = int(resource_rules.get("amount_pct", 100))
+	_stocks_pct = int(resource_rules.get("stocks_pct", 100)) \
+		* (100 + int(options_data.get("start_age", {}).get("stocks_pct_per_age", 0)) * (start_age - 1)) / 100
+	_gather_pct = int(pace_rules.get("gather_pct", 100))
+	_work_pct = int(pace_rules.get("work_pct", 100))
+	return out
+
+
+func option_default(id: String) -> Variant:
+	match id:
+		"start_age":
+			return 1
+		"end_age":
+			return age_count()
+	return String(options_data.get(id, {}).get("default", ""))
+
+
+func _option_rules(id: String, chosen: Dictionary) -> Dictionary:
+	return options_data.get(id, {}).get("values", {}).get(chosen.get(id, option_default(id)), {})
+
+
+## Opciones que se pueden elegir, en el orden del archivo.
+func option_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in options_data:
+		out.append(String(id))
+	return out
+
+
+func option_name(id: String) -> String:
+	return String(options_data.get(id, {}).get("name", id))
+
+
+## Lo que se puede elegir en la opción `id`: [{value, name, description}].
+func option_values(id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var option: Dictionary = options_data.get(id, {})
+	if id in ["start_age", "end_age"]:
+		for age in range(1, age_count() + 1):
+			out.append({"value": age, "name": age_name(age), "description": String(option.get("description", ""))})
+		return out
+	for value: String in option.get("values", {}):
+		out.append({"value": value, "name": option["values"][value]["name"], "description": option["values"][value]["description"]})
+	return out
+
+
+## Las opciones que no son las de siempre, para enseñarlas: «Ritmo: Rápido · Era final: Edad del Hierro»; "" si no hay ninguna.
+func options_text(chosen: Dictionary) -> String:
+	var out: PackedStringArray = []
+	for id in option_ids():
+		for v in option_values(id):
+			if chosen.has(id) and str(v["value"]) == _plain(chosen[id]) and str(option_default(id)) != str(v["value"]):
+				out.append("%s: %s" % [option_name(id), v["name"]])
+	return " · ".join(out)
+
+
+## El JSON de la red y de los guardados trae los números con decimales.
+static func _plain(value: Variant) -> String:
+	return str(int(value)) if value is float else str(value)
+
+
+## `turns` turnos (o aldeano-turnos) de trabajo con el ritmo de la partida.
+func paced(turns: int) -> int:
+	return turns if _work_pct == 100 or turns <= 0 else maxi(roundi(turns * _work_pct / 100.0), 1)
+
+
+## Multiplicador de recolección del ritmo de la partida.
+func pace_gather_mult() -> float:
+	return _gather_pct / 100.0
 
 
 func _read(path: String) -> Dictionary:
@@ -1256,6 +1386,7 @@ func _validate_buildings() -> void:
 		_validate_farm_fields(kind, b)
 		_validate_auto_work(kind, b)
 		_validate_defense_fields(kind, b)
+		_validate_age_names(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -1269,6 +1400,18 @@ func _validate_buildings() -> void:
 					errors.append("buildings.json: %s.cost.%s debe ser > 0" % [kind, t])
 		if not b.has("effort") or not _is_num(b["effort"]) or int(b["effort"]) <= 0:
 			errors.append("buildings.json: %s.effort debe ser > 0" % kind)
+
+
+func _validate_age_names(kind: String, b: Dictionary) -> void:
+	var names: Variant = b.get("age_names", {})
+	if typeof(names) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.age_names debe ser un objeto {edad: nombre}" % kind)
+		return
+	for a in names:
+		if not ages_data.get("ages", {}).has(String(a)) or int(a) <= kind_age(kind):
+			errors.append("buildings.json: %s.age_names.%s debe ser una edad posterior a la del edificio" % [kind, a])
+		elif typeof(names[a]) != TYPE_STRING or String(names[a]) == "":
+			errors.append("buildings.json: %s.age_names.%s debe ser un nombre" % [kind, a])
 
 
 func _validate_place_near(kind: String, pn: Variant) -> void:
@@ -1435,6 +1578,7 @@ func _validate() -> void:
 	_validate_biomes()
 	errors.append_array(MapTypes.validate(map_types_data, fauna_data, biomes_data, units))
 	_validate_world()
+	_validate_options()
 	for k in ["villager_target", "house_margin", "build_radius", "deposit_distance", "builders_per_site",
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance",
@@ -1501,6 +1645,17 @@ func _validate() -> void:
 		_validate_ai_defenses()
 
 
+func _validate_options() -> void:
+	for id: String in ["resources", "pace"]:
+		var values: Dictionary = options_data.get(id, {}).get("values", {})
+		if not values.has(option_default(id)):
+			errors.append("match_options.json: %s.default no está en 'values'" % id)
+		for value in values:
+			for key: String in ["stocks_pct", "amount_pct"] if id == "resources" else ["gather_pct", "work_pct"]:
+				if not _is_int(values[value].get(key)) or int(values[value][key]) <= 0:
+					errors.append("match_options.json: %s.%s.%s debe ser un entero > 0" % [id, value, key])
+
+
 func _validate_world() -> void:
 	var resource_defs: Variant = world_data.get("resources")
 	if typeof(resource_defs) != TYPE_DICTIONARY:
@@ -1531,14 +1686,8 @@ func _validate_world() -> void:
 			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
 		if not _is_int(event.get("pairs", 0)) or int(event.get("pairs", 0)) < 1:
 			errors.append("world.json: %s.pairs debe ser un entero > 0" % id)
-		var has_resource: bool = event.has("resource")
-		var has_unit: bool = event.has("unit")
-		if has_resource == has_unit:
-			errors.append("world.json: %s debe definir solo 'resource' o 'unit'" % id)
-		elif has_resource and not resource_defs.has(String(event["resource"])):
+		if not resource_defs.has(String(event.get("resource", ""))):
 			errors.append("world.json: %s.resource no existe" % id)
-		elif has_unit and not units.has(String(event["unit"])):
-			errors.append("world.json: %s.unit no existe" % id)
 		var types: Variant = event.get("resource_types", [])
 		if typeof(types) != TYPE_ARRAY:
 			errors.append("world.json: %s.resource_types debe ser una lista" % id)

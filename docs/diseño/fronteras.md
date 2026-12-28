@@ -51,7 +51,7 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
 - Al acabar el turno, cada tropa que está en la frontera de un **enemigo** pierde el `frontier.attrition_pct` (4 %) de su vida máxima, y
   al menos 1. **No mata**: la deja, como poco, con 1 de vida. Empieza cuando esa tropa o su dueño ya han visto el edificio que da la frontera
   (lo que se ve es lo que vale).
-- Solo a tropas de tierra de un jugador. No a exploradores, aldeanos, comerciantes, saqueadores ni aviones, ni en la frontera de un aliado.
+- Solo a tropas de tierra de un jugador. No a exploradores, aldeanos, comerciantes ni aviones, ni en la frontera de un aliado.
 - Conquistar el centro urbano lo corta: el terreno pasa a ser propio.
 - Se avisa al resolver el turno («Desgaste: 5 tropas pierden vida…») y, al seleccionar una tropa, sale junto a su vida lo que pierde o recupera por turno: «21/22 (−1)».
 

@@ -86,13 +86,6 @@ static func validate(types_data: Dictionary, fauna: Dictionary, biomes: Dictiona
 			for b in bs:
 				if not biomes.get("biomes", {}).has(String(b)):
 					errs.append("fauna.json: %s.biomes usa un bioma desconocido (%s)" % [kind, b])
-	var den: Dictionary = fauna.get("wolf_den", {})
-	if not units.has(String(den.get("unit", ""))):
-		errs.append("fauna.json: wolf_den.unit no existe en units.json")
-	if not _num(den.get("units")) or int(den["units"]) < 1:
-		errs.append("fauna.json: wolf_den.units debe ser >= 1")
-	if not _range_ok(den.get("distance"), 1):
-		errs.append("fauna.json: wolf_den.distance debe ser [mín, máx] con mín >= 1")
 	var herds: Dictionary = fauna.get("herds", {})
 	for k in ["start_margin", "near_start_max", "min_herd_distance", "spread"]:
 		if not _num(herds.get(k)) or int(herds[k]) < 0:
@@ -151,11 +144,11 @@ static func _validate_type(id: String, t: Dictionary, animals: Dictionary, errs:
 		if not _num(oases.get("count")) or int(oases["count"]) < 0 or not _range_ok(oases.get("radius"), 1):
 			errs.append("%s.oases: count >= 0 y radius [mín, máx]" % p)
 	var f: Dictionary = t.get("fauna", {})
-	for k in ["mammoth", "deer", "wolf_den"]:
+	for k in ["bison", "deer"]:
 		if not _num(f.get(k)) or int(f[k]) < 0:
 			errs.append("%s.fauna.%s debe ser >= 0" % [p, k])
 	for k in f:
-		if k != "wolf_den" and not animals.has(String(k)):
+		if not animals.has(String(k)):
 			errs.append("%s.fauna.%s no es un animal de fauna.json" % [p, k])
 
 

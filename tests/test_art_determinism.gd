@@ -55,7 +55,7 @@ func test_resource_art_keys_exist_in_catalog() -> void:
 	for kind in ["ruins", "iron_vein", "cache"]:
 		var key: String = ArtVariation.resource_art_key("gold", 5, Vector2i.ZERO, "meadow", kind)
 		assert_true(c.has_entry(key), "clave de arte especial %s" % key)
-	for kind in ["deer", "mammoth"]:
+	for kind in ["deer", "bison"]:
 		assert_eq(ArtVariation.resource_art_key("food", 5, Vector2i.ZERO, "meadow", kind), "resource/" + kind, "la caza se dibuja como lo que es")
 
 func test_resource_sheets_have_a_frame_per_stage() -> void:

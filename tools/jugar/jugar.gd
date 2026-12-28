@@ -25,22 +25,23 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
-##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (mammoth, deer, ruins...)
+##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
 ##   boton TEXTO                  pulsa el primer botón visible cuyo nombre, texto o ayuda contiene TEXTO
+##   elegir NODO TEXTO            elige esa entrada de un desplegable (p. ej. `elegir Option_pace Rápido`)
 ##   tecla NOMBRE                 pulsa una tecla (ESCAPE, SPACE, A...)
 ##   edad N [BANDO]               coloca a ese bando (tú; o rival, p3...) en esa edad y materializa sus eventos; vista rápida de arte y mundo
 ##   civilizacion ID [rival]      cambia la civilización propia (o la del rival) para preparar una prueba
 ##   estado_edad                  muestra si el centro urbano puede avanzar y el motivo si no puede
 ##   agotar TIPO                  quita del mapa todo lo que haya de ese recurso (food, wood, gold, stone)
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
-##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad raider 30 30 neutral`); sirve para probar combate
+##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad clubman 30 30 rival`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
-##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `raider`)
+##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `clubman`)
 ##   terminar_turno               termina el turno con Mayús+Intro (aunque queden tropas sin órdenes; `boton EndTurn` pulsa el botón de verdad) y espera a que acaben las animaciones
 ##   iniciar_turno                como terminar_turno pero SIN esperar: con `esperar N` y `captura` se ve a mitad de la animación
 ##   esperar_turno                espera a que acabe el turno iniciado con `iniciar_turno`
@@ -256,6 +257,18 @@ func _orden(p: PackedStringArray) -> bool:
 					await _clic(_centro(b), false)
 					return true
 			return false
+		"elegir": # un desplegable: por nombre de nodo y texto de lo elegido
+			for b: BaseButton in _botones():
+				if not b is OptionButton or b.name.to_lower() != p[1].to_lower():
+					continue
+				var menu: OptionButton = b
+				for k in menu.item_count:
+					if " ".join(p.slice(2)).to_lower() == menu.get_item_text(k).to_lower():
+						menu.select(k)
+						menu.item_selected.emit(k)
+						await _frames(3)
+						return true
+			return false
 		"escribir":
 			for e: Node in _main.find_children("*", "LineEdit", true, false):
 				if (e as LineEdit).is_visible_in_tree():
@@ -416,7 +429,7 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.units[dummy].attack = 0
 			return true
 		"crear_junto_a":
-			# crear_junto_a TIPO UNIDAD DX DY [bando]: como crear_unidad, pero relativo a otra unidad (p. ej. `raider`)
+			# crear_junto_a TIPO UNIDAD DX DY [bando]: como crear_unidad, pero relativo a otra unidad (p. ej. `clubman`)
 			var ref: int = _unidad(p[2])
 			if ref < 0:
 				push_error("No encuentro la unidad %s" % p[2])

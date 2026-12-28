@@ -26,7 +26,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 			continue
 		var cell: Vector2i = t["pos"]
 		var d: int = field[cell.y * map.width + cell.x]
-		if d >= 0 and d < loot_dist and vision.is_explored(cell) and not UnitTraits.guarded(state, cell):
+		if d >= 0 and d < loot_dist and vision.is_explored(cell):
 			loot = cell
 			loot_dist = d
 	if loot != Pathfinder.NO_CELL:

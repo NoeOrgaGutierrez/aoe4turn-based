@@ -277,7 +277,7 @@ static func from_dict(d: Dictionary) -> Vision:
 	for r in d.get("seen_resources", []):
 		v.seen_resources[int(r["id"])] = {"type": String(r["type"]),
 			"pos": Vector2i(int(r["pos"][0]), int(r["pos"][1])), "remaining": int(r["remaining"]),
-			"kind": String(r.get("kind", ""))}
+			"kind": ResourceNode.kind_from(r)}
 	for b in d.get("seen_buildings", []):
 		v.seen_buildings[int(b["id"])] = {"kind": String(b["kind"]), "owner": String(b.get("owner", Unit.OWNER_PLAYER)),
 			"origin": Vector2i(int(b["origin"][0]), int(b["origin"][1])),

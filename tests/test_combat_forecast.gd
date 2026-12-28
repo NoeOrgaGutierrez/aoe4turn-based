@@ -15,8 +15,6 @@ func _game() -> GameSession:
 func _troop(s: GameSession, kind: String, at: Vector2i, owner: String = "player") -> Unit:
 	var u := Unit.create(s.state.new_id(), kind, at, s.data)
 	u.owner = owner
-	if owner == "neutral":
-		u.home = at
 	s.state.units[u.id] = u
 	s.state.update_visions(s.data)
 	return u
@@ -39,11 +37,11 @@ func _field(s: GameSession) -> Vector2i:
 
 
 func test_the_forecast_matches_the_fight() -> void:
-	for case: Array in [["spearman", "raider", 1], ["archer", "raider", 4], ["horseman", "spearman", 6], ["spearman", "horseman", 1],
+	for case: Array in [["spearman", "clubman", 1], ["archer", "clubman", 4], ["horseman", "spearman", 6], ["spearman", "horseman", 1],
 			["knight", "archer", 1]]:
 		var s := _game()
 		var at: Vector2i = _field(s)
-		var foe := _troop(s, case[1], at, "neutral")
+		var foe := _troop(s, case[1], at, "rival")
 		var mine := _troop(s, case[0], at + Vector2i(int(case[2]), 0))
 		var ids: Array[int] = [mine.id]
 		var f: Dictionary = CombatForecast.fight(s.state, s.data, ids, foe.id, -1, "player")

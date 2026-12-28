@@ -46,24 +46,18 @@ func test_prelado_anima_a_los_aldeanos_y_cura_a_las_tropas() -> void:
 	assert_eq(soldier.hp, 12, "cura una vez por turno")
 
 
-func test_prelado_recoge_la_reliquia_de_un_campamento_vencido() -> void:
+func test_prelado_recoge_la_reliquia_que_tiene_al_lado() -> void:
 	var s := _session("alemania")
 	_building(s, "town_center", Vector2i(30, 30))
 	s.state.relics = [Vector2i(10, 10)] as Array[Vector2i]
-	var raider := _unit(s, "raider", Vector2i(10, 11), "neutral")
-	raider.home = raider.pos
-	raider.attack = 0
 	var prelate := _unit(s, "prelate", Vector2i(9, 10))
-	TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.relics.size(), 1, "aún la guarda un saqueador")
-	s.state.units.erase(raider.id)
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(s.state.relics.is_empty())
 	assert_eq(s.state.stocks["gold"], 1, "la reliquia guardada da oro")
 	s.state.units.erase(prelate.id)
 	_building(s, "tower", Vector2i(20, 20))
-	_unit(s, "raider", Vector2i(23, 20), "neutral")
+	_unit(s, "clubman", Vector2i(23, 20), "rival")
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	assert_eq(Defensas.plan_shots(s.state, s.data)[0]["damage"], 8, "6 de la torre y 2 de la reliquia")
 

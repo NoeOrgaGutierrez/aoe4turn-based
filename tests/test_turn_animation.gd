@@ -71,7 +71,7 @@ func test_step_cells_match_simulation() -> void:
 			assert_eq(a.position_of(u.id), _w(u.pos), "acaba donde la simulación")
 
 
-## Lancero propio y saqueador a 4 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
+## Lancero propio y garrotero a 4 casillas que se persiguen (orden de atacar y ataque automático) por pasos.
 func _chase_duel() -> Array:
 	var s := GameSession.new()
 	s.data = GameData.new()
@@ -81,8 +81,8 @@ func _chase_duel() -> Array:
 	s.state.vision = Vision.create(48, 48)
 	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(10, 10), s.data)
 	s.state.units[sp.id] = sp
-	var r := Unit.create(s.state.new_id(), "raider", Vector2i(14, 10), s.data)
-	r.owner = "neutral"
+	var r := Unit.create(s.state.new_id(), "clubman", Vector2i(14, 10), s.data)
+	r.owner = "rival"
 	s.state.units[r.id] = r
 	s.state.vision.update(s.state, s.data)
 	assert_true(s.order_attack([sp.id], r.id)["ok"])
@@ -199,18 +199,18 @@ func _battle(units: Array) -> Array[Dictionary]:
 func test_every_mix_of_walking_striking_and_dying_is_shown() -> void:
 	var p := Vector2i(10, 10)
 	var mixes: Dictionary = {
-		"anda, pega y lo mata un arquero que ya lo tenía a tiro": [["player", "spearman", p, 1, 1], ["neutral", "spearman", p + Vector2i(2, 0), 40],
-			["neutral", "archer", p + Vector2i(4, 0), 40]],
-		"los dos andan, pegan y mueren": [["player", "spearman", p, 1, 1], ["neutral", "raider", p + Vector2i(4, 0), 1]],
-		"ya pegados, mueren los dos": [["player", "spearman", p, 1, 1], ["neutral", "raider", p + Vector2i(1, 0), 1]],
-		"anda, pega y muere por la respuesta": [["player", "spearman", p, 1, 1], ["neutral", "spearman", p + Vector2i(2, 0), 40]],
-		"huye y lo matan al salir": [["player", "scout", p, 1, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40]],
-		"huye herido y sobrevive": [["player", "scout", p, 16, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40]],
-		"huye de dos y muere": [["player", "scout", p, 8, p + Vector2i(-6, 0)], ["neutral", "raider", p + Vector2i(1, 0), 40],
-			["neutral", "raider", p + Vector2i(-6, 1), 40]],
+		"anda, pega y lo mata un arquero que ya lo tenía a tiro": [["player", "spearman", p, 1, 1], ["rival", "spearman", p + Vector2i(2, 0), 40],
+			["rival", "archer", p + Vector2i(4, 0), 40]],
+		"los dos andan, pegan y mueren": [["player", "spearman", p, 1, 1], ["rival", "clubman", p + Vector2i(4, 0), 1]],
+		"ya pegados, mueren los dos": [["player", "spearman", p, 1, 1], ["rival", "clubman", p + Vector2i(1, 0), 1]],
+		"anda, pega y muere por la respuesta": [["player", "spearman", p, 1, 1], ["rival", "spearman", p + Vector2i(2, 0), 40]],
+		"huye y lo matan al salir": [["player", "scout", p, 1, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40]],
+		"huye herido y sobrevive": [["player", "scout", p, 16, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40]],
+		"huye de dos y muere": [["player", "scout", p, 8, p + Vector2i(-6, 0)], ["rival", "clubman", p + Vector2i(1, 0), 40],
+			["rival", "clubman", p + Vector2i(-6, 1), 40]],
 		"varios contra uno que muere": [["player", "spearman", p, 40, 2], ["player", "spearman", p + Vector2i(0, 3), 40, 2],
-			["neutral", "raider", p + Vector2i(4, 0), 9]],
-		"dispara y muere": [["player", "archer", p, 1, 1], ["neutral", "raider", p + Vector2i(6, 0), 40]],
+			["rival", "clubman", p + Vector2i(4, 0), 9]],
+		"dispara y muere": [["player", "archer", p, 1, 1], ["rival", "clubman", p + Vector2i(6, 0), 40]],
 	}
 	for title: String in mixes:
 		var events: Array[Dictionary] = _battle(mixes[title])

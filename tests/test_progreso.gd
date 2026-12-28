@@ -215,12 +215,5 @@ func test_avanzar_a_edad_moderno_materializa_eventos_deterministas_por_edad() ->
 	WorldProgression.apply(a.state, a.data)
 	WorldProgression.apply(b.state, b.data)
 
-	assert_eq(a.state.world_events.size(), 6, "se aplica una vez cada evento de las edades 2 a 6")
+	assert_eq(a.state.world_events.size(), 3, "se aplica una vez cada evento de las edades 2 a 6")
 	assert_eq(JSON.stringify(a.state.to_dict()), JSON.stringify(b.state.to_dict()), "misma semilla, mismo mundo por edades")
-	var neutral_kinds: Dictionary = {}
-	for unit: Unit in a.state.units.values():
-		if unit.owner == Unit.OWNER_NEUTRAL and ["swordsman", "rifleman", "tank"].has(unit.kind):
-			neutral_kinds[unit.kind] = true
-	assert_true(neutral_kinds.has("swordsman"), "la edad de hierro refuerza el mundo")
-	assert_true(neutral_kinds.has("rifleman"), "la edad industrial añade fusileros")
-	assert_true(neutral_kinds.has("tank"), "la edad moderna añade tanques")

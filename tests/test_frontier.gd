@@ -145,13 +145,12 @@ func test_desgaste_en_la_frontera_enemiga() -> void:
 	var scout := _unit(s, "scout", "player", Vector2i(46, 20))
 	var outside := _unit(s, "spearman", "player", Vector2i(30, 14))
 	var home := _unit(s, "spearman", "rival", Vector2i(58, 20))
-	var raider := _unit(s, "raider", Unit.OWNER_NEUTRAL, Vector2i(62, 7))
 	var worn: int = roundi(inside.max_hp * s.data.attrition_pct() / 100.0)
 	assert_true(worn > 0)
 	var events: Array[Dictionary] = Territory.apply(s.state, s.data)
 	assert_eq(inside.max_hp - inside.hp, worn)
 	assert_eq(events, [{"type": "attrition", "owner": "player", "units": 1, "damage": worn}] as Array[Dictionary])
-	for u: Unit in [worker, scout, outside, home, raider]:
+	for u: Unit in [worker, scout, outside, home]:
 		assert_eq(u.hp, u.max_hp, "%s de %s no se desgasta" % [u.kind, u.owner])
 	inside.hp = 1
 	assert_eq(Territory.apply(s.state, s.data).size(), 0, "no mata")

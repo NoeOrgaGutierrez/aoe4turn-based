@@ -17,14 +17,6 @@ func _player_units(s: GameState) -> Array[Unit]:
 	return out
 
 
-func _raiders(s: GameState) -> Array[Unit]:
-	var out: Array[Unit] = []
-	for u: Unit in s.units.values():
-		if u.kind == "raider":
-			out.append(u)
-	return out
-
-
 func _town_center(s: GameState) -> Building:
 	for b: Building in s.buildings.values():
 		if b.kind == "town_center" and b.owner == Unit.OWNER_PLAYER:
@@ -255,35 +247,46 @@ func test_connectivity_between_zones_and_resources() -> void:
 		assert_true(tc != null)
 
 
-func test_raider_camps_are_placed_away_from_starts() -> void:
+func test_relics_come_in_mirrored_pairs_away_from_starts() -> void:
 	var data := _data()
-	var cfg: Dictionary = data.raider_camps()
+	var cfg: Dictionary = data.relic_rules()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		var raiders: Array[Unit] = _raiders(s)
-		assert_eq(raiders.size(), int(cfg["count"]) * int(cfg["units"]), "3 campamentos de 3 saqueadores seed %d" % sd)
-		for u in raiders:
-			assert_eq(u.owner, "neutral")
-			assert_true(s.map.is_walkable(u.pos), "saqueador en casilla transitable")
-			assert_eq(u.home, u.pos, "cada saqueador guarda su puesto")
-			for st in data.start_positions():
-				var d: Vector2i = u.pos - st
-				assert_true(maxi(absi(d.x), absi(d.y)) >= int(cfg["min_start_distance"]) - 1, "lejos de las zonas de inicio")
-		for a in raiders:
-			for b in raiders:
-				if a.id < b.id:
-					var d: Vector2i = a.pos - b.pos
-					var far: bool = maxi(absi(d.x), absi(d.y)) >= int(cfg["min_camp_distance"]) - 2
-					assert_true(far or maxi(absi(d.x), absi(d.y)) <= 2, "o del mismo campamento o lejos de otros")
+		assert_eq(s.relics.size(), int(cfg["pairs"]) * 2, "todas caben, seed %d" % sd)
+		for p in s.relics:
+			assert_true(s.map.is_walkable(p), "reliquia en casilla transitable")
+			assert_true(s.relics.has(MapGenerator.mirror(p, data.map_size())), "tiene su espejo")
+			assert_true(MapGenerator._far_from(p, data.start_positions(), int(cfg["min_start_distance"])), "lejos de las bases")
+			for o in s.relics:
+				assert_true(o == p or MapGenerator._far_from(p, [o] as Array[Vector2i], int(cfg["min_distance"])), "lejos de otras")
 
 
-func test_raider_camps_are_deterministic_and_do_not_change_the_rest() -> void:
+## Ni lobos ni garroteros ni mamuts: toda tropa es de un jugador y la caza cuadra en cualquier edad.
+func test_every_unit_belongs_to_a_player_and_game_fits_any_age() -> void:
 	var data := _data()
-	var a: GameState = MapGenerator.generate(7, data)
-	var b: GameState = MapGenerator.generate(7, data)
-	assert_eq(a.to_dict(), b.to_dict(), "misma semilla, mismo mapa con campamentos")
-	var cfg: Dictionary = data.raider_camps()
-	data.config["raider_camps"] = {"count": 0}
-	var c: GameState = MapGenerator.generate(7, data)
-	assert_eq(c.resources.size(), a.resources.size(), "los campamentos no mueven los recursos")
-	assert_eq(c.units.size() + int(cfg["count"]) * int(cfg["units"]), a.units.size())
+	for sd in SEEDS:
+		var s: GameState = MapGenerator.generate(sd, data)
+		for who in s.players:
+			s.ages[who] = data.age_count()
+		WorldProgression.apply(s, data)
+		assert_true(s.units.values().all(func(u: Unit) -> bool: return s.players.has(u.owner)), "seed %d" % sd)
+		var game: Array = s.resources.values().filter(func(r: ResourceNode) -> bool: return r.type == "food" and r.kind != "" and r.kind != "cache")
+		assert_true(game.any(func(r: ResourceNode) -> bool: return r.kind == "bison") or game.is_empty())
+		assert_true(game.all(func(r: ResourceNode) -> bool: return r.kind in ["bison", "deer"]))
+
+
+## Una partida guardada antes pierde sus lobos y garroteros, y sus mamuts pasan a ser bisontes.
+func test_old_saves_drop_neutral_troops_and_mammoths() -> void:
+	var data := _data()
+	var s: GameState = MapGenerator.generate(7, data)
+	var count: int = s.units.size()
+	var d: Dictionary = s.to_dict()
+	var old: Dictionary = (d["units"][0] as Dictionary).duplicate(true)
+	old.merge({"id": 99999, "kind": "wolf", "owner": "neutral", "home": [3, 3]}, true)
+	d["units"].append(old)
+	for r: Dictionary in d["resources"]:
+		if r.get("kind", "") == "bison":
+			r["kind"] = "mammoth"
+	var loaded: GameState = GameState.from_dict(d, data)
+	assert_eq(loaded.units.size(), count)
+	assert_true(loaded.resources.values().all(func(r: ResourceNode) -> bool: return r.kind != "mammoth"))

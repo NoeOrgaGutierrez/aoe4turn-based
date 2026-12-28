@@ -134,10 +134,10 @@ func _enter_game() -> void:
 	hud.visible = true
 
 
-func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0) -> void:
+func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0, options: Dictionary = {}) -> void:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_match(seed_value, players, map_type, map_size)
+	session.new_match(seed_value, players, map_type, map_size, options)
 	if not session.watching:
 		session.set_work_split(1)
 	_wire()
@@ -491,9 +491,9 @@ func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 func _open_new_game() -> void:
 	var p := NewGamePanel.new()
 	_add_menu(p)
-	p.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int) -> void:
+	p.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int, options: Dictionary) -> void:
 		p.queue_free()
-		_start_new(seed_value, players, map_type, map_size))
+		_start_new(seed_value, players, map_type, map_size, options))
 
 
 func _open_options() -> void:
@@ -648,7 +648,7 @@ func _on_demolish_requested(building_id: int) -> void:
 	if reason != "":
 		hud.show_message(String(OrderList.REASONS.get(reason, "Ahora no se puede eliminar")))
 		return
-	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.data.display_name(b.kind)
+	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.state.building_name(b, session.data)
 	if not b.queue.is_empty():
 		text += " Sí se devuelve lo que tiene en cola."
 	var homes: int = session.data.building_population(b.kind)
