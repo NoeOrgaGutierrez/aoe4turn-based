@@ -63,8 +63,8 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
   última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
   información de un recurso del mapa dice cuántos aldeanos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
-  que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas y lleva la cámara a la
-  primera; otro clic, a la siguiente. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
+  que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas
+  y la cámara no se mueve. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
 - Panel de órdenes en cuadrícula (parte 4): una sola cuadrícula de botones de 44×44 con icono (`OrderGrid` / `OrderButton`), pintada
   a partir de `OrderList.for_selection`, que lee el estado y `data/` (sin nodos, con tests). Sin selección, «Avanzar de era»
   (`epocas.md`) y un botón por edificio construible; explorador: Mover y Exploración automática; centro urbano: entrenar, punto de reunión (informativo: se fija con clic derecho en el mapa);

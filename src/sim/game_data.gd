@@ -886,6 +886,31 @@ func is_capturable(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("capturable", false))
 
 
+## ¿Se puede levantar en tierra de nadie? Los demás, solo dentro de la frontera (`Frontier.build_reason`).
+func builds_outside(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("outside_frontier", false))
+
+
+## Vida (%) que pierde cada turno una tropa en la frontera de un enemigo (`Territory`).
+func attrition_pct() -> int:
+	return int(config["frontier"]["attrition_pct"])
+
+
+## Vida (%) que recupera cada turno una tropa en su propia frontera.
+func home_heal_pct() -> int:
+	return int(config["frontier"]["home_heal_pct"])
+
+
+## Casillas de territorio que dan 1 de oro por turno.
+func territory_gold_cells() -> int:
+	return int(config["frontier"]["gold_cells"])
+
+
+## Tope de oro por turno que da el territorio.
+func territory_gold_max() -> int:
+	return int(config["frontier"]["gold_max"])
+
+
 ## Vida (%) con la que queda un edificio recién conquistado.
 func capture_hp_pct() -> int:
 	return int(config["frontier"]["capture_hp_pct"])

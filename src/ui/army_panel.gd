@@ -1,10 +1,10 @@
 class_name ArmyPanel
 extends PanelContainer
 ## Recuento del ejército, arriba a la izquierda: una fila por tipo de tropa con cuántas hay, su vida, las que esperan
-## órdenes y las que se están entrenando. Clic en una fila: selecciona esas tropas; otra vez: lleva la cámara a la siguiente.
+## órdenes y las que se están entrenando. Clic en una fila: selecciona esas tropas, sin mover la cámara.
 
-## Seleccionar `ids` y mirar a la unidad `focus`.
-signal troops_requested(ids: Array[int], focus: int)
+## Seleccionar `ids`.
+signal troops_requested(ids: Array[int])
 
 const PORTRAIT_PX := 28
 ## Filas por columna: con más tipos, otra columna, para no pisar la placa de la edad.
@@ -20,13 +20,10 @@ var _open: bool = true
 var _box: VBoxContainer
 var _header: Button
 var _columns: HBoxContainer
-var _last_kind: String = ""
-var _step: int = 0
 
 
-## Filas del ejército de `who`, en el orden de `data/units.json`: `{kind, name, count, idle, hp, training, ids, cells}`.
+## Filas del ejército de `who`, en el orden de `data/units.json`: `{kind, name, count, idle, hp, training, ids}`.
 ## `hp`: vida que les queda, de 0 a 1. `training`: en cola; un tipo puede salir solo con las que se entrenan.
-## `cells`: casilla -> una de las que están en ella.
 static func rows(state: GameState, data: GameData, who: String) -> Array[Dictionary]:
 	var by_kind: Dictionary = {}
 	for u: Unit in state.units.values():
@@ -38,7 +35,6 @@ static func rows(state: GameState, data: GameData, who: String) -> Array[Diction
 		r["hp_now"] += u.hp
 		r["hp_max"] += u.max_hp
 		(r["ids"] as Array[int]).append(u.id)
-		(r["cells"] as Dictionary).get_or_add(u.pos, u.id)
 	for b: Building in state.buildings.values():
 		if b.owner != who:
 			continue
@@ -58,7 +54,7 @@ static func rows(state: GameState, data: GameData, who: String) -> Array[Diction
 
 static func _row(data: GameData, kind: String) -> Dictionary:
 	return {"kind": kind, "name": data.display_name(kind), "count": 0, "idle": 0, "hp_now": 0, "hp_max": 0, "training": 0,
-		"ids": [] as Array[int], "cells": {}}
+		"ids": [] as Array[int]}
 
 
 static func total(list: Array[Dictionary], key: String) -> int:
@@ -127,7 +123,7 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	b.custom_minimum_size = Vector2(136, PORTRAIT_PX + 2)
 	b.disabled = ids.is_empty()
 	b.tooltip_text = tooltip(r)
-	b.pressed.connect(func() -> void: _on_pressed(String(r["kind"]), ids, (r["cells"] as Dictionary).values()))
+	b.pressed.connect(func() -> void: troops_requested.emit(ids))
 	var line := HBoxContainer.new()
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -169,14 +165,7 @@ static func tooltip(r: Dictionary) -> String:
 		out += "\nSin órdenes: %d" % int(r["idle"])
 	if int(r["training"]) > 0:
 		out += "\nEntrenándose: %d" % int(r["training"])
-	return out + ("\nClic: seleccionarlas. Otra vez: ir a la siguiente." if int(r["count"]) > 0 else "")
-
-
-## El primer clic mira a la primera; los siguientes en la misma fila, a la siguiente que esté en otra casilla.
-func _on_pressed(kind: String, ids: Array[int], stops: Array) -> void:
-	_step = _step + 1 if kind == _last_kind else 0
-	_last_kind = kind
-	troops_requested.emit(ids, int(stops[_step % stops.size()]))
+	return out + ("\nClic: seleccionarlas" if int(r["count"]) > 0 else "")
 
 
 func _portrait(kind: String, session: GameSession) -> Texture2D:

@@ -186,8 +186,8 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
   fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
   en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
-  El muerto muestra su caída en la animación del turno en que llega a 0 de vida; queda apagado como resto hasta que
-  desaparece al empezar el turno siguiente. A los enemigos nuevos se les ve
+  El muerto muestra su caída en la animación del turno en que llega a 0 de vida y desaparece en
+  cuanto acaba esa animación (en el estado sigue, sin contar para nada, hasta el turno siguiente). A los enemigos nuevos se les ve
   durante la animación, en cuanto la niebla se abre al andar (ver `mapa.md`).
 
 ## Criterios de aceptación
@@ -386,7 +386,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); también se pueden refugiar en el
   centro urbano con «Poner a salvo». No atacan.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
-  los muertos se dibujan semitransparentes hasta desaparecer (la animación de muerte llega en la parte 4) y las
+  los muertos solo se dibujan mientras se anima el turno en que caen y las
   ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros. Los neutrales no se pueden seleccionar.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
   llegue con todo el movimiento gastado (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
