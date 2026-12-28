@@ -9,6 +9,7 @@ static func run(ai: RivalAI) -> void:
 	_new_center(ai)
 	_trade(ai)
 	_aid(ai)
+	_exchange(ai)
 	_move_camps(ai)
 
 
@@ -95,10 +96,12 @@ static func _center_spot(ai: RivalAI) -> Vector2i:
 
 static func _wants_market(ai: RivalAI) -> bool:
 	return ai._p("max_traders") > 0 and ai._unlocked("market") and ai._own_buildings("market").is_empty() \
-		and RivalAITrabajo.count(ai) >= ai._p("market_after_villagers") and _best_destination(ai, ai._tc) != null
+		and RivalAITrabajo.count(ai) >= ai._p("market_after_villagers") \
+		and (_best_destination(ai, ai._tc) != null or (ai._p("exchange_lots") > 0 and ai._age() >= ai._p("exchange_market_age")))
 
 
-## Un Mercado con hasta `max_traders` comerciantes en la ruta que más renta.
+## Un Mercado con hasta `max_traders` comerciantes en la ruta que más renta; en difícil, repartidos entre las que rentan parecido. Con
+## enemigos cerca de una ruta usa otra y, si no queda ninguna, para el comercio hasta que se vayan.
 static func _trade(ai: RivalAI) -> void:
 	if ai._p("max_traders") <= 0:
 		return
@@ -110,31 +113,107 @@ static func _trade(ai: RivalAI) -> void:
 		if RivalAI._idle(u):
 			idle.append(u.id)
 	for market in Trade.markets(ai._state, ai._data, ai.who):
-		var to: Building = _best_destination(ai, market)
-		if to == null:
+		var safe: Array[Building] = _destinations(ai, market, true)
+		var stop: bool = safe.is_empty() and not _destinations(ai, market).is_empty()
+		if market.trade_paused != stop:
+			ai._s.set_trade_paused(market.id, int(stop), ai.who)
+		if safe.is_empty():
 			continue
+		var to: Building = safe[0]
 		if market.trade_route != to.id:
 			ai._s.set_trade_route(market.id, to.id, ai.who)
 		if not idle.is_empty():
 			ai._s.order_trade(idle, ai.who)
 			idle = []
+		_split_routes(ai, market, safe)
 		if traders.size() < ai._p("max_traders") and market.queue.is_empty() and not ai._army_short() and ai._threats().is_empty() \
 				and ai._afford(ai._unit_cost("trader")):
 			ai._s.queue_unit(market.id, "trader", ai.who)
 			return
 
 
-## Destino que más oro da por turno, sin pasar de `trade_max_distance` ni pisar la frontera de un enemigo. null si no conoce ninguno.
+## Destino que más oro da por turno. null si no conoce ninguno que valga.
 static func _best_destination(ai: RivalAI, from: Building) -> Building:
-	var best: Building = null
+	var all: Array[Building] = _destinations(ai, from)
+	return null if all.is_empty() else all[0]
+
+
+## Destinos que valen, primero el que más oro da por turno: sin pasar de `trade_max_distance` ni pisar la frontera de un enemigo. Con
+## `safe_now`, sin las rutas que tienen soldados enemigos a la vista a `trade_danger_radius` o menos.
+static func _destinations(ai: RivalAI, from: Building, safe_now: bool = false) -> Array[Building]:
+	var out: Array[Building] = []
+	var foes: Array[Unit] = []
+	if safe_now and ai._p("trade_danger_radius") > 0:
+		foes = RivalAIGuerra.visible_foes(ai).filter(func(u: Unit) -> bool: return u.attack > 0 and ai._data.is_military(u.kind))
 	var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
 	for b in Trade.destinations(ai._state, ai._data, ai.who):
 		var d: int = Building.gap(from, b)
 		if d > ai._p("trade_max_distance") or d < 8 or frontier.hostile(ai._state, ai.who, b.origin):
 			continue
-		if best == null or d > Building.gap(from, best): # cuanto más lejos, más por turno
-			best = b
-	return best
+		if not foes.any(func(u: Unit) -> bool: return Trade.near_route(from, b, u.pos, ai._p("trade_danger_radius"))):
+			out.append(b)
+	out.sort_custom(func(a: Building, b: Building) -> bool: # cuanto más lejos, más por turno
+		var da: int = Building.gap(from, a)
+		var db: int = Building.gap(from, b)
+		return da > db if da != db else a.id < b.id)
+	return out
+
+
+## Con `trade_split_pct`, reparte los comerciantes del mercado entre los destinos que dan al menos ese tanto por ciento de lo que da el mejor:
+## una emboscada no se los lleva a todos.
+static func _split_routes(ai: RivalAI, market: Building, safe: Array[Building]) -> void:
+	var good: Array[Building] = safe.slice(0, 1)
+	if ai._p("trade_split_pct") > 0:
+		var best: float = Trade.gold_per_turn(ai._data, market, safe[0])
+		for b in safe.slice(1):
+			if Trade.gold_per_turn(ai._data, market, b) * 100.0 >= best * ai._p("trade_split_pct"):
+				good.append(b)
+	var i: int = 0
+	for u in Trade.traders(ai._state, ai._data, ai.who, market.id):
+		var to: int = -1 if i % good.size() == 0 else good[i % good.size()].id
+		if u.route != to:
+			ai._s.set_trader_route([u.id] as Array[int], to, ai.who)
+		i += 1
+
+
+## Intercambia en el Mercado hasta `exchange_lots` lotes por turno: compra con el oro que sobra lo que le falta para la edad que ahorra o
+## para no quedarse a cero (`exchange_floor`), y si lo que falta es oro vende de lo que más le sobra (`exchange_keep` se lo queda). Nunca paga
+## ni cobra con el precio a más de `exchange_price_pct` del normal, salvo que venda lo que pasa de `exchange_over`, que no le sirve parado.
+static func _exchange(ai: RivalAI) -> void:
+	if ai._p("exchange_lots") <= 0 or Trade.markets(ai._state, ai._data, ai.who).is_empty():
+		return
+	for _i in ai._p("exchange_lots"):
+		if not _exchange_one(ai):
+			return
+
+
+static func _exchange_one(ai: RivalAI) -> bool:
+	var swing: int = ai._p("exchange_price_pct")
+	var spare: Callable = func(type: String) -> int:
+		return ai._stock(type) - int(ai._reserved.get(type, 0)) - ai._p("exchange_keep")
+	var lacks: Callable = func(type: String) -> int:
+		return maxi(int(ai._reserved.get(type, 0)), 0 if type == "stone" else ai._p("exchange_floor")) - ai._stock(type)
+	var short: String = ""
+	var extra: String = ""
+	for type in Exchange.TYPES:
+		if lacks.call(type) > 0 and _price_pct(ai, type) <= 100 + swing and (short == "" or lacks.call(type) > lacks.call(short)):
+			short = type
+		if spare.call(type) >= Exchange.lot(ai._data) and (extra == "" or spare.call(type) > spare.call(extra)):
+			extra = type
+	if short != "":
+		var cost: int = Exchange.gold_for(ai._state, ai._data, ai.who, short, 1)
+		if ai._stock("gold") - int(ai._reserved.get("gold", 0)) >= cost:
+			return ai._s.exchange(short, 1, ai.who) == ""
+	if extra == "":
+		return false
+	var needs_gold: bool = (short != "" or lacks.call("gold") > 0) and _price_pct(ai, extra) >= 100 - swing
+	var piled: bool = ai._stock(extra) - int(ai._reserved.get(extra, 0)) >= ai._p("exchange_over") \
+		and ai._stock("gold") < ai._p("exchange_over") and _price_pct(ai, extra) >= 50
+	return (needs_gold or piled) and ai._s.exchange(extra, -1, ai.who) == ""
+
+
+static func _price_pct(ai: RivalAI, type: String) -> int:
+	return 100 * Exchange.price(ai._state, ai._data, ai.who, type) / Exchange.base(ai._data, type)
 
 
 ## Con un aliado y un Mercado con comerciantes, le manda lo que le sobra de cada recurso por encima de `aid_over`.

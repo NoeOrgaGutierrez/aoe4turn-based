@@ -100,7 +100,13 @@ quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo ha
   a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Si pierde el último, repara las
   ruinas o levanta otro.
 - **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin pisar frontera enemiga y
-  mantiene hasta `max_traders` comerciantes. Con un aliado, le manda de `aid_amount` (200) en 200 lo que pasa de `aid_over` (900).
+  mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
+  mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.
+  Sin destinos conocidos, también lo levanta desde la edad `exchange_market_age` (3), para intercambiar.
+- **Intercambio**: hasta `exchange_lots` lotes por turno (2; en difícil 4, en fácil no). Compra con el oro que no guarda lo que le falta para la edad
+  siguiente o para tener `exchange_floor` (100) de comida y madera; si lo que falta es oro, vende de lo que más le sobra y se queda `exchange_keep` (300).
+  No opera con el precio movido más de `exchange_price_pct` (30 %), salvo para vender lo que pasa de `exchange_over` (1000).
+- **Envíos**: con un aliado, le manda de `aid_amount` (200) en 200 lo que pasa de `aid_over` (900).
 - **Ruinas**: sin enemigos encima repara una por turno y quita las que no se pueden reparar.
 - **Reubicar** (mongoles): lleva junto a otro recurso el depósito que se queda sin nada cerca.
 
@@ -170,6 +176,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `max_barracks` | 1 | 2 | 3 |
 | `max_town_centers` | 1 | 2 | 3 |
 | `max_traders` | 0 | 6 | 12 |
+| `exchange_lots`: lotes que intercambia por turno | 0 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
 | Tesoros, aliados, refugio, reparar | no | sí | sí |
 | `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |

@@ -66,10 +66,9 @@ func refresh() -> void:
 		b.add_theme_color_override("font_pressed_color", state.color_of(a, data).lightened(0.5))
 	for type: String in GameData.RESOURCE_TYPES:
 		_body.add_child(_row(type))
-	var load: int = int(data.units["trader"]["trader"]["load"])
 	var count: int = Trade.traders(state, data, session.me, market_id).size()
 	var to: Building = Trade.delivery_of(state, data, ally, market.origin)
-	var info: String = "Lo llevan los comerciantes de este mercado, %d por viaje. " % load
+	var info: String = "Lo llevan los comerciantes de este mercado, %d por viaje. " % _load()
 	if count == 0:
 		info += "Aún no tienes ninguno: entrena uno para que salga."
 	elif to != null:
@@ -121,7 +120,16 @@ func _row(type: String) -> Control:
 	more.name = "Mas_" + type
 	more.disabled = amount >= have
 	more.custom_minimum_size.x = 40
+	var load: Button = add_button("+%d" % _load(), _change.bind(type, _load()), row)
+	load.name = "Carga_" + type
+	load.tooltip_text = "Un viaje entero de un comerciante"
+	load.disabled = amount >= have
 	return row
+
+
+## Lo que lleva un comerciante en un viaje.
+func _load() -> int:
+	return int(session.data.units["trader"]["trader"]["load"])
 
 
 func _pick(who: String) -> void:
@@ -130,7 +138,7 @@ func _pick(who: String) -> void:
 	refresh()
 
 
-## Sube o baja de 50 en 50; el último paso se queda en lo que haya.
+## Sube o baja de 50 en 50, o un viaje entero; el último paso se queda en lo que haya.
 func _change(type: String, by: int) -> void:
 	var have: int = int(session.state.stocks_of(session.me).get(type, 0))
 	var now: int = int(amounts.get(type, 0))

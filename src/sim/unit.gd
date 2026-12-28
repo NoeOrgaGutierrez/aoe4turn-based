@@ -51,6 +51,8 @@ var guard: String = ""
 var army: int = 0
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
+## Destino propio de un comerciante (`Trade.route_for`); -1 = el de su mercado.
+var route: int = -1
 var cargo_to: String = ""
 
 const OWNER_PLAYER := "player"
@@ -132,6 +134,8 @@ func to_dict() -> Dictionary:
 		out["army"] = army
 	if market >= 0:
 		out["market"] = market
+	if route >= 0:
+		out["route"] = route
 	if cargo_to != "":
 		out["cargo_to"] = cargo_to
 	return out
@@ -172,6 +176,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.guard = String(d.get("guard", ""))
 	u.army = int(d.get("army", 0))
 	u.market = int(d.get("market", -1))
+	u.route = int(d.get("route", -1))
 	u.cargo_to = String(d.get("cargo_to", ""))
 	return u
 
