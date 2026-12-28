@@ -86,7 +86,7 @@ static func _names(events: Array[Dictionary], state: GameState, data: GameData, 
 		var keys: Array = same[kind]
 		keys.sort_custom(func(a: String, b: String) -> bool: return int(a.substr(1)) < int(b.substr(1)))
 		for i in keys.size():
-			var name: String = "alguien" if kind[0] == "" else data.display_name(kind[0]).to_lower()
+			var name: String = "alguien" if kind[0] == "" else data.display_name(kind[0], state.age_of(kind[1])).to_lower()
 			if keys.size() > 1:
 				name += " %d" % (i + 1)
 			out[keys[i]] = [("tu " + name) if kind[1] == me else (name + state.of_whom(kind[1], data)), kind[1]]

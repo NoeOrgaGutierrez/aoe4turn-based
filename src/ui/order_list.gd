@@ -301,7 +301,7 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 		resolving: bool) -> Dictionary:
 	var reason_code: String = Progress.can_research(state, data, building, tech_id, resolving)
 	var civ: String = state.civ_of(building.owner)
-	var reason: String = _research_reason(data, tech_id, reason_code, civ)
+	var reason: String = _research_reason(data, tech_id, reason_code, civ, state.age_of(building.owner))
 	var entry: Dictionary = _entry("research:" + tech_id, "research", "", data.tech_cost(tech_id),
 		state, resolving, reason, data)
 	entry["icon"] = data.tech_icon(tech_id)
@@ -316,7 +316,8 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 	return entry
 
 
-static func _research_reason(data: GameData, tech_id: String, reason_code: String, civ: String = "") -> String:
+static func _research_reason(data: GameData, tech_id: String, reason_code: String, civ: String = "",
+		age: int = 1) -> String:
 	match reason_code:
 		"":
 			return ""
@@ -329,7 +330,7 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 		"researched":
 			return "Ya investigada"
 		"wrong_building":
-			return "Investiga en %s" % data.display_name(data.tech_building(tech_id))
+			return "Investiga en %s" % data.display_name(data.tech_building(tech_id), age)
 		"incomplete":
 			return "En obras"
 		"ruined":
@@ -458,7 +459,7 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 	if data.max_owned(kind) > 0 and Building.owned_count(state, _viewer, kind) >= data.max_owned(kind):
 		reason = "max_owned"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
-	e["name"] = data.display_name(kind)
+	e["name"] = data.display_name(kind, state.age_of(_viewer)) # la tecla sale del nombre fijo: no cambia de edad en edad
 	e["description"] = data.description(kind)
 	return e
 

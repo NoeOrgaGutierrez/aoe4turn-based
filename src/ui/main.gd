@@ -617,7 +617,7 @@ func _on_demolish_requested(building_id: int) -> void:
 	if reason != "":
 		hud.show_message(String(OrderList.REASONS.get(reason, "Ahora no se puede eliminar")))
 		return
-	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.data.display_name(b.kind)
+	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.state.building_name(b, session.data)
 	if not b.queue.is_empty():
 		text += " Sí se devuelve lo que tiene en cola."
 	var homes: int = session.data.building_population(b.kind)

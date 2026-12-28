@@ -56,7 +56,7 @@ static func summarize(state: GameState, data: GameData, unit_ids: Array[int], bu
 static func _building(state: GameState, b: Building, data: GameData, viewer: String = Unit.OWNER_PLAYER) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "building"
-	out["title"] = data.display_name(b.kind)
+	out["title"] = state.building_name(b, data)
 	out["portrait"] = data.portrait_key(b.kind)
 	if b.monument_age > 0:
 		out["title"] = data.monument_name(state.civ_of(b.owner), b.monument_age)

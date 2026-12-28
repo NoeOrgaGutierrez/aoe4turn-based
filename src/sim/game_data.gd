@@ -67,9 +67,14 @@ func move_per_turn(kind: String) -> int:
 	return int(units[kind]["move_per_turn"])
 
 
-## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo.
-func display_name(kind: String) -> String:
+## Nombre para mostrar de una unidad o edificio (de `data/`); si falta, el propio tipo. El de un edificio cambia con la
+## edad de su dueño, `age`, según lo que hace entonces (`age_names`); el de un edificio concreto, en `GameState.building_name`.
+func display_name(kind: String, age: int = 1) -> String:
 	var d: Dictionary = units.get(kind, buildings.get(kind, {}))
+	var by_age: Dictionary = d.get("age_names", {})
+	for a in range(age, 1, -1):
+		if by_age.has(str(a)):
+			return String(by_age[str(a)])
 	return String(d.get("name", kind))
 
 
@@ -1254,6 +1259,7 @@ func _validate_buildings() -> void:
 		_validate_farm_fields(kind, b)
 		_validate_auto_work(kind, b)
 		_validate_defense_fields(kind, b)
+		_validate_age_names(kind, b)
 		if not bool(b.get("buildable", false)):
 			continue
 		var cost: Variant = b.get("cost")
@@ -1267,6 +1273,18 @@ func _validate_buildings() -> void:
 					errors.append("buildings.json: %s.cost.%s debe ser > 0" % [kind, t])
 		if not b.has("effort") or not _is_num(b["effort"]) or int(b["effort"]) <= 0:
 			errors.append("buildings.json: %s.effort debe ser > 0" % kind)
+
+
+func _validate_age_names(kind: String, b: Dictionary) -> void:
+	var names: Variant = b.get("age_names", {})
+	if typeof(names) != TYPE_DICTIONARY:
+		errors.append("buildings.json: %s.age_names debe ser un objeto {edad: nombre}" % kind)
+		return
+	for a in names:
+		if not ages_data.get("ages", {}).has(String(a)) or int(a) <= kind_age(kind):
+			errors.append("buildings.json: %s.age_names.%s debe ser una edad posterior a la del edificio" % [kind, a])
+		elif typeof(names[a]) != TYPE_STRING or String(names[a]) == "":
+			errors.append("buildings.json: %s.age_names.%s debe ser un nombre" % [kind, a])
 
 
 func _validate_place_near(kind: String, pn: Variant) -> void:
