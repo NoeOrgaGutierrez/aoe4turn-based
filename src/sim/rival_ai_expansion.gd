@@ -53,8 +53,8 @@ static func rebuild(ai: RivalAI) -> void:
 	RivalAIGuerra.run(ai)
 
 
-## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas, y sin otro centro las
-## minas de su frontera se acaban. No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
+## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
+## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
 static func save(ai: RivalAI) -> void:
 	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._army_short() \
 			or ai._saving_for_house() or not ai._threats().is_empty():
@@ -65,15 +65,8 @@ static func save(ai: RivalAI) -> void:
 		ai._center_savings = cost
 
 
-## Los que quiere tener: `max_town_centers`, y el doble si ya no le queda oro a mano y conoce una mina fuera de su frontera.
-static func _center_goal(ai: RivalAI) -> int:
-	var most: int = ai._p("max_town_centers")
-	var dry: bool = ai._p("plan_ahead") > 0 and ai._target_resource("gold", true) == null and ai._target_resource("gold") != null
-	return most * 2 if dry else most
-
-
 static func _wants_center(ai: RivalAI) -> bool:
-	return ai._own_buildings("town_center").size() < _center_goal(ai) and ai._count_sites("town_center") == 0 \
+	return ai._own_buildings("town_center").size() < ai._p("max_town_centers") and ai._count_sites("town_center") == 0 \
 		and ai._unlocked("town_center") and RivalAITrabajo.count(ai) >= ai._p("center_after_villagers") \
 		and not ai._own_buildings("barracks").is_empty()
 

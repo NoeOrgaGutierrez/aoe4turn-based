@@ -205,18 +205,6 @@ func test_olvida_a_quien_ya_no_esta_donde_lo_vio() -> void:
 	assert_true(not s.state.memory_of("rival").has("seen"), "ve la casilla vacía: lo olvida")
 
 
-func test_elimina_lo_militar_antes_de_que_lo_conquisten() -> void:
-	var s := _game()
-	var tc: Building = _tc(s, "rival")
-	tc.hp = tc.max_hp / 20
-	for i in 6:
-		_unit(s, "swordsman", "player", tc.origin + Vector2i(-2, -2 + i))
-	s.state.update_visions(s.data)
-	RivalAI.play(s)
-	assert_eq(_count(s, "barracks"), 0, "sin tropas que lo salven, el cuartel no pasa al enemigo")
-	assert_true(_count(s, "house") > 0, "las casas se quedan")
-
-
 func test_cancela_la_obra_sin_empezar_que_va_a_perder() -> void:
 	var s := _game()
 	var tc: Building = _tc(s, "rival")

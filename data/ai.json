@@ -22,7 +22,6 @@
   "hurt_pct": 25,
   "site_danger": 6,
   "cancel_pct": 100,
-  "raze_hp_pct": 12,
   "wave_per_age": 4,
   "wave_max": 40,
   "wave_pct": 38,
@@ -174,7 +173,6 @@
       "age4_turn": 150,
       "heal_pct": 40,
       "hurt_pct": 0,
-      "raze_hp_pct": 5,
       "center_after_villagers": 16,
       "max_towers": 1,
       "wall_half_length": 2,
@@ -193,7 +191,6 @@
     "hard": {
       "heal_pct": 80,
       "hurt_pct": 35,
-      "raze_hp_pct": 20,
       "villager_per_age": 9,
       "builders_per_site": 3,
       "max_farms": 24,

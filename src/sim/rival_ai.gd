@@ -34,8 +34,6 @@ var _depot_savings: Dictionary = {}
 var _center_savings: Dictionary = {}
 ## Le falta un depósito de comida o madera y aún no puede pagarlo: las demás obras esperan (las casas, solo si queda sitio).
 var _needs_depot: bool = false
-## Está a punto de perder un centro urbano (`RivalAIApuros`): no levanta nada.
-var _doomed: bool = false
 
 
 static func play(session: GameSession, owner: String = Unit.OWNER_RIVAL) -> void:
@@ -425,7 +423,7 @@ func _build_house() -> void:
 ## Pone una obra de `kind` en la primera casilla libre (y, x) más cercana a `center`, dentro de `build_radius` y lejos de los enemigos; los aldeanos van solos.
 ## `walkable_ok`: puede tocar otros edificios (granjas). Devuelve el id de la obra o -1.
 func _place(kind: String, center: Vector2i, walkable_ok: bool) -> int:
-	if _villagers().is_empty() or _doomed:
+	if _villagers().is_empty():
 		return -1
 	var threats: Array[Unit] = _threats()
 	var size: Vector2i = _data.building_size(GameData.base_kind(kind))
