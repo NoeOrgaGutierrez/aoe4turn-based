@@ -34,7 +34,7 @@ func test_solo_dificil_recolecta_mas() -> void:
 	d.load_all()
 	assert_eq(d.ai_gather(10, "easy"), 10)
 	assert_eq(d.ai_gather(10, "normal"), 10)
-	assert_eq(d.ai_gather(10, "hard"), 11, "115 % redondeado hacia abajo")
+	assert_eq(d.ai_gather(5, "hard"), 6, "20 % más, también en lo que se recoge de 5 en 5")
 	assert_eq(d.ai_gather(2, "hard"), 2, "mínimo la tasa base")
 
 

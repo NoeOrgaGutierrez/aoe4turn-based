@@ -200,7 +200,7 @@
     "hard": {
       "heal_pct": 80,
       "hurt_pct": 35,
-      "villager_per_age": 9,
+      "villager_per_age": 7,
       "builders_per_site": 3,
       "max_farms": 24,
       "farm_sites": 3,
@@ -220,9 +220,11 @@
       "wave_size": 6,
       "wave_growth": 3,
       "army_pct": 45,
+      "age_army_pct": 40,
+      "center_after_villagers": 28,
       "max_barracks": 3,
       "max_archery_ranges": 2,
-      "age2_turn": 26,
+      "age2_turn": 24,
       "age3_turn": 50,
       "age4_turn": 75,
       "age5_turn": 100,
@@ -232,7 +234,7 @@
       "wall_half_length": 4,
       "stone_share": 10,
       "react_delay": 0,
-      "gather_pct": 115
+      "gather_pct": 120
     }
   }
 }
