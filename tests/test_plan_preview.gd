@@ -31,6 +31,7 @@ func test_move_preview_matches_resolution_and_keeps_state() -> void:
 
 func test_build_preview_walks_to_the_site() -> void:
 	var s := _session(Vector2i(2, 2))
+	s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 	var tc := Building.new()
 	tc.id = s.state.new_id()
 	tc.origin = Vector2i(30, 30)

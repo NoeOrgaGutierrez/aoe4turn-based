@@ -19,6 +19,7 @@ const BUILD_REASONS := {
 	"out_of_bounds": "Fuera del mapa",
 	"enemy_frontier": "Eso está dentro de la frontera de otro jugador",
 	"outside_frontier": "Eso está fuera de tu frontera",
+	"build_outside_frontier": "Fuera de tu frontera solo se puede poner un centro urbano",
 	"blocked": "Zona ocupada o no transitable",
 	"no_room_to_displace": "Sin sitio para apartar las unidades",
 	"unreachable": "Los aldeanos no pueden llegar a esa zona",

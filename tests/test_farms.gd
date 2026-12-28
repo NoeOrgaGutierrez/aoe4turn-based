@@ -86,6 +86,7 @@ func test_sin_madera_rechazado() -> void:
 
 func test_se_puede_colocar_lejos_de_molino_y_centro() -> void:
 	var s := _session()
+	s.data.buildings["town_center"]["frontier"] = 60 # todo el mapa es suyo
 	_mill(s)
 	var u := _villager(s, Vector2i(20, 20))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(20, 22))

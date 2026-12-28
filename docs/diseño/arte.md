@@ -59,6 +59,9 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
   variante. La máscara sigue vinculada a cada hoja, incluido el prototipo de edificio de la parte 1 de #273.
 - Terreno: ocho suelos continuos (`ground/hierba|tierra|arena|nieve|bosque|roca|lecho|agua`) que se funden entre sí sin
   que se vea la cuadrícula ni la repetición. Cómo se mezclan está en `mapa.md`.
+- Lo que hay en el mapa se dibuja pensando en verlo entero en un portátil modesto. Los recursos y las montañas se quedan
+  dibujados (`DepthLayer`) y solo se rehace la fila de lo que cambia; todos salen de una sola textura (`PropAtlas`). Nada que
+  dependa del número de recursos se repite en cada fotograma.
 - Seis árboles por bioma, con sombra propia. Bajo minas y edificios, tierra pisada.
 - Recursos con etapas según lo que les queda (umbrales en `data/visual_states.json`); agotados: tocón, mina vacía,
   arbusto vacío.
