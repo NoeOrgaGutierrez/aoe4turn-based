@@ -398,7 +398,7 @@ static func next_resource(state: GameState, data: GameData, u: Unit, type: Strin
 	return Places.new(state, data, u.owner).best(type, [u] as Array[Unit]).get("goal") as ResourceNode
 
 
-## Sitios donde puede trabajar la gente de `who` (los recursos, solo los de su frontera), del mejor al peor. Lo que cuesta cada uno es, sobre todo, los pasos que hay
+## Sitios donde puede trabajar la gente de `who`, del mejor al peor. En la frontera de un enemigo, solo lo que tenga al lado un depósito propio. Lo que cuesta cada uno es, sobre todo, los pasos que hay
 ## andando hasta un depósito propio (se hacen en cada viaje) y luego los que da el aldeano para llegar (una sola vez); a igual
 ## distancia, se prefiere un depósito con muchos recursos alrededor. Desde `per_resource` aldeanos, cada uno de más en el mismo
 ## recurso cuesta como `crowd_weight`: se reparten por un bosque, pero nadie cruza el mapa teniendo una mina al lado.
@@ -414,6 +414,7 @@ class Places:
 	var _farms: Array[Dictionary] = []
 	var _costs: Dictionary = {} # id de recurso -> cost
 	var _frontier: Frontier
+	var _stores: Dictionary = {} # tipo -> depósitos propios (`_depots`)
 	var risky: bool = false # `best` ha descartado algún sitio por el peligro
 	var _foes: Array[Dictionary] = []
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
@@ -466,7 +467,7 @@ class Places:
 		WorkSplit._order(u, type, goal)
 		_count(u, 1)
 
-	## ¿Puede seguir `u` donde trabaja? Sin enemigos cerca, ni ahí ni en el viaje al depósito, y, si recoge, dentro de la frontera.
+	## ¿Puede seguir `u` donde trabaja? Sin enemigos cerca, ni ahí ni en el viaje al depósito, y, si recoge, donde le toca (`_open`).
 	func suits(u: Unit) -> bool:
 		if not _foes.is_empty() and not threatened(u.order.target_pos):
 			var type: String = WorkSplit.work_of(u)
@@ -476,7 +477,24 @@ class Places:
 				if site["goal"].id == id and _risky_route(type, site):
 					return false
 		return not threatened(u.order.target_pos) \
-			and (u.order.type != Order.TYPE_GATHER or _frontier.can_gather(_who, u.order.target_pos))
+			and (u.order.type != Order.TYPE_GATHER or _open(WorkSplit.work_of(u), u.order.target_pos))
+
+	## ¿Se recoge `type` en `cell`? En cualquier sitio, pero en la frontera de un enemigo solo con un depósito propio cerca: nadie se mete
+	## en su base por su cuenta.
+	func _open(type: String, cell: Vector2i) -> bool:
+		if not _frontier.hostile(_state, _who, cell):
+			return true
+		return _depots(type).any(func(b: Building) -> bool: return WorkSplit._gap(cell, b) <= int(_rules["around_radius"]))
+
+	## Depósitos propios en pie que aceptan `type`.
+	func _depots(type: String) -> Array[Building]:
+		if not _stores.has(type):
+			var out: Array[Building] = []
+			for b: Building in _state.buildings.values():
+				if b.owner == _who and b.complete and not b.is_ruined() and _state.mods_of(_who, _data).accepts_type(b.kind, type):
+					out.append(b)
+			_stores[type] = out
+		return _stores[type]
 
 	func threatened(cell: Vector2i) -> bool:
 		if not _danger.has(cell):
@@ -551,12 +569,10 @@ class Places:
 			return
 		var found: Array[Dictionary] = []
 		_sites[type] = found
-		var depots: Array[Building] = []
+		var depots: Array[Building] = _depots(type)
 		var doors: Array[Vector2i] = []
-		for b: Building in _state.buildings.values():
-			if b.owner == _who and b.complete and not b.is_ruined() and _state.mods_of(_who, _data).accepts_type(b.kind, type):
-				depots.append(b)
-				doors.append_array(b.adjacent_cells())
+		for b in depots:
+			doors.append_array(b.adjacent_cells())
 		if depots.is_empty():
 			return
 		var map: GameMap = _state.map
@@ -568,7 +584,7 @@ class Places:
 		for id: int in _state.resources:
 			var r: ResourceNode = _state.resources[id]
 			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)) \
-					or not _frontier.can_gather(_who, r.pos):
+					or not _open(type, r.pos):
 				continue
 			var near: Array[int] = []
 			for i in depots.size():

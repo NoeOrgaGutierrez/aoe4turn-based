@@ -100,7 +100,6 @@ func test_another_safe_job_is_taken_instead_of_waiting() -> void:
 func test_never_walks_past_an_enemy_to_work() -> void:
 	var s := _field(1, Vector2i(8, 19), {"wood": 1})
 	_tree(s, Vector2i(26, 19))
-	s.data.buildings["town_center"]["frontier"] = 30
 	_foe(s, "clubman", Vector2i(16, 19))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_true(_villagers(s)[0].is_idle(), "el árbol es seguro, pero el camino no")
@@ -138,7 +137,6 @@ func test_wall_builders_come_back() -> void:
 func test_hit_by_someone_unseen_runs_too() -> void:
 	var s := _field(1, Vector2i(20, 19), {"wood": 1})
 	_tree(s, Vector2i(21, 19))
-	s.data.buildings["town_center"]["frontier"] = 30
 	WorkSplit.assign(s.state, s.data, "player")
 	s.state.vision = Vision.create(40, 40)
 	var foe: Unit = _foe(s, "longbowman", Vector2i(26, 19))

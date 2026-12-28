@@ -57,7 +57,7 @@ func test_each_owner_has_its_age() -> void:
 	assert_eq(SelectionSummary.summarize(s, d, [] as Array[int], mine.id)["title"], "Base de blindados")
 	assert_eq(SelectionSummary.summarize(s, d, [] as Array[int], theirs.id)["title"], "Establo")
 	theirs.owner = "player"
-	assert_eq(s.building_name(theirs, d), "Base de blindados", "conquistado, el del nuevo dueño")
+	assert_eq(s.building_name(theirs, d), "Base de blindados", "el de su dueño")
 
 
 func test_build_menu_changes_name_but_not_hotkey() -> void:

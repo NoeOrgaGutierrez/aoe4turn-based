@@ -1,7 +1,7 @@
 class_name PendingOrders
 extends RefCounted
 ## Lo que falta por ordenar antes de terminar el turno. Las tropas sin órdenes lo impiden y se atienden de una en una (un ejército,
-## entero); también los aldeanos mal repartidos, que se arreglan con los números del panel: un recurso sin sitio en la frontera se baja
+## entero); también los aldeanos mal repartidos, que se arreglan con los números del panel: un recurso sin sitio conocido se baja
 ## (`WorkSplit.without_place`) y con alguien sin hacer nada se sube otro (`WorkSplit.idle`). Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
 
 ## Centros urbanos ya recordados este turno.
@@ -78,7 +78,7 @@ func text(state: GameState, data: GameData, who: String) -> String:
 	var no_place: String = _no_place(state, data, who)
 	var idle: int = WorkSplit.idle(state, data, who).size() if no_place == "" else 0
 	if no_place != "":
-		out.append("Sin %s en tu frontera" % String(Hud.BAR_NAMES[no_place]).to_lower())
+		out.append("Sin sitios de %s" % String(Hud.BAR_NAMES[no_place]).to_lower())
 	if idle > 0:
 		out.append("%d aldeano%s sin hacer nada" % [idle, "" if idle == 1 else "s"])
 	if not out.is_empty():

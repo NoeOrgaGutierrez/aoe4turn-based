@@ -123,7 +123,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   35 % (`farm_ring`); varios centros no se suman. La casa también recibe comida, como un molino, y el campamento minero
   investiga las mejoras de la herrería (`works_as`). Por eso **no tienen herrería** (Noe, 28 dic 2026): no sale en
   «Construir», y la ayuda del campamento minero dice que hace su trabajo. El molino sí lo tienen, porque la casa no
-  investiga el arado ni el riego ni amplía la frontera. Las herrerías de partidas guardadas o conquistadas siguen valiendo.
+  investiga el arado ni el riego ni amplía la frontera. Las herrerías de partidas guardadas siguen valiendo.
 
 - **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 2 casillas y
   cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que

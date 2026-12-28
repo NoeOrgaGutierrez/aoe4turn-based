@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes, conquista, a salvo y lo que hace en apuros.
+## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes, a salvo y lo que hace en apuros.
 
 
 func _game(level: String = "normal", people: int = 24) -> GameSession:
@@ -71,7 +71,7 @@ func test_construye_otro_centro_urbano_tambien_en_facil() -> void:
 		assert_eq(_count(s, "town_center"), 2, "centros urbanos en %s" % level)
 
 
-## Con las minas de su base agotadas acerca la frontera y sigue sacando oro de las vetas del mapa (`MineGenerator`).
+## Con las minas de su base agotadas pone un campamento junto a las vetas del mapa (`MineGenerator`).
 func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
 	var s := _game()
 	s.state.ai.erase("player")
@@ -91,6 +91,8 @@ func test_va_a_las_vetas_del_mapa_cuando_se_le_acaban_las_suyas() -> void:
 	for _i in 30:
 		s.state.stocks_of("rival").merge({"food": 1000, "wood": 1000}, true) # solo le falta lo de las minas
 		s.end_turn()
+	assert_true(s.state.buildings.values().any(func(b: Building) -> bool: return b.owner == "rival" and b.kind == "mining_camp" \
+		and veins.any(func(r: ResourceNode) -> bool: return RivalAI._dist_to(b, r.pos) <= 2)), "pone un campamento minero al lado")
 	assert_true(veins.any(func(r: ResourceNode) -> bool: return r.remaining < s.data.resource_amount(r.type)), "saca de una veta")
 
 
@@ -172,24 +174,19 @@ func test_retira_la_oleada_si_el_enemigo_es_mucho_mayor() -> void:
 		assert_eq(bool(s.state.memory_of("rival")["wave_active"]), level == "easy", "en %s" % level)
 
 
-func test_ocupa_las_ruinas_de_un_centro_urbano_enemigo() -> void:
+func test_unas_ruinas_ya_no_son_un_objetivo() -> void:
 	var s := _game()
 	var foe: Building = _tc(s, "player")
-	foe.hp = 0
 	_know(s, foe)
-	var men: Array[Unit] = []
-	for i in 4:
-		men.append(_unit(s, "spearman", "rival", foe.origin + Vector2i(-3 - i % 2, -3))) # llegan en un turno, sin árboles por medio
-	for id: int in s.state.units.keys():
-		if s.state.units[id].owner == "player":
-			s.state.units.erase(id)
-	s.state.memory_of("rival").merge({"wave_active": true, "wave_ids": men.map(func(u: Unit) -> int: return u.id), "wave_start": 4,
-		"wave_number": 0}, true)
-	s.state.update_visions(s.data)
-	for _i in 6:
-		RivalAI.play(s)
-		s.end_turn()
-	assert_eq(foe.owner, "rival", "se queda con el centro urbano")
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	assert_eq(int(RivalAIGuerra._objective(ai, foe.origin).get("id", -1)), foe.id, "en pie, el centro urbano es lo primero")
+	ai._vision.seen_buildings[foe.id]["ruined"] = true
+	assert_true(RivalAIGuerra._objective(ai, foe.origin).is_empty(), "en ruinas, se va a otra cosa")
 
 
 func test_pone_a_salvo_a_los_aldeanos_y_los_devuelve() -> void:

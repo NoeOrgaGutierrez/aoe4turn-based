@@ -65,7 +65,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   que de nadie y a los mismos pasos andando de su base (±2). Con dos jugadores son espejo exacto.
 - Son 12 en un mapa normal para dos (6 por jugador); con otro tamaño, según la superficie: 4 por jugador en el pequeño, 10 en el
   grande. Con más jugadores, por ejemplo, 4 por jugador con 8.
-- Quedan fuera de la primera frontera: para sacarlas hay que ampliarla (ver `fronteras.md`). La IA lo hace al agotar las de su base.
+- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace al agotar las de su base.
 - «Cordillera» conserva además sus vetas al pie de las montañas.
 - Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); lo que da cada mina, en `resources.json`.
 

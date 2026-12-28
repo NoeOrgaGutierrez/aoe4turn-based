@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## Motivo por el que no se puede eliminar `b`: "" si se puede, o "resolving", "ruined", "in_progress", "relocating", "occupied"
-## (aldeanos a salvo dentro), "last_center", "under_siege" (centro urbano con tropas enemigas a la vista y cerca).
+## (aldeanos a salvo dentro), "last_center".
 static func can_demolish(state: GameState, data: GameData, b: Building, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
@@ -19,8 +19,6 @@ static func can_demolish(state: GameState, data: GameData, b: Building, resolvin
 		return "occupied"
 	if b.kind == "town_center" and not _has_other(state, b):
 		return "last_center"
-	if data.is_capturable(b.kind) and _under_siege(state, data, b):
-		return "under_siege"
 	return ""
 
 
@@ -47,16 +45,5 @@ static func demolish(state: GameState, data: GameData, b: Building, resolving: b
 static func _has_other(state: GameState, b: Building) -> bool:
 	for other: Building in state.buildings.values():
 		if other.id != b.id and other.owner == b.owner and other.kind == b.kind and other.complete and not other.is_ruined():
-			return true
-	return false
-
-
-## ¿Hay cerca tropas enemigas que su dueño ve? Así no se elimina un centro urbano para que no lo conquisten.
-static func _under_siege(state: GameState, data: GameData, b: Building) -> bool:
-	var vision: Vision = state.vision_of(b.owner)
-	for u: Unit in state.units.values():
-		if not u.dead and data.is_military(u.kind) and state.players.has(u.owner) and not state.allied(u.owner, b.owner) \
-				and Defensas.footprint_distance(u.pos, b) <= data.demolish_enemy_radius() \
-				and (vision == null or vision.is_visible(u.pos)):
 			return true
 	return false

@@ -174,7 +174,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
   formado cuenta como una y se selecciona entero, esté donde esté. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - **Aldeanos bien repartidos** (Noe, 27 dic 2026): tampoco termina, y se atiende después de las tropas, si
-  - **no queda un recurso en la frontera** para aldeanos que lo piden («Sin oro: amplía tu frontera», «Sin comida: haz granjas»;
+  - **no se conoce ningún sitio de un recurso** para aldeanos que lo piden («Sin oro: explora», «Sin comida: haz granjas»;
     `WorkSplit.without_place`). Se arregla en el mismo turno bajando su número;
   - **hay aldeanos sin hacer nada** que se pondrían a trabajar al subir un número (`WorkSplit.idle`). La cámara va a uno.
   Cada pulsación dice qué hacer y destaca los números. No lo impiden los que el jugador no puede arreglar: con un enemigo cerca, yendo

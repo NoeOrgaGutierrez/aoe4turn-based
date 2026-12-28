@@ -52,6 +52,7 @@
   "repairs": 1,
   "house_margin": 4,
   "mill_max_distance": 24,
+  "gather_max_distance": 14,
   "army_pct": 40,
   "army_food": 60,
   "age_reserve_pct": 70,

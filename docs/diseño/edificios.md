@@ -44,7 +44,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 | `mill` | Molino | | | Silo |
 
 - Cambia al avanzar de edad, aunque la tropa del edificio aún no haya evolucionado (`evolucion.md`).
-- El de otro jugador se llama como en la edad de ese jugador. Un edificio conquistado toma la del nuevo dueño.
+- El de otro jugador se llama como en la edad de ese jugador.
 - Los demás (centro urbano, casa, granja, mercado, muralla, puerta y los propios de una civilización) hacen siempre lo mismo y no
   cambian de nombre.
 
@@ -75,8 +75,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - Es inmediato: el terreno queda libre en ese turno. No devuelve su coste, pero sí lo que tuviera encargado y los recursos que
   esperaban en un mercado. Los demás jugadores se enteran cuando vuelven a ver el sitio.
 - Los aldeanos de una granja eliminada pasan a otro trabajo. La población que daba se pierde; nadie muere por pasarse del máximo.
-- No se puede eliminar el único centro urbano en pie, ni uno con tropas enemigas a la vista a 8 casillas o menos (`demolish` en
-  `data/game_config.json`): así no se evita la conquista. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
+- No se puede eliminar el único centro urbano en pie. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
 - La máquina no elimina edificios.
 
 ## Colas adicionales y reubicación (#273, parte 2)

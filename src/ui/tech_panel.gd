@@ -124,7 +124,7 @@ static func places(state: GameState, data: GameData, who: String, id: String) ->
 	return out
 
 
-## ¿Se investiga la mejora en `kind`? También vale un edificio que `who` no puede construir, pero tiene (conquistado).
+## ¿Se investiga la mejora en `kind`? También vale un edificio que `who` no puede construir, pero tiene (de una partida guardada).
 static func _researches(state: GameState, data: GameData, who: String, kind: String, id: String) -> bool:
 	return data.queue_capacity(kind) > 0 and state.mods_of(who, data).roles(kind).has(data.tech_building(id))
 
