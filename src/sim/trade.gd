@@ -106,6 +106,13 @@ static func crosses_enemy(state: GameState, data: GameData, who: String, from: B
 	return false
 
 
+## ¿Está `p` a `radius` casillas o menos de la línea recta entre dos edificios?
+static func near_route(from: Building, to: Building, p: Vector2i, radius: int) -> bool:
+	var a := Vector2(from.origin + from.size / 2)
+	var b := Vector2(to.origin + to.size / 2)
+	return Geometry2D.get_closest_point_to_segment(Vector2(p), a, b).distance_to(Vector2(p)) <= radius
+
+
 static func is_trading(u: Unit) -> bool:
 	return u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE
 

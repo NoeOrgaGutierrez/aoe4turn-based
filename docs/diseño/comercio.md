@@ -55,7 +55,7 @@ Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedr
 - Cada lote comprado sube el precio de ese recurso 4 de oro y cada lote vendido lo baja 4, entre 20 y 300. Cada turno vuelve 2 hacia
   el normal.
 - Los precios son de cada jugador (`GameState.market_prices`), da igual cuántos mercados tenga. Números en `trade.exchange` de
-  `data/game_config.json`; reglas en `Exchange`. La máquina no intercambia.
+  `data/game_config.json`; reglas en `Exchange`. La máquina también intercambia (`ia.md`).
 
 ## Envíos a un aliado
 
@@ -89,4 +89,4 @@ Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedr
 - El envío viaja de verdad, con comerciantes, porque Noe pidió que no fuera instantáneo y que pasara por el Mercado.
 - Se cobra al ordenarlo, y no al salir, para que nadie prometa lo que luego gasta.
 - Los recursos de un envío van **antes** que la ruta: el siguiente comerciante que salga lleva el envío.
-- La máquina construye su Mercado, comercia y manda a sus aliados lo que le sobra; en fácil, no (ver `ia.md`).
+- La máquina construye su Mercado, comercia, intercambia y manda a sus aliados lo que le sobra; en fácil, no (ver `ia.md`).
