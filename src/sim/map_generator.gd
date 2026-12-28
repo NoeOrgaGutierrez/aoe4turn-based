@@ -96,6 +96,9 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 
 	# Vetas de piedra y oro pegadas a las montañas (solo si el tipo de mapa las tiene).
 	terrain.place_ores(s, data, used)
+	# Oro y piedra por todo el mapa, a partes iguales: se tiene que poder llegar a todas las vetas.
+	for id in MineGenerator.place(s, data, used):
+		keep[id] = true
 
 	# Bosques extra repartidos por el mapa, fuera de las zonas de inicio (con 2 casillas de margen) (pueden fallar sin invalidar el mapa).
 	var zones: Array[Vector2i] = starts

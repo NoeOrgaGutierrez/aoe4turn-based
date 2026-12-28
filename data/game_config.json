@@ -11,6 +11,7 @@
   "tile_capacity": 4,
   "min_damage": 1,
   "ranged_needs_sight": true,
+  "mines": { "count": 12, "vein": 2, "spacing": 12 },
   "treasures": {
     "pairs": 6, "amounts": { "food": 75, "wood": 75, "gold": 50 },
     "min_start_distance": 14, "max_start_distance": 50, "spacing": 8, "camp_gold": 150, "detour": 8
