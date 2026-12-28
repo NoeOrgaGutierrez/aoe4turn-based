@@ -19,6 +19,7 @@ extends SceneTree
 ##   (ID de unidad: su número, o `explorador`, `aldeano`, `aldeano2`... por orden de id; los números cambian en cada partida)
 ##   centrar_unidad ID | centrar_casilla X Y
 ##   clic X Y | clic_der X Y      clic en un punto de la pantalla
+##   raton X Y                    lleva el ratón a un punto de la pantalla, sin clic (ayudas de los botones)
 ##   arrastrar X1 Y1 X2 Y2        arrastre izquierdo (selección por caja)
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
@@ -216,6 +217,10 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(w2)
 			await _frames(5)
 			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			return true
+		"raton":
+			await _mover_raton(Vector2(float(p[1]), float(p[2])))
+			await _frames(3)
 			return true
 		"raton_casilla":
 			var w4: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))

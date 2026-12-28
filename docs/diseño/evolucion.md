@@ -27,7 +27,8 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
 - El edificio solo entrena la tropa a la que ha llegado la línea. **Avanzar de edad no evoluciona nada**: quien no
   paga sigue con la de antes, y puede pagar los pasos atrasados cuando quiera.
 - El cuartel entrena honderos (en la Edad de Piedra aún no hay campo de tiro) hasta que pasan a arqueros.
-- La fábrica entrena tanques cuando la caballería ha llegado a tanque en el establo.
+- Los tanques salen del establo. La fábrica ya no se construye (Noe, 28 dic 2026): solo repetía los tanques, y más cara. Las de
+  partidas guardadas siguen entrenándolos.
 - Las tropas propias de una civilización ocupan un paso: en lugar de la común (`replaces`) o a su lado (`alongside`).
   Salen al pagar ese paso y evolucionan a la común siguiente. Las que van al lado: zhuge nu (ballestero), monje guerrero
   y mangudai (caballero), ozutsu y lansquenete (alabardero), nido de abejas y gran bombarda (cañón).

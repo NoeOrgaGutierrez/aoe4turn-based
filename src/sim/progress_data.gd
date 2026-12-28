@@ -179,6 +179,9 @@ static func _validate_own_kinds(d: GameData, errs: Array[String]) -> void:
 			var entry: Dictionary = table[kind]
 			if entry.has("civ") and not d.civ_ids().has(String(entry["civ"])):
 				errs.append("%s.civ no es una civilización" % kind)
+			if entry.has("not_for") and (not d.buildings.has(kind) or not entry["not_for"] is Array \
+					or entry["not_for"].any(func(c: Variant) -> bool: return not d.civ_ids().has(str(c)))):
+				errs.append("%s.not_for debe ser una lista de civilizaciones de un edificio" % kind)
 			if entry.has("max_owned") and (not _is_int(entry["max_owned"]) or int(entry["max_owned"]) <= 0):
 				errs.append("%s.max_owned debe ser un entero > 0" % kind)
 			for rule in rules:
@@ -274,6 +277,8 @@ static func _validate_effect(d: GameData, where: String, e: Variant, errs: Array
 		"works_as":
 			if not d.buildings.has(String(e.get("target", ""))) or not d.buildings.has(str(e.get("value", ""))):
 				errs.append("%s: works_as necesita dos edificios" % where)
+			if typeof(e.get("note", "")) != TYPE_STRING:
+				errs.append("%s: works_as.note debe ser un texto" % where)
 		"relics":
 			if not d.is_defensive(String(e.get("target", ""))):
 				errs.append("%s: relics.target debe ser un edificio que dispare" % where)
