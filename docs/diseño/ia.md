@@ -87,7 +87,7 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
 5. **Edad**: desde `age<N>_turn`, con `monument_builders` (4) aldeanos y `age_min_villagers` (12), 2 más por edad. Reserva los recursos cuando
    tiene el `age_reserve_pct` (70 %) de cada uno o a los `age_patience` (40) turnos de retraso. No avanza con enemigos encima, con menos
    del `age_army_pct` (60 %) de las tropas que tocan ni si ha visto un ejército bastante mayor. De las dos ventajas elige la que va antes en `option_priority`.
-6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`; en fácil no).
+6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`).
 
 Un recurso solo cuenta si está en su niebla (`knows_resource`). Construye donde puede cualquiera (ver `fronteras.md`): si el recurso que
 quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo hace suyo, y si ni así llega, una casa que la acerque.
@@ -95,14 +95,15 @@ quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo ha
 ### Expansión, comercio y aliados
 
 - **Centros urbanos**: con `center_after_villagers` (20) aldeanos pone otro junto a la mina conocida con más recursos fuera de su frontera,
-  a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Si pierde el último, repara las
+  a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Guarda
+  para él la piedra y, cuando ya la tiene, la madera (en fácil no), salvo que le falten tropas, casas o un depósito. Si pierde el último, repara las
   ruinas o levanta otro.
 - **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin pisar frontera enemiga y
   mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
   mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.
   Sin destinos conocidos, también lo levanta desde la edad `exchange_market_age` (3), para intercambiar.
-- **Intercambio**: hasta `exchange_lots` lotes por turno (2; en difícil 4, en fácil no). Compra con el oro que no guarda lo que le falta para la edad
-  siguiente o para tener `exchange_floor` (100) de comida y madera; si lo que falta es oro, vende de lo que más le sobra y se queda `exchange_keep` (300).
+- **Intercambio**: hasta `exchange_lots` lotes por turno (2; en difícil 4, en fácil 1). Compra con el oro que no guarda lo que le falta para la edad
+  siguiente, para otro centro urbano o para tener `exchange_floor` (100) de comida y madera; si lo que falta es oro, vende de lo que más le sobra y se queda `exchange_keep` (300).
   No opera con el precio movido más de `exchange_price_pct` (30 %), salvo para vender lo que pasa de `exchange_over` (1000).
 - **Envíos**: con un aliado, le manda de `aid_amount` (200) en 200 lo que pasa de `aid_over` (900).
 - **Ruinas**: sin enemigos encima repara una por turno y quita las que no se pueden reparar.
@@ -127,6 +128,11 @@ quiere queda fuera de su frontera, pone el depósito en el borde, donde ya lo ha
 - **Defensa**: si un enemigo **visible** está a `defend_radius` (12) o menos de un edificio suyo, los de casa van a por él repartiéndose
   los golpes (ver Ataque). Un explorador no le hace moverse. Si no hay amenaza, van a los suyos en este orden: ayudar a un aliado al que ve
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
+- **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan en su frontera, que cura. De una oleada, los que bajan del
+  `hurt_pct` y no tienen a nadie encima vuelven a casa.
+- **Posturas**: los de casa, a la defensiva, para no salir detrás del primero que pase; los que atacan, agresivos (en fácil, todos agresivos).
+- **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
+  ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
 - **A salvo**: si la mitad de sus aldeanos huye y sus tropas no pueden, los mete en el centro urbano, `shelter_turns` (6) turnos como mucho.
 
 ### Ataque
@@ -137,7 +143,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Salir**: desde `first_attack_turn` (30), con `wave_size` tropas, más `wave_growth` por oleada anterior y `wave_per_age` por edad (tope
   `wave_max`, y al menos `wave_pct` por cada 100 aldeanos), y si cree que gana a lo que ha visto (`attack_pct`). A los
   `wave_patience` (25) turnos sin salir se conforma con menos.
-- **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Los refuerzos salen de `wave_size` en `wave_size`.
+- **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera, y si está en tierra enemiga (que desgasta) va al
+  encuentro de los demás. Los refuerzos salen de `wave_size` en `wave_size`.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (se conquista y decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   zona de inicio del contrario más cercano (por simetría) o a lo que quede sin explorar junto a ella.
@@ -163,7 +170,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | Parámetro | Fácil | Normal | Difícil |
 |---|---|---|---|
 | `plan_ahead` y `focus`: planear el gasto y pelear con cabeza | no | sí | sí |
-| `villager_target` (+ `villager_per_age`) | 12 (+4) | 20 (+6) | 28 (+9) |
+| `villager_target` (+ `villager_per_age`) | 12 (+4) | 20 (+6) | 28 (+7) |
 | `first_attack_turn` | 60 | 30 | 30 |
 | `wave_size` (primera oleada) | 4 | 4 | 6 |
 | `wave_growth` / `wave_per_age` | 1 / 0 | 2 / 4 | 3 / 6 |
@@ -171,18 +178,23 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `army_pct` | 35 | 40 | 45 |
 | `max_soldiers` | 8 | 200 | 200 |
 | `max_barracks` | 1 | 2 | 3 |
-| `max_town_centers` | 1 | 2 | 3 |
-| `max_traders` | 0 | 6 | 12 |
-| `exchange_lots`: lotes que intercambia por turno | 0 | 2 | 4 |
+| `max_age` | 4 | 6 | 6 |
+| `max_archery_ranges` / `max_stables` / `max_towers` | 1 / 1 / 1 | 2 / 1 / 1 | 2 / 1 / 2 |
+| `max_town_centers` | 2 | 2 | 3 |
+| `max_traders` | 2 | 6 | 12 |
+| `exchange_lots`: lotes que intercambia por turno | 1 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
-| Tesoros, aliados, refugio, reparar | no | sí | sí |
+| `loot_distance`: tesoros | 20 | 40 | 55 |
+| `heal_pct` / `hurt_pct` | 40 / 0 | 70 / 25 | 80 / 35 |
+| `age_army_pct`: tropas que pide para avanzar | 60 | 60 | 40 |
 | `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
-| `gather_pct` (recolección, %) | 100 | 100 | 115 |
+| `gather_pct` (recolección, %) | 100 | 100 | 120 |
 
-Medido con partidas entre máquinas en las mismas semillas: difícil gana a normal, y normal y difícil a fácil.
+Las tres usan todas las funciones del juego (Noe, 27 dic 2026); fácil, tarde, en pequeño y sin planear. Medido con partidas entre máquinas
+cambiando los lados: normal arrasa a fácil, y difícil supera a normal en la mayoría.
 
 El multiplicador de recolección del rival en **difícil** (propuesta del issue) es la única diferencia de regla: el
-rival recoge un 15 % más por turno (redondeado hacia abajo, mínimo la tasa base). Ve lo mismo y paga lo mismo.
+rival recoge un 20 % más por turno (redondeado hacia abajo: con un 15 %, de 5 en 5 no se notaba). Ve lo mismo y paga lo mismo.
 Son números de partida afinables en `data/` sin tocar código. Se elige al empezar la partida con el panel «Nueva partida» (`src/ui/new_game_panel.gd`: Fácil / Normal / Difícil) o, sin él, con
 `--dificultad=easy|normal|hard` en la línea de órdenes (y `JUGAR_DIFICULTAD` en `tools/jugar`). `GameSession.new_game(semilla, nivel)`
 la guarda en `GameState.ai_difficulty`, que se guarda con la partida (sin ella, normal). El retraso al reaccionar usa
@@ -195,9 +207,9 @@ La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con la
 `order_attack`...). Parámetros en `data/ai.json` (nada en el código):
 
 - **Campo de tiro** (parte 1, hecha: `_build_archery_range` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_archery_range.gd`): como el cuartel, con `archery_after_pop` (14) de población y madera para él, junto a su centro
-  urbano hacia la zona del jugador (`max_archery_ranges`: fácil 0, normal 1, difícil 2). Mantiene `archery_queue` (1) arqueros
+  urbano hacia la zona del jugador (`max_archery_ranges`: fácil 1, normal y difícil 2). Mantiene `archery_queue` (1) arqueros
   en cola si hay recursos y población.
-- **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 0, normal 1, difícil 1). Mantiene
+- **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 1, normal 1, difícil 1). Mantiene
   `stable_queue` (1) jinetes en cola. Lo coloca a 10 casillas de su centro urbano hacia el jugador. Como con el campo de tiro,
   mientras ahorra para él solo esperan los depósitos (no las granjas, para no frenar la comida). Además, con `stable_min_soldiers` (4) soldados ya vivos, los edificios militares no entrenan tropas que cuesten madera hasta tener el establo (si no, la madera nunca llega a 200). El establo entrena el primero de todos, y mientras tiene la cola vacía y solo le falta comida para un jinete (80), los demás edificios esperan (si no, la comida se gasta cada turno antes de llegar a 80). Hasta la parte 6 (`composition`) eso hace que salgan más jinetes que otras tropas.
 - **Evoluciones** (`evolucion.md`; `_tech_wishes`): paga el paso siguiente de cada línea para la que tiene edificio, antes que
@@ -245,7 +257,7 @@ una muralla corta con puerta. Respeta las edades y los costes mediante las misma
 Las coloca por simetría respecto a la base del rival, sin consultar casillas ocultas: una torre cada vez, hasta
 `max_towers`; cuando tiene piedra suficiente, construye una puerta central y los tramos laterales con `build_wall_line`.
 La muralla se intenta una sola vez. Parámetros comunes en `data/ai.json`: `tower_after_pop` 24, `wall_half_length` 3,
-`wall_after_pop` 26, `wall_distance` 13; fácil desactiva torres y muralla, difícil permite 2 torres y usa media longitud
+`wall_after_pop` 26, `wall_distance` 13; fácil usa media longitud 2, difícil permite 2 torres y usa media longitud
 4. `stone_share` aumenta el porcentaje de piedra en difícil desde el primer cuartel, para que las defensas no dependan de los recursos
 iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
@@ -288,12 +300,12 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 - Dado el mismo estado y semilla, entonces la IA da las mismas órdenes; guardar y cargar a mitad no cambia lo que hace después.
 - Dadas las tres dificultades, entonces los parámetros salen de `data/ai.json` y solo difícil recolecta más.
 - (#227) Dada una partida normal o difícil con suficiente población, piedra y un cuartel, entonces la IA intenta
-  construir sus defensas usando las mismas validaciones; fácil no las construye.
+  construir sus defensas usando las mismas validaciones.
 - Dadas unidades y edificios del rival fuera de la vista del jugador, entonces no se dibujan (los edificios sí, recordados).
 
 ## Decisiones (propuestas de #222, a confirmar por Noe)
 
-- Dificultad por defecto **normal**; difícil solo recolecta un 15 % más (propuesta del issue). Primer ataque no antes del
+- Dificultad por defecto **normal**; difícil solo recolecta un 20 % más. Primer ataque no antes del
   turno 40 en normal (propuesta del issue).
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
 - Victoria y derrota llegaron con #223 (ver `turnos.md`). La IA nunca se rinde.
@@ -301,4 +313,5 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Pendiente
 
+- No usa, a propósito: eliminar edificios (no gana nada), ni «Repetir», «Guardia» o el ejército de reunión, que ahorran clics a una persona.
 - Que la IA se rinda; que las IA aliadas ataquen juntas a propósito; puestos avanzados cerca del enemigo; mensajes de aviso afinados.
