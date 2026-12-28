@@ -67,7 +67,8 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
   no toque el borde de la celda (`Tropa.hojas` da el tamaño según el arma).
 - **Humo**: `P.humo(punto)` marca una chimenea; el juego dibuja ahí `effect/humo_claro`.
 - **Peso**: `project.godot` importa las imágenes sin rellenar de color lo transparente (`fix_alpha_border`): la descarga web
-  ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: vigila `index.pck` (unos 98 de 100 tras las tropas de la evolución).
+  ocupa la mitad y se ve igual. GitHub no admite archivos de más de 100 MB: el juego web se publica en trozos
+  (`scripts/partir_web.py`), así que ese límite ya no frena el arte, pero cada MB alarga la descarga.
 - **Al terminar**: `python3 art/codigo/3d/comprimir.py assets/art/building/<hojas>.png`.
 - **Color de jugador**: material `equipo`. Sale gris claro y el juego lo tiñe con la máscara.
 - **Nada fuera de la huella**: ni piezas ni sombra en el suelo (se desvanece antes del borde).

@@ -94,6 +94,12 @@ jobs:
           ls -la build/web
           test -f build/web/index.wasm
 
+      # GitHub no admite archivos de más de 100 MB: el juego se publica en trozos y la página los une al cargar.
+      - name: Partir el juego en trozos
+        run: |
+          python3 scripts/partir_web.py build/web
+          ls -la build/web
+
       - name: Publicar en gh-pages
         # Varios workflows escriben en gh-pages a la vez (otras previews, su limpieza, las fotos del arte):
         # si el push pierde la carrera, se trae lo último de gh-pages, se vuelve a copiar y se reintenta.
@@ -110,6 +116,7 @@ jobs:
           for i in 1 2 3 4 5 6; do
             bash scripts/limpiar_previews.sh "$W"
             mkdir -p "$W/$DEST"
+            rm -f "$W/$DEST"/index*.pck  # los trozos de la versión anterior tienen otro nombre
             cp -r build/web/. "$W/$DEST/"
             echo "$VERSION" > "$W/$DEST/version.txt"
             touch "$W/.nojekyll"

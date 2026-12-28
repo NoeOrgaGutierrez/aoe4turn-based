@@ -104,7 +104,7 @@ Los hotfix (`hotfix/X.Y.Z` → `main`) se publican igual al fusionarse.
 | `flujo-fusion.yml` | Tras fusionar: siguiente parte o cerrar el issue |
 | `panel-resumen.yml` | Resumen 📋 de cada PR en el panel del issue |
 | `arte-fotos.yml` | Fotos del arte del PR en el panel |
-| `web-preview.yml` | Versión jugable de cada PR en GitHub Pages; borra las de los PR que ya no están abiertos |
+| `web-preview.yml` | Versión jugable de cada PR en GitHub Pages, en trozos (`scripts/partir_web.py`) porque GitHub no admite archivos de más de 100 MB; borra las de los PR que ya no están abiertos |
 | `guard.yml` | Comprueba título, issue enlazado y diseño aprobado en los pedidos grandes |
 | `ci.yml` | Tests de Godot y nombres de rama |
 | `nueva-issue.yml` | Issue redactado por Claude |
