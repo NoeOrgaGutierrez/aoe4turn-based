@@ -56,8 +56,7 @@ static func _remember(ai: RivalAI) -> void:
 		if ai._state.turn - int(s[1]) > ai._p("memory_turns") or ai._vision.is_visible(Vector2i(s[2], s[3])):
 			seen.erase(id)
 	for t in visible_foes(ai):
-		if t.owner != Unit.OWNER_NEUTRAL:
-			seen[str(t.id)] = [t.kind, ai._state.turn, t.pos.x, t.pos.y]
+		seen[str(t.id)] = [t.kind, ai._state.turn, t.pos.x, t.pos.y]
 	if seen.is_empty():
 		ai._mem().erase("seen")
 	else:
@@ -342,7 +341,7 @@ static func _help_ally(ai: RivalAI, men: Array[Unit]) -> bool:
 		return false
 	var foes: Array[Unit] = []
 	for t in visible_foes(ai):
-		if t.attack <= 0 or t.owner == Unit.OWNER_NEUTRAL:
+		if t.attack <= 0:
 			continue
 		for b: Building in ai._state.buildings.values():
 			if b.owner != ai.who and ai._state.allied(b.owner, ai.who) and not b.is_ruined() and RivalAI._dist_to(b, t.pos) <= ai._p("defend_radius"):
@@ -358,50 +357,31 @@ static func _help_ally(ai: RivalAI, men: Array[Unit]) -> bool:
 	return true
 
 
-## Un tesoro suelto lo recoge el más rápido; el de un campamento, todos juntos si les ganan de sobra. Solo los que ha descubierto.
+## Un tesoro lo recoge el más rápido. Solo los que ha descubierto.
 static func _loot(ai: RivalAI, men: Array[Unit]) -> bool:
 	if ai._p("loot_distance") <= 0:
 		return false
 	var best: Vector2i = NONE
 	var best_d: int = ai._p("loot_distance") + 1
-	var held: bool = false
 	for t: Dictionary in ai._state.treasures:
 		var cell: Vector2i = t["pos"]
 		var d: int = RivalAI._dist_to(ai._tc, cell)
 		if d >= best_d or Treasures.taken_by(t, ai.who) or (ai._vision != null and not ai._vision.is_explored(cell)) \
 				or not _towers_near(ai, cell, 7).is_empty() or Frontier.of(ai._state, ai._data, ai.who).hostile(ai._state, ai.who, cell):
 			continue
-		var guarded: bool = UnitTraits.guarded(ai._state, cell)
-		if guarded and ratio(ai, men, _camp(ai)) < ai._p("camp_pct"):
-			continue
 		best = cell
 		best_d = d
-		held = guarded
 	if best == NONE:
 		return false
-	var foes: Array[Unit] = visible_foes(ai).filter(func(t: Unit) -> bool: return RivalAI._cheb(t.pos, best) <= 8)
-	if held and not foes.is_empty() and RivalAI._cheb(_center(men), best) <= LOCAL:
-		engage(ai, men, foes)
-	elif held:
-		_march(ai, men, best)
-	else:
-		var runner: Unit = men[0]
-		for u in men:
-			if RivalAI._cheb(u.pos, best) * runner.move_per_turn < RivalAI._cheb(runner.pos, best) * u.move_per_turn:
-				runner = u
-		ai._s.order_move([runner.id] as Array[int], best, ai.who)
-		var rest: Array[Unit] = men.duplicate()
-		rest.erase(runner)
-		_gather(ai, rest, ai._rally_pos())
+	var runner: Unit = men[0]
+	for u in men:
+		if RivalAI._cheb(u.pos, best) * runner.move_per_turn < RivalAI._cheb(runner.pos, best) * u.move_per_turn:
+			runner = u
+	ai._s.order_move([runner.id] as Array[int], best, ai.who)
+	var rest: Array[Unit] = men.duplicate()
+	rest.erase(runner)
+	_gather(ai, rest, ai._rally_pos())
 	return true
-
-
-## Los saqueadores de un campamento, según las reglas del mapa.
-static func _camp(ai: RivalAI) -> Array[Unit]:
-	var out: Array[Unit] = []
-	for _i in int(ai._data.raider_camps().get("units", 0)):
-		out.append(Unit.create(-1, "raider", Vector2i.ZERO, ai._data))
-	return out
 
 
 ## El grupo avanza atacando hacia `at`; no repite la orden a quien ya va.
@@ -451,10 +431,10 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 	var need: int = mini(ai._p("max_soldiers"), ai._p("wave_size") + ai._p("wave_growth") * int(mem.get("wave_number", 0)) \
 		+ ai._p("wave_per_age") * (ai._age() - 1))
 	need = maxi(need, RivalAITrabajo.count(ai) * ai._p("wave_pct") / 100)
-	if ai._state.turn < ai._p("first_attack_turn") or soldiers.size() < mini(need, ai._p("wave_max")) or not threats.is_empty() \
+	if ai._state.turn < ai._paced("first_attack_turn") or soldiers.size() < mini(need, ai._p("wave_max")) or not threats.is_empty() \
 			or RivalAICivs.relic_target(ai).x >= 0:
 		return false
-	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._p("wave_patience")
+	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._paced("wave_patience")
 	return ratio(ai, soldiers, _remembered_army(ai)) >= (ai._p("retreat_pct") * 5 / 4 if late else ai._p("attack_pct"))
 
 
@@ -642,7 +622,7 @@ static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array
 		return home
 	var men: Array[Unit] = home.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
 	var goal: Vector2i = _last_sighting(ai, true)
-	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._p("first_attack_turn"):
+	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._paced("first_attack_turn"):
 		men = home.filter(func(u: Unit) -> bool: return ai._data.unit_class(u.kind) == "cavalry" and u.kind != "khan")
 		men = men.slice(0, size * 2) if men.size() >= size else ([] as Array[Unit])
 	if men.is_empty() or not threats.is_empty():

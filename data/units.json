@@ -1139,37 +1139,5 @@
     "building_bonus": 3.0,
     "age": 4,
     "alongside": "cannon"
-  },
-  "raider": {
-    "name": "Saqueador",
-    "description": "Guerrero neutral que defiende su campamento.",
-    "plural": "saqueadores",
-    "portrait": "ui/portrait_raider",
-    "move_per_turn": 4,
-    "carry_capacity": 0,
-    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
-    "vision": 5,
-    "can_work": false,
-    "military": true,
-    "hp": 18,
-    "armor": 0,
-    "attack": 6,
-    "class": "infantry"
-  },
-  "wolf": {
-    "name": "Lobo",
-    "description": "Fiera neutral: ataca a quien se acerca a su guarida.",
-    "plural": "lobos",
-    "portrait": "ui/portrait_wolf",
-    "move_per_turn": 6,
-    "carry_capacity": 0,
-    "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
-    "vision": 5,
-    "can_work": false,
-    "military": true,
-    "hp": 16,
-    "armor": 0,
-    "attack": 7,
-    "class": "infantry"
   }
 }

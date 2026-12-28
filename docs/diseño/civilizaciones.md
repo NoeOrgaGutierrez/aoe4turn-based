@@ -97,12 +97,13 @@ El arte propio de cada civilización va después de sus reglas.
 
 Los números viven en `data/civilizations.json`, `data/units.json` y `data/buildings.json`. Una unidad o un edificio con
 `civ` solo lo ve, construye o entrena esa civilización; `max_owned` limita cuántos se pueden tener a la vez, contando
-los que están en marcha.
+los que están en marcha. Un edificio común con `not_for` no lo tienen esas civilizaciones. Regla: ninguna civilización tiene un
+edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_utiles.gd`.
 
 - **Franceses**: caballería y tanques golpean ×1,25 el turno en que avanzan 4 casillas o más (`charge`). La cola del
   centro urbano avanza un paso de más cada 6, 5, 4, 3, 3 y 2 turnos según la edad (`queue_haste`); lo que sobra pasa al
   encargo siguiente.
-- **Rus**: agotar un mamut da 60 de oro y un ciervo 15 (`hunt_bounty`). Ese oro llena un contador: con 30, 90 y 180 suma
+- **Rus**: agotar un bisonte da 60 de oro y un ciervo 15 (`hunt_bounty`). Ese oro llena un contador: con 30, 90 y 180 suma
   un nivel, y cada nivel da +5 % de comida (`hunt_levels`). El contador se lee al seleccionar el centro urbano o una
   cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 4; cada
   árbol cuenta para una sola cabaña, y talarlos baja el ingreso.
@@ -120,12 +121,14 @@ los que están en marcha.
   los arqueros, que pasa al arquero largo.
 - **Japoneses**: el centro urbano sube de **rango** con la edad y las granjas a 3 casillas rinden +10, 15, 20, 25, 30 y
   35 % (`farm_ring`); varios centros no se suman. La casa también recibe comida, como un molino, y el campamento minero
-  investiga las mejoras de la herrería (`works_as`).
+  investiga las mejoras de la herrería (`works_as`). Por eso **no tienen herrería** (Noe, 28 dic 2026): no sale en
+  «Construir», y la ayuda del campamento minero dice que hace su trabajo. El molino sí lo tienen, porque la casa no
+  investiga el arado ni el riego ni amplía la frontera. Las herrerías de partidas guardadas siguen valiendo.
 
 - **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 2 casillas y
   cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
-  hace lo mismo. Cada campamento de saqueadores guarda una **reliquia**: con los saqueadores muertos, el prelado que
-  acaba el turno en la casilla del campamento o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
+  hace lo mismo. En el mapa hay cuatro **reliquias**, en pares espejados y sin vigilancia: el prelado que
+  acaba el turno en su casilla o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
   ataque a todas las torres y 1 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
   en el mapa ya explorado, solo si se juega con los alemanes. Las partidas guardadas de antes no tienen reliquias.
 - **Otomanos**: la **escuela militar** (una a la vez) entrega gratis cada 4 turnos la tropa que se elija entre las de

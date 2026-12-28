@@ -29,18 +29,43 @@ func _status(state: GameState, id: String) -> String:
 	return TechPanel.status(state, _data, "player", id)["status"]
 
 
-func test_todas_las_mejoras_en_la_columna_de_su_edad() -> void:
+func test_todas_las_mejoras_en_su_tipo_y_en_su_edad() -> void:
 	var state := _state()
 	var seen: Array[String] = []
-	for column in TechPanel.columns(state, _data, "player"):
-		assert_eq(column["reached"], int(column["age"]) <= 1, "solo la primera edad está alcanzada")
-		for tech: Dictionary in column["techs"]:
-			assert_eq(_data.tech_age(tech["id"]), column["age"], tech["id"])
-			seen.append(tech["id"])
+	for group in TechPanel.groups(_data):
+		for line in TechPanel.lines(state, _data, "player", group):
+			for age: int in line:
+				assert_true(TechPanel.ages(_data, group).has(age), "%s tiene columna para la edad %d" % [group, age])
+				for tech: Dictionary in line[age]:
+					assert_eq(_data.tech_age(tech["id"]), age, tech["id"])
+					assert_eq(_data.tech_group(tech["id"]), group, tech["id"])
+					seen.append(tech["id"])
 	seen.sort()
 	var all: Array[String] = _data.tech_ids()
 	all.sort()
 	assert_eq(seen, all, "están todas y una sola vez")
+
+
+func test_tipo_de_cada_mejora() -> void:
+	_state()
+	assert_eq(TechPanel.groups(_data), ["gather", "combat", "troops"] as Array[String], "sin pestañas vacías")
+	for id: String in ["wood_axes", "mining_drills", "irrigation", "baskets"]:
+		assert_eq(_data.tech_group(id), "gather", id)
+	for id: String in ["melee_1", "ranged_2", "armor_1"]:
+		assert_eq(_data.tech_group(id), "combat", id)
+	assert_eq(_data.tech_group("evolve_archer"), "troops")
+	_data.techs_data["rara"] = {"effects": [{"type": "cost_mult", "target": "house", "value": 0.9}]}
+	assert_eq(_data.tech_group("rara"), "other")
+	assert_eq(TechPanel.groups(_data)[-1], "other", "lo que no encaja sale en «Otras», no se pierde")
+	_data.techs_data.erase("rara")
+
+
+func test_cada_linea_en_su_fila() -> void:
+	var state := _state()
+	var rows: Array = TechPanel.lines(state, _data, "player", "troops").map(func(line: Dictionary) -> Array:
+		return line.values().map(func(techs: Array) -> String: return techs[0]["id"]))
+	assert_true(rows.has(["evolve_knight", "evolve_cuirassier", "evolve_dragoon", "evolve_tank"]), str(rows))
+	assert_eq(TechPanel.lines(state, _data, "player", "combat").size(), 3, "cuerpo a cuerpo, tiro y armadura")
 
 
 func test_estado_de_una_mejora() -> void:
@@ -62,7 +87,7 @@ func test_estado_de_una_mejora() -> void:
 func test_edificio_que_hace_el_trabajo_de_otro() -> void:
 	var state := _state("japon")
 	state.ages["player"] = 2
-	assert_eq(TechPanel.places(state, _data, "player", "melee_1"), ["blacksmith", "mining_camp"] as Array[String])
+	assert_eq(TechPanel.places(state, _data, "player", "melee_1"), ["mining_camp"] as Array[String], "no tienen herrería")
 	assert_eq(TechPanel.places(state, _data, "player", "plough"), ["mill"] as Array[String], "la casa no investiga")
 	assert_eq(_status(state, "melee_1"), "no_building")
 	_building(state, "mining_camp")
@@ -81,6 +106,13 @@ func _session() -> GameSession:
 func _panel(s: GameSession) -> TechPanel:
 	var none := func(_key: String) -> Texture2D: return null
 	return TechPanel.new(s, none, none)
+
+
+## El panel con una pestaña abierta (la abierta se recuerda de una vez para otra).
+func _panel_at(s: GameSession, group: String) -> TechPanel:
+	var panel := _panel(s)
+	panel.show_group(group)
+	return panel
 
 
 func _button(panel: TechPanel, name: String) -> Button:
@@ -106,7 +138,7 @@ func test_pedir_y_cancelar_desde_el_panel() -> void:
 	var s := _session()
 	var camp: Building = _building(s.state, "lumber_camp")
 	var before: Dictionary = s.state.stocks.duplicate()
-	var panel := _panel(s)
+	var panel := _panel_at(s, "gather")
 	assert_eq(_button(panel, "Pedir_wood_saw"), null, "la de otra edad no se puede pedir")
 	_button(panel, "Pedir_wood_axes").pressed.emit()
 	assert_eq(camp.queue.size(), 1)
@@ -128,7 +160,7 @@ func test_evolucion_desde_el_panel() -> void:
 	var s := _session()
 	s.state.ages["player"] = 2
 	var ran: Building = _building(s.state, "archery_range")
-	var panel := _panel(s)
+	var panel := _panel_at(s, "troops")
 	assert_eq(_button(panel, "Pedir_evolve_archer").text, "Evolucionar")
 	_button(panel, "Pedir_evolve_archer").pressed.emit()
 	assert_eq(ran.queue.size(), 1)
@@ -136,10 +168,18 @@ func test_evolucion_desde_el_panel() -> void:
 	panel.free()
 
 
-func test_primero_lo_que_se_puede_pedir_y_al_final_lo_investigado() -> void:
-	var state := _state()
-	_building(state, "mining_camp")
-	var order := func() -> Array: return TechPanel.columns(state, _data, "player")[0]["techs"].map(func(t: Dictionary) -> String: return t["id"])
-	assert_eq(order.call()[0], "mining_picks")
-	state.techs["player"].append("mining_picks")
-	assert_eq(order.call()[-1], "mining_picks")
+func test_pestanas() -> void:
+	var s := _session()
+	_building(s.state, "lumber_camp")
+	var panel := _panel_at(s, "gather")
+	assert_eq(_button(panel, "Tipo_gather").text, "Recolección (1)", "cuenta las que se pueden pedir")
+	assert_eq(_button(panel, "Tipo_combat").text, "Ataque y armadura")
+	assert_true(panel.find_child("Mejora_wood_axes", true, false) != null)
+	assert_eq(panel.find_child("Mejora_melee_1", true, false), null, "las de combate, en su pestaña")
+	_button(panel, "Tipo_combat").pressed.emit()
+	assert_true(panel.find_child("Mejora_melee_1", true, false) != null)
+	assert_eq(panel.find_child("Mejora_wood_axes", true, false), null)
+	panel.free()
+	panel = _panel(s)
+	assert_eq(panel.find_child("Mejora_wood_axes", true, false), null, "se vuelve a abrir por donde estaba")
+	panel.free()

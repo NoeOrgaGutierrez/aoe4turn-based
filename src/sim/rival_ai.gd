@@ -51,6 +51,21 @@ func _p(key: String) -> int:
 	return _data.ai_param(key, String(_state.ai.get(who, "normal")))
 
 
+## Turno (o espera en turnos) `key` de `ai.json` con el ritmo de la partida.
+func _paced(key: String) -> int:
+	return _data.paced(_p(key))
+
+
+## Turno en el que piensa pasar a la edad `age`: el de su plan, contado desde la era en la que empieza la partida.
+func _age_turn(age: int) -> int:
+	return _paced("age%d_turn" % age) - (_paced("age%d_turn" % _data.start_age) if _data.start_age > 1 else 0)
+
+
+## Hasta qué edad avanza: el `max_age` de su dificultad, que se cuenta desde la era inicial, sin pasar de la era final.
+func _last_age() -> int:
+	return mini(_p("max_age") + _data.start_age - 1, _data.last_age())
+
+
 ## Reparto de aldeanos por recurso: el de `ai.json` y, con la dificultad, `stone_share` puntos más de piedra (los
 ## quita de la madera) para poder pagar torres y murallas. Del oro y la piedra que ya sobran (`hoard_limit`, o lo que
 ## pida la edad siguiente si es más) no recoge: esos puntos pasan a la comida y la madera, a partes iguales.
@@ -60,7 +75,7 @@ func _share() -> Dictionary:
 	if stone > 0 and not _own_buildings("barracks").is_empty(): # antes, la madera hace falta para arrancar
 		out["stone"] = int(out["stone"]) + stone
 		out["wood"] = int(out["wood"]) - stone
-	var next: Dictionary = _data.age_cost(_age() + 1) if _age() < mini(_p("max_age"), _data.age_count()) else {}
+	var next: Dictionary = _data.age_cost(_age() + 1) if _age() < _last_age() else {}
 	for type in ["gold", "stone"]:
 		if _stock(type) >= maxi(_p("hoard_limit"), int(next.get(type, 0))):
 			var spare: int = int(out[type])
@@ -170,7 +185,7 @@ func _afford(cost: Dictionary) -> bool:
 
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?
 func _unlocked(kind: String) -> bool:
-	return _s.lock_reason(kind, who) == ""
+	return _data.available_to(kind, _state.civ_of(who)) and _s.lock_reason(kind, who) == ""
 
 
 ## Recursos conocidos de `type` que no están en terreno enemigo.
@@ -248,12 +263,12 @@ func _villager_target() -> int:
 ## `max_age` de la dificultad y sin otro monumento en obras.
 func _target_age() -> int:
 	var next: int = _age() + 1
-	if next > mini(_p("max_age"), _data.age_count()) or Progress.monument_in_progress(_state, who) \
+	if next > _last_age() or Progress.monument_in_progress(_state, who) \
 			or RivalAITrabajo.count(self) < _p("age_min_villagers") + 2 * (next - 2):
 		return 0
 	if next > 2 and _p("plan_ahead") > 0 and _too_weak_to_age():
 		return 0 # antes, las tropas: avanzar sin ejército es regalar la base
-	return next if _state.turn >= _p("age%d_turn" % next) else 0
+	return next if _state.turn >= _age_turn(next) else 0
 
 
 ## Levanta el monumento de la edad siguiente cuando toca, con una de sus dos ventajas (fija por semilla y edad). Si solo
@@ -275,7 +290,7 @@ func _advance_age() -> void:
 		# Solo cuando ya tiene buena parte (`age_reserve_pct`): si guardase desde cero, dejaría de crecer muchos turnos.
 		# Pasados `age_patience` turnos de su plan, guarda igualmente para no quedarse atascado en la edad.
 		var cost: Dictionary = _data.age_cost(target)
-		var late: bool = _state.turn >= _p("age%d_turn" % target) + _p("age_patience") \
+		var late: bool = _state.turn >= _age_turn(target) + _paced("age_patience") \
 			or (_p("plan_ahead") > 0 and not _unlocked("farm") and _short_of_patch("food") > 0) # se acaba la comida y sin granjas no hay más
 		for type in cost:
 			if not late and _stock(type) * 100 < int(cost[type]) * _p("age_reserve_pct"):
@@ -293,16 +308,32 @@ func _best_option(options: Array, age: int = 0) -> String:
 	return options[posmod(_state.seed + age, options.size())]
 
 
-## Edificios de `ai.json -> extra_buildings` (herrería, taller de asedio, fábrica, aeródromo): uno por turno como mucho.
+## Edificios de `ai.json -> extra_buildings` (herrería, taller de asedio, aeródromo): uno por turno como mucho. Si su
+## civilización no tiene uno, pone el que hace su trabajo.
 func _build_extras() -> void:
 	if _needs_depot or _saving_for_house():
 		return
 	var extra: Dictionary = _data.ai_extra_buildings()
-	for kind: String in extra:
-		if not _wants_extra(kind, extra[kind]):
+	for id: String in extra:
+		var kind: String = _extra_kind(id)
+		if not _wants_extra(kind, extra[id]):
 			continue
-		if _place(kind, _tc.origin + _tc.size / 2 + _toward_enemy(int(extra[kind]["toward"])), false) >= 0:
+		if _data.auto_work(kind) == "gather": # ya que lo pone, junto a lo que recoge
+			for type in _data.accepts(kind):
+				var res: ResourceNode = _target_resource(type)
+				if res != null and _dist_to(_tc, res.pos) <= _p("gather_max_distance") and _place_camp(kind, res) >= 0:
+					return
+		if _place(kind, _tc.origin + _tc.size / 2 + _toward_enemy(int(extra[id]["toward"])), false) >= 0:
 			return
+
+
+## El edificio `id` o, si su civilización no lo tiene, el que hace su trabajo (`works_as`).
+func _extra_kind(id: String) -> String:
+	if not _data.available_to(id, _state.civ_of(who)):
+		for kind in _data.buildable_kinds(_state.civ_of(who)):
+			if _mods().roles(kind).has(id):
+				return kind
+	return id
 
 
 func _wants_extra(kind: String, plan: Dictionary) -> bool:
@@ -314,9 +345,6 @@ func _needs_extra(kind: String, plan: Dictionary) -> bool:
 		return false
 	if Population.current(_state, who) < int(plan["after_pop"]):
 		return false
-	for b in _own_buildings():
-		if b.kind != kind and _mods().roles(b.kind).has(kind):
-			return false # otro edificio ya hace su trabajo
 	return true
 
 
@@ -331,8 +359,8 @@ func _wishes() -> Array[String]:
 		out.append("stable")
 	var extra: Dictionary = _data.ai_extra_buildings()
 	for kind: String in extra:
-		if _needs_extra(kind, extra[kind]):
-			out.append(kind)
+		if _needs_extra(_extra_kind(kind), extra[kind]):
+			out.append(_extra_kind(kind))
 	out.append_array(RivalAIExpansion.wishes(self))
 	return out
 
@@ -374,9 +402,10 @@ func _tech_wishes() -> Array[String]:
 	return out
 
 
-## Mejoras que aún puede investigar con su dificultad, sin contar las que están en cola. Las evoluciones van aparte.
+## Mejoras que aún puede investigar con su dificultad, sin contar las que están en cola. Las evoluciones y las que ya venían
+## hechas con la era inicial van aparte.
 func _techs_left() -> int:
-	var done: int = _state.techs_of(who).filter(func(id: String) -> bool: return _data.tech_unit(id) == "").size()
+	var done: int = _state.techs_of(who).filter(func(id: String) -> bool: return _data.tech_unit(id) == "" and _data.tech_age(id) >= _data.start_age).size()
 	for b in _own_buildings():
 		for e in b.queue:
 			if e.has("tech") and _data.tech_unit(String(e["tech"])) == "":
@@ -495,7 +524,7 @@ func _build_depots() -> void:
 				continue # una granja cuesta menos que otro molino y no se agota
 			res = _best_patch(type, starving)
 			urgent = type == "wood" and missing * 2 >= int(_state.work_split[who][type])
-		if res == null and type in ["food", "wood"] and _state.turn < _p("farm_wait_turns"):
+		if res == null and type in ["food", "wood"] and _state.turn < _paced("farm_wait_turns"):
 			_needs_depot = true # aún no lo ha encontrado: guarda la madera para el depósito
 		if res == null:
 			continue
@@ -655,10 +684,10 @@ static func _camp_cells(size: Vector2i, res: ResourceNode) -> Array[Vector2i]:
 func _farm_phase() -> bool:
 	if not _unlocked("farm"):
 		return false
-	if _state.turn >= _p("farm_after_turn"):
+	if _state.turn >= _paced("farm_after_turn"):
 		return true
 	# Sin comida silvestre conocida: espera a que el explorador la encuentre antes de rendirse a las granjas.
-	return _known_resources("food").is_empty() and _state.turn >= _p("farm_wait_turns")
+	return _known_resources("food").is_empty() and _state.turn >= _paced("farm_wait_turns")
 
 
 ## Granjas que quiere: una por aldeano de comida, hasta `max_farms`.

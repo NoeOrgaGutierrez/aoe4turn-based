@@ -32,8 +32,8 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - `TerrainGenerator` genera relieve de agua profunda, vados y montañas según el tipo. El agua profunda y la montaña
   bloquean el paso; el vado es transitable, pero ninguno de los tres permite construir. `MapConnectivity` garantiza
   una ruta entre ambas zonas de inicio y los recursos garantizados.
-- `FaunaGenerator` coloca manadas de mamuts y ciervos y guaridas de lobos según `data/fauna.json` y el tipo de mapa.
-  Los recursos de fauna se recolectan como comida; los lobos son neutrales. Qué da cada animal lo dice el
+- `FaunaGenerator` coloca manadas de bisontes y ciervos según `data/fauna.json` y el tipo de mapa.
+  Los recursos de fauna se recolectan como comida. Qué da cada animal lo dice el
   cuadro de información (ver `interfaz.md`).
 
 ## Zonas de inicio (#210)
@@ -46,7 +46,7 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   recursos garantizados, en posiciones espejadas: 1 bosque (≥ 8 árboles), 1 grupo de bayas (≥ 5 arbustos), 1 mina de
   oro y 1 de piedra, entre 4 y 7 casillas del centro urbano, todos alcanzables por ruta. La zona 2 es el espejo
   exacto de la 1 (mismos números, mismas distancias), así que están equilibradas.
-- La semilla también decide el resto del mapa; los recursos extra (bosques, minas sueltas) no se espejan. Los
+- La semilla también decide el resto del mapa; los bosques extra no se espejan. Los
   bosques extra (80, de 8 a 16 árboles) no entran en las zonas de inicio ni en 2 casillas de margen.
 - Estado actual (partes 1, 2 y 5 de #210): zonas de inicio, biomas y árboles; el relieve se retiró y los cimientos de edificios por bioma son la parte 6 (ver `edificios.md`).
   Los recursos garantizados se colocan a 4-7 casillas del borde del centro urbano (`NEAR_MIN`/`NEAR_MAX` del generador).
@@ -55,13 +55,26 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - **Con 3 a 8 jugadores** las zonas van en círculo, a la misma distancia del centro (`MapTypes.ring`), y el mapa crece
   (`player_scale` de `map_types.json`: ×1,15 con 3, ×1,7 con 8). Un giro no puede repetir ocho bases, así que cada zona recibe
   los mismos recursos (bosque, bayas, oro y piedra) a las mismas distancias, colocados al azar. Cada base tiene ciervos cerca; los
-  tesoros y los campamentos de saqueadores aumentan con los jugadores. Se comprueba que se llega andando de una base a todas.
+  tesoros y las reliquias aumentan con los jugadores. Se comprueba que se llega andando de una base a todas.
+
+## Oro y piedra por el mapa (`src/sim/mine_generator.gd`)
+
+- Además del oro y la piedra de cada base, todos los tipos de mapa llevan **vetas repartidas por todo el mapa**, fuera de las zonas
+  de inicio. Cada veta son 2 minas pegadas de 800, del mismo recurso, con una casilla libre alrededor para trabajar y pasar.
+- **Reparto justo**: cada jugador tiene las mismas vetas de oro que de piedra, y tantas como los demás, más cerca de él
+  que de nadie y a los mismos pasos andando de su base (±2). Con dos jugadores son espejo exacto.
+- Son 12 en un mapa normal para dos (6 por jugador); con otro tamaño, según la superficie: 4 por jugador en el pequeño, 10 en el
+  grande. Con más jugadores, por ejemplo, 4 por jugador con 8.
+- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace al agotar las de su base.
+- «Cordillera» conserva además sus vetas al pie de las montañas.
+- Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); lo que da cada mina, en `resources.json`.
 
 ## Tesoros (`src/sim/treasures.gd`)
 
 - Premian explorar desde el primer turno: 6 pares espejados de tesoros sueltos (75 de comida, 75 de madera o 50 de oro) a
   14-50 casillas de una base, los mismos y a la misma distancia para los dos jugadores.
-- Cada campamento de saqueadores guarda 150 de oro, que no se puede coger mientras viva alguno de sus saqueadores.
+- Junto a cada reliquia hay 150 de oro (`relic_gold`), sin nadie que lo guarde. Las reliquias son 2 pares espejados (`relics` de
+  `game_config.json`), a 20 casillas o más de las bases y entre sí; recoger la reliquia misma es cosa de los alemanes (`civilizaciones.md`).
 - Se lo lleva quien **pasa por encima o al lado** con cualquier unidad: al andar con la orden queda recogido en ese momento
   (`Treasures.claim`), aunque la unidad siga su camino, y los recursos llegan al acabar el turno. Si pasan los dos jugadores el
   mismo turno, a medias. En lo que se anda al resolver cuenta dónde se acaba.
@@ -98,7 +111,7 @@ Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son 
   un suelo hecho en 3D que se repite sin costuras (`ground/*`, `art/codigo/3d/terreno/suelos.gd`) y las casillas vecinas se funden
   con una frontera irregular; el centro de cada casilla es siempre de su terreno. El agua tiene playa, espuma y olas, y se
   oscurece hasta 4 casillas de la orilla; el **vado** deja ver el lecho de piedras; la **montaña** es suelo de roca con picos
-  encima (altos y nevados dentro de la cordillera, bajos en el borde). Ciervos y mamuts se dibujan como tales.
+  encima (altos y nevados dentro de la cordillera, bajos en el borde). Ciervos y bisontes se dibujan como tales.
   El minimapa usa el `color` de cada bioma.
 - Agua, vados y montañas se generan según el tipo de mapa. `MapConnectivity` mantiene una ruta entre las bases y los
   recursos garantizados.
@@ -168,6 +181,8 @@ Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son 
   bayas, oro y piedra a 4-7 casillas, con la zona 2 como espejo exacto de la 1.
 - (#210) Dado el mapa, entonces hay un camino por ruta entre las dos zonas de inicio y desde cada una a todos sus
   recursos garantizados; ningún recurso ni inicio queda encerrado.
+- Dado cualquier tipo de mapa y número de jugadores, entonces hay oro y piedra por todo el mapa, y cada jugador tiene las mismas
+  vetas a las mismas distancias.
 - (#210) Dado un intento de construir en cualquier bioma, entonces solo importan el agua, la niebla y lo ocupado.
 - (#210) Dado el mapa con la densidad de `data/biomes.json`, entonces hay más árboles que antes, la proporción por
   bioma se acerca a su densidad y la comprobación de pasos libres entre regiones se cumple.

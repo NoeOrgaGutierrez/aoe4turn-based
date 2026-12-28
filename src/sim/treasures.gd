@@ -1,7 +1,7 @@
 class_name Treasures
 extends RefCounted
-## Tesoros del mapa: premian explorar y limpiar campamentos. Los sueltos van en pares espejados, los dos jugadores tienen
-## los mismos a la misma distancia; cada campamento de saqueadores guarda además su botín. Se recogen al pasar por
+## Tesoros del mapa: premian explorar. Los sueltos van en pares espejados, los dos jugadores tienen
+## los mismos a la misma distancia; cada reliquia tiene además oro al lado. Se recogen al pasar por
 ## ellos y se cobran al resolver el turno. Cada uno: `{pos: Vector2i, type: recurso, amount: int}` en `GameState.treasures`, y `taken`, los
 ## jugadores que ya lo han cogido este turno (el otro no lo sabe hasta que se resuelve).
 
@@ -10,8 +10,8 @@ extends RefCounted
 ## desde las bases.
 static func place(state: GameState, data: GameData, reach: PackedByteArray) -> void:
 	var cfg: Dictionary = data.treasure_rules()
-	for cell in state.relics: # el centro de cada campamento
-		state.treasures.append({"pos": cell, "type": "gold", "amount": int(cfg["camp_gold"])})
+	for cell in state.relics:
+		state.treasures.append({"pos": cell, "type": "gold", "amount": int(cfg["relic_gold"])})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([state.seed, "treasures"])
 	var starts: Array[Vector2i] = data.start_positions()
@@ -41,11 +41,10 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 ## siga su camino, y los cobra al resolver el turno. Devuelve los cogidos.
 static func claim(state: GameState, who: String, cells: Array[Vector2i]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if state.stocks_of(who).is_empty(): # los saqueadores y los lobos no cogen nada
+	if state.stocks_of(who).is_empty():
 		return out
 	for t: Dictionary in state.treasures:
-		if not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1) \
-				or taken_by(t, who) or UnitTraits.guarded(state, t["pos"], who):
+		if not cells.any(func(c: Vector2i) -> bool: return _dist(c, t["pos"]) <= 1) or taken_by(t, who):
 			continue
 		t["taken"] = t.get("taken", []) + [who]
 		out.append(t)
@@ -56,14 +55,12 @@ static func taken_by(t: Dictionary, who: String) -> bool:
 	return (t.get("taken", []) as Array).has(who)
 
 
-## Se lleva el tesoro quien pasó por él andando o acaba el turno encima o al lado, si ya no lo guarda ningún saqueador. Si son
+## Se lleva el tesoro quien pasó por él andando o acaba el turno encima o al lado. Si son
 ## varios jugadores en el mismo turno, se reparte a partes iguales.
 static func collect(state: GameState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for t: Dictionary in state.treasures.duplicate():
 		var who: Array[String] = _takers(state, t["pos"])
-		if UnitTraits.guarded(state, t["pos"]):
-			who.clear()
 		for owner: String in t.get("taken", []):
 			if not who.has(owner):
 				who.append(owner)

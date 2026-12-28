@@ -153,17 +153,6 @@ func test_hit_by_someone_unseen_runs_too() -> void:
 	assert_true(Flee.running(u), "tocar un número no le quita el miedo")
 
 
-func test_raiders_only_scare_as_far_as_they_chase() -> void:
-	var s := _field(1, Vector2i(14, 19), {})
-	var foe: Unit = _foe(s, "clubman", Vector2i(18, 19))
-	foe.home = Vector2i(30, 19)
-	WorkSplit.assign(s.state, s.data, "player")
-	assert_true(not Flee.running(_villagers(s)[0]))
-	foe.home = Vector2i(20, 19)
-	WorkSplit.assign(s.state, s.data, "player")
-	assert_true(Flee.running(_villagers(s)[0]))
-
-
 func test_shelter_comes_first_and_soldiers_of_an_ally_do_not_scare() -> void:
 	var s := _field(1, Vector2i(14, 19), {})
 	var foe: Unit = _foe(s, "clubman", Vector2i(18, 19))

@@ -191,7 +191,18 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - `TurnShow` (`src/ui/turn_show.gd`, un `TurnAnimator` con un reloj por escena) hace que cada escena empiece cuando llega la
   cámara: hasta entonces sus unidades esperan. Lo demás se anima a la vez que la primera. La barra de vida baja con cada golpe, no antes.
 - **Cada golpe, en su sitio** (Noe, 27 dic 2026): sale con los dos en la casilla en la que estaban al darse. Andan hasta ella, esperan
-  a que les toque, se ve el golpe entero y después siguen su camino o caen. Los golpes van en el orden de los pasos.
+  a que les toque, se ve el golpe entero y después siguen su camino o caen.
+- **Un orden que se entienda** (Noe, 27 dic 2026: «que tengan sentido el orden de los ataques»; `TurnAnimator.blow_groups`): se acaba con
+  un enemigo antes de pasar al siguiente. Detrás de cada golpe va la respuesta de quien lo recibe. **Nadie pega después de caer**: quien muere
+  da antes lo suyo y cae con el último golpe que recibe; si se matan entre ellos, pegan a la vez. Los arqueros que tiran al mismo en el
+  mismo paso disparan juntos. Un choque nuevo empieza por lo que pasó antes y, a igual paso, por los disparos; las torres, al final.
+  Solo cambia cómo se cuenta: el daño es el mismo y sigue siendo simultáneo.
+- **Como en el cine** (Noe, 27 dic 2026: «más cinemáticos»): en los turnos con combate los paneles se apartan y entran dos franjas negras
+  (`Hud.set_cinema`); quedan el rótulo, «Saltar» y los golpes. Primero se ve la batalla entera y después la cámara se acerca a cada
+  choque (×2,3 como mucho, y solo si hace falta moverse). Quien pega cuerpo a cuerpo se echa encima y quien recibe retrocede. Los golpes
+  de un choque van seguidos y hay un respiro al pasar a otro. El golpe que tumba al último en caer va a cámara lenta (solo a velocidad normal), y el
+  rótulo no dice las bajas hasta entonces. Al acabar vuelven los paneles y lo último se corre a donde no lo tapan. Mirando una
+  partida entre máquinas los paneles y los mandos se quedan.
 - **Combates golpe a golpe**: los golpes de un combate se enseñan de uno en uno (cada uno con su respuesta detrás; si son muchos
   van más seguidos) y abajo a la derecha, sobre el minimapa, salen los tres últimos en pequeño y sin recuadro, para no tapar el combate: quién pega a quién, cuánto le quita y cómo queda («Tu lancero 1 →
   arquero rival: −8, le quedan 7»). Verde si pega lo tuyo, rojo si te pegan. El botón «Combates», encima de «Repetir», abre el parte
@@ -258,7 +269,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - **Perseguir**: un perseguidor con más movimiento que su objetivo lo alcanza y golpea en el turno en que entra a alcance,
   aunque gaste todo su movimiento.
 - **Zona de control** (✅ hecha, parte 3; `TurnResolver._in_zoc`):
-  - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete, saqueador); los
+  - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete); los
     aldeanos y los exploradores no. Los edificios no (pregunta abierta con las torres, #227);
   - la **sufre** cualquier unidad que **entra** en una casilla vecina **o en la misma casilla** que un soldado enemigo
     (aldeanos y exploradores también; compartir casilla con un soldado enemigo cuenta igual que estar a su lado);

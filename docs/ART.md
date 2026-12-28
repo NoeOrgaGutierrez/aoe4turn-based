@@ -26,7 +26,6 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `figura.gd`, `montura.gd`, `artilleria.gd` | Persona articulada (traje, armas, posturas), caballos y máquinas de guerra |
 | `generar_retratos.gd` | Retratos: todas las tropas de una civilización en una foto, recortadas |
 | `ropa.gd` | Colores y trajes que comparten varias civilizaciones |
-| `lobo.gd` | El lobo |
 | `tropa.gd`, `unidades/*.gd` | Animaciones de cada tropa y lista de tropas de cada civilización, con su traje por edad |
 | `edificios/*.gd` | Un archivo por edificio y civilización, con sus seis edades. Guía: `casa_inglaterra.gd` |
 

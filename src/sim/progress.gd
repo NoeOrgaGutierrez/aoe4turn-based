@@ -41,12 +41,29 @@ static func apply_civs(state: GameState, data: GameData) -> void:
 	state.update_visions(data)
 
 
+## Partida que empieza en una era avanzada (`GameData.start_age`): todos la tienen ya, con las mejoras de las anteriores
+## hechas y sus tropas evolucionadas. Las ventajas de los monumentos que se saltan no las tiene nadie.
+static func start_at_age(state: GameState, data: GameData) -> void:
+	if data.start_age <= 1:
+		return
+	for who in state.players:
+		state.ages[who] = data.start_age
+		for id in data.tech_ids():
+			if data.tech_age(id) < data.start_age and not state.has_tech(who, id):
+				state.techs[who].append(id)
+	apply_civs(state, data)
+	for who in state.players:
+		for id in state.techs_of(who):
+			if data.tech_unit(id) != "":
+				evolve(state, data, who, data.tech_unit(id))
+
+
 # --- Edades ---
 
 ## Edad a la que avanzaría `owner` ahora (la siguiente); 0 si ya está en la última.
 static func next_age(state: GameState, data: GameData, owner: String) -> int:
 	var a: int = state.age_of(owner) + 1
-	return a if a <= data.age_count() else 0
+	return a if a <= data.last_age() else 0
 
 
 ## true si `owner` tiene un monumento en obras (no en ruinas).

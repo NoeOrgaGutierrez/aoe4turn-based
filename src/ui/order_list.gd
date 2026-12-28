@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
+##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
@@ -300,7 +300,7 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 		resolving: bool) -> Dictionary:
 	var reason_code: String = Progress.can_research(state, data, building, tech_id, resolving)
 	var civ: String = state.civ_of(building.owner)
-	var reason: String = _research_reason(data, tech_id, reason_code, civ)
+	var reason: String = _research_reason(data, tech_id, reason_code, civ, state.age_of(building.owner))
 	var entry: Dictionary = _entry("research:" + tech_id, "research", "", data.tech_cost(tech_id),
 		state, resolving, reason, data)
 	entry["icon"] = data.tech_icon(tech_id)
@@ -315,7 +315,8 @@ static func _research(state: GameState, data: GameData, building: Building, tech
 	return entry
 
 
-static func _research_reason(data: GameData, tech_id: String, reason_code: String, civ: String = "") -> String:
+static func _research_reason(data: GameData, tech_id: String, reason_code: String, civ: String = "",
+		age: int = 1) -> String:
 	match reason_code:
 		"":
 			return ""
@@ -328,7 +329,7 @@ static func _research_reason(data: GameData, tech_id: String, reason_code: Strin
 		"researched":
 			return "Ya investigada"
 		"wrong_building":
-			return "Investiga en %s" % data.display_name(data.tech_building(tech_id))
+			return "Investiga en %s" % data.display_name(data.tech_building(tech_id), age)
 		"incomplete":
 			return "En obras"
 		"ruined":
@@ -378,8 +379,10 @@ static func age_reason(reason_code: String) -> String:
 			return "No se puede avanzar: %s" % reason_code
 
 
-## Mercado: un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.
+## Mercado: la ventana de sus comerciantes, la de intercambiar, un botón por destino de su ruta (el de ahora, encendido) y, con aliados, el de mandarles recursos.
 static func _market_orders(out: Array[Dictionary], state: GameState, data: GameData, b: Building, resolving: bool) -> void:
+	out.append(_entry("market", "market", "", {}, state, resolving, "", data))
+	out.append(_entry("exchange", "exchange", "", {}, state, resolving, "", data))
 	var current: Building = Trade.route_of(state, data, b)
 	for to in Trade.destinations(state, data, b.owner):
 		var e: Dictionary = _entry("route:%d" % to.id, "trade_route", "", {}, state, resolving, "", data)
@@ -457,8 +460,8 @@ static func _build(state: GameState, data: GameData, kind: String, resolving: bo
 	if data.max_owned(kind) > 0 and Building.owned_count(state, _viewer, kind) >= data.max_owned(kind):
 		reason = "max_owned"
 	var e: Dictionary = _entry("build:" + kind, "build", kind, cost, state, resolving, reason, data)
-	e["name"] = data.display_name(kind)
-	e["description"] = data.description(kind)
+	e["name"] = data.display_name(kind, state.age_of(_viewer)) # la tecla sale del nombre fijo: no cambia de edad en edad
+	e["description"] = (data.description(kind) + " " + state.mods_of(_viewer, data).roles_note(kind)).strip_edges()
 	return e
 
 

@@ -13,10 +13,11 @@ cambia una regla o un comportamiento. Si el diseño y el código no coinciden, e
 | `comercio.md` | Mercado, comerciantes, rutas comerciales y envíos de recursos a aliados | `area:economia` |
 | `fronteras.md` | Fronteras y las ventajas que dan: oro, curación y desgaste | `area:economia`, `area:combate` |
 | `edificios.md` | Construcción, fases de obra, producción y colas | `area:edificios` |
-| `combate.md` | Vida, ataque, daño, muerte y saqueadores (diseño de #220, en construcción) | `area:combate` |
+| `combate.md` | Vida, ataque, daño y muerte (diseño de #220, en construcción) | `area:combate` |
 | `ia.md` | Rival controlado por la máquina (diseño de #222; parte 1, segundo jugador, hecha) | `area:ia` |
 | `interfaz.md` | HUD, paneles, atajos y respuesta visual | `area:ui` |
 | `turnos.md` | Resolución de turnos, guardado y determinismo | `area:turnos` |
+| `opciones.md` | Opciones al crear la partida: recursos, ritmo, era inicial y era final | `area:ui`, `area:economia` |
 | `multijugador.md` | Partidas entre dos amigos por internet: salas, órdenes en red, sumas de control (diseño de #230) | `area:red` |
 | `epocas.md` | Épocas, civilizaciones, mejoras, mundo por edades, tipos de mapa y ritmo (#224, #226, #227 y pedido de Noe) | `area:economia`, `area:edificios` |
 | `civilizaciones.md` | Ocho civilizaciones históricas: bucles, roster único, cronología y arte por era (diseño de #273, en construcción) | `area:economia`, `area:unidades`, `area:edificios`, `area:arte` |

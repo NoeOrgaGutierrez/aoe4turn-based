@@ -34,6 +34,7 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 		map_type: String = "", map_size: int = 0) -> void:
 	if not _load_data():
 		return
+	data.use_options({})
 	state = MapGenerator.generate(seed_value, data, map_type, map_size)
 	Progress.assign_civs(state, data, player_civ, rival_civ)
 	state.ai_difficulty = difficulty if data.ai_difficulties().has(difficulty) else data.ai_default_difficulty()
@@ -43,10 +44,13 @@ func new_game(seed_value: int, difficulty: String = "", player_civ: String = "",
 ## Partida de 1 a 8 jugadores; si todos son máquinas, solo se mira (`watching`). `list`, por orden de plaza: `civ` ("" = al azar por la semilla),
 ## `ai` (dificultad; "" = persona), `color` (html), `name` y `team` (1 a 8; los del
 ## mismo número son aliados, y sin él o sin repetir ninguno van todos contra todos). `map_size` es el lado para dos: con más, crece.
-func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0) -> void:
+## `options`: las de `GameData.use_options` (recursos, ritmo, era inicial y final).
+func new_match(seed_value: int, list: Array, map_type: String = "", map_size: int = 0, options: Dictionary = {}) -> void:
 	if not _load_data():
 		return
+	var chosen: Dictionary = data.use_options(options)
 	state = MapGenerator.generate(seed_value, data, map_type, data.map_size_for(map_size, list.size()), list.size())
+	state.options = chosen
 	state.ai.clear()
 	var used: Array = list.map(func(p: Dictionary) -> String: return String(p.get("civ", "")))
 	for i in list.size():
@@ -75,6 +79,7 @@ func new_match(seed_value: int, list: Array, map_type: String = "", map_size: in
 				name += " %d" % (same.find(who) + 1)
 		state.names[who] = name
 	Progress.apply_civs(state, data)
+	Progress.start_at_age(state, data)
 	_choose_viewer()
 	_begin()
 
@@ -132,6 +137,7 @@ func load_game(loaded: GameState) -> bool:
 	if not _load_data():
 		return false
 	state = loaded
+	data.use_options(state.options)
 	data.use_map_size(state.map.width, state.players.size()) # las zonas de inicio salen del tamaño y de cuántos juegan
 	is_resolving = loaded.winner != ""
 	_choose_viewer()
@@ -357,7 +363,7 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
 		if u == null or u.attack <= 0 or not data.is_military(u.kind) or u.stance == stance:
 			continue
 		u.stance = stance
-		u.post = Unit.NO_HOME # la defensiva toma como puesto donde esté al quedar inactiva
+		u.post = Unit.NO_POST # la defensiva toma como puesto donde esté al quedar inactiva
 		changed = true
 	if changed:
 		state_changed.emit()
@@ -780,10 +786,38 @@ func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool
 			or not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id):
 		return false
 	(state.buildings[building_id] as Building).trade_route = target_id
-	for u in Trade.traders(state, data, who, building_id): # los que van de vacío cambian de rumbo ya
-		if u.carry_amount == 0 and u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE \
-				and u.order.target_building_id >= 0 and u.order.target_building_id != building_id:
-			u.order.target_building_id = target_id
+	Trade.redirect(state, data, who)
+	state_changed.emit()
+	return true
+
+
+## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado (-1: otra vez el de su mercado). false si no vale.
+func set_trader_route(unit_ids: Array[int], target_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_trader_route", [unit_ids, target_id], who)
+	if state == null or data == null or is_resolving \
+			or (target_id >= 0 and not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id)):
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		if Trade.is_trader(data, state.units[id].kind):
+			state.units[id].route = maxi(target_id, -1)
+			changed = true
+	if changed:
+		Trade.redirect(state, data, who)
+		state_changed.emit()
+	return changed
+
+
+## Para el comercio del mercado `building_id` (`paused` = 1: sus comerciantes vuelven y esperan en él) o lo reanuda (0).
+func set_trade_paused(building_id: int, paused: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_trade_paused", [building_id, paused], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who) \
+			or not Trade.is_market(data, state.buildings[building_id]):
+		return false
+	(state.buildings[building_id] as Building).trade_paused = paused == 1
+	Trade.redirect(state, data, who)
 	state_changed.emit()
 	return true
 
@@ -818,6 +852,19 @@ func send_resources(building_id: int, ally: String, type: String, amount: int, w
 	var reason: String = Trade.can_send(state, data, who, building_id, ally, type, amount)
 	if reason == "":
 		Trade.send(state, building_id, ally, type, amount)
+		state_changed.emit()
+	return reason
+
+
+## Compra con oro `lots` lotes de `type` o los vende (negativo) en su mercado. Devuelve el motivo si no se puede ("" = hecho).
+func exchange(type: String, lots: int, who: String = "") -> String:
+	who = _who(who)
+	_rec("exchange", [type, lots], who)
+	if state == null or data == null or is_resolving:
+		return "resolving"
+	var reason: String = Exchange.can_exchange(state, data, who, type, lots)
+	if reason == "":
+		Exchange.apply(state, data, who, type, lots)
 		state_changed.emit()
 	return reason
 
@@ -1444,7 +1491,7 @@ func end_turn() -> void:
 
 
 ## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida. Resuelve una
-## copia solo con los aldeanos y edificios de `who`: ni el rival, ni los saqueadores, ni las tropas cambian lo que se recoge.
+## copia solo con los aldeanos y edificios de `who`: ni el rival ni las tropas cambian lo que se recoge.
 func forecast_stock_delta(who: String = "") -> Dictionary:
 	var owner: String = _who(who)
 	if state == null or data == null:

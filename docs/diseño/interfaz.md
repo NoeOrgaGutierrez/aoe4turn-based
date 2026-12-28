@@ -161,14 +161,17 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 
 ## Panel «Mejoras» (Noe, 27 dic 2026)
 
-Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `TechPanel` con **todas** las mejoras de `data/techs.json`
-en una columna por la edad que las desbloquea (las edades sin mejoras se nombran debajo). Cada una enseña su edificio (con el
+Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `TechPanel` con **todas** las mejoras de `data/techs.json`,
+separadas por tipo en pestañas (Noe, 28 dic 2026): «Recolección», «Ataque y armadura» y «Evolución de tropas», cada una con su icono, su color y,
+entre paréntesis, cuántas puedes pedir ya. El tipo sale de lo que hace la mejora (`GameData.tech_group`); la que no encaje en ninguno
+iría a «Otras», que solo aparece si tiene algo. Dentro, una fila por línea de mejoras (p. ej. caballero, coracero, dragón, tanque) y una columna por cada edad
+que desbloquea alguna de ese tipo. Al volver a abrirlo sale la última pestaña que miraste. Cada una enseña su edificio (con el
 modelo de tu civilización y todos los que valen: el campamento minero japonés hace de herrería), lo que hace, lo que cuesta,
 lo que tarda y cómo la llevas: apagada si aún no has llegado a su edad, «Antes: …» (falta la mejora previa), «Te falta el edificio», «Disponible»,
 «En cola», «Investigando: N turnos» o «Investigada». **Se piden desde ahí** (Noe, 27 dic 2026): las disponibles llevan el botón
 «Investigar» («Evolucionar» en las de tropas), que las paga y las encarga como si lo hicieras en el edificio. Si tienes varios
 que valen, va al que menos turnos tiene en cola. Si ahora no se puede, el botón sale apagado con el motivo («Faltan recursos»,
-«Cola llena»...). Las que están en cola se cancelan ahí mismo y devuelven su coste. En cada columna van primero las que se pueden pedir o están en cola y al final las investigadas. Arriba se ven tus reservas, y el panel sigue
+«Cola llena»...). Las que están en cola se cancelan ahí mismo y devuelven su coste. Arriba se ven tus reservas, y el panel sigue
 abierto para pedir varias. También se siguen pudiendo encargar en su edificio. `Esc` o «Cerrar» lo quitan. Tests: `tests/test_tech_panel.gd`.
 
 ## Menú principal, pausa y guardado (#225)
@@ -185,9 +188,9 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   **lista de 1 a 8 jugadores**. Tú eres la primera fila; «+ Añadir jugador» mete otra IA y «×» la quita. Cada fila tiene
   su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil), su civilización,
   que puede ser «Al azar» (sale de la semilla y evita repetir), y su **equipo**, del 1 al 8 (ver «Equipos» en `turnos.md`). Con todos en el
-  mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
-  derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
-  palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
+  mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. En
+  medio, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
+  palabra da el mismo mapa). A la derecha, las opciones de la partida: recursos, ritmo, era inicial y era final (`opciones.md`). Recuerda la última lista mientras el juego está abierto.
 - **Ver una partida solo entre IA** (Noe, 27 dic 2026): en la primera fila de «Nueva partida» se elige «Tú» o una IA. Con una IA
   no juega nadie y el botón pasa a ser «Ver partida» (hacen falta al menos dos IA, de equipos distintos). Se ve todo el mapa, sin
   niebla, y los turnos pasan solos. No hay nada que mandar: en vez de recursos, órdenes y «Terminar turno» salen

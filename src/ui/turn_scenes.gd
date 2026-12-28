@@ -39,6 +39,7 @@ static func pick(events: Array[Dictionary], state: GameState, data: GameData, me
 					s["buildings"][int(ev["building_id"])] = true
 	for s in found:
 		s["title"] = _title(s)
+		s["opening"] = _title(s, false)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["score"] > b["score"] if a["score"] != b["score"] else a["order"] < b["order"])
 	return found.slice(0, MAX_WATCHED if me == GameSession.WATCHER else MAX_SCENES)
@@ -61,7 +62,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			if b != null:
 				(it["show"] as Array).append_array(_corners(b))
 				it["score"] = SCORE_BUILDING_HIT
-				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % data.display_name(b.kind)
+				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % state.building_name(b, data)
 			return it
 		"defense_shot":
 			var v: Unit = state.units.get(int(ev["victim_id"]))
@@ -83,7 +84,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			if b == null or (b.owner != me and not sees.call(ev["pos"])):
 				return {}
 			var it: Dictionary = _new_at(b, SCORE_RUINED)
-			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % data.display_name(b.kind)
+			it["ruin"] = ("Has perdido: %s" if b.owner == me else "Destruido: %s") % state.building_name(b, data)
 			return it
 		"age_advanced":
 			if String(ev["owner"]) != me and me != GameSession.WATCHER:
@@ -114,7 +115,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			if b == null or b.owner != me or not _matters(b, data):
 				return {}
 			var it: Dictionary = _new_at(b, SCORE_BUILT)
-			it["news"] = "Terminado: %s" % data.display_name(b.kind)
+			it["news"] = "Terminado: %s" % state.building_name(b, data)
 			return it
 	return {}
 
@@ -202,13 +203,16 @@ static func _share_unit(a: Dictionary, b: Dictionary) -> bool:
 	return false
 
 
-static func _title(s: Dictionary) -> String:
+## Rótulo de una escena; sin `tally`, sin decir aún cómo acaba el combate.
+static func _title(s: Dictionary, tally: bool = true) -> String:
 	for k in ["news", "ruin"]:
 		if s.has(k):
 			return s[k]
 	if not s.has("fight"):
 		return "Enemigos a la vista"
 	var out: String = String(s.get("siege", "Combate"))
+	if not tally:
+		return out
 	if int(s.get("lost", 0)) > 0:
 		out += " · pierdes %d" % s["lost"]
 	if int(s.get("killed", 0)) > 0:

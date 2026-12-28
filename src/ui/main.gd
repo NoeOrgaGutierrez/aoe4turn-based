@@ -134,10 +134,10 @@ func _enter_game() -> void:
 	hud.visible = true
 
 
-func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0) -> void:
+func _start_new(seed_value: int, players: Array, map_type: String = "", map_size: int = 0, options: Dictionary = {}) -> void:
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
-	session.new_match(seed_value, players, map_type, map_size)
+	session.new_match(seed_value, players, map_type, map_size, options)
 	if not session.watching:
 		session.set_work_split(1)
 	_wire()
@@ -193,6 +193,8 @@ func _wire() -> void:
 	hud.demolish_requested.connect(_on_demolish_requested)
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
+	hud.market_requested.connect(_on_market_requested)
+	hud.exchange_requested.connect(_on_exchange_requested)
 	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int]) -> void: selection.select_units(ids.duplicate()))
 	hud.move_requested.connect(selection.start_move)
@@ -205,6 +207,7 @@ func _wire() -> void:
 	view.fight_told.connect(hud.show_fight)
 	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
+	view.cinema_changed.connect(hud.set_cinema)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
 	hud.work_sites_pressed.connect(_on_work_sites_pressed)
@@ -434,6 +437,34 @@ func _on_monument_requested() -> void:
 		selection.start_build(kind))
 
 
+## «Comerciantes y rutas» en un mercado.
+func _on_market_requested(building_id: int) -> void:
+	if session.is_resolving:
+		return
+	var p := MarketPanel.new(session, building_id)
+	_add_menu(p)
+	p.send_requested.connect(func() -> void:
+		p.queue_free()
+		_on_send_requested(building_id))
+	p.exchange_requested.connect(func() -> void:
+		p.queue_free()
+		_on_exchange_requested())
+	p.unit_pressed.connect(func(id: int) -> void:
+		p.queue_free()
+		selection.select_units([id] as Array[int])
+		camera.center_on(view.unit_world_pos(session.state.units[id])))
+	p.building_pressed.connect(func(id: int) -> void:
+		p.queue_free()
+		var b: Building = session.state.buildings[id]
+		camera.center_on(view.cell_to_world(b.origin + b.size / 2)))
+
+
+## «Intercambiar» en un mercado.
+func _on_exchange_requested() -> void:
+	if not session.is_resolving:
+		_add_menu(ExchangePanel.new(session))
+
+
 ## «Enviar a un aliado» en un mercado.
 func _on_send_requested(building_id: int) -> void:
 	if session.is_resolving or Trade.allies(session.state, session.me).is_empty():
@@ -457,9 +488,9 @@ func _add_menu(m: MenuLayer, parent: Node = null) -> MenuLayer:
 func _open_new_game() -> void:
 	var p := NewGamePanel.new()
 	_add_menu(p)
-	p.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int) -> void:
+	p.start_requested.connect(func(seed_value: int, players: Array, map_type: String, map_size: int, options: Dictionary) -> void:
 		p.queue_free()
-		_start_new(seed_value, players, map_type, map_size))
+		_start_new(seed_value, players, map_type, map_size, options))
 
 
 func _open_options() -> void:
@@ -614,7 +645,7 @@ func _on_demolish_requested(building_id: int) -> void:
 	if reason != "":
 		hud.show_message(String(OrderList.REASONS.get(reason, "Ahora no se puede eliminar")))
 		return
-	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.data.display_name(b.kind)
+	var text: String = "¿Eliminar «%s»? Desaparece ahora mismo y no se devuelve su coste." % session.state.building_name(b, session.data)
 	if not b.queue.is_empty():
 		text += " Sí se devuelve lo que tiene en cola."
 	var homes: int = session.data.building_population(b.kind)

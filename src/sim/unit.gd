@@ -19,7 +19,7 @@ var state: State = State.IDLE
 var move_per_turn: int = 0
 var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
-## Bando: "player", "rival" (IA) o "neutral" (saqueadores). Son enemigos entre sí.
+## Bando: "player", "rival" (IA) o "neutral" (puestos comerciales, sin tropas). Los jugadores que no son aliados son enemigos.
 var owner: String = OWNER_PLAYER
 ## Vida actual y máxima, armadura y ataque (de `data/`). `dead`: vida 0, desaparece al empezar el turno siguiente.
 var hp: int = 1
@@ -38,25 +38,24 @@ var dead: bool = false
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
 var attack_building_id: int = -1
-## Campamento de origen de un saqueador (#220, parte 5): no persigue más allá de `leash` casillas de él y vuelve si
-## no ve enemigos. (-1, -1) = sin campamento (el resto de unidades).
-var home: Vector2i = NO_HOME
 ## Postura de una unidad militar (#243, parte 5): qué hace cuando está inactiva. `post` es el puesto de una defensiva
-## (donde quedó inactiva; NO_HOME = aún sin fijar): persigue como mucho `defensive_leash` casillas de él y vuelve.
+## (donde quedó inactiva; NO_POST = aún sin fijar): persigue como mucho `defensive_leash` casillas de él y vuelve.
 var stance: String = STANCE_AGGRESSIVE
-var post: Vector2i = NO_HOME
+var post: Vector2i = NO_POST
 ## Quieta a propósito: "" = no; GUARD = de guardia hasta que reciba una orden; REST = descansa solo este turno.
 var guard: String = ""
 ## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
 var army: int = 0
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
+## Destino propio de un comerciante (`Trade.route_for`); -1 = el de su mercado.
+var route: int = -1
 var cargo_to: String = ""
 
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
-const NO_HOME := Vector2i(-1, -1)
+const NO_POST := Vector2i(-1, -1)
 const GUARD := "guard"
 const REST := "rest"
 const GUARDS := [GUARD, REST]
@@ -116,7 +115,6 @@ func to_dict() -> Dictionary:
 		"dead": dead,
 		"attack_unit_id": attack_unit_id,
 		"attack_building_id": attack_building_id,
-		"home": [home.x, home.y],
 		"stance": stance,
 		"post": [post.x, post.y],
 	}
@@ -132,6 +130,8 @@ func to_dict() -> Dictionary:
 		out["army"] = army
 	if market >= 0:
 		out["market"] = market
+	if route >= 0:
+		out["route"] = route
 	if cargo_to != "":
 		out["cargo_to"] = cargo_to
 	return out
@@ -164,14 +164,13 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.dead = bool(d["dead"])
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])
-	var h: Array = d.get("home", [-1, -1])
-	u.home = Vector2i(int(h[0]), int(h[1]))
 	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
 	u.army = int(d.get("army", 0))
 	u.market = int(d.get("market", -1))
+	u.route = int(d.get("route", -1))
 	u.cargo_to = String(d.get("cargo_to", ""))
 	return u
 

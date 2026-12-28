@@ -4,18 +4,15 @@
 
 **Estado de implementación**
 - ✅ Parte 1: `hp`/`armor`/`attack` en `data/`, bando (`owner`), daño simultáneo, muerte, ruinas, ataque automático
-  de las unidades militares, barras de vida y vida en el panel de selección. El saqueador (`raider`) existe como
-  unidad provisional con el sprite del aldeano teñido de rojo; solo se coloca desde el guion de prueba
-  (`crear_unidad raider X Y neutral`), no hay campamentos en el mapa todavía.
+  de las unidades militares, barras de vida y vida en el panel de selección.
 - ✅ Parte 2: cuartel con fases de obra y vida. ✅ Parte 3: lancero (`spearman`, arte quieto y andando) y cola de
   producción del cuartel con punto de reunión. Un soldado nacido con el punto de reunión sobre un recurso va a su
   casilla (no recolecta).
 - ✅ Parte 4: orden `attack` (clic derecho en un enemigo visible), objetivo en el plan del turno (#205), animación
   de golpe y de muerte del lancero (`unit/spearman_attack`, `unit/spearman_die`) y desvanecido del resto.
-- ✅ Parte 5: 3 campamentos de saqueadores generados con el mapa (`raider_camps` en `data/game_config.json`), arte
-  propio del saqueador (`unit/raider_*`, retrato y iconos) y `leash`: el saqueador no persigue más allá de 8 casillas
-  de su puesto y vuelve a él. El ataque automático de las tropas inactivas ya estaba desde la parte 1 y se prueba
-  ahora contra los campamentos.
+- ❌ Parte 5 (campamentos de saqueadores): retirada. No hay tropas neutrales en el mapa: ni saqueadores, ni lobos, ni los
+  espadachines, fusileros y tanques que aparecían al avanzar de edad (Noe, 28 dic 2026: no aportaban al mundo). Las
+  partidas guardadas de antes los pierden al cargarse.
 
 - ✅ #221 parte 3: arquero atacando a distancia (`range`, solo lo que ve, colocación a su alcance también en grupos mixtos,
   flecha y animación de disparo y de caída). 
@@ -25,7 +22,7 @@
   el paso y su retirada al destruirse. La IA construye defensas según dificultad.
 
 Unidades y edificios tienen **vida**. Las unidades con ataque pueden golpear cuerpo a cuerpo a las de otro bando
-(el jugador y los **saqueadores** neutrales). El combate se resuelve dentro del turno, de forma determinista y
+(los otros jugadores que no son aliados). El combate se resuelve dentro del turno, de forma determinista y
 simultánea. La victoria y la derrota (#223) están en `turnos.md`. Las ventajas entre tropas (arqueros y jinetes) están diseñadas en este archivo (#221).
 
 ## Datos (constitución IV: todo en `data/`)
@@ -38,7 +35,7 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 | Aldeano | 12 | 3 | 0 |
 | Explorador | 16 | 0 (no ataca) | 0 |
 | Lancero (`spearman`) | 22 | 8 | 1 |
-| Saqueador (`raider`, neutral) | 18 | 6 | 0 |
+| Garrotero (`clubman`) | 20 | 7 | 0 |
 | Centro urbano | 1000 | — | 3 |
 | Cuartel | 480 | — | 3 |
 | Torre (`tower`) | 400 | 6 (alcance 6) | 5 |
@@ -54,14 +51,14 @@ tirar un centro urbano; para eso están los cañones.
 
 ## Reglas
 
-- **Bandos**: cada unidad tiene `owner`: `player` o `neutral` (saqueadores). Son enemigos entre sí. Las unidades
-  neutrales no cuentan para la población, no ven por el jugador y solo se ven si caen en su visión (niebla normal).
+- **Bandos**: cada unidad tiene `owner`: el jugador al que pertenece. Los que no son aliados son enemigos. No hay unidades neutrales
+  (`neutral` queda solo para los puestos comerciales, ver `comercio.md`).
   Nunca se ataca a un propio.
 - **Alcance**: cuerpo a cuerpo. Se ataca a una unidad en la misma casilla o en una adyacente (8 vecinas) y a un
   edificio desde una casilla adyacente a su huella (igual que el alcance de trabajar, ver `unidades.md`).
   Un ataque por unidad y turno.
-- **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra saqueador:
-  8 − 0 = 8; saqueador contra lancero: 6 − 1 = 5; aldeano contra aldeano: 3.
+- **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra garrotero:
+  8 − 0 = 8; garrotero contra lancero: 7 − 1 = 6; aldeano contra aldeano: 3.
 - **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
   que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
   (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
@@ -88,10 +85,9 @@ tirar un centro urbano; para eso están los cañones.
   turno **sí** ataca en él.
 - **Atacar es quedarse**: la unidad que ataca no gasta movimiento en otra cosa; una unidad que recibe daño no
   cambia de orden sola (los aldeanos con un enemigo a la vista cerca se van a trabajar a otro sitio al acabar el turno).
-- **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, saqueador; no el aldeano) e
+- **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, garrotero; no el aldeano) e
   **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
-  edificios solo si no hay unidades a la vista. No cambia las órdenes que ya tenga. Un saqueador guarda su sitio:
-  persigue hasta `leash` (8) casillas de su campamento y, si pierde al enemigo o se pasa, vuelve y queda quieto.
+  a los edificios solo con una orden. No cambia las órdenes que ya tenga.
 - **Torres (#227)**: una torre completa y no arruinada elige una unidad viva enemiga dentro de `defense.range` (6),
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
   `defense.attack` (6) y la armadura del objetivo. El objetivo se elige con las posiciones finales del movimiento y
@@ -116,7 +112,7 @@ tirar un centro urbano; para eso están los cañones.
 
 ## Golpes simultáneos
 
-Reglas iguales para personas, máquina y saqueadores, y para cualquier número de bandos (Noe, 26 dic 2026):
+Reglas iguales para personas y máquina, y para cualquier número de bandos (Noe, 26 dic 2026):
 
 - Al ordenar atacar se ve la silueta de la unidad donde acabará (ver "Silueta en el destino" en `turnos.md`), y **los golpes de
   todos salen a la vez al terminar el turno**. No importa quién dio antes la orden ni quién terminó antes. Si dos se matan a la
@@ -147,30 +143,14 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
   distancia es en línea recta.
 - Con una tropa, un explorador o un ejército seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
   enemigo a la vista (o una torre conocida) le puede pegar el turno siguiente. Un aro rojo marca a los enemigos que ya tiene a
-  tiro (`CombatForecast.reach`). Cuenta la zona de control y hasta dónde persiguen los saqueadores.
+  tiro (`CombatForecast.reach`). Cuenta la zona de control.
 - Nada de esto usa información de la niebla ni cambia el estado.
-
-## Saqueadores y campamentos
-
-- Al crear el mapa (semilla fija, determinista) se colocan **3 campamentos** (`raider_camps` en `data/game_config.json`:
-  `count`, `units`, `min_start_distance`, `min_camp_distance`, `leash`) con **3 saqueadores** cada uno, quietos, en
-  terreno transitable y libre, a no menos de 20 casillas (Chebyshev) de las zonas de inicio y entre sí. No hay edificio:
-  solo las unidades. Se colocan con un generador aparte sembrado con la semilla (no mueven recursos ni árboles).
-- Cada uno guarda 150 de oro para quien lo limpie (ver «Tesoros» en `mapa.md`).
-- Cada saqueador guarda su **puesto** (`Unit.home`, la casilla donde nació, junto a los otros dos del grupo). Persigue a
-  un enemigo solo si este está a `leash` (8) casillas o menos de su puesto; si no hay nadie a la vista o se ha pasado,
-  vuelve a su puesto andando (con su movimiento) y queda quieto. Cada uno decide con su propia visión (5): si te acercas
-  a un campamento solo reaccionan los que te ven; no hay alarma de grupo.
-- Arte propio: capucha parda con pañuelo rojo, túnica rojiza (color fijo, no de equipo) y hacha. Tiene las 4 animaciones
-  del lancero (quieto, andar, golpe, caída), retrato e iconos. Ya no lleva el tinte rojizo del sprite provisional.
-- Defienden su sitio con la regla de ataque automático. Si te acercas con un lancero, te atacan al entrar en su visión (5).
-- Derrotarlos no da nada todavía (botín queda como idea, ver Pendiente).
 
 ## Qué ve el jugador
 
 - **Barra de vida** sobre unidades y edificios: se ve cuando la vida **no está al máximo** (y en un edificio, también al **seleccionarlo**); verde
   (>50 %), amarilla (>25 %), roja. Los muertos y las ruinas no la llevan. El panel de la selección muestra `vida/máx`.
-- **Enemigos**: los saqueadores se distinguen por un tono rojizo y su retrato; clic derecho en una unidad enemiga
+- **Enemigos**: se distinguen por el color de su jugador; clic derecho en una unidad enemiga
   visible o un edificio enemigo visible/recordado con unidades propias seleccionadas da la orden `attack`; el cursor
   lo indica. Un edificio terminado cambia de aspecto según la vida que le queda (`damage_stages`
   de `data/visual_states.json`): hasta el 67 %, **tocado** (agujeros en la cubierta y humo); hasta el 34 %, **ardiendo** (cubierta abierta,
@@ -184,7 +164,7 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
   "ataque N").
 - Animaciones: atacar (golpe hacia el objetivo) y morir, 8 direcciones como el resto. El lancero tiene hojas propias
   (estocada de 4 fotogramas, que avanza con la fase de acción del turno y no se repite; caída hacia atrás de 5
-  fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano, saqueador) se quedan
+  fotogramas que acaba tumbado con la lanza al lado). Las unidades sin hoja de golpe (aldeano) se quedan
   en su pose de reposo al golpear y se desvanecen al morir. No se muestran textos flotantes con el daño.
   El muerto muestra su caída en la animación del turno en que llega a 0 de vida y desaparece en
   cuanto acaba esa animación (en el estado sigue, sin contar para nada, hasta el turno siguiente). A los enemigos nuevos se les ve
@@ -194,7 +174,7 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
 
 - Dada cualquier unidad o edificio, entonces tiene `hp` y `armor` en `data/`; se ve su barra al seleccionarlo o si está dañado.
 - Dado un ataque de 8 contra armadura 1, entonces el daño es 7; con ataque ≤ armadura, el daño es `min_damage`.
-- Dados un lancero y un saqueador en alcance, cuando se resuelve el turno, entonces los dos se golpean con la
+- Dados un lancero y un garrotero enemigo en alcance, cuando se resuelve el turno, entonces los dos se golpean con la
   vida del inicio de la fase; si los dos tienen vida ≤ el daño, los dos mueren en ese turno.
 - Dado un lancero con `attack` a un enemigo lejano, cuando pasan turnos, entonces se acerca y ataca hasta matarlo y
   queda inactivo; con otra orden deja de atacar.
@@ -203,9 +183,8 @@ Reglas iguales para personas, máquina y saqueadores, y para cualquier número d
 - Dado un edificio con vida 0, entonces queda en ruinas y deja de producir, de aportar población y de aceptar depósitos.
 - Dada una unidad militar inactiva con un enemigo en su visión, cuando se resuelve el turno, entonces le ataca sola;
   un aldeano no; las órdenes existentes no se alteran.
-- Dado un saqueador que persigue más allá de `leash` o pierde al enemigo, entonces vuelve a su campamento.
 - Dado un explorador, cuando se le ordena atacar, entonces se rechaza con un motivo y el estado no cambia.
-- Dado un mapa nuevo, entonces hay 3 campamentos de saqueadores fuera de las zonas de inicio, siempre iguales para la misma semilla.
+- Dado un mapa nuevo, entonces todas las unidades son de algún jugador.
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 - (#227) Dada una torre en pie y una unidad enemiga a 6 casillas o menos, entonces recibe un disparo por turno;
   la torre en obra o en ruinas no dispara, y el disparo cuenta aunque la torre caiga ese turno.
@@ -219,7 +198,7 @@ dos mecánicas nuevas: el **ataque a distancia** y el **bonus de daño por clase
 
 ### Datos nuevos (constitución IV)
 
-Cada unidad militar lleva `class` (`spear`, `archer`, `cavalry`; el saqueador y el aldeano, `infantry`), `range`
+Cada unidad militar lleva `class` (`spear`, `archer`, `cavalry`; el garrotero y el aldeano, `infantry`), `range`
 (casillas; 1 = cuerpo a cuerpo, como hasta ahora) y `bonus` (opcional): `{"cavalry": 1.5}` = ×1,5 de ataque contra esa
 clase. Constante en `data/game_config.json`: `ranged_needs_sight` (true, ver Alcance).
 
@@ -263,7 +242,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - Datos: `class` y `bonus` en `data/units.json` (tabla de arriba). `GameData.unit_class`, `bonus_vs(kind, clase)` y
   `damage_vs(kind_atacante, ataque, kind_objetivo, armadura)` = `max(min_damage, floor(ataque × bonus) − armadura)`; la usa
   `TurnResolver._combat` contra **unidades**. Contra edificios no hay bonus. Sin azar, sin campos nuevos de estado (no sube la versión).
-  Saqueador, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
+  Garrotero, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
 - Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 2 golpes).
 - Tooltip del botón de entrenar (`OrderList.matchup_text`): «Fuerte contra jinetes (×1,5). Débil contra arqueros.», sacado de los datos
   (`GameData.strong_against` / `weak_against`: «débil» = las tropas que tienen bonus contra su clase).
@@ -288,7 +267,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
 - **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se
   acerca solo lo justo para alcanzarlo (los arqueros dejan de avanzar al tener alcance).
-- **Saqueadores y rival**: los saqueadores no cambian (cuerpo a cuerpo, `range` 1). El rival con IA (`ia.md`) ya produce las tropas nuevas.
+- **Rival**: el rival con IA (`ia.md`) ya produce las tropas nuevas.
 - Guardado: sin campos nuevos de estado (`class`, `range`, `bonus` son datos); no sube la versión.
 
 ### Qué ve el jugador
@@ -331,17 +310,17 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
   llegues con el movimiento que llegues. El golpe apuntado se aplica aunque el objetivo se aleje después.
 - **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
-  se da por terminada). El saqueador mantiene su `leash` (8). Los edificios no se mueven: sin cambios.
+  se da por terminada). Los edificios no se mueven: sin cambios.
 - **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
   hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
   - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
   - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su
     **puesto** (`Unit.post`: la casilla donde quedó inactiva tras ponerle la postura o acabar su última orden), igual que la
-    correa del saqueador; contraataca y, sin enemigos cerca, vuelve a su puesto. (Decisión: sin esa correa corta sería
+    correa; contraataca y, sin enemigos cerca, vuelve a su puesto. (Decisión: sin esa correa corta sería
     igual que la quieta.)
   - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance (en el paso 0 o
     en el paso en que un enemigo entra a su alcance; el de id menor).
-  Los saqueadores son agresivos con su `leash`. El rival con IA usa las posturas con las mismas órdenes que el jugador.
+  El rival con IA usa las posturas con las mismas órdenes que el jugador.
 - **Contraataque** (✅ hecho, parte 5; `TurnResolver._counterattack`, eventos `attacked` con `counter: true`) (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
   apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al
   atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
@@ -387,15 +366,11 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
   centro urbano con «Poner a salvo». No atacan.
 - Parte 1: el ataque automático filtra por distancia euclídea a la visión de la unidad y no por la niebla del jugador;
   los muertos solo se dibujan mientras se anima el turno en que caen y las
-  ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros. Los neutrales no se pueden seleccionar.
+  ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
   llegue con todo el movimiento gastado (una unidad que ya estaba en alcance golpea siempre). Los muertos de otro
-  bando se desvanecen en vez de caer (arte del saqueador, parte 5).
-- Parte 5: la correa se mide desde el puesto de cada saqueador (no desde el centro del campamento) para que no se
-  amontonen en una casilla; el saqueador usa el mismo esqueleto que el lancero con hacha, así que su golpe es una
-  estocada con el hacha. Un saqueador derrotado no da botín.
-- Los edificios solo reciben daño de unidades enemigas y el rival los ataca con órdenes de `attack` contra edificios (#222, parte 4): las ruinas se
-  prueban con saqueadores que atacan automáticamente (sin unidades a la vista) y en tests.
+  bando se desvanecen en vez de caer.
+- Los edificios solo reciben daño de unidades enemigas y el rival los ataca con órdenes de `attack` contra edificios (#222, parte 4).
 
 ## Pendiente
 

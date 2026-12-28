@@ -47,7 +47,7 @@ static func build(data: GameData, p_civ: String, p_age: int, techs: Array, choic
 			m._effects[type] = []
 		m._effects[type].append(e)
 	for t in GameData.RESOURCE_TYPES:
-		var mult: float = 1.0
+		var mult: float = data.pace_gather_mult()
 		for e in m._effects.get("gather_mult", []):
 			if String(e.get("target", "all")) in [t, "all"]:
 				mult *= float(e["value"])
@@ -200,6 +200,15 @@ func roles(kind: String) -> Array[String]:
 		if String(e["target"]) == kind:
 			out.append(String(e["value"]))
 	return out
+
+
+## Lo que cuenta la civilización del trabajo de más de `kind` (`works_as.note`), o "".
+func roles_note(kind: String) -> String:
+	var out: PackedStringArray = []
+	for e in _effects.get("works_as", []):
+		if String(e["target"]) == kind and e.has("note"):
+			out.append(String(e["note"]))
+	return " ".join(out)
 
 
 ## ¿Se puede dejar en `kind` el recurso `type`?

@@ -259,7 +259,7 @@ func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 func test_without_food_they_help_elsewhere_and_the_player_is_told() -> void:
 	var s := _session()
 	s.state.vision = null
-	for u: Unit in s.state.units.values(): # sin campamentos de saqueadores por el camino
+	for u: Unit in s.state.units.values(): # sin enemigos por el camino
 		if u.owner != "player":
 			s.state.units.erase(u.id)
 	s.state.resources.clear()

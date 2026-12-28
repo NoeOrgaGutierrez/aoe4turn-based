@@ -65,6 +65,8 @@ var ai_memory: Dictionary:
 	set(v): ai_memories[Unit.OWNER_RIVAL] = v
 ## Eventos de mundo ya materializados por edad; evita que reaparezcan tras guardar/cargar.
 var world_events: Array[String] = []
+## Opciones elegidas al crear la partida (`GameData.use_options`); vacío = las de siempre.
+var options: Dictionary = {}
 ## Dificultad de la IA del segundo bando.
 var ai_difficulty: String:
 	get: return String(ai.get(Unit.OWNER_RIVAL, "normal"))
@@ -95,12 +97,14 @@ var pending_dynasty: Dictionary = {}
 var advantages: Dictionary = {"player": {}, "rival": {}}
 ## Oro ganado cazando: jugador -> puntos de su contador de recompensa (`hunt_levels`).
 var hunt_points: Dictionary = {"player": 0, "rival": 0}
-## Casillas de los campamentos de saqueadores que aún guardan una reliquia (`relics`).
+## Casillas del mapa donde aún hay una reliquia.
 var relics: Array[Vector2i] = []
 ## Tesoros por recoger (`Treasures`): {pos, type, amount}.
 var treasures: Array[Dictionary] = []
 ## Envíos a aliados que esperan en un mercado a que los cargue un comerciante (`Trade`): {market, to, type, amount}.
 var shipments: Array[Dictionary] = []
+## Precios del mercado de cada jugador que no son los normales (`Exchange`): jugador -> recurso -> oro por lote.
+var market_prices: Dictionary = {}
 ## Reliquias recogidas por cada jugador.
 var relics_held: Dictionary = {"player": 0, "rival": 0}
 ## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
@@ -246,6 +250,11 @@ func rebuild_occupancy() -> void:
 ## Edad (1-6) del jugador `owner`; 1 para quien no es jugador.
 func age_of(owner: String) -> int:
 	return int(ages.get(owner, 1))
+
+
+## Nombre de un edificio en la edad de su dueño («Establo», «Base de blindados»).
+func building_name(b: Building, data: GameData) -> String:
+	return data.display_name(b.kind, age_of(b.owner))
 
 
 ## Civilización del jugador `owner` ("" = ninguna).
@@ -397,11 +406,13 @@ func copy_players_to(other: GameState) -> void:
 	other.players = players
 	other.eliminated = eliminated
 	other.teams = teams
+	other.options = options
 	other.ai = ai
 	other.ai_memories = ai_memories
 	other.stocks_by = stocks_by.duplicate(true)
 	other.visions = visions.duplicate()
 	other.shipments = shipments.duplicate(true)
+	other.market_prices = market_prices.duplicate(true)
 
 
 ## Copia profunda del progreso de los jugadores (para el plan de resolución).
@@ -451,6 +462,8 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
+	if not market_prices.is_empty():
+		out["market_prices"] = market_prices.duplicate(true)
 	if not shipments.is_empty():
 		out["shipments"] = shipments.duplicate(true)
 	if not memory_of(Unit.OWNER_RIVAL).is_empty():
@@ -459,6 +472,8 @@ func to_dict() -> Dictionary:
 		out["players"] = players.duplicate()
 	if not eliminated.is_empty():
 		out["eliminated"] = eliminated.duplicate()
+	if not options.is_empty():
+		out["options"] = options.duplicate()
 	if not teams.is_empty():
 		out["teams"] = teams.duplicate()
 	if ai.keys() != [Unit.OWNER_RIVAL]:
@@ -521,6 +536,10 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:
 			s.treasures[-1]["taken"] = (t as Array).slice(4)
+	for who: String in d.get("market_prices", {}):
+		s.market_prices[who] = {}
+		for type: String in d["market_prices"][who]:
+			s.market_prices[who][type] = int(d["market_prices"][who][type])
 	for e in d.get("shipments", []):
 		s.shipments.append({"market": int(e["market"]), "to": String(e["to"]), "type": String(e["type"]), "amount": int(e["amount"])})
 	if d.has("ai"):
@@ -546,6 +565,8 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	for event_id in d.get("world_events", []):
 		s.world_events.append(String(event_id))
 	for u in d["units"]:
+		if String(u["owner"]) == Unit.OWNER_NEUTRAL: # saqueadores y lobos de partidas anteriores: ya no existen
+			continue
 		var unit: Unit = Unit.from_dict(u)
 		s.units[unit.id] = unit
 	for b in d["buildings"]:
@@ -558,6 +579,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	if data == null:
 		data = GameData.new()
 		data.load_all()
+	s.options = data.use_options(d.get("options", {}))
 	s._refund_queued_ages()
 	s._migrate_civilizations(data)
 	if save_version < 8:

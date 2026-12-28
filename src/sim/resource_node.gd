@@ -6,7 +6,7 @@ var id: int = 0
 var type: String = "wood" # food|wood|gold|stone
 var pos: Vector2i = Vector2i.ZERO
 var remaining: int = 0
-## Variante dentro del tipo: "" = la normal (árbol, arbusto, mina); "mammoth" o "deer" = caza (`data/fauna.json`).
+## Variante dentro del tipo: "" = la normal (árbol, arbusto, mina); "bison" o "deer" = caza (`data/fauna.json`).
 var kind: String = ""
 
 
@@ -27,5 +27,11 @@ static func from_dict(d: Dictionary) -> ResourceNode:
 	n.type = String(d["type"])
 	n.pos = Vector2i(int(d["pos"][0]), int(d["pos"][1]))
 	n.remaining = int(d["remaining"])
-	n.kind = String(d.get("kind", ""))
+	n.kind = kind_from(d)
 	return n
+
+
+## Los mamuts de partidas guardadas antes ahora son bisontes.
+static func kind_from(d: Dictionary) -> String:
+	var k: String = String(d.get("kind", ""))
+	return "bison" if k == "mammoth" else k

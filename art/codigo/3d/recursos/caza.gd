@@ -1,5 +1,5 @@
 extends RefCounted
-## Ciervo y mamut: vivos, recién cazados, a medio despiezar y en los huesos.
+## Ciervo y bisonte: vivos, recién cazados, a medio despiezar y en los huesos.
 
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const HUESO := Color(0.66, 0.60, 0.47)
@@ -14,7 +14,7 @@ var T: Taller
 func hojas() -> Dictionary:
 	return {
 		"resource/deer": {"tamano": Vector2i(104, 88), "ancla": Vector2i(48, 62), "etapas": true, "sombra_libre": true},
-		"resource/mammoth": {"tamano": Vector2i(120, 104), "ancla": Vector2i(54, 74), "etapas": true, "sombra_libre": true},
+		"resource/bison": {"tamano": Vector2i(120, 104), "ancla": Vector2i(54, 74), "etapas": true, "sombra_libre": true},
 	}
 
 
@@ -24,7 +24,7 @@ func construir(t: Taller, clave: String, _t: float) -> void:
 	if clave.ends_with("deer"):
 		_ciervo()
 	else:
-		_mamut()
+		_bisonte()
 
 
 ## Punto del animal: hacia delante, arriba y hacia quien mira.
@@ -121,65 +121,70 @@ func _cabeza_ciervo(p: Vector3, piel: Color, tumba: Vector3) -> void:
 		T.miembro("cal", b.lerp(c, 0.5), b.lerp(c, 0.5) - F * 0.05 + Vector3(0, 0.06, 0), 0.008, 0.004, HUESO * 0.9)
 
 
-func _mamut() -> void:
-	var pelo: Array = [Color(0.27, 0.14, 0.07), Color(0.34, 0.18, 0.09), Color(0.21, 0.11, 0.06)]
-	var base: Color = pelo[2]
+func _bisonte() -> void:
+	var lana: Array = [Color(0.25, 0.14, 0.07), Color(0.32, 0.19, 0.10), Color(0.19, 0.10, 0.05)]
+	var piel := Color(0.31, 0.19, 0.105)
 	match T.etapa:
 		0:
-			for q: Array in [[0.26, 0.13], [0.30, -0.13], [-0.30, 0.13], [-0.26, -0.13]]:
-				T.miembro("cuero", _p(q[0], 0.50, q[1]), _p(q[0], 0.07, q[1]), 0.125, 0.095, base)
-				_pelo(_p(q[0], 0.30, q[1]), Vector3(0.12, 0.22, 0.12), 260, 0.13, pelo)
-				T.cilindro("cuero", _p(q[0], 0, q[1]), 0.105, 0.10, 0.05, Color(0.17, 0.13, 0.10), 12)
-			for b: Array in [[_p(-0.10, 0.66, 0), Vector3(0.42, 0.27, 0.25)], [_p(0.17, 0.78, 0), Vector3(0.24, 0.25, 0.22)]]:
-				_cuerpo(b[0], b[1], base)
-				_pelo(b[0], b[1], 1500, 0.17, pelo)
-			_cabeza_mamut(_p(0.50, 0.86, 0), pelo, true)
-			T.miembro("cuero", _p(-0.50, 0.70, 0), _p(-0.57, 0.40, 0), 0.026, 0.012, base)
+			for q: Array in [[0.21, 0.09, 0.02], [0.25, -0.09, -0.02], [-0.32, 0.08, -0.04], [-0.28, -0.08, 0.03]]:
+				var rod := _p(q[0] + q[2], 0.20, q[1])
+				T.miembro("cuero", _p(q[0], 0.42, q[1]), rod, 0.085, 0.040, piel * (0.75 if q[0] > 0.0 else 0.95))
+				T.miembro("cuero", rod, _p(q[0], 0.05, q[1]), 0.036, 0.028, lana[2])
+				T.miembro("cuero", _p(q[0], 0.05, q[1]), _p(q[0] + 0.02, 0.015, q[1]), 0.036, 0.036, Color(0.09, 0.07, 0.06))
+			_cuerpo(_p(-0.20, 0.47, 0), Vector3(0.25, 0.165, 0.145), piel)
+			_cuerpo(_p(-0.02, 0.50, 0), Vector3(0.24, 0.19, 0.155), piel * 0.92)
+			_cuerpo(_p(0.15, 0.57, 0), Vector3(0.20, 0.235, 0.165), lana[2]) # la giba
+			_pelo(_p(0.15, 0.57, 0), Vector3(0.20, 0.235, 0.165), 1100, 0.095, lana)
+			_pelo(_p(0.23, 0.36, 0), Vector3(0.10, 0.10, 0.10), 260, 0.12, lana)
+			T.miembro("cuero", _p(-0.43, 0.54, 0), _p(-0.49, 0.30, 0.01), 0.014, 0.010, piel * 0.8)
+			_pelo(_p(-0.49, 0.29, 0.01), Vector3(0.018, 0.03, 0.018), 50, 0.09, lana)
+			_cuerpo(_p(0.29, 0.49, 0), Vector3(0.12, 0.15, 0.13), lana[2]) # el cuello, tapado por la lana
+			_pelo(_p(0.29, 0.49, 0), Vector3(0.12, 0.15, 0.13), 420, 0.09, lana)
+			_pelo(_p(-0.02, 0.52, 0), Vector3(0.20, 0.185, 0.155), 420, 0.055, [piel, piel * 0.85, lana[1]])
+			_cabeza_bisonte(_p(0.40, 0.45, 0.03), lana)
 		1:
-			_cuerpo(_p(-0.08, 0.22, 0), Vector3(0.46, 0.22, 0.29), base)
-			_pelo(_p(-0.08, 0.22, 0), Vector3(0.46, 0.22, 0.29), 1900, 0.16, pelo, 0.7)
-			for q: Array in [[0.22, 0.42], [0.08, 0.38], [-0.28, 0.44], [-0.42, 0.40]]:
-				T.miembro("cuero", _p(q[0], 0.14, 0.18), _p(q[0] + 0.03, 0.085, q[1]), 0.105, 0.085, base)
-				_pelo(_p(q[0], 0.13, 0.28), Vector3(0.10, 0.09, 0.12), 170, 0.10, pelo, 0.7)
-			_cabeza_mamut(_p(0.48, 0.24, 0.06), pelo, false)
+			_cuerpo(_p(-0.18, 0.15, 0), Vector3(0.27, 0.15, 0.19), piel)
+			_cuerpo(_p(0.14, 0.18, 0), Vector3(0.21, 0.18, 0.22), lana[2])
+			_pelo(_p(0.14, 0.18, 0), Vector3(0.21, 0.18, 0.22), 1000, 0.09, lana, 0.7)
+			for q: Array in [[0.22, 0.42], [0.10, 0.38], [-0.26, 0.42], [-0.38, 0.38]]:
+				T.miembro("cuero", _p(q[0], 0.11, 0.13), _p(q[0] + 0.05, 0.045, q[1]), 0.060, 0.028, piel * 0.8)
+				T.miembro("cuero", _p(q[0] + 0.05, 0.045, q[1]), _p(q[0] + 0.06, 0.040, q[1] + 0.035), 0.034, 0.034, Color(0.09, 0.07, 0.06))
+			_cuerpo(_p(0.31, 0.14, 0.04), Vector3(0.11, 0.12, 0.13), lana[2])
+			_pelo(_p(0.31, 0.14, 0.04), Vector3(0.11, 0.12, 0.13), 320, 0.08, lana, 0.7)
+			_cabeza_bisonte(_p(0.41, 0.13, 0.08), lana)
 			for i in 2:
-				T.miembro("madera", _p(-0.12 + 0.2 * i, 0.34, 0.12), _p(-0.26 + 0.3 * i, 0.86, 0.24), 0.013, 0.012, Color(0.48, 0.34, 0.19))
+				T.miembro("madera", _p(-0.06 + 0.16 * i, 0.27, 0.09), _p(-0.18 + 0.24 * i, 0.70, 0.20), 0.012, 0.011, Color(0.48, 0.34, 0.19))
 		2:
-			_cuerpo(_p(-0.30, 0.18, 0), Vector3(0.24, 0.18, 0.25), base)
-			_pelo(_p(-0.30, 0.18, 0), Vector3(0.24, 0.18, 0.25), 900, 0.15, pelo, 0.7)
-			_cuerpo(_p(0.06, 0.10, 0), Vector3(0.30, 0.09, 0.22), CARNE)
-			_costillas(_p(0.08, 0.44, 0), 0.44, 0.25, 7, 0.022)
-			_cabeza_mamut(_p(0.50, 0.20, 0.06), pelo, false)
+			_cuerpo(_p(-0.26, 0.13, 0), Vector3(0.19, 0.13, 0.18), piel)
+			_cuerpo(_p(0.06, 0.08, 0), Vector3(0.25, 0.07, 0.17), CARNE)
+			_costillas(_p(0.08, 0.33, 0), 0.38, 0.19, 7, 0.017)
+			T.miembro("cuero", _p(-0.28, 0.10, 0.11), _p(-0.23, 0.045, 0.40), 0.060, 0.028, piel * 0.8)
+			_cabeza_bisonte(_p(0.42, 0.13, 0.08), lana)
 		3:
-			_costillas(_p(-0.04, 0.38, 0), 0.62, 0.23, 8, 0.022)
-			_cabeza_mamut(_p(0.48, 0.14, 0.05), [], false)
-			for q: Array in [[-0.46, 0.20], [0.08, 0.42], [-0.22, 0.40]]:
-				T.miembro("cal", _p(q[0], 0.035, q[1]), _p(q[0] + 0.24, 0.035, q[1] + 0.05), 0.032, 0.026, HUESO)
+			_costillas(_p(-0.03, 0.28, 0), 0.50, 0.17, 8, 0.017)
+			_cabeza_bisonte(_p(0.40, 0.09, 0.06), [])
+			for q: Array in [[-0.42, 0.18], [0.08, 0.36], [-0.20, 0.34]]:
+				T.miembro("cal", _p(q[0], 0.028, q[1]), _p(q[0] + 0.19, 0.028, q[1] + 0.05), 0.024, 0.019, HUESO)
 
 
-## Sin `pelo`, la calavera. De pie, la trompa cuelga; tumbado, descansa en el suelo.
-func _cabeza_mamut(p: Vector3, pelo: Array, de_pie: bool) -> void:
-	var hueso: bool = pelo.is_empty()
-	var base: Color = HUESO if hueso else pelo[2]
-	_cuerpo(p, Vector3(0.155, 0.185, 0.145) * (0.85 if hueso else 1.0), base, "cal" if hueso else "cuero")
+## Cabeza ancha y baja, con barba y cuernos cortos hacia arriba. Sin `lana`, la calavera.
+func _cabeza_bisonte(p: Vector3, lana: Array) -> void:
+	var hueso: bool = lana.is_empty()
+	var base: Color = HUESO if hueso else lana[2]
+	var mat := "cal" if hueso else "cuero"
+	_cuerpo(p, Vector3(0.105, 0.115, 0.100) * (0.75 if hueso else 1.0), base, mat)
+	T.miembro(mat, p + F * 0.05 - Vector3(0, 0.03, 0), p + F * 0.115 - Vector3(0, 0.095, 0), 0.085 if not hueso else 0.050, 0.060 if not hueso else 0.040, base * 1.1)
 	if hueso:
-		T.bola("brizna", Transform3D(Basis(), p + F * 0.05 + L * 0.115), Vector3.ONE * 0.034, Color(0.06, 0.05, 0.04), 8)
+		T.bola("brizna", Transform3D(Basis(), p + F * 0.04 + L * 0.068), Vector3.ONE * 0.022, Color(0.06, 0.05, 0.04), 8)
 	else:
-		_pelo(p, Vector3(0.155, 0.185, 0.145), 480, 0.11, pelo)
-		_pelo(p + Vector3(0, 0.17, 0), Vector3(0.09, 0.07, 0.08), 170, 0.10, pelo)
-		T.bola("cuero", Transform3D(Basis(), p + F * 0.09 + L * 0.125 + Vector3(0, 0.02, 0)), Vector3.ONE * 0.016, Color(0.03, 0.02, 0.02), 6)
-		var o := p - F * 0.07 + L * 0.15 + Vector3(0, 0.02, 0)
-		T.lamina([o + Vector3(0, 0.07, 0), o + F * 0.05, o - Vector3(0, 0.12, 0), o - F * 0.09 - Vector3(0, 0.02, 0)], (L + Vector3(0, 0.3, 0)).normalized(), pelo[1] * 0.85)
-		var a := p + F * 0.12 - Vector3(0, 0.05, 0)
-		for i in 9:
-			var k := (i + 1) / 9.0
-			var b := p + (F * (0.17 + 0.05 * sin(k * 5.0)) + Vector3(0, -0.05 - 0.68 * k, 0) if de_pie else F * (0.14 + 0.34 * k) + Vector3(0, -0.05 - 0.10 * k, 0) + L * 0.10 * sin(k * 4.0))
-			T.miembro("cuero", a, b, 0.070 * (1.0 - 0.62 * (k - 0.11)), 0.070 * (1.0 - 0.62 * k), T.tono(pelo[1], 0.10))
-			a = b
+		_pelo(p + Vector3(0, 0.03, 0), Vector3(0.100, 0.100, 0.100), 380, 0.065, lana)
+		_pelo(p + F * 0.03 - Vector3(0, 0.11, 0), Vector3(0.06, 0.04, 0.05), 160, 0.11, lana)
+		T.bola("cuero", Transform3D(Basis(), p + F * 0.150 - Vector3(0, 0.105, 0)), Vector3.ONE * 0.038, Color(0.07, 0.05, 0.05), 8)
+		T.bola("cuero", Transform3D(Basis(), p + F * 0.085 + L * 0.085 + Vector3(0, 0.0, 0)), Vector3.ONE * 0.013, Color(0.03, 0.02, 0.02), 6)
 	for l: float in [-1.0, 1.0]:
-		var a := p + F * 0.10 + L * l * 0.085 - Vector3(0, 0.10, 0)
-		for i in 9: # colmillo: baja, se abre y vuelve a subir
-			var k := (i + 1) / 9.0
-			var b := p + F * (0.10 + 0.36 * sin(k * 2.0)) + L * l * (0.085 + 0.10 * sin(k * PI)) + Vector3(0, (-0.10 - 0.30 * sin(k * 2.5) + 0.16 * k * k) * (1.0 if de_pie else 0.28), 0)
-			T.miembro("cal", a, b, 0.032 * (1.05 - 0.75 * (k - 0.11)), 0.032 * (1.05 - 0.75 * k), Color(0.74, 0.68, 0.54))
+		var a := p + L * l * 0.065 + Vector3(0, 0.075, 0)
+		for i in 5: # cuerno: sale hacia fuera y se curva hacia arriba
+			var k := (i + 1) / 5.0
+			var b := p + L * l * (0.065 + 0.055 * sin(k * 2.4)) + Vector3(0, 0.075 + 0.17 * k, 0) + F * (0.05 * sin(k * PI) - 0.035 * l * k)
+			T.miembro("cal", a, b, 0.027 * (1.1 - 0.75 * (k - 0.2)), 0.027 * (1.1 - 0.75 * k), Color(0.58, 0.51, 0.39).lerp(Color(0.24, 0.20, 0.17), k * k))
 			a = b

@@ -11,15 +11,21 @@ const ZOOM_STEP: float = 1.1
 const CLOSEST: float = 1.6
 ## Parte de la pantalla libre de paneles, en la que se encuadra lo que pasa en el turno.
 const CLEAR := Rect2(0.15, 0.15, 0.7, 0.47)
+## Lo mismo mientras se enseña un combate, sin paneles (`Hud.set_cinema`), y lo más que se acerca entonces.
+const CLEAR_CINEMA := Rect2(0.12, 0.16, 0.76, 0.66)
+const CLOSEST_CINEMA: float = 2.3
 
 var bounds: Rect2 = Rect2()
 var _dragging: bool = false
 ## Enseñando el turno: el jugador no la mueve (ni teclas, ni bordes, ni arrastre) hasta que acaba o lo salta.
 var following: bool = false
+## Encuadrando un combate, sin paneles.
+var cinema: bool = false
 var _from: Vector2 = Vector2.ZERO
 var _from_zoom: float = 1.0
 var _to_zoom: float = 1.0
 var _to: Vector2 = Vector2.INF
+var _shown: Rect2 = Rect2() # lo último que ha encuadrado
 var _travel: float = 0.0
 var _travel_time: float = 0.0
 
@@ -40,12 +46,22 @@ func center_on(world: Vector2) -> void:
 ## Empieza a enseñar un turno.
 func start_following() -> void:
 	following = true
+	_shown = Rect2()
 	_dragging = false
 
 
 ## Acaba: el jugador vuelve a mover la cámara, que se queda en lo último que ha enseñado.
 func stop_following() -> void:
 	following = false
+
+
+## Vuelven los paneles: lo que se estaba viendo se corre a donde no lo tapan.
+func leave_cinema(seconds: float) -> void:
+	if not cinema:
+		return
+	cinema = false
+	if _shown.size != Vector2.ZERO:
+		travel_to(_shown, seconds)
 
 
 ## El jugador coge la cámara: se corta el viaje.
@@ -55,7 +71,8 @@ func take_over() -> void:
 
 ## Viaja con suavidad, acercándose o alejándose, hasta encuadrar una zona del mundo.
 func travel_to(area: Rect2, seconds: float) -> void:
-	var target: Dictionary = shot(area, _screen())
+	var target: Dictionary = shot(area, _screen(), cinema)
+	_shown = area
 	_from = position
 	_from_zoom = zoom.x
 	_to = target["position"]
@@ -64,19 +81,29 @@ func travel_to(area: Rect2, seconds: float) -> void:
 	_travel_time = maxf(seconds, 0.01)
 
 
-## Encuadre de una zona del mundo en una pantalla de tamaño `screen`: `{position, zoom}` con los que se ve entera en `CLEAR`,
-## lo más cerca posible.
-static func shot(area: Rect2, screen: Vector2) -> Dictionary:
-	var clear: Vector2 = screen * CLEAR.size
-	var z: float = clampf(minf(clear.x / maxf(area.size.x, 1.0), clear.y / maxf(area.size.y, 1.0)), ZOOM_MIN, CLOSEST)
-	return {"position": area.get_center() - (CLEAR.get_center() - Vector2(0.5, 0.5)) * screen / z, "zoom": z}
+## ¿Merece la pena moverse para ver un choque? Solo si se sale de lo que se ve o se vería bastante más de cerca.
+func worth_moving(area: Rect2) -> bool:
+	var screen: Vector2 = _screen()
+	var free: Rect2 = CLEAR_CINEMA if cinema else CLEAR
+	var seen := Rect2(position + (free.position - Vector2(0.5, 0.5)) * screen / zoom.x, free.size * screen / zoom.x)
+	return not seen.encloses(area) or float(shot(area, screen, cinema)["zoom"]) > zoom.x * 1.2
+
+
+## Encuadre de una zona del mundo en una pantalla de tamaño `screen`: `{position, zoom}` con los que se ve entera en `CLEAR` (o en
+## `CLEAR_CINEMA`), lo más cerca posible.
+static func shot(area: Rect2, screen: Vector2, in_cinema: bool = false) -> Dictionary:
+	var free: Rect2 = CLEAR_CINEMA if in_cinema else CLEAR
+	var clear: Vector2 = screen * free.size
+	var z: float = clampf(minf(clear.x / maxf(area.size.x, 1.0), clear.y / maxf(area.size.y, 1.0)), ZOOM_MIN,
+		CLOSEST_CINEMA if in_cinema else CLOSEST)
+	return {"position": area.get_center() - (free.get_center() - Vector2(0.5, 0.5)) * screen / z, "zoom": z}
 
 
 ## Con la cámara encuadrando `from` (null = como está ahora), ¿está ya puesta para `area`? Entonces no hace falta viajar.
 func is_set_for(from: Variant, area: Rect2) -> bool:
 	var screen: Vector2 = _screen()
-	var now: Dictionary = {"position": position, "zoom": zoom.x} if from == null else shot(from, screen)
-	var target: Dictionary = shot(area, screen)
+	var now: Dictionary = {"position": position, "zoom": zoom.x} if from == null else shot(from, screen, cinema)
+	var target: Dictionary = shot(area, screen, cinema)
 	return (now["position"] as Vector2).distance_to(target["position"]) * float(target["zoom"]) < 24.0 \
 		and absf(float(now["zoom"]) / float(target["zoom"]) - 1.0) < 0.05
 

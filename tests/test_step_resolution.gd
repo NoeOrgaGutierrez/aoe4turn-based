@@ -170,7 +170,7 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 	assert_eq((plan2["turn"] as Array).back().x, 14)
 
 
-## Partida de verdad (semilla 42) sin saqueadores: los aldeanos de los dos jugadores recolectan madera, comida y oro
+## Partida de verdad (semilla 42): los aldeanos de los dos jugadores recolectan madera, comida y oro
 ## (el recurso más cercano a su centro urbano) y los exploradores exploran.
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
@@ -183,9 +183,6 @@ func _economy_game() -> GameSession:
 	var n: int = 0
 	for id: int in ids:
 		var u: Unit = s.state.units[id]
-		if u.owner == Unit.OWNER_NEUTRAL:
-			s.state.units.erase(id)
-			continue
 		var o := Order.new()
 		u.order = o
 		if u.kind == "scout":
@@ -415,11 +412,9 @@ func test_preview_does_not_use_or_reveal_hidden_units() -> void:
 func test_hold_stance_never_moves_and_hits_whoever_comes_into_reach() -> void:
 	var s := _session()
 	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var r := _add(s, "raider", Vector2i(14, 10), "neutral")
-	r.home = r.pos
+	var r := _add(s, "clubman", Vector2i(14, 10), "rival")
 	assert_true(s.set_stance([sp.id], Unit.STANCE_HOLD))
 	sp.order = null
-	r.home = Unit.NO_HOME # el saqueador persigue sin correa
 	var hp0: int = r.hp
 	_tick(s)
 	assert_eq(sp.pos, Vector2i(10, 10), "quieta: no sale a por él")

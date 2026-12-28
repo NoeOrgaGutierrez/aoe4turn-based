@@ -100,23 +100,23 @@ func test_charge_multiplica_el_golpe_si_recorrio_cuatro_casillas() -> void:
 	assert_eq(horseman.steps_moved_this_turn, 4)
 
 
-func test_hunt_bounty_entrega_oro_al_agotar_un_mamut() -> void:
+func test_hunt_bounty_entrega_oro_al_agotar_un_bisonte() -> void:
 	var data := _data()
 	var state := _state(data)
 	state.civs["player"] = "rus"
 	var villager := _unit(state, data, "villager", Vector2i(5, 5))
-	var mammoth := ResourceNode.new()
-	mammoth.id = state.new_id()
-	mammoth.type = "food"
-	mammoth.kind = "mammoth"
-	mammoth.pos = Vector2i(6, 5)
-	mammoth.remaining = 1
-	state.resources[mammoth.id] = mammoth
+	var bison := ResourceNode.new()
+	bison.id = state.new_id()
+	bison.type = "food"
+	bison.kind = "bison"
+	bison.pos = Vector2i(6, 5)
+	bison.remaining = 1
+	state.resources[bison.id] = bison
 	state.rebuild_occupancy()
 	var order := Order.new()
 	order.type = Order.TYPE_GATHER
-	order.target_resource_id = mammoth.id
-	order.target_pos = mammoth.pos
+	order.target_resource_id = bison.id
+	order.target_pos = bison.pos
 	order.resource_type = "food"
 	villager.order = order
 

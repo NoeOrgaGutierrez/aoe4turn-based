@@ -31,10 +31,9 @@ común. `Population.current/maximum(state, owner)` cuenta por jugador. `GameSess
 `who` (por defecto el humano) en todas las órdenes (`order_move`, `order_gather`, `order_build`, `queue_unit`...): solo
 valen sobre lo propio, y es **por donde dará órdenes la IA** de la parte 2. Guardado: versión 5 (los anteriores no se cargan).
 En la parte 1 el rival está **quieto**: nadie le da órdenes, pero sí se resuelve (produce lo que se le encargue,
-ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan entre sí y al jugador por las reglas de combate.
+ve, deposita en lo suyo). Las unidades del rival y las del jugador se atacan por las reglas de combate.
 
-- Hay dos **jugadores**: `player` (humano, zona 1) y `rival` (IA, zona 2). Los saqueadores siguen siendo `neutral`
-  (no son jugador: no tienen reservas, población ni visión propia). Son enemigos entre sí los tres bandos.
+- Hay dos **jugadores**: `player` (humano, zona 1) y `rival` (IA, zona 2). No hay tropas de ningún otro bando.
 - Cada jugador tiene **su propio estado**: reservas de los 4 recursos (`initial_stocks`, iguales), población actual y
   máxima (el tope `population_cap` es por jugador), y **su visión**: casillas visibles, exploradas y memoria de
   edificios. Una unidad o edificio ve para su dueño, nunca para el otro.
@@ -43,8 +42,7 @@ ve, deposita en lo suyo). Los saqueadores y las unidades del rival se atacan ent
 - Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
   (3) aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
   recursos garantizados. Mismas reservas iniciales: sin ventaja.
-- **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (ocho; se eligen al crear la partida. De serie, jugador azul, rival rojo anaranjado distinto del
-  rojo de los saqueadores). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
+- **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (ocho; se eligen al crear la partida. De serie, jugador azul, rival rojo anaranjado). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales
   se pueden seleccionar para ver su vida, pero sin acciones. La niebla que se dibuja es la del jugador.
@@ -100,7 +98,13 @@ frontera, y nunca construye en la de un enemigo.
   a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Si pierde el último, repara las
   ruinas o levanta otro.
 - **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin pisar frontera enemiga y
-  mantiene hasta `max_traders` comerciantes. Con un aliado, le manda de `aid_amount` (200) en 200 lo que pasa de `aid_over` (900).
+  mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
+  mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.
+  Sin destinos conocidos, también lo levanta desde la edad `exchange_market_age` (3), para intercambiar.
+- **Intercambio**: hasta `exchange_lots` lotes por turno (2; en difícil 4, en fácil no). Compra con el oro que no guarda lo que le falta para la edad
+  siguiente o para tener `exchange_floor` (100) de comida y madera; si lo que falta es oro, vende de lo que más le sobra y se queda `exchange_keep` (300).
+  No opera con el precio movido más de `exchange_price_pct` (30 %), salvo para vender lo que pasa de `exchange_over` (1000).
+- **Envíos**: con un aliado, le manda de `aid_amount` (200) en 200 lo que pasa de `aid_over` (900).
 - **Ruinas**: sin enemigos encima repara una por turno y quita las que no se pueden reparar.
 - **Reubicar** (mongoles): lleva junto a otro recurso el depósito que se queda sin nada cerca.
 
@@ -122,8 +126,7 @@ frontera, y nunca construye en la de un enemigo.
   jugador.
 - **Defensa**: si un enemigo **visible** está a `defend_radius` (12) o menos de un edificio suyo, los de casa van a por él repartiéndose
   los golpes (ver Ataque). Un explorador no le hace moverse. Si no hay amenaza, van a los suyos en este orden: ayudar a un aliado al que ve
-  atacado y puede salvar (`help_allies`), recoger tesoros y limpiar campamentos a `loot_distance` si les gana de sobra
-  (`camp_pct`, 250 %), y volver a la reunión.
+  atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
 - **A salvo**: si la mitad de sus aldeanos huye y sus tropas no pueden, los mete en el centro urbano, `shelter_turns` (6) turnos como mucho.
 
 ### Ataque
@@ -148,7 +151,7 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **`order_attack_building`** (`GameSession`): como `order_attack`, contra un edificio enemigo que ve o recuerda quien
   ordena y que no está en ruinas (rechazos: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`). Los edificios
   se atacan desde una casilla adyacente (`TurnResolver._attack_building`). El ataque automático sigue sin hacer que las
-  tropas del jugador y del rival ataquen edificios solas: solo lo hacen con orden (y los saqueadores, como antes).
+  tropas del jugador y del rival ataquen edificios solas: solo lo hacen con orden .
 
 ### Dificultad (parte 5, hecha)
 
@@ -169,6 +172,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `max_barracks` | 1 | 2 | 3 |
 | `max_town_centers` | 1 | 2 | 3 |
 | `max_traders` | 0 | 6 | 12 |
+| `exchange_lots`: lotes que intercambia por turno | 0 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
 | Tesoros, aliados, refugio, reparar | no | sí | sí |
 | `react_delay`: turnos que una amenaza debe llevar a la vista antes de defender | 3 | 0 | 0 |
@@ -229,7 +233,8 @@ tengan sus edificios y unidades en `data/`. Empieza con `support_after_villagers
 - **Prelados** (alemanes): hasta `max_prelates` (2), donde más aldeanos recogen cerca de la base. Con `relic_party` (4)
   tropas, y sin oleada en marcha, estas limpian el campamento de la **reliquia** conocida más cercana (hasta
   `relic_max_distance`, 60) y esperan allí a que un prelado la recoja; hasta entonces no sale otra oleada.
-- **Granjas** (japoneses): junto al centro urbano, que las mejora. No construye herrería si ya tiene campamento minero.
+- **Granjas** (japoneses): junto al centro urbano, que las mejora. No tiene herrería: cuando la querría, y si aún no tiene campamento
+  minero, pone uno, a ser posible junto a oro o piedra.
 - Mueve sus depósitos agotados (mongoles, ver Expansión). Pruebas: `tests/test_rival_civilizaciones.gd`.
 
 ### Defensas (#227, hechas)
@@ -291,7 +296,6 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
   turno 40 en normal (propuesta del issue).
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
 - Victoria y derrota llegaron con #223 (ver `turnos.md`). La IA nunca se rinde.
-- Los saqueadores no son un jugador: por simplicidad (YAGNI) siguen siendo un bando neutral sin reservas.
 - Con #221 la IA usa lanceros, arqueros y jinetes (ver arriba); los pesos de composición están en `data/ai.json`. Pedido de Noe: la IA se implementa parte a parte, no al final.
 
 ## Pendiente
