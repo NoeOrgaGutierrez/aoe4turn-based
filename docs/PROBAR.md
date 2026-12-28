@@ -43,7 +43,7 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
    que solo pasa tras muchos turnos). En los workflows, al terminar, todas las `.jugar/*.png` se ponen como
    imágenes en la sección `## Capturas de la prueba jugando` del PR y en el panel del issue
    (`scripts/capturas_jugando.sh`, guardadas en la rama `fotos-arte`). Dales nombres que se entiendan
-   (`2_saqueador_ataca`): es lo que verá Noe. No borres `.jugar/` al acabar.
+   (`2_garrotero_ataca`): es lo que verá Noe. No borres `.jugar/` al acabar.
 
 Para ver algo **a mitad de la animación** de un turno (un golpe, una caída) usa `iniciar_turno` (pulsa el botón sin
 esperar), `esperar N` (fotogramas), `captura` y al final `esperar_turno`. Cada fotograma avanza ~0,02 s de animación.

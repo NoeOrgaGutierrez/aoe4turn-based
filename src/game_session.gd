@@ -357,7 +357,7 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
 		if u == null or u.attack <= 0 or not data.is_military(u.kind) or u.stance == stance:
 			continue
 		u.stance = stance
-		u.post = Unit.NO_HOME # la defensiva toma como puesto donde esté al quedar inactiva
+		u.post = Unit.NO_POST # la defensiva toma como puesto donde esté al quedar inactiva
 		changed = true
 	if changed:
 		state_changed.emit()
@@ -1446,7 +1446,7 @@ func end_turn() -> void:
 
 
 ## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida. Resuelve una
-## copia solo con los aldeanos y edificios de `who`: ni el rival, ni los saqueadores, ni las tropas cambian lo que se recoge.
+## copia solo con los aldeanos y edificios de `who`: ni el rival ni las tropas cambian lo que se recoge.
 func forecast_stock_delta(who: String = "") -> Dictionary:
 	var owner: String = _who(who)
 	if state == null or data == null:

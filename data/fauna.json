@@ -1,13 +1,13 @@
 {
   "animals": {
-    "mammoth": {
-      "name": "Mamut",
+    "bison": {
+      "name": "Bisonte",
       "type": "food",
       "amount": 600,
       "rate_pct": 160,
       "herd": [2, 3],
       "biomes": ["meadow", "snow", "forest"],
-      "art": "resource/mammoth"
+      "art": "resource/bison"
     },
     "deer": {
       "name": "Ciervo",
@@ -19,6 +19,5 @@
       "art": "resource/deer"
     }
   },
-  "herds": { "start_margin": 3, "near_start_max": 14, "min_herd_distance": 9, "spread": 3 },
-  "wolf_den": { "unit": "wolf", "units": 2, "distance": [4, 6] }
+  "herds": { "start_margin": 3, "near_start_max": 14, "min_herd_distance": 9, "spread": 3 }
 }

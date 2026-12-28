@@ -258,7 +258,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 - **Perseguir**: un perseguidor con más movimiento que su objetivo lo alcanza y golpea en el turno en que entra a alcance,
   aunque gaste todo su movimiento.
 - **Zona de control** (✅ hecha, parte 3; `TurnResolver._in_zoc`):
-  - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete, saqueador); los
+  - la **crean** los soldados (unidades militares con `attack` > 0 y no aldeanas: lancero, arquero, jinete); los
     aldeanos y los exploradores no. Los edificios no (pregunta abierta con las torres, #227);
   - la **sufre** cualquier unidad que **entra** en una casilla vecina **o en la misma casilla** que un soldado enemigo
     (aldeanos y exploradores también; compartir casilla con un soldado enemigo cuenta igual que estar a su lado);

@@ -10,7 +10,7 @@ estrategia isométrica"): todo lo de aquí son **propuestas razonadas**; Noe las
 Cada jugador empieza en la **Edad de Piedra** y construye monumentos para **avanzar de edad**. Cada edad
 desbloquea edificios, tropas y mejoras, y cambia el aspecto del centro urbano. Se elige una **civilización** (bonos
 propios) y un **tipo de mapa**. El mapa también "madura" con la edad más alta de la partida: en la prehistoria hay
-mamuts y lobos; más tarde, ruinas, bandidos y alijos. La partida es más corta que antes (mapa más pequeño, más ritmo).
+bisontes y ciervos; más tarde, ruinas, vetas de hierro y alijos. La partida es más corta que antes (mapa más pequeño, más ritmo).
 
 ## Edades (`data/ages.json`)
 
@@ -77,8 +77,6 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `rocket_launcher` | Lanzacohetes | 6 | taller de asedio | siege | 68 | 48 | 2 | 10 | 4 | 140 madera + 200 oro | 5 | 7 |
 | `tank` | Tanque | 6 | establo y fábrica | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
 | `fighter` | Caza | 6 | aeródromo | air | 60 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
-| `raider` | Saqueador | neutral | — | infantry | 18 | 6 | 0 | 1 | 4 | — | — | 5 |
-| `wolf` | Lobo | neutral | — | infantry | 16 | 7 | 0 | 1 | 6 | — | — | 5 |
 
 - Qué entrena cada edificio y cómo pasa una tropa a la siguiente (`replaced_by`) está en `evolucion.md`.
 - El caza **vuela**: se mueve en línea recta ignorando agua, montañas, edificios y recursos, y puede acabar sobre
@@ -133,12 +131,12 @@ la producción del edificio.
 
 ## Mundo por edades (`data/world.json`)
 
-- **Edad 1 (desde el inicio)**: manadas de **mamuts** (`mammoth`, 600 de comida) y **ciervos** (`deer`, 150), además
-  de guaridas de lobos neutrales junto a algunas manadas. Los campamentos iniciales llevan saqueadores.
+- **Edad 1 (desde el inicio)**: manadas de **bisontes** (`bison`, 600 de comida) y **ciervos** (`deer`, 150). Los
+  bisontes sustituyen a los mamuts, que no cuadraban en la edad moderna (Noe, 28 dic 2026).
 - **Edad 2**: aparecen pares equilibrados de **ruinas** (`ruins`, 150 de oro).
-- **Edad 3**: aparecen **vetas de hierro** (`iron_vein`, 900 de oro) y grupos neutrales de **espadachines**.
+- **Edad 3**: aparecen **vetas de hierro** (`iron_vein`, 900 de oro).
 - **Edad 4**: aparecen **alijos** (`cache`, 200 unidades de comida, madera, oro o piedra).
-- **Edad 5-6**: llegan grupos neutrales de **fusileros** y **tanques**, respectivamente.
+- No aparecen tropas neutrales en ninguna edad.
 - El avance de cualquiera de los dos jugadores activa cada evento una sola vez. Las posiciones se eligen de forma
   determinista con la semilla, por pares en espejo, lejos de las zonas de inicio y fuera de la niebla ya explorada por
   ambos; los recursos no bloquean pasos estrechos. Los eventos realizados se guardan con la partida.
@@ -185,7 +183,7 @@ ajustan con simulaciones sin pantalla.
 
 - Seis edades en lugar de las cuatro propuestas en #224: Noe pidió ir "de la prehistoria a la edad moderna con cazas y
   tanques". Los nombres propuestos en #224 (Asentamiento, Villa, Reino, Imperio) se descartan.
-- Granjas desde la Edad de Bronce: en la prehistoria se come de bayas y caza (mamuts, ciervos).
+- Granjas desde la Edad de Bronce: en la prehistoria se come de bayas y caza (bisontes, ciervos).
 - Efectos de civilización, mejoras y edad con un mismo motor (`Modifiers`) para que añadir una civilización o una
   mejora sea solo datos.
 - Las tropas de edades altas se pueden hacer sin haber hecho las anteriores; las antiguas dejan de ofrecerse solo si

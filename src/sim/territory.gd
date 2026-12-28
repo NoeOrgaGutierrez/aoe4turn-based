@@ -23,7 +23,7 @@ static func apply(state: GameState, data: GameData) -> Array[Dictionary]:
 
 
 ## Vida que gana (o pierde, si es negativa) `u` si acaba el turno donde está. El desgaste no mata ni toca a los aviones. Nada de esto va con
-## exploradores, aldeanos, comerciantes ni saqueadores.
+## exploradores, aldeanos, ni comerciantes.
 static func change(state: GameState, data: GameData, u: Unit) -> int:
 	if u.dead or u.hp <= 0 or not data.is_military(u.kind) or not state.players.has(u.owner):
 		return 0

@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Tesoros del mapa y botín de los campamentos (`Treasures`).
+## Tesoros del mapa y oro de las reliquias (`Treasures`).
 
 
 func _session() -> GameSession:
@@ -14,7 +14,7 @@ func _unit(s: GameSession, owner: String, kind: String) -> Unit:
 	return s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == owner and u.kind == kind)[0]
 
 
-func test_both_players_get_the_same_and_camps_hold_loot() -> void:
+func test_both_players_get_the_same_and_relics_have_gold() -> void:
 	var s := _session()
 	var rules: Dictionary = s.data.treasure_rules()
 	var loose: Array = s.state.treasures.filter(func(t: Dictionary) -> bool: return not s.state.relics.has(t["pos"]))
@@ -23,24 +23,18 @@ func test_both_players_get_the_same_and_camps_hold_loot() -> void:
 		var m: Vector2i = MapGenerator.mirror(t["pos"], s.data.map_size())
 		assert_true(loose.any(func(o: Dictionary) -> bool:
 			return o["pos"] == m and o["type"] == t["type"] and o["amount"] == t["amount"]), "tiene su espejo")
-	assert_eq(s.state.treasures.size() - loose.size(), s.state.relics.size(), "uno por campamento")
+	assert_eq(s.state.treasures.size() - loose.size(), s.state.relics.size(), "uno por reliquia")
 	var copy: GameState = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	assert_eq(copy.treasures, s.state.treasures, "se guardan")
 
 
-func test_whoever_ends_the_turn_there_takes_it_unless_guarded() -> void:
+func test_whoever_ends_the_turn_there_takes_it() -> void:
 	var s := _session()
 	var mine: Unit = _unit(s, "player", "scout")
 	var theirs: Unit = _unit(s, "rival", "scout")
 	var a: Vector2i = mine.pos + Vector2i(1, 0)
 	s.state.treasures.assign([{"pos": a, "type": "gold", "amount": 50}])
 	var gold: int = s.state.stocks["gold"]
-	var guard: Unit = s.state.units.values().filter(func(u: Unit) -> bool: return u.home != Unit.NO_HOME)[0]
-	var home: Vector2i = guard.home
-	guard.home = a
-	Treasures.collect(s.state)
-	assert_eq(s.state.stocks["gold"], gold, "lo guarda un saqueador")
-	guard.home = home
 	Treasures.collect(s.state)
 	assert_eq(s.state.stocks["gold"], gold + 50, "")
 	assert_true(s.state.treasures.is_empty(), "solo se recoge una vez")
@@ -75,13 +69,3 @@ func test_an_exploring_scout_goes_for_a_known_treasure() -> void:
 	for _i in 4:
 		s.end_turn()
 	assert_true(s.state.treasures.is_empty(), "lo ha recogido")
-
-
-## Un saqueador que pasa por un tesoro no lo coge.
-func test_raiders_do_not_take_treasures() -> void:
-	var s := GameState.new()
-	s.map = GameMap.create(10, 10)
-	s.treasures = [{"pos": Vector2i(3, 3), "type": "gold", "amount": 50}] as Array[Dictionary]
-	assert_true(Treasures.claim(s, Unit.OWNER_NEUTRAL, [Vector2i(3, 3)] as Array[Vector2i]).is_empty())
-	assert_true(Treasures.collect(s).is_empty())
-	assert_eq(s.treasures.size(), 1)

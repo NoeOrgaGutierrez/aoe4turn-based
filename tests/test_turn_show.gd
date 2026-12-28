@@ -28,7 +28,7 @@ func _battle(s: GameState) -> Array[Dictionary]:
 	_soldier(s, 3, "player", Vector2i(40, 40))
 	_soldier(s, 4, "rival", Vector2i(41, 40))
 	_soldier(s, 5, "rival", Vector2i(90, 90))
-	_soldier(s, 6, "neutral", Vector2i(91, 90))
+	_soldier(s, 6, "p3", Vector2i(91, 90))
 	_soldier(s, 7, "player", Vector2i(20, 20))
 	return [
 		_hit(1, 2, Vector2i(10, 10), Vector2i(11, 10)),

@@ -15,7 +15,6 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Centro urbano de los ingleses | Campamento con gran tienda y colmillos de mamut · castro con casa redonda y empalizada · salón de piedra con torre almenada · lonja Tudor con torre del reloj · ayuntamiento victoriano · centro cívico |
 | Resto de edificios de los ingleses: cuartel, arquería, establo, taller, monasterio, fábrica, aeródromo, campamentos, molino, granja, torre, muralla, puerta y cinco monumentos | Todas en las que existen |
 | Unidades de las ocho civilizaciones: aldeano con todos sus oficios y cargas, explorador, infantería, tiradores, caballería, pólvora, artillería, tanque, caza y sus tropas únicas | Todas en las que existen |
-| Neutrales: saqueador y lobo | Un solo dibujo |
 | Retratos de todas las tropas, por civilización y edad | Todas en las que existen |
 | Todos los edificios de los franceses: tienda de caballete · granja gala · casa solariega medieval · palacete renacentista de pizarra azul · casa de mansarda · vivienda sobre pilares | Todas |
 | Todos los edificios de los alemanes: choza abovedada · casa larga germánica · casa de entramado · casa gremial de hastial escalonado · casa de vecinos de ladrillo · cubos blancos de los años veinte | Todas |
@@ -28,7 +27,7 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 | Mercado de las ocho civilizaciones: lonja con toldo, tres puestos y un carro (furgoneta en la edad 6) | 2 a 6 |
 | Puesto comercial neutral: gran tienda de lona a rayas con puestos y pozo | Un solo dibujo |
 | Comerciante: a pie con una mula cargada y la ropa de los aldeanos de su civilización; camión en la edad 6 | 2 a 6 |
-| Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, mamut y montañas | Todas |
+| Mapa: suelos, agua, árboles, bayas, minas, hierro, alijo, ruinas, ciervo, bisonte y montañas | Todas |
 
 - Luz cálida desde arriba a la izquierda y sombra suave en el suelo, sin salirse de la huella.
 - Cada edificio tiene cuatro fases de obra y tres de daño (tocado, ardiendo y ruinas), que salen del mismo modelo. El fuego y el

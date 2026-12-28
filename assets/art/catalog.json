@@ -63842,21 +63842,6 @@
     "mask": "res://assets/art/icon/musketeer_mask.png",
     "sheet": "res://assets/art/icon/musketeer.png"
   },
-  "icon/raider": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/icon/raider.png"
-  },
   "icon/rifleman": {
     "anchor": [
       12,
@@ -63975,6 +63960,28 @@
     "render": "3d",
     "sheet": "res://assets/art/resource/berry_bush.png"
   },
+  "resource/bison": {
+    "anchor": [
+      54,
+      74
+    ],
+    "body": [
+      28,
+      42,
+      50,
+      35
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      120,
+      104
+    ],
+    "frames": 4,
+    "loop": false,
+    "render": "3d",
+    "sheet": "res://assets/art/resource/bison.png"
+  },
   "resource/cache": {
     "anchor": [
       44,
@@ -64062,28 +64069,6 @@
     "loop": false,
     "render": "3d",
     "sheet": "res://assets/art/resource/iron_vein.png"
-  },
-  "resource/mammoth": {
-    "anchor": [
-      54,
-      74
-    ],
-    "body": [
-      10,
-      31,
-      71,
-      48
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      120,
-      104
-    ],
-    "frames": 4,
-    "loop": false,
-    "render": "3d",
-    "sheet": "res://assets/art/resource/mammoth.png"
   },
   "resource/mountain_peak": {
     "anchor": [
@@ -68421,23 +68406,6 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_prelate_alemania_age4.png"
   },
-  "ui/portrait_raider": {
-    "anchor": [
-      42,
-      84
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      84,
-      84
-    ],
-    "frames": 1,
-    "loop": false,
-    "mask": "res://assets/art/ui/portrait_raider_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/ui/portrait_raider.png"
-  },
   "ui/portrait_redcoat_inglaterra_age4": {
     "anchor": [
       42,
@@ -72052,23 +72020,6 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_warrior_monk_rus_age4.png"
   },
-  "ui/portrait_wolf": {
-    "anchor": [
-      42,
-      84
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      84,
-      84
-    ],
-    "frames": 1,
-    "loop": false,
-    "mask": "res://assets/art/ui/portrait_wolf_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/ui/portrait_wolf.png"
-  },
   "ui/portrait_zhuge_nu_china_age3": {
     "anchor": [
       42,
@@ -72102,21 +72053,6 @@
     "mask": "res://assets/art/ui/portrait_zhuge_nu_china_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_zhuge_nu_china_age4.png"
-  },
-  "ui/raider": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/raider.png"
   },
   "ui/rally": {
     "anchor": [
@@ -83899,74 +83835,6 @@
     "mask": "res://assets/art/unit/prelate_walk_alemania_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/prelate_walk_alemania_age4.png"
-  },
-  "unit/raider_attack": {
-    "anchor": [
-      48,
-      60
-    ],
-    "directions": 8,
-    "fps": 8.0,
-    "frame_size": [
-      96,
-      80
-    ],
-    "frames": 4,
-    "loop": false,
-    "mask": "res://assets/art/unit/raider_attack_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/raider_attack.png"
-  },
-  "unit/raider_die": {
-    "anchor": [
-      48,
-      60
-    ],
-    "directions": 8,
-    "fps": 8.0,
-    "frame_size": [
-      96,
-      80
-    ],
-    "frames": 5,
-    "loop": false,
-    "mask": "res://assets/art/unit/raider_die_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/raider_die.png"
-  },
-  "unit/raider_idle": {
-    "anchor": [
-      32,
-      56
-    ],
-    "directions": 8,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      72
-    ],
-    "frames": 2,
-    "loop": true,
-    "mask": "res://assets/art/unit/raider_idle_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/raider_idle.png"
-  },
-  "unit/raider_walk": {
-    "anchor": [
-      32,
-      56
-    ],
-    "directions": 8,
-    "fps": 10.0,
-    "frame_size": [
-      64,
-      72
-    ],
-    "frames": 6,
-    "loop": true,
-    "mask": "res://assets/art/unit/raider_walk_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/raider_walk.png"
   },
   "unit/redcoat_attack_inglaterra_age4": {
     "anchor": [
@@ -102889,74 +102757,6 @@
     "mask": "res://assets/art/unit/warrior_monk_walk_rus_age4_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/warrior_monk_walk_rus_age4.png"
-  },
-  "unit/wolf_attack": {
-    "anchor": [
-      48,
-      60
-    ],
-    "directions": 8,
-    "fps": 8.0,
-    "frame_size": [
-      96,
-      80
-    ],
-    "frames": 4,
-    "loop": false,
-    "mask": "res://assets/art/unit/wolf_attack_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/wolf_attack.png"
-  },
-  "unit/wolf_die": {
-    "anchor": [
-      48,
-      60
-    ],
-    "directions": 8,
-    "fps": 8.0,
-    "frame_size": [
-      96,
-      80
-    ],
-    "frames": 5,
-    "loop": false,
-    "mask": "res://assets/art/unit/wolf_die_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/wolf_die.png"
-  },
-  "unit/wolf_idle": {
-    "anchor": [
-      32,
-      56
-    ],
-    "directions": 8,
-    "fps": 2.0,
-    "frame_size": [
-      64,
-      72
-    ],
-    "frames": 2,
-    "loop": true,
-    "mask": "res://assets/art/unit/wolf_idle_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/wolf_idle.png"
-  },
-  "unit/wolf_walk": {
-    "anchor": [
-      32,
-      56
-    ],
-    "directions": 8,
-    "fps": 10.0,
-    "frame_size": [
-      64,
-      72
-    ],
-    "frames": 6,
-    "loop": true,
-    "mask": "res://assets/art/unit/wolf_walk_mask.png",
-    "render": "3d",
-    "sheet": "res://assets/art/unit/wolf_walk.png"
   },
   "unit/zhuge_nu_attack_china_age3": {
     "anchor": [

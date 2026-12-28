@@ -81,8 +81,8 @@ static func _check_thresholds(t: Variant) -> String:
 ## Animaciones que tiene el explorador (no trabaja ni carga: solo quieto y andando).
 const SCOUT_ANIMS: Array[String] = ["idle", "walk"]
 ## Unidades con hojas propias (quieto y andando): clave de hoja = `unit/<tipo>_<animación>`.
-const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman", "raider", "wolf"]
-## Golpe y muerte (#220): solo las tropas con hojas propias las tienen; el resto (aldeano, saqueador) se queda quieto
+const OWN_SHEETS: Array[String] = ["scout", "spearman", "archer", "horseman"]
+## Golpe y muerte (#220): solo las tropas con hojas propias las tienen; el resto (aldeano) se queda quieto
 ## en su pose de reposo durante el golpe y se desvanece al morir.
 const FIGHT_ANIMS: Array[String] = ["attack", "die"]
 

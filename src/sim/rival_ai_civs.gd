@@ -243,7 +243,7 @@ static func _relic_is_safe(ai: RivalAI, relic: Vector2i) -> bool:
 				return RivalAI._cheb(t.pos, relic) <= ai._p("engage_radius"))
 
 
-## Las tropas van a limpiar el campamento de la reliquia y se quedan allí hasta que un prelado la recoge.
+## Las tropas van a la reliquia y se quedan allí hasta que un prelado la recoge.
 static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> bool:
 	var relic: Vector2i = relic_target(ai)
 	if relic.x < 0:

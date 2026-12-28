@@ -1130,7 +1130,7 @@ class _EntityDrawer extends Node2D:
 			elif it[1] == 2:
 				_draw_unit(pos, e as Unit, it[4], true, view._loops[(e as Unit).id])
 			else:
-				_draw_unit(pos, e as Unit, _unit_tint(e as Unit))
+				_draw_unit(pos, e as Unit)
 				if view.selected_ids.has((e as Unit).id):
 					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == view.session.me else view.other_select_color((e as Unit).owner)
 					_draw_ellipse(pos, 14.0, 7.0, sel)
@@ -1792,12 +1792,6 @@ class _EntityDrawer extends Node2D:
 			out.blit_rect_mask(blank, shape, all, Vector2i.ZERO)
 			_outline_cache[key] = ImageTexture.create_from_image(out)
 		return _outline_cache[key]
-
-	## Tinte de una unidad: los saqueadores (neutrales) rojizos.
-	func _unit_tint(u: Unit) -> Color:
-		if u.owner == Unit.OWNER_NEUTRAL and not VisualState.OWN_SHEETS.has(view.session.data.sprite_kind(u.kind)):
-			return Color(1.0, 0.55, 0.5) # sin arte propio, el enemigo se distingue con un tinte rojizo
-		return Color(1, 1, 1)
 
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false,

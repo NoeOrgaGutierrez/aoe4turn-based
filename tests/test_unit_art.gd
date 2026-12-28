@@ -37,10 +37,3 @@ func test_every_civilization_draws_its_own_units() -> void:
 ## La máscara pinta el color del dueño: si está vacía, no se sabe de quién es la tropa.
 func _has_owner_color(art: ArtCatalog, sheet: String) -> bool:
 	return art.get_texture(sheet, true).get_image().get_used_rect().has_area()
-
-
-func test_neutral_units_have_their_own_art() -> void:
-	var art := ArtCatalog.load_default()
-	for kind in ["raider", "wolf"]:
-		assert_eq(VisualState.unit_sheet(kind, "walk", art, "", 1, kind), "unit/%s_walk" % kind)
-		assert_eq(VisualState.portrait_key(kind, "", 1, art), "ui/portrait_" + kind)

@@ -13,10 +13,10 @@
   "ranged_needs_sight": true,
   "treasures": {
     "pairs": 6, "amounts": { "food": 75, "wood": 75, "gold": 50 },
-    "min_start_distance": 14, "max_start_distance": 50, "spacing": 8, "camp_gold": 150, "detour": 8
+    "min_start_distance": 14, "max_start_distance": 50, "spacing": 8, "relic_gold": 150, "detour": 8
   },
   "trade": { "base": 30, "divisor": 45, "post_pairs": 1, "post_min_distance": 0.3 },
-  "raider_camps": { "count": 3, "units": 3, "min_start_distance": 20, "min_camp_distance": 20, "leash": 8 },
+  "relics": { "pairs": 2, "min_start_distance": 20, "min_distance": 20 },
   "defensive_leash": 3,
   "frontier": { "default": 5, "capture_hp_pct": 50, "attrition_pct": 4, "home_heal_pct": 5, "gold_cells": 600, "gold_max": 3 },
   "repair": { "cost_mult": 0.5, "effort_mult": 0.5 },

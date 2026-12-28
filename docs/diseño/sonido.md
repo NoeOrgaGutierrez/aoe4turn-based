@@ -26,7 +26,7 @@ El audio refuerza las órdenes y hace legible lo que ocurre durante la resoluci�
   de la era en la que está el jugador; si no hay, las que no llevan era; si tampoco, las de la era anterior más cercana. Al
   avanzar de era, la que sonaba se apaga poco a poco y entra una de la nueva.
 - Si el nombre lleva `calma` o `lucha`, la canción solo suena en esa situación; se combina con la era (`era2 lucha`). Hay
-  **lucha** cuando algo del jugador ha dado o recibido un golpe (también con saqueadores y lobos), desde que se
+  **lucha** cuando algo del jugador ha dado o recibido un golpe, desde que se
   resuelve ese turno y durante los 2 siguientes, o mientras se ve una tropa del rival a 6 casillas o menos de algo suyo. La música cambia al
   empezar a verse la resolución. Si falta la canción exacta se prefiere una de la misma situación, sin era o de una era
   anterior, antes que una de la contraria.

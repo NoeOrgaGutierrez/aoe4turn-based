@@ -51,8 +51,8 @@ static func gather_permille(state: GameState, data: GameData, u: Unit) -> int:
 	return best
 
 
-## Fin de turno: quien tiene `heal` cura a las tropas propias cercanas (varios no se suman) y recoge la reliquia de un
-## campamento sin saqueadores si está en él o al lado y su civilización las usa.
+## Fin de turno: quien tiene `heal` cura a las tropas propias cercanas (varios no se suman) y recoge una reliquia
+## si está en ella o al lado y su civilización las usa.
 static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids: Array = state.units.keys()
@@ -71,17 +71,11 @@ static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 		if state.mods_of(h.owner, data).relics().is_empty():
 			continue
 		for cell: Vector2i in state.relics.duplicate():
-			if _distance(cell, h.pos) <= 1 and not guarded(state, cell):
+			if _distance(cell, h.pos) <= 1:
 				state.relics.erase(cell)
 				state.relics_held[h.owner] = int(state.relics_held.get(h.owner, 0)) + 1
 				out.append({"type": "relic", "owner": h.owner, "pos": cell})
 	return out
-
-
-## ¿Queda vivo algún saqueador del campamento de `cell`? Con `who`, según lo que sabe ese jugador.
-static func guarded(state: GameState, cell: Vector2i, who: String = "") -> bool:
-	return state.units.values().any(func(u: Unit) -> bool:
-		return u.home != Unit.NO_HOME and not (u.dead if who == "" else u.dead) and _distance(u.home, cell) <= 1)
 
 
 static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> int:
