@@ -49,9 +49,15 @@ var TROPAS := [
 	["ozutsu", 4, {"torso": ["equipo", R.EQ], "sobre": ["laminas", LACA], "falda": ["laminas", R.EQ, 0.17], "orla": R.ORO, "hombros": ["laminas", LACA], "brazo": ["tela", INDIGO], "pierna": ["tela", CANAMO], "cana": 0.5, "bota": R.NEGRO * 2.0, "cabeza": "mono", "banda": true, "pelo": PELO, "arma": "canon_mano", "ataque": "fusil"}, {}],
 	["rifleman", 5, R.fusilero(PIEL, CAQUI, "quepis", CAQUI, {"cana": 0.5, "bota": CAQUI * 0.7, "pelo": PELO}), {}],
 	["soldier", 6, R.soldado(Color(0.32, 0.33, 0.21), PIEL), {}],
+
+	["halberdier", 4, {"torso": ["tela", INDIGO], "sobre": ["laminas", R.NEGRO * 2.4], "falda": ["laminas", R.EQ, 0.18], "orla": R.ORO, "hombros": ["laminas", R.EQ], "brazo": ["tela", INDIGO], "pierna": ["tela", INDIGO], "cana": 0.6, "bota": R.NEGRO * 2.0, "guante": R.NEGRO * 1.8, "cabeza": "kabuto", "casco": R.NEGRO * 2.2, "barba": false, "arma": "alabarda", "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["equipo", R.EQ], "sobre": ["acero", F.ACERO], "falda": ["laminas", R.NEGRO * 2.4, 0.16], "hombros": ["laminas", R.EQ], "cinto": R.ORO, "brazo": ["acero", R.NEGRO * 2.4], "pierna": ["tela", INDIGO], "cana": 0.7, "bota": R.NEGRO * 2.0, "guante": R.NEGRO * 1.8, "capa": ["equipo", R.EQ, 0.24], "cabeza": "kabuto", "casco": F.ACERO * 0.8, "barba": false, "arma": "katana"}, {"pelo": Color(0.24, 0.14, 0.09), "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(PIEL, CAQUI, "quepis", CAQUI, {"cana": 0.5, "bota": CAQUI * 0.7, "pelo": PELO}), {}],
+	["dragoon", 5, R.dragon(PIEL, CAQUI, "quepis", CAQUI, {"pelo": PELO, "barba": false, "correas": F.CUERO}), {"pelo": Color(0.34, 0.21, 0.13), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(Color(0.32, 0.33, 0.21), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

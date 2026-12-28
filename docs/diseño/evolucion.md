@@ -27,7 +27,8 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
 - El edificio solo entrena la tropa a la que ha llegado la línea. **Avanzar de edad no evoluciona nada**: quien no
   paga sigue con la de antes, y puede pagar los pasos atrasados cuando quiera.
 - El cuartel entrena honderos (en la Edad de Piedra aún no hay campo de tiro) hasta que pasan a arqueros.
-- La fábrica entrena tanques cuando la caballería ha llegado a tanque en el establo.
+- Los tanques salen del establo. La fábrica ya no se construye (Noe, 28 dic 2026): solo repetía los tanques, y más cara. Las de
+  partidas guardadas siguen entrenándolos.
 - Las tropas propias de una civilización ocupan un paso: en lugar de la común (`replaces`) o a su lado (`alongside`).
   Salen al pagar ese paso y evolucionan a la común siguiente. Las que van al lado: zhuge nu (ballestero), monje guerrero
   y mangudai (caballero), ozutsu y lansquenete (alabardero), nido de abejas y gran bombarda (cañón).
@@ -70,6 +71,9 @@ de fuego ya no tienen ventaja contra la caballería. El garrotero sigue fuera de
 - De Claude, sin confirmar: costes y estadísticas; las tropas de pólvora salen del campo de tiro y no del cuartel; la escuela
   militar otomana no regala tanques.
 
-## Pendiente
+## Aspecto
 
-- Dibujo propio del alabardero, coracero, ametrallador, dragón, anticarro y lanzacohetes: usan el de otra tropa.
+Cada tropa tiene su dibujo por civilización (`art/codigo/3d/unidades/`). Las seis que llegaron con la evolución: alabardero
+(peto y alabarda de hoja ancha), coracero (coraza, capa y espada o sable), ametrallador (cintas de cartuchos y ametralladora
+de tambor), dragón (jinete con carabina), anticarro (lanzagranadas al hombro y cohetes a la espalda) y lanzacohetes (camión
+con dos filas de contenedores o un haz de tubos, según el país).

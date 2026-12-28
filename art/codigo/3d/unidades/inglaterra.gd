@@ -2,6 +2,7 @@ extends RefCounted
 ## Unidades inglesas en cada edad.
 const Tropa := preload("res://art/codigo/3d/tropa.gd")
 const F := preload("res://art/codigo/3d/figura.gd")
+const R := preload("res://art/codigo/3d/ropa.gd")
 const Piezas := preload("res://art/codigo/3d/piezas.gd")
 const EQ := Color(0.60, 0.60, 0.60)
 const PIEDRA := Piezas.PIEDRA[0] # `metal` de las armas de la edad de piedra
@@ -56,9 +57,15 @@ var TROPAS := [
 	["redcoat", 5, {"torso": ["equipo", EQ], "falda": ["equipo", EQ, 0.06], "brazo": ["equipo", EQ], "pierna": ["tela", GRIS], "cana": 0.35, "bota": NEGRO, "correas": Color(0.92, 0.90, 0.84), "cabeza": "chaco", "casco": NEGRO, "barba": false, "botones": true, "mochila": NEGRO, "arma": "fusil", "bayoneta": true, "ataque": "fusil"}, {}],
 	["rifleman", 5, {"torso": ["tela", CAQUI], "falda": ["tela", CAQUI, 0.07], "brazo": ["equipo", EQ], "pierna": ["tela", CAQUI * 0.9], "cana": 0.60, "bota": Color(0.38, 0.28, 0.17), "correas": Color(0.42, 0.28, 0.14), "cabeza": "salacot", "casco": CAQUI * 1.25, "barba": false, "botones": true, "mochila": Color(0.40, 0.33, 0.20), "arma": "fusil", "ataque": "fusil"}, {}],
 	["soldier", 6, {"torso": ["tela", OLIVA], "sobre": ["cuero", OLIVA * 0.75], "brazo": ["tela", OLIVA * 1.15], "hombros": ["equipo", EQ], "pierna": ["tela", OLIVA * 1.1], "cana": 0.40, "bota": Color(0.20, 0.16, 0.11), "guante": NEGRO, "cabeza": "kevlar", "casco": OLIVA * 1.1, "barba": false, "mochila": OLIVA * 0.8, "arma": "fusil_moderno", "ataque": "fusil"}, {}],
+
+	["halberdier", 4, {"torso": ["tela", R.ROJO], "sobre": ["acero", F.ACERO], "falda": ["equipo", EQ, 0.17], "orla": R.ORO, "brazo": ["equipo", EQ], "guante": F.ACERO, "pierna": ["acero", F.ACERO], "cana": 0.0, "bota": NEGRO, "hombros": ["acero", F.ACERO * 1.1], "cabeza": "morrion", "pluma": EQ, "arma": "alabarda", "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["cuero", Color(0.62, 0.46, 0.26)], "sobre": ["acero", F.ACERO * 1.15], "falda": ["laminas", F.ACERO, 0.13], "cinto": EQ, "hombros": ["acero", F.ACERO * 1.15], "brazo": ["acero", F.ACERO], "pierna": ["equipo", EQ], "cana": 0.98, "bota": Color(0.17, 0.10, 0.06), "guante": CREMA, "capa": ["equipo", EQ, 0.20], "cabeza": "celada", "pluma": CREMA, "arma": "espada"}, {"pelo": Color(0.24, 0.15, 0.10), "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(F.TRAJE["piel"], CAQUI * 0.9, "salacot", CAQUI * 1.25, {"torso": ["tela", CAQUI], "bota": Color(0.38, 0.28, 0.17)}), {}],
+	["dragoon", 5, R.dragon(F.TRAJE["piel"], CREMA, "dragon", R.ORO, {"barba": false}), {"pelo": Color(0.36, 0.20, 0.10), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(OLIVA, F.TRAJE["piel"]), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

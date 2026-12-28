@@ -207,6 +207,7 @@ func _wire() -> void:
 	view.fight_told.connect(hud.show_fight)
 	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
+	view.cinema_changed.connect(hud.set_cinema)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
 	hud.work_sites_pressed.connect(_on_work_sites_pressed)
