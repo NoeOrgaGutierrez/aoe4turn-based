@@ -21,7 +21,7 @@ mamuts y lobos; más tarde, ruinas, bandidos y alijos. La partida es más corta 
 | 3 | `iron` | Edad del Hierro | Torre, muralla, puerta; espadachín, ballestero, caballero (cada línea, pagando su evolución) |
 | 4 | `gunpowder` | Edad de la Pólvora | Taller de asedio; mosquetero, alabardero, coracero, cañón |
 | 5 | `industrial` | Edad Industrial | Fusilero, ametrallador, dragón, artillería |
-| 6 | `modern` | Edad Moderna | Fábrica, aeródromo; soldado, anticarro, tanque, lanzacohetes, caza |
+| 6 | `modern` | Edad Moderna | Aeródromo; soldado, anticarro, tanque, lanzacohetes, caza |
 
 Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos ventajas (reglas, nombres y ventajas en
 `civilizaciones.md`). El esfuerzo son aldeano-turnos: 12 son cuatro turnos con tres aldeanos.
@@ -75,7 +75,7 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `soldier` | Soldado | 6 | campo de tiro | gun | 62 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
 | `anti_tank` | Anticarro | 6 | cuartel | spear | 58 | 24 | 3 | 6 | 5 | 70 comida + 100 oro | 3 | 7 |
 | `rocket_launcher` | Lanzacohetes | 6 | taller de asedio | siege | 68 | 48 | 2 | 10 | 4 | 140 madera + 200 oro | 5 | 7 |
-| `tank` | Tanque | 6 | establo y fábrica | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
+| `tank` | Tanque | 6 | establo | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
 | `fighter` | Caza | 6 | aeródromo | air | 60 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
 | `raider` | Saqueador | neutral | — | infantry | 18 | 6 | 0 | 1 | 4 | — | — | 5 |
 | `wolf` | Lobo | neutral | — | infantry | 16 | 7 | 0 | 1 | 6 | — | — | 5 |
@@ -96,12 +96,12 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `farm` | Granja | 2 | 3×3 | 60 madera | 3 | Como hoy |
 | `archery_range` | Campo de tiro | 2 | 3×3 | 150 madera | 8 | Línea de tiradores |
 | `stable` | Establo | 2 | 3×3 | 200 madera | 10 | Línea de caballería |
-| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras de ataque y armadura (#226) |
+| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras de ataque y armadura (#226). Los japoneses no la tienen |
 | `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 400, armadura 5 (#227) |
 | `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 400, armadura 8 |
 | `gate` | Puerta | 3 | 1×1 | 30 piedra | 2 | Solo pasan las unidades del dueño |
 | `siege_workshop` | Taller de asedio | 4 | 3×3 | 200 madera + 100 oro | 10 | Línea de asedio |
-| `factory` | Fábrica | 6 | 3×3 | 250 piedra + 200 oro | 12 | Tanque |
+| `factory` | Fábrica | – | 3×3 | – | – | Ya no se construye; solo queda en partidas guardadas |
 | `airfield` | Aeródromo | 6 | 3×3 | 250 piedra + 250 oro | 12 | Caza |
 
 ## Civilizaciones (`data/civilizations.json`)

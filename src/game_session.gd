@@ -788,10 +788,38 @@ func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool
 			or not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id):
 		return false
 	(state.buildings[building_id] as Building).trade_route = target_id
-	for u in Trade.traders(state, data, who, building_id): # los que van de vacío cambian de rumbo ya
-		if u.carry_amount == 0 and u.order != null and u.order.is_active() and u.order.type == Order.TYPE_TRADE \
-				and u.order.target_building_id >= 0 and u.order.target_building_id != building_id:
-			u.order.target_building_id = target_id
+	Trade.redirect(state, data, who)
+	state_changed.emit()
+	return true
+
+
+## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado (-1: otra vez el de su mercado). false si no vale.
+func set_trader_route(unit_ids: Array[int], target_id: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_trader_route", [unit_ids, target_id], who)
+	if state == null or data == null or is_resolving \
+			or (target_id >= 0 and not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id)):
+		return false
+	var changed: bool = false
+	for id in _own_units(unit_ids, who):
+		if Trade.is_trader(data, state.units[id].kind):
+			state.units[id].route = maxi(target_id, -1)
+			changed = true
+	if changed:
+		Trade.redirect(state, data, who)
+		state_changed.emit()
+	return changed
+
+
+## Para el comercio del mercado `building_id` (`paused` = 1: sus comerciantes vuelven y esperan en él) o lo reanuda (0).
+func set_trade_paused(building_id: int, paused: int, who: String = "") -> bool:
+	who = _who(who)
+	_rec("set_trade_paused", [building_id, paused], who)
+	if state == null or data == null or is_resolving or not _own_building(building_id, who) \
+			or not Trade.is_market(data, state.buildings[building_id]):
+		return false
+	(state.buildings[building_id] as Building).trade_paused = paused == 1
+	Trade.redirect(state, data, who)
 	state_changed.emit()
 	return true
 
@@ -826,6 +854,19 @@ func send_resources(building_id: int, ally: String, type: String, amount: int, w
 	var reason: String = Trade.can_send(state, data, who, building_id, ally, type, amount)
 	if reason == "":
 		Trade.send(state, building_id, ally, type, amount)
+		state_changed.emit()
+	return reason
+
+
+## Compra con oro `lots` lotes de `type` o los vende (negativo) en su mercado. Devuelve el motivo si no se puede ("" = hecho).
+func exchange(type: String, lots: int, who: String = "") -> String:
+	who = _who(who)
+	_rec("exchange", [type, lots], who)
+	if state == null or data == null or is_resolving:
+		return "resolving"
+	var reason: String = Exchange.can_exchange(state, data, who, type, lots)
+	if reason == "":
+		Exchange.apply(state, data, who, type, lots)
 		state_changed.emit()
 	return reason
 

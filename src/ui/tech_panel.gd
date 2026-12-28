@@ -73,20 +73,25 @@ static func status(state: GameState, data: GameData, who: String, id: String) ->
 	return {"id": id, "status": code, "text": text}
 
 
-## Edificios donde `who` investiga la mejora: el suyo y los que hacen su trabajo en esa civilización.
+## Edificios que puede construir `who` para investigar la mejora: el suyo y los que hacen su trabajo en esa civilización.
 static func places(state: GameState, data: GameData, who: String, id: String) -> Array[String]:
-	var out: Array[String] = [data.tech_building(id)]
+	var out: Array[String] = []
+	if data.available_to(data.tech_building(id), state.civ_of(who)):
+		out.append(data.tech_building(id))
 	for kind: String in data.buildings:
-		if not out.has(kind) and data.queue_capacity(kind) > 0 \
-				and state.mods_of(who, data).roles(kind).has(data.tech_building(id)):
+		if not out.has(kind) and data.available_to(kind, state.civ_of(who)) and _researches(state, data, who, kind, id):
 			out.append(kind)
 	return out
 
 
+## ¿Se investiga la mejora en `kind`? También vale un edificio que `who` no puede construir, pero tiene (conquistado).
+static func _researches(state: GameState, data: GameData, who: String, kind: String, id: String) -> bool:
+	return data.queue_capacity(kind) > 0 and state.mods_of(who, data).roles(kind).has(data.tech_building(id))
+
+
 static func _has_place(state: GameState, data: GameData, who: String, id: String) -> bool:
-	var kinds: Array[String] = places(state, data, who, id)
 	for b: Building in state.buildings.values():
-		if b.owner == who and b.complete and not b.is_ruined() and kinds.has(b.kind):
+		if b.owner == who and b.complete and not b.is_ruined() and _researches(state, data, who, b.kind, id):
 			return true
 	return false
 
@@ -96,10 +101,9 @@ static func _has_place(state: GameState, data: GameData, who: String, id: String
 ## tiene ningún edificio que la investigue.
 static func place_for(state: GameState, data: GameData, who: String, id: String, resolving: bool = false) -> Dictionary:
 	var out: Dictionary = {"building": -1, "reason": "no_building"}
-	var kinds: Array[String] = places(state, data, who, id)
 	var least: int = 0
 	for b: Building in state.buildings.values():
-		if b.owner != who or not b.complete or b.is_ruined() or not kinds.has(b.kind):
+		if b.owner != who or not b.complete or b.is_ruined() or not _researches(state, data, who, b.kind, id):
 			continue
 		var reason: String = Progress.can_research(state, data, b, id, resolving)
 		if b.relocate_remaining > 0 and not resolving:
@@ -221,7 +225,8 @@ func _card(tech: Dictionary) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
-	var place: TextureRect = _picture(_model_of.call(_data.tech_building(id)), MODEL_PX)
+	var kinds: Array[String] = places(_state, _data, _who, id)
+	var place: TextureRect = _picture(_model_of.call(kinds[0]), MODEL_PX)
 	head.add_child(place)
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -229,7 +234,7 @@ func _card(tech: Dictionary) -> Control:
 	head.add_child(names)
 	names.add_child(_text(_data.tech_name(id, _state.civ_of(_who)), 15, ACCENT))
 	var where: PackedStringArray = []
-	for kind in places(_state, _data, _who, id):
+	for kind in kinds:
 		where.append(_data.display_name(kind))
 	place.tooltip_text = "Se investiga en: %s" % " o ".join(where)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER

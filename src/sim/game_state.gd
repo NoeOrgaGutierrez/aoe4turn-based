@@ -103,6 +103,8 @@ var relics: Array[Vector2i] = []
 var treasures: Array[Dictionary] = []
 ## Envíos a aliados que esperan en un mercado a que los cargue un comerciante (`Trade`): {market, to, type, amount}.
 var shipments: Array[Dictionary] = []
+## Precios del mercado de cada jugador que no son los normales (`Exchange`): jugador -> recurso -> oro por lote.
+var market_prices: Dictionary = {}
 ## Reliquias recogidas por cada jugador.
 var relics_held: Dictionary = {"player": 0, "rival": 0}
 ## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
@@ -405,6 +407,7 @@ func copy_players_to(other: GameState) -> void:
 	other.stocks_by = stocks_by.duplicate(true)
 	other.visions = visions.duplicate()
 	other.shipments = shipments.duplicate(true)
+	other.market_prices = market_prices.duplicate(true)
 
 
 ## Copia profunda del progreso de los jugadores (para el plan de resolución).
@@ -454,6 +457,8 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
+	if not market_prices.is_empty():
+		out["market_prices"] = market_prices.duplicate(true)
 	if not shipments.is_empty():
 		out["shipments"] = shipments.duplicate(true)
 	if not memory_of(Unit.OWNER_RIVAL).is_empty():
@@ -526,6 +531,10 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:
 			s.treasures[-1]["taken"] = (t as Array).slice(4)
+	for who: String in d.get("market_prices", {}):
+		s.market_prices[who] = {}
+		for type: String in d["market_prices"][who]:
+			s.market_prices[who][type] = int(d["market_prices"][who][type])
 	for e in d.get("shipments", []):
 		s.shipments.append({"market": int(e["market"]), "to": String(e["to"]), "type": String(e["type"]), "amount": int(e["amount"])})
 	if d.has("ai"):

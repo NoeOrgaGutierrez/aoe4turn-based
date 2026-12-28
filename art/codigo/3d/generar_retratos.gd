@@ -2,7 +2,9 @@ extends "res://art/codigo/3d/generar_unidades.gd"
 ## Retratos de las unidades (`ui/portrait_<tropa>_<civ>_age<N>`): el mismo modelo que en el mapa, de cerca y de cintura para arriba. Se
 ## fotografían todos los de una civilización a la vez y se recortan (docs/ART.md).
 ##
-##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar_retratos.gd -- inglaterra [--vista]
+##     xvfb-run -a godot --path . --rendering-driver opengl3 --script art/codigo/3d/generar_retratos.gd -- inglaterra [clave...] [--vista]
+##
+## `clave`: solo las tropas cuyo nombre contenga alguna; sin ella, todas (varios GB de memoria: de una en una).
 const LADO := 84
 ## Celda de la foto: el retrato y, alrededor, sitio para lanzas y piernas, que se recortan.
 const CELDA := Vector2i(140, 208)
@@ -10,7 +12,7 @@ const RECORTE := Vector2i(28, 86)
 ## Encuadre: [ampliación, altura de los pies en el retrato].
 const A_PIE := [2.85, 117]
 const MONTADA := [1.75, 92]
-const ENCUADRES := {"cannon": [1.45, 70], "artillery": [1.35, 68], "nest_of_bees": [1.45, 70], "great_bombard": [1.35, 70], "tank": [1.55, 66], "fighter": [1.60, 124], "wolf": [2.25, 70], "janissary": [2.55, 117]}
+const ENCUADRES := {"cannon": [1.45, 70], "artillery": [1.35, 68], "nest_of_bees": [1.45, 70], "great_bombard": [1.35, 70], "tank": [1.55, 66], "rocket_launcher": [1.40, 68], "fighter": [1.60, 124], "wolf": [2.25, 70], "janissary": [2.55, 117]}
 
 
 ## Hace de modelo ante `_hoja`: cada celda es una tropa distinta, de frente y algo girada.
@@ -45,11 +47,12 @@ class Album:
 func _trabajar() -> void:
 	var pedidos: Array = Array(OS.get_cmdline_user_args())
 	var vista: bool = "--vista" in pedidos
+	pedidos.erase("--vista")
 	_preparar_luces()
 	var album := Album.new()
 	album.modelo = load("res://art/codigo/3d/unidades/%s.gd" % pedidos[0]).new()
 	album.hojas = album.modelo.hojas()
-	album.claves = album.hojas.keys().filter(func(c: String) -> bool: return "_idle" in c)
+	album.claves = album.hojas.keys().filter(func(c: String) -> bool: return "_idle" in c and (pedidos.size() < 2 or pedidos.slice(1).any(func(p: String) -> bool: return c.contains(p))))
 	var foto: Array = await _hoja(album, "", {"cuadros": ceili(album.claves.size() / 8.0), "tamano": CELDA,
 		"ancla": Vector2i(CELDA.x / 2, CELDA.y), "vuela": true, "sin_sombra": true})
 	if vista:

@@ -202,6 +202,15 @@ func roles(kind: String) -> Array[String]:
 	return out
 
 
+## Lo que cuenta la civilización del trabajo de más de `kind` (`works_as.note`), o "".
+func roles_note(kind: String) -> String:
+	var out: PackedStringArray = []
+	for e in _effects.get("works_as", []):
+		if String(e["target"]) == kind and e.has("note"):
+			out.append(String(e["note"]))
+	return " ".join(out)
+
+
 ## ¿Se puede dejar en `kind` el recurso `type`?
 func accepts_type(kind: String, type: String) -> bool:
 	return roles(kind).any(func(role: String) -> bool: return _data.accepts_type(role, type))

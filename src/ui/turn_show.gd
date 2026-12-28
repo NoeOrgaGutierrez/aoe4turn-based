@@ -6,11 +6,19 @@ extends TurnAnimator
 ## Segundos de viaje de la cámara y de pausa al final de una escena, por velocidad.
 const PAN := {"normal": 0.55, "fast": 0.3}
 const HOLD := {"normal": 0.45, "fast": 0.2}
-## En un combate, segundos por paso: los golpes salen de uno en uno, a `TurnAnimator.blow_gap` pasos. Las demás escenas duran lo
-## del turno.
+## En un combate, segundos por paso: los golpes salen de uno en uno, a `TurnAnimator.blow_gap` pasos, y dura lo que haga falta. Las
+## demás escenas duran lo del turno.
 const FIGHT_STEP := {"normal": 0.25, "fast": 0.12}
 ## Lo mínimo que se queda la cámara en una escena sin nada que animar.
 const MIN_SCENE := {"normal": 1.1, "fast": 0.6}
+## Con varios choques, lo que se ve la batalla entera antes de acercarse al primero.
+const OPENING := {"normal": 0.8, "fast": 0.3}
+## La cámara llega a cada choque antes de su primer golpe.
+const FOCUS_PAN := {"normal": 0.6, "fast": 0.25}
+## Cámara lenta del golpe que tumba al último en caer: a qué velocidad va y desde cuándo hasta cuándo, en partes del golpe.
+const SLOW := 0.4
+const SLOW_FROM := 0.25
+const SLOW_TO := 1.1
 
 ## Lo que se deja alrededor de las casillas de una escena para que quepan los dibujos, que suben mucho más que su casilla.
 const MARGIN_SIDE := 64.0
@@ -23,6 +31,8 @@ var _parts: Array[TurnAnimator] = []
 var _starts: Array[float] = []
 var _events: Array = []
 var _part_of: Dictionary = {}
+var _hit_in: Dictionary = {} # unidad que recibe golpes -> su parte
+var _slow: Array[Vector2] = [] # tramos a cámara lenta: de cuándo a cuándo
 
 
 ## `in_view`: Callable(desde: Rect2 o null, zona: Rect2) -> bool; si la cámara, encuadrando `desde` (null = como está ahora), ya
@@ -57,11 +67,14 @@ static func build_show(events: Array[Dictionary], picked: Array[Dictionary], cel
 		var pan: float = 0.0 if in_view.call(camera, area) else float(PAN[speed_name])
 		var fight: bool = picked[i].has("fight")
 		var part: TurnAnimator = TurnAnimator.build(by_scene[i], cell_to_world, speed_name,
-			_fight_seconds(by_scene[i], speed_name) if fight else total_seconds, unit_hints, fight)
-		var play: float = clock + pan
+			total_seconds, unit_hints, fight, float(FIGHT_STEP[speed_name]) if fight else 0.0)
+		var play: float = clock + pan + (float(OPENING[speed_name]) if part.clashes.size() > 1 else 0.0)
 		var end: float = play + maxf(part.duration, MIN_SCENE[speed_name]) + float(HOLD[speed_name])
-		show.scenes.append({"area": area, "title": picked[i]["title"], "at": clock, "play": play, "end": end, "pan": pan,
-			"part": i, "events": by_scene[i]})
+		show.scenes.append({"area": area, "title": picked[i]["title"], "opening": picked[i].get("opening", picked[i]["title"]), "at": clock, "play": play, "end": end, "pan": pan,
+			"part": i, "events": by_scene[i], "shots": _shots(part, play, speed_name, cell_to_world)})
+		if part.last_kill >= 0 and speed_name == "normal":
+			var blow: float = play + part.step_time * float(part.last_kill)
+			show._slow.append(Vector2(blow + part.action_time * SLOW_FROM, blow + part.action_time * SLOW_TO))
 		show._add_part(part, play, by_scene[i])
 		if pan > 0.0:
 			camera = area
@@ -87,14 +100,42 @@ static func scene_area(scene: Dictionary, events: Array[Dictionary], cell_to_wor
 	return out.grow_individual(MARGIN_SIDE, MARGIN_TOP, MARGIN_SIDE, MARGIN_BOTTOM)
 
 
-## Lo que dura un combate: andar, todos los golpes uno a uno, la última caída y el gesto final.
-static func _fight_seconds(events: Array[Dictionary], speed_name: String) -> float:
-	var groups: int = TurnAnimator.blow_groups(events).size()
-	var walk: int = 0
-	for ev in events:
-		if String(ev["type"]) == "moved":
-			walk = maxi(walk, (ev["path"] as Array).size())
-	return float(2 * walk + groups * TurnAnimator.blow_gap(groups) + TurnAnimator.HOLD_GIVEN) * float(FIGHT_STEP[speed_name]) + TurnAnimator.WORK_MAX
+## Dónde se acerca la cámara en un combate, choque a choque: `[{at, area}]`.
+static func _shots(part: TurnAnimator, play: float, speed_name: String, cell_to_world: Callable) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for clash in part.clashes:
+		var area := Rect2(cell_to_world.call(clash["cells"][0]), Vector2.ZERO)
+		for c: Vector2i in clash["cells"]:
+			area = area.expand(cell_to_world.call(c))
+		out.append({"at": maxf(play + part.step_time * float(clash["step"]) - float(FOCUS_PAN[speed_name]), play - 0.2),
+			"area": area.grow_individual(MARGIN_SIDE, MARGIN_TOP, MARGIN_SIDE, MARGIN_BOTTOM), "pan": FOCUS_PAN[speed_name]})
+	return out
+
+
+## Choque al que mira ahora la cámara; {} si está en la escena entera.
+func shot_now() -> Dictionary:
+	var out: Dictionary = {}
+	for shot: Dictionary in scene_now().get("shots", []):
+		if time >= shot["at"]:
+			out = shot
+	return out
+
+
+## A qué velocidad corre ahora la función: más despacio en el golpe que decide un combate.
+func pace() -> float:
+	for span in _slow:
+		if time >= span.x and time < span.y:
+			return SLOW
+	return 1.0
+
+
+## Rótulo de ahora: las bajas de un combate no se dicen hasta que se ha visto caer al último.
+func title_now() -> String:
+	var now: Dictionary = scene_now()
+	if now.is_empty():
+		return ""
+	var part: TurnAnimator = _parts[now["part"]]
+	return now["title"] if part.last_kill < 0 or part.time >= part.step_time * float(part.last_kill) + part.action_time else now["opening"]
 
 
 ## Golpes de la escena `scene` que ya han empezado, en orden: eventos.
@@ -103,7 +144,7 @@ func blows_so_far(scene: Dictionary) -> Array[Dictionary]:
 	if scene.is_empty() or time < scene["play"]:
 		return out
 	var part: TurnAnimator = _parts[scene["part"]]
-	for group in TurnAnimator.blow_groups(scene["events"]):
+	for group in part.groups:
 		if part.time < part.blow_start(group[0]):
 			break
 		for ev: Dictionary in group:
@@ -123,6 +164,8 @@ func _add_part(part: TurnAnimator, start: float, events: Array[Dictionary]) -> v
 	for st in part.steps:
 		_part_of[int(st["unit_id"])] = _parts.size()
 		steps.append(st)
+	for uid: int in part._taken:
+		_hit_in[uid] = part
 	_parts.append(part)
 	_starts.append(start)
 	_events.append(events)
@@ -188,6 +231,11 @@ func facing_of(uid: int) -> Vector2i:
 
 func strike_facing_of(uid: int) -> Vector2i:
 	return _part(uid).strike_facing_of(uid) if _part_of.has(uid) else Vector2i.ZERO
+
+
+func nudge_of(uid: int) -> Vector2:
+	var part: TurnAnimator = _hit_in.get(uid, _part(uid))
+	return part.nudge_of(uid) if part != null else Vector2.ZERO
 
 
 func action_start(uid: int) -> float:

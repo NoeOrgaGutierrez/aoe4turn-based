@@ -58,9 +58,15 @@ var TROPAS := [
 	["official", 4, {"torso": ["equipo", R.EQ], "sobre": ["oro", R.ORO], "falda": ["equipo", R.EQ, 0.35], "orla": R.ORO, "cinto": CARMIN, "hombros": ["tela", CARMIN], "brazo": ["equipo", R.EQ], "pierna": ["equipo", R.EQ], "cana": 0.0, "bota": R.NEGRO, "cabeza": "mandarin", "casco": R.NEGRO * 1.3, "pelo": Color(0.55, 0.53, 0.50), "arma": ""}, {}],
 	["official", 5, {"torso": ["tela", ANIL * 0.8], "sobre": ["equipo", R.EQ], "falda": ["tela", ANIL * 0.8, 0.34], "orla": R.ORO, "brazo": ["tela", ANIL * 0.8], "pierna": ["tela", ANIL], "cana": 0.0, "bota": R.NEGRO, "botones": true, "cabeza": "piel", "casco": CARMIN, "pelo_gorro": R.NEGRO * 1.4, "pelo": PELO, "arma": ""}, {}],
 	["official", 6, {"torso": ["tela", R.GRIS * 0.6], "sobre": ["equipo", R.EQ], "falda": ["tela", R.GRIS * 0.6, 0.09], "botones": true, "brazo": ["tela", R.GRIS * 0.6], "pierna": ["tela", R.GRIS * 0.6], "cana": 0.0, "bota": R.NEGRO, "cabeza": "pelo", "pelo": PELO, "barba": false, "arma": ""}, {}],
+
+	["halberdier", 4, {"torso": ["equipo", R.EQ], "sobre": ["laminas", F.ACERO], "falda": ["laminas", R.ORO, 0.21], "hombros": ["laminas", R.ORO], "capa": ["equipo", R.EQ, 0.28], "brazo": ["acero", F.ACERO], "pierna": ["tela", CARMIN], "cana": 0.6, "bota": R.NEGRO, "cabeza": "conico", "casco": R.ORO, "cofia": F.ACERO * 0.7, "pluma": CARMIN, "barba": false, "arma": "alabarda", "borla": true, "ataque": "estocada", "hoja": 1.45}, {}],
+	["cuirassier", 4, {"torso": ["equipo", R.EQ], "sobre": ["laminas", F.ACERO], "falda": ["laminas", F.ACERO, 0.18], "hombros": ["laminas", F.ACERO], "cinto": R.ORO, "capa": ["equipo", R.EQ, 0.28], "brazo": ["equipo", R.EQ], "pierna": ["tela", CARMIN], "cana": 0.8, "bota": R.NEGRO, "cabeza": "conico", "cofia": LACA, "pluma": R.EQ, "barba": false, "arma": "sable", "escudo": "rodela"}, {"pelo": Color(0.34, 0.20, 0.12), "barda": "manta"}],
+	["machine_gunner", 5, R.ametrallador(PIEL, ANIL, "cono", Color(0.72, 0.60, 0.35), {"paja": true, "pelo": PELO, "cana": 0.35}), {}],
+	["dragoon", 5, R.dragon(PIEL, ANIL, "piel", CARMIN, {"pelo_gorro": R.NEGRO * 1.4, "pelo": PELO, "barba": false, "falda": ["equipo", R.EQ, 0.16], "correas": F.CUERO}), {"pelo": Color(0.40, 0.25, 0.14), "barda": "manta"}],
+	["anti_tank", 6, R.anticarro(Color(0.35, 0.39, 0.20), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"nest_of_bees": [4], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"nest_of_bees": [4], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

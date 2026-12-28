@@ -193,6 +193,8 @@ func _wire() -> void:
 	hud.demolish_requested.connect(_on_demolish_requested)
 	hud.monument_requested.connect(_on_monument_requested)
 	hud.send_requested.connect(_on_send_requested)
+	hud.market_requested.connect(_on_market_requested)
+	hud.exchange_requested.connect(_on_exchange_requested)
 	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int]) -> void: selection.select_units(ids.duplicate()))
 	hud.move_requested.connect(selection.start_move)
@@ -205,6 +207,7 @@ func _wire() -> void:
 	view.fight_told.connect(hud.show_fight)
 	hud.fights_pressed.connect(func() -> void: _add_menu(FightReport.new(view.fights())))
 	view.scene_changed.connect(hud.show_scene)
+	view.cinema_changed.connect(hud.set_cinema)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
 	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
 	hud.work_sites_pressed.connect(_on_work_sites_pressed)
@@ -435,6 +438,34 @@ func _on_monument_requested() -> void:
 	panel.chosen.connect(func(kind: String) -> void:
 		panel.queue_free()
 		selection.start_build(kind))
+
+
+## «Comerciantes y rutas» en un mercado.
+func _on_market_requested(building_id: int) -> void:
+	if session.is_resolving:
+		return
+	var p := MarketPanel.new(session, building_id)
+	_add_menu(p)
+	p.send_requested.connect(func() -> void:
+		p.queue_free()
+		_on_send_requested(building_id))
+	p.exchange_requested.connect(func() -> void:
+		p.queue_free()
+		_on_exchange_requested())
+	p.unit_pressed.connect(func(id: int) -> void:
+		p.queue_free()
+		selection.select_units([id] as Array[int])
+		camera.center_on(view.unit_world_pos(session.state.units[id])))
+	p.building_pressed.connect(func(id: int) -> void:
+		p.queue_free()
+		var b: Building = session.state.buildings[id]
+		camera.center_on(view.cell_to_world(b.origin + b.size / 2)))
+
+
+## «Intercambiar» en un mercado.
+func _on_exchange_requested() -> void:
+	if not session.is_resolving:
+		_add_menu(ExchangePanel.new(session))
 
 
 ## «Enviar a un aliado» en un mercado.
