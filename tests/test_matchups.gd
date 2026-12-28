@@ -69,6 +69,7 @@ func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	var s := _game()
 	s.state.civs = {"player": "rus", "rival": "rus"} # sin la alarma de los ingleses
 	plain_ground(s.data)
+	s.state.units.clear() # que no peguen también los garroteros del principio
 	var sp := _unit(s, "spearman", "player", Vector2i(20, 20))
 	var hs := _unit(s, "horseman", "rival", Vector2i(21, 20))
 	s.state.update_visions(s.data)

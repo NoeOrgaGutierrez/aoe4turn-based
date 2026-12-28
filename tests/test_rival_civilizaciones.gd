@@ -22,12 +22,16 @@ func _units(s: GameSession, kind: String) -> Array:
 
 
 func test_rus_pone_la_cabana_donde_da_oro() -> void:
-	var s := _play("rus", 40)
+	var s := _play("rus", 0)
+	var best: int = 0 # luego sus propios aldeanos talan esos árboles: cuenta lo que da al ponerla
+	for i in 40:
+		s.end_turn()
+		var gold: int = 0
+		for g in CivIncome.tree_gold(s.state, s.data, "rival").values():
+			gold += g
+		best = maxi(best, gold)
 	assert_true(not _buildings(s, "hunting_lodge").is_empty(), "tiene cabaña de caza")
-	var gold: int = 0
-	for g in CivIncome.tree_gold(s.state, s.data, "rival").values():
-		gold += g
-	assert_true(gold >= 2, "la cabaña da oro: %d" % gold)
+	assert_true(best >= 2, "la cabaña da oro: %d" % best)
 
 
 func test_mongoles_levantan_el_ovoo_y_producen_doble() -> void:
