@@ -252,6 +252,11 @@ func age_of(owner: String) -> int:
 	return int(ages.get(owner, 1))
 
 
+## Nombre de un edificio en la edad de su dueño («Establo», «Base de blindados»).
+func building_name(b: Building, data: GameData) -> String:
+	return data.display_name(b.kind, age_of(b.owner))
+
+
 ## Civilización del jugador `owner` ("" = ninguna).
 func civ_of(owner: String) -> String:
 	return String(civs.get(owner, ""))

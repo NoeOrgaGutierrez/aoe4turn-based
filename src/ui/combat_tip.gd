@@ -130,7 +130,7 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var u: Unit = state.units.get(unit_id)
 	var b: Building = state.buildings.get(building_id)
 	var kind: String = u.kind if u != null else b.kind
-	var title: String = data.display_name(kind)
+	var title: String = data.display_name(kind) if b == null else state.building_name(b, data)
 	if b != null and b.monument_age > 0:
 		title = data.monument_name(state.civ_of(b.owner), b.monument_age)
 	var owner: String = u.owner if u != null else b.owner
@@ -161,7 +161,7 @@ static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[Strin
 	elif type != "":
 		doing = "{%s} Recogiendo" % type
 	elif not u.is_idle() and state.buildings.has(u.order.target_building_id):
-		doing = "{repair} %s" % data.display_name((state.buildings[u.order.target_building_id] as Building).kind).to_lower()
+		doing = "{repair} %s" % state.building_name(state.buildings[u.order.target_building_id], data).to_lower()
 	return [data.display_name(u.kind), doing, "{life} %d/%d" % [u.hp, u.max_hp]]
 
 

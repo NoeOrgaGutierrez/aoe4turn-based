@@ -235,7 +235,7 @@ func _card(tech: Dictionary) -> Control:
 	names.add_child(_text(_data.tech_name(id, _state.civ_of(_who)), 15, ACCENT))
 	var where: PackedStringArray = []
 	for kind in kinds:
-		where.append(_data.display_name(kind))
+		where.append(_data.display_name(kind, _state.age_of(_who)))
 	place.tooltip_text = "Se investiga en: %s" % " o ".join(where)
 	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(_rich(IconText.iconize(_data.tech_description(id, _state.civ_of(_who))), TEXT_COLOR))
