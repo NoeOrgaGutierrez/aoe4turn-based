@@ -185,9 +185,9 @@ Con un menú abierto las teclas no llegan al juego y `Esc` cierra el de más arr
   **lista de 1 a 8 jugadores**. Tú eres la primera fila; «+ Añadir jugador» mete otra IA y «×» la quita. Cada fila tiene
   su **color** (ocho; al coger el de otro, se lo cambias), su dificultad (IA fácil / normal / difícil), su civilización,
   que puede ser «Al azar» (sale de la semilla y evita repetir), y su **equipo**, del 1 al 8 (ver «Equipos» en `turnos.md`). Con todos en el
-  mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. A la
-  derecha, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
-  palabra da el mismo mapa). Recuerda la última lista mientras el juego está abierto.
+  mismo equipo no se puede empezar. Debajo, la idea y la cultura de tu civilización. En
+  medio, el tipo de mapa, su tamaño y la semilla (vacía = aleatoria; un número es esa semilla; otro texto, su hash, así que la misma
+  palabra da el mismo mapa). A la derecha, las opciones de la partida: recursos, ritmo, era inicial y era final (`opciones.md`). Recuerda la última lista mientras el juego está abierto.
 - **Ver una partida solo entre IA** (Noe, 27 dic 2026): en la primera fila de «Nueva partida» se elige «Tú» o una IA. Con una IA
   no juega nadie y el botón pasa a ser «Ver partida» (hacen falta al menos dos IA, de equipos distintos). Se ve todo el mapa, sin
   niebla, y los turnos pasan solos. No hay nada que mandar: en vez de recursos, órdenes y «Terminar turno» salen

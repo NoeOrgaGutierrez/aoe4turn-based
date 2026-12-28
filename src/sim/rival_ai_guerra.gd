@@ -451,10 +451,10 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 	var need: int = mini(ai._p("max_soldiers"), ai._p("wave_size") + ai._p("wave_growth") * int(mem.get("wave_number", 0)) \
 		+ ai._p("wave_per_age") * (ai._age() - 1))
 	need = maxi(need, RivalAITrabajo.count(ai) * ai._p("wave_pct") / 100)
-	if ai._state.turn < ai._p("first_attack_turn") or soldiers.size() < mini(need, ai._p("wave_max")) or not threats.is_empty() \
+	if ai._state.turn < ai._paced("first_attack_turn") or soldiers.size() < mini(need, ai._p("wave_max")) or not threats.is_empty() \
 			or RivalAICivs.relic_target(ai).x >= 0:
 		return false
-	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._p("wave_patience")
+	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._paced("wave_patience")
 	return ratio(ai, soldiers, _remembered_army(ai)) >= (ai._p("retreat_pct") * 5 / 4 if late else ai._p("attack_pct"))
 
 
@@ -689,7 +689,7 @@ static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array
 		return home
 	var men: Array[Unit] = home.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
 	var goal: Vector2i = _last_sighting(ai, true)
-	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._p("first_attack_turn"):
+	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._paced("first_attack_turn"):
 		men = home.filter(func(u: Unit) -> bool: return ai._data.unit_class(u.kind) == "cavalry" and u.kind != "khan")
 		men = men.slice(0, size * 2) if men.size() >= size else ([] as Array[Unit])
 	if men.is_empty() or not threats.is_empty():

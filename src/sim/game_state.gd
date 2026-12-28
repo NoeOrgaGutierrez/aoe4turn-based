@@ -65,6 +65,8 @@ var ai_memory: Dictionary:
 	set(v): ai_memories[Unit.OWNER_RIVAL] = v
 ## Eventos de mundo ya materializados por edad; evita que reaparezcan tras guardar/cargar.
 var world_events: Array[String] = []
+## Opciones elegidas al crear la partida (`GameData.use_options`); vacío = las de siempre.
+var options: Dictionary = {}
 ## Dificultad de la IA del segundo bando.
 var ai_difficulty: String:
 	get: return String(ai.get(Unit.OWNER_RIVAL, "normal"))
@@ -397,6 +399,7 @@ func copy_players_to(other: GameState) -> void:
 	other.players = players
 	other.eliminated = eliminated
 	other.teams = teams
+	other.options = options
 	other.ai = ai
 	other.ai_memories = ai_memories
 	other.stocks_by = stocks_by.duplicate(true)
@@ -459,6 +462,8 @@ func to_dict() -> Dictionary:
 		out["players"] = players.duplicate()
 	if not eliminated.is_empty():
 		out["eliminated"] = eliminated.duplicate()
+	if not options.is_empty():
+		out["options"] = options.duplicate()
 	if not teams.is_empty():
 		out["teams"] = teams.duplicate()
 	if ai.keys() != [Unit.OWNER_RIVAL]:
@@ -558,6 +563,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	if data == null:
 		data = GameData.new()
 		data.load_all()
+	s.options = data.use_options(d.get("options", {}))
 	s._refund_queued_ages()
 	s._migrate_civilizations(data)
 	if save_version < 8:
