@@ -172,7 +172,8 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos, y aldeanos parados (ver abajo).
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
   la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
-  formado cuenta como una y se selecciona entero, esté donde esté. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
+  formado cuenta como una y se selecciona entero, esté donde esté. Mientras quede algo, debajo del aviso sale otro
+  botón con el icono de terminar turno que lo termina de todas formas, sin preguntar (Noe, 29 dic 2026); `Mayús+Intro` hace lo mismo. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - **Aldeanos bien repartidos** (Noe, 27 dic 2026): tampoco termina, y se atiende después de las tropas, si
   - **no se conoce ningún sitio de un recurso** para aldeanos que lo piden («Sin oro: explora», «Sin comida: haz granjas»;
     `WorkSplit.without_place`). Se arregla en el mismo turno bajando su número;
