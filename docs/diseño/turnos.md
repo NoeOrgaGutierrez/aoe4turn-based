@@ -96,7 +96,9 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).
-- Tests en `tests/test_victory.gd`.
+- **Cuánto dura** (16 partidas entre máquinas en normal, Continental de 72, 29 dic 2026, `tools/audit.gd`): 9 acaban antes del turno 202 y
+  6 antes del 150; antes, 26 de 504 llegaban a acabar en el 200. Con la capital caída la partida acaba en unos 4 turnos.
+- Tests en `tests/test_victory.gd` y `tests/test_capital.gd`.
 
 ## Resolución por pasos (parte 1 de #243, hecha)
 

@@ -147,6 +147,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Salir**: desde `first_attack_turn` (30), con `wave_size` tropas, más `wave_growth` por oleada anterior y `wave_per_age` por edad (tope
   `wave_max`, y al menos `wave_pct` por cada 100 aldeanos), y si cree que gana a lo que ha visto (`attack_pct`). A los
   `wave_patience` (25) turnos sin salir se conforma con menos.
+  Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
+  (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. En fácil, no.
 - **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera, y si está en tierra enemiga (que desgasta) va al
   encuentro de los demás. Los refuerzos salen de `wave_size` en `wave_size`.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final

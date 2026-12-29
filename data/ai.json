@@ -29,6 +29,8 @@
   "wave_per_age": 4,
   "wave_max": 60,
   "wave_pct": 45,
+  "wave_goal_pct": 75,
+  "finish_pct": 300,
   "wave_patience": 25,
   "together_pct": 65,
   "siege_distance": 14,

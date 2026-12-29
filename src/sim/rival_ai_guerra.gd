@@ -476,6 +476,12 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 	var need: int = mini(ai._p("max_soldiers"), ai._p("wave_size") + ai._p("wave_growth") * int(mem.get("wave_number", 0)) \
 		+ ai._p("wave_per_age") * (ai._age() - 1))
 	need = maxi(need, RivalAITrabajo.count(ai) * ai._p("wave_pct") / 100)
+	if ai._p("focus") > 0:
+		# Pedir más tropas de las que va a tener es no salir nunca; y si le saca mucha ventaja al enemigo, no le deja rehacerse.
+		need = mini(need, maxi(ai._army_goal() * ai._p("wave_goal_pct") / 100, ai._p("wave_size")))
+		var foes: Array[Unit] = _remembered_army(ai)
+		if not foes.is_empty() and ratio(ai, soldiers, foes) >= ai._p("finish_pct"):
+			need = mini(need, ai._p("wave_size") * 2)
 	if ai._state.turn < ai._paced("first_attack_turn") or Squads.men(soldiers) < mini(need, ai._p("wave_max")) or not threats.is_empty() \
 			or RivalAICivs.relic_target(ai).x >= 0:
 		return false
