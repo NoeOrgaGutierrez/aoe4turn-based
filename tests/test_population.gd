@@ -39,25 +39,25 @@ func test_current_cuenta_unidades_y_colas() -> void:
 
 func test_maximum_centro_y_casas() -> void:
 	var s := _session()
-	assert_eq(Population.maximum(s.state, s.data), 15)
+	assert_eq(Population.maximum(s.state, s.data), 10)
 	_add_house(s, true)
-	assert_eq(Population.maximum(s.state, s.data), 20)
+	assert_eq(Population.maximum(s.state, s.data), 15)
 
 
 func test_obra_no_suma() -> void:
 	var s := _session()
 	_add_house(s, false)
-	assert_eq(Population.maximum(s.state, s.data), 15)
+	assert_eq(Population.maximum(s.state, s.data), 10)
 
 
-func test_tope_200() -> void:
+func test_tope_100() -> void:
 	var s := _session()
 	for i in 60:
 		_add_house(s, true)
-	assert_eq(Population.maximum(s.state, s.data), 200)
+	assert_eq(Population.maximum(s.state, s.data), 100)
 
 
-func test_escenario_inicial_11_de_15() -> void:
+func test_escenario_inicial_8_de_10() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
-	assert_eq(s.population(), {"current": 11, "max": 15})
+	assert_eq(s.population(), {"current": 8, "max": 10})

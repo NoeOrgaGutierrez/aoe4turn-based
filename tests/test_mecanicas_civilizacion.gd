@@ -109,7 +109,7 @@ func test_mongoles_ovoo_y_produccion_doble() -> void:
 	assert_true(s.toggle_double(barracks.id))
 	assert_true(s.queue_unit(barracks.id, "clubman"))
 	assert_eq(s.state.stocks, {"food": 680, "wood": 880, "gold": 1000, "stone": 880})
-	assert_eq(s.population()["current"], 9, "un aldeano y dos escuadras de cuatro")
+	assert_eq(s.population()["current"], 3, "un aldeano y dos escuadras")
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.stocks["stone"], 886)

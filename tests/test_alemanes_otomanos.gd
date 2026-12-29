@@ -75,9 +75,14 @@ func test_escuela_entrega_una_escuadra_en_ocho_turnos_por_hombre() -> void:
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.values().map(func(u: Unit) -> String: return u.kind), ["slinger", "slinger"])
-	for i in 70:
+	for id: int in s.state.buildings.keys(): # sin una de las dos casas quedan 5 plazas
+		if s.state.buildings[id].kind == "house" and s.state.buildings[id].origin.x == 34:
+			s.state.buildings.erase(id)
+	for i in 3:
+		_unit(s, "villager", Vector2i(20 + i, 5))
+	for i in 40:
 		TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.units.size(), 2, "no pasa de la población máxima")
+	assert_eq(s.state.units.size(), 5, "no pasa de la población máxima")
 
 
 func test_visires_se_nombran_con_tropas_producidas() -> void:

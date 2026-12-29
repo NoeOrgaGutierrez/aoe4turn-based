@@ -3,19 +3,19 @@ extends RefCounted
 ## Población derivada del estado (no se persiste).
 
 
-## Figuras de las unidades vivas, con las escuadras completas (las caídas vuelven al curarse) (también las que están a salvo dentro de un edificio) + unidades encargadas en la cola de los edificios del jugador `owner` (las mejoras y los avances de
-## edad en cola no ocupan población).
+## Cada unidad viva cuenta 1, sea una escuadra entera o un civil (también quien está a salvo dentro de un edificio), más las encargadas en
+## la cola de los edificios de `owner` (las mejoras y los avances de edad en cola no ocupan población).
 static func current(state: GameState, owner: String = Unit.OWNER_PLAYER) -> int:
 	var n: int = 0
 	for u: Unit in state.units.values():
 		if u.owner == owner and not u.dead:
-			n += u.men()
+			n += 1
 	for b: Building in state.buildings.values():
 		if b.owner == owner:
 			n += b.inside.size()
 			for e in b.queue:
 				if e.has("unit_kind"):
-					n += int(e.get("count", 1)) * int(e.get("men", 1))
+					n += int(e.get("count", 1))
 	return n
 
 

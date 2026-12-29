@@ -176,7 +176,7 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 	var limit: int = data.max_owned(kind)
 	if limit > 0 and owned_count(state, b.owner, kind) + count > limit:
 		return "max_owned"
-	if Population.current(state, b.owner) + count * maxi(data.squad(kind), 1) > Population.maximum(state, data, b.owner):
+	if Population.current(state, b.owner) + count > Population.maximum(state, data, b.owner):
 		return "population_cap"
 	var cost: Dictionary = queue_cost(state, data, b, kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
