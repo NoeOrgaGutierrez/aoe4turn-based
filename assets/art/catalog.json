@@ -95682,14 +95682,14 @@
   },
   "unit/trader_idle_alemania_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -95767,14 +95767,14 @@
   },
   "unit/trader_idle_china_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -95835,14 +95835,14 @@
   },
   "unit/trader_idle_francia_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -95903,14 +95903,14 @@
   },
   "unit/trader_idle_inglaterra_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -95971,14 +95971,14 @@
   },
   "unit/trader_idle_japon_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -96039,14 +96039,14 @@
   },
   "unit/trader_idle_mongolia_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -96107,14 +96107,14 @@
   },
   "unit/trader_idle_otomanos_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -96175,14 +96175,14 @@
   },
   "unit/trader_idle_rus_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 2.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 2,
     "loop": true,
@@ -96260,14 +96260,14 @@
   },
   "unit/trader_walk_alemania_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96345,14 +96345,14 @@
   },
   "unit/trader_walk_china_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96413,14 +96413,14 @@
   },
   "unit/trader_walk_francia_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96481,14 +96481,14 @@
   },
   "unit/trader_walk_inglaterra_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96549,14 +96549,14 @@
   },
   "unit/trader_walk_japon_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96617,14 +96617,14 @@
   },
   "unit/trader_walk_mongolia_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96685,14 +96685,14 @@
   },
   "unit/trader_walk_otomanos_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
@@ -96753,14 +96753,14 @@
   },
   "unit/trader_walk_rus_age6": {
     "anchor": [
-      48,
-      68
+      68,
+      92
     ],
     "directions": 8,
     "fps": 10.0,
     "frame_size": [
-      96,
-      96
+      136,
+      136
     ],
     "frames": 6,
     "loop": true,
