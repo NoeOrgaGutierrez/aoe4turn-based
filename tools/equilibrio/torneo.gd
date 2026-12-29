@@ -1,7 +1,7 @@
 extends SceneTree
 ## Partidas entre máquinas sin pantalla para medir las civilizaciones. Uso (ver docs/diseño/equilibrio.md):
 ##   godot --headless --script tools/equilibrio/torneo.gd -- partidas=lista.txt salida=res.jsonl [turnos=220] [nivel=normal]
-## `lista.txt`: una partida por línea, «semilla civ1 civ2 [mapa]». Cada una da una línea JSON en `salida`.
+## `lista.txt`: una partida por línea, «semilla civ1 civ2 [mapa [nivel]]». Cada una da una línea JSON en `salida`.
 
 
 func _init() -> void:
@@ -15,7 +15,7 @@ func _init() -> void:
 		var p: PackedStringArray = line.strip_edges().split(" ", false)
 		if p.size() < 3:
 			continue
-		out.store_line(JSON.stringify(_play(int(p[0]), [p[1], p[2]], p[3] if p.size() > 3 else "", int(args["turnos"]), String(args["nivel"]))))
+		out.store_line(JSON.stringify(_play(int(p[0]), [p[1], p[2]], p[3] if p.size() > 3 else "", int(args["turnos"]), p[4] if p.size() > 4 else String(args["nivel"]))))
 		out.flush()
 	quit()
 
@@ -29,7 +29,7 @@ func _play(seed_value: int, civs: Array, map_type: String, max_turns: int, level
 		s.end_turn()
 		if s.state.turn % 20 == 0:
 			trace.append([s.state.turn, _look(s, s.state.players[0]), _look(s, s.state.players[1])])
-	return {"seed": seed_value, "civs": civs, "map": map_type, "winner": s.state.winner, "turn": s.state.turn, "trace": trace,
+	return {"seed": seed_value, "civs": civs, "map": map_type, "level": level, "winner": s.state.winner, "turn": s.state.turn, "trace": trace,
 		"end": [_look(s, s.state.players[0]), _look(s, s.state.players[1])], "ms": Time.get_ticks_msec() - t0}
 
 

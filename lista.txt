@@ -1,448 +1,448 @@
-40000 inglaterra otomanos
-40000 otomanos inglaterra
-40001 japon otomanos
-40001 otomanos japon
-40002 rus mongolia
-40002 mongolia rus
-40003 inglaterra japon
-40003 japon inglaterra
-40004 china otomanos
-40004 otomanos china
-40005 china japon
-40005 japon china
-40006 francia japon
-40006 japon francia
-40007 china mongolia
-40007 mongolia china
-40008 rus china
-40008 china rus
-40009 alemania japon
-40009 japon alemania
-40010 rus francia
-40010 francia rus
-40011 alemania otomanos
-40011 otomanos alemania
-40012 japon mongolia
-40012 mongolia japon
-40013 rus inglaterra
-40013 inglaterra rus
-40014 alemania francia
-40014 francia alemania
-40015 mongolia otomanos
-40015 otomanos mongolia
-40016 inglaterra francia
-40016 francia inglaterra
-40017 inglaterra mongolia
-40017 mongolia inglaterra
-40018 rus japon
-40018 japon rus
-40019 rus otomanos
-40019 otomanos rus
-40020 francia mongolia
-40020 mongolia francia
-40021 francia otomanos
-40021 otomanos francia
-40022 inglaterra china
-40022 china inglaterra
-40023 inglaterra alemania
-40023 alemania inglaterra
-40024 rus alemania
-40024 alemania rus
-40025 alemania mongolia
-40025 mongolia alemania
-40026 francia china
-40026 china francia
-40027 alemania china
-40027 china alemania
-40050 francia otomanos
-40050 otomanos francia
-40051 japon otomanos
-40051 otomanos japon
-40052 rus alemania
-40052 alemania rus
-40053 rus china
-40053 china rus
-40054 rus otomanos
-40054 otomanos rus
-40055 francia japon
-40055 japon francia
-40056 alemania china
-40056 china alemania
-40057 alemania japon
-40057 japon alemania
-40058 rus japon
-40058 japon rus
-40059 china japon
-40059 japon china
-40060 china otomanos
-40060 otomanos china
-40061 inglaterra mongolia
-40061 mongolia inglaterra
-40062 alemania francia
-40062 francia alemania
-40063 rus francia
-40063 francia rus
-40064 alemania mongolia
-40064 mongolia alemania
-40065 francia mongolia
-40065 mongolia francia
-40066 japon mongolia
-40066 mongolia japon
-40067 rus inglaterra
-40067 inglaterra rus
-40068 china mongolia
-40068 mongolia china
-40069 inglaterra francia
-40069 francia inglaterra
-40070 alemania otomanos
-40070 otomanos alemania
-40071 inglaterra china
-40071 china inglaterra
-40072 francia china
-40072 china francia
-40073 mongolia otomanos
-40073 otomanos mongolia
-40074 rus mongolia
-40074 mongolia rus
-40075 inglaterra alemania
-40075 alemania inglaterra
-40076 inglaterra japon
-40076 japon inglaterra
-40077 inglaterra otomanos
-40077 otomanos inglaterra
-40100 francia china
-40100 china francia
-40101 alemania mongolia
-40101 mongolia alemania
-40102 inglaterra japon
-40102 japon inglaterra
-40103 francia otomanos
-40103 otomanos francia
-40104 mongolia otomanos
-40104 otomanos mongolia
-40105 rus otomanos
-40105 otomanos rus
-40106 rus mongolia
-40106 mongolia rus
-40107 inglaterra mongolia
-40107 mongolia inglaterra
-40108 alemania china
-40108 china alemania
-40109 inglaterra china
-40109 china inglaterra
-40110 china otomanos
-40110 otomanos china
-40111 inglaterra otomanos
-40111 otomanos inglaterra
-40112 francia japon
-40112 japon francia
-40113 alemania japon
-40113 japon alemania
-40114 japon mongolia
-40114 mongolia japon
-40115 rus alemania
-40115 alemania rus
-40116 alemania francia
-40116 francia alemania
-40117 rus francia
-40117 francia rus
-40118 alemania otomanos
-40118 otomanos alemania
-40119 japon otomanos
-40119 otomanos japon
-40120 rus japon
-40120 japon rus
-40121 china japon
-40121 japon china
-40122 inglaterra alemania
-40122 alemania inglaterra
-40123 inglaterra francia
-40123 francia inglaterra
-40124 china mongolia
-40124 mongolia china
-40125 rus inglaterra
-40125 inglaterra rus
-40126 rus china
-40126 china rus
-40127 francia mongolia
-40127 mongolia francia
-40150 mongolia otomanos
-40150 otomanos mongolia
-40151 francia otomanos
-40151 otomanos francia
-40152 china mongolia
-40152 mongolia china
-40153 francia mongolia
-40153 mongolia francia
-40154 francia china
-40154 china francia
-40155 inglaterra alemania
-40155 alemania inglaterra
-40156 inglaterra otomanos
-40156 otomanos inglaterra
-40157 alemania otomanos
-40157 otomanos alemania
-40158 rus francia
-40158 francia rus
-40159 inglaterra japon
-40159 japon inglaterra
-40160 rus otomanos
-40160 otomanos rus
-40161 inglaterra francia
-40161 francia inglaterra
-40162 francia japon
-40162 japon francia
-40163 rus mongolia
-40163 mongolia rus
-40164 japon otomanos
-40164 otomanos japon
-40165 alemania francia
-40165 francia alemania
-40166 alemania mongolia
-40166 mongolia alemania
-40167 rus inglaterra
-40167 inglaterra rus
-40168 alemania japon
-40168 japon alemania
-40169 japon mongolia
-40169 mongolia japon
-40170 rus china
-40170 china rus
-40171 inglaterra mongolia
-40171 mongolia inglaterra
-40172 alemania china
-40172 china alemania
-40173 rus japon
-40173 japon rus
-40174 china otomanos
-40174 otomanos china
-40175 china japon
-40175 japon china
-40176 inglaterra china
-40176 china inglaterra
-40177 rus alemania
-40177 alemania rus
-40200 alemania china
-40200 china alemania
-40201 japon mongolia
-40201 mongolia japon
-40202 japon otomanos
-40202 otomanos japon
-40203 inglaterra japon
-40203 japon inglaterra
-40204 inglaterra mongolia
-40204 mongolia inglaterra
-40205 alemania japon
-40205 japon alemania
-40206 mongolia otomanos
-40206 otomanos mongolia
-40207 china otomanos
-40207 otomanos china
-40208 francia japon
-40208 japon francia
-40209 rus otomanos
-40209 otomanos rus
-40210 rus japon
-40210 japon rus
-40211 inglaterra francia
-40211 francia inglaterra
-40212 francia otomanos
-40212 otomanos francia
-40213 rus francia
-40213 francia rus
-40214 rus alemania
-40214 alemania rus
-40215 francia china
-40215 china francia
-40216 china mongolia
-40216 mongolia china
-40217 francia mongolia
-40217 mongolia francia
-40218 rus inglaterra
-40218 inglaterra rus
-40219 inglaterra china
-40219 china inglaterra
-40220 inglaterra alemania
-40220 alemania inglaterra
-40221 inglaterra otomanos
-40221 otomanos inglaterra
-40222 rus mongolia
-40222 mongolia rus
-40223 rus china
-40223 china rus
-40224 china japon
-40224 japon china
-40225 alemania otomanos
-40225 otomanos alemania
-40226 alemania mongolia
-40226 mongolia alemania
-40227 alemania francia
-40227 francia alemania
-40250 francia china
-40250 china francia
-40251 alemania mongolia
-40251 mongolia alemania
-40252 rus otomanos
-40252 otomanos rus
-40253 alemania china
-40253 china alemania
-40254 china otomanos
-40254 otomanos china
-40255 rus mongolia
-40255 mongolia rus
-40256 inglaterra alemania
-40256 alemania inglaterra
-40257 francia japon
-40257 japon francia
-40258 japon otomanos
-40258 otomanos japon
-40259 alemania otomanos
-40259 otomanos alemania
-40260 francia otomanos
-40260 otomanos francia
-40261 inglaterra mongolia
-40261 mongolia inglaterra
-40262 rus japon
-40262 japon rus
-40263 rus alemania
-40263 alemania rus
-40264 inglaterra otomanos
-40264 otomanos inglaterra
-40265 china japon
-40265 japon china
-40266 rus china
-40266 china rus
-40267 francia mongolia
-40267 mongolia francia
-40268 japon mongolia
-40268 mongolia japon
-40269 china mongolia
-40269 mongolia china
-40270 rus inglaterra
-40270 inglaterra rus
-40271 inglaterra japon
-40271 japon inglaterra
-40272 inglaterra china
-40272 china inglaterra
-40273 rus francia
-40273 francia rus
-40274 mongolia otomanos
-40274 otomanos mongolia
-40275 alemania japon
-40275 japon alemania
-40276 alemania francia
-40276 francia alemania
-40277 inglaterra francia
-40277 francia inglaterra
-40300 rus otomanos
-40300 otomanos rus
-40301 alemania china
-40301 china alemania
-40302 alemania francia
-40302 francia alemania
-40303 rus china
-40303 china rus
-40304 inglaterra china
-40304 china inglaterra
-40305 inglaterra francia
-40305 francia inglaterra
-40306 china japon
-40306 japon china
-40307 francia japon
-40307 japon francia
-40308 mongolia otomanos
-40308 otomanos mongolia
-40309 inglaterra mongolia
-40309 mongolia inglaterra
-40310 alemania japon
-40310 japon alemania
-40311 inglaterra japon
-40311 japon inglaterra
-40312 rus mongolia
-40312 mongolia rus
-40313 japon otomanos
-40313 otomanos japon
-40314 francia otomanos
-40314 otomanos francia
-40315 rus inglaterra
-40315 inglaterra rus
-40316 japon mongolia
-40316 mongolia japon
-40317 alemania otomanos
-40317 otomanos alemania
-40318 china mongolia
-40318 mongolia china
-40319 rus japon
-40319 japon rus
-40320 alemania mongolia
-40320 mongolia alemania
-40321 francia mongolia
-40321 mongolia francia
-40322 inglaterra alemania
-40322 alemania inglaterra
-40323 china otomanos
-40323 otomanos china
-40324 francia china
-40324 china francia
-40325 rus alemania
-40325 alemania rus
-40326 inglaterra otomanos
-40326 otomanos inglaterra
-40327 rus francia
-40327 francia rus
-40350 china otomanos
-40350 otomanos china
-40351 rus mongolia
-40351 mongolia rus
-40352 inglaterra china
-40352 china inglaterra
-40353 rus china
-40353 china rus
-40354 china mongolia
-40354 mongolia china
-40355 japon otomanos
-40355 otomanos japon
-40356 rus otomanos
-40356 otomanos rus
-40357 mongolia otomanos
-40357 otomanos mongolia
-40358 francia mongolia
-40358 mongolia francia
-40359 inglaterra alemania
-40359 alemania inglaterra
-40360 rus japon
-40360 japon rus
-40361 alemania japon
-40361 japon alemania
-40362 francia japon
-40362 japon francia
-40363 rus inglaterra
-40363 inglaterra rus
-40364 francia otomanos
-40364 otomanos francia
-40365 japon mongolia
-40365 mongolia japon
-40366 rus alemania
-40366 alemania rus
-40367 china japon
-40367 japon china
-40368 inglaterra otomanos
-40368 otomanos inglaterra
-40369 alemania mongolia
-40369 mongolia alemania
-40370 inglaterra francia
-40370 francia inglaterra
-40371 inglaterra japon
-40371 japon inglaterra
-40372 francia china
-40372 china francia
-40373 alemania china
-40373 china alemania
-40374 alemania otomanos
-40374 otomanos alemania
-40375 alemania francia
-40375 francia alemania
-40376 rus francia
-40376 francia rus
-40377 inglaterra mongolia
-40377 mongolia inglaterra
+50000 japon mongolia continental hard
+50000 mongolia japon continental hard
+50001 rus otomanos continental hard
+50001 otomanos rus continental hard
+50002 inglaterra china continental hard
+50002 china inglaterra continental hard
+50003 alemania mongolia continental hard
+50003 mongolia alemania continental hard
+50004 rus japon continental hard
+50004 japon rus continental hard
+50005 alemania francia continental hard
+50005 francia alemania continental hard
+50006 rus inglaterra continental hard
+50006 inglaterra rus continental hard
+50007 japon otomanos continental hard
+50007 otomanos japon continental hard
+50008 rus china continental hard
+50008 china rus continental hard
+50009 francia china continental hard
+50009 china francia continental hard
+50010 inglaterra otomanos continental hard
+50010 otomanos inglaterra continental hard
+50011 rus alemania continental hard
+50011 alemania rus continental hard
+50012 rus mongolia continental hard
+50012 mongolia rus continental hard
+50013 francia otomanos continental hard
+50013 otomanos francia continental hard
+50014 alemania china continental hard
+50014 china alemania continental hard
+50015 francia japon continental hard
+50015 japon francia continental hard
+50016 china mongolia continental hard
+50016 mongolia china continental hard
+50017 china otomanos continental hard
+50017 otomanos china continental hard
+50018 alemania otomanos continental hard
+50018 otomanos alemania continental hard
+50019 rus francia continental hard
+50019 francia rus continental hard
+50020 inglaterra japon continental hard
+50020 japon inglaterra continental hard
+50021 mongolia otomanos continental hard
+50021 otomanos mongolia continental hard
+50022 china japon continental hard
+50022 japon china continental hard
+50023 inglaterra alemania continental hard
+50023 alemania inglaterra continental hard
+50024 francia mongolia continental hard
+50024 mongolia francia continental hard
+50025 inglaterra mongolia continental hard
+50025 mongolia inglaterra continental hard
+50026 inglaterra francia continental hard
+50026 francia inglaterra continental hard
+50027 alemania japon continental hard
+50027 japon alemania continental hard
+50050 francia china continental hard
+50050 china francia continental hard
+50051 rus china continental hard
+50051 china rus continental hard
+50052 francia otomanos continental hard
+50052 otomanos francia continental hard
+50053 japon mongolia continental hard
+50053 mongolia japon continental hard
+50054 rus francia continental hard
+50054 francia rus continental hard
+50055 alemania francia continental hard
+50055 francia alemania continental hard
+50056 francia japon continental hard
+50056 japon francia continental hard
+50057 rus alemania continental hard
+50057 alemania rus continental hard
+50058 rus inglaterra continental hard
+50058 inglaterra rus continental hard
+50059 inglaterra mongolia continental hard
+50059 mongolia inglaterra continental hard
+50060 rus japon continental hard
+50060 japon rus continental hard
+50061 rus otomanos continental hard
+50061 otomanos rus continental hard
+50062 china mongolia continental hard
+50062 mongolia china continental hard
+50063 alemania japon continental hard
+50063 japon alemania continental hard
+50064 inglaterra china continental hard
+50064 china inglaterra continental hard
+50065 inglaterra japon continental hard
+50065 japon inglaterra continental hard
+50066 alemania china continental hard
+50066 china alemania continental hard
+50067 francia mongolia continental hard
+50067 mongolia francia continental hard
+50068 inglaterra otomanos continental hard
+50068 otomanos inglaterra continental hard
+50069 inglaterra francia continental hard
+50069 francia inglaterra continental hard
+50070 china otomanos continental hard
+50070 otomanos china continental hard
+50071 china japon continental hard
+50071 japon china continental hard
+50072 mongolia otomanos continental hard
+50072 otomanos mongolia continental hard
+50073 rus mongolia continental hard
+50073 mongolia rus continental hard
+50074 alemania otomanos continental hard
+50074 otomanos alemania continental hard
+50075 alemania mongolia continental hard
+50075 mongolia alemania continental hard
+50076 japon otomanos continental hard
+50076 otomanos japon continental hard
+50077 inglaterra alemania continental hard
+50077 alemania inglaterra continental hard
+50100 rus francia continental hard
+50100 francia rus continental hard
+50101 china otomanos continental hard
+50101 otomanos china continental hard
+50102 rus china continental hard
+50102 china rus continental hard
+50103 francia japon continental hard
+50103 japon francia continental hard
+50104 inglaterra china continental hard
+50104 china inglaterra continental hard
+50105 alemania otomanos continental hard
+50105 otomanos alemania continental hard
+50106 francia mongolia continental hard
+50106 mongolia francia continental hard
+50107 japon mongolia continental hard
+50107 mongolia japon continental hard
+50108 alemania china continental hard
+50108 china alemania continental hard
+50109 rus otomanos continental hard
+50109 otomanos rus continental hard
+50110 mongolia otomanos continental hard
+50110 otomanos mongolia continental hard
+50111 inglaterra otomanos continental hard
+50111 otomanos inglaterra continental hard
+50112 rus inglaterra continental hard
+50112 inglaterra rus continental hard
+50113 inglaterra japon continental hard
+50113 japon inglaterra continental hard
+50114 inglaterra alemania continental hard
+50114 alemania inglaterra continental hard
+50115 china japon continental hard
+50115 japon china continental hard
+50116 francia china continental hard
+50116 china francia continental hard
+50117 francia otomanos continental hard
+50117 otomanos francia continental hard
+50118 rus mongolia continental hard
+50118 mongolia rus continental hard
+50119 rus japon continental hard
+50119 japon rus continental hard
+50120 japon otomanos continental hard
+50120 otomanos japon continental hard
+50121 alemania francia continental hard
+50121 francia alemania continental hard
+50122 inglaterra mongolia continental hard
+50122 mongolia inglaterra continental hard
+50123 alemania japon continental hard
+50123 japon alemania continental hard
+50124 alemania mongolia continental hard
+50124 mongolia alemania continental hard
+50125 china mongolia continental hard
+50125 mongolia china continental hard
+50126 rus alemania continental hard
+50126 alemania rus continental hard
+50127 inglaterra francia continental hard
+50127 francia inglaterra continental hard
+50150 inglaterra alemania continental hard
+50150 alemania inglaterra continental hard
+50151 inglaterra china continental hard
+50151 china inglaterra continental hard
+50152 inglaterra francia continental hard
+50152 francia inglaterra continental hard
+50153 inglaterra otomanos continental hard
+50153 otomanos inglaterra continental hard
+50154 japon otomanos continental hard
+50154 otomanos japon continental hard
+50155 rus china continental hard
+50155 china rus continental hard
+50156 alemania otomanos continental hard
+50156 otomanos alemania continental hard
+50157 francia otomanos continental hard
+50157 otomanos francia continental hard
+50158 inglaterra japon continental hard
+50158 japon inglaterra continental hard
+50159 alemania francia continental hard
+50159 francia alemania continental hard
+50160 francia china continental hard
+50160 china francia continental hard
+50161 mongolia otomanos continental hard
+50161 otomanos mongolia continental hard
+50162 rus japon continental hard
+50162 japon rus continental hard
+50163 rus francia continental hard
+50163 francia rus continental hard
+50164 china mongolia continental hard
+50164 mongolia china continental hard
+50165 francia mongolia continental hard
+50165 mongolia francia continental hard
+50166 rus mongolia continental hard
+50166 mongolia rus continental hard
+50167 rus alemania continental hard
+50167 alemania rus continental hard
+50168 rus inglaterra continental hard
+50168 inglaterra rus continental hard
+50169 japon mongolia continental hard
+50169 mongolia japon continental hard
+50170 inglaterra mongolia continental hard
+50170 mongolia inglaterra continental hard
+50171 china otomanos continental hard
+50171 otomanos china continental hard
+50172 alemania japon continental hard
+50172 japon alemania continental hard
+50173 china japon continental hard
+50173 japon china continental hard
+50174 alemania mongolia continental hard
+50174 mongolia alemania continental hard
+50175 alemania china continental hard
+50175 china alemania continental hard
+50176 rus otomanos continental hard
+50176 otomanos rus continental hard
+50177 francia japon continental hard
+50177 japon francia continental hard
+60000 alemania mongolia lagos normal
+60000 mongolia alemania lagos normal
+60001 inglaterra otomanos rios normal
+60001 otomanos inglaterra rios normal
+60002 japon otomanos montanas normal
+60002 otomanos japon montanas normal
+60003 inglaterra mongolia arido normal
+60003 mongolia inglaterra arido normal
+60004 japon mongolia arena normal
+60004 mongolia japon arena normal
+60005 francia otomanos lagos normal
+60005 otomanos francia lagos normal
+60006 china japon rios normal
+60006 japon china rios normal
+60007 china mongolia montanas normal
+60007 mongolia china montanas normal
+60008 alemania otomanos arido normal
+60008 otomanos alemania arido normal
+60009 francia mongolia arena normal
+60009 mongolia francia arena normal
+60010 alemania francia lagos normal
+60010 francia alemania lagos normal
+60011 francia japon rios normal
+60011 japon francia rios normal
+60012 rus china montanas normal
+60012 china rus montanas normal
+60013 rus inglaterra arido normal
+60013 inglaterra rus arido normal
+60014 rus otomanos arena normal
+60014 otomanos rus arena normal
+60015 china otomanos lagos normal
+60015 otomanos china lagos normal
+60016 rus mongolia rios normal
+60016 mongolia rus rios normal
+60017 rus francia montanas normal
+60017 francia rus montanas normal
+60018 rus alemania arido normal
+60018 alemania rus arido normal
+60019 inglaterra japon arena normal
+60019 japon inglaterra arena normal
+60020 alemania china lagos normal
+60020 china alemania lagos normal
+60021 alemania japon rios normal
+60021 japon alemania rios normal
+60022 inglaterra alemania montanas normal
+60022 alemania inglaterra montanas normal
+60023 inglaterra francia arido normal
+60023 francia inglaterra arido normal
+60024 rus japon arena normal
+60024 japon rus arena normal
+60025 francia china lagos normal
+60025 china francia lagos normal
+60026 mongolia otomanos rios normal
+60026 otomanos mongolia rios normal
+60027 inglaterra china montanas normal
+60027 china inglaterra montanas normal
+60050 rus japon arido normal
+60050 japon rus arido normal
+60051 rus china arena normal
+60051 china rus arena normal
+60052 china otomanos lagos normal
+60052 otomanos china lagos normal
+60053 china japon rios normal
+60053 japon china rios normal
+60054 francia japon montanas normal
+60054 japon francia montanas normal
+60055 alemania china arido normal
+60055 china alemania arido normal
+60056 japon mongolia arena normal
+60056 mongolia japon arena normal
+60057 rus alemania lagos normal
+60057 alemania rus lagos normal
+60058 inglaterra francia rios normal
+60058 francia inglaterra rios normal
+60059 francia mongolia montanas normal
+60059 mongolia francia montanas normal
+60060 francia otomanos arido normal
+60060 otomanos francia arido normal
+60061 alemania francia arena normal
+60061 francia alemania arena normal
+60062 alemania mongolia lagos normal
+60062 mongolia alemania lagos normal
+60063 japon otomanos rios normal
+60063 otomanos japon rios normal
+60064 inglaterra alemania montanas normal
+60064 alemania inglaterra montanas normal
+60065 inglaterra otomanos arido normal
+60065 otomanos inglaterra arido normal
+60066 rus francia arena normal
+60066 francia rus arena normal
+60067 francia china lagos normal
+60067 china francia lagos normal
+60068 inglaterra mongolia rios normal
+60068 mongolia inglaterra rios normal
+60069 mongolia otomanos montanas normal
+60069 otomanos mongolia montanas normal
+60070 rus inglaterra arido normal
+60070 inglaterra rus arido normal
+60071 china mongolia arena normal
+60071 mongolia china arena normal
+60072 inglaterra china lagos normal
+60072 china inglaterra lagos normal
+60073 inglaterra japon rios normal
+60073 japon inglaterra rios normal
+60074 rus otomanos montanas normal
+60074 otomanos rus montanas normal
+60075 alemania otomanos arido normal
+60075 otomanos alemania arido normal
+60076 rus mongolia arena normal
+60076 mongolia rus arena normal
+60077 alemania japon lagos normal
+60077 japon alemania lagos normal
+60100 rus china rios normal
+60100 china rus rios normal
+60101 inglaterra francia montanas normal
+60101 francia inglaterra montanas normal
+60102 mongolia otomanos arido normal
+60102 otomanos mongolia arido normal
+60103 francia mongolia arena normal
+60103 mongolia francia arena normal
+60104 china mongolia lagos normal
+60104 mongolia china lagos normal
+60105 inglaterra otomanos rios normal
+60105 otomanos inglaterra rios normal
+60106 rus otomanos montanas normal
+60106 otomanos rus montanas normal
+60107 alemania francia arido normal
+60107 francia alemania arido normal
+60108 china japon arena normal
+60108 japon china arena normal
+60109 china otomanos lagos normal
+60109 otomanos china lagos normal
+60110 alemania japon rios normal
+60110 japon alemania rios normal
+60111 rus alemania montanas normal
+60111 alemania rus montanas normal
+60112 japon mongolia arido normal
+60112 mongolia japon arido normal
+60113 inglaterra japon arena normal
+60113 japon inglaterra arena normal
+60114 rus japon lagos normal
+60114 japon rus lagos normal
+60115 rus inglaterra rios normal
+60115 inglaterra rus rios normal
+60116 alemania otomanos montanas normal
+60116 otomanos alemania montanas normal
+60117 francia japon arido normal
+60117 japon francia arido normal
+60118 alemania mongolia arena normal
+60118 mongolia alemania arena normal
+60119 japon otomanos lagos normal
+60119 otomanos japon lagos normal
+60120 inglaterra mongolia rios normal
+60120 mongolia inglaterra rios normal
+60121 francia otomanos montanas normal
+60121 otomanos francia montanas normal
+60122 inglaterra china arido normal
+60122 china inglaterra arido normal
+60123 alemania china arena normal
+60123 china alemania arena normal
+60124 inglaterra alemania lagos normal
+60124 alemania inglaterra lagos normal
+60125 rus francia rios normal
+60125 francia rus rios normal
+60126 rus mongolia montanas normal
+60126 mongolia rus montanas normal
+60127 francia china arido normal
+60127 china francia arido normal
+60150 rus mongolia arena normal
+60150 mongolia rus arena normal
+60151 francia mongolia lagos normal
+60151 mongolia francia lagos normal
+60152 china otomanos rios normal
+60152 otomanos china rios normal
+60153 japon otomanos montanas normal
+60153 otomanos japon montanas normal
+60154 alemania otomanos arido normal
+60154 otomanos alemania arido normal
+60155 rus alemania arena normal
+60155 alemania rus arena normal
+60156 inglaterra alemania lagos normal
+60156 alemania inglaterra lagos normal
+60157 china mongolia rios normal
+60157 mongolia china rios normal
+60158 rus china montanas normal
+60158 china rus montanas normal
+60159 rus inglaterra arido normal
+60159 inglaterra rus arido normal
+60160 alemania mongolia arena normal
+60160 mongolia alemania arena normal
+60161 inglaterra mongolia lagos normal
+60161 mongolia inglaterra lagos normal
+60162 rus japon rios normal
+60162 japon rus rios normal
+60163 inglaterra japon montanas normal
+60163 japon inglaterra montanas normal
+60164 alemania francia arido normal
+60164 francia alemania arido normal
+60165 francia china arena normal
+60165 china francia arena normal
+60166 japon mongolia lagos normal
+60166 mongolia japon lagos normal
+60167 rus otomanos rios normal
+60167 otomanos rus rios normal
+60168 francia japon montanas normal
+60168 japon francia montanas normal
+60169 china japon arido normal
+60169 japon china arido normal
+60170 inglaterra otomanos arena normal
+60170 otomanos inglaterra arena normal
+60171 rus francia lagos normal
+60171 francia rus lagos normal
+60172 francia otomanos rios normal
+60172 otomanos francia rios normal
+60173 alemania japon montanas normal
+60173 japon alemania montanas normal
+60174 inglaterra francia arido normal
+60174 francia inglaterra arido normal
+60175 inglaterra china arena normal
+60175 china inglaterra arena normal
+60176 mongolia otomanos lagos normal
+60176 otomanos mongolia lagos normal
+60177 alemania china rios normal
+60177 china alemania rios normal
