@@ -9,6 +9,8 @@ var kind: String = "villager"
 var pos: Vector2i = Vector2i.ZERO
 var order: Order = null
 var path: Array[Vector2i] = []
+## Órdenes que hará, por orden, cuando acabe `order` (Mayús al ordenar). Una orden dada sin encolar las borra.
+var queue: Array[Order] = []
 ## Versión de `GameMap` con la que se validó `path` (derivado, no se serializa): si el mapa cambió, la ruta se
 ## comprueba entera y se recalcula si ya no vale (obra de muralla nueva, puerta cerrada...).
 var path_version: int = -1
@@ -52,6 +54,8 @@ var market: int = -1
 var route: int = -1
 var cargo_to: String = ""
 
+## Como mucho estas órdenes esperando.
+const QUEUE_MAX := 12
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
@@ -118,6 +122,8 @@ func to_dict() -> Dictionary:
 		"stance": stance,
 		"post": [post.x, post.y],
 	}
+	if not queue.is_empty():
+		out["queue"] = queue.map(func(o: Order) -> Dictionary: return o.to_dict())
 	if range_bonus != 0:
 		out["range_bonus"] = range_bonus
 	if vision_bonus != 0:
@@ -146,6 +152,8 @@ static func from_dict(d: Dictionary) -> Unit:
 		u.order = Order.from_dict(d["order"])
 	for p in d["path"]:
 		u.path.append(Vector2i(int(p[0]), int(p[1])))
+	for o in d.get("queue", []):
+		u.queue.append(Order.from_dict(o))
 	u.carry_type = String(d["carry_type"])
 	u.carry_amount = int(d["carry_amount"])
 	u.state = int(d["state"]) as State

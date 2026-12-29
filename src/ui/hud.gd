@@ -542,7 +542,9 @@ func _on_order_pressed(id: String) -> void:
 		"move":
 			move_requested.emit()
 		"explore":
-			if session.order_explore(selected_ids):
+			var given: bool = session.order_next(selected_ids, Order.TYPE_EXPLORE, Vector2i.ZERO)["ok"] if Input.is_key_pressed(KEY_SHIFT) \
+				else session.order_explore(selected_ids)
+			if given:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
 		"attack_move":
 			attack_move_requested.emit()
