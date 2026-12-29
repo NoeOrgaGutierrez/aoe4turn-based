@@ -16,6 +16,7 @@ static func validate(d: GameData) -> Array[String]:
 	_validate_buildings(d, errs)
 	_validate_techs(d, errs)
 	_validate_civs(d, errs)
+	_validate_rares(d, errs)
 	_validate_monuments(d, errs)
 	_validate_own_kinds(d, errs)
 	_validate_ai(d, errs)
@@ -398,6 +399,21 @@ static func _validate_techs(d: GameData, errs: Array[String]) -> void:
 		else:
 			for e in effects:
 				_validate_effect(d, w, e, errs)
+
+
+## Recursos raros: cada uno, con su texto, lo que da cada turno y sus efectos (puede no tener).
+static func _validate_rares(d: GameData, errs: Array[String]) -> void:
+	for kind in Rares.kinds(d):
+		var w: String = "buildings.json: %s.rare" % kind
+		var rare: Dictionary = d.buildings[kind]["rare"]
+		if String(rare.get("text", "")) == "" or not rare.get("effects") is Array:
+			errs.append("%s necesita text y effects" % w)
+			continue
+		for type in rare.get("income", {}):
+			if not GameData.RESOURCE_TYPES.has(String(type)) or not _is_int(rare["income"][type]) or int(rare["income"][type]) <= 0:
+				errs.append("%s.income.%s debe ser un recurso con un entero > 0" % [w, type])
+		for e in rare["effects"]:
+			_validate_effect(d, w, e, errs)
 
 
 static func _validate_civs(d: GameData, errs: Array[String]) -> void:

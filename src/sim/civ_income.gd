@@ -11,6 +11,10 @@ static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 		var base: Array[Building] = _own(state, owner)
 		if not base.is_empty():
 			_pay(state, out, owner, "gold", Territory.gold(state, data, owner), base[0].origin)
+		var rares: Dictionary = Rares.income(state, data, owner)
+		for id in rares:
+			for type in rares[id]:
+				_pay(state, out, owner, String(type), int(rares[id][type]), state.buildings[id].origin)
 		var lodges: Dictionary = tree_gold(state, data, owner)
 		for id in lodges:
 			_pay(state, out, owner, "gold", int(lodges[id]), state.buildings[id].origin)

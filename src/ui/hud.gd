@@ -70,6 +70,8 @@ var gold_label: Label
 var stone_label: Label
 var population_label: Label
 var age_label: IconText
+## Recursos raros que se tienen, al lado de la edad.
+var rares_row: HBoxContainer
 ## Aldeanos construyendo, y cómo van los que faltan por nacer.
 var builders_label: IconText
 var villagers_label: IconText
@@ -162,7 +164,13 @@ func _build_resource_column() -> void:
 	plate.offset_top = bar.offset_top
 	plate.offset_bottom = bar.offset_top
 	add_child(plate)
-	plate.add_child(age_label)
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+	plate.add_child(top_row)
+	top_row.add_child(age_label)
+	rares_row = HBoxContainer.new()
+	rares_row.add_theme_constant_override("separation", 2)
+	top_row.add_child(rares_row)
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
@@ -664,7 +672,7 @@ var watch_table: WatchTable = null
 
 ## Mirando no hay nada que mandar: fuera recursos, tropas, terminar turno, mejoras y rendirse. En su lugar, los mandos y la tabla.
 func _build_watch() -> void:
-	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent(), army_panel, end_turn_button, surrender_button, $TechsButton]:
+	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent().get_parent(), army_panel, end_turn_button, surrender_button, $TechsButton]:
 		n.visible = false
 	var back: StyleBox = ($BottomBar as PanelContainer).get_theme_stylebox("panel")
 	($RightBar as Control).offset_left = -292.0
@@ -838,6 +846,7 @@ func refresh() -> void:
 	var culture: String = session.data.civ_culture(session.civ_of(), session.age_of())
 	age_label.show_text(("%s  {age} %s" % [civ_name, IconText.roman(session.age_of())]).strip_edges(), ACCENT_COLOR)
 	age_label.tooltip_text = age_name if civ_name == "" else "%s · %s\n%s" % [civ_name, culture, age_name]
+	_refresh_rares(s)
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])
 	wood_label.text = str(stocks["wood"])
@@ -1088,3 +1097,21 @@ func _update_bar_effects(s: GameState, pop: Dictionary) -> void:
 	if full and not _population_full:
 		UiAnim.flash(population_label)
 	_population_full = full
+
+
+## Un dibujo por cada clase de recurso raro que se tiene, con lo que da al pasar el ratón.
+func _refresh_rares(s: GameState) -> void:
+	var held: Array[String] = Rares.held_kinds(s, session.me)
+	if rares_row.get_child_count() == held.size() and range(held.size()).all(func(i: int) -> bool: return rares_row.get_child(i).name == held[i]):
+		return
+	for c in rares_row.get_children():
+		rares_row.remove_child(c)
+		c.queue_free()
+	for kind in held:
+		var r := TextureRect.new()
+		r.name = kind
+		r.texture = view.art.portrait_texture("building/" + kind, view.team_color(session.me), 28)
+		r.custom_minimum_size = Vector2(28, 28)
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.tooltip_text = "%s: %s" % [session.data.display_name(kind), String(session.data.buildings[kind]["rare"]["text"]).to_lower()]
+		rares_row.add_child(r)

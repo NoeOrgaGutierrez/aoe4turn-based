@@ -237,19 +237,19 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 		for r: ResourceNode in s.resources.values():
 			_plot(img, rect, msize, Vector2(r.pos) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(r.type, Color.WHITE), 0)
 		for b: Building in s.buildings.values():
-			_plot_building(img, rect, msize, b.owner, b.origin, b.size, b.complete)
+			_plot_building(img, rect, msize, _holder(b.id, b.owner), b.origin, b.size, b.complete)
 	else:
 		for id in v.seen_resources:
 			var sr: Dictionary = v.seen_resources[id]
 			_plot(img, rect, msize, Vector2(sr["pos"]) + Vector2(0.5, 0.5), RESOURCE_COLORS.get(sr["type"], Color.WHITE), 0)
 		for b: Building in s.buildings.values(): # lo propio, siempre como está: también la obra recién colocada
 			if b.owner == _me():
-				_plot_building(img, rect, msize, b.owner, b.origin, b.size, b.complete)
+				_plot_building(img, rect, msize, _holder(b.id, b.owner), b.origin, b.size, b.complete)
 		for id in v.seen_buildings:
 			var sb: Dictionary = v.seen_buildings[id]
 			if String(sb.get("owner", Unit.OWNER_PLAYER)) == _me():
 				continue
-			_plot_building(img, rect, msize, String(sb.get("owner", Unit.OWNER_PLAYER)), sb["origin"], sb["size"],
+			_plot_building(img, rect, msize, _holder(int(id), String(sb.get("owner", Unit.OWNER_PLAYER))), sb["origin"], sb["size"],
 				bool(sb["complete"]))
 	for id in s.units:
 		var u: Unit = s.units[id]
@@ -259,6 +259,14 @@ func _paint_entities(s: GameState, img: Image, rect: Rect2, msize: Vector2i) -> 
 			continue
 		var ucol: Color = _team(u.owner).lightened(0.35)
 		_plot(img, rect, msize, Vector2(u.pos) + Vector2(0.5, 0.5), ucol, 0)
+
+
+## Dueño del que se pinta un edificio: un recurso raro ocupado, del color de quien lo tiene.
+func _holder(id: int, owner: String) -> String:
+	if owner != Unit.OWNER_NEUTRAL or not session.state.buildings.has(id):
+		return owner
+	var who: String = Rares.holder_seen(session.state, session.state.buildings[id], _me())
+	return who if who != "" else owner
 
 
 func _plot_building(img: Image, rect: Rect2, msize: Vector2i, owner: String, origin: Vector2i, bsize: Vector2i,

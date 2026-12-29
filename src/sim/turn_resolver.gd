@@ -74,6 +74,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_trade_route_income(state, data))
 	events.append_array(MilitarySchool.advance(state, data, occupied))
 	events.append_array(UnitTraits.end_turn(state, data))
+	events.append_array(Rares.update(state, data))
 	events.append_array(CivIncome.collect(state, data))
 	events.append_array(Treasures.collect(state))
 	Exchange.recover(state, data)

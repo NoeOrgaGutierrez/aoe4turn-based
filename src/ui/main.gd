@@ -393,6 +393,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 				else "Tu envío ha llegado: %s para %s." % [what, session.state.name_of(String(event["to"]), session.data)])
 		elif String(event.get("type", "")) == "relic" and String(event.get("owner", "")) == session.me:
 			hud.show_message("Has recogido una reliquia: tus torres pegan más y da oro cada turno.")
+		elif String(event.get("type", "")) == "rare" and session.me in [event["owner"], event["before"]]:
+			var what: String = session.data.display_name(String(event["kind"]))
+			hud.show_message(("Tienes %s: %s." % [what, String(session.data.buildings[event["kind"]]["rare"]["text"]).to_lower()])
+				if event["owner"] == session.me else "Has perdido %s: ya no tienes allí un comerciante." % what)
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
 				and String(event.get("owner", "")) == session.me:
 			_show_dynasty_choice(int(event["age"]), event.get("options", []))

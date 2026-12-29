@@ -30,8 +30,18 @@ func team_color(owner: String) -> Color:
 		return TEAM_COLOR
 	return session.state.color_of(owner, session.data)
 
+
+## Color de equipo de un edificio. En un recurso raro, el de quien lo tiene; gris si está libre o no se ve de quién es.
+func building_color(b: Building) -> Color:
+	if session == null or session.data == null or not Rares.is_rare(session.data, b):
+		return team_color(b.owner)
+	var holder: String = Rares.holder_seen(session.state, b, session.me)
+	return team_color(holder) if holder != "" else FREE_COLOR
+
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
+## Bandera de un recurso raro sin dueño.
+const FREE_COLOR := Color(0.86, 0.84, 0.78)
 
 ## Tinte de lo recordado (explorado sin visión actual): equivale al velo oscurecido de la niebla,
 ## que va por debajo de las entidades y ya no las oscurece.
@@ -1839,7 +1849,7 @@ class _EntityDrawer extends Node2D:
 			var own: bool = entry.has("focos")
 			if level == 3 and not own:
 				tint = tint * Color(0.3, 0.27, 0.27) # sin dibujo propio de ruinas, a oscuras
-			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), entry, pos, int(spr[1]), tint)
+			_draw_frame(view.art.team_texture(key, view.building_color(b)), entry, pos, int(spr[1]), tint)
 			if entry.has("giros") and b.complete:
 				for g: Array in entry["giros"]:
 					_draw_effect(g[2], pos + Vector2(g[0], g[1]), b.id * 3, tint)

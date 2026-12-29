@@ -401,6 +401,8 @@ static func _market_orders(out: Array[Dictionary], state: GameState, data: GameD
 
 ## «el puesto comercial (12, 40)» o «el mercado de los franceses».
 static func route_name(state: GameState, data: GameData, to: Building) -> String:
+	if Rares.is_rare(data, to):
+		return "el recurso raro «%s»" % data.display_name(to.kind)
 	if Trade.is_post(data, to):
 		return "el puesto comercial (%d, %d)" % [to.origin.x, to.origin.y]
 	return "el mercado%s" % state.of_whom(to.owner, data)
