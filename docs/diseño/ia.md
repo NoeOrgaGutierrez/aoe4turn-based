@@ -178,7 +178,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `wave_size` (primera oleada) | 4 | 4 | 6 |
 | `wave_growth` / `wave_per_age` | 1 / 0 | 2 / 4 | 3 / 6 |
 | `attack_pct`: ventaja que pide para salir | no mira | 110 | 125 |
-| `army_pct` | 35 | 40 | 45 |
+| `army_pct` | 35 | 60 | 65 |
 | `max_soldiers` | 8 | 200 | 200 |
 | `max_barracks` | 1 | 2 | 3 |
 | `max_age` | 4 | 6 | 6 |

@@ -47396,6 +47396,103 @@
     "mask": "res://assets/art/building/siege_workshop_mask.png",
     "sheet": "res://assets/art/building/siege_workshop.png"
   },
+  "building/siege_workshop_alemania_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      58,
+      157,
+      137
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -89,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age3.png"
+  },
+  "building/siege_workshop_alemania_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      58,
+      157,
+      137
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          -25
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -83
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_alemania_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_alemania_age3_dano.png"
+  },
   "building/siege_workshop_alemania_age4": {
     "anchor": [
       96,
@@ -47703,6 +47800,103 @@
     "mask": "res://assets/art/building/siege_workshop_anim_mask.png",
     "sheet": "res://assets/art/building/siege_workshop_anim.png"
   },
+  "building/siege_workshop_china_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      160,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -77,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age3.png"
+  },
+  "building/siege_workshop_china_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      160,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -48
+        ]
+      ],
+      [
+        [
+          11,
+          -29
+        ],
+        [
+          -21,
+          -53
+        ],
+        [
+          20,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_china_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_china_age3_dano.png"
+  },
   "building/siege_workshop_china_age4": {
     "anchor": [
       96,
@@ -47993,6 +48187,103 @@
     "mask": "res://assets/art/building/siege_workshop_china_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_china_age6_dano.png"
+  },
+  "building/siege_workshop_francia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      61,
+      158,
+      134
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -86,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_francia_age3.png"
+  },
+  "building/siege_workshop_francia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      61,
+      158,
+      134
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -52
+        ],
+        [
+          20,
+          -80
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_francia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_francia_age3_dano.png"
   },
   "building/siege_workshop_francia_age4": {
     "anchor": [
@@ -48285,6 +48576,103 @@
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_francia_age6_dano.png"
   },
+  "building/siege_workshop_inglaterra_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      63,
+      159,
+      132
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -81,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_inglaterra_age3.png"
+  },
+  "building/siege_workshop_inglaterra_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      63,
+      159,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -44
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -51
+        ],
+        [
+          20,
+          -76
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_inglaterra_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_inglaterra_age3_dano.png"
+  },
   "building/siege_workshop_inglaterra_age4": {
     "anchor": [
       96,
@@ -48575,6 +48963,103 @@
     "mask": "res://assets/art/building/siege_workshop_inglaterra_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_inglaterra_age6_dano.png"
+  },
+  "building/siege_workshop_japon_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      160,
+      124
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -77,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age3.png"
+  },
+  "building/siege_workshop_japon_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      71,
+      160,
+      124
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -24
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -28
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -72
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_japon_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_japon_age3_dano.png"
   },
   "building/siege_workshop_japon_age4": {
     "anchor": [
@@ -48867,6 +49352,103 @@
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_japon_age6_dano.png"
   },
+  "building/siege_workshop_mongolia_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      81,
+      155,
+      114
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -73,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age3.png"
+  },
+  "building/siege_workshop_mongolia_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      81,
+      155,
+      114
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -46
+        ]
+      ],
+      [
+        [
+          11,
+          -26
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -69
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_mongolia_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_mongolia_age3_dano.png"
+  },
   "building/siege_workshop_mongolia_age4": {
     "anchor": [
       96,
@@ -49158,6 +49740,103 @@
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_mongolia_age6_dano.png"
   },
+  "building/siege_workshop_otomanos_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      78,
+      155,
+      117
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -75,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_otomanos_age3.png"
+  },
+  "building/siege_workshop_otomanos_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      78,
+      155,
+      117
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -11
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -23
+        ],
+        [
+          -21,
+          -43
+        ],
+        [
+          20,
+          -67
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_otomanos_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_otomanos_age3_dano.png"
+  },
   "building/siege_workshop_otomanos_age4": {
     "anchor": [
       96,
@@ -49448,6 +50127,103 @@
     "mask": "res://assets/art/building/siege_workshop_otomanos_age6_dano_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/building/siege_workshop_otomanos_age6_dano.png"
+  },
+  "building/siege_workshop_rus_age3": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      63,
+      157,
+      132
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        36,
+        -83,
+        1.07
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_rus_age3.png"
+  },
+  "building/siege_workshop_rus_age3_dano": {
+    "anchor": [
+      96,
+      160
+    ],
+    "body": [
+      20,
+      63,
+      157,
+      132
+    ],
+    "directions": 1,
+    "focos": [
+      [
+        [
+          11,
+          -12
+        ],
+        [
+          -21,
+          -43
+        ]
+      ],
+      [
+        [
+          11,
+          -42
+        ],
+        [
+          -21,
+          -50
+        ],
+        [
+          20,
+          -74
+        ]
+      ],
+      [
+        [
+          11,
+          6
+        ],
+        [
+          -21,
+          -14
+        ],
+        [
+          20,
+          -14
+        ],
+        [
+          46,
+          -4
+        ]
+      ]
+    ],
+    "fps": 1.0,
+    "frame_size": [
+      192,
+      208
+    ],
+    "frames": 3,
+    "loop": false,
+    "mask": "res://assets/art/building/siege_workshop_rus_age3_dano_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/siege_workshop_rus_age3_dano.png"
   },
   "building/siege_workshop_rus_age4": {
     "anchor": [
@@ -66327,6 +67103,142 @@
     "render": "3d",
     "sheet": "res://assets/art/ui/portrait_cannon_rus_age5.png"
   },
+  "ui/portrait_catapult_alemania_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_alemania_age3.png"
+  },
+  "ui/portrait_catapult_china_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_china_age3.png"
+  },
+  "ui/portrait_catapult_francia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_francia_age3.png"
+  },
+  "ui/portrait_catapult_inglaterra_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_inglaterra_age3.png"
+  },
+  "ui/portrait_catapult_japon_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_japon_age3.png"
+  },
+  "ui/portrait_catapult_mongolia_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_mongolia_age3.png"
+  },
+  "ui/portrait_catapult_otomanos_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_otomanos_age3.png"
+  },
+  "ui/portrait_catapult_rus_age3": {
+    "anchor": [
+      42,
+      84
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      84,
+      84
+    ],
+    "frames": 1,
+    "loop": false,
+    "mask": "res://assets/art/ui/portrait_catapult_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/ui/portrait_catapult_rus_age3.png"
+  },
   "ui/portrait_clubman": {
     "anchor": [
       24,
@@ -77238,6 +78150,550 @@
     "mask": "res://assets/art/unit/cannon_walk_rus_age5_mask.png",
     "render": "3d",
     "sheet": "res://assets/art/unit/cannon_walk_rus_age5.png"
+  },
+  "unit/catapult_attack_alemania_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_alemania_age3.png"
+  },
+  "unit/catapult_attack_china_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_china_age3.png"
+  },
+  "unit/catapult_attack_francia_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_francia_age3.png"
+  },
+  "unit/catapult_attack_inglaterra_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_inglaterra_age3.png"
+  },
+  "unit/catapult_attack_japon_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_japon_age3.png"
+  },
+  "unit/catapult_attack_mongolia_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_mongolia_age3.png"
+  },
+  "unit/catapult_attack_otomanos_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_otomanos_age3.png"
+  },
+  "unit/catapult_attack_rus_age3": {
+    "anchor": [
+      56,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      112,
+      112
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_attack_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_attack_rus_age3.png"
+  },
+  "unit/catapult_die_alemania_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_alemania_age3.png"
+  },
+  "unit/catapult_die_china_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_china_age3.png"
+  },
+  "unit/catapult_die_francia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_francia_age3.png"
+  },
+  "unit/catapult_die_inglaterra_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_inglaterra_age3.png"
+  },
+  "unit/catapult_die_japon_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_japon_age3.png"
+  },
+  "unit/catapult_die_mongolia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_mongolia_age3.png"
+  },
+  "unit/catapult_die_otomanos_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_otomanos_age3.png"
+  },
+  "unit/catapult_die_rus_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 8.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 5,
+    "loop": false,
+    "mask": "res://assets/art/unit/catapult_die_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_die_rus_age3.png"
+  },
+  "unit/catapult_idle_alemania_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_alemania_age3.png"
+  },
+  "unit/catapult_idle_china_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_china_age3.png"
+  },
+  "unit/catapult_idle_francia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_francia_age3.png"
+  },
+  "unit/catapult_idle_inglaterra_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_inglaterra_age3.png"
+  },
+  "unit/catapult_idle_japon_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_japon_age3.png"
+  },
+  "unit/catapult_idle_mongolia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_mongolia_age3.png"
+  },
+  "unit/catapult_idle_otomanos_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_otomanos_age3.png"
+  },
+  "unit/catapult_idle_rus_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 2.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 2,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_idle_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_idle_rus_age3.png"
+  },
+  "unit/catapult_walk_alemania_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_alemania_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_alemania_age3.png"
+  },
+  "unit/catapult_walk_china_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_china_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_china_age3.png"
+  },
+  "unit/catapult_walk_francia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_francia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_francia_age3.png"
+  },
+  "unit/catapult_walk_inglaterra_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_inglaterra_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_inglaterra_age3.png"
+  },
+  "unit/catapult_walk_japon_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_japon_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_japon_age3.png"
+  },
+  "unit/catapult_walk_mongolia_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_mongolia_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_mongolia_age3.png"
+  },
+  "unit/catapult_walk_otomanos_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_otomanos_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_otomanos_age3.png"
+  },
+  "unit/catapult_walk_rus_age3": {
+    "anchor": [
+      48,
+      84
+    ],
+    "directions": 8,
+    "fps": 10.0,
+    "frame_size": [
+      96,
+      112
+    ],
+    "frames": 6,
+    "loop": true,
+    "mask": "res://assets/art/unit/catapult_walk_rus_age3_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/unit/catapult_walk_rus_age3.png"
   },
   "unit/clubman_attack": {
     "anchor": [
