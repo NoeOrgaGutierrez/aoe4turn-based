@@ -28,6 +28,7 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
 - Sin barra superior ni indicador de turno (cambio pedido en #182): los recursos viven en una columna abajo a la
   izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
+  Si queda algo por ordenar pasa a ser un «!» que lleva hasta ello, y debajo sale un segundo botón, con el icono de terminar, que pasa el turno igualmente.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos

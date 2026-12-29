@@ -187,6 +187,7 @@ func _wire() -> void:
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
+	hud.force_end_turn_pressed.connect(_on_force_end_turn_pressed)
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
@@ -600,7 +601,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
 			if k.shift_pressed:
-				_end_turn.call()
+				hud.force_end_turn_pressed.emit()
 			else:
 				hud.end_turn_pressed.emit()
 		KEY_HOME:
@@ -760,6 +761,14 @@ func _on_end_turn_pressed() -> void:
 		hud.refresh()
 	else:
 		_end_turn.call()
+
+
+## Terminar turno de todas formas, aunque quede algo por ordenar.
+func _on_force_end_turn_pressed() -> void:
+	if session.is_resolving or session.is_over():
+		return
+	view.skip_animation()
+	_end_turn.call()
 
 
 func _on_building_selected(id: int) -> void:

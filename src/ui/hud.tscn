@@ -90,6 +90,32 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4")
 
+[node name="ForceEndTurnButton" type="Button" parent="."]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -73.0
+offset_right = -284.0
+offset_bottom = -25.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("2")
+tooltip_text = "Terminar turno de todas formas, aunque quede algo por ordenar (Mayús+Intro)"
+
+[node name="Icon" type="Control" parent="ForceEndTurnButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+
 [node name="Minimap" type="Control" parent="."]
 anchors_preset = 3
 anchor_left = 1.0
