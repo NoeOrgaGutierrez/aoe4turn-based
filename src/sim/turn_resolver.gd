@@ -70,6 +70,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	WorldProgression.apply(state, data)
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
+	_advance_queues(state, data)
 	events.append_array(Territory.apply(state, data))
 	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
 	for ev in events:
@@ -495,6 +496,7 @@ static func _bury(state: GameState, u: Unit) -> Array[Dictionary]:
 	u.carry_type = ""
 	u.cargo_to = ""
 	u.path.clear()
+	u.queue.clear()
 	u.state = Unit.State.IDLE
 	if u.order != null and u.order.is_active():
 		u.order.status = Order.STATUS_CANCELLED
@@ -973,9 +975,52 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 	if o.type == Order.TYPE_ATTACK:
 		return out # la persecución se resuelve por pasos (`_move_phase`)
 	var ev: Dictionary = _move_unit(state, u, occupied, steps)
+	# Con otro destino encolado, lo que le quede de movimiento lo gasta en ir hacia él: no se para en cada punto.
+	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type in [Order.TYPE_MOVE, Order.TYPE_ATTACK_MOVE]:
+		var done: int = ev["path"].size() if not ev.is_empty() else 0
+		var left: int = mini(steps, u.pace()) - done
+		if left <= 0:
+			break
+		_start_next(state, u)
+		var more: Dictionary = _move_unit(state, u, occupied, mini(left, u.pace()))
+		if ev.is_empty():
+			ev = more
+		elif not more.is_empty():
+			(ev["path"] as Array[Vector2i]).append_array(more["path"])
+			ev["to"] = more["to"]
 	if not ev.is_empty():
 		out.append(ev)
 	return out
+
+
+## Pasa a la siguiente orden encolada que aún se pueda hacer (un objetivo que ya ha caído se salta).
+static func _start_next(state: GameState, u: Unit) -> void:
+	while not u.queue.is_empty():
+		var o: Order = u.queue.pop_front()
+		if o.type == Order.TYPE_ATTACK:
+			var foe: Unit = state.units.get(o.target_unit_id)
+			var b: Building = state.buildings.get(o.target_building_id)
+			if (foe == null or foe.dead or state.allied(foe.owner, u.owner)) \
+					and (b == null or b.is_ruined() or state.allied(b.owner, u.owner)):
+				continue
+		u.order = o
+		u.path.clear()
+		u.state = Unit.State.MOVING_TO_TARGET
+		return
+
+
+## Al acabar el turno, quien ha terminado su orden empieza la siguiente. Los objetivos encolados que se ven se siguen, para ir
+## después a donde se vieron por última vez.
+static func _advance_queues(state: GameState, data: GameData) -> void:
+	for u: Unit in state.units.values():
+		if u.dead or u.queue.is_empty():
+			continue
+		for o in u.queue:
+			var foe: Unit = state.units.get(o.target_unit_id)
+			if foe != null and not foe.dead and _sees(state, data, u.owner, foe.pos):
+				o.target_pos = foe.pos
+		if u.is_idle():
+			_start_next(state, u)
 
 
 ## Exploración automática (#187): cada turno elige destino (`ScoutExplorer`) y se mueve con el movimiento

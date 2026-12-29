@@ -76,6 +76,8 @@ var selected_building_id: int = -1
 var preview_unit_id: int = -1
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
+## Casilla que se encolaría con un clic (Mayús pulsado); (-1, -1) = ninguna.
+var queue_hint: Vector2i = Vector2i(-1, -1)
 ## Casillas de `preview_cells` andadas al acabar cada turno.
 var preview_stops: Array[int] = []
 ## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
@@ -1190,6 +1192,7 @@ class _EntityDrawer extends Node2D:
 		_draw_production(s)
 		_draw_build_ghost()
 		_draw_plans(s)
+		_draw_queues(s)
 		_draw_work_sites(s)
 		_draw_rally(s)
 		_draw_relics(s)
@@ -1351,6 +1354,52 @@ class _EntityDrawer extends Node2D:
 				_draw_plan_target(pts[pts.size() - 1], plan["target"])
 			if plan.has("zoc_stop"):
 				_draw_zoc_stop(view.cell_to_world(plan["zoc_stop"]))
+
+	## Órdenes encoladas de lo seleccionado: una línea a rayas de cada destino al siguiente, con su número (rojo si es atacar o
+	## avanzar atacando). En un grupo, el número sale una vez por destino.
+	func _draw_queues(s: GameState) -> void:
+		if view._animating:
+			return
+		var labels: Array = [] # [punto, número, color]
+		for id in view.selected_ids:
+			var u: Unit = s.units.get(id)
+			if u == null or u.is_idle() or u.owner != view.session.me or (u.queue.is_empty() and view.queue_hint.x < 0):
+				continue
+			var from: Vector2 = _order_point(s, u.order)
+			_add_queue_label(labels, from, 1, u.order)
+			for i in u.queue.size():
+				var to: Vector2 = _order_point(s, u.queue[i])
+				draw_dashed_line(from, to, Color(0, 0, 0, 0.45), 5.0, 10.0)
+				draw_dashed_line(from, to, _order_color(u.queue[i]), 2.5, 10.0)
+				_add_queue_label(labels, to, i + 2, u.queue[i])
+				from = to
+			if view.queue_hint.x >= 0:
+				draw_dashed_line(from, view.cell_to_world(view.queue_hint), Color(1, 1, 1, 0.7), 2.0, 10.0)
+		var font: Font = ThemeDB.fallback_font
+		for l: Array in labels:
+			var p: Vector2 = l[0]
+			draw_circle(p, 11.0, Color(0.05, 0.05, 0.07, 0.9))
+			draw_circle(p, 9.0, l[2])
+			draw_string(font, p + Vector2(-10, 5), str(l[1]), HORIZONTAL_ALIGNMENT_CENTER, 20, 14, Color(0.05, 0.05, 0.07))
+
+	func _add_queue_label(labels: Array, p: Vector2, number: int, o: Order) -> void:
+		for l: Array in labels:
+			if l[1] == number and (l[0] as Vector2).distance_to(p) < 160.0:
+				return
+		labels.append([p, number, _order_color(o)])
+
+	func _order_color(o: Order) -> Color:
+		return Color(1.0, 0.45, 0.35) if o.type in [Order.TYPE_ATTACK, Order.TYPE_ATTACK_MOVE] else Color(1.0, 0.85, 0.3)
+
+	## Dónde se hace una orden: el objetivo si se ve; si no, donde se vio por última vez.
+	func _order_point(s: GameState, o: Order) -> Vector2:
+		var foe: Unit = s.units.get(o.target_unit_id)
+		if o.type == Order.TYPE_ATTACK and foe != null and view.unit_shown(foe):
+			return view.unit_world_pos(foe)
+		var b: Building = s.buildings.get(o.target_building_id)
+		if o.type == Order.TYPE_ATTACK and b != null:
+			return view.point_to_world(Vector2(b.origin) + Vector2(b.size - Vector2i.ONE) / 2.0)
+		return view.cell_to_world(o.target_pos)
 
 	## Objetivo del ataque en el plan (#220): círculo rojo en el enemigo y una línea desde donde acabará la unidad
 	## (continua si le golpeará este turno, discontinua si aún no llega).
