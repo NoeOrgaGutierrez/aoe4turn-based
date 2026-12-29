@@ -277,3 +277,26 @@ func test_town_center_has_age_art_through_the_modern_era() -> void:
 		assert_true(c.has_entry(key + "_anim"), "%s: falta animacion del centro urbano" % key)
 		assert_eq(VisualState.building_sheet("town_center", age, false, c), key)
 		assert_eq(VisualState.building_sheet("town_center", age, true, c), key + "_anim")
+
+
+# ---- Escala (docs/diseño/arte.md): todo se mide en personas ----
+
+const PERSONA := 37.0
+
+
+func _alto(c: ArtCatalog, tipo: String, civ: String, edad: int) -> float:
+	var e: Dictionary = c.get_entry(VisualState.building_sheet(tipo, edad, false, c, civ))
+	return (float(e["anchor"][1]) - float(e["body"][1])) / PERSONA
+
+
+func test_las_murallas_son_mas_altas_que_una_persona_y_mas_bajas_que_la_torre() -> void:
+	var c := ArtCatalog.load_default()
+	for civ: String in ["inglaterra", "francia", "alemania", "rus", "china", "japon", "mongolia", "otomanos"]:
+		for edad in range(3, 7):
+			var de := "%s, edad %d" % [civ, edad]
+			var muro: float = _alto(c, "wall", civ, edad)
+			assert_true(muro >= 1.5, "muralla (%s): %.2f personas" % [de, muro])
+			assert_true(_alto(c, "gate", civ, edad) > muro, "la puerta asoma sobre la muralla (%s)" % de)
+			assert_true(_alto(c, "tower", civ, edad) > muro * 1.3, "la torre asoma sobre la muralla (%s)" % de)
+			assert_true(_alto(c, "house", civ, edad) >= 1.3, "casa más alta que una persona (%s)" % de)
+			assert_true(_alto(c, "town_center", civ, edad) >= 2.2, "centro urbano (%s)" % de)

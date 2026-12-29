@@ -61,9 +61,9 @@ func ventana(c: Vector3, u: Vector3, n: Vector3, w: float, h: float, hojas: int)
 
 
 func puerta(c: Vector3, u: Vector3, n: Vector3) -> void:
-	var w := 0.23; var h := 0.40
+	var w := 0.25; var h := 0.49
 	for i in 5: T.caja("equipo", c + u * (w * i / 5 - w / 2 + 0.003) + n * 0.0, c + u * (w * (i + 1) / 5 - w / 2 - 0.003) + Y * h + n * 0.016, T.tono(EQUIPO, 0.12))
-	for q: float in [0.09, 0.30]: T.caja("vidrio", c - u * w * 0.46 + Y * q + n * 0.016, c + u * w * 0.36 + Y * (q + 0.02) + n * 0.024, Color(0.09, 0.09, 0.10))
+	for q: float in [0.10, 0.37]: T.caja("vidrio", c - u * w * 0.46 + Y * q + n * 0.016, c + u * w * 0.36 + Y * (q + 0.02) + n * 0.024, Color(0.09, 0.09, 0.10))
 	T.cilindro("vidrio", c + u * 0.075 + Y * 0.19 + n * 0.022, 0.013, 0.013, 0.02, Color(0.55, 0.42, 0.15), 8)
 	for q: float in [-1.0, 1.0]: T.viga(c + u * q * (w / 2 + 0.018) + n * 0.02, c + u * q * (w / 2 + 0.018) + Y * (h + 0.02) + n * 0.02, 0.042, ROBLE)
 	T.viga(c - u * 0.17 + Y * (h + 0.02) + n * 0.025, c + u * 0.17 + Y * (h + 0.02) + n * 0.025, 0.05, ROBLE)
@@ -191,6 +191,7 @@ func cristal(c: Vector3, u: Vector3, n: Vector3, w: float, h: float, hojas_: int
 
 ## Coche pequeño, aparcado a lo largo de z y del color del jugador.
 func coche(p: Vector3) -> void:
+	T.tamano(p, 1.25)
 	var w := 0.115
 	T.bloque("equipo", Transform3D(Basis(), p + Y * 0.095), Vector3(w * 2, 0.085, 0.54), EQUIPO, 0.0, 0.018)
 	T.bloque("vidrio", Transform3D(Basis(), p + Vector3(0, 0.170, -0.03)), Vector3(w * 1.86, 0.075, 0.32), Color(0.12, 0.17, 0.21), 0.0, 0.030)
@@ -202,3 +203,4 @@ func coche(p: Vector3) -> void:
 			T.torno("acero", rueda, [[-0.004, 0.0, 0.0], [-0.004, 0.028, 0.028], [0.03, 0.028, 0.028], [0.03, 0.0, 0.0]], Color(0.70, 0.70, 0.72), 10)
 		T.caja("luz", p + Vector3(s * 0.085 - 0.022, 0.095, 0.268), p + Vector3(s * 0.085 + 0.022, 0.122, 0.276), Color(1.0, 0.95, 0.75))
 	T.caja("acero", p + Vector3(-0.06, 0.066, 0.268), p + Vector3(0.06, 0.088, 0.274), Color(0.15, 0.15, 0.16))
+	T.tamano()

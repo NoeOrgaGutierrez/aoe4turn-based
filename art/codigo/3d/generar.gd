@@ -10,6 +10,7 @@ extends SceneTree
 
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
+const Escalas := preload("res://art/codigo/3d/escalas.gd")
 const RAIZ := "res://art/codigo/3d/"
 const CARPETAS: Array[String] = ["edificios/", "recursos/", "terreno/", "efectos/"]
 ## Píxeles por casilla: el lado de una casilla mide 1 y la casilla de 64×32 tiene 64 píxeles de diagonal.
@@ -23,6 +24,7 @@ const CIELOS := 30
 var _vp: SubViewport
 var _luz: DirectionalLight3D
 var _suelo: MeshInstance3D
+var _croma := StandardMaterial3D.new()
 var _luces: Array = []
 var _lut := PackedFloat32Array()
 var _tam: Vector2i
@@ -31,6 +33,9 @@ var _ancla: Vector2
 var _etapas := false
 var _suave := false
 var _sin_sombra := false
+var _estira := 1.0
+## Muralla: la sombra se queda en el rombo de su casilla; más allá oscurecería el tramo de al lado, que ya está dibujado.
+var _en_rombo := false
 
 
 func _initialize() -> void:
@@ -59,15 +64,21 @@ func _trabajar() -> void:
 		return
 	var modelo: RefCounted = load(archivo).new()
 	RenderingServer.render_loop_enabled = false # solo se dibuja cuando se hace una foto
+	_croma.albedo_color = Color(1, 0, 1)
+	_croma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_preparar_luces()
 	for clave: String in modelo.hojas():
 		if pedidos.size() > 1 and not (clave + "@").contains(String(pedidos[1])):
 			continue
 		var h: Dictionary = modelo.hojas()[clave]
-		_estudio(h.get("tamano", Vector2i(128, 160)), h.get("ancla", Vector2i(64, 128)))
+		_estira = Escalas.alto(clave)
+		var ancla: Vector2i = h.get("ancla", Vector2i(64, 128))
+		var mas := Vector2i(0, ceili(ancla.y * (_estira - 1.0) / 8.0) * 8) # sitio para lo que crece
+		_estudio(h.get("tamano", Vector2i(128, 160)) + mas, ancla + mas)
 		_etapas = h.get("etapas", false)
 		_suave = h.get("sombra_libre", false)
 		_sin_sombra = h.get("sin_sombra", false)
+		_en_rombo = h.get("tramos", 0) > 0
 		if h.get("suelo", false):
 			var im: Image = await _baldosa(modelo, clave)
 			if vista:
@@ -123,7 +134,7 @@ func _hoja(modelo: RefCounted, clave: String, n: int, animada: bool, con_mascara
 
 ## Píxeles desde el ancla de un punto del modelo.
 func _pixel(p: Vector3) -> Array:
-	return [roundi((p.x - p.z) * 32.0), roundi((p.x + p.z) * 16.0 - p.y * PX * cos(PI / 6))]
+	return [roundi((p.x - p.z) * 32.0), roundi((p.x + p.z) * 16.0 - p.y * _estira * PX * cos(PI / 6))]
 
 
 ## Rectángulo [x, y, ancho, alto] de lo macizo, sin sombra ni humo: el juego lo usa para saber si algo tapa a una unidad.
@@ -173,7 +184,7 @@ func _hoja_tramos(modelo: RefCounted, clave: String, n: int) -> void:
 	var ruta := "res://assets/art/%s.png" % nombre
 	var error := Hoja.guardar(nombre, {"hoja": hoja, "mascara": masc, "entrada": {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"),
 		"frame_size": [_tam.x, _tam.y], "frames": n * 4, "directions": 1, "fps": 1.0, "loop": false, "anchor": [int(_ancla.x), int(_ancla.y)],
-		"render": "3d", "tramos": n, "focos": [[[0, -14]], [[0, -14]], [[0, -4]]]}})
+		"render": "3d", "tramos": n, "focos": [[[0, -30]], [[0, -30]], [[0, -6]]]}})
 	print("%s: %s" % [nombre, "hecho" if error == "" else error])
 
 
@@ -239,29 +250,48 @@ func _retratar(modelo: RefCounted, clave: String, fase: int, humo: float, dano :
 	var t := Taller.new()
 	t.fase = 3 if _etapas else fase
 	t.etapa = fase if _etapas else 0
+	t.estira = _estira
 	if dano > 0:
 		t.danar(dano, _tam.x / 128.0)
 	modelo.construir(t, clave, humo)
 	var nodo: Node3D = t.terminar()
+	nodo.scale.y = _estira
 	_vp.add_child(nodo)
 	var n := _tam.x * _tam.y
-	var alfa := PackedByteArray()
-	var suma: Array = []
-	for pasada in 2: # 0: el modelo; 1: con el suelo, para saber cuánta sombra le da
-		_suelo.visible = pasada == 1
-		var buf := PackedFloat32Array()
+	# Una sola pasada, con el suelo puesto: cada foto grande se separa en modelo y suelo con una plantilla de lo que tapa el modelo.
+	_suelo.visible = true
+	var gris: Material = _suelo.material_override
+	_suelo.material_override = _croma
+	var plantilla := _recortar_croma(await _foto_grande(_luces[0][0]))
+	_suelo.material_override = gris
+	var alfa := _reducir(plantilla)
+	var suma: Array = [PackedFloat32Array(), PackedFloat32Array()]
+	for buf: PackedFloat32Array in suma:
 		buf.resize(n * 3)
-		for li: Array in _luces:
-			var d := await _foto(li[0])
-			var c: Color = li[1]
-			for i in n:
-				if pasada == 1 or d[i * 4 + 3] > 0:
-					buf[i * 3] += _lut[d[i * 4]] * c.r
-					buf[i * 3 + 1] += _lut[d[i * 4 + 1]] * c.g
-					buf[i * 3 + 2] += _lut[d[i * 4 + 2]] * c.b
-			if pasada == 0:
-				alfa = d
-		suma.append(buf)
+	var figura: PackedFloat32Array = suma[0]
+	var todo: PackedFloat32Array = suma[1]
+	var del_modelo := PackedInt32Array()
+	var del_suelo := PackedInt32Array()
+	for i in n:
+		if alfa[i * 4 + 3] > 0:
+			del_modelo.append(i)
+		if alfa[i * 4 + 3] < 255:
+			del_suelo.append(i)
+	var entera := Rect2i(Vector2i.ZERO, plantilla.get_size())
+	for li: Array in _luces:
+		var grande := await _foto_grande(li[0])
+		var sola := Image.create_empty(entera.size.x, entera.size.y, false, Image.FORMAT_RGBA8)
+		sola.blit_rect_mask(grande, plantilla, entera, Vector2i.ZERO)
+		var d := _reducir(sola)
+		var g := _reducir(grande)
+		var c: Color = li[1]
+		for i in del_suelo:
+			todo[i * 3 + 1] += _lut[g[i * 4 + 1]] * c.g # del suelo solo se mira el verde
+		for i in del_modelo:
+			figura[i * 3] += _lut[d[i * 4]] * c.r
+			figura[i * 3 + 1] += _lut[d[i * 4 + 1]] * c.g
+			figura[i * 3 + 2] += _lut[d[i * 4 + 2]] * c.b
+	suma = [figura, todo]
 	_suelo.visible = false
 	for m: ShaderMaterial in t.mats.values():
 		m.set_shader_parameter("mascara", 1.0)
@@ -316,17 +346,18 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Arra
 		var a := alfa[i * 4 + 3] / 255.0
 		# La sombra se apaga al llegar al borde de la huella: el edificio no pisa las casillas vecinas.
 		var q := (Vector2(x + 0.5, y + 0.5) - _ancla).abs() / medio
-		var dentro := 1.0 - (q.x if y < _ancla.y else q.x + q.y)
+		var dentro := 1.0 - (q.x if y < _ancla.y and not _en_rombo else q.x + q.y)
 		if _suave:
 			dentro = minf(minf(x, _tam.x - 1 - x), _tam.y - 1 - y) / 32.0
 		var sombra := 0.0
 		if _sin_sombra:
 			dentro = 1.0
 		elif a < 0.99:
-			sombra = smoothstep(0.10, 0.95, 1.0 - suma[1][i * 3 + 1] / claro) * 0.8 * smoothstep(0.0, 0.12, dentro)
+			sombra = smoothstep(0.10, 0.95, 1.0 - suma[1][i * 3 + 1] / claro) * (0.24 if _en_rombo else 0.8) * smoothstep(0.0, 0.12, dentro) # las piezas de un tramo suman sus sombras
 			sombra *= smoothstep(0.05, 0.45, float(y) / _tam.y)
 		var total := a + sombra * (1.0 - a)
-		if total < 0.03 or dentro <= 0.0:
+		var fuera := q.x > 1.0 or (y >= _ancla.y and q.x + q.y > 1.0) if _en_rombo and a >= 0.03 else dentro <= 0.0 # el tramo sí sube por encima del rombo
+		if total < 0.03 or fuera:
 			continue
 		var c := Color.BLACK
 		if a > 0.004:
@@ -339,6 +370,10 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray) -> Arra
 
 
 func _foto(hacia: Vector3) -> PackedByteArray:
+	return _reducir(await _foto_grande(hacia))
+
+
+func _foto_grande(hacia: Vector3) -> Image:
 	_luz.look_at_from_position(hacia * 8, Vector3.ZERO, Vector3(0.01, 1, 0.02) if absf(hacia.y) < 0.98 else Vector3(1, 0, 0))
 	RenderingServer.render_loop_enabled = true
 	await process_frame
@@ -346,6 +381,22 @@ func _foto(hacia: Vector3) -> PackedByteArray:
 	RenderingServer.render_loop_enabled = false
 	var im := _vp.get_texture().get_image()
 	im.convert(Image.FORMAT_RGBA8)
+	return im
+
+
+## Quita de la foto el suelo, que se ha pintado de magenta: queda transparente todo lo que no es modelo.
+func _recortar_croma(im: Image) -> Image:
+	var d := im.get_data()
+	for i in range(0, d.size(), 4):
+		if d[i] > 250 and d[i + 1] < 5 and d[i + 2] > 250:
+			d[i] = 0
+			d[i + 2] = 0
+			d[i + 3] = 0
+	return Image.create_from_data(im.get_width(), im.get_height(), false, Image.FORMAT_RGBA8, d)
+
+
+func _reducir(grande: Image) -> PackedByteArray:
+	var im := grande.duplicate() as Image
 	var k := SS
 	while k > 1:
 		im.shrink_x2()
