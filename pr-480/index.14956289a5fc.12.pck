@@ -70405,7 +70405,7 @@ O²?Ø“|B
     {
   "servidor": "wss://aoe4turn-based.noeorgagutierrezpinadeebro.workers.dev",
   "prefijo": "pr-480",
-  "version": "919edeb86e62"
+  "version": "65cccaa793e0"
 }             {
   "wood": { "node": "tree", "amount": 100 },
   "food": { "node": "berry_bush", "amount": 100 },
@@ -71980,328 +71980,142 @@ Na*Æ´vPwFım´h¼ä^zs¯}X¾zTDLÃa"_çDò^¯èòõ•/o8á+@Ü‹gî%¯÷úa_ÎÃøk·ä{}íâËÍ
 ›Uwêi7Ïb÷0ÌêèhˆŸdI~O*0‚ñ…Èü¹ğ¾Óuéœéè™×Âsl^mÇ@åñP»,ô®ä_|qøs¼~*#:Ù$óŞjº Û²¾éã—±®ÆÇW4§ƒÃöHpÍVöE{ï€—Š¯ãå[ıâV%§¶^÷â+ö}‹«³c¸ª2AùÜ@$ûÄı^ty×ñu›¥8ÎÑ¢n@9É[çí¢W0âƒço;¯rù‰Ïÿ©èı~yç\I÷M{¥Ïõyµ.šÌé[¤ÿ9Gdî…À9âÌy±ÙõuŒÎÄ¤Öğé~«}VĞ×‘kD5Ò¥±ªx ßÂ	ïdyEú>N±tŒDõ1ÄQÚÆpÃT?ö2İİíe.	`¦†<yJüöîÛÇO?cTäÍ®Ï?OyÍ?Î@ÎP>Ü³ùR5äzN[Äù	¶áÁ®>¼ƒÒ†6Wœ×¸L+Nì|Á³6°±T‰6½groúŠ^åÃaS%{	œPö¹Ù†„ìæe›~"}núÍsù\nãâ
 ÷ƒ7˜:Ó/!~I›áÿ¸g`ÃrEzÏåXnXpN”‰ıãÕ²Àn›ÓNuş—èK íaşá…)ß|/wÒ—öæcŸÎ	ïËëŒĞ™iå\ÁŸå‘Q· Õ»(,ñ%n„ÑåÑ?o·{Ò{˜ô‹÷·İŸ¯ÿ^ìàØ?³¤‰¸=÷Êˆ    [remap]
 
-path="res://src/sim/pathfinder.gdc"
-   [remap]
-
-path="res://src/sim/treasures.gdc"
+path="res://src/ui/order_grid.gdc"
     [remap]
-
-path="res://src/sim/ruins.gdc"
-        [remap]
-
-path="res://src/sim/modifiers.gdc"
-    [remap]
-
-path="res://src/sim/rival_ai_expansion.gdc"
-           [remap]
-
-path="res://src/sim/order.gdc"
-        [remap]
-
-path="res://src/sim/unit_traits.gdc"
-  [remap]
-
-path="res://src/sim/refuge.gdc"
-       [remap]
-
-path="res://src/sim/rival_ai_trabajo.gdc"
-             [remap]
-
-path="res://src/sim/squads.gdc"
-       [remap]
-
-path="res://src/sim/trade.gdc"
-        [remap]
-
-path="res://src/sim/unit.gdc"
-         [remap]
-
-path="res://src/sim/work_split.gdc"
-   [remap]
-
-path="res://src/sim/wall_builder.gdc"
- [remap]
-
-path="res://src/sim/terrain_generator.gdc"
-            [remap]
-
-path="res://src/sim/vision.gdc"
-       [remap]
-
-path="res://src/sim/rival_ai_defensas.gdc"
-            [remap]
-
-path="res://src/sim/mine_generator.gdc"
-               [remap]
-
-path="res://src/sim/rival_ai_civs.gdc"
-[remap]
-
-path="res://src/sim/rival_ai.gdc"
-     [remap]
-
-path="res://src/sim/scout_explorer.gdc"
-               [remap]
-
-path="res://src/sim/rival_ai_apuros.gdc"
-              [remap]
-
-path="res://src/sim/progress.gdc"
-     [remap]
-
-path="res://src/sim/population.gdc"
-   [remap]
-
-path="res://src/sim/tree_generator.gdc"
-               [remap]
-
-path="res://src/sim/resource_node.gdc"
-[remap]
-
-path="res://src/sim/progress_data.gdc"
-[remap]
-
-path="res://src/sim/turn_resolver.gdc"
-[remap]
-
-path="res://src/sim/rival_ai_guerra.gdc"
-              [remap]
-
-path="res://src/sim/territory.gdc"
-    [remap]
-
-path="res://src/sim/map_generator.gdc"
-[remap]
-
-path="res://src/sim/map_types.gdc"
-    [remap]
-
-path="res://src/ui/amigo_panel.gdc"
-   [remap]
-
-path="res://src/ui/art/world_markers.gdc"
-             [remap]
-
-path="res://src/ui/army_panel.gdc"
-    [remap]
-
-path="res://src/ui/art/world_effects.gdc"
-             [remap]
-
-path="res://src/sim/military_school.gdc"
-              [remap]
-
-path="res://src/ui/art/visual_state.gdc"
-              [remap]
-
-path="res://src/ui/art/ground_layer.gdc"
-              [remap]
-
-path="res://src/ui/art/sprite_animator.gdc"
-           [remap]
-
-path="res://src/ui/art/art_variation.gdc"
-             [remap]
-
-path="res://src/ui/art/prop_atlas.gdc"
-[remap]
-
-path="res://src/ui/art/art_catalog.gdc"
-               [remap]
-
-path="res://src/sim/world_progression.gdc"
-            [remap]
-
-path="res://src/ui/end_screen.gdc"
-    [remap]
-
-path="res://src/ui/confirm_dialog.gdc"
-[remap]
-
-path="res://src/ui/frontier_layer.gdc"
-[remap]
-
-path="res://src/ui/exchange_panel.gdc"
-[remap]
 
 path="res://src/ui/fight_log.gdc"
      [remap]
 
-path="res://src/ui/end_turn_icon.gdc"
- [remap]
+path="res://src/ui/icon_text.gdc"
+     [remap]
 
-path="res://src/ui/control_groups.gdc"
+path="res://src/ui/exchange_panel.gdc"
 [remap]
-
-path="res://src/ui/depth_layer.gdc"
-   [remap]
-
-path="res://src/ui/camera_controller.gdc"
-             [remap]
-
-path="res://src/ui/hud.gdc"
-           [remap]
-
-path="res://src/ui/combat_tip.gdc"
-    [remap]
-
-path="res://src/ui/fight_report.gdc"
-  [remap]
-
-path="res://src/ui/minimap_math.gdc"
-  [remap]
-
-path="res://src/ui/save_slots_panel.gdc"
-              [remap]
-
-path="res://src/ui/pending_orders.gdc"
-[remap]
-
-path="res://src/ui/menu_layer.gdc"
-    [remap]
-
-path="res://src/ui/order_list.gdc"
-    [remap]
-
-path="res://src/ui/minimap.gdc"
-       [remap]
-
-path="res://src/ui/iso_map_view.gdc"
-  [remap]
-
-path="res://src/ui/selection_controller.gdc"
-          [remap]
-
-path="res://.godot/exported/133200997/export-c31f86af9732678e3b69c24506ea434d-main.scn"
-               [remap]
-
-path="res://src/ui/selection_panel.gdc"
-               [remap]
 
 path="res://src/ui/monument_panel.gdc"
 [remap]
 
-path="res://src/ui/pause_menu.gdc"
-    [remap]
-
-path="res://src/ui/options_panel.gdc"
- [remap]
-
-path="res://src/ui/order_button.gdc"
-  [remap]
-
-path="res://.godot/exported/133200997/export-1d431d5f9459864d32289bd401df7717-hud.scn"
+path="res://src/ui/confirm_dialog.gdc"
 [remap]
 
 path="res://src/ui/main_menu.gdc"
      [remap]
 
-path="res://src/ui/new_game_panel.gdc"
-[remap]
-
-path="res://src/ui/order_grid.gdc"
+path="res://src/ui/order_list.gdc"
     [remap]
+
+path="res://src/ui/iso_map_view.gdc"
+  [remap]
+
+path="res://src/ui/end_turn_icon.gdc"
+ [remap]
+
+path="res://src/ui/hud.gdc"
+           [remap]
+
+path="res://src/ui/minimap.gdc"
+       [remap]
 
 path="res://src/ui/market_panel.gdc"
   [remap]
 
-path="res://src/ui/icon_text.gdc"
-     [remap]
+path="res://.godot/exported/133200997/export-c31f86af9732678e3b69c24506ea434d-main.scn"
+               [remap]
 
 path="res://src/ui/main.gdc"
           [remap]
 
-path="res://tools/jugar/jugar.gdc"
+path="res://src/ui/pause_menu.gdc"
     [remap]
 
-path="res://tools/red/amigo_bot.gdc"
+path="res://src/ui/new_game_panel.gdc"
+[remap]
+
+path="res://src/ui/pending_orders.gdc"
+[remap]
+
+path="res://src/ui/combat_tip.gdc"
+    [remap]
+
+path="res://src/ui/control_groups.gdc"
+[remap]
+
+path="res://src/ui/camera_controller.gdc"
+             [remap]
+
+path="res://src/ui/order_button.gdc"
   [remap]
 
-path="res://src/ui/tech_panel.gdc"
+path="res://src/ui/end_screen.gdc"
     [remap]
 
-path="res://src/ui/selection_rules.gdc"
+path="res://src/ui/depth_layer.gdc"
+   [remap]
+
+path="res://src/ui/options_panel.gdc"
+ [remap]
+
+path="res://src/ui/minimap_math.gdc"
+  [remap]
+
+path="res://src/ui/menu_layer.gdc"
+    [remap]
+
+path="res://src/ui/fight_report.gdc"
+  [remap]
+
+path="res://src/ui/frontier_layer.gdc"
+[remap]
+
+path="res://.godot/exported/133200997/export-1d431d5f9459864d32289bd401df7717-hud.scn"
+[remap]
+
+path="res://src/ui/selection_panel.gdc"
                [remap]
 
-path="res://src/ui/selection_summary.gdc"
-             [remap]
+path="res://src/ui/selection_controller.gdc"
+          [remap]
 
-path="res://src/red/red_guardado.gdc"
- [remap]
-
-path="res://src/sim/map_connectivity.gdc"
-             [remap]
-
-path="res://src/sim/flee.gdc"
-         [remap]
-
-path="res://src/sim/game_data.gdc"
+path="res://src/ui/army_panel.gdc"
     [remap]
 
-path="res://src/sim/frontier.gdc"
-     [remap]
+path="res://src/ui/art/world_markers.gdc"
+             [remap]
 
-path="res://src/sim/biome_generator.gdc"
+path="res://src/ui/amigo_panel.gdc"
+   [remap]
+
+path="res://src/ui/art/world_effects.gdc"
+             [remap]
+
+path="res://src/ui/save_slots_panel.gdc"
               [remap]
 
-path="res://src/sim/flight.gdc"
-       [remap]
+path="res://src/ui/art/art_variation.gdc"
+             [remap]
 
-path="res://src/sim/game_map.gdc"
-     [remap]
-
-path="res://src/sim/defensas.gdc"
-     [remap]
-
-path="res://src/red/red_config.gdc"
-   [remap]
-
-path="res://src/sim/capital.gdc"
-      [remap]
-
-path="res://src/red/partida_red.gdc"
-  [remap]
-
-path="res://src/sim/exchange.gdc"
-     [remap]
-
-path="res://src/sim/fast_march.gdc"
-   [remap]
-
-path="res://src/sim/game_state.gdc"
-   [remap]
-
-path="res://src/sim/building.gdc"
-     [remap]
-
-path="res://src/sim/combat_forecast.gdc"
+path="res://src/ui/art/ground_layer.gdc"
               [remap]
 
-path="res://src/sim/civ_income.gdc"
-   [remap]
+path="res://src/ui/art/art_catalog.gdc"
+               [remap]
 
-path="res://src/sim/fauna_generator.gdc"
+path="res://src/ui/art/prop_atlas.gdc"
+[remap]
+
+path="res://src/ui/art/sprite_animator.gdc"
+           [remap]
+
+path="res://src/ui/art/visual_state.gdc"
               [remap]
 
-path="res://src/sim/demolition.gdc"
+path="res://src/sim/world_progression.gdc"
+            [remap]
+
+path="res://src/ui/trade_panel.gdc"
    [remap]
 
-path="res://src/ui/turn_animator.gdc"
- [remap]
-
-path="res://src/ui/turn_show.gdc"
-     [remap]
-
-path="res://src/ui/watch_table.gdc"
-   [remap]
-
-path="res://src/game_session.gdc"
-     [remap]
-
-path="res://src/save_manager.gdc"
-     [remap]
-
-path="res://src/ui/work_sites.gdc"
+path="res://src/ui/tech_panel.gdc"
     [remap]
 
 path="res://src/ui/ui_scale.gdc"
@@ -72310,26 +72124,212 @@ path="res://src/ui/ui_scale.gdc"
 path="res://src/ui/turn_scenes.gdc"
    [remap]
 
+path="res://src/ui/turn_show.gdc"
+     [remap]
+
+path="res://src/ui/unit_slots.gdc"
+    [remap]
+
+path="res://src/ui/turn_animator.gdc"
+ [remap]
+
+path="res://src/ui/selection_rules.gdc"
+               [remap]
+
+path="res://src/ui/selection_summary.gdc"
+             [remap]
+
 path="res://src/ui/ui_anim.gdc"
        [remap]
 
 path="res://src/ui/watch_bar.gdc"
      [remap]
 
-path="res://src/ui/unit_slots.gdc"
-    [remap]
-
-path="res://src/ui/trade_panel.gdc"
+path="res://src/ui/watch_table.gdc"
    [remap]
 
-path="res://tools/red/prueba_red.gdc"
+path="res://src/sim/treasures.gdc"
+    [remap]
+
+path="res://src/sim/rival_ai.gdc"
+     [remap]
+
+path="res://src/sim/rival_ai_guerra.gdc"
+              [remap]
+
+path="res://src/sim/tree_generator.gdc"
+               [remap]
+
+path="res://src/sim/unit.gdc"
+         [remap]
+
+path="res://src/sim/territory.gdc"
+    [remap]
+
+path="res://src/sim/rival_ai_civs.gdc"
+[remap]
+
+path="res://src/sim/work_split.gdc"
+   [remap]
+
+path="res://src/sim/turn_resolver.gdc"
+[remap]
+
+path="res://src/sim/scout_explorer.gdc"
+               [remap]
+
+path="res://src/sim/rival_ai_apuros.gdc"
+              [remap]
+
+path="res://src/sim/terrain_generator.gdc"
+            [remap]
+
+path="res://src/sim/ruins.gdc"
+        [remap]
+
+path="res://src/sim/squads.gdc"
+       [remap]
+
+path="res://src/sim/trade.gdc"
+        [remap]
+
+path="res://src/sim/rival_ai_defensas.gdc"
+            [remap]
+
+path="res://src/sim/wall_builder.gdc"
  [remap]
+
+path="res://src/sim/vision.gdc"
+       [remap]
+
+path="res://src/sim/rival_ai_expansion.gdc"
+           [remap]
+
+path="res://src/sim/unit_traits.gdc"
+  [remap]
+
+path="res://src/sim/rival_ai_trabajo.gdc"
+             [remap]
+
+path="res://tools/red/amigo_bot.gdc"
+  [remap]
+
+path="res://tools/equilibrio/torneo.gdc"
+              [remap]
+
+path="res://src/game_session.gdc"
+     [remap]
+
+path="res://src/ui/work_sites.gdc"
+    [remap]
+
+path="res://src/save_manager.gdc"
+     [remap]
+
+path="res://src/sim/civ_income.gdc"
+   [remap]
+
+path="res://src/sim/combat_forecast.gdc"
+              [remap]
+
+path="res://src/sim/demolition.gdc"
+   [remap]
+
+path="res://src/sim/frontier.gdc"
+     [remap]
+
+path="res://src/red/red_guardado.gdc"
+ [remap]
+
+path="res://src/sim/game_state.gdc"
+   [remap]
+
+path="res://src/sim/fast_march.gdc"
+   [remap]
+
+path="res://src/red/partida_red.gdc"
+  [remap]
+
+path="res://src/sim/exchange.gdc"
+     [remap]
+
+path="res://src/sim/biome_generator.gdc"
+              [remap]
+
+path="res://src/red/red_config.gdc"
+   [remap]
+
+path="res://src/sim/flight.gdc"
+       [remap]
+
+path="res://src/sim/flee.gdc"
+         [remap]
+
+path="res://src/sim/capital.gdc"
+      [remap]
+
+path="res://src/sim/game_data.gdc"
+    [remap]
+
+path="res://src/sim/building.gdc"
+     [remap]
+
+path="res://src/sim/map_connectivity.gdc"
+             [remap]
+
+path="res://src/sim/game_map.gdc"
+     [remap]
+
+path="res://src/sim/fauna_generator.gdc"
+              [remap]
+
+path="res://src/sim/defensas.gdc"
+     [remap]
+
+path="res://src/sim/progress_data.gdc"
+[remap]
+
+path="res://src/sim/pathfinder.gdc"
+   [remap]
+
+path="res://src/sim/mine_generator.gdc"
+               [remap]
+
+path="res://src/sim/map_generator.gdc"
+[remap]
+
+path="res://src/sim/order.gdc"
+        [remap]
+
+path="res://src/sim/map_types.gdc"
+    [remap]
+
+path="res://src/sim/military_school.gdc"
+              [remap]
+
+path="res://src/sim/modifiers.gdc"
+    [remap]
+
+path="res://src/sim/resource_node.gdc"
+[remap]
+
+path="res://src/sim/population.gdc"
+   [remap]
+
+path="res://src/sim/progress.gdc"
+     [remap]
+
+path="res://src/sim/refuge.gdc"
+       [remap]
+
+path="res://tools/jugar/jugar.gdc"
+    [remap]
 
 path="res://tools/audit.gdc"
           [remap]
 
-path="res://tools/equilibrio/torneo.gdc"
-              [remap]
+path="res://tools/red/prueba_red.gdc"
+ [remap]
 
 path="res://.godot/exported/133200997/export-db38e400050e9b341841fbdfb985b073-theme.res"
               [remap]
@@ -72381,574 +72381,6 @@ path="res://src/red/cliente_sala.gdc"
 
 path="res://src/red/juego_red.gdc"
     list=[{
-"base": &"RefCounted",
-"class": &"Pathfinder",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/pathfinder.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Treasures",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/treasures.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Ruins",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/ruins.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Modifiers",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/modifiers.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAIExpansion",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_expansion.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Order",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/order.gd"
-}, {
-"base": &"RefCounted",
-"class": &"UnitTraits",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/unit_traits.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Refuge",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/refuge.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAITrabajo",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_trabajo.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Squads",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/squads.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Trade",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/trade.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Unit",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/unit.gd"
-}, {
-"base": &"RefCounted",
-"class": &"WorkSplit",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/work_split.gd"
-}, {
-"base": &"RefCounted",
-"class": &"WallBuilder",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/wall_builder.gd"
-}, {
-"base": &"RefCounted",
-"class": &"TerrainGenerator",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/terrain_generator.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Vision",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/vision.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAIDefensas",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_defensas.gd"
-}, {
-"base": &"RefCounted",
-"class": &"MineGenerator",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/mine_generator.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAICivs",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_civs.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAI",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ScoutExplorer",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/scout_explorer.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAIApuros",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_apuros.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Progress",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/progress.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Population",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/population.gd"
-}, {
-"base": &"RefCounted",
-"class": &"TreeGenerator",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/tree_generator.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ResourceNode",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/resource_node.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ProgressData",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/progress_data.gd"
-}, {
-"base": &"RefCounted",
-"class": &"TurnResolver",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/turn_resolver.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RivalAIGuerra",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/rival_ai_guerra.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Territory",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/territory.gd"
-}, {
-"base": &"RefCounted",
-"class": &"MapGenerator",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/map_generator.gd"
-}, {
-"base": &"RefCounted",
-"class": &"MapTypes",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/map_types.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"AmigoPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/amigo_panel.gd"
-}, {
-"base": &"RefCounted",
-"class": &"WorldMarkers",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/world_markers.gd"
-}, {
-"base": &"PanelContainer",
-"class": &"ArmyPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/army_panel.gd"
-}, {
-"base": &"RefCounted",
-"class": &"WorldEffects",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/world_effects.gd"
-}, {
-"base": &"RefCounted",
-"class": &"MilitarySchool",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/military_school.gd"
-}, {
-"base": &"RefCounted",
-"class": &"VisualState",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/visual_state.gd"
-}, {
-"base": &"Node2D",
-"class": &"GroundLayer",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/ground_layer.gd"
-}, {
-"base": &"Sprite2D",
-"class": &"SpriteAnimator",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/sprite_animator.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ArtVariation",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/art_variation.gd"
-}, {
-"base": &"RefCounted",
-"class": &"PropAtlas",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/prop_atlas.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ArtCatalog",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/art/art_catalog.gd"
-}, {
-"base": &"RefCounted",
-"class": &"WorldProgression",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/world_progression.gd"
-}, {
-"base": &"CanvasLayer",
-"class": &"EndScreen",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/end_screen.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"ConfirmDialog",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/confirm_dialog.gd"
-}, {
-"base": &"Node2D",
-"class": &"FrontierLayer",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/frontier_layer.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"ExchangePanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/exchange_panel.gd"
-}, {
-"base": &"RefCounted",
-"class": &"FightLog",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/fight_log.gd"
-}, {
-"base": &"Control",
-"class": &"EndTurnIcon",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/end_turn_icon.gd"
-}, {
-"base": &"RefCounted",
-"class": &"ControlGroups",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/control_groups.gd"
-}, {
-"base": &"Node2D",
-"class": &"DepthLayer",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/depth_layer.gd"
-}, {
-"base": &"Camera2D",
-"class": &"CameraController",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/camera_controller.gd"
-}, {
-"base": &"CanvasLayer",
-"class": &"Hud",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/hud.gd"
-}, {
-"base": &"PanelContainer",
-"class": &"CombatTip",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/combat_tip.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"FightReport",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/fight_report.gd"
-}, {
-"base": &"RefCounted",
-"class": &"MinimapMath",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/minimap_math.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"SaveSlotsPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/save_slots_panel.gd"
-}, {
-"base": &"RefCounted",
-"class": &"PendingOrders",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/pending_orders.gd"
-}, {
-"base": &"CanvasLayer",
-"class": &"MenuLayer",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/menu_layer.gd"
-}, {
-"base": &"RefCounted",
-"class": &"OrderList",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/order_list.gd"
-}, {
-"base": &"Control",
-"class": &"Minimap",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/minimap.gd"
-}, {
-"base": &"Node2D",
-"class": &"IsoMapView",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/iso_map_view.gd"
-}, {
-"base": &"Node2D",
-"class": &"SelectionController",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/selection_controller.gd"
-}, {
-"base": &"PanelContainer",
-"class": &"SelectionPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/selection_panel.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"MonumentPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/monument_panel.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"PauseMenu",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/pause_menu.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"OptionsPanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/options_panel.gd"
-}, {
-"base": &"Button",
-"class": &"OrderButton",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/order_button.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"MainMenu",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/main_menu.gd"
-}, {
-"base": &"MenuLayer",
-"class": &"NewGamePanel",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/new_game_panel.gd"
-}, {
 "base": &"GridContainer",
 "class": &"OrderGrid",
 "icon": "",
@@ -72957,13 +72389,13 @@ path="res://src/red/juego_red.gdc"
 "language": &"GDScript",
 "path": "res://src/ui/order_grid.gd"
 }, {
-"base": &"MenuLayer",
-"class": &"MarketPanel",
+"base": &"RefCounted",
+"class": &"FightLog",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/market_panel.gd"
+"path": "res://src/ui/fight_log.gd"
 }, {
 "base": &"RichTextLabel",
 "class": &"IconText",
@@ -72974,12 +72406,364 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/ui/icon_text.gd"
 }, {
 "base": &"MenuLayer",
+"class": &"ExchangePanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/exchange_panel.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"MonumentPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/monument_panel.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"ConfirmDialog",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/confirm_dialog.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"MainMenu",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/main_menu.gd"
+}, {
+"base": &"RefCounted",
+"class": &"OrderList",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/order_list.gd"
+}, {
+"base": &"Node2D",
+"class": &"IsoMapView",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/iso_map_view.gd"
+}, {
+"base": &"Control",
+"class": &"EndTurnIcon",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/end_turn_icon.gd"
+}, {
+"base": &"CanvasLayer",
+"class": &"Hud",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/hud.gd"
+}, {
+"base": &"Control",
+"class": &"Minimap",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/minimap.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"MarketPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/market_panel.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"PauseMenu",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/pause_menu.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"NewGamePanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/new_game_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"PendingOrders",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/pending_orders.gd"
+}, {
+"base": &"PanelContainer",
+"class": &"CombatTip",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/combat_tip.gd"
+}, {
+"base": &"RefCounted",
+"class": &"ControlGroups",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/control_groups.gd"
+}, {
+"base": &"Camera2D",
+"class": &"CameraController",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/camera_controller.gd"
+}, {
+"base": &"Button",
+"class": &"OrderButton",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/order_button.gd"
+}, {
+"base": &"CanvasLayer",
+"class": &"EndScreen",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/end_screen.gd"
+}, {
+"base": &"Node2D",
+"class": &"DepthLayer",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/depth_layer.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"OptionsPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/options_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"MinimapMath",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/minimap_math.gd"
+}, {
+"base": &"CanvasLayer",
+"class": &"MenuLayer",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/menu_layer.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"FightReport",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/fight_report.gd"
+}, {
+"base": &"Node2D",
+"class": &"FrontierLayer",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/frontier_layer.gd"
+}, {
+"base": &"PanelContainer",
+"class": &"SelectionPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/selection_panel.gd"
+}, {
+"base": &"Node2D",
+"class": &"SelectionController",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/selection_controller.gd"
+}, {
+"base": &"PanelContainer",
+"class": &"ArmyPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/army_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WorldMarkers",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/world_markers.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"AmigoPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/amigo_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WorldEffects",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/world_effects.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"SaveSlotsPanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/save_slots_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"ArtVariation",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/art_variation.gd"
+}, {
+"base": &"Node2D",
+"class": &"GroundLayer",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/ground_layer.gd"
+}, {
+"base": &"RefCounted",
+"class": &"ArtCatalog",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/art_catalog.gd"
+}, {
+"base": &"RefCounted",
+"class": &"PropAtlas",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/prop_atlas.gd"
+}, {
+"base": &"Sprite2D",
+"class": &"SpriteAnimator",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/sprite_animator.gd"
+}, {
+"base": &"RefCounted",
+"class": &"VisualState",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/art/visual_state.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WorldProgression",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/world_progression.gd"
+}, {
+"base": &"MenuLayer",
+"class": &"TradePanel",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/trade_panel.gd"
+}, {
+"base": &"MenuLayer",
 "class": &"TechPanel",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
 "path": "res://src/ui/tech_panel.gd"
+}, {
+"base": &"RefCounted",
+"class": &"UiScale",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/ui_scale.gd"
+}, {
+"base": &"RefCounted",
+"class": &"TurnScenes",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/turn_scenes.gd"
+}, {
+"base": &"TurnAnimator",
+"class": &"TurnShow",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/turn_show.gd"
+}, {
+"base": &"RefCounted",
+"class": &"UnitSlots",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/unit_slots.gd"
+}, {
+"base": &"RefCounted",
+"class": &"TurnAnimator",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/turn_animator.gd"
 }, {
 "base": &"RefCounted",
 "class": &"SelectionRules",
@@ -72998,36 +72782,244 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/ui/selection_summary.gd"
 }, {
 "base": &"RefCounted",
-"class": &"RedGuardado",
+"class": &"UiAnim",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/red/red_guardado.gd"
+"path": "res://src/ui/ui_anim.gd"
+}, {
+"base": &"PanelContainer",
+"class": &"WatchBar",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/watch_bar.gd"
+}, {
+"base": &"PanelContainer",
+"class": &"WatchTable",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/watch_table.gd"
 }, {
 "base": &"RefCounted",
-"class": &"MapConnectivity",
+"class": &"Treasures",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/map_connectivity.gd"
+"path": "res://src/sim/treasures.gd"
 }, {
 "base": &"RefCounted",
-"class": &"Flee",
+"class": &"RivalAI",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/flee.gd"
+"path": "res://src/sim/rival_ai.gd"
 }, {
 "base": &"RefCounted",
-"class": &"GameData",
+"class": &"RivalAIGuerra",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/game_data.gd"
+"path": "res://src/sim/rival_ai_guerra.gd"
+}, {
+"base": &"RefCounted",
+"class": &"TreeGenerator",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/tree_generator.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Unit",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/unit.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Territory",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/territory.gd"
+}, {
+"base": &"RefCounted",
+"class": &"RivalAICivs",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/rival_ai_civs.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WorkSplit",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/work_split.gd"
+}, {
+"base": &"RefCounted",
+"class": &"TurnResolver",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/turn_resolver.gd"
+}, {
+"base": &"RefCounted",
+"class": &"ScoutExplorer",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/scout_explorer.gd"
+}, {
+"base": &"RefCounted",
+"class": &"RivalAIApuros",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/rival_ai_apuros.gd"
+}, {
+"base": &"RefCounted",
+"class": &"TerrainGenerator",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/terrain_generator.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Ruins",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/ruins.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Squads",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/squads.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Trade",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/trade.gd"
+}, {
+"base": &"RefCounted",
+"class": &"RivalAIDefensas",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/rival_ai_defensas.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WallBuilder",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/wall_builder.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Vision",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/vision.gd"
+}, {
+"base": &"RefCounted",
+"class": &"RivalAIExpansion",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/rival_ai_expansion.gd"
+}, {
+"base": &"RefCounted",
+"class": &"UnitTraits",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/unit_traits.gd"
+}, {
+"base": &"RefCounted",
+"class": &"RivalAITrabajo",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/rival_ai_trabajo.gd"
+}, {
+"base": &"RefCounted",
+"class": &"GameSession",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/game_session.gd"
+}, {
+"base": &"RefCounted",
+"class": &"WorkSites",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/ui/work_sites.gd"
+}, {
+"base": &"RefCounted",
+"class": &"SaveManager",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/save_manager.gd"
+}, {
+"base": &"RefCounted",
+"class": &"CivIncome",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/civ_income.gd"
+}, {
+"base": &"RefCounted",
+"class": &"CombatForecast",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/combat_forecast.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Demolition",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/demolition.gd"
 }, {
 "base": &"RefCounted",
 "class": &"Frontier",
@@ -73038,52 +73030,28 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/sim/frontier.gd"
 }, {
 "base": &"RefCounted",
-"class": &"BiomeGenerator",
+"class": &"RedGuardado",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/biome_generator.gd"
+"path": "res://src/red/red_guardado.gd"
 }, {
 "base": &"RefCounted",
-"class": &"Flight",
+"class": &"GameState",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/flight.gd"
+"path": "res://src/sim/game_state.gd"
 }, {
 "base": &"RefCounted",
-"class": &"GameMap",
+"class": &"FastMarch",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/game_map.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Defensas",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/defensas.gd"
-}, {
-"base": &"RefCounted",
-"class": &"RedConfig",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/red/red_config.gd"
-}, {
-"base": &"RefCounted",
-"class": &"Capital",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/sim/capital.gd"
+"path": "res://src/sim/fast_march.gd"
 }, {
 "base": &"Node",
 "class": &"PartidaRed",
@@ -73102,20 +73070,52 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/sim/exchange.gd"
 }, {
 "base": &"RefCounted",
-"class": &"FastMarch",
+"class": &"BiomeGenerator",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/fast_march.gd"
+"path": "res://src/sim/biome_generator.gd"
 }, {
 "base": &"RefCounted",
-"class": &"GameState",
+"class": &"RedConfig",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/game_state.gd"
+"path": "res://src/red/red_config.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Flight",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/flight.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Flee",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/flee.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Capital",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/capital.gd"
+}, {
+"base": &"RefCounted",
+"class": &"GameData",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/game_data.gd"
 }, {
 "base": &"RefCounted",
 "class": &"Building",
@@ -73126,20 +73126,20 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/sim/building.gd"
 }, {
 "base": &"RefCounted",
-"class": &"CombatForecast",
+"class": &"MapConnectivity",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/combat_forecast.gd"
+"path": "res://src/sim/map_connectivity.gd"
 }, {
 "base": &"RefCounted",
-"class": &"CivIncome",
+"class": &"GameMap",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/civ_income.gd"
+"path": "res://src/sim/game_map.gd"
 }, {
 "base": &"RefCounted",
 "class": &"FaunaGenerator",
@@ -73150,108 +73150,108 @@ path="res://src/red/juego_red.gdc"
 "path": "res://src/sim/fauna_generator.gd"
 }, {
 "base": &"RefCounted",
-"class": &"Demolition",
+"class": &"Defensas",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/sim/demolition.gd"
+"path": "res://src/sim/defensas.gd"
 }, {
 "base": &"RefCounted",
-"class": &"TurnAnimator",
+"class": &"ProgressData",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/turn_animator.gd"
-}, {
-"base": &"TurnAnimator",
-"class": &"TurnShow",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/turn_show.gd"
-}, {
-"base": &"PanelContainer",
-"class": &"WatchTable",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/watch_table.gd"
+"path": "res://src/sim/progress_data.gd"
 }, {
 "base": &"RefCounted",
-"class": &"GameSession",
+"class": &"Pathfinder",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/game_session.gd"
+"path": "res://src/sim/pathfinder.gd"
 }, {
 "base": &"RefCounted",
-"class": &"SaveManager",
+"class": &"MineGenerator",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/save_manager.gd"
+"path": "res://src/sim/mine_generator.gd"
 }, {
 "base": &"RefCounted",
-"class": &"WorkSites",
+"class": &"MapGenerator",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/work_sites.gd"
+"path": "res://src/sim/map_generator.gd"
 }, {
 "base": &"RefCounted",
-"class": &"UiScale",
+"class": &"Order",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/ui_scale.gd"
+"path": "res://src/sim/order.gd"
 }, {
 "base": &"RefCounted",
-"class": &"TurnScenes",
+"class": &"MapTypes",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/turn_scenes.gd"
+"path": "res://src/sim/map_types.gd"
 }, {
 "base": &"RefCounted",
-"class": &"UiAnim",
+"class": &"MilitarySchool",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/ui_anim.gd"
-}, {
-"base": &"PanelContainer",
-"class": &"WatchBar",
-"icon": "",
-"is_abstract": false,
-"is_tool": false,
-"language": &"GDScript",
-"path": "res://src/ui/watch_bar.gd"
+"path": "res://src/sim/military_school.gd"
 }, {
 "base": &"RefCounted",
-"class": &"UnitSlots",
+"class": &"Modifiers",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/unit_slots.gd"
+"path": "res://src/sim/modifiers.gd"
 }, {
-"base": &"MenuLayer",
-"class": &"TradePanel",
+"base": &"RefCounted",
+"class": &"ResourceNode",
 "icon": "",
 "is_abstract": false,
 "is_tool": false,
 "language": &"GDScript",
-"path": "res://src/ui/trade_panel.gd"
+"path": "res://src/sim/resource_node.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Population",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/population.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Progress",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/progress.gd"
+}, {
+"base": &"RefCounted",
+"class": &"Refuge",
+"icon": "",
+"is_abstract": false,
+"is_tool": false,
+"language": &"GDScript",
+"path": "res://src/sim/refuge.gd"
 }, {
 "base": &"RefCounted",
 "class": &"OrderLog",
@@ -73373,10 +73373,10 @@ path="res://src/red/juego_red.gdc"
 "language": &"GDScript",
 "path": "res://src/red/juego_red.gd"
 }]
-ğ  óœ[›M~   res://src/sim/pathfinder.gdfsLÏ`U   res://src/sim/treasures.gd©®d|²½KM   res://src/sim/ruins.gd1|&Â‡‰]   res://src/sim/modifiers.gd­ÜIãWöş #   res://src/sim/rival_ai_expansion.gdù >’Ö‹H   res://src/sim/order.gdİê“tÁh   res://src/sim/unit_traits.gdßÆ-K=´u   res://src/sim/refuge.gd o¬G]v²v!   res://src/sim/rival_ai_trabajo.gd·çû·XˆX   res://src/sim/squads.gd-ÍØş»¹n   res://src/sim/trade.gdœÁ²âÕN   res://src/sim/unit.gdÉö4Ì3’3   res://src/sim/work_split.gdP.ƒ-Ö   res://src/sim/wall_builder.gd ´È3î%"   res://src/sim/terrain_generator.gd"ŞÈ_m‚S   res://src/sim/vision.gdW—'~a"   res://src/sim/rival_ai_defensas.gd»öæè¾¯µu   res://src/sim/mine_generator.gdÆ£Úõèïi   res://src/sim/rival_ai_civs.gd5#C   res://src/sim/rival_ai.gdA/s|Ãï}-   res://src/sim/scout_explorer.gd_Yy‘ªr~T    res://src/sim/rival_ai_apuros.gdWqqì§Js   res://src/sim/progress.gd´gZŠèôõ    res://src/sim/population.gd5p©¾ıiG   res://src/sim/tree_generator.gd""]ô|/T   res://src/sim/resource_node.gd	‰uÿ	Ó    res://src/sim/progress_data.gd>±Ûº¶¢@   res://src/sim/turn_resolver.gdù§»”_    res://src/sim/rival_ai_guerra.gdJ¹8Èe   res://src/sim/territory.gd£¯ä>­2,   res://src/sim/map_generator.gd46¶Ïæ=   res://src/sim/map_types.gd£'9·„r²   res://src/ui/amigo_panel.gd’®¥@×y!   res://src/ui/art/world_markers.gd&áúQMæ[   res://src/ui/army_panel.gd.ëDĞ~Os!   res://src/ui/art/world_effects.gds9W 4    res://src/sim/military_school.gdáÅm#BÊ_4    res://src/ui/art/visual_state.gdgºß`û,M]$   res://src/ui/art/team_color.gdshader7×%şo    res://src/ui/art/ground_layer.gdŸGLšmJAW#   res://src/ui/art/sprite_animator.gdT±º»‘æı-!   res://src/ui/art/art_variation.gd*ÇØz÷’   res://src/ui/art/prop_atlas.gdÚ™9x4©SD    res://src/ui/art/ground.gdshader´ZwÔ$áJ   res://src/ui/art/art_catalog.gdï?$?="   res://src/sim/world_progression.gd¢&bØ¿êH   res://src/ui/end_screen.gdã‹E\6¡¹0   res://src/ui/confirm_dialog.gd•C¡Ï   res://src/ui/frontier_layer.gdÈ=ZÎï   res://src/ui/exchange_panel.gdzAæ‹Ç‘€6   res://src/ui/fight_log.gd.]­)2 t   res://src/ui/end_turn_icon.gdƒ$¢<à…<`   res://src/ui/control_groups.gd°–d[G‰Ìl   res://src/ui/depth_layer.gd]‚bÊc±!   res://src/ui/camera_controller.gd¶°5¾{   res://src/ui/hud.gdºæxİ‚Û¦g   res://src/ui/combat_tip.gdZ–he» '   res://src/ui/fight_report.gd ƒ-´×€P   res://src/ui/minimap_math.gdihmL˜8†D    res://src/ui/save_slots_panel.gdğèn~ ©†<   res://src/ui/pending_orders.gdµh¤´üK   res://src/ui/menu_layer.gd`Ğ!§8fU   res://src/ui/order_list.gdùÀB-°†õZ   res://src/ui/minimap.gd}9çÕ÷
-HF   res://src/ui/iso_map_view.gdêîB›)’$   res://src/ui/selection_controller.gd±ãH¯9)òq   res://src/ui/selection_panel.gd ¦“Ùä   res://src/ui/monument_panel.gdßd2:ğk   res://src/ui/pause_menu.gdâ#€¸—Z   res://src/ui/options_panel.gd’ı"‘5P   res://src/ui/order_button.gdÉè?Äå™ˆ   res://src/ui/main_menu.gd{äu»yz   res://src/ui/new_game_panel.gd‰‰“ºÔÄW   res://src/ui/order_grid.gd8ÀÎ;a	   res://src/ui/market_panel.gdÕ|G€O8|!   res://src/ui/icon_text.gd›ô’	9M   res://src/ui/main.gde¾­ãéJN   res://tools/jugar/jugar.gdn®jC—ÚH   res://tools/red/amigo_bot.gd€îæöÔzP   res://src/ui/tech_panel.gdÂµH>×˜e   res://src/ui/selection_rules.gdİ£Ş|Õ‡ÕD!   res://src/ui/selection_summary.gd¦¯çÏ*|¢   res://src/red/red_guardado.gdEÖ¸Ê9~!   res://src/sim/map_connectivity.gdÔõ.Š:yi8   res://src/sim/flee.gd\v:;¦ÃE   res://src/sim/game_data.gd/§å¨O9ç   res://src/sim/frontier.gd›¢½ğMï<    res://src/sim/biome_generator.gd_MMªRõg@   res://src/sim/flight.gd³¢S"R)   res://src/sim/game_map.gdü†á{ÆJ   res://src/sim/defensas.gd³;èqøI   res://src/red/red_config.gdåh‰“‘è¢L   res://src/sim/capital.gd%­¦:¯1.   res://src/red/partida_red.gdĞÇ.oÙ`   res://src/sim/exchange.gd<_Gk‡”Yr   res://src/sim/fast_march.gdî!TÿÕV”U   res://src/sim/game_state.gdÊB<ô²    res://src/sim/building.gdøx)…g-    res://src/sim/combat_forecast.gdCYw50,   res://src/sim/civ_income.gd÷'K6
-t    res://src/sim/fauna_generator.gdë·ğäø_o   res://src/sim/demolition.gd¹Š”­¼   res://src/ui/turn_animator.gd2µí6”¥Ùd   res://src/ui/turn_show.gdXƒ ›êí•O   res://src/ui/watch_table.gd-İoÀR   res://src/game_session.gd1 Õ:œ<a   res://src/save_manager.gd4[”Û¾İ   res://src/ui/work_sites.gd‰i3Ÿ&l2   res://src/ui/ui_scale.gd;<°âI>b7   res://src/ui/turn_scenes.gdäÍcNB”<   res://src/ui/ui_anim.gd79æj¤EŠm   res://src/ui/watch_bar.gd¬÷lgÿŞqR   res://src/ui/unit_slots.gd$ü0%ü\j   res://src/ui/trade_panel.gdŞØy–
-g   res://tools/red/prueba_red.gd<N¿‚Äø‰c   res://tools/audit.gd±„RQZä]    res://tools/equilibrio/torneo.gd»û G¸L_&   res://assets/art/building/airfield.pngıÿÇ(Òh(4   res://assets/art/building/airfield_alemania_age6.pngjygñ9Æv9   res://assets/art/building/airfield_alemania_age6_dano.png†óÁqJÅ]>   res://assets/art/building/airfield_alemania_age6_dano_mask.pngc|f,†€Â9   res://assets/art/building/airfield_alemania_age6_mask.pngÊ¨Ã18¢©]+   res://assets/art/building/airfield_anim.png·|ßPT)0   res://assets/art/building/airfield_anim_mask.png
+ğ  ‰‰“ºÔÄW   res://src/ui/order_grid.gdzAæ‹Ç‘€6   res://src/ui/fight_log.gdÕ|G€O8|!   res://src/ui/icon_text.gdÈ=ZÎï   res://src/ui/exchange_panel.gd ¦“Ùä   res://src/ui/monument_panel.gdã‹E\6¡¹0   res://src/ui/confirm_dialog.gdÉè?Äå™ˆ   res://src/ui/main_menu.gd`Ğ!§8fU   res://src/ui/order_list.gd}9çÕ÷
+HF   res://src/ui/iso_map_view.gd.]­)2 t   res://src/ui/end_turn_icon.gd¶°5¾{   res://src/ui/hud.gdùÀB-°†õZ   res://src/ui/minimap.gd8ÀÎ;a	   res://src/ui/market_panel.gd›ô’	9M   res://src/ui/main.gdßd2:ğk   res://src/ui/pause_menu.gd{äu»yz   res://src/ui/new_game_panel.gdğèn~ ©†<   res://src/ui/pending_orders.gdºæxİ‚Û¦g   res://src/ui/combat_tip.gdƒ$¢<à…<`   res://src/ui/control_groups.gd]‚bÊc±!   res://src/ui/camera_controller.gd’ı"‘5P   res://src/ui/order_button.gd¢&bØ¿êH   res://src/ui/end_screen.gd°–d[G‰Ìl   res://src/ui/depth_layer.gdâ#€¸—Z   res://src/ui/options_panel.gd ƒ-´×€P   res://src/ui/minimap_math.gdµh¤´üK   res://src/ui/menu_layer.gdZ–he» '   res://src/ui/fight_report.gd•C¡Ï   res://src/ui/frontier_layer.gd±ãH¯9)òq   res://src/ui/selection_panel.gdêîB›)’$   res://src/ui/selection_controller.gd&áúQMæ[   res://src/ui/army_panel.gd’®¥@×y!   res://src/ui/art/world_markers.gd£'9·„r²   res://src/ui/amigo_panel.gd.ëDĞ~Os!   res://src/ui/art/world_effects.gdihmL˜8†D    res://src/ui/save_slots_panel.gdT±º»‘æı-!   res://src/ui/art/art_variation.gd7×%şo    res://src/ui/art/ground_layer.gdgºß`û,M]$   res://src/ui/art/team_color.gdshader´ZwÔ$áJ   res://src/ui/art/art_catalog.gd*ÇØz÷’   res://src/ui/art/prop_atlas.gdŸGLšmJAW#   res://src/ui/art/sprite_animator.gdÚ™9x4©SD    res://src/ui/art/ground.gdshaderáÅm#BÊ_4    res://src/ui/art/visual_state.gdï?$?="   res://src/sim/world_progression.gd$ü0%ü\j   res://src/ui/trade_panel.gd€îæöÔzP   res://src/ui/tech_panel.gd‰i3Ÿ&l2   res://src/ui/ui_scale.gd;<°âI>b7   res://src/ui/turn_scenes.gd2µí6”¥Ùd   res://src/ui/turn_show.gd¬÷lgÿŞqR   res://src/ui/unit_slots.gd¹Š”­¼   res://src/ui/turn_animator.gdÂµH>×˜e   res://src/ui/selection_rules.gdİ£Ş|Õ‡ÕD!   res://src/ui/selection_summary.gdäÍcNB”<   res://src/ui/ui_anim.gd79æj¤EŠm   res://src/ui/watch_bar.gdXƒ ›êí•O   res://src/ui/watch_table.gdfsLÏ`U   res://src/sim/treasures.gd5#C   res://src/sim/rival_ai.gdù§»”_    res://src/sim/rival_ai_guerra.gd5p©¾ıiG   res://src/sim/tree_generator.gdœÁ²âÕN   res://src/sim/unit.gdJ¹8Èe   res://src/sim/territory.gdÆ£Úõèïi   res://src/sim/rival_ai_civs.gdÉö4Ì3’3   res://src/sim/work_split.gd>±Ûº¶¢@   res://src/sim/turn_resolver.gdA/s|Ãï}-   res://src/sim/scout_explorer.gd_Yy‘ªr~T    res://src/sim/rival_ai_apuros.gd ´È3î%"   res://src/sim/terrain_generator.gd©®d|²½KM   res://src/sim/ruins.gd·çû·XˆX   res://src/sim/squads.gd-ÍØş»¹n   res://src/sim/trade.gdW—'~a"   res://src/sim/rival_ai_defensas.gdP.ƒ-Ö   res://src/sim/wall_builder.gd"ŞÈ_m‚S   res://src/sim/vision.gd­ÜIãWöş #   res://src/sim/rival_ai_expansion.gdİê“tÁh   res://src/sim/unit_traits.gd o¬G]v²v!   res://src/sim/rival_ai_trabajo.gdn®jC—ÚH   res://tools/red/amigo_bot.gd±„RQZä]    res://tools/equilibrio/torneo.gd-İoÀR   res://src/game_session.gd4[”Û¾İ   res://src/ui/work_sites.gd1 Õ:œ<a   res://src/save_manager.gdCYw50,   res://src/sim/civ_income.gdøx)…g-    res://src/sim/combat_forecast.gdë·ğäø_o   res://src/sim/demolition.gd/§å¨O9ç   res://src/sim/frontier.gd¦¯çÏ*|¢   res://src/red/red_guardado.gdî!TÿÕV”U   res://src/sim/game_state.gd<_Gk‡”Yr   res://src/sim/fast_march.gd%­¦:¯1.   res://src/red/partida_red.gdĞÇ.oÙ`   res://src/sim/exchange.gd›¢½ğMï<    res://src/sim/biome_generator.gd³;èqøI   res://src/red/red_config.gd_MMªRõg@   res://src/sim/flight.gdÔõ.Š:yi8   res://src/sim/flee.gdåh‰“‘è¢L   res://src/sim/capital.gd\v:;¦ÃE   res://src/sim/game_data.gdÊB<ô²    res://src/sim/building.gdEÖ¸Ê9~!   res://src/sim/map_connectivity.gd³¢S"R)   res://src/sim/game_map.gd÷'K6
+t    res://src/sim/fauna_generator.gdü†á{ÆJ   res://src/sim/defensas.gd	‰uÿ	Ó    res://src/sim/progress_data.gdóœ[›M~   res://src/sim/pathfinder.gd»öæè¾¯µu   res://src/sim/mine_generator.gd£¯ä>­2,   res://src/sim/map_generator.gdù >’Ö‹H   res://src/sim/order.gd46¶Ïæ=   res://src/sim/map_types.gds9W 4    res://src/sim/military_school.gd1|&Â‡‰]   res://src/sim/modifiers.gd""]ô|/T   res://src/sim/resource_node.gd´gZŠèôõ    res://src/sim/population.gdWqqì§Js   res://src/sim/progress.gdßÆ-K=´u   res://src/sim/refuge.gde¾­ãéJN   res://tools/jugar/jugar.gd<N¿‚Äø‰c   res://tools/audit.gdŞØy–
+g   res://tools/red/prueba_red.gd»û G¸L_&   res://assets/art/building/airfield.pngıÿÇ(Òh(4   res://assets/art/building/airfield_alemania_age6.pngjygñ9Æv9   res://assets/art/building/airfield_alemania_age6_dano.png†óÁqJÅ]>   res://assets/art/building/airfield_alemania_age6_dano_mask.pngc|f,†€Â9   res://assets/art/building/airfield_alemania_age6_mask.pngÊ¨Ã18¢©]+   res://assets/art/building/airfield_anim.png·|ßPT)0   res://assets/art/building/airfield_anim_mask.png
 Âá¿¤Ÿ41   res://assets/art/building/airfield_china_age6.pngb0Å/6   res://assets/art/building/airfield_china_age6_dano.png6¿eçè`• ;   res://assets/art/building/airfield_china_age6_dano_mask.png\ªOª!¡´x6   res://assets/art/building/airfield_china_age6_mask.png•ãî»+Şo3   res://assets/art/building/airfield_francia_age6.pngkò^xİÀ 8   res://assets/art/building/airfield_francia_age6_dano.pngí?µÚ	Ka=   res://assets/art/building/airfield_francia_age6_dano_mask.pngNûín©o;8   res://assets/art/building/airfield_francia_age6_mask.pngkz|kZaq6   res://assets/art/building/airfield_inglaterra_age6.png*J¨&$ï^f;   res://assets/art/building/airfield_inglaterra_age6_dano.png?Kº:I@   res://assets/art/building/airfield_inglaterra_age6_dano_mask.png9O»z¥—Z;   res://assets/art/building/airfield_inglaterra_age6_mask.pngêş–Ğ òÚ1   res://assets/art/building/airfield_japon_age6.pngo:}|1‡y6   res://assets/art/building/airfield_japon_age6_dano.pngQÂêeİ,;   res://assets/art/building/airfield_japon_age6_dano_mask.png*3›ìk6   res://assets/art/building/airfield_japon_age6_mask.pngÈ3ú²Ú‘+   res://assets/art/building/airfield_mask.pngT	„‹34   res://assets/art/building/airfield_mongolia_age6.png¶ÚæG˜Ëf9   res://assets/art/building/airfield_mongolia_age6_dano.png=‚!Øu>   res://assets/art/building/airfield_mongolia_age6_dano_mask.pngì·ªÚ´Ìú9   res://assets/art/building/airfield_mongolia_age6_mask.pnga(g„PM"4   res://assets/art/building/airfield_otomanos_age6.pnga÷D3l=9   res://assets/art/building/airfield_otomanos_age6_dano.pngÄ%Î³V6>   res://assets/art/building/airfield_otomanos_age6_dano_mask.pngbS£Â5¹Ü39   res://assets/art/building/airfield_otomanos_age6_mask.png3u&Âf)/   res://assets/art/building/airfield_rus_age6.png±5à®[~n4   res://assets/art/building/airfield_rus_age6_dano.png”p×éÏ”‘L9   res://assets/art/building/airfield_rus_age6_dano_mask.pngëånÍ×y4   res://assets/art/building/airfield_rus_age6_mask.png6ïHHt+   res://assets/art/building/archery_range.pngÄ·^_kIj9   res://assets/art/building/archery_range_alemania_age2.png˜t<§`\>   res://assets/art/building/archery_range_alemania_age2_dano.pngxf¼m½—ÖSC   res://assets/art/building/archery_range_alemania_age2_dano_mask.pngLËºá.ˆ>   res://assets/art/building/archery_range_alemania_age2_mask.pngGxÑ’{Ÿ/&9   res://assets/art/building/archery_range_alemania_age3.png•š|³\>   res://assets/art/building/archery_range_alemania_age3_dano.pngÍøíÛ‡C   res://assets/art/building/archery_range_alemania_age3_dano_mask.pngKi›‹"ì×J>   res://assets/art/building/archery_range_alemania_age3_mask.png ûbŞÙšƒ09   res://assets/art/building/archery_range_alemania_age4.pngCxšA]o&>   res://assets/art/building/archery_range_alemania_age4_dano.png;9šØN‰D;C   res://assets/art/building/archery_range_alemania_age4_dano_mask.pngşó›¡¢&N>   res://assets/art/building/archery_range_alemania_age4_mask.png`+ Ö+õ]9   res://assets/art/building/archery_range_alemania_age5.pngúÅ„¨D~>   res://assets/art/building/archery_range_alemania_age5_dano.png9{]*\IC   res://assets/art/building/archery_range_alemania_age5_dano_mask.pngö—_ƒ>   res://assets/art/building/archery_range_alemania_age5_mask.pngg8ÕÍ§ÛÙk9   res://assets/art/building/archery_range_alemania_age6.pngá`§f>   res://assets/art/building/archery_range_alemania_age6_dano.png”ƒ¤ÛÎ\C   res://assets/art/building/archery_range_alemania_age6_dano_mask.png©±šõ§lj>   res://assets/art/building/archery_range_alemania_age6_mask.pngg2cÓ‘·[0   res://assets/art/building/archery_range_anim.png·,¡•Ûm5   res://assets/art/building/archery_range_anim_mask.pngD?ˆÏ}Ğ_6   res://assets/art/building/archery_range_china_age2.pngû6•â"¶ë;   res://assets/art/building/archery_range_china_age2_dano.pngc;=>v—„@   res://assets/art/building/archery_range_china_age2_dano_mask.png%Gˆ]!‚Sa;   res://assets/art/building/archery_range_china_age2_mask.png¢wœÉJÜ(6   res://assets/art/building/archery_range_china_age3.pngs?©)7	7;   res://assets/art/building/archery_range_china_age3_dano.png8Á”¾á¡@   res://assets/art/building/archery_range_china_age3_dano_mask.pnglÿÃ³‹âç;   res://assets/art/building/archery_range_china_age3_mask.png†×è¹P-g6   res://assets/art/building/archery_range_china_age4.pngjõ0wa;   res://assets/art/building/archery_range_china_age4_dano.png^×Ç`oµK@   res://assets/art/building/archery_range_china_age4_dano_mask.pngøoãÒ;Ç;   res://assets/art/building/archery_range_china_age4_mask.png»“[ª_^Y6   res://assets/art/building/archery_range_china_age5.pngtºèÀİO;   res://assets/art/building/archery_range_china_age5_dano.png˜‹Å™ÊK¦e@   res://assets/art/building/archery_range_china_age5_dano_mask.png¿‘öub(;   res://assets/art/building/archery_range_china_age5_mask.pngÌo±•®U6   res://assets/art/building/archery_range_china_age6.pngÖ€;ƒRZ!;   res://assets/art/building/archery_range_china_age6_dano.pngx¶¡"U*›9@   res://assets/art/building/archery_range_china_age6_dano_mask.pngDó¦zk$À";   res://assets/art/building/archery_range_china_age6_mask.pngĞŞ3È6!8   res://assets/art/building/archery_range_francia_age2.pngbÙ·n=   res://assets/art/building/archery_range_francia_age2_dano.png.Wm0}(B   res://assets/art/building/archery_range_francia_age2_dano_mask.pngŒ‘D›0ü`=   res://assets/art/building/archery_range_francia_age2_mask.png“=¦Z8   res://assets/art/building/archery_range_francia_age3.pngq¡iúV1^=   res://assets/art/building/archery_range_francia_age3_dano.pngZ¥5µZÛŞgB   res://assets/art/building/archery_range_francia_age3_dano_mask.png1 ´×5=   res://assets/art/building/archery_range_francia_age3_mask.png®PDù7.8   res://assets/art/building/archery_range_francia_age4.png~@:YÕb™=   res://assets/art/building/archery_range_francia_age4_dano.pngc”µ6ô­qB   res://assets/art/building/archery_range_francia_age4_dano_mask.png3!a\põr=   res://assets/art/building/archery_range_francia_age4_mask.pngzû›è÷S8   res://assets/art/building/archery_range_francia_age5.pngæ,Eàóô1=   res://assets/art/building/archery_range_francia_age5_dano.pngÏ	Vº[òg!B   res://assets/art/building/archery_range_francia_age5_dano_mask.pngÂ6z¦00}=   res://assets/art/building/archery_range_francia_age5_mask.pngm <âÁ‚8   res://assets/art/building/archery_range_francia_age6.png<2{½k-n=   res://assets/art/building/archery_range_francia_age6_dano.pngŒS‹vy0B   res://assets/art/building/archery_range_francia_age6_dano_mask.pngjÍ ¿Ğy=   res://assets/art/building/archery_range_francia_age6_mask.png€¤µ¡aäA;   res://assets/art/building/archery_range_inglaterra_age2.png=I@$5zô%@   res://assets/art/building/archery_range_inglaterra_age2_dano.png“‚mü-«>E   res://assets/art/building/archery_range_inglaterra_age2_dano_mask.pngR¶¨] Q(|@   res://assets/art/building/archery_range_inglaterra_age2_mask.pngrUUçn[u:;   res://assets/art/building/archery_range_inglaterra_age3.png¢âöÃî_Ğ@   res://assets/art/building/archery_range_inglaterra_age3_dano.png¯^’%å¡oE   res://assets/art/building/archery_range_inglaterra_age3_dano_mask.png}=úÍ	×@   res://assets/art/building/archery_range_inglaterra_age3_mask.png¶ÒI’	oEF;   res://assets/art/building/archery_range_inglaterra_age4.pngBÓë@   res://assets/art/building/archery_range_inglaterra_age4_dano.pngûÓ‚ù‰%E   res://assets/art/building/archery_range_inglaterra_age4_dano_mask.png¸¸[ZÂˆ+@   res://assets/art/building/archery_range_inglaterra_age4_mask.png¹Š@];   res://assets/art/building/archery_range_inglaterra_age5.pngõ(_ï‰¹—.@   res://assets/art/building/archery_range_inglaterra_age5_dano.pngÔF4½¸UE   res://assets/art/building/archery_range_inglaterra_age5_dano_mask.png¨eÄùg‡m@   res://assets/art/building/archery_range_inglaterra_age5_mask.pngƒ<obz³~\;   res://assets/art/building/archery_range_inglaterra_age6.png¡VÃ|mÄU[@   res://assets/art/building/archery_range_inglaterra_age6_dano.png²¨Àƒ­RE   res://assets/art/building/archery_range_inglaterra_age6_dano_mask.png€©H½i@   res://assets/art/building/archery_range_inglaterra_age6_mask.pngî8+’È•£R6   res://assets/art/building/archery_range_japon_age2.png"®…‹#vL;   res://assets/art/building/archery_range_japon_age2_dano.pngá›œ­
 @   res://assets/art/building/archery_range_japon_age2_dano_mask.png×K‘n_–»;   res://assets/art/building/archery_range_japon_age2_mask.pngno?™ÌpRU6   res://assets/art/building/archery_range_japon_age3.pngzRµŞdõ";   res://assets/art/building/archery_range_japon_age3_dano.pngÙ°`
 @   res://assets/art/building/archery_range_japon_age3_dano_mask.pngY¡6¦H;   res://assets/art/building/archery_range_japon_age3_mask.pngŠ>ï*¯W6   res://assets/art/building/archery_range_japon_age4.pngû<
@@ -73654,8 +73654,8 @@ L?   res://assets/art/unit/villager_walk_wood_mongolia_age4_mask.pngXÍ¸é-Y:   
 wbXïs08   res://assets/art/unit/warrior_monk_die_rus_age4_mask.pngÛŠr74   res://assets/art/unit/warrior_monk_idle_rus_age3.png4öèYâò¸09   res://assets/art/unit/warrior_monk_idle_rus_age3_mask.pngúèóƒ¡4   res://assets/art/unit/warrior_monk_idle_rus_age4.pngøCVøD,¦X9   res://assets/art/unit/warrior_monk_idle_rus_age4_mask.pngÁÕôùï‚­'4   res://assets/art/unit/warrior_monk_walk_rus_age3.png˜q8ôã039   res://assets/art/unit/warrior_monk_walk_rus_age3_mask.png,€„àï’"4   res://assets/art/unit/warrior_monk_walk_rus_age4.pngaƒúg’áQ9   res://assets/art/unit/warrior_monk_walk_rus_age4_mask.pngÄ_q™üÈe4   res://assets/art/unit/zhuge_nu_attack_china_age3.png|íéå|_f9   res://assets/art/unit/zhuge_nu_attack_china_age3_mask.pngŸ#ÙÈû|PV4   res://assets/art/unit/zhuge_nu_attack_china_age4.pngÛıdöñ™O9   res://assets/art/unit/zhuge_nu_attack_china_age4_mask.pngÃÿÀFo§×y1   res://assets/art/unit/zhuge_nu_die_china_age3.pngLÄrÜåĞÄx6   res://assets/art/unit/zhuge_nu_die_china_age3_mask.png2O‚:†¯S1   res://assets/art/unit/zhuge_nu_die_china_age4.png&†áYw°h6   res://assets/art/unit/zhuge_nu_die_china_age4_mask.png(æ—9[Ğz2   res://assets/art/unit/zhuge_nu_idle_china_age3.png…çºÉ³	R7   res://assets/art/unit/zhuge_nu_idle_china_age3_mask.png`U9Ø€…‹72   res://assets/art/unit/zhuge_nu_idle_china_age4.png3<ÊóIk7   res://assets/art/unit/zhuge_nu_idle_china_age4_mask.pngc½A¶ğÙMG2   res://assets/art/unit/zhuge_nu_walk_china_age3.pngÈÁGïdY@7   res://assets/art/unit/zhuge_nu_walk_china_age3_mask.pngLÃ±÷	â»D2   res://assets/art/unit/zhuge_nu_walk_china_age4.pngßø“£Ş:J7   res://assets/art/unit/zhuge_nu_walk_china_age4_mask.pngÚƒ»Uù[%   res://assets/audio/aviso_ataque_1.oggI.	ºàäz&   res://assets/audio/aviso_derrota_1.ogg1³ é^-   res://assets/audio/aviso_edificio_listo_1.ogg1™Â?ı‹&$   res://assets/audio/aviso_epoca_1.ogg#<¼ó(ü¨h+   res://assets/audio/aviso_unidad_lista_1.oggc±œìyn'   res://assets/audio/aviso_victoria_1.oggø /Ã+qJ&   res://assets/audio/combate_canon_1.ogg0æ
 `ã=¹A&   res://assets/audio/combate_canon_2.oggñG. Yxy+   res://assets/audio/combate_caza_motor_1.oggÊ×á²O¶P,   res://assets/audio/combate_caza_rafaga_1.oggÛn}İïGx-   res://assets/audio/combate_edificio_cae_1.ogg‡¬õ§Tô–'   res://assets/audio/combate_espada_1.oggæîÖ¯]˜'   res://assets/audio/combate_espada_2.oggó>ò$_'   res://assets/audio/combate_espada_3.ogga$ñ.øÚ0'   res://assets/audio/combate_espada_4.oggà8,1hd“Y'   res://assets/audio/combate_flecha_1.ogg¤ŠOÉ‡ÌêU'   res://assets/audio/combate_flecha_2.ogg¸<nI`/   res://assets/audio/combate_flecha_impacto_1.oggãÓµ>FW$/   res://assets/audio/combate_flecha_impacto_2.ogg")õ}fiF=&   res://assets/audio/combate_fusil_1.oggö™•ı¨T\&   res://assets/audio/combate_fusil_2.ogg[¶FÂïw(   res://assets/audio/combate_garrote_1.oggùE:~D.(   res://assets/audio/combate_garrote_2.ogg¿Lá¹È±¶#&   res://assets/audio/combate_honda_1.oggUÀ=&   res://assets/audio/combate_honda_2.ogg.QJêÅV&   res://assets/audio/combate_lanza_1.oggùp§µË|&   res://assets/audio/combate_lanza_2.oggœs²2	r)   res://assets/audio/combate_mosquete_1.oggG$n´ad )   res://assets/audio/combate_mosquete_2.ogg?|Ç…±I'   res://assets/audio/combate_muerte_1.oggû	ˆ¤X9'   res://assets/audio/combate_muerte_2.ogg„ú2o¶_³+'   res://assets/audio/combate_muerte_3.ogg÷ç;1fÁ†/   res://assets/audio/combate_tanque_disparo_1.ogg-¤İ­ïğu-   res://assets/audio/combate_tanque_motor_1.oggçe–†•!2\&   res://assets/audio/orden_aldeano_1.oggÿ†M-DZ&   res://assets/audio/orden_aldeano_2.ogg9æY©nSî*&   res://assets/audio/orden_arquero_1.oggÿb€ÃKš=@&   res://assets/audio/orden_arquero_2.ogg`x€¶F#rv'   res://assets/audio/orden_blindado_1.oggn4°lã×§Z'   res://assets/audio/orden_blindado_2.ogge)Í·úš@)   res://assets/audio/orden_caballeria_1.ogg¤ÛÓ	i:)   res://assets/audio/orden_caballeria_2.ogg	-x‰T[H)   res://assets/audio/orden_explorador_1.oggÏ
 ëİ} q%)   res://assets/audio/orden_infanteria_1.ogg†<‹ã©ßób)   res://assets/audio/orden_infanteria_2.ogg|/~~®úîY)   res://assets/audio/orden_infanteria_3.oggÍ9SÀùp&   res://assets/audio/orden_maquina_1.ogg{ƒOU¥\&   res://assets/audio/orden_maquina_2.oggÁû)¸Ù('%   res://assets/audio/paso_caballo_1.oggÀŒÏsÜR!%   res://assets/audio/paso_caballo_2.ogg Ñ=$Ûáp#   res://assets/audio/paso_suelo_1.ogg¥Õ>ø¤Ì/#   res://assets/audio/paso_suelo_2.ogg¾>Ãœ9Üü\#   res://assets/audio/paso_suelo_3.ogg#.›G¶I#   res://assets/audio/paso_suelo_4.oggË?.¿´õI*   res://assets/audio/trabajo_arbol_cae_1.ogg—è!Ñ_ll&   res://assets/audio/trabajo_bayas_1.oggV•¡@¢c&   res://assets/audio/trabajo_bayas_2.oggİ¼Í›QH_*   res://assets/audio/trabajo_construir_1.oggİUN(Ú)
-*   res://assets/audio/trabajo_construir_2.ogg¾¨Q—ÖôV*   res://assets/audio/trabajo_construir_3.ogg7Ui|æ+Èz)   res://assets/audio/trabajo_cultivar_1.oggÎirá0áK)   res://assets/audio/trabajo_cultivar_2.oggx‹‘AÑyH	*   res://assets/audio/trabajo_depositar_1.ogg,WæuĞÏ>*   res://assets/audio/trabajo_depositar_2.oggF-–ÕÉ÷^*   res://assets/audio/trabajo_depositar_3.oggI=ûaßn8*   res://assets/audio/trabajo_picar_oro_1.ogg˜'¬Ñ7áu*   res://assets/audio/trabajo_picar_oro_2.oggŠ ‘çSšgK-   res://assets/audio/trabajo_picar_piedra_1.oggŞ#‘¹tÓa-   res://assets/audio/trabajo_picar_piedra_2.oggnÛÚSàyO-   res://assets/audio/trabajo_picar_piedra_3.oggóáÊ÷K‰–&   res://assets/audio/trabajo_talar_1.oggŒu¦Î†A.&   res://assets/audio/trabajo_talar_2.ogg*Mİx'Q(&   res://assets/audio/trabajo_talar_3.ogg…Ô»D!   res://assets/audio/ui_abrir_1.oggNnâ½?4"   res://assets/audio/ui_cerrar_1.ogg[IZ÷s,Ş(    res://assets/audio/ui_clic_1.ogg{;â8×ªÕ!   res://assets/audio/ui_error_1.ogg’ÑFğ7ã!!   res://assets/audio/ui_hover_1.oggò ™Œı%   res://audio/codigo/exportar_musica.gd³ß€÷qP   res://src/red/order_log.gdZ·Qä¶Ê   res://src/audio/audio_hub.gdÂ“«v%ö£    res://src/audio/banco_sonidos.gd¬äŠÔ~Áú   res://src/audio/enganches.gdGuRù¾v#   res://src/audio/generador_musica.gdB}ìôÛ@+   res://src/audio/guion_sonoro.gdùŠi€;$   res://src/audio/limitador.gd%¨úY£â   res://src/audio/lista_musica.gdH÷š›#Y­r   res://src/audio/musica.gdê–)·5t    res://src/audio/musica_subida.gdqøhğ'6N   res://src/audio/sinte.gd²ØaKD   res://src/audio/situacion.gd©Òö€%ø   res://src/audio/sonidos.gd/ .J\ë`   res://src/red/cliente_sala.gdÁ£®º{   res://src/red/juego_red.gd  ECFG      application/config/name         aoe4turn-based     application/run/main_scene          res://src/ui/main.tscn     application/config/features(   "         4.7    GL Compatibility       importer_defaults/texture0               process/fix_alpha_border       #   rendering/renderer/rendering_method         gl_compatibility*   rendering/renderer/rendering_method.mobile         gl_compatibility2   rendering/environment/defaults/default_clear_color                    €?        û?  L   .godot/exported/133200997/export-1d431d5f9459864d32289bd401df7717-hud.scn   v           ,Sªñ¹¥¢Sî°6ºp3    L   .godot/exported/133200997/export-c31f86af9732678e3b69c24506ea434d-main.scn  0(     „       ±]%wy)¤ÊRëz(x    L   .godot/exported/133200997/export-db38e400050e9b341841fbdfb985b073-theme.res 0Â    
-      ¡¶Tù­VMÙ%a|¢'Iø    $   .godot/global_script_class_cache.cfgĞZ"    `Q      JÇAaøÆ:Å—/å    H   .godot/imported/advance_age.png-fc1c96dd3f729bbe780c05263a64141f.ctex    ˜ı          ØR“ EüŸytTu·cæq    @   .godot/imported/age.png-5300f9042e41f9cdfc93e10c5ee1fa0a.ctex    šı    î       ±³à®å+Ú;"ŒGıB´    @   .godot/imported/agua.png-3baa59bdb8a6f2c8896c7838d502af5d.ctex   6á    ª     Ö”t¾›ÿ›DôCÅ    D   .godot/imported/airfield.png-4e42ced32e96d21c12d55e70b50ad69d.ctex  °›ı           ĞW‚¿(+8ó6Oùí`Àè    D   .godot/imported/airfield.png-573a0092c7bb69aa27e17de7c71697ec.ctex   Ğ     Ş      ¿[oÍøìğCÕ1Ê2H&|    P   .godot/imported/airfield_alemania_age6.png-2f2e6640892b1e7aa9c0a4824996c932.ctexĞè     ¢d      ˜NÓqMé2Ü&Ti¤Õ    X   .godot/imported/airfield_alemania_age6_dano.png-add502556ea06e2fe6777a874347da27.ctex   `N     tU      [X-1´p
+*   res://assets/audio/trabajo_construir_2.ogg¾¨Q—ÖôV*   res://assets/audio/trabajo_construir_3.ogg7Ui|æ+Èz)   res://assets/audio/trabajo_cultivar_1.oggÎirá0áK)   res://assets/audio/trabajo_cultivar_2.oggx‹‘AÑyH	*   res://assets/audio/trabajo_depositar_1.ogg,WæuĞÏ>*   res://assets/audio/trabajo_depositar_2.oggF-–ÕÉ÷^*   res://assets/audio/trabajo_depositar_3.oggI=ûaßn8*   res://assets/audio/trabajo_picar_oro_1.ogg˜'¬Ñ7áu*   res://assets/audio/trabajo_picar_oro_2.oggŠ ‘çSšgK-   res://assets/audio/trabajo_picar_piedra_1.oggŞ#‘¹tÓa-   res://assets/audio/trabajo_picar_piedra_2.oggnÛÚSàyO-   res://assets/audio/trabajo_picar_piedra_3.oggóáÊ÷K‰–&   res://assets/audio/trabajo_talar_1.oggŒu¦Î†A.&   res://assets/audio/trabajo_talar_2.ogg*Mİx'Q(&   res://assets/audio/trabajo_talar_3.ogg…Ô»D!   res://assets/audio/ui_abrir_1.oggNnâ½?4"   res://assets/audio/ui_cerrar_1.ogg[IZ÷s,Ş(    res://assets/audio/ui_clic_1.ogg{;â8×ªÕ!   res://assets/audio/ui_error_1.ogg’ÑFğ7ã!!   res://assets/audio/ui_hover_1.oggò ™Œı%   res://audio/codigo/exportar_musica.gd³ß€÷qP   res://src/red/order_log.gdZ·Qä¶Ê   res://src/audio/audio_hub.gdÂ“«v%ö£    res://src/audio/banco_sonidos.gd¬äŠÔ~Áú   res://src/audio/enganches.gdGuRù¾v#   res://src/audio/generador_musica.gdB}ìôÛ@+   res://src/audio/guion_sonoro.gdùŠi€;$   res://src/audio/limitador.gd%¨úY£â   res://src/audio/lista_musica.gdH÷š›#Y­r   res://src/audio/musica.gdê–)·5t    res://src/audio/musica_subida.gdqøhğ'6N   res://src/audio/sinte.gd²ØaKD   res://src/audio/situacion.gd©Òö€%ø   res://src/audio/sonidos.gd/ .J\ë`   res://src/red/cliente_sala.gdÁ£®º{   res://src/red/juego_red.gd  ECFG      application/config/name         aoe4turn-based     application/run/main_scene          res://src/ui/main.tscn     application/config/features(   "         4.7    GL Compatibility       importer_defaults/texture0               process/fix_alpha_border       #   rendering/renderer/rendering_method         gl_compatibility*   rendering/renderer/rendering_method.mobile         gl_compatibility2   rendering/environment/defaults/default_clear_color                    €?        û?  L   .godot/exported/133200997/export-1d431d5f9459864d32289bd401df7717-hud.scn   €š           æ[¹°ƒ|ŸÁõ_¡p?    L   .godot/exported/133200997/export-c31f86af9732678e3b69c24506ea434d-main.scn   =     „      ê»ÃÛK"‹	‚ò¿Hº    L   .godot/exported/133200997/export-db38e400050e9b341841fbdfb985b073-theme.res 0Â    
+      ¡¶Tù­VMÙ%a|¢'Iø    $   .godot/global_script_class_cache.cfgĞZ"    `Q      }‡Üø\ïÚ%úm×5Ğ1    H   .godot/imported/advance_age.png-fc1c96dd3f729bbe780c05263a64141f.ctex    ˜ı          ØR“ EüŸytTu·cæq    @   .godot/imported/age.png-5300f9042e41f9cdfc93e10c5ee1fa0a.ctex    šı    î       ±³à®å+Ú;"ŒGıB´    @   .godot/imported/agua.png-3baa59bdb8a6f2c8896c7838d502af5d.ctex   6á    ª     Ö”t¾›ÿ›DôCÅ    D   .godot/imported/airfield.png-4e42ced32e96d21c12d55e70b50ad69d.ctex  °›ı           ĞW‚¿(+8ó6Oùí`Àè    D   .godot/imported/airfield.png-573a0092c7bb69aa27e17de7c71697ec.ctex   Ğ     Ş      ¿[oÍøìğCÕ1Ê2H&|    P   .godot/imported/airfield_alemania_age6.png-2f2e6640892b1e7aa9c0a4824996c932.ctexĞè     ¢d      ˜NÓqMé2Ü&Ti¤Õ    X   .godot/imported/airfield_alemania_age6_dano.png-add502556ea06e2fe6777a874347da27.ctex   `N     tU      [X-1´p
 zoup rb     \   .godot/imported/airfield_alemania_age6_dano_mask.png-361f7fab8b36f32a17f3b64b75daeef3.ctex  À¤     \      èÈåŸ‰IÚâªŒTÒ$†n”    X   .godot/imported/airfield_alemania_age6_mask.png-21feb895153359e66f7a31e84761b8af.ctex    ª           I»7F£`İ'y…ÇÛW    H   .godot/imported/airfield_anim.png-39a50af8ebc21740396bcbb93e5aef8f.ctex p®           ı&‰‰ìY,Âoq5ä ·    L   .godot/imported/airfield_anim_mask.png-7a9f2f91c5cebc2999a9523770ceecc7.ctex`¼     ü       ‹ñ,Rö¾ì<vÏN2Z´¡    P   .godot/imported/airfield_china_age6.png-1c93bb148be90fc94d5afd75701ecb2e.ctex   0¾     ºa      ~¤Ò³5¬ÿ8ø·ë’íñ    T   .godot/imported/airfield_china_age6_dano.png-1221ce3ee401ce3a3edc6595463de87e.ctex  À      ŞS      °útÀœ«y3‡¿Ç´ê¹    X   .godot/imported/airfield_china_age6_dano_mask.png-016ff093caa1499e72d02a84c70d74fa.ctex €u     \      èÈåŸ‰IÚâªŒTÒ$†n”    T   .godot/imported/airfield_china_age6_mask.png-2315b36115d28b23f305cad12651eb2f.ctex  Àz           I»7F£`İ'y…ÇÛW    P   .godot/imported/airfield_francia_age6.png-136fbe565c2a92022f5e991156afe271.ctex 0     Ğb      kü#_ÆSI]û¶–Y    T   .godot/imported/airfield_francia_age6_dano.png-6f38c73fbf78370480598f3d4755a861.ctexàâ     .U      ˆ›SR°ÿÓìáˆM ä–[    \   .godot/imported/airfield_francia_age6_dano_mask.png-0c8eedd1e4b7d9b450ecb66240ae5805.ctex   ğ8     \      èÈåŸ‰IÚâªŒTÒ$†n”    T   .godot/imported/airfield_francia_age6_mask.png-80cab2e5eed386cb28b97f4c30ac2d72.ctex0>           I»7F£`İ'y…ÇÛW    T   .godot/imported/airfield_inglaterra_age6.png-1ab8b6af30df8dcc7a1337dc6549455d.ctex   B     6d      ½qB‹!ÙÂÁ‰/—x£6,Ş    X   .godot/imported/airfield_inglaterra_age6_dano.png-b955e500a91b9f131b193d538ddbef8b.ctex À§     @V      ÇEÀşØ)µ¥¾sC¼I‹    \   .godot/imported/airfield_inglaterra_age6_dano_mask.png-7f948d24c91ff59ae264194f577d5a9f.ctexàş     \      èÈåŸ‰IÚâªŒTÒ$†n”    X   .godot/imported/airfield_inglaterra_age6_mask.png-7c88080237fb42b3918f2c69ec46f049.ctex             I»7F£`İ'y…ÇÛW    P   .godot/imported/airfield_japon_age6.png-57e0a812407d36f8ef5b217a55218752.ctex        ¶c      7§©Â—æyØÄ-@áÈË    T   .godot/imported/airfield_japon_age6_dano.png-bde1c081bb8da389e1aa7e18b156d646.ctex   m     ÈV      Õşr8Sn#Ğìğ§(®    X   .godot/imported/airfield_japon_age6_dano_mask.png-19765d6c97b60c5818db0f9031a4001b.ctex ĞÄ     \      èÈåŸ‰IÚâªŒTÒ$†n”    T   .godot/imported/airfield_japon_age6_mask.png-09158dc6d0bbce6dd9f9a17f749d45b1.ctex  Ê           I»7F£`İ'y…ÇÛW    H   .godot/imported/airfield_mask.png-fef1fedec3cda6be4ce25f648b70a92c.ctex €Î           HÇÈfüYBÚ©ô8ğ¡     P   .godot/imported/airfield_mongolia_age6.png-bc93f1061769da272dfc8403bf55ed87.ctex`Ğ     hd      è¥Œ‰gà t­A†lí½<T    X   .godot/imported/airfield_mongolia_age6_dano.png-1d9de2639f38fe5bce9784b4e6274ed2.ctex   °5     ªU      æ=mi†&MÜ6dÈÍCq    \   .godot/imported/airfield_mongolia_age6_dano_mask.png-11c68072acdd50470a1b534eefefbb97.ctex  @Œ     \      èÈåŸ‰IÚâªŒTÒ$†n”    X   .godot/imported/airfield_mongolia_age6_mask.png-02a46b202320a85f59a4ceffe0efeca1.ctex   €‘           I»7F£`İ'y…ÇÛW    P   .godot/imported/airfield_otomanos_age6.png-7e0c5add070a42e8ab9a00faeb9fdf15.ctexğ•     Œb      x9«KÏ'Äì]X‚ó@©^    X   .godot/imported/airfield_otomanos_age6_dano.png-bdb2ced1251123cb6369a573cae86972.ctex   `ù     "U      O-‹t¬ßQ'’Ô`¨Võ    \   .godot/imported/airfield_otomanos_age6_dano_mask.png-113fefd99e0efa09786196e82491020b.ctex  pO     \      èÈåŸ‰IÚâªŒTÒ$†n”    X   .godot/imported/airfield_otomanos_age6_mask.png-d6f610e7374da2ce37ae4627d8becf54.ctex   °T           I»7F£`İ'y…ÇÛW    L   .godot/imported/airfield_rus_age6.png-e3b04a3eb282e2f6ecae23eaf66ce22f.ctex  Y     dc      ´¯*Ÿ9|»5ã„…›    P   .godot/imported/airfield_rus_age6_dano.png-1949c2cef352b4e2e5dd3c2615c649c8.ctex`½     ²U      €jçz.Ã/+I¤x     X   .godot/imported/airfield_rus_age6_dano_mask.png-07a8fa2741d4089e913ab0796c583c77.ctex         \      èÈåŸ‰IÚâªŒTÒ$†n”    P   .godot/imported/airfield_rus_age6_mask.png-59d33ff365faeb0bd54c879d4387e628.ctex@           I»7F£`İ'y…ÇÛW    @   .godot/imported/alert.png-91d7a26a9f50ec4203edf6549c5765fe.ctex  ı    ²       ›’ÂR§Æ•,±¯Hêõ€&    X   .godot/imported/anti_tank_attack_alemania_age6.png-9f4bc9b941015c63c943b7b9e12e851f.ctex@g    6a      u…j±³€„Á¢Wÿ¼˜˜    `   .godot/imported/anti_tank_attack_alemania_age6_mask.png-4e09578da105994c5dc933ffffb5bc7b.ctex   `É    æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_attack_china_age6.png-12832d5f05c51b83306cb466c3be6f8f.ctex   0Ô    À_      	pêjKáó¹š”y%÷@9¨    \   .godot/imported/anti_tank_attack_china_age6_mask.png-2675d01282b61383fdcf1ccdd951fd9c.ctex  Ğ4    æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_attack_francia_age6.png-0382e578329e36cf297764ecef7ce5aa.ctex  ?    Àa      ¬` 5‰ÜÒ<îGŠ\    \   .godot/imported/anti_tank_attack_francia_age6_mask.png-996222fc41fb1d5b6d8d27bf1369cc23.ctex@¢    æ	      bŠ^µi9Õe áàç    \   .godot/imported/anti_tank_attack_inglaterra_age6.png-7e7789a039cd726b825fa23ccf20622f.ctex  ­    *a      -¼½ì2±ßV«è    `   .godot/imported/anti_tank_attack_inglaterra_age6_mask.png-051ec6bef12f3b4b3df207542eb57e76.ctex      æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_attack_japon_age6.png-9fa19d7aa5549e8a562e784bf8df973c.ctex        š`      dÂÇl$Ó„!¡X>    \   .godot/imported/anti_tank_attack_japon_age6_mask.png-27226a9dd91f005640d1d77644984abc.ctex  €{    æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_attack_mongolia_age6.png-236f51783b6b6e02a8dda3335fe6c4a3.ctexP†    f`      Dxµºñâ@d*«    `   .godot/imported/anti_tank_attack_mongolia_age6_mask.png-edc8802fbf1ac092f73e1c385c0a3f79.ctex    ç    æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_attack_otomanos_age6.png-c12baaf1a6d64a822f0837aed1a79a39.ctexpò    Î`      ¼Ô½T÷˜a»ôë ‡‚    `   .godot/imported/anti_tank_attack_otomanos_age6_mask.png-6a0a3308f61541b93cdd9be86034350a.ctex    T    æ	      bŠ^µi9Õe áàç    T   .godot/imported/anti_tank_attack_rus_age6.png-b753382647d42b0b10dad88fded960c5.ctex ğ^    æ^      ¥j‘öÈZâít¶âZ[Eç“    X   .godot/imported/anti_tank_attack_rus_age6_mask.png-f239e784775fad48ebc016f6a810130b.ctexÀ¾    æ	      bŠ^µi9Õe áàç    X   .godot/imported/anti_tank_die_alemania_age6.png-788ff8262405724f35f356a71a5c462b.ctex   É    Ìƒ      –Ò…ÄÒUÿ]Ií‚É˜]    \   .godot/imported/anti_tank_die_alemania_age6_mask.png-123c5c007321810b50a24192592572a8.ctex  @N    Š      Fs™ñçÇ‹†^©Ôt¢Á{±    T   .godot/imported/anti_tank_die_china_age6.png-9dce73ab8596441b841693a8928c137c.ctex  °]     „      ìx—„]–Š¹ª"ü ú    X   .godot/imported/anti_tank_die_china_age6_mask.png-f0106965e0d60c22df05b492c9046003.ctex °â    Š      Fs™ñçÇ‹†^©Ôt¢Á{±    T   .godot/imported/anti_tank_die_francia_age6.png-159669b7d1dc0dc929e6ff55ec41fe95.ctex ò    –ƒ      Häçen ì¨L{wOÍâ    \   .godot/imported/anti_tank_die_francia_age6_mask.png-2fb0261ccba4484f1419c10f30dd4c0e.ctex    v    Š      Fs™ñçÇ‹†^©Ôt¢Á{±    X   .godot/imported/anti_tank_die_inglaterra_age6.png-748724faa1721de7e1076d6fcf09bb51.ctex †    ‚ƒ      wíëtÍDqSŒ¸«?™âŸ    \   .godot/imported/anti_tank_die_inglaterra_age6_mask.png-180e67d8d80e01744d68c8c56406c107.ctex€
     Š      Fs™ñçÇ‹†^©Ôt¢Á{±    T   .godot/imported/anti_tank_die_japon_age6.png-1ce8e10596fc1a7b137058b9264392fa.ctex  ğ    Îƒ      W6ì1òÏLÈÒ Ô    X   .godot/imported/anti_tank_die_japon_age6_mask.png-bb53cb50462109517f2148c5207a6c25.ctex      Š      Fs™ñçÇ‹†^©Ôt¢Á{±    X   .godot/imported/anti_tank_die_mongolia_age6.png-588d0292f02f0ec6f693cd28efa0f761.ctex   ®    ¼ƒ      VŠÊ@…í$µZ1ªw{Ù¸    \   .godot/imported/anti_tank_die_mongolia_age6_mask.png-3ff189d94dcf18a0535ecd854cb6b6e2.ctex  °2    Š      Fs™ñçÇ‹†^©Ôt¢Á{±    X   .godot/imported/anti_tank_die_otomanos_age6.png-d61a3e1c689d2f778b06cd75f67a631b.ctex    B    Úƒ      m°àò_e	 @£étD    \   .godot/imported/anti_tank_die_otomanos_age6_mask.png-b60650bc63afc189d46bfc72512ba08d.ctex  àÆ    Š      Fs™ñçÇ‹†^©Ôt¢Á{±    P   .godot/imported/anti_tank_die_rus_age6.png-363658c69089cbbc28112d6b6c4ccc60.ctexPÖ    Zƒ      CµèKáÏ‰Py_³<cê    X   .godot/imported/anti_tank_die_rus_age6_mask.png-ed83f831c97893c3d9a4279e162e28aa.ctex   Z     Š      Fs™ñçÇ‹†^©Ôt¢Á{±    X   .godot/imported/anti_tank_idle_alemania_age6.png-3877c520727166a52ee9812658c5f16b.ctex   j     z,      fQT‚¤+ßçĞè&Pƒ&    \   .godot/imported/anti_tank_idle_alemania_age6_mask.png-af090b6e07cedd5f83764e5624f645d2.ctex `—     $      ·ñ)WMwÓ_¨v¡³    T   .godot/imported/anti_tank_idle_china_age6.png-d8870cad75f66bdc962bc6138b275a89.ctex pœ     F+      Ş?l¦Š ´†¿ÒšM    X   .godot/imported/anti_tank_idle_china_age6_mask.png-cdfc78db70bc454575780adb2a29bf58.ctex È     $      ·ñ)WMwÓ_¨v¡³    X   .godot/imported/anti_tank_idle_francia_age6.png-a069f1df000a82c7031c6a83071fb6ba.ctex   °Í     ´+      9+Ë™$Á,v@!úIW    \   .godot/imported/anti_tank_idle_francia_age6_mask.png-75b8a95f8d2c4cab3e49b51cd57fdb1e.ctex  Pú     $      ·ñ)WMwÓ_¨v¡³    X   .godot/imported/anti_tank_idle_inglaterra_age6.png-2eb244ed7e923e6e2c824be8ad8375b8.ctex`ÿ     Š+      
 Ïâ]x‹	–Û*ß<ÂG    `   .godot/imported/anti_tank_idle_inglaterra_age6_mask.png-f9479e1b270a9a2374ef5af4f97370f8.ctex   Ğ+!    $      ·ñ)WMwÓ_¨v¡³    T   .godot/imported/anti_tank_idle_japon_age6.png-9ece94398667722d359b6d578a1a16f7.ctex à0!    ì+      Vî?æj”Dõ¡O¶¾’Î°    X   .godot/imported/anti_tank_idle_japon_age6_mask.png-c309ee49fb0d3223474dbebbc11a67d4.ctex°]!    $      ·ñ)WMwÓ_¨v¡³    X   .godot/imported/anti_tank_idle_mongolia_age6.png-1fd46a7b99fdf460837f85cfd86a613e.ctex  Àb!    +      ‘úK2¢¹İÅvùÕG @ú    \   .godot/imported/anti_tank_idle_mongolia_age6_mask.png-be8d13568e7dec96c30c038e01c5960d.ctex @!    $      ·ñ)WMwÓ_¨v¡³    X   .godot/imported/anti_tank_idle_otomanos_age6.png-b767e3c7058f218170050ed646f147e8.ctex  P”!    Ğ+      B9bÆ- Í6¾    \   .godot/imported/anti_tank_idle_otomanos_age6_mask.png-6ff4075d7b0e15c33f766f3df0ef1d9f.ctex  Á!    $      ·ñ)WMwÓ_¨v¡³    T   .godot/imported/anti_tank_idle_rus_age6.png-76f61ff43d8e7632ea183b3dbd612c76.ctex   Æ!    ^+      ˜l2A¶Æ¤T–¦$Òµè	    X   .godot/imported/anti_tank_idle_rus_age6_mask.png-abe9db6e364ec87de1c566108ef7bdb9.ctex  Pò!    $      ·ñ)WMwÓ_¨v¡³    X   .godot/imported/anti_tank_walk_alemania_age6.png-6268e64b01554b8a6c7b6c82133eba2e.ctex  `÷!    ²š      ¨NåAœÊ%ëëëÅ$:Ú¤    \   .godot/imported/anti_tank_walk_alemania_age6_mask.png-c253bd2ffc79f3e26851e74e16407957.ctex  “"    –      µÎ‘!îF‹ı¡£=ÊÒÓ    T   .godot/imported/anti_tank_walk_china_age6.png-2c63b965899f47df2d06b2543061499d.ctex €¢"    X˜      ÉG*È­°êªıüå9‰    X   .godot/imported/anti_tank_walk_china_age6_mask.png-5136cd852f62f5c99ea00820d4172c7b.ctexÀ;#    –      µÎ‘!îF‹ı¡£=ÊÒÓ    X   .godot/imported/anti_tank_walk_francia_age6.png-f2aa9e41639de6fe5fa5a216f4536581.ctex   @K#    ä™      w/›ÙN˜Øâı6˜¢ü    \   .godot/imported/anti_tank_walk_francia_age6_mask.png-3fba5a73199b4b37e1f2db5296555d1e.ctex  æ#    –      µÎ‘!îF‹ı¡£=ÊÒÓ    X   .godot/imported/anti_tank_walk_inglaterra_age6.png-1b24c120cf741a65cab7c51f1d18e15f.ctexõ#    8š      gß0L%c±úzƒ(Ø"    `   .godot/imported/anti_tank_walk_inglaterra_age6_mask.png-ce7de322ac07e933fc0fa9d6054b6be7.ctex   °$    –      µÎ‘!îF‹ı¡£=ÊÒÓ    T   .godot/imported/anti_tank_walk_japon_age6.png-ef124e38c71b0562a7368b9771a23eb0.ctex 0 $    >™      1¸Dy[H‚kUvÃÃw1    X   .godot/imported/anti_tank_walk_japon_age6_mask.png-b6c10e689e7ab0b7969133a95bb4611a.ctexP:%    –      µÎ‘!îF‹ı¡£=ÊÒÓ    X   .godot/imported/anti_tank_walk_mongolia_age6.png-9af4283898bffdb701295d638345a800.ctex  ĞI%    ô™      eby¾(±êÄ%Ğùë    \   .godot/imported/anti_tank_walk_mongolia_age6_mask.png-3b3eb18f50328b7db1c5ffecfdb07f99.ctex °ä%    –      µÎ‘!îF‹ı¡£=ÊÒÓ    X   .godot/imported/anti_tank_walk_otomanos_age6.png-da2f2980b4395901685161c87f0105e4.ctex  0ô%    fš      S­%µ¤^!^˜@-ƒ    \   .godot/imported/anti_tank_walk_otomanos_age6_mask.png-5a91e4cef15611680dcb7f2b1520a47d.ctex €&    –      µÎ‘!îF‹ı¡£=ÊÒÓ    T   .godot/imported/anti_tank_walk_rus_age6.png-5a3a6eb41fba95da088f2a8d9d96b231.ctex    Ÿ&    ˜      bµEKÓS×KKœï¼Ò    X   .godot/imported/anti_tank_walk_rus_age6_mask.png-8380481bb3eb8060f142ff43592a75eb.ctex   8'    –      µÎ‘!îF‹ı¡£=ÊÒÓ    @   .godot/imported/archer.png-03ef55b82244f6382115179e334bf941.ctexÂõ    H      n ¼/¹lxLğîêÊíyø    @   .godot/imported/archer.png-86b9ab058b47a6a76904f3a2bd8ce5bb.ctex0Ÿı    J      Xf&Óë”¼2›PSöå›?    H   .godot/imported/archer_attack.png-5b3e842e7ed8dcfc34fe6058a7a1bc07.ctex €G'    †       úq	] ¤û`%
@@ -74504,7 +74504,7 @@ lšê8yÁ°©¡ıİ:    X   .godot/imported/villager_walk_stone_mongolia.png-fa3a891a1e
 Q…¯eë    T   .godot/imported/wall_inglaterra_age3_mask.png-743b4bf7e21f9047e3ebc5dc3b5e1089.ctex  ƒĞ    ´       Õ'†î oÆ3}ˆÖ3­«J    X   .godot/imported/wall_inglaterra_age3_tramos.png-074e637f74b00b88ecbb3e7c3faac41a.ctex   À„Ğ    â†      _)èéÁOO
 Û„l    \   .godot/imported/wall_inglaterra_age3_tramos_mask.png-a41c6df6ede2fb561f937852779c95ec.ctex  Ñ    ª      7Iüı È´(¦´§!;T    P   .godot/imported/wall_inglaterra_age4.png-3691956f222a850d08268dbc22a26e19.ctex   Ñ    <      ä»êé©ÌĞ¨?™¥éüFi/    T   .godot/imported/wall_inglaterra_age4_mask.png-c96bcb2e47c5d242fcdc42a1f1a36f54.ctex @$Ñ    ®       A“r)ò"7˜€àÙ†T    X   .godot/imported/wall_inglaterra_age4_tramos.png-44452c6adc33f8424b682b1834fbd701.ctex   Ğ%Ñ    ¼x      !fN/ìÃT\Ôåœ»é    \   .godot/imported/wall_inglaterra_age4_tramos_mask.png-90f92e641e31f27eab3e4b4f49fddc68.ctex  pŸÑ    ”      š—`Ù}›Si«*íOt|K    P   .godot/imported/wall_inglaterra_age5.png-cad7522c9437d9a88be8b234483ef7d9.ctex  ğ¡Ñ    p      dò#M_kÀbp™|©üo    T   .godot/imported/wall_inglaterra_age5_mask.png-656add9b51a6b7481c6d2ff7f3e4c4ed.ctex @¶Ñ    Ä       îK.g¿lêÄ¨#ÚÀàŒ    X   .godot/imported/wall_inglaterra_age5_tramos.png-60ea23cd503c86bb225425787015d75d.ctex   ğ·Ñ    "w      8àìeC&êtKVAM÷Á    \   .godot/imported/wall_inglaterra_age5_tramos_mask.png-fdd2de5b465eaa6377348a40aab7aed6.ctex   0Ò    R      Ài²j½v¬cfÑ·Qf"    P   .godot/imported/wall_inglaterra_age6.png-a91efcd6be2ac4d9975358b7c770ddb9.ctex  @2Ò    N      fm¯¾ÿÔ1sT^<!BO    T   .godot/imported/wall_inglaterra_age6_mask.png-4bd19c71048344c09bcb39843149ad4c.ctex pCÒ    ¤       ×N‚s»èfİyİ¾m    X   .godot/imported/wall_inglaterra_age6_tramos.png-1e68539a3dbb3696e79e2aae11ebf4cf.ctex    EÒ    8H      iøD	44×ãf\gh7    \   .godot/imported/wall_inglaterra_age6_tramos_mask.png-ed49af172e57317b79e4b361ac6fbb44.ctex   Ò          {”0dhLi>çs½-«    L   .godot/imported/wall_japon_age3.png-fec4c1565a41e5eef25000b1a52d4c73.ctex   Ò    ø      Iä%‡9l‡Î!à9oCË    P   .godot/imported/wall_japon_age3_mask.png-83906504129297e9f5ca806a61fe77b9.ctex  à¥Ò    ´       Õ'†î oÆ3}ˆÖ3­«J    P   .godot/imported/wall_japon_age3_tramos.png-ef7c2b79018162b15e862ed2a13836de.ctex€§Ò    ¨      Ãk£;@Â$´ :€    X   .godot/imported/wall_japon_age3_tramos_mask.png-ad381a48f3df55cbeffbed8e58b3f3c3.ctex   *Ó    ª      7Iüı È´(¦´§!;T    L   .godot/imported/wall_japon_age4.png-efd2d6ce9f8c6e05b06460458dc6ba93.ctex    ,Ó    0      q½{7:¼2›„íü®üµ­t    P   .godot/imported/wall_japon_age4_mask.png-bc07535f4a706c4944fafa2cfbf1ee9c.ctex   AÓ    ®       A“r)ò"7˜€àÙ†T    P   .godot/imported/wall_japon_age4_tramos.png-0491c8fb6885d605972afb1b05d1613b.ctex CÓ    Jx      ÏEòí'ıD“ª/    X   .godot/imported/wall_japon_age4_tramos_mask.png-c5bc1f97bc486cb9139a8022ef752984.ctex   P¼Ó    ”      š—`Ù}›Si«*íOt|K    L   .godot/imported/wall_japon_age5.png-ceb3f79087c6d0dd4f5da1cc09452bf6.ctex   Ğ¾Ó    ’      ®o~Kk§ê`å}ÈÑ¼B    P   .godot/imported/wall_japon_age5_mask.png-a15e8c80aa87116bfd7c17ff4b6b6abd.ctex  @ÓÓ    Ä       îK.g¿lêÄ¨#ÚÀàŒ    P   .godot/imported/wall_japon_age5_tramos.png-499c5e8a72d0afde0291482fc69f7ef6.ctexàÔÓ    Tw      d+Xão½H%vè¾•    X   .godot/imported/wall_japon_age5_tramos_mask.png-ac426d3b76beefb7f4dffe943a125867.ctex    MÔ    R      Ài²j½v¬cfÑ·Qf"    L   .godot/imported/wall_japon_age6.png-281b775e11d835357e6e99276d3e58b6.ctex   `OÔ    R      	¾0W‰Ê_ÕK´0q:    P   .godot/imported/wall_japon_age6_mask.png-e8c603bbf9e7a709d639f26e5dd331cb.ctex  `Ô    ¤       ×N‚s»èfİyİ¾m    P   .godot/imported/wall_japon_age6_tramos.png-243ca9565d8dacae0aefcde2cc38bedc.ctex bÔ    „H      Ã¾ï™XåE\Ú²É²    X   .godot/imported/wall_japon_age6_tramos_mask.png-d4a31ea70090bc2e3dfe7c01f1a70c4e.ctex   «Ô          {”0dhLi>çs½-«    D   .godot/imported/wall_mask.png-300a62dbe48d2dc4813266083555e441.ctex  d    ~       «s‰¹<I.ÛÄ<Ø+	    D   .godot/imported/wall_mask.png-fe08af97e465d02d8a3167a0818d8b43.ctex €­Ô          D2Ãvs}Œçk+\%r    L   .godot/imported/wall_mongolia_age3.png-13d5c4df5acb1259a39baa76e2aaf14c.ctexp¯Ô    ø      Iä%‡9l‡Î!à9oCË    T   .godot/imported/wall_mongolia_age3_mask.png-576da88a00ba2848a5717261f8dc9c74.ctex   @ÅÔ    ´       Õ'†î oÆ3}ˆÖ3­«J    T   .godot/imported/wall_mongolia_age3_tramos.png-04c7802c61a94142746ec4063a9a13c2.ctex àÆÔ    ¨      Ãk£;@Â$´ :€    X   .godot/imported/wall_mongolia_age3_tramos_mask.png-992b973679298653b07811f40daac870.ctexpIÕ    ª      7Iüı È´(¦´§!;T    L   .godot/imported/wall_mongolia_age4.png-3a48da295e2a75dfec806e238b5dbcf8.ctex LÕ    0      q½{7:¼2›„íü®üµ­t    T   .godot/imported/wall_mongolia_age4_mask.png-9616759db16e093d01596942c997a254.ctex    aÕ    ®       A“r)ò"7˜€àÙ†T    T   .godot/imported/wall_mongolia_age4_tramos.png-a4e8efdc49c2405296d9b62c8a3c306d.ctex bÕ    Jx      ÏEòí'ıD“ª/    X   .godot/imported/wall_mongolia_age4_tramos_mask.png-48f8eceb564783de4249fe3112c9282a.ctexÀÛÕ    ”      š—`Ù}›Si«*íOt|K    L   .godot/imported/wall_mongolia_age5.png-a1ab9cacf033fbc224c97febc7bd5d5e.ctex@ŞÕ    ’      ®o~Kk§ê`å}ÈÑ¼B    T   .godot/imported/wall_mongolia_age5_mask.png-f1834950b53fc00a9d24df80b37a1ee7.ctex   °òÕ    Ä       îK.g¿lêÄ¨#ÚÀàŒ    T   .godot/imported/wall_mongolia_age5_tramos.png-28fe6bc26f3a904e217ab1e973b2d2b0.ctex `ôÕ    Tw      d+Xão½H%vè¾•    X   .godot/imported/wall_mongolia_age5_tramos_mask.png-2c3d5171e83bcaacd24f654d498124bd.ctex lÖ    R      Ài²j½v¬cfÑ·Qf"    L   .godot/imported/wall_mongolia_age6.png-c78287f2da05fabf473c0066fdbf4112.ctexànÖ    R      	¾0W‰Ê_ÕK´0q:    T   .godot/imported/wall_mongolia_age6_mask.png-f8a79bd97439e4fece854dd505a2c677.ctex   €Ö    ¤       ×N‚s»èfİyİ¾m    T   .godot/imported/wall_mongolia_age6_tramos.png-bd895f05af677a468059eec48f1c769e.ctex  Ö    „H      Ã¾ï™XåE\Ú²É²    X   .godot/imported/wall_mongolia_age6_tramos_mask.png-6c9e0814344ed60f206b8e3bdb2ddfab.ctexËÖ          {”0dhLi>çs½-«    L   .godot/imported/wall_otomanos_age3.png-71a23125f0f9c756562586b029c55ec1.ctex ÍÖ    n      &¤-]ÓıÑ/àşÿ0Ô•X    T   .godot/imported/wall_otomanos_age3_mask.png-1f347aee12cf8e3db2d0104d3503a9d8.ctex   @ãÖ    ´       Õ'†î oÆ3}ˆÖ3­«J    T   .godot/imported/wall_otomanos_age3_tramos.png-493d0c0344172c88e633f92bdf0c5e23.ctex àäÖ    Ü…      ŠGÁV{,¶ª¦aÇåq    X   .godot/imported/wall_otomanos_age3_tramos_mask.png-cabb43fec441a827b414547fdbb58b39.ctex k×    ª      7Iüı È´(¦´§!;T    L   .godot/imported/wall_otomanos_age4.png-edb8f7727470763a7b5a16608634bd7f.ctex0n×    0      q½{7:¼2›„íü®üµ­t    T   .godot/imported/wall_otomanos_age4_mask.png-76323974d8bdb24d397578d35d138ac3.ctex   0ƒ×    ®       A“r)ò"7˜€àÙ†T    T   .godot/imported/wall_otomanos_age4_tramos.png-be0c6ba3d1336aa4f6c3593ac5f050b2.ctex À„×    Jx      ÏEòí'ıD“ª/    X   .godot/imported/wall_otomanos_age4_tramos_mask.png-813623157e9cd5486bbe28c2d97e6ae4.ctexğı×    ”      š—`Ù}›Si«*íOt|K    L   .godot/imported/wall_otomanos_age5.png-e5678cad54244a4a913e27cc095001c0.ctexp Ø    ’      ®o~Kk§ê`å}ÈÑ¼B    T   .godot/imported/wall_otomanos_age5_mask.png-9cee1d2c95ffe34d31cfe6639d5ded38.ctex   àØ    Ä       îK.g¿lêÄ¨#ÚÀàŒ    T   .godot/imported/wall_otomanos_age5_tramos.png-9d7463a1d9d6f778570142e765828981.ctex Ø    Tw      d+Xão½H%vè¾•    X   .godot/imported/wall_otomanos_age5_tramos_mask.png-9b919cb2237a2a918fc192a7c6e3473d.ctexĞØ    R      Ài²j½v¬cfÑ·Qf"    L   .godot/imported/wall_otomanos_age6.png-75740a691f0073c5c202c81c26db5f2b.ctex‘Ø    R      	¾0W‰Ê_ÕK´0q:    T   .godot/imported/wall_otomanos_age6_mask.png-be7a37a7b0a2dd8776463f5d5c3de129.ctex   @¢Ø    ¤       ×N‚s»èfİyİ¾m    T   .godot/imported/wall_otomanos_age6_tramos.png-2c89fb97f91acff51d7e07bf1330c366.ctex Ğ£Ø    „H      Ã¾ï™XåE\Ú²É²    X   .godot/imported/wall_otomanos_age6_tramos_mask.png-86360495d89ce9e34cd2bc84f6e93c3a.ctex@íØ          {”0dhLi>çs½-«    H   .godot/imported/wall_rus_age3.png-ad98f29a13d6c7695fa84f43c4e9a068.ctex 0ïØ    ø      Iä%‡9l‡Î!à9oCË    L   .godot/imported/wall_rus_age3_mask.png-7555b6e9bbf7d39d3fdc00db99cc08e0.ctex Ù    ´       Õ'†î oÆ3}ˆÖ3­«J    P   .godot/imported/wall_rus_age3_tramos.png-571b4467b99eab2ec365fbb774537be2.ctex  Ù    ¨      Ãk£;@Â$´ :€    T   .godot/imported/wall_rus_age3_tramos_mask.png-14d504e127a158ec529f2f09a511ff02.ctex  ‰Ù    ª      7Iüı È´(¦´§!;T    H   .godot/imported/wall_rus_age4.png-7b74377e968ad98465d32267ccd63472.ctex °‹Ù          Kõ¨Ñ2xÎ<óÏÑY‚Q    L   .godot/imported/wall_rus_age4_mask.png-141c8bf0c19363f2c29f46c875cd4c7c.ctex  Ù    ®       A“r)ò"7˜€àÙ†T    P   .godot/imported/wall_rus_age4_tramos.png-b070afde983f60923d6e2d24904cba10.ctex   ¢Ù    Jw      ó?\Î‡pÛ±#CdØıîV    T   .godot/imported/wall_rus_age4_tramos_mask.png-99de99b2a36efc63c3aed4cb4202e543.ctex PÚ    ”      š—`Ù}›Si«*íOt|K    H   .godot/imported/wall_rus_age5.png-5e9cae100949781377f97669471b045d.ctex ĞÚ    ’      ®o~Kk§ê`å}ÈÑ¼B    L   .godot/imported/wall_rus_age5_mask.png-09a7e57c822bdc658dab685a17b64470.ctex@1Ú    Ä       îK.g¿lêÄ¨#ÚÀàŒ    P   .godot/imported/wall_rus_age5_tramos.png-e7abb49e1aa5db2fbdfd3d2fcec1e500.ctex  à2Ú    Tw      d+Xão½H%vè¾•    T   .godot/imported/wall_rus_age5_tramos_mask.png-cc979401fd7d8cd6ed469e42ed92990c.ctex  «Ú    R      Ài²j½v¬cfÑ·Qf"    H   .godot/imported/wall_rus_age6.png-31756450caf76ae6fb7cc88d7e6dc192.ctex `­Ú    R      	¾0W‰Ê_ÕK´0q:    L   .godot/imported/wall_rus_age6_mask.png-5d2be7a1218c1020497b3319363a9c65.ctex¾Ú    ¤       ×N‚s»èfİyİ¾m    P   .godot/imported/wall_rus_age6_tramos.png-d7e251f18c9f7f9d5014576ef73628d3.ctex  ÀÚ    „H      Ã¾ï™XåE\Ú²É²    T   .godot/imported/wall_rus_age6_tramos_mask.png-386850ed3168766832ba212551808219.ctex €	Û          {”0dhLi>çs½-«    X   .godot/imported/warrior_monk_attack_rus_age3.png-a82b1bb3eff52d068d98073b53a580c9.ctex  Ğí    ¥      2D}"‘¦8-%ù•ø—{    \   .godot/imported/warrior_monk_attack_rus_age3_mask.png-889d32393215585e791df61969d1dced.ctex @½í    Ò      €€)ED_lÇÂwAüÂ    X   .godot/imported/warrior_monk_attack_rus_age4.png-4ac13acd22a32fc9b74f7bc339b60bcd.ctex   Íí    à©      Ü?¨'Yƒ¹|§}äõ    \   .godot/imported/warrior_monk_attack_rus_age4_mask.png-2fa3f14183449fc7359daee9730e066f.ctex Àwî    Š      ø$}‰áZıŞÕûBeY9§    T   .godot/imported/warrior_monk_die_rus_age3.png-add9dd383e598dd7ea1d44ec31b54ebb.ctex 0‘î    HÇ      #ìv{Ï`˜W&R.ğèó    X   .godot/imported/warrior_monk_die_rus_age3_mask.png-0fdb56e888b32ae678ef78a775d7800b.ctex`Yï    Š      ¾‹˜×,ÉÔÈïBQ@    T   .godot/imported/warrior_monk_die_rus_age4.png-a8ed2f42293aea23c2c600d1d6b9942d.ctex Ğmï    nÆ      ‰ÉY°—ı€Ì#½»h³ˆr    X   .godot/imported/warrior_monk_die_rus_age4_mask.png-764d9174955e04e1a08ac5b88758785b.ctex 5ğ    &      œŒšœÇŠ?ãşÿ@%õ`d    T   .godot/imported/warrior_monk_idle_rus_age3.png-619036e2cc57b9a9e773bc84456c3380.ctex0Uğ    ÌL      ˆ“0{^˜})¶÷KŠì•    \   .godot/imported/warrior_monk_idle_rus_age3_mask.png-445b30074f7eb90fa353d57b473cbd2a.ctex   à¢ğ    F      ˆ¦Œ­…S¿dT@ÄBìî    T   .godot/imported/warrior_monk_idle_rus_age4.png-439c869e072026158a2e7ae5b7b49f06.ctex©ğ    œM      ÿF‘|©Ó	äêÅmm”é    \   .godot/imported/warrior_monk_idle_rus_age4_mask.png-914944f5033fbf74a69b4aa54a5c31dc.ctex   ÷ğ    ,	      V­ky÷ø[Ñ—´Ğû¡    T   .godot/imported/warrior_monk_walk_rus_age3.png-0dcd33044c2b1937e83c5b810c5c7de6.ctex ñ    Šâ      €Ìßµ“Ïhy¯ò•}    \   .godot/imported/warrior_monk_walk_rus_age3_mask.png-a9bd3912d566b6a694aabe549b78fecb.ctex   åñ    6      ¸vDğñ"Mµé¨iÉˆ    T   .godot/imported/warrior_monk_walk_rus_age4.png-670778ebd745a8a5aded02e4f15f87a0.ctex0ôñ    jæ      óÊøı#·/‡0â•a°½    \   .godot/imported/warrior_monk_walk_rus_age4_mask.png-700c372dcd41da808bf44b17473425e6.ctex   €Ûò    d       GT{ºpİ¾0ôpù}    @   .godot/imported/wood.png-ff8bc54921d0f45307c018ffbf08f3ad.ctex  Pe          ;J·eÌ.±p˜ìeÂ­·    T   .godot/imported/zhuge_nu_attack_china_age3.png-97d52df600b73bcebc75fe81d215949e.ctexĞ÷ò    ğK      døÒ¥3é§ˆ qRÚUå    \   .godot/imported/zhuge_nu_attack_china_age3_mask.png-e7af48786b7739d26a38bfb2b4e2d9c9.ctex    Dó    
       ·CãÚæx‘L-õXyZ|íÚ    T   .godot/imported/zhuge_nu_attack_china_age4.png-7164c5b2182c71bf045190d9bf1b6fed.ctexPó    àN      È.ãı¾]K*ŸÑÚ[I A    \   .godot/imported/zhuge_nu_attack_china_age4_mask.png-a76ad08cf631024795803ffe63b0b206.ctex   ĞŸó    €      VĞäåqoÚÇ;ªqu    T   .godot/imported/zhuge_nu_die_china_age3.png-29f84d59ac0ed775c4c1dfddcd6457ca.ctex   0¨ó    
-m      S£)Î(ñ2ÛÂw®ËÒÚ¬    X   .godot/imported/zhuge_nu_die_china_age3_mask.png-996a25e676b2cb0316aad603d9994c4c.ctex   ô    ª       ,å¥Ğı)Ê×}EB»-´    T   .godot/imported/zhuge_nu_die_china_age4.png-fcca35320e8db8f6f93f8c20747f1b0d.ctex   °*ô    jr      uƒgÅ¿Õ&LöpôÆ–ßL    X   .godot/imported/zhuge_nu_die_china_age4_mask.png-f1b032b9c8be8c667c1b7ec1586ebe7b.ctex   ô    2      ğñÇMŸ+9cXœ1Í'    T   .godot/imported/zhuge_nu_idle_china_age3.png-8f0806530623f80a8079d4ef66e04304.ctex   ®ô    Ê!      Pë~×I5cŒ’4ş$    X   .godot/imported/zhuge_nu_idle_china_age3_mask.png-d027519fca0f41ac3a53ebf22a5bbe0f.ctex ĞĞô    (      @Üç¥¨óqØçÏk|    T   .godot/imported/zhuge_nu_idle_china_age4.png-7797697447d3f1d58705786774d6573f.ctex  àÖô    ¬#      ì<LVö>=É ¸Í¡æ    X   .godot/imported/zhuge_nu_idle_china_age4_mask.png-3ba3aac1fd35664c51f980ac73840d65.ctex pûô    8      ^Æ/qÓ¼˜9Éö\ÀÈ    T   .godot/imported/zhuge_nu_walk_china_age3.png-2ad45e985c590ff85c05ee6f1e13410a.ctex   õ    ôw      Ü”r~¦rn¡¡‚ö!ğ    X   .godot/imported/zhuge_nu_walk_china_age3_mask.png-e24ec76f89fd2f3753901fd37d4389a5.ctex pyõ    Ì      ¼›¨úVvˆVVú§ÛH    T   .godot/imported/zhuge_nu_walk_china_age4.png-f9b9a50e5e7738ae3a1fe0be91170808.ctex   õ    }      å]1?R'yjğ|jâ5c    X   .godot/imported/zhuge_nu_walk_china_age4_mask.png-f17c174cf10ecaa28cf3898218ed4e49.ctex ö    |      ÅL#/L·d-œª¦       .godot/uid_cache.bin0¬"    .     =¢õù'²F';¢6Ø¤    (   assets/art/building/airfield.png.import  è     Å       ªiÉ+¡^`ä‹s¡”    8   assets/art/building/airfield_alemania_age6.png.import   €M     Ó       tD›&š'Õ7³Qíşf    <   assets/art/building/airfield_alemania_age6_dano.png.import  à£     Ø       psÔ¹]tR‹›=å€À    @   assets/art/building/airfield_alemania_age6_dano_mask.png.import  ©     Ü       h×Pn}âÍØ£÷1Éâuu    <   assets/art/building/airfield_alemania_age6_mask.png.import  ­     ×       Ï‘Šª9Íµ0²ÙZû.    ,   assets/art/building/airfield_anim.png.import»     Ê       M	3[„ËtÕÚîÌ qH©    4   assets/art/building/airfield_anim_mask.png.import   `½     Ï       —PÕ³ Ğ¤i˜aŸA:    4   assets/art/building/airfield_china_age6.png.import  ğ     Ğ       Ü«:°õ¤e¾3'ê å¬f    8   assets/art/building/airfield_china_age6_dano.png.import  t     Ô       ›8ìö…™³œ@ÇCûxØ(ÿ    <   assets/art/building/airfield_china_age6_dano_mask.png.importày     Ù       <İJ‘±ûT”†¨ò8U€A5    8   assets/art/building/airfield_china_age6_mask.png.import P~     Õ       A3ëiE5¬5w+S*    4   assets/art/building/airfield_francia_age6.png.import â     Ò       ÿEß&¹?¥50ö ˜ˆN    <   assets/art/building/airfield_francia_age6_dano.png.import   8     Ö       ª7oo«ã8¿äĞŞ¯â${    @   assets/art/building/airfield_francia_age6_dano_mask.png.import  P=     Ü        X¦k²ªßn¢o$¦,ê    <   assets/art/building/airfield_francia_age6_mask.png.import   ÀA     ×       ^!va/6”±•]ZU2    8   assets/art/building/airfield_inglaterra_age6.png.import à¦     Õ       q×ËÂqÔ=êc`.÷ƒq>¤    <   assets/art/building/airfield_inglaterra_age6_dano.png.import ş     Ú       ‡ñSGnÌÑªÂ3ğ$v    D   assets/art/building/airfield_inglaterra_age6_dano_mask.png.import   @     ß       ~½ júú~ÌBYï‰Î    <   assets/art/building/airfield_inglaterra_age6_mask.png.import°     Ú       õ‚­“ï@ÉÅYønsƒ    4   assets/art/building/airfield_japon_age6.png.import  Pl     Ï       ÈqäUVT1y(³`9ìùÍ    8   assets/art/building/airfield_japon_age6_dano.png.import ğÃ     Õ       Ì!¿Òbª
+m      S£)Î(ñ2ÛÂw®ËÒÚ¬    X   .godot/imported/zhuge_nu_die_china_age3_mask.png-996a25e676b2cb0316aad603d9994c4c.ctex   ô    ª       ,å¥Ğı)Ê×}EB»-´    T   .godot/imported/zhuge_nu_die_china_age4.png-fcca35320e8db8f6f93f8c20747f1b0d.ctex   °*ô    jr      uƒgÅ¿Õ&LöpôÆ–ßL    X   .godot/imported/zhuge_nu_die_china_age4_mask.png-f1b032b9c8be8c667c1b7ec1586ebe7b.ctex   ô    2      ğñÇMŸ+9cXœ1Í'    T   .godot/imported/zhuge_nu_idle_china_age3.png-8f0806530623f80a8079d4ef66e04304.ctex   ®ô    Ê!      Pë~×I5cŒ’4ş$    X   .godot/imported/zhuge_nu_idle_china_age3_mask.png-d027519fca0f41ac3a53ebf22a5bbe0f.ctex ĞĞô    (      @Üç¥¨óqØçÏk|    T   .godot/imported/zhuge_nu_idle_china_age4.png-7797697447d3f1d58705786774d6573f.ctex  àÖô    ¬#      ì<LVö>=É ¸Í¡æ    X   .godot/imported/zhuge_nu_idle_china_age4_mask.png-3ba3aac1fd35664c51f980ac73840d65.ctex pûô    8      ^Æ/qÓ¼˜9Éö\ÀÈ    T   .godot/imported/zhuge_nu_walk_china_age3.png-2ad45e985c590ff85c05ee6f1e13410a.ctex   õ    ôw      Ü”r~¦rn¡¡‚ö!ğ    X   .godot/imported/zhuge_nu_walk_china_age3_mask.png-e24ec76f89fd2f3753901fd37d4389a5.ctex pyõ    Ì      ¼›¨úVvˆVVú§ÛH    T   .godot/imported/zhuge_nu_walk_china_age4.png-f9b9a50e5e7738ae3a1fe0be91170808.ctex   õ    }      å]1?R'yjğ|jâ5c    X   .godot/imported/zhuge_nu_walk_china_age4_mask.png-f17c174cf10ecaa28cf3898218ed4e49.ctex ö    |      ÅL#/L·d-œª¦       .godot/uid_cache.bin0¬"    .     7§¡tÜpê*Öª´W    (   assets/art/building/airfield.png.import  è     Å       ªiÉ+¡^`ä‹s¡”    8   assets/art/building/airfield_alemania_age6.png.import   €M     Ó       tD›&š'Õ7³Qíşf    <   assets/art/building/airfield_alemania_age6_dano.png.import  à£     Ø       psÔ¹]tR‹›=å€À    @   assets/art/building/airfield_alemania_age6_dano_mask.png.import  ©     Ü       h×Pn}âÍØ£÷1Éâuu    <   assets/art/building/airfield_alemania_age6_mask.png.import  ­     ×       Ï‘Šª9Íµ0²ÙZû.    ,   assets/art/building/airfield_anim.png.import»     Ê       M	3[„ËtÕÚîÌ qH©    4   assets/art/building/airfield_anim_mask.png.import   `½     Ï       —PÕ³ Ğ¤i˜aŸA:    4   assets/art/building/airfield_china_age6.png.import  ğ     Ğ       Ü«:°õ¤e¾3'ê å¬f    8   assets/art/building/airfield_china_age6_dano.png.import  t     Ô       ›8ìö…™³œ@ÇCûxØ(ÿ    <   assets/art/building/airfield_china_age6_dano_mask.png.importày     Ù       <İJ‘±ûT”†¨ò8U€A5    8   assets/art/building/airfield_china_age6_mask.png.import P~     Õ       A3ëiE5¬5w+S*    4   assets/art/building/airfield_francia_age6.png.import â     Ò       ÿEß&¹?¥50ö ˜ˆN    <   assets/art/building/airfield_francia_age6_dano.png.import   8     Ö       ª7oo«ã8¿äĞŞ¯â${    @   assets/art/building/airfield_francia_age6_dano_mask.png.import  P=     Ü        X¦k²ªßn¢o$¦,ê    <   assets/art/building/airfield_francia_age6_mask.png.import   ÀA     ×       ^!va/6”±•]ZU2    8   assets/art/building/airfield_inglaterra_age6.png.import à¦     Õ       q×ËÂqÔ=êc`.÷ƒq>¤    <   assets/art/building/airfield_inglaterra_age6_dano.png.import ş     Ú       ‡ñSGnÌÑªÂ3ğ$v    D   assets/art/building/airfield_inglaterra_age6_dano_mask.png.import   @     ß       ~½ júú~ÌBYï‰Î    <   assets/art/building/airfield_inglaterra_age6_mask.png.import°     Ú       õ‚­“ï@ÉÅYønsƒ    4   assets/art/building/airfield_japon_age6.png.import  Pl     Ï       ÈqäUVT1y(³`9ìùÍ    8   assets/art/building/airfield_japon_age6_dano.png.import ğÃ     Õ       Ì!¿Òbª
 x².èå½!c    <   assets/art/building/airfield_japon_age6_dano_mask.png.import0É     Ù       ôÚöÃ}ï 7ÿjÖ<t    8   assets/art/building/airfield_japon_age6_mask.png.import  Í     Õ       #„yÜŠn4v»Mşo´Ë    ,   assets/art/building/airfield_mask.png.importÏ     É       ŒÁÉôõ?j‰qb¯=\®¾ï    8   assets/art/building/airfield_mongolia_age6.png.import   Ğ4     Ó       FÈ?#ûbBHV´£Š`    <   assets/art/building/airfield_mongolia_age6_dano.png.import  `‹     Ø       ùA¹¸I^‹ú¼Déñî    @   assets/art/building/airfield_mongolia_age6_dano_mask.png.import       İ       ¹;U‘Ö²O0§j$x—ˆ    <   assets/art/building/airfield_mongolia_age6_mask.png.import  •     ×       ÔQ8¾Ø<ú×Õ³(ÍB?    8   assets/art/building/airfield_otomanos_age6.png.import   €ø     Ó       ìÜƒ¤èèÈÿ¾Í¼ú¢    <   assets/art/building/airfield_otomanos_age6_dano.png.import  N     Ø       `*q
 98s*^¥öôÃV    @   assets/art/building/airfield_otomanos_age6_dano_mask.png.import ĞS     İ       ‰õµi!ûv¤+“´öo€    <   assets/art/building/airfield_otomanos_age6_mask.png.import  @X     Ø       :ñ¿¹|D¢	›¯o‘N\    0   assets/art/building/airfield_rus_age6.png.import¼     Î       Kh”a÷C… "gÿÒÁäë    8   assets/art/building/airfield_rus_age6_dano.png.import         Ó       
 +÷’¸lóq¦»*Š    <   assets/art/building/airfield_rus_age6_dano_mask.png.import  `     Ø       pT+ÜGÀ¤ÀnV;½l)    8   assets/art/building/airfield_rus_age6_mask.png.import   Ğ     Ó       rgŞ²­¤ãòsÆ9®y@    ,   assets/art/building/archery_range.png.import@;     É       R°•'bpø¿°Ìõ=    <   assets/art/building/archery_range_alemania_age2.png.import   ¢     Ø       ınèaL‡?„ö¸càò    @   assets/art/building/archery_range_alemania_age2_dano.png.import ù     İ       š9'ú•£€µ. ‹y8ß    D   assets/art/building/archery_range_alemania_age2_dano_mask.png.import ş     â       ¬)ÙÍk;äNÃi€"mŸÂM    @   assets/art/building/archery_range_alemania_age2_mask.png.import      Ü       üÌéßñ‰1c/áD5h•G    <   assets/art/building/archery_range_alemania_age3.png.import  °e     Ø       1­¤l›ÉJy´…Ñ¶˜F    @   assets/art/building/archery_range_alemania_age3_dano.png.import  ¼     İ       NEñ¦rÙ­}ÙãËö’R‰    D   assets/art/building/archery_range_alemania_age3_dano_mask.png.importÀÁ     á       Uv‰òr‘‘Í•µ„°ç5]    @   assets/art/building/archery_range_alemania_age3_mask.png.import PÆ     İ       ÄöúŒÉ>=¨$¡ÛÈ~g#    <   assets/art/building/archery_range_alemania_age4.png.import   %     Ø       èX[ 6m¸‚i@ïä&õÖ    @   assets/art/building/archery_range_alemania_age4_dano.png.import 0x     İ       ¯(‚šVJ‚˜;–…ã
@@ -75080,35 +75080,42 @@ iá€tM    8   assets/art/unit/villager_walk_wood_otomanos.png.import  à÷æ    Ø
 Ÿºöß)‡öÄe    (   assets/audio/combate_lanza_2.ogg.import 0¿    ·       _xøèSü–GşÂŒ%FÎw    ,   assets/audio/combate_mosquete_1.ogg.import  àí    º       ‚@‘´sµ§ÆT,ZS·    ,   assets/audio/combate_mosquete_2.ogg.import  P    ¹       –nî-ïëÖ)AHÌ_    (   assets/audio/combate_muerte_1.ogg.import:    ¸       È‰‰*çó`úÑ¶•§Ãà    (   assets/audio/combate_muerte_2.ogg.importğ]    ¸       YËÌs$‰«ßMA±¸ä    (   assets/audio/combate_muerte_3.ogg.importÀ~    ¸       ŠqÃÒƒHÖåúQÍîÎİ    0   assets/audio/combate_tanque_disparo_1.ogg.import°µ    ¿       Ìºïé°ŞŠT¬0{Á}¾    0   assets/audio/combate_tanque_motor_1.ogg.import  ğä    ½       rsçG&W>Ûu´(A    (   assets/audio/orden_aldeano_1.ogg.import à    ·       ’ş~Âªä† /Òˆœç–    (   assets/audio/orden_aldeano_2.ogg.import €$    ·       —ø”bc8&ú?ìò‰-=    (   assets/audio/orden_arquero_1.ogg.import  ?    ·       k»õ>>\!¢ 'O8/Ó    (   assets/audio/orden_arquero_2.ogg.import  b    ·       â¹ªÆ­í5¸CxL»CéL©    (   assets/audio/orden_blindado_1.ogg.importPš    ¸       A©~Á¬ËVä¼Iãˆ¨    (   assets/audio/orden_blindado_2.ogg.importpÒ    ¸       ,ã8EÏ§ÕØ®Ì˜    ,   assets/audio/orden_caballeria_1.ogg.import  ğ    º       b¤ÚâTÄä†>/I¾¡şd    ,   assets/audio/orden_caballeria_2.ogg.import  0=    º       íâÌ3ÈyfaT*-”Ü§    ,   assets/audio/orden_explorador_1.ogg.import  €h    º       -7½tÀÚ½C§Öhàö†±    ,   assets/audio/orden_infanteria_1.ogg.import  à†    º       ØÍb°”p¯·¶Ô…ä    ,   assets/audio/orden_infanteria_2.ogg.import  À§    º       )û5¬rÇ¹Äù˜æK»+    ,   assets/audio/orden_infanteria_3.ogg.import  Å    º       w„_JŸ=sµ_Q áå    (   assets/audio/orden_maquina_1.ogg.import Ğö    ·       /d‘ŒWi>wƒ–®    (   assets/audio/orden_maquina_2.ogg.import  $    ¶       CZÿ±VŸ¢³+ÓQ§:    (   assets/audio/paso_caballo_1.ogg.import  ğC    ¶       zĞæÀ5§úä®şcñ<¦    (   assets/audio/paso_caballo_2.ogg.import  @_    ¶       ­ˆ2¬5Œğ»L4ÿe¿CÚ    $   assets/audio/paso_suelo_1.ogg.importàx    ´       îŞ+–M÷"_Æ­ã–    $   assets/audio/paso_suelo_2.ogg.import0’    ´       5\ê`pkãÔvM!Ä–    $   assets/audio/paso_suelo_3.ogg.importÀ­    ´       ˆõ;e®]lQ$sş„+    $   assets/audio/paso_suelo_4.ogg.importĞÆ    ´       İ ˜‚>ÓFµ[Õ©Ì>    ,   assets/audio/trabajo_arbol_cae_1.ogg.import 0    »       ªw²Ñ	ì%$°=S¬0‡    (   assets/audio/trabajo_bayas_1.ogg.import à/    ¶       x]šûîÀ,”ÓÃ9B%×iÙ    (   assets/audio/trabajo_bayas_2.ogg.import àR    ·       u~¾¸îäËÚ¹ VÜ8    ,   assets/audio/trabajo_construir_1.ogg.import àl    »       Š"æ?“ö î”I}ÍÆÛÃH    ,   assets/audio/trabajo_construir_2.ogg.import €…    º       ¨pıE#Ğ¥”Î iÔ    ,   assets/audio/trabajo_construir_3.ogg.import 0¡    »       §Š/F†3WGÆnak*    ,   assets/audio/trabajo_cultivar_1.ogg.import  ĞÆ    º       a|é~ğK«"Kq	~üq    ,   assets/audio/trabajo_cultivar_2.ogg.import  pè    º       =ÿP~Æ„k€ :±2–L½    ,   assets/audio/trabajo_depositar_1.ogg.import @    º       >áÿÛ×±İ!¶íu     ,   assets/audio/trabajo_depositar_2.ogg.import 0*    »       	)ŞıMÌÈhmıåÅÃL    ,   assets/audio/trabajo_depositar_3.ogg.import  G    »       MDaÚ+±\$|4^Ê6v    ,   assets/audio/trabajo_picar_oro_1.ogg.import  f    »       7êS\8™Ş·/_ÄwP    ,   assets/audio/trabajo_picar_oro_2.ogg.import †    »       lĞœ¸-ÈàÏ&O¤ÓJşƒ    0   assets/audio/trabajo_picar_piedra_1.ogg.import  `¨    ¾       ÑŞtø¼¶ >‰u(W_MU    0   assets/audio/trabajo_picar_piedra_2.ogg.import  Ì    ¾       ŸÙÏ±ÂL“©ø–WBü    0   assets/audio/trabajo_picar_piedra_3.ogg.import  °ğ    ¾       ³Gg‹5Õ}RDÑ¼–    (   assets/audio/trabajo_talar_1.ogg.import À
     ¶       ~ú«ë,îº|¯I'    (   assets/audio/trabajo_talar_2.ogg.import %    ·       {n;çÇMß^/zë?¶    (   assets/audio/trabajo_talar_3.ogg.import P@    ·       ‡ó'¤}^ G}’\=[[3    $   assets/audio/ui_abrir_1.ogg.import  à]    ²       	¯Í ‡(ú]5/‡£    $   assets/audio/ui_cerrar_1.ogg.import w    ³       ‰xÆbIO<Üil¶ï-ºm_    $   assets/audio/ui_clic_1.ogg.import   p    ±       Á#,;¥Dqm€t=Ï/o¶÷    $   assets/audio/ui_error_1.ogg.import   ®    ±       5%Yßel1;j$ñ©˜®q    $   assets/audio/ui_hover_1.ogg.import  pÁ    ²       Üÿ†DêcgÖ{2øK6‰       assets/ui/theme.tres.remap   W"    b       r”+^x² nù¸nŒpEİı    (   audio/codigo/exportar_musica.gd.remap   pW"    7       õnïqÒSøá2É'Ö3        audio/codigo/exportar_musica.gdc°Ì    €      øİI*áë×·kÇMÓ
        data/ages.json  0Ù    Ù      ÓßùœÇÏq¬¬çºyÿÑ       data/ai.jsonİ    n      ¯¯†sH]F*,ã+ü±PP       data/biomes.json€ö    ú      ÿ1â·›ê¬û¼‘«d       data/buildings.json €ı    c%      &Ûj(”‹KÓ÷‰ç€k,/       data/civilizations.json ğ"     +      Ir›Á\t¿ê²S       data/fauna.json N            ¯çm™q¯ğ›,ãRñ‘õ       data/game_config.json   0P     ğ      ~¯íÊ[1ˆ%8æò…'       data/map_types.json  V     Å
-      áƒ¢$ªI*“SB•£ÕGL4       data/match_options.json ğ`     N      ­á$ôv^e†ròÅ&Ò       data/monuments.json @g     \%      ­k£eT7o›„Œi’Û*‹       data/orders.json Œ     à      QÑ•|œøØİ\~Ÿ…µ       data/players.json   €            "Ş»ª1£n	ùJÅz	}       data/red.json   ¢     ƒ       ¹d™*ÍQø×TÍµ'       data/resources.json  £     É       äŸé›|š,Fß[F¨       data/techs.json ğ£     È      ¸¤¸ÀÚ–ıñ>qÜZ‚       data/units.json ÀÀ     Õr      ›Cf@º²5ä¿ĞÓÊ       data/visual_states.json  3!    8      Òµ,xÖpeÜRª‰¼       data/world.json à4!    !      hÈ2Û»U¶³gAÄ½0z¼       project.binary  ÀÚ*    ø      ^¬7“¹«™ˆ#0sƒ       server/package.json àO!    ß       Z­õÔæ)’‘œe J       src/audio/audio_hub.gd.remapàW"    .       š:¶0¸*ËÓÚ-•»ê.F       src/audio/audio_hub.gdc ÀP!    ›      ”®¼)†ØtæÒÌ³²ø        src/audio/banco_sonidos.gd.remapX"    2       ùwy™Òİÿ[on ~H£       src/audio/banco_sonidos.gdc `n!    «      sµ¡)òä3ılA‹ë¤G       src/audio/enganches.gd.remapPX"    .       È»wCÉKb“õn8”bÂf       src/audio/enganches.gdc r!    F      LÑP“0—Ç¼I3’Ö    $   src/audio/generador_musica.gd.remap €X"    5       0`ù»#ôl‘€m£PñeE        src/audio/generador_musica.gdc  `‚!    ³      sßkú:È˜µ¦½Z±ç        src/audio/guion_sonoro.gd.remap ÀX"    1       íäíœx# %°ï™VçS       src/audio/guion_sonoro.gdc   œ!          Sş{Ï^DU¼';¿       src/audio/limitador.gd.remap Y"    .       `ğ(ÎSËÓ²_!)†ùòŞ       src/audio/limitador.gdc @·!    ø      U;‰J£×Y©!"FŠ        src/audio/lista_musica.gd.remap 0Y"    1       ¤~Ûı®éë6ãB¾WÑ\       src/audio/lista_musica.gdc  @¾!    ¦      3>›»,³Öf"Y ï‹EE       src/audio/musica.gd.remap   pY"    +       4Ë…¸6’M±Ä(.FV       src/audio/musica.gdcğÄ!    «      ¶öçl“è17 Ï1~ëÌ™*        src/audio/musica_subida.gd.remap Y"    2       Ú&_óÌ¦‹&£ê(L       src/audio/musica_subida.gdc  Õ!    …      ¥ŞŒ!æ¸úH~q,Á’"       src/audio/sinte.gd.remapàY"    *       .¦Œ‡õ.Dkï¬Şa       src/audio/sinte.gdc 0é!    s      ’GkÀ—”…FŞXğeØ9	½       src/audio/situacion.gd.remapZ"    .       „]¡Ù‚€k¸×ØW›4       src/audio/situacion.gdc °ı!    Ï      Õü8$åë±ÃÛs^ƒêNĞP       src/audio/sonidos.gd.remap  @Z"    ,       •1}Ä8‘_õwËÚ9ä±       src/audio/sonidos.gdc   €"    Ì      Æıl÷>
-øa†VQšTáú       src/game_session.gd.remap   °T"    +       š¨P/íáLô1ˆ•pJÄ       src/game_session.gdc ®     F      A_ıÔ<‡Œ‹×<„_ù·*ä        src/red/cliente_sala.gd.remap   pZ"    /       Ú´¹ÂflkmÎxGğã×       src/red/cliente_sala.gdcP"    ƒ      V»•Sp‘‹Sk‡^<M¸       src/red/juego_red.gd.remap   Z"    ,       "ªr£÷x«Ë‡<uæ‰       src/red/juego_red.gdc   à"    ì"      ¡…Õ%mÕÏBÓøvG       src/red/order_log.gd.remap  °W"    ,       °˜Àğ¼é²Ïdg Šfiv       src/red/order_log.gdc   7!    Æ      ­¥©PĞ88˜=8ß±²oh       src/red/partida_red.gd.remapPR"    .       Ä.ı:VB€ñ’÷ÇW„û       src/red/partida_red.gdc Ğ3     3       PVÏæ@?ëzXô}       src/red/red_config.gd.remap ğQ"    -       r)UI,|
-Ê]ÎTç§]       src/red/red_config.gdc  à(     ã      šà_,Š{ú6ÎÚïöoî        src/red/red_guardado.gd.remap    P"    /       ?ßL ¥.—’›êŠ        src/red/red_guardado.gdc0"
-     û	      6OBïİ®åÏW,×95/%¾       src/save_manager.gd.remap   àT"    +       …ØÉóõQ1
-Æ3‘¥¡Oü       src/save_manager.gdcğ>     u      °6¨Ø{xE~Œ™€3        src/sim/biome_generator.gd.remap Q"    2       ¿¦-jòŠHê…êÓ	       src/sim/biome_generator.gdc Ğë
-     &      Åî”ôAù´Õ¿80¾öL       src/sim/building.gd.remap   S"    +       lâ érKB  „àÑ×ò¬9       src/sim/building.gdc¨     ˜@      ıéşëf¯¢q¾5è
-‚Ÿ       src/sim/capital.gd.remap R"    *       ğ&Õ)…£Û´_v€RS¶       src/sim/capital.gdc Ğ-     ÷      FxD˜¤J™qlWmn.è¯       src/sim/civ_income.gd.remap €S"    -       åÑ8g¬åXê—G$ÃNa       src/sim/civ_income.gdc  ğ	     f      Ì;çN)Bä
+      áƒ¢$ªI*“SB•£ÕGL4       data/match_options.json ğ`     N      ­á$ôv^e†ròÅ&Ò       data/monuments.json @g     \%      ­k£eT7o›„Œi’Û*‹       data/orders.json Œ     à      QÑ•|œøØİ\~Ÿ…µ       data/players.json   €            "Ş»ª1£n	ùJÅz	}       data/red.json   ¢     ƒ       ß*dtAŞQ-÷ÚoØe[dñ       data/resources.json  £     É       äŸé›|š,Fß[F¨       data/techs.json ğ£     È      ¸¤¸ÀÚ–ıñ>qÜZ‚       data/units.json ÀÀ     Õr      ›Cf@º²5ä¿ĞÓÊ       data/visual_states.json  3!    8      Òµ,xÖpeÜRª‰¼       data/world.json à4!    !      hÈ2Û»U¶³gAÄ½0z¼       project.binary  ÀÚ*    ø      ^¬7“¹«™ˆ#0sƒ       server/package.json àO!    ß       Z­õÔæ)’‘œe J       src/audio/audio_hub.gd.remapàW"    .       š:¶0¸*ËÓÚ-•»ê.F       src/audio/audio_hub.gdc ÀP!    ›      ”®¼)†ØtæÒÌ³²ø        src/audio/banco_sonidos.gd.remapX"    2       ùwy™Òİÿ[on ~H£       src/audio/banco_sonidos.gdc `n!    «      sµ¡)òä3ılA‹ë¤G       src/audio/enganches.gd.remapPX"    .       È»wCÉKb“õn8”bÂf       src/audio/enganches.gdc r!    F      LÑP“0—Ç¼I3’Ö    $   src/audio/generador_musica.gd.remap €X"    5       0`ù»#ôl‘€m£PñeE        src/audio/generador_musica.gdc  `‚!    ³      sßkú:È˜µ¦½Z±ç        src/audio/guion_sonoro.gd.remap ÀX"    1       íäíœx# %°ï™VçS       src/audio/guion_sonoro.gdc   œ!          Sş{Ï^DU¼';¿       src/audio/limitador.gd.remap Y"    .       `ğ(ÎSËÓ²_!)†ùòŞ       src/audio/limitador.gdc @·!    ø      U;‰J£×Y©!"FŠ        src/audio/lista_musica.gd.remap 0Y"    1       ¤~Ûı®éë6ãB¾WÑ\       src/audio/lista_musica.gdc  @¾!    ¦      3>›»,³Öf"Y ï‹EE       src/audio/musica.gd.remap   pY"    +       4Ë…¸6’M±Ä(.FV       src/audio/musica.gdcğÄ!    «      ¶öçl“è17 Ï1~ëÌ™*        src/audio/musica_subida.gd.remap Y"    2       Ú&_óÌ¦‹&£ê(L       src/audio/musica_subida.gdc  Õ!    …      ¥ŞŒ!æ¸úH~q,Á’"       src/audio/sinte.gd.remapàY"    *       .¦Œ‡õ.Dkï¬Şa       src/audio/sinte.gdc 0é!    s      ’GkÀ—”…FŞXğeØ9	½       src/audio/situacion.gd.remapZ"    .       „]¡Ù‚€k¸×ØW›4       src/audio/situacion.gdc °ı!    Ï      Õü8$åë±ÃÛs^ƒêNĞP       src/audio/sonidos.gd.remap  @Z"    ,       •1}Ä8‘_õwËÚ9ä±       src/audio/sonidos.gdc   €"    Ì      Æıl÷>
+øa†VQšTáú       src/game_session.gd.remap   €O"    +       š¨P/íáLô1ˆ•pJÄ       src/game_session.gdc …	     F      A_ıÔ<‡Œ‹×<„_ù·*ä        src/red/cliente_sala.gd.remap   pZ"    /       Ú´¹ÂflkmÎxGğã×       src/red/cliente_sala.gdcP"    ƒ      V»•Sp‘‹Sk‡^<M¸       src/red/juego_red.gd.remap   Z"    ,       "ªr£÷x«Ë‡<uæ‰       src/red/juego_red.gdc   à"    ì"      ¡…Õ%mÕÏBÓøvG       src/red/order_log.gd.remap  °W"    ,       °˜Àğ¼é²Ïdg Šfiv       src/red/order_log.gdc   7!    Æ      ­¥©PĞ88˜=8ß±²oh       src/red/partida_red.gd.remappQ"    .       Ä.ı:VB€ñ’÷ÇW„û       src/red/partida_red.gdc PÇ
+     3       PVÏæ@?ëzXô}       src/red/red_config.gd.remap R"    -       r)UI,|
+Ê]ÎTç§]       src/red/red_config.gdc  `      ã      šà_,Š{ú6ÎÚïöoî        src/red/red_guardado.gd.remap   àP"    /       ?ßL ¥.—’›êŠ        src/red/red_guardado.gdcpq
+     û	      6OBïİ®åÏW,×95/%¾       src/save_manager.gd.remap   àO"    +       …ØÉóõQ1
+Æ3‘¥¡Oü       src/save_manager.gdc 
+     u      °6¨Ø{xE~Œ™€3        src/sim/biome_generator.gd.remapĞQ"    2       ¿¦-jòŠHê…êÓ	       src/sim/biome_generator.gdc 0ğ
+     &      Åî”ôAù´Õ¿80¾öL       src/sim/building.gd.remap    S"    +       lâ érKB  „àÑ×ò¬9       src/sim/building.gdcp¶     ˜@      ıéşëf¯¢q¾5è
+‚Ÿ       src/sim/capital.gd.remap R"    *       ğ&Õ)…£Û´_v€RS¶       src/sim/capital.gdc Ğ     ÷      FxD˜¤J™qlWmn.è¯       src/sim/civ_income.gd.remap P"    -       åÑ8g¬åXê—G$ÃNa       src/sim/civ_income.gdc   /
+     f      Ì;çN)Bä
 
-`ôQ  ,        src/sim/combat_forecast.gd.remap@S"    2       BfC-
-{s4`ã)Tÿh       src/sim/combat_forecast.gdc 0é     ¾       ¯âRv‡¬ç£Ôâ]ÖQ±q       src/sim/defensas.gd.remap   ÀQ"    +       6úJßH³&m¤©!¹µà       src/sim/defensas.gdc      ¸      ¡|âKsÇ~¥æÖ       src/sim/demolition.gd.remap ğS"    -       ¸úŞgªm–@¬+ØÆ2è´       src/sim/demolition.gdc   '     +      ô¤RmH©~VV¸BÜ;uQ       src/sim/exchange.gd.remap   €R"    +       ‰!¾\PHbi›ÒÑ       src/sim/exchange.gdcT     œ      ‡ö	3‘âS!-z.H?xù       src/sim/fast_march.gd.remap °R"    -       œnnáÁhgnş~Ô³”R       src/sim/fast_march.gdc  °\     s      WãymV¯Ã¬©ŒšEÍhH¯        src/sim/fauna_generator.gd.remap°S"    2       Ü:Lt(ÚÒ€öDÉıÎ       src/sim/fauna_generator.gdc `     2      ÈfìªÎõÔ‘@2        src/sim/flee.gd.remap   P"    '       Sº\xïå?Û‚=äÉ¼†       src/sim/flee.gdc`9
-     Û      _5ö—°¥ÙW< MWşÃwÏ       src/sim/flight.gd.remap `Q"    )       4–ggv„ê¦ªo>o—       src/sim/flight.gdc   ü
-     “      ÚhxShH=«¡üØEƒ       src/sim/frontier.gd.remap   ğP"    +       u4jØ€@à×p?I>ùña±       src/sim/frontier.gdcàŞ
-     â      ^Éf®ç;0Ñê9’3       src/sim/game_data.gd.remap  ÀP"    ,       9Ñ1ezêfƒëÎëóM       src/sim/game_data.gdc   @J
-      ”      ı¡Ä…óÑ9ÀÙú3£*       src/sim/game_map.gd.remap   Q"    +       @Øtê´EÊ‚ò …¼       src/sim/game_map.gdc      q      h£„£ŒÕ“í‚ a†       src/sim/game_state.gd.remap àR"    -       °)ùXù‘!l6…70§Tş       src/sim/game_state.gdc  0b     ZF      \n}-/HŞsƒ_+ûr    $   src/sim/map_connectivity.gd.remap   PP"    3       \[ê§B*Ü—Z–ş}       src/sim/map_connectivity.gdc0,
-     (      µ2Fy¥2ÁNoƒ,	Ç<ò‡        src/sim/map_generator.gd.remap   E"    0       QëÔ˜ÄÏÃb½Q.âÈÎ/       src/sim/map_generator.gdc    8     ±%      B†°FbX…k>óÁ	»       src/sim/map_types.gd.remap  0E"    ,       ³¼Òô|,.tR.nTeFV¥       src/sim/map_types.gdc   `^     §      ügHÎ„lû7¼ÛßMzÈ        src/sim/military_school.gd.remap@F"    2       zÔĞ*/g)@
-½éF       src/sim/military_school.gdc °È     	      EŞà+•”¹=šˆ¸Ó4vËf        src/sim/mine_generator.gd.remap @B"    1       %…6‘_ÀMù%É)¬Ùyeì       src/sim/mine_generator.gdc  ğÇ     7      9K5¦ÆÜˆæjX¥Dò.       src/sim/modifiers.gd.remap  `?"    ,       3ñ)í&ó5=Sb       src/sim/modifiers.gdc   ÀE      î       ›v»…®†™ä’Yî¹¯·       src/sim/order.gd.remap  Ğ?"    (       ätdû—$²øÂ¯r       src/sim/order.gdc          R      2ª)ª†èÑqH·‡       src/sim/pathfinder.gd.remap Ğ>"    -       ŞÃVù v_‹Tõe½       src/sim/pathfinder.gdc          F0      yÿİ‘á¿Ë#umóäa¢       src/sim/population.gd.remap C"    -       «zMêªV_y½C½&       src/sim/population.gdc  °˜           “XË¥IÜóìò0™4<Ì       src/sim/progress.gd.remap   `C"    +       ğ›ñ–_aœš”ÑY½£       src/sim/progress.gdc z           E}ğ~<ªŠ·_åJ`        src/sim/progress_data.gd.remap  0D"    0       Õø‡\äˆÅ¢qEĞ©†Ÿ-œ       src/sim/progress_data.gdc    ª     DD      cÏ+~Oú¬ˆAt’êƒ       src/sim/refuge.gd.remap 0@"    )       8ÄÛì9Îx…)’Ö!       src/sim/refuge.gdc  0§      `      ö&eûŸSœ è®;0£(        src/sim/resource_node.gd.remap   D"    0       ­!‡Ê®AºÅŸxõÇÕŒ¾       src/sim/resource_node.gdc   °¦     á      d¤= ×ªP˜‰0®       src/sim/rival_ai.gd.remap   °B"    +       ±€œ'¦ÏÊKqõ¯§³ÓÁ       src/sim/rival_ai.gdc°÷     €j      âÀ£]‡ÓºÂ«šôØr-        src/sim/rival_ai_apuros.gd.remap C"    2       Ä&j¯Ï¡^™~à³g`       src/sim/rival_ai_apuros.gdc Ğp     Ç	      a˜ı«÷c·Ou³£G        src/sim/rival_ai_civs.gd.remap  €B"    0       Å›Öcğ#$ê¨1ù¤¸êœ       src/sim/rival_ai_civs.gdc   0Û     u      oqëHXÔ‘å-d‚¤á    $   src/sim/rival_ai_defensas.gd.remap   B"    4       t©¾jú& =WNnËŞu£        src/sim/rival_ai_defensas.gdc   °½     =
-      jUE”ñğ£Â‘±µ©#Ä    $   src/sim/rival_ai_expansion.gd.remap ?"    5       ªİ”ËâÇSâb´›ëÖFNF        src/sim/rival_ai_expansion.gdc  °f      æ&      _LHÛ;›sòĞËª š        src/sim/rival_ai_guerra.gd.remapD"    2       ì€–ò,.V÷ ƒ|       src/sim/rival_ai_guerra.gdc °İ     U      O`
-vœ9ÄŠÙÉFulÍ    $   src/sim/rival_ai_trabajo.gd.remap   `@"    3       w¯»Ïn‡Ê0ñ‹^?Â‰r       src/sim/rival_ai_trabajo.gdc´            Ê8q¼|¹‘ ›|•ª…qŒ       src/sim/ruins.gd.remap  0?"    (       Õ÷@R2ùÚĞN¥6"E       src/sim/ruins.gdc   0<      †	      mŞN˜‘{7ƒ}ƒ)Ë        src/sim/scout_explorer.gd.remap àB"    1       Ã#SÂ†¦LTo¡Û‡       src/sim/scout_explorer.gdc  0b     •      ŸG¾Ÿæ¡Hµ?ªfÍÁ?ğ…       src/sim/squads.gd.remap  @"    )       7N}£Û¨¸WSZŞp!¡(       src/sim/squads.gdc   É      P      ù¦ìÛ$bvk“lsÎöõ‚)    $   src/sim/terrain_generator.gd.remap  A"    4       èr^Êş,Æ
-?–úNËúQ        src/sim/terrain_generator.gdc   °m     ¡1      õÿ]ëd\ŠÂeVÅäÍæÊ       src/sim/territory.gd.remap  ĞD"    ,       µ>ûàúÊpàŞ³¡5       src/sim/territory.gdc   À2     Ş      ½ÈÔ÷µƒFê‚à3µÌ       src/sim/trade.gd.remap  Ğ@"    (       FMAàh?)R»ÙA©ö…       src/sim/trade.gdc   ğÑ      ?.      zLÏÔ…‰¢Y¨»	Ş&µ       src/sim/treasures.gd.remap   ?"    ,       íÙ”€ûâ¡MO%âœ€`       src/sim/treasures.gdc   P0      İ      s6/=õ”÷‚Ù¬h§        src/sim/tree_generator.gd.remap ÀC"    1       Š÷¹ûò°¥î·„W¬’?        src/sim/tree_generator.gdc  Àœ     ç	      Ê{ù\:C=©UÔÍ8        src/sim/turn_resolver.gd.remap  `D"    0       è8y6vAh($1 [[@×~       src/sim/turn_resolver.gdc   ğî     ¸î      ÆSsVÊºAzŠ=·GÛ       src/sim/unit.gd.remap    A"    '       éù–A7âø[*Í4Š¦Ê       src/sim/unit.gdc0             ²%‚™·¹í¾ÅÀ8ş       src/sim/unit_traits.gd.remap @"    .       ¡’r†
-ÍseHö[ŸkÓ       src/sim/unit_traits.gdc  •      $      È¸O¡œy{ ıÁ‰“       src/sim/vision.gd.remap ĞA"    )       sšd!¶–\Ÿ»Àáí”–2       src/sim/vision.gdc  `Ÿ     C      sĞ(P2ïÏ@¦{|(        src/sim/wall_builder.gd.remap   `A"    /       ¤É`V"/în…tCò&       src/sim/wall_builder.gdc@c     o
-      êêU‚Û?ˆ8ôœÎÚa       src/sim/work_split.gd.remap 0A"    -        ˆuªÕM·”*p‹µ‚Œ       src/sim/work_split.gdc  P     èK      ú¿yz¶ŞáZY¶˜5òÃ‰    $   src/sim/world_progression.gd.remap  ğG"    4       v³eâ­a¾›ŞípeX[ä        src/sim/world_progression.gdc   =     ¤      ›s6ĞËr“…ÕèÚ Ôp       src/ui/amigo_panel.gd.remap `E"    -       ”»sÓñê©úL`Ñ-×       src/ui/amigo_panel.gdc  v     t*      –Šé(P²ÈÁî$Ó2şy·       src/ui/army_panel.gd.remap  ĞE"    ,       {¤¶mıO°ÒKŸ‰Üò       src/ui/army_panel.gdc   À¥     ?      …(~½Øµ¹í–Ã…ã3        src/ui/art/art_catalog.gd.remap °G"    1       )Oy'kÆ ²ŞKîE6B–ç       src/ui/art/art_catalog.gdc  à(     ©      '¹”¹Şå‘‘á›µü    $   src/ui/art/art_variation.gd.remap   @G"    3       aeãx^v“4U£È_º       src/ui/art/art_variation.gdc     H      ´µƒÄUz’ÌÀÇòi_b\e       src/ui/art/ground.gdshader  ğ     ç      ùï×Ùµ+•~Ì²¸Š]        src/ui/art/ground_layer.gd.remapÀF"    2       ›òŒİ¨«4eajàGuvï?       src/ui/art/ground_layer.gdc @ë     É      Åã¬ÑôpV6ìÑË€        src/ui/art/prop_atlas.gd.remap  €G"    0       Âæ@Ëö"ûÿÂ0BÅoZ       src/ui/art/prop_atlas.gdc   à     	      ­?•Ğ×Ù±…°í¨ØK2×    $   src/ui/art/sprite_animator.gd.remap  G"    5       ¡¦EˆxâÚ{’<‡WÃ@        src/ui/art/sprite_animator.gdc  ÿ     t      Yeÿ>RÑï&-*,ÿ’¡·        src/ui/art/team_color.gdshader  `é     İ      BLFJÎ`9¡)Õ'ª        src/ui/art/visual_state.gd.remap€F"    2       Úæıèôi°m7ılùMÄ–>       src/ui/art/visual_state.gdc ĞÑ     ƒ      ¤Ê§{L–ågúYu–ñë"    $   src/ui/art/world_effects.gd.remap    F"    3       ÆJ±Û…™b†®>¦Ÿîà       src/ui/art/world_effects.gdc Â     £      ëm7]å¹dò³ß)%ùY¸z    $   src/ui/art/world_markers.gd.remap   E"    3       BÉŞ5-Éj¢ñé#M       src/ui/art/world_markers.gdc      %      E5—î½mÛ°†È¾¯Ëm{    $   src/ui/camera_controller.gd.remap   °I"    3       ¬ëbÁ¥H7Œ(:gæ)       src/ui/camera_controller.gdcğª     f      D)Ú|pA—ÿÓg
-¾­       src/ui/combat_tip.gd.remap   J"    ,       ¡'ujş÷÷] lŞ6=æ%Ö       src/ui/combat_tip.gdc   €:     Ù      ü6…ÿ¥d	ğ€        src/ui/confirm_dialog.gd.remap  `H"    0       ÌrÒ{S
-WúúÎÉ‹$       src/ui/confirm_dialog.gdc   Pa           ù˜ÉŸs‚l×8o”xv        src/ui/control_groups.gd.remap  PI"    0       ·áÙwÜ×Ë-Ç&ã.       src/ui/control_groups.gdc   €     º      (ÆÖ‡ y«¬I±­q"–`       src/ui/depth_layer.gd.remap €I"    -       9Ar€ú1m€ÿˆzıhB
-       src/ui/depth_layer.gdc  @–     «      –tz^íÕ‚<³¦Ùì'ß_P       src/ui/end_screen.gd.remap  0H"    ,       ³ˆwe±î2>­ÀÆ9öø       src/ui/end_screen.gdc   @J           e²v…‡ÆH«ãH Ì84        src/ui/end_turn_icon.gd.remap    I"    /       óEÙÇÿçé¥‰xw;Œó       src/ui/end_turn_icon.gdcÀŒ     ³      şix25¡—ñüëlzj_        src/ui/exchange_panel.gd.remap  ÀH"    0       §ñ¯4ãT‡uV?‘>ª       src/ui/exchange_panel.gdc   Ğp     †      –%\a×ZÆ¼IÆ¼læw       src/ui/fight_log.gd.remap   ğH"    +       ëÅ>$“¥iI½|Û±ééx3       src/ui/fight_log.gdc`     V      LGäã”:ä^Yf½Od6µ”       src/ui/fight_report.gd.remapPJ"    .       °’qwÀÃ*IĞ¼•é       src/ui/fight_report.gdc `X     `      	ÁŒ¾<
-’>â}w6d6        src/ui/frontier_layer.gd.remap  H"    0       p/Åæ3ÿ-!cP"
-[s       src/ui/frontier_layer.gdc   `d     l      6Ï„H¸vÙ¡.c öt+á       src/ui/hud.gd.remap ğI"    %       a7z3]‘õY‚5×ÀŞÚ       src/ui/hud.gdc  `¼     ~      Ñç"/çŠ0EC½/ä       src/ui/hud.tscn.remap   M"    `       |ß%_¼äÓî©yí‰^¾       src/ui/icon_text.gd.remap   °N"    +       ¬[ÿ±°hõ|ªn\Š–‚       src/ui/icon_text.gdcğ           jË·eæßà"Î¿İ       src/ui/iso_map_view.gd.remap°K"    .       »=H%¢@{%Æ+?       src/ui/iso_map_view.gdc  ñ     üÛ      å]}± ËWN48,       src/ui/main.gd.remapàN"    &       ÷¿Qv¼µ¥H r¸QGÔ       src/ui/main.gdc 0 	     t      „İ¼hÍ-pÏE_”6ÌºS       src/ui/main.tscn.remap   L"    a       Æd”İQ*ÛV§+¢«)™       src/ui/main_menu.gd.remap   ğM"    +       >ÜÎ*c? f­÷:       src/ui/main_menu.gdc „     {      çÛÃÂŞÂ…Æà!GşÛB"(       src/ui/market_panel.gd.remap€N"    .       ~O&J¾xqc÷ËÀ_       src/ui/market_panel.gdc  Ã     î,      û>ïYF WhMt«!Â7¦       src/ui/menu_layer.gd.remap   K"    ,       ó³û„M(¯EeêR	       src/ui/menu_layer.gdc   P     a	       I¯#ÖÆnÀaÙ95.2       src/ui/minimap.gd.remap €K"    )       6(ÈÏ<›æ{­Ğ+Ç       src/ui/minimap.gdc  ĞÍ     Î#      ¢ã‹£;ù8†hV-I&Y       src/ui/minimap_math.gd.remap€J"    .       f§ãâ‘#qœ»Ìzww       src/ui/minimap_math.gdc À]     l      ±Ù×±§ÛË†êv—Iã        src/ui/monument_panel.gd.remap  ĞL"    0       ñHÛó¢:Ól““       src/ui/monument_panel.gdc   ÀC     P      @ìİÍ\œªËL=å$4        src/ui/new_game_panel.gd.remap   N"    0       ŞyLš-¦X64lÑ>¯d       src/ui/new_game_panel.gdc    ‹     —0      ^Ha·%«¨¤Y“öM†        src/ui/options_panel.gd.remap   0M"    /       Wh1Z¿’”Vµ6>        src/ui/options_panel.gdcğX     –      \ÒĞ½f8ıO `È       src/ui/order_button.gd.remap`M"    .       “õ¨ùÑ;Bú’ß÷ql       src/ui/order_button.gdc e            )Aøm¼ñå^ÃµzSìR       src/ui/order_grid.gd.remap  PN"    ,       ÉJD	ò£±ª›RææµÃİ       src/ui/order_grid.gdc   À»     T      Wz¹¹í†Yû÷ÊZ±       src/ui/order_list.gd.remap  PK"    ,       ¦İÀÆ,X½‹ ’KÁ=¥¤       src/ui/order_list.gdc   ÀŠ     C      o½ äÊ¸Ä%@Õôz­       src/ui/pause_menu.gd.remap   M"    ,       —•QòˆQæ7è‚@¯Şv¿       src/ui/pause_menu.gdc   R     Ö      ‘|V wÑ ökîÊÚ        src/ui/pending_orders.gd.remap  ğJ"    0       È½¸a—•¶F5Gø·ğ       src/ui/pending_orders.gdc    r     "      M—øˆÎuL+QŞt‚Úö	        src/ui/save_slots_panel.gd.remap°J"    2       `œ'(^ù‹J‘T’\rŞx       src/ui/save_slots_panel.gdc 0b     ğ      ÿeBÀ¶”¹M´·p«ª    $   src/ui/selection_controller.gd.remapàK"    6        :§ç<ìşŠ!yt‚él        src/ui/selection_controller.gdc  Í     ƒZ      æ&ñÛxc’5iğs{fzc        src/ui/selection_panel.gd.remap L"    1       çÈèâ`—EJ>ezyLndl       src/ui/selection_panel.gdc  À,     ñ      ËPÃÚ‡–_ˆ¬Û°úUp5        src/ui/selection_rules.gd.remap  O"    1       ò"“qôè¸Ô;c’õ       src/ui/selection_rules.gdc   ù	     á      =á tÄ{	àœ%Ötq€‹m    $   src/ui/selection_summary.gd.remap   àO"    3       ßb5pq!TòL=xû÷       src/ui/selection_summary.gdcÿ	     #      ´ï+Šq3 [jj       src/ui/tech_panel.gd.remap  pO"    ,       ªDÄÀ,j’,íIºƒ       src/ui/tech_panel.gdc   àÈ	     <0      Ã†H§í›ƒımr;0¨       src/ui/trade_panel.gd.remap 0V"    -       $W/*-;—†ƒ]© 
-O       src/ui/trade_panel.gdc  ğ     Ğ       †~aD~ë¹Ø¢åŠÎKÍê        src/ui/turn_animator.gd.remap    T"    /       ½H˜ Iv=¶D       src/ui/turn_animator.gdcĞ-     W      ñ$K¹­q7—ÍÓírªÔæ       src/ui/turn_scenes.gd.remap pU"    -       ª°³¹J·´‚5<³ê       src/ui/turn_scenes.gdc  0[     Â      a:O*8îöÒ€]×P¾       src/ui/turn_show.gd.remap   PT"    +       —ª Ãbcy™_‹ãeï       src/ui/turn_show.gdcğ„     Ô      ªtK`=šÉÍZôŒa…<5       src/ui/ui_anim.gd.remap  U"    )       ]jK%ê}ß‘™y•‚=¡Hp       src/ui/ui_anim.gdc   w     
-      v°©à¡¶êc´ØAÑ(ÓB       src/ui/ui_scale.gd.remap@U"    *        fd	­¬PäV„!ÛŒZ       src/ui/ui_scale.gdc  X           ıîCÁÈ°:Î°_³R       src/ui/unit_slots.gd.remap   V"    ,       ]Š­pƒê¼„ìn	¸İ       src/ui/unit_slots.gdc    ‰     C      cb£œçËùéÌKÜ
-Ğ       src/ui/watch_bar.gd.remap   ĞU"    +       îôğ¢­O•š°YË¬I6       src/ui/watch_bar.gdc|     †      'ÚVÔì}"˜Øé€²¯[ë       src/ui/watch_table.gd.remap €T"    -       ° º`;)×©Î³¯3‡Çµ       src/ui/watch_table.gdc  ĞŸ     Á      MHÂs}‘Ì˜D<'¤:Š       src/ui/work_sites.gd.remap  U"    ,       ›ç…Ê®hÚGÄávÑjªÏ       src/ui/work_sites.gdc   pP     §      ŸˆŸv>¤5ÖÏß½®m       tools/audit.gd.remapV"    &       ºÓ{ÜmíŒÛ,„¢kõ;       tools/audit.gdc À¼     P	      êµôOå"Æß¦‚‹
-øÁ        tools/equilibrio/torneo.gd.remapÀV"    2       È&
-¾—åİó9g…§Ù…,       tools/equilibrio/torneo.gdc Æ     
-      çé°X“êô²Fİ™)‹eº       tools/jugar/jugar.gd.remap  O"    ,       ÛI$Óûˆ ãúôJ³©¨¹       tools/jugar/jugar.gdc   Pt	     ÓK      €;ÿŒ‡/”kçóDÃO       tools/red/amigo_bot.gd.remap@O"    .       â)XX„ëŞŞİñ½Ï       tools/red/amigo_bot.gdc 0À	     ®      f(íK)ÖĞİ†½Í<“:h?        tools/red/prueba_red.gd.remap   `V"    /       êĞåqU©$Ü6rËÁÈWˆ       tools/red/prueba_red.gdcÀ¦     ü      —[B:X¤Óm‹·ë”    
+`ôQ  ,        src/sim/combat_forecast.gd.remap@P"    2       BfC-
+{s4`ã)Tÿh       src/sim/combat_forecast.gdc =
+     ¾       ¯âRv‡¬ç£Ôâ]ÖQ±q       src/sim/defensas.gd.remap   àS"    +       6úJßH³&m¤©!¹µà       src/sim/defensas.gdc #     ¸      ¡|âKsÇ~¥æÖ       src/sim/demolition.gd.remap €P"    -       ¸úŞgªm–@¬+ØÆ2è´       src/sim/demolition.gdc  P^
+     +      ô¤RmH©~VV¸BÜ;uQ       src/sim/exchange.gd.remap    Q"    +       ‰!¾\PHbi›ÒÑ       src/sim/exchange.gdcç
+     œ      ‡ö	3‘âS!-z.H?xù       src/sim/fast_march.gd.remap @Q"    -       œnnáÁhgnş~Ô³”R       src/sim/fast_march.gdc  ĞÁ
+     s      WãymV¯Ã¬©ŒšEÍhH¯        src/sim/fauna_generator.gd.remap S"    2       Ü:Lt(ÚÒ€öDÉıÎ       src/sim/fauna_generator.gdc À     2      ÈfìªÎõÔ‘@2        src/sim/flee.gd.remap   pR"    '       Sº\xïå?Û‚=äÉ¼†       src/sim/flee.gdcğ
+     Û      _5ö—°¥ÙW< MWşÃwÏ       src/sim/flight.gd.remap @R"    )       4–ggv„ê¦ªo>o—       src/sim/flight.gdc  P     “      ÚhxShH=«¡üØEƒ       src/sim/frontier.gd.remap   °P"    +       u4jØ€@à×p?I>ùña±       src/sim/frontier.gdc€d
+     â      ^Éf®ç;0Ñê9’3       src/sim/game_data.gd.remap  ĞR"    ,       9Ñ1ezêfƒëÎëóM       src/sim/game_data.gdc   Ğ!      ”      ı¡Ä…óÑ9ÀÙú3£*       src/sim/game_map.gd.remap   pS"    +       @Øtê´EÊ‚ò …¼       src/sim/game_map.gdc@     q      h£„£ŒÕ“í‚ a†       src/sim/game_state.gd.remap Q"    -       °)ùXù‘!l6…70§Tş       src/sim/game_state.gdc  p{
+     ZF      \n}-/HŞsƒ_+ûr    $   src/sim/map_connectivity.gd.remap   0S"    3       \[ê§B*Ü—Z–ş}       src/sim/map_connectivity.gdc÷     (      µ2Fy¥2ÁNoƒ,	Ç<ò‡        src/sim/map_generator.gd.remap  °T"    0       QëÔ˜ÄÏÃb½Q.âÈÎ/       src/sim/map_generator.gdc    Â     ±%      B†°FbX…k>óÁ	»       src/sim/map_types.gd.remap  U"    ,       ³¼Òô|,.tR.nTeFV¥       src/sim/map_types.gdc   Àï     §      ügHÎ„lû7¼ÛßMzÈ        src/sim/military_school.gd.remap@U"    2       zÔĞ*/g)@
+½éF       src/sim/military_school.gdc p     	      EŞà+•”¹=šˆ¸Ó4vËf        src/sim/mine_generator.gd.remap pT"    1       %…6‘_ÀMù%É)¬Ùyeì       src/sim/mine_generator.gdc  `¯     7      9K5¦ÆÜˆæjX¥Dò.       src/sim/modifiers.gd.remap  €U"    ,       3ñ)í&ó5=Sb       src/sim/modifiers.gdc        î       ›v»…®†™ä’Yî¹¯·       src/sim/order.gd.remap  àT"    (       ätdû—$²øÂ¯r       src/sim/order.gdc   `è     R      2ª)ª†èÑqH·‡       src/sim/pathfinder.gd.remap @T"    -       ŞÃVù v_‹Tõe½       src/sim/pathfinder.gdc       F0      yÿİ‘á¿Ë#umóäa¢       src/sim/population.gd.remap àU"    -       «zMêªV_y½C½&       src/sim/population.gdc  p5           “XË¥IÜóìò0™4<Ì       src/sim/progress.gd.remap   V"    +       ğ›ñ–_aœš”ÑY½£       src/sim/progress.gdc€9           E}ğ~<ªŠ·_åJ`        src/sim/progress_data.gd.remap  T"    0       Õø‡\äˆÅ¢qEĞ©†Ÿ-œ       src/sim/progress_data.gdc   À:     DD      cÏ+~Oú¬ˆAt’êƒ       src/sim/refuge.gd.remap @V"    )       8ÄÛì9Îx…)’Ö!       src/sim/refuge.gdc  W     `      ö&eûŸSœ è®;0£(        src/sim/resource_node.gd.remap  °U"    0       ­!‡Ê®AºÅŸxõÇÕŒ¾       src/sim/resource_node.gdc   €1     á      d¤= ×ªP˜‰0®       src/sim/rival_ai.gd.remap   ĞJ"    +       ±€œ'¦ÏÊKqõ¯§³ÓÁ       src/sim/rival_ai.gdcÀ)     €j      âÀ£]‡ÓºÂ«šôØr-        src/sim/rival_ai_apuros.gd.remap°L"    2       Ä&j¯Ï¡^™~à³g`       src/sim/rival_ai_apuros.gdc v     Ç	      a˜ı«÷c·Ou³£G        src/sim/rival_ai_civs.gd.remap  àK"    0       Å›Öcğ#$ê¨1ù¤¸êœ       src/sim/rival_ai_civs.gdc   @     u      oqëHXÔ‘å-d‚¤á    $   src/sim/rival_ai_defensas.gd.remap  ÀM"    4       t©¾jú& =WNnËŞu£        src/sim/rival_ai_defensas.gdc   °ñ     =
+      jUE”ñğ£Â‘±µ©#Ä    $   src/sim/rival_ai_expansion.gd.remap `N"    5       ªİ”ËâÇSâb´›ëÖFNF        src/sim/rival_ai_expansion.gdc  °$	     æ&      _LHÛ;›sòĞËª š        src/sim/rival_ai_guerra.gd.remap K"    2       ì€–ò,.V÷ ƒ|       src/sim/rival_ai_guerra.gdc @”     U      O`
+vœ9ÄŠÙÉFulÍ    $   src/sim/rival_ai_trabajo.gd.remap   ĞN"    3       w¯»Ïn‡Ê0ñ‹^?Â‰r       src/sim/rival_ai_trabajo.gdcĞ]	           Ê8q¼|¹‘ ›|•ª…qŒ       src/sim/ruins.gd.remap  0M"    (       Õ÷@R2ùÚĞN¥6"E       src/sim/ruins.gdc   ±     †	      mŞN˜‘{7ƒ}ƒ)Ë        src/sim/scout_explorer.gd.remap pL"    1       Ã#SÂ†¦LTo¡Û‡       src/sim/scout_explorer.gdc  pg     •      ŸG¾Ÿæ¡Hµ?ªfÍÁ?ğ…       src/sim/squads.gd.remap `M"    )       7N}£Û¨¸WSZŞp!¡(       src/sim/squads.gdc   »     P      ù¦ìÛ$bvk“lsÎöõ‚)    $   src/sim/terrain_generator.gd.remap  ğL"    4       èr^Êş,Æ
+?–úNËúQ        src/sim/terrain_generator.gdc   à     ¡1      õÿ]ëd\ŠÂeVÅäÍæÊ       src/sim/territory.gd.remap  °K"    ,       µ>ûàúÊpàŞ³¡5       src/sim/territory.gdc   `
+     Ş      ½ÈÔ÷µƒFê‚à3µÌ       src/sim/trade.gd.remap  M"    (       FMAàh?)R»ÙA©ö…       src/sim/trade.gdc   pÃ     ?.      zLÏÔ…‰¢Y¨»	Ş&µ       src/sim/treasures.gd.remap   J"    ,       íÙ”€ûâ¡MO%âœ€`       src/sim/treasures.gdc   à     İ      s6/=õ”÷‚Ù¬h§        src/sim/tree_generator.gd.remap @K"    1       Š÷¹ûò°¥î·„W¬’?        src/sim/tree_generator.gdc  Pé     ç	      Ê{ù\:C=©UÔÍ8        src/sim/turn_resolver.gd.remap  @L"    0       è8y6vAh($1 [[@×~       src/sim/turn_resolver.gdc   °x     ¸î      ÆSsVÊºAzŠ=·GÛ       src/sim/unit.gd.remap   €K"    '       éù–A7âø[*Í4Š¦Ê       src/sim/unit.gdc@ó            ²%‚™·¹í¾ÅÀ8ş       src/sim/unit_traits.gd.remap N"    .       ¡’r†
+ÍseHö[ŸkÓ       src/sim/unit_traits.gdc  K	     $      È¸O¡œy{ ıÁ‰“       src/sim/vision.gd.remap 0N"    )       sšd!¶–\Ÿ»Àáí”–2       src/sim/vision.gdc  `	     C      sĞ(P2ïÏ@¦{|(        src/sim/wall_builder.gd.remap    N"    /       ¤É`V"/în…tCò&       src/sim/wall_builder.gdcğû     o
+      êêU‚Û?ˆ8ôœÎÚa       src/sim/work_split.gd.remap L"    -        ˆuªÕM·”*p‹µ‚Œ       src/sim/work_split.gdc  À,     èK      ú¿yz¶ŞáZY¶˜5òÃ‰    $   src/sim/world_progression.gd.remap   H"    4       v³eâ­a¾›ŞípeX[ä        src/sim/world_progression.gdc   pè     ¤      ›s6ĞËr“…ÕèÚ Ôp       src/ui/amigo_panel.gd.remap àE"    -       ”»sÓñê©úL`Ñ-×       src/ui/amigo_panel.gdc  ;     t*      –Šé(P²ÈÁî$Ó2şy·       src/ui/army_panel.gd.remap  pE"    ,       {¤¶mıO°ÒKŸ‰Üò       src/ui/army_panel.gdc         ?      …(~½Øµ¹í–Ã…ã3        src/ui/art/art_catalog.gd.remap G"    1       )Oy'kÆ ²ŞKîE6B–ç       src/ui/art/art_catalog.gdc  °—     ©      '¹”¹Şå‘‘á›µü    $   src/ui/art/art_variation.gd.remap   F"    3       aeãx^v“4U£È_º       src/ui/art/art_variation.gdc°|     H      ´µƒÄUz’ÌÀÇòi_b\e       src/ui/art/ground.gdshader  ğ¼     ç      ùï×Ùµ+•~Ì²¸Š]        src/ui/art/ground_layer.gd.remapĞF"    2       ›òŒİ¨«4eajàGuvï?       src/ui/art/ground_layer.gdc  ‚     É      Åã¬ÑôpV6ìÑË€        src/ui/art/prop_atlas.gd.remap  PG"    0       Âæ@Ëö"ûÿÂ0BÅoZ       src/ui/art/prop_atlas.gdc   `¬     	      ­?•Ğ×Ù±…°í¨ØK2×    $   src/ui/art/sprite_animator.gd.remap €G"    5       ¡¦EˆxâÚ{’<‡WÃ@        src/ui/art/sprite_animator.gdc  pµ     t      Yeÿ>RÑï&-*,ÿ’¡·        src/ui/art/team_color.gdshader  Ğ•     İ      BLFJÎ`9¡)Õ'ª        src/ui/art/visual_state.gd.remapÀG"    2       Úæıèôi°m7ılùMÄ–>       src/ui/art/visual_state.gdc àĞ     ƒ      ¤Ê§{L–ågúYu–ñë"    $   src/ui/art/world_effects.gd.remap   F"    3       ÆJ±Û…™b†®>¦Ÿîà       src/ui/art/world_effects.gdcf     £      ëm7]å¹dò³ß)%ùY¸z    $   src/ui/art/world_markers.gd.remap    E"    3       BÉŞ5-Éj¢ñé#M       src/ui/art/world_markers.gdc`6     %      E5—î½mÛ°†È¾¯Ëm{    $   src/ui/camera_controller.gd.remap   ĞB"    3       ¬ëbÁ¥H7Œ(:gæ)       src/ui/camera_controller.gdc       f      D)Ú|pA—ÿÓg
+¾­       src/ui/combat_tip.gd.remap  pB"    ,       ¡'ujş÷÷] lŞ6=æ%Ö       src/ui/combat_tip.gdc   `ü     Ù      ü6…ÿ¥d	ğ€        src/ui/confirm_dialog.gd.remap  À?"    0       ÌrÒ{S
+WúúÎÉ‹$       src/ui/confirm_dialog.gdc   ÀA            ù˜ÉŸs‚l×8o”xv        src/ui/control_groups.gd.remap   B"    0       ·áÙwÜ×Ë-Ç&ã.       src/ui/control_groups.gdc   @     º      (ÆÖ‡ y«¬I±­q"–`       src/ui/depth_layer.gd.remap pC"    -       9Ar€ú1m€ÿˆzıhB
+       src/ui/depth_layer.gdc  €Y     «      –tz^íÕ‚<³¦Ùì'ß_P       src/ui/end_screen.gd.remap  @C"    ,       ³ˆwe±î2>­ÀÆ9öø       src/ui/end_screen.gdc   pB           e²v…‡ÆH«ãH Ì84        src/ui/end_turn_icon.gd.remap   €@"    /       óEÙÇÿçé¥‰xw;Œó       src/ui/end_turn_icon.gdc`j     ³      şix25¡—ñüëlzj_        src/ui/exchange_panel.gd.remap  `?"    0       §ñ¯4ãT‡uV?‘>ª       src/ui/exchange_panel.gdc   à$      †      –%\a×ZÆ¼IÆ¼læw       src/ui/fight_log.gd.remap    ?"    +       ëÅ>$“¥iI½|Û±ééx3       src/ui/fight_log.gdc`      V      LGäã”:ä^Yf½Od6µ”       src/ui/fight_report.gd.remap0D"    .       °’qwÀÃ*IĞ¼•é       src/ui/fight_report.gdc °ˆ     `      	ÁŒ¾<
+’>â}w6d6        src/ui/frontier_layer.gd.remap  `D"    0       p/Åæ3ÿ-!cP"
+[s       src/ui/frontier_layer.gdc        l      6Ï„H¸vÙ¡.c öt+á       src/ui/hud.gd.remap °@"    %       a7z3]‘õY‚5×ÀŞÚ       src/ui/hud.gdc   n     ~      Ñç"/çŠ0EC½/ä       src/ui/hud.tscn.remap   D"    `       |ß%_¼äÓî©yí‰^¾       src/ui/icon_text.gd.remap   0?"    +       ¬[ÿ±°hõ|ªn\Š–‚       src/ui/icon_text.gdcÀ            jË·eæßà"Î¿İ       src/ui/iso_map_view.gd.remapP@"    .       »=H%¢@{%Æ+?       src/ui/iso_map_view.gdc `      üÛ      å]}± ËWN48,       src/ui/main.gd.remap°A"    &       ÷¿Qv¼µ¥H r¸QGÔ       src/ui/main.gdc A     t      „İ¼hÍ-pÏE_”6ÌºS       src/ui/main.tscn.remap  @A"    a       Æd”İQ*ÛV§+¢«)™       src/ui/main_menu.gd.remap   ğ?"    +       >ÜÎ*c? f­÷:       src/ui/main_menu.gdcĞD      {      çÛÃÂŞÂ…Æà!GşÛB"(       src/ui/market_panel.gd.remapA"    .       ~O&J¾xqc÷ËÀ_       src/ui/market_panel.gdc      î,      û>ïYF WhMt«!Â7¦       src/ui/menu_layer.gd.remap   D"    ,       ó³û„M(¯EeêR	       src/ui/menu_layer.gdc   @     a	       I¯#ÖÆnÀaÙ95.2       src/ui/minimap.gd.remap à@"    )       6(ÈÏ<›æ{­Ğ+Ç       src/ui/minimap.gdc  @ì     Î#      ¢ã‹£;ù8†hV-I&Y       src/ui/minimap_math.gd.remapĞC"    .       f§ãâ‘#qœ»Ìzww       src/ui/minimap_math.gdc Ğz     l      ±Ù×±§ÛË†êv—Iã        src/ui/monument_panel.gd.remap  ?"    0       ñHÛó¢:Ól““       src/ui/monument_panel.gdc   p3      P      @ìİÍ\œªËL=å$4        src/ui/new_game_panel.gd.remap  B"    0       ŞyLš-¦X64lÑ>¯d       src/ui/new_game_panel.gdc   ¼     —0      ^Ha·%«¨¤Y“öM†        src/ui/options_panel.gd.remap    C"    /       Wh1Z¿’”Vµ6>        src/ui/options_panel.gdc0n     –      \ÒĞ½f8ıO `È       src/ui/order_button.gd.remapC"    .       “õ¨ùÑ;Bú’ß÷ql       src/ui/order_button.gdc p1            )Aøm¼ñå^ÃµzSìR       src/ui/order_grid.gd.remap  Ğ>"    ,       ÉJD	ò£±ª›RææµÃİ       src/ui/order_grid.gdc           T      Wz¹¹í†Yû÷ÊZ±       src/ui/order_list.gd.remap   @"    ,       ¦İÀÆ,X½‹ ’KÁ=¥¤       src/ui/order_list.gdc   PK      C      o½ äÊ¸Ä%@Õôz­       src/ui/pause_menu.gd.remap  àA"    ,       —•QòˆQæ7è‚@¯Şv¿       src/ui/pause_menu.gdc   °µ     Ö      ‘|V wÑ ökîÊÚ        src/ui/pending_orders.gd.remap  @B"    0       È½¸a—•¶F5Gø·ğ       src/ui/pending_orders.gdc   0í     "      M—øˆÎuL+QŞt‚Úö	        src/ui/save_slots_panel.gd.remapPF"    2       `œ'(^ù‹J‘T’\rŞx       src/ui/save_slots_panel.gdc Àl     ğ      ÿeBÀ¶”¹M´·p«ª    $   src/ui/selection_controller.gd.remap0E"    6        :§ç<ìşŠ!yt‚él        src/ui/selection_controller.gdc ¿     ƒZ      æ&ñÛxc’5iğs{fzc        src/ui/selection_panel.gd.remap ğD"    1       çÈèâ`—EJ>ezyLndl       src/ui/selection_panel.gdc  ¨     ñ      ËPÃÚ‡–_ˆ¬Û°úUp5        src/ui/selection_rules.gd.remap I"    1       ò"“qôè¸Ô;c’õ       src/ui/selection_rules.gdc  `Ó     á      =á tÄ{	àœ%Ötq€‹m    $   src/ui/selection_summary.gd.remap   ĞI"    3       ßb5pq!TòL=xû÷       src/ui/selection_summary.gdcPÙ     #      ´ï+Šq3 [jj       src/ui/tech_panel.gd.remap  pH"    ,       ªDÄÀ,j’,íIºƒ       src/ui/tech_panel.gdc   ğ     <0      Ã†H§í›ƒımr;0¨       src/ui/trade_panel.gd.remap @H"    -       $W/*-;—†ƒ]© 
+O       src/ui/trade_panel.gdc   õ     Ğ       †~aD~ë¹Ø¢åŠÎKÍê        src/ui/turn_animator.gd.remap   `I"    /       ½H˜ Iv=¶D       src/ui/turn_animator.gdc@|     W      ñ$K¹­q7—ÍÓírªÔæ       src/ui/turn_scenes.gd.remap ĞH"    -       ª°³¹J·´‚5<³ê       src/ui/turn_scenes.gdc  @@     Â      a:O*8îöÒ€]×P¾       src/ui/turn_show.gd.remap    I"    +       —ª Ãbcy™_‹ãeï       src/ui/turn_show.gdc\     Ô      ªtK`=šÉÍZôŒa…<5       src/ui/ui_anim.gd.remap J"    )       ]jK%ê}ß‘™y•‚=¡Hp       src/ui/ui_anim.gdc  pü     
+      v°©à¡¶êc´ØAÑ(ÓB       src/ui/ui_scale.gd.remap H"    *        fd	­¬PäV„!ÛŒZ       src/ui/ui_scale.gdc 0=           ıîCÁÈ°:Î°_³R       src/ui/unit_slots.gd.remap  0I"    ,       ]Š­pƒê¼„ìn	¸İ       src/ui/unit_slots.gdc   ğv     C      cb£œçËùéÌKÜ
+Ğ       src/ui/watch_bar.gd.remap   @J"    +       îôğ¢­O•š°YË¬I6       src/ui/watch_bar.gdc€     †      'ÚVÔì}"˜Øé€²¯[ë       src/ui/watch_table.gd.remap pJ"    -       ° º`;)×©Î³¯3‡Çµ       src/ui/watch_table.gdc       Á      MHÂs}‘Ì˜D<'¤:Š       src/ui/work_sites.gd.remap  °O"    ,       ›ç…Ê®hÚGÄávÑjªÏ       src/ui/work_sites.gdc   ğ
+     §      ŸˆŸv>¤5ÖÏß½®m       tools/audit.gd.remap V"    &       ºÓ{ÜmíŒÛ,„¢kõ;       tools/audit.gdc Ğ°     P	      êµôOå"Æß¦‚‹
+øÁ        tools/equilibrio/torneo.gd.remap@O"    2       È&
+¾—åİó9g…§Ù…,       tools/equilibrio/torneo.gdc {	     
+      çé°X“êô²Fİ™)‹eº       tools/jugar/jugar.gd.remap  pV"    ,       ÛI$Óûˆ ãúôJ³©¨¹       tools/jugar/jugar.gdc   ğd     ÓK      €;ÿŒ‡/”kçóDÃO       tools/red/amigo_bot.gd.remapO"    .       â)XX„ëŞŞİñ½Ï       tools/red/amigo_bot.gdc àr	     ®      f(íK)ÖĞİ†½Í<“:h?        tools/red/prueba_red.gd.remap   ĞV"    /       êĞåqU©$Ü6rËÁÈWˆ       tools/red/prueba_red.gdc º     ü      —[B:X¤Óm‹·ë”    
