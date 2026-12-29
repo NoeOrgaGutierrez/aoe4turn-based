@@ -44,6 +44,24 @@ estrategia remasterizado, al tamaño actual (casilla de 64×32). Orden: una civi
 - El panel de selección, los botones de órdenes y el aviso de producción enseñan el modelo 3D de la tropa o el edificio, con la
   civilización, la edad y el color de su dueño. Lo que aún no se puede hacer por edad se ve como será al llegar a ella.
 
+## Escala
+
+La medida de todo es una persona a pie: 37 píxeles, 0,95 casillas (Noe, 29 dic 2026: las murallas eran casi igual de altas que una tropa).
+
+| Qué | Alto en la hoja, en personas |
+|---|---|
+| Muralla | 1,8 a 2,1 |
+| Puerta de muralla | 2,2 a 2,5; por el paso cabe un jinete |
+| Torre | 3 a 4,4: siempre asoma por encima de la muralla |
+| Casa | 1,2 a 2,9 |
+| Edificios de 3×3 | Más altos que la casa de su civilización y edad, salvo bloques de viviendas |
+| Puerta de un edificio | Dos tercios: algo pequeña, como en cualquier juego de estrategia, para que quepa el edificio |
+| Tanque, lanzacohetes, todoterreno y camión | Un soldado llega a la torreta o al techo de la cabina |
+
+- La huella en casillas no cambia: los edificios crecen solo a lo alto. Los factores están en `art/codigo/3d/escalas.gd`.
+- Caballos, ovejas, muñecos y coches que adornan un edificio van al tamaño de las unidades del mapa, o cerca.
+- Una tropa tapada por un muro o un edificio se ve como silueta; cuenta la altura del modelo que se dibuja.
+
 ## Reglas
 
 - Estilo del pixel art 2D: el de `art/reference/estilo-isometrico.png` (y el explorador). Contorno oscuro de 1 píxel, rampas

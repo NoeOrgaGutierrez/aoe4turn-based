@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## `clave`: solo las hojas cuyo nombre contenga alguna (con `@` al final, acaba ahí). `--vista`: no guarda, solo deja la hoja ampliada en `.arte/`.
 const Taller := preload("res://art/codigo/3d/taller.gd")
+const Escalas := preload("res://art/codigo/3d/escalas.gd")
 const Hoja := preload("res://art/codigo/lib/hoja.gd")
 const PX := 45.2548
 const SS := 4
@@ -32,7 +33,11 @@ func _trabajar() -> void:
 	for clave: String in hojas:
 		if pedidos.size() > 1 and not pedidos.slice(1).any(func(p: String) -> bool: return (clave + "@").contains(p)):
 			continue
-		var h: Dictionary = hojas[clave]
+		var h: Dictionary = (hojas[clave] as Dictionary).duplicate()
+		var k := Escalas.unidad(clave)
+		if k != 1.0: # la celda crece con el vehículo
+			h["tamano"] = Vector2i((Vector2(h["tamano"]) * k / 8.0).ceil() * 8.0)
+			h["ancla"] = Vector2i(h["tamano"].x / 2, roundi(h["ancla"].y * k))
 		var r: Array = await _hoja(modelo, clave, h)
 		if vista:
 			_guardar_vista(clave, r[0], r[1])
@@ -82,7 +87,7 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 				taller.parte("cimiento") # las unidades no tienen fases de obra
 				modelo.construir(taller, clave, i, n)
 				cuerpo = taller.terminar()
-				cuerpo.transform = taller.postura
+				cuerpo.transform = Transform3D(Basis().scaled(Vector3.ONE * Escalas.unidad(clave)), Vector3.ZERO) * taller.postura
 				mats.append_array(taller.mats.values())
 			else:
 				cuerpo = cuerpo.duplicate()
@@ -126,7 +131,7 @@ func _hoja(modelo: RefCounted, clave: String, h: Dictionary) -> Array:
 		m.set_shader_parameter("mascara", 1.0)
 	var masc := await _foto(_luces[0][0])
 	_vp.queue_free()
-	return _revelar(suma, alfa, masc, s, t, (Vector2.ONE * -9999.0 if sin_suelo else ancla) if h.get("vuela", false) else Vector2.INF)
+	return _revelar(suma, alfa, masc, s, t, (Vector2.ONE * -9999.0 if sin_suelo else ancla) if h.get("vuela", false) else Vector2.INF, Escalas.unidad(clave))
 
 
 func _estudio(s: Vector2i) -> void:
@@ -171,7 +176,7 @@ func _foto(hacia: Vector3) -> PackedByteArray:
 	return im.get_data()
 
 
-func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vector2i, t: Vector2i, bajo: Vector2) -> Array:
+func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vector2i, t: Vector2i, bajo: Vector2, k_sombra := 1.0) -> Array:
 	var claros := {} # suelo sin sombra de cada celda: las figuras vecinas tapan algo de cielo
 	for i in (s.x * s.y if suma.size() > 1 else 0):
 		if alfa[i * 4 + 3] > 0: # solo cuenta el suelo: un acero o un humo más claros lo harían parecer en sombra
@@ -197,7 +202,7 @@ func _revelar(suma: Array, alfa: PackedByteArray, masc: PackedByteArray, s: Vect
 						filo = maxf(filo, alfa[(p.y * s.x + p.x) * 4 + 3] / 255.0)
 				sombra = maxf(sombra, filo * 0.55)
 		if bajo != Vector2.INF: # lo que vuela lleva una sombra redonda debajo; la suya caería en la casilla de al lado
-			sombra = 0.42 * smoothstep(1.0, 0.25, ((Vector2(x % t.x, y % t.y) - bajo) / Vector2(27, 12)).length()) if a < 0.99 else 0.0
+			sombra = 0.42 * smoothstep(1.0, 0.25, ((Vector2(x % t.x, y % t.y) - bajo) / (Vector2(27, 12) * k_sombra)).length()) if a < 0.99 else 0.0
 		var total := a + sombra * (1.0 - a)
 		if total < 0.03:
 			continue

@@ -3,6 +3,7 @@ extends RefCounted
 ## la planta y los objetos; con otro estilo, la misma planta sale de otra cultura. `S` es el estilo elegido.
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Piezas := preload("res://art/codigo/3d/piezas.gd")
+const Escalas := preload("res://art/codigo/3d/escalas.gd")
 const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
@@ -798,6 +799,9 @@ func arco(c: Vector3, u: Vector3, n: Vector3, w: float, h: float, relleno: Color
 
 ## Puerta del estilo, con el color del jugador; `c` es el centro del umbral, en la cara del muro.
 func puerta(c: Vector3, u: Vector3, n: Vector3, w := 0.26, h := 0.42) -> void:
+	if h < 0.50: # las grandes ya lo son
+		h = minf(h * Escalas.PUERTA.y, 0.52)
+		w *= Escalas.PUERTA.x
 	match S.vano:
 		"hueco":
 			placa("vidrio", c + Y * h / 2, u, n, w, h, 0.02, NEGRO)
@@ -1507,6 +1511,7 @@ func diana(p: Vector3, ang: float, r := 0.17) -> void:
 
 ## Armero con lanzas y escudos, a lo largo de `u`.
 func armero(p: Vector3, u: Vector3, n: Vector3, l := 0.42) -> void:
+	T.tamano(p + u * l / 2.0, 1.3)
 	for s: float in [0.0, l]:
 		T.viga(p + u * s, p + u * s + Y * 0.30, 0.03, Piezas.TABLA)
 	T.viga(p - u * 0.03 + Y * 0.27, p + u * (l + 0.03) + Y * 0.27, 0.028, Piezas.TABLA)
@@ -1521,15 +1526,18 @@ func armero(p: Vector3, u: Vector3, n: Vector3, l := 0.42) -> void:
 	if edad < 5:
 		for i in 2:
 			P.escudo(p + u * l * (0.25 + 0.5 * i) + n * 0.10 + Y * 0.12, (n + Y * 0.3).normalized(), 0.09)
+	T.tamano()
 
 
 ## Muñeco de entrenamiento.
 func muneco(p: Vector3) -> void:
+	T.tamano(p, 1.35)
 	T.viga(p, p + Y * 0.40, 0.036, Piezas.TABLA)
 	T.viga(p + Vector3(-0.13, 0.27, 0), p + Vector3(0.13, 0.27, 0), 0.028, Piezas.TABLA)
 	T.torno("paja", Transform3D(Basis(), p + Y * 0.15), [[0.0, 0.045, 0.045], [0.04, 0.07, 0.07], [0.12, 0.065, 0.065], [0.16, 0.03, 0.03]], Piezas.PAJA[0], 10)
 	T.bola("tela", Transform3D(Basis(), p + Y * 0.40), Vector3(0.05, 0.055, 0.05), Color(0.70, 0.58, 0.38), 10)
 	T.torno("equipo", Transform3D(Basis(), p + Y * 0.20), [[0.0, 0.073, 0.073], [0.03, 0.073, 0.073]], Piezas.EQUIPO, 10)
+	T.tamano()
 
 
 func heno(p: Vector3, r := 0.17) -> void:
@@ -1553,12 +1561,14 @@ func arbol(p: Vector3, alto := 0.45, c := Color(0.22, 0.40, 0.11)) -> void:
 
 ## Oveja o cabra pastando, mirando a `ang` (0 = +x).
 func oveja(p: Vector3, ang: float, c := Color(0.86, 0.83, 0.76)) -> void:
+	T.tamano(p, 1.35)
 	var b := Basis(Y, -ang)
 	T.bola("tela", Transform3D(b, p + Y * 0.115), Vector3(0.095, 0.062, 0.058), c, 11)
 	T.bola("cuero", Transform3D(b, p + b * Vector3(0.105, 0.105, 0)), Vector3(0.036, 0.028, 0.024), Color(0.16, 0.12, 0.10), 9)
 	for x: float in [-0.055, 0.055]:
 		for z: float in [-0.028, 0.028]:
 			T.viga(p + b * Vector3(x, 0, z), p + b * Vector3(x, 0.08, z), 0.016, Color(0.16, 0.12, 0.10), "cuero")
+	T.tamano()
 
 
 ## Ciprés en huso.
