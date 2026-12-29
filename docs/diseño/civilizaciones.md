@@ -112,7 +112,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   cada edificio paga a uno solo, y murallas y puertas no pagan. No trabaja ni lucha.
 - **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
   turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una
-  veta de piedra) saca 6 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
+  veta de piedra) saca 6 de piedra de la veta cada turno. Con un ovoo en pie, cada edificio que produce
   puede encender la **producción doble** (`double_production`): cada encargo hace dos escuadras en el tiempo de una,
   cuesta el doble y 30 de piedra más por figura (120 una escuadra de cuatro). Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
 

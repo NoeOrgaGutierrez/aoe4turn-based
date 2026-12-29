@@ -1,6 +1,6 @@
 {
-  "wood": { "node": "tree", "amount": 100 },
+  "wood": { "node": "tree", "amount": 100, "endless": true, "posts_pct": 50, "posts_max": 10 },
   "food": { "node": "berry_bush", "amount": 100 },
-  "gold": { "node": "gold_mine", "amount": 800 },
-  "stone": { "node": "stone_mine", "amount": 800 }
+  "gold": { "node": "gold_mine", "amount": 800, "endless": true, "posts_pct": 400, "posts_max": 10 },
+  "stone": { "node": "stone_mine", "amount": 800, "endless": true, "posts_pct": 400, "posts_max": 10 }
 }

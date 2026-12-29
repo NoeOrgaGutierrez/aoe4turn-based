@@ -23,6 +23,8 @@ var _vision: Vision
 var _weights: Dictionary = {}
 ## Recursos que conoce este turno (`_known_resources`): se consultan muchas veces.
 var _known: Dictionary = {}
+## Puestos de sus bosques y minas (`posts`).
+var _posts: WorkPosts = null
 var _taken: Dictionary = {}
 var _taken_count: int = -1
 var _tc: Building = null
@@ -196,6 +198,13 @@ func _saved(type: String) -> int:
 ## ¿Tiene el rival la edad que pide `kind` (unidad o edificio)?
 func _unlocked(kind: String) -> bool:
 	return _data.available_to(kind, _state.civ_of(who)) and _s.lock_reason(kind, who) == ""
+
+
+## Puestos que tiene este turno en bosques y minas.
+func posts() -> WorkPosts:
+	if _posts == null:
+		_posts = WorkPosts.new(_state, _data, who)
+	return _posts
 
 
 ## Recursos conocidos de `type` que no están en terreno enemigo.
@@ -521,13 +530,18 @@ func _build_depots() -> void:
 	if _p("plan_ahead") > 0 and _short_of_patch("wood") > _short_of_patch("food"):
 		types = ["wood", "food", "gold", "stone"]
 	for type in types:
-		if type in ["gold", "stone"] and (saving or (_p("plan_ahead") > 0 and _farm_phase() and _short_of_patch("food") > 2)):
+		if type in ["gold", "stone"] and (saving or (_p("plan_ahead") > 0 and _farm_phase() and _short_of_patch("food") > 2 \
+				and _stock("food") < 4 * int(_unit_cost("villager").get("food", 0)))):
 			continue # primero, comer
 		if int(_share()[type]) <= 0 and type != "food":
 			continue
 		var res: ResourceNode = _target_resource(type)
 		var urgent: bool = false # la mitad se queda sin madera: el campamento, antes que las casas
-		if _p("plan_ahead") > 0 and res != null:
+		if _p("plan_ahead") <= 0 and _data.has_posts(type):
+			if _short_of_patch(type) <= 0:
+				continue
+			res = _best_patch(type, false)
+		elif _p("plan_ahead") > 0 and res != null:
 			var missing: int = _short_of_patch(type)
 			var starving: bool = type == "food" and missing >= 4 and _stock("food") < 2 * int(_unit_cost("villager").get("food", 0))
 			if missing <= 0 or (_saving_for_barracks() and not starving and not _own_buildings(_camp_for(type)).is_empty()):
@@ -535,14 +549,14 @@ func _build_depots() -> void:
 			if type == "food" and _farm_phase() and not _own_buildings(_camp_for(type)).is_empty():
 				continue # una granja cuesta menos que otro molino y no se agota
 			res = _best_patch(type, starving)
-			urgent = type == "wood" and missing * 2 >= int(_state.work_split[who][type])
+			urgent = type == "wood" and posts().total(type) <= missing
 		if res == null and type in ["food", "wood"] and _state.turn < _paced("farm_wait_turns"):
 			_needs_depot = true # aún no lo ha encontrado: guarda la madera para el depósito
 		if res == null:
 			continue
 		var camp: String = _camp_for(type)
 		if camp == "" or _count_sites(camp) > 0 or (_saving_for_house() and not urgent and not _own_buildings(camp).is_empty()) \
-				or (_p("plan_ahead") <= 0 and _depot_distance(type, res.pos) <= _p("deposit_distance")):
+				or (_p("plan_ahead") <= 0 and not _data.has_posts(type) and _depot_distance(type, res.pos) <= _p("deposit_distance")):
 			continue
 		if not _can_pay(camp):
 			_needs_depot = _needs_depot or type in ["food", "wood"]
@@ -552,14 +566,14 @@ func _build_depots() -> void:
 		_place_camp(camp, res)
 
 
-## Aldeanos que quiere recogiendo `type` del mapa (sin los de las granjas) para los que no hay recursos a mano de un depósito: cada
-## recurso a `patch_radius` o menos da trabajo a `patch_workers`. En las minas basta con tener una.
+## Aldeanos que quiere recogiendo `type` y no tienen dónde: en bosques y minas, los que no caben en sus puestos (como poco quiere una
+## mina); en la comida del mapa (sin los de las granjas), cada recurso a `patch_radius` o menos de un depósito da trabajo a `patch_workers`.
 func _short_of_patch(type: String) -> int:
+	if _data.has_posts(type):
+		return maxi(RivalAITrabajo.wish(self, type), 1) - posts().total(type)
 	var people: int = int(_state.work_split.get(who, {}).get(type, 0))
 	if type == "food" and _farm_phase():
 		people -= _own_buildings("farm").size()
-	if type in ["gold", "stone"]:
-		people = 1
 	var depots: Dictionary = _depot_reach(type)
 	for r in _known_resources(type):
 		if people <= 0:
@@ -585,12 +599,12 @@ func _depot_reach(type: String) -> Dictionary:
 ## null si a menos de `center_max_distance` (`mill_max_distance` para la comida, si ya cultiva) no hay ningún grupo de `patch_min` (en las
 ## minas basta con una). Con `any` vale cualquiera.
 func _best_patch(type: String, any: bool) -> ResourceNode:
-	var depots: Dictionary = _depot_reach(type)
+	var depots: Dictionary = {} if _data.has_posts(type) else _depot_reach(type)
 	var far: int = _p("mill_max_distance") if type == "food" and _farm_phase() else _p("center_max_distance")
 	var enemy: Vector2i = _enemy_start()
 	var all: Array[ResourceNode] = _known_resources(type).filter(func(r: ResourceNode) -> bool:
 		var d: int = _dist_to(_tc, r.pos)
-		return d <= far and (enemy == Pathfinder.NO_CELL or d < _cheb(r.pos, enemy)) and not depots.has(r.pos))
+		return d <= far and (enemy == Pathfinder.NO_CELL or d < _cheb(r.pos, enemy)) and not depots.has(r.pos) and not posts().covers(r.id))
 	var at: Dictionary = {}
 	for r in all:
 		at[r.pos] = true
@@ -653,6 +667,8 @@ func _target_resource(type: String) -> ResourceNode:
 
 ## ¿Conoce algún recurso de `type` a mano: a `gather_max_distance` o menos de un depósito propio?
 func _at_hand(type: String) -> bool:
+	if _data.has_posts(type):
+		return posts().total(type) > 0
 	return _known_resources(type).any(func(r: ResourceNode) -> bool: return _depot_distance(type, r.pos) <= _p("gather_max_distance"))
 
 

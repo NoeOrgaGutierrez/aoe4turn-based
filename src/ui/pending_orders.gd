@@ -118,8 +118,12 @@ func next(state: GameState, data: GameData, who: String, current: Array[int]) ->
 	return {"building": centers[0]}
 
 
+## Con un bosque o una mina llenos, solo cuenta si alguien se ha quedado parado: los demás ya ayudan en otra cosa.
 static func _no_place(state: GameState, data: GameData, who: String) -> String:
-	return "" if not state.work_split.has(who) or state.sheltering.has(who) else WorkSplit.without_place(state, data, who)
+	if not state.work_split.has(who) or state.sheltering.has(who):
+		return ""
+	var type: String = WorkSplit.without_place(state, data, who)
+	return "" if data.has_posts(type) and WorkSplit.villagers(state, who).all(func(u: Unit) -> bool: return not u.is_idle()) else type
 
 
 func _unvisited(ids: Array) -> bool:

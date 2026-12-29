@@ -99,6 +99,7 @@ var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
 const FIGHT_LINES := 3
 var _site_buttons: Dictionary = {} # tipo -> Button con su icono y su reserva
+var _more_buttons: Dictionary = {} # tipo -> su botón +
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
@@ -182,12 +183,13 @@ func _build_resource_column() -> void:
 			var workers := Label.new()
 			workers.text = "0"
 			workers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			workers.custom_minimum_size = Vector2(40, 0)
+			workers.custom_minimum_size = Vector2(46, 0)
 			workers.mouse_filter = Control.MOUSE_FILTER_PASS
-			workers.tooltip_text = "Aldeanos trabajando / los que quieres. Si faltan, se crean solos."
 			row.add_child(_work_button("−", key, -1))
 			row.add_child(workers)
-			row.add_child(_work_button("+", key, 1))
+			var more: Button = _work_button("+", key, 1)
+			row.add_child(more)
+			_more_buttons[key] = more
 			_worker_labels[key] = workers
 			var forecast := Label.new()
 			forecast.text = "+0"
@@ -731,7 +733,8 @@ func _refresh_crew() -> void:
 	if info.is_empty():
 		return
 	crew_label.text = str(info["crew"])
-	crew_info.show_text("/ %d%s" % [info["max"], "" if int(info["turns"]) == 0 else "   {turn} %d" % int(info["turns"])])
+	crew_info.show_text("/ %d%s%s" % [info["max"], "" if int(info["turns"]) == 0 else "   {turn} %d" % int(info["turns"]),
+		"" if String(info.get("posts", "")) == "" else "   " + String(info["posts"])])
 
 
 func _build_crew_row() -> void:
@@ -757,8 +760,16 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
+## Cómo tener más puestos de `type`.
+func more_posts_text(type: String) -> String:
+	return "construye un %s junto a %s." % [session.data.display_name(WorkPosts.camp_for(session.data, type)).to_lower(),
+		"un bosque" if type == "wood" else "una mina"]
+
+
 ## Aviso de que no queda ningún sitio conocido para `type`, con lo que se puede hacer.
 func no_place_text(type: String) -> String:
+	if session.data.has_posts(type):
+		return "Sin sitio para más aldeanos en %s: %s" % [String(BAR_NAMES[type]).to_lower(), more_posts_text(type)]
 	return "No conoces más sitios de %s: %sexplora el mapa." % [String(BAR_NAMES[type]).to_lower(),
 		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
 
@@ -783,7 +794,7 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 		return "{villager} " + " · ".join(parts)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "explora"]
+		return "Sin {%s}: %s" % [no_place, {"wood": "haz {lumber_camp}", "gold": "haz {mining_camp}", "stone": "haz {mining_camp}"}.get(no_place, "haz {farm}" if farms else "explora")]
 	var missing: int = int(st["missing"])
 	if bool(st.get("stopped", false)):
 		return "{villager_stop} Parados" + ("" if missing == 0 else ": faltan %d" % missing)
@@ -833,10 +844,17 @@ func refresh() -> void:
 	gold_label.text = str(stocks["gold"])
 	stone_label.text = str(stocks["stone"])
 	var counts: Dictionary = gatherer_counts(s, session.me)
+	var posts := WorkPosts.new(s, session.data, session.me)
 	for k: String in _worker_labels:
 		var goal: int = int((s.work_split.get(session.me, {}) as Dictionary).get(k, 0))
 		var label: Label = _worker_labels[k]
-		label.text = "%d/%d" % [counts[k], goal]
+		var most: int = posts.total(k)
+		label.text = str(goal) if most < 0 else "%d/%d" % [goal, most]
+		label.tooltip_text = "Quieres %d aldeanos y trabajan %d.%s Si faltan, se crean solos." % [goal, int(counts[k]),
+			"" if most < 0 else " Hay sitio para %d." % most]
+		var more: Button = _more_buttons[k]
+		more.disabled = most >= 0 and goal >= most
+		more.tooltip_text = "Sin sitio para más: %s" % more_posts_text(k) if more.disabled else "Un aldeano más a por %s" % String(BAR_NAMES[k]).to_lower()
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
 	if not session.is_resolving:
 		_forecast_timer.start()
@@ -911,7 +929,7 @@ func show_idle_villagers(count: int) -> void:
 
 ## Dice qué hacer con un recurso del que no se conocen más sitios y destaca su número.
 func show_no_place(type: String) -> void:
-	_show_work_message("No conoces más sitios de %s. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
+	_show_work_message(no_place_text(type) + " O baja su número con − para pasar de turno.", [type] as Array[String])
 
 
 ## El aviso se quita solo en cuanto cambia lo que falta.

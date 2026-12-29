@@ -1296,7 +1296,8 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			break
 		u.carry_type = res.type
 		u.carry_amount += amount
-		res.remaining -= amount
+		if not data.is_endless(res.type, res.kind):
+			res.remaining -= amount
 		gathered = true
 		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": res.id,
 			"resource_type": res.type, "amount": amount, "pos": u.pos})
