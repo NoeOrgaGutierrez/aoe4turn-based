@@ -635,7 +635,10 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 			var u: Unit = state.units[uid]
 			if _builds(u, b) and contributors < limit and b.is_adjacent(u.pos):
 				contributors += 1
+		var before: int = b.progress
 		b.progress = mini(b.progress + contributors, b.effort)
+		if b.repairing:
+			Ruins.gain_hp(b, before)
 		if b.progress < b.effort:
 			continue
 		b.complete = true

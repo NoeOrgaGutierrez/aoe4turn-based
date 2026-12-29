@@ -30,7 +30,6 @@ const REASONS := {
 	"age": "Edad insuficiente",
 	"max_owned": "Ya tienes el máximo",
 	"monument": "Los monumentos no se reparan",
-	"enemies_near": "Hay tropas enemigas cerca",
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"occupied": "Hay aldeanos a salvo dentro",

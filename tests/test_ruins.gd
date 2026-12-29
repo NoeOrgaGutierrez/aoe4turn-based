@@ -57,7 +57,7 @@ func test_repairing_pays_half_and_brings_the_building_back() -> void:
 	assert_eq(1000 - _wood(s), ceili(full / 2.0), "la mitad del coste")
 	assert_eq(done["ids"].size(), 1, "va un aldeano")
 	assert_false(house.complete, "es una obra")
-	assert_eq(house.effort, ceili(s.data.build_effort("house") / 2.0), "la mitad del trabajo")
+	assert_eq([house.progress, house.effort], [0, s.data.build_effort("house")], "desde 0, con todo el trabajo")
 	assert_eq(s.population()["max"], population, "aún no aporta población")
 	s.shift_crew(id, 1)
 	assert_eq(WorkSplit.builders(s.state, "player", id).size(), 2, "se pueden mandar más")
@@ -77,8 +77,18 @@ func test_a_repaired_town_center_works_again() -> void:
 	center.hp = 0
 	assert_true(s.repair_building(center.id)["ok"])
 	assert_true(TurnResolver.is_eliminated(s.state, "player") == false, "le quedan aldeanos")
-	for _i in 30:
+	assert_eq([center.progress, center.hp], [0, 1], "empieza de cero, también la vida")
+	var halfway: bool = false
+	for _i in 40:
 		s.end_turn()
+		if center.complete:
+			break
+		assert_eq(center.hp, mini(1 + center.max_hp * center.progress / center.effort, center.max_hp), "la vida sube con la obra")
+		assert_true(Building.can_queue(s.state, s.data, center, "scout") != "", "no se usa hasta acabar")
+		assert_eq(s.population()["max"], 0, "ni da población")
+		halfway = halfway or center.progress > 0
+	assert_true(halfway, "tarda más de un turno")
+	assert_eq(center.hp, center.max_hp)
 	assert_true(center.complete and center.hp > 0)
 	assert_eq(Building.can_queue(s.state, s.data, center, "scout"), "")
 
@@ -102,24 +112,6 @@ func test_when_it_cannot_be_repaired() -> void:
 	monument.monument_age = 2
 	assert_eq(s.repair_building(monument.id)["reason"], "monument")
 	assert_true(s.clear_ruins(monument.id), "un monumento en ruinas sí se quita")
-
-
-func test_it_cannot_be_repaired_with_enemy_troops_around() -> void:
-	var s := _session()
-	var house: Building = _building(s, "house")
-	var foe := Unit.create(s.state.new_id(), "spearman", house.origin + Vector2i(-s.data.repair_enemy_radius(), 0), s.data)
-	foe.owner = "rival"
-	s.state.units[foe.id] = foe
-	assert_eq(s.repair_building(house.id)["reason"], "enemies_near")
-	assert_true(house.is_ruined())
-	foe.pos.x -= 1
-	assert_eq(Ruins.can_repair(s.state, s.data, house), "", "ya están lejos")
-	foe.pos.x += 1
-	foe.owner = "player"
-	assert_eq(Ruins.can_repair(s.state, s.data, house), "", "las propias no molestan")
-	foe.owner = "rival"
-	foe.kind = "villager"
-	assert_true(s.repair_building(house.id)["ok"], "ni un aldeano enemigo")
 
 
 func test_cancelling_leaves_the_ruins() -> void:
