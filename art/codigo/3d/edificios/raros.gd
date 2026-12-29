@@ -6,23 +6,28 @@ const Piezas := preload("res://art/codigo/3d/piezas.gd")
 const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
-const HOJA := {"tamano": Vector2i(136, 136), "ancla": Vector2i(68, 100), "danos": false}
+const HOJA := {"tamano": Vector2i(128, 136), "ancla": Vector2i(64, 104)}
 const TIERRA := Color(0.50, 0.42, 0.28)
 const CLASES: Array[String] = ["horses", "copper", "yew", "sulfur", "spices", "marble", "salt", "silk"]
 var T: Taller
 var P: Piezas
 var E: Estilo
+## Momento del ciclo (0 a 1): ondea la bandera.
+var _momento := 0.0
 
 
 func hojas() -> Dictionary:
 	var r := {}
 	for c in CLASES:
-		r["building/rare_" + c] = HOJA
+		r["building/rare_%s" % c] = HOJA.merged({"danos": false})
+		r["building/rare_%s_anim" % c] = HOJA.merged({"cuadros": 4})
 	return r
 
 
-func construir(taller: Taller, clave: String, _momento: float) -> void:
+func construir(taller: Taller, clave: String, momento: float) -> void:
 	T = taller
+	_momento = momento
+	clave = clave.trim_suffix("_anim")
 	T.rng.seed = hash(clave)
 	E = Estilo.new(T, "building/market_inglaterra_age3")
 	P = E.P
@@ -32,7 +37,7 @@ func construir(taller: Taller, clave: String, _momento: float) -> void:
 
 
 ## Suelo pisado, irregular, con piedras alrededor, y la bandera del dueño a la derecha, donde no tapa nada.
-func _sitio(c: Color, bandera := Vector3(0.80, 0, -0.26)) -> void:
+func _sitio(c: Color, bandera := Vector3(0.76, 0, -0.26)) -> void:
 	T.cilindro("cal", Vector3.ZERO, 0.88, 0.85, 0.012, c, 26)
 	for i in 17:
 		var a := TAU * (i + T.rng.randf() * 0.5) / 17.0
@@ -41,7 +46,12 @@ func _sitio(c: Color, bandera := Vector3(0.80, 0, -0.26)) -> void:
 	for i in 5: # mojón al pie del mástil
 		var a := TAU * i / 5.0
 		T.penasco(bandera + Vector3(cos(a), 0, sin(a)) * 0.055, Vector3(0.05, 0.06, 0.05), T.tono(Color(0.56, 0.53, 0.47), 0.10))
-	E.bandera(bandera, 0.92, X, 0.30)
+	var alto := 0.92
+	T.viga(bandera, bandera + Y * alto, 0.024, Piezas.TABLA)
+	T.bola("oro", Transform3D(Basis(), bandera + Y * alto), Vector3.ONE * 0.026, Color(0.80, 0.60, 0.20), 8)
+	for i in 6:
+		var o := bandera + Vector3(0.28 * (i + 0.5) / 6.0, alto - 0.11 - 0.012 * i, 0.028 * sin(i * 1.3 - _momento * TAU))
+		T.bloque("equipo", Transform3D(Basis(), o), Vector3(0.050, 0.17 - 0.012 * i, 0.010), Piezas.EQUIPO * (1.0 if i % 2 else 0.88))
 
 
 func _hierba(c: Vector3, r: float, n: int, alto := 0.10, col := Color(0.25, 0.38, 0.12)) -> void:
