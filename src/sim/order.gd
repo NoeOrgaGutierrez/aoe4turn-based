@@ -37,6 +37,11 @@ var auto: bool = false
 var pace: int = 0
 
 
+## Las que no acaban solas (o casi): detrás de una de estas no se encola nada, se sustituye.
+func is_endless() -> bool:
+	return type == TYPE_EXPLORE or type == TYPE_TRADE
+
+
 func is_active() -> bool:
 	return status == STATUS_PENDING or status == STATUS_IN_PROGRESS
 
