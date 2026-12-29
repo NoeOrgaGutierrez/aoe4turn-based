@@ -25,11 +25,15 @@ Pedido de Noe (29 dic 2026), al estilo de Rise of Nations: se recluta un grupo y
 - Una escuadra es **una** `Unit`: se selecciona, se mueve, recibe órdenes y se cura entera. Se llama en plural («Lanceros»).
 - **Vida común**: `hp` y `max_hp` son la suma de las figuras. Quedan en pie `ceil(hp × figuras / max_hp)` (`Unit.figures`); al bajar la vida
   van cayendo y la escuadra pega menos, y al curarse vuelven.
-- **Precio y población**: cuesta y ocupa como sus figuras juntas (`GameData.unit_cost`, `Population`). Una escuadra herida sigue ocupando lo mismo.
+- **Precio**: cuesta como sus figuras juntas (`GameData.unit_cost`).
+- **Población**: una escuadra cuenta **1**, igual que un aldeano (`Population.current`): una casilla de tropa, una unidad, una plaza. El
+  tope de la partida es 100 (`population_cap`): con unos 60 aldeanos, un ejército parecido al de antes, cuando el tope
+  era 200 y contaba cada figura.
+- **Aldeanos**: son una capa aparte. En cada casilla hay una tropa como mucho; los aldeanos no ocupan sitio ni van en grupo.
 - **Tiempo**: cada figura de más añade un tercio del tiempo de una (`squad_extra_turns`): cuatro lanceros tardan 6 turnos (uno solo, 3) y dos
   jinetes, 5 (uno solo, 4).
-- **Principio de la partida**: se empieza con una escuadra de garroteros, y el centro urbano da 15 de población (antes 10) para que la primera
-  tropa no obligue a hacer antes una casa.
+- **Principio de la partida**: se empieza con una escuadra de garroteros, y el centro urbano da 10 de población: los 8 del principio y dos más
+  antes de la primera casa.
 - La **producción doble** de los mongoles hace dos escuadras y cuesta la piedra de todas sus figuras. La **escuela militar** otomana entrega una
   escuadra entera, pero cada `every` turnos **por figura** (32 la infantería, 16 la caballería): al mismo ritmo que antes.
 - Las estadísticas de la partida (tropas hechas, bajas) y los visires cuentan figuras.
@@ -153,7 +157,8 @@ ver `edificios.md`, Construcción).
   por ruta a ellas; si no hay ninguna, el encargo espera conservando su progreso.
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. Las figuras de una escuadra se dibujan en
-  formación dentro de su casilla, con un solo aro y una sola barra con una marca por figura; la que cae deja su cuerpo. Los civiles de una casilla
+  formación dentro de su casilla, con un solo aro; la que cae deja su cuerpo. En cada casilla se ve **una sola barra de vida**, grande y sin divisiones, con la
+  vida sumada de todos los de un bando que están en ella, aldeanos incluidos (`IsoMapView.health_groups`). Los civiles de una casilla
   se dibujan cada uno en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
   derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). Los dos **jinetes** van uno al lado del otro,
   con el sprite a escala 1,1. Un clic en la casilla de una escuadra la señala aunque le falten figuras. Sin cuadrícula visible.
@@ -225,8 +230,9 @@ ver `edificios.md`, Construcción).
 ## Decisiones
 
 - **Escuadras** (29 dic 2026): Noe aprobó una escuadra por casilla, la vida común, el reparto de golpes sobrantes y que cañones y héroes vayan
-  solos. Descartó una tropa suelta por casilla. Elegido por Claude, a confirmar: el tiempo de entrenamiento, los 15 de población del centro
-  urbano, empezar con una escuadra de garroteros y que una herida siga ocupando su población entera.
+  solos. Descartó una tropa suelta por casilla. Elegido por Claude, a confirmar: el tiempo de entrenamiento y empezar con una escuadra de garroteros.
+- **Barra y población** (29 dic 2026): Noe pidió una sola barra por casilla y que cada casilla cuente 1 de población. Elegido por Claude, a
+  confirmar: el tope de 100 y dejar a los aldeanos como estaban.
 
 - #205: Noe descartó el movimiento inmediato al dar la orden: todo se resuelve al terminar el turno, y al seleccionar
   una unidad se ve su plan (rastro y, en obras, la obra transparente). Sin cancelar movimiento: rectificar es dar otra orden.

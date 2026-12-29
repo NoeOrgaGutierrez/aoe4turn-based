@@ -114,15 +114,14 @@ frontera, y nunca construye en la de un enemigo.
 **Cómo está hecho** (`src/sim/rival_ai.gd`, mismos `order_*`/`queue_unit` con `who = "rival"`). Parámetros en
 `data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
 
-- **Cuartel**: con `barracks_after_pop` (13) de población y madera para él, construye el primero junto a su centro urbano,
+- **Cuartel**: con `barracks_after_pop` (10) de población y madera para él, construye el primero junto a su centro urbano,
   desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
   los depósitos de oro y piedra y las granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
   (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
-- **Campo de tiro**: con edad 2 y `archery_after_pop` (16) de población, construye uno (si no supera `max_archery_ranges`).
+- **Campo de tiro**: con edad 2 y `archery_after_pop` (13) de población, construye uno (si no supera `max_archery_ranges`).
   Mientras ahorra la madera, esperan los depósitos y las granjas; al terminar, la economía vuelve a expandirse.
 - **Escuadras**: todos los números de tropas de `data/ai.json` (ejército, oleadas, defensa, incursiones) cuentan **figuras en pie**
-  (`Squads.men`), no escuadras, y al medir fuerzas cada escuadra vale por las figuras que le quedan. Guarda más sitio en casas (`house_margin`),
-  porque una escuadra ocupa 4 de golpe.
+  (`Squads.men`), no escuadras, y al medir fuerzas cada escuadra vale por las figuras que le quedan. La población, en cambio, cuenta escuadras.
 - **Tropas**: cada edificio militar mantiene su cola (`<edificio>_queue`) mientras haya recursos y población. Con dónde entrenar, quiere
   `army_pct` tropas por cada 100 aldeanos, y al menos `early_military_units` (2): mientras falten, van antes que los aldeanos y que
   ahorrar para la edad. Nunca pasa de `max_soldiers`.
@@ -209,7 +208,7 @@ granjas) pasa por `GameData.ai_gather`; las del jugador no cambian. Pruebas: `te
 La IA aprende cada tropa **en la misma parte** que la trae, sin trampas y con las mismas órdenes (`order_build`, `queue_unit`,
 `order_attack`...). Parámetros en `data/ai.json` (nada en el código):
 
-- **Campo de tiro** (parte 1, hecha: `_build_archery_range` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_archery_range.gd`): como el cuartel, con `archery_after_pop` (14) de población y madera para él, junto a su centro
+- **Campo de tiro** (parte 1, hecha: `_build_archery_range` y `_train_soldiers` en `src/sim/rival_ai.gd`; pruebas en `tests/test_archery_range.gd`): como el cuartel, con `archery_after_pop` (13) de población y madera para él, junto a su centro
   urbano hacia la zona del jugador (`max_archery_ranges`: fácil 1, normal y difícil 2). Mantiene `archery_queue` (1) arqueros
   en cola si hay recursos y población.
 - **Establo** (parte 4, hecha: `_build_stable` en `src/sim/rival_ai.gd`; pruebas en `tests/test_stable.gd`): igual, con `stable_after_pop` (20) y `max_stables` (fácil 1, normal 1, difícil 1). Mantiene

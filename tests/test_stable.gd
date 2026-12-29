@@ -121,7 +121,7 @@ func test_la_cola_cuenta_para_la_poblacion() -> void:
 	var s := _session()
 	var antes: int = Population.current(s.state)
 	assert_true(s.queue_unit(_stable(s).id, "horseman"))
-	assert_eq(Population.current(s.state), antes + 2)
+	assert_eq(Population.current(s.state), antes + 1)
 
 
 func test_punto_de_reunion() -> void:
