@@ -259,6 +259,28 @@ static func engage(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> void:
 			ai._s.order_attack([u.id] as Array[int], best.id, ai.who)
 
 
+## Reparte los golpes que sobran: cada tropa manda los suyos a quien más figuras le tumban para lo que esas figuras pegan; empate: el
+## que más daño recibe, luego id menor. Los que no llegan a tumbar a nadie se reparten solos.
+static func share_spare(ai: RivalAI) -> void:
+	if ai._p("focus") <= 0 or not ai._soldiers().any(func(u: Unit) -> bool: return not u.is_idle() and u.order.type == Order.TYPE_ATTACK and u.order.target_unit_id >= 0):
+		return
+	var plan: Dictionary = TurnResolver.preview_side(ai._state, ai._data, ai.who)["spare"]
+	for id: int in plan:
+		var best: int = -1
+		var best_worth: Array = [0, 0]
+		for to: int in plan[id].get("targets", {}):
+			var t: Unit = ai._state.units.get(to)
+			if t == null:
+				continue
+			var damage: int = plan[id]["targets"][to]
+			var worth: Array = [(t.figures() - t.figures(maxi(t.hp - damage, 0))) * (t.attack + 1), damage]
+			if worth[0] > 0 and worth > best_worth:
+				best = to
+				best_worth = worth
+		if best >= 0:
+			ai._s.order_spare(id, best, ai.who)
+
+
 ## De los enemigos que `u` puede golpear (a un caza solo lo alcanza el que tira de lejos o tiene bonus contra el aire), el que más daño
 ## recibe por golpe entre los que no están a más de 3 casillas de más que el más cercano; empate: el más cercano, luego id
 ## menor. null si ninguno.

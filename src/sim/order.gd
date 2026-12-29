@@ -35,6 +35,9 @@ var status: String = STATUS_PENDING
 var auto: bool = false
 ## Casillas por turno como mucho al mover o avanzar atacando: el paso del más lento de su ejército (0 = el suyo).
 var pace: int = 0
+## Al atacar a una unidad: a quiénes van, por orden, los golpes que no hacen falta para tumbarla (ids de unidad o de edificio). Los que
+## el jugador no reparte se reparten solos (`TurnResolver._spread_blows`).
+var spare: Array[int] = []
 
 
 ## Las que no acaban solas (o casi): detrás de una de estas no se encola nada, se sustituye.
@@ -60,6 +63,8 @@ func to_dict() -> Dictionary:
 		out["auto"] = true
 	if pace > 0:
 		out["pace"] = pace
+	if not spare.is_empty():
+		out["spare"] = spare.duplicate()
 	return out
 
 
@@ -74,4 +79,6 @@ static func from_dict(d: Dictionary) -> Order:
 	o.status = String(d["status"])
 	o.auto = bool(d.get("auto", false))
 	o.pace = int(d.get("pace", 0))
+	for id in d.get("spare", []):
+		o.spare.append(int(id))
 	return o

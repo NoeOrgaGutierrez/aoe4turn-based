@@ -118,6 +118,14 @@ tirar un centro urbano; para eso están los cañones.
 - Todos los golpes de una segunda oleada (las respuestas) salen de las figuras que queden tras la primera.
 - **Golpes sobrantes** (`TurnResolver._spread_blows`): el reparto es por figuras. Si dos bastan para acabar con el enemigo, las otras dos
   pegan a otro que tengan a su alcance (y, si no hay ninguno, a un edificio enemigo a su alcance).
+- **Elegir a quién van los que sobran** (Noe, 29 dic 2026; `Order.spare`, `GameSession.order_spare`): al mandar atacar a una sola escuadra a
+  la que le sobran golpes, el juego lo dice («Con 1 basta. Te sobran 3 golpes») y marca en amarillo a quién alcanza desde donde pegará.
+  Otro clic le manda los que hagan falta para tumbarlo; si aún quedan, se sigue eligiendo. El cuadro del ratón dice cuánto le quitarían.
+  - Clic otra vez en el mismo enemigo: pegan todos a ese. Con todo repartido, un clic en un enemigo vuelve a ser atacar con todos.
+  - Lo que no se elige se reparte solo, como arriba. También si, al resolver, el elegido ya no está a su alcance.
+  - Con varias tropas elegidas no se pregunta: se reparten solos. Se puede elegir luego seleccionando la escuadra sola.
+  - La previsión («−24», «Cae») ya cuenta el reparto. La IA normal y la difícil mandan los suyos a donde más ataque enemigo tumban
+    (`RivalAIGuerra.share_spare`); la fácil deja que se repartan solos.
 - El daño alrededor (`splash`) hiere también a otras figuras de la escuadra atacada, y en las de al lado a varias: como mucho las que
   dice `splash.figures`.
 - Una torre o un centro urbano tiran una flecha: hacen caer como mucho las figuras que quepan en ese daño, no pegan a las cuatro.

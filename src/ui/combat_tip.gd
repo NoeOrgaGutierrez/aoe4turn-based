@@ -105,10 +105,16 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 	else:
 		f = CombatForecast.fight(state, session.data, selection.selected, unit_id, building_id, session.me)
 		info = enemy_lines(state, session.data, unit_id, building_id, session.me)
-	visible = rested or not f.is_empty()
+	var spare: Dictionary = view.spare_blows()
+	var spared: int = int((spare.get("targets", {}) as Dictionary).get(maxi(unit_id, building_id), 0))
+	if spared > 0: # el siguiente clic solo le manda los golpes que sobran
+		f = {}
+	visible = rested or not f.is_empty() or spared > 0
 	if not visible:
 		return
 	_line(info[0], TITLE)
+	if spared > 0:
+		_line("%s {attack} %d" % ["El golpe que sobra:" if int(spare["men"]) == 1 else "Los %d golpes que sobran:" % int(spare["men"]), spared], GOOD)
 	if not f.is_empty():
 		for l in lines(f):
 			_line(l[0], l[1])

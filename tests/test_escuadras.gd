@@ -231,3 +231,113 @@ func test_una_barra_de_vida_por_casilla() -> void:
 	assert_eq([groups[0]["hp"], groups[0]["max"], groups[0]["hit"]], [u.hp + v.hp + w.hp, u.max_hp + v.max_hp + w.max_hp, 9])
 	assert_eq([groups[1]["hp"], groups[1]["max"]], [alone.hp, alone.max_hp])
 	view.free()
+
+
+func _blows_of(events: Array[Dictionary], u: Unit) -> Array:
+	return events.filter(func(e: Dictionary) -> bool: return e["type"] == "attacked" and e["attacker_id"] == u.id) \
+		.map(func(e: Dictionary) -> Array: return [e.get("victim_id", e.get("building_id", -1)), e["men"]])
+
+
+## Un lancero basta para el primero; al alcance quedan otros dos, uno con menos vida.
+func _surplus(s: GameSession) -> Array[Unit]:
+	reveal_all(s.state)
+	var out: Array[Unit] = [_add(s, "spearman", Vector2i(10, 10)), _add(s, "clubman", Vector2i(11, 10), "rival"),
+		_add(s, "clubman", Vector2i(10, 11), "rival"), _add(s, "clubman", Vector2i(9, 9), "rival"), _add(s, "clubman", Vector2i(20, 20), "rival")]
+	out[1].hp = 5
+	out[2].hp = 30
+	return out
+
+
+func test_el_jugador_elige_a_quien_van_los_golpes_que_sobran() -> void:
+	var s := _session()
+	var u: Array[Unit] = _surplus(s)
+	assert_true(s.order_attack([u[0].id] as Array[int], u[1].id)["ok"])
+	var plan: Dictionary = TurnResolver.preview_side(s.state, s.data, "player")
+	assert_eq([plan["spare"][u[0].id]["need"], plan["spare"][u[0].id]["men"]], [1, 3])
+	var able: Array = plan["spare"][u[0].id]["targets"].keys()
+	able.sort()
+	assert_eq(able, [u[2].id, u[3].id], "solo a los que tiene a su alcance")
+	assert_eq(plan["units"], {u[1].id: 8, u[2].id: 24}, "sin elegir van al que menos vida le queda, y la previsión lo dice")
+	assert_true(s.order_spare(u[0].id, u[3].id)["ok"])
+	plan = TurnResolver.preview_side(s.state, s.data, "player")
+	assert_eq([plan["spare"][u[0].id]["men"], plan["units"]], [0, {u[1].id: 8, u[3].id: 24}])
+	assert_eq(Order.from_dict(u[0].order.to_dict()).spare, [u[3].id] as Array[int], "se guarda con la partida")
+	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[3].id, 3]])
+
+
+func test_los_golpes_se_pueden_repartir_entre_varios_o_dar_todos_al_mismo() -> void:
+	var s := _session()
+	var u: Array[Unit] = _surplus(s)
+	u[3].hp = 6
+	s.order_attack([u[0].id] as Array[int], u[1].id)
+	assert_true(s.order_spare(u[0].id, u[3].id)["ok"])
+	assert_eq(TurnResolver.preview_side(s.state, s.data, "player")["spare"][u[0].id]["men"], 2, "con uno cae: quedan dos por repartir")
+	assert_true(s.order_spare(u[0].id, u[2].id)["ok"])
+	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[3].id, 1], [u[2].id, 2]])
+	s = _session()
+	u = _surplus(s)
+	s.order_attack([u[0].id] as Array[int], u[1].id)
+	assert_true(s.order_spare(u[0].id, u[1].id)["ok"])
+	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 4]], "todos al mismo")
+
+
+func test_solo_se_reparten_golpes_de_un_ataque_y_a_enemigos() -> void:
+	var s := _session()
+	var u: Array[Unit] = _surplus(s)
+	var mate := _add(s, "spearman", Vector2i(10, 9))
+	assert_true(not s.order_spare(u[0].id, u[2].id)["ok"], "sin atacar a nadie no sobra nada")
+	s.order_attack([u[0].id] as Array[int], u[1].id)
+	assert_true(not s.order_spare(u[0].id, mate.id)["ok"])
+	assert_true(not s.order_spare(u[1].id, u[0].id)["ok"], "las del rival no se mandan")
+	s.order_spare(u[0].id, u[4].id) # demasiado lejos
+	assert_eq(_blows_of(_tick(s), u[0]), [[u[1].id, 1], [u[2].id, 3]], "a quien no se llega no se le pega: se reparten solos")
+
+
+func test_la_maquina_reparte_los_golpes_que_sobran_donde_mas_tumban() -> void:
+	var s := _session()
+	var u: Array[Unit] = _surplus(s)
+	var jinetes := _add(s, "horseman", Vector2i(10, 9), "rival")
+	jinetes.hp = 21 # tres golpes de 7 acaban con el último jinete
+	u[2].hp = 80 # y a los garroteros solo les tumban una figura, que pega menos
+	u[3].hp = 79
+	var ai := RivalAI.new()
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai.who = "player"
+	s.order_attack([u[0].id] as Array[int], u[1].id)
+	RivalAIGuerra.share_spare(ai)
+	assert_eq(u[0].order.spare, [jinetes.id] as Array[int])
+
+
+## Golpe `[quién, a quién, figuras, caen]`.
+func _blow(b: Array, extra: Dictionary = {}) -> Dictionary:
+	return {"type": "attacked", "attacker_id": b[0], "victim_id": b[1], "men": b[2], "fell": b[3], "damage": 5, "hp": 9, "step": 0,
+		"from": Vector2i(b[0], 0), "to": Vector2i(b[1], 0), "ranged": false}.merged(extra, true)
+
+
+func _told(events: Array[Dictionary]) -> Array:
+	return TurnAnimator.blow_groups(events).map(func(g: Array) -> Array:
+		return g.map(func(e: Dictionary) -> Array: return [e["attacker_id"], e["victim_id"]]))
+
+
+func test_ninguna_figura_cae_antes_de_dar_su_golpe() -> void:
+	assert_eq(_told([_blow([1, 2, 4, 2]), _blow([2, 1, 4, 1])] as Array[Dictionary]), [[[1, 2], [2, 1]]], "se hacen bajas: chocan a la vez")
+	assert_eq(_told([_blow([1, 2, 4, 2]), _blow([2, 3, 4, 0])] as Array[Dictionary]), [[[2, 3]], [[1, 2]]], "antes da lo suyo")
+	assert_eq(_told([_blow([1, 3, 4, 1]), _blow([3, 1, 2, 1], {"counter": true}), _blow([2, 3, 4, 1])] as Array[Dictionary]),
+		[[[1, 3]], [[2, 3]], [[3, 1]]], "responde con los que quedan tras todos los golpes")
+
+
+func test_cada_figura_mira_y_se_lanza_hacia_su_enemigo() -> void:
+	var events: Array[Dictionary] = [_blow([1, 2, 1, 0], {"from": Vector2i(5, 5), "to": Vector2i(6, 5), "n": 0}),
+		_blow([1, 3, 3, 0], {"from": Vector2i(5, 5), "to": Vector2i(5, 6), "n": 1})]
+	var iso := func(c: Vector2i) -> Vector2: return Vector2((c.x - c.y) * 32, (c.x + c.y) * 16)
+	var a := TurnAnimator.build(events, iso, "normal", 2.0, {1: {"squad": 4}}, true)
+	a.time = a.action_time * 0.4
+	a.sync_blows()
+	var faces: Array = range(4).map(func(i: int) -> Vector2i: return a.strike_facing_of(1, i))
+	assert_eq([faces.count(Vector2i(1, 0)), faces.count(Vector2i(0, 1))], [1, 3], "uno a un enemigo y tres al otro")
+	for i in 4:
+		var to: Vector2 = iso.call(faces[i])
+		assert_true(a.nudge_of(1, i).dot(to) > 0.0, "se lanza hacia donde mira")
+	assert_true(faces[2] == Vector2i(0, 1), "el de la izquierda va al de la izquierda")

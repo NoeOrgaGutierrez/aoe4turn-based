@@ -724,6 +724,8 @@ func _order_at(mouse: Vector2) -> void:
 		session.set_trader_route(selected, -1 if post.owner == session.me else market_id)
 		view.add_marker("rally", session.state.buildings[market_id].origin)
 		_sonar_orden()
+	elif _send_spare(enemy_id if enemy_id >= 0 else enemy_building_id):
+		_sonar_orden()
 	elif enemy_id >= 0:
 		var going: Array[int] = CombatForecast.enough(session.state, session.data, selected, enemy_id, session.me)
 		var attacked: Dictionary = session.order_attack(going, enemy_id)
@@ -732,6 +734,8 @@ func _order_at(mouse: Vector2) -> void:
 			view.add_marker("attack", session.state.units[enemy_id].pos)
 			_sonar_orden()
 			_keep_spare(going)
+			if going.size() == selected.size():
+				_tell_spare()
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -779,6 +783,33 @@ static func settle(game: GameSession, market_id: int, rare_id: int) -> String:
 func _trades_at(b: Building) -> bool:
 	return selected.all(func(id: int) -> bool: return session.state.units.has(id) and Trade.is_trader(session.data, session.state.units[id].kind)) \
 		and b.complete and (Trade.is_post(session.data, b) or Rares.is_rare(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
+
+
+## Si a la tropa elegida le sobran golpes y `target_id` está a su alcance, se los manda.
+func _send_spare(target_id: int) -> bool:
+	var spare: Dictionary = view.spare_blows()
+	var same: bool = not spare.is_empty() and session.state.units[spare["id"]].order.target_unit_id == target_id
+	if target_id < 0 or spare.is_empty() or not (same or (spare["targets"] as Dictionary).has(target_id)) \
+			or not session.order_spare(spare["id"], target_id)["ok"]:
+		return false
+	var u: Unit = session.state.units.get(target_id)
+	view.add_marker("attack", u.pos if u != null else session.state.buildings[target_id].origin)
+	if view.spare_blows().is_empty():
+		message.emit("Pegan todos al mismo." if same else "Golpes repartidos. Otro clic en un enemigo y van todos a por él.")
+	else:
+		_tell_spare()
+	return true
+
+
+## Si a la tropa elegida le sobran golpes, dice cuántos y cómo elegir a quién van.
+func _tell_spare() -> void:
+	var spare: Dictionary = view.spare_blows()
+	if spare.is_empty():
+		return
+	var men: int = spare["men"]
+	message.emit("%s Te %s: haz clic en otro enemigo marcado para elegir a quién van, o déjalo y se reparten solos" % [
+		"Con %d basta para que caiga." % int(spare["need"]) if int(spare["need"]) > 0 else "Ya cae sin ella.",
+		"sobra 1 golpe" if men == 1 else "sobran %d golpes" % men])
 
 
 ## Si bastan las de `going` para tumbar al enemigo, las demás siguen seleccionadas y libres para mandarles otra cosa.
