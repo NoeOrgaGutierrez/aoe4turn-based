@@ -19,6 +19,11 @@ func other_select_color(owner: String) -> Color:
 	return ALLY_SELECT_COLOR if session.state.allied(owner, session.me) else ENEMY_SELECT_COLOR
 
 
+## Color de selección de un edificio de `owner`: los propios, en verde.
+func building_select_color(owner: String) -> Color:
+	return OWN_BUILDING_SELECT_COLOR if owner == session.me else other_select_color(owner)
+
+
 ## Color de equipo de `owner` (`data/players.json`, #222); sin datos o sin jugador (neutrales), el del jugador local.
 func team_color(owner: String) -> Color:
 	if session == null or session.data == null or session.state == null or not session.state.players.has(owner):
@@ -49,6 +54,8 @@ signal fight_told(lines: Array[Dictionary])
 
 ## Color de la elipse de selección: el del jugador (FR-024).
 const SELECT_COLOR := Color(0.4, 0.55, 0.95)
+## Selección de un edificio propio.
+const OWN_BUILDING_SELECT_COLOR := Color(0.2, 1.0, 0.4)
 ## Selección de algo que no es del jugador local (rival o neutral): rojo, nunca verde (parece aliado).
 const ENEMY_SELECT_COLOR := Color(0.95, 0.25, 0.25)
 ## Selección de algo de un aliado.
@@ -209,6 +216,17 @@ func _update_work_sites() -> void:
 func set_selected_building(id: int) -> void:
 	selected_building_id = id
 	drawer.queue_redraw()
+
+
+## Casillas a las que dispara el edificio seleccionado, tal como lo conoce el jugador; vacío si no dispara.
+func building_reach() -> Rect2i:
+	if session == null or session.state == null or not session.state.buildings.has(selected_building_id):
+		return Rect2i()
+	for b: Building in known_buildings():
+		if b.id == selected_building_id:
+			var shot: Dictionary = Defensas.shot_of(session.state, session.data, b)
+			return Rect2i() if shot.is_empty() else Defensas.reach_rect(b, shot["range"], session.state.map)
+	return Rect2i()
 
 
 ## Ruta prevista de la unidad `unit_id` (FR-007), con lo andado al acabar cada turno. `cells` vacío la oculta.
@@ -998,6 +1016,16 @@ func _diamond(center: Vector2, half_w: float, half_h: float) -> PackedVector2Arr
 		center + Vector2(0, half_h), center + Vector2(-half_w, 0)])
 
 
+## Contorno en el suelo de las casillas que ocupa algo de tamaño `size` desde `origin`: esquinas de arriba, derecha, abajo
+## e izquierda.
+func footprint(origin: Vector2i, size: Vector2i) -> PackedVector2Array:
+	var half: Vector2 = Vector2(TILE_SIZE) / 2.0
+	var last: Vector2i = origin + size - Vector2i.ONE
+	return PackedVector2Array([
+		cell_to_world(origin) + Vector2(0, -half.y), cell_to_world(Vector2i(last.x, origin.y)) + Vector2(half.x, 0),
+		cell_to_world(last) + Vector2(0, half.y), cell_to_world(Vector2i(origin.x, last.y)) + Vector2(-half.x, 0)])
+
+
 ## Rejilla isométrica sin dibujo: solo sirve para pasar de casilla a mundo y al revés.
 func _build_tile_set() -> TileSet:
 	var ts := TileSet.new()
@@ -1127,6 +1155,7 @@ class _EntityDrawer extends Node2D:
 				return a[3] < c[3]
 			return a[1] < c[1])
 		_draw_reach(s)
+		_draw_building_reach(s)
 		for it in items:
 			_target = depth.row(it[3])
 			var pos: Vector2 = it[0]
@@ -1182,6 +1211,19 @@ class _EntityDrawer extends Node2D:
 		for id: int in view.reach["targets"]:
 			if s.units.has(id) and view.unit_shown(s.units[id]):
 				_draw_ellipse(view.unit_world_pos(s.units[id]), 16.0, 8.0, Color(1.0, 0.3, 0.2, 0.9))
+
+	## Aro en el suelo hasta donde dispara el edificio seleccionado: rodea justo las casillas a las que llega.
+	func _draw_building_reach(s: GameState) -> void:
+		var area: Rect2i = view.building_reach()
+		if not area.has_area():
+			return
+		var owner: String = (s.buildings[view.selected_building_id] as Building).owner
+		var col: Color = view.building_select_color(owner)
+		var ring: PackedVector2Array = view.footprint(area.position, area.size)
+		RenderingServer.canvas_item_add_polygon(_target, ring, PackedColorArray([Color(col, 0.07)]))
+		ring.append(ring[0])
+		_line(ring, Color(0, 0, 0, 0.4), 6.0)
+		_line(ring, col, 3.0)
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
@@ -1648,7 +1690,7 @@ class _EntityDrawer extends Node2D:
 		if b.id == view.selected_building_id:
 			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
 			var base: PackedVector2Array = view._diamond(pos, hw, hw / 2.0)
-			_line(base + PackedVector2Array([base[0]]), Color(0.2, 1.0, 0.4) if b.owner == view.session.me else view.other_select_color(b.owner), 3.0)
+			_line(base + PackedVector2Array([base[0]]), view.building_select_color(b.owner), 3.0)
 
 	## Humo (tocado y ruinas) o fuego (ardiendo) en los puntos que marca la hoja de daños.
 	func _draw_fires(b: Building, pos: Vector2, level: int, spots: Array, tint: Color) -> void:
