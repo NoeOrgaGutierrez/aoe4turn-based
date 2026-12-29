@@ -54,7 +54,7 @@ func test_cada_tropa_sale_con_sus_figuras() -> void:
 	var u := _add(s, "spearman", Vector2i(5, 5))
 	assert_eq([u.max_hp, u.figures(), u.attack], [4 * d.max_hp("spearman"), 4, d.attack("spearman")])
 	_add(s, "villager", Vector2i(6, 5))
-	assert_eq(Population.current(s.state), 5, "cada figura ocupa población")
+	assert_eq(Population.current(s.state), 2, "la escuadra entera ocupa 1 de población, como un aldeano")
 
 
 func test_segun_baja_la_vida_caen_figuras_y_pega_menos() -> void:
@@ -211,3 +211,23 @@ func test_un_guardado_antiguo_junta_las_tropas_sueltas() -> void:
 	var old: GameState = GameState.from_dict(JSON.parse_string(JSON.stringify(d)), s.data)
 	var men: Array = old.units.values().filter(func(u: Unit) -> bool: return u.kind == "spearman")
 	assert_eq(men.map(func(u: Unit) -> Array: return [u.squad, u.figures(), u.pos]), [[4, 4, Vector2i(10, 10)], [4, 2, Vector2i(30, 30)]])
+
+
+## Una sola barra por casilla y bando: la vida sumada de quienes están en ella, y el daño previsto de todos.
+func test_una_barra_de_vida_por_casilla() -> void:
+	var s := _session()
+	var u := _add(s, "spearman", Vector2i(5, 5))
+	var v := _add(s, "villager", Vector2i(5, 5))
+	var w := _add(s, "villager", Vector2i(5, 5))
+	var alone := _add(s, "villager", Vector2i(9, 9))
+	s.state.update_visions(s.data)
+	var view := IsoMapView.new()
+	view._ready()
+	view.session = s
+	u.hp -= 10
+	v.hp -= 3
+	var groups: Array[Dictionary] = view.health_groups({u.id: 7, w.id: 2})
+	assert_eq(groups.size(), 2, "dos casillas, dos barras")
+	assert_eq([groups[0]["hp"], groups[0]["max"], groups[0]["hit"]], [u.hp + v.hp + w.hp, u.max_hp + v.max_hp + w.max_hp, 9])
+	assert_eq([groups[1]["hp"], groups[1]["max"]], [alone.hp, alone.max_hp])
+	view.free()

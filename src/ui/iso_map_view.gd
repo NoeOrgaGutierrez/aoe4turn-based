@@ -297,6 +297,45 @@ func _slot(id: int) -> Vector2:
 	return UnitSlots.offset_of(session.state.units, id) if _slots == null else (_slots as Dictionary).get(id, Vector2.ZERO)
 
 
+## Barra de vida de una casilla: ancho y alto.
+const CELL_BAR := Vector2(48, 8)
+## Altura de la barra de quien vuela: por encima de su dibujo, no de su casilla.
+const FLYING_BAR := -96.0
+
+
+## Una sola barra por casilla y bando: la vida sumada de quienes están en ella. `hits`: id de unidad -> daño previsto. Mientras se
+## mueven, solo van juntos los que andan pegados. Devuelve {at, hp, max, hit}.
+func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var by_cell: Dictionary = {}
+	for u: Unit in session.state.units.values():
+		if u.dead or not unit_shown(u):
+			continue
+		var hp: int = shown_unit_hp(u)
+		if hp <= 0:
+			continue
+		var at: Vector2 = unit_world_pos(u) + Vector2(0, FLYING_BAR if u.flying else -46.0 if u.squad > 1 else -42.0)
+		var group: Dictionary = {}
+		var key: Array = [u.owner, u.pos]
+		for g: Dictionary in by_cell.get(key, []):
+			if (g["at"] as Vector2).distance_to(at) < 28.0:
+				group = g
+		if group.is_empty():
+			group = {"at": at, "hp": 0, "max": 0, "hit": 0, "squad": false, "count": 0}
+			by_cell.get_or_add(key, []).append(group)
+			out.append(group)
+		group["count"] += 1
+		if u.squad > 0:
+			group["at"] = at
+			group["squad"] = true
+		elif not group["squad"]: # en medio de los civiles
+			group["at"] = (group["at"] as Vector2).lerp(at, 1.0 / int(group["count"]))
+		group["hp"] += hp
+		group["max"] += u.max_hp
+		group["hit"] += int(hits.get(u.id, 0))
+	return out
+
+
 ## Posición en pantalla de la unidad (con animación en curso si la hay).
 func unit_world_pos(u: Unit) -> Vector2:
 	if animator != null:
@@ -1346,7 +1385,7 @@ class _EntityDrawer extends Node2D:
 	## Lo que ocupa el dibujo de un edificio o un tesoro (item del dibujante).
 	func _obstacle_rect(it: Array) -> Rect2:
 		var e: Variant = it[2]
-		return view.art.body_rect("building/" + (e as Building).kind if e is Building else view.resource_key(e), it[0])
+		return view.art.body_rect(_building_sheet(e, false) if e is Building else view.resource_key(e), it[0])
 
 	## ¿Se solapa el sprite de la unidad con el de algo que se dibuja después (delante)? `obstacles`: [altura, lo que ocupa] de
 	## edificios y tesoros, ordenados por altura. Las granjas son planas y no tapan.
@@ -1918,13 +1957,9 @@ class _EntityDrawer extends Node2D:
 	## Los muertos y las ruinas no la llevan.
 	func _draw_health_bars(s: GameState) -> void:
 		var plan: Dictionary = {} if view._animating else view._planned
-		for u: Unit in s.units.values():
-			if u.dead or not view.unit_shown(u):
-				continue
-			var hp: int = view.shown_unit_hp(u)
-			var hit: int = int(plan.get("units", {}).get(u.id, 0))
-			if hp > 0 and (hp < u.max_hp or hit > 0):
-				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38 if u.squad <= 1 else -46), 24.0 if u.squad <= 1 else 40.0, hp, u.max_hp, hit, u.men())
+		for g: Dictionary in view.health_groups(plan.get("units", {})):
+			if int(g["hp"]) > 0 and (int(g["hp"]) < int(g["max"]) or int(g["hit"]) > 0):
+				_draw_hp_bar(g["at"], IsoMapView.CELL_BAR.x, g["hp"], g["max"], g["hit"], IsoMapView.CELL_BAR.y)
 		for b: Building in _known:
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue
@@ -1936,18 +1971,16 @@ class _EntityDrawer extends Node2D:
 				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp, hit)
 
-	## Con `men` figuras, una raya marca la vida de cada una. `hit`: daño previsto de los ataques ordenados; su trozo de barra sale en claro y encima dice cuánto quitan, o que cae.
-	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int, hit: int = 0, men: int = 1) -> void:
+	## `hit`: daño previsto de los ataques ordenados; su trozo de barra sale en claro y encima dice cuánto quitan, o que cae.
+	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int, hit: int = 0, height: float = 5.0) -> void:
 		var ratio: float = clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
-		var bar := Rect2(top_center - Vector2(width / 2.0, 0), Vector2(width, 5))
+		var bar := Rect2(top_center - Vector2(width / 2.0, 0), Vector2(width, height))
 		draw_rect(bar, Color(0, 0, 0, 0.8))
-		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((width - 2.0) * ratio, 3)), IsoMapView.hp_color(ratio))
+		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2((width - 2.0) * ratio, height - 2.0)), IsoMapView.hp_color(ratio))
 		if hit > 0:
 			var after: float = clampf(float(hp - hit) / float(maxi(max_hp, 1)), 0.0, 1.0)
-			draw_rect(Rect2(bar.position + Vector2(1.0 + (width - 2.0) * after, 1), Vector2((width - 2.0) * (ratio - after), 3)),
+			draw_rect(Rect2(bar.position + Vector2(1.0 + (width - 2.0) * after, 1), Vector2((width - 2.0) * (ratio - after), height - 2.0)),
 				Color(1.0, 0.95, 0.85))
-		for i in range(1, men):
-			draw_line(bar.position + Vector2(width * i / men, 1), bar.position + Vector2(width * i / men, 4), Color(0, 0, 0, 0.8), 1.0)
 		draw_rect(bar, Color(1, 1, 1, 0.9), false, 1.0)
 		if hit > 0:
 			var text: String = "Cae" if hit >= hp else "−%d" % hit

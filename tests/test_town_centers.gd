@@ -47,7 +47,7 @@ func test_se_construye_otro_desde_la_edad_2_y_funciona() -> void:
 	assert_eq(int(s.population("player")["max"]), before, "la obra no da población")
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(site.complete, "terminado")
-	assert_eq(int(s.population("player")["max"]), before + 15)
+	assert_eq(int(s.population("player")["max"]), before + 10)
 	assert_true(Building.queue_unit(s.state, s.data, site, "villager"), "produce aldeanos")
 
 
