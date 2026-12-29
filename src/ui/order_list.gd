@@ -33,6 +33,7 @@ const REASONS := {
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"occupied": "Hay aldeanos a salvo dentro",
+	"capital": "Es tu capital: no se puede eliminar",
 	"last_center": "Es tu único centro urbano",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
@@ -167,7 +168,8 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		fix["description"] += " Son %d turnos de trabajo de un aldeano." % Ruins.repair_effort(data, b.kind)
 		if not data.is_monument(b.kind):
 			out.append(fix)
-		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
+		if not Capital.is_capital(state, b):
+			out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
 		return out
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)

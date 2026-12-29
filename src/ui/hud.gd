@@ -362,6 +362,9 @@ static func player_text(state: GameState, data: GameData, who: String, me: Strin
 		out += "  {rally} %d" % int(state.teams[who])
 	if who != me and state.eliminated.has(who):
 		return out + "  {death}"
+	var left: int = Capital.turns_left(state, data, who)
+	if left >= 0:
+		out += "  {alert} %d {turn}" % left
 	return "%s  {age} %s" % [out, IconText.roman(state.age_of(who))]
 
 
@@ -378,6 +381,14 @@ static func ages_news(state: GameState, data: GameData, events: Array[Dictionary
 	var age_name: String = data.age_name(int(others[0]["age"]))
 	return "Los %s avanzan a la %s." % [name.to_lower(), age_name] if state.named_after_civ(who, data) \
 		else "%s avanza a la %s." % [name, age_name]
+
+
+## Aviso de la capital de `me` ("" = la tiene en pie).
+static func capital_warning(state: GameState, data: GameData, me: String) -> String:
+	var left: int = Capital.turns_left(state, data, me)
+	if left < 0:
+		return ""
+	return "Has perdido tu capital. Repárala en %d %s o quedas fuera." % [left, "turno" if left == 1 else "turnos"]
 
 
 ## Quién juega, con su color y su edad, bajo «Rendirse» (si hay alguien más). Los eliminados, apagados.
@@ -404,7 +415,8 @@ func _refresh_players() -> void:
 		var l := IconText.new(14)
 		l.show_text(player_text(state, session.data, who, session.me), state.color_of(who, session.data).lightened(0.35))
 		l.size_flags_horizontal = Control.SIZE_SHRINK_END
-		l.tooltip_text = "Eliminado" if out else session.data.age_name(state.age_of(who))
+		l.tooltip_text = "Eliminado" if out else "Ha perdido su capital: queda fuera si no la recupera en %d turnos" \
+			% Capital.turns_left(state, session.data, who) if state.capital_lost.has(who) else session.data.age_name(state.age_of(who))
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		l.add_theme_constant_override("outline_size", 4)
 		l.modulate.a = 0.5 if out else 1.0

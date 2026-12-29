@@ -227,9 +227,9 @@ static func _group(units: Array[Unit], data: GameData) -> Dictionary:
 	else:
 		out["title"] = "%d unidades" % units.size()
 		out["portrait"] = data.portrait_key(String(kinds[0]))
-	var pace: int = units[0].move_per_turn
+	var pace: int = units[0].hurried(units[0].move_per_turn)
 	for u in units:
-		pace = mini(pace, u.move_per_turn)
+		pace = mini(pace, u.hurried(u.move_per_turn))
 		if u.army == 0 or u.army != units[0].army:
 			return out
 	out["detail"] = "{army_form}  {speed} %d" % pace

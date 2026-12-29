@@ -130,7 +130,7 @@ static func _attackers(c: GameState, data: GameData, ids: Array[int], t: Unit, t
 			if steps < 0:
 				continue
 			far = maxi(steps - reach, 1)
-		out.append({"u": u, "far": far, "steps": u.pace(), "gap": mini(straight, reach), "spot": spot})
+		out.append({"u": u, "far": far, "steps": mini(u.pace(), u.move_per_turn), "gap": mini(straight, reach), "spot": spot})
 	return out
 
 
@@ -175,13 +175,15 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	var targets: Array[int] = []
 	var out: Dictionary = {"safe": safe, "danger": danger, "targets": targets}
 	var lead: Unit = null
-	var steps: int = 0
+	var steps: int = 0 # lo que anda si se mueve
+	var chase: int = 0 # lo que anda si ataca, sin marcha rápida
 	var hit_range: int = 0
 	for id in ids:
 		var u: Unit = state.units.get(id)
 		if u == null or u.owner != who or u.dead:
 			continue
-		steps = u.pace() if lead == null else mini(steps, u.pace())
+		steps = u.hurried(u.move_per_turn) if lead == null else mini(steps, u.hurried(u.move_per_turn))
+		chase = u.move_per_turn if lead == null else mini(chase, u.move_per_turn)
 		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
 		if lead == null:
 			lead = u
@@ -204,7 +206,7 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 	for f in foes:
 		var at: Vector2i = f.pos
 		if hit_range > 0 and data.can_target(lead, f) and cells.keys().any(func(p: Vector2i) -> bool:
-				return TurnResolver._cheb(p, at) <= hit_range):
+				return int(cells[p]) <= chase and TurnResolver._cheb(p, at) <= hit_range):
 			targets.append(f.id)
 		var r: int = data.unit_range(f)
 		if f.attack <= 0 or not data.is_military(f.kind) or not data.can_target(f, lead) \

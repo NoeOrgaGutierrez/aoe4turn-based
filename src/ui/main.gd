@@ -394,6 +394,28 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		elif String(event.get("type", "")) == "dynasty_choice_required" \
 				and String(event.get("owner", "")) == session.me:
 			_show_dynasty_choice(int(event["age"]), event.get("options", []))
+	_capital_news(events)
+
+
+## Lo de la capital, que manda sobre los demás avisos: quién la pierde o la recupera y, mientras falte la propia, lo que queda.
+func _capital_news(events: Array[Dictionary]) -> void:
+	for event in events:
+		var type: String = String(event.get("type", ""))
+		if type != "capital_lost" and type != "capital_recovered":
+			continue
+		var who: String = String(event["owner"])
+		var name: String = session.state.name_of(who, session.data)
+		var many: bool = session.state.named_after_civ(who, session.data)
+		if who == session.me:
+			hud.show_message("Has recuperado tu capital." if type == "capital_recovered" else "")
+		elif type == "capital_lost":
+			hud.show_message(("Los %s han perdido su capital: tienen %d turnos para recuperarla." if many
+				else "%s ha perdido su capital: tiene %d turnos para recuperarla.") % [name.to_lower() if many else name, int(event["turns"])])
+		else:
+			hud.show_message("Los %s recuperan su capital." % name.to_lower() if many else "%s recupera su capital." % name)
+	var warning: String = Hud.capital_warning(session.state, session.data, session.me)
+	if warning != "":
+		hud.show_message(warning)
 
 
 func _show_dynasty_choice(age: int, choices: Array) -> void:

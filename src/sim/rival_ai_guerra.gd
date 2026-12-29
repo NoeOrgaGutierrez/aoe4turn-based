@@ -8,6 +8,8 @@ const NONE := Pathfinder.NO_CELL
 const ALONE := 1000000
 ## Lo que se deja para el final al elegir objetivo: casas, granjas y depósitos.
 const ECONOMY := 1000
+## Casillas de más que se anda por la capital de un enemigo antes que por otro centro urbano.
+const CAPITAL := 30
 ## Casillas alrededor de un grupo en las que un enemigo cuenta para saber si gana.
 const LOCAL := 12
 
@@ -87,6 +89,13 @@ static func _remembered_army(ai: RivalAI) -> Array[Unit]:
 		if ai._data.is_military(kind):
 			out.append(Unit.create(-1, kind, Vector2i(seen[id][2], seen[id][3]), ai._data))
 	return out
+
+
+## Tropas enemigas a la vista a `defend_radius` casillas o menos de un edificio suyo.
+static func _home_foes(ai: RivalAI) -> Array[Unit]:
+	var own: Array[Building] = ai._own_buildings()
+	return visible_foes(ai).filter(func(t: Unit) -> bool:
+		return t.attack > 0 and ai._data.is_military(t.kind) and own.any(func(b: Building) -> bool: return RivalAI._dist_to(b, t.pos) <= ai._p("defend_radius")))
 
 
 ## ¿Le gana con claridad lo que ha visto del enemigo a todo lo que tiene?
@@ -604,6 +613,8 @@ static func _objective(ai: RivalAI, at: Vector2i) -> Dictionary:
 			var armed: bool = ai._data.is_military_building(kind) or ai._data.is_defensive(kind)
 			key += 0 if center else (25 if armed else ECONOMY)
 			key += _towers_near(ai, s["origin"], 8).size() * 6
+			if center and Capital.of(ai._state, String(s["owner"])) == ai._state.buildings.get(id):
+				key -= CAPITAL # sin ella, el otro pierde
 		if best.is_empty() or key < best_key:
 			best = {"id": id, "origin": s["origin"], "size": s["size"], "center": center}
 			best_key = key

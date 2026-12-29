@@ -11,6 +11,26 @@ static func run(ai: RivalAI) -> void:
 	_cancel_tech(ai, threats)
 
 
+## Se rinde cuando ya no puede ganar: si lleva `surrender_turns` turnos (la mitad sin su capital) con el enemigo en casa y con menos del
+## `surrender_pct` por ciento de su fuerza. Los turnos mejores descuentan. Nunca antes de `surrender_from` ni con un aliado en pie. Lo aplica
+## `TurnResolver` al acabar el turno.
+static func surrender(ai: RivalAI) -> void:
+	var mem: Dictionary = ai._mem()
+	if ai._p("surrender_turns") <= 0 or ai._state.turn < ai._paced("surrender_from") \
+			or ai._state.active_players().any(func(o: String) -> bool: return o != ai.who and ai._state.allied(o, ai.who)):
+		return
+	var lost: bool = ai._state.capital_lost.has(ai.who)
+	var beaten: bool = (lost or not RivalAIGuerra._home_foes(ai).is_empty()) and not RivalAIGuerra._remembered_army(ai).is_empty() \
+		and RivalAIGuerra.ratio(ai, ai._soldiers(), RivalAIGuerra._remembered_army(ai)) < ai._p("surrender_pct")
+	var n: int = maxi(int(mem.get("beaten", 0)) + (1 if beaten else -1), 0)
+	if n == 0:
+		mem.erase("beaten")
+		return
+	mem["beaten"] = n
+	if n >= ai._paced("surrender_turns") / (2 if lost else 1):
+		mem["resigns"] = true
+
+
 ## ¿Pierde contra `foes` con las tropas que tiene a mano en `p`?
 static func _losing(ai: RivalAI, foes: Array[Unit], p: Vector2i, below: int) -> bool:
 	return not foes.is_empty() and RivalAIGuerra.ratio(ai, RivalAIGuerra._near(ai._soldiers(), p, RivalAIGuerra.LOCAL), foes) < below
