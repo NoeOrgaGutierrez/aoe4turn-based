@@ -127,6 +127,32 @@ func test_repara_sus_ruinas() -> void:
 	assert_true(ruin.repairing, "manda reparar el edificio caído")
 
 
+## Con quien se lo ha tirado aún encima no lo levanta otra vez, ni pone otro a su lado; cuando se van, sí.
+func test_no_levanta_el_centro_urbano_caido_con_el_enemigo_encima() -> void:
+	var s := _game()
+	var tc: Building = _tc(s, "rival")
+	tc.hp = 0
+	var foes: Array[Unit] = []
+	for i in 8:
+		foes.append(_unit(s, "swordsman", "player", tc.origin + Vector2i(i % 4, -2 - i / 4)))
+	s.state.update_visions(s.data)
+	for _i in 3:
+		RivalAI.play(s)
+	assert_true(tc.is_ruined() and not tc.repairing, "sigue en ruinas")
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival" and b.kind == "town_center" and b.id != tc.id:
+			assert_true(foes.all(func(u: Unit) -> bool: return RivalAI._dist_to(b, u.pos) > s.data.repair_enemy_radius()), "otro, lejos de ellos")
+	for u in foes:
+		s.state.units.erase(u.id)
+	for b: Building in s.state.buildings.values():
+		if b.owner == "rival" and b.kind == "town_center" and b.id != tc.id:
+			s.state.buildings.erase(b.id)
+	s.state.rebuild_occupancy()
+	s.state.update_visions(s.data)
+	RivalAI.play(s)
+	assert_true(tc.repairing, "sin enemigos, lo repara")
+
+
 func test_manda_a_su_aliado_lo_que_le_sobra() -> void:
 	var s := _game()
 	s.state.players.append("p3")

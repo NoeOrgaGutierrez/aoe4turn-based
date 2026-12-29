@@ -17,8 +17,8 @@ static func repair_effort(data: GameData, kind: String) -> int:
 	return maxi(ceili(float(data.build_effort(kind)) * data.repair_effort_mult()), 1)
 
 
-## Motivo por el que no se puede reparar `b`: "" si se puede, o "resolving", "not_ruined", "monument", "max_owned", "sheltering",
-## "cannot_work", "no_resources".
+## Motivo por el que no se puede reparar `b`: "" si se puede, o "resolving", "not_ruined", "monument", "max_owned", "enemies_near",
+## "sheltering", "cannot_work", "no_resources".
 static func can_repair(state: GameState, data: GameData, b: Building, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
@@ -28,6 +28,8 @@ static func can_repair(state: GameState, data: GameData, b: Building, resolving:
 		return "monument" # terminado ya dio su ventaja; a medias, se levanta otro
 	if data.max_owned(b.kind) > 0 and Building.owned_count(state, b.owner, b.kind) >= data.max_owned(b.kind):
 		return "max_owned"
+	if enemies_near(state, data, b.owner, func(p: Vector2i) -> int: return Defensas.footprint_distance(p, b)):
+		return "enemies_near"
 	if state.sheltering.has(b.owner):
 		return "sheltering"
 	if WorkSplit.villagers(state, b.owner).is_empty():
@@ -38,6 +40,16 @@ static func can_repair(state: GameState, data: GameData, b: Building, resolving:
 		if int(stocks.get(t, 0)) < int(cost[t]):
 			return "no_resources"
 	return ""
+
+
+## ¿Hay tropas enemigas de `who` a `repair_enemy_radius` o menos? `distance` mide desde la casilla de cada una. Cuentan aunque no las
+## vea: quien ha tirado un edificio suele quedarse encima, y al caer se deja de ver.
+static func enemies_near(state: GameState, data: GameData, who: String, distance: Callable) -> bool:
+	for u: Unit in state.units.values():
+		if not u.dead and data.is_military(u.kind) and u.owner != Unit.OWNER_NEUTRAL and not state.allied(u.owner, who) \
+				and int(distance.call(u.pos)) <= data.repair_enemy_radius():
+			return true
+	return false
 
 
 ## Paga y convierte las ruinas en obra. false si `can_repair` lo rechaza.

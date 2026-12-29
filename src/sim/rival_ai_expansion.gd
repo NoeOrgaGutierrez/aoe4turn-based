@@ -46,12 +46,19 @@ static func rebuild(ai: RivalAI) -> void:
 	if not site and (fallen == null or not _repair(ai, fallen)) and ai._unlocked("town_center") and ai._can_pay("town_center"):
 		var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
 		for u in ai._villagers():
-			if not frontier.hostile(ai._state, ai.who, u.pos): # lejos de quien le ha echado
+			if not frontier.hostile(ai._state, ai.who, u.pos) and not _troops_seen_near(ai, u.pos): # lejos de quien le ha echado
 				ai._place("town_center", u.pos, false)
 				break
 	var people: int = ai._villagers().size()
 	ai._s.set_work_goals({"food": people / 4, "wood": people - people / 4 - people / 3, "gold": 0, "stone": people / 3}, ai.who)
 	RivalAIGuerra.run(ai)
+
+
+## ¿Ve tropas enemigas tan cerca de `p` que ahí no se podría ni reparar? Deja sitio para la huella del centro urbano.
+static func _troops_seen_near(ai: RivalAI, p: Vector2i) -> bool:
+	var size: Vector2i = ai._data.building_size("town_center")
+	return Ruins.enemies_near(ai._state, ai._data, ai.who, func(at: Vector2i) -> int:
+		return RivalAI._cheb(at, p) - maxi(size.x, size.y) if ai._vision == null or ai._vision.is_visible(at) else 1000000)
 
 
 ## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.

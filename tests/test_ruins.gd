@@ -104,6 +104,24 @@ func test_when_it_cannot_be_repaired() -> void:
 	assert_true(s.clear_ruins(monument.id), "un monumento en ruinas sí se quita")
 
 
+func test_it_cannot_be_repaired_with_enemy_troops_around() -> void:
+	var s := _session()
+	var house: Building = _building(s, "house")
+	var foe := Unit.create(s.state.new_id(), "spearman", house.origin + Vector2i(-s.data.repair_enemy_radius(), 0), s.data)
+	foe.owner = "rival"
+	s.state.units[foe.id] = foe
+	assert_eq(s.repair_building(house.id)["reason"], "enemies_near")
+	assert_true(house.is_ruined())
+	foe.pos.x -= 1
+	assert_eq(Ruins.can_repair(s.state, s.data, house), "", "ya están lejos")
+	foe.pos.x += 1
+	foe.owner = "player"
+	assert_eq(Ruins.can_repair(s.state, s.data, house), "", "las propias no molestan")
+	foe.owner = "rival"
+	foe.kind = "villager"
+	assert_true(s.repair_building(house.id)["ok"], "ni un aldeano enemigo")
+
+
 func test_cancelling_leaves_the_ruins() -> void:
 	var s := _session()
 	var house: Building = _building(s, "house")
