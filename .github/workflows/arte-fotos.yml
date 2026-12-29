@@ -142,7 +142,10 @@ jobs:
             echo
             echo "<details open><summary>Ver las fotos</summary>"
             echo
-            sed -n 's/^VISTA //p' vistas.txt | while read -r v; do
+            # Un comentario de GitHub admite 65.536 caracteres: con cientos de dibujos solo salen los primeros.
+            TOTAL=$(grep -c '^VISTA ' vistas.txt)
+            [ "$TOTAL" -le 60 ] || { echo "Son $TOTAL dibujos; aquí salen los 60 primeros. [Ver todos](https://github.com/$REPO/tree/fotos-arte/$DEST)"; echo; }
+            grep -m 60 '^VISTA ' vistas.txt | sed 's/^VISTA //' | while read -r v; do
               f=$(basename "$v")
               n=${f%.png}; t="Hoja"
               NUEVO=""
