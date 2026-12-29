@@ -238,6 +238,7 @@ static func evolve(state: GameState, data: GameData, owner: String, step: String
 		for job in b.queue:
 			if data.is_before(String(job.get("unit_kind", "")), step):
 				job["unit_kind"] = into
+				job["men"] = maxi(data.squad(into), 1)
 		for i in b.waiting.size():
 			if data.is_before(b.waiting[i], step):
 				b.waiting[i] = into

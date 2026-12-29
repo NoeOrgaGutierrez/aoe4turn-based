@@ -83,7 +83,7 @@ func test_player_can_order_attack_against_an_enemy_building() -> void:
 
 	assert_true(s.order_attack_building([attacker.id] as Array[int], target.id)["ok"])
 	_tick(s)
-	assert_eq(target.hp, hp_before - s.data.damage(attacker.attack, target.armor))
+	assert_eq(target.hp, hp_before - 4 * s.data.damage(attacker.attack, target.armor))
 	assert_eq(attacker.order.target_building_id, target.id)
 
 
@@ -103,7 +103,7 @@ func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
 	s.order_attack([d[1].id], d[2].id)
 	_tick(s)
 	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance (se acercan los dos)")
-	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 8, "lancero 8 − armadura 0")
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 8, "4 lanceros: 8 − armadura 0 cada uno")
 
 
 func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
@@ -116,7 +116,7 @@ func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:
 	r.attack = 0 # el garrotero no se mueve ni golpea: solo importa el lancero
 	_tick(s)
 	assert_eq(TurnResolver._cheb(sp.pos, r.pos), 1, "4 pasos y queda adyacente")
-	assert_eq(r.hp, r.max_hp - 8, "y golpea en el turno en que entra a alcance")
+	assert_eq(r.hp, r.max_hp - 4 * 8, "y golpea en el turno en que entra a alcance")
 
 
 func test_chases_far_target_over_several_turns() -> void:
@@ -164,7 +164,7 @@ func test_another_order_stops_the_attack() -> void:
 	var r: Unit = d[2]
 	s.order_attack([sp.id], r.id)
 	_tick(s)
-	assert_eq(r.hp, r.max_hp - 8)
+	assert_eq(r.hp, r.max_hp - 4 * 8)
 	s.order_move([sp.id], Vector2i(10, 20))
 	_tick(s)
 	assert_eq(sp.order.type, Order.TYPE_MOVE)

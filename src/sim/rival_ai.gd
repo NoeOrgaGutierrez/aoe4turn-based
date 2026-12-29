@@ -237,7 +237,7 @@ func _count_sites(kind: String) -> int:
 ## ¿Tiene dónde entrenar y menos tropas de las que tocan? Las que tocan son `early_military_units` o, si es más,
 ## `army_pct` por cada 100 aldeanos. Mientras falten, van antes que los aldeanos y que ahorrar para la edad siguiente.
 func _army_short() -> bool:
-	if _soldiers().size() >= _army_goal() and not _outmatched():
+	if Squads.men(_soldiers()) >= _army_goal() and not _outmatched():
 		return false
 	for b in _military_buildings():
 		if b.complete and b.hp > 0:
@@ -248,7 +248,7 @@ func _army_short() -> bool:
 ## Avanzar de edad cuesta como un ejército: no lo hace con menos de `age_army_pct` por cada 100 de las tropas que tocan ni si el enemigo que
 ## ha visto le supera con claridad.
 func _too_weak_to_age() -> bool:
-	return _soldiers().size() * 100 < _army_goal() * _p("age_army_pct") or _outmatched()
+	return Squads.men(_soldiers()) * 100 < _army_goal() * _p("age_army_pct") or _outmatched()
 
 
 ## Tropas que tocan ahora.
@@ -396,7 +396,7 @@ func _tech_wishes() -> Array[String]:
 		var step: String = _data.tech_unit(tech)
 		if step == "" or _s.tech_state(tech, who) != "available" or _own_buildings(_data.tech_building(tech)).is_empty():
 			continue
-		var troops: int = _soldiers().filter(func(u: Unit) -> bool: return _data.is_before(u.kind, step)).size()
+		var troops: int = Squads.men(_soldiers().filter(func(u: Unit) -> bool: return _data.is_before(u.kind, step)))
 		if troops < _p("evolve_min_troops"):
 			continue # aún no merece la pena: antes, más tropas de esa línea
 		ranked.append([troops, ranked.size(), tech])
@@ -442,7 +442,7 @@ func _at_population_cap() -> bool:
 ## Deja más margen cuantos más edificios producen a la vez.
 func _build_house() -> void:
 	var makers: int = _military_buildings().size() + _own_buildings("town_center").size() - 2 if _p("plan_ahead") > 0 else 0
-	var margin: int = 0 if _needs_depot else _p("house_margin") + maxi(makers, 0) * 2
+	var margin: int = 0 if _needs_depot else _p("house_margin") + maxi(makers, 0) * 3
 	var sites: int = _count_sites("house")
 	if _room() + sites * _data.building_population("house") > margin or _at_population_cap() or sites > 1 \
 			or (sites > 0 and _p("plan_ahead") == 0) or not _can_pay("house"):
@@ -856,15 +856,15 @@ func _offers(kinds: Array[String], wanted: Array[String]) -> bool:
 	return false
 
 
-## Soldados propios vivos y encargados en cola, por tipo.
+## Soldados (figuras) propios y encargados en cola, por tipo.
 func _kind_counts() -> Dictionary:
 	var out: Dictionary = {}
 	for u in _soldiers():
-		out[u.kind] = int(out.get(u.kind, 0)) + 1
+		out[u.kind] = int(out.get(u.kind, 0)) + u.men()
 	for b in _own_buildings():
 		for e in b.queue:
 			if e.has("unit_kind") and _data.is_military(String(e["unit_kind"])):
-				out[e["unit_kind"]] = int(out.get(e["unit_kind"], 0)) + 1
+				out[e["unit_kind"]] = int(out.get(e["unit_kind"], 0)) + int(e.get("count", 1)) * int(e.get("men", 1))
 	return out
 
 
@@ -943,7 +943,7 @@ func _train_soldiers() -> void:
 				break
 			# Ahorrando para el primer establo, una vez con `stable_min_soldiers` soldados, las tropas que cuestan madera esperan
 			# (si no, la madera nunca llega a 200), salvo que le falte ejército.
-			if _saving_for_stable() and not (_p("plan_ahead") > 0 and _army_short()) and _soldiers().size() >= _p("stable_min_soldiers") and int(cost.get("wood", 0)) > 0:
+			if _saving_for_stable() and not (_p("plan_ahead") > 0 and _army_short()) and Squads.men(_soldiers()) >= _p("stable_min_soldiers") and int(cost.get("wood", 0)) > 0:
 				break
 			# Mientras faltan aldeanos, deja la comida de uno para el siguiente.
 			if RivalAITrabajo.count(self) < _villager_target() and not _army_short() \
@@ -951,8 +951,9 @@ func _train_soldiers() -> void:
 				break
 			if not _afford(cost) or not _s.queue_unit(b.id, unit_kind, who):
 				break
-			counts[unit_kind] = int(counts.get(unit_kind, 0)) + 1
-			total += 1
+			var men: int = maxi(_data.squad(unit_kind), 1)
+			counts[unit_kind] = int(counts.get(unit_kind, 0)) + men
+			total += men
 
 
 ## Tipo de tropa más numeroso entre las enemigas que ve ahora ("" si no ve ninguna). Empate: el tipo con la unidad de id menor.

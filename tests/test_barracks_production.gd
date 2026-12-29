@@ -36,8 +36,8 @@ func _run(s: GameSession, turns: int) -> void:
 func test_datos_del_lancero() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(d.unit_cost("spearman"), {"food": 60, "wood": 20})
-	assert_eq(d.train_turns("spearman"), 3)
+	assert_eq(d.unit_cost("spearman"), {"food": 240, "wood": 80}, "cuatro de golpe")
+	assert_eq(d.train_turns("spearman"), 6, "el doble que uno solo")
 	assert_true(d.can_produce("barracks", "spearman"))
 	assert_true(not d.can_produce("barracks", "villager"), "el cuartel solo entrena lanceros")
 	assert_true(not d.can_produce("town_center", "spearman"), "el centro urbano no entrena lanceros")
@@ -49,8 +49,8 @@ func test_encargar_cobra_coste() -> void:
 	var s := _session()
 	var b := _barracks(s)
 	assert_true(s.queue_unit(b.id, "spearman"))
-	assert_eq(s.state.stocks["food"], 440)
-	assert_eq(s.state.stocks["wood"], 480)
+	assert_eq(s.state.stocks["food"], 260)
+	assert_eq(s.state.stocks["wood"], 420)
 	assert_eq(b.queue.size(), 1)
 
 
@@ -60,7 +60,8 @@ func test_sin_recursos_o_cola_llena() -> void:
 	s.state.stocks["wood"] = 10
 	assert_eq(s.can_queue(b.id, "spearman")["reason"], "no_resources")
 	s.state.stocks["wood"] = 1000
-	s.state.stocks["food"] = 1000
+	s.state.stocks["food"] = 5000
+	add_finished_houses(s.state, 4)
 	for i in s.data.queue_capacity("barracks"):
 		assert_true(s.queue_unit(b.id, "spearman"))
 	assert_eq(s.can_queue(b.id, "spearman")["reason"], "queue_full")
@@ -77,11 +78,11 @@ func test_cancelar_reembolsa() -> void:
 	assert_true(b.queue.is_empty())
 
 
-func test_nace_a_los_3_turnos_con_vida_y_bando() -> void:
+func test_nace_a_los_6_turnos_con_vida_y_bando() -> void:
 	var s := _session()
 	var b := _barracks(s)
 	assert_true(s.queue_unit(b.id, "spearman"))
-	_run(s, 2)
+	_run(s, 5)
 	assert_eq(s.state.units.size(), 0, "aún no ha nacido")
 	_run(s, 1)
 	assert_eq(s.state.units.size(), 1)
@@ -98,7 +99,7 @@ func test_la_cola_cuenta_para_la_poblacion() -> void:
 	var b := _barracks(s)
 	var antes: int = Population.current(s.state)
 	assert_true(s.queue_unit(b.id, "spearman"))
-	assert_eq(Population.current(s.state), antes + 1)
+	assert_eq(Population.current(s.state), antes + 4)
 	var max_pop: int = Population.maximum(s.state, s.data)
 	var i: int = 0
 	while Population.current(s.state) < max_pop:
@@ -113,7 +114,7 @@ func test_punto_de_reunion_en_casilla() -> void:
 	var b := _barracks(s)
 	assert_true(s.set_rally_point(b.id, Vector2i(25, 25)))
 	assert_true(s.queue_unit(b.id, "spearman"))
-	_run(s, 3)
+	_run(s, 6)
 	var u: Unit = s.state.units.values()[0]
 	assert_true(u.order != null and u.order.type == Order.TYPE_MOVE, "va hacia el punto")
 	assert_eq(u.order.target_pos, Vector2i(25, 25))
@@ -133,7 +134,7 @@ func test_punto_de_reunion_en_recurso_no_hace_trabajar_al_soldado() -> void:
 	s.state.map.blocked[r.pos] = true
 	assert_true(s.set_rally_point(b.id, r.pos, r.id))
 	assert_true(s.queue_unit(b.id, "spearman"))
-	_run(s, 3)
+	_run(s, 6)
 	var u: Unit = s.state.units.values()[0]
 	assert_true(u.order == null or u.order.type != Order.TYPE_GATHER, "un lancero no recolecta")
 

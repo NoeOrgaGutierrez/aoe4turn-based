@@ -24,7 +24,7 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 			var end: String = "{life} %d" % left[key]
 			if int(left[key]) == 0:
 				end = "{death}" if key.begins_with("u") else "queda en ruinas"
-			var text: String = "%s%s {attack} %s: −%d  %s" % ["responde " if ev.has("counter") else "", names[by][0], names[key][0],
+			var text: String = "%s%s {attack} %s: −%d  %s" % [("responden " if names[by][2] else "responde ") if ev.has("counter") else "", names[by][0], names[key][0],
 				int(ev["damage"]), end]
 			out.append({"text": text.left(1).to_upper() + text.substr(1),
 				"color": MINE if names[by][1] == me else (THEIRS if names[key][1] == me else OTHERS)})
@@ -83,5 +83,6 @@ static func _names(events: Array[Dictionary], state: GameState, data: GameData, 
 			var name: String = "alguien" if kind[0] == "" else data.display_name(kind[0], state.age_of(kind[1])).to_lower()
 			if keys.size() > 1:
 				name += " %d" % (i + 1)
-			out[keys[i]] = [("tu " + name) if kind[1] == me else (name + state.of_whom(kind[1], data)), kind[1]]
+			var many: bool = data.squad(kind[0]) > 1 if data.units.has(kind[0]) else false
+			out[keys[i]] = [(("tus " if many else "tu ") + name) if kind[1] == me else (name + state.of_whom(kind[1], data)), kind[1], many]
 	return out

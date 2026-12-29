@@ -86,12 +86,15 @@ func display_name(kind: String, age: int = 1) -> String:
 	for a in range(age, 1, -1):
 		if by_age.has(str(a)):
 			return String(by_age[str(a)])
+	if squad(kind) > 1:
+		var plural: String = plural_name(kind)
+		return plural.left(1).to_upper() + plural.substr(1)
 	return String(d.get("name", kind))
 
 
 ## Nombre en plural de una unidad (para "3 aldeanos").
 func plural_name(kind: String) -> String:
-	return String(units.get(kind, {}).get("plural", display_name(kind)))
+	return String(units.get(kind, {}).get("plural", units.get(kind, {}).get("name", kind)))
 
 
 ## Descripción corta de una unidad o edificio ("" si no tiene).
@@ -155,16 +158,24 @@ func fauna_rate_pct(kind: String) -> int:
 	return int(fauna_data.get("animals", {}).get(kind, {}).get("rate_pct", 100))
 
 
-## Coste (copia) de producir una unidad.
+## Coste (copia) de producir una unidad: el de toda la escuadra.
 func unit_cost(kind: String) -> Dictionary:
 	var out: Dictionary = {}
 	for t in units[kind]["cost"]:
-		out[t] = int(units[kind]["cost"][t])
+		out[t] = int(units[kind]["cost"][t]) * maxi(squad(kind), 1)
 	return out
 
 
+## Figuras de una escuadra de `kind` (`Squads`); 0 si no es una tropa. En `data/units.json`, la vida, el ataque, el coste y los turnos
+## son los de una figura.
+func squad(kind: String) -> int:
+	return int(units[kind].get("squad", 1)) if is_military(kind) else 0
+
+
+## Las figuras de una escuadra se entrenan juntas: cada una de más alarga el encargo solo `squad_extra_turns` de lo que tarda una.
 func train_turns(kind: String) -> int:
-	return paced(int(units[kind]["train_turns"]))
+	var extra: float = float(config.get("squad_extra_turns", 1.0)) * (maxi(squad(kind), 1) - 1)
+	return paced(roundi(int(units[kind]["train_turns"]) * (1.0 + extra)))
 
 
 func queue_capacity(building_kind: String) -> int:
@@ -966,7 +977,7 @@ func tile_capacity() -> int:
 	return int(config.get("tile_capacity", 4))
 
 
-## Vida máxima de una unidad o edificio (de `data/`).
+## Vida máxima de una figura o edificio (de `data/`).
 func max_hp(kind: String) -> int:
 	if units.has(kind):
 		return int(units[kind].get("hp", 1))
@@ -1618,6 +1629,8 @@ func _validate() -> void:
 	for k in units:
 		if int(units[k].get("hp", 0)) <= 0:
 			errors.append("units.json: %s.hp debe ser > 0" % k)
+		if int(units[k].get("squad", 1)) < 1:
+			errors.append("units.json: %s.squad debe ser >= 1" % k)
 	for k in buildings:
 		if int(buildings[k].get("hp", 0)) <= 0:
 			errors.append("buildings.json: %s.hp debe ser > 0" % k)

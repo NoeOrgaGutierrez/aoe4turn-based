@@ -89,8 +89,8 @@ static func apply_shots(shots: Array[Dictionary]) -> Array[Dictionary]:
 	for s in shots:
 		var b: Building = s["b"]
 		var t: Unit = s["unit"]
-		t.hp = maxi(t.hp - int(s["damage"]), 0)
-		out.append({"type": "defense_shot", "building_id": b.id, "victim_id": t.id, "damage": s["damage"],
+		out.append({"type": "defense_shot", "building_id": b.id, "victim_id": t.id, "damage": s["damage"], "was": t.hp,
+			"fell": TurnResolver.hurt(t, s["damage"]),
 			"from": footprint_cell_toward(t.pos, b), "to": t.pos, "hp": t.hp, "owner": b.owner})
 	return out
 

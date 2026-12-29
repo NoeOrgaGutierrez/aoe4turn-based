@@ -37,6 +37,8 @@ var groups: Array[Array] = []
 var clashes: Array[Dictionary] = []
 ## Paso del golpe que tumba al último en caer; -1 si no cae nadie.
 var last_kill: int = -1
+## Paso del último golpe con el que cae alguna figura; -1 si ninguno.
+var last_loss: int = -1
 ## Sin golpe a golpe, disparos de torres y centros urbanos: `{from, to}` en el mundo. Salen todos a la vez al acabar de andar.
 var _wall_shots: Array[Dictionary] = []
 var _taken: Dictionary = {} # unidad -> golpes que recibe: `{step, push, lands}`
@@ -185,7 +187,7 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 			st["victim"] = int(ev.get("victim_id", -1))
 			if bool(ev.get("ranged", false)):
 				# Disparo (#221): una flecha de la casilla del tirador a la del objetivo.
-				st["shot"] = {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])}
+				st["shot"] = {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"]), "men": int(ev.get("men", 1))}
 		"died":
 			st["_work"] = true
 			st["action"] = "die"
@@ -441,16 +443,19 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 			if ev.has("victim_id"):
 				(_taken.get_or_add(int(ev["victim_id"]), []) as Array).append({"step": at, "push": push, "lands": 0.95 if far else 0.5})
 			if far:
-				blow["shot"] = {"from": cell_to_world.call(from), "to": cell_to_world.call(to)}
+				blow["shot"] = {"from": cell_to_world.call(from), "to": cell_to_world.call(to), "men": int(ev.get("men", 1))}
 			if not st.has("blows"):
 				st["blows"] = []
 			st["blows"].append(blow)
 			free[int(ev.get("victim_id", -1))] = maxi(int(free.get(int(ev.get("victim_id", -1)), 0)), at + HOLD_TAKEN)
 			free[by] = at + HOLD_GIVEN
 		_add_clash(at, cells, same, group.all(_is_ranged))
+		if group.any(func(ev: Dictionary) -> bool: return int(ev.get("fell", 0)) > 0):
+			last_loss = at
 		for uid: int in now_cast:
 			if dying.has(uid) and not groups.slice(i + 1).any(func(g: Array) -> bool: return _cast(g).has(uid)):
 				last_kill = at
+				last_loss = at
 	for st in steps:
 		var uid: int = int(st["unit_id"])
 		if st.has("_died"):
@@ -532,6 +537,8 @@ func sync_blows() -> void:
 		for blow: Dictionary in st["blows"]:
 			if time >= step_time * float(blow["step"]):
 				now = blow
+		st["shots"] = st["blows"].filter(func(b: Dictionary) -> bool: return b["step"] == now["step"] and b.has("shot")) \
+			.map(func(b: Dictionary) -> Dictionary: return b["shot"]) # una escuadra puede repartir sus disparos
 		st["strike_step"] = now["step"]
 		st["face"] = now["face"]
 		if now.has("shot"):
@@ -816,7 +823,8 @@ func active_shots() -> Array[Dictionary]:
 	for st in steps:
 		if not st.has("shot") or not is_striking(int(st["unit_id"])):
 			continue
-		_fly(out, int(st["unit_id"]), st["shot"], action_progress(int(st["unit_id"])))
+		for shot: Dictionary in st.get("shots", [st["shot"]]):
+			_fly(out, int(st["unit_id"]), shot, action_progress(int(st["unit_id"])))
 	for shot in _wall_shots:
 		_fly(out, -1, shot, work_progress())
 	return out
@@ -830,6 +838,6 @@ static func _fly(out: Array[Dictionary], uid: int, shot: Dictionary, p: float) -
 	var a: Vector2 = (shot["from"] as Vector2) + Vector2(0, -22)
 	var b: Vector2 = (shot["to"] as Vector2) + Vector2(0, -14)
 	var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
-	out.append({"unit_id": uid, "from": shot["from"], "to": shot["to"], "t": t,
+	out.append({"unit_id": uid, "men": int(shot.get("men", 1)), "from": shot["from"], "to": shot["to"], "t": t,
 		"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
 		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})

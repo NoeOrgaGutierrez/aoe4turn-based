@@ -57,7 +57,7 @@ func test_tope_200() -> void:
 	assert_eq(Population.maximum(s.state, s.data), 200)
 
 
-func test_escenario_inicial_9_de_10() -> void:
+func test_escenario_inicial_11_de_15() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
-	assert_eq(s.population(), {"current": 9, "max": 10})
+	assert_eq(s.population(), {"current": 11, "max": 15})

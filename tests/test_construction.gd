@@ -114,14 +114,14 @@ func test_progreso_y_fin() -> void:
 	var u := _villager(s, Vector2i(9, 10))
 	var r: Dictionary = s.order_build([u.id], "house", Vector2i(10, 10))
 	var b: Building = s.state.buildings[int(r["building_id"])]
-	assert_eq(s.population()["max"], 10)
+	assert_eq(s.population()["max"], 15)
 	_turns(s, 5)
 	assert_eq(b.progress, 5, "aporta desde el primer turno")
 	assert_true(not b.complete)
-	assert_eq(s.population()["max"], 10, "obra no suma")
+	assert_eq(s.population()["max"], 15, "obra no suma")
 	_turns(s, 1)
 	assert_true(b.complete, "completa tras 6 resoluciones")
-	assert_eq(s.population()["max"], 15)
+	assert_eq(s.population()["max"], 20)
 	assert_eq(u.order.status, Order.STATUS_COMPLETED)
 	assert_eq(u.state, Unit.State.IDLE)
 
@@ -409,7 +409,7 @@ func test_camp_progreso_y_evento_built() -> void:
 			assert_eq(built.size(), 1, kind)
 			assert_eq(int(built[0]["building_id"]), b.id)
 			assert_eq(built[0]["kind"], kind)
-			assert_eq(s.population()["max"], 10, "un campamento no suma población")
+			assert_eq(s.population()["max"], 15, "un campamento no suma población")
 
 
 func test_camp_cancelar_reembolsa() -> void:

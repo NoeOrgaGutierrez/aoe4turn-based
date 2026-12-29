@@ -63,6 +63,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 				(it["show"] as Array).append_array(_corners(b))
 				it["score"] = SCORE_BUILDING_HIT
 				it["siege"] = ("Atacan: %s" if b.owner == me else "Asedio: %s") % state.building_name(b, data)
+			_count_fallen(it, ev, state, me)
 			return it
 		"defense_shot":
 			var v: Unit = state.units.get(int(ev["victim_id"]))
@@ -70,6 +71,7 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 				return {}
 			var it: Dictionary = _new(ev["to"], SCORE_HIT, [int(ev["victim_id"])] as Array[int])
 			it["fight"] = true
+			_count_fallen(it, ev, state, me)
 			return it
 		"died":
 			var own: bool = String(ev["owner"]) == me
@@ -77,7 +79,8 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 				return {}
 			var it: Dictionary = _new(ev["pos"], SCORE_MY_DEATH if own else SCORE_ENEMY_DEATH, [int(ev["victim_id"])] as Array[int])
 			it["fight"] = true
-			it["lost" if own else "killed"] = 1
+			if not ev.has("counted"): # sus figuras ya se han contado golpe a golpe
+				it["lost" if own else "killed"] = 1
 			return it
 		"ruined":
 			var b: Building = state.buildings.get(int(ev["building_id"]))
@@ -118,6 +121,13 @@ static func _item(ev: Dictionary, state: GameState, data: GameData, me: String, 
 			it["news"] = "Terminado: %s" % state.building_name(b, data)
 			return it
 	return {}
+
+
+## Figuras que caen con un golpe, propias (`lost`) o del enemigo (`killed`).
+static func _count_fallen(it: Dictionary, ev: Dictionary, state: GameState, me: String) -> void:
+	var v: Unit = state.units.get(int(ev.get("victim_id", -1)))
+	if v != null and int(ev.get("fell", 0)) > 0:
+		it["lost" if v.owner == me else "killed"] = int(ev["fell"])
 
 
 ## Enemigos que no se veían al empezar el turno y se ven al acabarlo, porque vienen ellos o porque el jugador se ha movido.

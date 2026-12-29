@@ -206,18 +206,18 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		if data.attack(unit_kind) > 0:
 			var sample: Unit = Unit.create(-1, unit_kind, b.origin, data)
 			mods.apply_to_unit(sample)
-			te["stats"] = "{life} %d  {attack} %d  {armor} %d  {range} %d  {speed} %d" % [sample.max_hp, sample.attack, sample.armor,
+			te["stats"] = "{life} %d  {attack} %s  {armor} %d  {range} %d  {speed} %d" % [sample.max_hp, SelectionSummary.attack_text(sample), sample.armor,
 				data.unit_range(sample), sample.move_per_turn]
 		var matchup: String = matchup_text(data, unit_kind)
 		if matchup != "":
 			te["description"] += " " + matchup
 		if Building.batch_size(state, data, b) > 1:
-			te["description"] += " Producción doble: salen dos a la vez."
+			te["description"] += " Producción doble: salen dos escuadras a la vez."
 		out.append(te)
 	if Building.can_double(state, data, b):
 		var de: Dictionary = _entry("double", "double", "", {}, state, resolving, "", data)
 		de["active"] = b.double
-		de["description"] = "Cada encargo hace dos unidades en el tiempo de una. Cuesta el doble y %d de piedra más." % \
+		de["description"] = "Cada encargo hace dos en el tiempo de uno. Cuesta el doble y %d de piedra más por cada soldado." % \
 			int(mods.double_production()["stone"])
 		out.append(de)
 	for tech_id in Progress.available_techs(state, data, b):
@@ -410,7 +410,7 @@ static func _school_orders(out: Array[Dictionary], state: GameState, data: GameD
 		var e: Dictionary = _entry("school:" + kind, "school", kind, {}, state, resolving, "", data)
 		e["active"] = kind == MilitarySchool.current(state, data, b)
 		e["name"] = "Enseñar: %s" % data.display_name(kind)
-		e["description"] = "La escuela entrega esta tropa gratis cada %d turnos." % int(data.buildings[b.kind]["school"]["every"])
+		e["description"] = "La escuela entrega esta tropa gratis cada %d turnos." % MilitarySchool.every(data, b, kind)
 		out.append(e)
 	if MilitarySchool.pending_viziers(state, data, b.owner) <= 0:
 		return
