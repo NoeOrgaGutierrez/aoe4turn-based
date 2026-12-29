@@ -24,6 +24,8 @@ extends SceneTree
 ##   arrastrar_unidades ID1 ID2 ...   caja de selección alrededor de esas unidades
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
+##   clic_der_shift_casilla X Y | clic_der_shift_unidad ID | clic_shift_casilla X Y   lo mismo con Mayús (encolar órdenes)
+##   mayus 1|0                  deja Mayús pulsado o lo suelta
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
 ##   clic_der_recurso TIPO       clic derecho en el recurso conocido de ese tipo (wood, food, gold, stone) más cercano al centro urbano
@@ -186,7 +188,15 @@ func _orden(p: PackedStringArray) -> bool:
 			box = box.grow(30.0)
 			await _arrastrar(box.position, box.end)
 			return true
-		"clic_unidad", "clic_der_unidad":
+		"mayus":
+			var mayus := InputEventKey.new()
+			mayus.keycode = KEY_SHIFT
+			mayus.physical_keycode = KEY_SHIFT
+			mayus.pressed = p[1] == "1"
+			Input.parse_input_event(mayus)
+			await _frames(3)
+			return true
+		"clic_unidad", "clic_der_unidad", "clic_der_shift_unidad":
 			var idu: int = _unidad(p[1])
 			if idu < 0:
 				return false
@@ -195,7 +205,7 @@ func _orden(p: PackedStringArray) -> bool:
 			await _frames(5)
 			# El clic va al cuerpo de la unidad, no a sus pies.
 			var w: Vector2 = _main.view.unit_world_pos(u) + SelectionController.BODY_OFFSET
-			await _clic(_a_pantalla(w), p[0] == "clic_der_unidad")
+			await _clic(_a_pantalla(w), p[0].begins_with("clic_der"), p[0].contains("shift"))
 			return true
 		"clic_shift_unidad", "doble_clic_unidad":
 			var id_multi: int = _unidad(p[1])
@@ -213,11 +223,11 @@ func _orden(p: PackedStringArray) -> bool:
 				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, true, false, true)
 				await _boton_raton(multi_pos, MOUSE_BUTTON_LEFT, false)
 			return true
-		"clic_casilla", "clic_der_casilla":
+		"clic_casilla", "clic_der_casilla", "clic_shift_casilla", "clic_der_shift_casilla":
 			var w2: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
 			_main.camera.center_on(w2)
 			await _frames(5)
-			await _clic(_a_pantalla(w2), p[0] == "clic_der_casilla")
+			await _clic(_a_pantalla(w2), p[0].begins_with("clic_der"), p[0].contains("shift"))
 			return true
 		"raton":
 			await _mover_raton(Vector2(float(p[1]), float(p[2])))

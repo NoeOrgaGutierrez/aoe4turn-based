@@ -45,9 +45,9 @@ func _look(s: GameSession, who: String) -> Array:
 		if u.kind == "villager":
 			villagers += 1
 		elif bool(s.data.units[u.kind].get("military", false)):
-			troops += u.men()
+			troops += u.figures()
 			for n: Variant in (s.data.units[u.kind]["cost"] as Dictionary).values():
-				worth += int(n) * u.men()
+				worth += int(n) * u.figures()
 	var stock: int = 0
 	for n: Variant in s.state.stocks_of(who).values():
 		stock += int(n)

@@ -187,6 +187,7 @@ func _wire() -> void:
 	else:
 		_end_turn = session.end_turn
 	hud.end_turn_pressed.connect(_on_end_turn_pressed)
+	hud.force_end_turn_pressed.connect(_on_force_end_turn_pressed)
 	session.turn_started.connect(func(_turn: int) -> void: hud.pending.new_turn())
 	hud.build_requested.connect(selection.start_build)
 	hud.relocate_requested.connect(selection.start_relocate)
@@ -600,7 +601,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match k.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
 			if k.shift_pressed:
-				_end_turn.call()
+				hud.force_end_turn_pressed.emit()
 			else:
 				hud.end_turn_pressed.emit()
 		KEY_HOME:
@@ -610,7 +611,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nMayús al dar una orden: encolarla detrás de las que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -760,6 +761,14 @@ func _on_end_turn_pressed() -> void:
 		hud.refresh()
 	else:
 		_end_turn.call()
+
+
+## Terminar turno de todas formas, aunque quede algo por ordenar.
+func _on_force_end_turn_pressed() -> void:
+	if session.is_resolving or session.is_over():
+		return
+	view.skip_animation()
+	_end_turn.call()
 
 
 func _on_building_selected(id: int) -> void:
