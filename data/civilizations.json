@@ -161,7 +161,7 @@
       { "type": "double_production", "target": "ovoo", "value": 30 },
       { "type": "gather_mult", "target": "food", "value": 1.15 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
-      { "type": "cost_mult", "target": "cavalry", "value": 0.85 }
+      { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
     ]
   },
   "otomanos": {
