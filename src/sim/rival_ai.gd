@@ -452,7 +452,7 @@ func _at_population_cap() -> bool:
 ## Deja más margen cuantos más edificios producen a la vez.
 func _build_house() -> void:
 	var makers: int = _military_buildings().size() + _own_buildings("town_center").size() - 2 if _p("plan_ahead") > 0 else 0
-	var margin: int = 0 if _needs_depot else _p("house_margin") + maxi(makers, 0) * 3
+	var margin: int = 0 if _needs_depot else _p("house_margin") + maxi(makers, 0)
 	var sites: int = _count_sites("house")
 	if _room() + sites * _data.building_population("house") > margin or _at_population_cap() or sites > 1 \
 			or (sites > 0 and _p("plan_ahead") == 0) or not _can_pay("house"):

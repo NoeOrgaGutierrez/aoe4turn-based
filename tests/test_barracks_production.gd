@@ -99,7 +99,7 @@ func test_la_cola_cuenta_para_la_poblacion() -> void:
 	var b := _barracks(s)
 	var antes: int = Population.current(s.state)
 	assert_true(s.queue_unit(b.id, "spearman"))
-	assert_eq(Population.current(s.state), antes + 4)
+	assert_eq(Population.current(s.state), antes + 1)
 	var max_pop: int = Population.maximum(s.state, s.data)
 	var i: int = 0
 	while Population.current(s.state) < max_pop:

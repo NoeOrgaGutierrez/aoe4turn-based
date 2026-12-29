@@ -56,6 +56,17 @@ var giros: Array = []
 var deforma := Callable()
 ## Postura del modelo entero (una unidad que cae, un avión que vuela).
 var postura := Transform3D()
+## Cuánto estira el generador este modelo a lo alto (`escalas.gd`).
+var estira := 1.0
+var _lupa_en := Vector3.ZERO
+var _lupa := Vector3.ONE
+
+
+## Lo que se dibuje desde ahora sale `k` veces más grande alrededor de `p` (su punto de apoyo) y sin el estirado del edificio, para que un
+## animal o un coche guarden su forma. Sin argumentos, vuelve a lo normal.
+func tamano(p := Vector3.ZERO, k := 0.0) -> void:
+	_lupa_en = p
+	_lupa = Vector3.ONE if k == 0.0 else Vector3(k, k / estira, k)
 
 
 ## Lo que se dibuje desde ahora es: `cimiento` (siempre), `muro` (sube con la obra), `varas` (desde la fase 1, enteras),
@@ -188,6 +199,8 @@ func _cara(mat: String, p: Array, c: Color, loc: Array, sem: float) -> void:
 	var s: SurfaceTool = st[mat]
 	if deforma.is_valid():
 		p = p.map(deforma)
+	if _lupa != Vector3.ONE:
+		p = p.map(func(v: Vector3) -> Vector3: return _lupa_en + (v - _lupa_en) * _lupa)
 	var nn: Vector3 = (p[2] - p[0]).cross(p[1] - p[0]).normalized()
 	for t in range(1, p.size() - 1):
 		for i: int in [0, t, t + 1]:
@@ -356,7 +369,7 @@ func torno(mat: String, t: Transform3D, perfil: Array, c: Color, lados := 16, pl
 		for i in lados:
 			for q: Vector2i in [Vector2i(j, i), Vector2i(j, i + 1), Vector2i(j + 1, i + 1), Vector2i(j, i), Vector2i(j + 1, i + 1), Vector2i(j + 1, i)]:
 				var v: Vector3 = P[q.x][q.y]
-				s.set_color(c); s.set_normal((t.basis * N[q.x][q.y]).normalized()); s.set_uv(Vector2(v.x, v.y)); s.set_uv2(Vector2(v.z, sem)); s.add_vertex(t * v)
+				s.set_color(c); s.set_normal((t.basis * N[q.x][q.y] / _lupa).normalized()); s.set_uv(Vector2(v.x, v.y)); s.set_uv2(Vector2(v.z, sem)); s.add_vertex(_lupa_en + (t * v - _lupa_en) * _lupa)
 
 func bola(mat: String, t: Transform3D, r: Vector3, c: Color, lados := 12) -> void:
 	var p: Array = []
@@ -480,6 +493,7 @@ func terminar() -> Node3D:
 			m.set_shader_parameter("hollin", [0.0, 0.55, 0.85, 0.42][dano])
 			m.set_shader_parameter("ceniza", 0.55 if dano == 3 else 0.0)
 	for k: String in st:
+		st[k].index()
 		var mi := MeshInstance3D.new(); mi.mesh = st[k].commit(); mi.material_override = mats[k]
 		if mi.mesh.get_surface_count() > 0: raiz.add_child(mi)
 	return raiz

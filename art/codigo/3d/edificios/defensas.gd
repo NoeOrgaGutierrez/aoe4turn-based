@@ -12,7 +12,9 @@ const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
 const DIRS: Array[Vector3] = [Vector3(0, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1), Vector3(-1, 0, 1), Vector3(-1, 0, 0), Vector3(-1, 0, -1)]
 ## Alto y grueso del lienzo en cada edad desde la 3.
-const LIENZO := [Vector2(0.66, 0.28), Vector2(0.54, 0.34), Vector2(0.62, 0.22), Vector2(0.64, 0.14)]
+const LIENZO := [Vector2(1.46, 0.40), Vector2(1.34, 0.46), Vector2(1.24, 0.30), Vector2(1.42, 0.20)]
+## Alto del paso de la puerta: cabe un jinete.
+const PASO := 1.30
 const AMARILLO := Color(0.80, 0.55, 0.08)
 var T: Taller
 var P: Piezas
@@ -26,7 +28,7 @@ var col: Array
 func hojas() -> Dictionary:
 	var r := Estilo.hojas("tower", {"tamano": Vector2i(128, 224), "ancla": Vector2i(64, 192)}, 3)
 	for tipo: String in ["wall", "gate"]:
-		r.merge(Estilo.hojas(tipo, {"tamano": Vector2i(64, 96), "ancla": Vector2i(32, 80), "tramos": 10}, 3))
+		r.merge(Estilo.hojas(tipo, {"tamano": Vector2i(64, 144), "ancla": Vector2i(32, 128), "tramos": 10}, 3))
 	return r
 
 
@@ -49,7 +51,7 @@ func construir(taller: Taller, clave: String, momento: float) -> void:
 		return
 	for i: int in [6, 8, 2]:
 		_pieza(i, puerta)
-	T.andamio(Vector3(-0.32, 0, grueso / 2 + 0.02), Vector3(0.32, 0, grueso / 2 + 0.02), Z * 0.12, 0.4)
+	T.andamio(Vector3(-0.32, 0, grueso / 2 + 0.02), Vector3(0.32, 0, grueso / 2 + 0.02), Z * 0.12, 0.9)
 
 
 func _pieza(i: int, puerta: bool) -> void:
@@ -104,11 +106,11 @@ func _brazo(d: Vector3, desde: float, hasta: float) -> void:
 		3:
 			T.bloque("piedra", Transform3D(_base(d), c + Y * (alto + 0.012)), Vector3(l, 0.028, grueso + 0.05), Piezas.PIEDRA[1] * 0.9)
 			for s: float in [-1.0, 1.0]:
-				T.bloque("piedra", Transform3D(_base(d), c + n * s * grueso / 2 + Y * (alto + 0.05)), Vector3(l, 0.055, 0.05), Piezas.PIEDRA[2])
+				T.bloque("piedra", Transform3D(_base(d), c + n * s * grueso / 2 + Y * (alto + 0.05)), Vector3(l, 0.055, 0.06), Piezas.PIEDRA[2])
 				var k := 0.125
 				while k < hasta - 0.05:
 					if k > desde + 0.05:
-						T.bloque("piedra", Transform3D(_base(d), d * k + n * s * grueso / 2 + Y * (alto + 0.12)), Vector3(0.13, 0.12, 0.055), T.tono(Piezas.PIEDRA[2], 0.08), 0.003, 0.006)
+						T.bloque("piedra", Transform3D(_base(d), d * k + n * s * grueso / 2 + Y * (alto + 0.15)), Vector3(0.14, 0.18, 0.065), T.tono(Piezas.PIEDRA[2], 0.08), 0.003, 0.006)
 					k += 0.25
 		4: # albardilla de piedra inclinada y troneras
 			T.bloque("piedra", Transform3D(_base(d), c + Y * (alto + 0.02)), Vector3(l, 0.05, grueso + 0.07), Color(0.62, 0.56, 0.45), 0.0, 0.0)
@@ -116,7 +118,7 @@ func _brazo(d: Vector3, desde: float, hasta: float) -> void:
 			for s: float in [-1.0, 1.0]:
 				var q := d * ((desde + hasta) / 2 + 0.02) + n * s * (grueso / 2 + 0.006) + Y * alto * 0.62
 				T.bloque("piedra", Transform3D(_base(d), q), Vector3(0.15, 0.13, 0.014), Color(0.62, 0.56, 0.45))
-				T.bloque("vidrio", Transform3D(_base(d), q), Vector3(0.09, 0.05, 0.022), Estilo.NEGRO)
+				T.bloque("vidrio", Transform3D(_base(d), q), Vector3(0.09, 0.06, 0.022), Estilo.NEGRO)
 				T.bloque("piedra", Transform3D(_base(d), c + n * s * (grueso / 2 + 0.008) + Y * alto * 0.30), Vector3(l, 0.03, 0.02), Color(0.62, 0.56, 0.45))
 		5: # tapia victoriana con verja
 			T.bloque("cal", Transform3D(_base(d), c + Y * (alto * 0.99)), Vector3(l, 0.05, grueso + 0.07), Color(0.74, 0.68, 0.56))
@@ -169,63 +171,63 @@ func _nudo(u: Vector3) -> void:
 				T.cilindro("piedra", Y * (alto - 0.005), r + 0.035, r + 0.035, 0.05, Color(0.62, 0.56, 0.45), 16)
 				T.cilindro("piedra", Y * (alto + 0.045), r + 0.01, r - 0.03, 0.065, piedra, 16)
 			for s: float in [-1.0, 1.0]: # paño con el color del jugador, en las dos caras
-				T.bloque("equipo", Transform3D(_base(u), n * s * (r + 0.036) + Y * (alto - 0.16)), Vector3(0.13, 0.26, 0.010), Piezas.EQUIPO)
-				T.bloque("oro", Transform3D(_base(u), n * s * (r + 0.042) + Y * (alto - 0.15)), Vector3(0.05, 0.05, 0.012), Estilo.ORO)
-				T.bloque("oro", Transform3D(_base(u), n * s * (r + 0.042) + Y * (alto - 0.03)), Vector3(0.17, 0.02, 0.016), Estilo.ORO)
+				T.bloque("equipo", Transform3D(_base(u), n * s * (r + 0.036) + Y * (alto - 0.32)), Vector3(0.18, 0.56, 0.010), Piezas.EQUIPO)
+				T.bloque("oro", Transform3D(_base(u), n * s * (r + 0.042) + Y * (alto - 0.26)), Vector3(0.08, 0.08, 0.012), Estilo.ORO)
+				T.bloque("oro", Transform3D(_base(u), n * s * (r + 0.042) + Y * (alto - 0.03)), Vector3(0.23, 0.025, 0.016), Estilo.ORO)
 
 
 ## Puerta cuyo lienzo corre a lo largo de `u`: dos cuerpos con el paso en medio.
 func _porton(u: Vector3) -> void:
 	var n := u.cross(Y)
 	var t := func(q: Vector3) -> Vector3: return u * q.x + Y * q.y + n * q.z
-	T.alto_muro = alto + 0.4
+	T.alto_muro = alto + 0.5
 	if E.edad == 6:
 		T.parte("cimiento")
 		T.bloque("cal", Transform3D(_base(u), Y * 0.012), Vector3(0.62, 0.024, 0.9), Color(0.36, 0.36, 0.36))
 		for s: float in [-1.0, 1.0]:
 			T.parte("muro")
-			T.bloque("cal", Transform3D(_base(u), t.call(Vector3(0.36 * s, 0.42, 0))), Vector3(0.14, 0.84, 0.24), Color(0.66, 0.65, 0.62))
+			T.bloque("cal", Transform3D(_base(u), t.call(Vector3(0.38 * s, 0.90, 0))), Vector3(0.16, 1.80, 0.28), Color(0.66, 0.65, 0.62))
 			T.parte("detalle")
-			T.bloque("equipo", Transform3D(_base(u), t.call(Vector3(0.36 * s, 0.70, 0))), Vector3(0.15, 0.14, 0.25), Piezas.EQUIPO)
-			T.bloque("luz", Transform3D(Basis(), t.call(Vector3(0.36 * s, 0.875, 0))), Vector3(0.05, 0.05, 0.05), Color(1.0, 0.35, 0.08))
+			T.bloque("equipo", Transform3D(_base(u), t.call(Vector3(0.38 * s, 1.44, 0))), Vector3(0.17, 0.26, 0.29), Piezas.EQUIPO)
+			T.bloque("luz", Transform3D(Basis(), t.call(Vector3(0.38 * s, 1.84, 0))), Vector3(0.07, 0.08, 0.07), Color(1.0, 0.35, 0.08))
 			for i in 8: # barrera a rayas
-				T.bloque("cal", Transform3D(_base(u), t.call(Vector3(-0.29 + i * 0.083, 0.30, 0.20 * s))), Vector3(0.083, 0.045, 0.02), Color(0.72, 0.08, 0.05) if i % 2 else Color(0.90, 0.90, 0.88))
-		T.bloque("acero", Transform3D(_base(u), Y * 0.33), Vector3(0.60, 0.58, 0.04), Color(0.34, 0.37, 0.40)) # hoja corredera
+				T.bloque("cal", Transform3D(_base(u), t.call(Vector3(-0.29 + i * 0.083, 0.46, 0.20 * s))), Vector3(0.083, 0.06, 0.025), Color(0.72, 0.08, 0.05) if i % 2 else Color(0.90, 0.90, 0.88))
+		T.bloque("acero", Transform3D(_base(u), Y * 0.70), Vector3(0.60, 1.32, 0.04), Color(0.34, 0.37, 0.40)) # hoja corredera
 		for i in 7:
 			for s: float in [-1.0, 1.0]:
-				T.bloque("acero", Transform3D(_base(u), t.call(Vector3(-0.27 + i * 0.09, 0.33, 0.024 * s))), Vector3(0.018, 0.56, 0.014), Color(0.46, 0.49, 0.52))
-		T.bloque("acero", Transform3D(_base(u), Y * 0.80), Vector3(0.62, 0.05, 0.07), AMARILLO)
+				T.bloque("acero", Transform3D(_base(u), t.call(Vector3(-0.27 + i * 0.09, 0.70, 0.024 * s))), Vector3(0.018, 1.30, 0.014), Color(0.46, 0.49, 0.52))
+		T.bloque("acero", Transform3D(_base(u), Y * 1.62), Vector3(0.62, 0.08, 0.09), AMARILLO)
 		return
-	var h := alto + (0.42 if E.edad < 5 else 0.24)
+	var h := alto + (0.50 if E.edad < 5 else 0.40)
 	var mat := "piedra" if E.edad == 3 else "ladrillo"
 	T.parte("muro")
-	var fondo := 0.40 if E.edad < 5 else 0.26
-	var paso := 0.19 if E.edad < 5 else 0.25
+	var paso := 0.22
+	var sobre := PASO + 0.02 # donde acaba el arco
 	if E.edad < 5:
 		for s: float in [-1.0, 1.0]:
-			E.rollo(u * 0.33 * s, 0.135, 0.13, h, col, mat, 0.08 if E.edad == 3 else 0.042, 0.13 if E.edad == 3 else 0.095)
+			E.rollo(u * 0.36 * s, 0.165, 0.155, h, col, mat, 0.08 if E.edad == 3 else 0.042, 0.13 if E.edad == 3 else 0.095)
 		for s: float in [-1.0, 1.0]: # paño sobre el arco
-			_obra(t.call(Vector3(-0.22, 0.56, 0.15 * s)), u, n * s, 0.44, h - 0.62)
-		T.bloque(mat, Transform3D(_base(u), Y * (0.56 + (h - 0.62) / 2)), Vector3(0.44, h - 0.62, 0.29), (col[0] as Color) * 0.75)
+			_obra(t.call(Vector3(-0.24, sobre, 0.17 * s)), u, n * s, 0.48, h - sobre - 0.06)
+		T.bloque(mat, Transform3D(_base(u), Y * (sobre + (h - sobre - 0.06) / 2)), Vector3(0.48, h - sobre - 0.06, 0.33), (col[0] as Color) * 0.75)
 		T.parte("detalle")
-		T.bloque("vidrio", Transform3D(_base(u), Y * 0.29), Vector3(0.40, 0.56, 0.05), Estilo.NEGRO)
+		T.bloque("vidrio", Transform3D(_base(u), Y * PASO / 2), Vector3(0.44, PASO, 0.05), Estilo.NEGRO)
 		for s: float in [-1.0, 1.0]:
-			E.arco(n * s * 0.06, u if s > 0 else -u, n * s, paso * 2, 0.54, Piezas.EQUIPO, E.edad == 3, "equipo")
+			E.arco(n * s * 0.06, u if s > 0 else -u, n * s, paso * 2, PASO - 0.02, Piezas.EQUIPO, E.edad == 3, "equipo")
 			for i in 5: # rastrillo o tablones
-				T.bloque("acero" if E.edad == 3 else "madera", Transform3D(_base(u), t.call(Vector3(-0.15 + i * 0.075, 0.24, 0.105 * s))), Vector3(0.014, 0.46, 0.014), Estilo.HIERRO if E.edad == 3 else Piezas.ROBLE)
-			for y: float in [0.12, 0.30]:
-				T.bloque("acero", Transform3D(_base(u), t.call(Vector3(0, y, 0.105 * s))), Vector3(0.38, 0.016, 0.016), Estilo.HIERRO)
-			T.bloque("equipo", Transform3D(_base(u), t.call(Vector3(0, 0.75, 0.188 * s))), Vector3(0.12, 0.15, 0.012), Piezas.EQUIPO)
-			T.bloque("oro", Transform3D(_base(u), t.call(Vector3(0, 0.75, 0.196 * s))), Vector3(0.05, 0.05, 0.012), Estilo.ORO)
+				T.bloque("acero" if E.edad == 3 else "madera", Transform3D(_base(u), t.call(Vector3(-0.16 + i * 0.08, 0.53, 0.105 * s))), Vector3(0.016, 1.06, 0.016), Estilo.HIERRO if E.edad == 3 else Piezas.ROBLE)
+			for y: float in [0.16, 0.46, 0.76]:
+				T.bloque("acero", Transform3D(_base(u), t.call(Vector3(0, y, 0.105 * s))), Vector3(0.43, 0.020, 0.018), Estilo.HIERRO)
+			T.bloque("equipo", Transform3D(_base(u), t.call(Vector3(0, h - 0.29, 0.208 * s))), Vector3(0.20, 0.34, 0.012), Piezas.EQUIPO)
+			T.bloque("oro", Transform3D(_base(u), t.call(Vector3(0, h - 0.27, 0.216 * s))), Vector3(0.09, 0.09, 0.012), Estilo.ORO)
 		for s: float in [-1.0, 1.0]:
 			if E.edad == 3:
-				E.corona(u * 0.33 * s + Y * h, 0.135, Piezas.PIEDRA, 0.13)
+				E.corona(u * 0.36 * s + Y * h, 0.160, Piezas.PIEDRA, 0.17)
 			else:
-				T.cilindro("piedra", u * 0.33 * s + Y * h, 0.155, 0.155, 0.03, Color(0.66, 0.60, 0.48), 16)
-				T.torno("acero", Transform3D(Basis(), u * 0.33 * s + Y * (h + 0.03)), [[0.0, 0.13, 0.13], [0.07, 0.125, 0.125], [0.13, 0.08, 0.08], [0.17, 0.03, 0.03], [0.25, 0.004, 0.004]], Color(0.30, 0.38, 0.36), 14)
+				T.cilindro("piedra", u * 0.36 * s + Y * h, 0.18, 0.18, 0.04, Color(0.66, 0.60, 0.48), 16)
+				T.torno("acero", Transform3D(Basis(), u * 0.36 * s + Y * (h + 0.04)), [[0.0, 0.155, 0.155], [0.09, 0.15, 0.15], [0.17, 0.10, 0.10], [0.23, 0.035, 0.035], [0.34, 0.004, 0.004]], Color(0.30, 0.38, 0.36), 14)
 		for i in 3:
 			for s: float in [-1.0, 1.0]:
-				T.bloque("piedra", Transform3D(_base(u), t.call(Vector3(-0.13 + i * 0.13, h + 0.0, 0.13 * s))), Vector3(0.075, 0.11, 0.05), T.tono(Piezas.PIEDRA[2], 0.08), 0.003)
+				T.bloque("piedra", Transform3D(_base(u), t.call(Vector3(-0.13 + i * 0.13, h + 0.02, 0.15 * s))), Vector3(0.08, 0.16, 0.06), T.tono(Piezas.PIEDRA[2], 0.08), 0.003)
 		return
 	# verja de hierro entre pilares de ladrillo con farol
 	for s: float in [-1.0, 1.0]:
@@ -237,17 +239,17 @@ func _porton(u: Vector3) -> void:
 		T.parte("detalle")
 		T.caja("cal", c + Vector3(-0.13, h, -0.13), c + Vector3(0.13, h + 0.05, 0.13), Color(0.74, 0.68, 0.56))
 		T.caja("equipo", c + Vector3(-0.118, h * 0.62, -0.118), c + Vector3(0.118, h * 0.80, 0.118), Piezas.EQUIPO)
-		T.bloque("luz", Transform3D(Basis(), c + Y * (h + 0.12)), Vector3(0.07, 0.10, 0.07), Color(1.0, 0.86, 0.50))
-		T.cilindro("acero", c + Y * (h + 0.17), 0.06, 0.005, 0.05, Estilo.HIERRO, 8)
+		T.bloque("luz", Transform3D(Basis(), c + Y * (h + 0.14)), Vector3(0.09, 0.15, 0.09), Color(1.0, 0.86, 0.50))
+		T.cilindro("acero", c + Y * (h + 0.21), 0.075, 0.005, 0.07, Estilo.HIERRO, 8)
 	for i in 9:
 		var x := -0.24 + i * 0.06
-		var y := 0.62 + 0.13 * (1.0 - pow(x / 0.24, 2))
+		var y := PASO + 0.20 * (1.0 - pow(x / 0.24, 2))
 		T.bloque("acero", Transform3D(_base(u), u * x + Y * y / 2), Vector3(0.014, y, 0.014), Estilo.HIERRO)
 		T.bola("oro", Transform3D(Basis(), u * x + Y * (y + 0.012)), Vector3(0.011, 0.024, 0.011), Estilo.ORO, 6)
-	for y: float in [0.08, 0.34, 0.60]:
+	for y: float in [0.08, 0.66, 1.24]:
 		T.bloque("acero", Transform3D(_base(u), Y * y), Vector3(0.50, 0.02, 0.018), Estilo.HIERRO)
-	T.bloque("equipo", Transform3D(_base(u), Y * 0.45), Vector3(0.15, 0.17, 0.03), Piezas.EQUIPO)
-	T.bloque("oro", Transform3D(_base(u), Y * 0.45), Vector3(0.06, 0.07, 0.036), Estilo.ORO)
+	T.bloque("equipo", Transform3D(_base(u), Y * 0.94), Vector3(0.22, 0.26, 0.03), Piezas.EQUIPO)
+	T.bloque("oro", Transform3D(_base(u), Y * 0.94), Vector3(0.09, 0.10, 0.036), Estilo.ORO)
 
 
 # --- Torre ---

@@ -121,7 +121,7 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 ## Población
 
 - Población actual = unidades vivas + aldeanos en cola de producción. Máxima = suma de `population` de los
-  edificios terminados (centro urbano 15, casa 5), con tope absoluto `population_cap` (200).
+  edificios terminados (centro urbano 10, casa 5), con tope absoluto `population_cap` (100).
 - Con la población llena, producir se rechaza sin cobrar y el botón se muestra desactivado con el motivo.
 
 ## Caza y rutas comerciales (#273, parte 2)
