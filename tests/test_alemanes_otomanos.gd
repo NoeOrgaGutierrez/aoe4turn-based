@@ -43,7 +43,7 @@ func test_prelado_anima_a_los_aldeanos_y_cura_a_las_tropas() -> void:
 	worker.pos = Vector2i(3, 5)
 	assert_eq(UnitTraits.gather_permille(s.state, s.data, worker), 1000, "a 4 casillas ya no")
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(soldier.hp, 12, "cura una vez por turno")
+	assert_eq(soldier.hp, 18, "cura una vez por turno, 2 a cada uno de los cuatro")
 
 
 func test_prelado_recoge_la_reliquia_que_tiene_al_lado() -> void:
@@ -62,21 +62,22 @@ func test_prelado_recoge_la_reliquia_que_tiene_al_lado() -> void:
 	assert_eq(Defensas.plan_shots(s.state, s.data)[0]["damage"], 8, "6 de la torre y 2 de la reliquia")
 
 
-func test_escuela_entrega_la_tropa_elegida_cada_ocho_turnos() -> void:
+func test_escuela_entrega_una_escuadra_en_ocho_turnos_por_hombre() -> void:
 	var s := _session("otomanos")
 	_building(s, "house", Vector2i(30, 30))
+	_building(s, "house", Vector2i(34, 30))
 	var school := _building(s, "military_school", Vector2i(10, 10))
 	assert_true(not s.set_school(school.id, "horseman"), "aún no hay jinetes en la Piedra")
 	assert_true(s.set_school(school.id, "slinger"))
-	for i in 15:
+	for i in 63:
 		TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.size(), 1)
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.values().map(func(u: Unit) -> String: return u.kind), ["slinger", "slinger"])
-	for i in 40:
+	for i in 70:
 		TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.units.size(), 5, "no pasa de la población máxima")
+	assert_eq(s.state.units.size(), 2, "no pasa de la población máxima")
 
 
 func test_visires_se_nombran_con_tropas_producidas() -> void:

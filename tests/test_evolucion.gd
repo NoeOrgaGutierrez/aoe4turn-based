@@ -99,8 +99,8 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	s.state.techs["player"] = ["evolve_spearman"]
 	changed = Progress.evolve(s.state, s.data, "player", "spearman")
 	assert_eq(changed, {a.id: "clubman", hurt.id: "clubman"})
-	assert_eq([a.kind, a.hp, a.attack, a.armor], ["spearman", 22, 8, 1])
-	assert_eq([hurt.kind, hurt.hp, hurt.max_hp, hurt.army], ["spearman", 11, 22, 3], "la misma parte de vida y su ejército")
+	assert_eq([a.kind, a.hp, a.attack, a.armor], ["spearman", 88, 8, 1])
+	assert_eq([hurt.kind, hurt.hp, hurt.max_hp, hurt.army], ["spearman", 44, 88, 3], "la misma parte de vida y su ejército")
 	assert_eq([foe.kind, other.kind], ["clubman", "slinger"], "ni el enemigo ni las otras líneas")
 	assert_eq(String(bar.queue[0]["unit_kind"]), "spearman", "también lo que estaba en cola")
 	assert_eq(bar.waiting, ["spearman"] as Array[String])
@@ -174,7 +174,7 @@ func test_el_edificio_solo_ofrece_el_paso_siguiente() -> void:
 	var early := _session("inglaterra", 1)
 	var bar := _building(early, "barracks", Vector2i(10, 10))
 	assert_eq(Progress.available_techs(early.state, early.data, bar), ["evolve_spearman"] as Array[String], "ni los de edades futuras")
-	assert_eq(s.data.tech_name("evolve_crossbowman", "inglaterra"), "Evolución a arquero largo")
+	assert_eq(s.data.tech_name("evolve_crossbowman", "inglaterra"), "Evolución a arqueros largos")
 	assert_true(s.data.tech_description("evolve_crossbowman", "inglaterra").contains("arqueros pasan a ser arqueros largos"))
 
 
@@ -187,7 +187,7 @@ func test_un_guardado_antiguo_conserva_las_tropas_de_su_edad() -> void:
 	var old: GameState = GameState.from_dict(JSON.parse_string(JSON.stringify(d)), s.data)
 	assert_true(old.has_tech("player", "evolve_crossbowman") and old.has_tech("player", "evolve_knight"))
 	assert_true(not old.has_tech("player", "evolve_musketeer") and not old.has_tech("rival", "evolve_archer"))
-	assert_eq(old.units.values().filter(func(u: Unit) -> bool: return u.owner == "player" and u.kind == "swordsman").size(), 2)
+	assert_eq(old.units.values().filter(func(u: Unit) -> bool: return u.owner == "player" and u.kind == "swordsman").size(), 1)
 
 
 func test_la_maquina_paga_sus_evoluciones() -> void:

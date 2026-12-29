@@ -66,7 +66,7 @@ func test_foe_attacks_adjacent_villager() -> void:
 	var v := _add(s, "villager", Vector2i(10, 10))
 	var r := _add(s, "clubman", Vector2i(11, 10), "rival")
 	var events: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
-	assert_eq(v.hp, v.max_hp - 7)
+	assert_eq(v.hp, 0, "le pegan los cuatro")
 	assert_eq(r.hp, r.max_hp, "el aldeano no se defiende solo")
 	var hit: bool = false
 	for ev in events:
@@ -81,7 +81,7 @@ func test_foe_walks_and_attacks_in_same_turn() -> void:
 	var r := _add(s, "clubman", Vector2i(14, 10), "rival")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(r.pos.x, 11, "se acerca hasta quedar adyacente")
-	assert_eq(v.hp, v.max_hp - 7, "y golpea en el mismo turno")
+	assert_eq(v.hp, 0, "y golpea en el mismo turno")
 
 
 func test_foe_ignores_enemy_beyond_vision() -> void:
@@ -182,7 +182,8 @@ func test_attacked_villager_keeps_working() -> void:
 	reveal_all(s.state)
 	var v := _add(s, "villager", Vector2i(12, 10))
 	s.order_gather([v.id], tree.id)
-	_add(s, "clubman", Vector2i(12, 11), "rival")
+	var r := _add(s, "clubman", Vector2i(12, 11), "rival")
+	r.hp = r.max_hp / 4 # queda uno en pie
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(v.order.type, Order.TYPE_GATHER)
 	assert_true(v.order.is_active(), "sigue con su orden")
@@ -234,7 +235,7 @@ func test_idle_troops_do_not_attack_buildings_without_an_order() -> void:
 	assert_eq(h.hp, 300)
 	_order_building(r, h)
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(h.hp, 300 - (7 - 3), "daño = ataque − armadura del edificio")
+	assert_eq(h.hp, 300 - 4 * (7 - 3), "daño = ataque − armadura del edificio")
 
 
 func _order_building(u: Unit, b: Building) -> void:

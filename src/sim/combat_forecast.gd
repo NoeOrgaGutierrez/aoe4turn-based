@@ -13,7 +13,7 @@ const NEARBY := 6
 ## Pelea de `ids` contra la unidad `target_id` o, si es -1, contra el edificio `building_id`, suponiendo que el objetivo se
 ## queda y se defiende y que nadie más interviene. `{}` si ninguna puede atacarlo. Campos: `damage` y `received` (por
 ## turno, con todas en alcance), `arrive` (turno del primer golpe), `turns` (turno en que cae; -1 si no cae), `losses`
-## (tropas perdidas), `lost_turn` (turno en que cae la última tuya; -1 si queda alguna) y `others` (más soldados cerca).
+## (figuras perdidas), `lost_turn` (turno en que cae la última tuya; -1 si queda alguna) y `others` (más soldados cerca).
 static func fight(state: GameState, data: GameData, ids: Array[int], target_id: int, building_id: int, who: String) -> Dictionary:
 	var c: GameState = TurnResolver._known_copy(state, data, who)
 	var t: Unit = c.units.get(target_id)
@@ -61,14 +61,15 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 			out["arrive"] = turn
 		out["damage"] = maxi(int(out["damage"]), dealt)
 		target_hp -= dealt
+		if t != null:
+			t.hp = maxi(target_hp, 0) # las figuras que caen dejan de pegar
 		if not back.is_empty():
 			UnitTraits.deflect(data, [back])
 			out["received"] = maxi(int(out["received"]), int(back["damage"]))
 			var v: Unit = back["unit"]
-			v.hp -= int(back["damage"])
+			out["losses"] = int(out["losses"]) + TurnResolver.hurt(v, back["damage"])
 			if v.hp <= 0:
 				v.dead = true
-				out["losses"] = int(out["losses"]) + 1
 				men.erase(near)
 		if men.is_empty():
 			out["lost_turn"] = turn

@@ -5,16 +5,28 @@ extends RefCounted
 ## (daño alrededor del objetivo), `pair` (suma junto a otra igual) y `deflect` (reduce el primer golpe del turno). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
 
 
-## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: cada disparo resta la armadura por separado.
+## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: el de cada figura en pie, y cada disparo resta la armadura por
+## separado. Lo que salpica (`splash`) hiere también a otras figuras de la misma escuadra.
 static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
+	var all: int = _one(state, data, a, t) * a.figures()
+	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
+	return all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
+
+
+static func _one(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var shots: int = int(data.units.get(a.kind, {}).get("shots", 1))
 	return shots * data.damage_vs(a.kind, attack_of(state, data, a), t.kind, armor_of(state, data, t))
+
+
+## Figuras de `t` a las que alcanza lo que salpica un golpe.
+static func _splashed(rule: Dictionary, t: Unit) -> int:
+	return clampi(int(rule.get("figures", 1)), 1, maxi(t.figures(), 1))
 
 
 ## Daño del golpe de `a` a un edificio.
 static func building_damage(state: GameState, data: GameData, a: Unit, b: Building) -> int:
 	var shots: int = int(data.units.get(a.kind, {}).get("shots", 1))
-	return shots * data.damage_vs_building(a.kind, attack_of(state, data, a), b.armor)
+	return a.figures() * shots * data.damage_vs_building(a.kind, attack_of(state, data, a), b.armor)
 
 
 static func attack_of(state: GameState, data: GameData, u: Unit) -> int:
@@ -37,7 +49,7 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 		var o: Unit = state.units[id]
 		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
-			out.append({"unit": o, "damage": maxi(int(damage(state, data, a, o) * float(rule["value"])), data.min_damage())})
+			out.append({"unit": o, "damage": maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage())})
 	return out
 
 
@@ -66,7 +78,7 @@ static func end_turn(state: GameState, data: GameData) -> Array[Dictionary]:
 		for u: Unit in state.units.values():
 			if u.owner == h.owner and not u.dead and not healed.has(u.id) and data.is_military(u.kind) \
 					and u.hp < u.max_hp and _distance(u.pos, h.pos) <= int(rule["radius"]):
-				u.hp = mini(u.hp + int(rule["hp"]), u.max_hp)
+				u.hp = mini(u.hp + int(rule["hp"]) * u.men(), u.max_hp)
 				healed[u.id] = true
 		if state.mods_of(h.owner, data).relics().is_empty():
 			continue

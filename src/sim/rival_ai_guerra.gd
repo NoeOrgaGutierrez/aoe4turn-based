@@ -130,9 +130,9 @@ static func ratio(ai: RivalAI, men: Array[Unit], foes: Array[Unit], towers: Arra
 		var one: int = 0
 		for u in men:
 			one += ai._data.defense_damage(b.kind, u.kind, u.armor)
-		hurt += one * 100 / men.size()
+		hurt += one * 100 / men.size() # una torre tira una flecha
 		life += b.max_hp / 8
-	var ours: int = _punch(ai, men, them) if not them.is_empty() else men.size() * 500
+	var ours: int = _punch(ai, men, them) if not them.is_empty() else Squads.men(men) * 500
 	var hp: int = 0
 	for u in men:
 		hp += u.hp
@@ -158,7 +158,7 @@ static func _punch(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> int:
 				if ai._data.can_target(u, f):
 					sum += ai._data.damage_vs(u.kind, u.attack, k, f.armor) * int(ai._data.units[u.kind].get("shots", 1)) * int(kinds[k][0])
 			known[key] = sum * (92 + 8 * ai._data.unit_range(u)) / maxi(foes.size(), 1)
-		total += int(known[key])
+		total += int(known[key]) * u.figures()
 	return total
 
 
@@ -218,8 +218,8 @@ static func engage(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> void:
 				free.erase(u)
 		var order: Array[Unit] = foes.duplicate()
 		order.sort_custom(func(a: Unit, b: Unit) -> bool:
-			var va: int = (a.attack + 1) * 1000 / maxi(a.hp, 1)
-			var vb: int = (b.attack + 1) * 1000 / maxi(b.hp, 1)
+			var va: int = (a.attack + 1) * a.figures() * 1000 / maxi(a.hp, 1)
+			var vb: int = (b.attack + 1) * b.figures() * 1000 / maxi(b.hp, 1)
 			return va > vb if va != vb else a.id < b.id)
 		for t in order:
 			var able: Array = [] # [daño, unidad]
@@ -419,7 +419,7 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 			return soldiers
 		mem["wave_active"] = true
 		mem["wave_ids"] = _ids(ready)
-		mem["wave_start"] = ready.size()
+		mem["wave_start"] = Squads.men(ready)
 		mem["wave_number"] = int(mem.get("wave_number", 0))
 		if ai._p("focus") > 0:
 			ai._s.set_army(_ids(ready), 1, ai.who) # al paso del más lento: llegan juntos
@@ -429,13 +429,13 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 	for u in _hurt(ai, members):
 		members.erase(u)
 		home.append(u)
-		mem["wave_start"] = int(mem["wave_start"]) - 1
+		mem["wave_start"] = int(mem["wave_start"]) - u.figures()
 	# Refuerzos: cuando los que esperan son tantos como la primera oleada y al menos un tercio de la que está fuera, salen a unirse a ella.
 	var fit: Array[Unit] = _fit(ai, home)
-	if fit.size() >= maxi(ai._p("wave_size"), members.size() / 3) and threats.is_empty():
+	if Squads.men(fit) >= maxi(ai._p("wave_size"), Squads.men(members) / 3) and threats.is_empty():
 		members.append_array(fit)
 		home = home.filter(func(u: Unit) -> bool: return not fit.has(u))
-		mem["wave_start"] = members.size()
+		mem["wave_start"] = Squads.men(members)
 	mem["wave_ids"] = _ids(members)
 	if members.is_empty() or _should_retreat(ai, members):
 		_end_wave(ai, members)
@@ -467,7 +467,7 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 	var need: int = mini(ai._p("max_soldiers"), ai._p("wave_size") + ai._p("wave_growth") * int(mem.get("wave_number", 0)) \
 		+ ai._p("wave_per_age") * (ai._age() - 1))
 	need = maxi(need, RivalAITrabajo.count(ai) * ai._p("wave_pct") / 100)
-	if ai._state.turn < ai._paced("first_attack_turn") or soldiers.size() < mini(need, ai._p("wave_max")) or not threats.is_empty() \
+	if ai._state.turn < ai._paced("first_attack_turn") or Squads.men(soldiers) < mini(need, ai._p("wave_max")) or not threats.is_empty() \
 			or RivalAICivs.relic_target(ai).x >= 0:
 		return false
 	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._paced("wave_patience")
@@ -477,7 +477,7 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 ## Se retira si ha perdido a más de la mitad, salvo que esté ganando, o si lo que tiene delante le supera claramente.
 static func _should_retreat(ai: RivalAI, members: Array[Unit]) -> bool:
 	var r: int = _odds(ai, members)
-	if members.size() * 2 < int(ai._mem()["wave_start"]):
+	if Squads.men(members) * 2 < int(ai._mem()["wave_start"]):
 		return ai._p("focus") <= 0 or r < 150 or r == ALONE
 	return r < ai._p("retreat_pct") and not _regroup(ai, members)
 
@@ -625,7 +625,7 @@ static func _search(ai: RivalAI, members: Array[Unit], free: Array[Unit]) -> voi
 	if goal == NONE:
 		_end_wave(ai, members)
 		return
-	if _near(members, goal, 1).size() * 2 >= members.size():
+	if _near(members, goal, 3).size() * 2 >= members.size():
 		_end_wave(ai, members)
 		return
 	_march(ai, free, goal)
@@ -663,7 +663,11 @@ static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array
 	var goal: Vector2i = _last_sighting(ai, true)
 	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._paced("first_attack_turn"):
 		men = home.filter(func(u: Unit) -> bool: return ai._data.unit_class(u.kind) == "cavalry" and u.kind != "khan")
-		men = men.slice(0, size * 2) if men.size() >= size else ([] as Array[Unit])
+		var riders: Array[Unit] = []
+		for u in men if Squads.men(men) >= size else ([] as Array[Unit]):
+			if Squads.men(riders) < size * 2:
+				riders.append(u)
+		men = riders
 	if men.is_empty() or not threats.is_empty():
 		mem.erase("raid_ids")
 		return home
@@ -697,7 +701,7 @@ static func shelter(ai: RivalAI) -> void:
 		if threats.is_empty() or ai._state.turn - int(mem.get("shelter_since", 0)) >= ai._p("shelter_turns"):
 			ai._s.set_shelter(0, ai.who)
 		return
-	if threats.size() < 3 or ai._state.turn - int(mem.get("shelter_since", -100)) < ai._p("shelter_turns") * 3:
+	if Squads.men(threats) < 3 or ai._state.turn - int(mem.get("shelter_since", -100)) < ai._p("shelter_turns") * 3:
 		return
 	var running: int = ai._villagers().filter(Flee.running).size()
 	if running * 2 >= ai._villagers().size() and ratio(ai, ai._soldiers(), threats) < 70:

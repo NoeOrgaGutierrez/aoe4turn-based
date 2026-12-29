@@ -326,7 +326,7 @@ func show_final_state() -> void:
 static func _hit_of(ev: Dictionary) -> Dictionary:
 	return {"attacker": int(ev.get("attacker_id", -1)), "victim": int(ev.get("victim_id", -1)),
 		"building": int(ev.get("building_id", -1)) if String(ev["type"]) == "attacked" else -1, "damage": int(ev["damage"]), "n": int(ev.get("n", -1)),
-		"ranged": bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot"}
+		"ranged": bool(ev.get("ranged", false)) or String(ev["type"]) == "defense_shot", "was": int(ev.get("was", -1))}
 
 
 ## Animación de la hoja del aldeano: la del turno si la hay; si no, según lo que hace en reposo.
@@ -400,6 +400,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
 	ghosts.clear()
+	corpses.clear()
+	_stood.clear()
 	_fallen.clear()
 	_evolved_from.clear()
 	for i in events.size():
@@ -561,7 +563,55 @@ static func _pending(anim: TurnAnimator, hits: Array[Dictionary], unit_id: int, 
 
 ## Vida de una unidad tal y como se está enseñando.
 func shown_unit_hp(u: Unit) -> int:
-	return mini(u.hp + pending_damage(u.id), u.max_hp)
+	if animator == null:
+		return u.hp
+	var start: int = -1
+	var landed: int = 0
+	var waiting: int = 0
+	for h in _hits:
+		if h["victim"] == u.id:
+			start = maxi(start, h["was"])
+			if animator.landed(h):
+				landed += h["damage"]
+			else:
+				waiting += h["damage"]
+	if waiting == 0:
+		return u.hp
+	return mini(u.hp + waiting, u.max_hp) if start < 0 else maxi(start - landed, 0)
+
+
+## Figuras de `u` que se dibujan en pie: durante la animación, las que aún no han recibido el golpe que las tumba.
+func standing(u: Unit) -> int:
+	if u.squad <= 1 or (u.dead and animator != null and not _hits.any(func(h: Dictionary) -> bool: return h["victim"] == u.id)):
+		return u.men()
+	return u.figures(shown_unit_hp(u))
+
+
+## Dónde se dibuja cada figura en pie de `u`.
+func figure_spots(u: Unit) -> Array[Vector2]:
+	var at: Vector2 = unit_world_pos(u)
+	var out: Array[Vector2] = []
+	for off in UnitSlots.formation(u.men()).slice(0, standing(u)):
+		out.append(at + off)
+	return out
+
+
+## Radios del aro de `u` en el suelo.
+static func ring_of(u: Unit) -> Vector2:
+	return Vector2(14, 7) if u.squad <= 1 else (Vector2(26, 13) if u.squad == 2 else Vector2(30, 15))
+
+
+## Figuras caídas en el turno que se está viendo, `{u, pos, row, at}`: se quedan en el suelo hasta que acaba la animación.
+var corpses: Array[Dictionary] = []
+var _stood: Dictionary = {} # escuadra -> figuras que tenía en pie en el fotograma anterior
+
+
+## Apunta las figuras de `u` que caen en este fotograma.
+func _drop_fallen(u: Unit) -> void:
+	var now: int = standing(u)
+	for i in range(now, int(_stood.get(u.id, now))):
+		corpses.append({"u": u, "pos": unit_world_pos(u) + UnitSlots.formation(u.men())[i], "row": unit_facing(u), "at": animator.time})
+	_stood[u.id] = now
 
 
 ## Vida de un edificio tal y como se está enseñando.
@@ -581,6 +631,8 @@ func _finish_animation() -> void:
 	animator = null
 	_evolved_from.clear()
 	ghosts.clear()
+	corpses.clear()
+	_stood.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -1119,7 +1171,16 @@ class _EntityDrawer extends Node2D:
 			var up: Vector2 = view.unit_world_pos(u)
 			if not screen.has_point(up):
 				continue
-			items.append([up, 1, u, up.y])
+			if view._animating and u.squad > 1:
+				view._drop_fallen(u)
+			if u.squad > 1 and view.selected_ids.has(u.id):
+				items.append([up, 3, u, up.y - 9.0])
+			var spots: Array[Vector2] = view.figure_spots(u)
+			for i in spots.size():
+				items.append([spots[i], 1, u, spots[i].y, i])
+		for c in view.corpses:
+			if screen.has_point(c["pos"]):
+				items.append([c["pos"], 4, c["u"], (c["pos"] as Vector2).y, c])
 		# Las que tienen orden se quedan en su sitio hasta que acabe el turno: su silueta anda hasta el destino y pega, en bucle.
 		var goals: Dictionary = {} if view._animating else view._planned.get("ends", {})
 		var places: Dictionary = {}
@@ -1129,6 +1190,7 @@ class _EntityDrawer extends Node2D:
 				there.id = id
 				there.kind = s.units[id].kind
 				there.pos = goals[id]
+				there.squad = s.units[id].squad
 				places[id] = there
 		var ends: Dictionary = UnitSlots.offsets(places)
 		for id: int in ({} if view._animating else view._loops):
@@ -1145,13 +1207,15 @@ class _EntityDrawer extends Node2D:
 				var walk: float = float(sim.step_of(id)["move_time"])
 				gp += slot.lerp(ends.get(id, Vector2.ZERO), clampf(sim.time / maxf(walk, 0.001), 0.0, 1.0))
 			if screen.has_point(gp):
-				items.append([gp, 2, u, gp.y, Color(IsoMapView.GOAL_TINT, IsoMapView.GOAL_TINT.a * fade)])
+				var form: Array[Vector2] = UnitSlots.formation(u.men())
+				for i in u.figures():
+					items.append([gp + form[i], 2, u, gp.y + form[i].y, Color(IsoMapView.GOAL_TINT, IsoMapView.GOAL_TINT.a * fade), i])
 		for g: Unit in view.ghosts.values():
 			if not g.dead and view.has_entered(g.id):
 				continue
 			var gp: Vector2 = view.unit_world_pos(g)
 			if screen.has_point(gp) and view.unit_shown(g):
-				items.append([gp, 1, g, gp.y])
+				items.append([gp, 1, g, gp.y, 0])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:
 				return a[3] < c[3]
@@ -1167,12 +1231,15 @@ class _EntityDrawer extends Node2D:
 			elif e is Building:
 				_draw_building(pos, e, _tint_for(e.origin, e.size))
 			elif it[1] == 2:
-				_draw_unit(pos, e as Unit, it[4], true, view._loops[(e as Unit).id])
+				_draw_unit(pos, e as Unit, it[4], true, view._loops[(e as Unit).id], it[5])
+			elif it[1] == 3:
+				_draw_selected(pos, e as Unit)
+			elif it[1] == 4:
+				_draw_corpse(it[4])
 			else:
-				_draw_unit(pos, e as Unit)
-				if view.selected_ids.has((e as Unit).id):
-					var sel: Color = IsoMapView.SELECT_COLOR if (e as Unit).owner == view.session.me else view.other_select_color((e as Unit).owner)
-					_draw_ellipse(pos, 14.0, 7.0, sel)
+				_draw_unit(pos, e as Unit, Color.WHITE, false, null, it[4])
+				if (e as Unit).squad <= 1 and view.selected_ids.has((e as Unit).id):
+					_draw_selected(pos, e as Unit)
 		# Unidad tapada por algo dibujado delante: silueta encima para poder localizarla.
 		_target = depth.row(DepthLayer.OVER)
 		var obstacles: Array = []
@@ -1181,7 +1248,7 @@ class _EntityDrawer extends Node2D:
 				obstacles.append([it[3], _obstacle_rect(it)])
 		for it in items:
 			if it[1] == 1 and _is_occluded(it, obstacles):
-				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true)
+				_draw_unit(it[0], it[2] as Unit, IsoMapView.OCCLUDED_TINT, true, null, it[4])
 		depth.finish()
 		_target = get_canvas_item() # lo demás, encima de todo
 		_draw_treasure_marks(s)
@@ -1202,6 +1269,10 @@ class _EntityDrawer extends Node2D:
 		_draw_shots()
 		view._slots = null
 
+	func _draw_selected(pos: Vector2, u: Unit) -> void:
+		var ring: Vector2 = IsoMapView.ring_of(u)
+		_draw_ellipse(pos, ring.x, ring.y, IsoMapView.SELECT_COLOR if u.owner == view.session.me else view.other_select_color(u.owner))
+
 	## Suelo al que llega este turno lo seleccionado: azul, o rojo donde un enemigo le puede pegar después. Los enemigos que ya
 	## tiene a tiro llevan un aro rojo.
 	func _draw_reach(s: GameState) -> void:
@@ -1213,7 +1284,7 @@ class _EntityDrawer extends Node2D:
 			RenderingServer.canvas_item_add_polygon(_target, view._diamond(view.cell_to_world(c), 30, 15), PackedColorArray([Color(1.0, 0.25, 0.15, 0.24)]))
 		for id: int in view.reach["targets"]:
 			if s.units.has(id) and view.unit_shown(s.units[id]):
-				_draw_ellipse(view.unit_world_pos(s.units[id]), 16.0, 8.0, Color(1.0, 0.3, 0.2, 0.9))
+				_draw_ellipse(view.unit_world_pos(s.units[id]), IsoMapView.ring_of(s.units[id]).x + 2.0, IsoMapView.ring_of(s.units[id]).y + 1.0, Color(1.0, 0.3, 0.2, 0.9))
 
 	## Aro en el suelo hasta donde dispara el edificio seleccionado: rodea justo las casillas a las que llega.
 	func _draw_building_reach(s: GameState) -> void:
@@ -1292,7 +1363,7 @@ class _EntityDrawer extends Node2D:
 			var base: PackedVector2Array = view.footprint(hc, Vector2i.ONE)
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in view.hovered_units(hc):
-			_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
+			_draw_ellipse(view.unit_world_pos(u), IsoMapView.ring_of(u).x, IsoMapView.ring_of(u).y, Color(1, 1, 1, 0.8), 1.5)
 		for b: Building in view.hovered_buildings(hc):
 			var edge: PackedVector2Array = view.footprint(b.origin, b.size)
 			draw_colored_polygon(edge, Color(1, 1, 1, 0.1))
@@ -1533,19 +1604,24 @@ class _EntityDrawer extends Node2D:
 			if v != null and not v.is_visible(view.layer.local_to_map(sh["from"] as Vector2)) \
 					and not v.is_visible(view.layer.local_to_map(sh["to"] as Vector2)):
 				continue
-			var tip: Vector2 = sh["pos"]
 			var dir: Vector2 = sh["dir"]
 			var shot: String = _shot_kind(int(sh["unit_id"]))
-			if shot != "flecha":
-				_draw_powder_shot(shot, sh, tip, dir)
-				continue
-			var tail: Vector2 = tip - dir * 15.0
-			draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.75), 2.6, true)
-			draw_line(tail, tip, Color(0.62, 0.44, 0.26), 1.3, true)
-			var side := Vector2(-dir.y, dir.x)
-			draw_colored_polygon(PackedVector2Array([tip + dir * 3.5, tip + side * 1.6, tip - side * 1.6]), Color(0.70, 0.73, 0.77))
-			draw_line(tail, tail - dir * 2.5 + side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
-			draw_line(tail, tail - dir * 2.5 - side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
+			for off in UnitSlots.formation(mini(int(sh["men"]), 4)): # un disparo por figura
+				var one: Dictionary = sh.duplicate()
+				one["from"] += off
+				if shot != "flecha":
+					_draw_powder_shot(shot, one, (sh["pos"] as Vector2) + off, dir)
+				else:
+					_draw_arrow((sh["pos"] as Vector2) + off, dir)
+
+	func _draw_arrow(tip: Vector2, dir: Vector2) -> void:
+		var tail: Vector2 = tip - dir * 15.0
+		draw_line(tail, tip, Color(0.08, 0.05, 0.03, 0.75), 2.6, true)
+		draw_line(tail, tip, Color(0.62, 0.44, 0.26), 1.3, true)
+		var side := Vector2(-dir.y, dir.x)
+		draw_colored_polygon(PackedVector2Array([tip + dir * 3.5, tip + side * 1.6, tip - side * 1.6]), Color(0.70, 0.73, 0.77))
+		draw_line(tail, tail - dir * 2.5 + side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
+		draw_line(tail, tail - dir * 2.5 - side * 1.8, Color(0.85, 0.84, 0.76), 1.0, true)
 
 	func _draw_powder_shot(shot: String, sh: Dictionary, tip: Vector2, dir: Vector2) -> void:
 		var t: float = sh["t"]
@@ -1811,7 +1887,7 @@ class _EntityDrawer extends Node2D:
 			var hp: int = view.shown_unit_hp(u)
 			var hit: int = int(plan.get("units", {}).get(u.id, 0))
 			if hp > 0 and (hp < u.max_hp or hit > 0):
-				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38), 24.0, hp, u.max_hp, hit)
+				_draw_hp_bar(view.unit_world_pos(u) + Vector2(0, -38 if u.squad <= 1 else -46), 24.0 if u.squad <= 1 else 40.0, hp, u.max_hp, hit, u.men())
 		for b: Building in _known:
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue
@@ -1823,8 +1899,8 @@ class _EntityDrawer extends Node2D:
 				var top: float = center.y - _sprite_height(view.art.get_entry(key)) + 2.0
 				_draw_hp_bar(Vector2(center.x, top), 48.0, hp, b.max_hp, hit)
 
-	## `hit`: daño previsto de los ataques ordenados; su trozo de barra sale en claro y encima dice cuánto quitan, o que cae.
-	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int, hit: int = 0) -> void:
+	## Con `men` figuras, una raya marca la vida de cada una. `hit`: daño previsto de los ataques ordenados; su trozo de barra sale en claro y encima dice cuánto quitan, o que cae.
+	func _draw_hp_bar(top_center: Vector2, width: float, hp: int, max_hp: int, hit: int = 0, men: int = 1) -> void:
 		var ratio: float = clampf(float(hp) / float(maxi(max_hp, 1)), 0.0, 1.0)
 		var bar := Rect2(top_center - Vector2(width / 2.0, 0), Vector2(width, 5))
 		draw_rect(bar, Color(0, 0, 0, 0.8))
@@ -1833,6 +1909,8 @@ class _EntityDrawer extends Node2D:
 			var after: float = clampf(float(hp - hit) / float(maxi(max_hp, 1)), 0.0, 1.0)
 			draw_rect(Rect2(bar.position + Vector2(1.0 + (width - 2.0) * after, 1), Vector2((width - 2.0) * (ratio - after), 3)),
 				Color(1.0, 0.95, 0.85))
+		for i in range(1, men):
+			draw_line(bar.position + Vector2(width * i / men, 1), bar.position + Vector2(width * i / men, 4), Color(0, 0, 0, 0.8), 1.0)
 		draw_rect(bar, Color(1, 1, 1, 0.9), false, 1.0)
 		if hit > 0:
 			var text: String = "Cae" if hit >= hp else "−%d" % hit
@@ -1892,9 +1970,26 @@ class _EntityDrawer extends Node2D:
 			_outline_cache[key] = ImageTexture.create_from_image(out)
 		return _outline_cache[key]
 
+	## Figura de una escuadra que ha caído: su animación de muerte desde que recibió el golpe, y se queda en el suelo.
+	func _draw_corpse(c: Dictionary) -> void:
+		var u: Unit = c["u"]
+		var key: String = _unit_sheet(u, "die")
+		if not view.art.has_entry(key):
+			return
+		var e: Dictionary = view.art.get_entry(key)
+		var done: float = clampf((view.animator.time - float(c["at"])) / FALL_TIME, 0.0, 1.0)
+		var lies: bool = key.ends_with("_die")
+		var frame: int = mini(int(done * float(e["frames"])), int(e["frames"]) - 1) if lies else 0
+		var size := Vector2(int(e["frame_size"][0]), int(e["frame_size"][1]))
+		_blit(view.art.team_texture(key, view.team_color(u.owner)), Rect2((c["pos"] as Vector2) - Vector2(int(e["anchor"][0]), int(e["anchor"][1])), size),
+			Rect2(Vector2(frame, int(c["row"])) * size, size), Color(1, 1, 1, 1.0 if lies else 1.0 - done))
+
+	## Segundos que tarda en caer una figura.
+	const FALL_TIME := 0.6
+
 	## Aldeano animado: 8 direcciones y animación según movimiento, trabajo o carga (FR-019/020).
 	func _draw_unit(pos: Vector2, u: Unit, tint: Color = Color(1, 1, 1), outlined: bool = false,
-			sim: TurnAnimator = null) -> void:
+			sim: TurnAnimator = null, figure: int = 0) -> void:
 		var anim: String = view.unit_anim(u, sim)
 		var key: String = _unit_sheet(u, anim)
 		if view.art.has_entry(key):
@@ -1903,7 +1998,7 @@ class _EntityDrawer extends Node2D:
 			var anchor: Array = e["anchor"]
 			var playing: TurnAnimator = sim if sim != null else view.animator
 			var t: float = playing.time if playing != null else view._clock
-			var frame: int = int(t * float(e["fps"])) % int(e["frames"])
+			var frame: int = int((t + figure * 0.31) * float(e["fps"])) % int(e["frames"]) # no van todas al mismo paso
 			if playing != null and anim in ["attack", "die"]:
 				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
 				frame = mini(int(playing.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)

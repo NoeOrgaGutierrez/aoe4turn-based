@@ -138,8 +138,8 @@ func test_fight_log_tells_each_blow() -> void:
 		{"n": 2, "type": "attacked", "attacker_id": ids[2], "victim_id": ids[0], "damage": 7, "hp": 15, "step": 0, "counter": true},
 	]
 	var texts: Array = FightLog.lines(events, state, data, "player").map(func(l: Dictionary) -> String: return l["text"])
-	assert_eq(texts, ["Tu lancero 1 {attack} lancero del rival: −7  {life} 8", "Responde lancero del rival {attack} tu lancero 1: −7  {life} 15",
-		"Tu lancero 2 {attack} lancero del rival: −7  {life} 1"])
+	assert_eq(texts, ["Tus lanceros 1 {attack} lanceros del rival: −7  {life} 8", "Responden lanceros del rival {attack} tus lanceros 1: −7  {life} 15",
+		"Tus lanceros 2 {attack} lanceros del rival: −7  {life} 1"])
 
 
 ## «Enemigos a la vista» sale por el que viene y por el que se descubre al andar, y solo si se sigue viendo al acabar el turno.

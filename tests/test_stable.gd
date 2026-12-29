@@ -42,8 +42,8 @@ func test_datos_del_establo_y_el_jinete() -> void:
 	assert_eq(d.max_hp("stable"), 480)
 	assert_eq(d.armor("stable"), 3)
 	assert_true(d.is_buildable("stable"))
-	assert_eq(d.unit_cost("horseman"), {"food": 80, "gold": 60})
-	assert_eq(d.train_turns("horseman"), 4)
+	assert_eq(d.unit_cost("horseman"), {"food": 160, "gold": 120}, "la escuadra de dos")
+	assert_eq(d.train_turns("horseman"), 5)
 	assert_true(d.is_military("horseman") and not d.can_work("horseman"))
 	assert_true(d.can_produce("stable", "horseman"))
 	assert_true(not d.can_produce("stable", "spearman"), "el establo solo entrena jinetes")
@@ -57,17 +57,17 @@ func test_datos_del_establo_y_el_jinete() -> void:
 func test_encargar_cobra_comida_y_oro() -> void:
 	var s := _session()
 	assert_true(s.queue_unit(_stable(s).id, "horseman"))
-	assert_eq(s.state.stocks["food"], 420)
-	assert_eq(s.state.stocks["gold"], 440)
+	assert_eq(s.state.stocks["food"], 340)
+	assert_eq(s.state.stocks["gold"], 380)
 	assert_eq(s.state.stocks["wood"], 500)
 	assert_eq(_stable(s).queue.size(), 1)
 
 
 func test_sin_oro_no_se_puede_encargar() -> void:
 	var s := _session()
-	s.state.stocks["gold"] = 59
+	s.state.stocks["gold"] = 119
 	assert_eq(s.can_queue(_stable(s).id, "horseman")["reason"], "no_resources")
-	s.state.stocks["gold"] = 60
+	s.state.stocks["gold"] = 120
 	assert_true(s.can_queue(_stable(s).id, "horseman")["ok"])
 
 
@@ -99,11 +99,11 @@ func test_cancelar_reembolsa() -> void:
 	assert_true(b.queue.is_empty())
 
 
-func test_nace_a_los_4_turnos_con_sus_datos() -> void:
+func test_nace_a_los_5_turnos_con_sus_datos() -> void:
 	var s := _session()
 	var b := _stable(s)
 	assert_true(s.queue_unit(b.id, "horseman"))
-	_run(s, 3)
+	_run(s, 4)
 	assert_eq(s.state.units.size(), 0, "aún no ha nacido")
 	_run(s, 1)
 	assert_eq(s.state.units.size(), 1)
@@ -121,7 +121,7 @@ func test_la_cola_cuenta_para_la_poblacion() -> void:
 	var s := _session()
 	var antes: int = Population.current(s.state)
 	assert_true(s.queue_unit(_stable(s).id, "horseman"))
-	assert_eq(Population.current(s.state), antes + 1)
+	assert_eq(Population.current(s.state), antes + 2)
 
 
 func test_punto_de_reunion() -> void:
@@ -259,4 +259,4 @@ func test_panel_del_jinete_muestra_ataque_armadura_y_alcance() -> void:
 	var u := Unit.create(s.state.new_id(), "horseman", Vector2i(20, 20), s.data)
 	s.state.units[u.id] = u
 	var ids: Array[int] = [u.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["life"]).contains("{attack} 9  {armor} 1  {range} 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["life"]).contains("{attack} 9×2  {armor} 1  {range} 1"))

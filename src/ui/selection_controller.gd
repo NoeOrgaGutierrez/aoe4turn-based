@@ -463,7 +463,7 @@ func _finish_select(release_pos: Vector2) -> void:
 		for u: Unit in session.state.units.values():
 			if not _unit_seen(u):
 				continue
-			var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(release_pos)
+			var d: float = _distance(u, release_pos)
 			if d < best_d or (d == best_d and best != null and u.id < best.id):
 				best = u
 				best_d = d
@@ -545,6 +545,14 @@ func _unit_seen(u: Unit) -> bool:
 	return u.owner == session.me and not session.data.can_work(u.kind) and not u.dead and view.unit_shown(u)
 
 
+## Distancia del ratón a la figura más cercana de `u`. En su casilla siempre se acierta a una escuadra, aunque le falten figuras.
+func _distance(u: Unit, world: Vector2) -> float:
+	var best: float = CLICK_RADIUS - 0.1 if u.squad > 0 and view.world_to_cell(world) == u.pos else INF
+	for spot in view.figure_spots(u):
+		best = minf(best, (spot + BODY_OFFSET).distance_to(world))
+	return best
+
+
 ## Aldeano propio bajo el ratón (solo para contar qué hace: no se seleccionan), o -1.
 func villager_at(world: Vector2) -> int:
 	for u in WorkSplit.villagers(session.state, session.me):
@@ -561,7 +569,7 @@ func _enemy_at(world: Vector2, allies: bool = false) -> int:
 		if u.owner == session.me or u.dead or not view.unit_shown(u) \
 				or (not allies and session.state.allied(u.owner, session.me)):
 			continue
-		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
+		var d: float = _distance(u, world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
 			best = u.id
 			best_d = d
@@ -575,7 +583,7 @@ func _own_army_at(world: Vector2) -> int:
 	for u: Unit in session.state.units.values():
 		if u.army == 0 or not _unit_seen(u):
 			continue
-		var d: float = (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world)
+		var d: float = _distance(u, world)
 		if d < best_d:
 			best = u.id
 			best_d = d

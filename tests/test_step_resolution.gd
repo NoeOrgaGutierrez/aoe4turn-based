@@ -367,8 +367,9 @@ func test_armies_marching_into_each_other_stop_on_contact() -> void:
 	_move(b, Vector2i(6, 10))
 	_tick(s)
 	assert_true(a.pos.x <= b.pos.x, "no se cruzan: ninguno acaba detrás del otro")
-	assert_true(TurnResolver._cheb(a.pos, b.pos) <= 1, "se paran al contactar (a distancia par, en la misma casilla)")
-	assert_eq(a.pos.x, 13)
+	assert_true(TurnResolver._cheb(a.pos, b.pos) <= 1, "se paran al contactar (una escuadra por casilla)")
+	assert_true(a.pos != b.pos, "nunca en la misma")
+	assert_true(a.pos.x in [12, 13])
 
 
 # --- Persecución sin información oculta (#243, parte 4) ---

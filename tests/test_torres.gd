@@ -188,8 +188,8 @@ func test_mata_y_cuenta_como_baja() -> void:
 	assert_eq(_of_type(ev, "killed").size(), 1)
 	assert_eq(_of_type(ev, "killed")[0]["victim_id"], foe.id)
 	assert_true(foe.dead)
-	assert_eq(s.state.stats["rival"]["lost"], 1)
-	assert_eq(s.state.stats["player"]["killed"], 1)
+	assert_eq(s.state.stats["rival"]["lost"], 4)
+	assert_eq(s.state.stats["player"]["killed"], 4)
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "ya no queda nadie a quien disparar")
 
 

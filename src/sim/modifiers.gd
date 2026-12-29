@@ -263,7 +263,7 @@ func apply_to_unit(u: Unit) -> void:
 	u.carry_capacity = d.carry_capacity(u.kind)
 	if u.carry_capacity > 0:
 		u.carry_capacity += carry_add(u.kind)
-	var new_max: int = unit_stat(u.kind, "hp", d.max_hp(u.kind))
+	var new_max: int = unit_stat(u.kind, "hp", d.max_hp(u.kind)) * u.men()
 	if new_max != u.max_hp:
 		u.hp = clampi(u.hp + (new_max - u.max_hp), 1, new_max) if u.hp > 0 else u.hp
 		u.max_hp = new_max

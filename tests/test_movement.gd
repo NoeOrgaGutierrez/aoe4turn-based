@@ -325,10 +325,11 @@ func test_unit_position_is_an_integer_cell() -> void:
 	assert_true(typeof(s.state.units[_ids(s)[0]].pos) == TYPE_VECTOR2I, "pos es Vector2i")
 
 
-func test_horseman_takes_two_slots() -> void:
-	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)])
+func test_squads_keep_their_formation_and_leave_villagers_their_slots() -> void:
+	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2)])
 	var ids := _ids(s)
-	s.state.units[ids[0]].kind = "horseman"
-	assert_eq(UnitSlots.offset_of(s.state.units, ids[0]), (UnitSlots.OFFSETS[0] + UnitSlots.OFFSETS[1]) / 2.0, "jinete: huecos 0 y 1")
-	assert_eq(UnitSlots.offset_of(s.state.units, ids[1]), UnitSlots.OFFSETS[2], "siguiente: hueco 2")
-	assert_eq(UnitSlots.offset_of(s.state.units, ids[2]), UnitSlots.OFFSETS[3], "siguiente: hueco 3")
+	var squad: Unit = Unit.create(999, "spearman", Vector2i(2, 2), s.data)
+	s.state.units[999] = squad
+	assert_eq(UnitSlots.offset_of(s.state.units, 999), Vector2.ZERO, "la escuadra, en el centro")
+	assert_eq(UnitSlots.offset_of(s.state.units, ids[1]), UnitSlots.OFFSETS[1], "los aldeanos, como si no estuviera")
+	assert_eq([UnitSlots.formation(4).size(), UnitSlots.formation(2).size(), UnitSlots.formation(1)], [4, 2, [Vector2.ZERO] as Array[Vector2]])

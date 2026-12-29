@@ -123,12 +123,12 @@ static func _choose_school(ai: RivalAI, b: Building) -> void:
 
 
 ## Compensa la producción doble si hay un ovoo en pie y, además de lo reservado, piedra y `double_min_stock` de comida
-## y madera para pagar dos tropas de golpe.
+## y madera para pagar dos escuadras de golpe.
 static func _wants_double(ai: RivalAI) -> bool:
 	var rule: Dictionary = ai._mods().double_production()
 	if rule.is_empty() or not Building.can_double(ai._state, ai._data, ai._tc):
 		return false
-	return ai._afford({"stone": int(rule["stone"]), "food": ai._p("double_min_stock"), "wood": ai._p("double_min_stock") / 2})
+	return ai._afford({"stone": int(rule["stone"]) * 4, "food": ai._p("double_min_stock"), "wood": ai._p("double_min_stock") / 2})
 
 
 static func _units_of(ai: RivalAI, kind: String) -> int:
@@ -225,7 +225,7 @@ static func _go_to_best(ai: RivalAI, u: Unit, spots: Array[Vector2i], count: Cal
 static func relic_target(ai: RivalAI) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	if ai._mods().relics().is_empty() or _units_with(ai, "gather_aura").is_empty() \
-			or ai._soldiers().size() < ai._p("relic_party") or not ai._threats().is_empty():
+			or Squads.men(ai._soldiers()) < ai._p("relic_party") or not ai._threats().is_empty():
 		return best
 	var best_d: int = ai._p("relic_max_distance") + 1
 	for cell: Vector2i in ai._state.relics:

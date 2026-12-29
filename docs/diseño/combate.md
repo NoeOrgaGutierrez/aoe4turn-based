@@ -110,6 +110,22 @@ tirar un centro urbano; para eso están los cañones.
 - Guardado: `hp`, `owner`, objetivo de ataque, estado muerto y campamento de origen; sube la versión (los guardados
   anteriores se cargan con vida al máximo, si es factible, o no se cargan).
 
+## Golpes de una escuadra
+
+(Qué es una escuadra: `unidades.md`.) Los números de ataque y armadura son de **una figura**, y en pantalla el ataque sale «8×4».
+
+- Cada figura en pie da su golpe: daño = (ataque con sus ventajas − armadura, mínimo 1) × figuras. A media vida pega la mitad.
+- Todos los golpes de una segunda oleada (las respuestas) salen de las figuras que queden tras la primera.
+- **Golpes sobrantes** (`TurnResolver._spread_blows`): el reparto es por figuras. Si dos bastan para acabar con el enemigo, las otras dos
+  pegan a otro que tengan a su alcance (y, si no hay ninguno, a un edificio enemigo a su alcance).
+- El daño alrededor (`splash`) hiere también a otras figuras de la escuadra atacada, y en las de al lado a varias: como mucho las que
+  dice `splash.figures`.
+- Una torre o un centro urbano tiran una flecha: hacen caer como mucho las figuras que quepan en ese daño, no pegan a las cuatro.
+- El prelado cura a cada figura; la curación en la frontera va por porcentaje de la vida, así que sirve igual.
+- Las escuadras rodean al enemigo buscando cada una su casilla: si la primera línea está cogida, van por el lado (hasta 6 pasos de rodeo) o
+  esperan detrás. Los tiradores disparan por encima.
+- La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
+
 ## Golpes simultáneos
 
 Reglas iguales para personas y máquina, y para cualquier número de bandos (Noe, 26 dic 2026):
@@ -226,7 +242,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   las posiciones del inicio del turno; en los pasos 1 a N, con las del **final del paso anterior** (`_sight_pos`), así que el
   arquero que entra a alcance y a la vista en el mismo paso dispara en el siguiente.
 - **Colocación**: el arquero va al **anillo exacto de su alcance** (Chebyshev = `range`) alrededor del objetivo; si no hay casilla libre
-  y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de 4 por casilla). Con el mismo coste de ruta, la
+  y transitable en ese anillo, prueba el anillo de dentro (así funciona la regla de una escuadra por casilla). Con el mismo coste de ruta, la
   elección es la del buscador de rutas, así que puede acabar en una diagonal del anillo, no en línea recta. Si el objetivo está en
   alcance pero **no lo ve** (niebla), se acerca como un cuerpo a cuerpo hasta verlo y entonces dispara (el mismo turno). Contra un edificio, igual (anillo a `range` de su huella; nunca pegado si hay sitio).
 - El evento `attacked` lleva `ranged: true` si el que golpea tiene `range` > 1; el animador (`TurnAnimator.active_shots`) crea de ahí
@@ -262,7 +278,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 - **Colocarse a su alcance**: la orden `attack` lleva a cada unidad a la **primera casilla de su ruta desde la que
   alcanza al objetivo** (a `range` casillas como mucho), no a una adyacente. En un **grupo mixto**, cada uno se para
   donde le toca: los lanceros y jinetes se meten en el cuerpo a cuerpo y los arqueros se quedan detrás. Cabe la regla
-  de 4 por casilla (si está llena, la más cercana con hueco que siga a su alcance).
+  de una escuadra por casilla (si está ocupada, la más cercana con hueco que siga a su alcance).
 - **Resolución**: igual que el resto (ver Resolución simultánea): mover, y luego todos los que están en alcance golpean
   con la vida del inicio de la fase. El arquero que muere en este turno también dispara.
 - **Ataque automático**: una unidad inactiva con `attack` > 0 elige al enemigo más cercano dentro de su **visión** y se

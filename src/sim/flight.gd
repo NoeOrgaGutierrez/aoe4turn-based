@@ -32,12 +32,12 @@ static func path(map: GameMap, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	return line(from, to)
 
 
-## ¿Está `cell` sin hueco para un volador? En terreno transitable, como para cualquiera (`capacity` unidades); en
+## ¿Está `cell` sin hueco para un volador? En terreno transitable, como para cualquiera (`Squads.full`); en
 ## terreno no transitable (agua, montaña, edificio, recurso), en cuanto haya otra unidad. `occupied`: casilla -> unidades.
 static func is_full(map: GameMap, occupied: Dictionary, cell: Vector2i, capacity: int) -> bool:
 	var n: int = int(occupied.get(cell, 0))
 	if map.is_walkable(cell):
-		return n >= capacity
+		return Squads.full(n, capacity)
 	return n >= 1
 
 

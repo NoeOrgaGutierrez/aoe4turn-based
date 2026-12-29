@@ -140,7 +140,7 @@ static func _income_text(state: GameState, b: Building, data: GameData) -> Strin
 		parts.append("Caza: nivel %d (%d/%d)" % [level, points, thresholds[mini(level, thresholds.size() - 1)]])
 	if info.has("school"):
 		var kind: String = MilitarySchool.current(state, data, b)
-		var wait: int = maxi(int(info["school"]["every"]) - b.school_turns, 1)
+		var wait: int = maxi(MilitarySchool.every(data, b, kind) - b.school_turns, 1)
 		parts.append("%s en %d {turn}" % [data.display_name(kind), wait])
 		var named: int = state.viziers.get(b.owner, []).size()
 		var steps: Array = data.vizier_thresholds(state.civ_of(b.owner))
@@ -202,7 +202,12 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 
 ## Vida, ataque, armadura y alcance de una tropa, cada uno con su icono.
 static func stats_text(u: Unit, data: GameData) -> String:
-	return "{life} %d/%d  {attack} %d  {armor} %d  {range} %d" % [u.hp, u.max_hp, u.attack, u.armor, data.unit_range(u)]
+	return "{life} %d/%d  {attack} %s  {armor} %d  {range} %d" % [u.hp, u.max_hp, attack_text(u), u.armor, data.unit_range(u)]
+
+
+## Ataque de cada figura y cuántas pegan: «8×4».
+static func attack_text(u: Unit) -> String:
+	return str(u.attack) if u.squad <= 1 else "%d×%d" % [u.attack, u.figures()]
 
 
 static func _group(units: Array[Unit], data: GameData) -> Dictionary:
@@ -217,7 +222,7 @@ static func _group(units: Array[Unit], data: GameData) -> Dictionary:
 	for k in kinds:
 		out["groups"].append(_group_entry(String(k), int(counts[k]), data))
 	if kinds.size() == 1:
-		out["title"] = "%d %s" % [units.size(), data.plural_name(String(kinds[0]))]
+		out["title"] = ("%d escuadras de %s" if data.squad(kinds[0]) > 1 else "%d %s") % [units.size(), data.plural_name(String(kinds[0]))]
 		out["portrait"] = data.portrait_key(String(kinds[0]))
 	else:
 		out["title"] = "%d unidades" % units.size()

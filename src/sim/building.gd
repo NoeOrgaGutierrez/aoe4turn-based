@@ -107,7 +107,7 @@ func to_dict() -> Dictionary:
 	var q: Array = []
 	for e in queue:
 		var entry: Dictionary = {"cost": e["cost"].duplicate(), "remaining": e["remaining"]}
-		for key in ["unit_kind", "tech", "age", "count"]:
+		for key in ["unit_kind", "tech", "age", "count", "men"]:
 			if e.has(key):
 				entry[key] = e[key]
 		q.append(entry)
@@ -176,7 +176,7 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 	var limit: int = data.max_owned(kind)
 	if limit > 0 and owned_count(state, b.owner, kind) + count > limit:
 		return "max_owned"
-	if Population.current(state, b.owner) + count > Population.maximum(state, data, b.owner):
+	if Population.current(state, b.owner) + count * maxi(data.squad(kind), 1) > Population.maximum(state, data, b.owner):
 		return "population_cap"
 	var cost: Dictionary = queue_cost(state, data, b, kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
@@ -196,6 +196,8 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 	for t in cost:
 		stocks[t] = int(stocks.get(t, 0)) - int(cost[t])
 	var job: Dictionary = {"unit_kind": kind, "cost": cost, "remaining": mods.train_turns(kind)}
+	if data.squad(kind) > 1:
+		job["men"] = data.squad(kind)
 	if batch_size(state, data, b) > 1:
 		job["count"] = batch_size(state, data, b)
 	b.queue.append(job)
@@ -251,7 +253,7 @@ static func queue_cost(state: GameState, data: GameData, b: Building, kind: Stri
 	if count > 1:
 		for t in cost:
 			cost[t] = int(cost[t]) * count
-		cost["stone"] = int(cost.get("stone", 0)) + int(mods.double_production()["stone"])
+		cost["stone"] = int(cost.get("stone", 0)) + int(mods.double_production()["stone"]) * maxi(data.squad(kind), 1)
 	return cost
 
 
@@ -405,7 +407,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 		if footprint.has(u.pos):
 			ids.append(u.id)
 		else:
-			counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+			counts[u.pos] = int(counts.get(u.pos, 0)) + u.load()
 	if ids.is_empty():
 		return moves
 	ids.sort()
@@ -416,15 +418,15 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 				var p := f + Vector2i(dx, dy)
 				if not footprint.has(p) and not ring.has(p) and state.map.is_walkable(p):
 					ring.append(p)
-	var capacity: int = data.tile_capacity()
 	for id in ids:
 		var u: Unit = state.units[id]
+		var room: int = u.room(data.tile_capacity())
 		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
 		var best: Vector2i = Pathfinder.NO_CELL
 		var best_d: int = -1
 		for p in ring:
 			var d: int = field[p.y * state.map.width + p.x]
-			if d < 0 or int(counts.get(p, 0)) >= capacity:
+			if d < 0 or Squads.full(int(counts.get(p, 0)), room):
 				continue
 			if best_d < 0 or d < best_d or (d == best_d and (p.y < best.y or (p.y == best.y and p.x < best.x))):
 				best = p
@@ -432,7 +434,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 		if best_d < 0:
 			return {-1: true}
 		moves[id] = best
-		counts[best] = int(counts.get(best, 0)) + 1
+		counts[best] = int(counts.get(best, 0)) + u.load()
 	return moves
 
 

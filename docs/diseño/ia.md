@@ -114,12 +114,15 @@ frontera, y nunca construye en la de un enemigo.
 **Cómo está hecho** (`src/sim/rival_ai.gd`, mismos `order_*`/`queue_unit` con `who = "rival"`). Parámetros en
 `data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
 
-- **Cuartel**: con `barracks_after_pop` (11) de población y madera para él, construye el primero junto a su centro urbano,
+- **Cuartel**: con `barracks_after_pop` (13) de población y madera para él, construye el primero junto a su centro urbano,
   desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
   los depósitos de oro y piedra y las granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
   (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
-- **Campo de tiro**: con edad 2 y `archery_after_pop` (14) de población, construye uno (si no supera `max_archery_ranges`).
+- **Campo de tiro**: con edad 2 y `archery_after_pop` (16) de población, construye uno (si no supera `max_archery_ranges`).
   Mientras ahorra la madera, esperan los depósitos y las granjas; al terminar, la economía vuelve a expandirse.
+- **Escuadras**: todos los números de tropas de `data/ai.json` (ejército, oleadas, defensa, incursiones) cuentan **figuras en pie**
+  (`Squads.men`), no escuadras, y al medir fuerzas cada escuadra vale por las figuras que le quedan. Guarda más sitio en casas (`house_margin`),
+  porque una escuadra ocupa 4 de golpe.
 - **Tropas**: cada edificio militar mantiene su cola (`<edificio>_queue`) mientras haya recursos y población. Con dónde entrenar, quiere
   `army_pct` tropas por cada 100 aldeanos, y al menos `early_military_units` (2): mientras falten, van antes que los aldeanos y que
   ahorrar para la edad. Nunca pasa de `max_soldiers`.
@@ -281,7 +284,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Criterios de aceptación
 
-- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 6 aldeanos, un explorador y dos garroteros, con su color,
+- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 6 aldeanos, un explorador y una escuadra de garroteros, con su color,
   y las reservas iniciales iguales a las del jugador.
 - Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
   y gastar o depositar de uno no cambia al otro.

@@ -14,6 +14,27 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 | Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
 | Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
 
+El coste, la vida y el ataque de las tropas de la tabla son **por figura**; ver "Escuadras".
+
+## Escuadras
+
+Pedido de Noe (29 dic 2026), al estilo de Rise of Nations: se recluta un grupo y funciona como una sola unidad.
+
+- `squad` en `data/units.json` dice cuántas figuras tiene: **4** la infantería, los lanceros y los tiradores; **2** la caballería. Los
+  tanques, cazas, cañones y héroes (el kan) van de uno en uno. Aldeanos, exploradores y comerciantes **no** son escuadras.
+- Una escuadra es **una** `Unit`: se selecciona, se mueve, recibe órdenes y se cura entera. Se llama en plural («Lanceros»).
+- **Vida común**: `hp` y `max_hp` son la suma de las figuras. Quedan en pie `ceil(hp × figuras / max_hp)` (`Unit.figures`); al bajar la vida
+  van cayendo y la escuadra pega menos, y al curarse vuelven.
+- **Precio y población**: cuesta y ocupa como sus figuras juntas (`GameData.unit_cost`, `Population`). Una escuadra herida sigue ocupando lo mismo.
+- **Tiempo**: cada figura de más añade un tercio del tiempo de una (`squad_extra_turns`): cuatro lanceros tardan 6 turnos (uno solo, 3) y dos
+  jinetes, 5 (uno solo, 4).
+- **Principio de la partida**: se empieza con una escuadra de garroteros, y el centro urbano da 15 de población (antes 10) para que la primera
+  tropa no obligue a hacer antes una casa.
+- La **producción doble** de los mongoles hace dos escuadras y cuesta la piedra de todas sus figuras. La **escuela militar** otomana entrega una
+  escuadra entera, pero cada `every` turnos **por figura** (32 la infantería, 16 la caballería): al mismo ritmo que antes.
+- Las estadísticas de la partida (tropas hechas, bajas) y los visires cuentan figuras.
+- Las partidas guardadas de antes (versión 8 o menos) se convierten al cargar: `Squads.gather` junta las tropas iguales y cercanas, sumando su vida.
+
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
 (7 casillas por turno, caro en comida y oro). El triángulo lancero > jinete > arquero > lancero y el ataque a
@@ -109,17 +130,19 @@ ver `edificios.md`, Construcción).
 - **Ruta**: la más corta en pasos (8 vecinas, A* determinista); entre rutas igual de cortas gana la de **menos giros**
   (cambios de dirección; si la meta está en línea recta y despejada, va recta). Un giro nunca alarga la ruta: solo
   desempata. Si aún empatan, orden fijo de vecinos. Sin rejilla fina ni `nav_subdivision`.
-- **Capacidad**: hasta **4 unidades por casilla** (`tile_capacity` 4 en `data/game_config.json`), de cualquier
-  tipo mezclado (aldeanos y exploradores). Sin colisión entre unidades: se atraviesan casillas ocupadas, incluso
+- **Capacidad**: **una escuadra por casilla**, y aparte hasta **4 civiles** (`tile_capacity` 4 en `data/game_config.json`: aldeanos,
+  exploradores y comerciantes, mezclados). Los civiles y una escuadra pueden compartir casilla (`Squads.full`, `Unit.load`, `Unit.room`). Sin colisión entre unidades: se atraviesan casillas ocupadas, incluso
   llenas, sin bloquearse ni empujarse. El límite solo cuenta **al terminar el turno**.
-- **Fin del turno en casilla llena**: si el movimiento del turno acabaría a medio camino en una casilla con 4
-  unidades, la unidad **retrocede por su ruta** hasta la última casilla con hueco (puede ser la que ya ocupa) y
+- **Fin del turno en casilla llena**: si el movimiento del turno acabaría a medio camino en una casilla sin hueco para
+  ella, la unidad **retrocede por su ruta** hasta la última casilla con hueco (puede ser la que ya ocupa) y
   sigue el turno siguiente. Las unidades se resuelven por prioridad rotatoria entre bandos (#243: cada turno va primero otro bando) y, dentro de un bando, por id ascendente, así que ese bando ocupa antes el hueco.
-- **Destino común**: un grupo con el mismo destino acaba en él hasta 4 (las de id menor) y el resto en la
+- **Marcha en fila**: una escuadra puede entrar en la casilla que otra suya deja libre ese turno: se resuelve antes la de delante
+  (`TurnResolver._front_first`).
+- **Destino común**: en un grupo de escuadras con el mismo destino una acaba en él y las demás alrededor (de civiles, hasta 4) y el resto en la
   casilla con hueco más cercana al destino, por ruta (desempate: menor y, menor x). Una unidad que llega al
   destino y lo encuentra lleno pasa a esa casilla en el mismo turno (esos pasos de más cuentan como llegada) y
   se da por llegada: no reintenta, así que el grupo queda quieto en un número finito de turnos, sin bloqueos.
-  Al dar la orden, el reparto se hace igual (las primeras 4 al destino, el resto a la casilla con hueco más
+  Al dar la orden, el reparto se hace igual (las primeras que caben al destino, el resto a la casilla con hueco más
   cercana), contando las unidades que no reciben la orden.
 - **Alcance para actuar** (recolectar, depositar, construir, cultivar): la unidad debe estar en la casilla del
   objetivo (granja) o en una **adyacente (8 vecinas)** a la huella del objetivo. Recursos y edificios bloquean su
@@ -129,12 +152,11 @@ ver `edificios.md`, Construcción).
   de reunión; sin él, menor y, menor x). Si todas las adyacentes están llenas, en la casilla con hueco más cercana
   por ruta a ellas; si no hay ninguna, el encargo espera conservando su progreso.
 - **Representación**: el sprite se mueve **suavemente** de casilla en casilla (interpolación entre centros, sin
-  saltos bruscos) en el modo normal; la lógica solo conoce casillas. En una casilla con hasta 4 unidades cada una
-  se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
-  derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). El **jinete** es largo y
-  ocupa **2 huecos seguidos** (arriba+derecha o izquierda+abajo) y se dibuja entre ellos, con el sprite a escala 1,1
-  (algo mayor que el resto). Solo es presentación: la capacidad lógica sigue siendo 4 unidades por casilla, así que
-  con jinete + 3 más el 4.º puesto se solapa. Sin cuadrícula visible.
+  saltos bruscos) en el modo normal; la lógica solo conoce casillas. Las figuras de una escuadra se dibujan en
+  formación dentro de su casilla, con un solo aro y una sola barra con una marca por figura; la que cae deja su cuerpo. Los civiles de una casilla
+  se dibujan cada uno en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id (1.ª arriba, 2.ª
+  derecha, 3.ª izquierda, 4.ª abajo en pantalla; una unidad sola va centrada; `UnitSlots`). Los dos **jinetes** van uno al lado del otro,
+  con el sprite a escala 1,1. Un clic en la casilla de una escuadra la señala aunque le falten figuras. Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
 - Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).
 - Exploración automática: su alcance sigue siendo 8 pasos de ruta; se calcula con el nuevo coste de ruta.
@@ -186,13 +208,14 @@ ver `edificios.md`, Construcción).
   turnos siguientes si no llega.
 - Dado un paso diagonal con una o dos casillas laterales bloqueadas, entonces no se corta la esquina y la ruta rodea.
 - Dado un edificio, recurso, obra o agua en una casilla, entonces las unidades no pasan por ella y la rodean.
-- Dada una casilla con menos de 4 unidades, cuando otra quiere acabar en ella, entonces puede; con 4, se queda
+- Dada una casilla con una escuadra, cuando otra quiere acabar en ella, entonces se queda en la más cercana con hueco; un aldeano sí cabe.
+- Dada una casilla con menos de 4 civiles, cuando otro quiere acabar en ella, entonces puede; con 4, se queda
   en la casilla con hueco más cercana.
 - Dadas unidades que atraviesan una casilla ocupada (incluso llena) sin acabar en ella, entonces no se bloquean
   ni se empujan.
-- Dadas varias unidades con el mismo destino, entonces hasta 4 acaban en él y el resto en las casillas con hueco
+- Dadas varias unidades con el mismo destino, entonces las que caben (una escuadra, 4 civiles) acaban en él y el resto en las casillas con hueco
   más cercanas, quietas, en turnos finitos y sin bloqueos.
-- Dadas hasta 4 unidades en una casilla, entonces se dibujan en 4 posiciones distintas dentro de ella.
+- Dados hasta 4 civiles en una casilla, entonces se dibujan en 4 posiciones distintas dentro de ella.
 - Dado el mismo estado y la misma semilla, entonces el resultado es idéntico; guardar y cargar a mitad de un
   movimiento no cambia el resultado.
 - Dadas las acciones (recolectar, depositar, construir, cultivar, exploración automática) y la niebla, entonces
@@ -200,6 +223,10 @@ ver `edificios.md`, Construcción).
 - Dada una orden de recolectar al explorador, entonces se rechaza con un motivo y el estado no cambia.
 
 ## Decisiones
+
+- **Escuadras** (29 dic 2026): Noe aprobó una escuadra por casilla, la vida común, el reparto de golpes sobrantes y que cañones y héroes vayan
+  solos. Descartó una tropa suelta por casilla. Elegido por Claude, a confirmar: el tiempo de entrenamiento, los 15 de población del centro
+  urbano, empezar con una escuadra de garroteros y que una herida siga ocupando su población entera.
 
 - #205: Noe descartó el movimiento inmediato al dar la orden: todo se resuelve al terminar el turno, y al seleccionar
   una unidad se ve su plan (rastro y, en obras, la obra transparente). Sin cancelar movimiento: rectificar es dar otra orden.

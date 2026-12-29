@@ -21,7 +21,27 @@ python3 tools/equilibrio/equilibrio.py resumen res.jsonl
 - Con 56 partidas por civilización el margen es de ±7 puntos; con 112, ±5. Una diferencia menor que eso es azar: no se ajusta por ella.
 - Mide cómo le va a la **IA** con cada una. Lo que una persona aproveche mejor (mover edificios, cargas de caballería) no sale aquí.
 
-## Resultado (29 dic 2026)
+## Resultado con escuadras (29 dic 2026)
+
+Con las tropas en escuadras (`unidades.md`) se volvió a medir: tres rondas de 504 partidas (±4), con la misma mezcla.
+
+| Civilización | Sin ajustar | Ahora | Qué cambió |
+|---|---|---|---|
+| Japoneses | 43 % | 57 % | +4 % de comida |
+| Otomanos | 52 % | 53 % | Nada (la escuela militar da una figura cada 8 turnos, en escuadras completas) |
+| Mongoles | 37 % | 52 % | +20 % de comida (antes 15 %); caballería un 20 % más barata (antes 15 %) y con +15 % de vida |
+| Alemanes | 54 % | 50 % | Nada |
+| Chinos | 63 % | 48 % | +8 % de comida (antes 10 %); el funcionario cobra a 3 edificios como mucho (antes 4) |
+| Rus | 52 % | 48 % | Nada |
+| Ingleses | 52 % | 46 % | Nada |
+| Franceses | 47 % | 46 % | +12 % de comida (antes 10 %) |
+
+- La caballería va de dos en dos y cada casilla suya pega menos: por eso los mongoles eran los que más perdían.
+- La comida mueve mucho: con +10 % los japoneses ganaban el 68 %. Cambiarla de 2 en 2 puntos.
+- Por tercios (±8): Continental normal, de 43 % a 58 %; los otros mapas, de 40 % (franceses) a 64 % (otomanos); difícil, de 39 % (mongoles) a
+  69 % (japoneses).
+
+## Resultado antes de las escuadras (29 dic 2026)
 
 | Civilización | Antes | Ahora | Qué cambió |
 |---|---|---|---|
@@ -50,5 +70,4 @@ python3 tools/equilibrio/equilibrio.py resumen res.jsonl
 
 ## Pendiente
 
-- Los alemanes siguen algo por debajo (42 %).
-- Volver a medir cuando las tropas pasen a ser escuadras.
+- En difícil, los japoneses siguen por encima (69 %) y los mongoles por debajo (39 %).

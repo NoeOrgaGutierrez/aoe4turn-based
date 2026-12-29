@@ -33,7 +33,7 @@ func _play(seed_value: int, civs: Array, map_type: String, max_turns: int, level
 		"end": [_look(s, s.state.players[0]), _look(s, s.state.players[1])], "ms": Time.get_ticks_msec() - t0}
 
 
-## Foto de un bando: [edad, aldeanos, tropas, coste de las tropas, recursos guardados, edificios,
+## Foto de un bando: [edad, aldeanos, tropas (hombres en pie, no escuadras), coste de las tropas, recursos guardados, edificios,
 ## recogido en total, tropas y aldeanos hechos, perdidos].
 func _look(s: GameSession, who: String) -> Array:
 	var villagers: int = 0
@@ -45,9 +45,9 @@ func _look(s: GameSession, who: String) -> Array:
 		if u.kind == "villager":
 			villagers += 1
 		elif bool(s.data.units[u.kind].get("military", false)):
-			troops += 1
+			troops += u.figures()
 			for n: Variant in (s.data.units[u.kind]["cost"] as Dictionary).values():
-				worth += int(n)
+				worth += int(n) * u.figures()
 	var stock: int = 0
 	for n: Variant in s.state.stocks_of(who).values():
 		stock += int(n)

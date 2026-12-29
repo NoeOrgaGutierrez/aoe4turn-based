@@ -241,7 +241,7 @@ func opponent_of(who: String) -> String:
 
 
 ## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
-## el destino admite hasta `tile_capacity` unidades y el resto del grupo va a las siguientes. Ignorada
+## en el destino cabe una escuadra o `tile_capacity` civiles (`Squads`) y el resto del grupo va a las siguientes. Ignorada
 ## durante la resolución.
 func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> void:
 	who = _who(who)
@@ -262,12 +262,12 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		var unit: Unit = state.units[id]
 		var cell: Vector2i
 		if unit.flying:
-			cell = Flight.landing_cell(known, target, taken, data.tile_capacity())
+			cell = Flight.landing_cell(known, target, taken, unit.room(data.tile_capacity()))
 		else:
-			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, data.tile_capacity())
+			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, unit.room(data.tile_capacity()))
 		if cell == Pathfinder.NO_CELL:
 			continue
-		taken[cell] = int(taken.get(cell, 0)) + 1
+		taken[cell] = int(taken.get(cell, 0)) + unit.load()
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
@@ -1293,10 +1293,10 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var cell: Vector2i
 	var path: Array[Vector2i]
 	if unit.flying:
-		cell = Flight.landing_cell(known, target, others, data.tile_capacity())
+		cell = Flight.landing_cell(known, target, others, unit.room(data.tile_capacity()))
 		path = Flight.path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	else:
-		cell = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity(), unit.owner)
+		cell = Pathfinder.nearest_with_room(known, target, others, unit.room(data.tile_capacity()), unit.owner)
 		path = Pathfinder.find_path(known, unit.pos, cell, {}, unit.owner) \
 			if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	if cell == Pathfinder.NO_CELL:
@@ -1353,7 +1353,7 @@ func _visible_counts(who: String, skip: Array[int]) -> Dictionary:
 	for u: Unit in state.units.values():
 		if skip.has(u.id) or (v != null and u.owner != who and not v.is_visible(u.pos)):
 			continue
-		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+		counts[u.pos] = int(counts.get(u.pos, 0)) + u.load()
 	return counts
 
 
