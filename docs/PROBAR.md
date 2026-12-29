@@ -31,6 +31,8 @@ Los tests comprueban las reglas; esto comprueba que se ve y se juega bien.
        --script tools/jugar/jugar.gd -- .jugar/guion.txt
    ```
 
+   Para otra pantalla (4K, 1440p) cambia el tamaño en los dos sitios: `-screen 0 3840x2160x24` y `--resolution 3840x2160`.
+
    Imprime lo que hace (y `info`), avisa de cada orden que no se ha podido hacer y deja las capturas en
    `.jugar/*.png`. Sale con código 1 si alguna orden ha fallado.
 

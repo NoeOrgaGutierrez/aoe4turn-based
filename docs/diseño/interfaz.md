@@ -22,6 +22,12 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - «Mejoras», «Rendirse», «Saltar», «Repetir», «Combates» y parar o crear aldeanos son botones solo con icono.
 - Siguen con palabras los nombres, los avisos, las explicaciones de reglas y los menús.
 
+## Tamaño según la pantalla (Noe, 29 dic 2026)
+
+La interfaz está dibujada para 1920×1080. En una ventana más grande se amplía todo, interfaz, mapa y cursor, para que se vea
+igual de grande: ×1,25 en 1440p y ×2 en 4K (`UiScale`, a saltos de 0,25, según el lado más justo de la ventana; se recalcula al
+cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scale.gd`.
+
 ## Principios del rediseño (#182, parte 1)
 
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
