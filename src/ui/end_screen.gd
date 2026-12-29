@@ -29,6 +29,22 @@ static func title_for(winner: String, me: String = Unit.OWNER_PLAYER) -> String:
 	return String(TITLES.get(outcome_for(winner, me), ""))
 
 
+## Cómo ha caído el último en perder: rendido o sin su capital ("" = de otra forma).
+static func reason(state: GameState, data: GameData, me: String = "") -> String:
+	if state.eliminated.is_empty():
+		return ""
+	var who: String = state.eliminated[-1]
+	var many: bool = state.named_after_civ(who, data)
+	var name: String = state.name_of(who, data)
+	if TurnResolver.resigns(state, who):
+		return "Los %s se rinden" % name.to_lower() if many else "%s se rinde" % name
+	if state.capital_lost.has(who) and state.turn - int(state.capital_lost[who]) >= data.capital_turns():
+		if who == me:
+			return "No has recuperado tu capital a tiempo"
+		return "Los %s no han recuperado su capital" % name.to_lower() if many else "%s no ha recuperado su capital" % name
+	return ""
+
+
 ## Quién ha ganado, para quien solo miraba: «Ganan los franceses», o todo el equipo.
 static func watcher_title(state: GameState, data: GameData) -> String:
 	if state.winner == "draw":
@@ -102,6 +118,13 @@ func _ready() -> void:
 		"win" if watching and state.winner != "draw" else outcome_for(state.winner_for(me), me), Color.WHITE))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	var why: String = reason(state, data, me) if data != null else ""
+	if why != "":
+		var line := Label.new()
+		line.name = "Reason"
+		line.text = why
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(line)
 	grid = GridContainer.new()
 	grid.columns = state.players.size() + 1 # con el nombre de la fila
 	grid.add_theme_constant_override("h_separation", 32 if state.players.size() < 4 else 18)

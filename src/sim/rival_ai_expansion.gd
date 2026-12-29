@@ -5,6 +5,7 @@ extends RefCounted
 
 
 static func run(ai: RivalAI) -> void:
+	save_capital(ai)
 	_mend(ai)
 	_new_center(ai)
 	_trade(ai)
@@ -25,11 +26,28 @@ static func wishes(ai: RivalAI) -> Array[String]:
 
 # --- Centros urbanos ---
 
+## Con la capital en ruinas, repararla va antes que todo, aunque haya enemigos encima: sin ella pierde al acabar el plazo (`Capital`). Si no
+## le llega, guarda lo que cuesta. true si ya se está reparando.
+static func save_capital(ai: RivalAI) -> bool:
+	if not ai._state.capital_lost.has(ai.who):
+		return false
+	var b: Building = Capital.of(ai._state, ai.who)
+	if b == null or not b.is_ruined():
+		return b != null
+	if ai._state.sheltering.has(ai.who):
+		ai._s.set_shelter(0, ai.who)
+	if _repair(ai, b):
+		return true
+	ai._center_savings = Ruins.repair_cost(ai._state, ai._data, b)
+	return false
+
+
 ## Sin centro urbano en pie: repara el caído o, si no puede, levanta otro donde le quede algo; mientras, junta madera y piedra. Las tropas
 ## defienden lo que haya.
 static func rebuild(ai: RivalAI) -> void:
 	if ai._villagers().is_empty():
 		return
+	var saved: bool = save_capital(ai)
 	var fallen: Building = null
 	var site: bool = false
 	for b: Building in ai._state.buildings.values():
@@ -43,7 +61,7 @@ static func rebuild(ai: RivalAI) -> void:
 		ai._tc = Building.new() # ni edificios: alrededor de sus aldeanos
 		ai._tc.origin = ai._villagers()[0].pos
 	RivalAITrabajo._care_for_sites(ai)
-	if not site and (fallen == null or not _repair(ai, fallen)) and ai._unlocked("town_center") and ai._can_pay("town_center"):
+	if not saved and not ai._state.capital_lost.has(ai.who) and not site and (fallen == null or not _repair(ai, fallen)) and ai._unlocked("town_center") and ai._can_pay("town_center"):
 		var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
 		for u in ai._villagers():
 			if not frontier.hostile(ai._state, ai.who, u.pos): # lejos de quien le ha echado
@@ -57,6 +75,9 @@ static func rebuild(ai: RivalAI) -> void:
 ## Guarda la piedra para el próximo centro urbano y, cuando ya la tiene, también la madera: nunca se juntan solas.
 ## No si le faltan tropas, casas o un depósito, o si ahorra para la edad.
 static func save(ai: RivalAI) -> void:
+	if ai._state.capital_lost.has(ai.who): # antes que nada, recuperar la capital
+		save_capital(ai)
+		return
 	if ai._p("plan_ahead") <= 0 or ai._needs_depot or not ai._reserved.is_empty() or not _wants_center(ai) or ai._army_short() \
 			or ai._saving_for_house() or not ai._threats().is_empty():
 		return

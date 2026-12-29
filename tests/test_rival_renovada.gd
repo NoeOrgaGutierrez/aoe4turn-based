@@ -109,7 +109,7 @@ func test_mercado_con_ruta_y_comerciantes() -> void:
 		if b.kind == "market":
 			b.complete = true
 			b.hp = b.max_hp
-	for i in 3: # sin prisa por tener ejército
+	for i in 5: # sin prisa por tener ejército
 		_unit(s, "spearman", "rival", tc.origin + Vector2i(-4 - i % 4, -4))
 	s.state.stocks_of("rival").merge({"food": 3000, "wood": 3000, "gold": 3000, "stone": 3000}, true)
 	RivalAI.play(s)

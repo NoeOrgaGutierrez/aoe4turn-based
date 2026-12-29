@@ -18,8 +18,8 @@ bisontes y ciervos; más tarde, ruinas, vetas de hierro y alijos. La partida es 
 |---|---|---|---|
 | 1 | `stone` | Edad de Piedra | Centro urbano, choza (`house`), campamentos, molino, cuartel (garrotero, hondero) |
 | 2 | `bronze` | Edad del Bronce | Granja, campo de tiro, establo, forja; lancero, arquero, jinete |
-| 3 | `iron` | Edad del Hierro | Torre, muralla, puerta; espadachín, ballestero, caballero (cada línea, pagando su evolución) |
-| 4 | `gunpowder` | Edad de la Pólvora | Taller de asedio; mosquetero, alabardero, coracero, cañón |
+| 3 | `iron` | Edad del Hierro | Torre, muralla, puerta, taller de asedio; espadachín, ballestero, caballero, catapulta (cada línea, pagando su evolución) |
+| 4 | `gunpowder` | Edad de la Pólvora | Mosquetero, alabardero, coracero, cañón |
 | 5 | `industrial` | Edad Industrial | Fusilero, ametrallador, dragón, artillería |
 | 6 | `modern` | Edad Moderna | Aeródromo; soldado, anticarro, tanque, lanzacohetes, caza |
 
@@ -64,6 +64,7 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `swordsman` | Espadachín | 3 | cuartel | spear | 30 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
 | `crossbowman` | Ballestero | 3 | campo de tiro | archer | 19 | 8 | 1 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
 | `knight` | Caballero | 3 | establo | cavalry | 38 | 12 | 3 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
+| `catapult` | Catapulta | 3 | taller de asedio | siege | 34 | 16 (×3,5 a edificios) | 0 | 7 | 3 | 120 madera + 60 oro | 5 | 6 |
 | `musketeer` | Mosquetero | 4 | campo de tiro | gun | 34 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
 | `halberdier` | Alabardero | 4 | cuartel | spear | 42 | 16 | 3 | 1 | 4 | 75 comida + 45 oro | 3 | 5 |
 | `cuirassier` | Coracero | 4 | establo | cavalry | 48 | 17 | 4 | 1 | 7 | 100 comida + 110 oro | 4 | 6 |
@@ -98,7 +99,7 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 400, armadura 5 (#227) |
 | `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 400, armadura 8 |
 | `gate` | Puerta | 3 | 1×1 | 30 piedra | 2 | Solo pasan las unidades del dueño |
-| `siege_workshop` | Taller de asedio | 4 | 3×3 | 200 madera + 100 oro | 10 | Línea de asedio |
+| `siege_workshop` | Taller de asedio | 3 | 3×3 | 200 madera + 100 oro | 10 | Línea de asedio |
 | `factory` | Fábrica | – | 3×3 | – | – | Ya no se construye; solo queda en partidas guardadas |
 | `airfield` | Aeródromo | 6 | 3×3 | 250 piedra + 250 oro | 12 | Caza |
 
