@@ -38,19 +38,23 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var best_dist: int = 0
 	var near: int = -1 # casilla nunca vista más cercana por ruta (si nada a alcance descubre)
 	var near_dist: int = 0
+	var gaps: PackedInt32Array = _unexplored_sums(vision)
 	for i in field.size():
 		var d: int = field[i]
 		if d < 0:
 			continue
+		var closer: bool = vision.explored[i] == 0 and (near < 0 or d < near_dist)
+		if not closer and d > u.pace():
+			continue
 		var p := Vector2i(i % map.width, i / map.width)
 		if not towers.is_empty() and _under_fire(data, towers, p):
 			continue
-		if not vision.is_explored(p) and (near < 0 or d < near_dist):
+		if closer:
 			near = i
 			near_dist = d
 		if d > u.pace():
 			continue
-		var gain: int = _unexplored_seen_from(vision, p, radius)
+		var gain: int = _unexplored_seen_from(vision, gaps, p, radius)
 		if gain > best_gain or (gain == best_gain and gain > 0 and d < best_dist):
 			best = i
 			best_gain = gain
@@ -81,14 +85,32 @@ static func _under_fire(data: GameData, towers: Array[Building], p: Vector2i) ->
 	return false
 
 
-## Casillas nunca vistas que descubriría una unidad con visión `r` desde `p`.
-static func _unexplored_seen_from(vision: Vision, p: Vector2i, r: int) -> int:
+## Por fila, cuántas casillas nunca vistas hay antes de cada una: con `width + 1` por fila, las de un tramo salen de una resta.
+static func _unexplored_sums(vision: Vision) -> PackedInt32Array:
+	var sums := PackedInt32Array()
+	sums.resize((vision.width + 1) * vision.height)
+	for y in vision.height:
+		var row: int = y * (vision.width + 1)
+		var total: int = 0
+		for x in vision.width:
+			total += 1 if vision.explored[y * vision.width + x] == 0 else 0
+			sums[row + x + 1] = total
+	return sums
+
+
+## Casillas nunca vistas que descubriría una unidad con visión `r` desde `p`, con las sumas de `_unexplored_sums`.
+static func _unexplored_seen_from(vision: Vision, sums: PackedInt32Array, p: Vector2i, r: int) -> int:
 	var gain: int = 0
-	for y in range(maxi(p.y - r, 0), mini(p.y + r, vision.height - 1) + 1):
-		for x in range(maxi(p.x - r, 0), mini(p.x + r, vision.width - 1) + 1):
-			if (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) <= r * r \
-					and vision.explored[y * vision.width + x] == 0:
-				gain += 1
+	var half: int = 0 # media anchura del círculo en la fila
+	for dy in range(-r, r + 1):
+		while (half + 1) * (half + 1) + dy * dy <= r * r:
+			half += 1
+		while half * half + dy * dy > r * r:
+			half -= 1
+		var y: int = p.y + dy
+		if y >= 0 and y < vision.height:
+			var row: int = y * (vision.width + 1)
+			gain += sums[row + mini(p.x + half, vision.width - 1) + 1] - sums[row + maxi(p.x - half, 0)]
 	return gain
 
 
