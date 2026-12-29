@@ -106,6 +106,6 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 		o.target_unit_id = samurai.id
 		o.target_pos = samurai.pos
 		foe.order = o
-	var hit: int = data.damage_vs("swordsman", 11, "samurai", samurai.armor)
+	var hit: int = data.damage_vs("swordsman", 11, "samurai", samurai.armor) * 4 # cada escuadra pega con sus cuatro
 	TurnResolver.resolve(s, data)
 	assert_eq(samurai.hp, 60 - hit - hit / 2)

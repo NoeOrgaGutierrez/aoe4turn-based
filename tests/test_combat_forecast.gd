@@ -54,7 +54,7 @@ func test_the_forecast_matches_the_fight() -> void:
 			turns += 1
 		var name: String = "%s contra %s" % [case[0], case[1]]
 		assert_eq(int(f["turns"]) if foe.dead else int(f["lost_turn"]), turns, name)
-		assert_eq(int(f["losses"]), int(mine.dead), name)
+		assert_eq(int(f["losses"]), mine.men() - (0 if mine.dead else mine.figures()), name + ": bajas de la escuadra")
 		assert_eq(mine.max_hp - mine.hp > 0, int(f["received"]) > 0, name)
 
 
