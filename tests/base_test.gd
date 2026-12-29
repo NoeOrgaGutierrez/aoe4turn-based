@@ -51,3 +51,9 @@ func assert_true(cond: bool, msg: String = "") -> void:
 func assert_eq(actual: Variant, expected: Variant, msg: String = "") -> void:
 	if actual != expected:
 		failures.append("esperado %s, obtenido %s. %s" % [str(expected), str(actual), msg])
+
+
+## Árboles y minas que se agotan y sin puestos, para los tests de recogida que no tratan de eso (`WorkPosts`, `test_work_posts.gd`).
+func finite(data: GameData) -> void:
+	for type: String in data.resources:
+		data.resources[type].erase("endless")

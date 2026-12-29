@@ -212,11 +212,36 @@ func show_work_sites(type: String) -> void:
 
 func _update_work_sites() -> void:
 	work_sites = WorkSites.of(session.state, session.me, work_type)
+	_update_covered()
+
+
+## Casillas de los árboles y las minas que cubre el depósito propio elegido, o el que se está colocando (`WorkPosts`).
+var covered: Array[Vector2i] = []
+
+
+func _update_covered() -> void:
+	covered.clear()
+	if session == null or session.state == null:
+		return
+	var posts: WorkPosts = null
+	var depot: int = WorkPosts.NONE
+	if not build_cells.is_empty():
+		if build_kind != "" and build_kind != "wall" and not WorkPosts.types_of(session.state, session.data, session.me, GameData.base_kind(build_kind)).is_empty():
+			posts = WorkPosts.new(session.state, session.data, session.me, {"kind": GameData.base_kind(build_kind), "origin": build_cells[0]})
+	elif session.state.buildings.has(selected_building_id):
+		var b: Building = session.state.buildings[selected_building_id]
+		if b.owner == session.me and b.complete and not WorkPosts.types_of(session.state, session.data, session.me, b.kind).is_empty():
+			posts = WorkPosts.new(session.state, session.data, session.me)
+			depot = b.id
+	if posts != null:
+		for id in posts.nodes(depot):
+			covered.append((session.state.resources[id] as ResourceNode).pos)
 
 
 ## Edificio resaltado (-1 = ninguno).
 func set_selected_building(id: int) -> void:
 	selected_building_id = id
+	_update_covered()
 	drawer.queue_redraw()
 
 
@@ -246,6 +271,7 @@ func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -
 	build_valid = valid
 	build_cell_validity.clear()
 	build_kind = kind
+	_update_covered()
 	_update_borders()
 	drawer.queue_redraw()
 
@@ -1261,6 +1287,7 @@ class _EntityDrawer extends Node2D:
 			return a[1] < c[1])
 		_draw_reach(s)
 		_draw_building_reach(s)
+		_draw_covered()
 		for it in items:
 			_target = depth.row(it[3])
 			var pos: Vector2 = it[0]
@@ -1337,6 +1364,16 @@ class _EntityDrawer extends Node2D:
 		ring.append(ring[0])
 		_line(ring, Color(0, 0, 0, 0.4), 6.0)
 		_line(ring, col, 3.0)
+
+	## Los árboles y las minas que dan trabajo a un depósito.
+	func _draw_covered() -> void:
+		if view._animating:
+			return
+		for c: Vector2i in view.covered:
+			var edge: PackedVector2Array = view._diamond(view.cell_to_world(c), 30, 15)
+			RenderingServer.canvas_item_add_polygon(_target, edge, PackedColorArray([Color(1.0, 0.9, 0.3, 0.4)]))
+			edge.append(edge[0])
+			_line(edge, Color(1.0, 0.9, 0.3), 2.0)
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:

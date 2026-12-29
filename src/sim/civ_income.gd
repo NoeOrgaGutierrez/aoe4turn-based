@@ -27,7 +27,8 @@ static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 			if vein == null:
 				continue
 			var amount: int = mini(int(rule["amount"]), vein.remaining)
-			vein.remaining -= amount
+			if not data.is_endless(vein.type, vein.kind):
+				vein.remaining -= amount
 			_pay(state, out, owner, vein.type, amount, b.origin)
 			if vein.remaining <= 0:
 				state.resources.erase(vein.id)

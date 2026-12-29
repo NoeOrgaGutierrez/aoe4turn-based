@@ -16,9 +16,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Terreno: hierba (varias variaciones), arena, nieve, hojarasca, agua profunda, vados y montañas. El agua profunda y
   las montañas no se pueden cruzar; los vados sí, pero no permiten construir. El bioma determina el suelo y el reparto
   de recursos.
-- Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
-  piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
-  en su casilla entera.
+- Recursos (`data/resources.json`): los árboles y las minas de oro y piedra no se acaban y dan puestos de trabajo (`economia.md`); un
+  arbusto de bayas trae 100 de comida. Las bayas, la caza o un hallazgo agotados desaparecen y su sitio pasa a ser transitable.
+  Bloquean el paso en su casilla entera: un bosque no se puede despejar.
 - Cámara: desplazamiento y zoom dentro de los límites del mapa.
 
 ## Tipos de mapa y tamaños
@@ -60,14 +60,14 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 ## Oro y piedra por el mapa (`src/sim/mine_generator.gd`)
 
 - Además del oro y la piedra de cada base, todos los tipos de mapa llevan **vetas repartidas por todo el mapa**, fuera de las zonas
-  de inicio. Cada veta son 2 minas pegadas de 800, del mismo recurso, con una casilla libre alrededor para trabajar y pasar.
+  de inicio. Cada veta son 2 minas pegadas (8 puestos), del mismo recurso, con una casilla libre alrededor para trabajar y pasar.
 - **Reparto justo**: cada jugador tiene las mismas vetas de oro que de piedra, y tantas como los demás, más cerca de él
   que de nadie y a los mismos pasos andando de su base (±2). Con dos jugadores son espejo exacto.
 - Son 12 en un mapa normal para dos (6 por jugador); con otro tamaño, según la superficie: 4 por jugador en el pequeño, 10 en el
   grande. Con más jugadores, por ejemplo, 4 por jugador con 8.
-- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace al agotar las de su base.
+- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace cuando no le bastan los puestos de su base.
 - «Cordillera» conserva además sus vetas al pie de las montañas.
-- Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); lo que da cada mina, en `resources.json`.
+- Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); los puestos de cada mina, en `resources.json`.
 
 ## Tesoros (`src/sim/treasures.gd`)
 

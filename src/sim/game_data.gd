@@ -136,6 +136,34 @@ func resource_amount(resource_type: String, kind: String = "") -> int:
 	return base * _amount_pct / 100
 
 
+## ¿No se acaba nunca? Los árboles y las minas; los hallazgos (`data/world.json`), solo si lo dicen.
+func is_endless(resource_type: String, kind: String = "") -> bool:
+	if kind != "":
+		return bool(world_data.get("resources", {}).get(kind, {}).get("endless", false))
+	return bool(resources.get(resource_type, {}).get("endless", false))
+
+
+## ¿Tiene puestos contados (`WorkPosts`)? Los recursos que no se acaban.
+func has_posts(resource_type: String) -> bool:
+	return is_endless(resource_type)
+
+
+## Aldeanos que caben en un depósito que cubre `count` árboles o minas de `resource_type`, con la abundancia de la partida.
+func posts_for(resource_type: String, count: int) -> int:
+	var rule: Dictionary = resources[resource_type]
+	return mini(ceili(count * int(rule["posts_pct"]) * _amount_pct / 10000.0), int(rule["posts_max"]) * _amount_pct / 100)
+
+
+## Aldeanos que caben en un hallazgo que se agota.
+func find_posts() -> int:
+	return int(work_split_rules()["per_resource"])
+
+
+## Casillas que cubre un depósito alrededor (`WorkPosts`).
+func gather_reach(kind: String) -> int:
+	return int(buildings.get(kind, {}).get("gather_reach", work_split_rules()["around_radius"]))
+
+
 ## Definiciones de recursos neutrales que aparecen al avanzar de edad.
 func world_resources() -> Dictionary:
 	return world_data.get("resources", {})
@@ -1627,6 +1655,10 @@ func _validate() -> void:
 	for t in RESOURCE_TYPES:
 		if not resources.has(t) or int(resources[t].get("amount", 0)) <= 0:
 			errors.append("resources.json: %s.amount debe ser > 0" % t)
+		elif is_endless(t):
+			for k in ["posts_pct", "posts_max"]:
+				if int(resources[t].get(k, 0)) <= 0:
+					errors.append("resources.json: %s.%s debe ser > 0" % [t, k])
 	if not buildings.has("town_center") or not buildings["town_center"].has("size"):
 		errors.append("buildings.json: falta town_center.size")
 	for k in ["map_width", "map_height", "initial_villagers", "initial_stocks"]:
