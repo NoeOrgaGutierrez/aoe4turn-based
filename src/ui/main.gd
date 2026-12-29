@@ -41,6 +41,8 @@ static var pending_room: Dictionary = {}
 ## Si se vuelve a cargar la escena desde la pausa con una ranura elegida (`SaveManager.pending_load`), carga esa.
 func _ready() -> void:
 	add_to_group("main")
+	UiScale.fit(get_window())
+	get_window().size_changed.connect(_on_window_resized)
 	_set_cursors()
 	var opts: Dictionary = SaveManager.load_options()
 	SaveManager.apply_volume(float(opts["volume"]))
@@ -768,11 +770,20 @@ func _on_building_selected(id: int) -> void:
 
 
 ## Cursores propios (pixel art): flecha normal y reloj de espera, en lugar de los del sistema.
+func _on_window_resized() -> void:
+	if UiScale.fit(get_window()):
+		_set_cursors()
+
+
 func _set_cursors() -> void:
 	var art: ArtCatalog = ArtCatalog.load_default()
+	var f: float = UiScale.cursor_factor(get_window())
 	for c: Array in [["ui/cursor", Input.CURSOR_ARROW, ARROW_HOTSPOT], ["ui/cursor_wait", Input.CURSOR_WAIT, WAIT_HOTSPOT]]:
 		if art.has_entry(c[0]):
-			Input.set_custom_mouse_cursor(art.get_texture(c[0]), c[1], c[2])
+			var image: Image = art.get_texture(c[0]).get_image()
+			if f > 1.0:
+				image.resize(roundi(image.get_width() * f), roundi(image.get_height() * f), Image.INTERPOLATE_LANCZOS)
+			Input.set_custom_mouse_cursor(ImageTexture.create_from_image(image), c[1], (c[2] as Vector2) * f)
 
 
 ## Bloquea la interfaz (botón y cursor de espera) mientras se resuelve el turno.

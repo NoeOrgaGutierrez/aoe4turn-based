@@ -39,6 +39,7 @@ extends SceneTree
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
+##   ventana ANCHO ALTO           cambia el tamaño de la ventana en marcha (la interfaz se amplía sola en las grandes)
 ##   centrar_suelo NOMBRE [N]     centra en la casilla número N de ese suelo que esté rodeada de otras iguales (hierba, agua, roca...)
 ##   sin_ataque ID                la unidad deja de atacar (blanco quieto que no se defiende; para probar disparos a distancia)
 ##   crear_junto_a TIPO UNIDAD DX DY [neutral]   como crear_unidad pero relativo a otra unidad (p. ej. a un `clubman`)
@@ -397,6 +398,12 @@ func _orden(p: PackedStringArray) -> bool:
 				vis.seen_resources[res.id] = {"type": res.type, "pos": res.pos, "remaining": res.remaining, "kind": res.kind}
 			_main.view.refresh()
 			return true
+		"ventana":
+			if p.size() < 3:
+				return false
+			root.size = Vector2i(int(p[1]), int(p[2]))
+			await _frames(5)
+			return true
 		"zoom":
 			_main.camera._set_zoom(float(p[1]))
 			return true
@@ -584,7 +591,13 @@ func _a_pantalla(w: Vector2) -> Vector2:
 	return root.get_canvas_transform() * w
 
 
+## Con la interfaz ampliada (UiScale), el ratón va en píxeles de la ventana.
+func _a_ventana(pos: Vector2) -> Vector2:
+	return pos * root.content_scale_factor
+
+
 func _mover_raton(pos: Vector2, mascara: int = 0) -> void:
+	pos = _a_ventana(pos)
 	Input.warp_mouse(pos)
 	var m := InputEventMouseMotion.new()
 	m.position = pos
@@ -596,6 +609,7 @@ func _mover_raton(pos: Vector2, mascara: int = 0) -> void:
 
 func _boton_raton(pos: Vector2, boton: MouseButton, pulsado: bool, shift: bool = false,
 		double_click: bool = false) -> void:
+	pos = _a_ventana(pos)
 	var ev := InputEventMouseButton.new()
 	ev.position = pos
 	ev.global_position = pos
