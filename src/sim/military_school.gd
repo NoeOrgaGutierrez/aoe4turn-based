@@ -41,7 +41,7 @@ static func advance(state: GameState, data: GameData, occupied: Dictionary) -> A
 		var kind: String = current(state, data, b)
 		b.school_turns = mini(b.school_turns + 1, every(data, b, kind))
 		if kind == "" or b.school_turns < every(data, b, kind) \
-				or Population.current(state, b.owner) + maxi(data.squad(kind), 1) > Population.maximum(state, data, b.owner):
+				or Population.current(state, b.owner) + 1 > Population.maximum(state, data, b.owner):
 			continue
 		var event: Dictionary = TurnResolver.spawn(state, data, b, kind, occupied)
 		if not event.is_empty():
