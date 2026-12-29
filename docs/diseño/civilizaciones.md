@@ -108,7 +108,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 4; cada
   árbol cuenta para una sola cabaña, y talarlos baja el ingreso.
 - **Chinos**: eligen entre dos gobiernos al entrar en cada edad (`dynasty_choice`); las ventajas se acumulan. El
-  **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 4;
+  **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 3;
   cada edificio paga a uno solo, y murallas y puertas no pagan. No trabaja ni lucha.
 - **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
   turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una

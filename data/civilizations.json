@@ -122,7 +122,7 @@
             "effects": [{"type": "gather_mult", "target": "all", "value": 1.08}] }
         ]
       },
-      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "gather_mult", "target": "food", "value": 1.05 },
       { "type": "age_time_mult", "target": "all", "value": 0.85 }
     ]
   },
@@ -138,6 +138,7 @@
       "Japón moderno"
     ],
     "effects": [
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
       { "type": "farm_ring", "target": "town_center", "value": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35], "radius": 3 },
       { "type": "works_as", "target": "house", "value": "mill", "note": "También recibe comida, como un molino." },
       { "type": "works_as", "target": "mining_camp", "value": "blacksmith", "note": "También investiga las mejoras de ataque y armadura: hace de herrería." },
@@ -160,9 +161,10 @@
     "effects": [
       { "type": "relocate", "target": "all", "value": 0.25, "turns": 1 },
       { "type": "double_production", "target": "ovoo", "value": 30 },
-      { "type": "gather_mult", "target": "food", "value": 1.15 },
+      { "type": "gather_mult", "target": "food", "value": 1.2 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
-      { "type": "cost_mult", "target": "cavalry", "value": 0.85 }
+      { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.15 },
+      { "type": "cost_mult", "target": "cavalry", "value": 0.8 }
     ]
   },
   "otomanos": {

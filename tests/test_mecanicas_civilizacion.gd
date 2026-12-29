@@ -83,7 +83,7 @@ func test_chinos_cada_edificio_paga_a_un_solo_funcionario() -> void:
 		_building(s, "house", Vector2i(2 + x * 2, 10))
 	var a := _unit(s, "official", Vector2i(7, 13))
 	var b := _unit(s, "official", Vector2i(8, 13))
-	assert_eq(CivIncome.tax_gold(s.state, s.data, "player"), {a.id: 4, b.id: 2}, "tope de 4 y sin cobrar dos veces")
+	assert_eq(CivIncome.tax_gold(s.state, s.data, "player"), {a.id: 3, b.id: 3}, "tope de 3 y sin cobrar dos veces")
 	var tc := _building(s, "town_center", Vector2i(20, 20))
 	_building(s, "house", Vector2i(30, 30))
 	assert_true(s.queue_unit(tc.id, "official"))

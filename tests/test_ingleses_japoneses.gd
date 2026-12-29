@@ -74,7 +74,7 @@ func test_japoneses_la_granja_rinde_mas_junto_al_centro_urbano() -> void:
 	worker.order = o
 	for i in 2:
 		TurnResolver.resolve(s, data)
-	assert_eq(worker.carry_amount, 13, "dos turnos de 5 con +35 %: 13,5")
+	assert_eq(worker.carry_amount, 14, "dos turnos de 5 con +35 % y +10 %: 14,8")
 
 
 func test_japoneses_la_casa_recibe_comida_y_el_campamento_investiga() -> void:

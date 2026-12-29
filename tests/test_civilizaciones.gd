@@ -88,7 +88,7 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(france.unit_cost("horseman"), {"food": 144, "gold": 108})
 	assert_eq(france.gather_permille("food"), 1100)
 
-	assert_eq(china.gather_permille("food"), 1100)
+	assert_eq(china.gather_permille("food"), 1050)
 	assert_eq(china.age_effort(2), int(round(float(data.age_effort(2)) * 0.85)))
 
 	assert_eq(japan.building_hp("house", data.max_hp("house")), int(round(float(data.max_hp("house")) * 1.15)))
@@ -96,8 +96,8 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 
 	assert_eq(mongolia.unit_stat("horseman", "move", data.move_per_turn("horseman")),
 			data.move_per_turn("horseman") + 1)
-	assert_eq(mongolia.gather_permille("food"), 1150)
-	assert_eq(mongolia.unit_cost("horseman"), {"food": 136, "gold": 102})
+	assert_eq(mongolia.gather_permille("food"), 1200)
+	assert_eq(mongolia.unit_cost("horseman"), {"food": 128, "gold": 96})
 
 
 func test_guardado_version_seis_migra_ids_y_recalcula_unidades() -> void:
