@@ -273,6 +273,8 @@ func _slot(id: int) -> Vector2:
 
 ## Barra de vida de una casilla: ancho y alto.
 const CELL_BAR := Vector2(48, 8)
+## Altura de la barra de quien vuela: por encima de su dibujo, no de su casilla.
+const FLYING_BAR := -96.0
 
 
 ## Una sola barra por casilla y bando: la vida sumada de quienes están en ella. `hits`: id de unidad -> daño previsto. Mientras se
@@ -286,7 +288,7 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 		var hp: int = shown_unit_hp(u)
 		if hp <= 0:
 			continue
-		var at: Vector2 = unit_world_pos(u) + Vector2(0, -46 if u.squad > 1 else -42)
+		var at: Vector2 = unit_world_pos(u) + Vector2(0, FLYING_BAR if u.flying else -46.0 if u.squad > 1 else -42.0)
 		var group: Dictionary = {}
 		var key: Array = [u.owner, u.pos]
 		for g: Dictionary in by_cell.get(key, []):
