@@ -1093,8 +1093,8 @@
       "stone": 0
     },
     "cost": {
-      "food": 45,
-      "gold": 40
+      "food": 50,
+      "gold": 45
     },
     "train_turns": 3,
     "vision": 6,
