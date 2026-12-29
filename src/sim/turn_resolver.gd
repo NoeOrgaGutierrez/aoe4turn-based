@@ -94,8 +94,9 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
 	_count_stats(state, events)
+	FastMarch.update(state, data)
 	state.turn += 1
-	events.append_array(_check_victory(state))
+	events.append_array(_check_victory(state, data))
 	return events
 
 
@@ -153,12 +154,19 @@ static func _is_match(state: GameState) -> bool:
 	return state.active_sides().size() > 1 and state.active_players().all(func(who: String) -> bool: return seen.has(who))
 
 
+## ¿Se rinde la máquina `who`? Lo decide `RivalAIApuros.surrender`.
+static func resigns(state: GameState, who: String) -> bool:
+	return state.ai.has(who) and bool(state.memory_of(who).get("resigns", false))
+
+
 ## Comprobación de victoria al final del turno (#223): quién cae y, si la partida acaba, evento game_over.
-static func _check_victory(state: GameState) -> Array[Dictionary]:
+static func _check_victory(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if not _is_match(state):
 		return out
-	var fallen: Array[String] = state.active_players().filter(func(who: String) -> bool: return is_eliminated(state, who))
+	out.append_array(Capital.update(state, data))
+	var fallen: Array[String] = state.active_players().filter(func(who: String) -> bool:
+		return is_eliminated(state, who) or Capital.expired(state, data, who) or resigns(state, who))
 	if fallen.is_empty():
 		return out
 	state.eliminated.append_array(fallen)

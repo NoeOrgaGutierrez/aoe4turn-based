@@ -104,6 +104,7 @@
   "evolve_cuirassier": { "unit": "cuirassier", "building": "stable", "age": 4, "cost": { "food": 225, "gold": 275 }, "turns": 4, "requires": "evolve_knight" },
   "evolve_dragoon": { "unit": "dragoon", "building": "stable", "age": 5, "cost": { "food": 325, "gold": 400 }, "turns": 4, "requires": "evolve_cuirassier" },
   "evolve_tank": { "unit": "tank", "building": "stable", "age": 6, "cost": { "food": 500, "gold": 700 }, "turns": 6, "requires": "evolve_dragoon" },
-  "evolve_artillery": { "unit": "artillery", "building": "siege_workshop", "age": 5, "cost": { "wood": 250, "gold": 350 }, "turns": 4 },
+  "evolve_cannon": { "unit": "cannon", "building": "siege_workshop", "age": 4, "cost": { "wood": 175, "gold": 225 }, "turns": 4 },
+  "evolve_artillery": { "unit": "artillery", "building": "siege_workshop", "age": 5, "cost": { "wood": 250, "gold": 350 }, "turns": 4, "requires": "evolve_cannon" },
   "evolve_rocket_launcher": { "unit": "rocket_launcher", "building": "siege_workshop", "age": 6, "cost": { "wood": 350, "gold": 550 }, "turns": 5, "requires": "evolve_artillery" }
 }
