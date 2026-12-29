@@ -69,6 +69,8 @@ queda instalado** a su lado. Mientras siga vivo y en su sitio, su jugador tiene 
 - Si el comerciante lleva oro o un envío cuando recibe la orden, antes lo entrega. Parar el comercio del mercado no lo mueve.
 - Se manda desde la ventana del mercado («Recursos raros», con «Enviar uno» y «Retirar»), con clic derecho desde el mercado, que manda al
   comerciante libre más cercano, o con clic derecho con el comerciante elegido.
+- El panel del mercado dice cuántos de sus comerciantes están en recursos raros; lo del puesto comercial («sin destino», oro por viaje)
+  solo sale si queda alguno que no lo esté.
 - La bandera del sitio toma el color de quien lo tiene, igual que en el minimapa. Solo se sabe de quién es mientras se ve. Los propios salen
   dibujados junto a la edad.
 - Dónde están: `mapa.md`.
