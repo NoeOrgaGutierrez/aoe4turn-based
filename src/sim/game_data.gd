@@ -261,7 +261,7 @@ func is_walkable_building(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("walkable", false))
 
 
-## Defensa de un edificio que dispara solo (torre): `{range, attack, bonus}` (`defense` de `data/buildings.json`);
+## Defensa de un edificio que dispara solo (torre, centro urbano): `{range, attack, bonus}` (`defense` de `data/buildings.json`);
 ## `{}` si no dispara.
 func defense(kind: String) -> Dictionary:
 	var d: Variant = buildings.get(kind, {}).get("defense")
@@ -270,6 +270,11 @@ func defense(kind: String) -> Dictionary:
 
 func is_defensive(kind: String) -> bool:
 	return buildings.get(kind, {}).get("defense") is Dictionary
+
+
+## true si las murallas vecinas se dibujan unidas a él (la torre; las barreras se unen siempre).
+func joins_walls(kind: String) -> bool:
+	return bool(buildings.get(kind, {}).get("joins_walls", false))
 
 
 ## Daño de un disparo del edificio `kind` a una unidad de tipo `target_kind` con armadura `armor_value`:

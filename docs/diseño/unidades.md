@@ -49,7 +49,7 @@ sin límite propio (ocupan población). Produce el centro urbano (aldeanos y exp
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
   antes de moverse, elige el punto al que llega dentro de su movimiento (`move_per_turn` pasos de ruta: 8 casillas de ruta, 8 vecinas, sin cortar esquinas) desde el que su
   visión descubre más casillas nunca vistas (`explored == 0`); a igualdad, el más cercano y luego el de menor
-  índice. Si a su alcance no hay nada nuevo, avanza hacia la casilla nunca vista más cercana por ruta. Las
+  índice. No elige casillas a tiro de una torre o un centro urbano enemigos que conozca. Si a su alcance no hay nada nuevo, avanza hacia la casilla nunca vista más cercana por ruta. Las
   casillas inalcanzables (agua, cercadas) no cuentan. Cuando no queda nada alcanzable por descubrir, vuelve al
   centro urbano y la orden termina al llegar. Cualquier otra orden la cancela. Se guarda con la partida. Lógica
   en `ScoutExplorer` (`src/sim/scout_explorer.gd`), sin azar. Es codiciosa: mejor de cada turno, no recorrido óptimo.

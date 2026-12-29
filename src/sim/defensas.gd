@@ -32,9 +32,10 @@ static func footprint_cell_toward(p: Vector2i, b: Building) -> Vector2i:
 
 
 ## Lo que dispara ahora un edificio por turno, {"range", "attack", "extra"} (`attack` ya incluye `extra`, lo que suman sus reliquias); {} si no dispara (no tiene
-## defensa, está en obra o en ruinas, o no es de nadie).
+## defensa, está en obra o en ruinas, se está mudando, o no es de nadie).
 static func shot_of(state: GameState, data: GameData, b: Building) -> Dictionary:
-	if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or not data.is_defensive(b.kind):
+	if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or b.relocate_remaining > 0 \
+			or not data.is_defensive(b.kind):
 		return {}
 	var d: Dictionary = data.defense(b.kind)
 	var extra: int = 0
@@ -50,9 +51,9 @@ static func reach_rect(b: Building, reach: int, map: GameMap) -> Rect2i:
 	return Rect2i(b.origin, b.size).grow(reach).intersection(Rect2i(0, 0, map.width, map.height))
 
 
-## Disparos de las torres de este turno: cada torre completa y en pie (de un jugador) apunta a la unidad viva enemiga
+## Disparos de las torres y los centros urbanos de este turno (`defense`): cada uno completo y en pie (de un jugador) apunta a la unidad viva enemiga
 ## más cercana dentro de su `defense.range` (empate: id menor), aunque su bando no la vea. Una torre dispara
-## una vez por turno. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
+## una vez por turno; un centro urbano que se está mudando, no. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
 ## Cada disparo: {"b": torre, "unit": objetivo, "damage": daño}.
 static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
@@ -218,7 +219,7 @@ static func wall_neighbours(buildings: Dictionary, data: GameData, b: Building) 
 	var joined: Dictionary = {}
 	for other: Building in buildings.values():
 		if other.id != b.id and other.owner == b.owner and not other.is_ruined() \
-				and (other.barrier != "" or data.is_defensive(other.kind)):
+				and (other.barrier != "" or data.joins_walls(other.kind)):
 			for c in other.cells():
 				joined[c] = true
 	return mask_from_cells(b.cells(), joined)

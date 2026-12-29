@@ -138,7 +138,8 @@ frontera, y nunca construye en la de un enemigo.
 ### Ataque
 
 **Cómo está hecho**: `RivalAIGuerra`. Recuerda `memory_turns` (40) turnos dónde vio a cada unidad enemiga (`seen`) y, con eso, **compara
-fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventajas entre tropas, el alcance y las torres.
+fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventajas entre tropas, el alcance y las torres
+(también los centros urbanos, que disparan igual).
 
 - **Salir**: desde `first_attack_turn` (30), con `wave_size` tropas, más `wave_growth` por oleada anterior y `wave_per_age` por edad (tope
   `wave_max`, y al menos `wave_pct` por cada 100 aldeanos), y si cree que gana a lo que ha visto (`attack_pct`). A los

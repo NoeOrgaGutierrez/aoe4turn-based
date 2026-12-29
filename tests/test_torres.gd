@@ -21,13 +21,13 @@ func _unit(s: GameSession, kind: String, at: Vector2i, owner: String = "rival") 
 	return u
 
 
-func _tower(s: GameSession, at: Vector2i, owner: String = "player", complete: bool = true) -> Building:
+func _tower(s: GameSession, at: Vector2i, owner: String = "player", complete: bool = true, kind: String = "tower") -> Building:
 	var b := Building.new()
 	b.id = s.state.new_id()
-	b.kind = "tower"
+	b.kind = kind
 	b.owner = owner
 	b.origin = at
-	b.size = s.data.building_size("tower")
+	b.size = s.data.building_size(kind)
 	b.init_hp(s.data)
 	b.complete = complete
 	s.state.buildings[b.id] = b
@@ -269,6 +269,68 @@ func test_determinismo_y_guardado() -> void:
 	assert_eq(tb.kind, "tower")
 	assert_eq(tb.hp, 123)
 	assert_eq(tb.barrier, "")
+
+
+func test_el_centro_urbano_dispara_como_la_torre() -> void:
+	var s := _session()
+	assert_eq(s.data.defense("town_center"), s.data.defense("tower"), "mismo alcance y ataque que la torre")
+	var tc := _tower(s, Vector2i(10, 10), "player", true, "town_center") # x 10-12
+	var foe := _unit(s, "spearman", Vector2i(19, 10)) # a 7 de la huella
+	foe.attack = 0 # quieto
+	_unit(s, "scout", Vector2i(14, 10), "player")
+	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "fuera de alcance, y a los suyos no les dispara")
+	foe.pos = Vector2i(18, 10)
+	var shots: Array[Dictionary] = _of_type(_tick(s), "defense_shot")
+	assert_eq(shots.size(), 1)
+	assert_eq(shots[0]["building_id"], tc.id)
+	assert_eq(foe.hp, foe.max_hp - 5)
+	tc.relocate_remaining = 5
+	assert_eq(Defensas.shot_of(s.state, s.data, tc), {}, "mudándose no enseña alcance")
+	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "mudándose no dispara")
+	tc.relocate_remaining = 0
+	tc.complete = false
+	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "en obra (o reparándose) no dispara")
+	tc.complete = true
+	tc.hp = 0
+	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "en ruinas no dispara")
+
+
+func test_la_muralla_no_se_dibuja_unida_al_centro_urbano() -> void:
+	var s := _session()
+	_tower(s, Vector2i(10, 10), "player", true, "town_center")
+	var wall := _tower(s, Vector2i(13, 10), "player", true, "wall")
+	assert_eq(Defensas.wall_neighbours(s.state.buildings, s.data, wall), 0)
+
+
+func test_el_explorador_automatico_no_acaba_a_tiro() -> void:
+	var s := _session()
+	var tc := _tower(s, Vector2i(24, 24), "rival", true, "town_center")
+	var u := _unit(s, "scout", Vector2i(12, 25), "player")
+	_tower(s, Vector2i(2, 2), "player", true, "town_center")
+	s.state.update_visions(s.data)
+	for i in 25:
+		s.state.vision.seen_buildings[tc.id] = {"kind": tc.kind, "owner": tc.owner, "origin": tc.origin, "size": tc.size,
+			"complete": true, "progress": 0, "effort": 0, "ruined": false}
+		var pick: Dictionary = ScoutExplorer.choose(s.state, s.data, u)
+		if pick["kind"] != ScoutExplorer.KIND_VISIT:
+			break
+		assert_true(Defensas.footprint_distance(pick["target"], tc) > 6, "destino a tiro: %s" % pick["target"])
+		u.pos = pick["target"]
+		s.state.update_visions(s.data)
+	assert_true(s.state.vision.is_explored(Vector2i(40, 25)), "rodea el centro urbano y sigue explorando")
+
+
+func test_se_ve_volar_la_flecha_del_edificio() -> void:
+	var ev: Array[Dictionary] = [{"type": "defense_shot", "building_id": 1, "victim_id": 7, "damage": 5, "from": Vector2i(12, 10),
+		"to": Vector2i(16, 10), "hp": 10, "owner": "player", "n": 0}]
+	for one_by_one in [false, true]:
+		var a: TurnAnimator = TurnAnimator.build(ev, func(c: Vector2i) -> Vector2: return Vector2(c) * 32.0, "normal", 2.0, {}, one_by_one)
+		assert_true(a.duration > 0.0, "un turno solo con el disparo también se anima")
+		var seen: int = 0
+		while not a.is_finished():
+			a.advance(0.02)
+			seen += a.active_shots().size()
+		assert_true(seen > 5, "golpe a golpe %s: la flecha vuela" % one_by_one)
 
 
 func test_alcance_de_la_torre_seleccionada() -> void:

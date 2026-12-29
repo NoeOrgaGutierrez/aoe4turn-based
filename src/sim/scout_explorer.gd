@@ -18,6 +18,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		return {"kind": KIND_NONE}
 	var map: GameMap = state.map
 	var field: PackedInt32Array = Pathfinder.distance_field(map, u.pos, u.owner)
+	var towers: Array[Building] = CombatForecast._known_towers(state, data, vision, u.owner) # no acaba el turno a su alcance
 	# Un tesoro conocido y sin guardar cerca de la ruta va antes que seguir descubriendo.
 	var loot_dist: int = int(data.treasure_rules()["detour"]) + 1
 	var loot: Vector2i = Pathfinder.NO_CELL
@@ -26,7 +27,7 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 			continue
 		var cell: Vector2i = t["pos"]
 		var d: int = field[cell.y * map.width + cell.x]
-		if d >= 0 and d < loot_dist and vision.is_explored(cell):
+		if d >= 0 and d < loot_dist and vision.is_explored(cell) and not _under_fire(data, towers, cell):
 			loot = cell
 			loot_dist = d
 	if loot != Pathfinder.NO_CELL:
@@ -42,6 +43,8 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 		if d < 0:
 			continue
 		var p := Vector2i(i % map.width, i / map.width)
+		if not towers.is_empty() and _under_fire(data, towers, p):
+			continue
 		if not vision.is_explored(p) and (near < 0 or d < near_dist):
 			near = i
 			near_dist = d
@@ -69,6 +72,13 @@ static func choose(state: GameState, data: GameData, u: Unit) -> Dictionary:
 			target = c
 			target_dist = d
 	return {"kind": KIND_HOME, "target": target}
+
+
+static func _under_fire(data: GameData, towers: Array[Building], p: Vector2i) -> bool:
+	for b in towers:
+		if Defensas.footprint_distance(p, b) <= int(data.defense(b.kind)["range"]):
+			return true
+	return false
 
 
 ## Casillas nunca vistas que descubriría una unidad con visión `r` desde `p`.

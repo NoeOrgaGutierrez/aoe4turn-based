@@ -6,6 +6,7 @@ func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
 	plain_ground(s.data)
+	s.data.buildings["town_center"].erase("defense") # las peleas son junto a la base: sin sus flechas
 	s.rival_ai_enabled = false
 	for id in s.state.units.keys():
 		s.state.units.erase(id)

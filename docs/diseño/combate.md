@@ -36,7 +36,7 @@ además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_dam
 | Explorador | 16 | 0 (no ataca) | 0 |
 | Lancero (`spearman`) | 22 | 8 | 1 |
 | Garrotero (`clubman`) | 20 | 7 | 0 |
-| Centro urbano | 1000 | — | 3 |
+| Centro urbano | 1000 | 6 (alcance 6) | 3 |
 | Cuartel | 480 | — | 3 |
 | Torre (`tower`) | 400 | 6 (alcance 6) | 5 |
 | Muralla y puerta (`wall`, `gate`) | 400 | — | 8 |
@@ -88,12 +88,12 @@ tirar un centro urbano; para eso están los cañones.
 - **Ataque automático**: una unidad con `attack` > 0, de tipo militar (lancero, garrotero; no el aldeano) e
   **inactiva** ataca sola al enemigo más cercano (por ruta; empate: id menor) que esté dentro de su visión;
   a los edificios solo con una orden. No cambia las órdenes que ya tenga.
-- **Torres (#227)**: una torre completa y no arruinada elige una unidad viva enemiga dentro de `defense.range` (6),
+- **Torres (#227) y centros urbanos**: el edificio completo y no arruinado elige una unidad viva enemiga dentro de `defense.range` (6),
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
   `defense.attack` (6) y la armadura del objetivo. El objetivo se elige con las posiciones finales del movimiento y
   todos los disparos se planean antes de aplicarlos, así que una torre destruida durante el turno también dispara.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
-  `data/buildings.json`. La visibilidad del rival no limita el disparo.
+  `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
   enemigas no, y una puerta en obra no se abre. Si avanzar atacando o una orden de ataque no encuentra ruta por una
   barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
