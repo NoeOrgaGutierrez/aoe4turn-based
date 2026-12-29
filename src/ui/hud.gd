@@ -3,6 +3,7 @@ extends CanvasLayer
 ## HUD: reservas, trabajadores por recurso y población (FR-015). Solo lee el estado.
 
 signal end_turn_pressed
+signal force_end_turn_pressed
 ## Un aldeano más o menos en un recurso.
 signal work_shift_pressed(type: String, delta: int)
 ## El jugador pulsó un recurso del panel para ver en el mapa dónde lo recogen.
@@ -24,6 +25,8 @@ signal surrender_confirmed
 
 @onready var resources_box: VBoxContainer = $Resources
 @onready var end_turn_button: Button = $EndTurnButton
+## Termina el turno aunque quede algo por ordenar; solo se ve mientras el otro botón avisa de ello.
+@onready var force_end_turn_button: Button = $ForceEndTurnButton
 @onready var minimap: Minimap = $Minimap
 @onready var selection_panel: SelectionPanel = $SelectionPanel
 
@@ -277,6 +280,9 @@ func _ready() -> void:
 	end_turn_button.pressed.connect(func() -> void: end_turn_pressed.emit())
 	end_turn_button.focus_mode = Control.FOCUS_NONE # si no, Mayús+Intro lo pulsaría como un Intro normal
 	UiAnim.hook_press(end_turn_button)
+	force_end_turn_button.pressed.connect(func() -> void: force_end_turn_pressed.emit())
+	force_end_turn_button.focus_mode = Control.FOCUS_NONE
+	UiAnim.hook_press(force_end_turn_button)
 	_build_resource_column()
 	_build_pending_plate()
 	_build_scene_plate()
@@ -865,6 +871,7 @@ func _refresh_pending() -> void:
 			show_message("")
 		_work_message = ""
 	pending_plate.visible = text != ""
+	force_end_turn_button.visible = text != ""
 	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
 	var end_icon: EndTurnIcon = end_turn_button.get_node("Icon")
 	end_icon.pending = text != ""
@@ -873,7 +880,7 @@ func _refresh_pending() -> void:
 		end_turn_button.tooltip_text = "Ya has terminado el turno. Lo que ordenes ahora también cuenta, hasta que acaben los demás."
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
-		"%s: pulsa para ir. Mayús+Intro termina el turno de todas formas." % text
+		"%s: pulsa para ir. El botón de debajo (o Mayús+Intro) termina el turno de todas formas." % text
 
 
 ## Aviso de los aldeanos que se ha enseñado al querer terminar el turno, y lo que pedía el rótulo entonces.
