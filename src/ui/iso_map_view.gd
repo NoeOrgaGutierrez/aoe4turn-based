@@ -1588,9 +1588,7 @@ class _EntityDrawer extends Node2D:
 	func _building_sprite(b: Building) -> Array:
 		var key: String = _building_sheet(b, false)
 		var frames: int = int(view.art.get_entry(key)["frames"])
-		# Una reparación no parte del solar: se dibuja desde la obra a medias.
-		var stage: int = view.visual.build_stage(b.kind, b.progress + (b.effort if b.repairing else 0),
-				b.effort * (2 if b.repairing else 1), b.complete)
+		var stage: int = view.visual.build_stage(b.kind, b.progress, b.effort, b.complete)
 		var level: int = view.visual.damage_level(view.shown_hp(b), b.max_hp)
 		if level > 0 and (b.complete or level == 3) and view.art.has_entry(key + "_dano"):
 			return [key + "_dano", level - 1]
