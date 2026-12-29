@@ -34,14 +34,14 @@ func _building(s: GameSession, kind: String, origin: Vector2i) -> Building:
 
 func test_prelado_anima_a_los_aldeanos_y_cura_a_las_tropas() -> void:
 	var s := _session("alemania")
-	var worker := _unit(s, "villager", Vector2i(5, 5))
+	var worker := _unit(s, "villager", Vector2i(4, 5))
 	var soldier := _unit(s, "clubman", Vector2i(8, 5))
 	soldier.hp = 10
 	_unit(s, "prelate", Vector2i(7, 5))
 	_unit(s, "prelate", Vector2i(7, 6))
 	assert_eq(UnitTraits.gather_permille(s.state, s.data, worker), 1250, "dos prelados no suman")
-	worker.pos = Vector2i(4, 5)
-	assert_eq(UnitTraits.gather_permille(s.state, s.data, worker), 1000, "a 3 casillas ya no")
+	worker.pos = Vector2i(3, 5)
+	assert_eq(UnitTraits.gather_permille(s.state, s.data, worker), 1000, "a 4 casillas ya no")
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(soldier.hp, 12, "cura una vez por turno")
 
@@ -54,7 +54,7 @@ func test_prelado_recoge_la_reliquia_que_tiene_al_lado() -> void:
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(s.state.relics.is_empty())
-	assert_eq(s.state.stocks["gold"], 1, "la reliquia guardada da oro")
+	assert_eq(s.state.stocks["gold"], 3, "la reliquia guardada da oro")
 	s.state.units.erase(prelate.id)
 	_building(s, "tower", Vector2i(20, 20))
 	_unit(s, "clubman", Vector2i(23, 20), "rival")
@@ -62,19 +62,19 @@ func test_prelado_recoge_la_reliquia_que_tiene_al_lado() -> void:
 	assert_eq(Defensas.plan_shots(s.state, s.data)[0]["damage"], 8, "6 de la torre y 2 de la reliquia")
 
 
-func test_escuela_entrega_la_tropa_elegida_cada_cuatro_turnos() -> void:
+func test_escuela_entrega_la_tropa_elegida_cada_ocho_turnos() -> void:
 	var s := _session("otomanos")
 	_building(s, "house", Vector2i(30, 30))
 	var school := _building(s, "military_school", Vector2i(10, 10))
 	assert_true(not s.set_school(school.id, "horseman"), "aún no hay jinetes en la Piedra")
 	assert_true(s.set_school(school.id, "slinger"))
-	for i in 7:
+	for i in 15:
 		TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.size(), 1)
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.values().map(func(u: Unit) -> String: return u.kind), ["slinger", "slinger"])
-	for i in 20:
+	for i in 40:
 		TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.size(), 5, "no pasa de la población máxima")
 
