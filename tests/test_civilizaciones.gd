@@ -86,9 +86,9 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	assert_eq(france.unit_stat("horseman", "hp", data.max_hp("horseman")),
 			int(round(float(data.max_hp("horseman")) * 1.1)))
 	assert_eq(france.unit_cost("horseman"), {"food": 144, "gold": 108})
-	assert_eq(france.gather_permille("food"), 1100)
+	assert_eq(france.gather_permille("food"), 1120)
 
-	assert_eq(china.gather_permille("food"), 1050)
+	assert_eq(china.gather_permille("food"), 1080)
 	assert_eq(china.age_effort(2), int(round(float(data.age_effort(2)) * 0.85)))
 
 	assert_eq(japan.building_hp("house", data.max_hp("house")), int(round(float(data.max_hp("house")) * 1.15)))

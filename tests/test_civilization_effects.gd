@@ -197,10 +197,10 @@ func test_dynasty_choice_se_guarda_y_aplica_sus_efectos() -> void:
 	assert_eq(events[1]["type"], "dynasty_choice_required")
 	assert_true(not Progress.select_dynasty(state, data, "player", "invalid"))
 	assert_true(Progress.select_dynasty(state, data, "player", "zhou"))
-	assert_eq(state.mods_of("player", data).gather_permille("food"), 1155)
+	assert_eq(state.mods_of("player", data).gather_permille("food"), 1188)
 	var restored: GameState = GameState.from_dict(state.to_dict(), data)
 	assert_eq(restored.dynasty_choices["player"]["2"], "zhou")
-	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1155)
+	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1188)
 
 
 func test_validador_rechaza_parametros_invalidos_de_efectos_nuevos() -> void:
