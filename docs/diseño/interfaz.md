@@ -22,12 +22,19 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - «Mejoras», «Rendirse», «Saltar», «Repetir», «Combates» y parar o crear aldeanos son botones solo con icono.
 - Siguen con palabras los nombres, los avisos, las explicaciones de reglas y los menús.
 
+## Tamaño según la pantalla (Noe, 29 dic 2026)
+
+La interfaz está dibujada para 1920×1080. En una ventana más grande se amplía todo, interfaz, mapa y cursor, para que se vea
+igual de grande: ×1,25 en 1440p y ×2 en 4K (`UiScale`, a saltos de 0,25, según el lado más justo de la ventana; se recalcula al
+cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scale.gd`.
+
 ## Principios del rediseño (#182, parte 1)
 
 - Simple y elegante: pocos elementos, iconos antes que texto, márgenes constantes, una paleta (un solo tono
   carbón oscuro liso con filete dorado apagado, como el RTS de referencia; el dorado marca lo importante: "Terminar turno") y una tipografía. Paneles y botones son planos (sin texturas); el tema vive en `assets/ui/theme.tres`.
 - Sin barra superior ni indicador de turno (cambio pedido en #182): los recursos viven en una columna abajo a la
   izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
+  Si queda algo por ordenar pasa a ser un «!» que lleva hasta ello, y debajo sale un segundo botón, con el icono de terminar, que pasa el turno igualmente.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
 - Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
@@ -115,6 +122,10 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Desaparece al deseleccionar.
   La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.
+- **Órdenes encoladas** (`Mayús` al ordenar, reglas en `unidades.md`): lo seleccionado enseña una línea a rayas de cada destino al siguiente,
+  con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover» o
+  «Avanzar atacando», el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
+  ahí conviene «Mover» y clics izquierdos.
 - **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
   «Avanzar atacando» en las órdenes (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo

@@ -9,6 +9,8 @@ var kind: String = "villager"
 var pos: Vector2i = Vector2i.ZERO
 var order: Order = null
 var path: Array[Vector2i] = []
+## Órdenes que hará, por orden, cuando acabe `order` (Mayús al ordenar). Una orden dada sin encolar las borra.
+var queue: Array[Order] = []
 ## Versión de `GameMap` con la que se validó `path` (derivado, no se serializa): si el mapa cambió, la ruta se
 ## comprueba entera y se recalcula si ya no vale (obra de muralla nueva, puerta cerrada...).
 var path_version: int = -1
@@ -35,6 +37,9 @@ var steps_moved_this_turn: int = 0
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
+## Figuras de la escuadra completa (`Squads`); 0 = no es una tropa (aldeano, explorador...). `hp` y `max_hp` son los de todas juntas;
+## `attack` y `armor`, los de cada una.
+var squad: int = 0
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
 var attack_building_id: int = -1
@@ -52,6 +57,8 @@ var market: int = -1
 var route: int = -1
 var cargo_to: String = ""
 
+## Como mucho estas órdenes esperando.
+const QUEUE_MAX := 12
 const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
@@ -72,7 +79,8 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.pos = at
 	u.move_per_turn = data.move_per_turn(unit_kind)
 	u.carry_capacity = data.carry_capacity(unit_kind)
-	u.max_hp = data.max_hp(unit_kind)
+	u.squad = data.squad(unit_kind)
+	u.max_hp = data.max_hp(unit_kind) * u.men()
 	u.hp = u.max_hp
 	u.armor = data.armor(unit_kind)
 	u.attack = data.attack(unit_kind)
@@ -87,6 +95,7 @@ func become(new_kind: String, data: GameData, mods: Modifiers) -> void:
 	var before: Vector2i = Vector2i(hp, maxi(max_hp, 1))
 	kind = new_kind
 	flying = data.is_flying(new_kind)
+	squad = data.squad(new_kind)
 	mods.apply_to_unit(self)
 	hp = clampi(ceili(float(before.x * max_hp) / before.y), 1, max_hp)
 
@@ -118,6 +127,10 @@ func to_dict() -> Dictionary:
 		"stance": stance,
 		"post": [post.x, post.y],
 	}
+	if squad != 0:
+		out["squad"] = squad
+	if not queue.is_empty():
+		out["queue"] = queue.map(func(o: Order) -> Dictionary: return o.to_dict())
 	if range_bonus != 0:
 		out["range_bonus"] = range_bonus
 	if vision_bonus != 0:
@@ -146,6 +159,8 @@ static func from_dict(d: Dictionary) -> Unit:
 		u.order = Order.from_dict(d["order"])
 	for p in d["path"]:
 		u.path.append(Vector2i(int(p[0]), int(p[1])))
+	for o in d.get("queue", []):
+		u.queue.append(Order.from_dict(o))
 	u.carry_type = String(d["carry_type"])
 	u.carry_amount = int(d["carry_amount"])
 	u.state = int(d["state"]) as State
@@ -158,6 +173,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.max_hp = int(d["max_hp"])
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
+	u.squad = int(d.get("squad", 0))
 	u.range_bonus = int(d.get("range_bonus", 0))
 	u.vision_bonus = int(d.get("vision_bonus", 0))
 	u.flying = bool(d.get("flying", false))
@@ -181,6 +197,25 @@ func pace() -> int:
 			and (order.type == Order.TYPE_MOVE or order.type == Order.TYPE_ATTACK_MOVE):
 		return mini(order.pace, move_per_turn)
 	return move_per_turn
+
+
+## Figuras con la escuadra completa: lo que ocupa de población. Un civil, 1.
+func men() -> int:
+	return maxi(squad, 1)
+
+
+## Figuras en pie: las que caben en la vida que le queda (`life`, por defecto la suya). Cada una da su golpe.
+func figures(life: int = -1) -> int:
+	return clampi(ceili(float((hp if life < 0 else life) * men()) / maxi(max_hp, 1)), 0, men())
+
+
+## Lo que suma al recuento de su casilla y el hueco que pide en otra, con `capacity` civiles por casilla (`Squads`).
+func load() -> int:
+	return Squads.LOAD if squad > 0 else 1
+
+
+func room(capacity: int) -> int:
+	return Squads.LOAD if squad > 0 else capacity
 
 
 func is_idle() -> bool:

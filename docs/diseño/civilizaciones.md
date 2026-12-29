@@ -22,7 +22,7 @@ y viven en `data/` (constitución IV).
 1. Ocho civilizaciones y monumentos, con el arte actual de forma provisional (**hecha**).
 2. Mecánicas de franceses, rus, chinos y mongoles y sus unidades propias (**hechas**).
 3. Mecánicas y unidades propias de ingleses, japoneses, alemanes y otomanos (**hechas**), que piden sistemas nuevos.
-4. El rival usa cada mecánica (**hecho**, ver `ia.md`) y se equilibran los números jugando.
+4. El rival usa cada mecánica (**hecho**, ver `ia.md`) y los números están equilibrados (**hecho**, ver `equilibrio.md`).
 
 El arte propio de cada civilización va después de sus reglas.
 
@@ -108,15 +108,15 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 4; cada
   árbol cuenta para una sola cabaña, y talarlos baja el ingreso.
 - **Chinos**: eligen entre dos gobiernos al entrar en cada edad (`dynasty_choice`); las ventajas se acumulan. El
-  **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 5;
+  **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 3;
   cada edificio paga a uno solo, y murallas y puertas no pagan. No trabaja ni lucha.
 - **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
   turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una
-  veta de piedra) saca 4 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
-  puede encender la **producción doble** (`double_production`): cada encargo hace dos unidades en el tiempo de una,
-  cuesta el doble y 30 de piedra más. Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
+  veta de piedra) saca 6 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
+  puede encender la **producción doble** (`double_production`): cada encargo hace dos escuadras en el tiempo de una,
+  cuesta el doble y 30 de piedra más por figura (120 una escuadra de cuatro). Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
 
-- **Ingleses**: las granjas cuestan un 25 % menos. La **alarma** (`alarm`) da +1 de ataque a las tropas de tierra que
+- **Ingleses**: las granjas cuestan un 20 % menos. La **alarma** (`alarm`) da +1 de ataque a las tropas de tierra que
   golpean a 4 casillas o menos de un centro urbano o una torre propios, terminados y en pie. Pierden el +1 de alcance de
   los arqueros, que pasa al arquero largo.
 - **Japoneses**: el centro urbano sube de **rango** con la edad y las granjas a 3 casillas rinden +10, 15, 20, 25, 30 y
@@ -125,13 +125,14 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   «Construir», y la ayuda del campamento minero dice que hace su trabajo. El molino sí lo tienen, porque la casa no
   investiga el arado ni el riego ni amplía la frontera. Las herrerías de partidas guardadas siguen valiendo.
 
-- **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 2 casillas y
+- **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 3 casillas y
   cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
   hace lo mismo. En el mapa hay cuatro **reliquias**, en pares espejados y sin vigilancia: el prelado que
   acaba el turno en su casilla o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
-  ataque a todas las torres y 1 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
+  ataque a todas las torres y 3 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
   en el mapa ya explorado, solo si se juega con los alemanes. Las partidas guardadas de antes no tienen reliquias.
-- **Otomanos**: la **escuela militar** (una a la vez) entrega gratis cada 4 turnos la tropa que se elija entre las de
+- **Otomanos**: la **escuela militar** (una a la vez) entrega gratis la escuadra que se elija, a razón de una figura cada 8 turnos
+  (32 turnos una de cuatro, 16 una de jinetes), entre las de
   cuartel, campo de tiro y establo, según la edad. Sin población libre o sin sitio, espera. Al producir 4, 12, 25 y 45
   tropas, también las de la escuela, se puede nombrar un **visir** desde ella. Cada visir dura toda la partida:
   tesorero (+8 % de oro), agrónomo (+8 % de comida), constructor (edificios +15 % de vida), caballerizo (caballería un
@@ -175,14 +176,14 @@ se cuenta en `ia.md`; lo único que no hace es mover edificios.
 
 | Civilización | Mecánica por turnos | Unidades propias |
 |---|---|---|
-| Ingleses | Granjas −25 % de coste. Las tropas que combaten a 4 casillas de un centro urbano o torre tienen +1 de ataque | Arquero largo, casaca roja |
+| Ingleses | Granjas −20 % de coste. Las tropas que combaten a 4 casillas de un centro urbano o torre tienen +1 de ataque | Arquero largo, casaca roja |
 | Franceses | La caballería que avanza 4 casillas golpea ×1,25; en la Moderna lo heredan los tanques. El centro urbano produce más rápido en cada edad | Caballero real, ballestero con pavés |
 | Rus | Cazar da oro y llena un contador que mejora la comida. La cabaña da oro por turno según los árboles cercanos | Monje guerrero, strelets |
 | Chinos | Eligen dinastía o gobierno en cada edad. El funcionario recoge oro de los edificios que visita | Zhuge nu, nido de abejas |
 | Japoneses | El centro urbano sube de rango y mejora las granjas a 3 casillas. La casa sirve de molino y el campamento minero, de herrería | Samurái, ozutsu |
 | Mongoles | Todos los edificios se mueven. El ovoo da piedra por turno para producir dos unidades a la vez | Kan, mangudai |
-| Alemanes | El prelado da +25 % de recolección a los aldeanos a 2 casillas (ingeniero desde la Industrial). Las reliquias refuerzan las torres | Prelado, lansquenete |
-| Otomanos | La escuela militar da una unidad gratis cada 4 turnos. Producir tropas da puntos para elegir visires | Jenízaro, gran bombarda |
+| Alemanes | El prelado da +25 % de recolección a los aldeanos a 3 casillas (ingeniero desde la Industrial). Las reliquias refuerzan las torres | Prelado, lansquenete |
+| Otomanos | La escuela militar da gratis una figura cada 8 turnos, en escuadras completas. Producir tropas da puntos para elegir visires | Jenízaro, gran bombarda |
 
 ## Efectos nuevos (`Modifiers`)
 
@@ -281,5 +282,4 @@ Ver el PR `diseño: 273`: base técnica y muestra, una parte por civilización y
 
 ## Pendiente
 
-- Equilibrio fino y simulaciones sin pantalla por civilización (parte 11).
 - Árbol de edificios exclusivos adicionales y más tropas únicas (fuera de #273; el roster inicial es 2 + 1).

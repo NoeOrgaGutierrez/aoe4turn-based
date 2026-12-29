@@ -116,10 +116,10 @@ func test_walks_that_cross_stop_each_other() -> void:
 	var a := _unit(s, "spearman", "player", Vector2i(10, 10))
 	var b := _unit(s, "spearman", "rival", Vector2i(14, 10))
 	s.state.update_visions(s.data)
-	s.order_move([a.id] as Array[int], Vector2i(14, 10))
-	s.order_move([b.id] as Array[int], Vector2i(10, 10), "rival")
+	s.order_move([a.id] as Array[int], Vector2i(16, 10))
+	s.order_move([b.id] as Array[int], Vector2i(8, 10), "rival")
 	s.end_turn()
-	assert_true(a.pos.x <= b.pos.x, "no se atraviesan")
+	assert_true(a.pos.x <= b.pos.x, "no se atraviesan: %s %s" % [a.pos, b.pos])
 	assert_true(a.pos.x > 10 and b.pos.x < 14, "se encuentran a medio camino")
 
 

@@ -122,7 +122,7 @@ static func _best_cell(state: GameState, data: GameData, u: Unit, from: Array[Di
 			var c := Vector2i(x, y)
 			var i: int = y * map.width + x
 			var steps: int = 0 if c == u.pos else walk[i]
-			if steps < 0 or steps > reach or (c != u.pos and (not map.is_walkable(c) or int(taken.get(c, 0)) >= data.tile_capacity())):
+			if steps < 0 or steps > reach or (c != u.pos and (not map.is_walkable(c) or Squads.full(int(taken.get(c, 0)), data.tile_capacity()))):
 				continue
 			var score: int = 2 * mini(margin(from, c), extra) + (enough if chase[i] < 0 else mini(chase[i], enough))
 			if not home.is_empty() and home[i] >= 0:

@@ -9,9 +9,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
   (56×56), normal (72×72, opción inicial) y grande (96×96); las llamadas antiguas sin tamaño conservan el valor de
   `game_config.json`.
   La cuadrícula lógica sirve para terreno, recursos, colocar edificios y niebla; las unidades se mueven de
-  casilla en casilla, en 8 direcciones y hasta 4 por casilla (ver `unidades.md`).
+  casilla en casilla, en 8 direcciones y una escuadra o hasta 4 civiles por casilla (ver `unidades.md`).
 - Se genera de forma determinista a partir de la semilla. Al inicio hay un centro urbano, los aldeanos iniciales
-  (`initial_villagers`, 6), un explorador (`initial_scouts`, 1), dos garroteros (`initial_troops`) y un rival en la zona opuesta. Cada zona tiene bosque,
+  (`initial_villagers`, 6), un explorador (`initial_scouts`, 1), una escuadra de cuatro garroteros (`initial_troops`) y un rival en la zona opuesta. Cada zona tiene bosque,
   bayas, oro y piedra a una distancia razonable del centro urbano.
 - Terreno: hierba (varias variaciones), arena, nieve, hojarasca, agua profunda, vados y montañas. El agua profunda y
   las montañas no se pueden cruzar; los vados sí, pero no permiten construir. El bioma determina el suelo y el reparto

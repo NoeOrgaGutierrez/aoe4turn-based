@@ -1,57 +1,52 @@
 class_name UnitSlots
 extends RefCounted
-## Posición de dibujo de cada unidad dentro de su casilla (#190): hasta 4 huecos por casilla (el jinete ocupa 2) y
-## cada una se dibuja en su sitio de una cuadrícula de 2×2 dentro de la casilla, rellenada en orden de id. Pura presentación: la lógica solo conoce casillas.
+## Posición de dibujo dentro de la casilla (#190): las figuras de una escuadra (`Squads`) en formación, y los civiles que comparten
+## casilla, cada uno en su sitio de una cuadrícula de 2×2, en orden de id. Pura presentación: la lógica solo conoce casillas.
 
 ## Centros (px) de las 4 subcasillas de 2×2 del rombo de 64×32, en orden de fila: (0,0), (1,0), (0,1), (1,1)
 ## de la cuadrícula = arriba, derecha, izquierda, abajo en pantalla.
 const OFFSETS: Array[Vector2] = [Vector2(0, -8), Vector2(16, 0), Vector2(-16, 0), Vector2(0, 8)]
+## Formación de una escuadra de dos (jinetes).
+const PAIR: Array[Vector2] = [Vector2(12, -6), Vector2(-12, 6)]
 
 
-## Huecos que ocupa cada tipo de unidad (por defecto 1). El jinete es largo: ocupa 2 huecos seguidos (#221).
-const SPAN: Dictionary = {"horseman": 2}
+## Sitio de cada figura de una escuadra de `men`, desde el centro de su casilla. Cae primero la última.
+static func formation(men: int) -> Array[Vector2]:
+	if men <= 1:
+		return [Vector2.ZERO]
+	return PAIR if men == 2 else OFFSETS.slice(0, men)
 
 
-## Desplazamiento de la unidad `unit_id` en su casilla: cero si está sola; si no, el de su puesto
-## según el orden de id entre las unidades de esa casilla. Un jinete ocupa 2 huecos y se dibuja entre ellos
-## (empieza siempre en hueco par: arriba+derecha o izquierda+abajo).
+## Desplazamiento de la unidad `unit_id` en su casilla: cero para una escuadra o un civil solo; si no, el de su puesto
+## según el orden de id entre los civiles de esa casilla.
 static func offset_of(units: Dictionary, unit_id: int) -> Vector2:
 	var u: Unit = units.get(unit_id)
-	if u == null:
+	if u == null or u.squad > 0:
 		return Vector2.ZERO
 	var mates: Array[Unit] = []
 	for other: Unit in units.values():
-		if other.pos == u.pos:
+		if other.pos == u.pos and other.squad == 0:
 			mates.append(other)
-	if mates.size() <= 1:
-		return Vector2.ZERO
 	return _spread(mates).get(unit_id, Vector2.ZERO)
 
 
-## Desplazamiento de todas las unidades que no están solas en su casilla: id -> lo que da `offset_of`.
+## Desplazamiento de los civiles que no están solos en su casilla: id -> lo que da `offset_of`.
 static func offsets(units: Dictionary) -> Dictionary:
 	var by_cell: Dictionary = {}
 	for u: Unit in units.values():
-		(by_cell.get_or_add(u.pos, [] as Array[Unit]) as Array[Unit]).append(u)
+		if u.squad == 0:
+			(by_cell.get_or_add(u.pos, [] as Array[Unit]) as Array[Unit]).append(u)
 	var out: Dictionary = {}
 	for mates: Array[Unit] in by_cell.values():
-		if mates.size() > 1:
-			out.merge(_spread(mates))
+		out.merge(_spread(mates))
 	return out
 
 
 static func _spread(mates: Array[Unit]) -> Dictionary:
 	var out: Dictionary = {}
+	if mates.size() <= 1:
+		return out
 	mates.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
-	var cursor: int = 0
-	for m: Unit in mates:
-		var span: int = int(SPAN.get(m.kind, 1))
-		if span > 1 and cursor % 2 == 1:
-			cursor += 1
-		var first: int = mini(cursor, OFFSETS.size() - span)
-		var sum := Vector2.ZERO
-		for k in span:
-			sum += OFFSETS[first + k]
-		out[m.id] = sum / span
-		cursor += span
+	for i in mates.size():
+		out[mates[i].id] = OFFSETS[mini(i, OFFSETS.size() - 1)]
 	return out

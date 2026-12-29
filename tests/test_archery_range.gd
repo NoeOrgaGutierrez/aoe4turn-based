@@ -42,8 +42,8 @@ func test_datos_del_campo_de_tiro_y_el_arquero() -> void:
 	assert_eq(d.max_hp("archery_range"), 420)
 	assert_eq(d.armor("archery_range"), 3)
 	assert_true(d.is_buildable("archery_range"))
-	assert_eq(d.unit_cost("archer"), {"food": 30, "wood": 40})
-	assert_eq(d.train_turns("archer"), 3)
+	assert_eq(d.unit_cost("archer"), {"food": 120, "wood": 160}, "la escuadra de cuatro")
+	assert_eq(d.train_turns("archer"), 6)
 	assert_true(d.is_military("archer") and not d.can_work("archer"))
 	assert_true(d.can_produce("archery_range", "archer"))
 	assert_true(not d.can_produce("archery_range", "spearman"), "el campo de tiro solo entrena arqueros")
@@ -70,8 +70,8 @@ func test_panel_muestra_ataque_armadura_y_alcance() -> void:
 	s.state.units[sp.id] = sp
 	var ids_a: Array[int] = [a.id]
 	var ids_s: Array[int] = [sp.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["life"]).contains("{attack} 5  {armor} 0  {range} 4"))
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["life"]).contains("{attack} 8  {armor} 1  {range} 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["life"]).contains("{attack} 5×4  {armor} 0  {range} 4"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["life"]).contains("{attack} 8×4  {armor} 1  {range} 1"))
 
 
 func test_hojas_e_iconos_del_arquero_en_el_catalogo() -> void:
@@ -85,8 +85,8 @@ func test_hojas_e_iconos_del_arquero_en_el_catalogo() -> void:
 func test_encargar_cobra_coste() -> void:
 	var s := _session()
 	assert_true(s.queue_unit(_range(s).id, "archer"))
-	assert_eq(s.state.stocks["food"], 470)
-	assert_eq(s.state.stocks["wood"], 460)
+	assert_eq(s.state.stocks["food"], 380)
+	assert_eq(s.state.stocks["wood"], 340)
 	assert_eq(_range(s).queue.size(), 1)
 
 
@@ -101,8 +101,9 @@ func test_sin_recursos_cola_llena_y_tropa_ajena() -> void:
 	var b := _range(s)
 	s.state.stocks["wood"] = 10
 	assert_eq(s.can_queue(b.id, "archer")["reason"], "no_resources")
-	s.state.stocks["wood"] = 1000
-	s.state.stocks["food"] = 1000
+	s.state.stocks["wood"] = 5000
+	s.state.stocks["food"] = 5000
+	add_finished_houses(s.state, 8)
 	for i in s.data.queue_capacity("archery_range"):
 		assert_true(s.queue_unit(b.id, "archer"))
 	assert_eq(s.can_queue(b.id, "archer")["reason"], "queue_full")
@@ -119,11 +120,11 @@ func test_cancelar_reembolsa() -> void:
 	assert_true(b.queue.is_empty())
 
 
-func test_nace_a_los_3_turnos_con_vida_y_bando() -> void:
+func test_nace_a_los_6_turnos_con_vida_y_bando() -> void:
 	var s := _session()
 	var b := _range(s)
 	assert_true(s.queue_unit(b.id, "archer"))
-	_run(s, 2)
+	_run(s, 5)
 	assert_eq(s.state.units.size(), 0, "aún no ha nacido")
 	_run(s, 1)
 	assert_eq(s.state.units.size(), 1)
@@ -140,7 +141,7 @@ func test_la_cola_cuenta_para_la_poblacion() -> void:
 	var s := _session()
 	var antes: int = Population.current(s.state)
 	assert_true(s.queue_unit(_range(s).id, "archer"))
-	assert_eq(Population.current(s.state), antes + 1)
+	assert_eq(Population.current(s.state), antes + 4)
 
 
 func test_punto_de_reunion() -> void:
@@ -148,7 +149,7 @@ func test_punto_de_reunion() -> void:
 	var b := _range(s)
 	assert_true(s.set_rally_point(b.id, Vector2i(25, 25)))
 	assert_true(s.queue_unit(b.id, "archer"))
-	_run(s, 13)
+	_run(s, 16)
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.pos, Vector2i(25, 25))
 
@@ -158,7 +159,7 @@ func test_campo_de_tiro_en_ruinas_no_produce() -> void:
 	var b := _range(s)
 	assert_true(s.queue_unit(b.id, "archer"))
 	b.hp = 0
-	_run(s, 4)
+	_run(s, 8)
 	assert_eq(s.state.units.size(), 0, "las ruinas no entrenan")
 
 

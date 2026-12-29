@@ -135,7 +135,7 @@ func title_now() -> String:
 	if now.is_empty():
 		return ""
 	var part: TurnAnimator = _parts[now["part"]]
-	return now["title"] if part.last_kill < 0 or part.time >= part.step_time * float(part.last_kill) + part.action_time else now["opening"]
+	return now["title"] if part.last_loss < 0 or part.time >= part.step_time * float(part.last_loss) + part.action_time else now["opening"]
 
 
 ## Golpes de la escena `scene` que ya han empezado, en orden: eventos.

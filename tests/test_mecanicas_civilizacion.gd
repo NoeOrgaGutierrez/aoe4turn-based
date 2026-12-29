@@ -83,7 +83,7 @@ func test_chinos_cada_edificio_paga_a_un_solo_funcionario() -> void:
 		_building(s, "house", Vector2i(2 + x * 2, 10))
 	var a := _unit(s, "official", Vector2i(7, 13))
 	var b := _unit(s, "official", Vector2i(8, 13))
-	assert_eq(CivIncome.tax_gold(s.state, s.data, "player"), {a.id: 5, b.id: 1}, "tope de 5 y sin cobrar dos veces")
+	assert_eq(CivIncome.tax_gold(s.state, s.data, "player"), {a.id: 3, b.id: 3}, "tope de 3 y sin cobrar dos veces")
 	var tc := _building(s, "town_center", Vector2i(20, 20))
 	_building(s, "house", Vector2i(30, 30))
 	assert_true(s.queue_unit(tc.id, "official"))
@@ -96,7 +96,7 @@ func test_chinos_cada_edificio_paga_a_un_solo_funcionario() -> void:
 func test_mongoles_ovoo_y_produccion_doble() -> void:
 	var s := _session("mongolia")
 	var worker := _unit(s, "villager", Vector2i(20, 24))
-	var vein := _resource(s, "stone", Vector2i(24, 20), 6)
+	var vein := _resource(s, "stone", Vector2i(24, 20), 8)
 	s.state.rebuild_occupancy()
 	assert_eq(s.can_build(worker.id, "ovoo", Vector2i(10, 20))["reason"], "no_vein")
 	assert_true(s.can_build(worker.id, "ovoo", Vector2i(21, 20))["ok"])
@@ -108,14 +108,16 @@ func test_mongoles_ovoo_y_produccion_doble() -> void:
 
 	assert_true(s.toggle_double(barracks.id))
 	assert_true(s.queue_unit(barracks.id, "clubman"))
-	assert_eq(s.state.stocks, {"food": 920, "wood": 970, "gold": 1000, "stone": 970})
-	assert_eq(s.population()["current"], 3)
+	assert_eq(s.state.stocks, {"food": 680, "wood": 880, "gold": 1000, "stone": 880})
+	assert_eq(s.population()["current"], 9, "un aldeano y dos escuadras de cuatro")
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.stocks["stone"], 974)
+	assert_eq(s.state.stocks["stone"], 886)
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(s.state.stocks["stone"], 976, "la veta se agota")
+	assert_eq(s.state.stocks["stone"], 888, "la veta se agota")
 	assert_true(not s.state.resources.has(vein.id))
+	for i in s.data.train_turns("clubman") - 2:
+		TurnResolver.resolve(s.state, s.data)
 	assert_eq(s.state.units.values().filter(func(u: Unit) -> bool: return u.kind == "clubman").size(), 2)
 	assert_true(s.state.buildings[barracks.id].queue.is_empty())
 

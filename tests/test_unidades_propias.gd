@@ -87,8 +87,8 @@ func test_zhuge_nu_resta_la_armadura_en_cada_disparo() -> void:
 	var data := _data()
 	var s := _state("china")
 	var u := _unit(s, data, "zhuge_nu", Vector2i(5, 5))
-	assert_eq(UnitTraits.damage(s, data, u, _dummy(s, data, Vector2i(6, 5))), 10)
-	assert_eq(UnitTraits.damage(s, data, u, _unit(s, data, "knight", Vector2i(6, 6), "rival")), 4)
+	assert_eq(UnitTraits.damage(s, data, u, _dummy(s, data, Vector2i(6, 5))), 4 * 10)
+	assert_eq(UnitTraits.damage(s, data, u, _unit(s, data, "knight", Vector2i(6, 6), "rival")), 4 * 4)
 
 
 func test_nido_de_abejas_hiere_alrededor_y_no_a_los_suyos() -> void:
@@ -113,4 +113,4 @@ func test_mangudai_dispara_sin_pararse() -> void:
 	_order(u, Order.TYPE_MOVE, Vector2i(12, 5))
 	TurnResolver.resolve(s, data)
 	assert_eq(u.pos, Vector2i(12, 5), "llega a su destino")
-	assert_eq([a.hp, b.hp], [493, 500], "un solo disparo, al primero que tuvo a alcance")
+	assert_eq([a.hp, b.hp], [486, 500], "un solo disparo, al primero que tuvo a alcance")

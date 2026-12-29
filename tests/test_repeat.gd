@@ -28,7 +28,7 @@ func _troops(s: GameSession, kind: String) -> Array:
 func test_repeat_pays_again_waits_for_resources_and_stops() -> void:
 	var s := _game()
 	var b := _barracks(s)
-	for u: Unit in _troops(s, "villager"): # sitio en la población
+	for u: Unit in _troops(s, "villager") + _troops(s, "clubman"): # sitio en la población
 		s.state.units.erase(u.id)
 	var stocks: Dictionary = s.state.stocks_of("player")
 	var cost: Dictionary = Building.queue_cost(s.state, s.data, b, "spearman")
@@ -46,7 +46,7 @@ func test_repeat_pays_again_waits_for_resources_and_stops() -> void:
 	assert_eq([_troops(s, "spearman").size(), b.queue.size(), b.waiting], [2, 0, ["spearman"] as Array[String]], "sin comida, espera")
 	var copy: Building = Building.from_dict(JSON.parse_string(JSON.stringify(b.to_dict())))
 	assert_eq([copy.repeat, copy.waiting], [true, b.waiting], "se guarda")
-	stocks["food"] = 500
+	stocks["food"] = int(cost["food"])
 	TurnResolver._produce(s.state, s.data, {})
 	assert_eq([b.queue.size(), b.waiting.size()], [1, 0], "sigue al haber comida")
 	assert_true(s.cancel_queued(b.id, 0))

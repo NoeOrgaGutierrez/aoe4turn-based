@@ -80,8 +80,8 @@ func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	for e in ev:
 		if e["type"] == "attacked":
 			dmg.append(int(e["damage"]))
-	assert_true(11 in dmg, "el lancero hace 11 al jinete")
-	assert_eq(hs.hp, hs.max_hp - 11)
+	assert_true(4 * 11 in dmg, "cada lancero hace 11 al jinete")
+	assert_eq(hs.hp, hs.max_hp - 4 * 11)
 
 
 func test_sin_bonus_contra_edificios() -> void:
@@ -94,7 +94,7 @@ func test_sin_bonus_contra_edificios() -> void:
 	var hp0: int = tc.hp
 	assert_true(s.order_attack_building([hs.id] as Array[int], tc.id)["ok"])
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(hp0 - tc.hp, s.data.damage(9, 3), "contra edificios, ataque − armadura sin multiplicar")
+	assert_eq(hp0 - tc.hp, 2 * s.data.damage(9, 3), "contra edificios, ataque − armadura sin multiplicar")
 
 
 func test_tooltip_dice_contra_que_es_fuerte() -> void:

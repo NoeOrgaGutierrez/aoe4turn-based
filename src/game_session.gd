@@ -241,7 +241,7 @@ func opponent_of(who: String) -> String:
 
 
 ## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
-## el destino admite hasta `tile_capacity` unidades y el resto del grupo va a las siguientes. Ignorada
+## en el destino cabe una escuadra o `tile_capacity` civiles (`Squads`) y el resto del grupo va a las siguientes. Ignorada
 ## durante la resolución.
 func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> void:
 	who = _who(who)
@@ -262,16 +262,17 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		var unit: Unit = state.units[id]
 		var cell: Vector2i
 		if unit.flying:
-			cell = Flight.landing_cell(known, target, taken, data.tile_capacity())
+			cell = Flight.landing_cell(known, target, taken, unit.room(data.tile_capacity()))
 		else:
-			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, data.tile_capacity())
+			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, unit.room(data.tile_capacity()))
 		if cell == Pathfinder.NO_CELL:
 			continue
-		taken[cell] = int(taken.get(cell, 0)) + 1
+		taken[cell] = int(taken.get(cell, 0)) + unit.load()
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
 		order.pace = _army_pace(unit, ids)
+		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -291,6 +292,7 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 		var unit: Unit = state.units.get(id)
 		if unit == null or (unit.order == null and unit.path.is_empty()):
 			continue
+		unit.queue.clear()
 		unit.order = null
 		unit.path.clear()
 		unit.state = Unit.State.IDLE
@@ -325,6 +327,70 @@ func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = "")
 	return {"ok": true, "reason": ""}
 
 
+## Encola una orden: cada unidad la hará al acabar las que ya tiene (la que no tiene ninguna, ya). `kind`: `Order.TYPE_MOVE` o
+## `TYPE_ATTACK_MOVE` (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`) o `TYPE_EXPLORE`. Valen las mismas
+## comprobaciones que al darla sin encolar. Los aldeanos no encolan: van solos.
+func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("order_next", [unit_ids, kind, target, target_id], who)
+	if state == null or data == null or is_resolving:
+		return {"ok": false, "reason": "not_found"}
+	var ids: Array[int] = []
+	var before: Dictionary = {} # id -> lo que ya tenía que hacer
+	var full: bool = false
+	for id in _own_units(unit_ids, who):
+		var u: Unit = state.units[id]
+		if data.can_work(u.kind):
+			continue
+		var queue: Array[Order] = u.queue.duplicate()
+		if not queue.is_empty() and queue.back().is_endless():
+			queue.pop_back()
+		if queue.size() >= Unit.QUEUE_MAX:
+			full = true
+			continue
+		ids.append(id)
+		before[id] = {"order": u.order, "path": u.path.duplicate(), "state": u.state, "queue": queue}
+	if ids.is_empty():
+		return {"ok": false, "reason": "queue_full" if full else "not_found"}
+	# Se da como una orden normal y, a quien ya tenía otra, se le devuelve la suya y la nueva pasa a la cola.
+	var result: Dictionary = {"ok": true, "reason": ""}
+	var was_blocked: bool = is_blocking_signals()
+	set_block_signals(true)
+	_log_muted += 1
+	match kind:
+		Order.TYPE_MOVE:
+			order_move(ids, target, who)
+		Order.TYPE_ATTACK_MOVE:
+			result = order_attack_move(ids, target, who)
+		Order.TYPE_EXPLORE:
+			order_explore(ids, who)
+		Order.TYPE_ATTACK:
+			result = order_attack(ids, target_id, who) if state.units.has(target_id) else order_attack_building(ids, target_id, who)
+	_log_muted -= 1
+	set_block_signals(was_blocked)
+	var changed: bool = false
+	for id in ids:
+		var u: Unit = state.units[id]
+		var had: Dictionary = before[id]
+		var old: Order = had["order"]
+		if u.order == old:
+			continue # no puede hacer esta orden: sigue con lo suyo
+		changed = true
+		if old == null or not old.is_active() or old.is_endless():
+			continue
+		var next: Order = u.order
+		u.order = old
+		u.path = had["path"]
+		u.state = had["state"]
+		u.queue = had["queue"]
+		u.queue.append(next)
+	if changed:
+		state_changed.emit()
+	elif result["ok"]:
+		result = {"ok": false, "reason": "not_found"}
+	return result
+
+
 ## Orden de exploración automática (#187): solo para exploradores (los demás se ignoran). El destino lo
 ## elige el resolutor cada turno. Ignorada durante la resolución.
 func order_explore(unit_ids: Array[int], who: String = "") -> bool:
@@ -341,6 +407,7 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 		var order := Order.new()
 		order.type = Order.TYPE_EXPLORE
 		order.target_pos = unit.pos
+		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -684,6 +751,7 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 		order.type = Order.TYPE_ATTACK
 		order.target_unit_id = target_id
 		order.target_pos = target.pos
+		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -715,6 +783,7 @@ func order_attack_building(unit_ids: Array[int], building_id: int, who: String =
 		order.type = Order.TYPE_ATTACK
 		order.target_building_id = building_id
 		order.target_pos = target.origin
+		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
 		unit.state = Unit.State.MOVING_TO_TARGET
@@ -835,6 +904,7 @@ func order_trade(unit_ids: Array[int], who: String = "") -> bool:
 			continue
 		var home: Building = Trade.home_of(state, data, u)
 		if u.cargo_to != "" or home != null:
+			u.queue.clear()
 			Trade.start(u, home.id if home != null else -1)
 			changed = true
 	if changed:
@@ -1223,10 +1293,10 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var cell: Vector2i
 	var path: Array[Vector2i]
 	if unit.flying:
-		cell = Flight.landing_cell(known, target, others, data.tile_capacity())
+		cell = Flight.landing_cell(known, target, others, unit.room(data.tile_capacity()))
 		path = Flight.path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	else:
-		cell = Pathfinder.nearest_with_room(known, target, others, data.tile_capacity(), unit.owner)
+		cell = Pathfinder.nearest_with_room(known, target, others, unit.room(data.tile_capacity()), unit.owner)
 		path = Pathfinder.find_path(known, unit.pos, cell, {}, unit.owner) \
 			if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	if cell == Pathfinder.NO_CELL:
@@ -1283,7 +1353,7 @@ func _visible_counts(who: String, skip: Array[int]) -> Dictionary:
 	for u: Unit in state.units.values():
 		if skip.has(u.id) or (v != null and u.owner != who and not v.is_visible(u.pos)):
 			continue
-		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
+		counts[u.pos] = int(counts.get(u.pos, 0)) + u.load()
 	return counts
 
 

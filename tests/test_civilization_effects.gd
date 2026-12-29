@@ -96,7 +96,7 @@ func test_charge_multiplica_el_golpe_si_recorrio_cuatro_casillas() -> void:
 	for event in events:
 		if event.get("type") == "attacked" and int(event.get("attacker_id", -1)) == horseman.id:
 			charge_hit = event
-	assert_eq(charge_hit.get("damage", 0), 11, "9 de ataque × 1,25 tras recorrer 4 casillas")
+	assert_eq(charge_hit.get("damage", 0), 22, "9 de ataque × 1,25 por cada uno de los dos jinetes tras recorrer 4 casillas")
 	assert_eq(horseman.steps_moved_this_turn, 4)
 
 
@@ -197,10 +197,10 @@ func test_dynasty_choice_se_guarda_y_aplica_sus_efectos() -> void:
 	assert_eq(events[1]["type"], "dynasty_choice_required")
 	assert_true(not Progress.select_dynasty(state, data, "player", "invalid"))
 	assert_true(Progress.select_dynasty(state, data, "player", "zhou"))
-	assert_eq(state.mods_of("player", data).gather_permille("food"), 1210)
+	assert_eq(state.mods_of("player", data).gather_permille("food"), 1188)
 	var restored: GameState = GameState.from_dict(state.to_dict(), data)
 	assert_eq(restored.dynasty_choices["player"]["2"], "zhou")
-	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1210)
+	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1188)
 
 
 func test_validador_rechaza_parametros_invalidos_de_efectos_nuevos() -> void:

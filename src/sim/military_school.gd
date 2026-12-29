@@ -23,6 +23,11 @@ static func current(state: GameState, data: GameData, b: Building) -> String:
 	return options[0] if not options.is_empty() else ""
 
 
+## Turnos que tarda la escuela `b` en entregar `kind`: `every` por cada figura de la escuadra.
+static func every(data: GameData, b: Building, kind: String) -> int:
+	return int(data.buildings[b.kind]["school"]["every"]) * maxi(data.squad(kind), 1)
+
+
 ## Fin de turno: cada escuela avanza y, al cumplir su plazo, entrega la tropa. Sin población o sin sitio, espera.
 static func advance(state: GameState, data: GameData, occupied: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -33,10 +38,10 @@ static func advance(state: GameState, data: GameData, occupied: Dictionary) -> A
 		var rule: Dictionary = data.buildings[b.kind].get("school", {})
 		if rule.is_empty() or not b.complete or b.is_ruined() or b.relocate_remaining > 0:
 			continue
-		b.school_turns = mini(b.school_turns + 1, int(rule["every"]))
 		var kind: String = current(state, data, b)
-		if kind == "" or b.school_turns < int(rule["every"]) \
-				or Population.current(state, b.owner) >= Population.maximum(state, data, b.owner):
+		b.school_turns = mini(b.school_turns + 1, every(data, b, kind))
+		if kind == "" or b.school_turns < every(data, b, kind) \
+				or Population.current(state, b.owner) + maxi(data.squad(kind), 1) > Population.maximum(state, data, b.owner):
 			continue
 		var event: Dictionary = TurnResolver.spawn(state, data, b, kind, occupied)
 		if not event.is_empty():

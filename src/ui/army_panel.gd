@@ -31,6 +31,7 @@ static func rows(state: GameState, data: GameData, who: String) -> Array[Diction
 			continue
 		var r: Dictionary = by_kind.get_or_add(u.kind, _row(data, u.kind))
 		r["count"] += 1
+		r["men"] += u.figures()
 		r["idle"] += int(PendingOrders.needs_orders(state, u))
 		r["hp_now"] += u.hp
 		r["hp_max"] += u.max_hp
@@ -53,7 +54,7 @@ static func rows(state: GameState, data: GameData, who: String) -> Array[Diction
 
 
 static func _row(data: GameData, kind: String) -> Dictionary:
-	return {"kind": kind, "name": data.display_name(kind), "count": 0, "idle": 0, "hp_now": 0, "hp_max": 0, "training": 0,
+	return {"kind": kind, "name": data.display_name(kind), "count": 0, "men": 0, "idle": 0, "hp_now": 0, "hp_max": 0, "training": 0,
 		"ids": [] as Array[int]}
 
 
@@ -159,6 +160,8 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 ## Lo mismo que la fila, con palabras.
 static func tooltip(r: Dictionary) -> String:
 	var out: String = "%s: %d" % [r["name"], r["count"]]
+	if int(r["men"]) != int(r["count"]):
+		out += " (%d en pie)" % int(r["men"])
 	if int(r["count"]) > 0:
 		out += "\nVida: %d %%" % roundi(float(r["hp"]) * 100.0)
 	if int(r["idle"]) > 0:

@@ -116,7 +116,7 @@ Implementada en `TurnResolver._move_phase`. Lo que ya vale (el resto del diseño
    cambia** (lo comprueba `test_gathering_rhythm_does_not_change_with_steps` contra el turno de antes). Con la zona de
    control (parte 3), quien se pare antes solo hará lo que le dé tiempo con lo andado. Rendimiento: las rutas de planear se
    reutilizan al actuar (caché de la fase, `_route`).
-5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla con 4 retrocede por su recorrido hasta la
+5. **Casilla llena**: al acabar el turno, el perseguidor que acaba en una casilla sin hueco (una escuadra, o 4 civiles) retrocede por su recorrido hasta la
    última con hueco. La prioridad **rota cada turno entre bandos** (`(turno) mod n` sobre los bandos ordenados por nombre;
    dentro del bando, id menor) y se usa también para el resto de unidades.
 6. El evento `moved` conserva su forma (una casilla por paso en `path`); el evento `attacked` lleva en `from` la casilla desde
@@ -172,7 +172,8 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - El turno no termina mientras quede alguien propio sin nada que hacer: tropas y exploradores inactivos, y aldeanos parados (ver abajo).
   El botón de terminar turno se convierte en un aviso naranja («!») y cada pulsación (o `Intro`) selecciona y centra a
   la siguiente, **de una en una** (Noe, 27 dic 2026): la más cercana que no se haya visto, sin repetir hasta verlas todas. Un ejército
-  formado cuenta como una y se selecciona entero, esté donde esté. `Mayús+Intro` termina el turno de todas formas. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
+  formado cuenta como una y se selecciona entero, esté donde esté. Mientras quede algo, debajo del aviso sale otro
+  botón con el icono de terminar turno que lo termina de todas formas, sin preguntar (Noe, 29 dic 2026); `Mayús+Intro` hace lo mismo. Lógica en `PendingOrders` (`src/ui/pending_orders.gd`).
 - **Aldeanos bien repartidos** (Noe, 27 dic 2026): tampoco termina, y se atiende después de las tropas, si
   - **no se conoce ningún sitio de un recurso** para aldeanos que lo piden («Sin oro: explora», «Sin comida: haz granjas»;
     `WorkSplit.without_place`). Se arregla en el mismo turno bajando su número;
@@ -276,10 +277,10 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   - empezar el turno dentro de una zona **no impide moverse**: solo parar al **entrar** en una casilla de zona. Salir de la
     zona hacia fuera es posible, pero con el golpe del paso 0 si el enemigo te tiene como objetivo (**huir cuesta**); salir
     a otra casilla vecina al enemigo te para tras ese paso;
-  - las unidades propias se atraviesan como hoy (4 por casilla, sin bloquear); la zona **para**, no **bloquea**: no se
+  - las unidades propias se atraviesan (una escuadra o 4 civiles por casilla al acabar, sin bloquear); la zona **para**, no **bloquea**: no se
     amplía la constitución (sigue sin colisión entre unidades);
   - la unidad detenida conserva su orden y su ruta y sigue el turno siguiente.
-- **Casilla llena y empates** (cap. 4 por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
+- **Casilla llena y empates** (una escuadra y 4 civiles por casilla): se comprueba al final del turno como hoy (retrocede por su ruta hasta
   la última casilla con hueco). El orden de quien se queda con el hueco **rota cada turno entre todos los
   bandos** (jugador, rival y neutral): el bando que va primero es `(turno + k) mod n`, con los bandos ordenados por número
   y n = bandos con unidades; los demás siguen en ese orden circular; dentro de un bando, id menor. Mismo estado y semilla → mismo resultado

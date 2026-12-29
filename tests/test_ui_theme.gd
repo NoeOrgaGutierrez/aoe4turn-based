@@ -93,6 +93,9 @@ func test_top_bar_shows_only_numbers_and_end_turn_at_bottom() -> void:
 	assert_eq(btn.anchor_top, 1.0)
 	assert_eq(btn.anchor_left, 1.0)
 	assert_true(not ("speed_buttons" in hud), "sin selector de velocidad")
+	var force: Button = hud.get_node("ForceEndTurnButton")
+	assert_true(not force.visible, "pasar el turno de todas formas solo sale si queda algo por ordenar")
+	assert_true(force.offset_top >= btn.offset_bottom, "debajo del de terminar turno, sin pisarlo")
 	hud.free()
 
 

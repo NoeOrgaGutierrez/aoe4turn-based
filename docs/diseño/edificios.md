@@ -121,7 +121,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
   coloca sobre casillas libres, transitables, sin recursos, dentro del mapa y ya exploradas; la casilla pulsada es la
   esquina superior izquierda. La cuadrícula solo se ve mientras se coloca.
 - **Colocar sobre unidades** (#205): las unidades en la huella no impiden colocar. Al confirmar, cada una se aparta a
-  la **casilla adyacente a la huella más cercana por ruta con hueco** (4 por casilla contando las presentes y las ya
+  la **casilla adyacente a la huella más cercana por ruta con hueco** (una escuadra o 4 civiles por casilla, contando las presentes y las ya
   apartadas; desempate: menor y, menor x; se procesan por id ascendente) y **conserva su orden y su ruta** (la ruta se
   recalcula desde su nueva casilla; si construía, recolectaba o cultivaba, sigue con ello). Si alguna no tiene casilla
   libre, **no se permite colocar**: no se cobra ni se aparta a nadie (motivo "sin sitio para apartar las unidades").
@@ -232,8 +232,8 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 
 - (#205) Dada una unidad en la huella de un edificio que se coloca, cuando se confirma, entonces la obra se crea y la
   unidad pasa a una casilla adyacente libre de la huella y continúa con su ruta y orden originales.
-- (#205) Dado un grupo de unidades en la huella, cuando se coloca, entonces todas se apartan respetando el máximo de 4
-  por casilla.
+- (#205) Dado un grupo de unidades en la huella, cuando se coloca, entonces todas se apartan respetando el máximo por
+  casilla (una escuadra, 4 civiles).
 - (#205) Dada una huella cuyas unidades no caben en ninguna casilla adyacente, cuando se intenta colocar, entonces se
   rechaza con un motivo y no cambia el estado.
 - Dada una obra recién colocada, cuando aún no ha terminado el turno, entonces su dueño ya la ve y puede seleccionarla y mandarle más aldeanos; si la cancela, desaparece en el momento.
