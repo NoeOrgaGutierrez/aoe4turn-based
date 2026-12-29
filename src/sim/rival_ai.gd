@@ -117,6 +117,7 @@ func _run() -> void:
 	_set_rally()
 	RivalAIGuerra.run(self)
 	RivalAICivs.place_units(self)
+	RivalAIGuerra.share_spare(self)
 	_explore()
 
 

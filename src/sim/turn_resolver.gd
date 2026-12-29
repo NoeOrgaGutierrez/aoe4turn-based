@@ -424,13 +424,10 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 				hits.append({"a": a, "unit": t, "damage": _share(a, _blow(state, data, a, t), men), "men": men,
 					"from": _aimed_from(a), "to": t.pos, "step": _aimed_step(a)})
 				for s in UnitTraits.splash_hits(state, data, a, t):
-					hits.append({"a": a, "unit": s["unit"], "damage": maxi(_share(a, s["damage"], men), data.min_damage()), "men": men,
+					hits.append({"a": a, "unit": s["unit"], "damage": maxi(_share(a, s["damage"], men), data.min_damage()), "men": men, "splash": true,
 						"from": _aimed_from(a), "to": (s["unit"] as Unit).pos, "step": _aimed_step(a)})
 			elif tb != null and not tb.is_ruined():
-				var building_damage: int = UnitTraits.building_damage(state, data, a, tb)
-				building_damage = state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn,
-					building_damage, data.min_damage())
-				hits.append({"a": a, "building": tb, "damage": _share(a, building_damage, men), "men": men,
+				hits.append({"a": a, "building": tb, "damage": _share(a, _building_blow(state, data, a, tb), men), "men": men,
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	UnitTraits.deflect(data, hits)
 	for h in hits:
@@ -440,6 +437,8 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 			out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"], "was": t.hp, "fell": hurt(t, h["damage"]),
 				"from": h["from"], "to": t.pos, "hp": t.hp, "ranged": data.unit_range(a) > 1,
 				"step": h["step"], "men": h["men"]})
+			if h.has("splash"):
+				out[-1]["splash"] = true
 		else:
 			var tb: Building = h["building"]
 			var was_standing: bool = tb.hp > 0
@@ -481,10 +480,12 @@ static func _blow(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 
 
 ## Los golpes no se desperdician: cada figura da el suyo. De la primera escuadra que llega (empate: id menor) solo pegan a su
-## objetivo las que hacen falta para tumbarlo; las demás, y las de las que llegan después, pegan a otro enemigo que tengan a su
-## alcance y al que aún le quede vida: el que menos (empate: id menor). Sin otro, a un edificio enemigo a su alcance; y sin él, al
-## suyo. Devuelve atacante -> [{"unit" o "building": id, "men": figuras}] y deja apuntado el primero en `attack_unit_id`.
-static func _spread_blows(state: GameState, data: GameData, ids: Array) -> Dictionary:
+## objetivo las que hacen falta para tumbarlo; las demás, y las de las que llegan después, a quien haya elegido su dueño
+## (`Order.spare`) y, si no ha elegido o no llegan, a otro enemigo que tengan a su alcance y al que aún le quede vida: el que menos
+## (empate: id menor). Sin otro, a un edificio enemigo a su alcance; y sin él, al suyo.
+## Devuelve atacante -> [{"unit" o "building": id, "men": figuras}] y deja apuntado el primero en `attack_unit_id`. En `over`, si se
+## da: atacante -> {need: figuras que bastan, men: las que sobran y nadie ha repartido, targets: a quién podrían ir -> daño}.
+static func _spread_blows(state: GameState, data: GameData, ids: Array, over: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	var aimed: Dictionary = {} # víctima -> atacantes
 	for id in ids:
@@ -509,6 +510,32 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> Dicti
 				out[a.id].append({"unit": victim_id, "men": men})
 			if men < a.figures():
 				spare.append({"a": a, "men": a.figures() - men})
+	for s in spare: # primero, lo que ha elegido cada jugador
+		var a: Unit = s["a"]
+		if a.is_idle() or a.order.type != Order.TYPE_ATTACK or a.order.target_unit_id < 0:
+			continue
+		var need: int = a.figures() - int(s["men"])
+		for id in a.order.spare:
+			var part: int = 0
+			var t: Unit = state.units.get(id)
+			var b: Building = state.buildings.get(id)
+			if id == a.attack_unit_id:
+				part = s["men"]
+				_add_part(out[a.id], "unit", id, part)
+			elif t != null and _may_hit(state, data, a, t, left):
+				part = _needed(state, data, a, t, int(left.get(id, t.hp)), s["men"])
+				left[id] = int(left.get(id, t.hp)) - _share(a, _blow(state, data, a, t), part)
+				_add_part(out[a.id], "unit", id, part)
+			elif b != null and not b.is_ruined() and not state.allied(b.owner, a.owner) and _can_hit_building(state, data, a, b):
+				part = s["men"]
+				_add_part(out[a.id], "building", id, part)
+			s["men"] -= part
+			if s["men"] <= 0:
+				break
+		over[a.id] = {"need": need, "men": s["men"]}
+	for s in spare:
+		if over.has((s["a"] as Unit).id):
+			over[s["a"].id]["targets"] = _spare_targets(state, data, s["a"], s["men"], ids, left)
 	for s in spare:
 		var a: Unit = s["a"]
 		var men: int = s["men"]
@@ -516,8 +543,7 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> Dicti
 			var best: Unit = null
 			for id in ids:
 				var t: Unit = state.units[id]
-				if t.dead or state.allied(t.owner, a.owner) or int(left.get(id, t.hp)) <= 0 or not data.can_target(a, t) \
-						or not _can_hit(state, data, a, t.pos):
+				if not _may_hit(state, data, a, t, left):
 					continue
 				if best == null or int(left.get(id, t.hp)) < int(left.get(best.id, best.hp)):
 					best = t
@@ -541,6 +567,41 @@ static func _spread_blows(state: GameState, data: GameData, ids: Array) -> Dicti
 		state.units[id].attack_unit_id = int(first.get("unit", -1))
 		state.units[id].attack_building_id = int(first.get("building", -1))
 	return out
+
+
+static func _add_part(parts: Array, what: String, id: int, men: int) -> void:
+	for p: Dictionary in parts:
+		if int(p.get(what, -1)) == id:
+			p["men"] += men
+			return
+	parts.append({what: id, "men": men})
+
+
+## ¿Puede ir a `t` un golpe sobrante de `a`? `left`: vida que le queda a cada uno tras los golpes ya repartidos.
+static func _may_hit(state: GameState, data: GameData, a: Unit, t: Unit, left: Dictionary) -> bool:
+	return not t.dead and not state.allied(t.owner, a.owner) and int(left.get(t.id, t.hp)) > 0 and data.can_target(a, t) \
+		and _can_hit(state, data, a, t.pos)
+
+
+## A quién podrían ir `men` golpes sobrantes de `a`: id de unidad o de edificio -> lo que le quitarían.
+static func _spare_targets(state: GameState, data: GameData, a: Unit, men: int, ids: Array, left: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if men <= 0:
+		return out
+	for id in ids:
+		var t: Unit = state.units[id]
+		if _may_hit(state, data, a, t, left):
+			out[id] = _share(a, _blow(state, data, a, t), _needed(state, data, a, t, int(left.get(id, t.hp)), men))
+	for b: Building in state.buildings.values():
+		if not state.allied(b.owner, a.owner) and b.owner != Unit.OWNER_NEUTRAL and not b.is_ruined() and _can_hit_building(state, data, a, b):
+			out[b.id] = _share(a, _building_blow(state, data, a, b), men)
+	return out
+
+
+## Daño del golpe de `a` al edificio `b` este turno, con todas sus figuras en pie y su carga.
+static func _building_blow(state: GameState, data: GameData, a: Unit, b: Building) -> int:
+	return state.mods_of(a.owner, data).charged_damage(a.kind, a.steps_moved_this_turn, UnitTraits.building_damage(state, data, a, b),
+		data.min_damage())
 
 
 ## De `men` figuras de `a`, las que bastan para quitarle a `t` los `hp` puntos que le quedan (todas si no llegan).
@@ -2289,13 +2350,15 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 
 ## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
 ## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
+## `spare`: tropas a las que les sobran golpes, como el `over` de `_spread_blows`.
 ## `events`: id -> lo que hará cada una (`moved` y `attacked`, como los de `resolve`), para enseñarlo.
 static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
 	var ends: Dictionary = {}
 	var units: Dictionary = {}
 	var buildings: Dictionary = {}
 	var events: Dictionary = {}
-	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events}
+	var spare: Dictionary = {}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager" and u.order.type != Order.TYPE_TRADE:
@@ -2309,27 +2372,38 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 		_ready_to_plan(state, copy, id)
 	for c: Unit in copy.units.values():
 		c.steps_moved_this_turn = 0
+		c.attack_unit_id = -1
+		c.attack_building_id = -1
 	var occupied: Dictionary = _loads(copy.units)
 	for ev in _move_phase(copy, data, occupied, ids):
 		if String(ev["type"]) == "moved":
 			(events.get_or_add(int(ev["unit_id"]), [] as Array[Dictionary]) as Array[Dictionary]).append(ev)
+	var everyone: Array = copy.units.keys()
+	everyone.sort()
+	var blows: Dictionary = _spread_blows(copy, data, everyone, spare)
 	for id in ids:
 		var u: Unit = copy.units[id]
 		if u.pos != (state.units[id] as Unit).pos:
 			ends[id] = u.pos
 		if u.attack <= 0:
 			continue
-		var t: Unit = copy.units.get(u.attack_unit_id)
-		var b: Building = copy.buildings.get(u.attack_building_id)
-		if t != null or b != null:
+		var parts: Array = blows.get(id, [])
+		if parts.is_empty() and u.attack_building_id >= 0:
+			parts = [{"building": u.attack_building_id, "men": u.figures()}]
+		for part: Dictionary in parts:
+			var men: int = part["men"]
+			var t: Unit = copy.units.get(part.get("unit", -1))
+			var b: Building = copy.buildings.get(part.get("building", -1))
+			if t == null and b == null:
+				continue
 			(events.get_or_add(id, [] as Array[Dictionary]) as Array[Dictionary]).append({"type": "attacked", "attacker_id": id,
-				"from": u.pos, "to": t.pos if t != null else b.origin + b.size / 2, "ranged": data.unit_range(u) > 1, "men": u.figures()})
-		if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
-			var damage: int = _blow(copy, data, u, t)
-			units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))
-		elif b != null:
-			buildings[b.id] = int(buildings.get(b.id, 0)) + state.mods_of(who, data).charged_damage(u.kind, u.steps_moved_this_turn,
-				UnitTraits.building_damage(copy, data, u, b), data.min_damage())
+				"victim_id" if t != null else "building_id": t.id if t != null else b.id,
+				"from": u.pos, "to": t.pos if t != null else b.origin + b.size / 2, "ranged": data.unit_range(u) > 1, "men": men})
+			if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
+				var damage: int = _share(u, _blow(copy, data, u, t), men)
+				units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))
+			elif b != null:
+				buildings[b.id] = int(buildings.get(b.id, 0)) + _share(u, _building_blow(copy, data, u, b), men)
 	return out
 
 

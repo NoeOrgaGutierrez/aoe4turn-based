@@ -215,6 +215,18 @@ func _update_plans() -> void:
 			plans[id] = TurnResolver.preview_unit(session.state, session.data, id)
 
 
+## Golpes sin repartir de la única tropa elegida: `{id, need, men, targets}` (`TurnResolver.preview_side`); {} si no le sobra ninguno o
+## no hay a quién más pegar.
+func spare_blows() -> Dictionary:
+	if _animating or selected_ids.size() != 1:
+		return {}
+	var id: int = selected_ids[0]
+	var out: Dictionary = (_planned.get("spare", {}) as Dictionary).get(id, {})
+	if out.is_empty() or int(out["men"]) <= 0 or (out["targets"] as Dictionary).is_empty():
+		return {}
+	return out.merged({"id": id})
+
+
 ## Enseña dónde recogen `type` los aldeanos del jugador; "" lo quita.
 func show_work_sites(type: String) -> void:
 	work_type = type
@@ -321,9 +333,9 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var by_cell: Dictionary = {}
 	for u: Unit in session.state.units.values():
-		if u.dead or not unit_shown(u):
+		if not unit_shown(u):
 			continue
-		var hp: int = shown_unit_hp(u)
+		var hp: int = shown_unit_hp(u) # quien muere este turno la lleva hasta que se le ve caer
 		if hp <= 0:
 			continue
 		var at: Vector2 = unit_world_pos(u) + Vector2(0, FLYING_BAR if u.flying else -46.0 if u.squad > 1 else -42.0)
@@ -355,7 +367,7 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = a.position_of(u.id)
 		if p == Vector2.INF:
 			p = cell_to_world(shown_cell(u))
-		return p + a.nudge_of(u.id) + _slot(u.id)
+		return p + (Vector2.ZERO if u.squad > 1 else a.nudge_of(u.id)) + _slot(u.id) # en una escuadra se mueve cada figura
 	return cell_to_world(shown_cell(u)) + _slot(u.id)
 
 
@@ -440,15 +452,19 @@ func _rest_anim(u: Unit) -> String:
 
 
 ## Fila de dirección del aldeano: la de su movimiento, o la de su objetivo si trabaja parado.
-func unit_facing(u: Unit, sim: TurnAnimator = null) -> int:
+func unit_facing(u: Unit, sim: TurnAnimator = null, figure: int = 0) -> int:
 	var playing: TurnAnimator = sim if sim != null else animator
 	if playing != null:
 		var d: Vector2i = playing.facing_of(u.id)
-		if playing.anim_of(u.id) == "attack" and playing.strike_facing_of(u.id) != Vector2i.ZERO:
-			d = playing.strike_facing_of(u.id)
+		if playing.anim_of(u.id) == "attack" and playing.strike_facing_of(u.id, figure) != Vector2i.ZERO:
+			d = playing.strike_facing_of(u.id, figure)
+		elif sim == null and not playing.anim_of(u.id).begins_with("walk") and playing.look_of(u.id) != Vector2i.ZERO:
+			d = playing.look_of(u.id) # planta cara a quien le ataca
 		if sim != null and d == Vector2i.ZERO: # espera el momento de pegar mirando a su objetivo
-			d = sim.strike_facing_of(u.id)
+			d = sim.strike_facing_of(u.id, figure)
 		if sim != null:
+			return SpriteAnimator.direction_index(d)
+		if d != Vector2i.ZERO and figure > 0:
 			return SpriteAnimator.direction_index(d)
 		if d != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(d)
@@ -478,7 +494,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	var hints: Dictionary = {}
 	ghosts.clear()
 	corpses.clear()
-	_stood.clear()
+	_ranks.clear()
 	_fallen.clear()
 	_evolved_from.clear()
 	for i in events.size():
@@ -503,6 +519,8 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
+		elif u.squad > 1:
+			hints[u.id] = {"squad": u.squad}
 	_last_events = events
 	_last_scenes = _pick_scenes(events)
 	_hits.clear()
@@ -668,8 +686,9 @@ func standing(u: Unit) -> int:
 func figure_spots(u: Unit) -> Array[Vector2]:
 	var at: Vector2 = unit_world_pos(u)
 	var out: Array[Vector2] = []
-	for off in UnitSlots.formation(u.men()).slice(0, standing(u)):
-		out.append(at + off)
+	var spots: Array = _ranks.get(u.id, UnitSlots.formation(u.men())).slice(0, standing(u))
+	for i in spots.size():
+		out.append(at + spots[i] + (animator.nudge_of(u.id, i) if animator != null and u.squad > 1 else Vector2.ZERO))
 	return out
 
 
@@ -680,15 +699,35 @@ static func ring_of(u: Unit) -> Vector2:
 
 ## Figuras caídas en el turno que se está viendo, `{u, pos, row, at}`: se quedan en el suelo hasta que acaba la animación.
 var corpses: Array[Dictionary] = []
-var _stood: Dictionary = {} # escuadra -> figuras que tenía en pie en el fotograma anterior
+var _ranks: Dictionary = {} # escuadra -> sitio de cada figura en pie, desde el centro de la casilla, mientras se ve el turno
+## Lo que corre una figura para ocupar el sitio de otra que ha caído, en píxeles por segundo.
+const CLOSE_RANKS := 45.0
 
 
-## Apunta las figuras de `u` que caen en este fotograma.
+## Apunta las figuras de `u` que caen en este fotograma: las que están del lado del golpe. Las demás cierran filas.
 func _drop_fallen(u: Unit) -> void:
 	var now: int = standing(u)
-	for i in range(now, int(_stood.get(u.id, now))):
-		corpses.append({"u": u, "pos": unit_world_pos(u) + UnitSlots.formation(u.men())[i], "row": unit_facing(u), "at": animator.time})
-	_stood[u.id] = now
+	if not _ranks.has(u.id):
+		_ranks[u.id] = UnitSlots.formation(u.men()).slice(0, now)
+	var spots: Array[Vector2] = _ranks[u.id]
+	var push: Vector2 = animator.last_push(u.id) if spots.size() > now else Vector2.ZERO
+	while spots.size() > now:
+		var hit: int = spots.size() - 1
+		for i in range(spots.size() - 2, -1, -1):
+			if spots[i].dot(push) < spots[hit].dot(push) - 0.01:
+				hit = i
+		corpses.append({"u": u, "pos": unit_world_pos(u) + spots[hit], "row": unit_facing(u), "at": animator.time})
+		spots.remove_at(hit)
+
+
+func _close_ranks(delta: float) -> void:
+	for id: int in _ranks:
+		var u: Unit = session.state.units.get(id)
+		if u == null or animator.anim_of(id) == "attack":
+			continue
+		var form: Array[Vector2] = UnitSlots.formation(u.men())
+		for i in (_ranks[id] as Array[Vector2]).size():
+			_ranks[id][i] = (_ranks[id][i] as Vector2).move_toward(form[i], CLOSE_RANKS * delta)
 
 
 ## Vida de un edificio tal y como se está enseñando.
@@ -709,7 +748,7 @@ func _finish_animation() -> void:
 	_evolved_from.clear()
 	ghosts.clear()
 	corpses.clear()
-	_stood.clear()
+	_ranks.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -754,6 +793,7 @@ func _process(delta: float) -> void:
 		drawer.queue_redraw()
 		return
 	animator.advance(delta * ((animator as TurnShow).pace() if animator is TurnShow else 1.0))
+	_close_ranks(delta)
 	_follow_scene()
 	_open_fog()
 	_reproducir_sonidos_hasta(animator.time)
@@ -801,9 +841,11 @@ func refresh() -> void:
 	for id: int in _planned.get("events", {}):
 		var events: Array[Dictionary] = _planned["events"][id]
 		var steps: int = 0
-		for ev in events:
-			steps += (ev.get("path", []) as Array).size()
-		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME)
+		for i in events.size():
+			events[i]["n"] = i
+			steps += (events[i].get("path", []) as Array).size()
+		_loops[id] = TurnAnimator.build(events, cell_to_world, "normal", 2.0 + steps * TurnAnimator.STEP_TIME,
+			{id: {"squad": (session.state.units[id] as Unit).men()}}, true)
 	_update_plans()
 	_update_work_sites()
 	drawer.queue_redraw()
@@ -1596,6 +1638,22 @@ class _EntityDrawer extends Node2D:
 			if r != null:
 				draw_polyline(view._diamond(view.cell_to_world(r.pos), 22, 11) \
 					+ PackedVector2Array([view.cell_to_world(r.pos) + Vector2(0, -11)]), Color(1, 0.9, 0.3), 2.0)
+		# A quién se pueden mandar los golpes que sobran, con lo que le quitarían.
+		var spare: Dictionary = view.spare_blows()
+		for id: int in spare.get("targets", {}):
+			var col := Color(1.0, 0.8, 0.25)
+			var at: Vector2
+			var size := Vector2(30, 15)
+			if s.units.has(id):
+				at = view.unit_world_pos(s.units[id])
+			else:
+				var b: Building = s.buildings[id]
+				at = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
+				size *= float(b.size.x)
+			var ring: PackedVector2Array = view._diamond(at, size.x, size.y)
+			draw_colored_polygon(ring, Color(col, 0.18))
+			ring.append(ring[0])
+			draw_polyline(ring, col, 2.0)
 
 	## Sitios donde recogen el recurso elegido en el panel: cada uno con cuántos aldeanos tiene y una línea desde los que van.
 	func _draw_work_sites(s: GameState) -> void:
@@ -1694,7 +1752,7 @@ class _EntityDrawer extends Node2D:
 				continue
 			var dir: Vector2 = sh["dir"]
 			var shot: String = _shot_kind(int(sh["unit_id"]))
-			for off in UnitSlots.formation(mini(int(sh["men"]), 4)): # un disparo por figura
+			for off: Vector2 in sh["offs"]: # un disparo por figura
 				var one: Dictionary = sh.duplicate()
 				one["from"] += off
 				if shot != "flecha":
@@ -2083,10 +2141,13 @@ class _EntityDrawer extends Node2D:
 			var frame: int = int((t + figure * 0.31) * float(e["fps"])) % int(e["frames"]) # no van todas al mismo paso
 			if playing != null and anim in ["attack", "die"]:
 				# Golpe y muerte no se repiten: avanzan con la fase de acción del turno.
-				frame = mini(int(playing.action_progress(u.id) * float(e["frames"])), int(e["frames"]) - 1)
+				var p: float = playing.action_progress(u.id)
+				if view.session.data.unit_range(u) <= 1: # cuerpo a cuerpo no levantan todos el arma a la vez
+					p = clampf((p - 0.06 * figure) / 0.82, 0.0, 1.0)
+				frame = mini(int(p * float(e["frames"])), int(e["frames"]) - 1)
 			if anim == "die" and not key.ends_with("_die"):
 				tint.a *= 1.0 - playing.action_progress(u.id) if playing != null else 1.0
-			var row: int = view.unit_facing(u, sim)
+			var row: int = view.unit_facing(u, sim, figure)
 			var tex: Texture2D = view.art.team_texture(key, view.team_color(u.owner))
 			var dest := Rect2(pos - Vector2(int(anchor[0]), int(anchor[1])), Vector2(int(fs[0]), int(fs[1])))
 			var src := Rect2(frame * int(fs[0]), row * int(fs[1]), int(fs[0]), int(fs[1]))

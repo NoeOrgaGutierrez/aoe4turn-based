@@ -229,13 +229,22 @@ func facing_of(uid: int) -> Vector2i:
 	return _part(uid).facing_of(uid) if _part_of.has(uid) else Vector2i.ZERO
 
 
-func strike_facing_of(uid: int) -> Vector2i:
-	return _part(uid).strike_facing_of(uid) if _part_of.has(uid) else Vector2i.ZERO
+func strike_facing_of(uid: int, figure: int = 0) -> Vector2i:
+	return _part(uid).strike_facing_of(uid, figure) if _part_of.has(uid) else Vector2i.ZERO
 
 
-func nudge_of(uid: int) -> Vector2:
+func nudge_of(uid: int, figure: int = 0) -> Vector2:
 	var part: TurnAnimator = _hit_in.get(uid, _part(uid))
-	return part.nudge_of(uid) if part != null else Vector2.ZERO
+	return part.nudge_of(uid, figure) if part != null else Vector2.ZERO
+
+
+func look_of(uid: int) -> Vector2i:
+	var part: TurnAnimator = _hit_in.get(uid, _part(uid))
+	return part.look_of(uid) if part != null else Vector2i.ZERO
+
+
+func last_push(uid: int) -> Vector2:
+	return (_hit_in[uid] as TurnAnimator).last_push(uid) if _hit_in.has(uid) else Vector2.ZERO
 
 
 func action_start(uid: int) -> float:

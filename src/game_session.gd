@@ -764,6 +764,39 @@ func order_attack(unit_ids: Array[int], target_id: int, who: String = "") -> Dic
 	return {"ok": true, "reason": ""}
 
 
+## Manda a `target_id` (unidad o edificio enemigo) los golpes de la tropa `unit_id` que no hacen falta para tumbar a la que ataca.
+## Elegir a la misma que ya ataca es que le peguen todos. Lo que quede sin repartir se reparte solo.
+func order_spare(unit_id: int, target_id: int, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("order_spare", [unit_id, target_id], who)
+	if state == null or data == null or is_resolving or _own_units([unit_id] as Array[int], who).is_empty():
+		return {"ok": false, "reason": "not_found"}
+	var u: Unit = state.units[unit_id]
+	if u.is_idle() or u.order.type != Order.TYPE_ATTACK or u.order.target_unit_id < 0 or u.order.spare.has(target_id) \
+			or u.order.spare.size() >= u.men():
+		return {"ok": false, "reason": "cannot_attack"}
+	if state.units.has(target_id):
+		var t: Unit = state.units[target_id]
+		var vision: Vision = state.vision_of(who)
+		if t.dead or state.allied(t.owner, who):
+			return {"ok": false, "reason": "not_enemy"}
+		if vision != null and not vision.is_visible(t.pos):
+			return {"ok": false, "reason": "unexplored"}
+		if not data.can_target(u, t):
+			return {"ok": false, "reason": "cannot_attack"}
+	elif state.buildings.has(target_id):
+		var b: Building = state.buildings[target_id]
+		if b.hp <= 0 or state.allied(b.owner, who) or b.owner == Unit.OWNER_NEUTRAL:
+			return {"ok": false, "reason": "not_enemy"}
+		if not _knows_building(target_id, who):
+			return {"ok": false, "reason": "unexplored"}
+	else:
+		return {"ok": false, "reason": "not_found"}
+	u.order.spare.append(target_id)
+	state_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
 ## Orden de atacar un edificio enemigo (#222, parte 4): como `order_attack`, pero contra un edificio que el que
 ## ordena ve o recuerda (su niebla) y que no está en ruinas. Las unidades persiguen hasta una casilla adyacente.
 func order_attack_building(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:

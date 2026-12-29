@@ -41,15 +41,20 @@ var last_kill: int = -1
 var last_loss: int = -1
 ## Sin golpe a golpe, disparos de torres y centros urbanos: `{from, to}` en el mundo. Salen todos a la vez al acabar de andar.
 var _wall_shots: Array[Dictionary] = []
+var _squads: Dictionary = {} # escuadra -> sus figuras cuando está completa
+var _looks: Dictionary = {} # unidad -> con quién se las ve en cada golpe que da o recibe: `{step, face}`
 var _taken: Dictionary = {} # unidad -> golpes que recibe: `{step, push, lands}`
 
 
-## Construye la animación. `unit_hints` = {unit_id: {"carry": tipo}} con la carga final de la
-## unidad (la sabe quien dibuja, no los eventos); `total_seconds` sale de `visual_states.json`.
+## Construye la animación. `unit_hints` = {unit_id: {"carry": tipo, "squad": figuras}} con la carga final de la
+## unidad y las figuras de una escuadra completa (lo sabe quien dibuja, no los eventos); `total_seconds` sale de `visual_states.json`.
 static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name: String,
 		total_seconds: float, unit_hints: Dictionary = {}, one_by_one: bool = false, fixed_step: float = 0.0) -> TurnAnimator:
 	var a := TurnAnimator.new()
 	a.speed = speed_name
+	for uid: int in unit_hints:
+		if unit_hints[uid].has("squad"):
+			a._squads[uid] = int(unit_hints[uid]["squad"])
 	var order: Array[int] = []
 	var raw: Dictionary = {}
 	for ev in events:
@@ -204,7 +209,8 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 
 
 ## Golpes de un turno en el orden en que se cuentan, para que se siga quién pega a quién y por qué cae: se acaba con un enemigo antes
-## de pasar al siguiente, y cada golpe lleva detrás la respuesta de quien lo recibe. Quien muere da antes lo suyo y cae con el último
+## de pasar al siguiente, y cada golpe lleva detrás la respuesta de quien lo recibe. Una escuadra no pierde figuras hasta que todas han
+## dado su golpe: si dos se hacen bajas la una a la otra, chocan a la vez. Quien muere da antes lo suyo y cae con el último
 ## que recibe; si se matan el uno al otro, pegan a la vez. También salen a la vez, en el mismo grupo, un disparo que da a varios, los
 ## que atacan al mismo edificio y los arqueros que disparan juntos al mismo. Un combate nuevo empieza por lo que pasó antes, y a igual
 ## paso, por los disparos; las torres, que apuntan al final, las últimas.
@@ -224,7 +230,7 @@ static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 				if dying.has(uid):
 					takes[uid] = int(takes.get(uid, 0)) + 1
 		var ready: Array[Dictionary] = left.filter(func(g: Dictionary) -> bool:
-			var free: bool = not g["counter"] and not (g["to"] as Dictionary).keys().any(func(uid: int) -> bool: return takes.get(uid, 0) == 1)
+			var free: bool = not g["counter"] and not (g["to"] as Dictionary).keys().any(func(uid: int) -> bool: return takes.get(uid, 0) == 1 or g["fells"].has(uid))
 			return free or _held_by(g, left, dying).is_empty())
 		if ready.is_empty():
 			_merge_ring(left, dying)
@@ -271,13 +277,16 @@ static func _together(events: Array[Dictionary]) -> Array[Dictionary]:
 				g = open[key]
 				break
 		if g.is_empty():
-			g = {"blows": [], "by": {}, "to": {}, "step": -1, "ranged": ranged, "order": out.size(), "counter": ev.has("counter")}
+			g = {"blows": [], "by": {}, "to": {}, "step": -1, "ranged": ranged, "order": out.size(), "counter": ev.has("counter"),
+				"shot": shot, "fells": {}}
 			out.append(g)
 		for key: Array in keys:
 			open[key] = g
 		g["blows"].append(ev)
 		g["by"][by] = true
 		g["to"][to] = true
+		if int(ev.get("fell", 0)) > 0:
+			g["fells"][to] = true
 		g["step"] = maxi(g["step"], step if step >= 0 else 1 << 20)
 	return out
 
@@ -290,14 +299,18 @@ static func _wall_id(ev: Dictionary) -> int:
 	return -1 - int(ev["building_id"])
 
 
-## Grupos que tienen que salir antes que `g`: el golpe al que responde y, si `g` es lo último que recibe alguien que muere, lo que
+## Grupos que tienen que salir antes que `g`: si es una respuesta, el golpe al que responde y los que han hecho caer figuras de quien
+## la da (responde con las que le quedan); si hace caer figuras, los que esas aún tienen que dar; y si `g` es lo último que recibe alguien que muere, lo que
 ## ese aún tiene que dar.
 static func _held_by(g: Dictionary, left: Array[Dictionary], dying: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for other in left:
-		if other == g:
+		if is_same(other, g):
 			continue
-		if g["counter"] and not other["counter"] and _touch(other["by"], g["to"]) and _touch(other["to"], g["by"]):
+		if g["counter"] and not other["counter"] and not other["shot"] and (_touch(other["fells"], g["by"]) \
+				or (_touch(other["by"], g["to"]) and _touch(other["to"], g["by"]))):
+			out.append(other)
+		elif (g["shot"] or not other["counter"]) and not other["shot"] and _touch(other["by"], g["fells"]):
 			out.append(other)
 	for uid: int in g["to"]:
 		if not dying.has(uid) or left.any(func(o: Dictionary) -> bool: return not is_same(o, g) and o["to"].has(uid)):
@@ -326,6 +339,7 @@ static func _merge_ring(left: Array[Dictionary], dying: Dictionary) -> void:
 			whole["blows"].append_array(g["blows"])
 			whole["by"].merge(g["by"])
 			whole["to"].merge(g["to"])
+			whole["fells"].merge(g["fells"])
 			whole["step"] = maxi(whole["step"], g["step"])
 			whole["counter"] = whole["counter"] and g["counter"]
 			for k in left.size():
@@ -435,9 +449,10 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 			var from: Vector2i = _cell_at(by, index, ev["from"])
 			var to: Vector2i = _cell_at(int(ev.get("victim_id", -1)), index, ev["to"])
 			cells.append_array([from, to])
-			var blow: Dictionary = {"step": at, "face": to - from}
+			var blow: Dictionary = {"step": at, "face": to - from, "men": int(ev.get("men", 1)), "splash": ev.has("splash")}
 			var far: bool = _is_ranged(ev)
 			var push: Vector2 = ((cell_to_world.call(to) as Vector2) - (cell_to_world.call(from) as Vector2)).normalized()
+			blow["dir"] = push
 			if not far:
 				blow["push"] = push
 			if ev.has("victim_id"):
@@ -447,8 +462,13 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 			if not st.has("blows"):
 				st["blows"] = []
 			st["blows"].append(blow)
+			for look: Array in [[by, to - from], [int(ev.get("victim_id", -1)), from - to]]:
+				(_looks.get_or_add(look[0], []) as Array).append({"step": at, "face": look[1]})
 			free[int(ev.get("victim_id", -1))] = maxi(int(free.get(int(ev.get("victim_id", -1)), 0)), at + HOLD_TAKEN)
 			free[by] = at + HOLD_GIVEN
+		for uid: int in now_cast:
+			if _by_unit.has(uid) and _by_unit[uid].has("blows"):
+				_deal_figures(uid, (_by_unit[uid]["blows"] as Array).filter(func(b: Dictionary) -> bool: return b["step"] == at))
 		_add_clash(at, cells, same, group.all(_is_ranged))
 		if group.any(func(ev: Dictionary) -> bool: return int(ev.get("fell", 0)) > 0):
 			last_loss = at
@@ -466,6 +486,58 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 				_walk_to(uid, end, index, free, shown)
 			st["cells"] = shown[uid]
 			_finish_step(st, cell_to_world)
+
+
+## Una escuadra que reparte sus golpes: a cada uno van las figuras que tiene más cerca de ese enemigo (`figs`). Lo que alcanza a los de
+## al lado sale de las mismas figuras.
+func _deal_figures(uid: int, blows: Array) -> void:
+	if not _squads.has(uid) or blows.filter(func(b: Dictionary) -> bool: return not b["splash"]).size() < 2:
+		return
+	var spots: Array[Vector2] = UnitSlots.formation(_squads[uid])
+	var free: Array = range(spots.size())
+	var figs: Array = []
+	for blow: Dictionary in blows:
+		if not blow["splash"]:
+			free.sort_custom(func(a: int, b: int) -> bool:
+				var da: float = spots[a].dot(blow["dir"])
+				var db: float = spots[b].dot(blow["dir"])
+				return da > db if not is_equal_approx(da, db) else a < b)
+			figs = free.slice(0, blow["men"])
+			free = free.slice(blow["men"])
+		blow["figs"] = figs
+		if blow.has("shot"):
+			blow["shot"]["offs"] = figs.map(func(i: int) -> Vector2: return spots[i])
+
+
+## Golpe que está dando la figura `figure` de `uid`; {} si ninguno.
+func _blow_of(uid: int, figure: int) -> Dictionary:
+	var st: Dictionary = _by_unit.get(uid, {})
+	for blow: Dictionary in st.get("blows", []):
+		if blow["step"] == st.get("strike_step") and _strikes(blow, figure):
+			return blow
+	return {}
+
+
+static func _strikes(blow: Dictionary, figure: int) -> bool:
+	return not blow.has("figs") or (blow["figs"] as Array).has(figure)
+
+
+## Hacia dónde mira `uid` mientras no anda ni pega: a quien le va a pegar o le acaba de pegar. Cero si no pelea.
+func look_of(uid: int) -> Vector2i:
+	var out := Vector2i.ZERO
+	for look: Dictionary in _looks.get(uid, []):
+		if out == Vector2i.ZERO or time >= step_time * float(int(look["step"]) - 1):
+			out = Vector2i(signi(look["face"].x), signi(look["face"].y))
+	return out
+
+
+## Hacia dónde empuja el último golpe que ha llegado a `uid`; cero si ninguno.
+func last_push(uid: int) -> Vector2:
+	var out := Vector2.ZERO
+	for hit: Dictionary in _taken.get(uid, []):
+		if time >= step_time * float(hit["step"]) + action_time * float(hit["lands"]):
+			out = hit["push"]
+	return out
 
 
 ## Apunta dónde es el golpe del paso `at`: sigue en el choque de antes si es de los mismos, cae cerca y son
@@ -722,9 +794,9 @@ func facing_of(uid: int) -> Vector2i:
 	return Vector2i(signi(d.x), signi(d.y))
 
 
-## Hacia dónde mira un golpe (vector de casilla hacia su objetivo); cero si no golpea.
-func strike_facing_of(uid: int) -> Vector2i:
-	var f: Vector2i = _by_unit.get(uid, {}).get("face", Vector2i.ZERO)
+## Hacia dónde mira un golpe (vector de casilla hacia su objetivo); cero si no golpea. Cada figura mira al suyo.
+func strike_facing_of(uid: int, figure: int = 0) -> Vector2i:
+	var f: Vector2i = _blow_of(uid, figure).get("face", _by_unit.get(uid, {}).get("face", Vector2i.ZERO))
 	return Vector2i(signi(f.x), signi(f.y))
 
 
@@ -745,15 +817,15 @@ func action_start(uid: int) -> float:
 	return move_phase
 
 
-## Lo que se aparta de su sitio una unidad al pegar cuerpo a cuerpo (se echa encima) o al recibir (retrocede). Solo golpe a golpe.
-func nudge_of(uid: int) -> Vector2:
+## Lo que se aparta de su sitio la figura `figure` de una unidad al pegar cuerpo a cuerpo (se echa encima) o al recibir (retrocede). Solo golpe a golpe.
+func nudge_of(uid: int, figure: int = 0) -> Vector2:
 	var out := Vector2.ZERO
 	if action_time <= 0.0:
 		return out
 	if not _blow_step.is_empty():
 		for blow: Dictionary in _by_unit.get(uid, {}).get("blows", []):
 			var p: float = (time - step_time * float(blow["step"])) / action_time
-			if blow.has("push") and p > 0.0 and p < 1.0:
+			if blow.has("push") and _strikes(blow, figure) and p > 0.0 and p < 1.0:
 				out += (blow["push"] as Vector2) * LUNGE * sin(PI * p)
 	for hit: Dictionary in _taken.get(uid, []):
 		var p: float = (time - step_time * float(hit["step"])) / action_time - float(hit["lands"])
@@ -838,6 +910,6 @@ static func _fly(out: Array[Dictionary], uid: int, shot: Dictionary, p: float) -
 	var a: Vector2 = (shot["from"] as Vector2) + Vector2(0, -22)
 	var b: Vector2 = (shot["to"] as Vector2) + Vector2(0, -14)
 	var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
-	out.append({"unit_id": uid, "men": int(shot.get("men", 1)), "from": shot["from"], "to": shot["to"], "t": t,
+	out.append({"unit_id": uid, "offs": shot.get("offs", UnitSlots.formation(mini(int(shot.get("men", 1)), 4))), "from": shot["from"], "to": shot["to"], "t": t,
 		"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
 		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})

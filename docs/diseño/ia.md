@@ -163,6 +163,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Volver a defender**: si el centro urbano baja del `recall_hp_pct` (50 %) de su vida, o si los de casa no pueden y la oleada está más cerca de casa.
 - **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por el comerciante que el enemigo tenga en un recurso raro (si lo ha
   visto allí) o, si no, a por los aldeanos que ha visto, y huyen si les superan.
+- **Golpes que sobran** (`RivalAIGuerra.share_spare`, con `focus`): dadas todas las órdenes, cada escuadra a la que le sobran manda los suyos a
+  quien más figuras le tumban, contando lo que pegan esas figuras (ver «Golpes de una escuadra» en `combate.md`).
 - **En fácil** (`focus` 0): cada tropa va al edificio más cercano, sin comparar fuerzas, repartir golpes ni esperarse.
 - **`order_attack_building`** (`GameSession`): como `order_attack`, contra un edificio enemigo que ve o recuerda quien
   ordena y que no está en ruinas (rechazos: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`). Los edificios

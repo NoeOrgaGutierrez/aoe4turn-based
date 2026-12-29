@@ -206,6 +206,10 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   da antes lo suyo y cae con el último golpe que recibe; si se matan entre ellos, pegan a la vez. Los arqueros que tiran al mismo en el
   mismo paso disparan juntos. Un choque nuevo empieza por lo que pasó antes y, a igual paso, por los disparos; las torres, al final.
   Solo cambia cómo se cuenta: el daño es el mismo y sigue siendo simultáneo.
+- **Con escuadras** (Noe, 29 dic 2026: «que tengan sentido las animaciones»): cada figura mira y se lanza hacia el enemigo al que pega, y las
+  flechas salen de quien las tira. Una escuadra no pierde figuras hasta que todas han dado su golpe: si dos se hacen bajas la una a la
+  otra, chocan a la vez. Las respuestas salen de los que quedan. Caen los del lado del que viene el golpe y los demás cierran filas. Quien
+  espera su turno planta cara a su enemigo, y la barra de vida de quien va a morir se ve hasta que cae.
 - **Como en el cine** (Noe, 27 dic 2026: «más cinemáticos»): en los turnos con combate los paneles se apartan y entran dos franjas negras
   (`Hud.set_cinema`); quedan el rótulo, «Saltar» y los golpes. Primero se ve la batalla entera y después la cámara se acerca a cada
   choque (×2,3 como mucho, y solo si hace falta moverse). Quien pega cuerpo a cuerpo se echa encima y quien recibe retrocede. Los golpes

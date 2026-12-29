@@ -26,6 +26,7 @@ const FUNCS := {
 	"shift_crew": ["int", "int"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
+	"order_spare": ["int", "int"],
 	"order_attack_building": ["ids", "int"],
 	"queue_unit": ["int", "str"],
 	"cancel_queued": ["int", "int"],
@@ -179,6 +180,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"shift_crew": s.shift_crew(a[0], a[1], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
+		"order_spare": s.order_spare(a[0], a[1], who)
 		"order_attack_building": s.order_attack_building(a[0], a[1], who)
 		"queue_unit": s.queue_unit(a[0], a[1], who)
 		"cancel_queued": s.cancel_queued(a[0], a[1], who)
