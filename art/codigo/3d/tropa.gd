@@ -53,6 +53,10 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 				if tipo == "scout" and anim == "attack":
 					continue
 				var ancho := 112 if anim == "attack" else 96
+				if tipo == "catapult": # el brazo sube por encima
+					r[_clave(civ, tipo, e, anim)] = {"cuadros": ANIMS[anim][0], "fps": ANIMS[anim][1], "bucle": ANIMS[anim][2],
+						"tamano": Vector2i(ancho, 112), "ancla": Vector2i(ancho / 2, 84)}
+					continue
 				r[_clave(civ, tipo, e, anim)] = {"cuadros": ANIMS[anim][0], "fps": ANIMS[anim][1], "bucle": ANIMS[anim][2],
 					"tamano": Vector2i(96, 112) if tipo == "fighter" else Vector2i(ancho, 88), "ancla": Vector2i(48, 88) if tipo == "fighter" else Vector2i(ancho / 2, 60), "vuela": tipo == "fighter"}
 	return r

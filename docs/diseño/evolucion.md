@@ -10,7 +10,7 @@ cambian todas las que ya tienes. Pedido de Noe (27 dic 2026): una mezcla de Rise
 | Edificio | Campo de tiro | Cuartel | Establo | Taller de asedio |
 | 1 Piedra | Hondero | Garrotero | | |
 | 2 Bronce | Arquero | Lancero | Jinete | |
-| 3 Hierro | Ballestero | Espadachín | Caballero | |
+| 3 Hierro | Ballestero | Espadachín | Caballero | Catapulta |
 | 4 Pólvora | Mosquetero | Alabardero | Coracero | Cañón |
 | 5 Industrial | Fusilero | Ametrallador | Dragón | Artillería |
 | 6 Moderna | Soldado | Anticarro | Tanque | Lanzacohetes |
@@ -37,7 +37,7 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
 |---|---|---|---|
 | 2 | 50 comida + 25 madera, 2 turnos | — | — |
 | 3 | 100 comida + 100 oro, 3 | 125 comida + 125 oro, 3 | — |
-| 4 | 175 comida + 225 oro, 4 | 225 comida + 275 oro, 4 | — |
+| 4 | 175 comida + 225 oro, 4 | 225 comida + 275 oro, 4 | 175 madera + 225 oro, 4 |
 | 5 | 250 comida + 350 oro, 4 | 325 comida + 400 oro, 4 | 250 madera + 350 oro, 4 |
 | 6 | 400 comida + 500 oro, 5 | 500 comida + 700 oro, 6 | 350 madera + 550 oro, 5 |
 

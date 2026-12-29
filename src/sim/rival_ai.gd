@@ -88,6 +88,7 @@ func _share() -> Dictionary:
 
 
 func _run() -> void:
+	RivalAIApuros.surrender(self)
 	_tc = _find_tc()
 	if _tc == null:
 		RivalAIExpansion.rebuild(self)

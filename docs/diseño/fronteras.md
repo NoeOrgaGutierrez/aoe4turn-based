@@ -42,6 +42,14 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
 - **Curación**: al acabar el turno, cada tropa que está en la frontera propia recupera el `home_heal_pct` (5 %) de su vida máxima, y al
   menos 1, también si ha peleado. Se suma a la del prelado. No a exploradores ni aldeanos, ni en la frontera de un aliado.
 
+### Marcha rápida (`src/sim/fast_march.gd`)
+
+- La tropa de tierra que **empieza el turno** en frontera propia o aliada, sin tropas enemigas a la vista a `fast_march.enemy_radius` (12)
+  casillas, anda **el doble** ese turno al moverse o avanzar atacando. No al perseguir a un objetivo ni al atacar un edificio.
+- Un ejército va junto: o todos o ninguno. No a exploradores, aldeanos, comerciantes ni aviones.
+- La zona de control del enemigo la para igual (`combate.md`). La ruta y las casillas alcanzables ya la enseñan.
+- Motivo: cruzar la tierra propia eran varios turnos sin decidir nada. Se guarda en `Unit.fast` al acabar cada turno.
+
 ### Desgaste
 
 - Al acabar el turno, cada tropa que está en la frontera de un **enemigo** pierde el `frontier.attrition_pct` (4 %) de su vida máxima, y
@@ -54,7 +62,7 @@ Noe, 27 dic 2026: «aplica todas las cosas que me has dicho de las fronteras». 
 ## Destruir un centro urbano
 
 Queda en ruinas como cualquier otro edificio y deja de dar frontera. No cambia de dueño: el suyo puede repararlo (`edificios.md`), y quien
-pierde el último sigue en juego mientras le queden aldeanos (`turnos.md`).
+pierde la capital tiene unos turnos para recuperarla (`turnos.md`).
 
 ## Cómo se ve
 

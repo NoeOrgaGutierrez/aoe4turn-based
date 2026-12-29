@@ -945,6 +945,16 @@ func attrition_pct() -> int:
 	return int(config["frontier"]["attrition_pct"])
 
 
+## A cuántas casillas tiene que estar el enemigo para ir a marcha rápida (`FastMarch`). 0 = no la hay.
+func fast_march_radius() -> int:
+	return int(config["fast_march"]["enemy_radius"])
+
+
+## Turnos para recuperar la capital antes de quedar fuera, según el ritmo de la partida (`Capital`).
+func capital_turns() -> int:
+	return paced(int(config["capital_turns"]))
+
+
 ## Vida (%) que recupera cada turno una tropa en su propia frontera.
 func home_heal_pct() -> int:
 	return int(config["frontier"]["home_heal_pct"])

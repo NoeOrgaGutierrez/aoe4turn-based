@@ -8,7 +8,7 @@ const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
 ## Edad desde la que existe cada uno.
-const DESDE := {"barracks": 1, "archery_range": 2, "stable": 2, "blacksmith": 2, "siege_workshop": 4, "factory": 6, "airfield": 6}
+const DESDE := {"barracks": 1, "archery_range": 2, "stable": 2, "blacksmith": 2, "siege_workshop": 3, "factory": 6, "airfield": 6}
 var T: Taller
 var P: Piezas
 var E: Estilo
@@ -211,13 +211,13 @@ func _siege_workshop() -> void:
 	var cum := E.pabellon(Vector3(-1.26, 0, -1.24), Vector3(0.66, 0.92, -0.14), X)
 	E.pabellon(Vector3(0.66, 0, -1.10), Vector3(1.26, 0.58, 0.10), Z)
 	T.parte("detalle")
-	E.placa("vidrio", Vector3(-0.62, 0.37, -0.13), X, Z, 0.92, 0.74, 0.02, Estilo.NEGRO) # portón
+	E.placa("vidrio", Vector3(-0.62, 0.37, -0.13 if E.edad > 3 else -0.095), X, Z, 0.92, 0.74, 0.02, Estilo.NEGRO) # portón
 	for s: float in [-1.0, 1.0]:
 		var c := Vector3(-0.62 + 0.70 * s, 0.37, -0.10)
 		E.placa("equipo", c, X, Z, 0.42, 0.74, 0.03, Piezas.EQUIPO)
 		for y: float in [0.12, 0.62]:
-			T.viga(Vector3(c.x - 0.20, y, -0.055), Vector3(c.x + 0.20, y, -0.055), 0.03, E.S.marco if E.edad == 4 else Estilo.HIERRO, "madera" if E.edad == 4 else "acero")
-	T.viga(Vector3(-1.12, 0.77, -0.10), Vector3(-0.12, 0.77, -0.10), 0.06, E.S.marco, "madera" if E.edad == 4 else "acero")
+			T.viga(Vector3(c.x - 0.20, y, -0.055), Vector3(c.x + 0.20, y, -0.055), 0.03, E.S.marco if E.edad <= 4 else Estilo.HIERRO, "madera" if E.edad <= 4 else "acero")
+	T.viga(Vector3(-1.12, 0.77, -0.10), Vector3(-0.12, 0.77, -0.10), 0.06, E.S.marco, "madera" if E.edad <= 4 else "acero")
 	E.ventana(Vector3(0.44, 0.46, -0.13), X, Z, 0.2, 0.24)
 	E.puerta(Vector3(0.96, 0.04, 0.11), X, Z, 0.24, 0.40)
 	E.ventanas(Vector3(1.27, 0.34, 0.0), -Z, X, 1.0, 3)
@@ -225,19 +225,47 @@ func _siege_workshop() -> void:
 	P.humo(Vector3(0.34, cum + 0.34, -0.78), 0.08)
 	if E.edad == 6:
 		M.blindado(Vector3(-0.64, 0.03, 0.44), 0.0, true)
+	elif E.edad == 3:
+		_catapulta(Vector3(-0.68, 0.03, 0.42), 0.5)
 	else:
 		M.canon(Vector3(-0.72, 0, 0.42), 0.4, 1.35)
-	M.canon(Vector3(0.36, 0, 0.72), 0.25, 1.1)
+	if E.edad > 3:
+		M.canon(Vector3(0.36, 0, 0.72), 0.25, 1.1)
+	else: # un brazo a medio hacer sobre caballetes
+		for x: float in [0.06, 0.48]:
+			for s: float in [-1.0, 1.0]:
+				T.viga(Vector3(x, 0.03, 0.72 + 0.10 * s), Vector3(x, 0.24, 0.72), 0.035, Piezas.TABLA)
+		T.viga(Vector3(-0.06, 0.27, 0.72), Vector3(0.62, 0.27, 0.72), 0.060, Piezas.TABLA * 1.35)
+		T.torno("madera", Transform3D(Basis(), Vector3(0.70, 0.27, 0.72)), [[-0.04, 0.05, 0.05], [0.0, 0.095, 0.095], [0.035, 0.10, 0.10], [0.0, 0.07, 0.07]], Piezas.TABLA * 1.35, 14)
 	for i in 3: # ruedas apoyadas y madera
 		M.rueda(Vector3(1.10 - i * 0.05, 0.15, 0.62 + i * 0.05), Z, 0.15)
 	for i in 5:
 		T.viga(Vector3(-1.22, 0.04 + (i / 3) * 0.07, 0.96 + (i % 3) * 0.085), Vector3(-0.42, 0.04 + (i / 3) * 0.07, 0.96 + (i % 3) * 0.085), 0.07, Color(0.44, 0.30, 0.17))
 	for i in 10: # balas apiladas
-		T.bola("acero", Transform3D(Basis(), Vector3(0.90 + (i % 4) * 0.075 + (0.037 if i > 7 else 0.0), 0.04 + (0.055 if i > 7 else 0.0), 0.98 + ((i / 4) % 2) * 0.075)), Vector3.ONE * 0.038, Color(0.13, 0.13, 0.14), 8)
+		T.bola("acero" if E.edad > 3 else "piedra", Transform3D(Basis(), Vector3(0.90 + (i % 4) * 0.075 + (0.037 if i > 7 else 0.0), 0.04 + (0.055 if i > 7 else 0.0), 0.98 + ((i / 4) % 2) * 0.075)), Vector3.ONE * (0.038 if E.edad > 3 else 0.046), Color(0.13, 0.13, 0.14) if E.edad > 3 else Color(0.60, 0.58, 0.54), 8)
 	P.barril(Vector3(0.10, 0, 0.10), 0.075, 0.18)
 	P.barril(Vector3(0.26, 0, 0.06), 0.07, 0.17)
 	_matas([Vector2(1.34, 0.40), Vector2(-1.34, 0.3), Vector2(0.2, 1.32)])
 	T.andamio(Vector3(-1.2, 0, -0.14), Vector3(0.6, 0, -0.14), Z * 0.18, 0.85)
+
+
+## Catapulta terminada, como la que sale al mapa pero sin sirvientes.
+func _catapulta(p: Vector3, giro: float) -> void:
+	var t := Transform3D(Basis(Y, giro) * 1.35, p)
+	var c := Piezas.TABLA * 1.1
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-0.30, 0.30]:
+			M.rueda(t * Vector3(0.21 * s, 0.10, z), t.basis.x.normalized(), 0.13)
+		T.viga(t * Vector3(0.155 * s, 0.16, -0.46), t * Vector3(0.155 * s, 0.16, 0.44), 0.080, c)
+		T.viga(t * Vector3(0.155 * s, 0.17, 0.12), t * Vector3(0.155 * s, 0.60, 0.12), 0.070, c * 1.08)
+		T.viga(t * Vector3(0.155 * s, 0.18, 0.40), t * Vector3(0.155 * s, 0.54, 0.13), 0.050, c * 0.95)
+		T.viga(t * Vector3(0.155 * s, 0.18, -0.22), t * Vector3(0.155 * s, 0.44, 0.08), 0.045, c * 0.95)
+	for z: float in [-0.45, -0.18, 0.42]:
+		T.viga(t * Vector3(-0.17, 0.16, z), t * Vector3(0.17, 0.16, z), 0.065, c)
+	T.viga(t * Vector3(-0.21, 0.60, 0.12), t * Vector3(0.21, 0.60, 0.12), 0.085, c * 1.1)
+	T.viga(t * Vector3(0, 0.24, -0.02), t * Vector3(0, 0.44, -0.58), 0.065, c * 1.35)
+	T.torno("madera", Transform3D(Basis(X, 0.0), t * Vector3(0, 0.46, -0.64)), [[-0.05, 0.06, 0.06], [0.0, 0.12, 0.12], [0.045, 0.13, 0.13], [0.0, 0.085, 0.085]], c * 1.35, 14)
+	T.bola("piedra", Transform3D(Basis(), t * Vector3(0, 0.50, -0.64)), Vector3.ONE * 0.085, Color(0.62, 0.60, 0.56), 10)
 
 
 ## Fábrica de vehículos: naves con cubierta en dientes de sierra, chimeneas, depósitos y vehículos terminados.

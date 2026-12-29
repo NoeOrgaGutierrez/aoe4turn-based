@@ -55,7 +55,7 @@ func test_cada_linea_tiene_una_tropa_en_cada_edad_desde_que_aparece() -> void:
 	var d := _data()
 	var lines: Dictionary = {"slinger": ["archer", "crossbowman", "musketeer", "rifleman", "soldier"],
 		"clubman": ["spearman", "swordsman", "halberdier", "machine_gunner", "anti_tank"],
-		"horseman": ["knight", "cuirassier", "dragoon", "tank"], "cannon": ["artillery", "rocket_launcher"]}
+		"horseman": ["knight", "cuirassier", "dragoon", "tank"], "catapult": ["cannon", "artillery", "rocket_launcher"]}
 	for first: String in lines:
 		var at: String = first
 		assert_eq(d.evolution_to(first), "", "la primera tropa no pide mejora")

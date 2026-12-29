@@ -634,7 +634,7 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
-## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra. Devuelve `{ok, reason, ids}`.
+## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra (a varios si es la capital). Devuelve `{ok, reason, ids}`.
 func repair_building(building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("repair_building", [building_id], who)
@@ -646,6 +646,8 @@ func repair_building(building_id: int, who: String = "") -> Dictionary:
 	if not Ruins.repair(state, data, b, is_resolving):
 		return out
 	b.crew = 1
+	if Capital.is_capital(state, b): # con uno solo no da tiempo: los que la acaban en la mitad del plazo
+		b.crew = clampi(ceili(b.effort * 2.0 / data.capital_turns()), 1, WorkSplit.max_site_crew(state, data, who, b))
 	if not state.work_split.has(who):
 		WorkSplit.start(state, data, who)
 	out["ids"] = WorkSplit.assign(state, data, who)
@@ -1304,14 +1306,14 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	result["path"] = path
 	var pace: int = _army_pace(unit, ids)
 	if pace == 0:
-		pace = unit.move_per_turn if not ids.is_empty() else unit.pace()
+		pace = unit.move_per_turn if not ids.is_empty() or unit.order == null or unit.order.pace == 0 else mini(unit.order.pace, unit.move_per_turn)
 	var foes: Array = []
 	var fog: Vision = state.vision_of(unit.owner)
 	for t: Unit in state.units.values():
 		if not state.allied(t.owner, unit.owner) and not t.dead and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos)):
 			foes.append([state.side_of(t.owner), t.pos])
-	var left: int = pace
+	var left: int = unit.hurried(pace) # la marcha rápida solo se sabe de este turno
 	for i in path.size():
 		left -= 1
 		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, state.side_of(unit.owner), path[i]):
@@ -1331,7 +1333,7 @@ func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
 			if u == null or u.dead:
 				continue
 			var pace: int = _army_pace(u, ids)
-			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1))
+			var turns: float = maxf(float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1)) - (1.0 if u.fast else 0.0), 0.0)
 			if turns > most:
 				most = turns
 				last = id

@@ -154,7 +154,7 @@ func test_clearing_the_town_center_does_not_avoid_defeat() -> void:
 	var s := _session()
 	var center: Building = _center(s)
 	center.hp = 0
-	assert_true(s.clear_ruins(center.id))
+	assert_false(s.clear_ruins(center.id), "la capital solo se repara")
 	s.state = GameState.from_dict(s.state.to_dict(), s.data)
 	for u in WorkSplit.villagers(s.state, "player"):
 		s.state.units.erase(u.id)
