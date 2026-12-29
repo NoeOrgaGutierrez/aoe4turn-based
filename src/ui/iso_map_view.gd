@@ -998,6 +998,16 @@ func _diamond(center: Vector2, half_w: float, half_h: float) -> PackedVector2Arr
 		center + Vector2(0, half_h), center + Vector2(-half_w, 0)])
 
 
+## Contorno en el suelo de las casillas que ocupa algo de tamaño `size` desde `origin`: esquinas de arriba, derecha, abajo
+## e izquierda.
+func footprint(origin: Vector2i, size: Vector2i) -> PackedVector2Array:
+	var half: Vector2 = Vector2(TILE_SIZE) / 2.0
+	var last: Vector2i = origin + size - Vector2i.ONE
+	return PackedVector2Array([
+		cell_to_world(origin) + Vector2(0, -half.y), cell_to_world(Vector2i(last.x, origin.y)) + Vector2(half.x, 0),
+		cell_to_world(last) + Vector2(0, half.y), cell_to_world(Vector2i(origin.x, last.y)) + Vector2(-half.x, 0)])
+
+
 ## Rejilla isométrica sin dibujo: solo sirve para pasar de casilla a mundo y al revés.
 func _build_tile_set() -> TileSet:
 	var ts := TileSet.new()
@@ -1237,19 +1247,21 @@ class _EntityDrawer extends Node2D:
 				draw_string_outline(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, 5, Color(0, 0, 0, 0.85))
 				draw_string(ThemeDB.fallback_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 160, 14, Color(1.0, 0.88, 0.5))
 
-	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024).
+	## Casilla bajo el ratón marcada y resaltado de la unidad o edificio que hay en ella (FR-024). Sobre un edificio se marcan
+	## todas las casillas que ocupa, en vez de la del ratón.
 	func _draw_hover() -> void:
 		var hc: Vector2i = view.hover_cell
 		if hc.x < 0:
 			return
-		var base: PackedVector2Array = view._diamond(view.cell_to_world(hc), 32, 16)
-		draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
+		if not view.known_buildings().any(func(b: Building) -> bool: return b.occupies(hc)):
+			var base: PackedVector2Array = view.footprint(hc, Vector2i.ONE)
+			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in view.hovered_units(hc):
 			_draw_ellipse(view.unit_world_pos(u), 14.0, 7.0, Color(1, 1, 1, 0.8), 1.5)
 		for b: Building in view.hovered_buildings(hc):
-			var c: Vector2 = (view.cell_to_world(b.origin) + view.cell_to_world(b.origin + b.size - Vector2i.ONE)) / 2.0
-			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (b.size.x + b.size.y) / 2.0
-			_draw_ellipse(c, hw, hw / 2.0, Color(1, 1, 1, 0.8), 1.5)
+			var edge: PackedVector2Array = view.footprint(b.origin, b.size)
+			draw_colored_polygon(edge, Color(1, 1, 1, 0.1))
+			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(1, 1, 1, 0.9), 2.0)
 
 	## Marcador animado por tipo de orden: anillo que se encoge (mover), rombo (recolectar),
 	## martillo que golpea (construir) y bandera que ondea (punto de reunión) (FR-026).
