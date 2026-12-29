@@ -80,13 +80,19 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
   tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
   y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
+- **Capital** (`src/sim/capital.gd`): es el primer centro urbano de cada uno y no cambia. Si cae, su dueño tiene `capital_turns` (10,
+  según el ritmo) turnos para tenerla otra vez en pie; si no, queda **eliminado** aunque le queden otros centros, aldeanos o tropas. Los
+  demás centros no abren cuenta. No se puede eliminar ni quitar sus ruinas, solo repararla: va de golpe la cuadrilla que la acaba en la
+  mitad del plazo. Los turnos que quedan se ven en la lista de jugadores (la de todos) y en un aviso (la propia). Eventos `capital_lost` y
+  `capital_recovered`. Elegido por Noe (29 dic 2026): antes el que ya había perdido aguantaba decenas de turnos escondiendo aldeanos.
 - Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso): sus tropas desaparecen, sus edificios
   quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana, de los equipos sin
   personas, el que más unidades y edificios tiene: rendirse con una máquina aliada en pie es Derrota. Una partida de un solo jugador no acaba nunca.
 - Con ganador, la partida queda congelada: `resolve` no cambia nada, `end_turn` se ignora y no se aceptan órdenes
   (`GameSession.is_resolving` se queda activo). La señal `GameSession.game_over(winner)` sale al acabar las
   animaciones del turno (`finish_resolution`), no antes.
-- **Rendirse**: `GameSession.surrender()` elimina al jugador al instante, sin resolver (con dos, gana el otro). La IA no se rinde nunca.
+- **Rendirse**: `GameSession.surrender()` elimina al jugador al instante, sin resolver (con dos, gana el otro). La IA se rinde sola
+  cuando ya no puede ganar (`ia.md`). La pantalla final dice si fue eso o la capital.
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).

@@ -17,6 +17,7 @@
   "outmatched_pct": 60,
   "age_army_pct": 60,
   "surrender_turns": 8,
+  "surrender_workers_pct": 50,
   "surrender_from": 60,
   "surrender_pct": 15,
   "retreat_pct": 70,
@@ -127,7 +128,7 @@
   },
   "unit_weights": {
     "clubman": 3, "slinger": 2, "spearman": 3, "archer": 3, "horseman": 2,
-    "swordsman": 3, "crossbowman": 3, "knight": 3, "musketeer": 4, "cannon": 2,
+    "swordsman": 3, "crossbowman": 3, "knight": 3, "musketeer": 4, "catapult": 1, "cannon": 2,
     "halberdier": 3, "cuirassier": 3, "machine_gunner": 3, "anti_tank": 3, "dragoon": 3, "rocket_launcher": 3, "rifleman": 4, "artillery": 3, "soldier": 5, "tank": 4, "fighter": 2,
     "royal_knight": 3, "pavise_crossbowman": 3, "warrior_monk": 1, "strelets": 4, "zhuge_nu": 2, "nest_of_bees": 2,
     "mangudai": 2, "longbowman": 3, "redcoat": 4, "samurai": 3, "ozutsu": 2, "landsknecht": 3, "janissary": 4,

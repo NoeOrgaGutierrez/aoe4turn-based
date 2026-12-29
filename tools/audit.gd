@@ -1,4 +1,5 @@
 extends SceneTree
+## Partidas entre máquinas para medir el ritmo (docs/diseño/turnos.md): godot --headless --script tools/audit.gd -- lista.txt salida.jsonl
 # lista: semilla civ1 civ2 mapa nivel ritmo turnos
 var kills: Array = []
 var hits: Dictionary = {}
@@ -37,9 +38,9 @@ func _init() -> void:
 				for who in s.state.players:
 					var c: Dictionary = {}
 					for u: Unit in s.state.units.values():
-						if u.owner == who: c[u.kind] = int(c.get(u.kind, 0)) + 1
+						if u.owner == who: c[u.kind] = int(c.get(u.kind, 0)) + u.men()
 					row.append([s.state.age_of(who), c])
 				tr.append(row)
-		out.store_line(JSON.stringify({"l": line, "win": s.state.winner, "turn": s.state.turn, "dist": dist, "kills": kills, "hits": hits, "tcs": tcs, "tr": tr}))
+		out.store_line(JSON.stringify({"l": line, "win": s.state.winner, "why": ("rinde" if s.state.players.any(func(o: String) -> bool: return TurnResolver.resigns(s.state, o)) else ("capital" if s.state.players.any(func(o: String) -> bool: return s.state.capital_lost.has(o)) else "")), "turn": s.state.turn, "dist": dist, "kills": kills, "hits": hits, "tcs": tcs, "tr": tr}))
 		out.flush()
 	quit()

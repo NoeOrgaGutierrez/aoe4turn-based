@@ -128,6 +128,12 @@ func test_the_machine_surrenders_when_it_cannot_win() -> void:
 	_no(TurnResolver.resigns(s.state, "rival"), "al principio de la partida, nunca")
 	s.state.turn = ai._paced("surrender_from")
 	RivalAIGuerra._remember(ai)
+	for i in 20:
+		RivalAIApuros.surrender(ai)
+	assert_true(not TurnResolver.resigns(s.state, "rival"), "sin tropas pero con sus aldeanos, sigue")
+	var workers: Array[Unit] = ai._villagers()
+	for i in workers.size() / 2 + 1:
+		s.state.units.erase(workers[i].id)
 	for i in ai._paced("surrender_turns") - 1:
 		RivalAIApuros.surrender(ai)
 	_no(TurnResolver.resigns(s.state, "rival"), "aguanta unos turnos")

@@ -35,6 +35,7 @@ const ATAQUE_POR_TIPO := {
 	"machine_gunner": Sonidos.COMBATE_FUSIL,
 	"anti_tank": Sonidos.COMBATE_CANON,
 	"dragoon": Sonidos.COMBATE_FUSIL,
+	"catapult": Sonidos.COMBATE_HONDA,
 	"cannon": Sonidos.COMBATE_CANON,
 	"tank": Sonidos.COMBATE_TANQUE_DISPARO,
 	"fighter": Sonidos.COMBATE_CAZA_RAFAGA,

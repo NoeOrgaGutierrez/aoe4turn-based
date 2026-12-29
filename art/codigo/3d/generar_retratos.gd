@@ -12,7 +12,7 @@ const RECORTE := Vector2i(28, 86)
 ## Encuadre: [ampliación, altura de los pies en el retrato].
 const A_PIE := [2.85, 117]
 const MONTADA := [1.75, 92]
-const ENCUADRES := {"cannon": [1.45, 70], "artillery": [1.35, 68], "nest_of_bees": [1.45, 70], "great_bombard": [1.35, 70], "tank": [1.55, 66], "rocket_launcher": [1.40, 68], "fighter": [1.60, 124], "janissary": [2.55, 117]}
+const ENCUADRES := {"catapult": [1.35, 72], "cannon": [1.45, 70], "artillery": [1.35, 68], "nest_of_bees": [1.45, 70], "great_bombard": [1.35, 70], "tank": [1.55, 66], "rocket_launcher": [1.40, 68], "fighter": [1.60, 124], "janissary": [2.55, 117]}
 
 
 ## Hace de modelo ante `_hoja`: cada celda es una tropa distinta, de frente y algo girada.

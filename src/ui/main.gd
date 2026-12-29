@@ -331,7 +331,7 @@ func _warn_no_place() -> void:
 	if session.watching:
 		return
 	var type: String = String(WorkSplit.status(session.state, session.data, session.me)["no_place"])
-	if type != "" and type != _no_place:
+	if type != "" and type != _no_place and Hud.capital_warning(session.state, session.data, session.me) == "": # lo de la capital, antes
 		hud.show_message(hud.no_place_text(type))
 	elif type == "" and _no_place != "" and hud.message_label.text == hud.no_place_text(_no_place):
 		hud.show_message("")
@@ -344,7 +344,7 @@ func _warn_fleeing() -> void:
 		return
 	var count: int = int(WorkSplit.status(session.state, session.data, session.me)["fleeing"])
 	var showing: bool = _flee_text != "" and hud.message_label.text == _flee_text
-	if count > 0 and (_flee_text == "" or showing):
+	if count > 0 and (_flee_text == "" or showing) and Hud.capital_warning(session.state, session.data, session.me) == "":
 		_flee_text = "%s de un enemigo cercano. Al pasar el peligro se vuelve al trabajo." % (
 			"1 aldeano huye" if count == 1 else "%d aldeanos huyen" % count)
 		hud.show_message(_flee_text)

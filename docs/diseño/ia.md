@@ -306,15 +306,25 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
   construir sus defensas usando las mismas validaciones.
 - Dadas unidades y edificios del rival fuera de la vista del jugador, entonces no se dibujan (los edificios sí, recordados).
 
+## Rendirse y la capital
+
+- **Se rinde** (`RivalAIApuros.surrender`) si pasa `surrender_turns` turnos (la mitad si ha perdido su capital) con el enemigo en casa, con
+  menos del `surrender_pct` por ciento de la fuerza que recuerda del enemigo y sin capital o con menos del `surrender_workers_pct` de los
+  aldeanos que llegó a tener. Perder el ejército no basta: puede rehacerlo. Los turnos mejores descuentan. Nunca antes del turno
+  `surrender_from` ni con un aliado en pie. Igual en todas las dificultades.
+- **Su capital en ruinas** va antes que todo: la repara aunque haya enemigos encima, saca a los aldeanos del refugio y, si no le llega, guarda lo que cuesta.
+- **La del enemigo** es su objetivo preferido: vale `CAPITAL` (30) casillas de camino más que otro centro urbano.
+- La marcha rápida la aprovecha sin hacer nada: sus tropas salen y vuelven por su frontera al doble.
+
 ## Decisiones (propuestas de #222, a confirmar por Noe)
 
 - Dificultad por defecto **normal**; difícil solo recolecta un 20 % más. Primer ataque no antes del
   turno 40 en normal (propuesta del issue).
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
-- Victoria y derrota llegaron con #223 (ver `turnos.md`). La IA nunca se rinde.
+- Victoria y derrota llegaron con #223 (ver `turnos.md`). Cuándo se rinde la IA, en «Rendirse y la capital».
 - Con #221 la IA usa lanceros, arqueros y jinetes (ver arriba); los pesos de composición están en `data/ai.json`. Pedido de Noe: la IA se implementa parte a parte, no al final.
 
 ## Pendiente
 
 - No usa, a propósito: eliminar edificios (no gana nada), ni «Repetir», «Guardia» o el ejército de reunión, que ahorran clics a una persona.
-- Que la IA se rinda; que las IA aliadas ataquen juntas a propósito; puestos avanzados cerca del enemigo; mensajes de aviso afinados.
+- Que las IA aliadas ataquen juntas a propósito; puestos avanzados cerca del enemigo; mensajes de aviso afinados.
