@@ -21,8 +21,9 @@ static func start(state: GameState, data: GameData, who: String) -> void:
 
 
 ## Pone a cada aldeano de `who` donde hace falta: primero las obras y luego los recursos. Quien ya está bien no se mueve.
-## Los que tienen un enemigo cerca, o les acaba de pegar (`hits`), antes que nada huyen (`Flee`). Devuelve los ids de los que cambian.
-static func assign(state: GameState, data: GameData, who: String, hits: Dictionary = {}) -> Array[int]:
+## Los que tienen un enemigo cerca, o les acaba de pegar (`hits`), antes que nada huyen (`Flee`). `places`: los sitios, si ya están
+## calculados. Devuelve los ids de los que cambian.
+static func assign(state: GameState, data: GameData, who: String, hits: Dictionary = {}, places: Places = null) -> Array[int]:
 	var changed: Array[int] = []
 	if not state.work_split.has(who):
 		return changed
@@ -31,7 +32,9 @@ static func assign(state: GameState, data: GameData, who: String, hits: Dictiona
 		if state.sheltering.has(who):
 			return changed
 	var fleeing: Dictionary = Flee.assign(state, data, who, changed, hits)
-	var places := Places.new(state, data, who)
+	if places == null:
+		places = Places.new(state, data, who)
+	places.recount() # `Flee.assign` ha podido cambiar órdenes
 	_crew_sites(state, data, who, places, changed, fleeing)
 	var goals: Dictionary = state.work_split[who]
 	var kept: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
@@ -117,11 +120,13 @@ static func start_at(state: GameState, data: GameData, b: Building, builders: Ar
 
 ## Al acabar el turno, en cada recurso, quien trabaja en un sitio malo se pasa a otro claramente mejor (un campamento nuevo
 ## junto al bosque), como mucho `moves_per_turn`.
-static func improve(state: GameState, data: GameData, who: String) -> void:
+static func improve(state: GameState, data: GameData, who: String, places: Places = null) -> void:
 	if not state.work_split.has(who):
 		return
 	var rules: Dictionary = data.work_split_rules()
-	var places := Places.new(state, data, who)
+	if places == null:
+		places = Places.new(state, data, who)
+	places.recount()
 	for type in TYPES:
 		var at_work: Array = [] # [lo que cuesta su sitio, aldeano], el peor primero
 		for u in villagers(state, who):
@@ -419,6 +424,8 @@ class Places:
 	var _foes: Array[Dictionary] = []
 	var _danger: Dictionary = {} # casilla -> hay un enemigo cerca
 	var _fields: Dictionary = {} # tipo -> pasos desde cada casilla hasta un depósito
+	var _walks: Dictionary = {} # aldeano y destino -> ese camino pasa cerca de un enemigo
+	var _hostile: Dictionary = {} # plaza (`Frontier.cells`) -> es de un enemigo
 	var _routes: Dictionary = {} # id de recurso o de granja -> el viaje al depósito pasa cerca de un enemigo
 
 	func _init(state: GameState, data: GameData, who: String) -> void:
@@ -428,7 +435,12 @@ class Places:
 		_rules = data.work_split_rules()
 		_frontier = Frontier.of(state, data, who)
 		_foes = Flee.foes(state, data, who)
-		for u in WorkSplit.villagers(state, who):
+		recount()
+
+	## Vuelve a contar quién trabaja en cada sitio. Lo demás vale mientras no cambien el mapa, los edificios ni las posiciones.
+	func recount() -> void:
+		_busy.clear()
+		for u in WorkSplit.villagers(_state, _who):
 			_count(u, 1)
 
 	## El mejor sitio de `type` con hueco, sin enemigos a la vista cerca y al que llega alguno de `units`: {goal, steps, cost,
@@ -482,7 +494,12 @@ class Places:
 	## ¿Se recoge `type` en `cell`? En cualquier sitio, pero en la frontera de un enemigo solo con un depósito propio cerca: nadie se mete
 	## en su base por su cuenta.
 	func _open(type: String, cell: Vector2i) -> bool:
-		if not _frontier.hostile(_state, _who, cell):
+		var seat: int = _frontier.cells[cell.y * _frontier.width + cell.x]
+		if seat == 0:
+			return true
+		if not _hostile.has(seat):
+			_hostile[seat] = _frontier.hostile(_state, _who, cell)
+		if not _hostile[seat]:
 			return true
 		return _depots(type).any(func(b: Building) -> bool: return WorkSplit._gap(cell, b) <= int(_rules["around_radius"]))
 
@@ -522,6 +539,12 @@ class Places:
 
 	## ¿Se acerca `u` a un enemigo al ir hasta `stand`?
 	func _risky_walk(u: Unit, stand: Vector2i) -> bool:
+		var key := Vector4i(u.pos.x, u.pos.y, stand.x, stand.y)
+		if not _walks.has(key):
+			_walks[key] = _near_foes(u, stand)
+		return _walks[key]
+
+	func _near_foes(u: Unit, stand: Vector2i) -> bool:
 		var box := Rect2i(u.pos, Vector2i.ONE).merge(Rect2i(stand, Vector2i.ONE))
 		if not _foes.any(func(f: Dictionary) -> bool:
 				var at: Vector2i = (f["tower"] as Building).origin if f.has("tower") else f["pos"]
@@ -581,14 +604,17 @@ class Places:
 		var vision: Vision = _state.vision_of(_who)
 		var around: Array[int] = [] # recursos que tiene cerca cada depósito
 		around.resize(depots.size())
+		var zones: Array[Rect2i] = [] # lo que cada depósito tiene cerca
+		for b in depots:
+			zones.append(Rect2i(b.origin, b.size).grow(int(_rules["around_radius"])))
 		for id: int in _state.resources:
 			var r: ResourceNode = _state.resources[id]
 			if r.type != type or r.remaining <= 0 or (vision != null and not vision.knows_resource(id)) \
 					or not _open(type, r.pos):
 				continue
 			var near: Array[int] = []
-			for i in depots.size():
-				if WorkSplit._gap(r.pos, depots[i]) <= int(_rules["around_radius"]):
+			for i in zones.size():
+				if zones[i].has_point(r.pos):
 					around[i] += 1
 					near.append(i)
 			var cells: Array[Vector2i] = []

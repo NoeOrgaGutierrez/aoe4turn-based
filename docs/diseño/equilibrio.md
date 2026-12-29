@@ -1,0 +1,54 @@
+# Equilibrio entre civilizaciones
+
+## Qué es y para qué
+
+Ninguna civilización tiene que ser más poderosa que otra (Noe, 29 dic 2026). Se mide poniendo a dos IA iguales a jugar entre ellas, sin
+pantalla: todas contra todas, cada pareja en los dos lados del mapa y con muchas semillas. **Objetivo: cada una gana entre el 45 % y el
+55 %** de sus partidas; hasta 40-60 % se acepta en una medida corta.
+
+## Cómo se mide (`tools/equilibrio/`)
+
+```
+python3 tools/equilibrio/equilibrio.py lista 8 1 > lista.txt     # 8 vueltas = 448 partidas
+godot --headless --script tools/equilibrio/torneo.gd -- partidas=lista.txt salida=res.jsonl turnos=200
+python3 tools/equilibrio/equilibrio.py resumen res.jsonl
+```
+
+- Una partida de 200 turnos tarda 2 o 3 minutos: la lista se reparte entre varios procesos (y máquinas) y el resumen acepta varios archivos.
+- Mapa de 72, como el de serie. En la lista se puede poner también el tipo de mapa y el nivel de la IA: `semilla civ1 civ2 mapa nivel`.
+- Pocas partidas acaban en 200 turnos (alrededor del 8 %). En las demás gana quien lleva al menos un 10 % más, sumando tropas, reservas,
+  aldeanos, edificios y edad; si no, empate.
+- Con 56 partidas por civilización el margen es de ±7 puntos; con 112, ±5. Una diferencia menor que eso es azar: no se ajusta por ella.
+- Mide cómo le va a la **IA** con cada una. Lo que una persona aproveche mejor (mover edificios, cargas de caballería) no sale aquí.
+
+## Resultado (29 dic 2026)
+
+| Civilización | Antes | Ahora | Qué cambió |
+|---|---|---|---|
+| Alemanes | 24 % | 42 % | +10 % de comida y de oro; infantería y lanceros +15 % de vida (antes +10 %), arqueros y armas de fuego +10 %; cada reliquia da 3 de oro (antes 1); el prelado cuesta 50 de comida y 30 de oro (antes 60 y 60), tarda 2 turnos (antes 3) y anima a 3 casillas (antes 2), igual el ingeniero; lansquenete con 16 de ataque (antes 14) y 50 de oro (antes 60) |
+| Mongoles | 29 % | 49 % | +15 % de comida; caballería un 15 % más barata (antes 10 %); el ovoo saca 6 de piedra (antes 4); mangudai con 32 de vida (antes 28) |
+| Rus | 45 % | 48 % | +5 % de madera; las casas ya no cuestan un 10 % menos |
+| Japoneses | 47 % | 48 % | Nada |
+| Franceses | 56 % | 50 % | Nada |
+| Chinos | 62 % | 53 % | El funcionario cobra a 4 edificios como mucho (antes 5) |
+| Ingleses | 65 % | 54 % | Granjas un 20 % más baratas (antes 25 %); el arquero largo cuesta 20 de oro (antes 10) |
+| Otomanos | 71 % | 56 % | La escuela militar entrega una tropa cada 8 turnos (antes 4); el jenízaro cuesta 50 de comida y 45 de oro (antes 45 y 40); a cambio, +10 % de comida |
+
+- «Antes»: 224 partidas en el Continental, nivel normal (±7 puntos). «Ahora»: 504 (±4), a tercios entre Continental normal, los otros cinco
+  mapas en normal y Continental en difícil. No son la misma mezcla: el «antes» no se midió en difícil ni en los otros mapas.
+- Por tercios (±8) hay más diferencia: de 39 % (alemanes) a 63 % (otomanos) en el Continental normal, de 43 % a 58 % en los otros mapas y de
+  42 % a 63 % (chinos) en difícil.
+- Medir solo un mapa y un nivel engaña: una versión anterior daba 45-54 % en el Continental normal y dejaba a los otomanos en el 70 % en los
+  otros mapas y a los alemanes en el 30 % en difícil. Mezclar siempre los tres casos.
+- El mapa no se ha tocado: en 224 partidas del reparto inicial el primer lado ganaba el 51 %, y en las 504 finales, el 55 %.
+
+## Decisiones
+
+- Los porcentajes de arriba y los cambios de cada civilización los eligió Claude; Noe pidió ajustar «lo que te parezca».
+- Se sube a las flojas más que se baja a las fuertes, y siempre en lo que ya hacía distinta a cada una.
+- Quien cambie tropas, edificios, mejoras o la IA debería volver a medir si el cambio no afecta a todas por igual.
+
+## Pendiente
+
+- Los alemanes siguen algo por debajo (42 %).
+- Volver a medir cuando las tropas pasen a ser escuadras.

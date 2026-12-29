@@ -96,7 +96,7 @@ func test_charge_multiplica_el_golpe_si_recorrio_cuatro_casillas() -> void:
 	for event in events:
 		if event.get("type") == "attacked" and int(event.get("attacker_id", -1)) == horseman.id:
 			charge_hit = event
-	assert_eq(charge_hit.get("damage", 0), 11, "9 de ataque × 1,25 tras recorrer 4 casillas")
+	assert_eq(charge_hit.get("damage", 0), 22, "9 de ataque × 1,25 por cada uno de los dos jinetes tras recorrer 4 casillas")
 	assert_eq(horseman.steps_moved_this_turn, 4)
 
 

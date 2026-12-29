@@ -70,7 +70,7 @@ func test_house_data() -> void:
 	assert_eq(d.building_cost("house"), {"wood": 50})
 	assert_eq(d.build_effort("house"), 6)
 	assert_eq(d.building_population("house"), 5)
-	assert_eq(d.building_population("town_center"), 10)
+	assert_eq(d.building_population("town_center"), 15)
 	assert_eq(d.max_builders("house"), 6)
 	assert_true(d.is_buildable("house"))
 	assert_true(d.is_buildable("town_center"))
@@ -144,7 +144,7 @@ func test_house_validation() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["house"]["effort"] = 0, "effort 0 (max_builders)")
 	_invalid(func(d: GameData) -> void: d.buildings["house"]["population"] = -1, "population negativa")
 	_invalid(func(d: GameData) -> void: d.config["population_cap"] = 0, "population_cap 0")
-	_invalid(func(d: GameData) -> void: d.config["initial_villagers"] = 11, "aldeanos > población máxima")
+	_invalid(func(d: GameData) -> void: d.config["initial_villagers"] = 16, "aldeanos > población máxima")
 
 
 func test_farm_data() -> void:

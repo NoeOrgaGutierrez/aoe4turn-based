@@ -61,26 +61,31 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 	var mongolia := Modifiers.build(data, "mongolia", 1, [])
 
 	assert_eq(germany.building_hp("house", 100), 115)
+	assert_eq(germany.gather_permille("food"), 1100)
+	assert_eq(germany.gather_permille("gold"), 1100)
+	assert_eq(germany.unit_stat("spearman", "hp", 100), 115)
+	assert_eq(germany.unit_stat("musketeer", "hp", 100), 110)
 
 	assert_eq(rus.gather_permille("food"), 1100)
+	assert_eq(rus.gather_permille("wood"), 1050)
 	assert_eq(rus.building_cost("lumber_camp")["wood"], 75)
-	assert_eq(rus.building_cost("house")["wood"], 45)
 
 	assert_eq(england.gather_permille("food"), 1100)
 	assert_eq(england.building_hp("farm", 100), 125)
-	assert_eq(england.building_cost("farm")["wood"], 45)
+	assert_eq(england.building_cost("farm")["wood"], 48)
 	assert_eq(england.building_cost("tower")["wood"],
 			int(round(float(data.building_cost("tower")["wood"]) * 0.85)))
 	assert_eq(england.building_cost("tower")["stone"],
 			int(round(float(data.building_cost("tower")["stone"]) * 0.85)))
 
 	assert_eq(ottomans.train_turns("horseman"), int(round(float(data.train_turns("horseman")) * 0.85)))
+	assert_eq(ottomans.gather_permille("food"), 1100)
 	assert_eq(ottomans.train_turns("villager"), data.train_turns("villager"))
-	assert_eq(ottomans.unit_cost("musketeer"), {"food": 54, "gold": 54})
+	assert_eq(ottomans.unit_cost("musketeer"), {"food": 216, "gold": 216})
 
 	assert_eq(france.unit_stat("horseman", "hp", data.max_hp("horseman")),
 			int(round(float(data.max_hp("horseman")) * 1.1)))
-	assert_eq(france.unit_cost("horseman"), {"food": 72, "gold": 54})
+	assert_eq(france.unit_cost("horseman"), {"food": 144, "gold": 108})
 	assert_eq(france.gather_permille("food"), 1100)
 
 	assert_eq(china.gather_permille("food"), 1100)
@@ -91,7 +96,8 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 
 	assert_eq(mongolia.unit_stat("horseman", "move", data.move_per_turn("horseman")),
 			data.move_per_turn("horseman") + 1)
-	assert_eq(mongolia.unit_cost("horseman"), {"food": 72, "gold": 54})
+	assert_eq(mongolia.gather_permille("food"), 1150)
+	assert_eq(mongolia.unit_cost("horseman"), {"food": 136, "gold": 102})
 
 
 func test_guardado_version_seis_migra_ids_y_recalcula_unidades() -> void:

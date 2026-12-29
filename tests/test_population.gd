@@ -39,15 +39,15 @@ func test_current_cuenta_unidades_y_colas() -> void:
 
 func test_maximum_centro_y_casas() -> void:
 	var s := _session()
-	assert_eq(Population.maximum(s.state, s.data), 10)
-	_add_house(s, true)
 	assert_eq(Population.maximum(s.state, s.data), 15)
+	_add_house(s, true)
+	assert_eq(Population.maximum(s.state, s.data), 20)
 
 
 func test_obra_no_suma() -> void:
 	var s := _session()
 	_add_house(s, false)
-	assert_eq(Population.maximum(s.state, s.data), 10)
+	assert_eq(Population.maximum(s.state, s.data), 15)
 
 
 func test_tope_200() -> void:

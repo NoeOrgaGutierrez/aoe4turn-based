@@ -83,6 +83,9 @@ func test_la_oleada_no_sale_antes_de_tiempo_ni_sin_tropas() -> void:
 	s.state.turn = 45
 	units[0].dead = true
 	units.remove_at(0)
+	for i in units.size(): # queda una escuadra, y a menos de la mitad: menos hombres que `wave_size`
+		units[i].dead = i > 0
+	units[0].hp = units[0].max_hp / 4
 	RivalAI.play(s)
 	assert_true(not (bool(s.state.ai_memory.get("wave_active", false))), "con menos de wave_size no sale")
 

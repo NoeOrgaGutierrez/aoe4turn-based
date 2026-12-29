@@ -88,8 +88,9 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 			if foe != null and not foe.dead:
 				hits[int(ev["victim_id"])] = foe
 	for who in state.work_split:
-		WorkSplit.assign(state, data, who, hits)
-		WorkSplit.improve(state, data, who)
+		var places := WorkSplit.Places.new(state, data, who)
+		WorkSplit.assign(state, data, who, hits, places)
+		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
 	_count_stats(state, events)
 	state.turn += 1
@@ -1379,7 +1380,7 @@ static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Bui
 		var reachable: bool = farm.occupies(u.pos)
 		if not reachable:
 			for cell: Vector2i in farm.cells():
-				if not _route(state.map, u.pos, cell, u.flying, u.owner).is_empty():
+				if state.map.is_walkable_for(cell, u.owner) and (u.flying or Pathfinder.reaches(state.map, u.pos, cell, u.owner)):
 					reachable = true
 					break
 		if not reachable:
@@ -1459,6 +1460,10 @@ static func _free_neighbors(map: GameMap, p: Vector2i) -> Array[Vector2i]:
 	return out
 
 
+## Desde esta distancia, `_walk` mide los pasos a todos sus destinos de una vez.
+const FIELD_FROM := 6
+
+
 ## Avanza hacia la más cercana (por ruta) de las casillas `goals` con hueco; las unidades no estorban
 ## (se atraviesan casillas ocupadas). Si se queda a medio camino, retrocede hasta una casilla con hueco.
 ## Devuelve los pasos usados; si no hay ruta, el aldeano espera en su sitio.
@@ -1474,6 +1479,16 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	near.sort()
 	var best: Array[Vector2i] = []
 	var best_i: int = -1
+	if near.size() > 1 and int(near[0][0]) >= FIELD_FROM and not u.flying:
+		# Lejos, medir los pasos a todas de una vez cuesta menos que una ruta a cada una; sale la misma.
+		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
+		var closest: Array = []
+		for n: Array in near:
+			var g: Vector2i = goals[n[1]]
+			var d: int = field[g.y * state.map.width + g.x] if state.map.is_walkable_for(g, u.owner) else -1
+			if d > 0 and (closest.is_empty() or d < closest[0] or (d == closest[0] and n[1] < closest[1])):
+				closest = [d, n[1]]
+		near = [] if closest.is_empty() else [closest]
 	for n: Array in near:
 		if best_i >= 0 and (n[0] > best.size() or (n[0] == best.size() and n[1] > best_i)):
 			continue

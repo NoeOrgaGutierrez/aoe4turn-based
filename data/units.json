@@ -55,13 +55,13 @@
   },
   "official": {
     "name": "Funcionario",
-    "description": "Solo los chinos, hasta 4. Cobra 1 de oro por turno por cada edificio propio a 4 casillas (hasta 5). Cada edificio paga a un solo funcionario. No trabaja ni lucha.",
+    "description": "Solo los chinos, hasta 4. Cobra 1 de oro por turno por cada edificio propio a 4 casillas (hasta 4). Cada edificio paga a un solo funcionario. No trabaja ni lucha.",
     "plural": "funcionarios",
     "portrait": "ui/portrait_villager",
     "sprite": "villager",
     "civ": "china",
     "max_owned": 4,
-    "tax": { "radius": 4, "gold": 1, "max": 5 },
+    "tax": { "radius": 4, "gold": 1, "max": 4 },
     "move_per_turn": 5,
     "carry_capacity": 0,
     "gather_rate": { "food": 0, "wood": 0, "gold": 0, "stone": 0 },
@@ -843,7 +843,7 @@
     "can_work": false,
     "military": true,
     "squad": 2,
-    "hp": 28,
+    "hp": 32,
     "armor": 0,
     "attack": 7,
     "range": 4,
@@ -871,7 +871,7 @@
     "cost": {
       "food": 40,
       "wood": 60,
-      "gold": 10
+      "gold": 20
     },
     "train_turns": 3,
     "vision": 6,
@@ -993,7 +993,7 @@
   },
   "prelate": {
     "name": "Prelado",
-    "description": "Solo los alemanes, hasta 3. Los aldeanos a 2 casillas recolectan un 25 % más y las tropas a 2 casillas recuperan 3 de vida por turno. Recoge las reliquias de los campamentos vencidos.",
+    "description": "Solo los alemanes, hasta 3. Los aldeanos a 3 casillas recolectan un 25 % más y las tropas a 2 casillas recuperan 2 de vida por turno. Recoge las reliquias de los campamentos vencidos.",
     "plural": "prelados",
     "portrait": "ui/portrait_villager",
     "sprite": "villager",
@@ -1008,10 +1008,10 @@
       "stone": 0
     },
     "cost": {
-      "food": 60,
-      "gold": 60
+      "food": 50,
+      "gold": 30
     },
-    "train_turns": 3,
+    "train_turns": 2,
     "vision": 5,
     "can_work": false,
     "military": false,
@@ -1020,7 +1020,7 @@
     "attack": 0,
     "class": "infantry",
     "gather_aura": {
-      "radius": 2,
+      "radius": 3,
       "value": 1.25
     },
     "heal": {
@@ -1047,10 +1047,10 @@
       "stone": 0
     },
     "cost": {
-      "food": 60,
-      "gold": 60
+      "food": 50,
+      "gold": 30
     },
-    "train_turns": 3,
+    "train_turns": 2,
     "vision": 5,
     "can_work": false,
     "military": false,
@@ -1059,7 +1059,7 @@
     "attack": 0,
     "class": "infantry",
     "gather_aura": {
-      "radius": 2,
+      "radius": 3,
       "value": 1.25
     },
     "heal": {
@@ -1085,7 +1085,7 @@
     },
     "cost": {
       "food": 80,
-      "gold": 60
+      "gold": 50
     },
     "train_turns": 3,
     "vision": 5,
@@ -1094,7 +1094,7 @@
     "squad": 4,
     "hp": 44,
     "armor": 2,
-    "attack": 14,
+    "attack": 16,
     "class": "spear",
     "splash": {
       "radius": 1,
@@ -1122,8 +1122,8 @@
       "stone": 0
     },
     "cost": {
-      "food": 45,
-      "gold": 40
+      "food": 50,
+      "gold": 45
     },
     "train_turns": 3,
     "vision": 6,
