@@ -16,7 +16,7 @@
       { "type": "hunt_bounty", "target": "deer", "value": 15 },
       { "type": "hunt_levels", "target": "food", "value": 0.05, "thresholds": [30, 90, 180] },
       { "type": "gather_mult", "target": "food", "value": 1.1 },
-      { "type": "gather_mult", "target": "wood", "value": 1.1 },
+      { "type": "gather_mult", "target": "wood", "value": 1.05 },
       { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mining_camp", "resource": "wood", "value": 0.75 },
@@ -56,6 +56,7 @@
     "effects": [
       { "type": "relics", "target": "tower", "value": 2, "gold": 1 },
       { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "gather_mult", "target": "gold", "value": 1.1 },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
       { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.15 },
       { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.15 }
@@ -158,7 +159,7 @@
     "effects": [
       { "type": "relocate", "target": "all", "value": 0.25, "turns": 1 },
       { "type": "double_production", "target": "ovoo", "value": 30 },
-      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "gather_mult", "target": "food", "value": 1.15 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.85 }
     ]
