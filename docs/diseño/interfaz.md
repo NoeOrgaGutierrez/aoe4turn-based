@@ -116,6 +116,10 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - **Plan del turno siguiente** (#205): al seleccionar una unidad con orden se dibuja un rastro dorado hasta la casilla
   a la que llegará el turno siguiente (con la casilla final marcada) y, atenuado, el resto de su ruta. Desaparece al deseleccionar.
   La unidad anda su parte de este turno en cuanto recibe la orden (ver `turnos.md`); el rastro es lo que le queda.
+- **Órdenes encoladas** (`Mayús` al ordenar, reglas en `unidades.md`): lo seleccionado enseña una línea a rayas de cada destino al siguiente,
+  con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover» o
+  «Avanzar atacando», el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
+  ahí conviene «Mover» y clics izquierdos.
 - **Posturas y avanzar atacando (#243, diseño)**: botones de postura de las unidades militares en el panel de selección y botón/tecla **A**
   «Avanzar atacando» en las órdenes (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo

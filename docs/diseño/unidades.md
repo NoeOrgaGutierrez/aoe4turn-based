@@ -67,6 +67,17 @@ sin límite propio (ocupan población). Produce el centro urbano (aldeanos y exp
   En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
 - Antes de dar una orden de mover se ven la ruta prevista, dónde acaba cada turno y cuántos tarda (ver `interfaz.md`).
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
+- **Encolar órdenes con Mayús** (Noe, 29 dic 2026: «encolar ordenes en los turnos a las unidades manteniendo pulsado el shift al
+  clickar»; `GameSession.order_next`, `Unit.queue`): con `Mayús` pulsado, el clic derecho no cambia la orden, sino que pone otra detrás. Vale
+  para mover, atacar a una tropa o edificio, avanzar atacando (`A` y clics izquierdos con `Mayús`) y el botón de exploración automática.
+  - La siguiente empieza sola al acabar la anterior. Entre destinos **no se para**: si le queda movimiento ese turno, sigue
+    hacia el siguiente. Un ataque encolado empieza el turno después de llegar.
+  - Si un objetivo encolado ya ha caído, se salta; si no se ve, va a donde se vio por última vez.
+  - Un clic sin `Mayús`, o `Supr`, borra la cola. Explorar y comerciar no acaban: lo que se encola detrás los sustituye.
+  - Atacar con `Mayús` manda a todas las tropas elegidas, no solo a las que bastan. Como mucho 12 en cola (`Unit.QUEUE_MAX`).
+  - Los aldeanos van solos y no encolan. La máquina decide de nuevo cada turno para cada tropa, así que no le hace falta.
+  - Criterio: dada una unidad con movimiento 4 y dos destinos a 2 y a 6 casillas de ruta, cuando acaba el turno, entonces ha andado 4 y
+    sigue hacia el segundo. Se guarda con la partida y vale en red. Tests en `tests/test_order_queue.gd`.
 - **Exploración automática** (solo explorador, `can_explore` en `data/units.json`, orden `explore`): cada turno,
   antes de moverse, elige el punto al que llega dentro de su movimiento (`move_per_turn` pasos de ruta: 8 casillas de ruta, 8 vecinas, sin cortar esquinas) desde el que su
   visión descubre más casillas nunca vistas (`explored == 0`); a igualdad, el más cercano y luego el de menor
