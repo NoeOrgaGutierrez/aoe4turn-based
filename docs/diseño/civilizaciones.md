@@ -113,8 +113,8 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
 - **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
   turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una
   veta de piedra) saca 6 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
-  puede encender la **producción doble** (`double_production`): cada encargo hace dos unidades en el tiempo de una,
-  cuesta el doble y 30 de piedra más. Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
+  puede encender la **producción doble** (`double_production`): cada encargo hace dos escuadras en el tiempo de una,
+  cuesta el doble y 30 de piedra más por figura (120 una escuadra de cuatro). Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
 
 - **Ingleses**: las granjas cuestan un 20 % menos. La **alarma** (`alarm`) da +1 de ataque a las tropas de tierra que
   golpean a 4 casillas o menos de un centro urbano o una torre propios, terminados y en pie. Pierden el +1 de alcance de
@@ -131,7 +131,8 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   acaba el turno en su casilla o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
   ataque a todas las torres y 3 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
   en el mapa ya explorado, solo si se juega con los alemanes. Las partidas guardadas de antes no tienen reliquias.
-- **Otomanos**: la **escuela militar** (una a la vez) entrega gratis cada 8 turnos la tropa que se elija entre las de
+- **Otomanos**: la **escuela militar** (una a la vez) entrega gratis la escuadra que se elija, a razón de una figura cada 8 turnos
+  (32 turnos una de cuatro, 16 una de jinetes), entre las de
   cuartel, campo de tiro y establo, según la edad. Sin población libre o sin sitio, espera. Al producir 4, 12, 25 y 45
   tropas, también las de la escuela, se puede nombrar un **visir** desde ella. Cada visir dura toda la partida:
   tesorero (+8 % de oro), agrónomo (+8 % de comida), constructor (edificios +15 % de vida), caballerizo (caballería un
@@ -182,7 +183,7 @@ se cuenta en `ia.md`; lo único que no hace es mover edificios.
 | Japoneses | El centro urbano sube de rango y mejora las granjas a 3 casillas. La casa sirve de molino y el campamento minero, de herrería | Samurái, ozutsu |
 | Mongoles | Todos los edificios se mueven. El ovoo da piedra por turno para producir dos unidades a la vez | Kan, mangudai |
 | Alemanes | El prelado da +25 % de recolección a los aldeanos a 3 casillas (ingeniero desde la Industrial). Las reliquias refuerzan las torres | Prelado, lansquenete |
-| Otomanos | La escuela militar da una unidad gratis cada 8 turnos. Producir tropas da puntos para elegir visires | Jenízaro, gran bombarda |
+| Otomanos | La escuela militar da gratis una figura cada 8 turnos, en escuadras completas. Producir tropas da puntos para elegir visires | Jenízaro, gran bombarda |
 
 ## Efectos nuevos (`Modifiers`)
 

@@ -534,9 +534,9 @@ func _unit_seen(u: Unit) -> bool:
 	return u.owner == session.me and not session.data.can_work(u.kind) and not u.dead and view.unit_shown(u)
 
 
-## Distancia del ratón a la figura más cercana de `u`.
+## Distancia del ratón a la figura más cercana de `u`. En su casilla siempre se acierta a una escuadra, aunque le falten figuras.
 func _distance(u: Unit, world: Vector2) -> float:
-	var best: float = INF
+	var best: float = CLICK_RADIUS - 0.1 if u.squad > 0 and view.world_to_cell(world) == u.pos else INF
 	for spot in view.figure_spots(u):
 		best = minf(best, (spot + BODY_OFFSET).distance_to(world))
 	return best
