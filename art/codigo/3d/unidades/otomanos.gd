@@ -56,7 +56,7 @@ var TROPAS := [
 	["anti_tank", 6, R.anticarro(Color(0.46, 0.42, 0.29), PIEL), {}],
 ]
 ## Máquinas: [tipo, edades].
-const MAQUINAS := {"great_bombard": [4], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
+const MAQUINAS := {"catapult": [3], "great_bombard": [4], "cannon": [4, 5], "artillery": [5, 6], "tank": [6], "rocket_launcher": [6], "fighter": [6], "scout": [6]}
 
 
 func hojas() -> Dictionary:

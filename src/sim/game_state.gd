@@ -89,6 +89,10 @@ var sheltering: Dictionary = {}
 var villagers_stopped: Dictionary = {}
 ## Quien ha perdido un centro urbano que ya no está a su nombre (true): cuenta como que lo tuvo.
 var lost_center: Dictionary = {}
+## Jugador -> id de su capital, el primer centro urbano que tuvo (`Capital`).
+var capitals: Dictionary = {}
+## Jugador -> turno en que perdió su capital, mientras no la recupere (`Capital`).
+var capital_lost: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -124,7 +128,7 @@ func _init() -> void:
 func set_player_count(count: int) -> void:
 	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
 	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, villagers_stopped, dynasty_choices,
-			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center]:
+			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center, capitals, capital_lost]:
 		table.clear()
 	eliminated.clear()
 	teams = {}
@@ -347,6 +351,10 @@ func progress_to_dict() -> Dictionary:
 			p["villagers_stopped"] = true
 		if lost_center.has(who):
 			p["lost_center"] = true
+		if capitals.has(who):
+			p["capital"] = int(capitals[who])
+		if capital_lost.has(who):
+			p["capital_lost"] = int(capital_lost[who])
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -390,6 +398,12 @@ func progress_from_dict(d: Dictionary) -> void:
 		lost_center.erase(who)
 		if p.get("lost_center", false):
 			lost_center[who] = true
+		capitals.erase(who)
+		if p.has("capital"):
+			capitals[who] = int(p["capital"])
+		capital_lost.erase(who)
+		if p.has("capital_lost"):
+			capital_lost[who] = int(p["capital_lost"])
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -425,6 +439,8 @@ func copy_progress_to(other: GameState) -> void:
 	other.sheltering = sheltering.duplicate()
 	other.villagers_stopped = villagers_stopped.duplicate()
 	other.lost_center = lost_center.duplicate()
+	other.capitals = capitals.duplicate()
+	other.capital_lost = capital_lost.duplicate()
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()

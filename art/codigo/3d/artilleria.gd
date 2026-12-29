@@ -32,6 +32,8 @@ func construir(taller: Taller, tipo: String, edad: int, anim: String, i: int, n:
 	_n = n
 	_anim = anim
 	match tipo:
+		"catapult":
+			_catapulta()
 		"cannon":
 			_canon(edad)
 		"artillery":
@@ -96,7 +98,10 @@ func _artillero(p: Vector3, edad: int) -> void:
 	T.bola("piel", Transform3D(Basis(), p + Vector3(0, 0.74, 0.008)), Vector3(0.048, 0.056, 0.055), Color(0.74, 0.48, 0.32), 10)
 	var c := Transform3D(Basis(), p + Y * 0.765)
 	var negro := Color(0.10, 0.09, 0.09)
-	match "salacot" if edad == 6 else String(CIVS[_civ][0 if edad < 5 else 1]):
+	match "salacot" if edad == 6 else ("capelina" if edad == 3 and CIVS[_civ][0] == "ala" else String(CIVS[_civ][0 if edad < 5 else 1])):
+		"capelina": # casco de ala de la Edad del Hierro, con cofia
+			T.torno("tela", c, [[-0.050, 0.052, 0.056], [0.010, 0.060, 0.064]], Color(0.72, 0.66, 0.52), 14)
+			T.torno("acero", c, [[-0.002, 0.092, 0.096], [0.006, 0.092, 0.096], [0.018, 0.060, 0.064], [0.052, 0.050, 0.054], [0.076, 0.022, 0.024], [0.080, 0.001, 0.001]], Color(0.56, 0.58, 0.62), 16)
 		"ala":
 			T.torno("tela", c, [[0.005, 0.10, 0.10], [0.015, 0.10, 0.10], [0.020, 0.055, 0.055], [0.065, 0.045, 0.045], [0.071, 0.001, 0.001]], Color(0.13, 0.11, 0.10), 14)
 		"cono":
@@ -188,6 +193,97 @@ func _bombarda() -> void:
 		_artillero(Vector3(0.34, 0, -0.40), 4)
 	if _anim == "attack" and _i == 2:
 		_fogonazo(o + d * 0.54, d, 1.7)
+
+
+## Catapulta (edad 3). En Europa y el mundo otomano, de torsión: brazo con cuchara que golpea un travesaño acolchado. En el este de Asia,
+## de tracción: viga larga sobre un caballete alto, con honda delante y las cuerdas de las que tiran los sirvientes detrás.
+func _catapulta() -> void:
+	var g := _giro()
+	var tabla := Piezas.TABLA * (0.95 if _civ in ["rus", "alemania"] else 1.1)
+	if _civ in ["china", "japon", "mongolia"]:
+		_traccion(g, tabla)
+	else:
+		_torsion(g, tabla)
+	for q: Vector3 in [Vector3(0.36, 0.05, 0.20), Vector3(0.43, 0.05, 0.10), Vector3(0.39, 0.125, 0.15)]: # piedras
+		T.bola("piedra", Transform3D(Basis(Y, q.x * 9.0), q), Vector3(0.055, 0.050, 0.052), Color(0.60, 0.58, 0.54), 9)
+	if _anim != "die":
+		_artillero(Vector3(-0.38, 0, -0.10), 3)
+		_artillero(Vector3(0.41, 0, -0.16), 3)
+
+
+func _torsion(g: float, tabla: Color) -> void:
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-0.30, 0.30]:
+			_rueda(Vector3(0.215 * s, 0.105, z), 0.10, g)
+		T.viga(Vector3(0.155 * s, 0.16, -0.46), Vector3(0.155 * s, 0.16, 0.44), 0.062, tabla)
+		T.viga(Vector3(0.155 * s, 0.17, 0.10), Vector3(0.155 * s, 0.62, 0.12), 0.055, tabla * 1.08) # montantes del travesaño
+		T.viga(Vector3(0.155 * s, 0.18, 0.40), Vector3(0.155 * s, 0.56, 0.13), 0.040, tabla * 0.95)
+		T.viga(Vector3(0.155 * s, 0.18, -0.22), Vector3(0.155 * s, 0.44, 0.08), 0.036, tabla * 0.95)
+		T.miembro("acero", Vector3(0.18 * s, 0.24, -0.02), Vector3(0.215 * s, 0.24, -0.02), 0.052, 0.052, HIERRO * 1.5) # tensores
+		T.bloque("equipo", Transform3D(Basis(), Vector3(0.192 * s, 0.165, 0.06)), Vector3(0.012, 0.075, 0.34), EQUIPO)
+	for z: float in [-0.45, -0.18, 0.42]:
+		T.viga(Vector3(-0.17, 0.16, z), Vector3(0.17, 0.16, z), 0.050, tabla)
+	T.viga(Vector3(-0.21, 0.62, 0.12), Vector3(0.21, 0.62, 0.12), 0.066, tabla * 1.1)
+	T.miembro("cuero", Vector3(-0.10, 0.61, 0.075), Vector3(0.10, 0.61, 0.075), 0.056, 0.056, Color(0.42, 0.27, 0.16)) # almohadilla
+	T.miembro("paja", Vector3(-0.15, 0.24, -0.02), Vector3(0.15, 0.24, -0.02), 0.040, 0.040, Color(0.72, 0.60, 0.40)) # madeja
+	T.miembro("madera", Vector3(-0.22, 0.20, -0.40), Vector3(0.22, 0.20, -0.40), 0.030, 0.030, tabla * 1.2) # torno
+	for s: float in [-1.0, 1.0]:
+		for k in 2:
+			var a := 0.6 + PI / 2 * k
+			var d := Vector3(0, sin(a), cos(a)) * 0.095
+			T.viga(Vector3(0.225 * s, 0.20, -0.40) - d, Vector3(0.225 * s, 0.20, -0.40) + d, 0.014, tabla * 1.3)
+	# brazo: tumbado hacia atrás mientras está armado, de pie contra la almohadilla al soltar
+	var a: float = [0.34, 0.24, 1.50, 1.00][_i % 4] if _anim == "attack" else 0.34
+	var o := Vector3(0, 0.24, -0.02)
+	var d := Vector3(0, sin(a), -cos(a))
+	T.viga(o, o + d * 0.62, 0.052, tabla * 1.45)
+	T.miembro("cuero", o + d * 0.30, o + d * 0.35, 0.040, 0.040, Color(0.60, 0.48, 0.30))
+	var n := Vector3(0, cos(a), sin(a))
+	var punta := o + d * 0.68
+	T.torno("madera", Transform3D(Basis(X, a), punta), [[-0.040, 0.045, 0.045], [0.0, 0.092, 0.092], [0.034, 0.100, 0.100], [0.030, 0.082, 0.082], [0.0, 0.066, 0.066], [-0.012, 0.001, 0.001]], tabla * 1.3, 14)
+	if _anim != "attack" or _i < 2:
+		T.bola("piedra", Transform3D(Basis(), punta + n * 0.045), Vector3.ONE * 0.066, Color(0.62, 0.60, 0.56), 10)
+		T.miembro("paja", o + d * 0.52, Vector3(0, 0.20, -0.40), 0.010, 0.010, Color(0.74, 0.62, 0.42))
+	elif _i == 2:
+		T.bola("piedra", Transform3D(Basis(), Vector3(0, 1.10, 0.38)), Vector3.ONE * 0.066, Color(0.62, 0.60, 0.56), 10)
+
+
+func _traccion(g: float, tabla: Color) -> void:
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-0.27, 0.27]:
+			_rueda(Vector3(0.215 * s, 0.10, z), 0.095, g)
+		T.viga(Vector3(0.16 * s, 0.15, -0.38), Vector3(0.16 * s, 0.15, 0.38), 0.055, tabla)
+		for z: float in [-0.26, 0.26]:
+			T.viga(Vector3(0.16 * s, 0.16, z), Vector3(0.115 * s, 0.72, 0.0), 0.044, tabla * 1.06)
+		T.viga(Vector3(0.148 * s, 0.40, -0.13), Vector3(0.148 * s, 0.40, 0.13), 0.030, tabla)
+		T.bloque("equipo", Transform3D(Basis(), Vector3(0.190 * s, 0.155, 0.0)), Vector3(0.012, 0.070, 0.42), EQUIPO)
+	for z: float in [-0.36, 0.36]:
+		T.viga(Vector3(-0.17, 0.15, z), Vector3(0.17, 0.15, z), 0.046, tabla)
+	T.miembro("madera", Vector3(-0.17, 0.73, 0), Vector3(0.17, 0.73, 0), 0.032, 0.032, tabla * 1.2)
+	# `a`: inclinación de la viga. Cargada, el brazo largo cuelga atrás; al tirar, sube y suelta la piedra hacia delante
+	var a: float = [-0.62, -0.75, 1.15, 0.55][_i % 4] if _anim == "attack" else -0.62
+	var o := Vector3(0, 0.75, 0)
+	var d := Vector3(0, sin(a), -cos(a))
+	var largo := o + d * 0.56
+	var corto := o - d * 0.24
+	T.miembro("madera", corto, largo, 0.032, 0.018, tabla * 1.3)
+	for k: float in [0.10, 0.28, 0.44]: # ataduras del haz de varas
+		T.miembro("paja", o + d * (k - 0.012), o + d * (k + 0.012), 0.034, 0.033, Color(0.80, 0.68, 0.46))
+	T.viga(corto - X * 0.10, corto + X * 0.10, 0.030, tabla * 1.1)
+	var cuerda := Color(0.80, 0.70, 0.50)
+	for k in 5:
+		var x := -0.09 + 0.045 * k
+		T.miembro("paja", corto + X * x, Vector3(x * 1.5, 0.30 if _i != 2 or _anim != "attack" else 0.12, corto.z + 0.05), 0.007, 0.007, cuerda)
+	var bolsa := largo + (Vector3(0, -0.13, 0.05) if _anim != "attack" or _i < 2 else Vector3(0, 0.10, 0.12))
+	for s: float in [-1.0, 1.0]:
+		T.miembro("paja", largo, bolsa + X * 0.035 * s, 0.006, 0.006, cuerda)
+	T.bola("cuero", Transform3D(Basis(), bolsa), Vector3(0.055, 0.022, 0.045), Color(0.40, 0.26, 0.15), 8)
+	if _anim != "attack" or _i < 2:
+		T.bola("piedra", Transform3D(Basis(), bolsa + Y * 0.025), Vector3.ONE * 0.048, Color(0.62, 0.60, 0.56), 10)
+	elif _i == 2:
+		T.bola("piedra", Transform3D(Basis(), Vector3(0, 1.30, 0.42)), Vector3.ONE * 0.050, Color(0.62, 0.60, 0.56), 10)
+	T.viga(Vector3(0.17, 0.72, 0), Vector3(0.17, 1.02, 0), 0.012, tabla)
+	T.bloque("equipo", Transform3D(Basis(Y, 0.3), Vector3(0.17, 0.96, -0.055)), Vector3(0.008, 0.10, 0.11), EQUIPO) # banderola
 
 
 ## Cañón de bronce (edad 4) o de hierro (edad 5) con sus dos sirvientes.
@@ -416,5 +512,5 @@ func _arder(tipo: String) -> void:
 		T.torno("luz", Transform3D(Basis(), Vector3(cos(a) * 0.13, alto - 0.05, sin(a) * 0.15)), [[0.0, 0.04, 0.04], [0.06, 0.045, 0.045], [0.14 + 0.09 * k, 0.002, 0.002]], Color(1.0, 0.42 + 0.06 * (i % 3), 0.08), 8)
 	if tipo == "rocket_launcher": # vencido sobre las ruedas de un lado
 		T.postura = Transform3D(Basis(Z, 0.10 * k), Vector3.ZERO)
-	elif tipo in ["cannon", "artillery", "nest_of_bees", "great_bombard"]:
+	elif tipo in ["cannon", "artillery", "nest_of_bees", "great_bombard", "catapult"]:
 		T.postura = Transform3D(Basis(Z, 0.28 * k), Vector3(0, -0.02 * k, 0))
