@@ -13,6 +13,9 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - Iconos: vida `life`, ataque `attack`, armadura `armor`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
   baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`.
 - Tropa seleccionada: vida, ataque, armadura y alcance en una fila; lo que hace, como icono junto al nombre.
+- Edificio seleccionado que dispara (tiene `defense`, está terminado y en pie), propio o ajeno: la misma fila de vida, ataque,
+  armadura y alcance, y un aro en el suelo que rodea justo las casillas a las que llega (`Defensas.reach_rect`). El aro tiene
+  forma de rombo porque el alcance se cuenta en casillas desde la huella. Verde en los propios, rojo en los enemigos y amarillo en los aliados.
 - Al entrenar, la ayuda del botón da vida, ataque, armadura, alcance y casillas por turno de esa tropa, con las mejoras ya contadas, y lo que
   tarda junto al coste.
 - Atacar: «Tú ⚔ 8, Enemigo ⚔ 6» es lo que se quita cada bando por turno; debajo, los turnos hasta llegar y hasta que cae.

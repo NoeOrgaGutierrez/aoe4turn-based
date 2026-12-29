@@ -31,6 +31,26 @@ static func footprint_cell_toward(p: Vector2i, b: Building) -> Vector2i:
 	return Vector2i(clampi(p.x, b.origin.x, b.origin.x + b.size.x - 1), clampi(p.y, b.origin.y, b.origin.y + b.size.y - 1))
 
 
+## Lo que dispara ahora un edificio por turno, {"range", "attack", "extra"} (`attack` ya incluye `extra`, lo que suman sus reliquias); {} si no dispara (no tiene
+## defensa, está en obra o en ruinas, se está mudando, o no es de nadie).
+static func shot_of(state: GameState, data: GameData, b: Building) -> Dictionary:
+	if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or b.relocate_remaining > 0 \
+			or not data.is_defensive(b.kind):
+		return {}
+	var d: Dictionary = data.defense(b.kind)
+	var extra: int = 0
+	var relics: Dictionary = state.mods_of(b.owner, data).relics()
+	if not relics.is_empty() and b.kind == relics["building"]:
+		extra = int(relics["attack"]) * int(state.relics_held.get(b.owner, 0))
+	return {"range": int(d["range"]), "attack": int(d["attack"]) + extra, "extra": extra}
+
+
+## Casillas a las que llega un edificio que alcanza a `reach`: su huella agrandada (la misma medida que
+## `footprint_distance`), sin salirse del mapa.
+static func reach_rect(b: Building, reach: int, map: GameMap) -> Rect2i:
+	return Rect2i(b.origin, b.size).grow(reach).intersection(Rect2i(0, 0, map.width, map.height))
+
+
 ## Disparos de las torres y los centros urbanos de este turno (`defense`): cada uno completo y en pie (de un jugador) apunta a la unidad viva enemiga
 ## más cercana dentro de su `defense.range` (empate: id menor), aunque su bando no la vea. Una torre dispara
 ## una vez por turno; un centro urbano que se está mudando, no. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
@@ -43,10 +63,10 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 	uids.sort()
 	for bid in bids:
 		var b: Building = state.buildings[bid]
-		if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or b.relocate_remaining > 0 \
-				or not data.is_defensive(b.kind):
+		var shot: Dictionary = shot_of(state, data, b)
+		if shot.is_empty():
 			continue
-		var reach: int = int(data.defense(b.kind)["range"])
+		var reach: int = shot["range"]
 		var best: Unit = null
 		var best_d: int = 0
 		for uid in uids:
@@ -58,11 +78,7 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 				best = u
 				best_d = d
 		if best != null:
-			var relics: Dictionary = state.mods_of(b.owner, data).relics()
-			var extra: int = 0
-			if not relics.is_empty() and b.kind == relics["building"]:
-				extra = int(relics["attack"]) * int(state.relics_held.get(b.owner, 0))
-			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + extra})
+			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + int(shot["extra"])})
 	return shots
 
 

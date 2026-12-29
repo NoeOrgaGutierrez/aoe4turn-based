@@ -285,6 +285,7 @@ func test_el_centro_urbano_dispara_como_la_torre() -> void:
 	assert_eq(shots[0]["building_id"], tc.id)
 	assert_eq(foe.hp, foe.max_hp - 5)
 	tc.relocate_remaining = 5
+	assert_eq(Defensas.shot_of(s.state, s.data, tc), {}, "mudándose no enseña alcance")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "mudándose no dispara")
 	tc.relocate_remaining = 0
 	tc.complete = false
@@ -330,3 +331,34 @@ func test_se_ve_volar_la_flecha_del_edificio() -> void:
 			a.advance(0.02)
 			seen += a.active_shots().size()
 		assert_true(seen > 5, "golpe a golpe %s: la flecha vuela" % one_by_one)
+
+
+func test_alcance_de_la_torre_seleccionada() -> void:
+	var s := _session()
+	var t: Building = _tower(s, Vector2i(20, 20))
+	var shot: Dictionary = Defensas.shot_of(s.state, s.data, t)
+	assert_eq(int(shot["range"]), 6)
+	assert_eq(int(shot["attack"]), 6)
+	var area: Rect2i = Defensas.reach_rect(t, shot["range"], s.state.map)
+	assert_eq(area, Rect2i(14, 14, 14, 14))
+	for x in range(10, 32):
+		for y in range(10, 32):
+			var c := Vector2i(x, y)
+			assert_eq(area.has_point(c), Defensas.footprint_distance(c, t) <= 6, "el aro rodea justo lo que alcanza: %s" % c)
+	assert_eq(Defensas.reach_rect(_tower(s, Vector2i(1, 46)), 6, s.state.map), Rect2i(0, 40, 9, 8), "sin salirse del mapa")
+	for who: String in ["player", "rival"]:
+		var life: String = SelectionSummary.summarize(s.state, s.data, [] as Array[int], t.id, who)["life"]
+		assert_eq(life, "{life} 400/400  {attack} 6  {armor} 5  {range} 6", "propia y enemiga")
+
+
+func test_sin_alcance_si_no_dispara() -> void:
+	var s := _session()
+	var site: Building = _tower(s, Vector2i(20, 20), "player", false)
+	assert_eq(Defensas.shot_of(s.state, s.data, site), {}, "en obra")
+	assert_true(not String(SelectionSummary.summarize(s.state, s.data, [] as Array[int], site.id)["life"]).contains("{range}"))
+	var ruin: Building = _tower(s, Vector2i(30, 30))
+	ruin.hp = 0
+	assert_eq(Defensas.shot_of(s.state, s.data, ruin), {}, "en ruinas")
+	var house: Building = _tower(s, Vector2i(10, 10))
+	house.kind = "house"
+	assert_eq(Defensas.shot_of(s.state, s.data, house), {}, "una casa no dispara")
