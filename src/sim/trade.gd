@@ -118,10 +118,15 @@ static func is_trading(u: Unit) -> bool:
 
 
 ## Qué hace `u` ahora: `{doing, goal, turns}`. `doing`: "out" (va a por oro), "deliver" (lleva un envío), "back" (vuelve al
-## mercado), "wait" (espera en él) u "off" (no comercia). `goal`: edificio al que va, o null. `turns`: lo que le falta, en línea recta.
+## mercado), "wait" (espera en él), "settle" (va a un recurso raro), "settled" (instalado en él) u "off" (no comercia). `goal`: edificio al que va, o null. `turns`: lo que le falta, en línea recta.
 static func trip_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	if not is_trading(u):
 		return {"doing": "off", "goal": null, "turns": 0}
+	var rare: Building = Rares.site_of(state, data, u)
+	if rare != null:
+		if rare.is_adjacent(u.pos):
+			return {"doing": "settled", "goal": rare, "turns": 0}
+		return {"doing": "settle", "goal": rare, "turns": ceili(float(maxi(_far(u.pos, rare) - 1, 0)) / float(maxi(u.move_per_turn, 1)))}
 	var home: Building = home_of(state, data, u)
 	var doing: String = "back"
 	var goal: Building = home
@@ -151,6 +156,9 @@ static func trip_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 static func redirect(state: GameState, data: GameData, who: String) -> void:
 	for u in traders(state, data, who):
 		var home: Building = home_of(state, data, u)
+		if Rares.site_of(state, data, u) != null and is_trading(u):
+			u.order.target_building_id = u.route
+			continue
 		if home == null or not is_trading(u) or u.carry_amount > 0 or home.is_adjacent(u.pos):
 			continue
 		var to: Building = home if home.trade_paused else route_for(state, data, u, home)
@@ -292,6 +300,9 @@ static func step(state: GameState, data: GameData, u: Unit, occupied: Dictionary
 			steps -= TurnResolver._walk(state, u, goal.adjacent_cells(), occupied, steps, traveled)
 			if not goal.is_adjacent(u.pos):
 				break
+		if Rares.is_rare(data, goal): # instalado: no se mueve de allí
+			u.state = Unit.State.IDLE
+			break
 		if goal == home:
 			_unload(state, u, rest)
 			o.target_building_id = -1
@@ -307,7 +318,7 @@ static func step(state: GameState, data: GameData, u: Unit, occupied: Dictionary
 	return out
 
 
-## Edificio al que va `u` ahora: quien recibe su envío, el destino de su ruta o su mercado.
+## Edificio al que va `u` ahora: quien recibe su envío, su recurso raro, el destino de su ruta o su mercado.
 static func _goal(state: GameState, data: GameData, u: Unit, home: Building) -> Building:
 	if u.cargo_to != "":
 		var to: Building = state.buildings.get(u.order.target_building_id)
@@ -317,6 +328,9 @@ static func _goal(state: GameState, data: GameData, u: Unit, home: Building) -> 
 		if to != null:
 			return to
 		u.cargo_to = "" # ya no hay a quién dárselo: lo trae de vuelta
+	var rare: Building = Rares.site_of(state, data, u)
+	if rare != null:
+		return rare
 	if u.carry_amount == 0 and u.order.target_building_id >= 0 and not (home != null and home.trade_paused):
 		for b in destinations(state, data, u.owner):
 			if b.id == u.order.target_building_id:
@@ -336,6 +350,9 @@ static func _unload(state: GameState, u: Unit, out: Array[Dictionary]) -> void:
 ## adónde ir o el comercio está parado.
 static func _load(state: GameState, data: GameData, u: Unit, home: Building) -> bool:
 	u.market = home.id
+	if Rares.site_of(state, data, u) != null:
+		u.order.target_building_id = u.route
+		return true
 	if home.trade_paused:
 		return false
 	for s: Dictionary in state.shipments.duplicate():

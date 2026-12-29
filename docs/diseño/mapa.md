@@ -87,6 +87,12 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son el destino de las rutas del Mercado: ver `comercio.md`.
 
+## Recursos raros
+
+Ocho clases (`comercio.md`), a sorteo en cada partida. Por cada 2 jugadores: una pareja espejada de la misma clase a media distancia de las bases, un
+sitio para cada lado, y otra de dos clases distintas cerca del centro, para disputárselas. Números en `rares` de `data/game_config.json`
+(`Rares.place`). No cortan ningún paso y se llega a todos andando.
+
 ## Biomas (#210)
 
 - Cuatro biomas, definidos en `data/biomes.json` (nombre, terrenos, densidad de árboles, tipo de árbol, peso en el

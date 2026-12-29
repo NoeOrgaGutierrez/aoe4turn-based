@@ -670,7 +670,8 @@ static func _unexplored_near(ai: RivalAI, p: Vector2i) -> Vector2i:
 
 # --- Incursiones ---
 
-## Con `raid_size` jinetes en casa y sin amenazas, salen a por aldeanos enemigos; huyen si les superan. Devuelve los de casa sin ellos.
+## Con `raid_size` jinetes en casa y sin amenazas, salen a por los comerciantes que tenga el enemigo en un recurso raro o, si no
+## sabe de ninguno, a por sus aldeanos; huyen si les superan. Devuelve los de casa sin ellos.
 static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array[Unit]:
 	var size: int = ai._p("raid_size")
 	var mem: Dictionary = ai._mem()
@@ -678,6 +679,14 @@ static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array
 		return home
 	var men: Array[Unit] = home.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
 	var goal: Vector2i = _last_sighting(ai, true)
+	var taken: Dictionary = ai._mem().get("rares_taken", {})
+	var from: Vector2i = _center(men if not men.is_empty() else home) if not home.is_empty() else ai._rally_pos()
+	var near: int = 1 << 20
+	for id in taken:
+		var site: Building = ai._state.buildings.get(int(id))
+		if site != null and Trade._far(from, site) < near:
+			near = Trade._far(from, site)
+			goal = site.adjacent_cells()[0]
 	if men.is_empty() and threats.is_empty() and goal != NONE and ai._state.turn >= ai._paced("first_attack_turn"):
 		men = home.filter(func(u: Unit) -> bool: return ai._data.unit_class(u.kind) == "cavalry" and u.kind != "khan")
 		var riders: Array[Unit] = []
@@ -690,7 +699,7 @@ static func _raid(ai: RivalAI, home: Array[Unit], threats: Array[Unit]) -> Array
 		return home
 	var at: Vector2i = _center(men)
 	var foes: Array[Unit] = visible_foes(ai).filter(func(t: Unit) -> bool: return RivalAI._cheb(t.pos, at) <= LOCAL)
-	var prey: Array[Unit] = foes.filter(func(t: Unit) -> bool: return ai._data.can_work(t.kind))
+	var prey: Array[Unit] = foes.filter(func(t: Unit) -> bool: return ai._data.can_work(t.kind) or Trade.is_trader(ai._data, t.kind))
 	if goal == NONE or ratio(ai, men, foes, _towers_near(ai, at, 8)) < 120:
 		mem.erase("raid_ids")
 		ai._s.order_move(_ids(men), ai._rally_pos(), ai.who)

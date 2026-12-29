@@ -69,11 +69,15 @@ static func trader_rows(state: GameState, data: GameData, market: Building) -> A
 				row["text"] = "Lleva un envío a %s" % state.name_of(u.cargo_to, data)
 			"back":
 				row["text"] = "Vuelve al mercado"
+			"settle":
+				row["text"] = "Va a instalarse: %s" % data.display_name(goal.kind)
+			"settled":
+				row["text"] = "Instalado: %s" % data.display_name(goal.kind)
 			"wait":
 				row["text"] = "Comercio parado" if market.trade_paused else "Sin destino: descubre un puesto comercial"
 			_:
 				row["text"] = "No está comerciando"
-		if goal != null:
+		if goal != null and row["doing"] != "settled":
 			row["text"] += "  {turn} %d" % row["turns"]
 		if u.carry_amount > 0:
 			row["text"] += "  {%s} %d" % [u.carry_type, u.carry_amount]
@@ -88,7 +92,7 @@ static func destination_rows(state: GameState, data: GameData, market: Building)
 	var routes: Dictionary = {}
 	for u in Trade.traders(state, data, market.owner, market.id):
 		var to: Building = Trade.route_for(state, data, u, market)
-		if to != null and Trade.is_trading(u):
+		if to != null and Trade.is_trading(u) and not Rares.is_rare(data, state.buildings.get(u.route)):
 			routes[to.id] = int(routes.get(to.id, 0)) + 1
 	var out: Array[Dictionary] = []
 	for b in Trade.destinations(state, data, market.owner):
@@ -101,6 +105,22 @@ static func destination_rows(state: GameState, data: GameData, market: Building)
 	return out
 
 
+## Recursos raros que conoce: `{id, mine, taken, text}`, primero el más cercano al mercado. `mine`: el comerciante propio que va o está allí, o -1;
+## `taken`: lo tiene otro, que se vea.
+static func rare_rows(state: GameState, data: GameData, market: Building) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for b in Rares.known(state, data, market.owner):
+		var mine: int = -1
+		for u in Trade.traders(state, data, market.owner):
+			if u.route == b.id and mine < 0:
+				mine = u.id
+		var holder: String = Rares.holder_seen(state, b, market.owner)
+		out.append({"id": b.id, "mine": mine, "taken": holder != "" and holder != market.owner, "far": Building.gap(market, b),
+			"text": "%s   {turn} %d" % [SelectionSummary.rare_text(state, data, b, market.owner), Trade.trip_turns(data, market, b)]})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["id"] < b["id"] if a["far"] == b["far"] else a["far"] < b["far"])
+	return out
+
+
 ## Reparto de los comerciantes entre los destinos por igual: destino -> ids. Los primeros, a los que más rentan.
 static func spread(state: GameState, data: GameData, market: Building) -> Dictionary:
 	var out: Dictionary = {}
@@ -109,6 +129,8 @@ static func spread(state: GameState, data: GameData, market: Building) -> Dictio
 		return out
 	var i: int = 0
 	for u in Trade.traders(state, data, market.owner, market.id):
+		if Rares.is_rare(data, state.buildings.get(u.route)):
+			continue
 		var id: int = to[i % to.size()]["id"]
 		if not out.has(id):
 			out[id] = [] as Array[int]
@@ -146,6 +168,11 @@ func refresh() -> void:
 		_text("Aún no conoces ninguno: explora para descubrir un puesto comercial.", _list)
 	for p in places:
 		_destination(market, p)
+	var rares: Array[Dictionary] = rare_rows(state, data, market)
+	if not rares.is_empty():
+		_heading("Recursos raros")
+	for r in rares:
+		_rare(r)
 	_heading("Comerciantes")
 	if traders.is_empty():
 		_text("Todavía no hay ninguno.", _list)
@@ -220,6 +247,35 @@ func _destination(market: Building, place: Dictionary) -> void:
 	_see(building_pressed.emit.bind(to.id), "Ver_%d" % to.id, row)
 
 
+func _rare(info: Dictionary) -> void:
+	var b: Building = session.state.buildings[info["id"]]
+	var row: HBoxContainer = _row()
+	var icon: TextureRect = _icon("trade", row)
+	icon.texture = IconText.model("building/" + b.kind, 36)
+	icon.custom_minimum_size = Vector2(36, 36)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(names)
+	_text(session.data.display_name(b.kind), names, 14, ACCENT)
+	_text(IconText.iconize(String(session.data.buildings[b.kind]["rare"]["text"])), names, 13)
+	_text(String(info["text"]), row).tooltip_text = "Lo que da por turno mientras tengas allí un comerciante, de quién es y turnos para llegar"
+	if info["mine"] >= 0:
+		_button("Retirar", "Retirar_%d" % b.id, _order.bind(func() -> bool: return session.set_trader_route([info["mine"]] as Array[int], -1)), row) \
+			.tooltip_text = "Su comerciante vuelve a la ruta del mercado"
+	else:
+		var go: Button = _button("Enviar uno", "Instalar_%d" % b.id, _settle.bind(b.id), row)
+		go.disabled = Rares.free_trader(session.state, session.data, session.state.buildings[market_id], b) == null
+		go.tooltip_text = "No queda ningún comerciante libre: entrena otro" if go.disabled else \
+			"Lo tiene otro jugador: se instalará si su comerciante se va o cae" if info["taken"] else "Manda allí al comerciante libre más cercano, y se queda"
+	_see(building_pressed.emit.bind(b.id), "Ver_%d" % b.id, row)
+
+
+func _settle(rare_id: int) -> void:
+	_note = SelectionController.settle(session, market_id, rare_id)
+	refresh()
+
+
 func _trader(number: int, info: Dictionary, places: Array[Dictionary]) -> void:
 	var u: Unit = session.state.units[info["id"]]
 	var row: HBoxContainer = _row()
@@ -239,6 +295,10 @@ func _trader(number: int, info: Dictionary, places: Array[Dictionary]) -> void:
 			var to: Building = session.state.buildings[p["id"]]
 			pick.add_item(_short(to), to.id)
 			if u.route == to.id:
+				pick.select(pick.item_count - 1)
+		for r in rare_rows(session.state, session.data, session.state.buildings[market_id]):
+			pick.add_item(session.data.display_name(session.state.buildings[r["id"]].kind), r["id"])
+			if u.route == r["id"]:
 				pick.select(pick.item_count - 1)
 		pick.item_selected.connect(func(i: int) -> void:
 			var id: int = pick.get_item_id(i)
