@@ -12,6 +12,7 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 
 | Archivo | Para qué |
 |---|---|
+| `escalas.gd` | Proporciones de edificios y vehículos respecto a una persona |
 | `taller.gd` | Piezas (bloques, vigas, cilindros, sillares, tejas una a una, paja...), materiales y fases de obra |
 | `piezas.gd` | Partes de edificio que se repiten: entramado, ventanas, puertas, barriles, hogueras, huertos, coches |
 | `estilo.gd` | Cómo construye cada civilización en cada edad (muros, cubiertas, huecos) y piezas grandes: naves, torres, chozas, puestos, dianas |
@@ -53,6 +54,8 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
   rectas, esquinas y diagonales (`VisualState.barrier_pieces`).
 - **Granja**: el suelo y el cultivo van en dos hojas; `<clave>_cultivo` tiene cuatro momentos (sembrado, creciendo, listo, agotado).
 - **Piezas que giran**: `T.giros` marca el eje de las aspas y el juego dibuja ahí `effect/aspas_<civ>_age<N>`.
+- **Escala**: `escalas.gd` dice cuánto se estira a lo alto cada edificio al fotografiarlo y cuánto crecen los vehículos. Lo que se
+  compara con una persona (un caballo, un coche) va entre `T.tamano(punto, k)` y `T.tamano()`: sale `k` veces mayor y sin estirar.
 - **Otra civilización**: su estilo por edad va en `ESTILOS` de `estilo.gd` y con eso ya salen cuartel, molino, granja, etc. Aparte
   se escriben `casa_<civ>.gd`, `centro_<civ>.gd`, `monumentos_<civ>.gd` y, si quiere torre propia, `_torre_<civ>_<edad>` en
   `defensas.gd`. Claves útiles del estilo: `forma` de la cubierta ("dos", "cuatro", "mansarda", "curva", "irimoya", "ger" de

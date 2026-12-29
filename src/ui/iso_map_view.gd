@@ -1346,7 +1346,7 @@ class _EntityDrawer extends Node2D:
 	## Lo que ocupa el dibujo de un edificio o un tesoro (item del dibujante).
 	func _obstacle_rect(it: Array) -> Rect2:
 		var e: Variant = it[2]
-		return view.art.body_rect("building/" + (e as Building).kind if e is Building else view.resource_key(e), it[0])
+		return view.art.body_rect(_building_sheet(e, false) if e is Building else view.resource_key(e), it[0])
 
 	## ¿Se solapa el sprite de la unidad con el de algo que se dibuja después (delante)? `obstacles`: [altura, lo que ocupa] de
 	## edificios y tesoros, ordenados por altura. Las granjas son planas y no tapan.

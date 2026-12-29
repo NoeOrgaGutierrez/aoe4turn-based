@@ -20,6 +20,7 @@ func _init(taller: Taller, piezas: Piezas, edad_: int) -> void:
 
 ## Caballo pastando o quieto, mirando a `ang` (0 = +x).
 func caballo(p: Vector3, ang: float, c: Color) -> void:
+	T.tamano(p, 1.4)
 	var b := Basis(Y, -ang)
 	var f := func(q: Vector3) -> Vector3: return p + b * (q * 0.92)
 	T.bola("cuero", Transform3D(b, f.call(Vector3(0, 0.33, 0))), Vector3(0.20, 0.095, 0.085), c, 14)
@@ -36,15 +37,18 @@ func caballo(p: Vector3, ang: float, c: Color) -> void:
 	T.miembro("cuero", f.call(Vector3(-0.21, 0.38, 0)), f.call(Vector3(-0.27, 0.17, 0)), 0.026, 0.012, crin)
 	for i in 5:
 		T.bola("cuero", Transform3D(b, f.call(Vector3(0.10 + i * 0.030, 0.43 + i * 0.038, 0))), Vector3(0.030, 0.030, 0.014), crin, 6)
+	T.tamano()
 
 
 ## Cabeza de caballo que asoma de su cuadra hacia +z.
 func cabeza_caballo(p: Vector3, c: Color) -> void:
+	T.tamano(p, 1.35)
 	T.miembro("cuero", p + Vector3(0, 0.0, 0.0), p + Vector3(0, 0.20, 0.08), 0.062, 0.045, c)
 	T.miembro("cuero", p + Vector3(0, 0.21, 0.08), p + Vector3(0.01, 0.12, 0.19), 0.042, 0.027, c)
 	T.miembro("tela", p + Vector3(0, 0.19, 0.11), p + Vector3(0.005, 0.15, 0.165), 0.030, 0.014, Color(0.86, 0.82, 0.74))
 	for s: float in [-1.0, 1.0]:
 		T.miembro("cuero", p + Vector3(0.022 * s, 0.24, 0.07), p + Vector3(0.028 * s, 0.29, 0.065), 0.014, 0.004, c)
+	T.tamano()
 
 
 func rueda(p: Vector3, eje: Vector3, r: float) -> void:
@@ -84,6 +88,7 @@ func canon(p: Vector3, ang: float, k := 1.0) -> void:
 
 ## Vehículo blindado mirando a +z (girado `ang`); con `oruga`, carro de combate con cadenas y torreta grande.
 func blindado(p: Vector3, ang: float, oruga := false) -> void:
+	T.tamano(p, 1.3)
 	var b := Basis(Y, ang)
 	var t := func(q: Vector3) -> Transform3D: return Transform3D(b, p + b * q)
 	if oruga:
@@ -97,6 +102,7 @@ func blindado(p: Vector3, ang: float, oruga := false) -> void:
 		T.bloque("equipo", t.call(Vector3(0, 0.283, -0.05)), Vector3(0.12, 0.008, 0.12), Piezas.EQUIPO)
 		T.viga(p + b * Vector3(0, 0.24, 0.10), p + b * Vector3(0, 0.255, 0.46), 0.030, VERDE * 0.9, "acero")
 		T.viga(p + b * Vector3(0, 0.255, 0.43), p + b * Vector3(0, 0.257, 0.48), 0.042, VERDE * 0.7, "acero")
+		T.tamano()
 		return
 	T.bloque("acero", t.call(Vector3(0, 0.125, 0)), Vector3(0.25, 0.11, 0.52), VERDE, 0.0, 0.03)
 	T.bloque("acero", t.call(Vector3(0, 0.205, -0.05)), Vector3(0.21, 0.09, 0.32), VERDE * 1.12, 0.0, 0.035)
@@ -108,6 +114,7 @@ func blindado(p: Vector3, ang: float, oruga := false) -> void:
 			var e := Transform3D(b * Basis(Z, -PI / 2 * s), p + b * Vector3(0.108 * s, 0.065, z))
 			T.torno("cuero", e, [[0.0, 0.065, 0.065], [0.045, 0.065, 0.065], [0.046, 0.034, 0.034]], Color(0.07, 0.07, 0.07), 12)
 			T.torno("acero", e, [[0.046, 0.034, 0.034], [0.047, 0.001, 0.001]], VERDE * 1.2, 10)
+	T.tamano()
 
 
 func sacos(p: Vector3, l: float) -> void:
