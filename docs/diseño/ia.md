@@ -97,7 +97,7 @@ frontera, y nunca construye en la de un enemigo.
 - **Centros urbanos**: con `center_after_villagers` (20) aldeanos pone otro junto a la mina conocida con más recursos fuera de su frontera,
   a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Guarda
   para él la piedra y, cuando ya la tiene, la madera (en fácil no), salvo que le falten tropas, casas o un depósito. Si pierde el último, repara las
-  ruinas cuando ya no hay tropas enemigas a 8 casillas (`edificios.md`) o levanta otro lejos de las que ve.
+  ruinas o levanta otro.
 - **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin pisar frontera enemiga y
   mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
   mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.

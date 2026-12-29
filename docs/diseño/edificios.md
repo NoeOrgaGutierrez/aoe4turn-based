@@ -60,12 +60,11 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 ## Ruinas: reparar o quitar (`src/sim/ruins.gd`)
 
 - Al seleccionar unas ruinas propias salen dos botones: **Reparar** y **Quitar ruinas**. Las de otro jugador solo se miran.
-- **Reparar** cuesta la mitad de los recursos y del trabajo de construirlo (`repair` en `data/game_config.json`, redondeado hacia
-  arriba). Las ruinas pasan a ser una obra: va un aldeano, se suben con + y −, no funciona hasta terminar y vuelve con toda la vida.
-  Se dibuja desde la obra a medias.
+- **Reparar** cuesta la mitad de los recursos de construirlo y todo su trabajo (`repair` en `data/game_config.json`, redondeado hacia
+  arriba). Las ruinas pasan a ser una obra **desde 0** (Noe, 29 dic 2026): va un aldeano, se suben con + y −, se dibuja desde el solar y
+  no funciona hasta el 100 %. La vida empieza en 1 y sube con la obra, así que a medias se tira enseguida; al acabar tiene toda, menos
+  lo que le hayan quitado. Se puede reparar con enemigos cerca.
 - Dejar de reparar, o que la destruyan otra vez, la devuelve a ruinas; si no se había empezado, cancelarla devuelve el coste.
-- **Con tropas enemigas a 8 casillas o menos no se puede reparar** (`repair.enemy_radius`), se vean o no: antes el centro urbano caído
-  volvía a levantarse al turno siguiente con el ejército que lo había tirado encima. Aldeanos y exploradores enemigos no cuentan.
 - No se reparan los monumentos (terminado ya dio su ventaja; a medias, se levanta otro) ni un edificio con máximo si ya hay otro.
 - **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Quitar las del centro urbano no
   evita la derrota (`turnos.md`).
@@ -219,7 +218,6 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 - Dado un edificio propio terminado, cuando se elimina, entonces desaparece en ese momento, se puede construir en su sitio y solo vuelve lo encargado.
 - Dado el único centro urbano, o uno con tropas enemigas cerca, cuando se intenta eliminar, entonces se rechaza con el motivo.
 - Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.
-- Dadas unas ruinas propias con una tropa enemiga a 8 casillas, entonces no se pueden reparar hasta que se vaya o caiga.
 - Dadas unas ruinas propias, cuando se quitan, entonces se puede construir otra cosa en su sitio en ese mismo turno.
 - (#221) Dado un aldeano con 150 madera, cuando construye el campo de tiro, entonces al acabar ofrece «Arquero» y, tras 3
   turnos, aparece un arquero junto al edificio; coste, cola, población y cancelación como el cuartel.
