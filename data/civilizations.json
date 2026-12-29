@@ -1,0 +1,188 @@
+{
+  "default_player": "inglaterra",
+  "rus": {
+    "name": "Rus",
+    "description": "Caza y bosque: cazar da oro y mejora la comida, y la cabaña de caza da oro por los árboles.",
+    "cultures": [
+      "Cazadores del bosque eslavo oriental",
+      "Tribus eslavas",
+      "Rus de Kiev y principados",
+      "Moscovia y zarato",
+      "Imperio ruso",
+      "Rusia moderna"
+    ],
+    "effects": [
+      { "type": "hunt_bounty", "target": "bison", "value": 60 },
+      { "type": "hunt_bounty", "target": "deer", "value": 15 },
+      { "type": "hunt_levels", "target": "food", "value": 0.05, "thresholds": [30, 90, 180] },
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "mining_camp", "resource": "wood", "value": 0.75 },
+      { "type": "cost_mult", "target": "house", "resource": "wood", "value": 0.9 }
+    ]
+  },
+  "inglaterra": {
+    "name": "Ingleses",
+    "description": "Granjas y defensa: granjas baratas y tropas que pegan más junto a sus centros urbanos y torres.",
+    "cultures": [
+      "Cazadores de Britania",
+      "Britanos y celtas",
+      "Inglaterra medieval",
+      "Inglaterra Tudor y marina",
+      "Reino Unido victoriano",
+      "Reino Unido moderno"
+    ],
+    "effects": [
+      { "type": "cost_mult", "target": "farm", "value": 0.75 },
+      { "type": "alarm", "target": "land", "value": 1, "radius": 4, "buildings": ["town_center", "tower"] },
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "build_hp_mult", "target": "farm", "value": 1.25 },
+      { "type": "cost_mult", "target": "tower", "value": 0.85 }
+    ]
+  },
+  "alemania": {
+    "name": "Alemanes",
+    "description": "Fe y oficio: el prelado anima a los aldeanos, y las reliquias de los campamentos refuerzan las torres.",
+    "cultures": [
+      "Cazadores de Europa central",
+      "Pueblos germanos",
+      "Sacro Imperio",
+      "Estados alemanes y Prusia",
+      "Imperio alemán",
+      "Alemania moderna"
+    ],
+    "effects": [
+      { "type": "relics", "target": "tower", "value": 2, "gold": 1 },
+      { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
+      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 },
+      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1 }
+    ]
+  },
+  "francia": {
+    "name": "Franceses",
+    "description": "Caballería y crecimiento: carga al avanzar y centro urbano más rápido en cada edad.",
+    "cultures": [
+      "Cazadores de la Galia",
+      "Galos",
+      "Reino de Francia medieval",
+      "Francia de los Borbones",
+      "Francia imperial y republicana",
+      "Francia moderna"
+    ],
+    "effects": [
+      { "type": "charge", "target": "cavalry", "value": 1.25, "min_steps": 4 },
+      { "type": "charge", "target": "armor", "value": 1.25, "min_steps": 4 },
+      { "type": "queue_haste", "target": "town_center", "value": 1, "every": [6, 5, 4, 3, 3, 2] },
+      { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
+      { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
+      { "type": "gather_mult", "target": "food", "value": 1.1 }
+    ]
+  },
+  "china": {
+    "name": "Chinos",
+    "description": "Dinastías y funcionarios: un gobierno con su ventaja en cada edad e impuestos en oro.",
+    "cultures": [
+      "Aldeas del Yangshao",
+      "Shang y Zhou",
+      "Dinastías Tang y Song",
+      "Dinastía Ming",
+      "Qing tardío y república",
+      "China moderna"
+    ],
+    "effects": [
+      {
+        "type": "dynasty_choice",
+        "target": "all",
+        "value": 1,
+        "choices": [
+          { "id": "shang", "age": 2, "name": "Dinastía Shang", "description": "Infantería y lanceros con +1 de ataque.",
+            "effects": [{"type": "stat_add", "target": "infantry", "stat": "attack", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "attack", "value": 1}] },
+          { "id": "zhou", "age": 2, "name": "Dinastía Zhou", "description": "+10 % de comida recolectada.",
+            "effects": [{"type": "gather_mult", "target": "food", "value": 1.1}] },
+          { "id": "tang", "age": 3, "name": "Dinastía Tang", "description": "La caballería tiene +10 % de vida y los exploradores ven 1 casilla más.",
+            "effects": [{"type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1}, {"type": "vision_add", "target": "scout", "value": 1}] },
+          { "id": "song", "age": 3, "name": "Dinastía Song", "description": "+6 % de todos los recursos recolectados.",
+            "effects": [{"type": "gather_mult", "target": "all", "value": 1.06}] },
+          { "id": "ming", "age": 4, "name": "Dinastía Ming", "description": "Todas las tropas de tierra tienen +6 % de vida.",
+            "effects": [{"type": "stat_mult", "target": "land", "stat": "hp", "value": 1.06}] },
+          { "id": "qing", "age": 4, "name": "Dinastía Qing", "description": "+12 % de oro recolectado.",
+            "effects": [{"type": "gather_mult", "target": "gold", "value": 1.12}] },
+          { "id": "autofortalecimiento", "age": 5, "name": "Autofortalecimiento", "description": "Las tropas con arma de fuego y las de asedio cuestan un 10 % menos.",
+            "effects": [{"type": "cost_mult", "target": "gun", "value": 0.9}, {"type": "cost_mult", "target": "siege", "value": 0.9}] },
+          { "id": "republica", "age": 5, "name": "República", "description": "Las tropas de tierra se entrenan un 15 % más rápido.",
+            "effects": [{"type": "train_mult", "target": "land", "value": 0.85}] },
+          { "id": "planificacion", "age": 6, "name": "Economía planificada", "description": "+15 % de oro y piedra recolectados.",
+            "effects": [{"type": "gather_mult", "target": "gold", "value": 1.15}, {"type": "gather_mult", "target": "stone", "value": 1.15}] },
+          { "id": "apertura", "age": 6, "name": "Reforma y apertura", "description": "+8 % de todos los recursos recolectados.",
+            "effects": [{"type": "gather_mult", "target": "all", "value": 1.08}] }
+        ]
+      },
+      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "age_time_mult", "target": "all", "value": 0.85 }
+    ]
+  },
+  "japon": {
+    "name": "Japoneses",
+    "description": "Aldeas y disciplina: granjas mejores junto al centro urbano y edificios que hacen dos trabajos.",
+    "cultures": [
+      "Cultura Jōmon",
+      "Cultura Yayoi",
+      "Japón feudal (Heian y samuráis)",
+      "Sengoku y shogunato Tokugawa",
+      "Japón Meiji",
+      "Japón moderno"
+    ],
+    "effects": [
+      { "type": "farm_ring", "target": "town_center", "value": [0.1, 0.15, 0.2, 0.25, 0.3, 0.35], "radius": 3 },
+      { "type": "works_as", "target": "house", "value": "mill", "note": "También recibe comida, como un molino." },
+      { "type": "works_as", "target": "mining_camp", "value": "blacksmith", "note": "También investiga las mejoras de ataque y armadura: hace de herrería." },
+      { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
+      { "type": "stat_add", "target": "infantry", "stat": "armor", "value": 1 },
+      { "type": "stat_add", "target": "spear", "stat": "armor", "value": 1 }
+    ]
+  },
+  "mongolia": {
+    "name": "Mongoles",
+    "description": "Nómadas: mueven todos sus edificios y el ovoo les permite producir dos unidades a la vez.",
+    "cultures": [
+      "Cazadores de la estepa",
+      "Pastores xiongnu y túrquicos",
+      "Imperio mongol",
+      "Kanatos sucesores y Qing",
+      "Mongolia (Qing y autonomía)",
+      "Mongolia moderna"
+    ],
+    "effects": [
+      { "type": "relocate", "target": "all", "value": 0.25, "turns": 1 },
+      { "type": "double_production", "target": "ovoo", "value": 30 },
+      { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
+      { "type": "cost_mult", "target": "cavalry", "value": 0.9 }
+    ]
+  },
+  "otomanos": {
+    "name": "Otomanos",
+    "description": "Escuela militar y visires: una tropa gratis cada pocos turnos y mejoras por producir tropas.",
+    "cultures": [
+      "Aldeas de Anatolia",
+      "Hititas y frigios",
+      "Selyúcidas y primeros otomanos",
+      "Imperio otomano",
+      "Otomanos de las reformas",
+      "Turquía moderna"
+    ],
+    "effects": [
+      { "type": "production_slot", "target": "barracks", "value": 1, "from_age": 4 },
+      { "type": "train_mult", "target": "land", "value": 0.85 },
+      { "type": "cost_mult", "target": "gun", "value": 0.9 },
+      { "type": "cost_mult", "target": "siege", "value": 0.9 },
+      { "type": "viziers", "target": "all", "value": 1, "thresholds": [4, 12, 25, 45], "choices": [{"id": "tesorero", "icon": "ui/gold", "name": "Visir tesorero", "description": "+8 % de oro recolectado.", "effects": [{"type": "gather_mult", "target": "gold", "value": 1.08}]}, {"id": "agronomo", "icon": "ui/food", "name": "Visir agrónomo", "description": "+8 % de comida recolectada.", "effects": [{"type": "gather_mult", "target": "food", "value": 1.08}]}, {"id": "constructor", "icon": "ui/house", "name": "Visir constructor", "description": "Los edificios nuevos tienen +15 % de vida.", "effects": [{"type": "build_hp_mult", "target": "buildings", "value": 1.15}]}, {"id": "caballerizo", "icon": "ui/horseman", "name": "Visir caballerizo", "description": "La caballería cuesta un 10 % menos.", "effects": [{"type": "cost_mult", "target": "cavalry", "value": 0.9}]}, {"id": "maestro_armas", "icon": "ui/spearman", "name": "Visir de armas", "description": "Infantería y lanceros con +1 de ataque.", "effects": [{"type": "stat_add", "target": "infantry", "stat": "attack", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "attack", "value": 1}]}, {"id": "artillero", "icon": "ui/siege_workshop", "name": "Visir artillero", "description": "Las armas de asedio tienen +10 % de ataque.", "effects": [{"type": "stat_mult", "target": "siege", "stat": "attack", "value": 1.1}]}] }
+    ]
+  },
+  "espana": { "alias": "francia", "selectable": false },
+  "eeuu": { "alias": "inglaterra", "selectable": false },
+  "valle": { "alias": "inglaterra", "selectable": false },
+  "norte": { "alias": "rus", "selectable": false },
+  "dunas": { "alias": "mongolia", "selectable": false },
+  "costa": { "alias": "china", "selectable": false }
+}
