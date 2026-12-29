@@ -107,6 +107,10 @@ static func construir(events: Array[Dictionary], animador: TurnAnimator, cell_to
 				var t: float = _golpe(out, ev, animador, acc, cell_to_world, ctx)
 				if _ataque_a_lo_mio(ev, ctx, yo) and (aviso_ataque < 0.0 or t < aviso_ataque):
 					aviso_ataque = t
+			"defense_shot": # torre o centro urbano
+				var suelta: float = animador.blow_start(ev)
+				_poner(out, suelta + acc * TurnAnimator.SHOT_START, Sonidos.COMBATE_FLECHA, ev["from"], String(ev["owner"]), cell_to_world, ctx)
+				_poner(out, suelta + acc * TurnAnimator.SHOT_END, Sonidos.COMBATE_FLECHA_IMPACTO, ev["to"], String(ev["owner"]), cell_to_world, ctx)
 			"died":
 				var uid: int = int(ev["victim_id"])
 				_poner(out, animador.action_start(uid) + acc * 0.05, Sonidos.COMBATE_MUERTE, ev["pos"],

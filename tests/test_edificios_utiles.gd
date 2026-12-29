@@ -4,7 +4,7 @@ extends "res://tests/base_test.gd"
 ## Los que valen por tener más: la casa por la población, la muralla y la puerta por cerrar el paso.
 const REPEATABLE: Array[String] = ["house", "wall", "gate"]
 ## Reglas de `data/buildings.json` que ningún otro edificio suple.
-const OWN_RULES: Array[String] = ["defense", "food_rate", "tree_income", "extract", "school", "market", "shelters"]
+const OWN_RULES: Array[String] = ["defense", "joins_walls", "food_rate", "tree_income", "extract", "school", "market", "shelters"]
 
 
 func _data() -> GameData:

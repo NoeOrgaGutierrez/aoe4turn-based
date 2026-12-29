@@ -37,6 +37,8 @@ var groups: Array[Array] = []
 var clashes: Array[Dictionary] = []
 ## Paso del golpe que tumba al último en caer; -1 si no cae nadie.
 var last_kill: int = -1
+## Sin golpe a golpe, disparos de torres y centros urbanos: `{from, to}` en el mundo. Salen todos a la vez al acabar de andar.
+var _wall_shots: Array[Dictionary] = []
 var _taken: Dictionary = {} # unidad -> golpes que recibe: `{step, push, lands}`
 
 
@@ -54,6 +56,10 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 			raw[uid] = _new_step(uid)
 			order.append(uid)
 		_apply_event(raw[uid], ev, cell_to_world)
+		if String(ev["type"]) == "defense_shot":
+			raw[uid]["_work"] = true
+		if String(ev["type"]) == "defense_shot" and not one_by_one:
+			a._wall_shots.append({"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])})
 	order.sort()
 	for uid in order:
 		var st: Dictionary = raw[uid]
@@ -810,14 +816,20 @@ func active_shots() -> Array[Dictionary]:
 	for st in steps:
 		if not st.has("shot") or not is_striking(int(st["unit_id"])):
 			continue
-		var p: float = action_progress(int(st["unit_id"]))
-		if p < SHOT_START or p >= SHOT_END:
-			continue
-		var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
-		var a: Vector2 = (st["shot"]["from"] as Vector2) + Vector2(0, -22)
-		var b: Vector2 = (st["shot"]["to"] as Vector2) + Vector2(0, -14)
-		var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
-		out.append({"unit_id": int(st["unit_id"]), "from": st["shot"]["from"], "to": st["shot"]["to"], "t": t,
-			"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
-			"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
+		_fly(out, int(st["unit_id"]), st["shot"], action_progress(int(st["unit_id"])))
+	for shot in _wall_shots:
+		_fly(out, -1, shot, work_progress())
 	return out
+
+
+## Añade a `out` el disparo `shot` si a esa altura del golpe (`p`, 0..1) está en el aire.
+static func _fly(out: Array[Dictionary], uid: int, shot: Dictionary, p: float) -> void:
+	if p < SHOT_START or p >= SHOT_END:
+		return
+	var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
+	var a: Vector2 = (shot["from"] as Vector2) + Vector2(0, -22)
+	var b: Vector2 = (shot["to"] as Vector2) + Vector2(0, -14)
+	var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
+	out.append({"unit_id": uid, "from": shot["from"], "to": shot["to"], "t": t,
+		"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
+		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})

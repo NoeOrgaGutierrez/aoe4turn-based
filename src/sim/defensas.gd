@@ -31,9 +31,9 @@ static func footprint_cell_toward(p: Vector2i, b: Building) -> Vector2i:
 	return Vector2i(clampi(p.x, b.origin.x, b.origin.x + b.size.x - 1), clampi(p.y, b.origin.y, b.origin.y + b.size.y - 1))
 
 
-## Disparos de las torres de este turno: cada torre completa y en pie (de un jugador) apunta a la unidad viva enemiga
+## Disparos de las torres y los centros urbanos de este turno (`defense`): cada uno completo y en pie (de un jugador) apunta a la unidad viva enemiga
 ## más cercana dentro de su `defense.range` (empate: id menor), aunque su bando no la vea. Una torre dispara
-## una vez por turno. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
+## una vez por turno; un centro urbano que se está mudando, no. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
 ## Cada disparo: {"b": torre, "unit": objetivo, "damage": daño}.
 static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
@@ -43,7 +43,8 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 	uids.sort()
 	for bid in bids:
 		var b: Building = state.buildings[bid]
-		if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or not data.is_defensive(b.kind):
+		if not b.complete or b.is_ruined() or b.owner == Unit.OWNER_NEUTRAL or b.relocate_remaining > 0 \
+				or not data.is_defensive(b.kind):
 			continue
 		var reach: int = int(data.defense(b.kind)["range"])
 		var best: Unit = null
@@ -202,7 +203,7 @@ static func wall_neighbours(buildings: Dictionary, data: GameData, b: Building) 
 	var joined: Dictionary = {}
 	for other: Building in buildings.values():
 		if other.id != b.id and other.owner == b.owner and not other.is_ruined() \
-				and (other.barrier != "" or data.is_defensive(other.kind)):
+				and (other.barrier != "" or data.joins_walls(other.kind)):
 			for c in other.cells():
 				joined[c] = true
 	return mask_from_cells(b.cells(), joined)

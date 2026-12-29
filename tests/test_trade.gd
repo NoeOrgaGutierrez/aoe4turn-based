@@ -165,7 +165,7 @@ func test_posts_must_be_discovered_and_cannot_be_attacked() -> void:
 
 func test_market_grows_the_frontier_and_traders_cross_any() -> void:
 	var s := _world()
-	_add(s, "town_center", "rival", Vector2i(24, 10))
+	_add(s, "town_center", "rival", Vector2i(24, 19)) # fuera del alcance de sus flechas
 	var post: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(50, 10))
 	var borders: Frontier = Frontier.of(s.state, s.data, "player")
 	assert_eq(borders.owner_at(_market(s).origin + Vector2i(0, -s.data.frontier_radius("market", 1))), "player", "el mercado da frontera")

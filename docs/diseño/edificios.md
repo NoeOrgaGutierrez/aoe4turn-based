@@ -6,7 +6,7 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
-| Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 5 constructores. Produce aldeanos y exploradores (cola 5); acepta todo |
+| Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 5 constructores. Produce aldeanos y exploradores (cola 5); acepta todo; dispara como la torre (alcance 6, ataque 6) |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 3×3 | 100 madera | 4 | 0 | Depósito de comida |
@@ -99,6 +99,8 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 ## Defensas (#227)
 
+- El centro urbano se defiende solo, igual que una torre y con sus mismos números, desde la primera edad. Mientras se muda (mongoles)
+  no dispara. Las murallas no se dibujan unidas a él; a la torre, sí (`joins_walls`).
 - Una torre completa y en pie dispara una vez al turno a la unidad enemiga viva más cercana dentro de 6 casillas
   (distancia Chebyshev a su huella; empate por id menor). Hace 6 de ataque, con la misma fórmula de daño y armadura
   que las unidades; las torres que caen durante ese turno también disparan. Una torre en obra o en ruinas no dispara.
@@ -245,6 +247,8 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
   urbano y empieza el siguiente.
 - (#227) Dada una torre terminada, cuando hay una unidad enemiga dentro de alcance, entonces dispara una vez con daño
   determinista; una torre en obra o en ruinas no dispara.
+- Dado un centro urbano terminado y en pie con un enemigo a 6 casillas o menos, entonces le dispara una vez por turno; en obra,
+  reparándose o en ruinas, no.
 - (#227) Dada una línea de muralla trazada con arrastre, cuando se confirma, entonces se cobran y crean los tramos
   válidos, se saltan obstáculos, y los constructores continúan la línea.
 - (#227) Dada una puerta terminada, entonces solo la atraviesan las unidades de su dueño; al destruir una barrera,
