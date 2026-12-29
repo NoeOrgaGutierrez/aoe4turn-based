@@ -1110,7 +1110,7 @@ func _refresh_rares(s: GameState) -> void:
 	for kind in held:
 		var r := TextureRect.new()
 		r.name = kind
-		r.texture = view.art.portrait_texture("building/" + kind, view.team_color(session.me), 28)
+		r.texture = IconText.model("building/" + kind, 28, s.color_of(session.me, session.data))
 		r.custom_minimum_size = Vector2(28, 28)
 		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.tooltip_text = "%s: %s" % [session.data.display_name(kind), String(session.data.buildings[kind]["rare"]["text"]).to_lower()]

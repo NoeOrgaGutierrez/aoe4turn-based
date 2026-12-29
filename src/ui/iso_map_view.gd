@@ -19,8 +19,10 @@ func other_select_color(owner: String) -> Color:
 	return ALLY_SELECT_COLOR if session.state.allied(owner, session.me) else ENEMY_SELECT_COLOR
 
 
-## Color de selección de un edificio de `owner`: los propios, en verde.
+## Color de selección de un edificio de `owner`: los propios, en verde; los neutrales, en claro.
 func building_select_color(owner: String) -> Color:
+	if owner == Unit.OWNER_NEUTRAL:
+		return FREE_COLOR
 	return OWN_BUILDING_SELECT_COLOR if owner == session.me else other_select_color(owner)
 
 

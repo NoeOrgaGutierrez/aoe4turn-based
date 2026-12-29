@@ -47380,6 +47380,197 @@
     "render": "3d",
     "sheet": "res://assets/art/building/ovoo_mongolia_dano.png"
   },
+  "building/rare_copper": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      27,
+      58,
+      85,
+      62
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_copper_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_copper.png"
+  },
+  "building/rare_horses": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      25,
+      62,
+      87,
+      58
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_horses_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_horses.png"
+  },
+  "building/rare_marble": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      29,
+      50,
+      83,
+      71
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_marble_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_marble.png"
+  },
+  "building/rare_salt": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      26,
+      72,
+      86,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_salt_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_salt.png"
+  },
+  "building/rare_silk": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      29,
+      48,
+      83,
+      73
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_silk_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_silk.png"
+  },
+  "building/rare_spices": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      28,
+      56,
+      84,
+      65
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_spices_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_spices.png"
+  },
+  "building/rare_sulfur": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      26,
+      72,
+      86,
+      48
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "humos": [
+      [
+        1,
+        -20,
+        1.33
+      ]
+    ],
+    "loop": false,
+    "mask": "res://assets/art/building/rare_sulfur_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_sulfur.png"
+  },
+  "building/rare_yew": {
+    "anchor": [
+      68,
+      100
+    ],
+    "body": [
+      28,
+      37,
+      84,
+      83
+    ],
+    "directions": 1,
+    "fps": 1.0,
+    "frame_size": [
+      136,
+      136
+    ],
+    "frames": 4,
+    "loop": false,
+    "mask": "res://assets/art/building/rare_yew_mask.png",
+    "render": "3d",
+    "sheet": "res://assets/art/building/rare_yew.png"
+  },
   "building/siege_workshop": {
     "anchor": [
       96,

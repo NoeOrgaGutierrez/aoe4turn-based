@@ -192,3 +192,21 @@ func test_every_map_has_rares_on_both_sides() -> void:
 					if Rares.is_rare(s.data, b):
 						found[b.origin] = b.kind
 				assert_eq(found.size(), count * 2, "%s, semilla %d" % [type, seed_value])
+
+
+func test_market_window_lists_them_apart() -> void:
+	var s := _world()
+	var m := _market(s)
+	var post: Building = _add(s, "trading_post", Unit.OWNER_NEUTRAL, Vector2i(35, 10))
+	var b := _rare(s)
+	assert_eq(MarketPanel.rare_rows(s.state, s.data, m).size(), 1)
+	assert_eq(SelectionController.settle(s, m.id, b.id), "No queda ningún comerciante libre en este mercado: entrena otro.")
+	var u := _trader(s)
+	var other := _trader(s)
+	SelectionController.settle(s, m.id, b.id)
+	var sent: Unit = u if u.route == b.id else other
+	assert_eq(sent.route, b.id)
+	assert_eq(MarketPanel.rare_rows(s.state, s.data, m)[0]["mine"], sent.id)
+	assert_eq(MarketPanel.destination_rows(s.state, s.data, m).map(func(r: Dictionary) -> int: return r["id"]), [post.id])
+	assert_eq(int(MarketPanel.destination_rows(s.state, s.data, m)[0]["count"]), 1, "el instalado no cuenta en la ruta")
+	assert_true(not MarketPanel.spread(s.state, s.data, m).get(post.id, []).has(sent.id), "ni se reparte")

@@ -144,7 +144,9 @@ static func rare_text(state: GameState, data: GameData, b: Building, viewer: Str
 	for type in income:
 		parts.append("+%d {%s}/{turn}" % [int(income[type]), type])
 	var who: String = Rares.holder_seen(state, b, viewer)
-	parts.append("tuyo" if who == viewer else "de %s" % state.name_of(who, data) if who != "" else "sin dueño a la vista")
+	var fog: Vision = state.vision_of(viewer)
+	parts.append("tuyo" if who == viewer else "de %s" % state.name_of(who, data) if who != "" else
+		"libre" if fog == null or b.cells().any(fog.is_visible) else "no lo ves ahora")
 	return "   ".join(parts)
 
 

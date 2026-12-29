@@ -250,8 +250,8 @@ func _destination(market: Building, place: Dictionary) -> void:
 func _rare(info: Dictionary) -> void:
 	var b: Building = session.state.buildings[info["id"]]
 	var row: HBoxContainer = _row()
-	var icon: TextureRect = _icon(b.kind, row)
-	icon.texture = ArtCatalog.shared().portrait_texture("building/" + b.kind, Color.WHITE, 40)
+	var icon: TextureRect = _icon("trade", row)
+	icon.texture = IconText.model("building/" + b.kind, 36)
 	icon.custom_minimum_size = Vector2(36, 36)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", 0)

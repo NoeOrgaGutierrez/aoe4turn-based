@@ -72,6 +72,12 @@ static func texture(key: String) -> Texture2D:
 	return _art.get_texture("ui/" + key) if _art.has_entry("ui/" + key) else null
 
 
+## Dibujo de un edificio del mapa a `px` píxeles, para enseñarlo en una ventana.
+static func model(key: String, px: int, color: Color = Color.WHITE) -> Texture2D:
+	texture("gold") # carga el catálogo
+	return _art.portrait_texture(key, color, px)
+
+
 ## Cambia por su icono los recursos, los turnos y los valores de combate que van detrás de una cifra en un texto de `data/`:
 ## «un 20 % más de madera» -> «un 20 % más {wood}». «Hachas de piedra» se queda igual.
 static func iconize(source: String) -> String:
