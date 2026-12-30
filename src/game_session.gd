@@ -5,6 +5,10 @@ extends RefCounted
 signal state_changed
 signal turn_resolved(events: Array[Dictionary])
 signal turn_started(turn: int)
+## En red: le toca a un equipo con personas (`moving`), que mueven sus tropas a la vez hasta que todas terminan.
+signal phase_opened
+## En red: orden que acaba de dar el jugador de esta pantalla (función de `OrderLog.FUNCS` y argumentos), para mandarla.
+signal ordered(f: String, args: Array)
 ## Con las tropas por orden: lo que acaban de hacer las tropas a las que se ha dado una orden (`TroopTurns.act`).
 signal troops_acted(events: Array[Dictionary])
 ## La partida ha acabado (#223): "player", "rival" o "draw". Se emite al acabar la resolución del turno (tras las
@@ -167,6 +171,8 @@ func _begin_turn_log() -> void:
 
 ## Apunta una orden de `who` si es la de `log_owner` (y no se está resolviendo, que la ignora).
 func _rec(f: String, args: Array, who: String) -> void:
+	if net and who == me and not replaying and _log_muted == 0 and state != null and not is_resolving:
+		ordered.emit(f, args)
 	if order_log != null and who == log_owner and _log_muted == 0 and state != null and not is_resolving:
 		order_log.add(f, args)
 
@@ -1576,9 +1582,62 @@ var _troop_events: Array[Dictionary] = []
 var _ai_playing: bool = false
 
 
+## Partida en red (`JuegoRed`): los equipos van siempre en el mismo orden, sea quien sea `me`, y la ronda se para en cada equipo con
+## personas (`phase_opened`) hasta que `close_phase` dice que han terminado. Cada orden, propia o ajena, se hace al llegar.
+var net: bool = false
+## Se están aplicando órdenes que ya están mandadas: no se anuncian (`ordered`).
+var replaying: bool = false
+var _point: Dictionary = {}
+var _point_events: int = 0
+
+
+## ¿Puede mover ahora sus tropas el jugador de esta pantalla?
+func my_turn() -> bool:
+	return not is_resolving and (not net or moving.has(me))
+
+
+## En red: empieza la ronda por el primer equipo.
+func open_round() -> void:
+	_phases = _team_order()
+	_phases.append([])
+	_troop_events = []
+	_open_phase()
+
+
+func _open_phase() -> void:
+	var team: Array = _phases[0]
+	if team.any(func(who: String) -> bool: return not state.ai.has(who) and not state.eliminated.has(who)):
+		moving = team
+		is_resolving = false
+		_point = state.to_dict()
+		_point_events = _troop_events.size()
+		rewind() # todos los navegadores siguen desde el mismo estado releído, tengan que volver a él o no
+		phase_opened.emit()
+	else:
+		is_resolving = true
+		_next_phase()
+
+
+## En red: las personas del equipo que mueve han terminado.
+func close_phase() -> void:
+	is_resolving = true
+	_next_phase()
+
+
+## Estado al empezar a mover el equipo de ahora, como `GameState.to_dict`.
+func phase_start() -> Dictionary:
+	return _point
+
+
+## Vuelve al momento en que empezó a mover el equipo de ahora.
+func rewind() -> void:
+	state = GameState.from_dict(_point.duplicate(true), data)
+	_troop_events.resize(_point_events)
+
+
 ## Hace ya las órdenes que se acaban de dar a `ids`, si se juega por orden. La IA da todas las suyas y se hacen después.
 func _act_now(ids: Array[int], who: String) -> void:
-	if who != me or not TroopTurns.on(state) or _log_muted > 0 or _ai_playing:
+	if not TroopTurns.on(state) or _log_muted > 0 or _ai_playing or not (moving.has(who) if net else who == me):
 		return
 	var events: Array[Dictionary] = TroopTurns.act(state, data, ids)
 	if events.is_empty():
@@ -1588,12 +1647,12 @@ func _act_now(ids: Array[int], who: String) -> void:
 	state_changed.emit()
 
 
-## Los equipos en el orden en que juegan: primero el del jugador, y dentro de él, él antes que sus aliados.
+## Los equipos en el orden en que juegan: primero el del jugador, y dentro de él, él antes que sus aliados. En red, por orden de bando.
 func _team_order() -> Array[Array]:
 	var out: Array[Array] = []
 	var at: Dictionary = {} # equipo -> puesto
 	var players: Array = state.active_players().duplicate()
-	if players.has(me):
+	if players.has(me) and not net:
 		players.erase(me)
 		players.push_front(me)
 	for who: String in players:
@@ -1628,7 +1687,7 @@ func _next_phase() -> void:
 	else:
 		_troop_events.append_array(events)
 		if events.is_empty():
-			_next_phase()
+			_continue()
 			return
 	turn_resolved.emit(events)
 	state_changed.emit()
@@ -1688,7 +1747,7 @@ func finish_resolution() -> void:
 	if not is_resolving:
 		return
 	if not _phases.is_empty() and state.winner == "":
-		_next_phase()
+		_continue()
 		return
 	if state.winner != "":
 		game_over.emit(state.winner) # `is_resolving` se queda activo: congelada, sin más órdenes
@@ -1696,6 +1755,15 @@ func finish_resolution() -> void:
 	is_resolving = false
 	_begin_turn_log()
 	turn_started.emit(state.turn)
+	if net and not is_over():
+		open_round()
+
+
+func _continue() -> void:
+	if net:
+		_open_phase()
+	else:
+		_next_phase()
 
 
 ## true si la partida ya tiene resultado (#223): no se aceptan más turnos.

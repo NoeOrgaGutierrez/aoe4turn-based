@@ -129,9 +129,9 @@ func _terminar(s: GameSession) -> void:
 		s.end_turn()
 
 
-## En red, turno terminado a la espera de los demás (se puede seguir dando órdenes).
+## En red, ya he terminado o mueve otro equipo.
 func _esperando_a_otros() -> bool:
-	return _main._juego_red != null and _main._juego_red.esperando
+	return _main._juego_red != null and (_main._juego_red.terminado() or not _main.session.my_turn())
 
 
 func _orden(p: PackedStringArray) -> bool:
@@ -483,7 +483,13 @@ func _orden(p: PackedStringArray) -> bool:
 			print("  turno %d" % s.state.turn)
 			return true
 		"mi_turno":
-			RivalAI.play(s, s.me)
+			if s.net: # la IA apunta cosas en el estado que los demás no verían
+				for o: Array in preload("res://tools/red/amigo_bot.gd").ordenes_de_la_ia(s):
+					var log := OrderLog.new()
+					log.add(o[0], o[1])
+					log.apply(s, s.me)
+			else:
+				RivalAI.play(s, s.me)
 			return true
 		"jugar_solo":
 			s.hold_resolution = false
@@ -500,7 +506,7 @@ func _orden(p: PackedStringArray) -> bool:
 			var turno: int = s.state.turn
 			await _terminar(s)
 			var esperado: int = 0
-			while (s.is_resolving or s.state.turn == turno) and esperado < MAX_ESPERA_TURNO:
+			while (s.is_resolving or s.state.turn == turno or _esperando_a_otros()) and esperado < MAX_ESPERA_TURNO:
 				if s.is_over() and _pantalla_final():
 					break # partida acabada (#223): se queda congelada y sale la pantalla final
 				await _frames(10)

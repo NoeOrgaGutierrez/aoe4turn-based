@@ -10,7 +10,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 - Las órdenes se dan durante el turno y nada se mueve hasta terminarlo: se ve la previsión (ver "Silueta en el destino") y todo,
   movimientos, golpes, economía, producción y obras, se resuelve a la vez. Las órdenes que se dan mientras se resuelve se
-  ignoran. (Contra la IA las tropas van por bandos: `turnos_por_orden.md`. Todo a la vez, solo en línea por ahora.)
+  ignoran. (Así era con todo a la vez; ahora las tropas van por bandos: `turnos_por_orden.md`.)
 - **Ver lo que va a pasar (#205):** al seleccionar una unidad con orden, la pantalla dibuja lo que hará el turno siguiente (ver `unidades.md`,
   "Plan del turno siguiente"). No hay una simulación aparte: la previsualización ejecuta la misma resolución de esa
   unidad sobre una **copia** del estado (`TurnResolver.preview_unit`), así que el resultado es el mostrado, no
@@ -182,7 +182,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   que pase un peligro para volver a lo suyo ni los que se ponen a salvo.
 - Un **centro urbano sin nada en cola** que podría entrenar algo se recuerda una vez por turno, después de las unidades: así no se olvida
   encargar aldeanos. Con «Repetir» no hace falta.
-- Para dejar a una unidad quieta a propósito (solo en línea; contra la IA, «Defenderse», `turnos_por_orden.md`): **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
+- Para dejar a una unidad quieta a propósito (ya no; ahora, «Defenderse», `turnos_por_orden.md`): **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
   **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su
   postura. Se guardan con la partida y van en el registro de órdenes de la red (`set_guard`).
 
@@ -354,13 +354,6 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
 
 Detalle en `multijugador.md`. Lo que cambia en los turnos:
 
-- Con dos humanos no hay IA (`rival_ai_enabled = false`): las órdenes del `rival` llegan por la red. La simulación no cambia.
-- La sesión apunta cada orden aceptada en el **registro del turno** (`OrderLog`). Al resolver, se vuelve al estado del
-  **inicio del turno** y se aplican el registro de `player` y luego el de `rival`, en los dos navegadores igual; después
-  `TurnResolver.resolve` como siempre.
-- **Suma de control** por turno: SHA-256 del JSON de `GameState.to_dict()` con las claves ordenadas, al empezar cada turno.
-  Dos sumas distintas = desincronización (se avisa, no se sigue).
-- Guardar/Cargar de ranuras no se usan en red; la partida se reconstruye desde el servidor (semilla + órdenes de cada
-  turno) o desde la copia local por sala.
-- Criterio: dados dos clientes con el mismo estado y los mismos registros, cuando resuelven N turnos, entonces sus sumas
-  de control son iguales en cada turno, sea cual sea el orden en que llegaron los registros.
+- Cada orden se manda al darla; el servidor las numera y todos los navegadores las aplican en ese orden.
+- Guardar/Cargar de ranuras no se usan en red; la partida se reconstruye desde el servidor (semilla + jugadas) o desde la copia local por sala.
+- Criterio: con las mismas jugadas, todos los navegadores tienen la misma suma de control.

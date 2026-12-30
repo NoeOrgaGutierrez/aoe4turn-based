@@ -62,7 +62,7 @@ el mismo PR.
 Para probar el **multijugador** (#230) hace falta un servidor de salas: `cd server && npx wrangler dev --port 8787` lo
 arranca en local sin cuenta de Cloudflare, y `AOE_SERVIDOR=ws://127.0.0.1:8787` hace que el juego lo use. Con
 `godot --headless --script tools/red/amigo_bot.gd` un amigo de mentira crea una sala (su código queda en
-`user://amigo_bot.txt`) o, con el código como argumento, se une a la tuya (`-- CODIGO NOMBRE`; varios a la vez para llenar una sala); juega solo y termina cada turno enseguida (o a los N segundos con `BOT_ESPERA=N`).
+`user://amigo_bot.txt`) o, con el código como argumento, se une a la tuya (`-- CODIGO NOMBRE`; varios a la vez para llenar una sala); juega solo como la IA (`BOT_ESPERA=N` tarda N segundos más en terminar; `BOT_ALIADO=normal` crea una sala de los dos juntos contra una máquina).
 En el guion: `boton Jugar con amigos`, `escribir_en NameEdit Noe`, `escribir_en CodeEdit ABCDE`, `boton Unirse` (o
 `boton Crear partida` y `boton StartButton`). `tools/red/prueba_red.gd` prueba de punta a punta sin pantalla (dos navegadores y una máquina).
 `JUGAR_COMO=rival` juega como el segundo jugador sin red.

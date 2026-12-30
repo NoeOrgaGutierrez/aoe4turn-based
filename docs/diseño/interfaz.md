@@ -154,7 +154,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   con su número (dorado; rojo si es atacar). Con `Mayús` pulsado, otra línea blanca va del último destino al ratón. Con «Mover»,
   el modo sigue hasta soltar `Mayús`. En Firefox, `Mayús`+clic derecho abre además el menú del navegador:
   ahí conviene «Mover» y clics izquierdos.
-- **Posturas (#243)**, solo en línea (contra la IA, el botón «Defenderse»): botones de postura de las unidades militares en el panel de selección (detalle en `combate.md`).
+- **Posturas (#243)** (ya no salen: las sustituye el botón «Defenderse»): botones de postura de las unidades militares en el panel de selección (detalle en `combate.md`).
 - Descripción emergente: al pasar el ratón sale un cuadro con el nombre (dorado), la descripción, el coste con icono (en rojo lo
   que falta) y, si el botón está desactivado, el motivo (faltan recursos, cola llena, población al máximo, resolviendo turno). Nombres,
   iconos y descripciones salen de `data/`: `description` en `units.json` y `buildings.json`, y `data/orders.json` para las órdenes
@@ -273,8 +273,7 @@ Detalle en `multijugador.md`. Lo que cambia en la interfaz:
 - **Jugador local** (`GameSession.me`, hecho en la parte 4): niebla, minimapa, recursos, población, inactivos, colores de
   selección, órdenes, cámara inicial y pantalla final se calculan desde el jugador local en vez de siempre `player`.
   Contra la IA, `me` = `player` y nada cambia. `--como=rival` juega como el segundo jugador (sin IA) para probarlo.
-- Al terminar el turno en red: aviso arriba "Esperando a <nombre>…" y botón de terminar apagado, pero se puede seguir dando órdenes; "<nombre> ya ha terminado su
-  turno"; "<nombre> no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar"
-  y "Salir al menú".
+- En red, arriba: "Juega <nombre>" o "Esperando a <nombre>" (si falta alguien de tu equipo), con lo que puedes hacer mientras y el botón de
+  terminar apagado; "no está conectado"; "Sin conexión, reintentando…"; aviso de desincronización con "Volver a cargar" y "Salir al menú".
 - Pausa en red: Guardar y Cargar desactivados (con el motivo); "Enlace para volver" con "Copiar"; "Salir al menú" sin
   preguntar. Pantalla final con "Tú" y el nombre del amigo.
