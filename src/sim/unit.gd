@@ -23,10 +23,9 @@ var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
 ## Bando: "player", "rival" (IA) o "neutral" (puestos comerciales, sin tropas). Los jugadores que no son aliados son enemigos.
 var owner: String = OWNER_PLAYER
-## Vida actual y máxima, armadura y ataque (de `data/`). `dead`: vida 0, desaparece al empezar el turno siguiente.
+## Vida actual y máxima y ataque (de `data/`). `dead`: vida 0, desaparece al empezar el turno siguiente.
 var hp: int = 1
 var max_hp: int = 1
-var armor: int = 0
 var attack: int = 0
 ## Alcance extra sobre el de `data/units.json` por mejoras o civilización (`Modifiers`); 0 casi siempre.
 var range_bonus: int = 0
@@ -41,7 +40,7 @@ var acted: int = ACT_FREE
 var flying: bool = false
 var dead: bool = false
 ## Figuras del grupo completo (`Squads`); 1 = va sola (explorador, comerciante, tanque...). `hp` y `max_hp` son los de todas juntas;
-## `attack` y `armor`, los de cada una.
+## `attack`, el de cada una.
 var squad: int = 1
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
@@ -85,7 +84,6 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.carry_capacity = data.carry_capacity(unit_kind) * u.men()
 	u.max_hp = data.max_hp(unit_kind) * u.men()
 	u.hp = u.max_hp
-	u.armor = data.armor(unit_kind)
 	u.attack = data.attack(unit_kind)
 	u.flying = data.is_flying(unit_kind)
 	for t in GameData.RESOURCE_TYPES:
@@ -122,7 +120,6 @@ func to_dict() -> Dictionary:
 		"owner": owner,
 		"hp": hp,
 		"max_hp": max_hp,
-		"armor": armor,
 		"attack": attack,
 		"dead": dead,
 		"attack_unit_id": attack_unit_id,
@@ -181,7 +178,6 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.owner = String(d["owner"])
 	u.hp = int(d["hp"])
 	u.max_hp = int(d["max_hp"])
-	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
 	u.squad = int(d.get("squad", 1))
 	u.range_bonus = int(d.get("range_bonus", 0))

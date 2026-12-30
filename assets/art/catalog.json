@@ -65530,21 +65530,6 @@
     "loop": false,
     "sheet": "res://assets/art/ui/archery_range.png"
   },
-  "ui/armor": {
-    "anchor": [
-      12,
-      12
-    ],
-    "directions": 1,
-    "fps": 1.0,
-    "frame_size": [
-      24,
-      24
-    ],
-    "frames": 1,
-    "loop": false,
-    "sheet": "res://assets/art/ui/armor.png"
-  },
   "ui/army_form": {
     "anchor": [
       12,

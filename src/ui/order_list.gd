@@ -7,7 +7,7 @@ extends RefCounted
 ##   "id": "move" | "explore" | "defend" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
-##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
+##   "stats": vida, ataque, alcance... de la tropa que se entrena, con iconos (solo si lucha),
 ##   "takes": turnos que tarda (al entrenar, investigar o construir: con un grupo de aldeanos),
 ##   "cost": {recurso: cantidad} ({} si no cuesta),
 ##   "missing": recursos que faltan para pagar el coste,
@@ -196,7 +196,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		if data.attack(unit_kind) > 0:
 			var sample: Unit = Unit.create(-1, unit_kind, b.origin, data)
 			mods.apply_to_unit(sample)
-			te["stats"] = "{life} %d  {attack} %s  {armor} %d  {range} %d  {speed} %d" % [sample.max_hp, SelectionSummary.attack_text(sample), sample.armor,
+			te["stats"] = "{life} %d  {attack} %s  {range} %d  {speed} %d" % [sample.max_hp, SelectionSummary.attack_text(sample),
 				data.unit_range(sample), sample.move_per_turn]
 		var matchup: String = matchup_text(data, unit_kind)
 		if matchup != "":

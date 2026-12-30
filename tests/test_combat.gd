@@ -47,10 +47,10 @@ func test_everything_has_hp_from_data() -> void:
 func test_damage_formula_with_minimum() -> void:
 	var d := GameData.new()
 	d.load_all()
-	assert_eq(d.damage(8, 1), 7)
-	assert_eq(d.damage(6, 0), 6)
-	assert_eq(d.damage(1, 3), d.min_damage())
-	assert_eq(d.damage(3, 3), d.min_damage())
+	assert_eq(d.damage(8), 8)
+	assert_eq(d.damage(0), d.min_damage())
+	assert_eq(d.damage_vs_building("spearman", 8), 6, "una tropa hace a un edificio tres cuartos de su ataque")
+	assert_eq(d.damage_vs_building("cannon", 30), 90, "el asedio, el triple")
 
 
 func test_new_units_and_buildings_start_at_full_hp() -> void:
@@ -219,7 +219,7 @@ func test_idle_troops_do_not_attack_buildings_without_an_order() -> void:
 	assert_eq(h.hp, 300)
 	_order_building(r, h)
 	tick(s)
-	assert_eq(h.hp, 300 - 4 * (7 - 3), "daño = ataque − armadura del edificio")
+	assert_eq(h.hp, 300 - 4 * 5, "tres cuartos de su ataque: floor(7 × 0,75)")
 
 
 func _order_building(u: Unit, b: Building) -> void:

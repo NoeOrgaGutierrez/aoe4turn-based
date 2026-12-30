@@ -392,7 +392,7 @@ static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps:
 
 
 ## Los golpes apuntados (`attack_unit_id`): cada unidad viva con objetivo a su alcance golpea con el daño
-## `max(min_damage, ataque − armadura)` y quien lo recibe responde a la vez, aunque caiga con él: todo se calcula antes de aplicar
+## `ataque × ventaja` y quien lo recibe responde a la vez, aunque caiga con él: todo se calcula antes de aplicar
 ## nada. Eventos: attacked, killed, died, ruined.
 static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

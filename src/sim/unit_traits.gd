@@ -1,21 +1,22 @@
 class_name UnitTraits
 extends RefCounted
 ## Rasgos de combate de las unidades propias de una civilización (`data/units.json`, `docs/diseño/combate.md`):
-## `still` (suma el turno que no se mueve), `aura` (suma a las tropas cercanas), `shots` (varios disparos) y `splash`
+## `still` (suma ataque o quita daño recibido el turno que no se mueve), `aura` (suma a las tropas cercanas), `shots` (varios disparos) y `splash`
 ## (daño alrededor del objetivo), `pair` (suma junto a otra igual) y `deflect` (reduce el primer golpe del turno). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
 
 
-## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: el de cada figura en pie, y cada disparo resta la armadura por
-## separado. Lo que salpica (`splash`) hiere también a otras figuras de la misma escuadra.
+## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: el de cada figura en pie y, si tira varias veces, el de cada
+## disparo. Lo que salpica (`splash`) hiere también a otras figuras de la misma escuadra.
 static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var all: int = _one(state, data, a, t) * a.figures()
 	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
-	return braced(data, all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1), t)
+	return braced(state, data, all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1), t)
 
 
-## Lo que le queda por recibir a `t` de un golpe de `damage`: menos si se defiende.
-static func braced(data: GameData, damage: int, t: Unit) -> int:
-	return maxi(damage * int(data.defend_rules()["taken_pct"]) / 100, data.min_damage()) if t.defending else damage
+## Lo que le queda por recibir a `t` de un golpe de `damage`: menos si se defiende y por los rasgos que quitan daño (`guard`, en %).
+static func braced(state: GameState, data: GameData, damage: int, t: Unit) -> int:
+	var pct: int = (100 - _bonus(state, data, t, "guard")) * (int(data.defend_rules()["taken_pct"]) if t.defending else 100)
+	return damage if pct == 10000 else maxi(damage * pct / 10000, data.min_damage())
 
 
 ## Lo que pega `u` al responder a `t`: más si se defiende.
@@ -25,7 +26,7 @@ static func answer(state: GameState, data: GameData, u: Unit, t: Unit) -> int:
 
 static func _one(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var shots: int = int(data.units.get(a.kind, {}).get("shots", 1))
-	return shots * data.damage_vs(a.kind, attack_of(state, data, a), t.kind, armor_of(state, data, t))
+	return shots * data.damage_vs(a.kind, attack_of(state, data, a), t.kind)
 
 
 ## Figuras de `t` a las que alcanza lo que salpica un golpe.
@@ -36,15 +37,11 @@ static func _splashed(rule: Dictionary, t: Unit) -> int:
 ## Daño del golpe de `a` a un edificio.
 static func building_damage(state: GameState, data: GameData, a: Unit, b: Building) -> int:
 	var shots: int = int(data.units.get(a.kind, {}).get("shots", 1))
-	return a.figures() * shots * data.damage_vs_building(a.kind, attack_of(state, data, a), b.armor)
+	return a.figures() * shots * data.damage_vs_building(a.kind, attack_of(state, data, a))
 
 
 static func attack_of(state: GameState, data: GameData, u: Unit) -> int:
 	return u.attack + _bonus(state, data, u, "attack")
-
-
-static func armor_of(state: GameState, data: GameData, u: Unit) -> int:
-	return u.armor + _bonus(state, data, u, "armor")
 
 
 ## Unidades enemigas de `a` que alcanza de rebote su golpe a `t`, por id, con el daño que reciben.
@@ -59,7 +56,7 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 		var o: Unit = state.units[id]
 		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
-			out.append({"unit": o, "damage": braced(data, maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage()), o)})
+			out.append({"unit": o, "damage": braced(state, data, maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage()), o)})
 	return out
 
 

@@ -60,7 +60,7 @@ func test_dispara_a_cuatro_casillas_sin_acercarse() -> void:
 		"el garrotero, que no llega, no responde")
 	assert_eq(at[0]["attacker_id"], (d[1] as Unit).id)
 	assert_eq(at[0]["victim_id"], (d[2] as Unit).id)
-	assert_eq(at[0]["damage"], 4 * 5, "ataque 5 − armadura 0")
+	assert_eq(at[0]["damage"], 4 * 5, "ataque 5")
 	assert_true(bool(at[0]["ranged"]), "el evento lleva proyectil")
 	assert_eq(at[0]["hp"], (d[2] as Unit).max_hp - 4 * 5)
 

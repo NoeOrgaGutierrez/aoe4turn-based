@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## #227: torres de piedra. Datos, un disparo por turno al enemigo más cercano a su alcance (con armadura y bonus),
+## #227: torres de piedra. Datos, un disparo por turno al enemigo más cercano a su alcance (con bonus),
 ## nunca a aliados, sin necesidad de que el enemigo la vea, torre destruida y construida, visión y determinismo.
 
 
@@ -58,8 +58,7 @@ func test_datos_de_la_torre() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all(), str(d.errors))
 	assert_eq(d.building_size("tower"), Vector2i(2, 2))
-	assert_eq(d.max_hp("tower"), 400)
-	assert_eq(d.armor("tower"), 5)
+	assert_eq(d.max_hp("tower"), 500)
 	assert_eq(d.vision_radius("tower"), 8)
 	assert_eq(d.building_cost("tower"), {"stone": 125, "wood": 50})
 	assert_eq(d.build_effort("tower"), 8)
@@ -71,16 +70,15 @@ func test_datos_de_la_torre() -> void:
 	assert_eq(d.defense("house"), {})
 
 
-func test_dano_de_la_torre_con_armadura_y_bonus() -> void:
+func test_dano_de_la_torre_con_bonus() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(d.defense_damage("tower", "clubman", 0), 6)
-	assert_eq(d.defense_damage("tower", "spearman", 1), 5)
-	assert_eq(d.defense_damage("tower", "spearman", 99), 1, "daño mínimo")
+	assert_eq(d.defense_damage("tower", "clubman"), 6)
+	assert_eq(d.defense_damage("tower", "spearman"), 6)
 	d.buildings["tower"]["defense"]["bonus"] = {"cavalry": 2.0}
 	assert_true(d.validate(), str(d.errors))
-	assert_eq(d.defense_damage("tower", "horseman", 1), 11, "6 × 2 − armadura 1")
-	assert_eq(d.defense_damage("tower", "spearman", 1), 5, "el bonus es solo de su clase")
+	assert_eq(d.defense_damage("tower", "horseman"), 12, "6 × 2")
+	assert_eq(d.defense_damage("tower", "spearman"), 6, "el bonus es solo de su clase")
 
 
 func test_validacion_de_defensa() -> void:
@@ -93,7 +91,7 @@ func test_validacion_de_defensa() -> void:
 	_invalid(func(d: GameData) -> void: d.buildings["gate"]["walkable"] = true, "puerta transitable")
 
 
-func test_dispara_al_enemigo_mas_cercano_con_armadura() -> void:
+func test_dispara_al_enemigo_mas_cercano() -> void:
 	var s := _session()
 	var t := _tower(s, Vector2i(10, 10))
 	var near := _unit(s, "spearman", Vector2i(15, 10)) # a 4 casillas de la huella (x 10-11)
@@ -104,12 +102,12 @@ func test_dispara_al_enemigo_mas_cercano_con_armadura() -> void:
 	assert_eq(shots.size(), 1, "una torre dispara una vez por turno")
 	assert_eq(shots[0]["building_id"], t.id)
 	assert_eq(shots[0]["victim_id"], near.id, "al más cercano")
-	assert_eq(shots[0]["damage"], 5, "ataque 6 − armadura 1")
+	assert_eq(shots[0]["damage"], 6, "su ataque")
 	assert_eq(shots[0]["from"], Vector2i(11, 10), "sale de la casilla de la huella más cercana")
 	assert_eq(shots[0]["to"], near.pos)
-	assert_eq(shots[0]["hp"], near.max_hp - 5)
+	assert_eq(shots[0]["hp"], near.max_hp - 6)
 	assert_eq(shots[0]["owner"], "player")
-	assert_eq(near.hp, near.max_hp - 5)
+	assert_eq(near.hp, near.max_hp - 6)
 	assert_eq(far.hp, far.max_hp)
 
 
@@ -133,7 +131,7 @@ func test_alcance_exacto() -> void:
 	out.pos = Vector2i(17, 10) # a 6
 	out.defending = false
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 1, "justo en el alcance")
-	assert_eq(out.hp, out.max_hp - 5)
+	assert_eq(out.hp, out.max_hp - 6)
 
 
 func test_no_dispara_a_aliados() -> void:
@@ -157,7 +155,7 @@ func test_la_torre_del_rival_dispara_al_jugador() -> void:
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["building_id"], t.id)
 	assert_eq(shots[0]["owner"], "rival")
-	assert_eq(mine.hp, mine.max_hp - 4, "ataque 6 − armadura 0, y un 25 % menos por defenderse")
+	assert_eq(mine.hp, mine.max_hp - 4, "ataque 6, y un 25 % menos por defenderse")
 
 
 func test_obra_en_construccion_no_dispara() -> void:
@@ -176,7 +174,7 @@ func test_dispara_aunque_el_enemigo_no_la_vea() -> void:
 	s.state.update_visions(s.data)
 	assert_true(not s.state.rival_vision.knows_building(t.id), "el rival no ve la torre")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 1)
-	assert_eq(foe.hp, foe.max_hp - 5)
+	assert_eq(foe.hp, foe.max_hp - 6)
 
 
 func test_mata_y_cuenta_como_baja() -> void:
@@ -202,7 +200,7 @@ func test_la_torre_se_puede_destruir() -> void:
 	var foe := _unit(s, "spearman", Vector2i(12, 10))
 	assert_true(s.order_attack_building([foe.id], t.id, "rival")["ok"])
 	var ev: Array[Dictionary] = _tick(s)
-	assert_eq(t.hp, 0, "ataque 8 − armadura 5 ≥ 3")
+	assert_eq(t.hp, 0, "el golpe pasa de 3")
 	var ruined: Array[Dictionary] = _of_type(ev, "ruined")
 	assert_eq(ruined.size(), 1)
 	assert_eq(ruined[0]["kind"], "tower")
@@ -285,7 +283,7 @@ func test_el_centro_urbano_dispara_como_la_torre() -> void:
 	var shots: Array[Dictionary] = _of_type(_tick(s), "defense_shot")
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["building_id"], tc.id)
-	assert_eq(foe.hp, foe.max_hp - 5)
+	assert_eq(foe.hp, foe.max_hp - 6)
 	tc.relocate_remaining = 5
 	assert_eq(Defensas.shot_of(s.state, s.data, tc), {}, "mudándose no enseña alcance")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "mudándose no dispara")
@@ -350,7 +348,7 @@ func test_alcance_de_la_torre_seleccionada() -> void:
 	assert_eq(Defensas.reach_rect(_tower(s, Vector2i(1, 46)), 6, s.state.map), Rect2i(0, 40, 9, 8), "sin salirse del mapa")
 	for who: String in ["player", "rival"]:
 		var life: String = SelectionSummary.summarize(s.state, s.data, [] as Array[int], t.id, who)["life"]
-		assert_eq(life, "{life} 400/400  {attack} 6  {armor} 5  {range} 6", "propia y enemiga")
+		assert_eq(life, "{life} 500/500  {attack} 6  {range} 6", "propia y enemiga")
 
 
 func test_sin_alcance_si_no_dispara() -> void:

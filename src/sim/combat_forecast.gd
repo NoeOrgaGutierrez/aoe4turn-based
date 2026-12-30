@@ -146,7 +146,7 @@ static func _answer(c: GameState, data: GameData, t: Unit, tb: Building, near: D
 		return {"unit": v, "damage": UnitTraits.damage(c, data, t, v), "step": 0}
 	if not tb.complete or not data.is_defensive(tb.kind) or gap > int(data.defense(tb.kind)["range"]):
 		return {}
-	return {"unit": v, "damage": data.defense_damage(tb.kind, v.kind, UnitTraits.armor_of(c, data, v)), "step": 0}
+	return {"unit": v, "damage": UnitTraits.braced(c, data, data.defense_damage(tb.kind, v.kind), v), "step": 0}
 
 
 static func _others(c: GameState, data: GameData, t: Unit, tb: Building, who: String) -> int:

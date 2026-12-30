@@ -41,7 +41,6 @@ func test_datos_del_campo_de_tiro_y_el_arquero() -> void:
 	assert_eq(d.building_cost("archery_range"), {"wood": 150})
 	assert_eq(d.build_effort("archery_range"), 8)
 	assert_eq(d.max_hp("archery_range"), 420)
-	assert_eq(d.armor("archery_range"), 3)
 	assert_true(d.is_buildable("archery_range"))
 	assert_eq(d.unit_cost("archer"), {"food": 120, "wood": 160}, "la escuadra de cuatro")
 	assert_eq(d.train_turns("archer"), 6)
@@ -63,7 +62,7 @@ func test_arquero_con_arte_propio() -> void:
 	assert_eq(d.attack_range("spearman"), 1, "sin `range`: cuerpo a cuerpo")
 
 
-func test_panel_muestra_ataque_armadura_y_alcance() -> void:
+func test_panel_muestra_ataque_y_alcance() -> void:
 	var s := _session()
 	var a := Unit.create(s.state.new_id(), "archer", Vector2i(20, 20), s.data)
 	s.state.units[a.id] = a
@@ -71,8 +70,8 @@ func test_panel_muestra_ataque_armadura_y_alcance() -> void:
 	s.state.units[sp.id] = sp
 	var ids_a: Array[int] = [a.id]
 	var ids_s: Array[int] = [sp.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["life"]).contains("{attack} 5×4  {armor} 0  {range} 4"))
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["life"]).contains("{attack} 8×4  {armor} 1  {range} 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_a, -1)["life"]).contains("{attack} 5×4  {range} 4"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids_s, -1)["life"]).contains("{attack} 8×4  {range} 1"))
 
 
 func test_hojas_e_iconos_del_arquero_en_el_catalogo() -> void:
@@ -132,7 +131,6 @@ func test_nace_a_los_6_turnos_con_vida_y_bando() -> void:
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.kind, "archer")
 	assert_eq(u.hp, u.max_hp)
-	assert_eq(u.armor, 0)
 	assert_eq(u.attack, 5)
 	assert_true(u.is_player())
 	assert_true(b.is_adjacent(u.pos), "nace junto al campo de tiro")
@@ -165,12 +163,12 @@ func test_campo_de_tiro_en_ruinas_no_produce() -> void:
 
 
 func test_el_arquero_pelea_con_sus_datos() -> void:
-	# Daño = ataque − armadura (sin bonus hasta la parte 6): el arquero (5) a un lancero (armadura 1) hace 4.
+	# Daño = ataque por su ventaja: el arquero (5) hace 7 a un lancero (×1,5).
 	var s := _session()
 	var a := Unit.create(s.state.new_id(), "archer", Vector2i(20, 20), s.data)
 	var l := Unit.create(s.state.new_id(), "spearman", Vector2i(21, 20), s.data)
-	assert_eq(maxi(s.data.min_damage(), a.attack - l.armor), 4)
-	assert_eq(maxi(s.data.min_damage(), l.attack - a.armor), 8)
+	assert_eq(UnitTraits.damage(s.state, s.data, a, l), 4 * 7)
+	assert_eq(UnitTraits.damage(s.state, s.data, l, a), 4 * 8)
 
 
 # --- IA del rival ---

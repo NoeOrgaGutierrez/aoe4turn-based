@@ -86,7 +86,7 @@ func test_player_can_order_attack_against_an_enemy_building() -> void:
 
 	assert_true(s.order_attack_building([attacker.id] as Array[int], target.id)["ok"])
 	_tick(s)
-	assert_eq(target.hp, hp_before - 4 * s.data.damage(attacker.attack, target.armor))
+	assert_eq(target.hp, hp_before - 4 * s.data.damage_vs_building("spearman", attacker.attack))
 	assert_eq(attacker.order.target_building_id, target.id)
 
 
@@ -107,7 +107,7 @@ func test_walks_and_strikes_in_the_same_turn_when_movement_is_left() -> void:
 	var s: GameSession = d[0]
 	s.order_attack([d[1].id], d[2].id)
 	assert_true(TurnResolver._cheb((d[1] as Unit).pos, (d[2] as Unit).pos) <= 1, "quedan a alcance")
-	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 8, "4 lanceros: 8 − armadura 0 cada uno")
+	assert_eq((d[2] as Unit).hp, (d[2] as Unit).max_hp - 4 * 8, "4 lanceros: 8 cada uno")
 
 
 func test_arriving_with_all_movement_spent_strikes_in_the_same_turn() -> void:

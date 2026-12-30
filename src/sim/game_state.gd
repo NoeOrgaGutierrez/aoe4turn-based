@@ -4,8 +4,8 @@ extends RefCounted
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
 ## 5: segundo jugador (#222). 6: ganador y estadísticas (#223). 7: civilizaciones históricas (#273).
-const SAVE_VERSION := 10
-const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, 9, SAVE_VERSION]
+const SAVE_VERSION := 11
+const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, 9, 10, SAVE_VERSION]
 
 var turn: int = 1
 var seed: int = 0
@@ -577,7 +577,7 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s.rebuild_occupancy()
 	s.options = data.use_options(d.get("options", {}))
 	s._refund_queued_ages()
-	s._migrate_civilizations(data)
+	s._migrate_civilizations(data, save_version < 11) # hasta la 10 había armadura y menos vida
 	if save_version < 8:
 		s._grant_evolutions(data)
 	if save_version < 10: # aldeanos sueltos y con reparto automático, que ahora solo usa la máquina
@@ -632,14 +632,15 @@ func _refund_queued_ages() -> void:
 			b.queue.remove_at(i)
 
 
-## Convierte civilizaciones antiguas/desconocidas y recalcula sus bonos sin alterar la proporción de daño.
-func _migrate_civilizations(data: GameData) -> void:
+## Convierte civilizaciones antiguas/desconocidas y recalcula sus bonos sin alterar la proporción de daño. Con `all`, la vida de todos.
+func _migrate_civilizations(data: GameData, all: bool = false) -> void:
 	var changed: Array[String] = []
 	for who in players:
 		var old_id: String = civ_of(who)
 		var new_id: String = data.migrate_civ_id(old_id)
 		if old_id != new_id:
 			civs[who] = new_id
+		if all or old_id != new_id:
 			changed.append(who)
 	if changed.is_empty():
 		return
