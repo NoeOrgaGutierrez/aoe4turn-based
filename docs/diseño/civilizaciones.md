@@ -103,9 +103,9 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
 - **Franceses**: caballería y tanques golpean ×1,25 el turno en que avanzan 4 casillas o más (`charge`). La cola del
   centro urbano avanza un paso de más cada 6, 5, 4, 3, 3 y 2 turnos según la edad (`queue_haste`); lo que sobra pasa al
   encargo siguiente.
-- **Rus**: agotar un bisonte da 60 de oro y un ciervo 15 (`hunt_bounty`). Ese oro llena un contador: con 30, 90 y 180 suma
-  un nivel, y cada nivel da +5 % de comida (`hunt_levels`). El contador se lee al seleccionar el centro urbano o una
-  cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 4; cada
+- **Rus**: agotar un bisonte da 30 de oro y un ciervo 10 (`hunt_bounty`). Ese oro llena un contador: con 30, 90 y 180 suma
+  un nivel, y cada nivel da +3 % de comida (`hunt_levels`). El contador se lee al seleccionar el centro urbano o una
+  cabaña. La **cabaña de caza** recibe comida y da 1 de oro por turno por cada 3 árboles a 4 casillas, hasta 3; cada
   árbol cuenta para una sola cabaña, y talarlos baja el ingreso.
 - **Chinos**: eligen entre dos gobiernos al entrar en cada edad (`dynasty_choice`); las ventajas se acumulan. El
   **funcionario** (centro urbano, hasta 4) cobra 1 de oro por turno por cada edificio propio a 4 casillas, hasta 3;

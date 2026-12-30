@@ -74,7 +74,7 @@ func test_japoneses_la_granja_rinde_mas_junto_al_centro_urbano() -> void:
 	worker.order = o
 	for i in 2:
 		play(s, data)
-	assert_eq(worker.carry_amount, 56, "dos turnos de cuatro a 5, con +35 % y +4 %: 4 × 14")
+	assert_eq(worker.carry_amount, 59, "dos turnos de cuatro a 5 (40), con +35 % y +11 %: 59")
 
 
 func test_japoneses_la_casa_recibe_comida_y_el_campamento_investiga() -> void:
