@@ -9,6 +9,7 @@ extends RefCounted
 ##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
 ##   "place": lo que le cambia el daño donde está (rodeada, en un vado, entre árboles, con un general) y si tiene suministros,
 ##   "life": su vida y, en una tropa o un edificio que dispara, ataque, armadura y alcance (no está si no se sabe),
+##   "hp": {"current", "max"} para la barra de vida, de una unidad, de todas las seleccionadas o del edificio; {} sin selección,
 ##   "posts": en un depósito propio, los aldeanos y los puestos de los bosques y las minas que cubre (`WorkPosts`),
 ##   "portrait": clave del catálogo de arte ("" si no hay),
 ##   "count": cuántas unidades hay seleccionadas (0 con un edificio),
@@ -35,7 +36,7 @@ static func status_text(b: Building, queue_capacity: int) -> String:
 
 
 static func empty() -> Dictionary:
-	return {"mode": "empty", "title": "", "detail": "", "portrait": "", "count": 0, "groups": [], "progress": {}}
+	return {"mode": "empty", "title": "", "detail": "", "portrait": "", "count": 0, "groups": [], "progress": {}, "hp": {}}
 
 
 static func summarize(state: GameState, data: GameData, unit_ids: Array[int], building_id: int,
@@ -66,6 +67,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	var capacity: int = state.mods_of(b.owner, data).queue_capacity(b.kind, data.queue_capacity(b.kind)) \
 		if produces else 0
 	out["detail"] = status_text(b, capacity)
+	out["hp"] = {"current": b.hp, "max": b.max_hp}
 	out["life"] = "En ruinas" if b.is_ruined() else "{life} %d/%d" % [b.hp, b.max_hp]
 	var shot: Dictionary = Defensas.shot_of(state, data, b)
 	if not shot.is_empty():
@@ -74,6 +76,8 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
 			out["detail"] += " (aliado)"
+		if Trade.is_post(data, b) or Rares.is_rare(data, b):
+			out["hp"] = {}
 		if Trade.is_post(data, b):
 			out["detail"] = "Neutral · destino de rutas comerciales"
 			out.erase("life")
@@ -248,6 +252,7 @@ static func _single(u: Unit, data: GameData, state: GameState, viewer: String) -
 	elif u.carry_amount > 0:
 		detail += "  {%s} %d/%d" % [u.carry_type, u.carry_amount, maxi(u.carry_amount, u.carry_capacity)]
 	out["detail"] = detail
+	out["hp"] = {"current": u.hp, "max": u.max_hp}
 	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
 	out["place"] = Battleground.notes(state, data, u)
 	if u.owner == viewer:
@@ -306,6 +311,10 @@ static func _group(units: Array[Unit], data: GameData) -> Dictionary:
 	var out: Dictionary = empty()
 	out["mode"] = "units"
 	out["count"] = units.size()
+	out["hp"] = {"current": 0, "max": 0}
+	for u in units:
+		out["hp"]["current"] += u.hp
+		out["hp"]["max"] += u.max_hp
 	for k in kinds:
 		out["groups"].append(_group_entry(String(k), int(counts[k]), data))
 	if kinds.size() == 1:

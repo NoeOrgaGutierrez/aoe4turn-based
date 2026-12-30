@@ -586,6 +586,9 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 	_open_ground.clear()
 	_sound_cue_index = 0
 	if _last_scenes.is_empty():
+		if camera != null and camera.cinema: # el turno anterior no llegó a acabar su combate: sin esto los paneles no volverían
+			camera.leave_cinema(0.4)
+			cinema_changed.emit(false)
 		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
 		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
 			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)

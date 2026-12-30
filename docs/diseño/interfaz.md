@@ -22,6 +22,29 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - «Mejoras», «Rendirse», «Saltar», «Repetir», «Combates» y parar o crear aldeanos son botones solo con icono.
 - Siguen con palabras los nombres, los avisos, las explicaciones de reglas y los menús.
 
+## Lo que pasa en todo el imperio (Noe, 30 dic 2026)
+
+La HUD da la misma información que Age of Empires IV y Rise of Nations, adaptada a los turnos. Los recuadros que flotan sobre
+el mapa comparten aspecto (`HudStyle`).
+
+- **En marcha** (`EmpireQueue`): bajo el ejército, un icono por cada clase de tropa, mejora u obra en marcha en cualquier edificio, con cuántas van
+  (×N), el avance y los turnos hasta la primera; «–» es una obra sin aldeanos. Lo que antes acaba va primero. Un clic selecciona el
+  edificio y lleva la cámara; otro, al siguiente. Para cancelar, la cola del edificio.
+- **Grupos de control** (`GroupBar`): encima de la placa de la civilización, una pestaña por grupo hecho, con su número, la tropa
+  más numerosa, cuántas son y su vida. Clic: los selecciona; dos veces seguidas, lleva la cámara (igual que las teclas).
+- **Novedades del turno** (`TurnNews`): encima del minimapa, al acabar la animación: edificios perdidos, bajas y ataques (rojo), enemigos
+  abatidos, mejoras, obras y tropas terminadas (verde). Clic: lleva al sitio; otro, al siguiente. Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
+  Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
+- **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
+  ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).
+  Pesos en `score` de `data/game_config.json`. No decide quién gana. El desglose solo se ve en el propio: el de los demás diría lo que esconde la niebla.
+- **Turno** de la partida sobre el minimapa, y botón de **menú** arriba a la derecha (lo mismo que `Esc`).
+- **Recursos**: encabezados de aldeanos y de cambio por turno; lo que sube va en verde y lo que baja, en rojo. En la fila de población, cuántos
+  aldeanos hay y cuántos construyen.
+- **Selección**: a la izquierda, con barra de vida bajo el retrato, y la cola debajo; las acciones, a su derecha (6 por fila). Con varios
+  tipos seleccionados, un clic en uno se queda solo con esas tropas.
+- Tests: `tests/test_hud_empire.gd`.
+
 ## Tamaño según la pantalla (Noe, 29 dic 2026)
 
 La interfaz está dibujada para 1920×1080. En una ventana más grande se amplía todo, interfaz, mapa y cursor, para que se vea
@@ -36,7 +59,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   izquierda de la barra inferior (ver más abajo). "Terminar turno" es un icono dorado (triángulo con barra, tooltip "Terminar turno") a la izquierda del minimapa, abajo a la derecha.
   Si queda algo por ordenar pasa a ser un «!» que lleva hasta ello, y debajo sale un segundo botón, con el icono de terminar, que pasa el turno igualmente.
   No hay selector de velocidad: la animación va siempre a ritmo normal.
-- Minimapa (parte 2): esquina inferior derecha (260×130), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
+- Minimapa (parte 2): esquina inferior derecha (320×160), con el icono de "Terminar turno" a su izquierda, siempre visible. Dibuja el mapa como un rombo
   (igual que la vista isométrica) con terreno, niebla (sin explorar = vacío, recordado = oscurecido), recursos
   conocidos, edificios y unidades propias (unidades solo en casillas visibles) con el color del jugador, y un
   rectángulo con la vista de la cámara. Clic o arrastre con el botón izquierdo centran la cámara en ese punto
@@ -50,10 +73,10 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   calcula en `SelectionSummary`, con tests. Las unidades no tienen vida (no hay combate), así que se muestra su estado
   y carga; "vida" llegará con el combate. El panel de edificio ya no repite retrato y nombre.
 - Barra inferior (parte 3): ya no ocupa todo el ancho. Son paneles de 210 de alto, mismo carbón y filete dorado arriba:
-  a la izquierda el de recursos (190 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
+  a la izquierda el de recursos (272 de ancho), a su derecha se abre el de **órdenes** (solo con unidades
   seleccionadas), en el centro el de selección y abajo a la derecha "Terminar turno" y el minimapa. Entre medias se ve
   el mapa. Los clics en los paneles no llegan al mapa. El panel de edificio ocupa el sitio de las órdenes.
-- Órdenes (parte 3): un solo panel (280×210) a la derecha de los recursos con la selección arriba y debajo las acciones, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); sin nada seleccionado, un icono por edificio; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
+- Órdenes (parte 3): un solo panel a la derecha de los recursos con la selección a la izquierda y las acciones a la derecha, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); sin nada seleccionado, un icono por edificio; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
   propias seleccionadas, al pasar el ratón por el mapa se ve la **ruta** hasta esa casilla: el tramo de este turno en verde, el
   resto en blanco a rayas, un punto con su número donde acaba cada turno y «Llega este turno» o «Llega en N turnos» (`GameSession.preview_group`; en
   un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Sobre

@@ -200,6 +200,16 @@ func _wire() -> void:
 	hud.exchange_requested.connect(_on_exchange_requested)
 	hud.techs_pressed.connect(_open_techs)
 	hud.army_panel.troops_requested.connect(func(ids: Array[int]) -> void: selection.select_units(ids.duplicate()))
+	hud.selection_panel.troops_picked.connect(selection.select_units)
+	hud.empire_queue.building_requested.connect(_go_to_building)
+	hud.place_requested.connect(func(cell: Vector2i) -> void: camera.center_on(view.cell_to_world(cell)))
+	hud.menu_pressed.connect(func() -> void:
+		if not session.is_resolving or session.is_over():
+			_open_pause())
+	hud.group_bar.groups = selection.control_groups
+	hud.group_bar.group_pressed.connect(selection.recall_group)
+	selection.groups_changed.connect(hud.refresh_groups)
+	hud.refresh_groups()
 	hud.move_requested.connect(selection.start_move)
 	hud.attack_move_requested.connect(selection.start_attack_move)
 	selection.message.connect(hud.show_message)
@@ -364,6 +374,8 @@ func _set_music() -> void:
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	_set_busy(true)
+	if not session.watching:
+		hud.take_news(events)
 	_situacion.apuntar(events, session.state, _music_player())
 	_set_music()
 	hud.set_can_replay(false)
@@ -786,12 +798,19 @@ func _on_end_turn_pressed() -> void:
 		camera.center_on(view.unit_world_pos(session.state.units[next["villagers"][0]]))
 		hud.show_idle_villagers((next["villagers"] as Array).size())
 	elif next.has("building"):
-		selection.select_building(next["building"])
-		var b: Building = session.state.buildings[next["building"]]
-		camera.center_on(view.cell_to_world(b.origin + Vector2i(1, 1)))
+		_go_to_building(next["building"])
 		hud.refresh()
 	else:
 		_end_turn.call()
+
+
+## Selecciona un edificio propio y lleva la cámara a él.
+func _go_to_building(id: int) -> void:
+	var b: Building = session.state.buildings.get(id)
+	if b == null:
+		return
+	selection.select_building(id)
+	camera.center_on(view.cell_to_world(b.origin + b.size / 2))
 
 
 ## Terminar turno de todas formas, aunque quede algo por ordenar.

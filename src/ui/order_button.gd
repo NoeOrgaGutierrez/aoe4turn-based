@@ -18,6 +18,9 @@ var art: ArtCatalog = null
 var _model := TextureRect.new()
 ## Encargo en cola: turnos que le faltan, en la esquina.
 var _turns := Label.new()
+## En la producción del imperio: cuántos van, arriba, y el avance del primero, abajo.
+var _count := Label.new()
+var _progress: ProgressBar = null
 
 
 func _init() -> void:
@@ -28,15 +31,17 @@ func _init() -> void:
 	_model.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_model.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_model)
-	_turns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_turns.offset_right = -4.0
-	_turns.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_turns.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_turns.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_turns.add_theme_font_size_override("font_size", 13)
-	_turns.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
-	_turns.add_theme_constant_override("outline_size", 5)
-	add_child(_turns)
+	for l: Label in [_turns, _count]:
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.offset_left = 4.0
+		l.offset_right = -4.0
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if l == _turns else HORIZONTAL_ALIGNMENT_LEFT
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM if l == _turns else VERTICAL_ALIGNMENT_TOP
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.07))
+		l.add_theme_constant_override("outline_size", 5)
+		add_child(l)
 	UiAnim.hook_press(self)
 
 
@@ -48,6 +53,11 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	icon = catalog.get_texture(key) if key != "" and catalog.has_entry(key) else null
 	disabled = not bool(e["enabled"])
 	_turns.text = str(e["turns"]) if e.has("turns") else String(e.get("badge", ""))
+	_count.text = "×%d" % int(e["count"]) if int(e.get("count", 1)) > 1 else ""
+	if e.has("progress"):
+		_show_progress(float(e["progress"]))
+		if int(e["turns"]) == 0:
+			_turns.text = "–"
 	_model.texture = null
 	if String(e.get("kind", "")) != "":
 		var model: String = VisualState.portrait_key(e["kind"], e["civ"], int(e["age"]), catalog, String(e.get("sprite", "")))
@@ -58,6 +68,16 @@ func set_entry(e: Dictionary, catalog: ArtCatalog) -> void:
 	_apply_active(bool(e.get("active", false)))
 	var hotkey: String = String(e.get("hotkey", ""))
 	tooltip_text = "%s%s" % [String(e["name"]), " [%s]" % hotkey.to_upper() if hotkey != "" else ""]
+
+
+func _show_progress(part: float) -> void:
+	if _progress == null:
+		_progress = HudStyle.bar(4)
+		_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_progress.offset_top = -4.0
+		add_child(_progress)
+		_turns.offset_bottom = -3.0
+	HudStyle.fill_bar(_progress, part, HudStyle.GOOD)
 
 
 ## Aspecto de orden activada (#205): fondo resaltado y marco dorado; desactivada, el del tema.

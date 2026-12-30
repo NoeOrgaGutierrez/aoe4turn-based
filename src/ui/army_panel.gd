@@ -66,16 +66,11 @@ func _init(catalog: ArtCatalog = null) -> void:
 	art = catalog
 	name = "Army"
 	visible = false
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.11, 0.86)
-	style.border_color = Color(0.45, 0.38, 0.24)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(6.0)
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", HudStyle.plate())
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 2)
 	add_child(_box)
-	_header = _flat_button("ArmyHeader")
+	_header = HudStyle.flat_button("ArmyHeader")
 	_header.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_header.add_theme_font_size_override("font_size", 13)
 	_header.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
@@ -120,7 +115,7 @@ func _title() -> String:
 
 func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	var ids: Array[int] = r["ids"]
-	var b: Button = _flat_button("Troop_" + String(r["kind"]))
+	var b: Button = HudStyle.flat_button("Troop_" + String(r["kind"]))
 	b.custom_minimum_size = Vector2(136, PORTRAIT_PX + 2)
 	b.disabled = ids.is_empty()
 	b.tooltip_text = tooltip(r)
@@ -135,7 +130,7 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.texture = _portrait(String(r["kind"]), session)
+	icon.texture = portrait(String(r["kind"]), session)
 	line.add_child(icon)
 	_add_label(line, str(r["count"]), TEXT_COLOR if int(r["count"]) > 0 else DIM_COLOR, 20).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var middle := VBoxContainer.new()
@@ -145,7 +140,9 @@ func _troop_row(r: Dictionary, session: GameSession) -> Button:
 	middle.add_theme_constant_override("separation", 0)
 	line.add_child(middle)
 	if int(r["count"]) > 0:
-		middle.add_child(_hp_bar(float(r["hp"])))
+		var life: ProgressBar = HudStyle.bar(4)
+		HudStyle.fill_bar(life, float(r["hp"]), HudStyle.life_color(float(r["hp"])))
+		middle.add_child(life)
 	if int(r["idle"]) > 0:
 		var idle := IconText.new(13)
 		idle.show_text("{alert}%d" % int(r["idle"]), IDLE_COLOR)
@@ -171,27 +168,13 @@ static func tooltip(r: Dictionary) -> String:
 	return out + ("\nClic: seleccionarlas" if int(r["count"]) > 0 else "")
 
 
-func _portrait(kind: String, session: GameSession) -> Texture2D:
+## Retrato de esa tropa tal como la tiene el jugador en su edad.
+func portrait(kind: String, session: GameSession) -> Texture2D:
 	var key: String = VisualState.portrait_key(kind, session.civ_of(), session.age_of(), art, session.data.sprite_kind(kind, session.civ_of()))
 	if key != "":
 		return art.portrait_texture(key, session.state.color_of(session.me, session.data), PORTRAIT_PX)
 	key = session.data.portrait_key(kind)
 	return art.get_texture(key) if art.has_entry(key) else null
-
-
-func _hp_bar(part: float) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(0, 4)
-	bar.show_percentage = false
-	bar.max_value = 1.0
-	bar.step = 0.01
-	bar.value = part
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side: String in ["background", "fill"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0, 0, 0, 0.7) if side == "background" else Color(0.85, 0.25, 0.2).lerp(Color(0.35, 0.8, 0.35), part)
-		bar.add_theme_stylebox_override(side, style)
-	return bar
 
 
 func _add_label(to: Control, text: String, color: Color, width: int) -> Label:
@@ -203,14 +186,3 @@ func _add_label(to: Control, text: String, color: Color, width: int) -> Label:
 	l.add_theme_color_override("font_color", color)
 	to.add_child(l)
 	return l
-
-
-func _flat_button(node_name: String) -> Button:
-	var b := Button.new()
-	b.name = node_name
-	b.focus_mode = Control.FOCUS_NONE
-	for st: String in ["normal", "hover", "pressed", "disabled"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(1, 1, 1, 0.12 if st == "hover" else 0.2 if st == "pressed" else 0.0)
-		b.add_theme_stylebox_override(st, style)
-	return b

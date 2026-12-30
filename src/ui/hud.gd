@@ -17,6 +17,9 @@ signal replay_pressed
 signal fights_pressed
 ## El jugador quiere ver el panel de mejoras.
 signal techs_pressed
+signal menu_pressed
+## Llevar la cámara a una casilla (una novedad del turno).
+signal place_requested(cell: Vector2i)
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
 signal attack_move_requested
@@ -56,11 +59,22 @@ var message_label: Label
 var status_label: Label
 var _turn_sent: bool = false
 var army_panel: ArmyPanel
+## Arriba a la izquierda: el ejército y, debajo, lo que está en marcha en todo el imperio.
+var left_column: VBoxContainer
+var empire_queue: EmpireQueue
+var group_bar: GroupBar
+var turn_news: TurnNews
+var turn_label: IconText
+## Selección y cola, a la izquierda de las acciones.
+var info_box: VBoxContainer
 
+## Ancho de la parte de la selección, a la izquierda de las acciones.
+const INFO_WIDTH := 270.0
 const UI_THEME := preload("res://assets/ui/theme.tres")
 const ACCENT_COLOR := Color(0.85, 0.72, 0.42)
 const FULL_COLOR := Color(1.0, 0.45, 0.4)
 const NORMAL_COLOR := Color(0.9, 0.87, 0.78)
+const DIM_HEAD := Color(0.65, 0.63, 0.58)
 const BAR_NAMES := {"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población"}
 const STOCK_KEYS: Array[String] = ["food", "wood", "gold", "stone"]
 
@@ -171,6 +185,7 @@ func _build_resource_column() -> void:
 	rares_row = HBoxContainer.new()
 	rares_row.add_theme_constant_override("separation", 2)
 	top_row.add_child(rares_row)
+	resources_box.add_child(_column_heads())
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
@@ -202,10 +217,10 @@ func _build_resource_column() -> void:
 			var forecast := Label.new()
 			forecast.text = "+0"
 			forecast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			forecast.custom_minimum_size = Vector2(34, 0)
+			forecast.custom_minimum_size = Vector2(RATE_WIDTH, 0)
 			forecast.mouse_filter = Control.MOUSE_FILTER_PASS
 			forecast.tooltip_text = "Variación neta estimada en la próxima resolución, según las órdenes actuales."
-			forecast.add_theme_color_override("font_color", ACCENT_COLOR)
+			forecast.add_theme_color_override("font_color", HudStyle.DIM)
 			row.add_child(forecast)
 			_forecast_labels[key] = forecast
 		resources_box.add_child(row)
@@ -228,10 +243,29 @@ func _build_resource_column() -> void:
 			"population": population_label = value
 
 
+const STOCK_WIDTH := 76.0
+const WORK_WIDTH := 98.0
+const RATE_WIDTH := 44.0
+
+
+## Qué es cada columna de los recursos: lo que hay, los aldeanos y lo que cambia por turno.
+func _column_heads() -> HBoxContainer:
+	var heads := HBoxContainer.new()
+	heads.add_theme_constant_override("separation", 6)
+	for column: Array in [["", STOCK_WIDTH, ""], ["{villager}", WORK_WIDTH, "Aldeanos en cada recurso y sitio que hay para ellos"],
+			["{turn}", RATE_WIDTH, "Lo que cambia cada reserva por turno"]]:
+		var l := IconText.new(12)
+		l.show_text(column[0], DIM_HEAD, HORIZONTAL_ALIGNMENT_CENTER if column[1] == WORK_WIDTH else HORIZONTAL_ALIGNMENT_RIGHT)
+		l.custom_minimum_size = Vector2(column[1], 16)
+		l.tooltip_text = column[2]
+		heads.add_child(l)
+	return heads
+
+
 ## El icono y la reserva de un recurso, como botón que enseña en el mapa dónde lo recogen los aldeanos.
 func _site_button(type: String, icon: TextureRect, value: Label) -> Button:
 	var b: Button = _small_button("Ver_" + type, "")
-	b.custom_minimum_size = Vector2(76, 24)
+	b.custom_minimum_size = Vector2(STOCK_WIDTH, 24)
 	b.toggle_mode = true
 	b.tooltip_text = "%s: pulsa para ver en el mapa dónde trabajan tus aldeanos" % String(BAR_NAMES[type])
 	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -313,13 +347,21 @@ func _ready() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		orders_margin.add_theme_constant_override("margin_" + side, 12)
 	orders_panel.add_child(orders_margin)
+	# La selección a un lado y las acciones al otro: así las acciones no se mueven según lo que diga la selección.
+	var sides := HBoxContainer.new()
+	sides.add_theme_constant_override("separation", 16)
+	orders_margin.add_child(sides)
+	info_box = VBoxContainer.new()
+	info_box.add_theme_constant_override("separation", 8)
+	info_box.custom_minimum_size = Vector2(INFO_WIDTH, 0)
+	sides.add_child(info_box)
 	orders_box = VBoxContainer.new()
 	orders_box.add_theme_constant_override("separation", 8)
-	orders_margin.add_child(orders_box)
+	sides.add_child(orders_box)
 	# El panel de selección (antes flotaba en el centro) pasa a ser la cabecera de este panel.
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	orders_box.add_child(selection_panel)
+	info_box.add_child(selection_panel)
 	build_title = IconText.new()
 	build_title.show_text("{repair}")
 	build_title.tooltip_text = "Construir"
@@ -329,6 +371,7 @@ func _ready() -> void:
 	order_grid = OrderGrid.new()
 	order_grid.theme = UI_THEME
 	order_grid.visible = false
+	order_grid.columns = 6
 	order_grid.order_pressed.connect(_on_order_pressed)
 	orders_box.add_child(order_grid)
 	message_label = Label.new()
@@ -350,10 +393,81 @@ func _ready() -> void:
 	add_child(status_label)
 	army_panel = ArmyPanel.new(art)
 	army_panel.theme = UI_THEME
-	army_panel.position = Vector2(12, 44)
-	add_child(army_panel)
+	left_column = VBoxContainer.new()
+	left_column.name = "LeftColumn"
+	left_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_column.position = Vector2(12, 44)
+	left_column.add_theme_constant_override("separation", 6)
+	add_child(left_column)
+	army_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left_column.add_child(army_panel)
+	empire_queue = EmpireQueue.new(art)
+	empire_queue.theme = UI_THEME
+	empire_queue.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left_column.add_child(empire_queue)
+	_build_group_bar()
+	_build_turn_label()
+	_build_turn_news()
 	_build_surrender()
 	_build_techs_button()
+
+
+## Grupos de control, encima de la placa de la civilización.
+func _build_group_bar() -> void:
+	group_bar = GroupBar.new()
+	group_bar.theme = UI_THEME
+	group_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	group_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	group_bar.offset_left = 12.0
+	group_bar.offset_bottom = -252.0
+	group_bar.offset_top = -252.0
+	add_child(group_bar)
+
+
+func refresh_groups() -> void:
+	if not session.watching:
+		group_bar.refresh(session, func(kind: String) -> Texture2D: return army_panel.portrait(kind, session))
+
+
+## Turno de la partida, encima del minimapa.
+func _build_turn_label() -> void:
+	turn_label = IconText.new(15)
+	turn_label.theme = UI_THEME
+	turn_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	turn_label.offset_left = -336.0
+	turn_label.offset_right = -16.0
+	turn_label.offset_top = -204.0
+	turn_label.offset_bottom = -180.0
+	add_child(turn_label)
+
+
+## Novedades del turno, encima del minimapa y del rótulo de lo pendiente.
+func _build_turn_news() -> void:
+	turn_news = TurnNews.new()
+	turn_news.theme = UI_THEME
+	turn_news.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	turn_news.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	turn_news.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	turn_news.offset_right = -8.0
+	turn_news.offset_bottom = -252.0
+	turn_news.offset_top = -252.0
+	turn_news.place_requested.connect(func(cell: Vector2i) -> void: place_requested.emit(cell))
+	add_child(turn_news)
+
+
+## Novedades de `events` para quien juega; se guardan y salen cuando acaba la animación (`_show_news`), para no contarla antes.
+var _news: Array[Dictionary] = []
+
+
+func take_news(events: Array[Dictionary]) -> void:
+	_news = TurnNews.rows(events, session.state, session.data, session.me)
+	turn_news.show_rows([] as Array[Dictionary])
+	minimap.set_alerts([] as Array[Vector2i])
+
+
+func _show_news() -> void:
+	turn_news.show_rows(_news)
+	minimap.set_alerts(TurnNews.danger_cells(_news))
 
 
 ## Línea de estado de arriba (partida en red, #230); "" la oculta.
@@ -363,6 +477,7 @@ func set_status(text: String) -> void:
 
 
 var players_box: VBoxContainer
+var players_panel: PanelContainer
 
 
 ## Lo que la lista de jugadores dice de `who`: su nombre, su equipo si hay aliados y la edad en la que está.
@@ -401,36 +516,78 @@ static func capital_warning(state: GameState, data: GameData, me: String) -> Str
 	return "Has perdido tu capital. Repárala en %d %s o quedas fuera." % [left, "turno" if left == 1 else "turnos"]
 
 
-## Quién juega, con su color y su edad, bajo «Rendirse» (si hay alguien más). Los eliminados, apagados.
+## Quién juega, bajo los botones de arriba (si hay alguien más): su color, su edad y su puntuación. Los eliminados, apagados.
 func _refresh_players() -> void:
-	if players_box == null:
+	if players_panel == null:
+		players_panel = PanelContainer.new()
+		players_panel.name = "Players"
+		players_panel.theme = UI_THEME
+		players_panel.add_theme_stylebox_override("panel", HudStyle.plate())
+		players_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		players_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		players_panel.offset_right = -12.0
+		players_panel.offset_top = 50.0
 		players_box = VBoxContainer.new()
-		players_box.name = "Players"
-		players_box.theme = UI_THEME
-		players_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		players_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		players_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		players_box.offset_right = -12.0
-		players_box.offset_top = 50.0
 		players_box.add_theme_constant_override("separation", 0)
-		add_child(players_box)
+		players_panel.add_child(players_box)
+		add_child(players_panel)
 	for c in players_box.get_children():
 		players_box.remove_child(c)
 		c.queue_free()
 	var state: GameState = session.state
-	if state.players.size() < 2:
+	players_panel.visible = state.players.size() > 1
+	if not players_panel.visible:
 		return
 	for who in state.players:
-		var out: bool = state.eliminated.has(who)
-		var l := IconText.new(14)
-		l.show_text(player_text(state, session.data, who, session.me), state.color_of(who, session.data).lightened(0.35))
-		l.size_flags_horizontal = Control.SIZE_SHRINK_END
-		l.tooltip_text = "Eliminado" if out else "Ha perdido su capital: queda fuera si no la recupera en %d turnos" \
-			% Capital.turns_left(state, session.data, who) if state.capital_lost.has(who) else session.data.age_name(state.age_of(who))
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-		l.add_theme_constant_override("outline_size", 4)
-		l.modulate.a = 0.5 if out else 1.0
-		players_box.add_child(l)
+		players_box.add_child(_player_row(who))
+
+
+func _player_row(who: String) -> HBoxContainer:
+	var state: GameState = session.state
+	var color: Color = state.color_of(who, session.data)
+	var points: Dictionary = Score.of(state, session.data, who)
+	var row := HBoxContainer.new()
+	row.name = "Player_" + who
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.modulate.a = 0.5 if state.eliminated.has(who) else 1.0
+	row.tooltip_text = score_help(state, session.data, who, session.me, points)
+	var mark := ColorRect.new()
+	mark.color = color
+	mark.custom_minimum_size = Vector2(4, 0)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(mark)
+	var l := IconText.new(14)
+	var text: PackedStringArray = player_text(state, session.data, who, session.me).split("  {age} ")
+	l.show_text(text[0], color.lightened(0.35))
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(l)
+	var age := IconText.new(14) # en su columna, para compararlas de un vistazo
+	age.custom_minimum_size = Vector2(48, 0)
+	age.show_text("{age} " + text[1] if text.size() > 1 else "", color.lightened(0.35))
+	age.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(age)
+	var total := Label.new()
+	total.text = str(points["total"])
+	total.custom_minimum_size = Vector2(44, 0)
+	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	total.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	total.add_theme_font_size_override("font_size", 14)
+	row.add_child(total)
+	return row
+
+
+## Ayuda de un jugador de la lista. De los demás solo se dice el total: el desglose diría cuántas tropas esconden en la niebla.
+static func score_help(state: GameState, data: GameData, who: String, me: String, points: Dictionary) -> String:
+	if state.eliminated.has(who):
+		return "Eliminado"
+	var out: String = "%s. Puntos: %d" % [data.age_name(state.age_of(who)), points["total"]]
+	if who == me:
+		out += "\nEconomía: %d\nEjército: %d\nImperio (edificios, mejoras y eras): %d" % [points["economy"], points["army"], points["empire"]]
+	if state.capital_lost.has(who):
+		out += "\nHa perdido su capital: queda fuera si no la recupera en %d turnos" % Capital.turns_left(state, data, who)
+	return out
 
 
 var surrender_button: Button
@@ -499,6 +656,21 @@ func _build_techs_button() -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func() -> void: techs_pressed.emit())
 	add_child(b)
+	var menu := Button.new()
+	menu.name = "MenuButton"
+	menu.theme = UI_THEME
+	menu.tooltip_text = "Menú: guardar, cargar, opciones y salir (Esc)"
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	menu.offset_left = -144.0
+	menu.offset_right = -104.0
+	menu.offset_top = 12.0
+	menu.offset_bottom = 44.0
+	menu.focus_mode = Control.FOCUS_NONE
+	menu.draw.connect(func() -> void:
+		for i in 3:
+			menu.draw_rect(Rect2(menu.size * 0.5 + Vector2(-9, -8 + i * 7), Vector2(18, 2)), NORMAL_COLOR))
+	menu.pressed.connect(func() -> void: menu_pressed.emit())
+	add_child(menu)
 
 
 ## Esc cierra la confirmación de rendirse si está abierta (#223); si no, llega a `main.gd`, que abre la pausa (#225).
@@ -536,7 +708,7 @@ func _build_queue_box() -> void:
 	queue_box.add_theme_stylebox_override("panel", back)
 	queue_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	queue_box.visible = false
-	orders_box.add_child(queue_box)
+	info_box.add_child(queue_box)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -633,12 +805,14 @@ func _refresh_build_button() -> void:
 		return
 	if session.watching: # de un edificio se ve qué es y qué hace, sin nada que ordenar
 		orders_panel.visible = selected_building >= 0
+		info_box.visible = true
 		for n: CanvasItem in [build_title, crew_row, queue_box, order_grid]:
 			n.visible = false
 		return
 	orders_panel.visible = true
 	var nothing: bool = selected_ids.is_empty() and selected_building < 0
 	build_title.visible = nothing
+	info_box.visible = not nothing
 	order_grid.show_orders(OrderList.build_menu(session.state, session.data, session.is_resolving, session.me) if nothing \
 			else OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving, session.me))
 	_refresh_crew()
@@ -659,7 +833,10 @@ func bind(game_session: GameSession) -> void:
 			watch_table.refresh(session.state, session.data)
 			return
 		_refresh_players()
+		_show_news()
 		army_panel.refresh(session)
+		empire_queue.refresh(session)
+		refresh_groups()
 		_forecast_timer.start())
 	selection_panel.bind(session)
 	if not session.watching:
@@ -674,10 +851,10 @@ var watch_table: WatchTable = null
 
 ## Mirando no hay nada que mandar: fuera recursos, tropas, terminar turno, mejoras y rendirse. En su lugar, los mandos y la tabla.
 func _build_watch() -> void:
-	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent().get_parent(), army_panel, end_turn_button, surrender_button, $TechsButton]:
+	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent().get_parent(), left_column, group_bar, turn_news, turn_label, end_turn_button, surrender_button, $TechsButton]:
 		n.visible = false
 	var back: StyleBox = ($BottomBar as PanelContainer).get_theme_stylebox("panel")
-	($RightBar as Control).offset_left = -292.0
+	($RightBar as Control).offset_left = -352.0
 	orders_panel.offset_left = 0.0
 	orders_panel.offset_right = 280.0
 	orders_panel.offset_top = 0.0
@@ -686,7 +863,7 @@ func _build_watch() -> void:
 	watch_bar.add_theme_stylebox_override("panel", back)
 	watch_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT) # junto al minimapa: a la izquierda va el edificio elegido
 	watch_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	watch_bar.offset_right = -300.0
+	watch_bar.offset_right = -360.0
 	watch_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(watch_bar)
 	for b: Button in [replay_button, fights_button]:
@@ -839,8 +1016,10 @@ func refresh() -> void:
 		return
 	if session.watching:
 		watch_bar.refresh()
+		_refresh_turn()
 		_refresh_build_button()
 		return
+	_refresh_turn()
 	var s: GameState = session.state
 	var was_visible: bool = orders_panel.visible
 	var age_name: String = session.data.age_name(session.age_of())
@@ -869,7 +1048,7 @@ func refresh() -> void:
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
 	if not session.is_resolving:
 		_forecast_timer.start()
-	builders_label.show_text("{repair} %d" % WorkSplit.builders(s, session.me).size())
+	builders_label.show_text("{villager} %d  {repair} %d" % [WorkSplit.villagers(s, session.me).size(), WorkSplit.builders(s, session.me).size()])
 	villagers_label.show_text(villagers_text(WorkSplit.status(s, session.data, session.me),
 		session.kind_age("farm") <= session.age_of()), ACCENT_COLOR)
 	var stopped: bool = s.villagers_stopped.has(session.me)
@@ -880,10 +1059,16 @@ func refresh() -> void:
 	_update_bar_effects(s, pop)
 	if not session.is_resolving: # las bajas y heridas se cuentan cuando ya se han visto
 		army_panel.refresh(session)
+		empire_queue.refresh(session)
+		refresh_groups()
 	_refresh_pending()
 	_refresh_build_button()
 	if orders_panel.visible and not was_visible:
 		UiAnim.pop_in(orders_panel)
+
+
+func _refresh_turn() -> void:
+	turn_label.show_text("{turn} Turno %d" % session.state.turn, ACCENT_COLOR)
 
 
 ## Lo que cambiará cada reserva este turno. Simula el turno, así que se calcula cuando el jugador lleva un momento sin dar órdenes.
@@ -899,7 +1084,7 @@ func _refresh_forecast() -> void:
 			continue
 		var delta: int = int(forecast[k])
 		label.text = "+%d" % delta if delta > 0 else str(delta)
-		label.add_theme_color_override("font_color", FULL_COLOR if delta < 0 else ACCENT_COLOR)
+		label.add_theme_color_override("font_color", HudStyle.BAD if delta < 0 else HudStyle.GOOD if delta > 0 else HudStyle.DIM)
 
 
 ## Lo que falta por ordenar antes de terminar el turno: el botón lo avisa y su rótulo dice qué es.
@@ -1058,8 +1243,8 @@ func _build_scene_plate() -> void:
 	IconText.icon_button(replay_button, "repeat", "Repetir: volver a ver el último turno")
 	replay_button.focus_mode = Control.FOCUS_NONE
 	replay_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	replay_button.offset_left = -320.0
-	replay_button.offset_right = -280.0
+	replay_button.offset_left = -392.0
+	replay_button.offset_right = -352.0
 	replay_button.offset_top = -170.0
 	replay_button.offset_bottom = -138.0
 	replay_button.visible = false
