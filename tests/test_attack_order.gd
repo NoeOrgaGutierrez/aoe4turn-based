@@ -128,10 +128,8 @@ func test_chases_far_target_over_several_turns() -> void:
 	var sp := _add(s, "spearman", Vector2i(10, 10))
 	var r := _add(s, "clubman", Vector2i(30, 10), "rival")
 	r.attack = 0
+	_add(s, "scout", Vector2i(30, 14)) # lo tiene a la vista; el lancero va hacia él
 	s.state.vision.update(s.state, s.data)
-	# Fuera de la visión (5) del garrotero: no se mueve; el lancero le persigue.
-	s.state.vision.explored.fill(1)
-	s.state.vision.visible.fill(1)
 	s.order_attack([sp.id], r.id)
 	_tick(s)
 	assert_eq(sp.pos.x, 14)

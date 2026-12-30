@@ -33,7 +33,8 @@ el mapa comparten aspecto (`HudStyle`).
 - **Grupos de control** (`GroupBar`): encima de la placa de la civilización, una pestaña por grupo hecho, con su número, la tropa
   más numerosa, cuántas son y su vida. Clic: los selecciona; dos veces seguidas, lleva la cámara (igual que las teclas).
 - **Novedades del turno** (`TurnNews`): encima del minimapa, al acabar la animación: edificios perdidos, bajas y ataques (rojo), enemigos
-  abatidos, mejoras, obras y tropas terminadas (verde). Clic: lleva al sitio; otro, al siguiente. Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
+  abatidos, mejoras, obras y tropas terminadas (verde). Clic: lleva al sitio; otro, al siguiente. «Sin objetivo 2» y «Orden
+  anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
   Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
 - **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
   ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).

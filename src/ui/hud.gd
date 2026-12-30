@@ -414,7 +414,7 @@ func _show_news() -> void:
 func show_news(done: bool) -> void:
 	if done:
 		_round = []
-	turn_news.show_rows(_news)
+	turn_news.show_rows(TurnNews.lost_rows(session.lost_orders, session.me) + _news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
 
