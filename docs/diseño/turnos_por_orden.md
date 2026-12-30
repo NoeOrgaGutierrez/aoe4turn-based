@@ -32,7 +32,8 @@ de una escuadra son los de `combate.md`.
 
 **Defenderse** (`defend` de `data/game_config.json`). La tropa que en su turno no se mueve ni ataca se defiende: recibe un 25 % menos de
 daño, también de las torres, y responde un 25 % más fuerte, hasta que vuelva a hacer algo. No hay que mandarlo. Quien dispara desde fuera
-de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso.
+de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso. Un ejército se defiende entero y, con el
+botón, cierra filas ante un enemigo cercano sin perder la defensa (`unidades.md`, «Ejércitos»).
 
 **Atacar con varias a la vez.** Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho
 falta siguen elegidas y libres.

@@ -79,7 +79,8 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - Órdenes (parte 3): un solo panel a la derecha de los recursos con la selección a la izquierda y las acciones a la derecha, **todas como iconos** de 44×44 en cuadrícula (los de tropas y edificios enseñan el modelo de tu civilización y edad) (el nombre y el coste salen al pasar el ratón): "Mover" (icono `ui/move`), con un explorador "Exploración automática" (icono `ui/explore`, una brújula; en un grupo mixto solo afecta a los exploradores); con aldeanos, un icono por edificio; sin nada seleccionado el panel no sale; con un edificio, entrenar, punto de reunión, y cancelar obra; los encargos van aparte, en la franja «En cola». El estado ("Inactivo", obra) lo da la cabecera de selección. Así el panel mide siempre lo mismo. Con unidades
   propias seleccionadas, al pasar el ratón por el mapa se ve la **ruta** hasta esa casilla: el tramo de este turno en verde, el
   resto en blanco a rayas, un punto con su número donde acaba cada turno y «Llega este turno» o «Llega en N turnos» (`GameSession.preview_group`; en
-  un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Sobre
+  un grupo, la de la unidad que más tarda; cuenta el paso del ejército y las paradas junto a soldados enemigos a la vista). Con un ejército se marca
+  además el puesto en el que quedará cada tropa: amarillo con una espada las de delante, azul con un arco las de detrás. Sobre
   un enemigo sale en su lugar el resultado del ataque. Con "Mover", el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.

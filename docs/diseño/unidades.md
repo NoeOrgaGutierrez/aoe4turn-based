@@ -113,8 +113,21 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 
 - Con dos o más tropas seleccionadas, «Formar ejército» las junta (`Unit.army`, `GameSession.set_army`). Desde entonces
   un clic en una **selecciona a todas** (con `Mayús` se quita o se añade una sola) y con una orden se mueven todas.
-- Al mover van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
-  juntas. Al atacar a un objetivo concreto, cada una va a su velocidad.
+- **Van siempre juntas y en formación** (Noe, 30 dic 2026: «que al formar ejército traten de ir siempre juntos, y pone a las unidades de largo
+  alcance al final, a los melee al principio»; `ArmyMarch`, números en `army` de `data/game_config.json`):
+  - Filas de 5 como mucho: delante las de cuerpo a cuerpo y detrás las que tiran de lejos. La casilla que se pulsa es el centro de la
+    primera fila. Miran al soldado enemigo a la vista más cercano, si está a 8 casillas o menos del ejército; si no, hacia donde van.
+  - Cada turno avanza la primera fila lo que pueda sin dejar atrás a nadie: ya formadas, las casillas de la más lenta; al principio
+    menos, mientras se colocan. No esperan a la que está a más de 3 turnos de marcha: esa las sigue y se une al alcanzarlas.
+  - Donde no caben las filas (un paso, casas, un bosque) pasan en columna, sin separarse, y al salir se vuelven a formar.
+  - En cada destino encolado se paran a formarse.
+  - Antes de dar la orden se ve el puesto de cada una: espada delante, arco detrás (`interfaz.md`).
+- **Atacar.** Si alguna llega este turno al objetivo, cada una hace lo de siempre (`turnos_por_orden.md`): las de más alcance primero. Si no
+  llega ninguna, se acercan en formación y atacan cuando lleguen.
+- **«Defenderse»** vale para el ejército entero aunque se elija a una sola. Con un enemigo a la vista a 8 casillas o menos, además
+  **cierra filas** mirándolo, con 3 pasos por tropa como mucho, y eso no les quita la defensa. Solo si ninguna ha hecho nada este turno, ninguna
+  está pegada a un enemigo y todas llegan a su puesto; si no, se defienden donde están. Que los arqueros disparen no quita la defensa a las de delante.
+- La máquina marcha y cierra filas igual (`ia.md`). El caza no entra en las filas. Tests en `tests/test_army_march.gd`.
 - Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
   exploradores no entran.
 - **Tropas nuevas a un ejército**: con un edificio seleccionado, clic derecho sobre un ejército (`GameSession.set_rally_army`). Las

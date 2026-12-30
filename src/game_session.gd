@@ -219,12 +219,18 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 	# El campo de distancias desde el destino es el mismo para todas: se calcula una vez.
 	var walk: PackedByteArray = known.walkable_grid()
 	var field: PackedInt32Array = Pathfinder.distance_field(known, target, who)
+	var spots: Dictionary = _army_places(ids, target, known, taken) # las de un ejército, a su puesto en la formación
+	for id: int in spots:
+		taken[spots[id]] = int(taken.get(spots[id], 0)) + 1
 	for id in ids:
 		if not state.units.has(id):
 			continue
 		var unit: Unit = state.units[id]
 		var cell: Vector2i
-		if unit.flying:
+		if spots.has(id):
+			cell = spots[id]
+			taken[cell] = int(taken[cell]) - 1
+		elif unit.flying:
 			cell = Flight.landing_cell(known, target, taken)
 		else:
 			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken)
@@ -235,6 +241,8 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
 		order.pace = _army_pace(unit, ids)
+		if spots.has(id):
+			order.march = target
 		unit.queue.clear()
 		unit.order = order
 		unit.path.clear()
@@ -366,7 +374,7 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 	return changed
 
 
-## «Defenderse»: deja quietas a propósito a las unidades sin órdenes hasta que reciban una. Las que ya tienen algo que hacer no cambian.
+## «Defenderse»: vale para todo el ejército de las elegidas, que cierra filas si tiene al enemigo cerca (`ArmyMarch.close_ranks`). Deja quietas a propósito a las unidades sin órdenes hasta que reciban una. Las que ya tienen algo que hacer no cambian.
 ## Devuelve si cambió alguna.
 func defend(unit_ids: Array[int], who: String = "") -> bool:
 	who = _who(who)
@@ -374,7 +382,18 @@ func defend(unit_ids: Array[int], who: String = "") -> bool:
 	if state == null or is_resolving:
 		return false
 	var changed: bool = false
-	for id in _own_units(unit_ids, who):
+	var ids: Array[int] = _own_units(unit_ids, who)
+	var armies: Dictionary = {}
+	for id in ids:
+		var u: Unit = state.units.get(id)
+		if u != null and u.army != 0:
+			armies[u.army] = [] as Array[Unit]
+	for u: Unit in state.units.values():
+		if armies.has(u.army) and u.owner == who and not u.dead:
+			(armies[u.army] as Array[Unit]).append(u)
+			if not ids.has(u.id):
+				ids.append(u.id)
+	for id in ids:
 		var u: Unit = state.units.get(id)
 		if u == null or not u.is_idle() or u.guard:
 			continue
@@ -382,6 +401,11 @@ func defend(unit_ids: Array[int], who: String = "") -> bool:
 		changed = true
 	if changed:
 		state_changed.emit()
+		if _acts_now(who):
+			var events: Array[Dictionary] = []
+			for men: Array[Unit] in armies.values():
+				events.append_array(ArmyMarch.close_ranks(state, data, men))
+			_show_acts(events)
 	return changed
 
 
@@ -412,6 +436,26 @@ func set_army(unit_ids: Array[int], on: int, who: String = "") -> bool:
 				b.rally["army"] = army
 	state_changed.emit()
 	return true
+
+
+## Puesto de cada tropa de `ids` que va con su ejército a `target` (`ArmyMarch`): id -> casilla. Si van varios ejércitos, cada uno se forma
+## contando con el anterior.
+func _army_places(ids: Array[int], target: Vector2i, known: GameMap, taken: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var armies: Dictionary = {}
+	for id in ids:
+		var u: Unit = state.units.get(id)
+		if u != null and not u.dead and u.army != 0 and not u.flying:
+			(armies.get_or_add(u.army, [] as Array[Unit]) as Array[Unit]).append(u)
+	var full: Dictionary = taken.duplicate()
+	for men: Array[Unit] in armies.values():
+		if men.size() < 2:
+			continue
+		var spots: Dictionary = ArmyMarch.final_places(state, data, known, men, target, full)
+		for id: int in spots:
+			full[spots[id]] = 1
+		out.merge(spots)
+	return out
 
 
 ## Paso de `unit` al moverse con `ids`: el del más lento de los que van con ella y son de su ejército; 0 si va por libre.
@@ -1248,7 +1292,8 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	return result
 
 
-## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas.
+## Ruta de `ids` hasta `target`: la de la unidad que más tarda (`unit_id`), que dice cuándo están todas. `places`: el puesto de cada una
+## que va con su ejército, id -> casilla.
 func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
 	var last: int = -1
 	var most: float = -1.0
@@ -1264,6 +1309,10 @@ func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
 				last = id
 	var out: Dictionary = preview_path(last, target, ids)
 	out["unit_id"] = last
+	out["places"] = {}
+	if last >= 0:
+		var who: String = (state.units[last] as Unit).owner
+		out["places"] = _army_places(ids, target, _known_map(who), _visible_counts(who, ids))
 	return out
 
 
@@ -1555,9 +1604,16 @@ func rewind() -> void:
 
 ## Hace ya las órdenes que se acaban de dar a `ids`. La IA da todas las suyas y se hacen después.
 func _act_now(ids: Array[int], who: String) -> void:
-	if _log_muted > 0 or _ai_playing or not (moving.has(who) if net else who == me):
-		return
-	var events: Array[Dictionary] = TroopTurns.act(state, data, ids)
+	if _acts_now(who):
+		_show_acts(TroopTurns.act(state, data, ids))
+
+
+## ¿Se hacen al momento las órdenes que da ahora `who`?
+func _acts_now(who: String) -> bool:
+	return _log_muted == 0 and not _ai_playing and (moving.has(who) if net else who == me)
+
+
+func _show_acts(events: Array[Dictionary]) -> void:
 	if events.is_empty():
 		return
 	_troop_events.append_array(events)
