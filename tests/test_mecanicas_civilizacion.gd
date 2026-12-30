@@ -60,11 +60,11 @@ func test_franceses_el_centro_urbano_produce_mas_rapido_en_cada_edad() -> void:
 
 func test_rus_la_recompensa_de_caza_sube_la_comida_y_se_guarda() -> void:
 	var s := _session("rus")
-	assert_eq(s.state.mods_of("player", s.data).gather_permille("food"), 1100)
+	assert_eq(s.state.mods_of("player", s.data).gather_permille("food"), 1000)
 	s.state.hunt_points["player"] = 90
-	assert_eq(s.state.mods_of("player", s.data).gather_permille("food"), 1210, "nivel 2: +10 %")
+	assert_eq(s.state.mods_of("player", s.data).gather_permille("food"), 1060, "nivel 2: +6 %")
 	var restored: GameState = GameState.from_dict(s.state.to_dict(), s.data)
-	assert_eq(restored.mods_of("player", s.data).gather_permille("food"), 1210)
+	assert_eq(restored.mods_of("player", s.data).gather_permille("food"), 1060)
 
 
 func test_rus_un_arbol_solo_cuenta_para_una_cabana() -> void:

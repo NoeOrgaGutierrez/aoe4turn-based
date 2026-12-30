@@ -21,6 +21,22 @@ python3 tools/equilibrio/equilibrio.py resumen res.jsonl
 - Con 56 partidas por civilización el margen es de ±7 puntos; con 112, ±5. Una diferencia menor que eso es azar: no se ajusta por ella.
 - Mide cómo le va a la **IA** con cada una. Lo que una persona aproveche mejor (mover edificios, cargas de caballería) no sale aquí.
 
+## Resultado con partidas de 100 a 200 turnos (30 dic 2026)
+
+Tras quitar la armadura, los turnos por orden y la IA que remata (`turnos.md`) se volvió a medir. «Antes»: 168 partidas (±8). «Ahora»: 448
+partidas (±5), hasta 240 turnos, varios mapas, normal y difícil; cuentan solo las acabadas (433). El 89 % acaba entre los turnos 100 y 200.
+
+| Civilización | Antes | Ahora | Qué cambió |
+|---|---|---|---|
+| Rus | 69 % | 61 % | Sin el +10 % de comida; un bisonte da 30 de oro (antes 60) y un ciervo 10 (antes 15); cada nivel de caza, +3 % de comida (antes 5 %); la cabaña da 3 de oro como mucho (antes 4) |
+| Alemanes | 70 % | 55 % | +4 % de comida (antes 10 %) y +5 % de oro (antes 10 %); infantería y lanceros +8 % de vida (antes 15 %) |
+| Japoneses | 52 % | 51 % | +11 % de comida (antes 4 %) |
+| Otomanos | 52 % | 50 % | Nada |
+| Chinos | 39 % | 45 % | +18 % de comida (antes 8 %); infantería y lanceros +8 % de vida |
+| Franceses | 43 % | 45 % | +16 % de comida (antes 12 %) |
+| Ingleses | 38 % | 44 % | +15 % de comida (antes 10 %) |
+| Mongoles | 34 % | 44 % | +26 % de comida (antes 20 %) |
+
 ## Resultado con escuadras (29 dic 2026)
 
 Con las tropas en escuadras (`unidades.md`) se volvió a medir: tres rondas de 504 partidas (±4), con la misma mezcla.
@@ -70,4 +86,5 @@ Con las tropas en escuadras (`unidades.md`) se volvió a medir: tres rondas de 5
 
 ## Pendiente
 
-- En difícil, los japoneses siguen por encima (69 %) y los mongoles por debajo (39 %).
+- Los rus siguen algo por encima (61 %).
+- Medido el 29 dic, sin repetir por niveles: en difícil, los japoneses siguen por encima (69 %) y los mongoles por debajo (39 %).

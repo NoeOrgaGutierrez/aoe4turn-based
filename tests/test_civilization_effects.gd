@@ -122,8 +122,8 @@ func test_hunt_bounty_entrega_oro_al_agotar_un_bisonte() -> void:
 
 	var events: Array[Dictionary] = play(state, data)
 
-	assert_eq(state.stocks["gold"], 60)
-	assert_eq(state.hunt_points["player"], 60, "suma al contador de recompensa")
+	assert_eq(state.stocks["gold"], 30)
+	assert_eq(state.hunt_points["player"], 30, "suma al contador de recompensa")
 	var bounty_found: bool = false
 	for event in events:
 		bounty_found = bounty_found or event.get("type") == "hunt_bounty"
@@ -197,10 +197,10 @@ func test_dynasty_choice_se_guarda_y_aplica_sus_efectos() -> void:
 	assert_eq(events[1]["type"], "dynasty_choice_required")
 	assert_true(not Progress.select_dynasty(state, data, "player", "invalid"))
 	assert_true(Progress.select_dynasty(state, data, "player", "zhou"))
-	assert_eq(state.mods_of("player", data).gather_permille("food"), 1188)
+	assert_eq(state.mods_of("player", data).gather_permille("food"), 1298)
 	var restored: GameState = GameState.from_dict(state.to_dict(), data)
 	assert_eq(restored.dynasty_choices["player"]["2"], "zhou")
-	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1188)
+	assert_eq(restored.mods_of("player", data).gather_permille("food"), 1298)
 
 
 func test_validador_rechaza_parametros_invalidos_de_efectos_nuevos() -> void:
