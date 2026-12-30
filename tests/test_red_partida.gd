@@ -457,13 +457,13 @@ func test_quien_mueve_antes_se_queda_la_casilla() -> void:
 	var srv := _tres()
 	var ana: GameSession = srv.juegos[0][0]
 	var luis: GameSession = srv.juegos[1][0]
-	# Las dos tropas, juntas: una pareja de casillas alrededor de la misma.
+	# Las dos tropas, cerca: la de Luis, a unos pasos de la casilla que quieren las dos.
 	var ua: Unit = _tropa(ana)
 	var ul: int = _tropa(luis).id
 	var to: Vector2i = _libre(ana, ua)
 	for j: Array in srv.juegos:
 		var s: GameSession = j[0]
-		(s.state.units[ul] as Unit).pos = _libre(s, s.state.units[ua.id], 2)
+		(s.state.units[ul] as Unit).pos = _libre(s, s.state.units[ua.id], 4)
 		s._point = s.state.to_dict() # como si hubieran empezado así la fase
 		j[2]._suma = ""
 	var desde: Vector2i = (luis.state.units[ul] as Unit).pos

@@ -57,10 +57,10 @@ func test_tope_100() -> void:
 	assert_eq(Population.maximum(s.state, s.data), 100)
 
 
-func test_escenario_inicial_4_de_10() -> void:
+func test_escenario_inicial_6_de_10() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
-	assert_eq(s.population(), {"current": 4, "max": 10, "soon": 0})
+	assert_eq(s.population(), {"current": 6, "max": 10, "soon": 0})
 
 
 # --- Encargar con la casa a punto de acabarse (Noe, 30 dic 2026) ---

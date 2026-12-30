@@ -19,10 +19,10 @@ func _all_idle(s: GameSession) -> Array[int]:
 func test_defending_on_purpose_lasts_until_another_order() -> void:
 	var s := _session()
 	var ids := _all_idle(s)
-	assert_eq(ids.size(), 4, "aldeanos, explorador y la escuadra de garroteros empiezan sin órdenes")
+	assert_eq(ids.size(), 6, "aldeanos, explorador y la escuadra de garroteros empiezan sin órdenes")
 	var guard: Array[int] = [ids[0]]
 	assert_true(s.defend(guard))
-	assert_eq(_all_idle(s).size(), 3)
+	assert_eq(_all_idle(s).size(), 5)
 	s.end_turn()
 	assert_true(not _all_idle(s).has(ids[0]), "la guardia sigue")
 	assert_true(_all_idle(s).has(ids[1]), "las demás siguen pidiendo órdenes")

@@ -179,7 +179,7 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | Parámetro | Fácil | Normal | Difícil |
 |---|---|---|---|
 | `plan_ahead` y `focus`: planear el gasto y pelear con cabeza | no | sí | sí |
-| `villager_target` (+ `villager_per_age`) | 12 (+4) | 20 (+6) | 28 (+7) |
+| `villager_target` (+ `villager_per_age`) | 16 (+4) | 28 (+6) | 36 (+7) |
 | `first_attack_turn` | 60 | 30 | 30 |
 | `wave_size` (primera oleada) | 4 | 4 | 6 |
 | `wave_growth` / `wave_per_age` | 1 / 0 | 2 / 4 | 3 / 6 |
@@ -290,7 +290,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Criterios de aceptación
 
-- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 2 grupos de aldeanos, un explorador y una escuadra de garroteros, con su color,
+- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 4 grupos de aldeanos, un explorador y una escuadra de garroteros, con su color,
   y las reservas iniciales iguales a las del jugador.
 - Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
   y gastar o depositar de uno no cambia al otro.
