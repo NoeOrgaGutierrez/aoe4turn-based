@@ -8,22 +8,22 @@
     },
     "3": {
       "id": "iron", "name": "Edad del Hierro", "short": "del Hierro",
-      "cost": { "food": 500, "gold": 300 }, "effort": 18,
+      "cost": { "food": 350, "gold": 210 }, "effort": 18,
       "effects": []
     },
     "4": {
       "id": "gunpowder", "name": "Edad de la Pólvora", "short": "de la Pólvora",
-      "cost": { "food": 700, "gold": 500, "stone": 200 }, "effort": 24,
+      "cost": { "food": 490, "gold": 350, "stone": 140 }, "effort": 24,
       "effects": []
     },
     "5": {
       "id": "industrial", "name": "Edad Industrial", "short": "Industrial",
-      "cost": { "food": 900, "gold": 700, "stone": 400 }, "effort": 30,
+      "cost": { "food": 630, "gold": 490, "stone": 280 }, "effort": 30,
       "effects": []
     },
     "6": {
       "id": "modern", "name": "Edad Moderna", "short": "Moderna",
-      "cost": { "food": 1200, "gold": 1000, "stone": 600 }, "effort": 36,
+      "cost": { "food": 840, "gold": 700, "stone": 420 }, "effort": 36,
       "effects": []
     }
   }

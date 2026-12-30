@@ -20,7 +20,7 @@
   "surrender_turns": 8,
   "surrender_crushed_turns": 15,
   "surrender_workers_pct": 50,
-  "surrender_from": 60,
+  "surrender_from": 90,
   "surrender_pct": 15,
   "retreat_pct": 70,
   "hold_pct": 40,

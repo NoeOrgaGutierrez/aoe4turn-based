@@ -41,7 +41,7 @@ func test_everything_has_hp_from_data() -> void:
 	for k in d.buildings:
 		assert_true(d.max_hp(k) > 0, "edificio %s con vida" % k)
 	assert_eq(d.max_hp("villager"), 12)
-	assert_eq(d.max_hp("town_center"), 1000)
+	assert_eq(d.max_hp("town_center"), 600)
 
 
 func test_damage_formula_with_minimum() -> void:
@@ -216,10 +216,10 @@ func test_idle_troops_do_not_attack_buildings_without_an_order() -> void:
 	var h := _house(s, Vector2i(10, 10))
 	var r := _add(s, "clubman", Vector2i(12, 10), "rival")
 	tick(s)
-	assert_eq(h.hp, 300)
+	assert_eq(h.hp, 180)
 	_order_building(r, h)
 	tick(s)
-	assert_eq(h.hp, 300 - 4 * 5, "tres cuartos de su ataque: floor(7 × 0,75)")
+	assert_eq(h.hp, 180 - 4 * 5, "tres cuartos de su ataque: floor(7 × 0,75)")
 
 
 func _order_building(u: Unit, b: Building) -> void:

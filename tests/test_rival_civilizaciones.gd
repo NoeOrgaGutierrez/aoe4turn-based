@@ -80,3 +80,21 @@ func test_alemanes_recogen_una_reliquia_con_escolta() -> void:
 		if s.state.relics_held["rival"] == 0:
 			s.end_turn()
 	assert_eq(s.state.relics_held["rival"], 1, "la ha guardado")
+
+
+func test_la_reliquia_no_retiene_a_todo_el_ejercito() -> void:
+	var s := _play("alemania", 45)
+	var ai := RivalAI.new()
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	ai._tc = ai._find_tc()
+	s.state.ai_memory = {}
+	s.state.relics.assign([ai._rally_pos()])
+	for i in 6:
+		var u := Unit.create(s.state.new_id(), "clubman", ai._rally_pos(), s.data)
+		u.owner = "rival"
+		s.state.units[u.id] = u
+	assert_true(RivalAICivs.relic_target(ai).x >= 0, "va a por la reliquia")
+	assert_eq(RivalAICivs.escort_relic(ai, ai._soldiers()).size(), 1, "con una escuadra basta")
