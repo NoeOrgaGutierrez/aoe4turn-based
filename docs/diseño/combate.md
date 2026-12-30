@@ -72,13 +72,13 @@ tirar un centro urbano; para eso están los cañones.
   también en la respuesta.
 - **Orden `attack`** (objetivo: unidad o edificio enemigo): la unidad se acerca por la ruta más corta hasta una
   casilla de alcance y ataca **en el turno en que lo tiene a alcance** (aunque gaste todo su movimiento). Si aún no llega, sigue hacia él turno tras turno;
-  tras pegar a una unidad la orden acaba y al turno siguiente se decide otra vez. Contra un edificio sigue hasta que cae. Si el objetivo deja de verse (niebla) o se
-  aleja, sigue hacia su última casilla conocida. Los aldeanos pueden recibir la orden pero solo si se les manda.
+  tras pegar a una unidad la orden acaba y al turno siguiente se decide otra vez. Contra un edificio sigue hasta que cae. Si al empezar tu turno
+  el objetivo se ha ido, la orden se quita y la tropa vuelve a pedir una (`turnos_por_orden.md`, «Órdenes que ya no valen»). Los aldeanos pueden recibir la orden pero solo si se les manda.
   Un explorador la rechaza con un motivo (`attack` 0). En un grupo mixto solo la reciben los que atacan.
   Implementada en la parte 4 (`GameSession.order_attack`, `TurnResolver._attack_unit`) solo contra **unidades**
   enemigas **visibles al ordenarla** (motivos de rechazo: `not_found`, `not_enemy`, `unexplored`, `cannot_attack`);
   los edificios enemigos se atacan con `GameSession.order_attack_building` (#222, parte 4: la unidad camina a una casilla adyacente a la huella y la orden se completa cuando el edificio queda en ruinas; solo contra edificios que el que ordena ve o recuerda). Persecución sin trampas (#243, parte 4): la unidad va
-  hacia el objetivo mientras su bando lo ve (`TurnResolver._sees`, con las posiciones del final del paso anterior) y, si
+  hacia el objetivo, mientras anda, si su bando lo ve (`TurnResolver._sees`, con las posiciones del final del paso anterior) y, si
   lo pierde, a la **última casilla donde se vio** (`Order.target_pos`, ya guardada); si al llegar a ella (o al lado) no lo
   ve, la orden se completa y queda inactiva. Al matar al objetivo la
   orden se completa y la unidad queda inactiva en ese mismo momento; si el objetivo desaparece, también.

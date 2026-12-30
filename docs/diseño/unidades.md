@@ -91,7 +91,8 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
   para mover, atacar a una tropa o edificio y el botón de exploración automática.
   - La siguiente empieza sola al acabar la anterior. Entre destinos **no se para**: si le queda movimiento ese turno, sigue
     hacia el siguiente. Un ataque encolado empieza el turno después de llegar.
-  - Si un objetivo encolado ya ha caído, se salta; si no se ve, va a donde se vio por última vez.
+  - Si un objetivo encolado ya ha caído, se salta; si al tocarle el turno se ha ido y no se le alcanza, la tropa pide
+    otra orden (`turnos_por_orden.md`, «Órdenes que ya no valen»).
   - Un clic sin `Mayús`, o `Supr`, borra la cola. Explorar y comerciar no acaban: lo que se encola detrás los sustituye.
   - Atacar con `Mayús` manda a todas las tropas elegidas, no solo a las que bastan. Como mucho 12 en cola (`Unit.QUEUE_MAX`).
   - Los aldeanos encolan obras, recursos y granjas (`economia.md`). La máquina decide de nuevo cada turno para cada tropa, así que no le hace falta.

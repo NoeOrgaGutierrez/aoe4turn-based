@@ -99,7 +99,7 @@ de todos al cerrar la ronda. Las demás se quedan quietas.
 casilla o en una vecina. Empezar dentro no impide irse: solo para al entrar en otra casilla de la zona. Quien se para conserva su orden y
 sigue el turno siguiente; una tropa parada aún puede pegar. Las unidades propias se atraviesan.
 
-**Perseguir sin trampas**: quien ataca va hacia el objetivo mientras su bando lo ve; si lo pierde, a la última casilla donde se vio, y
+**Perseguir sin trampas**: mientras anda, quien ataca va hacia el objetivo mientras su bando lo ve; si lo pierde, a la última casilla donde se vio, y
 si al llegar no está, la orden acaba.
 
 **Plan** (`preview_unit`): la misma fase sobre una copia con solo esa unidad moviéndose y solo con lo que ve su bando: nunca revela posiciones de la

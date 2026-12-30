@@ -1153,16 +1153,11 @@ static func _start_next(state: GameState, u: Unit) -> void:
 		return
 
 
-## Al acabar el turno, quien ha terminado su orden empieza la siguiente. Los objetivos encolados que se ven se siguen, para ir
-## después a donde se vieron por última vez.
+## Al acabar el turno, quien ha terminado su orden empieza la siguiente. Si su objetivo ya no está a mano, `StaleOrders` la quita.
 static func _advance_queues(state: GameState, data: GameData) -> void:
 	for u: Unit in state.units.values():
 		if u.dead or u.queue.is_empty() or data.can_work(u.kind): # los aldeanos, en `HandWork.end_turn`
 			continue
-		for o in u.queue:
-			var foe: Unit = state.units.get(o.target_unit_id)
-			if foe != null and not foe.dead and _sees(state, data, u.owner, foe.pos):
-				o.target_pos = foe.pos
 		if u.is_idle():
 			_start_next(state, u)
 
@@ -1426,7 +1421,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 		steps = u.pace()
 	var produced: bool = false
 	var farm: Building = state.buildings.get(o.target_building_id)
-	if farm == null or not farm.complete or not data.is_farm(farm.kind):
+	if farm == null or not farm.complete or farm.is_ruined() or not data.is_farm(farm.kind):
 		_cancel(u)
 		return []
 	for other: Unit in state.units.values():
@@ -2361,6 +2356,7 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 ## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
 ## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
 ## `spare`: tropas a las que les sobran golpes, como el `over` de `_spread_blows`.
+## `aims`: id -> unidad o edificio al que pegará. `stuck`: las que no tienen por dónde llegar a donde se les mandó.
 ## `events`: id -> lo que hará cada una (`moved` y `attacked`, como los de `resolve`), para enseñarlo.
 static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
 	var ends: Dictionary = {}
@@ -2368,7 +2364,9 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	var buildings: Dictionary = {}
 	var events: Dictionary = {}
 	var spare: Dictionary = {}
-	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare}
+	var aims: Dictionary = {}
+	var stuck: Dictionary = {}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare, "aims": aims, "stuck": stuck}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager" and u.order.type != Order.TYPE_TRADE:
@@ -2387,6 +2385,12 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	for ev in _move_phase(copy, data, occupied, ids):
 		if String(ev["type"]) == "moved":
 			(events.get_or_add(int(ev["unit_id"]), [] as Array[Dictionary]) as Array[Dictionary]).append(ev)
+	for id in ids:
+		var u: Unit = copy.units[id]
+		if _has_aim(u):
+			aims[id] = maxi(u.attack_unit_id, u.attack_building_id)
+		if u.order.status == Order.STATUS_CANCELLED:
+			stuck[id] = true
 	var everyone: Array = copy.units.keys()
 	everyone.sort()
 	var blows: Dictionary = _spread_blows(copy, data, everyone, spare)
