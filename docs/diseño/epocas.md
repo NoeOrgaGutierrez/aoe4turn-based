@@ -29,10 +29,10 @@ Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos v
 | A la edad | Coste | Esfuerzo |
 |---|---|---|
 | 2 Bronce | 150 comida + 75 madera | 12 |
-| 3 Hierro | 500 comida + 300 oro | 18 |
-| 4 Pólvora | 700 comida + 500 oro + 200 piedra | 24 |
-| 5 Industrial | 900 comida + 700 oro + 400 piedra | 30 |
-| 6 Moderna | 1200 comida + 1000 oro + 600 piedra | 36 |
+| 3 Hierro | 350 comida + 210 oro | 18 |
+| 4 Pólvora | 490 comida + 350 oro + 140 piedra | 24 |
+| 5 Industrial | 630 comida + 490 oro + 280 piedra | 30 |
+| 6 Moderna | 840 comida + 700 oro + 420 piedra | 36 |
 
 - Todo (edificio, unidad, mejora) lleva `age` en sus datos (1 si falta). Los **edificios y unidades de edades
   más avanzadas no salen** en los menús hasta llegar a su edad (Noe, 27 dic 2026). Una mejora bloqueada sí se ve,
