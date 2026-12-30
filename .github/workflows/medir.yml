@@ -1,0 +1,44 @@
+name: Medir IA (temporal)
+on:
+  push:
+    branches: [chore/medir-ia]
+permissions:
+  contents: write
+jobs:
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL --retry 3 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp && sudo mv /tmp/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+          mkdir res
+          for v in $(ls variantes); do awk -v v=$v '{print > ("res/" v "__" NR ".txt")}' variantes/$v/lista.jsonl; done
+          ls res/*.txt | sort | awk 'NR % 18 != ${{ matrix.parte }}' | xargs rm
+          for v in $(ls res | sed 's/__.*//' | sort -u); do (cd variantes/$v; godot --headless --import > /dev/null 2>&1 || true); done
+          ls res/*.txt | xargs -n1 basename | sed 's/.txt$//' | xargs -P 4 -I{} sh -c 'v=$(echo {} | sed "s/__.*//"); r=$PWD/res; cd variantes/$v; timeout 1500 godot --headless --script tools/equilibrio/ias.gd -- $r/{}.txt $r/{}.out > $r/{}.log 2>&1'
+          grep -h "SCRIPT ERROR" -A3 res/*.log | head -20 || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "parte_${{ matrix.parte }}", path: "res/*.out" }
+  juntar:
+    needs: jugar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/todo, merge-multiple: true }
+      - run: |
+          n=$(cat nombre.txt)
+          git config user.name medir; git config user.email medir@users.noreply.github.com
+          git clean -fdq
+          if git ls-remote --exit-code origin refs/heads/chore/medir-ia-resultados; then git checkout -B r origin/chore/medir-ia-resultados; else git checkout --orphan r; git rm -rfq .; fi
+          mkdir -p $n; for f in /tmp/todo/*.out; do b=$(basename $f .out); cat $f >> $n/${b%%__*}.jsonl; done
+          git add $n; git commit -qm "$n"; git push origin r:refs/heads/chore/medir-ia-resultados
