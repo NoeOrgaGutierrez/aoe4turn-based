@@ -89,16 +89,16 @@ fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
    del `age_army_pct` (60 %) de las tropas que tocan ni si ha visto un ejército bastante mayor. De las dos ventajas elige la que va antes en `option_priority`.
 6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`).
 
-Un recurso solo cuenta si está en su niebla (`knows_resource`). Pone el depósito pegado al recurso, esté o no en su
-frontera, y nunca construye en la de un enemigo.
+Un recurso solo cuenta si está en su niebla (`knows_resource`). Pone el depósito pegado al recurso, y nunca construye en la
+base de un enemigo (`EnemyBase`, ver `economia.md`).
 
 ### Expansión, comercio y aliados
 
-- **Centros urbanos**: con `center_after_villagers` (20) aldeanos pone otro junto a la mina conocida con más recursos fuera de su frontera,
+- **Centros urbanos**: con `center_after_villagers` (20) aldeanos pone otro junto a la mina conocida con más recursos lejos de sus edificios,
   a `center_max_distance` (45) como mucho y más cerca de él que del enemigo, hasta `max_town_centers`. Guarda
   para él la piedra y, cuando ya la tiene, la madera (en fácil no), salvo que le falten tropas, casas o un depósito. Si pierde el último, repara las
   ruinas o levanta otro.
-- **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin pisar frontera enemiga y
+- **Mercado**: con `market_after_villagers` (18) aldeanos. Elige la ruta conocida que más oro da por turno sin ir a la base de un enemigo y
   mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
   mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.
   Sin destinos conocidos, también lo levanta desde la edad `exchange_market_age` (3), para intercambiar.
@@ -130,8 +130,8 @@ frontera, y nunca construye en la de un enemigo.
 - **Defensa**: si un enemigo **visible** está a `defend_radius` (12) o menos de un edificio suyo, los de casa van a por él repartiéndose
   los golpes (ver Ataque). Un explorador no le hace moverse. Si no hay amenaza, van a los suyos en este orden: ayudar a un aliado al que ve
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
-- **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan en su frontera, que cura. De una oleada, los que bajan del
-  `hurt_pct` y no tienen a nadie encima vuelven a casa.
+- **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado).
+  De una oleada, los que bajan del `hurt_pct` y no tienen a nadie encima vuelven a casa si allí hay uno.
 - **Posturas**: los de casa, a la defensiva, para no salir detrás del primero que pase; los que atacan, agresivos (en fácil, todos agresivos).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
@@ -148,8 +148,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   `wave_patience` (25) turnos sin salir se conforma con menos.
   Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
   (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. En fácil, no.
-- **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera, y si está en tierra enemiga (que desgasta) va al
-  encuentro de los demás. Los refuerzos salen de `wave_size` en `wave_size`.
+- **Marchar**: juntos. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
+  encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
   zona de inicio del contrario más cercano (por simetría) o a lo que quede sin explorar junto a ella.
@@ -309,22 +309,19 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
   construir sus defensas usando las mismas validaciones.
 - Dadas unidades y edificios del rival fuera de la vista del jugador, entonces no se dibujan (los edificios sí, recordados).
 
-## Rendirse y la capital
+## Rendirse
 
-- **Se rinde** (`RivalAIApuros.surrender`) si pasa `surrender_turns` turnos (la mitad si ha perdido su capital) con el enemigo en casa, con
-  menos del `surrender_pct` por ciento de la fuerza que recuerda del enemigo y sin capital o con menos del `surrender_workers_pct` de los
+- **Se rinde** (`RivalAIApuros.surrender`) si pasa `surrender_turns` turnos (la mitad sin centro urbano en pie) con el enemigo en casa, con
+  menos del `surrender_pct` por ciento de la fuerza que recuerda del enemigo y sin centro urbano o con menos del `surrender_workers_pct` de los
   aldeanos que llegó a tener. Perder el ejército no basta: puede rehacerlo. Los turnos mejores descuentan. Nunca antes del turno
   `surrender_from` ni con un aliado en pie. Igual en todas las dificultades.
-- **Su capital en ruinas** va antes que todo: la repara aunque haya enemigos encima, saca a los aldeanos del refugio y, si no le llega, guarda lo que cuesta.
-- **La del enemigo** es su objetivo preferido: vale `CAPITAL` (30) casillas de camino más que otro centro urbano.
-- La marcha rápida la aprovecha sin hacer nada: sus tropas salen y vuelven por su frontera al doble.
 
 ## Decisiones (propuestas de #222, a confirmar por Noe)
 
 - Dificultad por defecto **normal**; difícil solo recolecta un 20 % más. Primer ataque no antes del
   turno 40 en normal (propuesta del issue).
 - La IA no tiene "cerebro" aparte del estado: es una función de (estado, niebla propia, semilla), para guardar y probar fácil.
-- Victoria y derrota llegaron con #223 (ver `turnos.md`). Cuándo se rinde la IA, en «Rendirse y la capital».
+- Victoria y derrota llegaron con #223 (ver `turnos.md`). Cuándo se rinde la IA, en «Rendirse».
 - Con #221 la IA usa lanceros, arqueros y jinetes (ver arriba); los pesos de composición están en `data/ai.json`. Pedido de Noe: la IA se implementa parte a parte, no al final.
 
 ## Pendiente

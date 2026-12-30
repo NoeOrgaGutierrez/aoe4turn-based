@@ -242,16 +242,19 @@ func test_cancela_la_obra_sin_empezar_que_va_a_perder() -> void:
 
 
 func test_se_cura_antes_de_salir() -> void:
-	for hurt: bool in [true, false]:
+	for case: Array in [[true, true, false], [true, false, true], [false, false, true]]: # heridos, con quien los cure, salen
+		var hurt: bool = case[0]
 		var s := _game()
 		var tc: Building = _tc(s, "rival")
 		for i in 12:
 			var u: Unit = _unit(s, "spearman", "rival", tc.origin + Vector2i(-4 - i % 4, -4))
 			if hurt:
 				u.hp = u.max_hp / 2
+		if case[1]:
+			_unit(s, "prelate", "rival", tc.origin + Vector2i(-5, -5))
 		s.state.update_visions(s.data)
 		RivalAI.play(s)
-		assert_eq(bool(s.state.memory_of("rival").get("wave_active", false)), not hurt, "heridos: %s" % hurt)
+		assert_eq(bool(s.state.memory_of("rival").get("wave_active", false)), case[2], "heridos y con prelado: %s" % [case])
 
 
 ## Rival con Mercado y las reservas dadas, con la parte de intercambiar a solas.

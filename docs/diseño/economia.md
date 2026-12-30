@@ -48,8 +48,9 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   viaje, descontando el paseo) o más: así se aprovecha un campamento nuevo.
 - **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6), ni si el viaje al depósito o el camino hasta allí
   pasa cerca de él; si aparece uno, se van a otro. A una obra con un enemigo cerca tampoco va nadie hasta que se vaya.
-- Si cerca no queda sitio, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté. En la frontera de un
-  enemigo, solo si hay un depósito propio al lado (`fronteras.md`).
+- Si cerca no queda sitio, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté. En la base de un
+  enemigo que conocen (`EnemyBase`: a 14 casillas de su centro urbano o a 6 de otro edificio, y más cerca de él que de uno propio), solo si hay
+  un depósito propio a `around_radius` (5). No es una regla: no se ve ni limita dónde construir.
 - Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
   diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio. Hasta que se baje el número, el turno no termina (`turnos.md`).
 - **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los
