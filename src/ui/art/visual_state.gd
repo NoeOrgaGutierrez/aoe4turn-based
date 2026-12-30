@@ -60,6 +60,8 @@ func _validate(d: Dictionary) -> String:
 		return "farm_stages.thresholds: %s" % fe
 	if d["farm_stages"]["thresholds"].size() != FARM_STAGES.size() - 1:
 		return "farm_stages.thresholds necesita %d umbrales" % (FARM_STAGES.size() - 1)
+	if typeof(d.get("rest_sequence")) != TYPE_ARRAY or (d["rest_sequence"] as Array).is_empty():
+		return "falta 'rest_sequence', el orden de las poses de reposo"
 	for speed in ["normal", "fast", "skip"]:
 		if not d["turn_animation"].has(speed) or float(d["turn_animation"][speed]) < 0.0:
 			return "turn_animation.%s inválido" % speed

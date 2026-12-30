@@ -47,6 +47,8 @@ func _trabajar() -> void:
 		var ruta := "res://assets/art/%s.png" % clave
 		var entrada := {"sheet": ruta, "mask": ruta.replace(".png", "_mask.png"), "frame_size": [t.x, t.y], "frames": h["cuadros"], "directions": 8,
 			"fps": float(h["fps"]), "loop": bool(h["bucle"]), "anchor": [ancla.x, ancla.y], "render": "3d"}
+		if "_idle" in clave: # cómo se encadenan sus poses
+			entrada["rest"] = "orbit" if h.get("vuela", false) else "poses"
 		var error := Hoja.guardar(clave, {"hoja": r[0], "mascara": r[1], "entrada": entrada})
 		print("%s: %s" % [clave, "hecho" if error == "" else error])
 	quit()

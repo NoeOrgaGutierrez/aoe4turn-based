@@ -3,6 +3,7 @@ extends RefCounted
 ## `TRAJE`), la animación y el fotograma; las piernas y los brazos se resuelven con cinemática inversa.
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Piezas := preload("res://art/codigo/3d/piezas.gd")
+const Reposo := preload("res://art/codigo/3d/reposo.gd")
 const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
@@ -48,12 +49,17 @@ func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, 
 	_base = base
 	var anda := anim.begins_with("walk") and not montado
 	var w := TAU * _f
+	var aire := Reposo.respira(i) if anim == "idle" else 0.0
+	var gesto := Reposo.gesto(i) if anim == "idle" else 0.0
 	var ata: bool = anim == "attack"
 	var obra: bool = anim in ["chop", "mine", "farm", "build", "berries"]
-	var alza := absf(sin(w)) * 0.016 - 0.016 if anda else (sin(w) * 0.004 if anim == "idle" else 0.0)
+	var alza := absf(sin(w)) * 0.016 - 0.016 if anda else 0.0
 	var giro := 0.20 * cos(w) if anda else 0.0
 	var inclina: float = 0.10 if anda else 0.02
 	var tuerce: float = -giro * 1.3 if anda else 0.05
+	if anim == "idle": # al llenar el pecho se yergue; en los gestos se gira a mirar
+		inclina -= aire * 0.035
+		tuerce += gesto * 0.16
 	if ata:
 		match String(t.ataque):
 			"tajo", "dos_manos":
@@ -77,15 +83,15 @@ func construir(taller: Taller, traje: Dictionary, anim: String, i: int, n: int, 
 		baja = 0.035
 	elif ata and t.ataque in ["tajo", "estocada", "dos_manos"] and i % 4 == 2:
 		baja = 0.03
-	var cad := Transform3D(Basis(Y, giro * 0.6 if anda else -0.12), base + Vector3(0, 0.435 + alza - baja, 0))
-	pecho = cad * Transform3D(Basis(Y, tuerce) * Basis(X, inclina), Vector3(0, 0.06, 0.0))
+	var cad := Transform3D(Basis(Y, giro * 0.6 if anda else -0.12), base + Vector3(0.0 if montado else gesto * 0.022, 0.435 + alza - baja - (0.0 if montado else absf(gesto) * 0.006), 0))
+	pecho = cad * Transform3D(Basis(Y, tuerce) * Basis(X, inclina), Vector3(0, 0.06 + aire * 0.016, 0.0))
 	if anim == "die":
 		_caer(i, n)
 	var pies := _piernas(cad, anda, ata or obra)
 	if not (t.falda as Array).is_empty():
 		_faldas(cad, pies)
 	_tronco()
-	var mira := Basis(Y, giro * 0.7 - tuerce * 0.8 + 0.05) * Basis(X, -0.06 - inclina * 0.4)
+	var mira := Basis(Y, giro * 0.7 - tuerce * 0.8 + 0.05 + gesto * 0.80) * Basis(X, -0.06 - inclina * 0.4)
 	_cabeza(pecho * Transform3D(mira, Vector3(0, 0.345, 0.012)))
 	_manos(anda, w)
 
@@ -532,6 +538,8 @@ func _izquierda(m: Vector3, codo := Vector3(0.8, -0.5, -0.6)) -> void:
 
 func _manos(anda: bool, w: float) -> void:
 	var b := sin(w) if anda else 0.0
+	if _anim == "idle": # los brazos acompañan al pecho y recolocan lo que llevan
+		b = Reposo.respira(_i) * 0.12 + Reposo.gesto(_i) * 0.45
 	var arma: String = t.arma
 	if _anim in ["chop", "mine", "farm", "build", "berries"]:
 		_trabajar()

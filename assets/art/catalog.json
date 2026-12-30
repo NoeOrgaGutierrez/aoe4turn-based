@@ -74931,15 +74931,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_alemania_age6.png"
   },
   "unit/anti_tank_idle_china_age6": {
@@ -74948,15 +74949,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_china_age6.png"
   },
   "unit/anti_tank_idle_francia_age6": {
@@ -74965,15 +74967,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_francia_age6.png"
   },
   "unit/anti_tank_idle_inglaterra_age6": {
@@ -74982,15 +74985,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_inglaterra_age6.png"
   },
   "unit/anti_tank_idle_japon_age6": {
@@ -74999,15 +75003,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_japon_age6.png"
   },
   "unit/anti_tank_idle_mongolia_age6": {
@@ -75016,15 +75021,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_mongolia_age6.png"
   },
   "unit/anti_tank_idle_otomanos_age6": {
@@ -75033,15 +75039,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_otomanos_age6.png"
   },
   "unit/anti_tank_idle_rus_age6": {
@@ -75050,15 +75057,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       92,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/anti_tank_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/anti_tank_idle_rus_age6.png"
   },
   "unit/anti_tank_walk_alemania_age6": {
@@ -75795,15 +75803,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_alemania_age2.png"
   },
   "unit/archer_idle_alemania_age3": {
@@ -75812,15 +75821,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_alemania_age3.png"
   },
   "unit/archer_idle_china_age2": {
@@ -75829,15 +75839,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_china_age2.png"
   },
   "unit/archer_idle_china_age3": {
@@ -75846,15 +75857,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_china_age3.png"
   },
   "unit/archer_idle_francia_age2": {
@@ -75863,15 +75875,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_francia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_francia_age2.png"
   },
   "unit/archer_idle_francia_age3": {
@@ -75880,15 +75893,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_francia_age3.png"
   },
   "unit/archer_idle_inglaterra_age2": {
@@ -75897,15 +75911,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_inglaterra_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_inglaterra_age2.png"
   },
   "unit/archer_idle_inglaterra_age3": {
@@ -75914,15 +75929,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_inglaterra_age3.png"
   },
   "unit/archer_idle_japon_age2": {
@@ -75931,15 +75947,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_japon_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_japon_age2.png"
   },
   "unit/archer_idle_japon_age3": {
@@ -75948,15 +75965,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_japon_age3.png"
   },
   "unit/archer_idle_mongolia_age2": {
@@ -75965,15 +75983,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_mongolia_age2.png"
   },
   "unit/archer_idle_mongolia_age3": {
@@ -75982,15 +76001,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_mongolia_age3.png"
   },
   "unit/archer_idle_otomanos_age2": {
@@ -75999,15 +76019,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_otomanos_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_otomanos_age2.png"
   },
   "unit/archer_idle_otomanos_age3": {
@@ -76016,15 +76037,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_otomanos_age3.png"
   },
   "unit/archer_idle_rus_age2": {
@@ -76033,15 +76055,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_rus_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_rus_age2.png"
   },
   "unit/archer_idle_rus_age3": {
@@ -76050,15 +76073,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/archer_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/archer_idle_rus_age3.png"
   },
   "unit/archer_walk": {
@@ -76899,15 +76923,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_alemania_age5.png"
   },
   "unit/artillery_idle_alemania_age6": {
@@ -76916,15 +76941,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_alemania_age6.png"
   },
   "unit/artillery_idle_china_age5": {
@@ -76933,15 +76959,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_china_age5.png"
   },
   "unit/artillery_idle_china_age6": {
@@ -76950,15 +76977,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_china_age6.png"
   },
   "unit/artillery_idle_francia_age5": {
@@ -76967,15 +76995,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_francia_age5.png"
   },
   "unit/artillery_idle_francia_age6": {
@@ -76984,15 +77013,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_francia_age6.png"
   },
   "unit/artillery_idle_inglaterra_age5": {
@@ -77001,15 +77031,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_inglaterra_age5.png"
   },
   "unit/artillery_idle_inglaterra_age6": {
@@ -77018,15 +77049,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_inglaterra_age6.png"
   },
   "unit/artillery_idle_japon_age5": {
@@ -77035,15 +77067,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_japon_age5.png"
   },
   "unit/artillery_idle_japon_age6": {
@@ -77052,15 +77085,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_japon_age6.png"
   },
   "unit/artillery_idle_mongolia_age5": {
@@ -77069,15 +77103,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_mongolia_age5.png"
   },
   "unit/artillery_idle_mongolia_age6": {
@@ -77086,15 +77121,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_mongolia_age6.png"
   },
   "unit/artillery_idle_otomanos_age5": {
@@ -77103,15 +77139,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_otomanos_age5.png"
   },
   "unit/artillery_idle_otomanos_age6": {
@@ -77120,15 +77157,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_otomanos_age6.png"
   },
   "unit/artillery_idle_rus_age5": {
@@ -77137,15 +77175,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_rus_age5.png"
   },
   "unit/artillery_idle_rus_age6": {
@@ -77154,15 +77193,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/artillery_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/artillery_idle_rus_age6.png"
   },
   "unit/artillery_walk_alemania_age5": {
@@ -77987,15 +78027,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_alemania_age4.png"
   },
   "unit/cannon_idle_alemania_age5": {
@@ -78004,15 +78045,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_alemania_age5.png"
   },
   "unit/cannon_idle_china_age4": {
@@ -78021,15 +78063,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_china_age4.png"
   },
   "unit/cannon_idle_china_age5": {
@@ -78038,15 +78081,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_china_age5.png"
   },
   "unit/cannon_idle_francia_age4": {
@@ -78055,15 +78099,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_francia_age4.png"
   },
   "unit/cannon_idle_francia_age5": {
@@ -78072,15 +78117,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_francia_age5.png"
   },
   "unit/cannon_idle_inglaterra_age4": {
@@ -78089,15 +78135,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_inglaterra_age4.png"
   },
   "unit/cannon_idle_inglaterra_age5": {
@@ -78106,15 +78153,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_inglaterra_age5.png"
   },
   "unit/cannon_idle_japon_age4": {
@@ -78123,15 +78171,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_japon_age4.png"
   },
   "unit/cannon_idle_japon_age5": {
@@ -78140,15 +78189,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_japon_age5.png"
   },
   "unit/cannon_idle_mongolia_age4": {
@@ -78157,15 +78207,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_mongolia_age4.png"
   },
   "unit/cannon_idle_mongolia_age5": {
@@ -78174,15 +78225,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_mongolia_age5.png"
   },
   "unit/cannon_idle_otomanos_age4": {
@@ -78191,15 +78243,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_otomanos_age4.png"
   },
   "unit/cannon_idle_otomanos_age5": {
@@ -78208,15 +78261,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_otomanos_age5.png"
   },
   "unit/cannon_idle_rus_age4": {
@@ -78225,15 +78279,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_rus_age4.png"
   },
   "unit/cannon_idle_rus_age5": {
@@ -78242,15 +78297,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cannon_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cannon_idle_rus_age5.png"
   },
   "unit/cannon_walk_alemania_age4": {
@@ -78803,15 +78859,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_alemania_age3.png"
   },
   "unit/catapult_idle_china_age3": {
@@ -78820,15 +78877,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_china_age3.png"
   },
   "unit/catapult_idle_francia_age3": {
@@ -78837,15 +78895,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_francia_age3.png"
   },
   "unit/catapult_idle_inglaterra_age3": {
@@ -78854,15 +78913,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_inglaterra_age3.png"
   },
   "unit/catapult_idle_japon_age3": {
@@ -78871,15 +78931,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_japon_age3.png"
   },
   "unit/catapult_idle_mongolia_age3": {
@@ -78888,15 +78949,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_mongolia_age3.png"
   },
   "unit/catapult_idle_otomanos_age3": {
@@ -78905,15 +78967,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_otomanos_age3.png"
   },
   "unit/catapult_idle_rus_age3": {
@@ -78922,15 +78985,16 @@
       84
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/catapult_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/catapult_idle_rus_age3.png"
   },
   "unit/catapult_walk_alemania_age3": {
@@ -79395,15 +79459,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_alemania_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_alemania.png"
   },
   "unit/clubman_idle_china": {
@@ -79412,15 +79477,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_china.png"
   },
   "unit/clubman_idle_francia": {
@@ -79429,15 +79495,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_francia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_francia.png"
   },
   "unit/clubman_idle_inglaterra": {
@@ -79446,15 +79513,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_inglaterra.png"
   },
   "unit/clubman_idle_japon": {
@@ -79463,15 +79531,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_japon_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_japon.png"
   },
   "unit/clubman_idle_mongolia": {
@@ -79480,15 +79549,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_mongolia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_mongolia.png"
   },
   "unit/clubman_idle_otomanos": {
@@ -79497,15 +79567,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_otomanos_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_otomanos.png"
   },
   "unit/clubman_idle_rus": {
@@ -79514,15 +79585,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/clubman_idle_rus_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/clubman_idle_rus.png"
   },
   "unit/clubman_walk": {
@@ -80207,15 +80279,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_alemania_age3.png"
   },
   "unit/crossbowman_idle_alemania_age4": {
@@ -80224,15 +80297,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_alemania_age4.png"
   },
   "unit/crossbowman_idle_china_age3": {
@@ -80241,15 +80315,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_china_age3.png"
   },
   "unit/crossbowman_idle_china_age4": {
@@ -80258,15 +80333,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_china_age4.png"
   },
   "unit/crossbowman_idle_inglaterra_age3": {
@@ -80275,15 +80351,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_inglaterra_age3.png"
   },
   "unit/crossbowman_idle_inglaterra_age4": {
@@ -80292,15 +80369,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_inglaterra_age4.png"
   },
   "unit/crossbowman_idle_japon_age3": {
@@ -80309,15 +80387,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_japon_age3.png"
   },
   "unit/crossbowman_idle_japon_age4": {
@@ -80326,15 +80405,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_japon_age4.png"
   },
   "unit/crossbowman_idle_mongolia_age3": {
@@ -80343,15 +80423,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_mongolia_age3.png"
   },
   "unit/crossbowman_idle_mongolia_age4": {
@@ -80360,15 +80441,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_mongolia_age4.png"
   },
   "unit/crossbowman_idle_otomanos_age3": {
@@ -80377,15 +80459,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_otomanos_age3.png"
   },
   "unit/crossbowman_idle_otomanos_age4": {
@@ -80394,15 +80477,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_otomanos_age4.png"
   },
   "unit/crossbowman_idle_rus_age3": {
@@ -80411,15 +80495,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_rus_age3.png"
   },
   "unit/crossbowman_idle_rus_age4": {
@@ -80428,15 +80513,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/crossbowman_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/crossbowman_idle_rus_age4.png"
   },
   "unit/crossbowman_walk": {
@@ -80971,15 +81057,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_alemania_age4.png"
   },
   "unit/cuirassier_idle_china_age4": {
@@ -80988,15 +81075,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_china_age4.png"
   },
   "unit/cuirassier_idle_francia_age4": {
@@ -81005,15 +81093,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_francia_age4.png"
   },
   "unit/cuirassier_idle_inglaterra_age4": {
@@ -81022,15 +81111,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_inglaterra_age4.png"
   },
   "unit/cuirassier_idle_japon_age4": {
@@ -81039,15 +81129,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_japon_age4.png"
   },
   "unit/cuirassier_idle_mongolia_age4": {
@@ -81056,15 +81147,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_mongolia_age4.png"
   },
   "unit/cuirassier_idle_otomanos_age4": {
@@ -81073,15 +81165,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_otomanos_age4.png"
   },
   "unit/cuirassier_idle_rus_age4": {
@@ -81090,15 +81183,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/cuirassier_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/cuirassier_idle_rus_age4.png"
   },
   "unit/cuirassier_walk_alemania_age4": {
@@ -81515,15 +81609,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_alemania_age5.png"
   },
   "unit/dragoon_idle_china_age5": {
@@ -81532,15 +81627,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_china_age5.png"
   },
   "unit/dragoon_idle_francia_age5": {
@@ -81549,15 +81645,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_francia_age5.png"
   },
   "unit/dragoon_idle_inglaterra_age5": {
@@ -81566,15 +81663,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_inglaterra_age5.png"
   },
   "unit/dragoon_idle_japon_age5": {
@@ -81583,15 +81681,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_japon_age5.png"
   },
   "unit/dragoon_idle_mongolia_age5": {
@@ -81600,15 +81699,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_mongolia_age5.png"
   },
   "unit/dragoon_idle_otomanos_age5": {
@@ -81617,15 +81717,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_otomanos_age5.png"
   },
   "unit/dragoon_idle_rus_age5": {
@@ -81634,15 +81735,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/dragoon_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/dragoon_idle_rus_age5.png"
   },
   "unit/dragoon_walk_alemania_age5": {
@@ -81821,15 +81923,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/engineer_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/engineer_idle_alemania_age5.png"
   },
   "unit/engineer_idle_alemania_age6": {
@@ -81838,15 +81941,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/engineer_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/engineer_idle_alemania_age6.png"
   },
   "unit/engineer_walk_alemania_age5": {
@@ -82161,15 +82265,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_alemania_age6.png"
   },
   "unit/fighter_idle_china_age6": {
@@ -82178,15 +82283,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_china_age6.png"
   },
   "unit/fighter_idle_francia_age6": {
@@ -82195,15 +82301,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_francia_age6.png"
   },
   "unit/fighter_idle_inglaterra_age6": {
@@ -82212,15 +82319,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_inglaterra_age6.png"
   },
   "unit/fighter_idle_japon_age6": {
@@ -82229,15 +82337,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_japon_age6.png"
   },
   "unit/fighter_idle_mongolia_age6": {
@@ -82246,15 +82355,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_mongolia_age6.png"
   },
   "unit/fighter_idle_otomanos_age6": {
@@ -82263,15 +82373,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_otomanos_age6.png"
   },
   "unit/fighter_idle_rus_age6": {
@@ -82280,15 +82391,16 @@
       119
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       152
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/fighter_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "orbit",
     "sheet": "res://assets/art/unit/fighter_idle_rus_age6.png"
   },
   "unit/fighter_walk_alemania_age6": {
@@ -82467,15 +82579,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/great_bombard_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/great_bombard_idle_otomanos_age4.png"
   },
   "unit/great_bombard_walk_otomanos_age4": {
@@ -82773,15 +82886,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_alemania_age4.png"
   },
   "unit/halberdier_idle_china_age4": {
@@ -82790,15 +82904,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_china_age4.png"
   },
   "unit/halberdier_idle_francia_age4": {
@@ -82807,15 +82922,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_francia_age4.png"
   },
   "unit/halberdier_idle_inglaterra_age4": {
@@ -82824,15 +82940,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_inglaterra_age4.png"
   },
   "unit/halberdier_idle_japon_age4": {
@@ -82841,15 +82958,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_japon_age4.png"
   },
   "unit/halberdier_idle_mongolia_age4": {
@@ -82858,15 +82976,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_mongolia_age4.png"
   },
   "unit/halberdier_idle_otomanos_age4": {
@@ -82875,15 +82994,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_otomanos_age4.png"
   },
   "unit/halberdier_idle_rus_age4": {
@@ -82892,15 +83012,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/halberdier_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/halberdier_idle_rus_age4.png"
   },
   "unit/halberdier_walk_alemania_age4": {
@@ -84181,15 +84302,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_alemania_age2.png"
   },
   "unit/horseman_idle_alemania_age3": {
@@ -84198,15 +84320,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_alemania_age3.png"
   },
   "unit/horseman_idle_alemania_age4": {
@@ -84215,15 +84338,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_alemania_age4.png"
   },
   "unit/horseman_idle_alemania_age5": {
@@ -84232,15 +84356,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_alemania_age5.png"
   },
   "unit/horseman_idle_china_age2": {
@@ -84249,15 +84374,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_china_age2.png"
   },
   "unit/horseman_idle_china_age3": {
@@ -84266,15 +84392,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_china_age3.png"
   },
   "unit/horseman_idle_china_age4": {
@@ -84283,15 +84410,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_china_age4.png"
   },
   "unit/horseman_idle_china_age5": {
@@ -84300,15 +84428,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_china_age5.png"
   },
   "unit/horseman_idle_francia_age2": {
@@ -84317,15 +84446,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_francia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_francia_age2.png"
   },
   "unit/horseman_idle_francia_age3": {
@@ -84334,15 +84464,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_francia_age3.png"
   },
   "unit/horseman_idle_francia_age4": {
@@ -84351,15 +84482,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_francia_age4.png"
   },
   "unit/horseman_idle_francia_age5": {
@@ -84368,15 +84500,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_francia_age5.png"
   },
   "unit/horseman_idle_inglaterra_age2": {
@@ -84385,15 +84518,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_inglaterra_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_inglaterra_age2.png"
   },
   "unit/horseman_idle_inglaterra_age3": {
@@ -84402,15 +84536,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_inglaterra_age3.png"
   },
   "unit/horseman_idle_inglaterra_age4": {
@@ -84419,15 +84554,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_inglaterra_age4.png"
   },
   "unit/horseman_idle_inglaterra_age5": {
@@ -84436,15 +84572,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_inglaterra_age5.png"
   },
   "unit/horseman_idle_japon_age2": {
@@ -84453,15 +84590,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_japon_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_japon_age2.png"
   },
   "unit/horseman_idle_japon_age3": {
@@ -84470,15 +84608,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_japon_age3.png"
   },
   "unit/horseman_idle_japon_age4": {
@@ -84487,15 +84626,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_japon_age4.png"
   },
   "unit/horseman_idle_japon_age5": {
@@ -84504,15 +84644,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_japon_age5.png"
   },
   "unit/horseman_idle_mongolia_age2": {
@@ -84521,15 +84662,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_mongolia_age2.png"
   },
   "unit/horseman_idle_mongolia_age3": {
@@ -84538,15 +84680,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_mongolia_age3.png"
   },
   "unit/horseman_idle_mongolia_age4": {
@@ -84555,15 +84698,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_mongolia_age4.png"
   },
   "unit/horseman_idle_mongolia_age5": {
@@ -84572,15 +84716,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_mongolia_age5.png"
   },
   "unit/horseman_idle_otomanos_age2": {
@@ -84589,15 +84734,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_otomanos_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_otomanos_age2.png"
   },
   "unit/horseman_idle_otomanos_age3": {
@@ -84606,15 +84752,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_otomanos_age3.png"
   },
   "unit/horseman_idle_otomanos_age4": {
@@ -84623,15 +84770,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_otomanos_age4.png"
   },
   "unit/horseman_idle_otomanos_age5": {
@@ -84640,15 +84788,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_otomanos_age5.png"
   },
   "unit/horseman_idle_rus_age2": {
@@ -84657,15 +84806,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_rus_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_rus_age2.png"
   },
   "unit/horseman_idle_rus_age3": {
@@ -84674,15 +84824,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_rus_age3.png"
   },
   "unit/horseman_idle_rus_age4": {
@@ -84691,15 +84842,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_rus_age4.png"
   },
   "unit/horseman_idle_rus_age5": {
@@ -84708,15 +84860,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/horseman_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/horseman_idle_rus_age5.png"
   },
   "unit/horseman_walk": {
@@ -85319,15 +85472,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/janissary_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/janissary_idle_otomanos_age4.png"
   },
   "unit/janissary_walk_otomanos_age4": {
@@ -85523,15 +85677,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/khan_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/khan_idle_mongolia_age2.png"
   },
   "unit/khan_idle_mongolia_age3": {
@@ -85540,15 +85695,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/khan_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/khan_idle_mongolia_age3.png"
   },
   "unit/khan_idle_mongolia_age4": {
@@ -85557,15 +85713,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/khan_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/khan_idle_mongolia_age4.png"
   },
   "unit/khan_idle_mongolia_age5": {
@@ -85574,15 +85731,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/khan_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/khan_idle_mongolia_age5.png"
   },
   "unit/khan_idle_mongolia_age6": {
@@ -85591,15 +85749,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/khan_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/khan_idle_mongolia_age6.png"
   },
   "unit/khan_walk_mongolia_age2": {
@@ -86407,15 +86566,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_alemania_age3.png"
   },
   "unit/knight_idle_alemania_age4": {
@@ -86424,15 +86584,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_alemania_age4.png"
   },
   "unit/knight_idle_alemania_age5": {
@@ -86441,15 +86602,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_alemania_age5.png"
   },
   "unit/knight_idle_china_age3": {
@@ -86458,15 +86620,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_china_age3.png"
   },
   "unit/knight_idle_china_age4": {
@@ -86475,15 +86638,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_china_age4.png"
   },
   "unit/knight_idle_china_age5": {
@@ -86492,15 +86656,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_china_age5.png"
   },
   "unit/knight_idle_inglaterra_age3": {
@@ -86509,15 +86674,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_inglaterra_age3.png"
   },
   "unit/knight_idle_inglaterra_age4": {
@@ -86526,15 +86692,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_inglaterra_age4.png"
   },
   "unit/knight_idle_inglaterra_age5": {
@@ -86543,15 +86710,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_inglaterra_age5.png"
   },
   "unit/knight_idle_japon_age3": {
@@ -86560,15 +86728,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_japon_age3.png"
   },
   "unit/knight_idle_japon_age4": {
@@ -86577,15 +86746,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_japon_age4.png"
   },
   "unit/knight_idle_japon_age5": {
@@ -86594,15 +86764,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_japon_age5.png"
   },
   "unit/knight_idle_mongolia_age3": {
@@ -86611,15 +86782,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_mongolia_age3.png"
   },
   "unit/knight_idle_mongolia_age4": {
@@ -86628,15 +86800,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_mongolia_age4.png"
   },
   "unit/knight_idle_mongolia_age5": {
@@ -86645,15 +86818,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_mongolia_age5.png"
   },
   "unit/knight_idle_otomanos_age3": {
@@ -86662,15 +86836,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_otomanos_age3.png"
   },
   "unit/knight_idle_otomanos_age4": {
@@ -86679,15 +86854,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_otomanos_age4.png"
   },
   "unit/knight_idle_otomanos_age5": {
@@ -86696,15 +86872,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_otomanos_age5.png"
   },
   "unit/knight_idle_rus_age3": {
@@ -86713,15 +86890,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_rus_age3.png"
   },
   "unit/knight_idle_rus_age4": {
@@ -86730,15 +86908,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_rus_age4.png"
   },
   "unit/knight_idle_rus_age5": {
@@ -86747,15 +86926,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/knight_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/knight_idle_rus_age5.png"
   },
   "unit/knight_walk_alemania_age3": {
@@ -87155,15 +87335,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/landsknecht_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/landsknecht_idle_alemania_age4.png"
   },
   "unit/landsknecht_walk_alemania_age4": {
@@ -87257,15 +87438,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/longbowman_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/longbowman_idle_inglaterra_age3.png"
   },
   "unit/longbowman_idle_inglaterra_age4": {
@@ -87274,15 +87456,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/longbowman_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/longbowman_idle_inglaterra_age4.png"
   },
   "unit/longbowman_walk_inglaterra_age3": {
@@ -87597,15 +87780,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_alemania_age5.png"
   },
   "unit/machine_gunner_idle_china_age5": {
@@ -87614,15 +87798,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_china_age5.png"
   },
   "unit/machine_gunner_idle_francia_age5": {
@@ -87631,15 +87816,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_francia_age5.png"
   },
   "unit/machine_gunner_idle_inglaterra_age5": {
@@ -87648,15 +87834,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_inglaterra_age5.png"
   },
   "unit/machine_gunner_idle_japon_age5": {
@@ -87665,15 +87852,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_japon_age5.png"
   },
   "unit/machine_gunner_idle_mongolia_age5": {
@@ -87682,15 +87870,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_mongolia_age5.png"
   },
   "unit/machine_gunner_idle_otomanos_age5": {
@@ -87699,15 +87888,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_otomanos_age5.png"
   },
   "unit/machine_gunner_idle_rus_age5": {
@@ -87716,15 +87906,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/machine_gunner_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/machine_gunner_idle_rus_age5.png"
   },
   "unit/machine_gunner_walk_alemania_age5": {
@@ -87937,15 +88128,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/mangudai_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/mangudai_idle_mongolia_age3.png"
   },
   "unit/mangudai_idle_mongolia_age4": {
@@ -87954,15 +88146,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/mangudai_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/mangudai_idle_mongolia_age4.png"
   },
   "unit/mangudai_walk_mongolia_age3": {
@@ -88257,15 +88450,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_alemania_age4.png"
   },
   "unit/musketeer_idle_china_age4": {
@@ -88274,15 +88468,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_china_age4.png"
   },
   "unit/musketeer_idle_francia_age4": {
@@ -88291,15 +88486,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_francia_age4.png"
   },
   "unit/musketeer_idle_inglaterra_age4": {
@@ -88308,15 +88504,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_inglaterra_age4.png"
   },
   "unit/musketeer_idle_japon_age4": {
@@ -88325,15 +88522,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_japon_age4.png"
   },
   "unit/musketeer_idle_mongolia_age4": {
@@ -88342,15 +88540,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/musketeer_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/musketeer_idle_mongolia_age4.png"
   },
   "unit/musketeer_walk": {
@@ -88511,15 +88710,16 @@
       60
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       88
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/nest_of_bees_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/nest_of_bees_idle_china_age4.png"
   },
   "unit/nest_of_bees_walk_china_age4": {
@@ -88647,15 +88847,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china.png"
   },
   "unit/official_idle_china_age2": {
@@ -88664,15 +88865,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china_age2.png"
   },
   "unit/official_idle_china_age3": {
@@ -88681,15 +88883,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china_age3.png"
   },
   "unit/official_idle_china_age4": {
@@ -88698,15 +88901,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china_age4.png"
   },
   "unit/official_idle_china_age5": {
@@ -88715,15 +88919,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china_age5.png"
   },
   "unit/official_idle_china_age6": {
@@ -88732,15 +88937,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/official_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/official_idle_china_age6.png"
   },
   "unit/official_walk_china": {
@@ -88885,15 +89091,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/ozutsu_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/ozutsu_idle_japon_age4.png"
   },
   "unit/ozutsu_walk_japon_age4": {
@@ -88987,15 +89194,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/pavise_crossbowman_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/pavise_crossbowman_idle_francia_age3.png"
   },
   "unit/pavise_crossbowman_idle_francia_age4": {
@@ -89004,15 +89212,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/pavise_crossbowman_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/pavise_crossbowman_idle_francia_age4.png"
   },
   "unit/pavise_crossbowman_walk_francia_age3": {
@@ -89106,15 +89315,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/prelate_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/prelate_idle_alemania_age2.png"
   },
   "unit/prelate_idle_alemania_age3": {
@@ -89123,15 +89333,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/prelate_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/prelate_idle_alemania_age3.png"
   },
   "unit/prelate_idle_alemania_age4": {
@@ -89140,15 +89351,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/prelate_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/prelate_idle_alemania_age4.png"
   },
   "unit/prelate_walk_alemania_age2": {
@@ -89276,15 +89488,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/redcoat_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/redcoat_idle_inglaterra_age4.png"
   },
   "unit/redcoat_idle_inglaterra_age5": {
@@ -89293,15 +89506,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/redcoat_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/redcoat_idle_inglaterra_age5.png"
   },
   "unit/redcoat_walk_inglaterra_age4": {
@@ -89664,15 +89878,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_alemania_age5.png"
   },
   "unit/rifleman_idle_china_age5": {
@@ -89681,15 +89896,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_china_age5.png"
   },
   "unit/rifleman_idle_francia_age5": {
@@ -89698,15 +89914,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_francia_age5.png"
   },
   "unit/rifleman_idle_inglaterra_age5": {
@@ -89715,15 +89932,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_inglaterra_age5.png"
   },
   "unit/rifleman_idle_japon_age5": {
@@ -89732,15 +89950,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_japon_age5.png"
   },
   "unit/rifleman_idle_mongolia_age5": {
@@ -89749,15 +89968,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_mongolia_age5.png"
   },
   "unit/rifleman_idle_otomanos_age5": {
@@ -89766,15 +89986,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_otomanos_age5.png"
   },
   "unit/rifleman_idle_rus_age5": {
@@ -89783,15 +90004,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rifleman_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rifleman_idle_rus_age5.png"
   },
   "unit/rifleman_walk": {
@@ -90224,15 +90446,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_alemania_age6.png"
   },
   "unit/rocket_launcher_idle_china_age6": {
@@ -90241,15 +90464,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_china_age6.png"
   },
   "unit/rocket_launcher_idle_francia_age6": {
@@ -90258,15 +90482,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_francia_age6.png"
   },
   "unit/rocket_launcher_idle_inglaterra_age6": {
@@ -90275,15 +90500,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_inglaterra_age6.png"
   },
   "unit/rocket_launcher_idle_japon_age6": {
@@ -90292,15 +90518,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_japon_age6.png"
   },
   "unit/rocket_launcher_idle_mongolia_age6": {
@@ -90309,15 +90536,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_mongolia_age6.png"
   },
   "unit/rocket_launcher_idle_otomanos_age6": {
@@ -90326,15 +90554,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_otomanos_age6.png"
   },
   "unit/rocket_launcher_idle_rus_age6": {
@@ -90343,15 +90572,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/rocket_launcher_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/rocket_launcher_idle_rus_age6.png"
   },
   "unit/rocket_launcher_walk_alemania_age6": {
@@ -90598,15 +90828,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/royal_knight_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/royal_knight_idle_francia_age3.png"
   },
   "unit/royal_knight_idle_francia_age4": {
@@ -90615,15 +90846,16 @@
       76
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       120,
       104
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/royal_knight_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/royal_knight_idle_francia_age4.png"
   },
   "unit/royal_knight_idle_francia_age5": {
@@ -90632,15 +90864,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/royal_knight_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/royal_knight_idle_francia_age5.png"
   },
   "unit/royal_knight_walk_francia_age3": {
@@ -90768,15 +91001,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/samurai_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/samurai_idle_japon_age3.png"
   },
   "unit/samurai_idle_japon_age4": {
@@ -90785,15 +91019,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/samurai_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/samurai_idle_japon_age4.png"
   },
   "unit/samurai_walk_japon_age3": {
@@ -91532,15 +91767,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_alemania_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_alemania.png"
   },
   "unit/scout_idle_alemania_age2": {
@@ -91549,15 +91785,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_alemania_age2.png"
   },
   "unit/scout_idle_alemania_age3": {
@@ -91566,15 +91803,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_alemania_age3.png"
   },
   "unit/scout_idle_alemania_age5": {
@@ -91583,15 +91821,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_alemania_age5.png"
   },
   "unit/scout_idle_alemania_age6": {
@@ -91600,15 +91839,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_alemania_age6.png"
   },
   "unit/scout_idle_china": {
@@ -91617,15 +91857,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_china.png"
   },
   "unit/scout_idle_china_age2": {
@@ -91634,15 +91875,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_china_age2.png"
   },
   "unit/scout_idle_china_age3": {
@@ -91651,15 +91893,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_china_age3.png"
   },
   "unit/scout_idle_china_age5": {
@@ -91668,15 +91911,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_china_age5.png"
   },
   "unit/scout_idle_china_age6": {
@@ -91685,15 +91929,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_china_age6.png"
   },
   "unit/scout_idle_francia": {
@@ -91702,15 +91947,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_francia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_francia.png"
   },
   "unit/scout_idle_francia_age2": {
@@ -91719,15 +91965,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_francia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_francia_age2.png"
   },
   "unit/scout_idle_francia_age3": {
@@ -91736,15 +91983,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_francia_age3.png"
   },
   "unit/scout_idle_francia_age5": {
@@ -91753,15 +92001,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_francia_age5.png"
   },
   "unit/scout_idle_francia_age6": {
@@ -91770,15 +92019,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_francia_age6.png"
   },
   "unit/scout_idle_inglaterra": {
@@ -91787,15 +92037,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra.png"
   },
   "unit/scout_idle_inglaterra_age2": {
@@ -91804,15 +92055,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_inglaterra_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra_age2.png"
   },
   "unit/scout_idle_inglaterra_age3": {
@@ -91821,15 +92073,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra_age3.png"
   },
   "unit/scout_idle_inglaterra_age5": {
@@ -91838,15 +92091,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra_age5.png"
   },
   "unit/scout_idle_inglaterra_age6": {
@@ -91855,15 +92109,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_inglaterra_age6.png"
   },
   "unit/scout_idle_japon": {
@@ -91872,15 +92127,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_japon_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_japon.png"
   },
   "unit/scout_idle_japon_age2": {
@@ -91889,15 +92145,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_japon_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_japon_age2.png"
   },
   "unit/scout_idle_japon_age3": {
@@ -91906,15 +92163,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_japon_age3.png"
   },
   "unit/scout_idle_japon_age5": {
@@ -91923,15 +92181,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_japon_age5.png"
   },
   "unit/scout_idle_japon_age6": {
@@ -91940,15 +92199,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_japon_age6.png"
   },
   "unit/scout_idle_mongolia": {
@@ -91957,15 +92217,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mongolia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_mongolia.png"
   },
   "unit/scout_idle_mongolia_age2": {
@@ -91974,15 +92235,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_mongolia_age2.png"
   },
   "unit/scout_idle_mongolia_age3": {
@@ -91991,15 +92253,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_mongolia_age3.png"
   },
   "unit/scout_idle_mongolia_age5": {
@@ -92008,15 +92271,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_mongolia_age5.png"
   },
   "unit/scout_idle_mongolia_age6": {
@@ -92025,15 +92289,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_mongolia_age6.png"
   },
   "unit/scout_idle_otomanos": {
@@ -92042,15 +92307,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_otomanos_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_otomanos.png"
   },
   "unit/scout_idle_otomanos_age2": {
@@ -92059,15 +92325,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_otomanos_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_otomanos_age2.png"
   },
   "unit/scout_idle_otomanos_age3": {
@@ -92076,15 +92343,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_otomanos_age3.png"
   },
   "unit/scout_idle_otomanos_age5": {
@@ -92093,15 +92361,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_otomanos_age5.png"
   },
   "unit/scout_idle_otomanos_age6": {
@@ -92110,15 +92379,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_otomanos_age6.png"
   },
   "unit/scout_idle_rus": {
@@ -92127,15 +92397,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_rus_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_rus.png"
   },
   "unit/scout_idle_rus_age2": {
@@ -92144,15 +92415,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_rus_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_rus_age2.png"
   },
   "unit/scout_idle_rus_age3": {
@@ -92161,15 +92433,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_rus_age3.png"
   },
   "unit/scout_idle_rus_age5": {
@@ -92178,15 +92451,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_rus_age5.png"
   },
   "unit/scout_idle_rus_age6": {
@@ -92195,15 +92469,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/scout_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/scout_idle_rus_age6.png"
   },
   "unit/scout_walk": {
@@ -93228,15 +93503,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_alemania_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_alemania.png"
   },
   "unit/slinger_idle_china": {
@@ -93245,15 +93521,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_china.png"
   },
   "unit/slinger_idle_francia": {
@@ -93262,15 +93539,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_francia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_francia.png"
   },
   "unit/slinger_idle_inglaterra": {
@@ -93279,15 +93557,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_inglaterra.png"
   },
   "unit/slinger_idle_japon": {
@@ -93296,15 +93575,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_japon_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_japon.png"
   },
   "unit/slinger_idle_mongolia": {
@@ -93313,15 +93593,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_mongolia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_mongolia.png"
   },
   "unit/slinger_idle_otomanos": {
@@ -93330,15 +93611,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_otomanos_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_otomanos.png"
   },
   "unit/slinger_idle_rus": {
@@ -93347,15 +93629,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/slinger_idle_rus_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/slinger_idle_rus.png"
   },
   "unit/slinger_walk": {
@@ -93836,15 +94119,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_alemania_age6.png"
   },
   "unit/soldier_idle_china_age6": {
@@ -93853,15 +94137,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_china_age6.png"
   },
   "unit/soldier_idle_francia_age6": {
@@ -93870,15 +94155,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_francia_age6.png"
   },
   "unit/soldier_idle_inglaterra_age6": {
@@ -93887,15 +94173,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_inglaterra_age6.png"
   },
   "unit/soldier_idle_japon_age6": {
@@ -93904,15 +94191,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_japon_age6.png"
   },
   "unit/soldier_idle_mongolia_age6": {
@@ -93921,15 +94209,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_mongolia_age6.png"
   },
   "unit/soldier_idle_otomanos_age6": {
@@ -93938,15 +94227,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_otomanos_age6.png"
   },
   "unit/soldier_idle_rus_age6": {
@@ -93955,15 +94245,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/soldier_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/soldier_idle_rus_age6.png"
   },
   "unit/soldier_walk": {
@@ -94988,15 +95279,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_alemania_age2.png"
   },
   "unit/spearman_idle_alemania_age3": {
@@ -95005,15 +95297,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_alemania_age3.png"
   },
   "unit/spearman_idle_alemania_age4": {
@@ -95022,15 +95315,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       80,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_alemania_age4.png"
   },
   "unit/spearman_idle_china_age2": {
@@ -95039,15 +95333,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_china_age2.png"
   },
   "unit/spearman_idle_china_age3": {
@@ -95056,15 +95351,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_china_age3.png"
   },
   "unit/spearman_idle_china_age4": {
@@ -95073,15 +95369,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_china_age4.png"
   },
   "unit/spearman_idle_francia_age2": {
@@ -95090,15 +95387,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_francia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_francia_age2.png"
   },
   "unit/spearman_idle_francia_age3": {
@@ -95107,15 +95405,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_francia_age3.png"
   },
   "unit/spearman_idle_francia_age4": {
@@ -95124,15 +95423,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       80,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_francia_age4.png"
   },
   "unit/spearman_idle_inglaterra_age2": {
@@ -95141,15 +95441,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_inglaterra_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_inglaterra_age2.png"
   },
   "unit/spearman_idle_inglaterra_age3": {
@@ -95158,15 +95459,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_inglaterra_age3.png"
   },
   "unit/spearman_idle_inglaterra_age4": {
@@ -95175,15 +95477,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_inglaterra_age4.png"
   },
   "unit/spearman_idle_japon_age2": {
@@ -95192,15 +95495,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_japon_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_japon_age2.png"
   },
   "unit/spearman_idle_japon_age3": {
@@ -95209,15 +95513,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_japon_age3.png"
   },
   "unit/spearman_idle_japon_age4": {
@@ -95226,15 +95531,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       80,
       112
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_japon_age4.png"
   },
   "unit/spearman_idle_mongolia_age2": {
@@ -95243,15 +95549,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_mongolia_age2.png"
   },
   "unit/spearman_idle_mongolia_age3": {
@@ -95260,15 +95567,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_mongolia_age3.png"
   },
   "unit/spearman_idle_mongolia_age4": {
@@ -95277,15 +95585,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_mongolia_age4.png"
   },
   "unit/spearman_idle_otomanos_age2": {
@@ -95294,15 +95603,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_otomanos_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_otomanos_age2.png"
   },
   "unit/spearman_idle_otomanos_age3": {
@@ -95311,15 +95621,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_otomanos_age3.png"
   },
   "unit/spearman_idle_otomanos_age4": {
@@ -95328,15 +95639,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_otomanos_age4.png"
   },
   "unit/spearman_idle_rus_age2": {
@@ -95345,15 +95657,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_rus_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_rus_age2.png"
   },
   "unit/spearman_idle_rus_age3": {
@@ -95362,15 +95675,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_rus_age3.png"
   },
   "unit/spearman_idle_rus_age4": {
@@ -95379,15 +95693,16 @@
       64
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       80
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/spearman_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/spearman_idle_rus_age4.png"
   },
   "unit/spearman_walk": {
@@ -95854,15 +96169,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/strelets_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/strelets_idle_rus_age4.png"
   },
   "unit/strelets_walk_rus_age4": {
@@ -96412,15 +96728,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_alemania_age3.png"
   },
   "unit/swordsman_idle_alemania_age4": {
@@ -96429,15 +96746,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_alemania_age4.png"
   },
   "unit/swordsman_idle_china_age3": {
@@ -96446,15 +96764,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_china_age3.png"
   },
   "unit/swordsman_idle_china_age4": {
@@ -96463,15 +96782,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_china_age4.png"
   },
   "unit/swordsman_idle_francia_age3": {
@@ -96480,15 +96800,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_francia_age3.png"
   },
   "unit/swordsman_idle_francia_age4": {
@@ -96497,15 +96818,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_francia_age4.png"
   },
   "unit/swordsman_idle_inglaterra_age3": {
@@ -96514,15 +96836,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_inglaterra_age3.png"
   },
   "unit/swordsman_idle_inglaterra_age4": {
@@ -96531,15 +96854,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_inglaterra_age4.png"
   },
   "unit/swordsman_idle_mongolia_age3": {
@@ -96548,15 +96872,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_mongolia_age3.png"
   },
   "unit/swordsman_idle_mongolia_age4": {
@@ -96565,15 +96890,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_mongolia_age4.png"
   },
   "unit/swordsman_idle_otomanos_age3": {
@@ -96582,15 +96908,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_otomanos_age3.png"
   },
   "unit/swordsman_idle_otomanos_age4": {
@@ -96599,15 +96926,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_otomanos_age4.png"
   },
   "unit/swordsman_idle_rus_age3": {
@@ -96616,15 +96944,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_rus_age3.png"
   },
   "unit/swordsman_idle_rus_age4": {
@@ -96633,15 +96962,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/swordsman_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/swordsman_idle_rus_age4.png"
   },
   "unit/swordsman_walk": {
@@ -97176,15 +97506,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_alemania_age6.png"
   },
   "unit/tank_idle_china_age6": {
@@ -97193,15 +97524,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_china_age6.png"
   },
   "unit/tank_idle_francia_age6": {
@@ -97210,15 +97542,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_francia_age6.png"
   },
   "unit/tank_idle_inglaterra_age6": {
@@ -97227,15 +97560,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_inglaterra_age6.png"
   },
   "unit/tank_idle_japon_age6": {
@@ -97244,15 +97578,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_japon_age6.png"
   },
   "unit/tank_idle_mongolia_age6": {
@@ -97261,15 +97596,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_mongolia_age6.png"
   },
   "unit/tank_idle_otomanos_age6": {
@@ -97278,15 +97614,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_otomanos_age6.png"
   },
   "unit/tank_idle_rus_age6": {
@@ -97295,15 +97632,16 @@
       90
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       144,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/tank_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/tank_idle_rus_age6.png"
   },
   "unit/tank_walk_alemania_age6": {
@@ -97448,15 +97786,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_inglaterra.png"
   },
   "unit/trader_idle_alemania": {
@@ -97465,15 +97804,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_alemania_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_alemania.png"
   },
   "unit/trader_idle_alemania_age4": {
@@ -97482,15 +97822,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_alemania_age4.png"
   },
   "unit/trader_idle_alemania_age5": {
@@ -97499,15 +97840,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_alemania_age5.png"
   },
   "unit/trader_idle_alemania_age6": {
@@ -97516,15 +97858,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_camion_age6": {
@@ -97533,15 +97876,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_china": {
@@ -97550,15 +97894,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_china.png"
   },
   "unit/trader_idle_china_age4": {
@@ -97567,15 +97912,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_china_age4.png"
   },
   "unit/trader_idle_china_age5": {
@@ -97584,15 +97930,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_china_age5.png"
   },
   "unit/trader_idle_china_age6": {
@@ -97601,15 +97948,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_francia": {
@@ -97618,15 +97966,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_francia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_francia.png"
   },
   "unit/trader_idle_francia_age4": {
@@ -97635,15 +97984,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_francia_age4.png"
   },
   "unit/trader_idle_francia_age5": {
@@ -97652,15 +98002,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_francia_age5.png"
   },
   "unit/trader_idle_francia_age6": {
@@ -97669,15 +98020,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_inglaterra": {
@@ -97686,15 +98038,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_inglaterra.png"
   },
   "unit/trader_idle_inglaterra_age4": {
@@ -97703,15 +98056,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_inglaterra_age4.png"
   },
   "unit/trader_idle_inglaterra_age5": {
@@ -97720,15 +98074,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_inglaterra_age5.png"
   },
   "unit/trader_idle_inglaterra_age6": {
@@ -97737,15 +98092,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_japon": {
@@ -97754,15 +98110,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_japon_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_japon.png"
   },
   "unit/trader_idle_japon_age4": {
@@ -97771,15 +98128,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_japon_age4.png"
   },
   "unit/trader_idle_japon_age5": {
@@ -97788,15 +98146,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_japon_age5.png"
   },
   "unit/trader_idle_japon_age6": {
@@ -97805,15 +98164,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_mongolia": {
@@ -97822,15 +98182,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_mongolia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_mongolia.png"
   },
   "unit/trader_idle_mongolia_age4": {
@@ -97839,15 +98200,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_mongolia_age4.png"
   },
   "unit/trader_idle_mongolia_age5": {
@@ -97856,15 +98218,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_mongolia_age5.png"
   },
   "unit/trader_idle_mongolia_age6": {
@@ -97873,15 +98236,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_otomanos": {
@@ -97890,15 +98254,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_otomanos_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_otomanos.png"
   },
   "unit/trader_idle_otomanos_age4": {
@@ -97907,15 +98272,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_otomanos_age4.png"
   },
   "unit/trader_idle_otomanos_age5": {
@@ -97924,15 +98290,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_otomanos_age5.png"
   },
   "unit/trader_idle_otomanos_age6": {
@@ -97941,15 +98308,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_idle_rus": {
@@ -97958,15 +98326,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_rus_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_rus.png"
   },
   "unit/trader_idle_rus_age4": {
@@ -97975,15 +98344,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_rus_age4.png"
   },
   "unit/trader_idle_rus_age5": {
@@ -97992,15 +98362,16 @@
       68
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_rus_age5.png"
   },
   "unit/trader_idle_rus_age6": {
@@ -98009,15 +98380,16 @@
       92
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       136,
       136
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/trader_idle_camion_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/trader_idle_camion_age6.png"
   },
   "unit/trader_walk": {
@@ -102764,15 +103136,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania.png"
   },
   "unit/villager_idle_alemania_age2": {
@@ -102781,15 +103154,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age2.png"
   },
   "unit/villager_idle_alemania_age3": {
@@ -102798,15 +103172,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age3.png"
   },
   "unit/villager_idle_alemania_age4": {
@@ -102815,15 +103190,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age4.png"
   },
   "unit/villager_idle_alemania_age5": {
@@ -102832,15 +103208,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age5.png"
   },
   "unit/villager_idle_alemania_age6": {
@@ -102849,15 +103226,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_alemania_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_alemania_age6.png"
   },
   "unit/villager_idle_china": {
@@ -102866,15 +103244,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china.png"
   },
   "unit/villager_idle_china_age2": {
@@ -102883,15 +103262,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china_age2.png"
   },
   "unit/villager_idle_china_age3": {
@@ -102900,15 +103280,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china_age3.png"
   },
   "unit/villager_idle_china_age4": {
@@ -102917,15 +103298,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china_age4.png"
   },
   "unit/villager_idle_china_age5": {
@@ -102934,15 +103316,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china_age5.png"
   },
   "unit/villager_idle_china_age6": {
@@ -102951,15 +103334,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_china_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_china_age6.png"
   },
   "unit/villager_idle_francia": {
@@ -102968,15 +103352,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia.png"
   },
   "unit/villager_idle_francia_age2": {
@@ -102985,15 +103370,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia_age2.png"
   },
   "unit/villager_idle_francia_age3": {
@@ -103002,15 +103388,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia_age3.png"
   },
   "unit/villager_idle_francia_age4": {
@@ -103019,15 +103406,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia_age4.png"
   },
   "unit/villager_idle_francia_age5": {
@@ -103036,15 +103424,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia_age5.png"
   },
   "unit/villager_idle_francia_age6": {
@@ -103053,15 +103442,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_francia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_francia_age6.png"
   },
   "unit/villager_idle_inglaterra": {
@@ -103070,15 +103460,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra.png"
   },
   "unit/villager_idle_inglaterra_age2": {
@@ -103087,15 +103478,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age2.png"
   },
   "unit/villager_idle_inglaterra_age3": {
@@ -103104,15 +103496,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age3.png"
   },
   "unit/villager_idle_inglaterra_age4": {
@@ -103121,15 +103514,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age4.png"
   },
   "unit/villager_idle_inglaterra_age5": {
@@ -103138,15 +103532,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age5.png"
   },
   "unit/villager_idle_inglaterra_age6": {
@@ -103155,15 +103550,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_inglaterra_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_inglaterra_age6.png"
   },
   "unit/villager_idle_japon": {
@@ -103172,15 +103568,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon.png"
   },
   "unit/villager_idle_japon_age2": {
@@ -103189,15 +103586,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon_age2.png"
   },
   "unit/villager_idle_japon_age3": {
@@ -103206,15 +103604,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon_age3.png"
   },
   "unit/villager_idle_japon_age4": {
@@ -103223,15 +103622,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon_age4.png"
   },
   "unit/villager_idle_japon_age5": {
@@ -103240,15 +103640,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon_age5.png"
   },
   "unit/villager_idle_japon_age6": {
@@ -103257,15 +103658,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_japon_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_japon_age6.png"
   },
   "unit/villager_idle_mongolia": {
@@ -103274,15 +103676,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia.png"
   },
   "unit/villager_idle_mongolia_age2": {
@@ -103291,15 +103694,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia_age2.png"
   },
   "unit/villager_idle_mongolia_age3": {
@@ -103308,15 +103712,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia_age3.png"
   },
   "unit/villager_idle_mongolia_age4": {
@@ -103325,15 +103730,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia_age4.png"
   },
   "unit/villager_idle_mongolia_age5": {
@@ -103342,15 +103748,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia_age5.png"
   },
   "unit/villager_idle_mongolia_age6": {
@@ -103359,15 +103766,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_mongolia_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_mongolia_age6.png"
   },
   "unit/villager_idle_otomanos": {
@@ -103376,15 +103784,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos.png"
   },
   "unit/villager_idle_otomanos_age2": {
@@ -103393,15 +103802,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos_age2.png"
   },
   "unit/villager_idle_otomanos_age3": {
@@ -103410,15 +103820,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos_age3.png"
   },
   "unit/villager_idle_otomanos_age4": {
@@ -103427,15 +103838,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos_age4.png"
   },
   "unit/villager_idle_otomanos_age5": {
@@ -103444,15 +103856,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos_age5.png"
   },
   "unit/villager_idle_otomanos_age6": {
@@ -103461,15 +103874,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_otomanos_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_otomanos_age6.png"
   },
   "unit/villager_idle_rus": {
@@ -103478,15 +103892,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus.png"
   },
   "unit/villager_idle_rus_age2": {
@@ -103495,15 +103910,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_age2_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus_age2.png"
   },
   "unit/villager_idle_rus_age3": {
@@ -103512,15 +103928,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus_age3.png"
   },
   "unit/villager_idle_rus_age4": {
@@ -103529,15 +103946,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus_age4.png"
   },
   "unit/villager_idle_rus_age5": {
@@ -103546,15 +103964,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_age5_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus_age5.png"
   },
   "unit/villager_idle_rus_age6": {
@@ -103563,15 +103982,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/villager_idle_rus_age6_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/villager_idle_rus_age6.png"
   },
   "unit/villager_mine": {
@@ -108640,15 +109060,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/warrior_monk_idle_rus_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/warrior_monk_idle_rus_age3.png"
   },
   "unit/warrior_monk_idle_rus_age4": {
@@ -108657,15 +109078,16 @@
       72
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       96,
       96
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/warrior_monk_idle_rus_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/warrior_monk_idle_rus_age4.png"
   },
   "unit/warrior_monk_walk_rus_age3": {
@@ -108776,15 +109198,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/zhuge_nu_idle_china_age3_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/zhuge_nu_idle_china_age3.png"
   },
   "unit/zhuge_nu_idle_china_age4": {
@@ -108793,15 +109216,16 @@
       56
     ],
     "directions": 8,
-    "fps": 2.0,
+    "fps": 5.0,
     "frame_size": [
       64,
       72
     ],
-    "frames": 2,
+    "frames": 8,
     "loop": true,
     "mask": "res://assets/art/unit/zhuge_nu_idle_china_age4_mask.png",
     "render": "3d",
+    "rest": "poses",
     "sheet": "res://assets/art/unit/zhuge_nu_idle_china_age4.png"
   },
   "unit/zhuge_nu_walk_china_age3": {

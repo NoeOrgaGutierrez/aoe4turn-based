@@ -110,18 +110,24 @@ func team_texture(key: String, color: Color) -> Texture2D:
 		for i: Image in [img, m]:
 			if i.is_compressed():
 				i.decompress()
-			i.convert(Image.FORMAT_RGBA8)
-		# Byte a byte y saltando lo que no se tiñe: una hoja de unidad tiene cientos de miles de píxeles.
+		img.convert(Image.FORMAT_RGBA8)
+		m.convert(Image.FORMAT_LA8)
+		# Byte a byte y saltando lo que no se tiñe, de cuatro en cuatro píxeles: una hoja de unidad tiene más de un millón.
 		var px: PackedByteArray = img.get_data()
 		var mp: PackedByteArray = m.get_data()
+		mp.resize(ceili(mp.size() / 8.0) * 8)
+		var fours: PackedInt64Array = mp.to_int64_array()
 		var k := [color.r * 1.6, color.g * 1.6, color.b * 1.6]
-		for i in range(3, mp.size(), 4):
-			var w: int = mp[i]
-			if w == 0:
+		for q in fours.size():
+			if fours[q] == 0:
 				continue
-			for c in 3:
-				var v: int = px[i - 3 + c]
-				px[i - 3 + c] = roundi(lerpf(v, minf(v * k[c], 255.0), w / 255.0))
+			for i in range(q * 4, q * 4 + 4):
+				var w: int = mp[i * 2 + 1]
+				if w == 0:
+					continue
+				for c in 3:
+					var v: int = px[i * 4 + c]
+					px[i * 4 + c] = roundi(lerpf(v, minf(v * k[c], 255.0), w / 255.0))
 		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, px)
 		_team_textures[id] = ImageTexture.create_from_image(img)
 	return _team_textures[id]

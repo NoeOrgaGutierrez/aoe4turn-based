@@ -3,9 +3,10 @@ extends RefCounted
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Figura := preload("res://art/codigo/3d/figura.gd")
 const Montura := preload("res://art/codigo/3d/montura.gd")
+const Reposo := preload("res://art/codigo/3d/reposo.gd")
 const Artilleria := preload("res://art/codigo/3d/artilleria.gd")
-## Animación: [fotogramas, por segundo, en bucle].
-const ANIMS := {"idle": [2, 2.0, true], "walk": [6, 10.0, true], "attack": [4, 8.0, false], "die": [5, 8.0, false]}
+## Animación: [fotogramas, por segundo, en bucle]. Las poses de `idle` no van seguidas: ver `reposo.gd`.
+const ANIMS := {"idle": [Reposo.POSES, 5.0, true], "walk": [6, 10.0, true], "attack": [4, 8.0, false], "die": [5, 8.0, false]}
 ## Los que no luchan: sin animación de ataque.
 const PACIFICOS := ["scout", "official", "prelate", "engineer"]
 const OFICIOS := ["build", "chop", "farm", "mine", "berries"]
@@ -78,7 +79,7 @@ func construir(T: Taller, civ: String, tropas: Array, clave: String, i: int, n: 
 			Figura.new().construir(T, tr[2], anim, i, n)
 			return
 		var alza := Montura.new().construir(T, tr[3], anim, i, n)
-		Figura.new().construir(T, tr[2], anim if anim != "walk" else "idle", i, n, Montura.SILLA + Vector3(0, alza + 0.035 - 0.435, 0), true)
+		Figura.new().construir(T, tr[2], anim if anim != "walk" else "idle", i if anim != "walk" else 0, n, Montura.SILLA + Vector3(0, alza + 0.035 - 0.435, 0), true)
 		return
 	var corte := resto.rfind("_")
 	Artilleria.new().construir(T, resto.left(corte), edad, resto.substr(corte + 1), i, n, civ)
