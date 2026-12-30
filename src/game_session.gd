@@ -134,6 +134,7 @@ func _reset_phases() -> void:
 	moving = []
 	_phases = []
 	_troop_events = []
+	lost_orders = []
 
 
 ## Carga una partida guardada (#225): sustituye el estado y sigue desde ahí, idéntica. Con la partida ya acabada queda
@@ -1461,7 +1462,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 	var farm: Building = state.buildings.get(building_id)
 	if farm != null and not _knows_building(building_id, who):
 		out["reason"] = "unexplored"
-	elif farm == null or farm.owner != who or not farm.complete or not data.is_farm(farm.kind) or _own_units(unit_ids, who).is_empty():
+	elif farm == null or farm.owner != who or not farm.complete or farm.is_ruined() or not data.is_farm(farm.kind) or _own_units(unit_ids, who).is_empty():
 		out["reason"] = "not_a_farm"
 	elif _workers(_own_units(unit_ids, who)).is_empty():
 		out["reason"] = "cannot_work"
@@ -1547,6 +1548,16 @@ var _phases: Array[Array] = []
 ## Lo que han hecho las tropas en la ronda.
 var _troop_events: Array[Dictionary] = []
 var _ai_playing: bool = false
+## Órdenes de turnos anteriores que ya no se podían hacer y se han quitado al empezar este (`StaleOrders.review`).
+var lost_orders: Array[Dictionary] = []
+
+
+## Al empezar a mover `team`: quita las órdenes que ya no se pueden hacer.
+func _review_orders(team: Array) -> void:
+	lost_orders = []
+	for who: String in team:
+		if not state.eliminated.has(who):
+			lost_orders.append_array(StaleOrders.review(state, data, who))
 
 
 ## Partida en red (`JuegoRed`): los equipos van siempre en el mismo orden, sea quien sea `me`, y la ronda se para en cada equipo con
@@ -1576,6 +1587,7 @@ func _open_phase() -> void:
 	if team.any(func(who: String) -> bool: return not state.ai.has(who) and not state.eliminated.has(who)):
 		moving = team
 		is_resolving = false
+		_review_orders(team)
 		_point = state.to_dict()
 		_point_events = _troop_events.size()
 		rewind() # todos los navegadores siguen desde el mismo estado releído, tengan que volver a él o no
@@ -1658,6 +1670,8 @@ func _next_phase() -> void:
 	if team.is_empty():
 		events = TurnResolver.resolve(state, data, _troop_events)
 		_troop_events = []
+		if not net and not is_over():
+			_review_orders([me])
 	else:
 		_troop_events.append_array(events)
 		if events.is_empty():

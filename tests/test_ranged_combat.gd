@@ -79,7 +79,8 @@ func test_a_cinco_casillas_se_acerca_lo_justo_y_dispara() -> void:
 func test_lejos_camina_y_se_para_a_alcance_no_pegado() -> void:
 	var d: Array = _duel(15)
 	var s: GameSession = d[0]
-	# El garrotero queda quieto (sin visión de él hasta acercarse): se le ve al ordenar.
+	_add(s, "scout", Vector2i(25, 14)) # tiene a la vista al garrotero, que se queda quieto
+	(d[2] as Unit).attack = 0
 	(d[1] as Unit).order = Order.new()
 	(d[1] as Unit).order.type = Order.TYPE_ATTACK
 	(d[1] as Unit).order.target_unit_id = (d[2] as Unit).id
@@ -132,9 +133,9 @@ func test_grupo_mixto_cada_uno_a_su_alcance() -> void:
 	var sp := _add(s, "spearman", Vector2i(10, 10))
 	var ar := _add(s, "archer", Vector2i(10, 11))
 	var r := _add(s, "clubman", Vector2i(20, 10), "rival")
+	r.attack = 0 # se queda quieto
+	_add(s, "scout", Vector2i(20, 14)) # se ve al enemigo a 10 casillas porque lo ve un compañero
 	s.state.vision.update(s.state, s.data)
-	# Se ve al enemigo a 10 casillas porque lo ve algún compañero: lo forzamos con una visión amplia.
-	s.state.vision.visible.fill(1)
 	assert_true(s.order_attack([sp.id, ar.id], r.id)["ok"])
 	for i in 4:
 		_tick(s)
@@ -172,6 +173,9 @@ func test_arquero_ataca_edificio_a_distancia() -> void:
 	a.order = Order.new()
 	a.order.type = Order.TYPE_ATTACK
 	a.order.target_building_id = b.id
+	a.order.target_pos = b.origin
+	_add(s, "scout", Vector2i(20, 14)) # la tiene a la vista
+	s.state.vision.update(s.state, s.data)
 	for i in 3:
 		_tick(s)
 	var gap: int = b.origin.x - a.pos.x
