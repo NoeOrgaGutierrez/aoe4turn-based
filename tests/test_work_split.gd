@@ -68,7 +68,7 @@ func test_changing_the_goals_moves_them() -> void:
 
 func test_builders_go_alone_and_come_back() -> void:
 	var s := _session()
-	assert_eq(s.order_site("house", _spot(s, "house"), 1)["reason"], "")
+	assert_eq(s.order_site("barracks", _spot(s, "barracks"), 1)["reason"], "")
 	assert_eq(WorkSplit.builders(s.state, "player").size(), 1)
 	var site: int = WorkSplit.builders(s.state, "player")[0].order.target_building_id
 	s.shift_crew(site, 1)
@@ -89,7 +89,7 @@ func test_builders_go_alone_and_come_back() -> void:
 
 func test_new_site_is_known_to_its_owner_at_once() -> void:
 	var s := _session()
-	var id: int = s.order_site("house", _spot(s, "house"), 1)["building_id"]
+	var id: int = s.order_site("barracks", _spot(s, "barracks"), 1)["building_id"]
 	var view := IsoMapView.new()
 	view.session = s
 	var drawn := func() -> bool: return view.known_buildings().any(func(b: Building) -> bool: return b.id == id)
@@ -102,7 +102,7 @@ func test_new_site_is_known_to_its_owner_at_once() -> void:
 	assert_eq(WorkSplit.builders(s.state, "player", id).size(), 2, "admite más aldeanos en el mismo turno")
 	assert_true(s.cancel_construction(id))
 	assert_true(not drawn.call(), "al cancelarla se quita en el momento")
-	id = s.order_site("house", _spot(s, "house"), 1)["building_id"]
+	id = s.order_site("barracks", _spot(s, "barracks"), 1)["building_id"]
 	s.end_turn()
 	assert_true(s.cancel_construction(id))
 	assert_true(not drawn.call(), "también si ya se había visto un turno")

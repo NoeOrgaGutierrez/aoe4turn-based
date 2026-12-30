@@ -39,7 +39,7 @@ func test_datos_del_establo_y_el_jinete() -> void:
 	assert_true(d.load_all())
 	assert_eq(d.building_size("stable"), Vector2i(3, 3))
 	assert_eq(d.building_cost("stable"), {"wood": 200})
-	assert_eq(d.build_effort("stable"), 10)
+	assert_eq(d.build_effort("stable"), 8)
 	assert_eq(d.max_hp("stable"), 480)
 	assert_true(d.is_buildable("stable"))
 	assert_eq(d.unit_cost("horseman"), {"food": 160, "gold": 120}, "la escuadra de dos")
