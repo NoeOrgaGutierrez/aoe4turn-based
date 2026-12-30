@@ -7,6 +7,9 @@ signal turn_resolved(events: Array[Dictionary])
 signal turn_started(turn: int)
 ## En red: le toca a un equipo con personas (`moving`), que mueven sus tropas a la vez hasta que todas terminan.
 signal phase_opened
+## Un equipo ha jugado sin hacer nada que enseñar. Quien dibuja llama luego a `finish_resolution`, para que la pantalla se mueva entre un
+## cálculo y el siguiente; si nadie escucha, se sigue al momento.
+signal phase_empty
 ## En red: orden que acaba de dar el jugador de esta pantalla (función de `OrderLog.FUNCS` y argumentos), para mandarla.
 signal ordered(f: String, args: Array)
 ## Con las tropas por orden: lo que acaban de hacer las tropas a las que se ha dado una orden (`TroopTurns.act`).
@@ -1641,6 +1644,11 @@ func _show_acts(events: Array[Dictionary]) -> void:
 	state_changed.emit()
 
 
+## ¿Queda algún equipo, o la base de todos, por jugar en la ronda que se está resolviendo?
+func mid_round() -> bool:
+	return is_resolving and not net and not _phases.is_empty()
+
+
 ## Los equipos en el orden en que juegan: primero el del jugador, y dentro de él, él antes que sus aliados. En red, por orden de bando.
 func _team_order() -> Array[Array]:
 	var out: Array[Array] = []
@@ -1684,7 +1692,10 @@ func _next_phase() -> void:
 	else:
 		_troop_events.append_array(events)
 		if events.is_empty():
-			_continue()
+			if hold_resolution and not net and phase_empty.has_connections():
+				phase_empty.emit()
+			else:
+				_continue()
 			return
 	turn_resolved.emit(events)
 	state_changed.emit()

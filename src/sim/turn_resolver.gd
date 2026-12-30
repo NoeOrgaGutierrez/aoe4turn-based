@@ -1965,7 +1965,7 @@ static func _plan_copy(state: GameState) -> GameState:
 		copy.path_version = u.path_version
 		c.units[u.id] = copy
 	for r: ResourceNode in state.resources.values():
-		c.resources[r.id] = ResourceNode.from_dict(r.to_dict())
+		c.resources[r.id] = r.copy()
 	c.buildings = state.buildings
 	return c
 
@@ -2482,7 +2482,7 @@ static func _known_copy(state: GameState, data: GameData, who: String) -> GameSt
 			c.buildings[b.id] = Building.from_dict(b.to_dict())
 	if fog == null:
 		for r: ResourceNode in state.resources.values():
-			c.resources[r.id] = ResourceNode.from_dict(r.to_dict())
+			c.resources[r.id] = r.copy()
 		return c
 	for id in fog.seen_resources:
 		var seen_r: Dictionary = fog.seen_resources[id]

@@ -31,6 +31,17 @@ static func from_dict(d: Dictionary) -> ResourceNode:
 	return n
 
 
+## Copia suelta. Hay miles y se copian todos varias veces por turno: pasar por `to_dict` paraba la pantalla.
+func copy() -> ResourceNode:
+	var n := ResourceNode.new()
+	n.id = id
+	n.type = type
+	n.pos = pos
+	n.remaining = remaining
+	n.kind = kind
+	return n
+
+
 ## Los mamuts de partidas guardadas antes ahora son bisontes.
 static func kind_from(d: Dictionary) -> String:
 	var k: String = String(d.get("kind", ""))
