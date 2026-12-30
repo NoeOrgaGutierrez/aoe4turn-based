@@ -161,6 +161,9 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Retirarse**: si ha perdido más de la mitad sin ir ganando, o si lo que tiene delante le supera (`retreat_pct`). Antes, si con los que vienen
   detrás ganaría, retrocede hasta ellos. La oleada cuenta como lanzada.
 - **Volver a defender**: si el centro urbano baja del `recall_hp_pct` (50 %) de su vida, o si los de casa no pueden y la oleada está más cerca de casa.
+- **General y suministros** (`RivalAICivs._place_support`): los entrena en el centro urbano cuando ya tiene `support_min_men` tropas. El general no
+  cuenta como tropa que lucha: él y los carros van con el centro de la vanguardia, en la casilla de una tropa que ningún enemigo alcance, o al
+  punto de reunión. El kan sí lucha, porque dispara.
 - **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por el comerciante que el enemigo tenga en un recurso raro (si lo ha
   visto allí) o, si no, a por los aldeanos que ha visto, y huyen si les superan.
 - **Golpes que sobran** (`RivalAIGuerra.share_spare`, con `focus`): dadas todas las órdenes, cada escuadra a la que le sobran manda los suyos a
@@ -195,6 +198,8 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `max_rares`: recursos raros a la vez | 1 | 3 | 8 |
 | `exchange_lots`: lotes que intercambia por turno | 1 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
+| `support_min_men`: tropas (figuras) que pide antes de un general o un carro | 8 | 12 | 8 |
+| `max_wagons`: carros de suministros | 1 | 1 | 2 |
 | `loot_distance`: tesoros | 20 | 40 | 55 |
 | `heal_pct` / `hurt_pct` | 40 / 0 | 70 / 25 | 80 / 35 |
 | `age_army_pct`: tropas que pide para avanzar | 60 | 60 | 40 |

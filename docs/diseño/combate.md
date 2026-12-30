@@ -60,7 +60,7 @@ tirar un centro urbano; para eso están los cañones.
 - **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra garrotero:
   8 − 0 = 8; garrotero contra lancero: 7 − 1 = 6; aldeano contra aldeano: 3.
 - **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
-  que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
+  que la unidad no se mueve. `aura` (general, kan, monje guerrero) suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
   (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
   armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance

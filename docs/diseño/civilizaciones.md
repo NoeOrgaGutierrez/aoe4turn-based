@@ -156,7 +156,7 @@ Unidades propias; cuándo salen y a qué evolucionan está en `evolucion.md`. La
 | Strelets (rus) | Pólvora, campo de tiro | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
 | Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
 | Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
-| Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
+| Kan (mongoles), en lugar del general | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
 | Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y sin armadura |
 | Casaca roja (ingleses) | Pólvora, campo de tiro | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
 | Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |
