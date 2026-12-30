@@ -3,6 +3,7 @@
     "name": "Aldeano",
     "description": "Trabaja: recoge recursos, construye y cultiva.",
     "plural": "aldeanos",
+    "squad": 4,
     "portrait": "ui/portrait_villager",
     "move_per_turn": 4,
     "carry_capacity": 10,

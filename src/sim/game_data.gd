@@ -166,10 +166,10 @@ func unit_cost(kind: String) -> Dictionary:
 	return out
 
 
-## Figuras de una escuadra de `kind` (`Squads`); 0 si no es una tropa. En `data/units.json`, la vida, el ataque, el coste y los turnos
+## Figuras de un grupo de `kind` (`Squads`). En `data/units.json`, la vida, el ataque, el coste, los turnos, la carga y lo que recoge
 ## son los de una figura.
 func squad(kind: String) -> int:
-	return int(units[kind].get("squad", 1)) if is_military(kind) else 0
+	return int(units[kind].get("squad", 1))
 
 
 ## Las figuras de una escuadra se entrenan juntas: cada una de más alarga el encargo solo `squad_extra_turns` de lo que tarda una.
@@ -211,9 +211,14 @@ func building_population(kind: String) -> int:
 	return int(buildings[kind].get("population", 0))
 
 
-## Máximo de constructores simultáneos: `max_builders` o, si no lo dice, los turnos que cuesta construir (`effort`).
+## Máximo de grupos de aldeanos en una obra a la vez: `max_builders` o, si no lo dice, los que la acaban en un turno.
 func max_builders(kind: String) -> int:
-	return int(buildings[kind].get("max_builders", build_effort(kind)))
+	return int(buildings[kind].get("max_builders", builders_for(build_effort(kind))))
+
+
+## Grupos de aldeanos que hacen en un turno una obra de `effort` turnos de un aldeano.
+func builders_for(effort: int) -> int:
+	return maxi(ceili(float(effort) / maxi(squad("villager"), 1)), 1)
 
 
 func is_buildable(kind: String) -> bool:
@@ -953,10 +958,6 @@ func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
 
 
-func tile_capacity() -> int:
-	return int(config.get("tile_capacity", 4))
-
-
 ## Vida máxima de una figura o edificio (de `data/`).
 func max_hp(kind: String) -> int:
 	if units.has(kind):
@@ -1512,8 +1513,6 @@ func _validate_vision() -> void:
 	_validate_start_zones()
 	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
 		errors.append("game_config.json: site_vision debe ser un entero >= 1")
-	if config.has("tile_capacity") and (not _is_int(config["tile_capacity"]) or int(config["tile_capacity"]) < 1):
-		errors.append("game_config.json: tile_capacity debe ser un entero >= 1")
 	if config.has("initial_scouts") and (not _is_int(config["initial_scouts"]) or int(config["initial_scouts"]) < 0):
 		errors.append("game_config.json: initial_scouts debe ser un entero >= 0")
 	if units.has("scout") and units.has("villager"):

@@ -241,7 +241,7 @@ func opponent_of(who: String) -> String:
 
 
 ## Orden de mover. Cada unidad (por id) recibe la casilla con hueco más cercana (por ruta) al destino:
-## en el destino cabe una escuadra o `tile_capacity` civiles (`Squads`) y el resto del grupo va a las siguientes. Ignorada
+## en el destino cabe una unidad (`Squads`) y el resto del grupo va a las siguientes. Ignorada
 ## durante la resolución.
 func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> void:
 	who = _who(who)
@@ -262,12 +262,12 @@ func order_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> voi
 		var unit: Unit = state.units[id]
 		var cell: Vector2i
 		if unit.flying:
-			cell = Flight.landing_cell(known, target, taken, unit.room(data.tile_capacity()))
+			cell = Flight.landing_cell(known, target, taken)
 		else:
-			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken, unit.room(data.tile_capacity()))
+			cell = Pathfinder.nearest_with_room_in(known, walk, field, taken)
 		if cell == Pathfinder.NO_CELL:
 			continue
-		taken[cell] = int(taken.get(cell, 0)) + unit.load()
+		taken[cell] = int(taken.get(cell, 0)) + 1
 		var order := Order.new()
 		order.type = Order.TYPE_MOVE
 		order.target_pos = cell
@@ -303,8 +303,9 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 
 
 ## Encola una orden: cada unidad la hará al acabar las que ya tiene (la que no tiene ninguna, ya). `kind`: `Order.TYPE_MOVE`
-## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`) o `TYPE_EXPLORE`. Valen las mismas
-## comprobaciones que al darla sin encolar. Los aldeanos no encolan: van solos.
+## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`), `TYPE_EXPLORE` o, para los aldeanos, `TYPE_GATHER` (recurso
+## `target_id`), `TYPE_FARM` y `TYPE_BUILD` (granja y obra `target_id`). Valen las mismas comprobaciones que al darla sin encolar.
+## Detrás de recoger o cultivar, que no acaban, no se encola: una obra se hace antes y luego se vuelve.
 func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_next", [unit_ids, kind, target, target_id], who)
@@ -315,16 +316,17 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 	var full: bool = false
 	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units[id]
-		if data.can_work(u.kind):
-			continue
 		var queue: Array[Order] = u.queue.duplicate()
+		var last: Order = null # el trabajo al que vuelve al final sigue al final
 		if not queue.is_empty() and queue.back().is_endless():
-			queue.pop_back()
+			last = queue.pop_back()
+			if kind != Order.TYPE_BUILD or not HandWork.WORK.has(last.type):
+				last = null
 		if queue.size() >= Unit.QUEUE_MAX:
 			full = true
 			continue
 		ids.append(id)
-		before[id] = {"order": u.order, "path": u.path.duplicate(), "state": u.state, "queue": queue}
+		before[id] = {"order": u.order, "path": u.path.duplicate(), "state": u.state, "queue": queue, "last": last}
 	if ids.is_empty():
 		return {"ok": false, "reason": "queue_full" if full else "not_found"}
 	# Se da como una orden normal y, a quien ya tenía otra, se le devuelve la suya y la nueva pasa a la cola.
@@ -339,6 +341,12 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 			order_explore(ids, who)
 		Order.TYPE_ATTACK:
 			result = order_attack(ids, target_id, who) if state.units.has(target_id) else order_attack_building(ids, target_id, who)
+		Order.TYPE_GATHER:
+			result = order_gather(ids, target_id, who)
+		Order.TYPE_FARM:
+			result = order_farm(ids, target_id, who)
+		Order.TYPE_BUILD:
+			result = order_help_build(ids, target_id, who)
 	_log_muted -= 1
 	set_block_signals(was_blocked)
 	var changed: bool = false
@@ -357,6 +365,8 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 		u.state = had["state"]
 		u.queue = had["queue"]
 		u.queue.append(next)
+		if had["last"] != null:
+			u.queue.append(had["last"])
 	if changed:
 		state_changed.emit()
 	elif result["ok"]:
@@ -521,14 +531,17 @@ func set_shelter(on: int, who: String = "") -> Array[int]:
 	if state == null or data == null or is_resolving or (on != 0) == state.sheltering.has(who) \
 			or (on != 0 and Refuge.places(state, data, who).is_empty()):
 		return changed
-	if not state.work_split.has(who):
-		WorkSplit.start(state, data, who)
 	if on != 0:
 		state.sheltering[who] = true
 	else:
 		state.sheltering.erase(who)
 		Refuge.cancel(state, who)
-	changed = WorkSplit.assign(state, data, who)
+		if HandWork.by_hand(state, who):
+			HandWork.resume(state, data, who)
+	if not HandWork.by_hand(state, who):
+		changed = WorkSplit.assign(state, data, who)
+	elif on != 0:
+		Refuge.assign(state, data, who, changed)
 	state_changed.emit()
 	return changed
 
@@ -607,7 +620,7 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
-## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra. Devuelve `{ok, reason, ids}`.
+## Repara unas ruinas propias (`Ruins`): paga y manda al grupo de aldeanos más a mano, como en cualquier obra (a varios si es la capital). Devuelve `{ok, reason, ids}`.
 func repair_building(building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("repair_building", [building_id], who)
@@ -689,8 +702,7 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> D
 		order.target_resource_id = res.id
 		order.target_pos = res.pos
 		order.resource_type = res.type
-		unit.order = order
-		unit.path.clear()
+		HandWork.give(unit, order)
 		var other: bool = unit.carry_amount > 0 and unit.carry_type != res.type
 		unit.state = Unit.State.RETURNING if other else Unit.State.GATHERING
 		changed = true
@@ -1299,10 +1311,10 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 	var cell: Vector2i
 	var path: Array[Vector2i]
 	if unit.flying:
-		cell = Flight.landing_cell(known, target, others, unit.room(data.tile_capacity()))
+		cell = Flight.landing_cell(known, target, others)
 		path = Flight.path(known, unit.pos, cell) if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	else:
-		cell = Pathfinder.nearest_with_room(known, target, others, unit.room(data.tile_capacity()), unit.owner)
+		cell = Pathfinder.nearest_with_room(known, target, others, unit.owner)
 		path = Pathfinder.find_path(known, unit.pos, cell, {}, unit.owner) \
 			if cell != Pathfinder.NO_CELL else ([] as Array[Vector2i])
 	if cell == Pathfinder.NO_CELL:
@@ -1359,7 +1371,7 @@ func _visible_counts(who: String, skip: Array[int]) -> Dictionary:
 	for u: Unit in state.units.values():
 		if skip.has(u.id) or (v != null and u.owner != who and not v.is_visible(u.pos)):
 			continue
-		counts[u.pos] = int(counts.get(u.pos, 0)) + u.load()
+		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
 	return counts
 
 
@@ -1402,9 +1414,7 @@ func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: Stri
 		order.type = Order.TYPE_BUILD
 		order.target_building_id = site.id
 		order.target_pos = site.origin
-		unit.order = order
-		unit.path.clear()
-		unit.state = Unit.State.MOVING_TO_TARGET
+		HandWork.give(unit, order, true)
 	state_changed.emit()
 	return {"ok": true, "reason": "", "building_id": site.id}
 
@@ -1473,9 +1483,7 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") 
 		order.type = Order.TYPE_BUILD
 		order.target_building_id = site.id
 		order.target_pos = site.origin
-		unit.order = order
-		unit.path.clear()
-		unit.state = Unit.State.MOVING_TO_TARGET
+		HandWork.give(unit, order, true)
 	state_changed.emit()
 	return {"ok": true, "reason": ""}
 
@@ -1510,11 +1518,11 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 	if not farm.occupies(unit.pos):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():
-			if u.id != unit.id:
+			if u.id != unit.id and farm.occupies(u.pos) and u.is_idle():
 				blocked[u.pos] = true
 		var reachable: bool = false
 		for g in farm.cells():
-			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, blocked, who).is_empty():
+			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, {}, who).is_empty():
 				reachable = true
 				break
 		if not reachable:
@@ -1523,8 +1531,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 	order.type = Order.TYPE_FARM
 	order.target_building_id = farm.id
 	order.target_pos = farm.origin
-	unit.order = order
-	unit.path.clear()
+	HandWork.give(unit, order)
 	unit.state = Unit.State.GATHERING
 	state_changed.emit()
 	return {"ok": true, "reason": "", "assigned_id": unit.id}

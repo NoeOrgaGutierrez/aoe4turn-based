@@ -642,7 +642,7 @@ class Places:
 					stand = c
 		if steps >= 0:
 			# En un recurso caben los que tengan casilla al lado; en una granja, sus trabajadores.
-			var room: int = _data.workers((goal as Building).kind) if goal is Building else open * _data.tile_capacity()
+			var room: int = _data.workers((goal as Building).kind) if goal is Building else open
 			to.append({"goal": goal, "steps": steps, "cost": steps * int(_rules["distance_weight"]), "stand": stand, "near": near, "room": room})
 
 	static func _cheaper(a: Dictionary, b: Dictionary) -> bool:

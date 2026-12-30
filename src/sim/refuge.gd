@@ -50,6 +50,7 @@ static func assign(state: GameState, data: GameData, who: String, changed: Array
 		o.type = Order.TYPE_SHELTER
 		o.target_building_id = best.id
 		o.target_pos = best.origin
+		HandWork.pause(state, u)
 		u.order = o
 		u.path.clear()
 		u.state = Unit.State.MOVING_TO_TARGET

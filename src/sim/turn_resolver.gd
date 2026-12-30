@@ -10,34 +10,31 @@ extends RefCounted
 ## Una granja no se agota: se recoge todo lo que da el turno.
 const NO_LIMIT: int = 1 << 30
 
-## Civiles por casilla al terminar el turno; tropas, una escuadra (`Squads`) (`tile_capacity` de `data/game_config.json`); se fija en `resolve`.
-static var _capacity: int = 4
 
-
-## Casilla sin hueco para quien pide `room` (`Unit.room`; por defecto, un civil). `occupied` es casilla -> suma de `Unit.load`.
-static func _full(occupied: Dictionary, cell: Vector2i, room: int = -1) -> bool:
-	return Squads.full(int(occupied.get(cell, 0)), _capacity if room < 0 else room)
+## Casilla sin hueco (`Squads.full`). `occupied` es casilla -> unidades que hay en ella.
+static func _full(occupied: Dictionary, cell: Vector2i) -> bool:
+	return Squads.full(int(occupied.get(cell, 0)))
 
 
 ## Como `_full` para la unidad `u`: un volador solo comparte una casilla no transitable con nadie (`Flight.is_full`).
 static func _full_for(state: GameState, u: Unit, occupied: Dictionary, cell: Vector2i) -> bool:
 	if u.flying:
-		return Flight.is_full(state.map, occupied, cell, u.room(_capacity))
-	return _full(occupied, cell, u.room(_capacity))
+		return Flight.is_full(state.map, occupied, cell)
+	return _full(occupied, cell)
 
 
 ## Cambia de casilla a una unidad en el recuento `occupied`.
 static func _relocate(occupied: Dictionary, u: Unit, to: Vector2i) -> void:
-	occupied[u.pos] = int(occupied.get(u.pos, 0)) - u.load()
+	occupied[u.pos] = int(occupied.get(u.pos, 0)) - 1
 	_occupy(occupied, u, to)
 
 
 static func _occupy(occupied: Dictionary, u: Unit, cell: Vector2i) -> void:
-	occupied[cell] = int(occupied.get(cell, 0)) + u.load()
+	occupied[cell] = int(occupied.get(cell, 0)) + 1
 
 
-## Casilla -> lo que suman las unidades vivas que hay en ella (`Unit.load`).
-static func _loads(units: Dictionary) -> Dictionary:
+## Casilla -> unidades vivas que hay en ella.
+static func _counts(units: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for u: Unit in units.values():
 		if not u.dead:
@@ -50,17 +47,19 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if state.winner != "":
 		return events # partida acabada (#223): congelada
-	_capacity = data.tile_capacity()
 	_remove_dead(state)
 	for u: Unit in state.units.values():
 		u.steps_moved_this_turn = 0
 		if u.guard == Unit.REST or not u.is_idle():
 			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
-	var occupied: Dictionary = _loads(state.units)
+	var occupied: Dictionary = _counts(state.units)
 	events.append_array(Refuge.leave(state, occupied))
 	for who in state.work_split:
 		if events.any(func(ev: Dictionary) -> bool: return (state.units[ev["unit_id"]] as Unit).owner == who):
 			WorkSplit.assign(state, data, who) # los que acaban de salir se ponen en marcha ya
+	for who in state.active_players():
+		if HandWork.by_hand(state, who) and not state.sheltering.has(who):
+			HandWork.resume(state, data, who)
 	events.append_array(_move_phase(state, data, occupied))
 	for ev in events:
 		if ev["type"] == "moved":
@@ -92,6 +91,9 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		WorkSplit.assign(state, data, who, hits, places)
 		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
+	for who in state.active_players():
+		if HandWork.by_hand(state, who):
+			HandWork.end_turn(state, data, who, hits)
 	_count_stats(state, events)
 	state.turn += 1
 	events.append_array(_check_victory(state, data))
@@ -308,8 +310,7 @@ static func _can_hit_building(state: GameState, data: GameData, u: Unit, b: Buil
 ## Casillas desde las que una unidad con alcance `r` golpea a quien está en `center` (huella `size`): las del anillo
 ## más lejano, `r` casillas de ella (la primera de su ruta), y, si no hay ninguna libre, las de más cerca. Sin las
 ## llenas ni las no transitables. Para `r` = 1 son las vecinas de siempre.
-static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r: int, occupied: Dictionary,
-		room: int = -1) -> Array[Vector2i]:
+static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r: int, occupied: Dictionary) -> Array[Vector2i]:
 	for ring in range(r, 0, -1):
 		var out: Array[Vector2i] = []
 		for y in range(center.y - ring, center.y + size.y + ring):
@@ -317,7 +318,7 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 				var c := Vector2i(x, y)
 				var dx: int = maxi(maxi(center.x - x, 0), x - (center.x + size.x - 1))
 				var dy: int = maxi(maxi(center.y - y, 0), y - (center.y + size.y - 1))
-				if maxi(dx, dy) == ring and state.map.is_walkable(c) and not _full(occupied, c, room):
+				if maxi(dx, dy) == ring and state.map.is_walkable(c) and not _full(occupied, c):
 					out.append(c)
 		if not out.is_empty():
 			return out
@@ -764,14 +765,16 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		var b: Building = state.buildings[sid]
 		if b.complete or b.is_ruined():
 			continue
-		var contributors: int = 0
+		var groups: int = 0
+		var hands: int = 0
 		var limit: int = data.max_builders(b.kind)
 		for uid in unit_ids:
 			var u: Unit = state.units[uid]
-			if _builds(u, b) and contributors < limit and b.is_adjacent(u.pos):
-				contributors += 1
+			if _builds(u, b) and groups < limit and b.is_adjacent(u.pos):
+				groups += 1
+				hands += u.figures()
 		var before: int = b.progress
-		b.progress = mini(b.progress + contributors, b.effort)
+		b.progress = mini(b.progress + hands, b.effort)
 		if b.repairing:
 			Ruins.gain_hp(b, before)
 		if b.progress < b.effort:
@@ -787,7 +790,9 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 				u.state = Unit.State.IDLE
 				if data.can_work(u.kind):
 					builders.append(u)
-		_auto_work(state, data, b, builders)
+		# Quien tiene otra obra encolada va a ella; los demás se quedan en lo que acaban de hacer o vuelven a lo suyo.
+		_auto_work(state, data, b, builders.filter(func(u: Unit) -> bool:
+			return u.queue.is_empty() or u.queue[0].type in HandWork.WORK))
 		if b.barrier == "gate":
 			state.rebuild_occupancy() # la puerta terminada se abre a su dueño
 			Defensas.reset_paths(state)
@@ -810,6 +815,7 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 			o.type = Order.TYPE_FARM
 			o.target_building_id = b.id
 			o.target_pos = b.origin
+			builders[i].queue.clear()
 			builders[i].order = o
 			builders[i].state = Unit.State.GATHERING
 	elif mode == "gather" and state.work_split.has(b.owner):
@@ -825,6 +831,7 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 			o.target_resource_id = res.id
 			o.target_pos = res.pos
 			o.resource_type = res.type
+			u.queue.clear()
 			u.order = o
 			u.state = Unit.State.GATHERING
 
@@ -892,7 +899,7 @@ static func _produce(state: GameState, data: GameData, occupied: Dictionary) -> 
 
 ## Crea una unidad junto a `b` con su orden de reunión y devuelve su evento `spawned`; vacío si no hay sitio.
 static func spawn(state: GameState, data: GameData, b: Building, kind: String, occupied: Dictionary) -> Dictionary:
-	var cell: Vector2i = _spawn_cell(state, b, occupied, Squads.room_of(data, kind))
+	var cell: Vector2i = _spawn_cell(state, b, occupied)
 	if cell == Pathfinder.NO_CELL:
 		return {}
 	var u: Unit = Unit.create(state.new_id(), kind, cell, data)
@@ -981,7 +988,7 @@ static func _trade_route_income(state: GameState, data: GameData) -> Array[Dicti
 		var villagers: int = 0
 		for u: Unit in state.units.values():
 			if u.owner == owner and not u.dead and u.kind == "villager":
-				villagers += 1
+				villagers += u.men()
 		villagers += Refuge.count_inside(state, owner)
 		if villagers == 0:
 			continue
@@ -1033,9 +1040,17 @@ static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit,
 			return null
 		u.state = Unit.State.GATHERING
 		return o
+	if data.can_work(u.kind):
+		for farm: Building in state.buildings.values(): # con el punto sobre una granja, la cultiva
+			if farm.owner == u.owner and farm.occupies(pos) and farm.complete and not farm.is_ruined() and data.is_farm(farm.kind):
+				o.type = Order.TYPE_FARM
+				o.target_building_id = farm.id
+				o.target_pos = farm.origin
+				u.state = Unit.State.GATHERING
+				return o
 	var taken: Dictionary = occupied.duplicate()
-	taken[u.pos] = int(taken.get(u.pos, 0)) - u.load()
-	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, pos, taken, u.room(_capacity), u.owner)
+	taken[u.pos] = int(taken.get(u.pos, 0)) - 1
+	var cell: Vector2i = Pathfinder.nearest_with_room(state.map, pos, taken, u.owner)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return null
 	o.type = Order.TYPE_MOVE
@@ -1046,9 +1061,7 @@ static func _rally_order(state: GameState, data: GameData, b: Building, u: Unit,
 
 ## Casilla adyacente con hueco y transitable más cercana (Chebyshev) al punto de reunión; sin él,
 ## menor y y luego menor x. Empate: menor y, luego menor x. NO_CELL si no hay ninguna.
-static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary, room: int = -1) -> Vector2i:
-	if room < 0:
-		room = _capacity
+static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary) -> Vector2i:
 	var has_ref: bool = not b.rally.is_empty()
 	var ref := Vector2i.ZERO
 	if has_ref:
@@ -1056,7 +1069,7 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary, roo
 	var best: Vector2i = Pathfinder.NO_CELL
 	var best_d: int = 0
 	for p in b.adjacent_cells():
-		if not state.map.is_walkable(p) or _full(occupied, p, room):
+		if not state.map.is_walkable(p) or _full(occupied, p):
 			continue
 		var d: int = maxi(absi(p.x - ref.x), absi(p.y - ref.y)) if has_ref else 0
 		if best == Pathfinder.NO_CELL or d < best_d \
@@ -1071,7 +1084,7 @@ static func _spawn_cell(state: GameState, b: Building, occupied: Dictionary, roo
 	for p in b.adjacent_cells():
 		if not state.map.is_walkable(p):
 			continue
-		var q: Vector2i = Pathfinder.nearest_with_room(state.map, p, occupied, room, b.owner)
+		var q: Vector2i = Pathfinder.nearest_with_room(state.map, p, occupied, b.owner)
 		if q == Pathfinder.NO_CELL:
 			continue
 		var n: int = Pathfinder.find_path(state.map, p, q, {}, b.owner).size()
@@ -1148,7 +1161,7 @@ static func _start_next(state: GameState, u: Unit) -> void:
 ## después a donde se vieron por última vez.
 static func _advance_queues(state: GameState, data: GameData) -> void:
 	for u: Unit in state.units.values():
-		if u.dead or u.queue.is_empty():
+		if u.dead or u.queue.is_empty() or data.can_work(u.kind): # los aldeanos, en `HandWork.end_turn`
 			continue
 		for o in u.queue:
 			var foe: Unit = state.units.get(o.target_unit_id)
@@ -1226,7 +1239,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 				# casilla libre más cercana y se da por llegada al alcanzarla, sin delatar antes qué hay allí.
 				var full: Dictionary = {}
 				for cell: Vector2i in occupied:
-					if Squads.full(int(occupied[cell]) - (u.load() if cell == u.pos else 0), u.room(_capacity)):
+					if Squads.full(int(occupied[cell]) - (1 if cell == u.pos else 0)):
 						full[cell] = true
 				goal = Pathfinder.nearest_free(map, goal, full, u.owner)
 				if goal == Pathfinder.NO_CELL:
@@ -1251,8 +1264,8 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		if u.path.is_empty() and u.pos != o.target_pos and not u.flying \
 				and not map.is_walkable_for(o.target_pos, u.owner):
 			o.target_pos = u.pos
-		if u.pos == o.target_pos and (Squads.full(int(occupied.get(u.pos, 0)) - u.load(), u.room(_capacity)) \
-				or (u.flying and not map.is_walkable(u.pos) and int(occupied.get(u.pos, 0)) > u.load())):
+		if u.pos == o.target_pos and (Squads.full(int(occupied.get(u.pos, 0)) - 1) \
+				or (u.flying and not map.is_walkable(u.pos) and int(occupied.get(u.pos, 0)) > 1)):
 			_settle_full_target(state, u, occupied, traveled)
 	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
 		o.status = Order.STATUS_COMPLETED
@@ -1268,9 +1281,9 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 ## ruta (desempate: menor y, menor x) y se da por llegada; los pasos de más se suman a la ruta del evento.
 static func _settle_full_target(state: GameState, u: Unit, occupied: Dictionary, traveled: Array[Vector2i]) -> void:
 	var counts: Dictionary = occupied.duplicate()
-	counts[u.pos] = int(counts[u.pos]) - u.load()
-	var cell: Vector2i = Flight.landing_cell(state.map, u.pos, counts, u.room(_capacity)) if u.flying \
-		else Pathfinder.nearest_with_room(state.map, u.pos, counts, u.room(_capacity), u.owner)
+	counts[u.pos] = int(counts[u.pos]) - 1
+	var cell: Vector2i = Flight.landing_cell(state.map, u.pos, counts) if u.flying \
+		else Pathfinder.nearest_with_room(state.map, u.pos, counts, u.owner)
 	if cell == Pathfinder.NO_CELL or cell == u.pos:
 		return
 	traveled.append_array(_route(state.map, u.pos, cell, u.flying, u.owner))
@@ -1307,7 +1320,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 					o.target_resource_id = res.id
 					o.target_pos = res.pos
 			else:
-				res = _next_resource(state, data, o, u.owner)
+				res = _next_resource(state, data, o, u.owner, u.pos)
 			if res == null and u.carry_amount == 0:
 				if o.resource_type == "food":
 					var farm: Building = _nearest_free_farm(state, data, u)
@@ -1345,7 +1358,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 		if gathered:
 			break
 		# El turno que llena la carga se recoge entero, aunque pase de `carry_capacity`: si no, las mejoras de recogida se perderían.
-		var rate: int = int(u.gather_rate.get(res.type, 0))
+		var rate: int = int(u.gather_rate.get(res.type, 0)) * u.figures() # cada aldeano del grupo recoge lo suyo
 		if state.ai.has(u.owner):
 			rate = data.ai_gather(rate, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, res.type, rate,
@@ -1439,7 +1452,7 @@ static func _farm_unit(state: GameState, data: GameData, u: Unit, occupied: Dict
 				break
 		if produced:
 			break
-		var food: int = data.food_rate(farm.kind)
+		var food: int = data.food_rate(farm.kind) * u.figures()
 		if state.ai.has(u.owner):
 			food = data.ai_gather(food, state.ai[u.owner])
 		var amount: int = Progress.gather_amount(state, data, u.owner, "food", food, NO_LIMIT,
@@ -1503,8 +1516,11 @@ static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Bui
 	return best
 
 
-## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x).
-static func _next_resource(state: GameState, data: GameData, o: Order, owner: String = Unit.OWNER_PLAYER) -> ResourceNode:
+## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x), a `next_resource_range` casillas como
+## mucho: más lejos lo decide el jugador. Si se da `from`, solo uno al que se llegue desde ahí. null si no hay.
+static func _next_resource(state: GameState, data: GameData, o: Order, owner: String = Unit.OWNER_PLAYER,
+		from: Vector2i = Pathfinder.NO_CELL) -> ResourceNode:
+	var reach: int = int(data.work_split_rules()["next_resource_range"])
 	var vision: Vision = state.vision_of(owner)
 	var best: ResourceNode = null
 	var best_d: int = 0
@@ -1517,8 +1533,12 @@ static func _next_resource(state: GameState, data: GameData, o: Order, owner: St
 		if vision != null and not vision.knows_resource(id):
 			continue
 		var d: int = maxi(absi(r.pos.x - o.target_pos.x), absi(r.pos.y - o.target_pos.y))
-		if best == null or d < best_d \
-				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x))):
+		if d > reach:
+			continue
+		if (best == null or d < best_d \
+				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x)))) \
+				and (from == Pathfinder.NO_CELL or _free_neighbors(state.map, r.pos).any(func(c: Vector2i) -> bool:
+					return c == from or Pathfinder.reaches(state.map, from, c, owner))):
 			best = r
 			best_d = d
 	if best != null:
@@ -1543,17 +1563,17 @@ static func _depots(state: GameState, data: GameData, type: String, owner: Strin
 ## alcance. Si está en alcance pero no la ve (niebla), se acerca como un cuerpo a cuerpo hasta verla.
 static func _goals_for_unit(state: GameState, data: GameData, u: Unit, at: Vector2i, occupied: Dictionary) -> Array[Vector2i]:
 	var r: int = data.unit_range(u)
-	if r > 1 and u.squad > 0 and _cheb(u.pos, at) <= r and _full(occupied, u.pos, Squads.LOAD) and _sees(state, data, u.owner, at):
+	if r > 1 and u.squad > 0 and _cheb(u.pos, at) <= r and _full(occupied, u.pos) and _sees(state, data, u.owner, at):
 		var near: Array[Vector2i] = [] # a tiro, pero en la casilla de otra escuadra: a la libre más cercana desde la que llegue
 		for y in range(at.y - r, at.y + r + 1):
 			for x in range(at.x - r, at.x + r + 1):
 				var c := Vector2i(x, y)
-				if c != at and state.map.is_walkable(c) and not _full(occupied, c, Squads.LOAD):
+				if c != at and state.map.is_walkable(c) and not _full(occupied, c):
 					near.append(c)
 		if not near.is_empty():
 			return near
 	if r > 1 and _cheb(u.pos, at) > r:
-		var cells: Array[Vector2i] = _firing_cells(state, at, Vector2i.ONE, r, occupied, u.room(_capacity))
+		var cells: Array[Vector2i] = _firing_cells(state, at, Vector2i.ONE, r, occupied)
 		if not cells.is_empty():
 			return cells
 	return _free_neighbors(state.map, at)
@@ -1585,7 +1605,7 @@ static func _walk(state: GameState, u: Unit, goals: Array[Vector2i], occupied: D
 	# Las más cercanas en línea recta primero: las que ni así mejoran la mejor ruta no se calculan. A igual ruta, la primera de `goals`.
 	var near: Array = [] # [casillas en línea recta, puesto en `goals`]
 	for i in goals.size():
-		if not _full(occupied, goals[i], u.room(_capacity)) and goals[i] != u.pos:
+		if not _full(occupied, goals[i]) and goals[i] != u.pos:
 			near.append([_cheb(u.pos, goals[i]), i])
 	near.sort()
 	var best: Array[Vector2i] = []
@@ -1779,7 +1799,7 @@ static func _chase_aim(c: Dictionary) -> void:
 static func _goals_for_building(state: GameState, data: GameData, u: Unit, b: Building, occupied: Dictionary) -> Array[Vector2i]:
 	var goals: Array[Vector2i] = []
 	if data.unit_range(u) > 1:
-		goals = _firing_cells(state, b.origin, b.size, data.unit_range(u), occupied, u.room(_capacity))
+		goals = _firing_cells(state, b.origin, b.size, data.unit_range(u), occupied)
 	if goals.is_empty():
 		for c in b.adjacent_cells():
 			if state.map.is_walkable(c):
@@ -1859,11 +1879,11 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 
 ## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
 static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
-		flying: bool = false, who: String = "", room: int = -1) -> Array[Vector2i]:
+		flying: bool = false, who: String = "") -> Array[Vector2i]:
 	if flying or goals.size() <= 1:
 		var best: Array[Vector2i] = []
 		for g in goals:
-			if _full(counts, g, room) and g != from:
+			if _full(counts, g) and g != from:
 				continue
 			var p: Array[Vector2i] = _route(state.map, from, g, flying, who)
 			if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
@@ -1873,7 +1893,7 @@ static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i],
 	var best_goal: Vector2i = Pathfinder.NO_CELL
 	var best_distance: int = -1
 	for g in goals:
-		if g == from or not state.map.in_bounds(g) or _full(counts, g, room):
+		if g == from or not state.map.in_bounds(g) or _full(counts, g):
 			continue
 		var distance: int = distances[g.y * state.map.width + g.x]
 		if distance > 0 and (best_distance < 0 or distance < best_distance):
@@ -2051,20 +2071,20 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			var tpos: Vector2i = _chase_goal(state, data, c) if c["tu"] != null else Vector2i(-1, -1)
 			var path: Array[Vector2i] = c["path"]
 			if not path.is_empty() and not c["queue"] and u.squad > 0:
-				counts[path.back()] = int(counts[path.back()]) - u.load()
-				if _full(counts, path.back(), Squads.LOAD) or _through_line(state, u, path, counts, foes):
+				counts[path.back()] = int(counts[path.back()]) - 1
+				if _full(counts, path.back()) or _through_line(state, u, path, counts, foes):
 					path = []
 				else:
 					_occupy(counts, u, path.back())
 			if path.is_empty() or c["path_for"] != tpos:
 				if not path.is_empty() and not c["queue"] and u.squad > 0:
-					counts[path.back()] = int(counts[path.back()]) - u.load()
+					counts[path.back()] = int(counts[path.back()]) - 1
 				var goals: Array[Vector2i]
 				if c["tu"] != null:
 					goals = _goals_for_unit(state, data, u, tpos, counts)
 				else:
 					goals = _goals_for_building(state, data, u, c["tb"], counts)
-				path = _best_path(state, u.pos, goals, counts, u.flying, u.owner, u.room(_capacity))
+				path = _best_path(state, u.pos, goals, counts, u.flying, u.owner)
 				c["queue"] = false
 				if u.squad > 0 and not u.flying:
 					if _through_line(state, u, path, counts, foes):
@@ -2168,7 +2188,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			if c["tu"] != null and not c.get("hold", false) and not _has_aim(c["u"]):
 				_hold_aim(state, data, c, max_steps)
 	occupied.clear()
-	occupied.merge(_loads(state.units))
+	occupied.merge(_counts(state.units))
 	return out
 
 
@@ -2210,7 +2230,7 @@ static func _front_first(state: GameState, walkers: Array) -> void:
 static func _through_line(state: GameState, u: Unit, path: Array[Vector2i], held: Dictionary, foes: Array) -> bool:
 	for p in path:
 		if _in_zoc(foes, state.side_of(u.owner), p):
-			return p != path.back() and _full(held, p, Squads.LOAD)
+			return p != path.back() and _full(held, p)
 	return false
 
 
@@ -2227,10 +2247,10 @@ static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dic
 				if from.has(q) or not state.map.is_walkable_for(q, u.owner) or (d.x != 0 and d.y != 0 and not (
 						state.map.is_walkable_for(p + Vector2i(d.x, 0), u.owner) and state.map.is_walkable_for(p + Vector2i(0, d.y), u.owner))):
 					continue
-				if _full(held, q, Squads.LOAD) and _in_zoc(foes, side, q):
+				if _full(held, q) and _in_zoc(foes, side, q):
 					continue
 				from[q] = p
-				if goals.has(q) and not _full(held, q, Squads.LOAD):
+				if goals.has(q) and not _full(held, q):
 					var out: Array[Vector2i] = []
 					while q != u.pos:
 						out.push_front(q)
@@ -2290,10 +2310,9 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 	var real: Unit = state.units[unit_id]
 	var fog: Vision = state.vision_of(real.owner)
 	var copy: GameState = _known_copy(state, data, real.owner)
-	_capacity = data.tile_capacity()
 	_ready_to_plan(state, copy, unit_id)
 	var unit: Unit = copy.units[unit_id]
-	var occupied: Dictionary = _loads(copy.units)
+	var occupied: Dictionary = _counts(copy.units)
 	# Misma resolución por pasos que el turno, con el resto quieto donde está (#243).
 	for ev: Dictionary in _move_phase(copy, data, occupied, [unit_id]):
 		if ev.get("type", "") == "moved":
@@ -2338,14 +2357,13 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 		return out
 	ids.sort()
 	var copy: GameState = _known_copy(state, data, who)
-	_capacity = data.tile_capacity()
 	for id in ids:
 		_ready_to_plan(state, copy, id)
 	for c: Unit in copy.units.values():
 		c.steps_moved_this_turn = 0
 		c.attack_unit_id = -1
 		c.attack_building_id = -1
-	var occupied: Dictionary = _loads(copy.units)
+	var occupied: Dictionary = _counts(copy.units)
 	for ev in _move_phase(copy, data, occupied, ids):
 		if String(ev["type"]) == "moved":
 			(events.get_or_add(int(ev["unit_id"]), [] as Array[Dictionary]) as Array[Dictionary]).append(ev)

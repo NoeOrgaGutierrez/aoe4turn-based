@@ -34,22 +34,22 @@ static func path(map: GameMap, from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 
 ## ¿Está `cell` sin hueco para un volador? En terreno transitable, como para cualquiera (`Squads.full`); en
 ## terreno no transitable (agua, montaña, edificio, recurso), en cuanto haya otra unidad. `occupied`: casilla -> unidades.
-static func is_full(map: GameMap, occupied: Dictionary, cell: Vector2i, capacity: int) -> bool:
+static func is_full(map: GameMap, occupied: Dictionary, cell: Vector2i) -> bool:
 	var n: int = int(occupied.get(cell, 0))
 	if map.is_walkable(cell):
-		return Squads.full(n, capacity)
+		return Squads.full(n)
 	return n >= 1
 
 
 ## Casilla donde queda un volador que recibe la orden de ir a `target`: la propia si tiene hueco; si no, la más
 ## cercana (Chebyshev) con hueco, por filas y columnas ascendentes. `NO_CELL` si no hay ninguna.
-static func landing_cell(map: GameMap, target: Vector2i, occupied: Dictionary, capacity: int) -> Vector2i:
+static func landing_cell(map: GameMap, target: Vector2i, occupied: Dictionary) -> Vector2i:
 	for r in range(0, maxi(map.width, map.height)):
 		for y in range(target.y - r, target.y + r + 1):
 			for x in range(target.x - r, target.x + r + 1):
 				if maxi(absi(x - target.x), absi(y - target.y)) != r:
 					continue
 				var c := Vector2i(x, y)
-				if map.in_bounds(c) and not is_full(map, occupied, c, capacity):
+				if map.in_bounds(c) and not is_full(map, occupied, c):
 					return c
 	return Pathfinder.NO_CELL

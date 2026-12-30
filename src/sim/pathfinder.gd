@@ -238,10 +238,10 @@ static func nearest_free(map: GameMap, target: Vector2i, occupied: Dictionary = 
 	return NO_CELL
 
 
-## Casilla con hueco para quien pide `capacity` (`Squads.full`) más cercana por ruta a `from` (BFS de 8 vecinos);
+## Casilla con hueco (`Squads.full`) más cercana por ruta a `from` (BFS de 8 vecinos);
 ## empate: menor y y luego x. `from` cuenta aunque no sea transitable. NO_CELL si no hay ninguna.
 ## `who`: las puertas de ese dueño se cruzan al andar, pero nunca son casilla de destino.
-static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, capacity: int,
+static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary,
 		who: String = "") -> Vector2i:
 	if not map.in_bounds(from):
 		return NO_CELL
@@ -250,7 +250,7 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, 
 	var w: int = map.width
 	var h: int = map.height
 	var start: int = from.y * w + from.x
-	if walk[start] != 0 and not Squads.full(int(counts.get(from, 0)), capacity):
+	if walk[start] != 0 and not Squads.full(int(counts.get(from, 0))):
 		return from
 	var seen := PackedByteArray()
 	seen.resize(w * h)
@@ -284,7 +284,7 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, 
 				queue[tail] = ni
 				tail += 1
 				if walk[ni] != 0 and (best < 0 or ni < best) \
-						and not Squads.full(int(counts.get(Vector2i(nx, ny), 0)), capacity):
+						and not Squads.full(int(counts.get(Vector2i(nx, ny), 0))):
 					best = ni
 		if best >= 0:
 			return Vector2i(best % w, best / w)
@@ -293,8 +293,7 @@ static func nearest_with_room(map: GameMap, from: Vector2i, counts: Dictionary, 
 
 ## Como `nearest_with_room`, con la rejilla (`GameMap.walkable_grid`) y el campo de distancias (`distance_field`)
 ## ya calculados: para preguntar varias veces desde la misma casilla con recuentos distintos.
-static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: PackedInt32Array, counts: Dictionary,
-		capacity: int) -> Vector2i:
+static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: PackedInt32Array, counts: Dictionary) -> Vector2i:
 	var w: int = map.width
 	var best: Vector2i = NO_CELL
 	var best_d: int = -1
@@ -304,7 +303,7 @@ static func nearest_with_room_in(map: GameMap, walk: PackedByteArray, field: Pac
 			if d < 0 or (best_d >= 0 and d >= best_d) or walk[y * w + x] == 0:
 				continue
 			var p := Vector2i(x, y)
-			if not Squads.full(int(counts.get(p, 0)), capacity):
+			if not Squads.full(int(counts.get(p, 0))):
 				best = p
 				best_d = d
 	return best

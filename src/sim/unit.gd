@@ -37,9 +37,9 @@ var steps_moved_this_turn: int = 0
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
-## Figuras de la escuadra completa (`Squads`); 0 = no es una tropa (aldeano, explorador...). `hp` y `max_hp` son los de todas juntas;
+## Figuras del grupo completo (`Squads`); 1 = va sola (explorador, comerciante, tanque...). `hp` y `max_hp` son los de todas juntas;
 ## `attack` y `armor`, los de cada una.
-var squad: int = 0
+var squad: int = 1
 ## Objetivo golpeado este turno (id de unidad o de edificio; -1 = ninguno). Lo fija el movimiento y lo usa el combate.
 var attack_unit_id: int = -1
 var attack_building_id: int = -1
@@ -78,8 +78,8 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.kind = unit_kind
 	u.pos = at
 	u.move_per_turn = data.move_per_turn(unit_kind)
-	u.carry_capacity = data.carry_capacity(unit_kind)
 	u.squad = data.squad(unit_kind)
+	u.carry_capacity = data.carry_capacity(unit_kind) * u.men()
 	u.max_hp = data.max_hp(unit_kind) * u.men()
 	u.hp = u.max_hp
 	u.armor = data.armor(unit_kind)
@@ -127,7 +127,7 @@ func to_dict() -> Dictionary:
 		"stance": stance,
 		"post": [post.x, post.y],
 	}
-	if squad != 0:
+	if squad != 1:
 		out["squad"] = squad
 	if not queue.is_empty():
 		out["queue"] = queue.map(func(o: Order) -> Dictionary: return o.to_dict())
@@ -173,7 +173,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.max_hp = int(d["max_hp"])
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
-	u.squad = int(d.get("squad", 0))
+	u.squad = int(d.get("squad", 1))
 	u.range_bonus = int(d.get("range_bonus", 0))
 	u.vision_bonus = int(d.get("vision_bonus", 0))
 	u.flying = bool(d.get("flying", false))
@@ -200,7 +200,7 @@ func pace() -> int:
 	return mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn
 
 
-## Figuras con la escuadra completa: lo que ocupa de población. Un civil, 1.
+## Figuras con el grupo completo.
 func men() -> int:
 	return maxi(squad, 1)
 
@@ -209,14 +209,6 @@ func men() -> int:
 func figures(life: int = -1) -> int:
 	return clampi(ceili(float((hp if life < 0 else life) * men()) / maxi(max_hp, 1)), 0, men())
 
-
-## Lo que suma al recuento de su casilla y el hueco que pide en otra, con `capacity` civiles por casilla (`Squads`).
-func load() -> int:
-	return Squads.LOAD if squad > 0 else 1
-
-
-func room(capacity: int) -> int:
-	return Squads.LOAD if squad > 0 else capacity
 
 
 func is_idle() -> bool:

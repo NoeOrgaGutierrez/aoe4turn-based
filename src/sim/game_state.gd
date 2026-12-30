@@ -4,8 +4,8 @@ extends RefCounted
 
 ## Versión del formato de guardado. 3: unidades por casillas (#190). 4: vida, bando y combate (#220).
 ## 5: segundo jugador (#222). 6: ganador y estadísticas (#223). 7: civilizaciones históricas (#273).
-const SAVE_VERSION := 9
-const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, SAVE_VERSION]
+const SAVE_VERSION := 10
+const MIGRATABLE_SAVE_VERSIONS: Array[int] = [6, 7, 8, 9, SAVE_VERSION]
 
 var turn: int = 1
 var seed: int = 0
@@ -588,8 +588,11 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	s._migrate_civilizations(data)
 	if save_version < 8:
 		s._grant_evolutions(data)
-	if save_version < 9:
-		Squads.gather(s, data)
+	if save_version < 10: # aldeanos sueltos y con reparto automático, que ahora solo usa la máquina
+		Squads.gather(s, data, save_version < 9)
+		for who: String in s.work_split.keys():
+			if not s.ai.has(who):
+				s.work_split.erase(who)
 	if d.has("vision"):
 		s.vision = Vision.from_dict(d["vision"])
 	else:
