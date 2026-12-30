@@ -1,6 +1,6 @@
 {
  "town_center": {
-  "hp": 600,
+  "hp": 500,
   "name": "Centro urbano",
   "description": "Produce aldeanos y exploradores, recibe todos los recursos y dispara solo al enemigo más cercano a su alcance. Puedes tener varios.",
   "portrait": "ui/portrait_town_center",
@@ -36,11 +36,11 @@
   ],
   "defense": {
    "range": 6,
-   "attack": 6
+   "attack": 12
   }
  },
  "house": {
-  "hp": 180,
+  "hp": 150,
   "name": "Casa",
   "description": "Aumenta la población máxima.",
   "portrait": "ui/portrait_house",
@@ -57,7 +57,7 @@
   "buildable": true
  },
  "lumber_camp": {
-  "hp": 240,
+  "hp": 200,
   "name": "Campamento maderero",
   "age_names": {
    "5": "Aserradero",
@@ -84,7 +84,7 @@
   "queue_capacity": 2
  },
  "mill": {
-  "hp": 240,
+  "hp": 200,
   "name": "Molino",
   "age_names": {
    "6": "Silo"
@@ -110,7 +110,7 @@
   "queue_capacity": 2
  },
  "mining_camp": {
-  "hp": 240,
+  "hp": 200,
   "name": "Campamento minero",
   "age_names": {
    "5": "Mina",
@@ -138,7 +138,7 @@
   "queue_capacity": 2
  },
  "barracks": {
-  "hp": 288,
+  "hp": 240,
   "name": "Cuartel",
   "age_names": {
    "5": "Cuartel de infantería",
@@ -173,7 +173,7 @@
   "military": true
  },
  "farm": {
-  "hp": 90,
+  "hp": 75,
   "name": "Granja",
   "description": "Da comida sin parar a un grupo de aldeanos.",
   "portrait": "ui/portrait_farm",
@@ -195,7 +195,7 @@
   "age": 2
  },
  "archery_range": {
-  "hp": 252,
+  "hp": 210,
   "name": "Campo de tiro",
   "age_names": {
    "4": "Escuela de tiro",
@@ -233,7 +233,7 @@
   "age": 2
  },
  "stable": {
-  "hp": 288,
+  "hp": 240,
   "name": "Establo",
   "age_names": {
    "5": "Cuartel de caballería",
@@ -267,7 +267,7 @@
   "age": 2
  },
  "blacksmith": {
-  "hp": 252,
+  "hp": 210,
   "name": "Herrería",
   "age_names": {
    "4": "Armería",
@@ -295,7 +295,7 @@
   ]
  },
  "siege_workshop": {
-  "hp": 288,
+  "hp": 240,
   "name": "Taller de asedio",
   "age_names": {
    "5": "Parque de artillería",
@@ -328,7 +328,7 @@
   "age": 3
  },
  "market": {
-  "hp": 252,
+  "hp": 210,
   "name": "Mercado",
   "description": "Entrena comerciantes, que traen oro de un puesto comercial o del mercado de un aliado. Desde aquí se mandan recursos a los aliados.",
   "portrait": "ui/portrait_market",
@@ -351,7 +351,7 @@
   "market": true
  },
  "trading_post": {
-  "hp": 600,
+  "hp": 500,
   "name": "Puesto comercial",
   "description": "Comercia con todos y nadie puede atacarlo. Un mercado con comerciantes trae oro de aquí.",
   "portrait": "ui/portrait_trading_post",
@@ -364,7 +364,7 @@
   "trading_post": true
  },
  "factory": {
-  "hp": 360,
+  "hp": 300,
   "name": "Fábrica",
   "description": "Ya no se construye. Fabrica tanques, si ya has evolucionado tu caballería a tanques en el establo.",
   "portrait": "ui/portrait_factory",
@@ -387,7 +387,7 @@
   "age": 6
  },
  "airfield": {
-  "hp": 324,
+  "hp": 270,
   "name": "Aeródromo",
   "description": "Edificio militar: construye cazas.",
   "portrait": "ui/portrait_airfield",
@@ -411,7 +411,7 @@
   "age": 6
  },
  "tower": {
-  "hp": 300,
+  "hp": 250,
   "name": "Torre",
   "age_names": {
    "5": "Fortín",
@@ -477,7 +477,7 @@
   "barrier": "gate"
  },
  "hunting_lodge": {
-  "hp": 240,
+  "hp": 200,
   "name": "Cabaña de caza",
   "description": "Solo los rus. Recibe comida y da oro cada turno según los árboles que tenga a 4 casillas (1 por cada 3, hasta 4). Cada árbol cuenta para una sola cabaña.",
   "portrait": "ui/portrait_mill",
@@ -503,7 +503,7 @@
   }
  },
  "ovoo": {
-  "hp": 240,
+  "hp": 200,
   "name": "Ovoo",
   "description": "Solo los mongoles, uno a la vez y a 2 casillas de una veta de piedra. Saca 6 de piedra de la veta cada turno y permite la producción doble.",
   "portrait": "ui/portrait_mining_camp",
@@ -527,7 +527,7 @@
   }
  },
  "military_school": {
-  "hp": 252,
+  "hp": 210,
   "name": "Escuela militar",
   "description": "Solo los otomanos, una a la vez. Entrega gratis una escuadra de infantería, tiro o caballería, la que elijas: cada 32 turnos, o cada 16 si es de caballería. Aquí se nombran los visires.",
   "portrait": "ui/portrait_barracks",
@@ -557,7 +557,7 @@
   }
  },
  "monument": {
-  "hp": 540,
+  "hp": 450,
   "name": "Monumento",
   "description": "Al terminarlo se avanza de edad y se gana la ventaja elegida.",
   "portrait": "ui/portrait_town_center",
