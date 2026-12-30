@@ -40,6 +40,7 @@ extends SceneTree
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad clubman 30 30 rival`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
+##   ejercito BANDO               junta en un ejército las tropas de ese bando que están defendiéndose (para probar cómo se apoyan)
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   ventana ANCHO ALTO           cambia el tamaño de la ventana en marcha (la interfaz se amplía sola en las grandes)
@@ -404,6 +405,14 @@ func _orden(p: PackedStringArray) -> bool:
 			s.state.update_visions(_main.session.data)
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
+			return true
+		"ejercito":
+			var army: int = s.state.new_id()
+			for u: Unit in s.state.units.values():
+				if u.owner == p[1] and _main.session.data.is_military(u.kind):
+					u.army = army
+					u.defending = true
+			_main.session.state_changed.emit()
 			return true
 		"ver_mapa":
 			var vis: Vision = s.state.vision_of(s.me)
