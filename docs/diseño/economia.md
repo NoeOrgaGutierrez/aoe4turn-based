@@ -69,7 +69,7 @@ Solo lo usa la IA (`GameState.work_split`), que manda por grupos: dice cuántos 
 - Solo huyen los que trabajan o están parados: a quien se le manda andar, anda.
 - Mientras siga en peligro, sigue huyendo. Fuera de él **espera**, sin pedir órdenes, y vuelve al mismo recurso, granja u obra cuando el
   enemigo se va (los de la máquina trabajan mientras tanto en otro sitio seguro). El panel dice cuántos grupos huyen y cuántos esperan.
-- Los turnos son simultáneos: un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. 
+- Un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. 
 
 ## Ponerse a salvo (`src/sim/refuge.gd`)
 

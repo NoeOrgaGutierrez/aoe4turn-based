@@ -10,7 +10,6 @@ func _data() -> GameData:
 
 func _state(civ: String) -> GameState:
 	var s := GameState.new()
-	s.options = TroopTurns.TOGETHER.duplicate()
 	s.map = GameMap.create(40, 40)
 	s.civs = {"player": civ, "rival": "rus"}
 	s.stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
@@ -74,7 +73,7 @@ func test_japoneses_la_granja_rinde_mas_junto_al_centro_urbano() -> void:
 	o.target_building_id = near.id
 	worker.order = o
 	for i in 2:
-		TurnResolver.resolve(s, data)
+		play(s, data)
 	assert_eq(worker.carry_amount, 56, "dos turnos de cuatro a 5, con +35 % y +4 %: 4 × 14")
 
 
@@ -99,7 +98,6 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 	var s := _state("japon")
 	var samurai := _unit(s, data, "samurai", Vector2i(5, 5))
 	samurai.hp = 60
-	samurai.stance = Unit.STANCE_HOLD
 	for pos in [Vector2i(4, 5), Vector2i(6, 5)]:
 		var foe := _unit(s, data, "swordsman", pos, "rival")
 		var o := Order.new()
@@ -108,5 +106,21 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 		o.target_pos = samurai.pos
 		foe.order = o
 	var hit: int = data.damage_vs("swordsman", 11, "samurai", samurai.armor) * 4 # cada escuadra pega con sus cuatro
-	TurnResolver.resolve(s, data)
+	s.ai.clear()
+	var g := GameSession.new()
+	g.data = data
+	g.state = s
+	TroopTurns.finish(s, data, "rival")
 	assert_eq(samurai.hp, 60 - hit - hit / 2)
+
+
+func test_samurai_vuelve_a_desviar_en_el_turno_siguiente() -> void:
+	var data := _data()
+	var s := _state("japon")
+	var samurai := _unit(s, data, "samurai", Vector2i(5, 5))
+	assert_eq(UnitTraits.parry(data, samurai), 0.5)
+	UnitTraits.deflect(data, [{"unit": samurai, "damage": 10, "step": 0}] as Array[Dictionary])
+	assert_eq(UnitTraits.parry(data, samurai), 1.0, "ya ha desviado el de este turno")
+	assert_true(Unit.from_dict(JSON.parse_string(JSON.stringify(samurai.to_dict()))).parried, "se guarda")
+	TroopTurns.begin(s, data, "player")
+	assert_eq(UnitTraits.parry(data, samurai), 0.5)

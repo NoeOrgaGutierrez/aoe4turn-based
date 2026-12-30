@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "defend" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
+##   "id": "move" | "explore" | "defend" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
@@ -66,12 +66,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var any_scout: bool = false
 	var exploring: bool = false
 	var idle: bool = false
-	var guards: Dictionary = {} # cómo están las que no tienen orden: de guardia, descansando o "" (sin decidir)
+	var guards: Dictionary = {} # las que no tienen orden: ¿se defienden a propósito?
 	var armies: Dictionary = {} # ejército de cada soldado seleccionado (0 = ninguno)
 	var troops: int = 0
 	var traders: int = 0
 	var trading: int = 0 # comerciantes que ya están en su ruta
-	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
 			any_unit = true
@@ -85,8 +84,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 			if data.is_military(su.kind):
 				armies[su.army] = true
 				troops += 1
-			if su.attack > 0 and data.is_military(su.kind):
-				stances[su.stance] = true
 			if data.can_explore(state.units[id].kind):
 				any_scout = true
 				var o: Order = state.units[id].order
@@ -101,12 +98,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
 		ex["active"] = exploring
 		out.append(ex)
-	if not stances.is_empty() and not TroopTurns.on(state):
-		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
-		for st: String in Unit.STANCES:
-			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
-			e["active"] = stances.size() == 1 and stances.has(st)
-			out.append(e)
 	if troops > 1 and (armies.size() > 1 or armies.has(0)):
 		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
 	elif troops > 0 and not armies.has(0):
@@ -115,16 +106,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
 		tr["active"] = trading == traders
 		out.append(tr)
-	if idle and TroopTurns.on(state):
+	if idle:
 		var de: Dictionary = _entry("defend", "defend", "", {}, state, resolving, "", data)
 		de["description"] = de["description"] % [100 - int(data.defend_rules()["taken_pct"]), int(data.defend_rules()["answer_pct"]) - 100]
-		de["active"] = guards.size() == 1 and guards.has(Unit.GUARD)
+		de["active"] = guards.size() == 1 and guards.has(true)
 		out.append(de)
-	elif idle:
-		for g: String in Unit.GUARDS:
-			var ge: Dictionary = _entry("guard:" + g, g, "", {}, state, resolving, "", data)
-			ge["active"] = guards.size() == 1 and guards.has(g)
-			out.append(ge)
 	return with_hotkeys(out)
 
 

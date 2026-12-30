@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
 	s.state.techs["player"] = ["evolve_spearman"]
@@ -31,7 +31,7 @@ func _barracks(s: GameSession) -> Building:
 
 func _run(s: GameSession, turns: int) -> void:
 	for i in turns:
-		TurnResolver.resolve(s.state, s.data)
+		tick(s)
 
 
 func test_datos_del_lancero() -> void:

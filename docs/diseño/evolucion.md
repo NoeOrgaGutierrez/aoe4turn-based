@@ -23,7 +23,7 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
   `data/techs.json`, con `unit`) que pide **la edad de esa tropa y el paso anterior**: no se salta ninguno.
 - Se investiga en el edificio que entrena la línea y **ocupa su cola**. La herrería solo mejora ataque y armadura.
 - Al terminar, todas las tropas de esa línea del jugador pasan a ser la nueva, estén donde estén, con la misma parte de
-  vida, su orden, su postura y su ejército. También lo que está en cola, en «Repetir» o elegido en la escuela militar.
+  vida, su orden y su ejército. También lo que está en cola, en «Repetir» o elegido en la escuela militar.
 - El edificio solo entrena la tropa a la que ha llegado la línea. **Avanzar de edad no evoluciona nada**: quien no
   paga sigue con la de antes, y puede pagar los pasos atrasados cuando quiera.
 - El cuartel entrena honderos (en la Edad de Piedra aún no hay campo de tiro) hasta que pasan a arqueros.

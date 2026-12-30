@@ -182,15 +182,11 @@ ver `edificios.md`, Construcción).
 - Guardado: la posición de cada unidad es una casilla entera y las rutas son listas de casillas. Los guardados
   del movimiento libre no se cargan.
 
-- **#243 (diseño, pendiente):** el movimiento se resuelve **paso a paso y a la vez** para todas las unidades (ver
-  `turnos.md`); entrar en una casilla vecina a un soldado enemigo **detiene** a la unidad ese turno (zona de control; los aldeanos y
-  exploradores no la crean); la regla de «fin del turno en casilla llena» alterna qué bando tiene prioridad cada turno (en vez de
-  «id menor»); los soldados tienen **postura** (agresiva, defensiva, quieta; ver `combate.md`).
-  Las unidades propias se siguen atravesando.
+- El movimiento va **por pasos** y entrar junto a un soldado enemigo **detiene** a la unidad ese turno (zona de control): `turnos.md`.
 
 ## Plan del turno siguiente (#205)
 
-- **Nada se mueve al dar la orden:** las órdenes (también mover) se resuelven al terminar el turno.
+- Las órdenes se hacen al darlas (`turnos_por_orden.md`); el plan enseña lo que queda para el turno siguiente.
 - **Qué se ve:** al seleccionar una unidad con orden activa se dibuja su **rastro**: la línea hasta la casilla a la
   que llegará el turno siguiente (resaltada, con la casilla final marcada) y, si le queda ruta, el resto atenuado.
   Vale para mover, recolectar (incluida la ida al depósito y la vuelta), construir, cultivar y exploración automática.

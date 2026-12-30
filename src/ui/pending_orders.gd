@@ -14,11 +14,11 @@ func new_turn() -> void:
 	_visited.clear()
 
 
-## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando, espera a que pase un peligro para volver a lo suyo (`HandWork`)
+## ¿Pide órdenes? No, si tiene algo que hacer, se defiende a propósito, espera a que pase un peligro para volver a lo suyo (`HandWork`)
 ## o sigue pegándose con un enemigo vivo. Tampoco si ya se ha movido o ha pegado este
 ## turno, salvo un aldeano (`worker`): a ese aún le falta trabajo.
 static func needs_orders(state: GameState, u: Unit, worker: bool = false) -> bool:
-	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty() \
+	if u.dead or u.guard or not u.is_idle() or not u.queue.is_empty() \
 			or ((u.spent > 0 or u.acted != Unit.ACT_FREE) and not worker):
 		return false
 	var foe: Unit = state.units.get(u.attack_unit_id)
@@ -27,7 +27,7 @@ static func needs_orders(state: GameState, u: Unit, worker: bool = false) -> boo
 
 ## ¿Se ha movido `u`, aún no ha pegado y tiene a un enemigo a tiro? Las tropas no atacan solas: se recuerda.
 static func can_strike(state: GameState, data: GameData, u: Unit) -> bool:
-	if u.dead or u.guard != "" or not u.is_idle() or u.spent == 0 or u.acted == Unit.ACT_STRUCK or u.attack <= 0 or not data.is_military(u.kind):
+	if u.dead or u.guard or not u.is_idle() or u.spent == 0 or u.acted == Unit.ACT_STRUCK or u.attack <= 0 or not data.is_military(u.kind):
 		return false
 	var fog: Vision = state.vision_of(u.owner)
 	return state.units.values().any(func(t: Unit) -> bool:

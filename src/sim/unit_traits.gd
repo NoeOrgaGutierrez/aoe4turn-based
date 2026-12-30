@@ -138,17 +138,22 @@ static func _alarm(state: GameState, data: GameData, u: Unit) -> int:
 	return 0
 
 
-## Reduce el primer golpe que recibe este turno cada unidad con `deflect` (samurái): el del paso más temprano y, en el
-## mismo paso, el del atacante de id menor.
+## Parte del golpe que recibe `u`: menos de 1 si aún puede desviarlo (samurái, el primero de cada turno).
+static func parry(data: GameData, u: Unit) -> float:
+	return 1.0 if u.parried else float(data.units[u.kind].get("deflect", 1.0))
+
+
+## Quien puede desviar un golpe (`parry`) desvía de `hits` el del paso más temprano y, en el mismo paso, el del atacante de id menor.
 static func deflect(data: GameData, hits: Array[Dictionary]) -> void:
 	var first: Dictionary = {}
 	for h in hits:
-		if h.has("unit") and data.units.get(h["unit"].kind, {}).has("deflect"):
+		if h.has("unit") and parry(data, h["unit"]) < 1.0:
 			var id: int = h["unit"].id
 			if not first.has(id) or int(h["step"]) < int(first[id]["step"]):
 				first[id] = h
 	for h: Dictionary in first.values():
-		h["damage"] = int(floor(int(h["damage"]) * float(data.units[h["unit"].kind]["deflect"])))
+		h["damage"] = floori(int(h["damage"]) * parry(data, h["unit"]))
+		(h["unit"] as Unit).parried = true
 
 
 static func _distance(a: Vector2i, b: Vector2i) -> int:

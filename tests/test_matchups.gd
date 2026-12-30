@@ -5,8 +5,8 @@ extends "res://tests/base_test.gd"
 
 func _game() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.new_game(7)
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.rival_ai_enabled = false
 	return s
 
@@ -75,7 +75,7 @@ func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	var hs := _unit(s, "horseman", "rival", Vector2i(21, 20))
 	s.state.update_visions(s.data)
 	assert_true(s.order_attack([sp.id] as Array[int], hs.id)["ok"])
-	var ev: Array[Dictionary] = TurnResolver.resolve(s.state, s.data)
+	var ev: Array[Dictionary] = tick(s)
 	var dmg: Array[int] = []
 	for e in ev:
 		if e["type"] == "attacked":
@@ -93,7 +93,7 @@ func test_sin_bonus_contra_edificios() -> void:
 		"size": tc.size, "complete": true, "progress": 0, "effort": 0, "ruined": false}
 	var hp0: int = tc.hp
 	assert_true(s.order_attack_building([hs.id] as Array[int], tc.id)["ok"])
-	TurnResolver.resolve(s.state, s.data)
+	tick(s)
 	assert_eq(hp0 - tc.hp, 2 * s.data.damage(9, 3), "contra edificios, ataque − armadura sin multiplicar")
 
 

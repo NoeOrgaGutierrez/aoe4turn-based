@@ -2,7 +2,7 @@ extends "res://tests/base_test.gd"
 ## Tropas por orden, base a la vez (`docs/diseño/turnos_por_orden.md`).
 
 
-func _session(by_side: bool = true) -> GameSession:
+func _session() -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
@@ -10,8 +10,6 @@ func _session(by_side: bool = true) -> GameSession:
 	s.state = GameState.new()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
-	if not by_side:
-		s.state.options = TroopTurns.TOGETHER.duplicate()
 	reveal_all(s.state)
 	return s
 
@@ -26,14 +24,6 @@ func _add(s: GameSession, kind: String, at: Vector2i, owner: String = "player") 
 func _blows(events: Array) -> Array:
 	return events.filter(func(e: Dictionary) -> bool: return e["type"] == "attacked").map(
 		func(e: Dictionary) -> Array: return [e["attacker_id"], e.get("victim_id", -1)])
-
-
-func test_en_linea_aun_van_todos_a_la_vez() -> void:
-	var s := _session(false)
-	var a := _add(s, "spearman", Vector2i(10, 10))
-	s.order_move([a.id], Vector2i(12, 10))
-	assert_eq(a.pos, Vector2i(10, 10), "a la vez: no se mueve hasta acabar el turno")
-	assert_true(not s.data.option_ids().has("turns"), "no se elige: contra la IA siempre se juega por orden")
 
 
 func test_se_mueve_en_cuanto_se_manda() -> void:

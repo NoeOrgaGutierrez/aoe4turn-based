@@ -11,8 +11,9 @@ const NEARBY := 6
 
 
 ## Pelea de `ids` contra la unidad `target_id` o, si es -1, contra el edificio `building_id`, suponiendo que el objetivo se
-## queda y se defiende y que nadie más interviene. `{}` si ninguna puede atacarlo. Campos: `damage` y `received` (por
-## turno, con todas en alcance), `arrive` (turno del primer golpe), `turns` (turno en que cae; -1 si no cae), `losses`
+## queda y se defiende y que nadie más interviene. Atacan de una en una, y cada golpe y su respuesta van a la vez; luego, en su turno,
+## pega el objetivo al más cercano, que también responde. `{}` si ninguna puede atacarlo. Campos: `damage` y `received` (los
+## del primer ataque), `arrive` (turno del primer golpe), `turns` (turno en que cae; -1 si no cae), `losses`
 ## (figuras perdidas), `lost_turn` (turno en que cae la última tuya; -1 si queda alguna) y `others` (más soldados cerca).
 static func fight(state: GameState, data: GameData, ids: Array[int], target_id: int, building_id: int, who: String) -> Dictionary:
 	var c: GameState = TurnResolver._known_copy(state, data, who)
@@ -26,68 +27,8 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 		return {}
 	var out: Dictionary = {"damage": 0, "received": 0, "arrive": -1, "turns": -1, "losses": 0, "lost_turn": -1,
 		"others": _others(c, data, t, tb, who)}
-	if TroopTurns.on(state):
-		if men.all(func(m: Dictionary) -> bool: return (m["u"] as Unit).acted == Unit.ACT_STRUCK):
-			return {} # ya han pegado: hasta el turno siguiente no hay nada que decidir
-		return _fight_by_side(c, data, men, t, tb, target_hp, out, who)
-	for turn in range(1, MAX_TURNS + 1):
-		var hits: Array[Dictionary] = []
-		var near: Dictionary = {}
-		for m in men:
-			var u: Unit = m["u"]
-			var moved: int = mini(int(m["far"]), int(m["steps"]))
-			m["far"] = int(m["far"]) - moved
-			m["steps"] = u.move_per_turn
-			u.steps_moved_this_turn = moved
-			var ready: bool = int(m["far"]) == 0
-			if ready and moved > 0:
-				u.pos = m["spot"]
-			u.attack_unit_id = target_id if ready and t != null else -1
-			u.attack_building_id = building_id if ready and t == null else -1
-			if near.is_empty() or int(m["far"]) + int(m["gap"]) < int(near["far"]) + int(near["gap"]):
-				near = m
-		for m in men:
-			if int(m["far"]) > 0:
-				continue
-			var u: Unit = m["u"]
-			var base: int = UnitTraits.damage(c, data, u, t) if t != null else UnitTraits.building_damage(c, data, u, tb)
-			var hit: Dictionary = {"damage": state.mods_of(who, data).charged_damage(u.kind, u.steps_moved_this_turn, base,
-				data.min_damage()), "step": 0}
-			if t != null:
-				hit["unit"] = t
-			hits.append(hit)
-		var back: Dictionary = _answer(c, data, t, tb, near)
-		UnitTraits.deflect(data, hits)
-		var dealt: int = 0
-		for h in hits:
-			dealt += int(h["damage"])
-		if dealt > 0 and int(out["arrive"]) < 0:
-			out["arrive"] = turn
-		out["damage"] = maxi(int(out["damage"]), dealt)
-		target_hp -= dealt
-		if t != null:
-			t.hp = maxi(target_hp, 0) # las figuras que caen dejan de pegar
-		if not back.is_empty():
-			UnitTraits.deflect(data, [back])
-			out["received"] = maxi(int(out["received"]), int(back["damage"]))
-			var v: Unit = back["unit"]
-			out["losses"] = int(out["losses"]) + TurnResolver.hurt(v, back["damage"])
-			if v.hp <= 0:
-				v.dead = true
-				men.erase(near)
-		if men.is_empty():
-			out["lost_turn"] = turn
-		if target_hp <= 0:
-			out["turns"] = turn
-		if target_hp <= 0 or men.is_empty():
-			break
-	return out
-
-
-## La misma pelea con las tropas por orden (`TroopTurns`): atacan de una en una, y cada golpe y su respuesta van a la vez; luego, en su
-## turno, pega el objetivo al más cercano, que también responde. `damage` y `received` son los del primer ataque.
-static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary], t: Unit, tb: Building, target_hp: int, out: Dictionary,
-		who: String) -> Dictionary:
+	if men.all(func(m: Dictionary) -> bool: return (m["u"] as Unit).acted == Unit.ACT_STRUCK):
+		return {} # ya han pegado: hasta el turno siguiente no hay nada que decidir
 	men.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ra: int = data.unit_range(a["u"])
 		var rb: int = data.unit_range(b["u"])
@@ -95,6 +36,9 @@ static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary],
 	for turn in range(1, MAX_TURNS + 1):
 		var dealt: int = 0
 		var got: int = 0
+		if turn > 1:
+			for u: Unit in men.map(func(m: Dictionary) -> Unit: return m["u"]) + ([t] if t != null else []):
+				u.parried = false
 		for m: Dictionary in men.duplicate():
 			var u: Unit = m["u"]
 			var moved: int = mini(int(m["far"]), int(m["steps"]))
@@ -108,7 +52,7 @@ static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary],
 			var blow: int = _taken(data, c.mods_of(who, data).charged_damage(u.kind, moved, base, data.min_damage()), t)
 			var back: int = 0
 			if t != null and _strikes(data, t, u, int(m["gap"])):
-				back = _taken(data, UnitTraits.answer(c, data, t, u), u)
+				back = UnitTraits.answer(c, data, t, u)
 			target_hp -= blow
 			dealt += blow
 			got += back
@@ -133,9 +77,9 @@ static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary],
 					near["far"] = maxi(gap - data.unit_range(u), 0)
 					near["gap"] = gap - int(near["far"])
 					if int(near["far"]) == 0 and _strikes(data, u, t, gap):
-						target_hp -= _taken(data, UnitTraits.damage(c, data, u, t), t)
+						target_hp -= UnitTraits.answer(c, data, u, t)
 						t.hp = maxi(target_hp, 0)
-				_lose(out, men, near, _taken(data, int(hit["damage"]), u))
+				_lose(out, men, near, _taken(data, int(hit["damage"]), u) if t != null else int(hit["damage"]))
 		if men.is_empty():
 			out["lost_turn"] = turn
 		if target_hp <= 0:
@@ -151,7 +95,11 @@ static func _strikes(data: GameData, a: Unit, b: Unit, gap: int) -> bool:
 
 ## Lo que quita un golpe a quien lo recibe, contando con que lo desvíe en parte.
 static func _taken(data: GameData, damage: int, t: Unit) -> int:
-	return damage if t == null else _deflected(data, damage, t, true)
+	if t == null:
+		return damage
+	var hit: int = floori(damage * UnitTraits.parry(data, t))
+	t.parried = true
+	return hit
 
 
 static func _lose(out: Dictionary, men: Array[Dictionary], m: Dictionary, damage: int) -> void:
@@ -160,36 +108,6 @@ static func _lose(out: Dictionary, men: Array[Dictionary], m: Dictionary, damage
 	if u.hp <= 0:
 		u.dead = true
 		men.erase(m)
-
-
-## Las de `ids` que hacen falta para tumbar este turno a la unidad `target_id` si no se mueve: las más cercanas, contando con las
-## que ya van a por ella. Todas si no basta con unas pocas, si la golpean varios turnos o si ya caía sin ellas (el jugador insiste).
-static func enough(state: GameState, data: GameData, ids: Array[int], target_id: int, who: String) -> Array[int]:
-	var t: Unit = state.units.get(target_id)
-	var left: int = t.hp - int(TurnResolver.preview_side(state, data, who)["units"].get(target_id, 0)) if t != null else 0
-	if left <= 0:
-		return ids
-	var c: GameState = TurnResolver._known_copy(state, data, who)
-	if not c.units.has(target_id):
-		return ids
-	var men: Array[Dictionary] = _attackers(c, data, ids, c.units[target_id], null, who)
-	men.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["far"] < b["far"] if a["far"] != b["far"] else (a["u"] as Unit).id < (b["u"] as Unit).id)
-	var out: Array[int] = []
-	for m in men:
-		var u: Unit = m["u"]
-		if int(m["far"]) > int(m["steps"]):
-			break
-		u.steps_moved_this_turn = int(m["far"])
-		left -= _deflected(data, TurnResolver._blow(c, data, u, c.units[target_id]), t, out.is_empty())
-		out.append(u.id)
-		if left <= 0:
-			return out
-	return ids
-
-
-static func _deflected(data: GameData, damage: int, t: Unit, first: bool) -> int:
-	return floori(damage * float(data.units[t.kind].get("deflect", 1.0))) if first else damage
 
 
 ## Las de `ids` que pueden golpear al objetivo: `far` son los pasos que le faltan para tenerlo a alcance, `gap` a cuánto

@@ -526,12 +526,9 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 		if camera != null and camera.cinema: # el turno anterior no llegó a acabar su combate: sin esto los paneles no volverían
 			camera.leave_cinema(0.4)
 			cinema_changed.emit(false)
-		if TroopTurns.on(session.state): # los golpes van en orden: uno detrás de otro
-			if not _any_seen(events):
-				seconds = 0.0 # un bando que se mueve donde no lo ves no te hace esperar
-			animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints, true, 0.14 if anim_speed == "fast" else 0.2)
-		else:
-			animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
+		if not _any_seen(events):
+			seconds = 0.0 # un bando que se mueve donde no lo ves no te hace esperar
+		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints, true, 0.14 if anim_speed == "fast" else 0.2) # los golpes, uno detrás de otro
 		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
 			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
 		return

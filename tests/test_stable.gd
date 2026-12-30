@@ -4,10 +4,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
 	var b := Building.new()
@@ -31,7 +31,7 @@ func _stable(s: GameSession) -> Building:
 
 func _run(s: GameSession, turns: int) -> void:
 	for i in turns:
-		TurnResolver.resolve(s.state, s.data)
+		tick(s)
 
 
 func test_datos_del_establo_y_el_jinete() -> void:
@@ -150,10 +150,8 @@ func _game(difficulty: String = "") -> GameSession:
 	var s := GameSession.new()
 	if difficulty == "":
 		s.new_game(7)
-		s.state.options = TroopTurns.TOGETHER.duplicate()
 	else:
 		s.new_game(7, difficulty)
-		s.state.options = TroopTurns.TOGETHER.duplicate()
 	return s
 
 

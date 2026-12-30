@@ -23,11 +23,6 @@ var data: GameData = null
 var hold_resolution: bool = false
 ## Si es true, el rival (#222) da sus órdenes con `RivalAI` al terminar el turno del jugador, antes de resolver.
 var rival_ai_enabled: bool = true
-## Multijugador (#230, parte 3): jugador cuyas órdenes se apuntan en `order_log` ("" = no se apuntan). Con él puesto,
-## cada turno empieza guardando una copia del estado (`turn_start`) para resolver en red desde ahí.
-var log_owner: String = ""
-var order_log: OrderLog = null
-var turn_start: Dictionary = {}
 ## >0 mientras una orden llama a otra: solo se apunta la de fuera.
 var _log_muted: int = 0
 
@@ -131,7 +126,6 @@ func _load_data() -> bool:
 func _begin() -> void:
 	_reset_phases()
 	is_resolving = false
-	_begin_turn_log()
 	state_changed.emit()
 	turn_started.emit(state.turn)
 
@@ -155,62 +149,15 @@ func load_game(loaded: GameState) -> bool:
 	_reset_phases()
 	is_resolving = loaded.winner != ""
 	_choose_viewer()
-	_begin_turn_log()
 	state_changed.emit()
 	turn_started.emit(state.turn)
 	return true
 
 
-## Multijugador (#230): copia del estado al empezar el turno y registro vacío para las órdenes de `log_owner`.
-func _begin_turn_log() -> void:
-	if log_owner == "" or state == null:
-		return
-	order_log = OrderLog.new()
-	turn_start = state.to_dict()
-
-
-## Apunta una orden de `who` si es la de `log_owner` (y no se está resolviendo, que la ignora).
+## En red, anuncia una orden de esta pantalla para mandarla (si no se está resolviendo, que la ignora).
 func _rec(f: String, args: Array, who: String) -> void:
 	if net and who == me and not replaying and _log_muted == 0 and state != null and not is_resolving:
 		ordered.emit(f, args)
-	if order_log != null and who == log_owner and _log_muted == 0 and state != null and not is_resolving:
-		order_log.add(f, args)
-
-
-## Resuelve un turno en red (#230): vuelve al estado del inicio del turno, aplica las órdenes de `player` y después las
-## de `rival` (listas como las de `OrderLog.entries`, vengan de la pantalla o de la red) y resuelve, sin IA. Así los dos
-## navegadores llegan al mismo estado aunque cada uno haya visto antes solo sus propias órdenes.
-func resolve_with_orders(player_orders: Variant, rival_orders: Variant) -> void:
-	resolve_orders({Unit.OWNER_PLAYER: player_orders, Unit.OWNER_RIVAL: rival_orders})
-
-
-## Lo mismo con las órdenes de cada persona (bando -> órdenes). `gone`: bandos que se han rendido y causan baja ahora. Las
-## máquinas (`state.ai`) juegan después, igual en todos los navegadores.
-func resolve_orders(orders: Dictionary, gone: Array = []) -> void:
-	if state == null or is_resolving or is_over():
-		return
-	if not turn_start.is_empty():
-		var restored: GameState = GameState.from_dict(turn_start, data)
-		if restored != null:
-			state = restored
-	var saved_owner: String = log_owner
-	log_owner = "" # lo que se aplica ahora no se vuelve a apuntar
-	order_log = null
-	set_block_signals(true)
-	for who in state.players: # siempre en el mismo orden, llegaran como llegaran
-		if gone.has(who):
-			TurnResolver.give_up(state, who)
-		elif orders.has(who) and not state.eliminated.has(who):
-			OrderLog.from_variant(orders[who]).apply(self, who)
-	_play_ais()
-	set_block_signals(false)
-	log_owner = saved_owner
-	is_resolving = true
-	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
-	turn_resolved.emit(events)
-	state_changed.emit()
-	if not hold_resolution:
-		finish_resolution()
 
 
 ## Suma de control del estado actual (#230): igual en los dos navegadores si la partida va sincronizada.
@@ -419,39 +366,19 @@ func order_explore(unit_ids: Array[int], who: String = "") -> bool:
 	return changed
 
 
-## Postura de las unidades militares seleccionadas (#243, parte 5): agresiva, defensiva o quieta. No es una orden:
-## no cambia lo que estén haciendo; manda sobre lo que hacen cuando quedan inactivas. Devuelve si cambió alguna.
-func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
+## «Defenderse»: deja quietas a propósito a las unidades sin órdenes hasta que reciban una. Las que ya tienen algo que hacer no cambian.
+## Devuelve si cambió alguna.
+func defend(unit_ids: Array[int], who: String = "") -> bool:
 	who = _who(who)
-	_rec("set_stance", [unit_ids, stance], who)
-	if state == null or data == null or is_resolving or not Unit.STANCES.has(stance):
+	_rec("defend", [unit_ids], who)
+	if state == null or is_resolving:
 		return false
 	var changed: bool = false
 	for id in _own_units(unit_ids, who):
 		var u: Unit = state.units.get(id)
-		if u == null or u.attack <= 0 or not data.is_military(u.kind) or u.stance == stance:
+		if u == null or not u.is_idle() or u.guard:
 			continue
-		u.stance = stance
-		u.post = Unit.NO_POST # la defensiva toma como puesto donde esté al quedar inactiva
-		changed = true
-	if changed:
-		state_changed.emit()
-	return changed
-
-
-## Deja quietas a propósito a las unidades sin órdenes: `Unit.GUARD` hasta que reciban otra orden o `Unit.REST` solo este
-## turno. Las que ya tienen algo que hacer no cambian. No toca la postura: siguen defendiéndose. Devuelve si cambió alguna.
-func set_guard(unit_ids: Array[int], mode: String, who: String = "") -> bool:
-	who = _who(who)
-	_rec("set_guard", [unit_ids, mode], who)
-	if state == null or is_resolving or not Unit.GUARDS.has(mode):
-		return false
-	var changed: bool = false
-	for id in _own_units(unit_ids, who):
-		var u: Unit = state.units.get(id)
-		if u == null or not u.is_idle() or u.guard == mode:
-			continue
-		u.guard = mode
+		u.guard = true
 		changed = true
 	if changed:
 		state_changed.emit()
@@ -1564,15 +1491,6 @@ func cancel_construction(building_id: int, who: String = "") -> bool:
 	return true
 
 
-## Las órdenes de cada máquina que sigue en juego.
-func _play_ais() -> void:
-	if not rival_ai_enabled:
-		return
-	for who in state.active_players():
-		if state.ai.has(who):
-			RivalAI.play(self, who)
-
-
 ## Con las tropas por orden, al acabar la ronda: los bandos cuyas tropas se están moviendo; vacío mientras se cierra la base de todos.
 var moving: Array = []
 ## Lo que falta para acabar la ronda: equipos (listas de bandos) y, al final, la base de todos (lista vacía).
@@ -1635,9 +1553,9 @@ func rewind() -> void:
 	_troop_events.resize(_point_events)
 
 
-## Hace ya las órdenes que se acaban de dar a `ids`, si se juega por orden. La IA da todas las suyas y se hacen después.
+## Hace ya las órdenes que se acaban de dar a `ids`. La IA da todas las suyas y se hacen después.
 func _act_now(ids: Array[int], who: String) -> void:
-	if not TroopTurns.on(state) or _log_muted > 0 or _ai_playing or not (moving.has(who) if net else who == me):
+	if _log_muted > 0 or _ai_playing or not (moving.has(who) if net else who == me):
 		return
 	var events: Array[Dictionary] = TroopTurns.act(state, data, ids)
 	if events.is_empty():
@@ -1695,25 +1613,14 @@ func _next_phase() -> void:
 		finish_resolution()
 
 
-## Resuelve el turno. Ignorada durante la resolución.
+## Acaba el turno: juegan los demás equipos y se cierra la ronda. Ignorada durante la resolución.
 func end_turn() -> void:
 	if state == null or is_resolving or is_over():
 		return
-	if TroopTurns.on(state):
-		is_resolving = true
-		_phases = _team_order()
-		_phases.append([])
-		_next_phase()
-		return
-	set_block_signals(true) # la pantalla se pone al día una vez, al resolver, no con cada orden del rival
-	_play_ais()
-	set_block_signals(false)
 	is_resolving = true
-	var events: Array[Dictionary] = TurnResolver.resolve(state, data)
-	turn_resolved.emit(events)
-	state_changed.emit()
-	if not hold_resolution:
-		finish_resolution()
+	_phases = _team_order()
+	_phases.append([])
+	_next_phase()
 
 
 ## Variación neta de reservas que produciría la próxima resolución con las órdenes actuales, sin tocar la partida. Resuelve una
@@ -1753,7 +1660,6 @@ func finish_resolution() -> void:
 		game_over.emit(state.winner) # `is_resolving` se queda activo: congelada, sin más órdenes
 		return
 	is_resolving = false
-	_begin_turn_log()
 	turn_started.emit(state.turn)
 	if net and not is_over():
 		open_round()

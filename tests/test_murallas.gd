@@ -6,10 +6,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	s.state.ages = {"player": 3, "rival": 3}
@@ -49,7 +49,7 @@ func _column(s: GameSession, x: int, y0: int, y1: int, owner: String = "player")
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
+	return tick(s)
 
 
 func _of_type(events: Array[Dictionary], type: String) -> Array[Dictionary]:
@@ -397,19 +397,15 @@ func test_resumen_de_prevision_muestra_coste_y_tramos_validos() -> void:
 func test_la_linea_viaja_por_la_red() -> void:
 	var a := GameSession.new()
 	a.rival_ai_enabled = false
-	a.log_owner = "player"
 	a.new_game(21, "normal")
-	a.state.options = TroopTurns.TOGETHER.duplicate()
 	var b := GameSession.new()
 	b.rival_ai_enabled = false
-	b.log_owner = "rival"
 	b.new_game(21, "normal")
-	b.state.options = TroopTurns.TOGETHER.duplicate()
 	for s in [a, b]:
 		reveal_all(s.state)
 		s.state.rival_vision.explored.fill(1)
 		s.state.ages = {"player": 3, "rival": 3}
-		s.turn_start = s.state.to_dict()
+	var log := sent(a)
 	var tc: Building = null
 	for bld: Building in a.state.buildings.values():
 		if bld.kind == "town_center" and bld.owner == "player":
@@ -422,11 +418,8 @@ func test_la_linea_viaja_por_la_red() -> void:
 	var from: Vector2i = tc.origin + Vector2i(-2, -6)
 	var r: Dictionary = a.build_wall_line(vills.slice(0, 2), from, from + Vector2i(4, 0), "player")
 	assert_true(r["ok"], str(r))
-	assert_eq(a.order_log.entries[0]["f"], "build_wall_line")
-	var pa: Variant = JSON.parse_string(a.order_log.to_text())
-	var pb: Variant = JSON.parse_string(b.order_log.to_text())
-	a.resolve_with_orders(pa, pb)
-	b.resolve_with_orders(pa, pb)
+	assert_eq(log.entries[0]["f"], "build_wall_line")
+	OrderLog.from_variant(log.to_text()).apply(b, "player")
 	assert_eq(a.checksum(), b.checksum())
 	var walls: int = 0
 	for bld: Building in b.state.buildings.values():

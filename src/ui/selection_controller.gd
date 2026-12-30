@@ -722,18 +722,7 @@ func _order_at(mouse: Vector2) -> void:
 	elif _send_spare(enemy_id if enemy_id >= 0 else enemy_building_id):
 		_sonar_orden()
 	elif enemy_id >= 0:
-		if TroopTurns.on(session.state):
-			_strike(enemy_id)
-			return
-		var going: Array[int] = CombatForecast.enough(session.state, session.data, selected, enemy_id, session.me)
-		var attacked: Dictionary = session.order_attack(going, enemy_id)
-		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
-		if attacked["ok"]:
-			view.add_marker("attack", session.state.units[enemy_id].pos)
-			_sonar_orden()
-			_keep_spare(going)
-			if going.size() == selected.size():
-				_tell_spare()
+		_strike(enemy_id)
 	elif enemy_building_id >= 0:
 		var attacked: Dictionary = session.order_attack_building(selected, enemy_building_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -789,10 +778,8 @@ func _strike(enemy_id: int) -> void:
 		message.emit("Ha caído. Te %s sin mover." % ("queda 1 tropa" if free.size() == 1 else "quedan %d tropas" % free.size()))
 
 
-## Aviso si ninguna de las tropas elegidas puede hacer nada más este turno, con las tropas por orden; "" si alguna puede.
+## Aviso si ninguna de las tropas elegidas puede hacer nada más este turno; "" si alguna puede.
 func _late_text() -> String:
-	if not TroopTurns.on(session.state):
-		return ""
 	if not session.my_turn():
 		return "" if selected.all(func(id: int) -> bool: return session.state.units.has(id) \
 			and not TroopTurns.is_troop(session.data, session.state.units[id])) else "Mueven otros: lo %s cuando te toque." % (
@@ -835,18 +822,6 @@ func _tell_spare() -> void:
 	message.emit("%s Te %s: haz clic en otro enemigo marcado para elegir a quién van, o déjalo y se reparten solos" % [
 		"Con %d basta para que caiga." % int(spare["need"]) if int(spare["need"]) > 0 else "Ya cae sin ella.",
 		"sobra 1 golpe" if men == 1 else "sobran %d golpes" % men])
-
-
-## Si bastan las de `going` para tumbar al enemigo, las demás siguen seleccionadas y libres para mandarles otra cosa.
-func _keep_spare(going: Array[int]) -> void:
-	var spare: Array[int] = []
-	spare.assign(selected.filter(func(id: int) -> bool: return not going.has(id)))
-	if spare.is_empty():
-		return
-	_set_selected(spare)
-	message.emit("Con %d basta para que caiga, si no se retira. Te %s: mándale%s otra cosa, o repite el clic para que también ataque%s" % [going.size(),
-		"queda 1 tropa libre" if spare.size() == 1 else "quedan %d tropas libres" % spare.size(),
-		"" if spare.size() == 1 else "s", "" if spare.size() == 1 else "n"])
 
 
 ## Suena la orden de los aldeanos elegidos.

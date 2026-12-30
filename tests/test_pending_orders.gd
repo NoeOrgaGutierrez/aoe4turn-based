@@ -6,7 +6,6 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal", "inglaterra", "francia")
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	return s
 
 
@@ -17,22 +16,20 @@ func _all_idle(s: GameSession) -> Array[int]:
 	return out
 
 
-func test_guard_lasts_until_another_order_and_rest_only_one_turn() -> void:
+func test_defending_on_purpose_lasts_until_another_order() -> void:
 	var s := _session()
 	var ids := _all_idle(s)
 	assert_eq(ids.size(), 4, "aldeanos, explorador y la escuadra de garroteros empiezan sin órdenes")
 	var guard: Array[int] = [ids[0]]
-	var rest: Array[int] = [ids[1]]
-	assert_true(s.set_guard(guard, Unit.GUARD))
-	assert_true(s.set_guard(rest, Unit.REST))
-	assert_eq(_all_idle(s).size(), 2)
+	assert_true(s.defend(guard))
+	assert_eq(_all_idle(s).size(), 3)
 	s.end_turn()
 	assert_true(not _all_idle(s).has(ids[0]), "la guardia sigue")
-	assert_true(_all_idle(s).has(ids[1]), "el descanso se acaba")
+	assert_true(_all_idle(s).has(ids[1]), "las demás siguen pidiendo órdenes")
 	var u: Unit = s.state.units[ids[0]]
 	s.order_move(guard, u.pos + Vector2i(1, 1))
 	s.end_turn()
-	assert_eq(u.guard, "", "otra orden acaba con la guardia")
+	assert_true(not u.guard, "otra orden acaba con ello")
 	assert_true(_all_idle(s).has(ids[0]), "al llegar vuelve a pedir órdenes")
 
 
@@ -55,7 +52,7 @@ func test_next_goes_to_the_nearest_and_does_not_go_back_after_an_order() -> void
 	var s := _session()
 	var p := PendingOrders.new()
 	var ids := _all_idle(s)
-	s.set_guard(ids.slice(4), Unit.GUARD)
+	s.defend(ids.slice(4))
 	var base: Vector2i = (s.state.units[ids[0]] as Unit).pos
 	for i in 4:
 		(s.state.units[ids[i]] as Unit).pos = base + Vector2i([0, 9, 2, 5][i], 0)
@@ -63,17 +60,17 @@ func test_next_goes_to_the_nearest_and_does_not_go_back_after_an_order() -> void
 	assert_eq(current, [ids[0]] as Array[int])
 	current = p.next(s.state, s.data, "player", current)["units"]
 	assert_eq(current, [ids[2]] as Array[int], "la más cercana, no la de id siguiente")
-	s.set_guard(current, Unit.GUARD)
+	s.defend(current)
 	current = p.next(s.state, s.data, "player", current)["units"]
 	assert_eq(current, [ids[3]] as Array[int], "tras ordenar una, sigue; no vuelve a la primera")
-	s.set_guard([ids[0], ids[1]] as Array[int], Unit.GUARD)
+	s.defend([ids[0], ids[1]] as Array[int])
 	assert_eq(p.next(s.state, s.data, "player", current)["units"], current, "si solo queda esa, se queda en ella")
 
 
 func test_idle_town_center_is_reminded_once_per_turn() -> void:
 	var s := _session()
 	var p := PendingOrders.new()
-	s.set_guard(_all_idle(s), Unit.GUARD)
+	s.defend(_all_idle(s))
 	assert_eq(p.text(s.state, s.data, "player"), "Centro urbano parado")
 	assert_true(p.next(s.state, s.data, "player", [] as Array[int]).has("building"))
 	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {}, "solo se recuerda una vez por turno")
@@ -84,11 +81,10 @@ func test_idle_town_center_is_reminded_once_per_turn() -> void:
 func test_guard_is_saved_and_travels_over_the_network() -> void:
 	var s := _session()
 	var ids := _all_idle(s)
-	s.log_owner = "player"
-	s._begin_turn_log()
-	s.set_guard(ids, Unit.GUARD)
+	var log := sent(s)
+	s.defend(ids)
 	var copy: GameState = GameState.from_dict(s.state.to_dict(), s.data)
-	assert_eq((copy.units[ids[0]] as Unit).guard, Unit.GUARD)
+	assert_true((copy.units[ids[0]] as Unit).guard)
 	var other := _session()
-	OrderLog.from_variant(s.order_log.to_text()).apply(other, "player")
+	OrderLog.from_variant(log.to_text()).apply(other, "player")
 	assert_eq(other.checksum(), s.checksum())

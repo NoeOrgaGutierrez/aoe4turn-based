@@ -5,10 +5,10 @@ extends "res://tests/base_test.gd"
 
 func _session() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -36,7 +36,7 @@ func _tower(s: GameSession, at: Vector2i, owner: String = "player", complete: bo
 
 
 func _tick(s: GameSession) -> Array[Dictionary]:
-	return TurnResolver.resolve(s.state, s.data)
+	return tick(s)
 
 
 func _of_type(events: Array[Dictionary], type: String) -> Array[Dictionary]:
@@ -131,6 +131,7 @@ func test_alcance_exacto() -> void:
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "fuera de alcance")
 	assert_eq(out.hp, out.max_hp)
 	out.pos = Vector2i(17, 10) # a 6
+	out.defending = false
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 1, "justo en el alcance")
 	assert_eq(out.hp, out.max_hp - 5)
 
@@ -156,7 +157,7 @@ func test_la_torre_del_rival_dispara_al_jugador() -> void:
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["building_id"], t.id)
 	assert_eq(shots[0]["owner"], "rival")
-	assert_eq(mine.hp, mine.max_hp - 6, "ataque 6 − armadura 0")
+	assert_eq(mine.hp, mine.max_hp - 4, "ataque 6 − armadura 0, y un 25 % menos por defenderse")
 
 
 func test_obra_en_construccion_no_dispara() -> void:
@@ -280,6 +281,7 @@ func test_el_centro_urbano_dispara_como_la_torre() -> void:
 	_unit(s, "scout", Vector2i(14, 10), "player")
 	assert_eq(_of_type(_tick(s), "defense_shot").size(), 0, "fuera de alcance, y a los suyos no les dispara")
 	foe.pos = Vector2i(18, 10)
+	foe.defending = false
 	var shots: Array[Dictionary] = _of_type(_tick(s), "defense_shot")
 	assert_eq(shots.size(), 1)
 	assert_eq(shots[0]["building_id"], tc.id)

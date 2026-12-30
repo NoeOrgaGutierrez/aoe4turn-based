@@ -4,8 +4,8 @@ extends "res://tests/base_test.gd"
 
 func _game() -> GameSession:
 	var s := GameSession.new()
+	listen(s)
 	s.new_game(7)
-	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.rival_ai_enabled = false
 	return s
 
@@ -23,14 +23,14 @@ func test_an_army_moves_at_the_pace_of_its_slowest_and_arrives_together() -> voi
 	var horse := _troop(s, "horseman", 1)
 	var ids: Array[int] = [spear.id, horse.id]
 	assert_true(s.set_army(ids, 1))
-	s.order_move(ids, spear.pos + Vector2i(0, 12))
+	later(s, func() -> void: s.order_move(ids, spear.pos + Vector2i(0, 12)))
 	assert_eq(horse.pace(), spear.move_per_turn, "el jinete espera al lancero")
 	var copy: Unit = Unit.from_dict(JSON.parse_string(JSON.stringify(horse.to_dict())))
 	assert_eq([copy.army, copy.pace()], [horse.army, spear.move_per_turn], "se guarda")
-	s.order_move([horse.id] as Array[int], spear.pos + Vector2i(0, 12))
+	later(s, func() -> void: s.order_move([horse.id] as Array[int], spear.pos + Vector2i(0, 12)))
 	assert_eq(horse.pace(), horse.move_per_turn, "él solo va a lo suyo")
 	assert_true(s.set_army(ids, 0))
-	s.order_move(ids, spear.pos + Vector2i(0, 12))
+	later(s, func() -> void: s.order_move(ids, spear.pos + Vector2i(0, 12)))
 	assert_eq(horse.pace(), horse.move_per_turn, "sin ejército, también")
 
 

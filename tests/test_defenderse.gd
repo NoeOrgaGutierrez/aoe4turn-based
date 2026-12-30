@@ -97,7 +97,7 @@ func test_el_boton_solo_quita_el_aviso() -> void:
 	assert_true(ids.has("defend"))
 	assert_true(not ids.any(func(id: String) -> bool: return id.begins_with("stance") or id.begins_with("guard")), "%s" % [ids])
 	assert_eq(PendingOrders.groups(s.state, s.data, "player").size(), 1)
-	s.set_guard([a.id], Unit.GUARD)
+	s.defend([a.id])
 	assert_eq(PendingOrders.groups(s.state, s.data, "player").size(), 0)
 	s.end_turn()
 	assert_true(a.defending)
