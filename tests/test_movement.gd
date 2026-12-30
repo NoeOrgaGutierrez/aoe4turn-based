@@ -27,7 +27,7 @@ func _capacity_ok(s: GameSession, msg: String) -> void:
 	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
 		seen[u.pos] = int(seen.get(u.pos, 0)) + 1
-		assert_true(seen[u.pos] <= 4, "%s: más de 4 unidades en %s" % [msg, str(u.pos)])
+		assert_eq(seen[u.pos], 1, "%s: más de una unidad en %s" % [msg, str(u.pos)])
 		assert_true(s.state.map.is_walkable(u.pos), "%s: unidad en casilla no transitable" % msg)
 
 
@@ -57,24 +57,17 @@ func test_diagonal_steps_cost_one() -> void:
 
 
 ## #190 parte 2: hasta 4 unidades acaban en la misma casilla; la 5.ª, en la de hueco más cercana.
-func test_tile_holds_four_and_fifth_goes_to_nearest_room() -> void:
-	var start: Array[Vector2i] = []
-	for i in 5:
-		start.append(Vector2i(0, 2 + i))
-	var s := _session(32, 32, start)
+func test_tile_holds_one_and_the_next_goes_beside() -> void:
+	var s := _session(32, 32, [Vector2i(0, 4), Vector2i(0, 5)])
 	var ids := _ids(s)
 	for id in ids:
 		s.state.units[id].order = _move_order(Vector2i(4, 4))
 	s.end_turn()
-	var at_target: int = 0
-	for id in ids:
-		if s.state.units[id].pos == Vector2i(4, 4):
-			at_target += 1
-	assert_eq(at_target, 4, "caben 4")
-	assert_true(s.state.units[ids[4]].pos != Vector2i(4, 4), "la 5.ª no entra")
-	assert_eq(maxi(absi(s.state.units[ids[4]].pos.x - 4), absi(s.state.units[ids[4]].pos.y - 4)), 1,
-			"queda en una casilla vecina con hueco")
-	assert_eq(s.state.units[ids[4]].order.status, Order.STATUS_COMPLETED, "se da por llegada")
+	var a: Unit = s.state.units[ids[0]]
+	var b: Unit = s.state.units[ids[1]]
+	assert_eq([a.pos, b.pos].count(Vector2i(4, 4)), 1, "cabe una")
+	assert_true(a.pos != b.pos and maxi(absi(a.pos.x - b.pos.x), absi(a.pos.y - b.pos.y)) == 1, "la otra queda en una casilla vecina")
+	assert_eq([a.order.status, b.order.status], [Order.STATUS_COMPLETED, Order.STATUS_COMPLETED], "las dos se dan por llegadas")
 	_capacity_ok(s, "turno 1")
 
 
@@ -114,7 +107,7 @@ func test_stops_before_full_tile_mid_route() -> void:
 	assert_eq(s.state.units[ids[4]].pos, Vector2i(7, 2), "sigue su camino")
 
 
-func test_group_order_shares_target_up_to_four() -> void:
+func test_group_order_gives_each_its_own_tile() -> void:
 	var start: Array[Vector2i] = []
 	for i in 6:
 		start.append(Vector2i(i, 0))
@@ -125,8 +118,8 @@ func test_group_order_shares_target_up_to_four() -> void:
 	for id in ids:
 		var t: Vector2i = s.state.units[id].order.target_pos
 		targets[t] = int(targets.get(t, 0)) + 1
-	assert_eq(targets[Vector2i(15, 15)], 4, "4 en el destino")
-	assert_eq(targets.size(), 2, "el resto, junto en la casilla con hueco más cercana")
+	assert_true(targets.has(Vector2i(15, 15)), "una en el destino")
+	assert_eq(targets.size(), ids.size(), "y las demás, cada una en la suya")
 	for i in 10:
 		s.end_turn()
 		_capacity_ok(s, "turno %d" % i)
@@ -153,7 +146,7 @@ func test_group_with_same_target_ends_still_in_finite_turns() -> void:
 		assert_eq(s.state.units[id].order.status, Order.STATUS_COMPLETED, "sin órdenes pendientes")
 		if s.state.units[id].pos == Vector2i(12, 12):
 			at_target += 1
-	assert_eq(at_target, 4, "4 en el destino")
+	assert_eq(at_target, 1, "una en el destino")
 	s.end_turn()
 	for id in ids:
 		assert_eq(s.state.units[id].pos, snapshot[id], "quietas")
@@ -167,7 +160,7 @@ func test_random_orders_never_exceed_capacity_for_100_turns() -> void:
 		blocked.append(Vector2i(rng.randi_range(0, 19), rng.randi_range(0, 19)))
 	var start: Array[Vector2i] = []
 	for i in 12:
-		start.append(Vector2i(i % 8, 19))
+		start.append(Vector2i(i, 19))
 	for b in start:
 		blocked.erase(b)
 	var s := _session(20, 20, start, blocked)
@@ -197,15 +190,13 @@ func test_same_state_same_result_with_crowds() -> void:
 	assert_eq(results[0], results[1], "determinista")
 
 
-func test_unit_slots_give_four_distinct_offsets() -> void:
-	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(5, 5)])
-	var ids := _ids(s)
-	var seen: Dictionary = {}
-	for i in 4:
-		var off: Vector2 = UnitSlots.offset_of(s.state.units, ids[i])
-		assert_true(off != Vector2.ZERO and not seen.has(off), "puesto distinto")
-		seen[off] = true
-	assert_eq(UnitSlots.offset_of(s.state.units, ids[4]), Vector2.ZERO, "sola: centrada")
+func test_formation_gives_each_figure_its_own_place() -> void:
+	for men in [2, 3, 4]:
+		var seen: Dictionary = {}
+		for off in UnitSlots.formation(men):
+			seen[off] = true
+		assert_eq(seen.size(), men, "puestos distintos")
+	assert_eq(UnitSlots.formation(1), [Vector2.ZERO] as Array[Vector2], "sola: centrada")
 
 
 func test_blocked_target_is_redirected() -> void:
@@ -323,13 +314,3 @@ func test_save_and_load_mid_move_is_identical() -> void:
 func test_unit_position_is_an_integer_cell() -> void:
 	var s := _session(16, 16, [Vector2i(1, 1)])
 	assert_true(typeof(s.state.units[_ids(s)[0]].pos) == TYPE_VECTOR2I, "pos es Vector2i")
-
-
-func test_squads_keep_their_formation_and_leave_villagers_their_slots() -> void:
-	var s := _session(8, 8, [Vector2i(2, 2), Vector2i(2, 2)])
-	var ids := _ids(s)
-	var squad: Unit = Unit.create(999, "spearman", Vector2i(2, 2), s.data)
-	s.state.units[999] = squad
-	assert_eq(UnitSlots.offset_of(s.state.units, 999), Vector2.ZERO, "la escuadra, en el centro")
-	assert_eq(UnitSlots.offset_of(s.state.units, ids[1]), UnitSlots.OFFSETS[1], "los aldeanos, como si no estuviera")
-	assert_eq([UnitSlots.formation(4).size(), UnitSlots.formation(2).size(), UnitSlots.formation(1)], [4, 2, [Vector2.ZERO] as Array[Vector2]])

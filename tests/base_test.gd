@@ -38,6 +38,11 @@ func reveal_all(state: GameState) -> void:
 			"complete": b.complete, "progress": b.progress, "effort": b.effort}
 
 
+## Aldeanos de uno en uno: para los tests que cuentan lo que hace cada persona (los grupos de 4 se prueban en `test_hand_work.gd`).
+func single_villagers(data: GameData) -> void:
+	data.units["villager"]["squad"] = 1
+
+
 func assert_true(cond: bool, msg: String = "") -> void:
 	if not cond:
 		failures.append("assert_true falló. %s" % msg)

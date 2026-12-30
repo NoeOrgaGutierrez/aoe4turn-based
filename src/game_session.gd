@@ -777,7 +777,7 @@ func _knows_resource(id: int, who: String) -> bool:
 
 func _knows_building(id: int, who: String) -> bool:
 	var v: Vision = state.vision_of(who)
-	return v == null or v.knows_building(id)
+	return v == null or v.knows_building(id) or _own_building(id, who)
 
 
 ## Ids ordenados de `ids` que existen y son de `who` (una orden solo vale sobre lo propio).

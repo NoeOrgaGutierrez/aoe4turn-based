@@ -6,6 +6,7 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
@@ -170,7 +171,7 @@ func test_dead_unit_drops_cargo_and_stops_acting() -> void:
 	assert_eq(v.carry_amount, 0)
 
 
-func test_attacked_villager_keeps_working() -> void:
+func test_attacked_villager_of_the_player_runs_and_remembers_its_work() -> void:
 	var s := _session()
 	var tree := ResourceNode.new()
 	tree.id = s.state.new_id()
@@ -185,9 +186,9 @@ func test_attacked_villager_keeps_working() -> void:
 	var r := _add(s, "clubman", Vector2i(12, 11), "rival")
 	r.hp = r.max_hp / 4 # queda uno en pie
 	TurnResolver.resolve(s.state, s.data)
-	assert_eq(v.order.type, Order.TYPE_GATHER)
-	assert_true(v.order.is_active(), "sigue con su orden")
 	assert_true(v.hp < v.max_hp)
+	assert_true(Flee.running(v), "se aparta solo")
+	assert_eq(HandWork.work_order(v).target_resource_id, tree.id, "su trabajo le espera")
 
 
 func test_enemy_units_do_not_count_or_see() -> void:

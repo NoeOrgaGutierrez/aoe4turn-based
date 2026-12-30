@@ -70,13 +70,13 @@ func test_reservas_por_jugador() -> void:
 	var p: Building = _tc(s, "player")
 	var r: Building = _tc(s, "rival")
 	assert_true(s.queue_unit(r.id, "villager", "rival"), "el rival encarga un aldeano")
-	assert_eq(s.state.rival_stocks["food"], 300, "paga el rival")
+	assert_eq(s.state.rival_stocks["food"], 150, "paga el rival")
 	assert_eq(s.state.stocks["food"], 350, "el jugador no paga")
 	assert_true(s.queue_unit(p.id, "villager"), "el jugador encarga otro")
-	assert_eq(s.state.stocks["food"], 300)
+	assert_eq(s.state.stocks["food"], 150)
 	assert_true(s.cancel_queued(r.id, 0, "rival"), "cancelar reembolsa al rival")
 	assert_eq(s.state.rival_stocks["food"], 350)
-	assert_eq(s.state.stocks["food"], 300, "el reembolso no toca al jugador")
+	assert_eq(s.state.stocks["food"], 150, "el reembolso no toca al jugador")
 
 
 func test_poblacion_por_jugador() -> void:
@@ -164,7 +164,7 @@ func test_nacidos_del_rival_son_del_rival() -> void:
 	var s := _game()
 	var r_tc: Building = _tc(s, "rival")
 	assert_true(s.queue_unit(r_tc.id, "villager", "rival"))
-	for i in 3:
+	for i in s.data.train_turns("villager"):
 		s.end_turn()
 	assert_eq(_units_of(s, "rival", "villager").size(), s.data.initial_villagers() + 1, "nace un aldeano del rival")
 	assert_eq(_units_of(s, "player", "villager").size(), s.data.initial_villagers())

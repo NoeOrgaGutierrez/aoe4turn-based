@@ -2,7 +2,7 @@ extends "res://tests/base_test.gd"
 ## Lo nuevo de la IA del rival: centros urbanos, Mercado, ruinas, envíos a aliados, reparto de golpes, a salvo y lo que hace en apuros.
 
 
-func _game(level: String = "normal", people: int = 24) -> GameSession:
+func _game(level: String = "normal", people: int = 6) -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
 	s.rival_ai_enabled = false

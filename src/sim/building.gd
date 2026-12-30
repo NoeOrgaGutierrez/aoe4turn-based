@@ -552,6 +552,8 @@ static func from_dict(d: Dictionary) -> Building:
 				entry[key] = String(e[key])
 		if e.has("age"):
 			entry["age"] = int(e["age"])
+		if e.has("men"):
+			entry["men"] = int(e["men"])
 		if e.has("count"):
 			entry["count"] = int(e["count"])
 		b.queue.append(entry)

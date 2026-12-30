@@ -40,7 +40,7 @@ var spare: Array[int] = []
 
 ## Las que no acaban solas (o casi): detrás de una de estas no se encola nada, se sustituye.
 func is_endless() -> bool:
-	return type == TYPE_EXPLORE or type == TYPE_TRADE
+	return type in [TYPE_EXPLORE, TYPE_TRADE, TYPE_GATHER, TYPE_FARM]
 
 
 func is_active() -> bool:

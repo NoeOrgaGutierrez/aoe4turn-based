@@ -22,7 +22,7 @@
   "defensive_leash": 3,
   "enemy_base": { "town_center": 14, "default": 6 },
   "repair": { "cost_mult": 0.5, "effort_mult": 1.0 },
-  "work_split": { "weights": { "food": 4, "wood": 3, "gold": 1, "stone": 0 }, "per_resource": 1, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4, "next_resource_range": 10,
+  "work_split": { "per_resource": 1, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4, "next_resource_range": 10,
     "distance_weight": 20, "around_radius": 5, "around_max": 12, "moves_per_turn": 2, "move_gain": 40 },
   "population_cap": 100,
   "score": { "per_resources": 10, "per_kill": 10, "per_age": 100 },

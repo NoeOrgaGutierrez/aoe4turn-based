@@ -27,7 +27,7 @@ func test_building_and_config() -> void:
 	var d := _data()
 	assert_eq(d.building_size("town_center"), Vector2i(3, 3))
 	assert_eq(d.map_size(), Vector2i(128, 128))
-	assert_eq(d.initial_villagers(), 6)
+	assert_eq(d.initial_villagers(), 2, "grupos de cuatro")
 	for t in GameData.RESOURCE_TYPES:
 		assert_eq(d.initial_stocks()[t], 350 if t == "food" else 200, t)
 
@@ -40,8 +40,8 @@ func test_missing_dir_reports_errors() -> void:
 
 func test_production_data() -> void:
 	var d := _data()
-	assert_eq(d.unit_cost("villager"), {"food": 50})
-	assert_eq(d.train_turns("villager"), 2)
+	assert_eq(d.unit_cost("villager"), {"food": 200})
+	assert_eq(d.train_turns("villager"), 4)
 	assert_eq(d.queue_capacity("town_center"), 5)
 	assert_true(d.can_produce("town_center", "villager"))
 	assert_true(not d.can_produce("town_center", "arquero"))
@@ -71,12 +71,12 @@ func test_house_data() -> void:
 	assert_eq(d.build_effort("house"), 6)
 	assert_eq(d.building_population("house"), 5)
 	assert_eq(d.building_population("town_center"), 10)
-	assert_eq(d.max_builders("house"), 6)
+	assert_eq(d.max_builders("house"), 2)
 	assert_true(d.is_buildable("house"))
 	assert_true(d.is_buildable("town_center"))
 	assert_true(not d.is_buildable("monument"))
 	assert_eq(d.population_cap(), 100)
-	assert_eq(d.initial_villagers(), 6)
+	assert_eq(d.initial_villagers(), 2, "grupos de cuatro")
 
 
 func test_accepts_data() -> void:
@@ -100,7 +100,7 @@ func test_camp_data() -> void:
 		assert_eq(d.building_size(k), Vector2i(3, 3) if k == "mill" else Vector2i(2, 2), k)
 		assert_eq(d.building_cost(k), {"wood": 100}, k)
 		assert_eq(d.build_effort(k), 4, k)
-		assert_eq(d.max_builders(k), 4, k)
+		assert_eq(d.max_builders(k), 1, k)
 		assert_eq(d.building_population(k), 0, k)
 		assert_true(d.is_buildable(k), k)
 
@@ -150,9 +150,9 @@ func test_house_validation() -> void:
 func test_farm_data() -> void:
 	var d := _data()
 	assert_eq(d.building_size("farm"), Vector2i(3, 3))
-	assert_eq(d.building_cost("farm"), {"wood": 60})
-	assert_eq(d.build_effort("farm"), 3)
-	assert_eq(d.max_builders("farm"), 3)
+	assert_eq(d.building_cost("farm"), {"wood": 200})
+	assert_eq(d.build_effort("farm"), 8)
+	assert_eq(d.max_builders("farm"), 2)
 	assert_eq(d.building_population("farm"), 0)
 	assert_true(d.is_buildable("farm"))
 	assert_eq(d.place_near("farm"), [] as Array[String])

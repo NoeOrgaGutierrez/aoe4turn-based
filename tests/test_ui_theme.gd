@@ -99,11 +99,12 @@ func test_top_bar_shows_only_numbers_and_end_turn_at_bottom() -> void:
 	hud.free()
 
 
-func test_gatherer_counts_per_resource() -> void:
+func test_groups_per_resource() -> void:
 	var st := GameState.new()
 	var mk := func(id: int, type: String, res: String, status: String) -> void:
 		var u := Unit.new()
 		u.id = id
+		u.kind = "villager"
 		var o := Order.new()
 		o.type = type
 		o.resource_type = res
@@ -117,8 +118,9 @@ func test_gatherer_counts_per_resource() -> void:
 	mk.call(5, Order.TYPE_MOVE, "", Order.STATUS_PENDING)
 	var idle := Unit.new()
 	idle.id = 6
+	idle.kind = "villager"
 	st.units[6] = idle
-	var c: Dictionary = Hud.gatherer_counts(st)
+	var c: Dictionary = HandWork.count(st, "player")
 	assert_eq(c["wood"], 2)
 	assert_eq(c["food"], 1)
 	assert_eq(c["gold"], 0, "orden terminada no cuenta")

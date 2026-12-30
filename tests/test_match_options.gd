@@ -34,12 +34,12 @@ func test_ritmo_cambia_recoleccion_y_turnos() -> void:
 	var fast: GameSession = _match({"pace": "very_fast"})
 	assert_eq(fast.data.build_effort("barracks"), normal.data.build_effort("barracks") / 2)
 	assert_eq(fast.data.age_effort(2), 6)
-	assert_eq(fast.data.train_turns("villager"), 1)
+	assert_eq(fast.data.train_turns("villager"), 2)
 	assert_eq(fast.data.tech_turns("wood_axes"), 2)
 	var a: int = normal.state.mods_of("player", normal.data).gather_permille("gold")
 	assert_eq(fast.state.mods_of("player", fast.data).gather_permille("gold"), a * 2)
 	var slow: GameSession = _match({"pace": "slow"})
-	assert_eq(slow.data.train_turns("villager"), 3)
+	assert_eq(slow.data.train_turns("villager"), 6)
 
 
 func test_era_inicial_con_mejoras_y_tropas_de_antes() -> void:

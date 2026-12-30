@@ -71,16 +71,3 @@ func test_a_resource_in_front_hides_a_unit() -> void:
 	assert_true(v.depth.hides(p.body, p.pos.y - 1.0), "lo de detrás queda tapado")
 	assert_true(not v.depth.hides(Rect2(-5000, -5000, 10, 10), 0.0), "lejos no hay nada")
 	v.free()
-
-
-func test_all_slots_at_once_match_one_by_one() -> void:
-	var units: Dictionary = {}
-	for i in 9:
-		var u := Unit.new()
-		u.id = i + 1
-		u.kind = "horseman" if i % 4 == 1 else "spearman"
-		u.pos = Vector2i(i % 3, 0) if i < 8 else Vector2i(9, 9)
-		units[u.id] = u
-	var all: Dictionary = UnitSlots.offsets(units)
-	for id: int in units:
-		assert_eq(all.get(id, Vector2.ZERO), UnitSlots.offset_of(units, id), "unidad %d" % id)

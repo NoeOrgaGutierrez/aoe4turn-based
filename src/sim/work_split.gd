@@ -7,19 +7,6 @@ extends RefCounted
 const TYPES: Array[String] = ["food", "wood", "gold", "stone"]
 
 
-## Reparto de salida: los aldeanos que ya hay, según los pesos de `data/`.
-static func start(state: GameState, data: GameData, who: String) -> void:
-	var weights: Dictionary = data.work_split_rules()["weights"]
-	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	for _i in villagers(state, who).size():
-		var best: String = ""
-		for type in TYPES:
-			if int(weights[type]) > 0 and (best == "" or int(weights[type]) * (int(out[best]) + 1) > int(weights[best]) * (int(out[type]) + 1)):
-				best = type
-		out[best] += 1
-	state.work_split[who] = out
-
-
 ## Pone a cada aldeano de `who` donde hace falta: primero las obras y luego los recursos. Quien ya está bien no se mueve.
 ## Los que tienen un enemigo cerca, o les acaba de pegar (`hits`), antes que nada huyen (`Flee`). `places`: los sitios, si ya están
 ## calculados. Devuelve los ids de los que cambian.

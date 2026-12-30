@@ -6,6 +6,7 @@ func _session(wood: int = 100) -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	var tc := Building.new()
@@ -482,12 +483,12 @@ func test_construir_sobre_unidades_las_aparta() -> void:
 	assert_eq(a.path.front() == a.pos, false)
 
 
-func test_construir_sobre_grupo_respeta_capacidad() -> void:
+func test_construir_sobre_varios_deja_uno_por_casilla() -> void:
 	var s := _session(100)
 	var builder := _villager(s, Vector2i(9, 10))
 	var ids: Array[int] = []
-	for i in 8:
-		ids.append(_villager(s, Vector2i(10, 10) + Vector2i(i % 2, i / 4)).id)
+	for i in 4:
+		ids.append(_villager(s, Vector2i(10, 10) + Vector2i(i % 2, i / 2)).id)
 	var r: Dictionary = s.order_build([builder.id] as Array[int], "house", Vector2i(10, 10))
 	assert_true(r["ok"])
 	var counts: Dictionary = {}
@@ -495,7 +496,7 @@ func test_construir_sobre_grupo_respeta_capacidad() -> void:
 		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
 		assert_true(not (s.state.buildings[r["building_id"]].occupies(u.pos)), "nadie en la huella")
 	for c in counts:
-		assert_true(int(counts[c]) <= s.data.tile_capacity(), "máx por casilla")
+		assert_eq(int(counts[c]), 1, "una por casilla")
 
 
 func test_construir_sin_sitio_para_apartar_rechaza() -> void:

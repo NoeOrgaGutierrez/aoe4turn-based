@@ -6,8 +6,24 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
-	s.set_work_split(1)
+	for u in _out(s):
+		s.order_gather([u.id] as Array[int], _nearest(s, "food" if u == _out(s)[0] else "wood"))
 	return s
+
+
+## Recurso de ese tipo conocido y más cercano al centro urbano.
+func _nearest(s: GameSession, type: String) -> int:
+	var best: ResourceNode = null
+	for r: ResourceNode in s.state.resources.values():
+		if r.type == type and s.state.vision.knows_resource(r.id) \
+				and (best == null or WorkSplit._apart(r.pos, _center(s).origin) < WorkSplit._apart(best.pos, _center(s).origin)):
+			best = r
+	return best.id
+
+
+## Qué recurso tiene mandado cada uno.
+func _jobs(s: GameSession) -> Array:
+	return _out(s).map(func(u: Unit) -> int: return u.order.target_resource_id)
 
 
 func _center(s: GameSession) -> Building:
@@ -45,7 +61,7 @@ func _free_beside(s: GameSession, b: Building) -> Vector2i:
 
 func test_everyone_goes_in_and_comes_back_to_work() -> void:
 	var s := _session()
-	var goals: Dictionary = s.state.work_split["player"].duplicate()
+	var jobs: Array = _jobs(s)
 	var ids: Array = _out(s).map(func(u: Unit) -> int: return u.id)
 	assert_eq(s.set_shelter(1).size(), ids.size(), "van todos")
 	assert_true(_out(s).all(func(u: Unit) -> bool: return u.order.type == Order.TYPE_SHELTER))
@@ -65,13 +81,15 @@ func test_everyone_goes_in_and_comes_back_to_work() -> void:
 	assert_eq(back, ids, "son los mismos")
 	assert_true(_out(s).all(func(u: Unit) -> bool: return WorkSplit.work_of(u) != ""), "y vuelven a trabajar")
 	assert_true(_out(s).any(func(u: Unit) -> bool: return not _center(s).is_adjacent(u.pos)), "se ponen en marcha ese mismo turno")
-	assert_eq(s.state.work_split["player"], goals, "sin tocar cuántos quiere en cada cosa")
+	assert_eq(_jobs(s), jobs, "cada uno a lo que hacía")
 
 
 func test_calling_it_off_on_the_way_goes_back_to_work() -> void:
 	var s := _session()
+	var jobs: Array = _jobs(s)
 	s.set_shelter(1)
 	s.set_shelter(0)
+	assert_eq(_jobs(s), jobs)
 	assert_true(_out(s).all(func(u: Unit) -> bool: return WorkSplit.work_of(u) != ""))
 	assert_true(s.state.sheltering.is_empty())
 
@@ -133,12 +151,12 @@ func test_nothing_is_built_meanwhile() -> void:
 	var s := _session()
 	s.set_shelter(1)
 	assert_eq(s.can_place("house", _center(s).origin + Vector2i(5, 5)), "sheltering")
-	assert_eq(s.order_wall(Vector2i(5, 5), Vector2i(7, 5), 1)["reason"], "sheltering")
+	assert_eq(s.build_wall_line([] as Array[int], Vector2i(5, 5), Vector2i(7, 5))["reason"], "sheltering")
 
 
 func test_new_villager_goes_in_too() -> void:
 	var s := _session()
-	s.shift_work("wood", 1)
+	assert_true(s.queue_unit(_center(s).id, "villager"))
 	var total: int = _all_in(s)
 	for _i in 10:
 		s.end_turn()
@@ -168,7 +186,7 @@ func test_button_and_texts() -> void:
 	assert_true(ids.call().has("shelter:1"))
 	var total: int = _all_in(s)
 	assert_true(ids.call().has("shelter:0"))
-	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "{shelter} %d" % total)
+	assert_eq(Hud.villagers_text(HandWork.count(s.state, "player"), true), "{shelter} %d" % total)
 	assert_eq(SelectionSummary.summarize(s.state, s.data, [] as Array[int], _center(s).id)["detail"], "{shelter} %d" % total)
 	s.set_shelter(0)
-	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "{shelter} Salen %d" % total)
+	assert_eq(Hud.villagers_text(HandWork.count(s.state, "player")), "{shelter} Salen %d" % total)

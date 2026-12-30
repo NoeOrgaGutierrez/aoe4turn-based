@@ -127,7 +127,7 @@ func test_turn_with_100_units_and_unreachable_orders() -> void:
 	while ids.size() < 100 and cursor < divider_x * map_height:
 		var cell := Vector2i(cursor % divider_x, cursor / divider_x)
 		cursor += 1
-		if not s.state.map.is_walkable(cell) or int(occupancy.get(cell, 0)) >= s.data.tile_capacity():
+		if not s.state.map.is_walkable(cell) or occupancy.has(cell):
 			continue
 		var u := Unit.create(s.state.new_id(), "villager", cell, s.data)
 		var order := Order.new()

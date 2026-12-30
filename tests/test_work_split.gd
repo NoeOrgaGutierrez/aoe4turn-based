@@ -1,23 +1,22 @@
 extends "res://tests/base_test.gd"
-## Aldeanos autónomos (`WorkSplit`): el jugador dice cuántos quiere y ellos van, nacen y construyen solos.
-
-
-## Sin la huella bajo el ratón, que necesita el mapa en pantalla.
-class NoGhost extends SelectionController:
-	func _update_ghost() -> void:
-		pass
+## Reparto automático de los grupos de aldeanos (`WorkSplit`), que solo usa la máquina: aquí se le pone a `player` para probarlo.
 
 
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
-	s.set_work_split(1)
+	s.state.work_split["player"] = {"food": 1, "wood": 1, "gold": 0, "stone": 0}
+	WorkSplit.assign(s.state, s.data, "player")
 	return s
 
 
 func _villagers(s: GameSession) -> Array[Unit]:
 	return WorkSplit.villagers(s.state, "player")
+
+
+func _at(s: GameSession, type: String) -> int:
+	return int(HandWork.count(s.state, "player")[type])
 
 
 func _center(s: GameSession) -> Building:
@@ -36,59 +35,56 @@ func _spot(s: GameSession, kind: String) -> Vector2i:
 
 func test_everyone_works_and_missing_ones_are_made() -> void:
 	var s := _session()
+	var goals: Dictionary = s.state.work_split["player"]
 	var before: int = _villagers(s).size()
 	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "todos trabajan")
 	assert_eq(WorkSplit.wanted(s.state, "player"), before)
+	WorkSplit.staff(s.state, s.data, "player")
 	assert_true(_center(s).queue.is_empty(), "no falta nadie")
 	var food: int = s.state.stocks["food"]
-	s.shift_work("wood", 1)
-	s.shift_work("wood", 1)
+	goals["wood"] = 3
+	WorkSplit.staff(s.state, s.data, "player")
+	WorkSplit.staff(s.state, s.data, "player")
 	assert_eq(_center(s).queue.size(), 1, "se encargan de uno en uno")
 	assert_true(int(s.state.stocks["food"]) < food, "y se pagan")
-	s.shift_work("wood", -1)
-	s.shift_work("wood", -1)
+	goals["wood"] = 1
+	WorkSplit.staff(s.state, s.data, "player")
 	assert_true(_center(s).queue.is_empty(), "si ya no hacen falta, se anula")
 	assert_eq(int(s.state.stocks["food"]), food, "y se devuelve")
-	s.shift_work("wood", 1)
-	var goal: int = s.state.work_split["player"]["wood"]
+	goals["wood"] = 2
 	for _i in 8:
 		s.end_turn()
 	assert_eq(_villagers(s).size(), before + 1)
-	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), goal, "nacen y van a lo que falta")
+	assert_eq(_at(s, "wood"), 2, "nacen y van a lo que falta")
 	assert_true(_center(s).queue.is_empty())
 
 
-func test_taking_one_out_frees_it_for_another_job() -> void:
+func test_changing_the_goals_moves_them() -> void:
 	var s := _session()
-	var food: int = s.state.work_split["player"]["food"]
-	s.shift_work("food", -1)
-	assert_eq(int(WorkSplit.status(s.state, s.data, "player")["spare"]), 1)
-	s.shift_work("wood", 1)
-	assert_eq(int(WorkSplit.status(s.state, s.data, "player")["spare"]), 0)
-	assert_true(_center(s).queue.is_empty(), "va el que sobraba: no hace falta crear otro")
-	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), food - 1)
+	s.state.work_split["player"] = {"food": 0, "wood": 2, "gold": 0, "stone": 0}
+	WorkSplit.assign(s.state, s.data, "player")
+	assert_eq([_at(s, "food"), _at(s, "wood")], [0, 2])
 
 
 func test_builders_go_alone_and_come_back() -> void:
 	var s := _session()
-	var goals: Dictionary = s.state.work_split["player"].duplicate()
-	assert_eq(s.order_site("house", _spot(s, "house"), 3)["reason"], "")
-	assert_eq(WorkSplit.builders(s.state, "player").size(), 3)
+	assert_eq(s.order_site("house", _spot(s, "house"), 1)["reason"], "")
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 1)
 	var site: int = WorkSplit.builders(s.state, "player")[0].order.target_building_id
-	s.shift_crew(site, -1)
+	s.shift_crew(site, 1)
 	assert_eq(WorkSplit.builders(s.state, "player").size(), 2)
+	s.shift_crew(site, -1)
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 1)
 	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "el que sale vuelve a lo suyo")
 	WorkSplit.builders(s.state, "player")[0].dead = true
 	WorkSplit.assign(s.state, s.data, "player")
-	assert_eq(WorkSplit.builders(s.state, "player").size(), 2, "si cae uno, va otro")
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 1, "si cae uno, va otro")
 	var copy: GameState = GameState.from_dict(s.state.to_dict())
-	assert_eq(copy.buildings[site].crew, 2, "se guarda")
+	assert_eq(copy.buildings[site].crew, 1, "se guarda")
 	for _i in 12:
 		s.end_turn()
 	assert_true(s.state.buildings[site].complete)
 	assert_true(WorkSplit.builders(s.state, "player").is_empty())
-	assert_eq(s.state.work_split["player"], goals, "el reparto no cambia")
-	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(goals["wood"]))
 
 
 func test_new_site_is_known_to_its_owner_at_once() -> void:
@@ -118,6 +114,7 @@ func _field(n: int, goals: Dictionary) -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	s.data.load_all()
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(60, 40)
 	_built(s, "town_center", Vector2i(2, 2))
@@ -229,7 +226,7 @@ func test_moves_to_a_new_camp_when_it_is_worth_it() -> void:
 	_built(s, "lumber_camp", Vector2i(10, 8))
 	var near: ResourceNode = _node(s, "wood", Vector2i(9, 8))
 	WorkSplit.improve(s.state, s.data, "player")
-	assert_eq(_goals(s), [near.id, near.id, near.id])
+	assert_eq(_goals(s).count(near.id), 2, "dos por turno como mucho")
 
 
 func test_all_farms_are_used_before_other_food() -> void:
@@ -256,7 +253,7 @@ func test_builders_of_a_camp_stay_at_what_is_next_to_it() -> void:
 	assert_eq(_goals(s).count(a.id) + _goals(s).count(b.id), 4, "se quedan en los dos de al lado")
 
 
-func test_without_food_they_help_elsewhere_and_the_player_is_told() -> void:
+func test_without_food_they_help_elsewhere() -> void:
 	var s := _session()
 	s.state.vision = null
 	for u: Unit in s.state.units.values(): # sin enemigos por el camino
@@ -272,14 +269,12 @@ func test_without_food_they_help_elsewhere_and_the_player_is_told() -> void:
 		WorkSplit._stop(u)
 	s.state.work_split["player"] = {"food": all, "wood": 0, "gold": 0, "stone": 0}
 	WorkSplit.assign(s.state, s.data, "player")
-	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), all, "sin comida, ayudan con la madera")
-	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "food", "y se avisa")
+	assert_eq(_at(s, "wood"), all, "sin comida, ayudan con la madera")
 	for x in range(20, 27): # bayas lejos
 		if s.state.map.is_walkable(center + Vector2i(x, 0)):
 			_tree(s, center + Vector2i(x, 0)).type = "food"
 	WorkSplit.assign(s.state, s.data, "player")
-	assert_eq(int(Hud.gatherer_counts(s.state)["food"]), all, "dejan la madera y van a las bayas lejanas")
-	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "")
+	assert_eq(_at(s, "food"), all, "dejan la madera y van a las bayas lejanas")
 
 
 func _tree(s: GameSession, cell: Vector2i) -> ResourceNode:
@@ -290,130 +285,3 @@ func _tree(s: GameSession, cell: Vector2i) -> ResourceNode:
 	r.remaining = 100
 	s.state.resources[r.id] = r
 	return r
-
-
-func test_stopping_production_makes_no_more_villagers() -> void:
-	var s := _session()
-	var before: int = _villagers(s).size()
-	var food: int = s.state.stocks["food"]
-	s.shift_work("wood", 1)
-	s.stop_villagers(1)
-	assert_true(_center(s).queue.is_empty(), "se anula el encargado")
-	assert_eq(int(s.state.stocks["food"]), food, "y se devuelve")
-	s.shift_work("wood", 1)
-	for _i in 6:
-		s.end_turn()
-	assert_eq(_villagers(s).size(), before, "no nace ninguno aunque falten")
-	assert_eq(Hud.villagers_text(WorkSplit.status(s.state, s.data, "player")), "{villager_stop} Parados: faltan 2")
-	s.shift_work("food", -1)
-	assert_eq(int(Hud.gatherer_counts(s.state)["wood"]), int(s.state.work_split["player"]["wood"]) - 1, "el reparto sigue mandando a los que hay")
-	assert_true(GameState.from_dict(s.state.to_dict()).villagers_stopped.has("player"), "se guarda")
-	s.stop_villagers(0)
-	assert_eq(_center(s).queue.size(), 1, "al reanudar se encarga el que falta")
-	assert_true(not GameState.from_dict(s.state.to_dict()).villagers_stopped.has("player"))
-
-
-func test_stopping_production_is_only_for_who_asks() -> void:
-	var s := _session()
-	s.set_work_split(1, "rival")
-	s.stop_villagers(1, "rival")
-	s.shift_work("wood", 1)
-	s.shift_work("wood", 1, "rival")
-	assert_eq(_center(s).queue.size(), 1)
-	for b: Building in s.state.buildings.values():
-		if b.owner == "rival":
-			assert_true(b.queue.is_empty(), "el rival la tiene parada")
-
-
-func test_each_new_site_starts_with_one_villager() -> void:
-	var s := _session()
-	var ui := NoGhost.new()
-	ui.session = s
-	var shown: Array[int] = []
-	ui.placing_changed.connect(func(info: Dictionary) -> void: shown.append(int(info.get("crew", 0))))
-	ui.start_build("house")
-	ui.set_crew(3)
-	ui.start_build("house")
-	assert_eq(shown, [1, 3, 1] as Array[int], "no se recuerda de una obra a otra")
-	ui.free()
-
-
-func test_idle_villagers_hold_the_turn_until_a_number_goes_up() -> void:
-	var s := _session()
-	var p := PendingOrders.new()
-	for u: Unit in s.state.units.values():
-		if u.owner == "player" and u.kind != "villager":
-			u.guard = Unit.GUARD
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {}, "todos trabajan: se puede terminar")
-	s.shift_work("food", -1)
-	var idle: Array[int] = WorkSplit.idle(s.state, s.data, "player")
-	assert_eq(idle.size(), 1)
-	assert_eq(p.text(s.state, s.data, "player"), "1 aldeano sin hacer nada")
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {"villagers": idle})
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {"villagers": idle}, "no se recuerda una sola vez: sigue parado")
-	s.shift_work("wood", 1)
-	assert_eq(p.text(s.state, s.data, "player"), "")
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {})
-
-
-func test_idle_villagers_the_player_cannot_help_do_not_hold_the_turn() -> void:
-	var s := _session()
-	s.state.vision = null
-	for u: Unit in s.state.units.values():
-		if u.owner != "player":
-			s.state.units.erase(u.id)
-	s.shift_work("food", -1)
-	var u: Unit = s.state.units[WorkSplit.idle(s.state, s.data, "player")[0]]
-	# Un enemigo al lado: no puede trabajar.
-	var foe: Unit = s.state.units.values().filter(func(x: Unit) -> bool: return s.data.is_military(x.kind) and x.attack > 0)[0]
-	foe.owner = "rival"
-	foe.pos = u.pos + Vector2i(1, 0)
-	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty(), "con un enemigo cerca no bloquea")
-	s.state.units.erase(foe.id)
-	assert_eq(WorkSplit.idle(s.state, s.data, "player").size(), 1, "al irse, sí")
-	# Poniéndose a salvo.
-	s.state.sheltering["player"] = true
-	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty(), "a salvo no bloquea")
-	s.state.sheltering.erase("player")
-	# Nada que recoger en ningún sitio: todos parados y ningún número lo arregla.
-	s.state.resources.clear()
-	for v in _villagers(s):
-		WorkSplit._stop(v)
-	WorkSplit.assign(s.state, s.data, "player")
-	assert_true(_villagers(s).all(func(v: Unit) -> bool: return v.is_idle()))
-	assert_true(WorkSplit.idle(s.state, s.data, "player").is_empty())
-	# El turno se para por los recursos sin sitio, y siempre se puede arreglar bajando sus números.
-	for x: Unit in s.state.units.values():
-		if x.kind != "villager":
-			x.guard = Unit.GUARD
-	var p := PendingOrders.new()
-	for _i in 20:
-		var next: Dictionary = p.next(s.state, s.data, "player", [] as Array[int])
-		if next.is_empty():
-			break
-		assert_true(next.has("no_place"))
-		s.shift_work(next["no_place"], -1)
-	assert_eq(p.text(s.state, s.data, "player"), "", "con los números a cero no bloquea aunque estén parados")
-
-
-func test_a_resource_without_place_holds_the_turn_until_its_number_goes_down() -> void:
-	var s := _session()
-	s.state.vision = null
-	for u: Unit in s.state.units.values():
-		if u.owner != "player":
-			s.state.units.erase(u.id)
-		elif u.kind != "villager":
-			u.guard = Unit.GUARD
-	for r: ResourceNode in s.state.resources.values():
-		if r.type == "gold":
-			s.state.resources.erase(r.id)
-	s.shift_work("food", -1)
-	s.shift_work("gold", 1)
-	var p := PendingOrders.new()
-	assert_true(_villagers(s).all(func(u: Unit) -> bool: return not u.is_idle()), "ayuda en otra cosa")
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {"no_place": "gold"})
-	assert_eq(p.text(s.state, s.data, "player"), "Sin sitios de oro")
-	s.shift_work("gold", -1)
-	assert_eq(p.text(s.state, s.data, "player"), "1 aldeano sin hacer nada", "queda libre")
-	s.shift_work("wood", 1)
-	assert_eq(p.next(s.state, s.data, "player", [] as Array[int]), {})

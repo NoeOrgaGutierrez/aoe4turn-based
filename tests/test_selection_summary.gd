@@ -45,7 +45,7 @@ func test_single_villager() -> void:
 	var u: Unit = _unit(s, "villager")
 	var r: Dictionary = _sum(s, [u.id] as Array[int])
 	assert_eq(r["mode"], "unit")
-	assert_eq(r["title"], "Aldeano")
+	assert_eq(r["title"], "Aldeanos")
 	assert_eq(r["portrait"], "ui/portrait_villager")
 	assert_eq(int(r["count"]), 1)
 	assert_eq(r["detail"], "{alert}")
@@ -70,7 +70,7 @@ func test_several_units_of_one_kind() -> void:
 	var ids: Array[int] = [_unit(s, "villager").id, _unit(s, "villager").id, _unit(s, "villager").id]
 	var r: Dictionary = _sum(s, ids)
 	assert_eq(r["mode"], "units")
-	assert_eq(r["title"], "3 aldeanos")
+	assert_eq(r["title"], "3 grupos de aldeanos")
 	assert_eq(int(r["count"]), 3)
 	assert_eq(r["groups"].size(), 1)
 	assert_eq(int(r["groups"][0]["count"]), 3)
@@ -107,8 +107,8 @@ func test_building_idle_and_queue_progress() -> void:
 	assert_true(r["progress"].is_empty(), "sin cola no hay avance")
 	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 1})
 	r = _sum(s, [] as Array[int], b.id)
-	assert_eq(int(r["progress"]["current"]), 1)
-	assert_eq(int(r["progress"]["max"]), 2)
+	assert_eq(int(r["progress"]["current"]), 3)
+	assert_eq(int(r["progress"]["max"]), 4)
 
 
 func test_monument_shows_its_name_and_advantage() -> void:

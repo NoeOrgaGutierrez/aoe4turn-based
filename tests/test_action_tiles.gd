@@ -1,11 +1,12 @@
 extends "res://tests/base_test.gd"
-## #190 parte 3: acciones con alcance por casilla adyacente (8 vecinas), capacidad de 4 y nacimiento.
+## #190 parte 3: acciones con alcance por casilla adyacente (8 vecinas), una unidad por casilla y nacimiento.
 
 
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	var tc := Building.new()
@@ -34,13 +35,12 @@ func test_gather_goes_to_other_adjacent_when_nearest_is_full() -> void:
 	r.remaining = 100
 	s.state.resources[r.id] = r
 	s.state.rebuild_occupancy()
-	for i in 4:
-		_villager(s, Vector2i(19, 20))
+	_villager(s, Vector2i(19, 20))
 	var u := _villager(s, Vector2i(15, 20))
 	s.order_gather([u.id], r.id)
 	s.end_turn()
 	assert_true(maxi(absi(u.pos.x - 20), absi(u.pos.y - 20)) == 1, "acaba adyacente al árbol")
-	assert_true(u.pos != Vector2i(19, 20), "no entra en la casilla llena")
+	assert_true(u.pos != Vector2i(19, 20), "no entra en la casilla ocupada")
 	assert_eq(u.carry_amount, 5, "recolecta ese turno")
 
 
@@ -59,34 +59,31 @@ func test_build_counts_diagonal_neighbour() -> void:
 func test_spawn_uses_nearest_tile_with_room_when_adjacent_are_full() -> void:
 	var s := _session()
 	var tc: Building = s.state.buildings.values()[0]
-	# Solo (1,1) queda libre entre las adyacentes y se llena con 4 unidades; el resto, bloqueadas.
+	# Solo (1,1) queda libre entre las adyacentes y la ocupa una unidad; el resto, bloqueadas.
 	for p in tc.adjacent_cells():
 		if p != Vector2i(1, 1):
 			s.state.map.blocked[p] = true
-	for i in 4:
-		_villager(s, Vector2i(1, 1))
+	_villager(s, Vector2i(1, 1))
 	s.queue_unit(tc.id, "villager")
 	tc.queue[0]["remaining"] = 1
 	s.end_turn()
-	assert_eq(s.state.units.size(), 5, "nace la unidad")
+	assert_eq(s.state.units.size(), 2, "nace la unidad")
 	var born: Unit = s.state.units[s.state.units.keys().max()]
 	assert_eq(born.pos, Vector2i(0, 0), "casilla con hueco más cercana por ruta (menor y, menor x)")
 	var counts: Dictionary = {}
 	for u: Unit in s.state.units.values():
 		counts[u.pos] = int(counts.get(u.pos, 0)) + 1
-		assert_true(counts[u.pos] <= s.data.tile_capacity(), "nunca más de 4 por casilla")
+		assert_eq(counts[u.pos], 1, "una por casilla")
 
 
-func test_spawn_fills_adjacent_tile_up_to_four() -> void:
+func test_spawn_uses_the_free_adjacent_tile() -> void:
 	var s := _session()
 	var tc: Building = s.state.buildings.values()[0]
 	for p in tc.adjacent_cells():
 		if p != Vector2i(1, 1):
 			s.state.map.blocked[p] = true
-	for i in 3:
-		_villager(s, Vector2i(1, 1))
 	s.queue_unit(tc.id, "villager")
 	tc.queue[0]["remaining"] = 1
 	s.end_turn()
 	var born: Unit = s.state.units[s.state.units.keys().max()]
-	assert_eq(born.pos, Vector2i(1, 1), "la 4.ª cabe en la casilla adyacente")
+	assert_eq(born.pos, Vector2i(1, 1), "en la casilla libre")

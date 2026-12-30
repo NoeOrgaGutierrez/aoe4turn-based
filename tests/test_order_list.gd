@@ -113,11 +113,11 @@ func test_orders_disabled_while_resolving() -> void:
 func test_town_center_train_rally_and_queue() -> void:
 	var s := _session()
 	var tc := _building(s, "town_center")
-	s.state.stocks["food"] = 100
+	s.state.stocks["food"] = 200
 	var list := _orders(s, [] as Array[int], tc.id)
 	assert_eq(list[0]["id"], "train:villager")
 	assert_true(list[0]["enabled"])
-	assert_eq(list[0]["cost"], {"food": 50})
+	assert_eq(list[0]["cost"], {"food": 200})
 	assert_eq(list[1]["id"], "train:scout")
 	assert_true(list[1]["enabled"])
 	assert_eq(list[1]["cost"], {"food": 80})
