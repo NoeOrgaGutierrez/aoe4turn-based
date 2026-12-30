@@ -27,6 +27,7 @@ static func run(ai: RivalAI) -> void:
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
 	_posts(ai, soldiers, home)
+	_join_army(ai, home, false)
 	if not _reacts(ai, threats):
 		return
 	_defend(ai, home, threats)
@@ -502,10 +503,11 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 
 
 ## Los refuerzos entran en el ejército de la oleada cuando la alcanzan: antes, la harían esperar.
-static func _join_army(ai: RivalAI, members: Array[Unit]) -> void:
-	if ai._p("focus") <= 0:
+## Los de casa que están juntos (`wave` falso) también son un ejército: se apoyan al defenderse y juntan sus escuadras a medias.
+static func _join_army(ai: RivalAI, members: Array[Unit], wave: bool = true) -> void:
+	if ai._p("focus") <= 0 or members.size() < 2:
 		return
-	var here: Array[Unit] = _near(members, _center(_front(ai, members)), 5)
+	var here: Array[Unit] = _near(members, _center(_front(ai, members) if wave else members), 5)
 	if here.any(func(u: Unit) -> bool: return u.army == 0 or u.army != here[0].army):
 		ai._s.set_army(_ids(here), 1, ai.who)
 

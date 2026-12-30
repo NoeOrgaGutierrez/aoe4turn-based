@@ -18,6 +18,7 @@ static func begin(state: GameState, data: GameData, who: String) -> void:
 			u.acted = Unit.ACT_FREE
 			u.steps_moved_this_turn = 0
 			u.parried = false
+			u.helped = false
 			u.closed = false
 
 
@@ -100,7 +101,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):
 				_blows(state, data, [u] as Array[Unit], out, true)
 			u.attack_unit_id = -1
-		for men: Array[Unit] in _armies(state, who):
+		for men: Array[Unit] in armies(state, who):
 			out.append_array(ArmyMarch.close_ranks(state, data, men))
 	for u: Unit in state.units.values():
 		if u.owner == who:
@@ -129,7 +130,12 @@ static func _worth(state: GameState, data: GameData, u: Unit, t: Unit) -> bool:
 	var blow: int = UnitTraits.damage(state, data, u, t)
 	if blow >= t.hp or not _soldier(data, t) or not data.can_target(t, u) or data.unit_range(t) < mini(data.unit_range(u), TurnResolver._cheb(u.pos, t.pos)):
 		return true
-	return _value(data, t) * blow * u.max_hp * 100 >= _value(data, u) * mini(UnitTraits.answer(state, data, t, u), u.hp) * t.max_hp * brave
+	return _value(data, t) * blow * u.max_hp * 100 >= _value(data, u) * mini(UnitTraits.answer(state, data, t, u) + ArmySupport.expected(state, data, u, t, _spot(state, data, u, t)), u.hp) * t.max_hp * brave
+
+
+## Casilla desde la que `u` pegaría a `t`: la suya si ya lo tiene a tiro.
+static func _spot(state: GameState, data: GameData, u: Unit, t: Unit) -> Vector2i:
+	return u.pos if TurnResolver._can_hit(state, data, u, t.pos) else ArmySupport.landing(state, data, u, t)
 
 
 static func _value(data: GameData, u: Unit) -> int:
@@ -186,7 +192,7 @@ static func _gets_there(state: GameState, data: GameData, u: Unit) -> bool:
 
 
 ## Los ejércitos de `who`, cada uno con sus tropas vivas.
-static func _armies(state: GameState, who: String) -> Array[Array]:
+static func armies(state: GameState, who: String) -> Array[Array]:
 	var by_id: Dictionary = {}
 	var ids: Array = state.units.keys()
 	ids.sort()
