@@ -18,6 +18,7 @@ static func begin(state: GameState, data: GameData, who: String) -> void:
 			u.acted = Unit.ACT_FREE
 			u.steps_moved_this_turn = 0
 			u.parried = false
+			u.closed = false
 
 
 ## Los que se mueven al cerrar la ronda: aldeanos y comerciantes. Nunca vacío, que para `_move_phase` sería «todos».
@@ -44,6 +45,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 			continue
 		u.defending = false
 		u.guard = false
+		u.closed = false
 		if not is_troop(data, u) and u.order.type != Order.TYPE_MOVE:
 			workers.append(id)
 			continue
@@ -51,6 +53,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 			fighters.append(u)
 		else:
 			walkers.append(id)
+	_approach(state, data, fighters, out)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
 	out.append_array(TurnResolver.walk_to_work(state, data, workers))
@@ -85,6 +88,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 			fighters.append(u)
 		else:
 			walkers.append(id)
+	_approach(state, data, fighters, out)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
 	if machine:
@@ -96,9 +100,11 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):
 				_blows(state, data, [u] as Array[Unit], out, true)
 			u.attack_unit_id = -1
+		for men: Array[Unit] in _armies(state, who):
+			out.append_array(ArmyMarch.close_ranks(state, data, men))
 	for u: Unit in state.units.values():
 		if u.owner == who:
-			u.defending = u.is_idle() and u.spent == 0 and u.acted == Unit.ACT_FREE
+			u.defending = u.is_idle() and (u.spent == 0 or u.closed) and u.acted == Unit.ACT_FREE
 	var shots: Array[Dictionary] = Defensas.apply_shots(Defensas.plan_shots(state, data, who))
 	out.append_array(shots)
 	for ev in shots:
@@ -128,6 +134,69 @@ static func _worth(state: GameState, data: GameData, u: Unit, t: Unit) -> bool:
 
 static func _value(data: GameData, u: Unit) -> int:
 	return maxi(data.unit_cost(u.kind).values().reduce(func(a: int, b: int) -> int: return a + b, 0), 1)
+
+
+## El ejército con orden de atacar que no llega este turno a su objetivo con ninguna tropa se acerca en formación, en vez de cada una a su
+## paso. Quita de `men` a las que lo hacen.
+static func _approach(state: GameState, data: GameData, men: Array[Unit], out: Array[Dictionary]) -> void:
+	var groups: Dictionary = {} # [ejército, unidad, edificio] -> tropas
+	for u in men:
+		if u.army != 0 and not u.flying and not u.is_idle() and u.order.type == Order.TYPE_ATTACK:
+			(groups.get_or_add([u.army, u.order.target_unit_id, u.order.target_building_id], [] as Array[Unit]) as Array[Unit]).append(u)
+	for key: Array in groups:
+		var group: Array[Unit] = groups[key]
+		if group.size() < 2 or group.any(func(u: Unit) -> bool: return _gets_there(state, data, u)):
+			continue
+		var kept: Dictionary = {} # id -> su orden de atacar
+		var ids: Array[int] = []
+		for u in group:
+			kept[u.id] = u.order
+			ids.append(u.id)
+			men.erase(u)
+			var o := Order.new()
+			o.march = u.order.target_pos
+			o.target_pos = u.order.target_pos
+			o.face = u.order.face
+			u.order = o
+			u.path.clear()
+		_walk(state, data, ids, out)
+		for u in group:
+			var face: Vector2i = u.order.face
+			u.order = kept[u.id]
+			u.order.face = face
+			u.path.clear()
+			u.state = Unit.State.MOVING_TO_TARGET
+
+
+## ¿Puede `u` pegar este turno a quien tiene orden de atacar? (También sí si su objetivo ya no vale: que lo resuelva el ataque.)
+static func _gets_there(state: GameState, data: GameData, u: Unit) -> bool:
+	var c: Dictionary = TurnResolver._chase_of(state, data, u)
+	if c.is_empty() or TurnResolver._chase_in_reach(state, data, c):
+		return true
+	var at: Vector2i = u.order.target_pos
+	if c["tb"] != null:
+		at = TurnResolver._nearest_cell(u.pos, c["tb"])
+	if TurnResolver._cheb(u.pos, at) - data.unit_range(u) > u.steps_left():
+		return false
+	var counts: Dictionary = TurnResolver._counts(state.units)
+	var goals: Array[Vector2i] = TurnResolver._goals_for_unit(state, data, u, at, counts) if c["tu"] != null \
+		else TurnResolver._goals_for_building(state, data, u, c["tb"], counts)
+	var path: Array[Vector2i] = TurnResolver._best_path(state, u.pos, goals, counts, false, u.owner)
+	return not path.is_empty() and path.size() <= u.steps_left()
+
+
+## Los ejércitos de `who`, cada uno con sus tropas vivas.
+static func _armies(state: GameState, who: String) -> Array[Array]:
+	var by_id: Dictionary = {}
+	var ids: Array = state.units.keys()
+	ids.sort()
+	for id in ids:
+		var u: Unit = state.units[id]
+		if u.owner == who and u.army != 0 and not u.dead:
+			(by_id.get_or_add(u.army, [] as Array[Unit]) as Array[Unit]).append(u)
+	var out: Array[Array] = []
+	out.assign(by_id.values())
+	return out
 
 
 static func _strike_all(state: GameState, data: GameData, men: Array[Unit], out: Array[Dictionary]) -> void:

@@ -73,6 +73,8 @@ var session: GameSession = null
 var selected_ids: Array[int] = []
 var selected_building_id: int = -1
 var preview_unit_id: int = -1
+## Puesto de cada tropa del ejército que se va a mandar, id -> casilla (`GameSession.preview_group`).
+var preview_places: Dictionary = {}
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
 ## Casilla que se encolaría con un clic (Mayús pulsado); (-1, -1) = ninguna.
@@ -231,7 +233,8 @@ func building_reach() -> Rect2i:
 
 
 ## Ruta prevista de la unidad `unit_id` (FR-007), con lo andado al acabar cada turno. `cells` vacío la oculta.
-func set_preview(unit_id: int, cells: Array[Vector2i], turns: int, stops: Array[int] = []) -> void:
+func set_preview(unit_id: int, cells: Array[Vector2i], turns: int, stops: Array[int] = [], places: Dictionary = {}) -> void:
+	preview_places = places
 	preview_stops = stops
 	preview_unit_id = unit_id
 	preview_cells = cells.duplicate()
@@ -1777,6 +1780,7 @@ class _EntityDrawer extends Node2D:
 	func _draw_preview(s: GameState) -> void:
 		if view.preview_cells.is_empty() or not s.units.has(view.preview_unit_id):
 			return
+		_draw_places(s)
 		var unit: Unit = s.units[view.preview_unit_id]
 		var pts := PackedVector2Array([view.cell_to_world(unit.pos)])
 		for c in view.preview_cells:
@@ -1802,6 +1806,21 @@ class _EntityDrawer extends Node2D:
 		var label: String = "Llega este turno" if view.preview_turns <= 1 else "Llega en %d turnos" % view.preview_turns
 		draw_string_outline(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, 6, Color(0.05, 0.05, 0.07, 0.9))
 		draw_string(font, end + Vector2(-80, 32), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, Color(1, 1, 1))
+
+	## La formación en la que quedará el ejército: en cada casilla, una espada (delante) o un arco (detrás).
+	func _draw_places(s: GameState) -> void:
+		for id: int in view.preview_places:
+			if not s.units.has(id):
+				continue
+			var at: Vector2 = view.cell_to_world(view.preview_places[id])
+			var back: bool = ArmyMarch.is_back(view.session.data, s.units[id])
+			var tint: Color = Color(0.55, 0.8, 1.0) if back else Color(1.0, 0.85, 0.3)
+			var edge: PackedVector2Array = view._diamond(at, 28, 14)
+			draw_colored_polygon(edge, Color(tint, 0.25))
+			draw_polyline(edge + PackedVector2Array([edge[0]]), tint, 1.5)
+			var icon: Texture2D = view.art.get_texture("ui/range" if back else "ui/attack")
+			if icon != null:
+				draw_texture_rect(icon, Rect2(at - Vector2(9, 9), Vector2(18, 18)), false)
 
 	func _draw_resource(pos: Vector2, rs: Dictionary, tint: Color = Color(1, 1, 1)) -> void:
 		var key: String = view.resource_key(rs)

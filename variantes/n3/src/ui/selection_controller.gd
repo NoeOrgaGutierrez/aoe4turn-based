@@ -860,7 +860,7 @@ func _update_preview() -> void:
 		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
 	var pv: Dictionary = session.preview_group(ids, cell)
-	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"])
+	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"], pv["places"])
 
 
 func _on_state_changed() -> void:

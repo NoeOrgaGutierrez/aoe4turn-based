@@ -50,10 +50,12 @@ var attack_building_id: int = -1
 var post: Vector2i = NO_POST
 ## Quieta a propósito («Defenderse»): no se señala como pendiente hasta que reciba una orden.
 var guard: bool = false
-## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
+## Ejército del que forma parte (0 = ninguno): se selecciona entero y anda en formación (`ArmyMarch`).
 var army: int = 0
 ## Se defiende: no hizo nada en su último turno. Hasta que vuelva a hacer algo recibe menos daño y responde más fuerte (`GameData.defend_rules`).
 var defending: bool = false
+## Lo único que ha hecho este turno es cerrar filas con su ejército (`ArmyMarch.close_ranks`): se defiende igual.
+var closed: bool = false
 ## Ya ha desviado su golpe de este turno (`deflect`, samurái).
 var parried: bool = false
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
@@ -152,6 +154,8 @@ func to_dict() -> Dictionary:
 		out["acted"] = acted
 	if defending:
 		out["defending"] = true
+	if closed:
+		out["closed"] = true
 	if parried:
 		out["parried"] = true
 	return out
@@ -196,6 +200,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.spent = int(d.get("spent", 0))
 	u.acted = int(d.get("acted", ACT_FREE))
 	u.defending = bool(d.get("defending", false))
+	u.closed = bool(d.get("closed", false))
 	u.parried = bool(d.get("parried", false))
 	return u
 

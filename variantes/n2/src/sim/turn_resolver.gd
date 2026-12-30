@@ -11,6 +11,10 @@ extends RefCounted
 const NO_LIMIT: int = 1 << 30
 
 
+## Puestos de las que andan en formación en esta fase (`ArmyMarch`): casilla -> id. Su dueña llega aunque aún no la haya dejado otra.
+static var _reserved: Dictionary = {}
+
+
 ## Casilla sin hueco (`Squads.full`). `occupied` es casilla -> unidades que hay en ella.
 static func _full(occupied: Dictionary, cell: Vector2i) -> bool:
 	return Squads.full(int(occupied.get(cell, 0)))
@@ -1250,7 +1254,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		var reaches: bool = n == u.path.size()
 		if not reaches:
 			# Acabar el turno solo en casillas con hueco: se retrocede por la ruta hasta una.
-			while n > 0 and _full_for(state, u, occupied, u.path[n - 1]):
+			while n > 0 and (_full_for(state, u, occupied, u.path[n - 1]) or int(_reserved.get(u.path[n - 1], u.id)) != u.id):
 				n -= 1
 		for i in n:
 			traveled.append(u.path[i])
@@ -1261,7 +1265,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 		if u.path.is_empty() and u.pos != o.target_pos and not u.flying \
 				and not map.is_walkable_for(o.target_pos, u.owner):
 			o.target_pos = u.pos
-		if u.pos == o.target_pos and (Squads.full(int(occupied.get(u.pos, 0)) - 1) \
+		if u.pos == o.target_pos and int(_reserved.get(u.pos, -1)) != u.id and (Squads.full(int(occupied.get(u.pos, 0)) - 1) \
 				or (u.flying and not map.is_walkable(u.pos) and int(occupied.get(u.pos, 0)) > 1)):
 			_settle_full_target(state, u, occupied, traveled)
 	if o.status == Order.STATUS_COMPLETED or (o.is_active() and u.pos == o.target_pos):
@@ -2036,6 +2040,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	_route_memo.clear()
 	_route_freed.clear()
 	_route_memo_on = true
+	var staged: Array[Dictionary] = ArmyMarch.begin(state, data, only)
 	var order_ids: Array = _priority_ids(state)
 	_find_covered(state, data)
 	# Paso 0 (posiciones de inicio): registros de persecución y golpes ya a alcance.
@@ -2212,6 +2217,8 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			out.append({"type": "moved", "unit_id": u.id, "from": c["start"], "to": u.pos, "path": traveled})
 	occupied.clear()
 	occupied.merge(_counts(state.units))
+	if not staged.is_empty():
+		ArmyMarch.end(state, staged, occupied, out)
 	return out
 
 

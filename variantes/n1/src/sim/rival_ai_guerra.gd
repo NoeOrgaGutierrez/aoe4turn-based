@@ -476,7 +476,7 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 		mem["wave_start"] = Squads.men(ready)
 		mem["wave_number"] = int(mem.get("wave_number", 0))
 		if ai._p("focus") > 0:
-			ai._s.set_army(_ids(ready), 1, ai.who) # al paso del más lento: llegan juntos
+			ai._s.set_army(_ids(ready), 1, ai.who) # en formación: llegan juntos
 	var members: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem["wave_ids"].has(u.id))
 	var home: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not mem["wave_ids"].has(u.id) and not mem.get("raid_ids", []).has(u.id))
 	var raiders: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
@@ -496,8 +496,18 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 		return home + raiders
 	if _should_recall(ai, members, home, threats):
 		return members + home + raiders # la defensa los usa y luego siguen
+	_join_army(ai, members)
 	_advance(ai, members)
 	return home + raiders
+
+
+## Los refuerzos entran en el ejército de la oleada cuando la alcanzan: antes, la harían esperar.
+static func _join_army(ai: RivalAI, members: Array[Unit]) -> void:
+	if ai._p("focus") <= 0:
+		return
+	var here: Array[Unit] = _near(members, _center(_front(ai, members)), 5)
+	if here.any(func(u: Unit) -> bool: return u.army == 0 or u.army != here[0].army):
+		ai._s.set_army(_ids(here), 1, ai.who)
 
 
 ## Los malheridos (menos del `hurt_pct` de su vida) a los que nadie alcanza este turno: vuelven a casa si allí hay quien los cure.
