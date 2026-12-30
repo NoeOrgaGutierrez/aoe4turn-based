@@ -143,7 +143,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if session.set_rally_point(selected_building, c):
 					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			if not (mb.shift_pressed and _start_aim(mb)):
+			if not _start_aim(mb):
 				if not (mb.shift_pressed and _queue_at(get_global_mouse_position())):
 					_order_at(get_global_mouse_position())
 				cancel_move()
@@ -212,9 +212,8 @@ func _move_input(event: InputEvent) -> bool:
 	return false
 
 
-## Mayús y clic derecho, o el clic de «Mover» (en Firefox, Mayús y clic derecho abre el menú del navegador), con tropas elegidas donde se las
-## mandaría andar: la orden espera a que se suelte el botón. Si antes se arrastra, las tropas se forman mirando hacia allí; si no, el clic
-## hace lo de siempre. false si ahí se ordena otra cosa.
+## Clic derecho, o el de «Mover», con tropas elegidas donde se las mandaría andar: la orden espera a que se suelte el botón. Si antes se
+## arrastra, las tropas se forman mirando hacia allí; si no, van sin más. false si ahí se ordena otra cosa.
 func _start_aim(mb: InputEventMouseButton) -> bool:
 	var mouse: Vector2 = get_global_mouse_position()
 	if not selected.any(func(id: int) -> bool: return session.state.units.has(id) and session.data.is_military(session.state.units[id].kind)) \
@@ -246,7 +245,7 @@ func _aim_input(event: InputEvent) -> bool:
 func _finish_aim() -> void:
 	var look: Vector2i = _aim_look()
 	var at: Vector2 = _aim_pos
-	var shift: bool = _aim_shift and (move_mode or look == Vector2i.ZERO) # con el derecho, arrastrar no encola: forma ya
+	var shift: bool = _aim_shift
 	var moving: bool = move_mode
 	_stop_aim()
 	if selected.is_empty():
@@ -538,6 +537,8 @@ func _finish_select(release_pos: Vector2) -> void:
 			if r.has_point(view.unit_world_pos(u) + BODY_OFFSET):
 				ids.append(u.id)
 		ids = SelectionRules.troops_first(session.state, session.data, ids)
+		if _shift_click: # con Mayús, la caja suma a lo que ya estaba
+			ids = SelectionRules.added(selected, ids)
 	else:
 		var best: Unit = null
 		var best_d: float = CLICK_RADIUS

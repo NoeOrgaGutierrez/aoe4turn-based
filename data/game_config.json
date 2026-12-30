@@ -23,7 +23,7 @@
   "relics": { "count": 4, "min_start_distance": 20, "min_distance": 20 },
   "defensive_leash": 3,
   "troops": { "row": 5, "merge_steps": 3 },
-  "defend": { "taken_pct": 75, "answer_pct": 125, "support_pct": 50 },
+  "defend": { "taken_pct": 75, "answer_pct": 125 },
   "enemy_base": { "town_center": 14, "default": 6 },
   "repair": { "cost_mult": 0.5, "effort_mult": 1.0 },
   "work_split": { "per_resource": 1, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4, "next_resource_range": 10,

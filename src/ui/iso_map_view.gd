@@ -124,8 +124,6 @@ var _animating: bool = false
 ## Marcadores de orden temporales (FR-026) y casilla bajo el ratón (FR-024).
 var markers := WorldMarkers.new()
 var hover_cell := Vector2i(-1, -1)
-## Enemigos que apoyarían al que se señala si se le ataca (`CombatForecast.fight`): se marcan en rojo.
-var helpers: Array[int] = []
 ## Al mantener el botón para orientar a las tropas: destino (`cell`) y hacia dónde mirarán (`look`). Vacío si no se está apuntando.
 var aim: Dictionary = {}
 ## Hasta dónde llega lo seleccionado y qué casillas están a tiro del enemigo (`CombatForecast.reach`); {} = no se dibuja.
@@ -1549,10 +1547,6 @@ class _EntityDrawer extends Node2D:
 			draw_polyline(base + PackedVector2Array([base[0]]), Color(1, 1, 1, 0.45), 1.5)
 		for u: Unit in view.hovered_units(hc):
 			_draw_ellipse(view.unit_world_pos(u), IsoMapView.ring_of(u).x, IsoMapView.ring_of(u).y, Color(1, 1, 1, 0.8), 1.5)
-		for id in view.helpers:
-			var h: Unit = view.session.state.units.get(id)
-			if h != null and not h.dead:
-				_draw_ellipse(view.unit_world_pos(h), IsoMapView.ring_of(h).x, IsoMapView.ring_of(h).y, Color(1.0, 0.3, 0.2, 0.9), 2.0)
 		for b: Building in view.hovered_buildings(hc):
 			var edge: PackedVector2Array = view.footprint(b.origin, b.size)
 			draw_colored_polygon(edge, Color(1, 1, 1, 0.1))

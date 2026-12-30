@@ -26,7 +26,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   clic_der_shift_casilla X Y | clic_der_shift_unidad ID | clic_shift_casilla X Y   lo mismo con Mayús (encolar órdenes)
-##   apuntar X1 Y1 X2 Y2         mantiene Mayús y el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo (con `izq` detrás, el izquierdo sin Mayús, para «Mover»); `soltar` da la orden
+##   apuntar X1 Y1 X2 Y2         mantiene el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo (con `izq` detrás, el izquierdo, para «Mover»); `soltar` da la orden
 ##   mayus 1|0                  deja Mayús pulsado o lo suelta
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
@@ -41,7 +41,7 @@ extends SceneTree
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad clubman 30 30 rival`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
-##   defender BANDO               pone a defenderse a las tropas de ese bando (para probar cómo se apoyan)
+##   defender BANDO               pone a defenderse a las tropas de ese bando
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   ventana ANCHO ALTO           cambia el tamaño de la ventana en marcha (la interfaz se amplía sola en las grandes)
@@ -206,13 +206,13 @@ func _orden(p: PackedStringArray) -> bool:
 			await _frames(5)
 			await _mover_raton(_a_pantalla(from))
 			_apunta_izq = p.size() > 5 and p[5] == "izq"
-			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, true, not _apunta_izq)
+			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, true)
 			_soltar_en = _a_pantalla(_main.view.cell_to_world(Vector2i(int(p[3]), int(p[4]))))
 			await _mover_raton(_soltar_en, MOUSE_BUTTON_MASK_LEFT if _apunta_izq else MOUSE_BUTTON_MASK_RIGHT)
 			await _frames(3)
 			return true
 		"soltar":
-			await _boton_raton(_soltar_en, MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, false, not _apunta_izq)
+			await _boton_raton(_soltar_en, MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, false)
 			await _frames(3)
 			return true
 		"mayus":

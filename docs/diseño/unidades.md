@@ -112,18 +112,18 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 
 ## Formación
 
-(Noe, 30 dic 2026: quitar «Formar ejército», que no convencía, y quedarse con orientar: «con el shift, con el clic derecho manteniéndolo, puedas
-orientar a las tropas y se pongan en formación, delante los que van a melee y atrás los arqueros».) No hay ejércitos: se manda a las tropas que
+(Noe, 30 dic 2026: quitar «Formar ejército», que no convencía, y quedarse con orientar: «con el clic derecho manteniéndolo, puedas
+orientar a las tropas y se pongan en formación», delante los que van a melee y atrás los arqueros.) No hay ejércitos: se manda a las tropas que
 estén seleccionadas.
 
-- Con tropas seleccionadas, `Mayús` y clic derecho **mantenido** en el destino, se arrastra hacia donde tienen que mirar (una de las 8
-  direcciones) y se suelta (`Order.look`, `Ranks`). También con «Mover» y el clic izquierdo mantenido, sin `Mayús`: en Firefox `Mayús` y clic derecho abre el menú del navegador.
+- Con tropas seleccionadas (una caja con el ratón, o `Mayús` y clic en cada una), clic derecho **mantenido** en el destino, se arrastra hacia donde tienen que mirar (una de las 8
+  direcciones) y se suelta (`Order.look`, `Ranks`). También con «Mover» y el clic izquierdo mantenido. Con `Mayús`, se encola.
 - Se ponen en filas de 5 como mucho (`troops.row` de `data/game_config.json`): delante las de cuerpo a cuerpo y detrás las que tiran de lejos. La
   casilla que se pulsa es el centro de la primera fila. Si no caben (casas, la orilla), lo más cerca que haya sitio.
 - Cada tropa anda hasta su puesto a su paso, sin esperar a las demás, y al llegar se queda mirando hacia allí. Sirve para girarlas sin irse
   del sitio (gasta los pasos que haga falta).
 - Los aldeanos y exploradores seleccionados van también, pero no forman. El caza tampoco.
-- Un clic derecho normal las manda sin formación, como siempre. No cambia el combate: solo quién queda delante.
+- Un clic derecho corto las manda sin formación, como siempre. No cambia el combate: solo quién queda delante.
 - La máquina marcha así con sus oleadas (`ia.md`). Tests en `tests/test_formacion.gd`.
 
 ## Juntar escuadras

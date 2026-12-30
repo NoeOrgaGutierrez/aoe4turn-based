@@ -288,8 +288,6 @@ static func _together(events: Array[Dictionary]) -> Array[Dictionary]:
 			keys.append(["siege", to] if to < 0 else ["by", by])
 			if ranged and to >= 0:
 				keys.append(["volley", to, step])
-		elif ev.has("support"): # las que apoyan a la misma salen juntas
-			keys.append(["help", to, int(ev["support"]), ranged])
 		var g: Dictionary = {}
 		for key: Array in keys:
 			if open.has(key):
@@ -297,15 +295,13 @@ static func _together(events: Array[Dictionary]) -> Array[Dictionary]:
 				break
 		if g.is_empty():
 			g = {"blows": [], "by": {}, "to": {}, "step": -1, "ranged": ranged, "order": out.size(), "counter": ev.has("counter"),
-				"shot": shot, "fells": {}, "helped": {}}
+				"shot": shot, "fells": {}}
 			out.append(g)
 		for key: Array in keys:
 			open[key] = g
 		g["blows"].append(ev)
 		g["by"][by] = true
 		g["to"][to] = true
-		if ev.has("support"):
-			g["helped"][int(ev["support"])] = true
 		if int(ev.get("fell", 0)) > 0:
 			g["fells"][to] = true
 		g["step"] = maxi(g["step"], step if step >= 0 else 1 << 20)
@@ -329,7 +325,7 @@ static func _held_by(g: Dictionary, left: Array[Dictionary], dying: Dictionary) 
 		if is_same(other, g):
 			continue
 		if g["counter"] and not other["counter"] and not other["shot"] and (_touch(other["fells"], g["by"]) \
-				or (_touch(other["by"], g["to"]) and (_touch(other["to"], g["by"]) or _touch(other["to"], g["helped"])))):
+				or (_touch(other["by"], g["to"]) and _touch(other["to"], g["by"]))):
 			out.append(other)
 		elif (g["shot"] or not other["counter"]) and not other["shot"] and _touch(other["by"], g["fells"]):
 			out.append(other)
@@ -361,7 +357,6 @@ static func _merge_ring(left: Array[Dictionary], dying: Dictionary) -> void:
 			whole["by"].merge(g["by"])
 			whole["to"].merge(g["to"])
 			whole["fells"].merge(g["fells"])
-			whole["helped"].merge(g["helped"])
 			whole["step"] = maxi(whole["step"], g["step"])
 			whole["counter"] = whole["counter"] and g["counter"]
 			for k in left.size():
@@ -379,7 +374,7 @@ static func _turn_key(g: Dictionary, last: Dictionary, focus: Dictionary, first:
 		early = early or (not g["counter"] and int(first[uid]) < int(g["step"]))
 	var near: int = 5
 	if not last.is_empty():
-		if g["counter"] and (_touch(g["by"], last["to"]) or _touch(g["helped"], last["to"])) and _touch(g["to"], last["by"]):
+		if g["counter"] and _touch(g["by"], last["to"]) and _touch(g["to"], last["by"]):
 			near = 0
 		elif _touch(g["to"], focus):
 			near = 1

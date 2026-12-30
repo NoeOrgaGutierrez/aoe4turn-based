@@ -145,3 +145,7 @@ func test_la_direccion_va_en_la_partida_en_red_y_en_la_guardada() -> void:
 	old.add("order_move", [_ids(men), Vector2i(30, 20)])
 	assert_eq(old.apply(b, "player"), 1)
 	assert_eq(b.state.units[men[0].id].order.look, Vector2i.ZERO)
+
+
+func test_con_mayus_la_caja_suma_sin_quitar() -> void:
+	assert_eq(SelectionRules.added([5, 2] as Array[int], [2, 7] as Array[int]), [2, 5, 7] as Array[int])

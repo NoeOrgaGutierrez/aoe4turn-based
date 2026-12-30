@@ -14,6 +14,15 @@ static func toggle(selected: Array[int], affected: Array[int]) -> Array[int]:
 	return result
 
 
+static func added(selected: Array[int], more: Array[int]) -> Array[int]:
+	var result: Array[int] = selected.duplicate()
+	for id in more:
+		if not result.has(id):
+			result.append(id)
+	result.sort()
+	return result
+
+
 ## De lo que abarca un arrastre, las tropas si hay alguna: a los aldeanos se les coge aparte, para no llevárselos a la guerra.
 static func troops_first(state: GameState, data: GameData, ids: Array[int]) -> Array[int]:
 	var troops: Array[int] = ids.filter(func(id: int) -> bool: return not data.can_work(state.units[id].kind))

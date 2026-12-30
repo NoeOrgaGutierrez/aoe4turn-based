@@ -86,8 +86,8 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   un enemigo sale en su lugar el resultado del ataque. Con "Mover", el siguiente clic
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
-  **Orientar**: con tropas elegidas, `Mayús` y clic derecho mantenido (o «Mover» y clic izquierdo mantenido) y arrastrar 24 px o más. Una flecha amarilla
-  dice hacia dónde mirarán y se ve el puesto de cada una; la orden se da al **soltar**. Un clic corto con `Mayús` sigue encolando. Con «Mover» y `Mayús`, arrastrar encola el destino con su dirección. `Esc` o el otro botón lo dejan sin dar la orden.
+  **Orientar**: con tropas elegidas, clic derecho mantenido (o «Mover» y clic izquierdo mantenido) y arrastrar 24 px o más. Una flecha amarilla
+  dice hacia dónde mirarán y se ve el puesto de cada una; la orden se da al **soltar**. Con `Mayús`, corto o arrastrando, se encola. `Esc` o el otro botón lo dejan sin dar la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
   reserva, cuántos **grupos** de aldeanos lo recogen (órdenes activas; la granja cuenta como comida; `HandWork.count`, con test)
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
@@ -143,7 +143,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Juntar**: botón de las escuadras a medias que caben en una (icono `ui/merge`). Reglas en `unidades.md`.
 - **Grupos de control (#228)**: `Mayús+1..9` asigna la selección a un grupo; `1..9` la recupera y una segunda pulsación
   centra la cámara. Solo se guardan unidades propias vivas. Doble clic selecciona todas las unidades propias visibles
-  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades.
+  del mismo tipo en pantalla; `Mayús`+clic añade o quita unidades y `Mayús`+arrastrar suma las de la caja.
 - **Atajos globales (#228)**: `Intro` termina turno (o lleva a la siguiente tropa sin órdenes; `Mayús+Intro` lo termina siempre, ver `turnos.md`), `Inicio` centra el
   centro urbano (al repetir, el siguiente) y `Supr` cancela la orden de las unidades, la cola del edificio o su obra; sin nada que cancelar, elimina el edificio. No se usan combinaciones
   `Ctrl+número`, reservadas por el navegador. Los grupos se guardan junto a la ranura, fuera del estado de simulación.

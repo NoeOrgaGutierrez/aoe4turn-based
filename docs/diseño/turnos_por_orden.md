@@ -34,18 +34,8 @@ de una escuadra son los de `combate.md`.
 daño, también de las torres, y responde un 25 % más fuerte, hasta que vuelva a hacer algo. No hay que mandarlo. Quien dispara desde fuera
 de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso.
 
-**Apoyo** (`Support`; Noe, 30 dic 2026: que sea el «comportamiento por defecto del modo defensa»). Cuando un enemigo ataca a una unidad tuya o de
-un aliado, también a un aldeano, las tropas que **se están defendiendo** y lo tienen a su alcance sin moverse le pegan también: las de cuerpo a
-cuerpo, si están pegadas a él; las que tiran de lejos, si lo tienen a tiro.
-
-- **A quien tira de lejos no se le apoya** (Claude, por lo medido abajo): un arquero al que alcanzan se las arregla solo.
-- Cada una apoya **una vez por ronda** y con la **mitad de su golpe** (`support_pct` de `defend`), sin el 25 % de más de la respuesta. Va a la
-  vez que el golpe y la respuesta, y no provoca otra. Si el atacante ya cae, las que no hacen falta no lo gastan.
-- Los edificios atacados no reciben apoyo. Apoyar no quita la defensa.
-- **Se contrarresta** disparando a los de delante desde el máximo alcance (los de detrás ya no llegan), gastándoles antes el apoyo con otra
-  tropa, o atacando a quien quede apartado.
-- Antes de atacar, el cuadro dice cuántas apoyan y cuánto quitan, y se marcan en rojo en el mapa. Solo las que se ven.
-- La máquina lo cuenta al decidir si le compensa atacar, y sus tropas también se apoyan.
+**Cada tropa solo responde a quien la ataca a ella.** Hubo un apoyo de las cercanas y se quitó (Noe, 30 dic 2026: «si no, el que ataque a unas tropas
+que estén cercanas siempre va a morir»).
 
 **Atacar con varias a la vez.** Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho
 falta siguen elegidas y libres.
@@ -91,8 +81,7 @@ La máquina no lo necesita: decide de nuevo cada turno.
 - Dada una unidad recién creada, cuando se le manda andar, entonces anda en ese mismo turno.
 - Dada una torre, entonces dispara una vez por ronda, en el turno de su bando.
 - Dada una tropa que no hace nada en su turno, entonces recibe un 25 % menos y responde un 25 % más fuerte (`tests/test_defenderse.gd`).
-- Dadas unas tropas que se defienden, cuando atacan a una de cuerpo a cuerpo o a un aldeano, suyos o de un aliado, entonces apoyan las que llegan, a
-  mitad de fuerza y una vez por ronda (`tests/test_apoyo.gd`).
+- Dada una tropa que se defiende, cuando atacan a la de al lado, entonces no hace nada.
 - Dada una tropa sin órdenes al lado de un enemigo, cuando acaba el turno, entonces no ataca.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
 - Dado un ataque guardado, cuando el enemigo se va a donde no se le alcanza, entonces la tropa pide otra orden (`tests/test_stale_orders.gd`).
@@ -116,8 +105,7 @@ arqueros, y los tres). Cada defensa tiene quien la gane atacando:
 | Lanceros y arqueros | arqueros, lanceros y arqueros, los tres |
 | Los tres | arqueros, lanceros y arqueros, los tres |
 
-Con un ejército igual y de un solo tipo gana quien se queda quieto, también sin apoyo; con uno mezclado, quien ataca. Si se apoyara también a los
-arqueros, a los arqueros quietos no les ganaba nadie, ni bajando el apoyo al 15 %; por eso a ellos no se les apoya.
+Con un ejército igual y de un solo tipo gana quien se queda quieto; con uno mezclado, quien ataca.
 
 ## Decisiones
 
