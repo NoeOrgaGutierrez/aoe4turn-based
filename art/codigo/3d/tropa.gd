@@ -45,7 +45,8 @@ static func hojas(civ: String, tropas: Array, maquinas: Dictionary) -> Dictionar
 				h.merge({"tamano": Vector2i(112, 104), "ancla": Vector2i(56, 72)})
 			elif anim in ["attack", "die"]:
 				h.merge({"tamano": Vector2i(96, 80), "ancla": Vector2i(48, 60)})
-			elif tr[2].get("arma", "") in ["lanza", "alabarda", "pica", "arco_largo", "guja", "berdiche", "baculo", "mandoble"] or tr[2].get("espalda", "") == "estandarte":
+			elif tr[2].get("arma", "") in ["lanza", "alabarda", "pica", "arco_largo", "guja", "berdiche", "baculo", "mandoble"] or tr[2].get("espalda", "") == "estandarte" \
+					or (anim == "idle" and tr[2].get("arma", "") == "mosquete"): # al hombro, la boca sube al respirar
 				h.merge({"tamano": Vector2i(64, 80), "ancla": Vector2i(32, 64)})
 			r[_clave(civ, tr[0], tr[1], anim)] = h
 	for tipo: String in maquinas:

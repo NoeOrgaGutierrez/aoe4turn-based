@@ -85514,13 +85514,13 @@
   "unit/janissary_idle_otomanos_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -88492,13 +88492,13 @@
   "unit/musketeer_idle_alemania_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -88510,13 +88510,13 @@
   "unit/musketeer_idle_china_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -88528,13 +88528,13 @@
   "unit/musketeer_idle_francia_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -88546,13 +88546,13 @@
   "unit/musketeer_idle_inglaterra_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -88582,13 +88582,13 @@
   "unit/musketeer_idle_mongolia_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -89530,13 +89530,13 @@
   "unit/redcoat_idle_inglaterra_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
@@ -96211,13 +96211,13 @@
   "unit/strelets_idle_rus_age4": {
     "anchor": [
       32,
-      56
+      64
     ],
     "directions": 8,
     "fps": 5.0,
     "frame_size": [
       64,
-      72
+      80
     ],
     "frames": 8,
     "loop": true,
