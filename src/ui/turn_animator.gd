@@ -493,7 +493,8 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 func _deal_figures(uid: int, blows: Array) -> void:
 	if not _squads.has(uid) or blows.filter(func(b: Dictionary) -> bool: return not b["splash"]).size() < 2:
 		return
-	var spots: Array[Vector2] = UnitSlots.formation(_squads[uid])
+	var spots: Array[Vector2] = UnitSlots.formation(_squads[uid],
+		UnitSlots.heading_of(SpriteAnimator.direction_index(blows.back()["face"])))
 	var free: Array = range(spots.size())
 	var figs: Array = []
 	for blow: Dictionary in blows:
@@ -794,7 +795,7 @@ func facing_of(uid: int) -> Vector2i:
 	return Vector2i(signi(d.x), signi(d.y))
 
 
-## Hacia dónde mira un golpe (vector de casilla hacia su objetivo); cero si no golpea. Cada figura mira al suyo.
+## Hacia dónde mira un golpe (vector de casilla hacia su objetivo); cero si no golpea. Cada figura mira al suyo; con -1, la escuadra entera.
 func strike_facing_of(uid: int, figure: int = 0) -> Vector2i:
 	var f: Vector2i = _blow_of(uid, figure).get("face", _by_unit.get(uid, {}).get("face", Vector2i.ZERO))
 	return Vector2i(signi(f.x), signi(f.y))
@@ -910,6 +911,8 @@ static func _fly(out: Array[Dictionary], uid: int, shot: Dictionary, p: float) -
 	var a: Vector2 = (shot["from"] as Vector2) + Vector2(0, -22)
 	var b: Vector2 = (shot["to"] as Vector2) + Vector2(0, -14)
 	var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
-	out.append({"unit_id": uid, "offs": shot.get("offs", UnitSlots.formation(mini(int(shot.get("men", 1)), 4))), "from": shot["from"], "to": shot["to"], "t": t,
+	var way: Vector2 = (shot["to"] as Vector2) - (shot["from"] as Vector2)
+	var row: int = SpriteAnimator.direction_index(Vector2i(Vector2(way.x / 64.0 + way.y / 32.0, way.y / 32.0 - way.x / 64.0).round()))
+	out.append({"unit_id": uid, "offs": shot.get("offs", UnitSlots.formation(mini(int(shot.get("men", 1)), 4), UnitSlots.heading_of(row))), "from": shot["from"], "to": shot["to"], "t": t,
 		"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
 		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
