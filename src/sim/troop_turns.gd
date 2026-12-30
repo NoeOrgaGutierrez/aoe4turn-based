@@ -100,7 +100,7 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):
 				_blows(state, data, [u] as Array[Unit], out, true)
 			u.attack_unit_id = -1
-		for men: Array[Unit] in _armies(state, who):
+		for men: Array[Unit] in armies(state, who):
 			out.append_array(ArmyMarch.close_ranks(state, data, men))
 	for u: Unit in state.units.values():
 		if u.owner == who:
@@ -186,7 +186,7 @@ static func _gets_there(state: GameState, data: GameData, u: Unit) -> bool:
 
 
 ## Los ejércitos de `who`, cada uno con sus tropas vivas.
-static func _armies(state: GameState, who: String) -> Array[Array]:
+static func armies(state: GameState, who: String) -> Array[Array]:
 	var by_id: Dictionary = {}
 	var ids: Array = state.units.keys()
 	ids.sort()
