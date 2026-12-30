@@ -21,8 +21,8 @@ static func run(ai: RivalAI) -> void:
 			_end_wave(ai, soldiers)
 		mem.erase("raid_ids")
 		return
-	if not mem.get("wave_active", false) and RivalAICivs.escort_relic(ai, soldiers):
-		return
+	var escort: Array[Unit] = RivalAICivs.escort_relic(ai, soldiers)
+	soldiers = soldiers.filter(func(u: Unit) -> bool: return not escort.has(u))
 	var threats: Array[Unit] = _threats(ai)
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
@@ -515,7 +515,7 @@ static func _hurt(ai: RivalAI, members: Array[Unit]) -> Array[Unit]:
 
 
 ## Sale con `wave_size` tropas, más las de cada oleada anterior y las de cada edad (y al menos `wave_pct` por cada 100 aldeanos), si cree que gana a lo que ha visto
-## (`attack_pct`); tras `wave_patience` turnos sin salir se conforma con menos.
+## (`attack_pct`); tras `wave_patience` turnos sin salir se conforma con menos. Con enemigos en casa no sale, salvo que le sobre fuerza (`finish_pct`).
 static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> bool:
 	var mem: Dictionary = ai._mem()
 	var need: int = mini(ai._p("max_soldiers"), ai._p("wave_size") + ai._p("wave_growth") * int(mem.get("wave_number", 0)) \
@@ -527,8 +527,8 @@ static func _can_launch(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]
 		var foes: Array[Unit] = _remembered_army(ai)
 		if not foes.is_empty() and ratio(ai, soldiers, foes) >= ai._p("finish_pct"):
 			need = mini(need, ai._p("wave_size") * 2)
-	if ai._state.turn < ai._paced("first_attack_turn") or Squads.men(soldiers) < mini(need, ai._p("wave_max")) or not threats.is_empty() \
-			or RivalAICivs.relic_target(ai).x >= 0:
+	if ai._state.turn < ai._paced("first_attack_turn") or Squads.men(soldiers) < mini(need, ai._p("wave_max")) \
+			or (not threats.is_empty() and (ai._p("focus") <= 0 or ratio(ai, soldiers, threats) < ai._p("finish_pct"))):
 		return false
 	var late: bool = ai._state.turn - int(mem.get("wave_end", 0)) >= ai._paced("wave_patience")
 	return ratio(ai, soldiers, _remembered_army(ai)) >= (ai._p("retreat_pct") * 5 / 4 if late else ai._p("attack_pct"))
