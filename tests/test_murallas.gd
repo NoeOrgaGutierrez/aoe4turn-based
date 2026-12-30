@@ -68,8 +68,7 @@ func test_datos_de_muralla_y_puerta() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all(), str(d.errors))
 	assert_eq(d.building_size("wall"), Vector2i(1, 1))
-	assert_eq(d.max_hp("wall"), 400)
-	assert_eq(d.armor("wall"), 8)
+	assert_eq(d.max_hp("wall"), 600)
 	assert_eq(d.building_cost("wall"), {"stone": 5})
 	assert_eq(d.build_effort("wall"), 1)
 	assert_eq(d.barrier("wall"), "wall")
@@ -263,7 +262,7 @@ func test_mover_sin_camino_no_ataca_el_muro() -> void:
 		_tick(s)
 	assert_true(foe.pos.x < 20)
 	for piece in column:
-		assert_eq(piece.hp, 400, "nadie toca la muralla")
+		assert_eq(piece.hp, 600, "nadie toca la muralla")
 
 
 func test_el_enemigo_rodea_si_hay_hueco() -> void:
@@ -278,7 +277,7 @@ func test_el_enemigo_rodea_si_hay_hueco() -> void:
 			break
 	assert_eq(foe.pos, Vector2i(26, 20), "rodea la muralla por el hueco")
 	for piece in column:
-		assert_eq(piece.hp, 400, "sin atacar nada")
+		assert_eq(piece.hp, 600, "sin atacar nada")
 
 
 func test_linea_de_muralla_recta_y_diagonal() -> void:
@@ -329,6 +328,45 @@ func test_build_wall_line_con_un_arrastre() -> void:
 		_tick(s)
 	for id in r["building_ids"]:
 		assert_true(s.state.buildings[id].complete, "la línea se levanta sola con dos aldeanos")
+
+
+func test_un_grupo_levanta_cuatro_tramos_por_turno() -> void:
+	var s := _session()
+	reveal_all(s.state)
+	var u := _unit(s, "villager", Vector2i(12, 11), "player")
+	assert_eq(u.figures(), 4)
+	var r: Dictionary = s.build_wall_line([u.id] as Array[int], Vector2i(12, 10), Vector2i(23, 10), "player")
+	var done: Array[int] = []
+	for i in 3:
+		_tick(s)
+		done.append(r["building_ids"].filter(func(id: int) -> bool: return s.state.buildings[id].complete).size())
+	assert_eq(done, [4, 8, 12] as Array[int], "las manos que sobran en un tramo siguen con los de al lado")
+
+
+func test_dos_grupos_no_desperdician_manos_en_la_muralla() -> void:
+	var s := _session()
+	reveal_all(s.state)
+	# El segundo grupo empieza en mitad de la línea: ningún tramo recibe trabajo de más ni cuenta dos veces a quien está en él.
+	var a := _unit(s, "villager", Vector2i(12, 11), "player")
+	var b := _unit(s, "villager", Vector2i(16, 11), "player")
+	var r: Dictionary = s.build_wall_line([a.id, b.id] as Array[int], Vector2i(12, 10), Vector2i(19, 10), "player")
+	_tick(s)
+	for id in r["building_ids"]:
+		var site: Building = s.state.buildings[id]
+		assert_true(site.progress <= site.effort)
+	assert_eq(r["building_ids"].filter(func(id: int) -> bool: return s.state.buildings[id].complete).size(), 8, "ocho personas, ocho tramos")
+
+
+func test_las_manos_que_sobran_solo_siguen_en_la_muralla() -> void:
+	var s := _session()
+	reveal_all(s.state)
+	s.state.stocks["wood"] = 500
+	var u := _unit(s, "villager", Vector2i(12, 11), "player")
+	assert_true(s.order_build([u.id] as Array[int], "house", Vector2i(13, 12), "player")["ok"])
+	var house: Building = s.state.buildings[u.order.target_building_id]
+	s.build_wall_line([u.id] as Array[int], Vector2i(12, 10), Vector2i(12, 10), "player")
+	_tick(s)
+	assert_eq(house.progress, 0, "una casa al lado no recibe nada")
 
 
 func test_build_wall_line_sin_recursos_y_con_obstaculos() -> void:

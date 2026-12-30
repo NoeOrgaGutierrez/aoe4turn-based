@@ -7,22 +7,27 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
 | Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 2 grupos de constructores. Produce grupos de aldeanos y exploradores (cola 5); acepta todo; dispara como la torre (alcance 6, ataque 6) |
-| Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
+| Casa (`house`) | 2×2 | 50 madera | 4 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 3×3 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
 | Granja (`farm`) | 3×3 | 200 madera | 8 | 0 | Transitable; ver `economia.md` |
-| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
-| Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, armadura 3, visión 4. Produce arqueros (cola de 5) |
-| Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 480, armadura 3, visión 4. Produce jinetes (cola de 5) |
-| Mercado (`market`) | 3×3 | 150 madera | 8 | 0 | Edad 2; vida 420, armadura 3, visión 4. Produce comerciantes (cola de 5); ver `comercio.md` |
+| Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
+| Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, visión 4. Produce arqueros (cola de 5) |
+| Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 8 | 0 | Vida 480, visión 4. Produce jinetes (cola de 5) |
+| Mercado (`market`) | 3×3 | 150 madera | 8 | 0 | Edad 2; vida 420, visión 4. Produce comerciantes (cola de 5); ver `comercio.md` |
 | Puesto comercial (`trading_post`) | 3×3 | — | — | 0 | Neutral, sale en el mapa y no se puede atacar; ver `comercio.md` |
-| Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 400, armadura 5, visión 8; alcance 6 y ataque 6 |
-| Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 400, armadura 8; bloquea a todos |
-| Puerta (`gate`, #227) | 1×1 | 30 piedra | 2 | 0 | Edad 3; vida 400, armadura 8; solo deja pasar a su dueño |
+| Torre (`tower`, #227) | 2×2 | 125 piedra + 50 madera | 8 | 0 | Edad 3; vida 500, visión 8; alcance 6 y ataque 6 |
+| Muralla (`wall`, #227) | 1×1 | 5 piedra | 1 | 0 | Edad 3; vida 600; bloquea a todos |
+| Puerta (`gate`, #227) | 1×1 | 30 piedra | 2 | 0 | Edad 3; vida 600; solo deja pasar a su dueño |
 
-Todos tienen `hp` y `armor` (ver `combate.md`): centro urbano 1000, cuartel 480. Con vida 0 quedan en **ruinas** y
+Todos tienen `hp` (ver `combate.md`): centro urbano 1000, cuartel 480. Con vida 0 quedan en **ruinas** y
 dejan de funcionar. Cada edificio muestra su barra de vida al seleccionarlo o dañado.
+
+**Turnos con un grupo de 4** (revisados el 30 dic 2026; a Noe le gusta que se construya deprisa, porque ahora todo cuesta más): 1 la casa,
+los campamentos y el molino; 2 la granja, el mercado, la torre, la herrería y los edificios de tropas; 3 los que además cuestan oro para lo
+más caro (taller de asedio y aeródromo); 4 el centro urbano. El esfuerzo va en múltiplos de 4 siempre que un resto dejaría a un grupo casi sin
+nada que hacer en su último turno.
 
 Un edificio nuevo es datos, salvo que traiga una mecánica nueva.
 
@@ -101,7 +106,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - El centro urbano se defiende solo, igual que una torre y con sus mismos números, desde la primera edad. Mientras se muda (mongoles)
   no dispara. Las murallas no se dibujan unidas a él; a la torre, sí (`joins_walls`).
 - Una torre completa y en pie dispara una vez al turno a la unidad enemiga viva más cercana dentro de 6 casillas
-  (distancia Chebyshev a su huella; empate por id menor). Hace 6 de ataque, con la misma fórmula de daño y armadura
+  (distancia Chebyshev a su huella; empate por id menor). Hace 6 de ataque, con la misma fórmula de daño
   que las unidades; las torres que caen durante ese turno también disparan. Una torre en obra o en ruinas no dispara.
 - Murallas y puertas son piezas de 1×1, cuestan piedra y se desbloquean en la edad 3. La muralla bloquea a todos; la
   puerta terminada solo permite pasar a su dueño. La obra de una puerta todavía bloquea. Una muralla o puerta
@@ -109,7 +114,8 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - El botón de muralla abre un modo de arrastre: cada tramo válido crea una obra, se omiten obstáculos y se detiene
   cuando faltan recursos. La previsualización indica por tramo los obstáculos y muestra el coste total y cuántos tramos
   válidos se construirían antes de confirmar. Los aldeanos se reparten por la línea y, al acabar cada tramo, continúan
-  con el siguiente que esté cerca. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen
+  con el siguiente que esté cerca. Cada tramo da trabajo a una persona: las manos que le sobran al grupo siguen ese mismo turno con los
+  tramos de al lado (hasta 3 casillas), así que un grupo de 4 levanta 4 tramos por turno. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen
   un máximo de 40 casillas. La puerta se coloca como un edificio normal.
 - Mover no ataca las barreras: para abrirse paso se ordena atacar un tramo. Atacar un edificio que está detrás golpea antes el
   tramo que cierra la ruta.
@@ -202,12 +208,12 @@ No hay requisito de tener un cuartel.
 (`art/codigo/edificios/archery_range.gd`: tablones claros sobre zócalo de piedra, tejado de paja verdosa, portón, dianas de paja
 con aros de equipo en el muro y una de pie, rastrillo de arcos y carcaj). El arquero (`archer`) usa por ahora el dibujo, el icono y el
 retrato del lancero (`"sprite": "spearman"` en `data/units.json`, `GameData.sprite_kind`) hasta la parte 2; desde las partes 2-3 tiene arte
-propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 15, ataque 5, armadura 0, visión 6.
+propio y dispara a distancia (`range` 4, ver `combate.md`). Datos: 30 comida + 40 madera, 3 turnos, vida 15, ataque 5, visión 6.
 
-**Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 10, vida 480,
-armadura 3, visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
+**Parte 4 (hecha, establo)**: `stable` en `data/buildings.json` (`produces: ["horseman"]`, 3×3, 200 madera, esfuerzo 8, vida 480,
+visión 4), con 4 fases de obra y arte propio (`art/codigo/edificios/stable.gd`: cuadra de tablones pardo-rojizos sobre
 zócalo de piedra, tejado de paja dorada, portón ancho con la hoja de abajo cerrada, herraduras de hierro en el muro, pesebre con agua,
-balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 34, ataque 9, armadura 1, 7 casillas por turno,
+balas de heno y valla baja). El jinete (`horseman`) tiene dibujo, icono y retrato propios desde la parte 5 (ver `unidades.md`). Datos: 80 comida + 60 oro, 4 turnos, vida 39, ataque 9, 7 casillas por turno,
 visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `cavalry`, parte 6; ver `combate.md`). Los botones de entrenar de cuartel, campo de tiro y establo dicen contra qué son fuertes y débiles. Pruebas: `tests/test_stable.gd`.
 
 ## Criterios de aceptación
@@ -237,7 +243,7 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
   rechaza con un motivo y no cambia el estado.
 - Dada una obra recién colocada, cuando aún no ha terminado el turno, entonces su dueño ya la ve y puede seleccionarla y mandarle más aldeanos; si la cancela, desaparece en el momento.
 
-- Dada una casa con un grupo construyendo, cuando pasan 2 turnos, entonces está terminada y la población máxima
+- Dada una casa con un grupo construyendo, cuando pasa 1 turno, entonces está terminada y la población máxima
   sube 5.
 - Dada una obra con progreso, cuando se cancela, entonces desaparece sin devolver la madera.
 - Dado un aldeano en cola con 1 turno restante, cuando se resuelve el turno, entonces aparece junto al centro
@@ -250,3 +256,4 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
   válidos, se saltan obstáculos, y los constructores continúan la línea.
 - (#227) Dada una puerta terminada, entonces solo la atraviesan las unidades de su dueño; al destruir una barrera,
   entonces desaparece y la ruta se recalcula.
+- Dada una línea de 12 tramos de muralla y un grupo de 4 aldeanos al lado, cuando pasan 3 turnos, entonces está entera.

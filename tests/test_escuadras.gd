@@ -179,7 +179,7 @@ func test_la_prevision_cuenta_las_figuras_que_caen() -> void:
 	var t := _add(s, "spearman", Vector2i(11, 10), "rival")
 	t.hp = t.max_hp / 2
 	var f: Dictionary = CombatForecast.fight(s.state, s.data, [u.id] as Array[int], t.id, -1, "player")
-	assert_eq([f["damage"], f["received"], f["lost_turn"], f["losses"]], [4 * 7, 2 * 7, -1, 0], "dos en pie: pegan la mitad")
+	assert_eq([f["damage"], f["received"], f["lost_turn"], f["losses"]], [4 * 8, 2 * 8, -1, 0], "dos en pie: pegan la mitad")
 	t.hp = t.max_hp * 3 / 4
 	f = CombatForecast.fight(s.state, s.data, [u.id] as Array[int], t.id, -1, "player")
 	assert_eq([f["turns"], f["losses"], f["lost_turn"]], [2, 1, -1], "gana y pierde una figura")

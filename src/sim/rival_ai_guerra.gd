@@ -145,7 +145,7 @@ static func ratio(ai: RivalAI, men: Array[Unit], foes: Array[Unit], towers: Arra
 	for b in towers:
 		var one: int = 0
 		for u in men:
-			one += ai._data.defense_damage(b.kind, u.kind, u.armor)
+			one += ai._data.defense_damage(b.kind, u.kind)
 		hurt += one * 100 / men.size() # una torre tira una flecha
 		life += b.max_hp / 8
 	var ours: int = _punch(ai, men, them) if not them.is_empty() else Squads.men(men) * 500
@@ -172,7 +172,7 @@ static func _punch(ai: RivalAI, men: Array[Unit], foes: Array[Unit]) -> int:
 			for k: String in kinds:
 				var f: Unit = kinds[k][1]
 				if ai._data.can_target(u, f):
-					sum += ai._data.damage_vs(u.kind, u.attack, k, f.armor) * int(ai._data.units[u.kind].get("shots", 1)) * int(kinds[k][0])
+					sum += ai._data.damage_vs(u.kind, u.attack, k) * int(ai._data.units[u.kind].get("shots", 1)) * int(kinds[k][0])
 			known[key] = sum * (92 + 8 * ai._data.unit_range(u)) / maxi(foes.size(), 1)
 		total += int(known[key]) * u.figures()
 	return total
@@ -303,7 +303,7 @@ static func best_target(ai: RivalAI, u: Unit, foes: Array[Unit]) -> Unit:
 		var d: int = RivalAI._cheb(u.pos, t.pos)
 		if d > nearest + 3 or not ai._data.can_target(u, t):
 			continue
-		var dmg: int = ai._data.damage_vs(u.kind, u.attack, t.kind, t.armor)
+		var dmg: int = ai._data.damage_vs(u.kind, u.attack, t.kind)
 		if best == null or dmg > best_dmg or (dmg == best_dmg and (d < best_d or (d == best_d and t.id < best.id))):
 			best = t
 			best_dmg = dmg

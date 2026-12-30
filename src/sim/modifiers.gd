@@ -6,7 +6,7 @@ extends RefCounted
 ## y los sumandos sumando.
 ##
 ## Efectos (`type`): `gather_mult` (target = recurso o `all`), `carry_add` (target = unidad), `stat_mult` y
-## `stat_add` (target = unidad/clase, `stat` = hp, attack, armor, move o range), `cost_mult` (unidades y edificios;
+## `stat_add` (target = unidad/clase, `stat` = hp, attack, move o range), `cost_mult` (unidades y edificios;
 ## `resource` opcional), `train_mult` (turnos de entrenamiento), `build_hp_mult` (vida de los edificios que se
 ## colocan), `population_add` (por edificio terminado del tipo del target) y `age_time_mult` (esfuerzo del monumento para avanzar de edad).
 ## Un target de unidad es un tipo (`villager`), una clase (`infantry`, `spear`...; solo tropas), `land` (tropas que no
@@ -100,9 +100,8 @@ func carry_add(kind: String) -> int:
 
 # --- Estadísticas de unidades ---
 
-## Valor final de `stat` (hp, attack, armor, move, range) de una unidad `kind` con valor base `base`:
-## `round(base × multiplicadores) + sumandos`; el ataque de quien no ataca sigue en 0 y el resto no baja de 1
-## (la armadura, de 0).
+## Valor final de `stat` (hp, attack, move, range) de una unidad `kind` con valor base `base`:
+## `round(base × multiplicadores) + sumandos`; el ataque de quien no ataca sigue en 0 y el resto no baja de 1.
 func unit_stat(kind: String, stat: String, base: int) -> int:
 	var mult: float = 1.0
 	var add: int = 0
@@ -115,7 +114,7 @@ func unit_stat(kind: String, stat: String, base: int) -> int:
 	var v: int = int(round(float(base) * mult)) + add
 	if stat == "attack" and base <= 0:
 		return 0
-	return maxi(v, 0 if stat in ["armor", "attack"] else 1)
+	return maxi(v, 0 if stat == "attack" else 1)
 
 
 func vision_radius(kind: String, base: int) -> int:
@@ -267,7 +266,6 @@ func apply_to_unit(u: Unit) -> void:
 	if new_max != u.max_hp:
 		u.hp = clampi(u.hp + (new_max - u.max_hp), 1, new_max) if u.hp > 0 else u.hp
 		u.max_hp = new_max
-	u.armor = unit_stat(u.kind, "armor", d.armor(u.kind))
 	u.attack = unit_stat(u.kind, "attack", d.attack(u.kind))
 	var base_range: int = d.attack_range(u.kind)
 	u.range_bonus = unit_stat(u.kind, "range", base_range) - base_range

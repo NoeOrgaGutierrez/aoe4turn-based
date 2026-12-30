@@ -99,8 +99,8 @@ func test_la_mejora_cambia_todas_las_tropas_de_la_linea() -> void:
 	s.state.techs["player"] = ["evolve_spearman"]
 	changed = Progress.evolve(s.state, s.data, "player", "spearman")
 	assert_eq(changed, {a.id: "clubman", hurt.id: "clubman"})
-	assert_eq([a.kind, a.hp, a.attack, a.armor], ["spearman", 88, 8, 1])
-	assert_eq([hurt.kind, hurt.hp, hurt.max_hp, hurt.army], ["spearman", 44, 88, 3], "la misma parte de vida y su ejército")
+	assert_eq([a.kind, a.hp, a.attack], ["spearman", 100, 8])
+	assert_eq([hurt.kind, hurt.hp, hurt.max_hp, hurt.army], ["spearman", 50, 100, 3], "la misma parte de vida y su ejército")
 	assert_eq([foe.kind, other.kind], ["clubman", "slinger"], "ni el enemigo ni las otras líneas")
 	assert_eq(String(bar.queue[0]["unit_kind"]), "spearman", "también lo que estaba en cola")
 	assert_eq(bar.waiting, ["spearman"] as Array[String])
@@ -113,7 +113,7 @@ func test_se_paga_y_ocupa_la_cola_del_edificio_que_la_entrena() -> void:
 	var ran := _building(s, "archery_range", Vector2i(10, 10))
 	var smith := _building(s, "blacksmith", Vector2i(15, 10))
 	var u := _unit(s, "slinger", Vector2i(20, 20))
-	assert_eq(s.can_research(smith.id, "evolve_archer")["reason"], "wrong_building", "la herrería solo ataque y armadura")
+	assert_eq(s.can_research(smith.id, "evolve_archer")["reason"], "wrong_building", "la herrería solo ataque y vida")
 	var before: int = s.state.stocks["food"]
 	assert_true(s.research_tech(ran.id, "evolve_archer"))
 	assert_eq(before - int(s.state.stocks["food"]), 50)
@@ -205,3 +205,19 @@ func test_la_maquina_paga_sus_evoluciones() -> void:
 	s.state.rebuild_occupancy()
 	RivalAI.play(s)
 	assert_true(Progress.tech_queued(s.state, "rival", "evolve_spearman"))
+
+
+## Hasta la versión 10 había armadura: al abrir una partida así, cada tropa toma la vida de ahora y sigue igual de herida.
+func test_guardado_con_armadura_pasa_a_vida() -> void:
+	var s := GameSession.new()
+	s.new_game(7)
+	var u := Unit.create(s.state.new_id(), "swordsman", Vector2i(2, 2), s.data)
+	s.state.units[u.id] = u
+	s.state.refresh_units(Unit.OWNER_PLAYER, s.data)
+	var full: int = u.max_hp
+	u.max_hp = 120
+	u.hp = 100
+	var d: Dictionary = s.state.to_dict()
+	d["version"] = 10
+	var back := GameState.from_dict(d)
+	assert_eq([back.units[u.id].hp, back.units[u.id].max_hp], [full - 20, full])

@@ -97,7 +97,7 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 	var data := _data()
 	var s := _state("japon")
 	var samurai := _unit(s, data, "samurai", Vector2i(5, 5))
-	samurai.hp = 60
+	samurai.hp = 100
 	for pos in [Vector2i(4, 5), Vector2i(6, 5)]:
 		var foe := _unit(s, data, "swordsman", pos, "rival")
 		var o := Order.new()
@@ -105,13 +105,13 @@ func test_samurai_desvia_solo_el_primer_golpe() -> void:
 		o.target_unit_id = samurai.id
 		o.target_pos = samurai.pos
 		foe.order = o
-	var hit: int = data.damage_vs("swordsman", 11, "samurai", samurai.armor) * 4 # cada escuadra pega con sus cuatro
+	var hit: int = data.damage_vs("swordsman", 11, "samurai") * 4 # cada escuadra pega con sus cuatro
 	s.ai.clear()
 	var g := GameSession.new()
 	g.data = data
 	g.state = s
 	TroopTurns.finish(s, data, "rival")
-	assert_eq(samurai.hp, 60 - hit - hit / 2)
+	assert_eq(samurai.hp, 100 - hit - hit / 2)
 
 
 func test_samurai_vuelve_a_desviar_en_el_turno_siguiente() -> void:

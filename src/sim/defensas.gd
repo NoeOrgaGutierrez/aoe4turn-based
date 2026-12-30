@@ -17,6 +17,8 @@ const BIT_NW := 128
 
 ## Radio (Chebyshev) en el que un constructor que acaba un tramo busca otro tramo por hacer de su línea.
 const CHAIN_RADIUS := 4
+## Hasta dónde llegan (casillas) las manos que sobran al acabar un tramo.
+const SPILL_RADIUS := 3
 
 
 ## Distancia de Chebyshev de una casilla a la huella de un edificio (0 = dentro).
@@ -78,7 +80,7 @@ static func plan_shots(state: GameState, data: GameData, who: String = "") -> Ar
 				best = u
 				best_d = d
 		if best != null:
-			shots.append({"b": b, "unit": best, "damage": UnitTraits.braced(data, data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + int(shot["extra"]), best)})
+			shots.append({"b": b, "unit": best, "damage": UnitTraits.braced(state, data, data.defense_damage(b.kind, best.kind) + int(shot["extra"]), best)})
 	return shots
 
 
@@ -168,8 +170,35 @@ static func blocking_barrier_to(state: GameState, u: Unit, goals: Array[Vector2i
 	return null
 
 
+## Un tramo da trabajo a una sola persona y los aldeanos van de cuatro en cuatro: las `spare` manos que sobran al acabar `done`
+## siguen este mismo turno con los tramos por hacer a `SPILL_RADIUS` o menos de él (los más cercanos; empate: id menor).
+## Devuelve los que quedan con todo su trabajo hecho, para que el turno los termine.
+static func spill_work(state: GameState, done: Building, spare: int) -> Array[int]:
+	var full: Array[int] = []
+	if done.barrier == "" or spare <= 0:
+		return full
+	var sites: Array[Building] = []
+	for s: Building in state.buildings.values():
+		if not s.complete and not s.is_ruined() and s.owner == done.owner and s.barrier != "" and s.progress < s.effort \
+				and footprint_distance(done.origin, s) <= SPILL_RADIUS:
+			sites.append(s)
+	sites.sort_custom(func(a: Building, b: Building) -> bool:
+		var da: int = footprint_distance(done.origin, a)
+		var db: int = footprint_distance(done.origin, b)
+		return da < db if da != db else a.id < b.id)
+	for s in sites:
+		var given: int = mini(spare, s.effort - s.progress)
+		s.progress += given
+		spare -= given
+		if s.progress >= s.effort:
+			full.append(s.id)
+		if spare <= 0:
+			break
+	return full
+
+
 ## Al acabar un tramo de muralla o puerta, los constructores que lo levantaban pasan al tramo por hacer más cercano
-## (mismo dueño, a `CHAIN_RADIUS` o menos de ellos, con hueco de constructores; empate: id menor). Así una línea
+## (mismo dueño, a `CHAIN_RADIUS` o menos de ellos más lo que alcanzan las manos que sobran, con hueco de constructores; empate: id menor). Así una línea
 ## pedida con un arrastre se levanta sola con pocos aldeanos. Las obras ya las pagó la orden de la línea.
 static func chain_builders(state: GameState, data: GameData, done: Building, builders: Array[Unit]) -> void:
 	if done.barrier == "":
@@ -181,10 +210,10 @@ static func chain_builders(state: GameState, data: GameData, done: Building, bui
 		var best_d: int = 0
 		for sid in sids:
 			var s: Building = state.buildings[sid]
-			if s.complete or s.is_ruined() or s.owner != done.owner or s.barrier == "":
+			if s.complete or s.is_ruined() or s.owner != done.owner or s.barrier == "" or s.progress >= s.effort:
 				continue
 			var d: int = footprint_distance(u.pos, s)
-			if d > CHAIN_RADIUS or _active_builders(state, s) >= data.max_builders(s.kind):
+			if d > CHAIN_RADIUS + SPILL_RADIUS or _active_builders(state, s) >= data.max_builders(s.kind):
 				continue
 			if best == null or d < best_d:
 				best = s

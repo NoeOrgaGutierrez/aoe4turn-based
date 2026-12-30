@@ -80,15 +80,15 @@
     ]
   },
   "armor_1": {
-    "name": "Armaduras", "description": "Todas las unidades terrestres: +1 de armadura.",
+    "name": "Tropas curtidas", "description": "Todas las unidades terrestres: +10 % de vida.",
     "building": "blacksmith", "icon": "ui/blacksmith", "age": 2, "cost": { "food": 150, "gold": 100 }, "turns": 4,
-    "effects": [{ "type": "stat_add", "target": "land", "stat": "armor", "value": 1 }]
+    "effects": [{ "type": "stat_mult", "target": "land", "stat": "hp", "value": 1.1 }]
   },
   "armor_2": {
-    "name": "Blindajes", "description": "Todas las unidades terrestres: otro +1 de armadura.",
+    "name": "Tropas veteranas", "description": "Todas las unidades terrestres: otro +10 % de vida.",
     "building": "blacksmith", "icon": "ui/blacksmith", "age": 4, "cost": { "food": 300, "gold": 200 }, "turns": 5,
     "requires": "armor_1",
-    "effects": [{ "type": "stat_add", "target": "land", "stat": "armor", "value": 1 }]
+    "effects": [{ "type": "stat_mult", "target": "land", "stat": "hp", "value": 1.1 }]
   },
   "evolve_archer": { "unit": "archer", "building": "archery_range", "age": 2, "cost": { "food": 50, "wood": 25 }, "turns": 2 },
   "evolve_crossbowman": { "unit": "crossbowman", "building": "archery_range", "age": 3, "cost": { "food": 100, "gold": 100 }, "turns": 3, "requires": "evolve_archer" },

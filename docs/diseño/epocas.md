@@ -48,36 +48,36 @@ Para avanzar, los aldeanos levantan un **monumento** y se elige una de sus dos v
 
 ## Unidades (`data/units.json`)
 
-Clases (`class`): `infantry`, `spear`, `archer`, `cavalry` (ya existen) y nuevas `gun`, `siege`, `armor`, `air`.
+Clases (`class`): `infantry`, `spear`, `archer`, `cavalry` (ya existen) y nuevas `gun`, `siege`, `armor` (los tanques), `air`.
 Ventajas (`bonus`, multiplicador del ataque contra una clase): el triángulo de `evolucion.md`; soldado ×1,5 `air`; asedio ×3
 contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caza ×1,5 `armor` y `siege`, ×0,7 contra `gun`.
 
-| Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Arm | Alc | Mov | Coste | Turnos | Vis |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 0 | 1 | 4 | 50 comida | 4 el grupo | 4 |
-| `scout` | Explorador | 1 | centro urbano | infantry | 16 | 0 | 0 | 1 | 8 | 80 comida | 3 | 8 |
-| `clubman` | Garrotero | 1 | cuartel | infantry | 20 | 7 | 0 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
-| `slinger` | Hondero | 1 | cuartel | archer | 12 | 4 | 0 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
-| `spearman` | Lancero | 2 | cuartel | spear | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
-| `archer` | Arquero | 2 | campo de tiro | archer | 15 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | 6 |
-| `horseman` | Jinete | 2 | establo | cavalry | 34 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | 6 |
-| `swordsman` | Espadachín | 3 | cuartel | spear | 30 | 11 | 2 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
-| `crossbowman` | Ballestero | 3 | campo de tiro | archer | 19 | 8 | 1 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
-| `knight` | Caballero | 3 | establo | cavalry | 38 | 12 | 3 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
-| `catapult` | Catapulta | 3 | taller de asedio | siege | 34 | 16 (×3,5 a edificios) | 0 | 7 | 3 | 120 madera + 60 oro | 5 | 6 |
-| `musketeer` | Mosquetero | 4 | campo de tiro | gun | 34 | 16 | 1 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
-| `halberdier` | Alabardero | 4 | cuartel | spear | 42 | 16 | 3 | 1 | 4 | 75 comida + 45 oro | 3 | 5 |
-| `cuirassier` | Coracero | 4 | establo | cavalry | 48 | 17 | 4 | 1 | 7 | 100 comida + 110 oro | 4 | 6 |
-| `cannon` | Cañón | 4 | taller de asedio | siege | 40 | 30 | 0 | 7 | 3 | 100 madera + 120 oro | 5 | 6 |
-| `rifleman` | Fusilero | 5 | campo de tiro | gun | 46 | 20 | 2 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
-| `machine_gunner` | Ametrallador | 5 | cuartel | spear | 52 | 20 | 3 | 4 | 4 | 80 comida + 70 oro | 3 | 6 |
-| `dragoon` | Dragón | 5 | establo | cavalry | 58 | 19 | 4 | 3 | 7 | 100 comida + 130 oro | 4 | 6 |
-| `artillery` | Artillería | 5 | taller de asedio | siege | 55 | 40 | 1 | 9 | 3 | 120 madera + 160 oro | 5 | 7 |
-| `soldier` | Soldado | 6 | campo de tiro | gun | 62 | 26 | 3 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
-| `anti_tank` | Anticarro | 6 | cuartel | spear | 58 | 24 | 3 | 6 | 5 | 70 comida + 100 oro | 3 | 7 |
-| `rocket_launcher` | Lanzacohetes | 6 | taller de asedio | siege | 68 | 48 | 2 | 10 | 4 | 140 madera + 200 oro | 5 | 7 |
-| `tank` | Tanque | 6 | establo | armor | 120 | 34 | 6 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
-| `fighter` | Caza | 6 | aeródromo | air | 60 | 22 | 2 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
+| Id | Nombre | Edad | Edificio | Clase | Vida | Atq | Alc | Mov | Coste | Turnos | Vis |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `villager` | Aldeano | 1 | centro urbano | infantry | 12 | 3 | 1 | 4 | 50 comida | 4 el grupo | 4 |
+| `scout` | Explorador | 1 | centro urbano | infantry | 16 | 0 | 1 | 8 | 80 comida | 3 | 8 |
+| `clubman` | Garrotero | 1 | cuartel | infantry | 20 | 7 | 1 | 4 | 40 comida + 15 madera | 2 | 4 |
+| `slinger` | Hondero | 1 | cuartel | archer | 12 | 4 | 3 | 4 | 25 comida + 25 madera | 2 | 5 |
+| `spearman` | Lancero | 2 | cuartel | spear | 25 | 8 | 1 | 4 | 60 comida + 20 madera | 3 | 5 |
+| `archer` | Arquero | 2 | campo de tiro | archer | 15 | 5 | 4 | 4 | 30 comida + 40 madera | 3 | 6 |
+| `horseman` | Jinete | 2 | establo | cavalry | 39 | 9 | 1 | 7 | 80 comida + 60 oro | 4 | 6 |
+| `swordsman` | Espadachín | 3 | cuartel | spear | 37 | 11 | 1 | 4 | 70 comida + 40 oro | 3 | 5 |
+| `crossbowman` | Ballestero | 3 | campo de tiro | archer | 21 | 8 | 5 | 4 | 40 comida + 50 madera + 20 oro | 3 | 6 |
+| `knight` | Caballero | 3 | establo | cavalry | 52 | 12 | 1 | 7 | 90 comida + 90 oro | 4 | 6 |
+| `catapult` | Catapulta | 3 | taller de asedio | siege | 34 | 16 (×3,5 a edificios) | 7 | 3 | 120 madera + 60 oro | 5 | 6 |
+| `musketeer` | Mosquetero | 4 | campo de tiro | gun | 36 | 16 | 5 | 4 | 60 comida + 60 oro | 3 | 6 |
+| `halberdier` | Alabardero | 4 | cuartel | spear | 49 | 16 | 1 | 4 | 75 comida + 45 oro | 3 | 5 |
+| `cuirassier` | Coracero | 4 | establo | cavalry | 60 | 17 | 1 | 7 | 100 comida + 110 oro | 4 | 6 |
+| `cannon` | Cañón | 4 | taller de asedio | siege | 40 | 30 | 7 | 3 | 100 madera + 120 oro | 5 | 6 |
+| `rifleman` | Fusilero | 5 | campo de tiro | gun | 50 | 20 | 6 | 4 | 60 comida + 70 oro | 3 | 6 |
+| `machine_gunner` | Ametrallador | 5 | cuartel | spear | 59 | 20 | 4 | 4 | 80 comida + 70 oro | 3 | 6 |
+| `dragoon` | Dragón | 5 | establo | cavalry | 69 | 19 | 3 | 7 | 100 comida + 130 oro | 4 | 6 |
+| `artillery` | Artillería | 5 | taller de asedio | siege | 58 | 40 | 9 | 3 | 120 madera + 160 oro | 5 | 7 |
+| `soldier` | Soldado | 6 | campo de tiro | gun | 70 | 26 | 6 | 5 | 70 comida + 80 oro | 3 | 7 |
+| `anti_tank` | Anticarro | 6 | cuartel | spear | 64 | 24 | 6 | 5 | 70 comida + 100 oro | 3 | 7 |
+| `rocket_launcher` | Lanzacohetes | 6 | taller de asedio | siege | 72 | 48 | 10 | 4 | 140 madera + 200 oro | 5 | 7 |
+| `tank` | Tanque | 6 | establo | armor | 145 | 34 | 5 | 6 | 150 oro + 100 piedra | 6 | 6 |
+| `fighter` | Caza | 6 | aeródromo | air | 64 | 22 | 3 | 12 | 120 oro + 60 piedra | 5 | 9 |
 
 - Qué entrena cada edificio y cómo pasa una tropa a la siguiente (`replaced_by`) está en `evolucion.md`.
 - El caza **vuela**: se mueve en línea recta ignorando agua, montañas, edificios y recursos, y puede acabar sobre
@@ -95,9 +95,9 @@ contra edificios (`building_bonus`); tanque ×1,5 `gun`, `archer` y `siege`; caz
 | `farm` | Granja | 2 | 3×3 | 60 madera | 3 | Como hoy |
 | `archery_range` | Campo de tiro | 2 | 3×3 | 150 madera | 8 | Línea de tiradores |
 | `stable` | Establo | 2 | 3×3 | 200 madera | 10 | Línea de caballería |
-| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras de ataque y armadura (#226). Los japoneses no la tienen |
-| `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 400, armadura 5 (#227) |
-| `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 400, armadura 8 |
+| `blacksmith` | Forja | 2 | 3×3 | 150 madera + 50 oro | 8 | Mejoras de ataque y vida (#226). Los japoneses no la tienen |
+| `tower` | Torre | 3 | 2×2 | 125 piedra + 50 madera | 8 | Dispara sola: alcance 6, ataque 6, visión 8, vida 500 (#227) |
+| `wall` | Muralla | 3 | 1×1 | 5 piedra | 1 | Bloquea; une con vecinas en 8 direcciones; vida 600 |
 | `gate` | Puerta | 3 | 1×1 | 30 piedra | 2 | Solo pasan las unidades del dueño |
 | `siege_workshop` | Taller de asedio | 3 | 3×3 | 200 madera + 100 oro | 10 | Línea de asedio |
 | `factory` | Fábrica | – | 3×3 | – | – | Ya no se construye; solo queda en partidas guardadas |
@@ -112,7 +112,7 @@ ya conoce `Modifiers`; el selector, la migración de partidas y el HUD se descri
 ## Efectos y mejoras (`data/techs.json`, #226)
 
 Un **efecto** es `{"type": ..., "target": ..., "value": ...}`. Tipos: `gather_mult` (por recurso o `all`), `carry_add`,
-`stat_mult` / `stat_add` (por `kind` o `class`: `hp`, `attack`, `armor`, `move`, `range`), `cost_mult` (por `kind`,
+`stat_mult` / `stat_add` (por `kind` o `class`: `hp`, `attack`, `move`, `range`), `cost_mult` (por `kind`,
 `class` o `building`), `train_mult`, `build_hp_mult`, `population_add` (por casa), `age_time_mult`; desde la parte 2
 de #273 también `vision_add`, `production_slot`, `charge`, `hunt_bounty`, `trade_route`, `relocate`, `dynasty_choice`,
 `hunt_levels`, `queue_haste`, `double_production`, `alarm`, `farm_ring`, `works_as`, `relics` y `viziers` (reglas específicas en `civilizaciones.md`). Los efectos de la civilización, de las mejoras investigadas y de la edad
@@ -128,7 +128,7 @@ la producción del edificio.
 | `baskets` | centro urbano | 1 | 100 comida | 3 | Aldeanos cargan +5 |
 | `melee_1` / `melee_2` | forja | 2 / 4 | 150 comida + 50 oro / 300 comida + 150 oro | 4 / 5 | `infantry`, `spear`, `cavalry` +1 ataque |
 | `ranged_1` / `ranged_2` | forja | 2 / 4 | 150 madera + 50 oro / 300 madera + 150 oro | 4 / 5 | `archer` y `gun` +1 ataque |
-| `armor_1` / `armor_2` | forja | 2 / 4 | 150 comida + 100 oro / 300 comida + 200 oro | 4 / 5 | Todas las unidades terrestres +1 armadura |
+| `armor_1` / `armor_2` | forja | 2 / 4 | 150 comida + 100 oro / 300 comida + 200 oro | 4 / 5 | «Tropas curtidas» y «Tropas veteranas»: todas las unidades terrestres +10 % de vida cada una (los ids son de cuando había armadura; se quedan por las partidas guardadas) |
 
 ## Mundo por edades (`data/world.json`)
 

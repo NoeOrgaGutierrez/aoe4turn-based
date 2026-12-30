@@ -21,10 +21,9 @@ var complete: bool = true
 var walkable: bool = false
 ## "wall" (muralla), "gate" (puerta) o "" (de `data/`, `barrier`): bloquea el paso; la puerta se abre a su dueño.
 var barrier: String = ""
-## Vida actual y máxima y armadura (de `data/`). Con vida 0 queda en ruinas: deja de funcionar.
+## Vida actual y máxima (de `data/`). Con vida 0 queda en ruinas: deja de funcionar.
 var hp: int = 1
 var max_hp: int = 1
-var armor: int = 0
 ## Dueño: "player" o "rival" (#222). Solo el dueño lo usa: produce, deposita y le da visión y población.
 var owner: String = Unit.OWNER_PLAYER
 ## Coste pagado al colocar la obra (con los modificadores de entonces): lo que se devuelve al cancelarla. Vacío =
@@ -78,7 +77,6 @@ func init_hp(data: GameData, mods: Modifiers = null) -> void:
 	if mods != null:
 		max_hp = mods.building_hp(kind, max_hp)
 	hp = max_hp
-	armor = data.armor(kind)
 
 
 func occupies(p: Vector2i) -> bool:
@@ -114,7 +112,7 @@ func to_dict() -> Dictionary:
 	var out: Dictionary = {"id": id, "kind": kind, "origin": [origin.x, origin.y], "size": [size.x, size.y],
 		"queue": q, "rally": rally.duplicate(true),
 		"effort": effort, "progress": progress, "complete": complete, "walkable": walkable,
-		"hp": hp, "max_hp": max_hp, "armor": armor, "owner": owner}
+		"hp": hp, "max_hp": max_hp, "owner": owner}
 	if not paid.is_empty():
 		out["paid"] = paid.duplicate()
 	if relocate_remaining > 0:
@@ -576,7 +574,6 @@ static func from_dict(d: Dictionary) -> Building:
 	b.repairing = bool(d.get("repairing", false))
 	b.hp = int(d.get("hp", 1))
 	b.max_hp = int(d.get("max_hp", b.hp))
-	b.armor = int(d.get("armor", 0))
 	b.owner = String(d.get("owner", Unit.OWNER_PLAYER))
 	for t in d.get("paid", {}):
 		b.paid[String(t)] = int(d["paid"][t])

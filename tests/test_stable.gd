@@ -39,9 +39,8 @@ func test_datos_del_establo_y_el_jinete() -> void:
 	assert_true(d.load_all())
 	assert_eq(d.building_size("stable"), Vector2i(3, 3))
 	assert_eq(d.building_cost("stable"), {"wood": 200})
-	assert_eq(d.build_effort("stable"), 10)
+	assert_eq(d.build_effort("stable"), 8)
 	assert_eq(d.max_hp("stable"), 480)
-	assert_eq(d.armor("stable"), 3)
 	assert_true(d.is_buildable("stable"))
 	assert_eq(d.unit_cost("horseman"), {"food": 160, "gold": 120}, "la escuadra de dos")
 	assert_eq(d.train_turns("horseman"), 5)
@@ -111,7 +110,6 @@ func test_nace_a_los_5_turnos_con_sus_datos() -> void:
 	var u: Unit = s.state.units.values()[0]
 	assert_eq(u.kind, "horseman")
 	assert_eq(u.hp, u.max_hp)
-	assert_eq(u.armor, 1)
 	assert_eq(u.attack, 9)
 	assert_eq(s.data.move_per_turn("horseman"), 7.0)
 	assert_true(u.is_player())
@@ -255,9 +253,9 @@ func test_hojas_e_iconos_del_jinete_en_el_catalogo() -> void:
 	assert_eq(VisualState.unit_sheet("horseman", "die", c), "unit/horseman_die")
 
 
-func test_panel_del_jinete_muestra_ataque_armadura_y_alcance() -> void:
+func test_panel_del_jinete_muestra_ataque_y_alcance() -> void:
 	var s := _session()
 	var u := Unit.create(s.state.new_id(), "horseman", Vector2i(20, 20), s.data)
 	s.state.units[u.id] = u
 	var ids: Array[int] = [u.id]
-	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["life"]).contains("{attack} 9×2  {armor} 1  {range} 1"))
+	assert_true(String(SelectionSummary.summarize(s.state, s.data, ids, -1)["life"]).contains("{attack} 9×2  {range} 1"))

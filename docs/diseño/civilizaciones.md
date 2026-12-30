@@ -79,7 +79,7 @@ El arte propio de cada civilización va después de sus reglas.
 | Escuela de tiro | Arqueros, honderos y ballesteros con +1 de ataque. |
 | Cuadras reales | La caballería cuesta un 10 % menos. |
 | Orden de jinetes | La caballería tiene +10 % de vida. |
-| Armería | Infantería, lanceros y caballería con +1 de armadura. |
+| Armería | Infantería, lanceros y caballería con +10 % de vida. |
 | Maestros albañiles | Los edificios nuevos tienen +20 % de vida. |
 | Torreones | Las torres cuestan un 25 % menos. |
 | Campo de instrucción | Las tropas de tierra se entrenan un 20 % más rápido. |
@@ -91,7 +91,7 @@ El arte propio de cada civilización va después de sus reglas.
 | Blindaje compuesto | Los tanques tienen +15 % de vida. |
 | Acerías | Los tanques cuestan un 15 % menos. |
 | Escuela de aviación | Los cazas tienen +15 % de ataque. |
-| Ejército profesional | Los soldados modernos tienen +1 de armadura. |
+| Ejército profesional | Los soldados modernos tienen +5 % de vida. |
 
 ## Mecánicas hechas (partes 2 y 3)
 
@@ -151,13 +151,13 @@ Unidades propias; cuándo salen y a qué evolucionan está en `evolucion.md`. La
 | Unidad | Edad y edificio | Qué la distingue |
 |---|---|---|
 | Caballero real (franceses) | Hierro, establo | En lugar del caballero. Su carga llega a ×1,5 |
-| Ballestero con pavés (franceses) | Hierro, campo de tiro | En lugar del ballestero. +2 de armadura el turno que no se mueve |
-| Monje guerrero (rus) | Hierro, establo | El turno que golpea, las tropas a 3 casillas tienen +1 de ataque y armadura |
+| Ballestero con pavés (franceses) | Hierro, campo de tiro | En lugar del ballestero. El turno que no se mueve recibe un 20 % menos de daño |
+| Monje guerrero (rus) | Hierro, establo | El turno que golpea, las tropas a 3 casillas tienen +1 de ataque y reciben un 10 % menos de daño |
 | Strelets (rus) | Pólvora, campo de tiro | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
-| Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
+| Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; cada mejora de ataque le cuenta doble |
 | Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
 | Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
-| Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y sin armadura |
+| Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y algo menos de vida |
 | Casaca roja (ingleses) | Pólvora, campo de tiro | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
 | Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |
 | Ozutsu (japoneses) | Pólvora, cuartel | Arma de fuego muy fuerte, lenta y de corto alcance, buena contra edificios |
