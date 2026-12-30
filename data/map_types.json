@@ -12,7 +12,8 @@
   "types": {
     "azar": {
       "name": "Al azar",
-      "description": "Cada partida sale distinta: clima, lagos, ríos, montañas y oasis se sortean.",
+      "description": "Cada partida sale distinta: uno, dos o todos los biomas, y lagos, ríos, montañas y oasis al azar.",
+      "biome_odds": { "one": 0.3, "two": 0.4 },
       "mix": { "lakes": 0.6, "river": 0.35, "mountains": 0.4, "oases": 0.25 }
     },
     "continental": {

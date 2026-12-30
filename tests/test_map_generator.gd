@@ -197,6 +197,33 @@ func test_random_type_mixes_the_others() -> void:
 	assert_true(not MapTypes.validate(tried, data.fauna_data, data.biomes_data, data.units).is_empty(), "un relieve que no existe")
 
 
+## «Al azar» también da mapas de un solo bioma o de dos, con los dos bien presentes (Noe, 30 dic 2026).
+func test_random_type_can_have_one_or_two_biomes() -> void:
+	var data := _data()
+	var counts: Dictionary = {}
+	var singles: Dictionary = {}
+	for sd in 200:
+		var only: Array = MapTypes.variant(data.map_types_data, "azar", _rng(sd))["climate"].get("only", [])
+		counts[only.size()] = int(counts.get(only.size(), 0)) + 1
+		if only.size() == 1:
+			singles[only[0]] = true
+		elif only.size() == 2:
+			assert_true(only[0] != only[1], "dos distintos")
+	assert_true(counts[0] > 30 and counts[1] > 30 and counts[2] > 30, "uno, dos y todos: %s" % counts)
+	assert_eq(singles.size(), 4, "cualquiera puede ser el único")
+	var climates: Dictionary = BiomeGenerator.climate_index(data.biome_ids(), data)
+	for sd in 10:
+		for only: Array in [["cold"], ["hot", "wet"]]:
+			var map := GameMap.create(72, 72)
+			BiomeGenerator.fill(map, sd, data, {"climate": {"only": only, "angle": sd * 36.0}})
+			var seen: Dictionary = {}
+			for b in map.biome:
+				seen[b] = int(seen.get(b, 0)) + 1
+			assert_eq(seen.size(), only.size(), "%s semilla %d" % [only, sd])
+			for c in only:
+				assert_true(int(seen.get(climates[c], 0)) > map.biome.size() / 10, "%s se ve, semilla %d: %s" % [c, sd, seen])
+
+
 ## Una base puede salir mejor que la otra: las dos mitades ya no son espejo.
 func test_halves_are_not_mirrored() -> void:
 	var data := _data()

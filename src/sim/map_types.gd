@@ -66,7 +66,7 @@ static func scatter(rng: RandomNumberGenerator, size: int, count: int, rules: Di
 
 
 ## El mapa concreto que sale de un tipo: los números con holgura (`spread`) se sortean y, en los tipos `mix`, también el clima y
-## qué relieve lleva, cogidos de los demás tipos. Devuelve un tipo completo, sin `mix`.
+## qué relieve lleva, cogidos de los demás tipos, y si tiene un solo bioma, dos o los que dé el clima (`biome_odds`). Devuelve un tipo completo, sin `mix`.
 static func variant(types_data: Dictionary, id: String, rng: RandomNumberGenerator) -> Dictionary:
 	var types: Dictionary = types_data.get("types", {})
 	var out: Dictionary = (types.get(id, {}) as Dictionary).duplicate(true)
@@ -81,6 +81,15 @@ static func variant(types_data: Dictionary, id: String, rng: RandomNumberGenerat
 			if not from.is_empty() and rng.randf() < float(out["mix"].get(k, 0.0)):
 				out[k] = (types[from[rng.randi_range(0, from.size() - 1)]][k] as Dictionary).duplicate(true)
 		out.erase("mix")
+		var odds: Dictionary = out.get("biome_odds", {})
+		var roll: float = rng.randf()
+		var one: float = float(odds.get("one", 0.0))
+		if roll < one + float(odds.get("two", 0.0)):
+			var left: Array[String] = CLIMATES.duplicate()
+			var only: Array[String] = []
+			for i in 1 if roll < one else 2:
+				only.append(left.pop_at(rng.randi_range(0, left.size() - 1)))
+			out["climate"]["only"] = only
 	var spread: Dictionary = types_data.get("spread", {})
 	var climate: Dictionary = out.get("climate", {})
 	climate["angle"] = rng.randf_range(0.0, 360.0)
@@ -169,6 +178,15 @@ static func validate(types_data: Dictionary, fauna: Dictionary, biomes: Dictiona
 			for k in types[id]["mix"]:
 				if not k in ["lakes", "river", "mountains", "oases"] or not _num(types[id]["mix"][k]):
 					errs.append("map_types.json: %s.mix.%s debe ser la probabilidad de un relieve" % [id, k])
+			var odds: Dictionary = types[id].get("biome_odds", {})
+			var sum: float = 0.0
+			for k in ["one", "two"]:
+				if not _num(odds.get(k, 0.0)) or float(odds.get(k, 0.0)) < 0.0:
+					errs.append("map_types.json: %s.biome_odds.%s debe ser una probabilidad" % [id, k])
+				else:
+					sum += float(odds.get(k, 0.0))
+			if sum > 1.0:
+				errs.append("map_types.json: %s.biome_odds no puede sumar más de 1" % id)
 			continue
 		_validate_type(String(id), types[id], animals, errs)
 	return errs
