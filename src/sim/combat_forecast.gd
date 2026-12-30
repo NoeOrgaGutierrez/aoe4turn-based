@@ -26,6 +26,10 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 		return {}
 	var out: Dictionary = {"damage": 0, "received": 0, "arrive": -1, "turns": -1, "losses": 0, "lost_turn": -1,
 		"others": _others(c, data, t, tb, who)}
+	if TroopTurns.on(state):
+		if men.all(func(m: Dictionary) -> bool: return (m["u"] as Unit).acted == Unit.ACT_STRUCK):
+			return {} # ya han pegado: hasta el turno siguiente no hay nada que decidir
+		return _fight_by_side(c, data, men, t, tb, target_hp, out, who)
 	for turn in range(1, MAX_TURNS + 1):
 		var hits: Array[Dictionary] = []
 		var near: Dictionary = {}
@@ -78,6 +82,83 @@ static func fight(state: GameState, data: GameData, ids: Array[int], target_id: 
 		if target_hp <= 0 or men.is_empty():
 			break
 	return out
+
+
+## La misma pelea con las tropas por orden (`TroopTurns`): atacan de una en una, y cada golpe y su respuesta van a la vez; luego, en su
+## turno, pega el objetivo al más cercano, que también responde. `damage` y `received` son los del primer ataque.
+static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary], t: Unit, tb: Building, target_hp: int, out: Dictionary,
+		who: String) -> Dictionary:
+	men.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = data.unit_range(a["u"])
+		var rb: int = data.unit_range(b["u"])
+		return ra > rb if ra != rb else (a["u"] as Unit).id < (b["u"] as Unit).id)
+	for turn in range(1, MAX_TURNS + 1):
+		var dealt: int = 0
+		var got: int = 0
+		for m: Dictionary in men.duplicate():
+			var u: Unit = m["u"]
+			var moved: int = mini(int(m["far"]), int(m["steps"]))
+			m["far"] = int(m["far"]) - moved
+			m["steps"] = u.move_per_turn
+			if int(m["far"]) > 0 or target_hp <= 0 or (turn == 1 and u.acted == Unit.ACT_STRUCK):
+				continue
+			if moved > 0:
+				u.pos = m["spot"]
+			var base: int = UnitTraits.damage(c, data, u, t) if t != null else UnitTraits.building_damage(c, data, u, tb)
+			var blow: int = _taken(data, c.mods_of(who, data).charged_damage(u.kind, moved, base, data.min_damage()), t)
+			var back: int = 0
+			if t != null and _strikes(data, t, u, int(m["gap"])):
+				back = _taken(data, UnitTraits.damage(c, data, t, u), u)
+			target_hp -= blow
+			dealt += blow
+			got += back
+			if t != null:
+				t.hp = maxi(target_hp, 0)
+			_lose(out, men, m, back)
+		if dealt > 0 and int(out["arrive"]) < 0:
+			out["arrive"] = turn
+			out["damage"] = dealt
+			out["received"] = got
+		if target_hp > 0 and not men.is_empty():
+			var near: Dictionary = men[0]
+			for m in men:
+				if int(m["far"]) + int(m["gap"]) < int(near["far"]) + int(near["gap"]):
+					near = m
+			var hit: Dictionary = _answer(c, data, t, tb, near)
+			if not hit.is_empty():
+				var u: Unit = near["u"]
+				if t != null:
+					var gap: int = mini(int(near["far"]) + int(near["gap"]), data.unit_range(t)) # se acerca hasta tenerlo a tiro
+					near["far"] = maxi(gap - data.unit_range(u), 0)
+					near["gap"] = gap - int(near["far"])
+					if int(near["far"]) == 0 and _strikes(data, u, t, gap):
+						target_hp -= _taken(data, UnitTraits.damage(c, data, u, t), t)
+						t.hp = maxi(target_hp, 0)
+				_lose(out, men, near, _taken(data, int(hit["damage"]), u))
+		if men.is_empty():
+			out["lost_turn"] = turn
+		if target_hp <= 0:
+			out["turns"] = turn
+		if target_hp <= 0 or men.is_empty():
+			break
+	return out
+
+
+static func _strikes(data: GameData, a: Unit, b: Unit, gap: int) -> bool:
+	return a.attack > 0 and data.is_military(a.kind) and data.can_target(a, b) and gap <= data.unit_range(a)
+
+
+## Lo que quita un golpe a quien lo recibe, contando con que lo desvíe en parte.
+static func _taken(data: GameData, damage: int, t: Unit) -> int:
+	return damage if t == null else _deflected(data, damage, t, true)
+
+
+static func _lose(out: Dictionary, men: Array[Dictionary], m: Dictionary, damage: int) -> void:
+	var u: Unit = m["u"]
+	out["losses"] = int(out["losses"]) + TurnResolver.hurt(u, damage)
+	if u.hp <= 0:
+		u.dead = true
+		men.erase(m)
 
 
 ## Las de `ids` que hacen falta para tumbar este turno a la unidad `target_id` si no se mueve: las más cercanas, contando con las
@@ -182,9 +263,9 @@ static func reach(state: GameState, data: GameData, ids: Array[int], who: String
 		var u: Unit = state.units.get(id)
 		if u == null or u.owner != who or u.dead:
 			continue
-		steps = u.move_per_turn if lead == null else mini(steps, u.move_per_turn)
-		chase = u.move_per_turn if lead == null else mini(chase, u.move_per_turn)
-		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 else 0)
+		steps = u.steps_left() if lead == null else mini(steps, u.steps_left())
+		chase = steps
+		hit_range = maxi(hit_range, data.unit_range(u) if u.attack > 0 and u.acted != Unit.ACT_STRUCK else 0)
 		if lead == null:
 			lead = u
 	if lead == null:

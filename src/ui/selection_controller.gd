@@ -722,6 +722,9 @@ func _order_at(mouse: Vector2) -> void:
 	elif _send_spare(enemy_id if enemy_id >= 0 else enemy_building_id):
 		_sonar_orden()
 	elif enemy_id >= 0:
+		if TroopTurns.on(session.state):
+			_strike(enemy_id)
+			return
 		var going: Array[int] = CombatForecast.enough(session.state, session.data, selected, enemy_id, session.me)
 		var attacked: Dictionary = session.order_attack(going, enemy_id)
 		message.emit("" if attacked["ok"] else String(BUILD_REASONS.get(attacked["reason"], "")))
@@ -757,9 +760,44 @@ func _order_at(mouse: Vector2) -> void:
 			_sonar_orden()
 	else:
 		if session.state.map.in_bounds(cell):
+			var late: String = _late_text()
 			session.order_move(selected, cell)
+			if late != "":
+				message.emit(late)
 			view.add_marker("move", cell)
 			_sonar_orden()
+
+
+## Con las tropas por orden: atacan ya, de una en una, hasta que el enemigo cae; las que no han hecho falta siguen elegidas.
+func _strike(enemy_id: int) -> void:
+	var late: String = _late_text()
+	var men: Array[int] = selected.duplicate()
+	var at: Vector2i = session.state.units[enemy_id].pos
+	var done: Dictionary = session.order_attack(men, enemy_id)
+	message.emit(late if done["ok"] else String(BUILD_REASONS.get(done["reason"], "")))
+	if not done["ok"]:
+		return
+	view.add_marker("attack", at)
+	_sonar_orden()
+	var free: Array[int] = []
+	for id in men:
+		var u: Unit = session.state.units.get(id)
+		if u != null and not u.dead and u.acted == Unit.ACT_FREE and u.spent == 0:
+			free.append(id)
+	if not free.is_empty() and free.size() < men.size() and (session.state.units[enemy_id] as Unit).dead:
+		_set_selected(free)
+		message.emit("Ha caído. Te %s sin mover." % ("queda 1 tropa" if free.size() == 1 else "quedan %d tropas" % free.size()))
+
+
+## Aviso si ninguna de las tropas elegidas puede hacer nada más este turno, con las tropas por orden; "" si alguna puede.
+func _late_text() -> String:
+	if not TroopTurns.on(session.state):
+		return ""
+	for id in selected:
+		var u: Unit = session.state.units.get(id)
+		if u == null or not TroopTurns.is_troop(session.data, u) or (u.acted != Unit.ACT_STRUCK and u.steps_left() > 0):
+			return ""
+	return "Ya %s este turno: lo %s en el siguiente." % (["ha actuado", "hará"] if selected.size() == 1 else ["han actuado", "harán"])
 
 
 ## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto o en el de un aliado.

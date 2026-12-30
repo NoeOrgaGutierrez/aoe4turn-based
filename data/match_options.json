@@ -27,5 +27,13 @@
   "end_age": {
     "name": "Era final",
     "description": "Nadie puede avanzar más allá de esta era."
+  },
+  "turns": {
+    "name": "Turnos",
+    "default": "together",
+    "values": {
+      "together": { "name": "Todos a la vez", "description": "Todos dan órdenes y se resuelven juntas al terminar el turno." },
+      "by_side": { "name": "Tropas por orden", "description": "De prueba: tus tropas mueven y pegan en cuanto lo mandas, y después las del rival. La base va a la vez." }
+    }
   }
 }

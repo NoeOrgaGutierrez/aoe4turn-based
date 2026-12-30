@@ -10,7 +10,7 @@ func _match(options: Dictionary, list: Array = [{"civ": "inglaterra"}, {"civ": "
 
 func test_sin_opciones_todo_sigue_igual() -> void:
 	var a: GameSession = _match({})
-	var b: GameSession = _match({"resources": "normal", "pace": "normal", "start_age": 1, "end_age": 6})
+	var b: GameSession = _match({"resources": "normal", "pace": "normal", "start_age": 1, "end_age": 6, "turns": "together"})
 	assert_true(b.state.options.is_empty(), "las de siempre no se guardan")
 	assert_eq(a.checksum(), b.checksum())
 	assert_eq(int(a.state.stocks["food"]), 350)
@@ -112,7 +112,7 @@ func test_en_red_llegan_en_la_mesa() -> void:
 func test_panel_de_opciones() -> void:
 	NewGamePanel._last = {}
 	var panel := NewGamePanel.new()
-	assert_eq(panel.options, {"resources": "normal", "pace": "normal", "start_age": 1, "end_age": 6})
+	assert_eq(panel.options, {"resources": "normal", "pace": "normal", "start_age": 1, "end_age": 6, "turns": "together"})
 	panel._select_option("end_age", 3)
 	panel._select_option("start_age", 4)
 	assert_eq(int(panel.options["end_age"]), 4, "la final acompaña a la inicial")
@@ -121,7 +121,7 @@ func test_panel_de_opciones() -> void:
 	var got: Array = []
 	panel.start_requested.connect(func(_s: int, _p: Array, _t: String, _m: int, options: Dictionary) -> void: got.append(options))
 	panel._start()
-	assert_eq(got, [{"resources": "normal", "pace": "fast", "start_age": 4, "end_age": 4}])
+	assert_eq(got, [{"resources": "normal", "pace": "fast", "start_age": 4, "end_age": 4, "turns": "together"}])
 	panel.free()
 	var again := NewGamePanel.new()
 	assert_eq(again.options["pace"], "fast", "recuerda las últimas")

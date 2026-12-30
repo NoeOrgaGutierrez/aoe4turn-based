@@ -215,6 +215,8 @@ static func _apply_event(st: Dictionary, ev: Dictionary, cell_to_world: Callable
 ## que atacan al mismo edificio y los arqueros que disparan juntos al mismo. Un combate nuevo empieza por lo que pasó antes, y a igual
 ## paso, por los disparos; las torres, que apuntan al final, las últimas.
 static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
+	if events.any(func(ev: Dictionary) -> bool: return ev.has("order")):
+		return _by_order(events)
 	var left: Array[Dictionary] = _together(events)
 	var dying: Dictionary = {}
 	for ev in events:
@@ -251,6 +253,21 @@ static func blow_groups(events: Array[Dictionary]) -> Array[Array]:
 		last = best
 		if not left.any(func(g: Dictionary) -> bool: return _touch(g["to"], focus)):
 			focus = best["to"]
+	return out
+
+
+## Con las tropas por orden (`TroopTurns`): los golpes, en el orden en que se dan, cada uno a la vez que su respuesta; las torres, al final.
+static func _by_order(events: Array[Dictionary]) -> Array[Array]:
+	var out: Array[Array] = []
+	var at: Dictionary = {} # `order` del golpe, o a quién dispara la torre -> su grupo
+	for ev in events:
+		if not String(ev["type"]) in ["attacked", "defense_shot"]:
+			continue
+		var key: Variant = ev["order"] if ev.has("order") else "torre %d" % int(ev.get("victim_id", -1))
+		if not at.has(key):
+			at[key] = out.size()
+			out.append([])
+		out[at[key]].append(ev)
 	return out
 
 

@@ -15,9 +15,9 @@ func new_turn() -> void:
 
 
 ## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando, espera a que pase un peligro para volver a lo suyo (`HandWork`)
-## o sigue pegándose con un enemigo vivo.
+## o sigue pegándose con un enemigo vivo. Con las tropas por orden, tampoco si ya se ha movido o ha pegado.
 static func needs_orders(state: GameState, u: Unit) -> bool:
-	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty():
+	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty() or u.spent > 0 or u.acted != Unit.ACT_FREE:
 		return false
 	var foe: Unit = state.units.get(u.attack_unit_id)
 	return foe == null or foe.dead
