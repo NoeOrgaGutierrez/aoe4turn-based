@@ -268,7 +268,7 @@ const FLYING_BAR := -96.0
 
 
 ## Una sola barra por casilla y bando: la vida sumada de quienes están en ella. `hits`: id de unidad -> daño previsto. Mientras se
-## mueven, solo van juntos los que andan pegados. Devuelve {at, hp, max, hit}.
+## mueven, solo van juntos los que andan pegados. Devuelve {at, hp, max, hit, defends}.
 func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var by_cell: Dictionary = {}
@@ -285,12 +285,13 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 			if (g["at"] as Vector2).distance_to(at) < 28.0:
 				group = g
 		if group.is_empty():
-			group = {"at": at, "hp": 0, "max": 0, "hit": 0}
+			group = {"at": at, "hp": 0, "max": 0, "hit": 0, "defends": false}
 			by_cell.get_or_add(key, []).append(group)
 			out.append(group)
 		group["hp"] += hp
 		group["max"] += u.max_hp
 		group["hit"] += int(hits.get(u.id, 0))
+		group["defends"] = group["defends"] or (u.defending and u.attack > 0)
 	return out
 
 
@@ -2000,6 +2001,9 @@ class _EntityDrawer extends Node2D:
 		for g: Dictionary in view.health_groups(plan.get("units", {})):
 			if int(g["hp"]) > 0 and (int(g["hp"]) < int(g["max"]) or int(g["hit"]) > 0):
 				_draw_hp_bar(g["at"], IsoMapView.CELL_BAR.x, g["hp"], g["max"], g["hit"], IsoMapView.CELL_BAR.y)
+			if bool(g["defends"]): # escudo de quien se defiende, a la izquierda de donde va su barra
+				draw_texture_rect(view.art.get_texture("ui/stance_defensive"),
+					Rect2((g["at"] as Vector2) - Vector2(IsoMapView.CELL_BAR.x / 2.0 + 14.0, 7.0), Vector2(18, 18)), false)
 		for b: Building in _known:
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue

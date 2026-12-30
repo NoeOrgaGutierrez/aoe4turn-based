@@ -225,6 +225,7 @@ func test_orders_travel_by_network() -> void:
 	var a := GameSession.new()
 	a.rival_ai_enabled = false
 	a.new_game(7, "normal")
+	a.state.options = TroopTurns.TOGETHER.duplicate()
 	var start: Dictionary = a.state.to_dict()
 	a.log_owner = "player"
 	a._begin_turn_log()

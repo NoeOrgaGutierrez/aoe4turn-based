@@ -108,7 +108,7 @@ static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary],
 			var blow: int = _taken(data, c.mods_of(who, data).charged_damage(u.kind, moved, base, data.min_damage()), t)
 			var back: int = 0
 			if t != null and _strikes(data, t, u, int(m["gap"])):
-				back = _taken(data, UnitTraits.damage(c, data, t, u), u)
+				back = _taken(data, UnitTraits.answer(c, data, t, u), u)
 			target_hp -= blow
 			dealt += blow
 			got += back
@@ -128,6 +128,7 @@ static func _fight_by_side(c: GameState, data: GameData, men: Array[Dictionary],
 			if not hit.is_empty():
 				var u: Unit = near["u"]
 				if t != null:
+					t.defending = false # ataca: ya no se defiende
 					var gap: int = mini(int(near["far"]) + int(near["gap"]), data.unit_range(t)) # se acerca hasta tenerlo a tiro
 					near["far"] = maxi(gap - data.unit_range(u), 0)
 					near["gap"] = gap - int(near["far"])

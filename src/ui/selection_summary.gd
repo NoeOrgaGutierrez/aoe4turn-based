@@ -160,7 +160,9 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	out["count"] = 1
 	out["groups"] = [_group_entry(u.kind, 1, data)]
 	var detail: String = String(STATE_ICONS.get(u.state, ""))
-	if u.guard != "" and u.is_idle():
+	if u.is_idle() and TroopTurns.on(state) and (u.guard != "" or u.spent > 0 or u.acted != Unit.ACT_FREE):
+		detail = "{stance_defensive}" if u.guard != "" else ""
+	elif u.guard != "" and u.is_idle():
 		detail = "{%s}" % u.guard
 	elif u.state == Unit.State.GATHERING and u.order != null:
 		detail = "{%s}" % (u.order.resource_type if u.order.resource_type != "" else "food")

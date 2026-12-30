@@ -13,6 +13,7 @@
   "farm_sites": 1,
   "max_scouts": 1,
   "focus": 1,
+  "brave_pct": 70,
   "attack_pct": 110,
   "outmatched_pct": 60,
   "age_army_pct": 60,
@@ -153,6 +154,7 @@
     "easy": {
       "plan_ahead": 0,
       "focus": 0,
+      "brave_pct": 0,
       "attack_pct": 0,
       "retreat_pct": 0,
       "hold_pct": 0,

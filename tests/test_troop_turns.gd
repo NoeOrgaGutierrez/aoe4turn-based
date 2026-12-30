@@ -130,13 +130,14 @@ func test_luego_juega_el_otro_bando() -> void:
 	var s := _session()
 	var a := _add(s, "spearman", Vector2i(10, 10))
 	var b := _add(s, "spearman", Vector2i(13, 10), "rival")
+	s.state.ai["rival"] = "easy"
 	var phases: Array = []
 	s.turn_resolved.connect(func(ev: Array[Dictionary]) -> void: phases.append([s.moving.duplicate(), _blows(ev)]))
 	s.end_turn()
 	assert_eq(phases[-1][0], [], "al final, la base de todos")
 	assert_eq(s.state.turn, 2)
 	assert_true(not s.is_resolving)
-	assert_true(a.hp < a.max_hp and b.hp < b.max_hp, "sueltas y a la vista, se atacan solas")
+	assert_true(a.hp < a.max_hp and b.hp < b.max_hp, "la de la máquina ataca y la tuya responde")
 
 
 func test_la_torre_dispara_en_el_turno_de_su_bando() -> void:

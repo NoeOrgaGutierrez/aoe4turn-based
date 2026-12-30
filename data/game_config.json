@@ -20,6 +20,7 @@
     "exchange": { "lot": 100, "price": { "food": 100, "wood": 100, "stone": 130 }, "fee_pct": 20, "step": 4, "min": 20, "max": 300, "recover": 2, "max_lots": 20 } },
   "relics": { "pairs": 2, "min_start_distance": 20, "min_distance": 20 },
   "defensive_leash": 3,
+  "defend": { "taken_pct": 75, "answer_pct": 125 },
   "enemy_base": { "town_center": 14, "default": 6 },
   "repair": { "cost_mult": 0.5, "effort_mult": 1.0 },
   "work_split": { "per_resource": 1, "crowd_weight": 20, "danger_radius": 6, "flee_margin": 4, "next_resource_range": 10,

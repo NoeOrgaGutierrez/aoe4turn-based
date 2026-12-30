@@ -4,7 +4,7 @@ extends RefCounted
 ## entradas que el panel de órdenes solo pinta como botones con icono.
 ##
 ## Cada entrada:
-##   "id": "move" | "explore" | "stance:<postura>" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
+##   "id": "move" | "explore" | "stance:<postura>" | "defend" | "guard:<guard|rest>" | "army:<form|split>" | "build:<tipo>" | "train:<unidad>" | "advance_age" | "rally" | "trade" | "market" | "exchange" | "route:<edificio>" | "send" | "shelter:<1|0>" | "queue:<n>" | "cancel_site" | "repair" | "clear_ruins" | "demolish",
 ##   "icon": clave del catálogo de arte ("" si no tiene),
 ##   "name", "description": textos de `data/`,
 ##   "stats": vida, ataque, armadura... de la tropa que se entrena, con iconos (solo si lucha),
@@ -101,7 +101,7 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
 		ex["active"] = exploring
 		out.append(ex)
-	if not stances.is_empty():
+	if not stances.is_empty() and not TroopTurns.on(state):
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
 		for st: String in Unit.STANCES:
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
@@ -115,7 +115,12 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		var tr: Dictionary = _entry("trade", "trade", "", {}, state, resolving, "", data)
 		tr["active"] = trading == traders
 		out.append(tr)
-	if idle:
+	if idle and TroopTurns.on(state):
+		var de: Dictionary = _entry("defend", "defend", "", {}, state, resolving, "", data)
+		de["description"] = de["description"] % [100 - int(data.defend_rules()["taken_pct"]), int(data.defend_rules()["answer_pct"]) - 100]
+		de["active"] = guards.size() == 1 and guards.has(Unit.GUARD)
+		out.append(de)
+	elif idle:
 		for g: String in Unit.GUARDS:
 			var ge: Dictionary = _entry("guard:" + g, g, "", {}, state, resolving, "", data)
 			ge["active"] = guards.size() == 1 and guards.has(g)

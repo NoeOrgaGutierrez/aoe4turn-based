@@ -70,7 +70,7 @@ func test_build_menu_has_every_buildable() -> void:
 func test_scout_moves_and_explores() -> void:
 	var s := _session()
 	var list := _orders(s, [_unit(s, "scout")] as Array[int])
-	assert_eq(list.size(), 4, "mover, explorar, guardia y descanso")
+	assert_eq(list.size(), 3, "mover, explorar y defenderse")
 	assert_eq(list[0]["id"], "move")
 	assert_eq(list[1]["id"], "explore")
 	assert_eq(list[1]["icon"], "ui/explore")
@@ -265,7 +265,7 @@ func test_grid_reuses_buttons_when_ids_same() -> void:
 	grid.show_orders(list)
 	assert_true(grid.get_child(0) == first, "mismos botones")
 	grid.show_orders(_orders(s, [_unit(s, "scout")] as Array[int]))
-	assert_eq(grid.get_child_count(), 4)
+	assert_eq(grid.get_child_count(), 3)
 	grid.show_orders([] as Array[Dictionary])
 	assert_true(not grid.visible, "sin órdenes se oculta")
 	grid.free()

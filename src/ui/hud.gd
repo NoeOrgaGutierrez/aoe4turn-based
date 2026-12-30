@@ -677,6 +677,8 @@ func _on_order_pressed(id: String) -> void:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
 		"stance":
 			session.set_stance(selected_ids, parts[1])
+		"defend":
+			session.set_guard(selected_ids, Unit.GUARD)
 		"guard":
 			session.set_guard(selected_ids, parts[1])
 		"army":

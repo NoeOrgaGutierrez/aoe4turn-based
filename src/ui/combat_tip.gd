@@ -143,6 +143,9 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	var out: Array[String] = [title + state.of_whom(owner, data) + (" (aliado)" if state.allied(owner, who) else "")]
 	if u != null:
 		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else "{life} %d/%d" % [u.hp, u.max_hp])
+		if u.defending:
+			out.append("{stance_defensive} Se defiende: −%d %% de daño, responde +%d %%" % [100 - int(data.defend_rules()["taken_pct"]),
+				int(data.defend_rules()["answer_pct"]) - 100])
 	elif Trade.is_post(data, b):
 		out.append("Neutral")
 	else:

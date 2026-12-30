@@ -169,10 +169,12 @@ func test_saved_and_replayed_the_same() -> void:
 	var copy: GameState = GameState.from_dict(JSON.parse_string(JSON.stringify(s.state.to_dict())), s.data)
 	assert_eq(OrderLog.checksum(copy), OrderLog.checksum(s.state))
 	var net := _session()
+	net.state.options = TroopTurns.TOGETHER.duplicate()
 	net.log_owner = "player"
 	net._begin_turn_log()
 	net.set_shelter(1)
 	var local := _session()
+	local.state.options = TroopTurns.TOGETHER.duplicate()
 	local.set_shelter(1)
 	local.end_turn()
 	net.resolve_with_orders(net.order_log.to_text(), "[]")

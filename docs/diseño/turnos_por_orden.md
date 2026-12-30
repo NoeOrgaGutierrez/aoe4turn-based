@@ -15,8 +15,8 @@ Una ronda (un turno del contador) va así:
 
 1. **Tus tropas.** Cada orden de andar o de atacar se hace al darla. Una tropa anda hasta sus casillas de siempre, en uno o varios
    tramos, y pega **una vez**. Después de pegar ya no se mueve. Frenada por la zona de control de un enemigo, ya no anda, pero puede pegar.
-2. **Al terminar el turno**, tus tropas acaban lo pendiente: siguen los viajes de varios turnos; las que no han recibido órdenes atacan a
-   quien vean, según su postura; y las que se han movido y tienen a un enemigo a tiro le pegan sin moverse. Luego disparan tus torres
+2. **Al terminar el turno**, tus tropas acaban lo pendiente: siguen los viajes de varios turnos. Las que no han hecho nada **se
+   defienden**; ninguna ataca sin que se lo mandes. Luego disparan tus torres
    y centros urbanos.
 3. **Los demás bandos**, uno detrás de otro, hacen lo mismo. Los aliados juegan seguidos, en el mismo turno de bando, y cada uno ve ya lo
    que ha movido el anterior.
@@ -28,14 +28,19 @@ entonces. **Una unidad recién creada** sale al cerrar la ronda y se mueve en es
 
 **El golpe.** Quien recibe un golpe responde **a la vez** si es soldado y tiene al atacante a su alcance, los dos con las figuras que
 tenían antes del choque: pueden caer los dos. Quien no llega (un lancero al que dispara un arquero) no responde. Se responde a cada
-ataque, tenga la postura que tenga, y responder no gasta el golpe propio. El daño, las ventajas entre tropas y el reparto de golpes
+ataque, y responder no gasta el golpe propio. El daño, las ventajas entre tropas y el reparto de golpes
 de una escuadra son los de `combate.md`.
+
+**Defenderse** (`defend` de `data/game_config.json`). La tropa que en su turno no se mueve ni ataca se defiende: recibe un 25 % menos de
+daño, también de las torres, y responde un 25 % más fuerte, hasta que vuelva a hacer algo. No hay que mandarlo. Quien dispara desde fuera
+de su alcance no recibe respuesta: así se rompe una defensa. No hay posturas, guardia ni descanso.
 
 **Atacar con varias a la vez.** Van de una en una, primero las de más alcance, y paran cuando cae el enemigo: las que no han hecho
 falta siguen elegidas y libres.
 
 **La IA** juega con las mismas reglas: decide con lo que ve al empezar su turno, cuando los anteriores ya han movido, y sus
-tropas atacan también con las de más alcance por delante.
+tropas atacan también con las de más alcance por delante. A las que no están en una oleada les compensa atacar a quien ven solo si, por lo
+que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden. En fácil atacan siempre.
 
 ## Cómo se usa
 
@@ -43,7 +48,9 @@ tropas atacan también con las de más alcance por delante.
 - Clic derecho en una casilla o en un enemigo: se hace en el momento, sin mover la cámara, y se puede seguir dando órdenes sin esperar.
 - Las casillas que se marcan son las que le quedan por andar a la tropa. Si ya ha pegado, la orden se guarda para el turno siguiente y lo avisa.
 - El cuadro sobre un enemigo dice lo que quitará tu ataque y lo que quitará su respuesta.
-- No se avisa de tropas sin órdenes si ya se han movido o han pegado.
+- No se avisa de tropas sin órdenes si ya se han movido o han pegado, salvo que se hayan acercado y tengan a un enemigo a tiro.
+- El botón «Defenderse» no cambia nada en el combate: solo hace que la tropa deje de pedir órdenes hasta que se le dé una.
+- Quien se defiende lleva un escudo encima, y al pasar el ratón por un enemigo se dice cuánto le ayuda. El pronóstico ya lo cuenta.
 - El ataque del rival se ve con la cámara, como siempre.
 
 ## Criterios de aceptación (`tests/test_troop_turns.gd`)
@@ -56,6 +63,8 @@ tropas atacan también con las de más alcance por delante.
 - Dado un aldeano al que se manda a por madera, entonces anda ya y recoge la misma en los mismos turnos que si anduviera al final.
 - Dada una unidad recién creada, cuando se le manda andar, entonces anda en ese mismo turno.
 - Dada una torre, entonces dispara una vez por ronda, en el turno de su bando.
+- Dada una tropa que no hace nada en su turno, entonces recibe un 25 % menos y responde un 25 % más fuerte (`tests/test_defenderse.gd`).
+- Dada una tropa sin órdenes al lado de un enemigo, cuando acaba el turno, entonces no ataca.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
 - Dada la misma semilla, entonces dos partidas entre máquinas son idénticas.
 
@@ -69,8 +78,9 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 - Noe (30 dic 2026): probarlo con los detalles a elección de Claude; respuesta a la vez que el golpe; si dos aliados quieren mover, el
   otro ve ya lo que has movido y manda quien mueve antes.
 - Noe (30 dic 2026): es la forma de jugar, no una opción; una unidad recién creada se puede mover en ese mismo turno.
-- Dado por bueno por Noe (30 dic 2026): después de pegar no se anda; las tropas sueltas atacan solas al terminar el turno; se responde a cada
-  ataque; las torres disparan en el turno de su bando.
+- Noe (30 dic 2026): «Defenderse»; la tropa que no hace nada se defiende, en vez de atacar sola; fuera guardia, el «pasar turno» de cada
+  tropa y las posturas.
+- Dado por bueno por Noe (30 dic 2026): después de pegar no se anda; se responde a cada ataque; las torres disparan en el turno de su bando.
 
 ## Pendiente
 

@@ -54,6 +54,8 @@ var post: Vector2i = NO_POST
 var guard: String = ""
 ## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
 var army: int = 0
+## Se defiende: no hizo nada en su último turno. Hasta que vuelva a hacer algo recibe menos daño y responde más fuerte (`GameData.defend_rules`).
+var defending: bool = false
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
 ## Destino propio de un comerciante (`Trade.route_for`); -1 = el de su mercado.
@@ -158,6 +160,8 @@ func to_dict() -> Dictionary:
 		out["spent"] = spent
 	if acted != ACT_FREE:
 		out["acted"] = acted
+	if defending:
+		out["defending"] = true
 	return out
 
 
@@ -203,6 +207,7 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.cargo_to = String(d.get("cargo_to", ""))
 	u.spent = int(d.get("spent", 0))
 	u.acted = int(d.get("acted", ACT_FREE))
+	u.defending = bool(d.get("defending", false))
 	return u
 
 
