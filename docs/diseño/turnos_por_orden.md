@@ -41,6 +41,21 @@ falta siguen elegidas y libres.
 tropas atacan también con las de más alcance por delante. A las que no están en una oleada les compensa atacar a quien ven solo si, por lo
 que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (`data/ai.json`); si no, se defienden. En fácil atacan siempre.
 
+## Órdenes que ya no valen
+
+(Noe, 30 dic 2026: «si ya no se puede hacer, que te requiera volver a marcar que hacer».) Al empezar a mover una persona se repasan las órdenes
+que le quedaban de antes (`StaleOrders.review`). Las que ya no se pueden hacer se quitan, con lo que tuvieran encolado detrás: sin
+silueta, la unidad vuelve a pedir órdenes y sale un aviso en las novedades. Se quitan:
+
+- **Atacar a una tropa** que ha caído, que ya no se ve, o que **se ha movido y este turno no se le alcanza**. Si aún se le alcanza, vale. A
+  una lejana que sigue donde estaba se sigue yendo, turno tras turno. Lo mismo cuando le toca a un ataque encolado.
+- **Atacar un edificio** que ha caído o ya no está ahí, y cualquier ataque en el que la tropa ni puede acercarse.
+- **Un viaje** al que se le ha cortado el camino.
+- **Un grupo de aldeanos** con la obra o la granja perdidas (una granja en ruinas no se cultiva), sin más recurso cerca, o sin camino a
+  su sitio o a un depósito para la carga llena. Si tenía algo encolado, sigue con ello.
+
+La máquina no lo necesita: decide de nuevo cada turno.
+
 ## Cómo se usa
 
 - El rótulo del turno dice a quién le toca: «12 · Tus tropas», «· Tropas de los otomanos», «· La base de todos».
@@ -65,6 +80,7 @@ que cuesta cada una, quitan al menos `brave_pct` de cada 100 de lo que pierden (
 - Dada una tropa que no hace nada en su turno, entonces recibe un 25 % menos y responde un 25 % más fuerte (`tests/test_defenderse.gd`).
 - Dada una tropa sin órdenes al lado de un enemigo, cuando acaba el turno, entonces no ataca.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
+- Dado un ataque guardado, cuando el enemigo se va a donde no se le alcanza, entonces la tropa pide otra orden (`tests/test_stale_orders.gd`).
 - Dada la misma semilla, entonces dos partidas entre máquinas son idénticas.
 
 ## ¿Es justo empezar?
@@ -80,6 +96,7 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 - Noe (30 dic 2026): es la forma de jugar, no una opción; una unidad recién creada se puede mover en ese mismo turno.
 - Noe (30 dic 2026): «Defenderse»; la tropa que no hace nada se defiende, en vez de atacar sola; fuera guardia, el «pasar turno» de cada
   tropa y las posturas.
+- Claude (30 dic 2026), sin confirmar: a un enemigo lejano que no se ha movido se le sigue yendo sin volver a preguntar.
 - Dado por bueno por Noe (30 dic 2026): después de pegar no se anda; se responde a cada ataque; las torres disparan en el turno de su bando.
 
 ## Pendiente

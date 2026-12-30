@@ -72,6 +72,21 @@ static func rows(events: Array[Dictionary], state: GameState, data: GameData, me
 	return out
 
 
+## Órdenes tuyas que ya no se podían hacer (`GameSession.lost_orders`): hay que volver a decir qué hacen.
+static func lost_rows(lost: Array[Dictionary], me: String) -> Array[Dictionary]:
+	var attacks: Array = []
+	var others: Array = []
+	for l in lost:
+		if l["owner"] == me:
+			(attacks if l["attack"] else others).append(l["pos"])
+	var out: Array[Dictionary] = []
+	if not attacks.is_empty():
+		out.append(_row("{attack_move} Sin objetivo %d" % attacks.size(), true, "El enemigo se ha ido o no se llega a él: vuelve a decir qué hacen", attacks))
+	if not others.is_empty():
+		out.append(_row("{alert} Orden anulada %d" % others.size(), true, "Ya no se puede hacer: vuelve a decir qué hacen", others))
+	return out
+
+
 ## Sitios donde te han atacado, para señalarlos en el minimapa.
 static func danger_cells(list: Array[Dictionary]) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
