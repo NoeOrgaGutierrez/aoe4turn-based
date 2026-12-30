@@ -102,7 +102,8 @@ sitio para cada lado, y otra de dos clases distintas cerca del centro, para disp
 - Reparto: ruido determinista por semilla que parte el mapa en regiones grandes (manchas de decenas de casillas, no
   casilla a casilla). La pradera ocupa siempre las zonas de inicio y rodea al resto; las fronteras entre biomas
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
-- Los biomas son visuales y determinan el reparto de recursos y árboles, sin bonificaciones. El terreno sí afecta el
+- Los biomas son visuales y determinan el reparto de recursos y árboles. En combate, la hojarasca cubre de los disparos y el vado desprotege
+  (`combate.md`, «Rodear y terreno»). El terreno sí afecta el
   paso y la construcción: agua profunda y montaña bloquean, y en vados no se puede construir.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos

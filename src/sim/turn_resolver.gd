@@ -1886,7 +1886,7 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	return c
 
 
-## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
+## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío). A igual distancia, fuera del vado.
 static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
 		flying: bool = false, who: String = "", room: int = -1) -> Array[Vector2i]:
 	if flying or goals.size() <= 1:
@@ -1905,7 +1905,8 @@ static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i],
 		if g == from or not state.map.in_bounds(g) or _full(counts, g, room):
 			continue
 		var distance: int = distances[g.y * state.map.width + g.x]
-		if distance > 0 and (best_distance < 0 or distance < best_distance):
+		if distance > 0 and (best_distance < 0 or distance < best_distance or (distance == best_distance \
+				and state.map.get_terrain(best_goal) == GameMap.TERRAIN_FORD and state.map.get_terrain(g) != GameMap.TERRAIN_FORD)):
 			best_goal = g
 			best_distance = distance
 	if best_goal == Pathfinder.NO_CELL:
@@ -2101,6 +2102,11 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 					if path.is_empty(): # todo cogido: se acerca lo que pueda y espera su turno detrás
 						path = _best_path(state, u.pos, goals, {}, false, u.owner)
 						c["queue"] = true
+				if c["tu"] != null:
+					var behind: Array[Vector2i] = _flank_path(state, data, c, tpos, chasers, running, counts, foes, int(c["left"]) - k + 1)
+					if not behind.is_empty():
+						path = behind
+						c["queue"] = false
 				if u.squad > 0 and not path.is_empty() and not c["queue"]:
 					_occupy(counts, u, path.back())
 				c["path"] = path
@@ -2244,7 +2250,9 @@ static func _through_line(state: GameState, u: Unit, path: Array[Vector2i], held
 
 
 ## Camino más corto a una de `goals` sin pararse en la casilla de otra escuadra, de `limit` pasos como mucho (vacío si no hay).
-static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dictionary, foes: Array, limit: int) -> Array[Vector2i]:
+## `clear`: sin pasar por la zona de control de nadie hasta la última casilla.
+static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dictionary, foes: Array, limit: int,
+		clear: bool = false) -> Array[Vector2i]:
 	var side: String = state.side_of(u.owner)
 	var from: Dictionary = {u.pos: u.pos}
 	var line: Array[Vector2i] = [u.pos]
@@ -2265,9 +2273,33 @@ static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dic
 						out.push_front(q)
 						q = from[q]
 					return out
-				next.append(q)
+				if not clear or not _in_zoc(foes, side, q):
+					next.append(q)
 		line = next
 	return []
+
+
+## Rodear: si otra tropa de su equipo está pegada al objetivo de `c`, o va a estarlo, el camino hasta el lado de enfrente cuando llega este
+## turno sin que nadie le corte el paso. Vacío si no puede, si dispara o si ya está rodeado.
+static func _flank_path(state: GameState, data: GameData, c: Dictionary, at: Vector2i, chasers: Array[Dictionary], running: Dictionary,
+		held: Dictionary, foes: Array, limit: int) -> Array[Vector2i]:
+	var u: Unit = c["u"]
+	if not Battleground.holds(data, u) or data.unit_range(u) > 1 or (c["tu"] as Unit).flying or _cheb(u.pos, at) > limit + 1:
+		return []
+	var side: String = state.side_of(u.owner)
+	var posts: Array[Vector2i] = []
+	for o: Unit in state.units.values():
+		if o.id != u.id and not running.has(o.id) and _touching(o.pos, at) and Battleground.holds(data, o) and state.side_of(o.owner) == side:
+			posts.append(o.pos)
+	for r in chasers:
+		var o: Unit = r["u"]
+		if o.id != u.id and running.has(o.id) and not r["queue"] and not (r["path"] as Array).is_empty() and Battleground.holds(data, o) \
+				and state.side_of(o.owner) == side and _touching((r["path"] as Array).back(), at):
+			posts.append((r["path"] as Array).back())
+	if posts.is_empty() or posts.any(func(p: Vector2i) -> bool: return posts.any(func(q: Vector2i) -> bool: return Battleground.opposite(p - at, q - at))):
+		return []
+	var goals: Array[Vector2i] = Battleground.closing(_free_neighbors(state.map, at), at, posts)
+	return [] if goals.is_empty() else _around(state, u, goals, held, foes, limit, true)
 
 
 ## Una escuadra solo se para a pegar en una casilla que no sea de otra: la coge si está libre. Los civiles, siempre.
@@ -2350,6 +2382,7 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 
 ## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
 ## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
+## `flanked`: enemigos que quedan rodeados.
 ## `spare`: tropas a las que les sobran golpes, como el `over` de `_spread_blows`.
 ## `events`: id -> lo que hará cada una (`moved` y `attacked`, como los de `resolve`), para enseñarlo.
 static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
@@ -2358,7 +2391,8 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	var buildings: Dictionary = {}
 	var events: Dictionary = {}
 	var spare: Dictionary = {}
-	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare}
+	var flanked: Dictionary = {}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare, "flanked": flanked}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager" and u.order.type != Order.TYPE_TRADE:
@@ -2402,6 +2436,8 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 			if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
 				var damage: int = _share(u, _blow(copy, data, u, t), men)
 				units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))
+				if Battleground.surrounded(copy, data, t):
+					flanked[t.id] = true
 			elif b != null:
 				buildings[b.id] = int(buildings.get(b.id, 0)) + _share(u, _building_blow(copy, data, u, b), men)
 	return out

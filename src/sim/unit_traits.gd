@@ -5,12 +5,14 @@ extends RefCounted
 ## (daño alrededor del objetivo), `pair` (suma junto a otra igual) y `deflect` (reduce el primer golpe del turno). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
 
 
-## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: el de cada figura en pie, y cada disparo resta la armadura por
+## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos y el sitio en el que está (`Battleground`): el de cada figura en pie, y cada disparo resta la armadura por
 ## separado. Lo que salpica (`splash`) hiere también a otras figuras de la misma escuadra.
 static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var all: int = _one(state, data, a, t) * a.figures()
 	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
-	return all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
+	if not rule.is_empty():
+		all += int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
+	return Battleground.scale(state, data, t, data.unit_range(a) > 1, all)
 
 
 static func _one(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
@@ -49,7 +51,8 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 		var o: Unit = state.units[id]
 		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
-			out.append({"unit": o, "damage": maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage())})
+			out.append({"unit": o, "damage": Battleground.scale(state, data, o, data.unit_range(a) > 1,
+				int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o))})
 	return out
 
 
