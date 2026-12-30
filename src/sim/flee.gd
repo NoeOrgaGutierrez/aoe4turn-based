@@ -1,8 +1,9 @@
 class_name Flee
 extends RefCounted
-## Aldeanos que huyen solos: con un enemigo a la vista a `work_split.danger_radius` (o que acaba de pegarles), dejan lo que hacen y
-## se alejan de él, mejor hacia un centro urbano propio, sin meterse dentro (eso es `Refuge`). Es un mover automático que dura un
-## turno: al acabarlo, o siguen huyendo o `WorkSplit` les da un trabajo sin peligro. Determinista y solo con lo que ve su dueño.
+## Peligro para los aldeanos, y huida de los de la máquina (los del jugador solo se mueven si él lo manda, `HandWork`): con un enemigo a
+## la vista a `work_split.danger_radius` (o que acaba de pegarles), dejan lo que hacen y se alejan de él, mejor hacia un centro urbano
+## propio, sin meterse dentro (eso es `Refuge`). Es un mover automático que dura un turno: al acabarlo, o siguen huyendo o `WorkSplit`
+## les da un trabajo sin peligro. Determinista y solo con lo que ve su dueño.
 
 const FAR := 1 << 20
 
@@ -40,21 +41,18 @@ static func running(u: Unit) -> bool:
 	return not u.is_idle() and u.order.auto and u.order.type == Order.TYPE_MOVE
 
 
-## Pone a huir a los aldeanos de `who` en peligro y apunta en `changed` los que cambian. `hits`: aldeano -> quien le acaba de
-## pegar, aunque no se le vea. Devuelve los que no pueden trabajar ahora (id -> true), también los que no tienen adónde ir.
+## Pone a huir a los aldeanos de `who` (de la máquina) en peligro y apunta en `changed` los que cambian. `hits`: aldeano -> quien
+## le acaba de pegar, aunque no se le vea. Devuelve los que no pueden trabajar ahora (id -> true), también los que no tienen adónde ir.
 static func assign(state: GameState, data: GameData, who: String, changed: Array[int], hits: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	var seen: Array[Dictionary] = foes(state, data, who)
 	var home: PackedInt32Array = [] # pasos hasta un centro urbano propio sin enemigos
 	var taken: Dictionary = {}
-	var by_split: bool = not HandWork.by_hand(state, who)
 	for u in WorkSplit.villagers(state, who):
 		var from: Array[Dictionary] = seen
 		if hits.has(u.id):
 			from = seen.duplicate()
 			from.append(_foe(data, hits[u.id]))
-		if not by_split and not u.is_idle() and not running(u) and u.order.type in [Order.TYPE_MOVE, Order.TYPE_ATTACK]:
-			continue # lo ha mandado el jugador a sabiendas
 		if margin(from, u.pos) > 0:
 			if running(u):
 				if u.order.status == Order.STATUS_PENDING:
@@ -73,18 +71,16 @@ static func assign(state: GameState, data: GameData, who: String, changed: Array
 		taken[cell] = int(taken.get(cell, 0)) + 1
 		if running(u) and u.order.target_pos == cell:
 			continue
-		if by_split and not u.is_idle() and u.order.type == Order.TYPE_BUILD:
+		if not u.is_idle() and u.order.type == Order.TYPE_BUILD:
 			_leave_site(state, state.buildings.get(u.order.target_building_id))
 		if cell == u.pos: # acorralado
 			if not u.is_idle():
-				HandWork.pause(state, u)
 				WorkSplit._stop(u)
 				changed.append(u.id)
 			continue
 		var o := Order.new()
 		o.auto = true
 		o.target_pos = cell
-		HandWork.pause(state, u)
 		u.order = o
 		u.path.clear()
 		u.state = Unit.State.MOVING_TO_TARGET

@@ -163,9 +163,7 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[String]:
 	var doing: String = "Sin trabajo"
 	var type: String = WorkSplit.work_of(u)
-	if Flee.running(u):
-		doing = "Huye de un enemigo"
-	elif u.is_idle() and not u.queue.is_empty():
+	if u.is_idle() and not u.queue.is_empty():
 		doing = "Espera a que se vaya el enemigo"
 	elif type != "":
 		doing = "{%s} Recogiendo" % type

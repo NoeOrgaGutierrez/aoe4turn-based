@@ -84,7 +84,7 @@ func test_la_ruta_prevista_ignora_el_agua_sin_explorar_y_respeta_la_explorada() 
 
 
 func test_ordenar_mover_a_una_casilla_oculta_ocupada_no_desplaza_el_destino() -> void:
-	var s := _session("clubman") # un aldeano huiría de las flechas
+	var s := _session("clubman")
 	var tc: Building = _hidden_rival_tc(s, Vector2i(10, ROW - 1))
 	var target := Vector2i(11, ROW)
 	s.order_move([1], target)

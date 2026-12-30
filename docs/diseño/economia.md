@@ -31,7 +31,7 @@ Pedido de Noe (30 dic 2026): «hacer que tengas que manejar a los aldeanos», si
   encargo solo y tiene punto de reunión: si es un recurso, los nuevos se ponen a recogerlo.
 - El jugador los selecciona y manda (`interfaz.md`): a un recurso, a una granja, a una obra o a una casilla. **La orden dura**: siguen con ella
   hasta que se les da otra, sin repetirla cada turno.
-- **Lo interrumpido se retoma** (`Unit.queue`): tras una obra, una huida o ponerse a salvo vuelven solos a su recurso o su granja.
+- **Lo interrumpido se retoma** (`Unit.queue`): tras una obra o ponerse a salvo vuelven solos a su recurso o su granja.
 - **Construir** pide pocos clics: con grupos seleccionados van esos, el más cercano primero y como mucho los que caben; los demás siguen con lo
   suyo. Sin aldeanos seleccionados no se puede elegir qué construir (Noe, 30 dic 2026). Al reparar unas ruinas va el grupo parado más
   cercano y, si todos trabajan, el más cercano.
@@ -59,17 +59,18 @@ Solo lo usa la IA (`GameState.work_split`), que manda por grupos: dice cuántos 
   conocen (`EnemyBase`: a 14 casillas de su centro urbano o a 6 de otro edificio, y más cerca de él que de uno propio), solo si hay un depósito
   propio a `around_radius` (5). No es una regla: no se ve ni limita dónde construir. Si no se conoce ninguno, ayudan en otro recurso.
 
-## Huir (`src/sim/flee.gd`)
+## Aldeanos en peligro (`src/sim/flee.gd`)
 
-- Los aldeanos **huyen solos** (Noe, 27 dic 2026): al acabar el turno, quien tenga una tropa enemiga a la vista a `danger_radius`
-  (6; si dispara más lejos, su alcance + 1), una torre enemiga conocida a tiro, o acabe de recibir un golpe aunque no vea de quién,
-  deja lo que hace (también las obras) y el turno siguiente corre a su paso, 4 casillas. No se mete en el centro urbano.
-- Va a la casilla que más lo aleja de todos los enemigos, hasta `flee_margin` (4) de sobra, y mejor cuanto más cerca de un centro
-  urbano propio sin enemigos. Conserva la carga. Acorralado, se queda quieto.
-- Solo huyen los que trabajan o están parados: a quien se le manda andar, anda.
-- Mientras siga en peligro, sigue huyendo. Fuera de él **espera**, sin pedir órdenes, y vuelve al mismo recurso, granja u obra cuando el
-  enemigo se va (los de la máquina trabajan mientras tanto en otro sitio seguro). El panel dice cuántos grupos huyen y cuántos esperan.
-- Un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. 
+- Los aldeanos del jugador **no huyen solos** (Noe, 30 dic 2026; sustituye a lo del 27 dic): con un enemigo al lado, o si les pegan, siguen con lo
+  que se les mandó hasta que el jugador los mueve o da «Poner a salvo».
+- **Peligro** es una tropa enemiga a la vista a `danger_radius` (6; si dispara más lejos, su alcance + 1) o una torre enemiga conocida a tiro. Al
+  empezar el turno, las novedades dicen cuántos grupos están así («En peligro 2», `HandWork.in_danger`); un clic lleva a ellos.
+- Quien termina una obra o sale del centro urbano no va a un trabajo con peligro: **espera**, sin pedir órdenes, y vuelve cuando el enemigo se
+  va. El panel dice cuántos esperan.
+- **La máquina** aparta a los suyos al acabar el turno, viendo lo mismo que vería un jugador; también a quien acaba de recibir un golpe de alguien a
+  quien no ve. Dejan lo que hacen (también las obras) y corren a su paso, 4 casillas, a la que más los aleja de los enemigos, hasta `flee_margin`
+  (4) de sobra, y mejor cuanto más cerca de un centro urbano propio sin enemigos. Conservan la carga; acorralados, se quedan quietos.
+  Mientras dura el peligro trabajan en otro sitio seguro. «Poner a salvo» manda sobre la huida.
 
 ## Ponerse a salvo (`src/sim/refuge.gd`)
 

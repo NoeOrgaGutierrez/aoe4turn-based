@@ -99,7 +99,7 @@ static func resolve(state: GameState, data: GameData, earlier: Array[Dictionary]
 		WorkSplit.staff(state, data, who)
 	for who in state.active_players():
 		if HandWork.by_hand(state, who):
-			HandWork.end_turn(state, data, who, hits)
+			HandWork.end_turn(state, data, who)
 	_count_stats(state, events)
 	for who in state.active_players():
 		TroopTurns.begin(state, data, who)
