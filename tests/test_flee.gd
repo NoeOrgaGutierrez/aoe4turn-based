@@ -124,7 +124,7 @@ func test_never_walks_past_an_enemy_to_work() -> void:
 func test_builders_flee_and_the_site_gets_them_back() -> void:
 	var s := _field(2, Vector2i(14, 19), {"wood": 2})
 	s.state.stocks["wood"] = 1000
-	var out: Dictionary = s.order_site("house", Vector2i(15, 19), 2)
+	var out: Dictionary = s.order_site("barracks", Vector2i(15, 19), 2)
 	assert_true(out["ok"])
 	var foe: Unit = _foe(s, "clubman", Vector2i(19, 19))
 	WorkSplit.assign(s.state, s.data, "player")
@@ -155,12 +155,12 @@ func test_by_hand_they_run_wait_and_go_back_to_the_same_tree() -> void:
 
 
 func test_by_hand_builders_come_back_to_site_and_wall() -> void:
-	for kind: String in ["house", "wall"]:
+	for kind: String in ["barracks", "wall"]:
 		var s := _by_hand(1, Vector2i(14, 19))
 		s.state.stocks["stone"] = 1000
 		s.data.buildings["wall"]["age"] = 1
-		var done: Dictionary = s.order_build(_ids(s), "house", Vector2i(15, 19)) if kind == "house" \
-			else s.build_wall_line(_ids(s), Vector2i(15, 19), Vector2i(15, 22))
+		var done: Dictionary = s.order_build(_ids(s), "barracks", Vector2i(15, 19)) if kind == "barracks" \
+			else s.build_wall_line(_ids(s), Vector2i(15, 19), Vector2i(15, 30))
 		assert_true(done["ok"], kind)
 		var foe: Unit = _foe(s, "clubman", Vector2i(20, 19))
 		s.end_turn()

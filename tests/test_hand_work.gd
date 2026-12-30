@@ -112,8 +112,8 @@ func test_only_as_many_as_fit_go_and_the_rest_keep_working() -> void:
 	var s := _session([Vector2i(10, 8), Vector2i(10, 9), Vector2i(10, 10), Vector2i(10, 11)])
 	var tree := _node(s, "wood", Vector2i(9, 9))
 	s.order_gather(_ids(s), tree.id)
-	var done: Dictionary = s.order_build(_ids(s), "house", Vector2i(12, 9))
-	assert_eq((done["ids"] as Array).size(), 2, "una casa la hacen dos grupos")
+	var done: Dictionary = s.order_build(_ids(s), "barracks", Vector2i(12, 9))
+	assert_eq((done["ids"] as Array).size(), 2, "un cuartel lo hacen dos grupos")
 	assert_eq(HandWork.count(s.state, "player")["wood"], 2)
 	assert_eq(HandWork.count(s.state, "player")["build"], 2)
 
@@ -142,7 +142,7 @@ func test_a_helper_can_be_sent_to_a_new_site_in_the_same_turn() -> void:
 	s.state.vision = Vision.create(60, 40)
 	s.state.update_visions(s.data)
 	var ids := _ids(s)
-	var site: int = s.order_build([ids[0]], "house", Vector2i(12, 10))["building_id"]
+	var site: int = s.order_build([ids[0]], "barracks", Vector2i(11, 10))["building_id"]
 	assert_eq(s.order_help_build([ids[1]], site), {"ok": true, "reason": ""})
 
 

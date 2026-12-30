@@ -761,7 +761,11 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 	unit_ids.sort()
 	var site_ids: Array = state.buildings.keys()
 	site_ids.sort()
-	for sid in site_ids:
+	var worked: Dictionary = {} # obra -> true: ya ha recibido a sus constructores este turno
+	var next: int = 0
+	while next < site_ids.size(): # crece: los tramos acabados con las manos que sobran de otro se añaden al final
+		var sid: int = site_ids[next]
+		next += 1
 		var b: Building = state.buildings[sid]
 		if b.complete or b.is_ruined():
 			continue
@@ -770,9 +774,10 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		var limit: int = data.max_builders(b.kind)
 		for uid in unit_ids:
 			var u: Unit = state.units[uid]
-			if _builds(u, b) and groups < limit and b.is_adjacent(u.pos):
+			if not worked.has(sid) and _builds(u, b) and groups < limit and b.is_adjacent(u.pos):
 				groups += 1
 				hands += u.figures()
+		worked[sid] = true
 		var before: int = b.progress
 		b.progress = mini(b.progress + hands, b.effort)
 		if b.repairing:
@@ -796,6 +801,7 @@ static func _build(state: GameState, data: GameData) -> Array[Dictionary]:
 		if b.barrier == "gate":
 			state.rebuild_occupancy() # la puerta terminada se abre a su dueño
 			Defensas.reset_paths(state)
+		site_ids.append_array(Defensas.spill_work(state, b, before + hands - b.effort))
 		Defensas.chain_builders(state, data, b, builders)
 		out.append({"type": "built", "building_id": b.id, "kind": b.kind, "pos": b.origin})
 		if b.monument_age > 0:
