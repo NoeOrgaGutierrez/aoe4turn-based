@@ -80,7 +80,7 @@ func test_order_build_paga_y_ocupa() -> void:
 	assert_eq(s.state.stocks["wood"], 50)
 	var b: Building = s.state.buildings[int(r["building_id"])]
 	assert_true(not b.complete, "es obra")
-	assert_eq(b.effort, 6)
+	assert_eq(b.effort, 4)
 	assert_eq(b.progress, 0)
 	assert_eq(b.origin, Vector2i(10, 10))
 	for c in [Vector2i(10, 10), Vector2i(11, 10), Vector2i(10, 11), Vector2i(11, 11)]:
@@ -116,12 +116,12 @@ func test_progreso_y_fin() -> void:
 	var r: Dictionary = s.order_build([u.id], "house", Vector2i(10, 10))
 	var b: Building = s.state.buildings[int(r["building_id"])]
 	assert_eq(s.population()["max"], 10)
-	_turns(s, 5)
-	assert_eq(b.progress, 5, "aporta desde el primer turno")
+	_turns(s, 3)
+	assert_eq(b.progress, 3, "aporta desde el primer turno")
 	assert_true(not b.complete)
 	assert_eq(s.population()["max"], 10, "obra no suma")
 	_turns(s, 1)
-	assert_true(b.complete, "completa tras 6 resoluciones")
+	assert_true(b.complete, "completa tras 4 resoluciones")
 	assert_eq(s.population()["max"], 15)
 	assert_eq(u.order.status, Order.STATUS_COMPLETED)
 	assert_eq(u.state, Unit.State.IDLE)
@@ -279,16 +279,16 @@ func test_help_build_da_orden_build() -> void:
 	assert_eq(s.state.stocks["wood"], 50, "ayudar no cuesta")
 
 
-func test_help_build_dos_aldeanos_3_turnos() -> void:
+func test_help_build_dos_aldeanos_2_turnos() -> void:
 	var s := _session(100)
 	var site := _site(s)
 	var h := _villager(s, Vector2i(9, 11))
 	s.order_help_build([h.id], site.id)
-	_turns(s, 2)
-	assert_eq(site.progress, 4, "doble de rápido")
+	_turns(s, 1)
+	assert_eq(site.progress, 2, "doble de rápido")
 	assert_true(not site.complete)
 	_turns(s, 1)
-	assert_true(site.complete, "⌈6/2⌉ = 3")
+	assert_true(site.complete, "4/2 = 2")
 
 
 func test_help_build_tres_aldeanos_2_turnos() -> void:
@@ -300,7 +300,7 @@ func test_help_build_tres_aldeanos_2_turnos() -> void:
 	_turns(s, 1)
 	assert_true(not site.complete)
 	_turns(s, 1)
-	assert_true(site.complete, "⌈6/3⌉ = 2")
+	assert_true(site.complete, "⌈4/3⌉ = 2")
 
 
 func test_help_build_not_a_site() -> void:
@@ -321,7 +321,7 @@ func test_help_build_site_full() -> void:
 	var helpers: Array[int] = []
 	for i in 5:
 		helpers.append(_villager(s, Vector2i(9, 11 + i)).id)
-	assert_true(s.order_help_build(helpers, site.id)["ok"], "llega a 6")
+	assert_true(s.order_help_build(helpers, site.id)["ok"], "se llena")
 	var extra := _villager(s, Vector2i(9, 20))
 	var r: Dictionary = s.order_help_build([extra.id], site.id)
 	assert_eq(r["ok"], false)
@@ -337,7 +337,7 @@ func test_help_build_solo_aportan_max_builders() -> void:
 		ids.append(_villager(s, Vector2i(9, 11 + i)).id)
 	assert_true(s.order_help_build(ids, site.id)["ok"])
 	_turns(s, 1)
-	assert_eq(site.progress, 6, "máximo 6 constructores por turno (= effort)")
+	assert_eq(site.progress, 4, "máximo 4 constructores por turno (= effort)")
 
 
 func test_help_build_reasignar_conserva_progreso() -> void:
