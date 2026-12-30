@@ -120,7 +120,7 @@ func apply(session: GameSession, who: String) -> int:
 ## Convierte los argumentos de JSON a los tipos de la orden; [] si alguno no vale.
 static func _parse(kinds: Array, raw: Array) -> Array:
 	if kinds.has("look?") and raw.size() == kinds.size() - 1:
-		raw = raw + [[0, 0]]
+		kinds = kinds.slice(0, -1)
 	if raw.size() != kinds.size():
 		return []
 	var out: Array = []
@@ -157,12 +157,17 @@ static func _is_int(v: Variant) -> bool:
 	return v is float and is_finite(v) and v == floorf(v) and absf(v) < 1e9
 
 
+## La dirección del argumento `i`, que puede faltar.
+static func _look(a: Array, i: int) -> Vector2i:
+	return a[i] if a.size() > i else Vector2i.ZERO
+
+
 ## Llamada tipada a la orden (sin `callv` sobre nombres que llegan de la red).
 static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
-		"order_move": s.order_move(a[0], a[1], who, a[2])
+		"order_move": s.order_move(a[0], a[1], who, _look(a, 2))
 		"cancel_orders": s.cancel_orders(a[0], who)
-		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, a[4])
+		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, _look(a, 4))
 		"order_explore": s.order_explore(a[0], who)
 		"defend": s.defend(a[0], who)
 		"set_army": s.set_army(a[0], a[1], who)
