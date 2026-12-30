@@ -50,15 +50,11 @@ var attack_building_id: int = -1
 var post: Vector2i = NO_POST
 ## Quieta a propósito («Defenderse»): no se señala como pendiente hasta que reciba una orden.
 var guard: bool = false
-## Ejército del que forma parte (0 = ninguno): se selecciona entero y anda en formación (`ArmyMarch`).
-var army: int = 0
 ## Se defiende: no hizo nada en su último turno. Hasta que vuelva a hacer algo recibe menos daño y responde más fuerte (`GameData.defend_rules`).
 var defending: bool = false
-## Lo único que ha hecho este turno es cerrar filas con su ejército (`ArmyMarch.close_ranks`): se defiende igual.
-var closed: bool = false
 ## Ya ha desviado su golpe de este turno (`deflect`, samurái).
 var parried: bool = false
-## Ya ha apoyado a otra de su ejército en este turno del rival (`ArmySupport`).
+## Ya ha apoyado a otra en este turno del rival (`Support`).
 var helped: bool = false
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
 var market: int = -1
@@ -142,8 +138,6 @@ func to_dict() -> Dictionary:
 		out["flying"] = true
 	if guard:
 		out["guard"] = true
-	if army != 0:
-		out["army"] = army
 	if market >= 0:
 		out["market"] = market
 	if route >= 0:
@@ -156,8 +150,6 @@ func to_dict() -> Dictionary:
 		out["acted"] = acted
 	if defending:
 		out["defending"] = true
-	if closed:
-		out["closed"] = true
 	if parried:
 		out["parried"] = true
 	if helped:
@@ -197,24 +189,15 @@ static func from_dict(d: Dictionary) -> Unit:
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = str(d.get("guard", "")) in ["true", "guard"] # "guard": partidas anteriores
-	u.army = int(d.get("army", 0))
 	u.market = int(d.get("market", -1))
 	u.route = int(d.get("route", -1))
 	u.cargo_to = String(d.get("cargo_to", ""))
 	u.spent = int(d.get("spent", 0))
 	u.acted = int(d.get("acted", ACT_FREE))
 	u.defending = bool(d.get("defending", false))
-	u.closed = bool(d.get("closed", false))
 	u.parried = bool(d.get("parried", false))
 	u.helped = bool(d.get("helped", false))
 	return u
-
-
-## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
-func pace() -> int:
-	if order == null or not order.is_active() or order.type != Order.TYPE_MOVE or order.pace <= 0:
-		return steps_left()
-	return mini(maxi(order.pace - spent, 0), steps_left())
 
 
 ## Casillas que aún puede andar este turno.

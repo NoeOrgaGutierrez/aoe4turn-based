@@ -21,13 +21,14 @@ static func run(ai: RivalAI) -> void:
 			_end_wave(ai, soldiers)
 		mem.erase("raid_ids")
 		return
+	if ai._p("focus") > 0 and ai._s.merge_squads(_ids(soldiers), ai.who):
+		soldiers = soldiers.filter(func(u: Unit) -> bool: return ai._state.units.has(u.id))
 	var escort: Array[Unit] = RivalAICivs.escort_relic(ai, soldiers)
 	soldiers = soldiers.filter(func(u: Unit) -> bool: return not escort.has(u))
 	var threats: Array[Unit] = _threats(ai)
 	var home: Array[Unit] = _wave(ai, soldiers, threats)
 	home = _raid(ai, home, threats)
 	_posts(ai, soldiers, home)
-	_join_army(ai, home, false)
 	if not _reacts(ai, threats):
 		return
 	_defend(ai, home, threats)
@@ -450,8 +451,29 @@ static func _march(ai: RivalAI, men: Array[Unit], at: Vector2i) -> void:
 		return
 	var late: bool = men.any(func(u: Unit) -> bool:
 		return RivalAI._idle(u) or u.order.type != Order.TYPE_MOVE or RivalAI._cheb(u.order.target_pos, at) > 4)
+	if ai._p("focus") > 0 and men.size() > 1 and _march_in_ranks(ai, men, at):
+		return
 	if late:
 		ai._s.order_move(_ids(men), at, ai.who)
+
+
+## Marcha en formación, turno a turno: la primera fila va a donde llega la tropa más lenta y mira hacia `at`. false si ya está tan cerca que
+## llega este turno, o no hay camino.
+static func _march_in_ranks(ai: RivalAI, men: Array[Unit], at: Vector2i) -> bool:
+	var slow: int = men[0].move_per_turn
+	var first: Unit = men[0]
+	for u in men:
+		if u.flying:
+			return false
+		slow = mini(slow, u.move_per_turn)
+		if RivalAI._cheb(u.pos, at) < RivalAI._cheb(first.pos, at):
+			first = u
+	var path: Array[Vector2i] = TurnResolver._route(ai._state.map, first.pos, at, false, ai.who)
+	if path.size() <= slow:
+		return false
+	var stop: Vector2i = path[slow - 1]
+	ai._s.order_move(_ids(men), stop, ai.who, Ranks.toward(path[mini(slow + 3, path.size() - 1)] - first.pos))
+	return true
 
 
 ## El tramo de muralla que no deja llegar a `u` hasta `at`, si lo conoce. null si hay camino.
@@ -477,8 +499,6 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 		mem["wave_ids"] = _ids(ready)
 		mem["wave_start"] = Squads.men(ready)
 		mem["wave_number"] = int(mem.get("wave_number", 0))
-		if ai._p("focus") > 0:
-			ai._s.set_army(_ids(ready), 1, ai.who) # en formación: llegan juntos
 	var members: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem["wave_ids"].has(u.id))
 	var home: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return not mem["wave_ids"].has(u.id) and not mem.get("raid_ids", []).has(u.id))
 	var raiders: Array[Unit] = soldiers.filter(func(u: Unit) -> bool: return mem.get("raid_ids", []).has(u.id))
@@ -498,19 +518,8 @@ static func _wave(ai: RivalAI, soldiers: Array[Unit], threats: Array[Unit]) -> A
 		return home + raiders
 	if _should_recall(ai, members, home, threats):
 		return members + home + raiders # la defensa los usa y luego siguen
-	_join_army(ai, members)
 	_advance(ai, members)
 	return home + raiders
-
-
-## Los refuerzos entran en el ejército de la oleada cuando la alcanzan: antes, la harían esperar.
-## Los de casa que están juntos (`wave` falso) también son un ejército: se apoyan al defenderse y juntan sus escuadras a medias.
-static func _join_army(ai: RivalAI, members: Array[Unit], wave: bool = true) -> void:
-	if ai._p("focus") <= 0 or members.size() < 2:
-		return
-	var here: Array[Unit] = _near(members, _center(_front(ai, members) if wave else members), 5)
-	if here.any(func(u: Unit) -> bool: return u.army == 0 or u.army != here[0].army):
-		ai._s.set_army(_ids(here), 1, ai.who)
 
 
 ## Los que se quedan a echar a los enemigos que hay en casa cuando sale una oleada: los más cercanos a ellos, hasta ganarles con claridad
@@ -540,7 +549,6 @@ static func _hurt(ai: RivalAI, members: Array[Unit]) -> Array[Unit]:
 	out = out.filter(func(u: Unit) -> bool: return not foes.any(func(t: Unit) -> bool:
 		return t.attack > 0 and RivalAI._cheb(t.pos, u.pos) <= t.move_per_turn + ai._data.unit_range(t)))
 	if not out.is_empty():
-		ai._s.set_army(_ids(out), 0, ai.who)
 		ai._s.order_move(_ids(out), ai._rally_pos(), ai.who)
 	return out
 
@@ -603,7 +611,6 @@ static func _should_recall(ai: RivalAI, members: Array[Unit], home: Array[Unit],
 static func _end_wave(ai: RivalAI, members: Array[Unit]) -> void:
 	if not members.is_empty():
 		ai._s.order_move(_ids(members), ai._rally_pos(), ai.who)
-		ai._s.set_army(_ids(members), 0, ai.who)
 	var mem: Dictionary = ai._mem()
 	mem["wave_active"] = false
 	mem["wave_ids"] = []

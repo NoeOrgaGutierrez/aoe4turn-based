@@ -73,7 +73,7 @@ var session: GameSession = null
 var selected_ids: Array[int] = []
 var selected_building_id: int = -1
 var preview_unit_id: int = -1
-## Puesto de cada tropa del ejército que se va a mandar, id -> casilla (`GameSession.preview_group`).
+## Puesto en la formación de cada tropa que se va a mandar, id -> casilla (`GameSession.preview_group`).
 var preview_places: Dictionary = {}
 var preview_cells: Array[Vector2i] = []
 var preview_turns: int = 0
@@ -202,7 +202,7 @@ func _update_plans() -> void:
 	reach = {}
 	if session == null or session.state == null:
 		return
-	if not session.is_resolving and SelectionRules.moves_as_one(session.state, session.data, selected_ids, session.me):
+	if not session.is_resolving and SelectionRules.shows_reach(session.state, session.data, selected_ids, session.me):
 		reach = CombatForecast.reach(session.state, session.data, selected_ids, session.me)
 	for id in selected_ids:
 		var u: Unit = session.state.units.get(id)
@@ -1719,7 +1719,7 @@ class _EntityDrawer extends Node2D:
 		var b: Building = s.buildings.get(view.selected_building_id)
 		if b == null or b.rally.is_empty():
 			return
-		var p: Vector2 = view.cell_to_world(Building.rally_cell(s, b))
+		var p: Vector2 = view.cell_to_world(Vector2i(int(b.rally["pos"][0]), int(b.rally["pos"][1])))
 		var col := Color(0.3, 0.8, 1.0)
 		draw_line(p, p + Vector2(0, -30), col, 2.0)
 		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -30), p + Vector2(14, -25), p + Vector2(0, -20)]), col)
@@ -1881,13 +1881,13 @@ class _EntityDrawer extends Node2D:
 		draw_colored_polygon(head, Color(1.0, 0.85, 0.3))
 		draw_polyline(head + PackedVector2Array([head[0]]), Color(0, 0, 0, 0.6), 1.5, true)
 
-	## La formación en la que quedará el ejército: en cada casilla, una espada (delante) o un arco (detrás).
+	## La formación en la que quedarán: en cada casilla, una espada (delante) o un arco (detrás).
 	func _draw_places(s: GameState) -> void:
 		for id: int in view.preview_places:
 			if not s.units.has(id):
 				continue
 			var at: Vector2 = view.cell_to_world(view.preview_places[id])
-			var back: bool = ArmyMarch.is_back(view.session.data, s.units[id])
+			var back: bool = Ranks.is_back(view.session.data, s.units[id])
 			var tint: Color = Color(0.55, 0.8, 1.0) if back else Color(1.0, 0.85, 0.3)
 			var edge: PackedVector2Array = view._diamond(at, 28, 14)
 			draw_colored_polygon(edge, Color(tint, 0.25))

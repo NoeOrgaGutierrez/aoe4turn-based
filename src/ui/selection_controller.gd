@@ -131,16 +131,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var m: Vector2 = get_global_mouse_position()
 			var rid: int = _resource_at(m)
 			var c: Vector2i = view.world_to_cell(m)
-			var troop: int = _own_army_at(m)
 			var to: int = _building_at(m)
 			if to >= 0 and Trade.is_market(session.data, session.state.buildings[selected_building]) \
 					and session.set_trade_route(selected_building, to):
 				view.add_marker("rally", session.state.buildings[to].origin)
 				message.emit("Este mercado comercia ahora con %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
-			elif troop >= 0:
-				if session.set_rally_army(selected_building, troop):
-					view.add_marker("rally", session.state.units[troop].pos)
-					message.emit("Las tropas nuevas se unirán a ese ejército.")
 			elif rid >= 0:
 				if session.set_rally_point(selected_building, session.state.resources[rid].pos, rid):
 					view.add_marker("rally", session.state.resources[rid].pos)
@@ -148,7 +143,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if session.set_rally_point(selected_building, c):
 					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			if not _start_aim(mb):
+			if not (mb.shift_pressed and _start_aim(mb)):
 				if not (mb.shift_pressed and _queue_at(get_global_mouse_position())):
 					_order_at(get_global_mouse_position())
 				cancel_move()
@@ -217,8 +212,9 @@ func _move_input(event: InputEvent) -> bool:
 	return false
 
 
-## Al pulsar con tropas elegidas donde se las mandaría andar, la orden espera a que se suelte el botón: si antes se arrastra, dice hacia
-## dónde miran al llegar. false si ahí se ordena otra cosa.
+## Mayús y clic derecho, o el clic de «Mover» (en Firefox, Mayús y clic derecho abre el menú del navegador), con tropas elegidas donde se las
+## mandaría andar: la orden espera a que se suelte el botón. Si antes se arrastra, las tropas se forman mirando hacia allí; si no, el clic
+## hace lo de siempre. false si ahí se ordena otra cosa.
 func _start_aim(mb: InputEventMouseButton) -> bool:
 	var mouse: Vector2 = get_global_mouse_position()
 	if not selected.any(func(id: int) -> bool: return session.state.units.has(id) and session.data.is_military(session.state.units[id].kind)) \
@@ -250,7 +246,7 @@ func _aim_input(event: InputEvent) -> bool:
 func _finish_aim() -> void:
 	var look: Vector2i = _aim_look()
 	var at: Vector2 = _aim_pos
-	var shift: bool = _aim_shift
+	var shift: bool = _aim_shift and (move_mode or look == Vector2i.ZERO) # con el derecho, arrastrar no encola: forma ya
 	var moving: bool = move_mode
 	_stop_aim()
 	if selected.is_empty():
@@ -281,7 +277,7 @@ func _aim_look() -> Vector2i:
 		return Vector2i.ZERO
 	var from: Vector2 = view.cell_to_world(Vector2i.ZERO)
 	var grid := Transform2D(view.cell_to_world(Vector2i(1, 0)) - from, view.cell_to_world(Vector2i(0, 1)) - from, Vector2.ZERO)
-	return ArmyMarch.toward(Vector2i(grid.affine_inverse() * way * 100.0))
+	return Ranks.toward(Vector2i(grid.affine_inverse() * way * 100.0))
 
 
 ## ¿Manda andar la orden en `mouse` (`_order_at`), en vez de atacar, comerciar o trabajar?
@@ -554,7 +550,7 @@ func _finish_select(release_pos: Vector2) -> void:
 			elif _shift_click:
 				ids.append(best.id)
 			else:
-				ids = SelectionRules.with_army(session.state, best.id, session.me)
+				ids = [best.id]
 			if _shift_click:
 				_toggle_selection(ids)
 				return
@@ -660,20 +656,6 @@ func _enemy_at(world: Vector2, allies: bool = false) -> int:
 			continue
 		var d: float = _distance(u, world)
 		if d < best_d or (d == best_d and best >= 0 and u.id < best):
-			best = u.id
-			best_d = d
-	return best
-
-
-## Id de una tropa propia con ejército bajo el ratón (la más cercana al clic), o -1.
-func _own_army_at(world: Vector2) -> int:
-	var best: int = -1
-	var best_d: float = CLICK_RADIUS
-	for u: Unit in session.state.units.values():
-		if u.army == 0 or not _unit_seen(u):
-			continue
-		var d: float = _distance(u, world)
-		if d < best_d:
 			best = u.id
 			best_d = d
 	return best

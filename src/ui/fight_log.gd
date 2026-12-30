@@ -31,7 +31,7 @@ static func lines(events: Array[Dictionary], state: GameState, data: GameData, m
 	return out
 
 
-## Cómo empieza la línea si no es un ataque: responde al golpe o apoya a otra de su ejército.
+## Cómo empieza la línea si no es un ataque: responde al golpe o apoya a otra.
 static func _verb(ev: Dictionary, many: bool) -> String:
 	if ev.has("support"):
 		return "apoyan " if many else "apoya "

@@ -1,5 +1,5 @@
 extends "res://tests/base_test.gd"
-## Apoyo del ejército (`ArmySupport`, `docs/diseño/turnos_por_orden.md`).
+## Apoyo de las tropas que se defienden (`Support`, `docs/diseño/turnos_por_orden.md`).
 
 
 func _session() -> GameSession:
@@ -15,10 +15,9 @@ func _session() -> GameSession:
 	return s
 
 
-## Tropa del rival que se defiende, del ejército `army`.
-func _foe(s: GameSession, kind: String, at: Vector2i, army: int = 7) -> Unit:
+## Tropa del rival que se defiende.
+func _foe(s: GameSession, kind: String, at: Vector2i) -> Unit:
 	var u := _add(s, kind, at, "rival")
-	u.army = army
 	u.defending = true
 	return u
 
@@ -45,7 +44,6 @@ func test_apoyan_las_que_llegan_a_mitad_de_fuerza() -> void:
 	var bow := _foe(s, "archer", Vector2i(13, 10))
 	var beside := _foe(s, "spearman", Vector2i(11, 11))
 	_foe(s, "spearman", Vector2i(13, 11)) # no llega
-	_foe(s, "archer", Vector2i(12, 11), 8) # de otro ejército
 	var back: int = UnitTraits.answer(s.state, s.data, t, me)
 	var help: int = _half(s, bow, me) + _half(s, beside, me)
 	var life: int = me.hp
@@ -74,15 +72,32 @@ func test_una_vez_por_ronda() -> void:
 	assert_true(not bow.helped, "en la ronda siguiente puede otra vez")
 
 
-func test_no_apoya_quien_no_se_defiende_ni_quien_va_por_libre() -> void:
+func test_no_apoya_quien_no_se_defiende() -> void:
 	var s := _session()
 	var me := _add(s, "spearman", Vector2i(10, 10))
 	var t := _foe(s, "spearman", Vector2i(11, 10))
 	_foe(s, "archer", Vector2i(13, 10)).defending = false
-	var loose := _foe(s, "spearman", Vector2i(10, 9), 0)
-	_foe(s, "archer", Vector2i(12, 9), 0)
-	assert_eq(ArmySupport.expected(s.state, s.data, me, t, me.pos), 0)
-	assert_eq(ArmySupport.expected(s.state, s.data, me, loose, me.pos), 0)
+	assert_eq(Support.expected(s.state, s.data, me, t, me.pos), 0)
+
+
+func test_a_quien_tira_de_lejos_no_se_le_apoya() -> void:
+	var s := _session()
+	var me := _add(s, "horseman", Vector2i(10, 10))
+	var t := _foe(s, "archer", Vector2i(11, 10))
+	_foe(s, "archer", Vector2i(12, 10))
+	assert_eq(Support.expected(s.state, s.data, me, t, me.pos), 0, "a los arqueros sueltos se les gana llegando a ellos")
+
+
+func test_apoya_a_un_aliado_y_a_un_aldeano() -> void:
+	var s := _session()
+	var me := _add(s, "spearman", Vector2i(10, 10))
+	var bow := _foe(s, "archer", Vector2i(13, 10))
+	var friend := _add(s, "spearman", Vector2i(11, 10), "p3")
+	var worker := _add(s, "villager", Vector2i(10, 11), "rival")
+	assert_eq(Support.expected(s.state, s.data, me, friend, me.pos), 0, "sin alianza no")
+	assert_eq(Support.expected(s.state, s.data, me, worker, me.pos), _half(s, bow, me))
+	s.state.sides = {"rival": "rival", "p3": "rival"}
+	assert_eq(Support.expected(s.state, s.data, me, friend, me.pos), _half(s, bow, me))
 
 
 func test_no_gastan_si_ya_cae_con_la_respuesta() -> void:

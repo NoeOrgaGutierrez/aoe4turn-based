@@ -26,7 +26,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   clic_der_shift_casilla X Y | clic_der_shift_unidad ID | clic_shift_casilla X Y   lo mismo con Mayús (encolar órdenes)
-##   apuntar X1 Y1 X2 Y2         mantiene el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo; `soltar` da la orden
+##   apuntar X1 Y1 X2 Y2         mantiene Mayús y el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo; `soltar` da la orden
 ##   mayus 1|0                  deja Mayús pulsado o lo suelta
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
@@ -41,7 +41,7 @@ extends SceneTree
 ##   recursos TIPO CANTIDAD        fija los recursos del jugador para preparar una prueba
 ##   crear_unidad TIPO X Y [neutral]   coloca una unidad (p. ej. `crear_unidad clubman 30 30 rival`); sirve para probar combate
 ##   crear_edificio TIPO X Y [N] [rival]  coloca un edificio terminado para preparar una prueba, o en obra con N de avance (99 = terminado)
-##   ejercito BANDO               junta en un ejército las tropas de ese bando que están defendiéndose (para probar cómo se apoyan)
+##   defender BANDO               pone a defenderse a las tropas de ese bando (para probar cómo se apoyan)
 ##   ver_mapa                     descubre todo el mapa, para mirar el arte
 ##   zoom N                       acerca o aleja la cámara (1 = normal, 0.5 = lejos)
 ##   ventana ANCHO ALTO           cambia el tamaño de la ventana en marcha (la interfaz se amplía sola en las grandes)
@@ -204,13 +204,13 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(from)
 			await _frames(5)
 			await _mover_raton(_a_pantalla(from))
-			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_RIGHT, true)
+			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_RIGHT, true, true)
 			_soltar_en = _a_pantalla(_main.view.cell_to_world(Vector2i(int(p[3]), int(p[4]))))
 			await _mover_raton(_soltar_en, MOUSE_BUTTON_MASK_RIGHT)
 			await _frames(3)
 			return true
 		"soltar":
-			await _boton_raton(_soltar_en, MOUSE_BUTTON_RIGHT, false)
+			await _boton_raton(_soltar_en, MOUSE_BUTTON_RIGHT, false, true)
 			await _frames(3)
 			return true
 		"mayus":
@@ -424,11 +424,9 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.session.state_changed.emit()
 			print("  creada unidad %d %s (%s)" % [u.id, u.kind, u.owner])
 			return true
-		"ejercito":
-			var army: int = s.state.new_id()
+		"defender":
 			for u: Unit in s.state.units.values():
 				if u.owner == p[1] and _main.session.data.is_military(u.kind):
-					u.army = army
 					u.defending = true
 			_main.session.state_changed.emit()
 			return true
