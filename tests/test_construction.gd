@@ -176,7 +176,7 @@ func test_obra_rodeada_espera() -> void:
 	assert_eq(b.progress, 0)
 	assert_eq(s.state.stocks["wood"], 50)
 	assert_true(not b.complete)
-	assert_true(u.order.is_active(), "sigue esperando")
+	assert_true(PendingOrders.needs_orders(s.state, u, true), "no espera sin decir nada: pide otra orden")
 
 
 func test_cancelar_sin_progreso_reembolsa() -> void:
