@@ -396,12 +396,18 @@ var _news: Array[Dictionary] = []
 
 
 func take_news(events: Array[Dictionary]) -> void:
-	_news = TurnNews.rows(events, session.state, session.data, session.me)
+	_round.append_array(events)
+	_news = TurnNews.rows(_round, session.state, session.data, session.me)
 	turn_news.show_rows([] as Array[Dictionary])
 	minimap.set_alerts([] as Array[Vector2i])
 
 
+## Todo lo de la ronda: con las tropas por orden llega por partes.
+var _round: Array[Dictionary] = []
+
+
 func _show_news() -> void:
+	_round = []
 	turn_news.show_rows(_news)
 	minimap.set_alerts(TurnNews.danger_cells(_news))
 
@@ -746,6 +752,7 @@ func bind(game_session: GameSession) -> void:
 		if session.watching:
 			watch_table.refresh(session.state, session.data)
 			return
+		_refresh_turn()
 		_refresh_players()
 		_show_news()
 		army_panel.refresh(session)
@@ -934,7 +941,18 @@ func refresh() -> void:
 
 
 func _refresh_turn() -> void:
-	turn_label.show_text("{turn} Turno %d" % session.state.turn, ACCENT_COLOR)
+	turn_label.show_text("{turn} Turno %d%s" % [session.state.turn, _whose_turn()], ACCENT_COLOR)
+
+
+## Con las tropas por orden, a quién le toca mover: « · Tus tropas», « · Tropas de Francia» o « · La base de todos».
+func _whose_turn() -> String:
+	if not TroopTurns.on(session.state) or session.is_over():
+		return ""
+	if not session.is_resolving or session.moving.has(session.me):
+		return " · Tus tropas" if not session.watching or session.is_resolving else ""
+	if session.moving.is_empty():
+		return " · La base de todos"
+	return " · Tropas%s" % session.state.of_whom(session.moving[0], session.data)
 
 
 ## Lo que cambiará cada reserva este turno. Simula el turno, así que se calcula cuando el jugador lleva un momento sin dar órdenes.

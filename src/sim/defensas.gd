@@ -55,7 +55,7 @@ static func reach_rect(b: Building, reach: int, map: GameMap) -> Rect2i:
 ## más cercana dentro de su `defense.range` (empate: id menor), aunque su bando no la vea. Una torre dispara
 ## una vez por turno; un centro urbano que se está mudando, no. Se calculan antes de aplicar ningún golpe (la torre que cae este turno también dispara).
 ## Cada disparo: {"b": torre, "unit": objetivo, "damage": daño}.
-static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
+static func plan_shots(state: GameState, data: GameData, who: String = "") -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
 	var bids: Array = state.buildings.keys()
 	bids.sort()
@@ -64,7 +64,7 @@ static func plan_shots(state: GameState, data: GameData) -> Array[Dictionary]:
 	for bid in bids:
 		var b: Building = state.buildings[bid]
 		var shot: Dictionary = shot_of(state, data, b)
-		if shot.is_empty():
+		if shot.is_empty() or (who != "" and b.owner != who):
 			continue
 		var reach: int = shot["range"]
 		var best: Unit = null

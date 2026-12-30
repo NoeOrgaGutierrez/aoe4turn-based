@@ -34,6 +34,9 @@ var range_bonus: int = 0
 var vision_bonus: int = 0
 ## Casillas recorridas en la fase de movimiento actual; se reinicia antes de resolver cada turno.
 var steps_moved_this_turn: int = 0
+## Con las tropas por orden (`TroopTurns`): casillas ya andadas en este turno y si aún puede hacer algo. Si no, siempre 0.
+var spent: int = 0
+var acted: int = ACT_FREE
 ## true = vuela (`flying` de `data/units.json`): se mueve en línea recta sin que lo frenen terreno, edificios ni recursos.
 var flying: bool = false
 var dead: bool = false
@@ -63,6 +66,10 @@ const OWNER_PLAYER := "player"
 const OWNER_RIVAL := "rival"
 const OWNER_NEUTRAL := "neutral"
 const NO_POST := Vector2i(-1, -1)
+## `acted`: libre; frenada por un enemigo (ya no anda, pero puede pegar); y ya ha pegado.
+const ACT_FREE := 0
+const ACT_HALTED := 1
+const ACT_STRUCK := 2
 const GUARD := "guard"
 const REST := "rest"
 const GUARDS := [GUARD, REST]
@@ -147,6 +154,10 @@ func to_dict() -> Dictionary:
 		out["route"] = route
 	if cargo_to != "":
 		out["cargo_to"] = cargo_to
+	if spent > 0:
+		out["spent"] = spent
+	if acted != ACT_FREE:
+		out["acted"] = acted
 	return out
 
 
@@ -190,14 +201,21 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.market = int(d.get("market", -1))
 	u.route = int(d.get("route", -1))
 	u.cargo_to = String(d.get("cargo_to", ""))
+	u.spent = int(d.get("spent", 0))
+	u.acted = int(d.get("acted", ACT_FREE))
 	return u
 
 
 ## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
 func pace() -> int:
-	if order == null or not order.is_active() or order.type != Order.TYPE_MOVE:
-		return move_per_turn
-	return mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn
+	if order == null or not order.is_active() or order.type != Order.TYPE_MOVE or order.pace <= 0:
+		return steps_left()
+	return mini(maxi(order.pace - spent, 0), steps_left())
+
+
+## Casillas que aún puede andar este turno.
+func steps_left() -> int:
+	return maxi(move_per_turn - spent, 0) if acted == ACT_FREE else 0
 
 
 ## Figuras con el grupo completo.

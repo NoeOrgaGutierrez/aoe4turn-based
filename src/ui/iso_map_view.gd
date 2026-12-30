@@ -176,6 +176,7 @@ func bind(game_session: GameSession) -> void:
 	show_final_state() # al cargar una partida no hay transición (edge case)
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
+	session.troops_acted.connect(_on_troops_acted)
 	refresh()
 
 
@@ -423,6 +424,17 @@ func _work_target(u: Unit) -> Variant:
 	return null
 
 
+## Con las tropas por orden: enseña ya lo que acaba de hacer una orden, golpe a golpe y sin mover la cámara; se puede seguir jugando.
+func _on_troops_acted(events: Array[Dictionary]) -> void:
+	skip_animation()
+	_at_once = true
+	_on_turn_resolved(events)
+	_at_once = false
+
+
+var _at_once: bool = false
+
+
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
@@ -478,13 +490,27 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 
 ## Escenas del turno que enseñará la cámara; ninguna si no hay cámara o el jugador la ha quitado.
 func _pick_scenes(events: Array[Dictionary]) -> Array[Dictionary]:
-	if camera == null or not guided_camera or anim_speed == "skip":
+	if camera == null or not guided_camera or anim_speed == "skip" or _at_once:
 		return []
 	var v: Vision = _shown_vision if _shown_vision != null else session.state.vision_of(session.me)
 	var after: Vision = session.state.vision_of(session.me)
 	return TurnScenes.pick(events, session.state, session.data, session.me,
 		func(cell: Vector2i) -> bool: return v == null or v.is_visible(cell),
 		func(cell: Vector2i) -> bool: return after == null or after.is_visible(cell))
+
+
+## ¿Se ve algo de lo que pasa en `events`?
+func _any_seen(events: Array[Dictionary]) -> bool:
+	var after: Vision = session.state.vision_of(session.me)
+	if after == null:
+		return true
+	var before: Vision = _shown_vision if _shown_vision != null else after
+	for ev in events:
+		var cells: Array = [ev.get("from"), ev.get("to"), ev.get("pos")]
+		cells.append_array(ev.get("path", []))
+		if cells.any(func(c: Variant) -> bool: return c is Vector2i and (before.is_visible(c) or after.is_visible(c))):
+			return true
+	return false
 
 
 ## Prepara la animación y el sonido de `events`, por escenas si las hay.
@@ -499,7 +525,12 @@ func _play(events: Array[Dictionary], hints: Dictionary) -> void:
 		if camera != null and camera.cinema: # el turno anterior no llegó a acabar su combate: sin esto los paneles no volverían
 			camera.leave_cinema(0.4)
 			cinema_changed.emit(false)
-		animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
+		if TroopTurns.on(session.state): # los golpes van en orden: uno detrás de otro
+			if not _any_seen(events):
+				seconds = 0.0 # un bando que se mueve donde no lo ves no te hace esperar
+			animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints, true, 0.14 if anim_speed == "fast" else 0.2)
+		else:
+			animator = TurnAnimator.build(events, cell_to_world, anim_speed, seconds, hints)
 		_sound_cues = GuionSonoro.construir(events, animator, cell_to_world, ctx,
 			GuionSonoro.trabajo_en_reposo(session.state, animator), Enganches.PASOS_ACTIVOS)
 		return

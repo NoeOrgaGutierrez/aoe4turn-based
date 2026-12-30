@@ -43,13 +43,16 @@ static func _counts(units: Dictionary) -> Dictionary:
 
 
 ## Resuelve un turno sobre `state`, lo avanza (+1) y devuelve los eventos para animar.
-static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
+## Con las tropas por orden (`TroopTurns`) solo cierra la ronda: lo de la base de todos. `earlier`: lo que ya han hecho las tropas.
+static func resolve(state: GameState, data: GameData, earlier: Array[Dictionary] = []) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	if state.winner != "":
 		return events # partida acabada (#223): congelada
 	_remove_dead(state)
+	var by_side: bool = TroopTurns.on(state)
 	for u: Unit in state.units.values():
-		u.steps_moved_this_turn = 0
+		if not by_side or not TroopTurns.is_troop(data, u):
+			u.steps_moved_this_turn = 0
 		if u.guard == Unit.REST or not u.is_idle():
 			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
 	var occupied: Dictionary = _counts(state.units)
@@ -60,11 +63,14 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	for who in state.active_players():
 		if HandWork.by_hand(state, who) and not state.sheltering.has(who):
 			HandWork.resume(state, data, who)
-	events.append_array(_move_phase(state, data, occupied))
+	var movers: Array[int] = []
+	if by_side:
+		movers = TroopTurns.civilians(state, data)
+	events.append_array(_move_phase(state, data, occupied, movers))
 	for ev in events:
 		if ev["type"] == "moved":
 			Treasures.claim(state, (state.units[ev["unit_id"]] as Unit).owner, ev["path"])
-	events.append_array(_combat(state, data))
+	events.append_array(_combat(state, data, by_side))
 	events.append_array(Refuge.leave(state, occupied)) # los de un centro urbano que acaba de caer
 	events.append_array(Refuge.enter(state, data, occupied))
 	events.append_array(_build(state, data))
@@ -81,7 +87,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	state.update_visions(data)
 	_advance_queues(state, data)
 	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
-	for ev in events:
+	for ev in earlier + events:
 		if ev.has("attacker_id") and ev.has("victim_id"):
 			var foe: Unit = state.units.get(int(ev["attacker_id"]))
 			if foe != null and not foe.dead:
@@ -397,10 +403,14 @@ static func _return_home(state: GameState, u: Unit, occupied: Dictionary, steps:
 ## daño `max(min_damage, ataque − armadura)`. Todos los golpes se calculan antes de aplicar ninguno, así que
 ## dos unidades pueden matarse a la vez y el orden por id no da ventaja. Las torres disparan en la misma tanda
 ## (`Defensas`). Eventos: attacked, defense_shot, killed, died, ruined.
-static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
+## `by_side`: las tropas van por orden; no disparan las torres (lo hacen en su turno) y todo el que recibe un golpe lo devuelve a la
+## vez, aunque caiga con él.
+static func _combat(state: GameState, data: GameData, by_side: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var hits: Array[Dictionary] = []
-	var shots: Array[Dictionary] = Defensas.plan_shots(state, data) # las torres apuntan con las posiciones finales
+	var shots: Array[Dictionary] = []
+	if not by_side:
+		shots = Defensas.plan_shots(state, data) # las torres apuntan con las posiciones finales
 	var ids: Array = state.units.keys()
 	ids.sort()
 	var blows: Dictionary = _spread_blows(state, data, ids)
@@ -427,6 +437,9 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 				hits.append({"a": a, "building": tb, "damage": _share(a, _building_blow(state, data, a, tb), men), "men": men,
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	UnitTraits.deflect(data, hits)
+	var answers: Array[Dictionary] = []
+	if by_side:
+		answers = _plan_counters(state, data, hits, true) # golpe y respuesta a la vez: con las figuras de antes del choque
 	for h in hits:
 		var a: Unit = h["a"]
 		if h.has("unit"):
@@ -445,7 +458,9 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 				"step": h["step"], "men": h["men"]})
 			if was_standing and tb.hp <= 0:
 				out.append(_ruin(state, tb))
-	out.append_array(_counterattack(state, data, hits))
+	if not by_side:
+		answers = _plan_counters(state, data, hits)
+	out.append_array(_counterattack(data, answers))
 	out.append_array(Defensas.apply_shots(shots))
 	Defensas.take_down_barriers(state) # los muros y puertas caídos desaparecen y dejan el paso libre
 	for id in ids:
@@ -667,8 +682,8 @@ static func _complete_attacks(state: GameState, unit_id: int, building_id: int, 
 ## apuntado golpe este turno, no tiene orden de atacar y su postura es agresiva o defensiva devuelve un golpe al
 ## atacante que más daño le hizo (empate: id menor) si lo tiene a alcance sin moverse. Simultáneo entre todos; un
 ## contraataque no provoca otro. Eventos `attacked` con `counter: true`.
-static func _counterattack(state: GameState, data: GameData, hits: Array[Dictionary]) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+## `always` (tropas por orden): responde todo soldado que llegue, tenga la postura o la orden que tenga.
+static func _plan_counters(state: GameState, data: GameData, hits: Array[Dictionary], always: bool = false) -> Array[Dictionary]:
 	var dealt: Dictionary = {} # víctima -> {atacante -> daño}
 	for h in hits:
 		if h.has("unit"):
@@ -680,11 +695,11 @@ static func _counterattack(state: GameState, data: GameData, hits: Array[Diction
 	vids.sort()
 	for vid in vids:
 		var v: Unit = state.units[vid]
-		if v.hp <= 0 or v.dead or v.attack <= 0 or not data.is_military(v.kind) or v.stance == Unit.STANCE_HOLD:
+		if v.hp <= 0 or v.dead or v.attack <= 0 or not data.is_military(v.kind) or (v.stance == Unit.STANCE_HOLD and not always):
 			continue
 		if v.attack_unit_id >= 0 or v.attack_building_id >= 0:
 			continue # ya golpeó este turno
-		if v.order != null and v.order.is_active() and v.order.type == Order.TYPE_ATTACK:
+		if not always and v.order != null and v.order.is_active() and v.order.type == Order.TYPE_ATTACK:
 			continue
 		var best: Unit = null
 		var best_dmg: int = 0
@@ -698,6 +713,11 @@ static func _counterattack(state: GameState, data: GameData, hits: Array[Diction
 				best_dmg = int(by[aid])
 		if best != null:
 			counters.append({"a": v, "unit": best, "damage": UnitTraits.damage(state, data, v, best), "men": v.figures()})
+	return counters
+
+
+static func _counterattack(data: GameData, counters: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for h in counters:
 		var a: Unit = h["a"]
 		var t: Unit = h["unit"]
@@ -2019,7 +2039,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 	var walkers: Array = []
 	for id in order_ids:
 		var u: Unit = state.units[id]
-		if u.dead or (not only.is_empty() and not only.has(id)):
+		if u.dead or u.acted == Unit.ACT_STRUCK or (not only.is_empty() and not only.has(id)):
 			continue
 		var c: Dictionary = _chase_of(state, data, u)
 		if c.is_empty():
@@ -2217,7 +2237,7 @@ static func _front_first(state: GameState, walkers: Array) -> void:
 				or u.order.type != Order.TYPE_MOVE:
 			continue
 		var path: Array[Vector2i] = u.path if not u.path.is_empty() else _route(state.map, u.pos, u.order.target_pos, u.flying, u.owner)
-		if not path.is_empty():
+		if not path.is_empty() and u.pace() > 0:
 			slots.append(i)
 			ends[u.id] = path[mini(u.pace(), path.size()) - 1]
 			starts[[u.owner, u.pos]] = u.id

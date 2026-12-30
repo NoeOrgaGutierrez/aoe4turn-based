@@ -1220,7 +1220,7 @@ func initial_stocks() -> Dictionary:
 ## valga queda como siempre. Devuelve las que cambian algo, que son las que se guardan con la partida.
 func use_options(chosen: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
-	for id: String in ["resources", "pace"]:
+	for id: String in ["resources", "pace", "turns"]:
 		var value: String = str(chosen.get(id, ""))
 		if options_data.get(id, {}).get("values", {}).has(value) and value != option_default(id):
 			out[id] = value
@@ -1626,12 +1626,12 @@ func _validate() -> void:
 
 
 func _validate_options() -> void:
-	for id: String in ["resources", "pace"]:
+	for id: String in ["resources", "pace", "turns"]:
 		var values: Dictionary = options_data.get(id, {}).get("values", {})
 		if not values.has(option_default(id)):
 			errors.append("match_options.json: %s.default no está en 'values'" % id)
 		for value in values:
-			for key: String in ["stocks_pct", "amount_pct"] if id == "resources" else ["gather_pct", "work_pct"]:
+			for key: String in {"resources": ["stocks_pct", "amount_pct"], "pace": ["gather_pct", "work_pct"]}.get(id, []):
 				if not _is_int(values[value].get(key)) or int(values[value][key]) <= 0:
 					errors.append("match_options.json: %s.%s.%s debe ser un entero > 0" % [id, value, key])
 

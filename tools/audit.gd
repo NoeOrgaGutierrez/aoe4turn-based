@@ -1,6 +1,6 @@
 extends SceneTree
 ## Partidas entre máquinas para medir el ritmo (docs/diseño/turnos.md): godot --headless --script tools/audit.gd -- lista.txt salida.jsonl
-# lista: semilla civ1 civ2 mapa nivel ritmo turnos
+# lista: semilla civ1 civ2 mapa nivel ritmo turnos [by_side]
 var kills: Array = []
 var hits: Dictionary = {}
 var turn_now: int = 0
@@ -17,7 +17,7 @@ func _init() -> void:
 		kills = []; hits = {}
 		var s: GameSession = GameSession.new()
 		s.turn_resolved.connect(_ev)
-		s.new_match(int(p[0]), [{"civ": p[1], "ai": p[4]}, {"civ": p[2], "ai": p[4]}], p[3], 72, {"pace": p[5]})
+		s.new_match(int(p[0]), [{"civ": p[1], "ai": p[4]}, {"civ": p[2], "ai": p[4]}], p[3], 72, {"pace": p[5], "turns": p[7] if p.size() > 7 else ""})
 		var tr: Array = []
 		var tcs: Array = []
 		var prev: Dictionary = {}
