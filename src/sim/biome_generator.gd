@@ -7,6 +7,7 @@ extends RefCounted
 ## mapa (nieve, `cold`) y sube hacia el opuesto (desierto, `hot`), más ruido de baja frecuencia, y una humedad (`wet`: bosque)
 ## por ruido. Lo demás es pradera (`mild`). La dirección del frío, el tamaño de las manchas, el ruido, el sesgo y los
 ## umbrales salen del tipo de mapa ya sorteado (`MapTypes.variant`, `climate`). Las bases salen en el bioma que les toque.
+## Con `only` (uno o dos climas) el mapa entero es de esos biomas: con dos, se reparten por la misma temperatura.
 
 const COARSE_WEIGHT: float = 0.65
 const FINE_DIVISOR: int = 3
@@ -33,6 +34,7 @@ static func fill(map: GameMap, seed_value: int, data: GameData, variant: Diction
 	var cold: float = float(cfg["cold"])
 	var hot: float = float(cfg["hot"])
 	var wet: float = float(cfg["forest"])
+	var only: Array = cfg.get("only", [])
 	var wmax: float = float(maxi(map.width - 1, 1))
 	var hmax: float = float(maxi(map.height - 1, 1))
 	for y in map.height:
@@ -45,7 +47,10 @@ static func fill(map: GameMap, seed_value: int, data: GameData, variant: Diction
 				+ (1.0 - COARSE_WEIGHT) * _noise(seed_value + 1008, p, maxi(scale / FINE_DIVISOR, 2))
 			var t: float = gradient * lat + noise_amp * (2.0 * nt - 1.0) + bias
 			var jitter: float = (_unit(seed_value, x, y, 41) - 0.5) * EDGE_JITTER
-			if t < -cold + jitter:
+			if not only.is_empty():
+				# Sin el sesgo del tipo (el árido es casi todo calor): los dos biomas tienen sitio.
+				k = int(by_climate.get(only[0] if t - bias < jitter else only[-1], mild))
+			elif t < -cold + jitter:
 				k = int(by_climate.get("cold", mild))
 			elif t > hot + jitter:
 				k = int(by_climate.get("hot", mild))

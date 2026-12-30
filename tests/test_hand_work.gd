@@ -118,6 +118,63 @@ func test_only_as_many_as_fit_go_and_the_rest_keep_working() -> void:
 	assert_eq(HandWork.count(s.state, "player")["build"], 2)
 
 
+func test_those_who_do_not_fit_in_a_camp_go_to_the_resource_beside_it() -> void:
+	var s := _session([Vector2i(8, 8), Vector2i(8, 9), Vector2i(8, 10)])
+	var home := _node(s, "wood", Vector2i(7, 9))
+	_node(s, "gold", Vector2i(36, 10))
+	var gold := _node(s, "gold", Vector2i(33, 10))
+	_node(s, "wood", Vector2i(30, 12)) # más cerca, pero la madera no se deja en un campamento minero
+	var ids := _ids(s)
+	s.order_gather([ids[0]], home.id) # uno trabaja lejos y también va
+	var done: Dictionary = s.order_build(ids, "mining_camp", Vector2i(30, 10))
+	assert_true(done["ok"], done["reason"])
+	assert_eq([(done["ids"] as Array).size(), (done["gather_ids"] as Array).size()], [1, 2])
+	assert_eq(HandWork.workers_at(s.state, "player", gold.id), 2)
+	_turns(s, 12)
+	assert_true(s.state.buildings[done["building_id"]].complete)
+	assert_eq(HandWork.workers_at(s.state, "player", gold.id), 3, "y al acabar, los tres")
+	assert_true(int(s.state.stocks["gold"]) > 1000, "lo dejan en el campamento nuevo")
+
+
+func test_a_full_camp_sends_helpers_to_the_resource() -> void:
+	var s := _session([Vector2i(20, 8), Vector2i(20, 9)])
+	var gold := _node(s, "gold", Vector2i(33, 10))
+	var ids := _ids(s)
+	var site: int = s.order_build([ids[0]], "mining_camp", Vector2i(30, 10))["building_id"]
+	assert_eq(s.order_help_build([ids[1]], site), {"ok": true, "reason": ""})
+	assert_eq([s.state.units[ids[0]].order.type, s.state.units[ids[1]].order.target_resource_id], [Order.TYPE_BUILD, gold.id])
+
+
+func test_spare_groups_keep_their_job_when_the_camp_has_nothing_for_them() -> void:
+	var s := _session([Vector2i(21, 8), Vector2i(21, 9), Vector2i(29, 8)])
+	var near := _node(s, "gold", Vector2i(28, 8))
+	_node(s, "gold", Vector2i(26, 10))
+	var walled := _node(s, "gold", Vector2i(24, 12))
+	for d: Vector2i in Pathfinder.NEIGHBORS:
+		s.state.map.set_terrain(walled.pos + d, GameMap.TERRAIN_WATER)
+	var ids := _ids(s)
+	s.order_gather([ids[2]], near.id)
+	var done: Dictionary = s.order_build(ids, "mining_camp", Vector2i(24, 9))
+	assert_eq(s.state.units[ids[2]].order.target_resource_id, near.id, "ya recoge ahí al lado: sigue")
+	assert_eq((done["gather_ids"] as Array).size(), 1)
+	assert_true(s.state.units[done["gather_ids"][0]].order.target_resource_id != walled.id, "a uno al que se llega")
+	var alone := _session([Vector2i(20, 8), Vector2i(20, 9)])
+	done = alone.order_build(_ids(alone), "mining_camp", Vector2i(24, 9))
+	assert_true(done["ok"], done["reason"])
+	assert_eq(done["gather_ids"], [] as Array[int], "sin nada cerca, sigue con lo suyo")
+
+
+func test_spare_groups_also_go_with_shift() -> void:
+	var s := _session([Vector2i(20, 8), Vector2i(20, 9)])
+	var gold := _node(s, "gold", Vector2i(33, 10))
+	var ids := _ids(s)
+	s.order_move([ids[1]], Vector2i(5, 9))
+	var done: Dictionary = s.build_next(ids, "mining_camp", Vector2i(30, 10))
+	assert_eq([done["ids"], done["gather_ids"]], [[ids[0]] as Array[int], [ids[1]] as Array[int]])
+	var u: Unit = s.state.units[ids[1]]
+	assert_eq([u.order.type, u.queue.back().target_resource_id], [Order.TYPE_MOVE, gold.id], "primero lo que ya tenía mandado")
+
+
 func test_several_sites_in_a_row() -> void:
 	var s := _session([Vector2i(10, 10)])
 	var tree := _node(s, "wood", Vector2i(9, 10))

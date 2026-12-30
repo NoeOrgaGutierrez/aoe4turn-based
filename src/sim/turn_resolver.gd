@@ -842,8 +842,8 @@ static func _auto_work(state: GameState, data: GameData, b: Building, builders: 
 
 
 ## Recurso conocido más cercano al edificio (Chebyshev desde su huella) de un tipo que acepta,
-## dentro de `auto_work_range`. Empate: menor y, luego menor x, luego id.
-static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> ResourceNode:
+## dentro de `auto_work_range`. Empate: menor y, luego menor x, luego id. Con `walker`, solo uno al que pueda llegar.
+static func _nearest_accepted(state: GameState, data: GameData, b: Building, walker: Unit = null) -> ResourceNode:
 	var best: ResourceNode = null
 	var best_d: int = data.auto_work_range(b.kind) + 1
 	var ids: Array = state.resources.keys()
@@ -855,11 +855,11 @@ static func _nearest_accepted(state: GameState, data: GameData, b: Building) -> 
 		var vision: Vision = state.vision_of(b.owner)
 		if vision != null and not vision.knows_resource(id):
 			continue
-		var dx: int = maxi(b.origin.x - r.pos.x, maxi(r.pos.x - (b.origin.x + b.size.x - 1), 0))
-		var dy: int = maxi(b.origin.y - r.pos.y, maxi(r.pos.y - (b.origin.y + b.size.y - 1), 0))
-		var d: int = maxi(dx, dy)
-		if d < best_d or (best != null and d == best_d \
-				and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x))):
+		var d: int = maxi(WorkSplit._gap(r.pos, b), 0)
+		if (d < best_d or (best != null and d == best_d \
+				and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x)))) \
+				and (walker == null or _free_neighbors(state.map, r.pos).any(func(c: Vector2i) -> bool:
+					return c == walker.pos or Pathfinder.reaches(state.map, walker.pos, c, walker.owner))):
 			best = r
 			best_d = d
 	return best
