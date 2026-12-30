@@ -370,7 +370,7 @@ func _build_turn_label() -> void:
 	turn_label = IconText.new(15)
 	turn_label.theme = UI_THEME
 	turn_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	turn_label.offset_left = -336.0
+	turn_label.offset_left = -286.0 # los botones de la selección llegan hasta ahí
 	turn_label.offset_right = -16.0
 	turn_label.offset_top = -204.0
 	turn_label.offset_bottom = -180.0
@@ -941,7 +941,7 @@ func refresh() -> void:
 
 
 func _refresh_turn() -> void:
-	turn_label.show_text("{turn} Turno %d%s" % [session.state.turn, _whose_turn()], ACCENT_COLOR)
+	turn_label.show_text("{turn} %d%s" % [session.state.turn, _whose_turn()], ACCENT_COLOR)
 
 
 ## Con las tropas por orden, a quién le toca mover: « · Tus tropas», « · Tropas de Francia» o « · La base de todos».

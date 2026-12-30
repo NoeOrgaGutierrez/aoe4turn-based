@@ -8,6 +8,7 @@ func _session() -> GameSession:
 	assert_true(s.data.load_all(), "datos cargados")
 	single_villagers(s.data)
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -55,6 +56,7 @@ func test_damage_formula_with_minimum() -> void:
 func test_new_units_and_buildings_start_at_full_hp() -> void:
 	var s := GameSession.new()
 	s.new_game(5)
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	for u: Unit in s.state.units.values():
 		assert_eq(u.hp, u.max_hp)
 		assert_true(u.owner in ["player", "rival"], "%s es de un jugador: no hay tropas neutrales" % u.kind)

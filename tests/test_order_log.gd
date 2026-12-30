@@ -8,6 +8,8 @@ func _client(who: String, seed_value: int = 21) -> GameSession:
 	s.rival_ai_enabled = false
 	s.log_owner = who
 	s.new_game(seed_value, "normal")
+	s.state.options = TroopTurns.TOGETHER.duplicate()
+	s._begin_turn_log()
 	return s
 
 
@@ -107,6 +109,8 @@ func test_igual_que_aplicar_las_ordenes_en_una_sola_partida() -> void:
 	var ref := GameSession.new()
 	ref.rival_ai_enabled = false
 	ref.new_game(21, "normal")
+	ref.state.options = TroopTurns.TOGETHER.duplicate()
+	ref._begin_turn_log()
 	var a := _client("player")
 	var b := _client("rival")
 	for turn in range(1, 5):
@@ -150,6 +154,8 @@ func test_solo_se_apuntan_las_ordenes_del_jugador_local() -> void:
 	assert_true(a.order_log.is_empty(), "lo que se ordena mientras se resuelve no se apunta")
 	var plain := GameSession.new()
 	plain.new_game(21, "normal")
+	plain.state.options = TroopTurns.TOGETHER.duplicate()
+	plain._begin_turn_log()
 	assert_true(plain.order_log == null, "contra la IA no se apunta nada")
 
 

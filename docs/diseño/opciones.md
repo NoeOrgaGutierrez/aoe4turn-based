@@ -34,9 +34,6 @@ cambian.
 - **Era final** (1 a 6): nadie avanza más allá; «Avanzar de era» desaparece al llegar y el panel «Mejoras» no enseña las de después.
   Nunca va antes que la inicial: al mover una en el panel, la otra la acompaña.
 
-- **Turnos** (de prueba, solo contra la IA): «Todos a la vez», lo de siempre, o «Tropas por orden» (`turnos_por_orden.md`). No sale en
-  «Crear partida…» porque en línea todavía no se puede.
-
 **La IA** juega con las mismas reglas. Los turnos de su plan (`age<N>_turn`, `first_attack_turn`, `farm_after_turn`,
 `farm_wait_turns`, `age_patience`, `wave_patience`) se miden con el ritmo, los de avanzar de edad cuentan desde la era inicial, y el `max_age`
 de su dificultad también: la fácil avanza una era como mucho, empiece donde empiece.

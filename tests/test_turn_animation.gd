@@ -77,6 +77,7 @@ func _chase_duel() -> Array:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	var sp := Unit.create(s.state.new_id(), "spearman", Vector2i(10, 10), s.data)
@@ -174,6 +175,7 @@ func _battle(units: Array) -> Array[Dictionary]:
 	s.data = GameData.new()
 	s.data.load_all()
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	for d: Array in units:
@@ -375,6 +377,7 @@ func test_game_state_identical_after_any_speed() -> void:
 	for speed in TurnAnimator.SPEEDS:
 		var s := GameSession.new()
 		s.new_game(1234)
+		s.state.options = TroopTurns.TOGETHER.duplicate()
 		var ids: Array[int] = []
 		for id: int in s.state.units.keys():
 			ids.append(id)

@@ -153,12 +153,12 @@ func test_next_resource_skips_unseen() -> void:
 	var s := _session()
 	_add(s, "villager", Vector2i(5, 5))
 	var seen := _tree(s, Vector2i(8, 5))
-	var unseen := _tree(s, Vector2i(41, 41))
+	var unseen := _tree(s, Vector2i(18, 14))
 	s.state.vision.update(s.state, s.data)
 	var o := Order.new()
 	o.type = Order.TYPE_GATHER
 	o.resource_type = "wood"
-	o.target_pos = Vector2i(40, 40)
+	o.target_pos = Vector2i(17, 14)
 	var next: ResourceNode = TurnResolver._next_resource(s.state, s.data, o)
 	assert_true(next != null and next.id == seen.id, "elige el conocido aunque el otro esté más cerca")
 	assert_true(next.id != unseen.id)

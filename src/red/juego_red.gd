@@ -109,6 +109,7 @@ func empezar(sala: Dictionary) -> void:
 	if not copia.is_empty() and int(copia["turno"]) >= 1 and int(copia["turno"]) <= turnos.size() + 1:
 		var st: GameState = GameState.from_dict(copia["estado"])
 		if st != null and st.turn == int(copia["turno"]) and st.seed == int(sala.get("semilla", 0)):
+			st.options.merge(TroopTurns.TOGETHER)
 			cargada = session.load_game(st)
 			desde = st.turn
 	if not cargada:
@@ -116,10 +117,12 @@ func empezar(sala: Dictionary) -> void:
 		if con_mesa:
 			var mesa: Dictionary = sala["mesa"]
 			session.new_match(semilla, lista, String(mesa.get("mapa", "")), int(mesa.get("tam", 0)),
-				mesa["opciones"] if mesa.get("opciones") is Dictionary else {})
+				(mesa["opciones"] if mesa.get("opciones") is Dictionary else {}).merged(TroopTurns.TOGETHER, true))
 		else: # salas de antes de la lista de jugadores
 			var civs: Array = sala.get("civs", ["", ""])
 			session.new_game(semilla, "normal", String(civs[0]), String(civs[1]))
+			session.state.options = TroopTurns.TOGETHER.duplicate()
+			session.turn_start = session.state.to_dict()
 	for t: Variant in turnos:
 		var td: Dictionary = t
 		if int(td.get("turno", 0)) >= desde:

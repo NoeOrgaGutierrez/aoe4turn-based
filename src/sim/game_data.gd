@@ -1220,7 +1220,7 @@ func initial_stocks() -> Dictionary:
 ## valga queda como siempre. Devuelve las que cambian algo, que son las que se guardan con la partida.
 func use_options(chosen: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
-	for id: String in ["resources", "pace", "turns"]:
+	for id: String in ["resources", "pace"]:
 		var value: String = str(chosen.get(id, ""))
 		if options_data.get(id, {}).get("values", {}).has(value) and value != option_default(id):
 			out[id] = value
@@ -1230,6 +1230,8 @@ func use_options(chosen: Dictionary) -> Dictionary:
 		out["start_age"] = start_age
 	if end_age < age_count():
 		out["end_age"] = end_age
+	if chosen.get("turns", "") == TroopTurns.TOGETHER["turns"]:
+		out.merge(TroopTurns.TOGETHER)
 	var resource_rules: Dictionary = _option_rules("resources", out)
 	var pace_rules: Dictionary = _option_rules("pace", out)
 	_amount_pct = int(resource_rules.get("amount_pct", 100))
@@ -1626,7 +1628,7 @@ func _validate() -> void:
 
 
 func _validate_options() -> void:
-	for id: String in ["resources", "pace", "turns"]:
+	for id: String in ["resources", "pace"]:
 		var values: Dictionary = options_data.get(id, {}).get("values", {})
 		if not values.has(option_default(id)):
 			errors.append("match_options.json: %s.default no está en 'values'" % id)

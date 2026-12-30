@@ -6,6 +6,7 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal", "inglaterra", "francia")
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	return s
 
 

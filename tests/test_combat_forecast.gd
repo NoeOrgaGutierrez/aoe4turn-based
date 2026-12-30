@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.data.buildings["town_center"].erase("defense") # las peleas son junto a la base: sin sus flechas
 	s.rival_ai_enabled = false
 	for id in s.state.units.keys():

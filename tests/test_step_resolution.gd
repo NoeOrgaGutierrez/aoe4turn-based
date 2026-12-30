@@ -10,6 +10,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s
@@ -173,6 +174,7 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(42)
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.treasures.clear() # la referencia solo recolecta
 	var ids: Array = s.state.units.keys()
 	ids.sort()

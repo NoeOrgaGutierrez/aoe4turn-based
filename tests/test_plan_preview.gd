@@ -7,6 +7,7 @@ func _session(at: Vector2i, kind: String = "villager") -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.vision = Vision.create(40, 40)
 	var id: int = s.state.new_id()

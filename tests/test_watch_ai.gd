@@ -76,7 +76,9 @@ func test_los_mandos_pasan_los_turnos() -> void:
 	bar.advance(0.1)
 	assert_eq(s.state.turn, 1, "se deja ver el mapa un momento")
 	bar.advance(1.0)
-	assert_eq(s.state.turn, 2, "el turno pasa solo")
+	while s.state.turn < 2: # cada bando y, al final, la base de todos
+		s.finish_resolution()
+	assert_true(s.is_resolving, "el turno pasa solo")
 	assert_true(not bar.frozen())
 	bar.toggle()
 	assert_true(bar.frozen(), "la pausa para también la animación")
@@ -84,9 +86,10 @@ func test_los_mandos_pasan_los_turnos() -> void:
 	bar.advance(5.0)
 	assert_eq(s.state.turn, 2, "en pausa no pasan turnos")
 	bar.step()
-	assert_eq(s.state.turn, 3)
+	assert_true(s.is_resolving)
 	assert_true(not bar.frozen(), "el turno suelto se ve entero")
-	s.finish_resolution()
+	while s.is_resolving:
+		s.finish_resolution()
 	bar.advance(5.0)
 	assert_eq(s.state.turn, 3, "y después para")
 	bar.free()

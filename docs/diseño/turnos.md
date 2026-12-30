@@ -10,7 +10,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 
 - Las órdenes se dan durante el turno y nada se mueve hasta terminarlo: se ve la previsión (ver "Silueta en el destino") y todo,
   movimientos, golpes, economía, producción y obras, se resuelve a la vez. Las órdenes que se dan mientras se resuelve se
-  ignoran. (Con la opción «Tropas por orden», de prueba, las tropas van por bandos: `turnos_por_orden.md`.)
+  ignoran. (Contra la IA las tropas van por bandos: `turnos_por_orden.md`. Todo a la vez, solo en línea por ahora.)
 - **Ver lo que va a pasar (#205):** al seleccionar una unidad con orden, la pantalla dibuja lo que hará el turno siguiente (ver `unidades.md`,
   "Plan del turno siguiente"). No hay una simulación aparte: la previsualización ejecuta la misma resolución de esa
   unidad sobre una **copia** del estado (`TurnResolver.preview_unit`), así que el resultado es el mostrado, no

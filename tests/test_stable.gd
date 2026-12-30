@@ -7,6 +7,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
 	var b := Building.new()
@@ -149,8 +150,10 @@ func _game(difficulty: String = "") -> GameSession:
 	var s := GameSession.new()
 	if difficulty == "":
 		s.new_game(7)
+		s.state.options = TroopTurns.TOGETHER.duplicate()
 	else:
 		s.new_game(7, difficulty)
+		s.state.options = TroopTurns.TOGETHER.duplicate()
 	return s
 
 

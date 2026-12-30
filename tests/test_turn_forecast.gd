@@ -8,6 +8,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	s.data.load_all()
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.new()
 	s.state.map.width = 40
 	s.state.map.height = 40
