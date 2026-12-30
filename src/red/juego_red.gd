@@ -343,7 +343,7 @@ func _aplicar(plaza: int, j: Dictionary, n: int, avisar: bool = true) -> void:
 ## la queda (Noe, 30 dic 2026).
 func _ha_llegado_antes(who: String, j: Dictionary) -> String:
 	var a: Variant = j.get("a")
-	if String(j["f"]) != "order_move" or not a is Array or (a as Array).size() != 2 or not a[1] is Array or (a[1] as Array).size() != 2:
+	if String(j["f"]) != "order_move" or not a is Array or (a as Array).size() < 2 or not a[1] is Array or (a[1] as Array).size() != 2:
 		return ""
 	var cell := Vector2i(int(a[1][0]), int(a[1][1]))
 	var llegada: Array = _llegadas.get(cell, [])

@@ -26,6 +26,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   clic_der_shift_casilla X Y | clic_der_shift_unidad ID | clic_shift_casilla X Y   lo mismo con Mayús (encolar órdenes)
+##   apuntar X1 Y1 X2 Y2         mantiene el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo; `soltar` da la orden
 ##   mayus 1|0                  deja Mayús pulsado o lo suelta
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
@@ -69,6 +70,7 @@ const MAX_ESPERA_TURNO := 60 * 120
 
 var _main: Node = null
 var _errores: int = 0
+var _soltar_en: Vector2 = Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -196,6 +198,20 @@ func _orden(p: PackedStringArray) -> bool:
 				first_unit = false
 			box = box.grow(30.0)
 			await _arrastrar(box.position, box.end)
+			return true
+		"apuntar":
+			var from: Vector2 = _main.view.cell_to_world(Vector2i(int(p[1]), int(p[2])))
+			_main.camera.center_on(from)
+			await _frames(5)
+			await _mover_raton(_a_pantalla(from))
+			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_RIGHT, true)
+			_soltar_en = _a_pantalla(_main.view.cell_to_world(Vector2i(int(p[3]), int(p[4]))))
+			await _mover_raton(_soltar_en, MOUSE_BUTTON_MASK_RIGHT)
+			await _frames(3)
+			return true
+		"soltar":
+			await _boton_raton(_soltar_en, MOUSE_BUTTON_RIGHT, false)
+			await _frames(3)
 			return true
 		"mayus":
 			var mayus := InputEventKey.new()

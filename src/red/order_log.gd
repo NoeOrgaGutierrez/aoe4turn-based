@@ -8,11 +8,12 @@ extends RefCounted
 ## mismo en el mismo orden y llegan al mismo estado. Lo que llega de la red solo puede llamar a las órdenes de la lista
 ## (`FUNCS`) y con argumentos del tipo esperado; lo demás se ignora.
 
-## Órdenes que se apuntan, con el tipo de cada argumento: ids (lista de enteros), cell ([x, y]), int, str.
+## Órdenes que se apuntan, con el tipo de cada argumento: ids (lista de enteros), cell ([x, y]), int, str. `look?`: una dirección
+## ([x, y]) que puede faltar.
 const FUNCS := {
-	"order_move": ["ids", "cell"],
+	"order_move": ["ids", "cell", "look?"],
 	"cancel_orders": ["ids"],
-	"order_next": ["ids", "str", "cell", "int"],
+	"order_next": ["ids", "str", "cell", "int", "look?"],
 	"order_explore": ["ids"],
 	"defend": ["ids"],
 	"set_army": ["ids", "int"],
@@ -118,6 +119,8 @@ func apply(session: GameSession, who: String) -> int:
 
 ## Convierte los argumentos de JSON a los tipos de la orden; [] si alguno no vale.
 static func _parse(kinds: Array, raw: Array) -> Array:
+	if kinds.has("look?") and raw.size() == kinds.size() - 1:
+		kinds = kinds.slice(0, -1)
 	if raw.size() != kinds.size():
 		return []
 	var out: Array = []
@@ -133,7 +136,7 @@ static func _parse(kinds: Array, raw: Array) -> Array:
 						return []
 					ids.append(int(x))
 				out.append(ids)
-			"cell":
+			"cell", "look?":
 				if not v is Array or (v as Array).size() != 2 or not _is_int(v[0]) or not _is_int(v[1]):
 					return []
 				out.append(Vector2i(int(v[0]), int(v[1])))
@@ -154,12 +157,17 @@ static func _is_int(v: Variant) -> bool:
 	return v is float and is_finite(v) and v == floorf(v) and absf(v) < 1e9
 
 
+## La dirección del argumento `i`, que puede faltar.
+static func _look(a: Array, i: int) -> Vector2i:
+	return a[i] if a.size() > i else Vector2i.ZERO
+
+
 ## Llamada tipada a la orden (sin `callv` sobre nombres que llegan de la red).
 static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 	match f:
-		"order_move": s.order_move(a[0], a[1], who)
+		"order_move": s.order_move(a[0], a[1], who, _look(a, 2))
 		"cancel_orders": s.cancel_orders(a[0], who)
-		"order_next": s.order_next(a[0], a[1], a[2], a[3], who)
+		"order_next": s.order_next(a[0], a[1], a[2], a[3], who, _look(a, 4))
 		"order_explore": s.order_explore(a[0], who)
 		"defend": s.defend(a[0], who)
 		"set_army": s.set_army(a[0], a[1], who)

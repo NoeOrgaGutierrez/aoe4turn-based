@@ -82,7 +82,7 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 ## Selección y órdenes
 
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.
-- Clic derecho en un punto: mover. En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
+- Clic derecho en un punto: mover (manteniéndolo y arrastrando, las tropas quedan mirando hacia allí). En un recurso: recolectar. En una obra: construir. En una granja: cultivar.
   En un **enemigo** visible (#220): atacar (orden `attack`, persistente; ver `combate.md`).
 - Antes de dar una orden de mover se ven la ruta prevista, dónde acaba cada turno y cuántos tarda (ver `interfaz.md`).
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
@@ -124,6 +124,12 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
     se abre (a 4, 8 y 12 pasos caben las filas) o al llegar.
   - En cada destino encolado se paran a formarse.
   - Antes de dar la orden se ve el puesto de cada una: espada delante, arco detrás (`interfaz.md`).
+- **Orientarlas** (Noe, 30 dic 2026: «si mantengo el clic derecho y apunto hacia alguna zona, que se me orienten hacia esa zona»;
+  `Order.look`): se pulsa en el destino, se arrastra hacia donde tienen que mirar y se suelta. Es una de las 8 direcciones.
+  - El ejército se forma hacia ese lado, con las de cuerpo a cuerpo delante, y se queda mirando allí. Durante la marcha mira como siempre.
+  - Vale también para girarlo sin irse del sitio (gasta los pasos que haga falta), al encolar con `Mayús` y con el botón «Mover».
+  - Lo que dice el jugador manda sobre el enemigo más cercano, también al cerrar filas con «Defenderse», hasta que se dé otra orden de mover.
+  - Las tropas sueltas también se quedan mirando hacia allí. No cambia el combate: solo quién queda delante. La máquina no lo necesita: ya se encara al enemigo.
 - **Atacar.** Si alguna llega este turno al objetivo, cada una hace lo de siempre (`turnos_por_orden.md`): las de más alcance primero. Si no
   llega ninguna, se acercan en formación y atacan cuando lleguen.
 - **«Defenderse»** vale para el ejército entero aunque se elija a una sola. Con un enemigo a la vista a 8 casillas o menos, además

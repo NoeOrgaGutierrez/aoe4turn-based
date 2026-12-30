@@ -173,8 +173,10 @@ static func facing(state: GameState, data: GameData, who: String, at: Vector2i, 
 	return toward(best.pos - at) if best != null else otherwise
 
 
-## Puestos finales de `men` al mandarlas a `target` por el mapa `map` (el que conoce su dueño): id -> casilla.
-static func final_places(state: GameState, data: GameData, map: GameMap, men: Array[Unit], target: Vector2i, taken: Dictionary) -> Dictionary:
+## Puestos finales de `men` al mandarlas a `target` por el mapa `map` (el que conoce su dueño): id -> casilla. `look`: hacia dónde ha
+## pedido el jugador que miren (`Order.look`).
+static func final_places(state: GameState, data: GameData, map: GameMap, men: Array[Unit], target: Vector2i, taken: Dictionary,
+		look: Vector2i = Vector2i.ZERO) -> Dictionary:
 	var who: String = men[0].owner
 	var lead: Unit = _heart(men)
 	var goal: Vector2i = Pathfinder.nearest_with_room(map, target, taken, who)
@@ -183,7 +185,7 @@ static func final_places(state: GameState, data: GameData, map: GameMap, men: Ar
 	var path: Array[Vector2i] = Pathfinder.find_path(map, lead.pos, goal, {}, who)
 	if path.is_empty() and lead.pos != goal:
 		return {}
-	return places(map, data, men, goal, facing(state, data, who, goal, _along(lead.pos, path, path.size())), taken)
+	return places(map, data, men, goal, look if look != Vector2i.ZERO else facing(state, data, who, goal, _along(lead.pos, path, path.size())), taken)
 
 
 ## La que tiene a las demás más cerca.
@@ -272,6 +274,8 @@ static func _stage(state: GameState, data: GameData, men: Array[Unit], goal: Vec
 	for k in range(most, -1, -1): # hasta dónde avanza la primera fila: lo más lejos que dejen las demás
 		var at: Vector2i = from if k == 0 else path[k - 1]
 		var look: Vector2i = face if most == 0 and not path.is_empty() else facing(state, data, who, at, face if path.size() < 4 else _turned(face, _along(from, path, k)))
+		if k == path.size() and heart.order.look != Vector2i.ZERO:
+			look = heart.order.look # al llegar, hacia donde ha dicho el jugador
 		var tight: Array = []
 		var spots: Dictionary = places(state.map, data, men, at, look, taken, tight)
 		var late: int = _late(state, close, spots)
@@ -435,6 +439,8 @@ static func close_ranks(state: GameState, data: GameData, men: Array[Unit]) -> A
 	var face: Vector2i = facing(state, data, who, heart.pos, Vector2i.ZERO)
 	if face == Vector2i.ZERO:
 		return out
+	if heart.order != null and heart.order.look != Vector2i.ZERO:
+		face = heart.order.look # el jugador ya dijo hacia dónde
 	var taken: Dictionary = _taken(state, men)
 	var fog: Vision = state.vision_of(who)
 	for t: Unit in state.units.values(): # junto a un enemigo no se cierra: se pararía allí
@@ -455,14 +461,16 @@ static func close_ranks(state: GameState, data: GameData, men: Array[Unit]) -> A
 			ids.append(u.id)
 	if ids.is_empty():
 		return out
+	var kept: Dictionary = {} # la última orden de cada una, que dice hacia dónde mira
 	for u in men:
+		kept[u.id] = u.order if u.order != null and u.order.look != Vector2i.ZERO else null
 		send(u, spots[u.id])
 	var occupied: Dictionary = TurnResolver._counts(state.units)
 	out = TurnResolver._move_phase(state, data, occupied, ids)
 	TurnResolver._reserved.clear()
 	for u in men:
 		_make_room(state, u, occupied, out)
-		u.order = null
+		u.order = kept[u.id]
 		u.path.clear()
 		u.state = Unit.State.IDLE
 		u.spent = u.steps_moved_this_turn

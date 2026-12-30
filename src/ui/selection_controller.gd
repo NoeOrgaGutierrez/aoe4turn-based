@@ -41,6 +41,8 @@ const BUILD_REASONS := {
 
 const CLICK_RADIUS := 16.0
 const DRAG_THRESHOLD := 6.0
+## Desde aquí, arrastrar al mandar a las tropas a un sitio dice hacia dónde miran.
+const AIM_THRESHOLD := 24.0
 const BODY_OFFSET := Vector2(0, -10)
 ## Lo mismo para quien vuela.
 const AIR_OFFSET := Vector2(0, -56)
@@ -63,6 +65,10 @@ var move_mode: bool = false
 var _chaining: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _pressing: bool = false
+## Botón que se mantiene para mandar a las tropas a `_aim_pos` y orientarlas; MOUSE_BUTTON_NONE si ninguno. La orden se da al soltarlo.
+var _aim_button: MouseButton = MOUSE_BUTTON_NONE
+var _aim_pos: Vector2 = Vector2.ZERO
+var _aim_shift: bool = false
 var _dragging: bool = false
 var _double_click: bool = false
 var _shift_click: bool = false
@@ -89,7 +95,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pressing = false
 		_dragging = false
 		_wall_dragging = false
+		_stop_aim()
 		queue_redraw()
+		return
+	if _aim_button != MOUSE_BUTTON_NONE and _aim_input(event):
 		return
 	if event is InputEventKey and _control_group_input(event as InputEventKey):
 		return
@@ -139,9 +148,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if session.set_rally_point(selected_building, c):
 					view.add_marker("rally", c)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and not selected.is_empty():
-			if not (mb.shift_pressed and _queue_at(get_global_mouse_position())):
-				_order_at(get_global_mouse_position())
-			cancel_move()
+			if not _start_aim(mb):
+				if not (mb.shift_pressed and _queue_at(get_global_mouse_position())):
+					_order_at(get_global_mouse_position())
+				cancel_move()
 	elif event is InputEventMouseMotion:
 		over_map = true
 		_update_cursor()
@@ -185,6 +195,8 @@ func _move_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var button: int = (event as InputEventMouseButton).button_index
 		if button == MOUSE_BUTTON_LEFT:
+			if _start_aim(event as InputEventMouseButton):
+				return true
 			if (event as InputEventMouseButton).shift_pressed and _queue_at(get_global_mouse_position()):
 				_chaining = true
 				return true
@@ -203,6 +215,81 @@ func _move_input(event: InputEvent) -> bool:
 		get_viewport().set_input_as_handled() # Esc cancela esto primero; no abre la pausa (#225)
 		return true
 	return false
+
+
+## Al pulsar con tropas elegidas donde se las mandaría andar, la orden espera a que se suelte el botón: si antes se arrastra, dice hacia
+## dónde miran al llegar. false si ahí se ordena otra cosa.
+func _start_aim(mb: InputEventMouseButton) -> bool:
+	var mouse: Vector2 = get_global_mouse_position()
+	if not selected.any(func(id: int) -> bool: return session.state.units.has(id) and session.data.is_military(session.state.units[id].kind)) \
+			or not _walks_to(mouse):
+		return false
+	_aim_button = mb.button_index
+	_aim_pos = mouse
+	_aim_shift = mb.shift_pressed
+	return true
+
+
+## Entrada mientras se apunta; true si la consume.
+func _aim_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if (event as InputEventMouseButton).button_index == _aim_button and not (event as InputEventMouseButton).pressed:
+			_finish_aim()
+		elif (event as InputEventMouseButton).pressed: # el otro botón lo deja
+			_stop_aim()
+			cancel_move()
+		return true
+	if event is InputEventKey and (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		_stop_aim()
+		cancel_move()
+		get_viewport().set_input_as_handled()
+		return true
+	return false
+
+
+func _finish_aim() -> void:
+	var look: Vector2i = _aim_look()
+	var at: Vector2 = _aim_pos
+	var shift: bool = _aim_shift
+	var moving: bool = move_mode
+	_stop_aim()
+	if selected.is_empty():
+		return
+	if shift and _queue_at(at, look):
+		_chaining = moving
+		if moving:
+			return
+	else:
+		_order_at(at, look)
+	cancel_move()
+
+
+func _stop_aim() -> void:
+	if _aim_button == MOUSE_BUTTON_NONE:
+		return
+	_aim_button = MOUSE_BUTTON_NONE
+	_preview_key = []
+	if view != null and not view.aim.is_empty():
+		view.aim = {}
+		view.drawer.queue_redraw()
+
+
+## Hacia dónde se apunta, una de las 8 direcciones; cero si aún no se ha arrastrado.
+func _aim_look() -> Vector2i:
+	var way: Vector2 = get_global_mouse_position() - _aim_pos
+	if _aim_button == MOUSE_BUTTON_NONE or way.length() < AIM_THRESHOLD:
+		return Vector2i.ZERO
+	var from: Vector2 = view.cell_to_world(Vector2i.ZERO)
+	var grid := Transform2D(view.cell_to_world(Vector2i(1, 0)) - from, view.cell_to_world(Vector2i(0, 1)) - from, Vector2.ZERO)
+	return ArmyMarch.toward(Vector2i(grid.affine_inverse() * way * 100.0))
+
+
+## ¿Manda andar la orden en `mouse` (`_order_at`), en vez de atacar, comerciar o trabajar?
+func _walks_to(mouse: Vector2) -> bool:
+	var market: int = _building_at(mouse)
+	return session.state.map.in_bounds(view.world_to_cell(mouse)) and _enemy_at(mouse) < 0 and _enemy_building_at(mouse) < 0 \
+		and _farm_at(mouse) < 0 and _site_at(mouse) < 0 and _resource_at(mouse) < 0 \
+		and not (market >= 0 and _trades_at(session.state.buildings[market]))
 
 
 ## Entra en modo colocación de `kind` para los aldeanos seleccionados; sin ninguno no hace nada.
@@ -434,6 +521,8 @@ func _draw() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _aim_button != MOUSE_BUTTON_NONE and not Input.is_mouse_button_pressed(_aim_button):
+		_finish_aim() # lo ha soltado encima de un panel
 	_update_preview()
 	if _dragging:
 		queue_redraw()
@@ -675,7 +764,7 @@ func _set_selected(ids: Array[int]) -> void:
 
 ## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse`, trabajar en ello (aldeanos) o ir hasta ahí.
 ## false si ahí no se puede encolar nada: vale la orden normal.
-func _queue_at(mouse: Vector2) -> bool:
+func _queue_at(mouse: Vector2, look: Vector2i = Vector2i.ZERO) -> bool:
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var foe: int = _enemy_at(mouse)
 	var foe_building: int = _enemy_building_at(mouse)
@@ -697,7 +786,7 @@ func _queue_at(mouse: Vector2) -> bool:
 		return false
 	if kind == Order.TYPE_MOVE and not session.state.map.in_bounds(cell):
 		return false
-	var done: Dictionary = session.order_next(selected, kind, cell, goal)
+	var done: Dictionary = session.order_next(selected, kind, cell, goal, "", look)
 	message.emit("" if done["ok"] else String(BUILD_REASONS.get(done["reason"], "")))
 	if done["ok"]:
 		view.add_marker({Order.TYPE_MOVE: "move", Order.TYPE_ATTACK: "attack", Order.TYPE_GATHER: "gather"}.get(kind, "build"), cell)
@@ -705,8 +794,8 @@ func _queue_at(mouse: Vector2) -> bool:
 	return true
 
 
-## Orden contextual sobre el punto `mouse` del mapa: atacar, cultivar, ayudar a construir, recolectar o mover.
-func _order_at(mouse: Vector2) -> void:
+## Orden contextual sobre el punto `mouse` del mapa: atacar, cultivar, ayudar a construir, recolectar o mover (mirando a `look` al llegar).
+func _order_at(mouse: Vector2, look: Vector2i = Vector2i.ZERO) -> void:
 	var res_id: int = _resource_at(mouse)
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var site_id: int = _site_at(mouse)
@@ -750,7 +839,7 @@ func _order_at(mouse: Vector2) -> void:
 	else:
 		if session.state.map.in_bounds(cell):
 			var late: String = _late_text()
-			session.order_move(selected, cell)
+			session.order_move(selected, cell, "", look)
 			if late != "":
 				message.emit(late)
 			view.add_marker("move", cell)
@@ -842,7 +931,7 @@ func _update_preview() -> void:
 	var ids: Array[int] = []
 	if session != null and session.state != null and not selected.is_empty() and not session.is_resolving and not view._animating \
 			and not _pressing and build_kind == "" and over_map and get_viewport().gui_get_hovered_control() == null:
-		var mouse: Vector2 = get_global_mouse_position()
+		var mouse: Vector2 = get_global_mouse_position() if _aim_button == MOUSE_BUTTON_NONE else _aim_pos
 		cell = view.world_to_cell(mouse)
 		ids.assign(selected.filter(func(id: int) -> bool:
 			return session.state.units.has(id) and session.state.units[id].owner == session.me))
@@ -851,15 +940,17 @@ func _update_preview() -> void:
 	# Con Mayús y algo ya mandado, el clic encola: en vez de la ruta desde donde está, la línea desde su último destino.
 	var chain: bool = cell.x >= 0 and Input.is_key_pressed(KEY_SHIFT) \
 		and ids.any(func(id: int) -> bool: return not (session.state.units[id] as Unit).is_idle())
-	var key: Array = [cell, ids, chain]
+	var look: Vector2i = _aim_look()
+	var key: Array = [cell, ids, chain, look]
 	if key == _preview_key:
 		return
 	_preview_key = key
+	view.aim = {"cell": cell, "look": look} if cell.x >= 0 and look != Vector2i.ZERO else {}
 	view.queue_hint = cell if chain else Vector2i(-1, -1)
 	if cell.x < 0 or chain:
 		view.set_preview(-1, [] as Array[Vector2i], 0)
 		return
-	var pv: Dictionary = session.preview_group(ids, cell)
+	var pv: Dictionary = session.preview_group(ids, cell, look)
 	view.set_preview(pv["unit_id"], pv["path"], pv["turns"], pv["stops"], pv["places"])
 
 
