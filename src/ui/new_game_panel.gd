@@ -154,8 +154,6 @@ func _options_column() -> Control:
 	col.add_theme_constant_override("separation", 4)
 	_heading("Opciones", col)
 	for id in _data.option_ids():
-		if online and id == TroopTurns.OPTION:
-			continue # en línea aún no se puede: los turnos se resuelven en el servidor
 		_text(col).text = _data.option_name(id)
 		var select := OptionButton.new()
 		select.name = "Option_" + id

@@ -200,7 +200,7 @@ static func turns_left(state: GameState, data: GameData, site: Building) -> int:
 				field = Pathfinder.distance_field_from(state.map, site.adjacent_cells(), site.owner)
 			steps = field[u.pos.y * state.map.width + u.pos.x]
 		if steps >= 0:
-			var turn: int = maxi(ceili(float(steps) / maxi(u.pace(), 1)), 1)
+			var turn: int = 1 + ceili(float(maxi(steps - u.steps_left(), 0)) / maxi(u.move_per_turn, 1))
 			arrive[turn] = int(arrive.get(turn, 0)) + u.figures()
 			last = maxi(last, turn)
 	if arrive.is_empty():

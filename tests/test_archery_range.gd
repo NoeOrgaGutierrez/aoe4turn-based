@@ -7,6 +7,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
 	s.state.techs["player"] = ["evolve_archer"]
@@ -177,6 +178,7 @@ func test_el_arquero_pelea_con_sus_datos() -> void:
 func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	return s
 
 
@@ -254,6 +256,7 @@ func test_la_ia_espera_a_la_poblacion_para_el_campo_de_tiro() -> void:
 func test_en_facil_la_ia_hace_un_campo_de_tiro_como_mucho() -> void:
 	var s := GameSession.new()
 	s.new_game(7, "easy")
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	for i in 130:
 		s.end_turn()
 	assert_true(_own(s, "archery_range", false).size() <= 1)

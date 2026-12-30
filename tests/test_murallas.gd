@@ -9,6 +9,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	s.state.ages = {"player": 3, "rival": 3}
@@ -398,10 +399,12 @@ func test_la_linea_viaja_por_la_red() -> void:
 	a.rival_ai_enabled = false
 	a.log_owner = "player"
 	a.new_game(21, "normal")
+	a.state.options = TroopTurns.TOGETHER.duplicate()
 	var b := GameSession.new()
 	b.rival_ai_enabled = false
 	b.log_owner = "rival"
 	b.new_game(21, "normal")
+	b.state.options = TroopTurns.TOGETHER.duplicate()
 	for s in [a, b]:
 		reveal_all(s.state)
 		s.state.rival_vision.explored.fill(1)

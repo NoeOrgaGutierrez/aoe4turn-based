@@ -15,9 +15,11 @@ func new_turn() -> void:
 
 
 ## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando, espera a que pase un peligro para volver a lo suyo (`HandWork`)
-## o sigue pegándose con un enemigo vivo. Con las tropas por orden, tampoco si ya se ha movido o ha pegado.
-static func needs_orders(state: GameState, u: Unit) -> bool:
-	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty() or u.spent > 0 or u.acted != Unit.ACT_FREE:
+## o sigue pegándose con un enemigo vivo. Tampoco si ya se ha movido o ha pegado este
+## turno, salvo un aldeano (`worker`): a ese aún le falta trabajo.
+static func needs_orders(state: GameState, u: Unit, worker: bool = false) -> bool:
+	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty() \
+			or ((u.spent > 0 or u.acted != Unit.ACT_FREE) and not worker):
 		return false
 	var foe: Unit = state.units.get(u.attack_unit_id)
 	return foe == null or foe.dead
@@ -27,7 +29,7 @@ static func needs_orders(state: GameState, u: Unit) -> bool:
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
-		if u.owner == who and needs_orders(state, u) and not (data.can_work(u.kind) and state.sheltering.has(who)):
+		if u.owner == who and needs_orders(state, u, data.can_work(u.kind)) and not (data.can_work(u.kind) and state.sheltering.has(who)):
 			left.append(u)
 	left.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var out: Array[Array] = []

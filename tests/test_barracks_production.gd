@@ -7,6 +7,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.ages["player"] = 2
 	s.state.techs["player"] = ["evolve_spearman"]

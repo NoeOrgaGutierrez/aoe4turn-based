@@ -678,6 +678,7 @@ func order_gather(unit_ids: Array[int], resource_id: int, who: String = "") -> D
 		changed = true
 	if changed:
 		state_changed.emit()
+		_act_now(ids, who)
 	return {"ok": true, "reason": ""}
 
 
@@ -1405,6 +1406,7 @@ func _build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String, l
 	out["ok"] = true
 	out["building_id"] = site.id
 	state_changed.emit()
+	_act_now(out["ids"], who)
 	return out
 
 
@@ -1428,6 +1430,7 @@ func build_wall_line(unit_ids: Array[int], desde: Vector2i, hasta: Vector2i, who
 	result["ids"] = ids
 	if result["ok"]:
 		state_changed.emit()
+		_act_now(ids, who)
 	return result
 
 
@@ -1456,9 +1459,11 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") 
 	ids = _workers(ids)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
-	if _send_to_site(_crew_for(ids, site.origin, who), site).is_empty():
+	var sent: Array[int] = _send_to_site(_crew_for(ids, site.origin, who), site)
+	if sent.is_empty():
 		return {"ok": false, "reason": "site_full"}
 	state_changed.emit()
+	_act_now(sent, who)
 	return {"ok": true, "reason": ""}
 
 
@@ -1494,6 +1499,7 @@ func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dic
 						ids.erase(id)
 						break
 			state_changed.emit()
+			_act_now(_own_units(unit_ids, who), who)
 	return out
 
 
@@ -1570,7 +1576,7 @@ var _troop_events: Array[Dictionary] = []
 var _ai_playing: bool = false
 
 
-## Hace ya las órdenes que se acaban de dar a las tropas `ids`, si van por orden. La IA da todas las suyas y se hacen después.
+## Hace ya las órdenes que se acaban de dar a `ids`, si se juega por orden. La IA da todas las suyas y se hacen después.
 func _act_now(ids: Array[int], who: String) -> void:
 	if who != me or not TroopTurns.on(state) or _log_muted > 0 or _ai_playing:
 		return
@@ -1619,8 +1625,6 @@ func _next_phase() -> void:
 	if team.is_empty():
 		events = TurnResolver.resolve(state, data, _troop_events)
 		_troop_events = []
-		for who: String in state.active_players():
-			TroopTurns.begin(state, data, who)
 	else:
 		_troop_events.append_array(events)
 		if events.is_empty():

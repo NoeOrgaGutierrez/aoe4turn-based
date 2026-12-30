@@ -10,6 +10,7 @@ func _data() -> GameData:
 
 func _state(civ: String) -> GameState:
 	var s := GameState.new()
+	s.options = TroopTurns.TOGETHER.duplicate()
 	s.map = GameMap.create(40, 40)
 	s.civs = {"player": civ, "rival": "rus"}
 	s.stocks = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}

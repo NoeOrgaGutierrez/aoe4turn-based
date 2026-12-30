@@ -9,6 +9,7 @@ func _session() -> GameSession:
 	assert_true(s.data.load_all(), "datos cargados")
 	single_villagers(s.data)
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(48, 48)
 	s.state.vision = Vision.create(48, 48)
 	return s

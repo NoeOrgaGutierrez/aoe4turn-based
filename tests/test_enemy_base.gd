@@ -7,6 +7,7 @@ func _session() -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(70, 30)
 	_building(s, "town_center", "player", Vector2i(5, 13))
 	return s

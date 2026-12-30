@@ -9,6 +9,7 @@ func _data() -> GameData:
 
 func _state(data: GameData, width: int = 32, height: int = 24) -> GameState:
 	var state := GameState.new()
+	state.options = TroopTurns.TOGETHER.duplicate()
 	state.map = GameMap.create(width, height)
 	return state
 

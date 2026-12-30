@@ -9,7 +9,7 @@ extends SceneTree
 ## La dificultad del rival es `normal`; con la variable de entorno JUGAR_DIFICULTAD=easy|hard se cambia. Con
 ## JUGAR_JUGADORES=1..8 se juega contra más (o menos) máquinas. JUGAR_EQUIPOS=1,2,1 pone el equipo de cada uno, por orden.
 ## JUGAR_SEMILLA=N fija el mapa y JUGAR_MAPA=TIPO elige su tipo (`data/map_types.json`: rios, montanas, arido...).
-## JUGAR_OPCIONES=turns=by_side,pace=fast pone opciones de la partida (`data/match_options.json`).
+## JUGAR_OPCIONES=pace=fast pone opciones de la partida (`data/match_options.json`).
 ## Con JUGAR_COMO=rival se juega como el segundo jugador (zona 2, su niebla y sus recursos; sin IA), como el invitado en red (#230).
 ##
 ## El guion tiene una orden por línea (`#` comenta). Las capturas van a `.jugar/<nombre>.png`.

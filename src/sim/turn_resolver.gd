@@ -101,6 +101,9 @@ static func resolve(state: GameState, data: GameData, earlier: Array[Dictionary]
 		if HandWork.by_hand(state, who):
 			HandWork.end_turn(state, data, who, hits)
 	_count_stats(state, events)
+	if by_side:
+		for who in state.active_players():
+			TroopTurns.begin(state, data, who)
 	state.turn += 1
 	events.append_array(_check_victory(state, data))
 	return events
@@ -2007,6 +2010,41 @@ static func _plan_walks(state: GameState, data: GameData, walkers: Array, occupi
 		if not trace.is_empty():
 			traces[id] = trace
 	return traces
+
+
+## Los aldeanos `ids` andan ya hacia lo que se les acaba de mandar, sin hacerlo aún: solo el primer tramo de lo que harían este turno. Lo
+## que anden se descuenta de su movimiento y un soldado enemigo los para.
+static func walk_to_work(state: GameState, data: GameData, ids: Array[int]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if ids.is_empty():
+		return out
+	var copy: GameState = _plan_copy(state)
+	var occupied: Dictionary = _counts(state.units)
+	var foes: Array = _zoc_sources(state, data)
+	for id in ids:
+		var u: Unit = state.units[id]
+		if u.steps_left() <= 0:
+			continue
+		var plan: Array[Dictionary] = _process_unit(copy, data, copy.units[id], occupied)
+		if plan.is_empty() or plan[0]["type"] != "moved":
+			continue
+		var from: Vector2i = u.pos
+		var work: Vector2i = plan[1].get("pos", Pathfinder.NO_CELL) if plan.size() > 1 else Pathfinder.NO_CELL
+		if work == from:
+			continue # ya está donde tiene que recoger o descargar: lo que ande después es del cierre de la ronda
+		var path: Array[Vector2i] = []
+		for p: Vector2i in plan[0]["path"]:
+			path.append(p)
+			if _in_zoc(foes, state.side_of(u.owner), p):
+				u.acted = Unit.ACT_HALTED
+				break
+			if p == work:
+				break
+		u.pos = path.back()
+		u.path.clear()
+		u.spent += path.size()
+		out.append({"type": "moved", "unit_id": id, "from": from, "to": u.pos, "path": path})
+	return out
 
 
 ## Fase de movimiento por pasos simultáneos (#243), previa a los golpes:

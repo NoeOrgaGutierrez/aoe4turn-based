@@ -5,12 +5,12 @@ extends RefCounted
 ## Una tropa hace su orden en cuanto se le da: anda y pega una vez, y quien recibe el golpe responde a la vez
 ## si lo tiene a tiro, los dos con las figuras de antes del choque: pueden caer los dos.
 
-const OPTION := "turns"
-const BY_SIDE := "by_side"
+## Las partidas en línea llevan esta opción mientras los turnos por bandos no lleguen a ellas: todo a la vez. No se puede elegir.
+const TOGETHER := {"turns": "together"}
 
 
 static func on(state: GameState) -> bool:
-	return state.options.get(OPTION, "") == BY_SIDE
+	return state.options.get("turns", "") != TOGETHER["turns"]
 
 
 ## ¿Va con las tropas? Todos menos los aldeanos y los comerciantes, que trabajan a la vez que los del rival.
@@ -21,7 +21,7 @@ static func is_troop(data: GameData, u: Unit) -> bool:
 ## Empieza el turno de las tropas de `who`: vuelven a tener su movimiento y su golpe.
 static func begin(state: GameState, data: GameData, who: String) -> void:
 	for u: Unit in state.units.values():
-		if u.owner == who and is_troop(data, u):
+		if u.owner == who:
 			u.spent = 0
 			u.acted = Unit.ACT_FREE
 			u.steps_moved_this_turn = 0
@@ -37,15 +37,20 @@ static func civilians(state: GameState, data: GameData) -> Array[int]:
 
 
 ## Hace ya las órdenes de `ids`. Los que atacan van de uno en uno, primero los que tiran de más lejos, y paran en cuanto cae el
-## objetivo; los demás andan a la vez. Devuelve los sucesos, en el orden en que pasan.
+## objetivo; los demás andan a la vez. Los aldeanos andan hacia su trabajo; lo que hagan allí se cuenta al cerrar la ronda. Devuelve los
+## sucesos, en el orden en que pasan.
 static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	TurnResolver._remove_dead(state)
 	var fighters: Array[Unit] = []
 	var walkers: Array[int] = []
+	var workers: Array[int] = []
 	for id in ids:
 		var u: Unit = state.units.get(id)
-		if u == null or u.acted == Unit.ACT_STRUCK or u.is_idle() or not is_troop(data, u):
+		if u == null or u.acted == Unit.ACT_STRUCK or u.is_idle():
+			continue
+		if not is_troop(data, u) and u.order.type != Order.TYPE_MOVE:
+			workers.append(id)
 			continue
 		if u.order.type == Order.TYPE_ATTACK:
 			fighters.append(u)
@@ -53,6 +58,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 			walkers.append(id)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
+	out.append_array(TurnResolver.walk_to_work(state, data, workers))
 	_settle(state, data, out)
 	return out
 

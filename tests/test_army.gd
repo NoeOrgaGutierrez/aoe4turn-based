@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 func _game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(7)
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.rival_ai_enabled = false
 	return s
 

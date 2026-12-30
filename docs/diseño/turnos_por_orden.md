@@ -1,12 +1,13 @@
-# Tropas por orden, base a la vez (de prueba)
+# Tropas por orden, base a la vez
 
 ## Qué es y para qué
 
 Con todo a la vez, dos tropas que se pelean pueden irse, cruzarse o perseguirse sin alcanzarse, y el combate se ve raro (Noe, 30 dic
-2026). Con esta opción cada bando mueve y pega en su turno: el golpe y la respuesta se ven en cuanto se da la orden y nadie más se mueve
+2026). Por eso cada bando mueve y pega en su turno: el golpe y la respuesta se ven en cuanto se da la orden y nadie más se mueve
 mientras tanto. Lo de la base (aldeanos, obras, entrenamiento, comercio) sigue a la vez para todos, para no esperar.
 
-Es una prueba: se elige en «Nueva partida» (`turns` = `by_side`). Sin elegirla, el juego es el de siempre.
+Es la única forma de jugar (Noe, 30 dic 2026: «que no sea una opción, es como se juega»). Solo las partidas en línea siguen con todo a la
+vez (`TroopTurns.TOGETHER`, `turnos.md`), hasta que tengan los turnos por bandos.
 
 ## Reglas
 
@@ -21,6 +22,10 @@ Una ronda (un turno del contador) va así:
    que ha movido el anterior.
 4. **La base de todos, a la vez**: aldeanos y comerciantes, obras, producción, recolección y visión, como en `turnos.md`.
 
+**Los aldeanos y los comerciantes también andan en cuanto se les manda algo** (también a recoger, cultivar o construir), hasta sus casillas de
+siempre; lo que les quede lo andan al cerrar la ronda, que es cuando recogen, descargan y construyen. Recogen lo mismo que si anduvieran
+entonces. **Una unidad recién creada** sale al cerrar la ronda y se mueve en ese mismo turno que empieza.
+
 **El golpe.** Quien recibe un golpe responde **a la vez** si es soldado y tiene al atacante a su alcance, los dos con las figuras que
 tenían antes del choque: pueden caer los dos. Quien no llega (un lancero al que dispara un arquero) no responde. Se responde a cada
 ataque, tenga la postura que tenga, y responder no gasta el golpe propio. El daño, las ventajas entre tropas y el reparto de golpes
@@ -34,7 +39,7 @@ tropas atacan también con las de más alcance por delante.
 
 ## Cómo se usa
 
-- El rótulo del turno dice a quién le toca: «Turno 12 · Tus tropas», «· Tropas de los otomanos», «· La base de todos».
+- El rótulo del turno dice a quién le toca: «12 · Tus tropas», «· Tropas de los otomanos», «· La base de todos».
 - Clic derecho en una casilla o en un enemigo: se hace en el momento, sin mover la cámara, y se puede seguir dando órdenes sin esperar.
 - Las casillas que se marcan son las que le quedan por andar a la tropa. Si ya ha pegado, la orden se guarda para el turno siguiente y lo avisa.
 - El cuadro sobre un enemigo dice lo que quitará tu ataque y lo que quitará su respuesta.
@@ -43,12 +48,13 @@ tropas atacan también con las de más alcance por delante.
 
 ## Criterios de aceptación (`tests/test_troop_turns.gd`)
 
-- Dada una partida sin la opción, cuando se manda mover a una tropa, entonces no se mueve hasta acabar el turno.
-- Dada la opción, cuando se manda mover a una tropa, entonces anda ya, y no más de sus casillas por turno.
+- Dada una partida contra la IA, cuando se manda mover a una tropa, entonces anda ya, y no más de sus casillas por turno.
 - Dado un ataque entre dos tropas con 1 de vida, entonces caen las dos.
 - Dado un arquero que dispara desde lejos, entonces el lancero no responde.
 - Dada una tropa que ya ha pegado, cuando se le manda otra cosa, entonces no la hace hasta el turno siguiente.
 - Dadas dos tropas contra un enemigo que cae con la primera, entonces la segunda no se mueve.
+- Dado un aldeano al que se manda a por madera, entonces anda ya y recoge la misma en los mismos turnos que si anduviera al final.
+- Dada una unidad recién creada, cuando se le manda andar, entonces anda en ese mismo turno.
 - Dada una torre, entonces dispara una vez por ronda, en el turno de su bando.
 - Dado el cuadro de pronóstico, entonces acierta el daño dado y recibido.
 - Dada la misma semilla, entonces dos partidas entre máquinas son idénticas.
@@ -62,7 +68,8 @@ hay ventaja que compensar. Golpe y respuesta a la vez es lo que lo iguala.
 
 - Noe (30 dic 2026): probarlo con los detalles a elección de Claude; respuesta a la vez que el golpe; si dos aliados quieren mover, el
   otro ve ya lo que has movido y manda quien mueve antes.
-- De Claude, sin confirmar: después de pegar no se anda; las tropas sueltas atacan solas al terminar el turno; se responde a cada
+- Noe (30 dic 2026): es la forma de jugar, no una opción; una unidad recién creada se puede mover en ese mismo turno.
+- Dado por bueno por Noe (30 dic 2026): después de pegar no se anda; las tropas sueltas atacan solas al terminar el turno; se responde a cada
   ataque; las torres disparan en el turno de su bando.
 
 ## Pendiente

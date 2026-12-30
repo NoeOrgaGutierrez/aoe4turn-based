@@ -10,6 +10,7 @@ func _session(kind: String = "scout") -> GameSession:
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
 	s.state = GameState.new()
+	s.state.options = TroopTurns.TOGETHER.duplicate()
 	s.state.map = GameMap.create(40, 40)
 	s.state.vision = Vision.create(40, 40)
 	s.state.rival_vision = Vision.create(40, 40, Unit.OWNER_RIVAL)
@@ -150,6 +151,7 @@ func test_el_mapa_conocido_y_su_cache() -> void:
 func test_el_resaltado_del_raton_no_delata_lo_oculto() -> void:
 	var session := GameSession.new()
 	session.new_game(11)
+	session.state.options = TroopTurns.TOGETHER.duplicate()
 	var v := IsoMapView.new()
 	v._ready()
 	v.session = session
