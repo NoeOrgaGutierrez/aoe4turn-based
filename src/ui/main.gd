@@ -20,7 +20,6 @@ var _menu: MainMenu = null
 var _started: bool = false
 var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
-var _flee_text: String = ""
 ## Turno en el que se quitó el último aviso (`_on_turn_resolved`).
 var _message_turn: int = 0
 ## Termina el turno de verdad (en red, manda las órdenes).
@@ -230,7 +229,6 @@ func _wire() -> void:
 	else:
 		session.troops_acted.connect(_on_others_acted)
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
-	session.turn_started.connect(func(_turn: int) -> void: _warn_fleeing())
 	session.turn_started.connect(_autosave)
 	session.state_changed.connect(func() -> void: _unsaved = true)
 	if _juego_red != null:
@@ -313,22 +311,6 @@ func _on_workers_requested(type: String) -> void:
 	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 
-## Avisa cuando los aldeanos echan a correr de un enemigo. Mientras siguen, ya lo dice el panel; al parar, se quita.
-func _warn_fleeing() -> void:
-	if session.watching:
-		return
-	var count: int = int(HandWork.count(session.state, session.me)["fleeing"])
-	var showing: bool = _flee_text != "" and hud.message_label.text == _flee_text
-	if count > 0 and (_flee_text == "" or showing):
-		_flee_text = "%s de un enemigo cercano. Al pasar el peligro se vuelve al trabajo." % (
-			"Un grupo de aldeanos huye" if count == 1 else "%d grupos de aldeanos huyen" % count)
-		hud.show_message(_flee_text)
-	elif count == 0:
-		if showing:
-			hud.show_message("")
-		_flee_text = ""
-
-
 ## La música de fondo es la de la civilización, la era y la situación (calma o lucha) de quien juega en esta pantalla.
 func _set_music() -> void:
 	var who: String = _music_player()
@@ -345,7 +327,6 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	hud.set_has_fights(false)
 	if _message_turn != session.state.turn: # cada aviso dura un turno, aunque nadie pulse nada que lo quite
 		_message_turn = session.state.turn
-		_flee_text = ""
 		hud.show_message("")
 	var news: String = Hud.ages_news(session.state, session.data, events, session.me)
 	if news != "": # antes que lo propio, que manda si coinciden

@@ -74,7 +74,7 @@ urbanos, Mercado, ruinas, aliados), `rival_ai_guerra.gd` (tropas), `rival_ai_def
 fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
 
 1. **Aldeanos**: usa el reparto automático (`WorkSplit`, `economia.md`): dice cuántos grupos quiere en cada recurso y van solos al mejor sitio,
-   huyen y vuelven. Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
+   huyen y vuelven (los del jugador no huyen solos: `economia.md`). Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
    turnos siguientes (tropas, edad, mejoras y edificios que quiere), mezclado al `plan_pct` (60 %) con el reparto fijo por edad
    (`share`, `share_by_age`). Cambia de recurso a uno por turno como mucho, para no perder viajes. El oro y la piedra esperan a
    `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.

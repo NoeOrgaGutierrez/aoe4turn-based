@@ -34,7 +34,8 @@ el mapa comparten aspecto (`HudStyle`).
   más numerosa, cuántas son y su vida. Clic: los selecciona; dos veces seguidas, lleva la cámara (igual que las teclas).
 - **Novedades del turno** (`TurnNews`): encima del minimapa, al acabar la animación: edificios perdidos, bajas y ataques (rojo), enemigos
   abatidos, mejoras, obras y tropas terminadas (verde). Clic: lleva al sitio; otro, al siguiente. «Sin objetivo 2» y «Orden
-  anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
+  anulada 1» (rojo) son las unidades a las que hay que volver a mandar algo (`StaleOrders`). «En peligro 2» (rojo) son
+  los grupos de aldeanos con un enemigo cerca, que no se apartan solos (`economia.md`). Hasta 7 líneas y «y N más». Duran hasta terminar el turno.
   Donde te han hecho daño sale un aro rojo en el minimapa, que late 3 segundos.
 - **Jugadores**: color, nombre, edad y **puntuación** (`Score`), que se actualiza al empezar el turno. Puntos = economía (recogido / 10) +
   ejército (coste de las tropas vivas / 10, y 10 por cada enemigo matado) + imperio (coste de edificios en pie y mejoras / 10, y 100 por era).
@@ -89,7 +90,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
   la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
-  máximo). A su lado, cuántos grupos están **construyendo** y, debajo, una línea si alguno huye,
+  máximo). A su lado, cuántos grupos están **construyendo** y, debajo, una línea si alguno
   espera a que se vaya un enemigo o está a salvo (`Hud.villagers_text`). La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
 - **Ir a quien trabaja**: el icono y la reserva de cada recurso son un botón. Cada pulsación selecciona un grupo de los que trabajan en él y lleva
   la cámara; otra, al siguiente (`HandWork.next_in`). Así mover gente de un recurso a otro son dos clics: el recurso y el sitio nuevo. El

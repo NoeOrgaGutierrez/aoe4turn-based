@@ -162,7 +162,7 @@ func test_dead_unit_drops_cargo_and_stops_acting() -> void:
 	assert_eq(v.carry_amount, 0)
 
 
-func test_attacked_villager_of_the_player_runs_and_remembers_its_work() -> void:
+func test_attacked_villager_of_the_player_keeps_working() -> void:
 	var s := _session()
 	var tree := ResourceNode.new()
 	tree.id = s.state.new_id()
@@ -178,8 +178,8 @@ func test_attacked_villager_of_the_player_runs_and_remembers_its_work() -> void:
 	r.hp = r.max_hp / 4 # queda uno en pie
 	tick(s)
 	assert_true(v.hp < v.max_hp)
-	assert_true(Flee.running(v), "se aparta solo")
-	assert_eq(HandWork.work_order(v).target_resource_id, tree.id, "su trabajo le espera")
+	assert_eq(v.order.type, Order.TYPE_GATHER, "no se aparta solo")
+	assert_eq(HandWork.work_order(v).target_resource_id, tree.id, "sigue en su árbol")
 
 
 func test_enemy_units_do_not_count_or_see() -> void:
