@@ -57,9 +57,10 @@ func test_tope_100() -> void:
 	assert_eq(Population.maximum(s.state, s.data), 100)
 
 
-func test_escenario_inicial_4_de_10() -> void:
+func test_escenario_inicial_6_de_10() -> void:
 	var s := GameSession.new()
 	s.new_game(42)
+<<<<<<< Updated upstream
 	assert_eq(s.population(), {"current": 4, "max": 10, "soon": 0})
 
 
@@ -147,3 +148,6 @@ func test_texto_de_poblacion() -> void:
 	var hud: GDScript = load("res://src/ui/hud.gd")
 	assert_eq(hud.population_text(10, 10, 5), "10/10 +5")
 	assert_eq(hud.population_text(10, 15), "10/15")
+=======
+	assert_eq(s.population(), {"current": 6, "max": 10})
+>>>>>>> Stashed changes

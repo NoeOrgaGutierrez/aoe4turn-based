@@ -161,7 +161,9 @@ func test_construye_cuartel_y_entrena_lanceros() -> void:
 
 
 func test_el_cuartel_espera_a_la_poblacion() -> void:
-	var s := _game()
+	var s := GameSession.new()
+	start_with_groups(s, 2)
+	s.new_game(7)
 	_play(s, 2)
 	assert_eq(_count(s, "rival", "barracks", false), 0, "con población baja no hay cuartel")
 

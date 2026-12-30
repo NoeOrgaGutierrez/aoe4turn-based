@@ -5,6 +5,7 @@ extends "res://tests/base_test.gd"
 func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
+	start_with_groups(s, 2)
 	s.new_game(7, "normal")
 	s.state.work_split["player"] = {"food": 1, "wood": 1, "gold": 0, "stone": 0}
 	WorkSplit.assign(s.state, s.data, "player")

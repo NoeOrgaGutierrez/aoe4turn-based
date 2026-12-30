@@ -27,7 +27,7 @@ Pedido de Noe (30 dic 2026): «hacer que tengas que manejar a los aldeanos», si
 
 - Un grupo es **una unidad** de cuatro figuras (`squad` 4 en `data/units.json`), como una escuadra: cuesta, aguanta, recoge, carga y construye como
   cuatro, ocupa una casilla y cuenta 1 de población. Al perder vida caen figuras y trabaja menos.
-- Se empieza con **2 grupos** (`initial_villagers`). Los demás se encargan en el centro urbano (200 de comida, 4 turnos), que puede **repetir** el
+- Se empieza con **4 grupos** (`initial_villagers`; Noe, 30 dic 2026: con 2, los primeros turnos eran esperar). Los demás se encargan en el centro urbano (200 de comida, 4 turnos), que puede **repetir** el
   encargo solo y tiene punto de reunión: si es un recurso, los nuevos se ponen a recogerlo.
 - El jugador los selecciona y manda (`interfaz.md`): a un recurso, a una granja, a una obra o a una casilla. **La orden dura**: siguen con ella
   hasta que se les da otra, sin repetirla cada turno.
@@ -157,5 +157,5 @@ Tests en `tests/test_hand_work.gd`, `tests/test_flee.gd` y `tests/test_refuge.gd
 
 ## Decisiones
 
-- Elegido por Claude, a confirmar por Noe: empezar con 2 grupos, 200 de comida y 4 turnos por grupo, la granja a 200 de madera, que cada grupo
+- Elegido por Claude, a confirmar por Noe: 200 de comida y 4 turnos por grupo, la granja a 200 de madera, que cada grupo
   cuente 1 de población y que vuelvan solos a lo que hacían.

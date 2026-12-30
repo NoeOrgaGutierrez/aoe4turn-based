@@ -61,8 +61,7 @@ func test_walking_past_it_takes_it_and_the_turn_pays() -> void:
 func test_an_exploring_scout_goes_for_a_known_treasure() -> void:
 	var s := _session()
 	var scout: Unit = _unit(s, "player", "scout")
-	var tc: Building = ScoutExplorer.town_center(s.state, "player")
-	var cell: Vector2i = Pathfinder.nearest_free(s.state.map, tc.origin + Vector2i(1, 7))
+	var cell: Vector2i = Pathfinder.nearest_free(s.state.map, scout.pos + Vector2i(0, 5))
 	s.state.treasures.assign([{"pos": cell, "type": "food", "amount": 75}])
 	s.order_explore([scout.id] as Array[int])
 	for _i in 4:
