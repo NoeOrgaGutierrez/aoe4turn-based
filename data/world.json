@@ -1,7 +1,7 @@
 {
   "resources": {
     "ruins": { "name": "Ruinas con oro", "type": "gold", "amount": 150 },
-    "iron_vein": { "name": "Veta de hierro", "type": "gold", "amount": 900, "endless": true },
+    "iron_vein": { "name": "Veta de hierro", "type": "gold", "amount": 900 },
     "cache": { "name": "Alijo escondido", "type": "food", "amount": 200 }
   },
   "events": [

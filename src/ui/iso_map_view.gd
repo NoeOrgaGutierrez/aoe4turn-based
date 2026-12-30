@@ -19,10 +19,8 @@ func other_select_color(owner: String) -> Color:
 	return ALLY_SELECT_COLOR if session.state.allied(owner, session.me) else ENEMY_SELECT_COLOR
 
 
-## Color de selección de un edificio de `owner`: los propios, en verde; los neutrales, en claro.
+## Color de selección de un edificio de `owner`: los propios, en verde.
 func building_select_color(owner: String) -> Color:
-	if owner == Unit.OWNER_NEUTRAL:
-		return FREE_COLOR
 	return OWN_BUILDING_SELECT_COLOR if owner == session.me else other_select_color(owner)
 
 
@@ -32,18 +30,8 @@ func team_color(owner: String) -> Color:
 		return TEAM_COLOR
 	return session.state.color_of(owner, session.data)
 
-
-## Color de equipo de un edificio. En un recurso raro, el de quien lo tiene; gris si está libre o no se ve de quién es.
-func building_color(b: Building) -> Color:
-	if session == null or session.data == null or not Rares.is_rare(session.data, b):
-		return team_color(b.owner)
-	var holder: String = Rares.holder_seen(session.state, b, session.me)
-	return team_color(holder) if holder != "" else FREE_COLOR
-
 ## Fotogramas por segundo de la animación discreta de los edificios terminados (FR-014).
 const BUILDING_FPS := 2.0
-## Bandera de un recurso raro sin dueño.
-const FREE_COLOR := Color(0.86, 0.84, 0.78)
 
 ## Tinte de lo recordado (explorado sin visión actual): equivale al velo oscurecido de la niebla,
 ## que va por debajo de las entidades y ya no las oscurece.
@@ -76,7 +64,6 @@ const ALLY_SELECT_COLOR := Color(0.95, 0.85, 0.35)
 var layer: TileMapLayer
 ## Suelo y niebla de guerra, debajo de edificios, recursos y unidades.
 var ground: GroundLayer
-var borders: FrontierLayer
 var art: ArtCatalog
 var visual: VisualState
 ## Recursos, edificios y unidades, de fondo a frente.
@@ -123,8 +110,6 @@ var _shown_title: String = ""
 var _fight_lines: Array[Dictionary] = [] # todas las de la escena; se cuentan según salen los golpes
 ## Lo que harán este turno las órdenes dadas (`TurnResolver.preview_side`): dónde acaba cada tropa y el daño a los atacados.
 var _planned: Dictionary = {}
-## Unidades a la vista rodeadas, o que lo estarán con las órdenes dadas (`Battleground.surrounded`).
-var _flanked: Dictionary = {}
 ## Siluetas de esas órdenes: id -> el recorrido y el golpe de la unidad, que se repiten hasta terminar el turno.
 var _loops: Dictionary = {}
 ## Sonidos sincronizados con la animación actual.
@@ -180,8 +165,6 @@ func _ready() -> void:
 	ground = GroundLayer.new()
 	ground.setup(art, cell_to_world(Vector2i.ZERO))
 	add_child(ground)
-	borders = FrontierLayer.new()
-	add_child(borders)
 	depth = DepthLayer.new()
 	depth.view = self
 	add_child(depth)
@@ -241,36 +224,11 @@ func show_work_sites(type: String) -> void:
 
 func _update_work_sites() -> void:
 	work_sites = WorkSites.of(session.state, session.me, work_type)
-	_update_covered()
-
-
-## Casillas de los árboles y las minas que cubre el depósito propio elegido, o el que se está colocando (`WorkPosts`).
-var covered: Array[Vector2i] = []
-
-
-func _update_covered() -> void:
-	covered.clear()
-	if session == null or session.state == null:
-		return
-	var posts: WorkPosts = null
-	var depot: int = WorkPosts.NONE
-	if not build_cells.is_empty():
-		if build_kind != "" and build_kind != "wall" and not WorkPosts.types_of(session.state, session.data, session.me, GameData.base_kind(build_kind)).is_empty():
-			posts = WorkPosts.new(session.state, session.data, session.me, {"kind": GameData.base_kind(build_kind), "origin": build_cells[0]})
-	elif session.state.buildings.has(selected_building_id):
-		var b: Building = session.state.buildings[selected_building_id]
-		if b.owner == session.me and b.complete and not WorkPosts.types_of(session.state, session.data, session.me, b.kind).is_empty():
-			posts = WorkPosts.new(session.state, session.data, session.me)
-			depot = b.id
-	if posts != null:
-		for id in posts.nodes(depot):
-			covered.append((session.state.resources[id] as ResourceNode).pos)
 
 
 ## Edificio resaltado (-1 = ninguno).
 func set_selected_building(id: int) -> void:
 	selected_building_id = id
-	_update_covered()
 	drawer.queue_redraw()
 
 
@@ -283,25 +241,6 @@ func building_reach() -> Rect2i:
 			var shot: Dictionary = Defensas.shot_of(session.state, session.data, b)
 			return Rect2i() if shot.is_empty() else Defensas.reach_rect(b, shot["range"], session.state.map)
 	return Rect2i()
-
-
-## Casillas a las que ayudan los generales y los carros de suministros propios seleccionados, y a las que salta quien está emboscado.
-func support_areas() -> Array[Rect2i]:
-	var out: Array[Rect2i] = []
-	if session == null or session.state == null or _animating:
-		return out
-	for id in selected_ids:
-		var u: Unit = session.state.units.get(id)
-		if u == null or u.dead or u.owner != session.me:
-			continue
-		var def: Dictionary = session.data.units[u.kind]
-		var rule: Dictionary = def.get("aura", def.get("supply", {}))
-		if rule.is_empty() and u.stance == Unit.STANCE_AMBUSH and u.is_idle():
-			rule = {"radius": session.data.ambush_radius()}
-		if not rule.is_empty():
-			var r: int = int(rule["radius"])
-			out.append(Rect2i(u.pos - Vector2i(r, r), Vector2i(r, r) * 2 + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, Vector2i(session.state.map.width, session.state.map.height))))
-	return out
 
 
 ## Ruta prevista de la unidad `unit_id` (FR-007), con lo andado al acabar cada turno. `cells` vacío la oculta.
@@ -319,8 +258,6 @@ func set_build_preview(cells: Array[Vector2i], valid: bool, kind: String = "") -
 	build_valid = valid
 	build_cell_validity.clear()
 	build_kind = kind
-	_update_covered()
-	_update_borders()
 	drawer.queue_redraw()
 
 
@@ -561,7 +498,6 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		ghosts.clear()
 		_animating = false
 		_sync_shown_resources()
-		_update_borders()
 		animation_finished.emit.call_deferred()
 	else:
 		_animating = true
@@ -824,7 +760,6 @@ func _finish_animation() -> void:
 	_sound_cues.clear()
 	_sound_cue_index = 0
 	_sync_shown_resources() # la etapa nueva del recurso se aplica al terminar el turno
-	_update_borders()
 	animation_finished.emit()
 	drawer.queue_redraw()
 
@@ -892,7 +827,6 @@ func refresh() -> void:
 		_shown_key = []
 		_synced = []
 		ground.clear()
-		borders.clear()
 		depth.clear()
 		return
 	var m: GameMap = session.state.map
@@ -904,12 +838,7 @@ func refresh() -> void:
 		_sync_shown_resources()
 	elif not _animating:
 		_sync_shown_resources()
-	_update_borders()
 	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
-	_flanked = _planned.get("flanked", {}).duplicate()
-	for u: Unit in session.state.units.values():
-		if unit_shown(u) and Battleground.surrounded(session.state, session.data, u):
-			_flanked[u.id] = true
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
 	_loops.clear()
@@ -934,21 +863,6 @@ var _evolved_from: Dictionary = {}
 ## Tipo con el que se dibuja ahora una unidad.
 func shown_kind(u: Unit) -> String:
 	return String(_evolved_from.get(u.id, u.kind)) if _animating else u.kind
-
-
-## Fronteras que conoce el jugador. Al colocar un edificio, cómo quedarían con él. Mientras se resuelve el turno siguen como estaban.
-func _update_borders() -> void:
-	if _animating or session == null or session.state == null:
-		return
-	var extra: Building = null
-	var kind: String = GameData.base_kind(build_kind)
-	if not build_cells.is_empty() and build_valid and kind != "" and kind != WallBuilder.WALL_KIND:
-		extra = Building.new()
-		extra.kind = kind
-		extra.owner = session.me
-		extra.origin = build_cells[0]
-		extra.size = session.data.building_size(kind)
-	borders.show_frontier(self, Frontier.of(session.state, session.data, session.me, extra), _drawn_vision())
 
 
 ## Pone la silueta de `id` en el momento del bucle que toca y devuelve su opacidad: aparece, hace lo suyo, espera y se va.
@@ -1417,9 +1331,6 @@ class _EntityDrawer extends Node2D:
 			return a[1] < c[1])
 		_draw_reach(s)
 		_draw_building_reach(s)
-		for area: Rect2i in view.support_areas():
-			_draw_area(area, Color(1.0, 0.82, 0.3))
-		_draw_covered()
 		for it in items:
 			_target = depth.row(it[3])
 			var pos: Vector2 = it[0]
@@ -1495,24 +1406,11 @@ class _EntityDrawer extends Node2D:
 			return
 		var owner: String = (s.buildings[view.selected_building_id] as Building).owner
 		var col: Color = view.building_select_color(owner)
-		_draw_area(area, col)
-
-	func _draw_area(area: Rect2i, col: Color) -> void:
 		var ring: PackedVector2Array = view.footprint(area.position, area.size)
 		RenderingServer.canvas_item_add_polygon(_target, ring, PackedColorArray([Color(col, 0.07)]))
 		ring.append(ring[0])
 		_line(ring, Color(0, 0, 0, 0.4), 6.0)
 		_line(ring, col, 3.0)
-
-	## Los árboles y las minas que dan trabajo a un depósito.
-	func _draw_covered() -> void:
-		if view._animating:
-			return
-		for c: Vector2i in view.covered:
-			var edge: PackedVector2Array = view._diamond(view.cell_to_world(c), 30, 15)
-			RenderingServer.canvas_item_add_polygon(_target, edge, PackedColorArray([Color(1.0, 0.9, 0.3, 0.4)]))
-			edge.append(edge[0])
-			_line(edge, Color(1.0, 0.9, 0.3), 2.0)
 
 	## Blanco si hay visión actual; tinte oscuro si solo se recuerda (la niebla va por debajo).
 	func _tint_for(origin: Vector2i, size: Vector2i) -> Color:
@@ -1642,7 +1540,7 @@ class _EntityDrawer extends Node2D:
 				_draw_zoc_stop(view.cell_to_world(plan["zoc_stop"]))
 
 	## Órdenes encoladas de lo seleccionado: una línea a rayas de cada destino al siguiente, con su número (rojo si es atacar o
-	## avanzar atacando). En un grupo, el número sale una vez por destino.
+	## moverse). En un grupo, el número sale una vez por destino.
 	func _draw_queues(s: GameState) -> void:
 		if view._animating:
 			return
@@ -1675,7 +1573,7 @@ class _EntityDrawer extends Node2D:
 		labels.append([p, number, _order_color(o)])
 
 	func _order_color(o: Order) -> Color:
-		return Color(1.0, 0.45, 0.35) if o.type in [Order.TYPE_ATTACK, Order.TYPE_ATTACK_MOVE] else Color(1.0, 0.85, 0.3)
+		return Color(1.0, 0.45, 0.35) if o.type == Order.TYPE_ATTACK else Color(1.0, 0.85, 0.3)
 
 	## Dónde se hace una orden: el objetivo si se ve; si no, donde se vio por última vez.
 	func _order_point(s: GameState, o: Order) -> Vector2:
@@ -2033,7 +1931,7 @@ class _EntityDrawer extends Node2D:
 			var own: bool = entry.has("focos")
 			if level == 3 and not own:
 				tint = tint * Color(0.3, 0.27, 0.27) # sin dibujo propio de ruinas, a oscuras
-			_draw_frame(view.art.team_texture(key, view.building_color(b)), entry, pos, int(spr[1]), tint)
+			_draw_frame(view.art.team_texture(key, view.team_color(b.owner)), entry, pos, int(spr[1]), tint)
 			if entry.has("giros") and b.complete:
 				for g: Array in entry["giros"]:
 					_draw_effect(g[2], pos + Vector2(g[0], g[1]), b.id * 3, tint)
@@ -2115,11 +2013,6 @@ class _EntityDrawer extends Node2D:
 		for g: Dictionary in view.health_groups(plan.get("units", {})):
 			if int(g["hp"]) > 0 and (int(g["hp"]) < int(g["max"]) or int(g["hit"]) > 0):
 				_draw_hp_bar(g["at"], IsoMapView.CELL_BAR.x, g["hp"], g["max"], g["hit"], IsoMapView.CELL_BAR.y)
-		for id: int in ({} if view._animating else view._flanked): # rodeados, o lo estarán con lo ordenado
-			var u: Unit = s.units.get(id)
-			if u != null and view.unit_shown(u):
-				var at: Vector2 = view.unit_world_pos(u) + Vector2(-IsoMapView.CELL_BAR.x / 2.0 - 21.0, -53.0 if u.squad > 1 else -49.0)
-				draw_texture_rect(IconText.texture("flank"), Rect2(at, Vector2(20, 20)), false)
 		for b: Building in _known:
 			if b.is_ruined() or not view.art.has_entry("building/" + b.kind):
 				continue

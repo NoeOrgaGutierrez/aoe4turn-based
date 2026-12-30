@@ -16,9 +16,9 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 - Terreno: hierba (varias variaciones), arena, nieve, hojarasca, agua profunda, vados y montañas. El agua profunda y
   las montañas no se pueden cruzar; los vados sí, pero no permiten construir. El bioma determina el suelo y el reparto
   de recursos.
-- Recursos (`data/resources.json`): los árboles y las minas de oro y piedra no se acaban y dan puestos de trabajo (`economia.md`); un
-  arbusto de bayas trae 100 de comida. Las bayas, la caza o un hallazgo agotados desaparecen y su sitio pasa a ser transitable.
-  Bloquean el paso en su casilla entera: un bosque no se puede despejar.
+- Recursos (`data/resources.json`): árbol 100 de madera, arbusto de bayas 100 de comida, mina de oro 800, mina de
+  piedra 800. Un recurso agotado desaparece (árbol → tocón) y su sitio pasa a ser transitable. Bloquean el paso
+  en su casilla entera.
 - Cámara: desplazamiento y zoom dentro de los límites del mapa.
 
 ## Tipos de mapa y tamaños
@@ -60,14 +60,14 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 ## Oro y piedra por el mapa (`src/sim/mine_generator.gd`)
 
 - Además del oro y la piedra de cada base, todos los tipos de mapa llevan **vetas repartidas por todo el mapa**, fuera de las zonas
-  de inicio. Cada veta son 2 minas pegadas (8 puestos), del mismo recurso, con una casilla libre alrededor para trabajar y pasar.
+  de inicio. Cada veta son 2 minas pegadas de 800, del mismo recurso, con una casilla libre alrededor para trabajar y pasar.
 - **Reparto justo**: cada jugador tiene las mismas vetas de oro que de piedra, y tantas como los demás, más cerca de él
   que de nadie y a los mismos pasos andando de su base (±2). Con dos jugadores son espejo exacto.
 - Son 12 en un mapa normal para dos (6 por jugador); con otro tamaño, según la superficie: 4 por jugador en el pequeño, 10 en el
   grande. Con más jugadores, por ejemplo, 4 por jugador con 8.
-- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace cuando no le bastan los puestos de su base.
+- Quedan lejos de la base: para sacarlas bien hay que poner un campamento minero al lado. La IA lo hace al agotar las de su base.
 - «Cordillera» conserva además sus vetas al pie de las montañas.
-- Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); los puestos de cada mina, en `resources.json`.
+- Números en `mines` de `data/game_config.json` (`count` para 72×72, `vein`, `spacing`); lo que da cada mina, en `resources.json`.
 
 ## Tesoros (`src/sim/treasures.gd`)
 
@@ -87,12 +87,6 @@ tiene que explorarlo para encontrar recursos y sitios donde construir.
 
 Una pareja espejada por cada 2 jugadores, neutral y visible al descubrirla. Son el destino de las rutas del Mercado: ver `comercio.md`.
 
-## Recursos raros
-
-Ocho clases (`comercio.md`), a sorteo en cada partida. Por cada 2 jugadores: una pareja espejada de la misma clase a media distancia de las bases, un
-sitio para cada lado, y otra de dos clases distintas cerca del centro, para disputárselas. Números en `rares` de `data/game_config.json`
-(`Rares.place`). No cortan ningún paso y se llega a todos andando.
-
 ## Biomas (#210)
 
 - Cuatro biomas, definidos en `data/biomes.json` (nombre, terrenos, densidad de árboles, tipo de árbol, peso en el
@@ -102,8 +96,7 @@ sitio para cada lado, y otra de dos clases distintas cerca del centro, para disp
 - Reparto: ruido determinista por semilla que parte el mapa en regiones grandes (manchas de decenas de casillas, no
   casilla a casilla). La pradera ocupa siempre las zonas de inicio y rodea al resto; las fronteras entre biomas
   son irregulares y llevan **transición suave** (mezcla de 1-2 casillas en el dibujo).
-- Los biomas son visuales y determinan el reparto de recursos y árboles. En combate, la hojarasca cubre de los disparos y el vado desprotege
-  (`combate.md`, «Rodear y terreno»). El terreno sí afecta el
+- Los biomas son visuales y determinan el reparto de recursos y árboles, sin bonificaciones. El terreno sí afecta el
   paso y la construcción: agua profunda y montaña bloquean, y en vados no se puede construir.
 - Cada casilla guarda su bioma (índice en `GameData.biome_ids()`: pradera 0, luego desierto, bosque y nevado por nombre)
   y su terreno (hierba 0, agua 1, arena 2, nieve 3, hojarasca 4; tierra solo se dibuja bajo las minas). Los terrenos

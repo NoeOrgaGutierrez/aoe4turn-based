@@ -70,21 +70,13 @@ static func grows(ai: RivalAI) -> bool:
 	return ai._afford(cost) and not (ai._army_short() and ai._stock("food") < int(cost.get("food", 0)) + ai._p("army_food"))
 
 
-## Aldeanos que mandaría a `type` si hubiera puestos para todos.
-static func wish(ai: RivalAI, type: String) -> int:
-	return int(split(ai, count(ai), true)[type])
-
-
-## Reparte `total` aldeanos según los pesos (`weights`): a cada paso, uno al recurso más por debajo de su parte. En los bosques y las
-## minas, no más de los que caben (`WorkPosts`), salvo con `beyond`.
-static func split(ai: RivalAI, total: int, beyond: bool = false) -> Dictionary:
+## Reparte `total` aldeanos según los pesos (`weights`): a cada paso, uno al recurso más por debajo de su parte.
+static func split(ai: RivalAI, total: int) -> Dictionary:
 	var shares: Dictionary = weights(ai)
 	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
 	for _i in total:
 		var best: String = ""
 		for type in WorkSplit.TYPES:
-			if not beyond and ai._data.has_posts(type) and int(out[type]) >= ai.posts().total(type):
-				continue
 			if int(shares[type]) > 0 and (best == "" \
 					or int(shares[type]) * (int(out[best]) + 1) > int(shares[best]) * (int(out[type]) + 1)):
 				best = type

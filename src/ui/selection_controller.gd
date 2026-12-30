@@ -61,8 +61,6 @@ var crew: int = 1
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
 var move_mode: bool = false
-## Con `move_mode`, el clic da la orden «avanzar atacando» (#243, parte 6) en vez de Mover.
-var attack_move: bool = false
 ## En ese modo ya se ha encolado algo: se sigue encolando hasta soltar Mayús.
 var _chaining: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
@@ -106,11 +104,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if move_mode:
 		if _move_input(event):
 			return
-	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_A and not (event as InputEventKey).shift_pressed \
-			and not (event as InputEventKey).ctrl_pressed and not (event as InputEventKey).alt_pressed and not move_mode:
-		start_attack_move()
-		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -137,9 +130,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					and session.set_trade_route(selected_building, to):
 				view.add_marker("rally", session.state.buildings[to].origin)
 				message.emit("Este mercado comercia ahora con %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
-			elif to >= 0 and Trade.is_market(session.data, session.state.buildings[selected_building]) \
-					and Rares.is_rare(session.data, session.state.buildings[to]):
-				message.emit(settle(session, selected_building, to))
 			elif troop >= 0:
 				if session.set_rally_army(selected_building, troop):
 					view.add_marker("rally", session.state.units[troop].pos)
@@ -183,24 +173,7 @@ func start_move() -> void:
 	message.emit("Pulsa en el mapa para mover; con Mayús encolas varios destinos (clic derecho o Esc cancela)")
 
 
-## Modo «avanzar atacando» (botón o tecla A): el siguiente clic izquierdo en el mapa da la orden a los soldados.
-func start_attack_move() -> void:
-	if session == null or selected.is_empty() or session.is_resolving:
-		return
-	var any: bool = false
-	for id in selected:
-		var u: Unit = session.state.units.get(id)
-		if u != null and u.attack > 0 and session.data.is_military(u.kind):
-			any = true
-	if not any:
-		return
-	move_mode = true
-	attack_move = true
-	message.emit("Pulsa en el mapa para avanzar atacando; con Mayús encolas varios destinos (clic derecho o Esc cancela)")
-
-
 func cancel_move() -> void:
-	attack_move = false
 	_chaining = false
 	if not move_mode:
 		return
@@ -217,13 +190,7 @@ func _move_input(event: InputEvent) -> bool:
 			if (event as InputEventMouseButton).shift_pressed and _queue_at(get_global_mouse_position()):
 				_chaining = true
 				return true
-			if attack_move:
-				var cell: Vector2i = view.world_to_cell(get_global_mouse_position())
-				if session.order_attack_move(selected, cell)["ok"]:
-					view.add_marker("attack", cell)
-					_sonar_orden()
-			else:
-				_order_at(get_global_mouse_position())
+			_order_at(get_global_mouse_position())
 			cancel_move()
 			return true
 		if button == MOUSE_BUTTON_RIGHT:
@@ -247,7 +214,6 @@ func start_build(kind: String) -> void:
 	cancel_move()
 	_select_building(-1)
 	build_kind = kind
-	_ghost_posts = ""
 	set_crew(1)
 	message.emit(("Arrastra para trazar la muralla" if kind == "wall" else "Pulsa en el mapa para colocar")
 		+ " (clic derecho o Esc cancela). Con 1 a 9 eliges cuántos aldeanos van")
@@ -262,7 +228,7 @@ func set_crew(count: int) -> void:
 	var effort: int = session.data.build_effort(kind)
 	if session.data.is_monument(kind):
 		effort = session.state.mods_of(session.me, session.data).age_effort(Progress.next_age(session.state, session.data, session.me))
-	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most, "posts": _ghost_posts,
+	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most,
 		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / float(crew))})
 
 
@@ -397,10 +363,6 @@ func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
 	message.emit("Muralla construida; se omitieron %d casillas" % skipped if skipped > 0 else "")
 
 
-## Puestos que daría el depósito que se coloca, donde está el ratón ("" si no es un depósito de los que tienen).
-var _ghost_posts: String = ""
-
-
 func _update_ghost() -> void:
 	var origin: Vector2i = view.world_to_cell(get_global_mouse_position())
 	if build_kind == "wall":
@@ -412,10 +374,6 @@ func _update_ghost() -> void:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
 	view.set_build_preview(cells, session.can_place(build_kind, origin) == "", build_kind)
-	var posts: String = SelectionSummary.new_posts_text(session.state, session.data, session.me, GameData.base_kind(build_kind), origin)
-	if posts != _ghost_posts:
-		_ghost_posts = posts
-		set_crew(crew)
 
 
 func _update_wall_ghost(to: Vector2i) -> void:
@@ -689,7 +647,6 @@ func select_building(id: int) -> void:
 
 func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
-	attack_move = false
 	over_map = false
 	selected = ids
 	_preview_key = []
@@ -697,18 +654,15 @@ func _set_selected(ids: Array[int]) -> void:
 
 
 
-## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse` o ir hasta ahí (avanzando si es lo que se está eligiendo).
+## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse` o ir hasta ahí.
 ## false si ahí no se puede encolar nada: vale la orden normal.
 func _queue_at(mouse: Vector2) -> bool:
 	var cell: Vector2i = view.world_to_cell(mouse)
 	var foe: int = _enemy_at(mouse)
 	var foe_building: int = _enemy_building_at(mouse)
-	var kind: String = Order.TYPE_ATTACK_MOVE if attack_move else Order.TYPE_MOVE
+	var kind: String = Order.TYPE_MOVE
 	var place: int = _building_at(mouse)
-	if attack_move:
-		foe = -1
-		foe_building = -1
-	elif foe >= 0 or foe_building >= 0:
+	if foe >= 0 or foe_building >= 0:
 		kind = Order.TYPE_ATTACK
 	elif _resource_at(mouse) >= 0 or (place >= 0 and _trades_at(session.state.buildings[place])):
 		return false
@@ -779,22 +733,10 @@ func _order_at(mouse: Vector2) -> void:
 			_sonar_orden()
 
 
-## Instala en el recurso raro `rare_id` al comerciante libre más cercano del mercado `market_id` y dice qué ha pasado.
-static func settle(game: GameSession, market_id: int, rare_id: int) -> String:
-	var b: Building = game.state.buildings[rare_id]
-	var u: Unit = Rares.free_trader(game.state, game.data, game.state.buildings[market_id], b)
-	if u == null:
-		return "No queda ningún comerciante libre en este mercado: entrena otro."
-	if not Trade.is_trading(u):
-		game.order_trade([u.id] as Array[int])
-	return "Un comerciante va a instalarse en %s." % OrderList.route_name(game.state, game.data, b) \
-		if game.set_trader_route([u.id] as Array[int], rare_id) else "Ese recurso raro aún no se conoce."
-
-
-## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto, en el de un aliado o en un recurso raro.
+## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto o en el de un aliado.
 func _trades_at(b: Building) -> bool:
 	return selected.all(func(id: int) -> bool: return session.state.units.has(id) and Trade.is_trader(session.data, session.state.units[id].kind)) \
-		and b.complete and (Trade.is_post(session.data, b) or Rares.is_rare(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
+		and b.complete and (Trade.is_post(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
 
 
 ## Si a la tropa elegida le sobran golpes y `target_id` está a su alcance, se los manda.

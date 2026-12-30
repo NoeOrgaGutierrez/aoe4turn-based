@@ -33,7 +33,6 @@ const REASONS := {
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"occupied": "Hay aldeanos a salvo dentro",
-	"capital": "Es tu capital: no se puede eliminar",
 	"last_center": "Es tu único centro urbano",
 }
 const TYPE_NAMES := {"food": "comida", "wood": "madera", "gold": "oro", "stone": "piedra"}
@@ -72,7 +71,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	var troops: int = 0
 	var traders: int = 0
 	var trading: int = 0 # comerciantes que ya están en su ruta
-	var retreats: Dictionary = {} # a qué tanto por ciento de vida se retiran
 	var stances: Dictionary = {} # posturas de los soldados seleccionados (#243, parte 5)
 	for id in unit_ids:
 		if state.units.has(id):
@@ -85,7 +83,6 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 				traders += 1
 				trading += int(su.order != null and su.order.is_active() and su.order.type == Order.TYPE_TRADE)
 			if data.is_military(su.kind):
-				retreats[su.retreat] = true
 				armies[su.army] = true
 				troops += 1
 			if su.attack > 0 and data.is_military(su.kind):
@@ -103,20 +100,11 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 		ex["active"] = exploring
 		out.append(ex)
 	if not stances.is_empty():
-		out.append(_entry("attack_move", "attack_move", "", {}, state, resolving, "", data))
 		# Posturas (#243, parte 5): activa la que tienen todos los soldados seleccionados.
 		for st: String in Unit.STANCES:
 			var e: Dictionary = _entry("stance:" + st, "stance_" + st, "", {}, state, resolving, "", data)
 			e["active"] = stances.size() == 1 and stances.has(st)
 			out.append(e)
-	if troops > 0: # un clic pasa al siguiente: nunca, 25 %, 50 %
-		var steps: Array[int] = [0]
-		steps.append_array(data.retreat_steps())
-		var now: int = int(retreats.keys()[0]) if retreats.size() == 1 else 0
-		var re: Dictionary = _entry("retreat:%d" % steps[(steps.find(now) + 1) % steps.size()], "retreat", "", {}, state, resolving, "", data)
-		re["active"] = now > 0
-		re["badge"] = "%d %%" % now if now > 0 else ""
-		out.append(re)
 	if troops > 1 and (armies.size() > 1 or armies.has(0)):
 		out.append(_entry("army:form", "army_form", "", {}, state, resolving, "", data))
 	elif troops > 0 and not armies.has(0):
@@ -178,8 +166,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		fix["description"] += " Son %d turnos de trabajo de un aldeano." % Ruins.repair_effort(data, b.kind)
 		if not data.is_monument(b.kind):
 			out.append(fix)
-		if not Capital.is_capital(state, b):
-			out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
+		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
 		return out
 	if not b.complete:
 		var e: Dictionary = _entry("cancel_site", "cancel_site", "", {}, state, resolving, "", data)
@@ -411,8 +398,6 @@ static func _market_orders(out: Array[Dictionary], state: GameState, data: GameD
 
 ## «el puesto comercial (12, 40)» o «el mercado de los franceses».
 static func route_name(state: GameState, data: GameData, to: Building) -> String:
-	if Rares.is_rare(data, to):
-		return "el recurso raro «%s»" % data.display_name(to.kind)
 	if Trade.is_post(data, to):
 		return "el puesto comercial (%d, %d)" % [to.origin.x, to.origin.y]
 	return "el mercado%s" % state.of_whom(to.owner, data)
@@ -440,9 +425,9 @@ static func _school_orders(out: Array[Dictionary], state: GameState, data: GameD
 ## «Fuerte contra jinetes (×1,5). Débil contra arqueros.» según `class`/`bonus` de `data/` ("" si no hay ventajas).
 static func matchup_text(data: GameData, unit_kind: String) -> String:
 	var parts: Array[String] = []
-	# Sin las propias de cada civilización ni el general, y solo las que puede encontrarse: de su edad, la anterior o la siguiente.
+	# Sin las propias de cada civilización y solo las que puede encontrarse: de su edad, la anterior o la siguiente.
 	var common: Callable = func(k: String) -> bool:
-		return data.kind_civ(k) == "" and data.max_owned(k) == 0 and absi(data.kind_age(k) - data.kind_age(unit_kind)) <= 1
+		return data.kind_civ(k) == "" and absi(data.kind_age(k) - data.kind_age(unit_kind)) <= 1
 	var strong: Array[String] = data.strong_against(unit_kind).filter(common)
 	if not strong.is_empty():
 		var names: Array[String] = []

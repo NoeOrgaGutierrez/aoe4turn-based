@@ -140,9 +140,9 @@ func test_solo_se_apuntan_las_ordenes_del_jugador_local() -> void:
 	var a := _client("player")
 	a.order_move(_ids(a, "rival", "scout"), Vector2i(5, 5), "rival")
 	assert_true(a.order_log.is_empty(), "las del rival no se apuntan en el navegador del jugador")
-	a.order_attack_move(_ids(a, "player"), _tc(a, "player").origin + Vector2i(4, 4), "player")
-	assert_eq(a.order_log.entries.size(), 1, "avanzar atacando se apunta una vez (aunque use mover por dentro)")
-	assert_eq(a.order_log.entries[0]["f"], "order_attack_move")
+	a.order_next(_ids(a, "player"), Order.TYPE_MOVE, _tc(a, "player").origin + Vector2i(4, 4), -1, "player")
+	assert_eq(a.order_log.entries.size(), 1, "encolar se apunta una vez (aunque use mover por dentro)")
+	assert_eq(a.order_log.entries[0]["f"], "order_next")
 	a.resolve_with_orders(_wire(a), [])
 	assert_true(a.order_log.is_empty(), "el turno siguiente empieza con el registro vacío")
 	a.is_resolving = true

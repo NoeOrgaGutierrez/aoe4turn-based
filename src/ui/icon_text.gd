@@ -8,9 +8,7 @@ const NAMES := {
 	"life": "Vida", "attack": "Ataque", "armor": "Armadura", "range": "Alcance, en casillas", "speed": "Casillas por turno",
 	"turn": "Turnos", "alert": "Sin órdenes", "death": "Baja", "age": "Edad", "repair": "Construyendo", "move": "En marcha",
 	"attack_move": "Atacando", "shelter": "A salvo", "army_form": "Ejército", "trader": "Comerciantes", "trade": "Ruta comercial",
-	"farm": "Granjas", "rally": "Equipo", "explore": "Explorando", "flank": "Rodeado: recibe más daño", "ford": "En el vado: recibe más daño", "cover": "Entre árboles: le hacen menos daño los disparos",
-	"general": "General: sus tropas cercanas pegan más", "supply": "Con suministros: no se desgasta en tierra enemiga",
-	"guard": "De guardia", "rest": "Descansando", "villager_stop": "Producción parada", "town_center": "Centro urbano", "lumber_camp": "Campamento maderero", "mining_camp": "Campamento minero", "house": "Casas",
+	"farm": "Granjas", "rally": "Equipo", "explore": "Explorando", "guard": "De guardia", "rest": "Descansando", "villager_stop": "Producción parada", "town_center": "Centro urbano", "house": "Casas",
 }
 const TYPE_ICONS := {"comida": "{food}", "madera": "{wood}", "oro": "{gold}", "piedra": "{stone}"}
 const DEFAULT_COLOR := Color(0.9, 0.87, 0.78)
@@ -72,12 +70,6 @@ static func texture(key: String) -> Texture2D:
 	if _art == null:
 		_art = ArtCatalog.load_default()
 	return _art.get_texture("ui/" + key) if _art.has_entry("ui/" + key) else null
-
-
-## Dibujo de un edificio del mapa a `px` píxeles, para enseñarlo en una ventana.
-static func model(key: String, px: int, color: Color = Color.WHITE) -> Texture2D:
-	texture("gold") # carga el catálogo
-	return _art.portrait_texture(key, color, px)
 
 
 ## Cambia por su icono los recursos, los turnos y los valores de combate que van detrás de una cifra en un texto de `data/`:

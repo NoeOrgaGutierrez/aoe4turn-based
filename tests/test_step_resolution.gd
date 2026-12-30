@@ -175,7 +175,6 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
 	s.new_game(42)
-	plain_ground(s.data)
 	s.state.treasures.clear() # la referencia solo recolecta
 	var ids: Array = s.state.units.keys()
 	ids.sort()
@@ -474,21 +473,12 @@ func test_stance_is_saved() -> void:
 	assert_eq(back.stance, Unit.STANCE_DEFENSIVE)
 
 
-# --- Avanzar atacando (#243, parte 6) ---
-
-func test_attack_move_fights_on_the_way_and_then_goes_on() -> void:
-	var s := _session()
-	var sp := _add(s, "spearman", Vector2i(10, 10))
-	var v := _add(s, "villager", Vector2i(13, 12), "rival")
-	v.hp = 8 # cae de un golpe
-	var vil := _add(s, "villager", Vector2i(10, 12))
-	assert_eq(s.order_attack_move([vil.id], Vector2i(20, 10))["reason"], "cannot_attack", "un aldeano la rechaza")
-	assert_true(s.order_attack_move([sp.id], Vector2i(20, 10))["ok"])
-	assert_eq(sp.order.type, Order.TYPE_ATTACK_MOVE)
-	_tick(s)
-	assert_true(v.dead, "ataca al enemigo que ve por el camino")
-	assert_true(sp.order.is_active(), "y sigue con su orden")
-	for i in 4:
-		_tick(s)
-	assert_eq(sp.pos, Vector2i(20, 10), "acaba llegando a su casilla")
-	assert_true(not sp.order.is_active())
+func test_an_old_save_with_attack_move_just_moves() -> void:
+	var o := Order.new()
+	o.type = "attack_move"
+	o.target_pos = Vector2i(20, 10)
+	var back: Order = Order.from_dict(o.to_dict())
+	assert_eq([back.type, back.target_pos], [Order.TYPE_MOVE, Vector2i(20, 10)])
+	var u: Dictionary = _add(_session(), "spearman", Vector2i(10, 10)).to_dict()
+	u["stance"] = "ambush"
+	assert_eq(Unit.from_dict(u).stance, Unit.STANCE_AGGRESSIVE)

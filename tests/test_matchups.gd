@@ -49,7 +49,7 @@ func test_datos_de_clase_y_bonus() -> void:
 	assert_eq(d.bonus_vs("archer", "spear"), 1.5)
 	assert_eq(d.bonus_vs("spearman", "archer"), 1.0, "sin bonus fuera del triángulo")
 	assert_eq(d.strong_against("spearman"), ["horseman", "knight", "cuirassier", "dragoon", "tank",
-		"royal_knight", "warrior_monk", "general", "khan", "mangudai"] as Array[String])
+		"royal_knight", "warrior_monk", "khan", "mangudai"] as Array[String])
 	assert_eq(d.weak_against("horseman"), ["spearman", "swordsman", "halberdier", "machine_gunner", "anti_tank",
 		"samurai", "landsknecht"] as Array[String])
 
@@ -68,7 +68,6 @@ func test_dano_con_bonus_del_triangulo() -> void:
 func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	var s := _game()
 	s.state.civs = {"player": "rus", "rival": "rus"} # sin la alarma de los ingleses
-	plain_ground(s.data)
 	s.data.buildings["town_center"].erase("defense") # ni dispare el centro urbano
 	s.state.units.clear() # que no peguen también los garroteros del principio
 	var sp := _unit(s, "spearman", "player", Vector2i(20, 20))

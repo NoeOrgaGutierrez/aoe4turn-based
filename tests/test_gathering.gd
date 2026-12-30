@@ -6,8 +6,6 @@ func _session(units: Array[Vector2i], nodes: Array) -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
-	plain_ground(s.data)
-	finite(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	var tc := Building.new()
@@ -217,8 +215,6 @@ func test_resolution_is_serializable_mid_gathering() -> void:
 func test_ten_turns_conservation() -> void:
 	var s := GameSession.new()
 	s.new_game(11)
-	plain_ground(s.data)
-	finite(s.data)
 	s.rival_ai_enabled = false # el rival también recolectaría y cambiaría los totales
 	var total_before: int = 0
 	for r: ResourceNode in s.state.resources.values():

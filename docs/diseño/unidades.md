@@ -13,8 +13,6 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 | Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5 / 0, alcance 4 |
 | Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
 | Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
-| General (`general`) | 7,0 | 6 | 0 | no | 100 comida + 80 oro | 4 | 48 / 9 / 3; ver «General y suministros» |
-| Carro de suministros (`supply_wagon`) | 5,0 | 4 | 0 | no | 60 comida + 120 madera | 3 | 40 / 0 / 0; ver «General y suministros» |
 
 El coste, la vida y el ataque de las tropas de la tabla son **por figura**; ver "Escuadras".
 
@@ -23,7 +21,7 @@ El coste, la vida y el ataque de las tropas de la tabla son **por figura**; ver 
 Pedido de Noe (29 dic 2026), al estilo de Rise of Nations: se recluta un grupo y funciona como una sola unidad.
 
 - `squad` en `data/units.json` dice cuántas figuras tiene: **4** la infantería, los lanceros y los tiradores; **2** la caballería. Los
-  tanques, cazas, cañones, carros de suministros y héroes (el general y el kan) van de uno en uno. Aldeanos, exploradores y comerciantes **no** son escuadras.
+  tanques, cazas, cañones y héroes (el kan) van de uno en uno. Aldeanos, exploradores y comerciantes **no** son escuadras.
 - Una escuadra es **una** `Unit`: se selecciona, se mueve, recibe órdenes y se cura entera. Se llama en plural («Lanceros»).
 - **Vida común**: `hp` y `max_hp` son la suma de las figuras. Quedan en pie `ceil(hp × figuras / max_hp)` (`Unit.figures`); al bajar la vida
   van cayendo y la escuadra pega menos, y al curarse vuelven.
@@ -40,23 +38,6 @@ Pedido de Noe (29 dic 2026), al estilo de Rise of Nations: se recluta un grupo y
   escuadra entera, pero cada `every` turnos **por figura** (32 la infantería, 16 la caballería): al mismo ritmo que antes.
 - Las estadísticas de la partida (tropas hechas, bajas) y los visires cuentan figuras.
 - Las partidas guardadas de antes (versión 8 o menos) se convierten al cargar: `Squads.gather` junta las tropas iguales y cercanas, sumando su vida.
-
-## General y suministros
-
-Aprobado por Noe (30 dic 2026) como parte de la fase «Táctica» de la auditoría. Los números son de Claude. Se entrenan en el centro urbano
-desde la segunda edad; los dos son tropas: ocupan casilla, cuentan 1 de población y entran en un ejército.
-
-- **General**: uno a la vez (`max_owned`). Las tropas propias a 4 casillas tienen **+1 de ataque por figura** (`aura`). Pelea cuerpo a cuerpo a
-  caballo, pero perderlo cuesta más de lo que pega. Los mongoles tienen en su lugar al **kan** (`replaces`), que da lo mismo y dispara. Las
-  auras no se suman: junto a un monje guerrero que ataca, el general no añade nada. Los dos nacen en postura **defensiva** (`stance`), para
-  que no salgan solos detrás de un enemigo; se cambia en el panel como la de cualquier tropa.
-- **Carro de suministros**: dos a la vez. Las tropas propias y **aliadas** a 4 casillas (`supply.radius`) no sufren el desgaste de la frontera
-  de un enemigo (`fronteras.md`), ni el carro. No lucha ni se defiende: sin escolta, cae.
-- Con «Avanzar atacando», los carros de la selección van con los demás y a su paso si son un ejército, pero solo andan.
-- **En pantalla**: con uno de los dos elegido, un marco dorado en el suelo rodea las casillas a las que ayuda, y el panel dice a cuántas tropas. En
-  una tropa que lo recibe sale la estrella del general con lo que suma o la rueda de los suministros. No se ve en las del enemigo.
-- Arte: `art/codigo/3d/unidades/general.gd` (traje de caballería de cada civilización y edad, capa, estandarte; en la última, un oficial en
-  todoterreno) y `carro.gd` (toldo de arcos, de estera o de fieltro según la civilización; en la última, un camión).
 
 Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son soldados como el lancero
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
@@ -106,7 +87,7 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 - Las órdenes son persistentes: siguen turno tras turno hasta completarse o cambiarse.
 - **Encolar órdenes con Mayús** (Noe, 29 dic 2026: «encolar ordenes en los turnos a las unidades manteniendo pulsado el shift al
   clickar»; `GameSession.order_next`, `Unit.queue`): con `Mayús` pulsado, el clic derecho no cambia la orden, sino que pone otra detrás. Vale
-  para mover, atacar a una tropa o edificio, avanzar atacando (`A` y clics izquierdos con `Mayús`) y el botón de exploración automática.
+  para mover, atacar a una tropa o edificio y el botón de exploración automática.
   - La siguiente empieza sola al acabar la anterior. Entre destinos **no se para**: si le queda movimiento ese turno, sigue
     hacia el siguiente. Un ataque encolado empieza el turno después de llegar.
   - Si un objetivo encolado ya ha caído, se salta; si no se ve, va a donde se vio por última vez.
@@ -131,7 +112,7 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
 
 - Con dos o más tropas seleccionadas, «Formar ejército» las junta (`Unit.army`, `GameSession.set_army`). Desde entonces
   un clic en una **selecciona a todas** (con `Mayús` se quita o se añade una sola) y con una orden se mueven todas.
-- Al mover o avanzar atacando van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
+- Al mover van al **paso de la más lenta** de las que reciben la orden (`Order.pace`), para llegar
   juntas. Al atacar a un objetivo concreto, cada una va a su velocidad.
 - Para sumar tropas se seleccionan junto al ejército y se vuelve a formar; «Deshacer ejército» las suelta. Aldeanos y
   exploradores no entran.
@@ -205,7 +186,7 @@ ver `edificios.md`, Construcción).
 - **#243 (diseño, pendiente):** el movimiento se resuelve **paso a paso y a la vez** para todas las unidades (ver
   `turnos.md`); entrar en una casilla vecina a un soldado enemigo **detiene** a la unidad ese turno (zona de control; los aldeanos y
   exploradores no la crean); la regla de «fin del turno en casilla llena» alterna qué bando tiene prioridad cada turno (en vez de
-  «id menor»); los soldados tienen **postura** (agresiva, defensiva, quieta; ver `combate.md`) y la orden **avanzar atacando**.
+  «id menor»); los soldados tienen **postura** (agresiva, defensiva, quieta; ver `combate.md`).
   Las unidades propias se siguen atravesando.
 
 ## Plan del turno siguiente (#205)

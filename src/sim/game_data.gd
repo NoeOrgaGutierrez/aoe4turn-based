@@ -12,7 +12,6 @@ var config: Dictionary = {}
 var orders: Dictionary = {}
 ## Terrenos y biomas (`data/biomes.json`, #210).
 var biomes_data: Dictionary = {}
-var _terrain_pct: Dictionary = {}
 ## Jugadores (`data/players.json`, #222): id -> {name, color, start}. `start` es el índice en `start_positions`.
 var players_data: Dictionary = {}
 ## Parámetros de la IA del rival (`data/ai.json`, #222).
@@ -135,34 +134,6 @@ func resource_amount(resource_type: String, kind: String = "") -> int:
 	else:
 		base = int(resources[resource_type]["amount"])
 	return base * _amount_pct / 100
-
-
-## ¿No se acaba nunca? Los árboles y las minas; los hallazgos (`data/world.json`), solo si lo dicen.
-func is_endless(resource_type: String, kind: String = "") -> bool:
-	if kind != "":
-		return bool(world_data.get("resources", {}).get(kind, {}).get("endless", false))
-	return bool(resources.get(resource_type, {}).get("endless", false))
-
-
-## ¿Tiene puestos contados (`WorkPosts`)? Los recursos que no se acaban.
-func has_posts(resource_type: String) -> bool:
-	return is_endless(resource_type)
-
-
-## Aldeanos que caben en un depósito que cubre `count` árboles o minas de `resource_type`, con la abundancia de la partida.
-func posts_for(resource_type: String, count: int) -> int:
-	var rule: Dictionary = resources[resource_type]
-	return mini(ceili(count * int(rule["posts_pct"]) * _amount_pct / 10000.0), int(rule["posts_max"]) * _amount_pct / 100)
-
-
-## Aldeanos que caben en un hallazgo que se agota.
-func find_posts() -> int:
-	return int(work_split_rules()["per_resource"])
-
-
-## Casillas que cubre un depósito alrededor (`WorkPosts`).
-func gather_reach(kind: String) -> int:
-	return int(buildings.get(kind, {}).get("gather_reach", work_split_rules()["around_radius"]))
 
 
 ## Definiciones de recursos neutrales que aparecen al avanzar de edad.
@@ -325,28 +296,6 @@ func defense_damage(kind: String, target_kind: String, armor_value: int) -> int:
 	return damage(int(floor(float(d.get("attack", 0)) * bonus)), armor_value)
 
 
-## Puntos de daño de más que recibe quien está rodeado (`Battleground`).
-func flank_pct() -> int:
-	return int(config.get("flank", {}).get("pct", 0))
-
-
-## Casillas a las que salta quien está emboscado, y puntos de daño de más del turno en que salta.
-func ambush_radius() -> int:
-	return int(config.get("ambush", {}).get("radius", 3))
-
-
-func ambush_pct() -> int:
-	return int(config.get("ambush", {}).get("pct", 0))
-
-
-## Tantos por ciento de vida entre los que se elige cuándo se retira una tropa.
-func retreat_steps() -> Array[int]:
-	var out: Array[int] = []
-	for n in config.get("retreat_steps", []):
-		out.append(int(n))
-	return out
-
-
 ## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
 ## aliados) o "" (no es una barrera).
 func barrier(kind: String) -> String:
@@ -379,11 +328,6 @@ func available_to(kind: String, civ: String) -> bool:
 			if String(units[k].get("replaces", "")) == kind and kind_civ(k) == civ:
 				return false
 	return true
-
-
-## Postura con la que nace una tropa: la agresiva, salvo las que no conviene que persigan solas (el general).
-func first_stance(kind: String) -> String:
-	return String(units.get(kind, {}).get("stance", Unit.STANCE_AGGRESSIVE))
 
 
 ## Cuántos de este tipo puede tener a la vez un jugador, contando los que están en marcha (0 = sin límite).
@@ -720,8 +664,6 @@ func dynasty_choice_effects(civ_id: String, choice_id: String) -> Array:
 func choice_effects(civ_id: String, choice_id: String) -> Array:
 	if choice_id.begins_with("hunt_level:"):
 		return hunt_level_effects(civ_id, int(choice_id.get_slice(":", 1)))
-	if choice_id.begins_with("rare:"):
-		return buildings[choice_id.get_slice(":", 1)]["rare"]["effects"]
 	var advantages: Dictionary = monuments_data.get("advantages", {})
 	if advantages.has(choice_id):
 		return advantages[choice_id].get("effects", [])
@@ -992,40 +934,10 @@ func work_split_rules() -> Dictionary:
 	return config["work_split"]
 
 
-## Casillas de frontera que da a su dueño un edificio de `kind` con la edad `age` (`Frontier`).
-func frontier_radius(kind: String, age: int) -> int:
-	var b: Dictionary = buildings.get(kind, {})
-	return int(b.get("frontier", config["frontier"]["default"])) + int(b.get("frontier_per_age", 0)) * (age - 1)
-
-
-## Vida (%) que pierde cada turno una tropa en la frontera de un enemigo (`Territory`).
-func attrition_pct() -> int:
-	return int(config["frontier"]["attrition_pct"])
-
-
-## A cuántas casillas tiene que estar el enemigo para ir a marcha rápida (`FastMarch`). 0 = no la hay.
-func fast_march_radius() -> int:
-	return int(config["fast_march"]["enemy_radius"])
-
-
-## Turnos para recuperar la capital antes de quedar fuera, según el ritmo de la partida (`Capital`).
-func capital_turns() -> int:
-	return paced(int(config["capital_turns"]))
-
-
-## Vida (%) que recupera cada turno una tropa en su propia frontera.
-func home_heal_pct() -> int:
-	return int(config["frontier"]["home_heal_pct"])
-
-
-## Casillas de territorio que dan 1 de oro por turno.
-func territory_gold_cells() -> int:
-	return int(config["frontier"]["gold_cells"])
-
-
-## Tope de oro por turno que da el territorio.
-func territory_gold_max() -> int:
-	return int(config["frontier"]["gold_max"])
+## A cuántas casillas de un edificio enemigo llega su base (`EnemyBase`).
+func enemy_base_radius(kind: String) -> int:
+	var rule: Dictionary = config["enemy_base"]
+	return int(rule.get(kind, rule["default"]))
 
 
 ## Reparar unas ruinas (`Ruins`): parte del coste y del trabajo de construir el edificio.
@@ -1208,15 +1120,6 @@ func biome_tree_density(index: int) -> float:
 ## Parámetros de arboledas y bandas de paso (`data/biomes.json`, `trees`).
 func tree_param(key: String, default_value: float) -> float:
 	return float(biomes_data.get("trees", {}).get(key, default_value))
-
-
-## Lo que cambia el daño a quien está en ese terreno: `hurt_pct` (todo) o `shot_pct` (solo disparos), en puntos.
-func terrain_pct(id: int, key: String) -> int:
-	if _terrain_pct.is_empty():
-		for t: Dictionary in biomes_data.get("terrains", {}).values():
-			_terrain_pct[[int(t["id"]), "hurt_pct"]] = int(t.get("hurt_pct", 0))
-			_terrain_pct[[int(t["id"]), "shot_pct"]] = int(t.get("shot_pct", 0))
-	return _terrain_pct.get([id, key], 0)
 
 
 ## Id numérico de un terreno por nombre (`data/biomes.json`, `terrains`); -1 si no existe.
@@ -1656,7 +1559,7 @@ func _validate() -> void:
 			"farm_after_turn", "farm_wait_turns", "max_farms", "gold_after_villagers", "barracks_after_pop",
 			"max_barracks", "second_barracks_villagers", "barracks_queue", "archery_after_pop", "max_archery_ranges", "archery_queue", "stable_after_pop", "max_stables", "stable_queue", "stable_min_soldiers", "defend_radius", "rally_distance",
 			"mill_max_distance", "army_pct", "max_soldiers", "army_food", "age_min_villagers", "age_reserve_pct", "age_patience", "hoard_limit",
-			"support_after_villagers", "max_prelates", "support_min_men", "max_wagons", "max_lodges", "double_min_stock", "relic_party", "relic_max_distance"]:
+			"support_after_villagers", "max_prelates", "max_lodges", "double_min_stock", "relic_party", "relic_max_distance"]:
 		if not ai.has(k) or not _is_num(ai[k]):
 			errors.append("ai.json: falta el número '%s'" % k)
 	var diffs: Variant = ai.get("difficulties")
@@ -1694,10 +1597,6 @@ func _validate() -> void:
 	for t in RESOURCE_TYPES:
 		if not resources.has(t) or int(resources[t].get("amount", 0)) <= 0:
 			errors.append("resources.json: %s.amount debe ser > 0" % t)
-		elif is_endless(t):
-			for k in ["posts_pct", "posts_max"]:
-				if int(resources[t].get(k, 0)) <= 0:
-					errors.append("resources.json: %s.%s debe ser > 0" % [t, k])
 	if not buildings.has("town_center") or not buildings["town_center"].has("size"):
 		errors.append("buildings.json: falta town_center.size")
 	for k in ["map_width", "map_height", "initial_villagers", "initial_stocks"]:

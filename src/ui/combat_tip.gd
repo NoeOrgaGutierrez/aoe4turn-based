@@ -118,10 +118,6 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 	if not f.is_empty():
 		for l in lines(f):
 			_line(l[0], l[1])
-	if unit_id >= 0:
-		var place: String = Battleground.notes(state, session.data, state.units[unit_id], view._planned.get("flanked", {}).has(unit_id))
-		if place != "":
-			_line(place, INFO if f.is_empty() else PLAIN)
 	if rested:
 		for l in info.slice(1):
 			_line(l, PLAIN if f.is_empty() else INFO)
@@ -149,8 +145,6 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else "{life} %d/%d" % [u.hp, u.max_hp])
 	elif Trade.is_post(data, b):
 		out.append("Neutral")
-	elif Rares.is_rare(data, b):
-		out.append(SelectionSummary.rare_text(state, data, b, who))
 	else:
 		out.append("{life} %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
 		if data.is_defensive(kind):

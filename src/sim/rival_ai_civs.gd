@@ -1,7 +1,7 @@
 class_name RivalAICivs
 extends RefCounted
 ## Lo propio de cada civilización en la IA del rival (`docs/diseño/ia.md`): sus edificios (cabaña de caza, ovoo, escuela
-## militar), sus unidades de apoyo (funcionario, prelado, general, carro de suministros), la producción doble y las reliquias. Es una parte de `RivalAI`
+## militar), sus unidades de apoyo (funcionario, prelado, kan), la producción doble y las reliquias. Es una parte de `RivalAI`
 ## (mismas reglas: lee solo lo suyo, da órdenes por `GameSession`, sin memoria ni azar). No pregunta por la civilización:
 ## mira las reglas de `data/` que tenga (`tree_income`, `extract`, `school`, `tax`, `gather_aura`, `aura`).
 
@@ -18,7 +18,6 @@ static func build_and_train(ai: RivalAI) -> void:
 static func place_units(ai: RivalAI) -> void:
 	_place_officials(ai)
 	_place_prelates(ai)
-	_place_support(ai)
 
 
 # --- Edificios ---
@@ -102,74 +101,12 @@ static func _train(ai: RivalAI) -> void:
 		if not def.has("max_owned") or not ai._afford(ai._unit_cost(kind)):
 			continue
 		var limit: int = int(def["max_owned"])
-		if def.has("supply") or is_leader(ai._data, kind):
-			if Squads.men(ai._soldiers()) < ai._p("support_min_men"):
-				continue # sin ejército no tienen a quién ayudar
-			if def.has("supply"):
-				limit = mini(limit, ai._p("max_wagons"))
 		if def.has("gather_aura"):
 			limit = mini(limit, ai._p("max_prelates"))
 			if _units_with(ai, "gather_aura").size() >= limit:
 				continue # el prelado y el ingeniero hacen lo mismo
 		if _units_of(ai, kind) < limit and ai._s.queue_unit(ai._tc.id, kind, ai.who):
 			return
-
-
-## General que pelea cuerpo a cuerpo: ayuda siempre a las tropas cercanas y no dispara (el kan sí, y va con los arqueros).
-static func is_leader(data: GameData, kind: String) -> bool:
-	var def: Dictionary = data.units.get(kind, {})
-	return def.has("aura") and not bool(def["aura"].get("when_attacking", false)) and int(def.get("range", 1)) <= 1
-
-
-## El general y los carros de suministros van con el grueso de la oleada, en una casilla sin enemigos cerca; sin oleada, con las tropas
-## que defienden o al punto de reunión.
-static func _place_support(ai: RivalAI) -> void:
-	var team: Array[Unit] = _units_with(ai, "supply")
-	for u in _units_with(ai, "aura"):
-		if is_leader(ai._data, u.kind):
-			team.append(u)
-	if team.is_empty():
-		return
-	var mem: Dictionary = ai._mem()
-	var men: Array[Unit] = ai._soldiers()
-	var at: Vector2i = ai._rally_pos()
-	if mem.get("wave_active", false):
-		var out: Array[Unit] = men.filter(func(u: Unit) -> bool: return mem["wave_ids"].has(u.id))
-		if not out.is_empty():
-			at = _behind(ai, RivalAIGuerra._front(ai, out))
-	elif not ai._threats().is_empty() and not men.is_empty():
-		at = _behind(ai, men)
-	var ids: Array[int] = []
-	ids.assign(team.map(func(u: Unit) -> int: return u.id))
-	ai._s.set_retreat(ids, ai._data.retreat_steps().max(), ai.who) # valen más vivos
-	for u in team:
-		if u.retreat > 0 and u.hp * 100 < u.max_hp * u.retreat and at != ai._rally_pos():
-			continue # herido: sigue yendo a casa
-		if at != Pathfinder.NO_CELL and (RivalAI._cheb(u.pos, at) > 1 or _in_danger(ai, u.pos)):
-			ai._s.order_move([u.id] as Array[int], at, ai.who)
-
-
-## Dónde estará al acabar el turno la tropa de `men` que está más en el centro sin enemigos encima; si todas los tienen, el punto de reunión.
-static func _behind(ai: RivalAI, men: Array[Unit]) -> Vector2i:
-	var center: Vector2i = RivalAIGuerra._center(men)
-	var best: Unit = null
-	for u in men:
-		if not _in_danger(ai, u.pos) and (best == null or RivalAI._cheb(u.pos, center) < RivalAI._cheb(best.pos, center)):
-			best = u
-	if best == null:
-		return ai._rally_pos()
-	if RivalAI._idle(best) or best.order.type != Order.TYPE_ATTACK_MOVE:
-		return best.pos
-	var way: Vector2i = best.order.target_pos - best.pos # en marcha: hacia donde va, lo que anda en un turno
-	var far: int = maxi(absi(way.x), absi(way.y))
-	var next: Vector2i = best.pos + way * mini(best.move_per_turn, far) / maxi(far, 1)
-	return next if ai._state.map.in_bounds(next) and not _in_danger(ai, next) else best.pos
-
-
-## true si un enemigo a la vista puede llegar a pegar en `p` este turno.
-static func _in_danger(ai: RivalAI, p: Vector2i) -> bool:
-	return RivalAIGuerra.visible_foes(ai).any(func(t: Unit) -> bool:
-		return t.attack > 0 and RivalAI._cheb(t.pos, p) <= mini(t.move_per_turn, 3) + ai._data.unit_range(t))
 
 
 ## La tropa más por debajo de su peso, con las mismas cuentas que los cuarteles.
@@ -313,5 +250,5 @@ static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> bool:
 		return false
 	for u in soldiers:
 		if RivalAI._idle(u) and RivalAI._cheb(u.pos, relic) > 2:
-			ai._s.order_attack_move([u.id] as Array[int], relic, ai.who)
+			ai._s.order_move([u.id] as Array[int], relic, ai.who)
 	return true

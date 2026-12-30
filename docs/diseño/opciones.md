@@ -8,14 +8,14 @@ jugadores, máquinas incluidas. Sin tocar nada, la partida es la de siempre.
 
 ## Reglas (`data/match_options.json`)
 
-| Recursos | Reservas al empezar | Comida del mapa y puestos en bosques y minas |
+| Recursos | Reservas al empezar | En cada árbol, mina, arbusto o animal |
 |---|---|---|
 | Escasos | 60 % | 70 % |
 | Normales | 100 % | 100 % |
 | Abundantes | 200 % | 150 % |
 | Muy abundantes | 400 % | 200 % |
 
-No cambia cuántos recursos hay en el mapa ni dónde están, solo lo que trae cada uno y los puestos que da (también lo que aparece al avanzar de era). Los
+No cambia cuántos recursos hay en el mapa ni dónde están, solo lo que trae cada uno (también lo que aparece al avanzar de era). Los
 tesoros no cambian.
 
 | Ritmo | Se recoge | Obras, entrenamiento, mejoras y monumentos |
@@ -25,7 +25,7 @@ tesoros no cambian.
 | Rápido | 150 % | 67 % |
 | Muy rápido | 200 % | 50 % |
 
-Los tiempos se redondean y nunca bajan de 1 turno. Los costes, el movimiento, el combate y el oro del comercio y de las fronteras no
+Los tiempos se redondean y nunca bajan de 1 turno. Los costes, el movimiento, el combate y el oro del comercio no
 cambian.
 
 - **Era inicial** (1 a 6): todos empiezan en ella, con las mejoras y evoluciones de las eras anteriores ya hechas (las de esa era se
@@ -48,7 +48,7 @@ de su dificultad también: la fácil avanza una era como mucho, empiece donde em
 ## Criterios de aceptación (`tests/test_match_options.gd`)
 
 - Dada una partida sin opciones, entonces es idéntica a la de siempre (misma suma de control).
-- Dados recursos abundantes, entonces todos empiezan con el doble y los arbustos y los animales traen la mitad más, y cada campamento da la mitad más de puestos.
+- Dados recursos abundantes, entonces todos empiezan con el doble y cada recurso trae la mitad más.
 - Dado el ritmo muy rápido, entonces se recoge el doble y todo tarda la mitad.
 - Dada la era inicial 3, entonces todos están en ella, con las mejoras de la 1 y la 2, y sin garroteros.
 - Dada una era final, cuando se llega a ella, entonces no se puede avanzar más.

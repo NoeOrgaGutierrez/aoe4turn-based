@@ -112,7 +112,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   cada edificio paga a uno solo, y murallas y puertas no pagan. No trabaja ni lucha.
 - **Mongoles**: mueven cualquier edificio terminado, menos murallas, puertas y granjas, por el 25 % de su coste y en un
   turno (`relocate`, `target: all`). Quien esté en el destino se aparta. El **ovoo** (uno a la vez, a 2 casillas de una
-  veta de piedra) saca 6 de piedra de la veta cada turno. Con un ovoo en pie, cada edificio que produce
+  veta de piedra) saca 6 de piedra de la veta cada turno hasta agotarla. Con un ovoo en pie, cada edificio que produce
   puede encender la **producción doble** (`double_production`): cada encargo hace dos escuadras en el tiempo de una,
   cuesta el doble y 30 de piedra más por figura (120 una escuadra de cuatro). Cancelarlo lo devuelve todo, salvo si ya ha salido una de las dos.
 
@@ -123,7 +123,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
   35 % (`farm_ring`); varios centros no se suman. La casa también recibe comida, como un molino, y el campamento minero
   investiga las mejoras de la herrería (`works_as`). Por eso **no tienen herrería** (Noe, 28 dic 2026): no sale en
   «Construir», y la ayuda del campamento minero dice que hace su trabajo. El molino sí lo tienen, porque la casa no
-  investiga el arado ni el riego ni amplía la frontera. Las herrerías de partidas guardadas siguen valiendo.
+  investiga el arado ni el riego. Las herrerías de partidas guardadas siguen valiendo.
 
 - **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 3 casillas y
   cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
@@ -156,7 +156,7 @@ Unidades propias; cuándo salen y a qué evolucionan está en `evolucion.md`. La
 | Strelets (rus) | Pólvora, campo de tiro | En lugar del mosquetero. +2 de ataque el turno que no se mueve |
 | Zhuge nu (chinos) | Hierro, campo de tiro | Dos disparos flojos por turno; la armadura resta en los dos |
 | Nido de abejas (chinos) | Pólvora, taller de asedio | La mitad del daño también a los enemigos a 1 casilla del objetivo |
-| Kan (mongoles), en lugar del general | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
+| Kan (mongoles) | Bronce, centro urbano, uno a la vez | Las tropas a 4 casillas tienen +1 de ataque |
 | Arquero largo (ingleses) | Hierro, campo de tiro | En lugar del ballestero. Alcance 6 en vez de 5 y sin armadura |
 | Casaca roja (ingleses) | Pólvora, campo de tiro | En lugar del mosquetero. +1 de ataque junto a otro casaca roja |
 | Samurái (japoneses) | Hierro, cuartel | En lugar del espadachín. El primer golpe de cada turno le hace la mitad de daño |

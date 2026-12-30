@@ -99,7 +99,7 @@ func test_la_oleada_ataca_la_base_vista() -> void:
 	assert_true(bool(s.state.ai_memory["wave_active"]), "la oleada sale")
 	assert_eq((s.state.ai_memory["wave_ids"] as Array).size(), s.data.ai_param("wave_size"), "con todos los soldados")
 	for u in units:
-		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK_MOVE and RivalAI._dist_to(p, u.order.target_pos) <= 2,
+		assert_true(u.order != null and u.order.type == Order.TYPE_MOVE and RivalAI._dist_to(p, u.order.target_pos) <= 2,
 			"marchan juntos hacia el centro urbano del jugador")
 	for u in units: # ya encima, lo atacan
 		u.pos = p.origin + Vector2i(-2, -2)
@@ -120,7 +120,7 @@ func test_sin_base_vista_marcha_a_la_zona_sin_atacar_lo_que_no_conoce() -> void:
 	RivalAI.play(s)
 	var zone: Vector2i = s.data.start_positions()[0] + Vector2i(4, 4)
 	for u in units:
-		assert_true(u.order != null and u.order.type == Order.TYPE_ATTACK_MOVE, "marcha avanzando al ataque (#243)")
+		assert_true(u.order != null and u.order.type == Order.TYPE_MOVE, "marcha")
 		assert_true(maxi(absi(u.order.target_pos.x - zone.x), absi(u.order.target_pos.y - zone.y)) <= 4,
 			"hacia la zona del jugador")
 

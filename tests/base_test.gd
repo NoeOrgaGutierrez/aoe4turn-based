@@ -23,11 +23,6 @@ func ensure_vision(state: GameState) -> void:
 	state.vision.update(state, data)
 
 
-## Sin oro, curación ni desgaste de las fronteras (`Territory`), para los tests que cuentan reservas o vida y no tratan de eso.
-func plain_ground(data: GameData) -> void:
-	data.config["frontier"].merge({"attrition_pct": 0, "home_heal_pct": 0, "gold_cells": 0}, true)
-
-
 ## Revela todo el mapa: los tests de reglas que no tratan de la niebla la ignoran con esto.
 func reveal_all(state: GameState) -> void:
 	if state.vision == null:
@@ -51,9 +46,3 @@ func assert_true(cond: bool, msg: String = "") -> void:
 func assert_eq(actual: Variant, expected: Variant, msg: String = "") -> void:
 	if actual != expected:
 		failures.append("esperado %s, obtenido %s. %s" % [str(expected), str(actual), msg])
-
-
-## Árboles y minas que se agotan y sin puestos, para los tests de recogida que no tratan de eso (`WorkPosts`, `test_work_posts.gd`).
-func finite(data: GameData) -> void:
-	for type: String in data.resources:
-		data.resources[type].erase("endless")

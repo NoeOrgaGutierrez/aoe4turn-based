@@ -52,7 +52,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 - Desde la edad 2 se construyen más, como cualquier otro edificio y sin límite. Hacen lo mismo que el primero: población, depósito,
   aldeanos y mejoras. Los aldeanos que faltan se reparten entre todos (`economia.md`).
-- El primero es la **capital**: si cae y no se recupera a tiempo, se pierde la partida aunque queden otros (`turnos.md`).
+- Mientras quede uno terminado y en pie, el jugador no está eliminado; una obra no cuenta (`turnos.md`).
 - La exploración automática vuelve al primero que siga en pie. `Inicio` centra la cámara en uno y, al repetir, en el siguiente.
 - Los mongoles pagan por mover un centro urbano el 25 % de su coste, como con los demás edificios.
 - El rival también construye más: hasta 2 en normal y 3 en difícil (`max_town_centers`).
@@ -66,8 +66,8 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
   lo que le hayan quitado. Se puede reparar con enemigos cerca.
 - Dejar de reparar, o que la destruyan otra vez, la devuelve a ruinas; si no se había empezado, cancelarla devuelve el coste.
 - No se reparan los monumentos (terminado ya dio su ventaja; a medias, se levanta otro) ni un edificio con máximo si ya hay otro.
-- **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Las de la capital no
-  se quitan, solo se reparan (`turnos.md`).
+- **Quitar ruinas** es gratis, inmediato y no devuelve nada: el terreno queda libre para construir. Quitar las del centro urbano no
+  evita la derrota (`turnos.md`).
 - Murallas y puertas no dejan ruinas. El rival también repara y quita las suyas.
 
 ## Eliminar edificios (`src/sim/demolition.gd`)
@@ -76,7 +76,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - Es inmediato: el terreno queda libre en ese turno. No devuelve su coste, pero sí lo que tuviera encargado y los recursos que
   esperaban en un mercado. Los demás jugadores se enteran cuando vuelven a ver el sitio.
 - Los aldeanos de una granja eliminada pasan a otro trabajo. La población que daba se pierde; nadie muere por pasarse del máximo.
-- No se puede eliminar la capital ni el único centro urbano en pie. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
+- No se puede eliminar el único centro urbano en pie. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
 - La máquina no elimina edificios.
 
 ## Colas adicionales y reubicación (#273, parte 2)
@@ -111,8 +111,8 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
   válidos se construirían antes de confirmar. Los aldeanos se reparten por la línea y, al acabar cada tramo, continúan
   con el siguiente que esté cerca. Las líneas siguen una de las ocho direcciones, se ajustan a la más cercana y tienen
   un máximo de 40 casillas. La puerta se coloca como un edificio normal.
-- Si una orden de avanzar atacando queda bloqueada por una barrera enemiga, la unidad ataca el primer tramo que
-  cierra la ruta; una orden normal de mover no ataca barreras automáticamente.
+- Mover no ataca las barreras: para abrirse paso se ordena atacar un tramo. Atacar un edificio que está detrás golpea antes el
+  tramo que cierra la ruta.
 
 ## Construcción
 
@@ -216,7 +216,7 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 - Dado un establo propio, cuando se llega a la Edad Moderna, entonces se llama «Base de blindados» en la selección, en «Construir», en
   los avisos y en los combates, con el mismo atajo de teclado; el de un rival en la Edad del Bronce sigue siendo «Establo».
 - Dado un edificio propio terminado, cuando se elimina, entonces desaparece en ese momento, se puede construir en su sitio y solo vuelve lo encargado.
-- Dada la capital, cuando se intenta eliminar, entonces se rechaza con el motivo.
+- Dado el único centro urbano, cuando se intenta eliminar, entonces se rechaza con el motivo.
 - Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.
 - Dadas unas ruinas propias, cuando se quitan, entonces se puede construir otra cosa en su sitio en ese mismo turno.
 - (#221) Dado un aldeano con 150 madera, cuando construye el campo de tiro, entonces al acabar ofrece «Arquero» y, tras 3

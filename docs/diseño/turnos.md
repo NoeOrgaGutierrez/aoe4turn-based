@@ -1,7 +1,7 @@
 # Turnos, determinismo y guardado
 
 > **#243:** la resolución por pasos simultáneos y el golpe al primer alcance (**parte 1**), con todas las unidades andando
-> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) la zona de control (**parte 3**) y la persecución sin información oculta (**parte 4**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". Las posturas, el contraataque (parte 5) y avanzar atacando (parte 6) están en `combate.md`. #243 está
+> en los pasos y la visión del paso anterior para disparar, la animación por pasos (**parte 2**) la zona de control (**parte 3**) y la persecución sin información oculta (**parte 4**) ya están hechos y descritos en "Resolución por pasos (parte 1 de #243)", "Animación por pasos (parte 2 de #243)" y "Reglas del paso". Las posturas y el contraataque (parte 5) están en `combate.md`. #243 está
 > completo; lo que queda abajo es el diseño original como referencia.
 
 El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar "Terminar turno" se resuelven todas.
@@ -80,11 +80,7 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   Se comprueba al final de `TurnResolver.resolve` (tras producción, obras y visión), solo si todos los bandos
   tienen o tuvieron un centro urbano. Gana el último **equipo** en pie (`state.winner` = el primero de los suyos que queda,
   y ganan con él todos sus aliados, también los que ya habían caído: `winner_for`); si caen a la vez los que quedaban, `"draw"` (empate, cuenta como derrota). Evento `game_over`.
-- **Capital** (`src/sim/capital.gd`): es el primer centro urbano de cada uno y no cambia. Si cae, su dueño tiene `capital_turns` (10,
-  según el ritmo) turnos para tenerla otra vez en pie; si no, queda **eliminado** aunque le queden otros centros, aldeanos o tropas. Los
-  demás centros no abren cuenta. No se puede eliminar ni quitar sus ruinas, solo repararla: va de golpe la cuadrilla que la acaba en la
-  mitad del plazo. Los turnos que quedan se ven en la lista de jugadores (la de todos) y en un aviso (la propia). Eventos `capital_lost` y
-  `capital_recovered`. Elegido por Noe (29 dic 2026): antes el que ya había perdido aguantaba decenas de turnos escondiendo aldeanos.
+- Perder el primer centro urbano no tiene plazo ni castigo propio (Noe, 30 dic 2026: quitó la cuenta atrás de la capital).
 - Con más de dos, quien cae queda fuera (`state.eliminated`, evento `eliminated` y aviso): sus tropas desaparecen, sus edificios
   quedan en ruinas y los demás siguen. Si ya no queda **ninguna persona**, la partida acaba y gana, de los equipos sin
   personas, el que más unidades y edificios tiene: rendirse con una máquina aliada en pie es Derrota. Una partida de un solo jugador no acaba nunca.
@@ -92,13 +88,13 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
   (`GameSession.is_resolving` se queda activo). La señal `GameSession.game_over(winner)` sale al acabar las
   animaciones del turno (`finish_resolution`), no antes.
 - **Rendirse**: `GameSession.surrender()` elimina al jugador al instante, sin resolver (con dos, gana el otro). La IA se rinde sola
-  cuando ya no puede ganar (`ia.md`). La pantalla final dice si fue eso o la capital.
+  cuando ya no puede ganar (`ia.md`). La pantalla final lo dice.
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).
-- **Cuánto dura** (16 partidas entre máquinas en normal, Continental de 72, 29 dic 2026, `tools/audit.gd`): 11 acaban antes del turno 204 y
-  6 antes del 150; antes, 26 de 504 llegaban a acabar en el 200. Con la capital caída la partida acaba en unos 4 turnos.
-- Tests en `tests/test_victory.gd` y `tests/test_capital.gd`.
+- **Cuánto dura** (32 partidas entre máquinas, nivel y ritmo normales, mapa Continental, hasta el turno 220): acaban 25,
+  13 de ellas antes del turno 150. Las otras 7 siguen igualadas en el 220. Se mide con `tools/audit.gd`.
+- Tests en `tests/test_victory.gd` y `tests/test_surrender.gd`.
 
 ## Resolución por pasos (parte 1 de #243, hecha)
 
@@ -162,7 +158,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 
 - Al dar una orden a una tropa o a un explorador, la unidad se queda en su sitio y su **silueta semitransparente** hace lo
   mandado una y otra vez, como un holograma: anda hasta donde acabará este turno y, si llega a su objetivo, pega o dispara; espera un
-  momento y vuelve a empezar (`IsoMapView._loops`). Vale para mover, atacar, explorar y avanzar atacando. Sigue ahí aunque se deje de seleccionar, y
+  momento y vuelve a empezar (`IsoMapView._loops`). Vale para mover, atacar y explorar. Sigue ahí aunque se deje de seleccionar, y
   también con las órdenes de varios turnos. Los aldeanos no la llevan: van solos.
 - Sale de `TurnResolver.preview_side`: la misma resolución por pasos, con todas las órdenes del jugador juntas, sobre una copia de lo
   que él sabe. Da también el daño previsto a cada enemigo («−16», «Cae»).
@@ -303,7 +299,7 @@ bandos dan órdenes a la vez; no hay turnos alternos ni bolsa de puntos de acci�
   bandos que tienen unidades a distancia con objetivo; la niebla guardada sigue recalculándose solo al acabar el turno.
 - **Rendimiento**: solo se recalcula ruta en un paso a quien persigue a una unidad que se ha movido (ver `rendimiento.md`).
 - **Guardado** (sube la versión; los guardados antiguos se cargan con valores por defecto): última casilla vista del
-  objetivo, postura y destino de "avanzar atacando" (ver `combate.md`).
+  objetivo y postura (ver `combate.md`).
 
 ### Plan del turno (#205) con pasos
 

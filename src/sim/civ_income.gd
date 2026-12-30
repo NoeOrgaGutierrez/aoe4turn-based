@@ -1,6 +1,6 @@
 class_name CivIncome
 extends RefCounted
-## Ingresos por turno: el oro del territorio (`Territory`) y los propios de una civilización (`docs/diseño/civilizaciones.md`), todos descritos en `data/`:
+## Ingresos por turno propios de una civilización (`docs/diseño/civilizaciones.md`), descritos en `data/`:
 ## `tree_income` (cabaña de caza de los rus), `extract` (ovoo mongol) y `tax` (funcionario chino). Se cobran al terminar
 ## el turno, por id ascendente, para que el resultado sea siempre el mismo.
 
@@ -8,13 +8,6 @@ extends RefCounted
 static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for owner in state.players:
-		var base: Array[Building] = _own(state, owner)
-		if not base.is_empty():
-			_pay(state, out, owner, "gold", Territory.gold(state, data, owner), base[0].origin)
-		var rares: Dictionary = Rares.income(state, data, owner)
-		for id in rares:
-			for type in rares[id]:
-				_pay(state, out, owner, String(type), int(rares[id][type]), state.buildings[id].origin)
 		var lodges: Dictionary = tree_gold(state, data, owner)
 		for id in lodges:
 			_pay(state, out, owner, "gold", int(lodges[id]), state.buildings[id].origin)
@@ -31,8 +24,7 @@ static func collect(state: GameState, data: GameData) -> Array[Dictionary]:
 			if vein == null:
 				continue
 			var amount: int = mini(int(rule["amount"]), vein.remaining)
-			if not data.is_endless(vein.type, vein.kind):
-				vein.remaining -= amount
+			vein.remaining -= amount
 			_pay(state, out, owner, vein.type, amount, b.origin)
 			if vein.remaining <= 0:
 				state.resources.erase(vein.id)

@@ -22,7 +22,7 @@ var rival_ai_enabled: bool = true
 var log_owner: String = ""
 var order_log: OrderLog = null
 var turn_start: Dictionary = {}
-## >0 mientras una orden llama a otra (p. ej. avanzar atacando usa mover): solo se apunta la de fuera.
+## >0 mientras una orden llama a otra: solo se apunta la de fuera.
 var _log_muted: int = 0
 
 
@@ -302,35 +302,8 @@ func cancel_orders(unit_ids: Array[int], who: String = "") -> bool:
 	return changed
 
 
-## Avanzar atacando (#243, parte 6): las unidades militares van hacia `target` (repartidas como con Mover) atacando
-## por el camino a los enemigos que vean. Las que no atacan se ignoran, salvo los carros de suministros,
-## que van con ellas; si no queda ninguna, `cannot_attack`.
-func order_attack_move(unit_ids: Array[int], target: Vector2i, who: String = "") -> Dictionary:
-	who = _who(who)
-	_rec("order_attack_move", [unit_ids, target], who)
-	if state == null or data == null or is_resolving or not state.map.in_bounds(target):
-		return {"ok": false, "reason": "not_found"}
-	var ids: Array[int] = []
-	var baggage: Array[int] = [] # los carros de suministros van con los demás, pero solo andan
-	for id in _own_units(unit_ids, who):
-		var u: Unit = state.units.get(id)
-		if u != null and data.is_military(u.kind):
-			(ids if u.attack > 0 else baggage).append(id)
-	if ids.is_empty():
-		return {"ok": false, "reason": "cannot_attack"}
-	_log_muted += 1
-	order_move(ids + baggage, target, who)
-	_log_muted -= 1
-	for id in ids:
-		var o: Order = state.units[id].order
-		if o != null and o.type == Order.TYPE_MOVE:
-			o.type = Order.TYPE_ATTACK_MOVE
-	state_changed.emit()
-	return {"ok": true, "reason": ""}
-
-
-## Encola una orden: cada unidad la hará al acabar las que ya tiene (la que no tiene ninguna, ya). `kind`: `Order.TYPE_MOVE` o
-## `TYPE_ATTACK_MOVE` (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`) o `TYPE_EXPLORE`. Valen las mismas
+## Encola una orden: cada unidad la hará al acabar las que ya tiene (la que no tiene ninguna, ya). `kind`: `Order.TYPE_MOVE`
+## (a `target`), `TYPE_ATTACK` (a la unidad o edificio `target_id`) o `TYPE_EXPLORE`. Valen las mismas
 ## comprobaciones que al darla sin encolar. Los aldeanos no encolan: van solos.
 func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id: int = -1, who: String = "") -> Dictionary:
 	who = _who(who)
@@ -362,8 +335,6 @@ func order_next(unit_ids: Array[int], kind: String, target: Vector2i, target_id:
 	match kind:
 		Order.TYPE_MOVE:
 			order_move(ids, target, who)
-		Order.TYPE_ATTACK_MOVE:
-			result = order_attack_move(ids, target, who)
 		Order.TYPE_EXPLORE:
 			order_explore(ids, who)
 		Order.TYPE_ATTACK:
@@ -434,23 +405,6 @@ func set_stance(unit_ids: Array[int], stance: String, who: String = "") -> bool:
 		u.stance = stance
 		u.post = Unit.NO_POST # la defensiva toma como puesto donde esté al quedar inactiva
 		changed = true
-	if changed:
-		state_changed.emit()
-	return changed
-
-
-## Tropas que se retiran solas al bajar del `pct` por ciento de su vida (0 = nunca; `Retreat`). Devuelve si cambió alguna.
-func set_retreat(unit_ids: Array[int], pct: int, who: String = "") -> bool:
-	who = _who(who)
-	_rec("set_retreat", [unit_ids, pct], who)
-	if state == null or data == null or is_resolving or (pct != 0 and not data.retreat_steps().has(pct)):
-		return false
-	var changed: bool = false
-	for id in _own_units(unit_ids, who):
-		var u: Unit = state.units.get(id)
-		if u != null and data.is_military(u.kind) and u.retreat != pct:
-			u.retreat = pct
-			changed = true
 	if changed:
 		state_changed.emit()
 	return changed
@@ -653,7 +607,7 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
-## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra (a varios si es la capital). Devuelve `{ok, reason, ids}`.
+## Repara unas ruinas propias (`Ruins`): paga y manda a un aldeano, como en cualquier obra. Devuelve `{ok, reason, ids}`.
 func repair_building(building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("repair_building", [building_id], who)
@@ -665,8 +619,6 @@ func repair_building(building_id: int, who: String = "") -> Dictionary:
 	if not Ruins.repair(state, data, b, is_resolving):
 		return out
 	b.crew = 1
-	if Capital.is_capital(state, b): # con uno solo no da tiempo: los que la acaban en la mitad del plazo
-		b.crew = clampi(ceili(b.effort * 2.0 / data.capital_turns()), 1, WorkSplit.max_site_crew(state, data, who, b))
 	if not state.work_split.has(who):
 		WorkSplit.start(state, data, who)
 	out["ids"] = WorkSplit.assign(state, data, who)
@@ -914,12 +866,12 @@ func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool
 	return true
 
 
-## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado: una ruta o un recurso raro, donde se instalan (-1: otra vez el de su mercado). false si no vale.
+## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado (-1: otra vez el de su mercado). false si no vale.
 func set_trader_route(unit_ids: Array[int], target_id: int, who: String = "") -> bool:
 	who = _who(who)
 	_rec("set_trader_route", [unit_ids, target_id], who)
 	if state == null or data == null or is_resolving \
-			or (target_id >= 0 and not (Trade.destinations(state, data, who) + Rares.known(state, data, who)).any(func(b: Building) -> bool: return b.id == target_id)):
+			or (target_id >= 0 and not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id)):
 		return false
 	var changed: bool = false
 	for id in _own_units(unit_ids, who):
@@ -1365,7 +1317,7 @@ func preview_path(unit_id: int, target: Vector2i, ids: Array[int] = []) -> Dicti
 		if not state.allied(t.owner, unit.owner) and not t.dead and t.attack > 0 and data.is_military(t.kind) \
 				and (fog == null or fog.is_visible(t.pos)):
 			foes.append([state.side_of(t.owner), t.pos])
-	var left: int = unit.hurried(pace) # la marcha rápida solo se sabe de este turno
+	var left: int = pace
 	for i in path.size():
 		left -= 1
 		if left <= 0 or i == path.size() - 1 or TurnResolver._in_zoc(foes, state.side_of(unit.owner), path[i]):
@@ -1385,7 +1337,7 @@ func preview_group(ids: Array[int], target: Vector2i) -> Dictionary:
 			if u == null or u.dead:
 				continue
 			var pace: int = _army_pace(u, ids)
-			var turns: float = maxf(float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1)) - (1.0 if u.fast else 0.0), 0.0)
+			var turns: float = float(TurnResolver._cheb(u.pos, target)) / float(maxi(pace if pace > 0 else u.move_per_turn, 1))
 			if turns > most:
 				most = turns
 				last = id

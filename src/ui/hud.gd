@@ -22,7 +22,6 @@ signal menu_pressed
 signal place_requested(cell: Vector2i)
 ## El jugador pulsó "Mover" (las unidades seleccionadas esperan un destino en el mapa).
 signal move_requested
-signal attack_move_requested
 ## El jugador confirmó que se rinde (#223).
 signal surrender_confirmed
 
@@ -84,8 +83,6 @@ var gold_label: Label
 var stone_label: Label
 var population_label: Label
 var age_label: IconText
-## Recursos raros que se tienen, al lado de la edad.
-var rares_row: HBoxContainer
 ## Aldeanos construyendo, y cómo van los que faltan por nacer.
 var builders_label: IconText
 var villagers_label: IconText
@@ -115,7 +112,6 @@ var fight_box: VBoxContainer
 ## Como mucho se ven estos golpes a la vez; el parte los tiene todos.
 const FIGHT_LINES := 3
 var _site_buttons: Dictionary = {} # tipo -> Button con su icono y su reserva
-var _more_buttons: Dictionary = {} # tipo -> su botón +
 var _worker_labels: Dictionary = {} # tipo -> Label con los trabajadores que lo recogen
 var _forecast_timer: Timer
 var _forecast_labels: Dictionary = {} # tipo -> Label con el cambio previsto en la próxima reserva
@@ -178,13 +174,7 @@ func _build_resource_column() -> void:
 	plate.offset_top = bar.offset_top
 	plate.offset_bottom = bar.offset_top
 	add_child(plate)
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	plate.add_child(top_row)
-	top_row.add_child(age_label)
-	rares_row = HBoxContainer.new()
-	rares_row.add_theme_constant_override("separation", 2)
-	top_row.add_child(rares_row)
+	plate.add_child(age_label)
 	resources_box.add_child(_column_heads())
 	for key: String in ["food", "wood", "gold", "stone", "population"]:
 		var row := HBoxContainer.new()
@@ -206,13 +196,12 @@ func _build_resource_column() -> void:
 			var workers := Label.new()
 			workers.text = "0"
 			workers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			workers.custom_minimum_size = Vector2(46, 0)
+			workers.custom_minimum_size = Vector2(40, 0)
 			workers.mouse_filter = Control.MOUSE_FILTER_PASS
+			workers.tooltip_text = "Aldeanos trabajando / los que quieres. Si faltan, se crean solos."
 			row.add_child(_work_button("−", key, -1))
 			row.add_child(workers)
-			var more: Button = _work_button("+", key, 1)
-			row.add_child(more)
-			_more_buttons[key] = more
+			row.add_child(_work_button("+", key, 1))
 			_worker_labels[key] = workers
 			var forecast := Label.new()
 			forecast.text = "+0"
@@ -487,9 +476,6 @@ static func player_text(state: GameState, data: GameData, who: String, me: Strin
 		out += "  {rally} %d" % int(state.teams[who])
 	if who != me and state.eliminated.has(who):
 		return out + "  {death}"
-	var left: int = Capital.turns_left(state, data, who)
-	if left >= 0:
-		out += "  {alert} %d {turn}" % left
 	return "%s  {age} %s" % [out, IconText.roman(state.age_of(who))]
 
 
@@ -506,14 +492,6 @@ static func ages_news(state: GameState, data: GameData, events: Array[Dictionary
 	var age_name: String = data.age_name(int(others[0]["age"]))
 	return "Los %s avanzan a la %s." % [name.to_lower(), age_name] if state.named_after_civ(who, data) \
 		else "%s avanza a la %s." % [name, age_name]
-
-
-## Aviso de la capital de `me` ("" = la tiene en pie).
-static func capital_warning(state: GameState, data: GameData, me: String) -> String:
-	var left: int = Capital.turns_left(state, data, me)
-	if left < 0:
-		return ""
-	return "Has perdido tu capital. Repárala en %d %s o quedas fuera." % [left, "turno" if left == 1 else "turnos"]
 
 
 ## Quién juega, bajo los botones de arriba (si hay alguien más): su color, su edad y su puntuación. Los eliminados, apagados.
@@ -585,8 +563,6 @@ static func score_help(state: GameState, data: GameData, who: String, me: String
 	var out: String = "%s. Puntos: %d" % [data.age_name(state.age_of(who)), points["total"]]
 	if who == me:
 		out += "\nEconomía: %d\nEjército: %d\nImperio (edificios, mejoras y eras): %d" % [points["economy"], points["army"], points["empire"]]
-	if state.capital_lost.has(who):
-		out += "\nHa perdido su capital: queda fuera si no la recupera en %d turnos" % Capital.turns_left(state, data, who)
 	return out
 
 
@@ -746,12 +722,8 @@ func _on_order_pressed(id: String) -> void:
 				else session.order_explore(selected_ids)
 			if given:
 				Enganches.al_dar_orden_de_seleccion(selected_ids, session.state, session.data)
-		"attack_move":
-			attack_move_requested.emit()
 		"stance":
 			session.set_stance(selected_ids, parts[1])
-		"retreat":
-			session.set_retreat(selected_ids, int(parts[1]))
 		"guard":
 			session.set_guard(selected_ids, parts[1])
 		"army":
@@ -851,7 +823,7 @@ var watch_table: WatchTable = null
 
 ## Mirando no hay nada que mandar: fuera recursos, tropas, terminar turno, mejoras y rendirse. En su lugar, los mandos y la tabla.
 func _build_watch() -> void:
-	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent().get_parent(), left_column, group_bar, turn_news, turn_label, end_turn_button, surrender_button, $TechsButton]:
+	for n: CanvasItem in [resources_box, $BottomBar, age_label.get_parent(), left_column, group_bar, turn_news, turn_label, end_turn_button, surrender_button, $TechsButton]:
 		n.visible = false
 	var back: StyleBox = ($BottomBar as PanelContainer).get_theme_stylebox("panel")
 	($RightBar as Control).offset_left = -352.0
@@ -920,8 +892,7 @@ func _refresh_crew() -> void:
 	if info.is_empty():
 		return
 	crew_label.text = str(info["crew"])
-	crew_info.show_text("/ %d%s%s" % [info["max"], "" if int(info["turns"]) == 0 else "   {turn} %d" % int(info["turns"]),
-		"" if String(info.get("posts", "")) == "" else "   " + String(info["posts"])])
+	crew_info.show_text("/ %d%s" % [info["max"], "" if int(info["turns"]) == 0 else "   {turn} %d" % int(info["turns"])])
 
 
 func _build_crew_row() -> void:
@@ -947,16 +918,8 @@ func _build_crew_row() -> void:
 	orders_box.add_child(crew_row)
 
 
-## Cómo tener más puestos de `type`.
-func more_posts_text(type: String) -> String:
-	return "construye un %s junto a %s." % [session.data.display_name(WorkPosts.camp_for(session.data, type)).to_lower(),
-		"un bosque" if type == "wood" else "una mina"]
-
-
 ## Aviso de que no queda ningún sitio conocido para `type`, con lo que se puede hacer.
 func no_place_text(type: String) -> String:
-	if session.data.has_posts(type):
-		return "Sin sitio para más aldeanos en %s: %s" % [String(BAR_NAMES[type]).to_lower(), more_posts_text(type)]
 	return "No conoces más sitios de %s: %sexplora el mapa." % [String(BAR_NAMES[type]).to_lower(),
 		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
 
@@ -981,7 +944,7 @@ static func villagers_text(st: Dictionary, farms: bool = true) -> String:
 		return "{villager} " + " · ".join(parts)
 	var no_place: String = String(st.get("no_place", ""))
 	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin {%s}: %s" % [no_place, {"wood": "haz {lumber_camp}", "gold": "haz {mining_camp}", "stone": "haz {mining_camp}"}.get(no_place, "haz {farm}" if farms else "explora")]
+		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "explora"]
 	var missing: int = int(st["missing"])
 	if bool(st.get("stopped", false)):
 		return "{villager_stop} Parados" + ("" if missing == 0 else ": faltan %d" % missing)
@@ -1027,24 +990,16 @@ func refresh() -> void:
 	var culture: String = session.data.civ_culture(session.civ_of(), session.age_of())
 	age_label.show_text(("%s  {age} %s" % [civ_name, IconText.roman(session.age_of())]).strip_edges(), ACCENT_COLOR)
 	age_label.tooltip_text = age_name if civ_name == "" else "%s · %s\n%s" % [civ_name, culture, age_name]
-	_refresh_rares(s)
 	var stocks: Dictionary = s.stocks_of(session.me)
 	food_label.text = str(stocks["food"])
 	wood_label.text = str(stocks["wood"])
 	gold_label.text = str(stocks["gold"])
 	stone_label.text = str(stocks["stone"])
 	var counts: Dictionary = gatherer_counts(s, session.me)
-	var posts := WorkPosts.new(s, session.data, session.me)
 	for k: String in _worker_labels:
 		var goal: int = int((s.work_split.get(session.me, {}) as Dictionary).get(k, 0))
 		var label: Label = _worker_labels[k]
-		var most: int = posts.total(k)
-		label.text = str(goal) if most < 0 else "%d/%d" % [goal, most]
-		label.tooltip_text = "Quieres %d aldeanos y trabajan %d.%s Si faltan, se crean solos." % [goal, int(counts[k]),
-			"" if most < 0 else " Hay sitio para %d." % most]
-		var more: Button = _more_buttons[k]
-		more.disabled = most >= 0 and goal >= most
-		more.tooltip_text = "Sin sitio para más: %s" % more_posts_text(k) if more.disabled else "Un aldeano más a por %s" % String(BAR_NAMES[k]).to_lower()
+		label.text = "%d/%d" % [counts[k], goal]
 		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
 	if not session.is_resolving:
 		_forecast_timer.start()
@@ -1125,7 +1080,7 @@ func show_idle_villagers(count: int) -> void:
 
 ## Dice qué hacer con un recurso del que no se conocen más sitios y destaca su número.
 func show_no_place(type: String) -> void:
-	_show_work_message(no_place_text(type) + " O baja su número con − para pasar de turno.", [type] as Array[String])
+	_show_work_message("No conoces más sitios de %s. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
 
 
 ## El aviso se quita solo en cuanto cambia lo que falta.
@@ -1284,21 +1239,3 @@ func _update_bar_effects(s: GameState, pop: Dictionary) -> void:
 	if full and not _population_full:
 		UiAnim.flash(population_label)
 	_population_full = full
-
-
-## Un dibujo por cada clase de recurso raro que se tiene, con lo que da al pasar el ratón.
-func _refresh_rares(s: GameState) -> void:
-	var held: Array[String] = Rares.held_kinds(s, session.me)
-	if rares_row.get_child_count() == held.size() and range(held.size()).all(func(i: int) -> bool: return rares_row.get_child(i).name == held[i]):
-		return
-	for c in rares_row.get_children():
-		rares_row.remove_child(c)
-		c.queue_free()
-	for kind in held:
-		var r := TextureRect.new()
-		r.name = kind
-		r.texture = IconText.model("building/" + kind, 28, s.color_of(session.me, session.data))
-		r.custom_minimum_size = Vector2(28, 28)
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.tooltip_text = "%s: %s" % [session.data.display_name(kind), String(session.data.buildings[kind]["rare"]["text"]).to_lower()]
-		rares_row.add_child(r)

@@ -10,8 +10,6 @@ const TYPE_FARM := "farm"
 const TYPE_EXPLORE := "explore"
 ## Atacar a una unidad enemiga (#220): `target_unit_id`. Persistente hasta que el objetivo muere o se da otra orden.
 const TYPE_ATTACK := "attack"
-## Avanzar atacando (#243, parte 6): ir a `target_pos` atacando por el camino a los enemigos que se vean.
-const TYPE_ATTACK_MOVE := "attack_move"
 ## Ponerse a salvo dentro de `target_building_id` (`Refuge`).
 const TYPE_SHELTER := "shelter"
 ## Comerciar (`Trade`): `target_building_id` es el edificio al que va ahora (-1 = lo decide al empezar el turno).
@@ -33,7 +31,7 @@ var target_unit_id: int = -1
 var status: String = STATUS_PENDING
 ## La ha dado el reparto automático (`WorkSplit`) o una obra al acabar, no el jugador: el reparto puede cambiarla.
 var auto: bool = false
-## Casillas por turno como mucho al mover o avanzar atacando: el paso del más lento de su ejército (0 = el suyo).
+## Casillas por turno como mucho al mover: el paso del más lento de su ejército (0 = el suyo).
 var pace: int = 0
 ## Al atacar a una unidad: a quiénes van, por orden, los golpes que no hacen falta para tumbarla (ids de unidad o de edificio). Los que
 ## el jugador no reparte se reparten solos (`TurnResolver._spread_blows`).
@@ -71,6 +69,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> Order:
 	var o := Order.new()
 	o.type = String(d["type"])
+	if o.type == "attack_move": # avanzar atacando, de partidas anteriores: ya no existe
+		o.type = TYPE_MOVE
 	o.target_pos = Vector2i(int(d["target_pos"][0]), int(d["target_pos"][1]))
 	o.target_resource_id = int(d["target_resource_id"])
 	o.resource_type = String(d.get("resource_type", ""))

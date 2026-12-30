@@ -89,10 +89,6 @@ var sheltering: Dictionary = {}
 var villagers_stopped: Dictionary = {}
 ## Quien ha perdido un centro urbano que ya no está a su nombre (true): cuenta como que lo tuvo.
 var lost_center: Dictionary = {}
-## Jugador -> id de su capital, el primer centro urbano que tuvo (`Capital`).
-var capitals: Dictionary = {}
-## Jugador -> turno en que perdió su capital, mientras no la recupere (`Capital`).
-var capital_lost: Dictionary = {}
 ## Elecciones de dinastía de China, indexadas por edad; una elección queda fijada por era.
 var dynasty_choices: Dictionary = {"player": {}, "rival": {}}
 ## Edad que espera elección manual, si la hubiera.
@@ -111,8 +107,6 @@ var shipments: Array[Dictionary] = []
 var market_prices: Dictionary = {}
 ## Reliquias recogidas por cada jugador.
 var relics_held: Dictionary = {"player": 0, "rival": 0}
-## Recursos raros con dueño (`Rares`): id del sitio -> bando que tiene allí un comerciante instalado.
-var rares_held: Dictionary = {}
 ## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
 var troops_made: Dictionary = {"player": 0, "rival": 0}
 ## Visires nombrados por cada jugador, en orden.
@@ -130,7 +124,7 @@ func _init() -> void:
 func set_player_count(count: int) -> void:
 	players = SEATS.slice(0, clampi(count, 1, SEATS.size()))
 	for table: Dictionary in [stocks_by, visions, ai_memories, ai, colors, names, ages, civs, techs, work_split, villagers_stopped, dynasty_choices,
-			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center, capitals, capital_lost]:
+			pending_dynasty, advantages, hunt_points, relics_held, troops_made, viziers, gather_frac, stats, _mods, sheltering, lost_center]:
 		table.clear()
 	eliminated.clear()
 	teams = {}
@@ -292,8 +286,6 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	var hunt_level: int = data.hunt_level(civ, int(hunt_points.get(owner, 0)))
 	if hunt_level > 0:
 		choices.append("hunt_level:%d" % hunt_level)
-	for kind in Rares.held_kinds(self, owner):
-		choices.append("rare:" + kind)
 	if m == null or not m.is_for(data, civ, age, n, choices):
 		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
@@ -355,10 +347,6 @@ func progress_to_dict() -> Dictionary:
 			p["villagers_stopped"] = true
 		if lost_center.has(who):
 			p["lost_center"] = true
-		if capitals.has(who):
-			p["capital"] = int(capitals[who])
-		if capital_lost.has(who):
-			p["capital_lost"] = int(capital_lost[who])
 		if pending_dynasty.has(who):
 			p["pending_dynasty"] = int(pending_dynasty[who])
 		var frac: Dictionary = gather_frac.get(who, {})
@@ -402,12 +390,6 @@ func progress_from_dict(d: Dictionary) -> void:
 		lost_center.erase(who)
 		if p.get("lost_center", false):
 			lost_center[who] = true
-		capitals.erase(who)
-		if p.has("capital"):
-			capitals[who] = int(p["capital"])
-		capital_lost.erase(who)
-		if p.has("capital_lost"):
-			capital_lost[who] = int(p["capital_lost"])
 		if p.has("pending_dynasty"):
 			pending_dynasty[who] = int(p["pending_dynasty"])
 		else:
@@ -431,7 +413,6 @@ func copy_players_to(other: GameState) -> void:
 	other.visions = visions.duplicate()
 	other.shipments = shipments.duplicate(true)
 	other.market_prices = market_prices.duplicate(true)
-	other.rares_held = rares_held.duplicate()
 
 
 ## Copia profunda del progreso de los jugadores (para el plan de resolución).
@@ -444,8 +425,6 @@ func copy_progress_to(other: GameState) -> void:
 	other.sheltering = sheltering.duplicate()
 	other.villagers_stopped = villagers_stopped.duplicate()
 	other.lost_center = lost_center.duplicate()
-	other.capitals = capitals.duplicate()
-	other.capital_lost = capital_lost.duplicate()
 	other.dynasty_choices = dynasty_choices.duplicate(true)
 	other.advantages = advantages.duplicate(true)
 	other.hunt_points = hunt_points.duplicate()
@@ -483,10 +462,6 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
-	if not rares_held.is_empty():
-		out["rares_held"] = {}
-		for id in rares_held:
-			out["rares_held"][str(id)] = rares_held[id]
 	if not market_prices.is_empty():
 		out["market_prices"] = market_prices.duplicate(true)
 	if not shipments.is_empty():
@@ -561,8 +536,6 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:
 			s.treasures[-1]["taken"] = (t as Array).slice(4)
-	for id in d.get("rares_held", {}):
-		s.rares_held[int(id)] = String(d["rares_held"][id])
 	for who: String in d.get("market_prices", {}):
 		s.market_prices[who] = {}
 		for type: String in d["market_prices"][who]:
@@ -591,21 +564,25 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 			s.ai_memories[who] = _memory_from(memories[who])
 	for event_id in d.get("world_events", []):
 		s.world_events.append(String(event_id))
+	if data == null:
+		data = GameData.new()
+		data.load_all()
 	for u in d["units"]:
 		if String(u["owner"]) == Unit.OWNER_NEUTRAL: # saqueadores y lobos de partidas anteriores: ya no existen
+			continue
+		if not data.units.has(String(u["kind"])): # general y carro de suministros, igual
 			continue
 		var unit: Unit = Unit.from_dict(u)
 		s.units[unit.id] = unit
 	for b in d["buildings"]:
+		if not data.buildings.has(String(b["kind"])): # recursos raros de partidas anteriores
+			continue
 		var building: Building = Building.from_dict(b)
 		s.buildings[building.id] = building
 	for r in d["resources"]:
 		var node: ResourceNode = ResourceNode.from_dict(r)
 		s.resources[node.id] = node
 	s.rebuild_occupancy()
-	if data == null:
-		data = GameData.new()
-		data.load_all()
 	s.options = data.use_options(d.get("options", {}))
 	s._refund_queued_ages()
 	s._migrate_civilizations(data)
@@ -622,6 +599,12 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 	for who in more:
 		if more[who].has("vision"):
 			s.visions[who] = Vision.from_dict(more[who]["vision"])
+	for who in s.players:
+		var known: Vision = s.vision_of(who)
+		if known != null:
+			for id: int in known.seen_buildings.keys():
+				if not data.buildings.has(String(known.seen_buildings[id]["kind"])): # recursos raros
+					known.seen_buildings.erase(id)
 	s.update_visions(data)
 	return s
 

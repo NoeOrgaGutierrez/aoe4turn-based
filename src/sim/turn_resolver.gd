@@ -54,7 +54,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	_remove_dead(state)
 	for u: Unit in state.units.values():
 		u.steps_moved_this_turn = 0
-		u.sprung = false
 		if u.guard == Unit.REST or not u.is_idle():
 			u.guard = "" # el descanso dura un turno; la guardia, hasta que haya otra orden
 	var occupied: Dictionary = _loads(state.units)
@@ -75,7 +74,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	events.append_array(_trade_route_income(state, data))
 	events.append_array(MilitarySchool.advance(state, data, occupied))
 	events.append_array(UnitTraits.end_turn(state, data))
-	events.append_array(Rares.update(state, data))
 	events.append_array(CivIncome.collect(state, data))
 	events.append_array(Treasures.collect(state))
 	Exchange.recover(state, data)
@@ -83,7 +81,6 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 	# Visión con las posiciones ya resueltas (spec 007, FR-003/FR-004/FR-007).
 	state.update_visions(data)
 	_advance_queues(state, data)
-	events.append_array(Territory.apply(state, data))
 	var hits: Dictionary = {} # unidad -> quien le ha pegado y sigue vivo
 	for ev in events:
 		if ev.has("attacker_id") and ev.has("victim_id"):
@@ -95,9 +92,7 @@ static func resolve(state: GameState, data: GameData) -> Array[Dictionary]:
 		WorkSplit.assign(state, data, who, hits, places)
 		WorkSplit.improve(state, data, who, places)
 		WorkSplit.staff(state, data, who)
-	events.append_array(Retreat.apply(state, data, events))
 	_count_stats(state, events)
-	FastMarch.update(state, data)
 	state.turn += 1
 	events.append_array(_check_victory(state, data))
 	return events
@@ -167,9 +162,8 @@ static func _check_victory(state: GameState, data: GameData) -> Array[Dictionary
 	var out: Array[Dictionary] = []
 	if not _is_match(state):
 		return out
-	out.append_array(Capital.update(state, data))
 	var fallen: Array[String] = state.active_players().filter(func(who: String) -> bool:
-		return is_eliminated(state, who) or Capital.expired(state, data, who) or resigns(state, who))
+		return is_eliminated(state, who) or resigns(state, who))
 	if fallen.is_empty():
 		return out
 	state.eliminated.append_array(fallen)
@@ -335,7 +329,7 @@ static func _firing_cells(state: GameState, center: Vector2i, size: Vector2i, r:
 ## (`_chase`) o `{}` si no hay objetivo (entonces vuelve a casa). No cambia sus órdenes.
 static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var anchor: Vector2i = _anchor(u)
-	var leash: int = data.ambush_radius() if u.stance == Unit.STANCE_AMBUSH and u.is_idle() else data.defensive_leash()
+	var leash: int = data.defensive_leash()
 	var radius: int = state.mods_of(u.owner, data).vision_radius(u.kind, data.vision_radius(u.kind))
 	var r2: int = radius * radius
 	u.state = Unit.State.IDLE
@@ -376,10 +370,8 @@ static func _auto_target(state: GameState, data: GameData, u: Unit) -> Dictionar
 	return {} if best_unit == null else _chase(u, best_unit, null)
 
 
-## Punto del que no se aleja una unidad inactiva: el puesto de una defensiva (#243, parte 5) o donde está emboscada. NO_POST = sin correa (agresiva).
+## Punto del que no se aleja una unidad inactiva: el puesto de una defensiva (#243, parte 5). NO_POST = sin correa (agresiva).
 static func _anchor(u: Unit) -> Vector2i:
-	if u.stance == Unit.STANCE_AMBUSH and u.is_idle():
-		return u.pos
 	return u.post if u.stance == Unit.STANCE_DEFENSIVE else Unit.NO_POST
 
 
@@ -1119,7 +1111,7 @@ static func _process_unit(state: GameState, data: GameData, u: Unit, occupied: D
 		return out # la persecución se resuelve por pasos (`_move_phase`)
 	var ev: Dictionary = _move_unit(state, u, occupied, steps)
 	# Con otro destino encolado, lo que le quede de movimiento lo gasta en ir hacia él: no se para en cada punto.
-	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type in [Order.TYPE_MOVE, Order.TYPE_ATTACK_MOVE]:
+	while not u.order.is_active() and not u.queue.is_empty() and u.queue[0].type == Order.TYPE_MOVE:
 		var done: int = ev["path"].size() if not ev.is_empty() else 0
 		var left: int = mini(steps, u.pace()) - done
 		if left <= 0:
@@ -1207,7 +1199,7 @@ static func _move_unit(state: GameState, u: Unit, occupied: Dictionary, steps: i
 	var o: Order = u.order
 	if steps < 0:
 		steps = u.pace()
-	if o == null or not o.is_active() or (o.type != Order.TYPE_MOVE and o.type != Order.TYPE_ATTACK_MOVE):
+	if o == null or not o.is_active() or o.type != Order.TYPE_MOVE:
 		return {}
 	var map: GameMap = state.map
 	o.status = Order.STATUS_IN_PROGRESS
@@ -1362,8 +1354,7 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			break
 		u.carry_type = res.type
 		u.carry_amount += amount
-		if not data.is_endless(res.type, res.kind):
-			res.remaining -= amount
+		res.remaining -= amount
 		gathered = true
 		rest.append({"type": "gathered", "unit_id": u.id, "resource_id": res.id,
 			"resource_type": res.type, "amount": amount, "pos": u.pos})
@@ -1746,31 +1737,6 @@ static func _hold_aim(state: GameState, data: GameData, c: Dictionary, step: int
 			return
 
 
-## Emboscada: si un enemigo a la vista ha llegado a `ambush.radius` casillas de `c` en este paso, salta sobre el más cercano (empate: id
-## menor). Le pega ya si lo tiene a alcance; si no, le quedan los pasos justos para llegar.
-static func _spring(state: GameState, data: GameData, c: Dictionary, step: int) -> void:
-	var u: Unit = c["u"]
-	var best: Unit = null
-	var ids: Array = state.units.keys()
-	ids.sort()
-	for id in ids:
-		var t: Unit = state.units[id]
-		if not t.dead and not state.allied(t.owner, u.owner) and data.can_target(u, t) and _cheb(u.pos, t.pos) <= data.ambush_radius() \
-				and (best == null or _cheb(u.pos, t.pos) < _cheb(u.pos, best.pos)) and _sees(state, data, u.owner, t.pos):
-			best = t
-	if best == null:
-		return
-	c["ambush"] = false
-	c["hold"] = false
-	c["tu"] = best
-	c["seen"] = best.pos
-	c["left"] = step + data.ambush_radius()
-	u.sprung = true
-	if _chase_in_reach(state, data, c):
-		_chase_aim(c)
-		_aim_step[u.id] = step
-
-
 static func _has_aim(u: Unit) -> bool:
 	return u.attack_unit_id >= 0 or u.attack_building_id >= 0
 
@@ -1821,20 +1787,6 @@ static func _goals_for_building(state: GameState, data: GameData, u: Unit, b: Bu
 	return goals
 
 
-## Avanzar atacando sin ruta (muralla o puerta enemiga que cierra el paso): ataca el tramo que le cierra el camino
-## (`Defensas.blocking_barrier`) hasta abrirlo; luego sigue hacia su casilla. `{}` si tiene ruta o no hay tramo.
-static func _blocked_chase(state: GameState, u: Unit, o: Order) -> Dictionary:
-	if u.pos == o.target_pos or (not u.path.is_empty() and u.path_version == state.map.version):
-		return {}
-	if not _route(state.map, u.pos, o.target_pos, u.flying, u.owner).is_empty():
-		return {}
-	var wall: Building = Defensas.blocking_barrier(state, u, o.target_pos)
-	if wall == null:
-		return {}
-	u.path.clear()
-	return _chase(u, null, wall)
-
-
 ## Atacar un edificio sin ruta hasta él (una muralla o puerta enemiga cierra el paso): ataca el tramo que le cierra el
 ## camino; la orden sigue siendo la misma y, al abrirse el paso, vuelve a ir al edificio. `{}` si tiene ruta o no hay tramo.
 static func _blocked_building_chase(state: GameState, data: GameData, u: Unit, tb: Building) -> Dictionary:
@@ -1864,25 +1816,10 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 				return h
 			if u.stance == Unit.STANCE_DEFENSIVE and u.post == Unit.NO_POST:
 				u.post = u.pos
-			var found: Dictionary = _auto_target(state, data, u)
-			if found.is_empty() and u.stance == Unit.STANCE_AMBUSH: # espera; `_spring` la suelta si alguien se acerca en algún paso
-				found = _chase(u, null, null)
-				found["hold"] = true
-				found["ambush"] = true
-			return found
+			return _auto_target(state, data, u)
 		return {}
 	if u.stance == Unit.STANCE_DEFENSIVE:
 		u.post = Unit.NO_POST # con una orden, el puesto será donde vuelva a quedar inactiva
-	if o.type == Order.TYPE_ATTACK_MOVE:
-		# Avanzar atacando (#243, parte 6): como una agresiva, persigue al enemigo más cercano que ve; sin ninguno,
-		# sigue hacia su casilla (como mover, en `_process_unit`).
-		o.status = Order.STATUS_IN_PROGRESS
-		var am: Dictionary = _auto_target(state, data, u) if u.attack > 0 else {}
-		if not am.is_empty():
-			u.path.clear() # al volver a avanzar recalcula la ruta desde donde esté
-		elif u.attack > 0 and data.is_military(u.kind):
-			am = _blocked_chase(state, u, o)
-		return am
 	if o.type != Order.TYPE_ATTACK:
 		return {}
 	var tb: Building = null
@@ -1920,7 +1857,7 @@ static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	return c
 
 
-## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío). A igual distancia, fuera del vado.
+## Camino más corto desde `from` a la más cercana de las casillas `goals` con hueco (sin ellas, vacío).
 static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i], counts: Dictionary,
 		flying: bool = false, who: String = "", room: int = -1) -> Array[Vector2i]:
 	if flying or goals.size() <= 1:
@@ -1939,8 +1876,7 @@ static func _best_path(state: GameState, from: Vector2i, goals: Array[Vector2i],
 		if g == from or not state.map.in_bounds(g) or _full(counts, g, room):
 			continue
 		var distance: int = distances[g.y * state.map.width + g.x]
-		if distance > 0 and (best_distance < 0 or distance < best_distance or (distance == best_distance \
-				and state.map.get_terrain(best_goal) == GameMap.TERRAIN_FORD and state.map.get_terrain(g) != GameMap.TERRAIN_FORD)):
+		if distance > 0 and (best_distance < 0 or distance < best_distance):
 			best_goal = g
 			best_distance = distance
 	if best_goal == Pathfinder.NO_CELL:
@@ -2064,8 +2000,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 		chasing[id] = true
 	for c in chasers:
 		if c.get("hold", false):
-			if not c.get("ambush", false):
-				_hold_aim(state, data, c)
+			_hold_aim(state, data, c)
 		elif _chase_in_reach(state, data, c):
 			_chase_aim(c)
 	_front_first(state, walkers)
@@ -2089,8 +2024,6 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 			max_steps = maxi(max_steps, int(c["left"]))
 	for id in traces:
 		max_steps = maxi(max_steps, (traces[id] as Array).size())
-	if max_steps > 0 and chasers.any(func(c: Dictionary) -> bool: return c.get("ambush", false)):
-		max_steps += data.ambush_radius() # quien salta en el último paso aún llega
 	for k in range(1, max_steps + 1):
 		# Todos deciden con las posiciones del final del paso anterior (también la visión para disparar).
 		_sight_pos.clear()
@@ -2139,11 +2072,6 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 					if path.is_empty(): # todo cogido: se acerca lo que pueda y espera su turno detrás
 						path = _best_path(state, u.pos, goals, {}, false, u.owner)
 						c["queue"] = true
-				if c["tu"] != null:
-					var behind: Array[Vector2i] = _flank_path(state, data, c, tpos, chasers, running, counts, foes, int(c["left"]) - k + 1)
-					if not behind.is_empty():
-						path = behind
-						c["queue"] = false
 				if u.squad > 0 and not path.is_empty() and not c["queue"]:
 					_occupy(counts, u, path.back())
 				c["path"] = path
@@ -2194,9 +2122,7 @@ static func _move_phase(state: GameState, data: GameData, occupied: Dictionary, 
 				_zoc_stopped[id] = u.pos
 		# Las quietas golpean a quien entre a su alcance en este paso.
 		for c in chasers:
-			if c.get("ambush", false):
-				_spring(state, data, c, k)
-			elif c.get("hold", false) and not c["done"]:
+			if c.get("hold", false) and not c["done"]:
 				_hold_aim(state, data, c, k)
 		_moving_aim(state, data, runners, k)
 	_sight_pos.clear()
@@ -2259,7 +2185,7 @@ static func _front_first(state: GameState, walkers: Array) -> void:
 	for i in walkers.size():
 		var u: Unit = state.units[walkers[i]]
 		if u.squad == 0 or u.order == null or not u.order.is_active() \
-				or not (u.order.type == Order.TYPE_MOVE or u.order.type == Order.TYPE_ATTACK_MOVE):
+				or u.order.type != Order.TYPE_MOVE:
 			continue
 		var path: Array[Vector2i] = u.path if not u.path.is_empty() else _route(state.map, u.pos, u.order.target_pos, u.flying, u.owner)
 		if not path.is_empty():
@@ -2289,9 +2215,7 @@ static func _through_line(state: GameState, u: Unit, path: Array[Vector2i], held
 
 
 ## Camino más corto a una de `goals` sin pararse en la casilla de otra escuadra, de `limit` pasos como mucho (vacío si no hay).
-## `clear`: sin pasar por la zona de control de nadie hasta la última casilla.
-static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dictionary, foes: Array, limit: int,
-		clear: bool = false) -> Array[Vector2i]:
+static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dictionary, foes: Array, limit: int) -> Array[Vector2i]:
 	var side: String = state.side_of(u.owner)
 	var from: Dictionary = {u.pos: u.pos}
 	var line: Array[Vector2i] = [u.pos]
@@ -2312,35 +2236,9 @@ static func _around(state: GameState, u: Unit, goals: Array[Vector2i], held: Dic
 						out.push_front(q)
 						q = from[q]
 					return out
-				if not clear or not _in_zoc(foes, side, q):
-					next.append(q)
+				next.append(q)
 		line = next
 	return []
-
-
-## Rodear: si otra tropa de su equipo está pegada al objetivo de `c`, o va a estarlo, el camino hasta el lado de enfrente cuando llega este
-## turno sin que nadie le corte el paso. Vacío si no puede, si dispara o si ya está rodeado.
-static func _flank_path(state: GameState, data: GameData, c: Dictionary, at: Vector2i, chasers: Array[Dictionary], running: Dictionary,
-		held: Dictionary, foes: Array, limit: int) -> Array[Vector2i]:
-	var u: Unit = c["u"]
-	if not Battleground.holds(data, u) or data.unit_range(u) > 1 or (c["tu"] as Unit).flying or _cheb(u.pos, at) > limit + 1:
-		return []
-	var side: String = state.side_of(u.owner)
-	var posts: Array[Vector2i] = []
-	for o: Unit in state.units.values():
-		if o.id != u.id and not running.has(o.id) and _touching(o.pos, at) and Battleground.holds(data, o) and state.side_of(o.owner) == side:
-			posts.append(o.pos)
-	for r in chasers:
-		var o: Unit = r["u"]
-		if o.id != u.id and running.has(o.id) and not r["queue"] and not (r["path"] as Array).is_empty() and Battleground.holds(data, o) \
-				and state.side_of(o.owner) == side and _touching((r["path"] as Array).back(), at):
-			posts.append((r["path"] as Array).back())
-	if posts.is_empty() or posts.any(func(p: Vector2i) -> bool: return posts.any(func(q: Vector2i) -> bool: return Battleground.opposite(p - at, q - at))):
-		return []
-	var goals: Array[Vector2i] = Battleground.closing(_free_neighbors(state.map, at), at, posts)
-	if goals.is_empty(): # en una sola línea con `if ... else`, la lista vacía pierde su tipo y el turno se corta
-		return []
-	return _around(state, u, goals, held, foes, limit, true)
 
 
 ## Una escuadra solo se para a pegar en una casilla que no sea de otra: la coge si está libre. Los civiles, siempre.
@@ -2423,7 +2321,6 @@ static func preview_unit(state: GameState, data: GameData, unit_id: int) -> Dict
 
 ## Lo que harán este turno todas las órdenes de `who`, como `preview_unit` pero juntas (una sola copia): `ends`, id -> casilla en la
 ## que acaba cada tropa que se mueve, y el daño a quien atacan si se queda donde está, `units` y `buildings`, id -> daño.
-## `flanked`: enemigos que quedan rodeados.
 ## `spare`: tropas a las que les sobran golpes, como el `over` de `_spread_blows`.
 ## `events`: id -> lo que hará cada una (`moved` y `attacked`, como los de `resolve`), para enseñarlo.
 static func preview_side(state: GameState, data: GameData, who: String) -> Dictionary:
@@ -2432,8 +2329,7 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 	var buildings: Dictionary = {}
 	var events: Dictionary = {}
 	var spare: Dictionary = {}
-	var flanked: Dictionary = {}
-	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare, "flanked": flanked}
+	var out: Dictionary = {"ends": ends, "units": units, "buildings": buildings, "events": events, "spare": spare}
 	var ids: Array[int] = []
 	for u: Unit in state.units.values():
 		if u.owner == who and not u.dead and not u.is_idle() and u.kind != "villager" and u.order.type != Order.TYPE_TRADE:
@@ -2477,8 +2373,6 @@ static func preview_side(state: GameState, data: GameData, who: String) -> Dicti
 			if t != null and state.units[id].order.type == Order.TYPE_ATTACK:
 				var damage: int = _share(u, _blow(copy, data, u, t), men)
 				units[t.id] = int(units.get(t.id, 0)) + (damage if units.has(t.id) else floori(damage * float(data.units[t.kind].get("deflect", 1.0))))
-				if Battleground.surrounded(copy, data, t):
-					flanked[t.id] = true
 			elif b != null:
 				buildings[b.id] = int(buildings.get(b.id, 0)) + _share(u, _building_blow(copy, data, u, b), men)
 	return out

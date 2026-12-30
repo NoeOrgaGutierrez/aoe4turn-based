@@ -35,7 +35,7 @@ correspondencia" (un turno hoy y otro mañana): el servidor guarda las órdenes 
   **registro de órdenes del turno** (`OrderLog`): `{"f": nombre, "a": [argumentos]}` en el orden en que se dieron.
   Las casillas van como `[x, y]`; todo es texto JSON. Se apuntan **todas** las llamadas, también las rechazadas: al
   reaplicarlas sobre el mismo estado dan el mismo rechazo. No se apunta lo que se ordena mientras se resuelve (se
-  ignora), ni las llamadas que una orden hace por dentro (avanzar atacando usa mover: se apunta una vez), ni el plan
+  ignora), ni las llamadas que una orden hace por dentro (encolar usa mover: se apunta una vez), ni el plan
   del turno (`preview_*`).
 - **Hecho (parte 3)**: `OrderLog` (`src/red/order_log.gd`) con la lista cerrada de órdenes que se pueden apuntar y
   aplicar (`FUNCS`, con el tipo de cada argumento; lo que llega de la red con otro nombre o argumentos mal formados se

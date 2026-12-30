@@ -19,8 +19,6 @@ var carry_amount: int = 0
 var state: State = State.IDLE
 # Parámetros copiados de los datos al crear la unidad.
 var move_per_turn: int = 0
-## Este turno puede ir a marcha rápida (`FastMarch`).
-var fast: bool = false
 var carry_capacity: int = 0
 var gather_rate: Dictionary = {}
 ## Bando: "player", "rival" (IA) o "neutral" (puestos comerciales, sin tropas). Los jugadores que no son aliados son enemigos.
@@ -51,12 +49,6 @@ var stance: String = STANCE_AGGRESSIVE
 var post: Vector2i = NO_POST
 ## Quieta a propósito: "" = no; GUARD = de guardia hasta que reciba una orden; REST = descansa solo este turno.
 var guard: String = ""
-
-## Se retira sola cuando le pegan y le queda menos de este tanto por ciento de su vida (0 = nunca; `Retreat`).
-var retreat: int = 0
-
-## Ha saltado de su emboscada este turno: su golpe hace más daño. Solo vale mientras se resuelve el turno; no se guarda.
-var sprung: bool = false
 ## Ejército del que forma parte (0 = ninguno): se selecciona entero y avanza al paso del más lento.
 var army: int = 0
 ## Comerciante (`Trade`): mercado del que sale (-1 = ninguno) y aliado al que lleva lo que carga ("" = la carga es de su dueño).
@@ -77,9 +69,7 @@ const GUARDS := [GUARD, REST]
 const STANCE_AGGRESSIVE := "aggressive"
 const STANCE_DEFENSIVE := "defensive"
 const STANCE_HOLD := "hold"
-## Emboscada: quieta y sin pegar hasta que alguien se acerca; entonces salta sobre él.
-const STANCE_AMBUSH := "ambush"
-const STANCES := [STANCE_AGGRESSIVE, STANCE_DEFENSIVE, STANCE_HOLD, STANCE_AMBUSH]
+const STANCES := [STANCE_AGGRESSIVE, STANCE_DEFENSIVE, STANCE_HOLD]
 
 
 static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData) -> Unit:
@@ -95,7 +85,6 @@ static func create(unit_id: int, unit_kind: String, at: Vector2i, data: GameData
 	u.armor = data.armor(unit_kind)
 	u.attack = data.attack(unit_kind)
 	u.flying = data.is_flying(unit_kind)
-	u.stance = data.first_stance(unit_kind)
 	for t in GameData.RESOURCE_TYPES:
 		u.gather_rate[t] = data.gather_rate(unit_kind, t)
 	return u
@@ -142,8 +131,6 @@ func to_dict() -> Dictionary:
 		out["squad"] = squad
 	if not queue.is_empty():
 		out["queue"] = queue.map(func(o: Order) -> Dictionary: return o.to_dict())
-	if fast:
-		out["fast"] = true
 	if range_bonus != 0:
 		out["range_bonus"] = range_bonus
 	if vision_bonus != 0:
@@ -152,8 +139,6 @@ func to_dict() -> Dictionary:
 		out["flying"] = true
 	if guard != "":
 		out["guard"] = guard
-	if retreat != 0:
-		out["retreat"] = retreat
 	if army != 0:
 		out["army"] = army
 	if market >= 0:
@@ -188,7 +173,6 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.max_hp = int(d["max_hp"])
 	u.armor = int(d["armor"])
 	u.attack = int(d["attack"])
-	u.fast = bool(d.get("fast", false))
 	u.squad = int(d.get("squad", 0))
 	u.range_bonus = int(d.get("range_bonus", 0))
 	u.vision_bonus = int(d.get("vision_bonus", 0))
@@ -197,10 +181,11 @@ static func from_dict(d: Dictionary) -> Unit:
 	u.attack_unit_id = int(d["attack_unit_id"])
 	u.attack_building_id = int(d["attack_building_id"])
 	u.stance = String(d.get("stance", STANCE_AGGRESSIVE))
+	if not STANCES.has(u.stance): # emboscar, de partidas anteriores: ya no existe
+		u.stance = STANCE_AGGRESSIVE
 	var ps: Array = d.get("post", [-1, -1])
 	u.post = Vector2i(int(ps[0]), int(ps[1]))
 	u.guard = String(d.get("guard", ""))
-	u.retreat = int(d.get("retreat", 0))
 	u.army = int(d.get("army", 0))
 	u.market = int(d.get("market", -1))
 	u.route = int(d.get("route", -1))
@@ -208,16 +193,11 @@ static func from_dict(d: Dictionary) -> Unit:
 	return u
 
 
-## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército. El doble a marcha rápida.
+## Casillas por turno con la orden que tiene: las suyas, o las del más lento si avanza con su ejército.
 func pace() -> int:
-	if order == null or not order.is_active() or not (order.type == Order.TYPE_MOVE or order.type == Order.TYPE_ATTACK_MOVE):
+	if order == null or not order.is_active() or order.type != Order.TYPE_MOVE:
 		return move_per_turn
-	return hurried(mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn)
-
-
-## `steps` casillas por turno, con la marcha rápida de este turno si la tiene.
-func hurried(steps: int) -> int:
-	return steps * 2 if fast else steps
+	return mini(order.pace, move_per_turn) if order.pace > 0 else move_per_turn
 
 
 ## Figuras con la escuadra completa: lo que ocupa de población. Un civil, 1.

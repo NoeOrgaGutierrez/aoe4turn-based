@@ -5,16 +5,12 @@ extends RefCounted
 ## (daño alrededor del objetivo), `pair` (suma junto a otra igual) y `deflect` (reduce el primer golpe del turno). La carga propia (`charge`) está en `Modifiers` y `shoots_moving` en `TurnResolver`.
 
 
-## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos y el sitio en el que está (`Battleground`): el de cada figura en pie, y cada disparo resta la armadura por
+## Daño del golpe de `a` a la unidad `t` con los rasgos de las dos: el de cada figura en pie, y cada disparo resta la armadura por
 ## separado. Lo que salpica (`splash`) hiere también a otras figuras de la misma escuadra.
 static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var all: int = _one(state, data, a, t) * a.figures()
 	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
-	if not rule.is_empty():
-		all += int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
-	if a.sprung:
-		all = all * (100 + data.ambush_pct()) / 100
-	return Battleground.scale(state, data, t, data.unit_range(a) > 1, all)
+	return all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
 
 
 static func _one(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
@@ -53,8 +49,7 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 		var o: Unit = state.units[id]
 		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
-			out.append({"unit": o, "damage": Battleground.scale(state, data, o, data.unit_range(a) > 1,
-				int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o))})
+			out.append({"unit": o, "damage": maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage())})
 	return out
 
 
@@ -108,21 +103,16 @@ static func _bonus(state: GameState, data: GameData, u: Unit, stat: String) -> i
 		n += int(pair[stat])
 	if stat == "attack":
 		n += _alarm(state, data, u)
-	return n + aura(state, data, u, stat)
-
-
-## Lo que suma a `stat` de `u` la mejor aura propia que le llega (varias no se suman): la del general, la del kan o la del monje guerrero.
-static func aura(state: GameState, data: GameData, u: Unit, stat: String) -> int:
-	var best: int = 0
+	var best: int = 0 # varias auras no se suman: cuenta la mayor
 	for s: Unit in state.units.values():
-		var rule: Dictionary = data.units.get(s.kind, {}).get("aura", {})
-		if rule.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
-				or _distance(s.pos, u.pos) > int(rule["radius"]):
+		var aura: Dictionary = data.units.get(s.kind, {}).get("aura", {})
+		if aura.is_empty() or s.id == u.id or s.dead or s.owner != u.owner \
+				or _distance(s.pos, u.pos) > int(aura["radius"]):
 			continue
-		if bool(rule.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:
+		if bool(aura.get("when_attacking", false)) and s.attack_unit_id < 0 and s.attack_building_id < 0:
 			continue
-		best = maxi(best, int(rule.get(stat, 0)))
-	return best
+		best = maxi(best, int(aura.get(stat, 0)))
+	return n + best
 
 
 ## Ataque de más cerca de un edificio que da la alarma. No hace falta mirar si hay enemigos a la vista: solo cuenta al

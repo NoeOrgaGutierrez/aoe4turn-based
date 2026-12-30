@@ -108,7 +108,7 @@ func refresh() -> void:
 		var whose: String = session.state.of_whom((session.state.buildings[selected_building] as Building).owner, session.data).strip_edges()
 		if whose != "":
 			lines.append(whose.left(1).to_upper() + whose.substr(1))
-	for line: String in ["" if beside else doing, summary.get("posts", ""), summary.get("life", ""), summary.get("place", "")]:
+	for line: String in ["" if beside else doing, summary.get("life", "")]:
 		if line != "":
 			lines.append(line)
 	_detail.visible = not lines.is_empty()

@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## Motivo por el que no se puede eliminar `b`: "" si se puede, o "resolving", "ruined", "in_progress", "relocating", "occupied"
-## (aldeanos a salvo dentro), "capital", "last_center".
+## (aldeanos a salvo dentro), "last_center".
 static func can_demolish(state: GameState, data: GameData, b: Building, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
@@ -17,8 +17,6 @@ static func can_demolish(state: GameState, data: GameData, b: Building, resolvin
 		return "relocating"
 	if not b.inside.is_empty():
 		return "occupied"
-	if Capital.is_capital(state, b):
-		return "capital"
 	if b.kind == "town_center" and not _has_other(state, b):
 		return "last_center"
 	return ""

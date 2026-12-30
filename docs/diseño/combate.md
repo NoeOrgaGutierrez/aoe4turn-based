@@ -60,7 +60,7 @@ tirar un centro urbano; para eso están los cañones.
 - **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra garrotero:
   8 − 0 = 8; garrotero contra lancero: 7 − 1 = 6; aldeano contra aldeano: 3.
 - **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
-  que la unidad no se mueve. `aura` (general, kan, monje guerrero) suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
+  que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
   (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
   armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
@@ -95,7 +95,7 @@ tirar un centro urbano; para eso están los cañones.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
   `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
-  enemigas no, y una puerta en obra no se abre. Si avanzar atacando o una orden de ataque no encuentra ruta por una
+  enemigas no, y una puerta en obra no se abre. Si una orden de ataque no encuentra ruta por una
   barrera enemiga, la unidad golpea la barrera que cierra el camino; mover normalmente no da esa orden. Al quedar
   destruidas, muralla y puerta desaparecen inmediatamente y se recalculan las rutas.
 - **Muerte**: con vida ≤ 0 la unidad queda **muerta** al acabar la fase de ataque: ya no cuenta para casillas,
@@ -129,49 +129,10 @@ tirar un centro urbano; para eso están los cañones.
 - El daño alrededor (`splash`) hiere también a otras figuras de la escuadra atacada, y en las de al lado a varias: como mucho las que
   dice `splash.figures`.
 - Una torre o un centro urbano tiran una flecha: hacen caer como mucho las figuras que quepan en ese daño, no pegan a las cuatro.
-- El prelado cura a cada figura; la curación en la frontera va por porcentaje de la vida, así que sirve igual.
+- El prelado cura a cada figura. Es la única curación: nadie se cura solo.
 - Las escuadras rodean al enemigo buscando cada una su casilla: si la primera línea está cogida, van por el lado (hasta 6 pasos de rodeo) o
   esperan detrás. Los tiradores disparan por encima.
 - La previsión y el registro del combate cuentan figuras: «Pierdes: 2» son dos de los tuyos, no dos escuadras.
-
-## Órdenes con condición
-
-Fase 3 de la auditoría (Noe, 30 dic 2026). Los números son de Claude (`data/game_config.json`).
-
-- **Emboscar** (`Unit.STANCE_AMBUSH`, una postura más): sin órdenes, la tropa espera **sin moverse ni atacar**, tampoco a quien tenga a tiro, hasta
-  que un enemigo a la vista llega a `ambush.radius` (3) casillas. Si llega **durante el turno**, salta sobre él en ese mismo paso
-  (`TurnResolver._spring`) y su golpe hace un `ambush.pct` (25 %) más de daño. Si ya estaba cerca al empezar el turno, lo ataca sin ese extra. No
-  persigue más allá de esas casillas, y contesta a quien le pega si lo tiene a su alcance. No está escondida: el enemigo la ve como a
-  cualquiera, pero no sabe qué postura tiene.
-- **Retirarse** (`Unit.retreat`, `Retreat`): si a la tropa le pegan y le queda menos del 25 % o el 50 % de su vida (`retreat_steps`; por defecto,
-  nunca), al acabar el turno deja lo que hacía y recibe la orden de ir al centro urbano propio más cercano, donde se cura (`fronteras.md`). Se
-  ve su camino y se le puede mandar otra cosa: solo vuelve a irse si le pegan otra vez. A 5 casillas o menos del centro urbano ya no se
-  mueve. Sin centro urbano, aguanta.
-- **Panel**: «Emboscar» es la cuarta postura; al elegir la tropa, un marco en el suelo rodea las casillas a las que salta. «Retirarse» es un
-  botón que pasa de nunca a 25 % y a 50 %, con el número en la esquina.
-- La máquina embosca en casa a los de cuerpo a cuerpo mientras no ve a nadie, y pone a su general y a sus carros la retirada al 50 %.
-
-## Rodear y terreno
-
-Dónde está quien recibe el golpe cambia el daño (`Battleground`; fase 3 de la auditoría, Noe, 30 dic 2026). Los porcentajes se suman y valen igual
-para los golpes, las respuestas, lo que salpica y las flechas de torres y centros urbanos.
-
-| Situación | Cambio | Dato |
-|---|---|---|
-| **Rodeado**: dos soldados enemigos del mismo equipo pegados a él en lados opuestos | +25 % a todo lo que recibe | `flank.pct` de `game_config.json` |
-| **En un vado** | +25 % a todo lo que recibe | `hurt_pct` en `biomes.json` |
-| **Entre los árboles** (suelo de hojarasca del bosque) | −25 % a los disparos | `shot_pct` en `biomes.json` |
-
-- Lados opuestos: la casilla de enfrente o una de las dos de su lado. Rodean los soldados de tierra con ataque, estén o no atacándole; ni
-  exploradores, ni aldeanos, ni cazas. A un caza no se le rodea ni le importa el suelo. A un edificio tampoco se le rodea.
-- **Las tropas rodean solas** (`TurnResolver._flank_path`): quien ataca cuerpo a cuerpo, si otra de las suyas ya está pegada al enemigo o va a estarlo, da la
-  vuelta hasta el lado opuesto cuando llega este turno y sin pasar junto a ningún otro soldado enemigo (zona de control).
-  Por eso una línea de escuadras, un muro, el agua o la montaña guardan los lados, y una escuadra suelta cae antes.
-- A igual distancia, se ataca desde fuera del vado.
-- La máquina usa las mismas reglas y prefiere pegar a quien ya está rodeado o en un vado (`RivalAIGuerra.best_target`).
-- En pantalla: un icono junto a la barra de vida marca a quien está rodeado, o lo estará con las órdenes dadas. El cuadro del ratón y el panel
-  dicen los porcentajes. La previsión («−24», «Cae») ya los cuenta; el cuadro solo cuenta con quien ya está al lado.
-- Tests: `tests/test_battleground.gd`.
 
 ## Golpes simultáneos
 
@@ -251,7 +212,7 @@ Reglas iguales para personas y máquina, y para cualquier número de bandos (Noe
 - Dado el mismo estado y semilla, entonces el combate da el mismo resultado; guardar y cargar a mitad no lo cambia.
 - (#227) Dada una torre en pie y una unidad enemiga a 6 casillas o menos, entonces recibe un disparo por turno;
   la torre en obra o en ruinas no dispara, y el disparo cuenta aunque la torre caiga ese turno.
-- (#227) Dada una barrera enemiga que impide una ruta de avanzar atacando, entonces la unidad la ataca; al destruirse,
+- (#227) Dada una barrera enemiga que impide atacar un edificio, entonces la unidad ataca la barrera; al destruirse,
   desaparece y vuelve a haber ruta.
 
 ## Arqueros, jinetes y ventajas entre tropas (diseño de #221; ✅ ataque a distancia del arquero (parte 3) y triángulo `class`/`bonus` (parte 6))
@@ -362,7 +323,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
   con menos de 4 casillas aplica el daño normal.
 - Dada una unidad nueva con `range`, `class` y `bonus` en `data/` y sin código, entonces funciona (constitución IV).
 
-## Pasos simultáneos, zona de control, posturas y avanzar atacando (diseño de #243; pendiente, por partes)
+## Pasos simultáneos, zona de control y posturas (diseño de #243; pendiente, por partes)
 
 **Estado:** ⏳ diseño (la parte 1, pasos y golpe al primer alcance, ya está hecha: ver `turnos.md`). Cómo se resuelve el turno (pasos, golpe al primer alcance, zona de control, plan) está en `turnos.md`.
 Aquí, lo propio del combate. Al hacerse cada parte, se actualizan las reglas de arriba y se borra de aquí. Cambia respecto a
@@ -374,7 +335,7 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 - **Perseguir sin hacer trampa** (✅ hecha, parte 4; ver arriba): la unidad con `attack` persigue lo que **ve su bando**. Si el objetivo entra en la niebla,
   va a la **última casilla donde se vio**; si al llegar no lo ve, **queda inactiva** (una orden `attack` sobre unidad
   se da por terminada). Los edificios no se mueven: sin cambios.
-- **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**; el general y el kan, defensiva: `stance` en `data/units.json`). Solo gobiernan lo que
+- **Posturas** (✅ hecha, parte 5; `Unit.stance`, `GameSession.set_stance`) (solo unidades militares; en el panel de selección; se guardan; por defecto **agresiva**). Solo gobiernan lo que
   hace una unidad **inactiva** (sin orden); una orden explícita siempre manda:
   - **Agresiva**: ataque automático como hoy: persigue al enemigo más cercano que ve (por ruta; empate id menor).
   - **Defensiva**: persigue **poco**: solo a enemigos a `defensive_leash` (3, `data/game_config.json`) casillas o menos de su
@@ -383,30 +344,22 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
     igual que la quieta.)
   - **Quieta**: no se mueve nunca por sí misma ni vuelve a un puesto; golpea solo a lo que tenga a alcance (en el paso 0 o
     en el paso en que un enemigo entra a su alcance; el de id menor).
-  - **Emboscar**: ver «Órdenes con condición».
   El rival con IA usa las posturas con las mismas órdenes que el jugador.
 - **Contraataque** (✅ hecho, parte 5; `TurnResolver._counterattack`, eventos `attacked` con `counter: true`) (segunda ola, tras el daño de la primera): un soldado **superviviente** que ha recibido daño, no ha
   apuntado golpe este turno y tiene postura agresiva o defensiva (con cualquier orden menos `attack`) devuelve **un golpe** al
   atacante que más daño le hizo (empate: id menor) **si lo tiene a alcance** (con vista si es a distancia) sin moverse ni
   cambiar de orden. Es simultáneo entre los que contraatacan; los muertos en la primera ola no contraatacan; un
   contraataque no provoca otro. Los aldeanos y exploradores no contraatacan.
-- **Avanzar atacando** (✅ hecha, parte 6; `Order.TYPE_ATTACK_MOVE`, `GameSession.order_attack_move`, que reparte destinos como
-  Mover) (orden `attack_move`, destino: una casilla): la unidad camina hacia ella y, por el camino,
-  **ataca como una agresiva** a los enemigos que ve (el más cercano; persigue con la regla de arriba); al acabar con ellos
-  (o al perderlos de vista) **sigue hacia la casilla**. La zona de control la para como a cualquiera. Solo militares
-  (los demás la rechazan con motivo, como `attack`). Orden persistente hasta llegar o recibir otra. La IA del rival la usa
-  cuando su oleada marcha hacia la zona del jugador sin conocer su base (antes era Mover).
+- **Avanzar atacando** se quitó (Noe, 30 dic 2026: «tampoco me cuadra mucho»). Quien se mueve no ataca por el camino; al
+  llegar manda su postura.
 - Guardado: `stance` y `post` en cada unidad (con valores por defecto si faltan: no hace falta subir la versión); la última
-  casilla vista es `Order.target_pos`, que ya se guardaba; el destino de `attack_move` también va en `target_pos`.
+  casilla vista es `Order.target_pos`, que ya se guardaba.
 
 ### Qué ve el jugador (#243)
 
 - **Panel de órdenes** (✅ parte 5; unidades militares): tres botones de postura (iconos `ui/stance_*`: espada, escudo, estaca) (agresiva por defecto, defensiva, quieta) con la
   activa resaltada y tooltip con una frase; en una selección mixta se aplica a las que son militares. Sin postura en
   aldeanos ni exploradores.
-- **Avanzar atacando** (✅ parte 6): botón en el panel de órdenes (icono `ui/attack_move`, flecha roja con lanza) y tecla **A**;
-  después, clic izquierdo en la casilla (como Mover; clic derecho o Esc cancela). El plan del turno marca el camino y dónde
-  se parará por zona de control; el panel de selección dice «avanzando al ataque».
 - **Plan del turno**: marcador de «aquí te paras» en la casilla de zona de control; sin información de la niebla.
 - **Animación**: golpe en el paso en que se apunta (✅ parte 2, ver `turnos.md`); el contraataque, tras los golpes.
 
@@ -414,8 +367,6 @@ real» (ver abajo); «mover y luego atacar» pasa a ser «pasos, y todos los gol
 
 - Dada una unidad con orden de atacar cuyo objetivo entra en la niebla, entonces va a la última casilla en que lo vio y, si
   al llegar no lo ve, queda inactiva.
-- Dada la orden **avanzar atacando** a una casilla, entonces la unidad avanza, ataca a los enemigos que ve por el camino y,
-  al acabar con ellos, sigue hacia la casilla; un aldeano la rechaza con motivo.
 - Dada una unidad militar, entonces tiene postura (agresiva por defecto), se cambia en el panel y se guarda; con
   defensiva no persigue y vuelve a su puesto; con quieta no se mueve sola.
 - Dado un soldado golpeado, vivo, sin golpe apuntado y con postura agresiva o defensiva, cuando tiene al atacante a

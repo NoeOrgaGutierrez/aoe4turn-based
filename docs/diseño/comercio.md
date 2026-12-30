@@ -33,7 +33,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
 
 - Arriba, cuántos comerciantes tiene, el oro por turno que dan entre todos (aproximado: cuenta en línea recta) y el que viene de camino.
 - **Destinos**, primero el que más renta: comerciantes que van a él, oro por viaje, turnos de ida y vuelta y oro por turno de cada uno.
-  Un aviso si la línea recta cruza la frontera conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
+  Un aviso si la línea recta cruza la base conocida de un enemigo. «Todos» manda allí a todos, también a los futuros.
 - **Comerciantes**, uno por fila: adónde va, turnos que le faltan, qué lleva y su vida si está herido. Un desplegable le da un destino
   propio («Auto» es el del mercado). «Ver» lo selecciona y lleva la cámara a él.
 - Botones: entrenar otro, repetir, repartirlos por igual entre los destinos, parar o reanudar el comercio y enviar a un aliado.
@@ -44,36 +44,7 @@ En un mercado propio (`MarketPanel`). Se pone al día con cada orden y al pasar 
   las bases y en sitios a los que se llega andando.
 - Sirven a todos, no son de nadie y no se pueden atacar. Los comerciantes que van y vienen, sí.
 - Hay que descubrirlos. En el minimapa salen en dorado.
-- No dan frontera. El mercado sí la amplía, como los demás edificios (`fronteras.md`), y los comerciantes cruzan las de cualquiera.
-
-## Recursos raros
-
-Sitios neutrales de 2×2 (`rare_*` en `data/buildings.json`, reglas en `Rares`). No se recogen con aldeanos: se manda un comerciante, que **se
-queda instalado** a su lado. Mientras siga vivo y en su sitio, su jugador tiene la ventaja y 3 de oro por turno.
-
-| Recurso | Ventaja |
-|---|---|
-| Caballos salvajes | La caballería cuesta un 15 % menos |
-| Cobre | La infantería (también la de lanza) cuesta un 15 % menos |
-| Tejos | Los arqueros y los tiradores cuestan un 15 % menos |
-| Azufre | El asedio, los tanques y los cazas cuestan un 20 % menos |
-| Especias | Un 10 % más de comida |
-| Mármol | Los edificios cuestan un 15 % menos |
-| Sal | Las tropas tardan un 20 % menos en entrenarse |
-| Seda | 8 de oro por turno en vez de 3 |
-
-- **Uno por sitio**: el primero que llega. Si otro llega después, espera a su lado y se lo queda si el primero se va o cae. Si llegan dos en el
-  mismo turno, a suertes (siempre igual con la misma semilla). `GameState.rares_held` guarda de quién es cada uno.
-- Dos sitios de la misma clase dan el oro de los dos, pero la ventaja una sola vez.
-- El sitio no se ataca; el comerciante sí, y no lucha: hay que protegerlo.
-- Si el comerciante lleva oro o un envío cuando recibe la orden, antes lo entrega. Parar el comercio del mercado no lo mueve.
-- Se manda desde la ventana del mercado («Recursos raros», con «Enviar uno» y «Retirar»), con clic derecho desde el mercado, que manda al
-  comerciante libre más cercano, o con clic derecho con el comerciante elegido.
-- El panel del mercado dice cuántos de sus comerciantes están en recursos raros; lo del puesto comercial («sin destino», oro por viaje)
-  solo sale si queda alguno que no lo esté.
-- La bandera del sitio toma el color de quien lo tiene, igual que en el minimapa. Solo se sabe de quién es mientras se ve. Los propios salen
-  dibujados junto a la edad.
-- Dónde están: `mapa.md`.
+- Los comerciantes pueden pasar por la base de un enemigo.
 
 ## Intercambiar oro por recursos
 
@@ -109,9 +80,6 @@ Con un mercado propio en pie, **«Intercambiar»** compra comida, madera o piedr
 - Dado un mercado en pie y oro, cuando se compra un lote, entonces entra al momento, cuesta más el siguiente y el precio baja con los turnos.
 - Dado cualquier precio, entonces comprar y volver a vender siempre pierde oro.
 - Dado un aliado sin mercado, entonces recibe el envío en su centro urbano.
-- Dado un comerciante instalado en un recurso raro, entonces su jugador tiene la ventaja y el oro cada turno, y los pierde si el comerciante se va
-  o muere.
-- Dado un recurso raro con dueño, cuando llega el comerciante de otro, entonces no cambia de manos hasta que el primero se va.
 - Dado cualquier mapa, entonces hay puestos comerciales y se llega andando a ellos.
 
 ## Decisiones
