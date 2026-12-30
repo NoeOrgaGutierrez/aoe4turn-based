@@ -1,5 +1,5 @@
 {
-  "move": { "name": "Mover", "icon": "ui/move", "description": "Elige el destino en el mapa. Un recurso, una obra o una granja hace su acción." },
+  "move": { "name": "Mover", "icon": "ui/move", "description": "Elige el destino en el mapa. Un recurso, una obra o una granja hace su acción. Con tropas, mantén pulsado y arrastra: se ponen en formación mirando hacia allí. También con Mayús y el clic derecho mantenido." },
   "explore": { "name": "Exploración automática", "icon": "ui/explore", "description": "El explorador recorre solo el mapa hacia lo que aún no ha visto. Cualquier otra orden la cancela." },
   "build": { "name": "Construir", "description": "Elige dónde colocarlo en el mapa." },
   "advance_age": { "name": "Avanzar de era", "icon": "ui/advance_age", "description": "Construye un monumento y elige una de sus dos ventajas." },

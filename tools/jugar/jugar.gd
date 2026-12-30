@@ -26,7 +26,7 @@ extends SceneTree
 ##   clic_unidad ID | clic_der_unidad ID | clic_casilla X Y | clic_der_casilla X Y   (centra y hace clic)
 ##   clic_shift_unidad ID | doble_clic_unidad ID   selección modificada y doble clic
 ##   clic_der_shift_casilla X Y | clic_der_shift_unidad ID | clic_shift_casilla X Y   lo mismo con Mayús (encolar órdenes)
-##   apuntar X1 Y1 X2 Y2         mantiene Mayús y el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo; `soltar` da la orden
+##   apuntar X1 Y1 X2 Y2         mantiene Mayús y el clic derecho en la casilla X1 Y1 y apunta hacia X2 Y2, sin soltarlo (con `izq` detrás, el izquierdo sin Mayús, para «Mover»); `soltar` da la orden
 ##   mayus 1|0                  deja Mayús pulsado o lo suelta
 ##   raton_casilla X Y           centra la cámara y deja el ratón sobre esa casilla, sin clic (resaltados y rutas al pasar el ratón)
 ##   raton_animal TIPO           como raton_casilla, sobre el primer animal o hallazgo de ese tipo (bison, deer, ruins...)
@@ -71,6 +71,7 @@ const MAX_ESPERA_TURNO := 60 * 120
 var _main: Node = null
 var _errores: int = 0
 var _soltar_en: Vector2 = Vector2.ZERO
+var _apunta_izq: bool = false
 
 
 func _initialize() -> void:
@@ -204,13 +205,14 @@ func _orden(p: PackedStringArray) -> bool:
 			_main.camera.center_on(from)
 			await _frames(5)
 			await _mover_raton(_a_pantalla(from))
-			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_RIGHT, true, true)
+			_apunta_izq = p.size() > 5 and p[5] == "izq"
+			await _boton_raton(_a_pantalla(from), MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, true, not _apunta_izq)
 			_soltar_en = _a_pantalla(_main.view.cell_to_world(Vector2i(int(p[3]), int(p[4]))))
-			await _mover_raton(_soltar_en, MOUSE_BUTTON_MASK_RIGHT)
+			await _mover_raton(_soltar_en, MOUSE_BUTTON_MASK_LEFT if _apunta_izq else MOUSE_BUTTON_MASK_RIGHT)
 			await _frames(3)
 			return true
 		"soltar":
-			await _boton_raton(_soltar_en, MOUSE_BUTTON_RIGHT, false, true)
+			await _boton_raton(_soltar_en, MOUSE_BUTTON_LEFT if _apunta_izq else MOUSE_BUTTON_RIGHT, false, not _apunta_izq)
 			await _frames(3)
 			return true
 		"mayus":

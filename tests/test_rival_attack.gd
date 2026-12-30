@@ -117,12 +117,15 @@ func test_sin_base_vista_marcha_a_la_zona_sin_atacar_lo_que_no_conoce() -> void:
 	var s := _game()
 	var units := _wave_setup(s, false)
 	s.rival_ai_enabled = true
+	var from: Array = units.map(func(u: Unit) -> Vector2i: return u.pos)
 	RivalAI.play(s)
 	var zone: Vector2i = s.data.start_positions()[0] + Vector2i(4, 4)
-	for u in units:
+	for i in units.size():
+		var u: Unit = units[i]
 		assert_true(u.order != null and u.order.type == Order.TYPE_MOVE, "marcha")
-		assert_true(maxi(absi(u.order.target_pos.x - zone.x), absi(u.order.target_pos.y - zone.y)) <= 4,
-			"hacia la zona del jugador")
+		assert_true(u.order.look != Vector2i.ZERO, "en formación")
+		var d: Vector2i = zone - from[i]
+		assert_true(u.order.look.x * d.x + u.order.look.y * d.y > 0, "hacia la zona del jugador")
 
 
 func test_la_oleada_ataca_a_las_unidades_que_encuentra() -> void:

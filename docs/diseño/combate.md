@@ -144,7 +144,7 @@ tirar un centro urbano; para eso están los cañones.
 - El cálculo (`CombatForecast.fight`) usa las reglas del turno: bonus, carga, disparos, auras y un golpe por turno del
   objetivo al más cercano. Supone que el objetivo se queda y se defiende, y que nadie más interviene; contra un edificio, la
   distancia es en línea recta.
-- Con una tropa, un explorador o un ejército seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
+- Con una sola tropa o un explorador seleccionado se tiñe el suelo al que llega este turno: **azul**, o **rojo** donde un
   enemigo a la vista (o una torre conocida) le puede pegar el turno siguiente. Un aro rojo marca a los enemigos que ya tiene a
   tiro (`CombatForecast.reach`). Cuenta la zona de control.
 - Nada de esto usa información de la niebla ni cambia el estado.

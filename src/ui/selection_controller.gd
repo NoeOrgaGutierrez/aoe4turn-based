@@ -173,7 +173,7 @@ func start_move() -> void:
 	if session == null or selected.is_empty() or session.is_resolving:
 		return
 	move_mode = true
-	message.emit("Pulsa en el mapa para mover; con Mayús encolas varios destinos (clic derecho o Esc cancela)")
+	message.emit("Pulsa en el mapa para mover, o arrastra para que se formen mirando hacia allí; con Mayús encolas (clic derecho o Esc cancela)")
 
 
 func cancel_move() -> void:
