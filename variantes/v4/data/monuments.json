@@ -1,0 +1,116 @@
+{
+  "advantages": {
+    "graneros": { "name": "Graneros comunes", "description": "+10 % de comida recolectada.", "icon": "ui/food",
+      "effects": [{"type": "gather_mult", "target": "food", "value": 1.1}] },
+    "aserraderos": { "name": "Aserraderos", "description": "+10 % de madera recolectada.", "icon": "ui/wood",
+      "effects": [{"type": "gather_mult", "target": "wood", "value": 1.1}] },
+    "casa_moneda": { "name": "Casa de la moneda", "description": "+12 % de oro recolectado.", "icon": "ui/gold",
+      "effects": [{"type": "gather_mult", "target": "gold", "value": 1.12}] },
+    "canteras": { "name": "Canteras", "description": "+15 % de piedra recolectada.", "icon": "ui/stone",
+      "effects": [{"type": "gather_mult", "target": "stone", "value": 1.15}] },
+    "calzadas": { "name": "Calzadas", "description": "Los aldeanos cargan 5 más en cada viaje.", "icon": "ui/villager",
+      "effects": [{"type": "carry_add", "target": "villager", "value": 5}] },
+    "urbanismo": { "name": "Urbanismo", "description": "Las casas cuestan un 20 % menos.", "icon": "ui/house",
+      "effects": [{"type": "cost_mult", "target": "house", "value": 0.8}] },
+    "barrios": { "name": "Barrios nuevos", "description": "Cada casa da 1 más de población.", "icon": "ui/population",
+      "effects": [{"type": "population_add", "target": "house", "value": 1}] },
+    "mercados": { "name": "Red de mercados", "description": "+6 % de todos los recursos recolectados.", "icon": "ui/gold",
+      "effects": [{"type": "gather_mult", "target": "all", "value": 1.06}] },
+    "industria": { "name": "Gran industria", "description": "+10 % de todos los recursos recolectados.", "icon": "ui/factory",
+      "effects": [{"type": "gather_mult", "target": "all", "value": 1.1}] },
+    "mineria": { "name": "Minería mecanizada", "description": "+15 % de oro y piedra recolectados.", "icon": "ui/mining_camp",
+      "effects": [{"type": "gather_mult", "target": "gold", "value": 1.15}, {"type": "gather_mult", "target": "stone", "value": 1.15}] },
+    "levas": { "name": "Levas del pueblo", "description": "Infantería y lanceros con +10 % de vida.", "icon": "ui/spearman",
+      "effects": [{"type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1}, {"type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1}] },
+    "tiradores": { "name": "Escuela de tiro", "description": "Arqueros, honderos y ballesteros con +1 de ataque.", "icon": "ui/archer",
+      "effects": [{"type": "stat_add", "target": "archer", "stat": "attack", "value": 1}] },
+    "cuadras": { "name": "Cuadras reales", "description": "La caballería cuesta un 10 % menos.", "icon": "ui/stable",
+      "effects": [{"type": "cost_mult", "target": "cavalry", "value": 0.9}] },
+    "jinetes": { "name": "Orden de jinetes", "description": "La caballería tiene +10 % de vida.", "icon": "ui/horseman",
+      "effects": [{"type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1}] },
+    "armeria": { "name": "Armería", "description": "Infantería, lanceros y caballería con +1 de armadura.", "icon": "ui/blacksmith",
+      "effects": [{"type": "stat_add", "target": "infantry", "stat": "armor", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "armor", "value": 1}, {"type": "stat_add", "target": "cavalry", "stat": "armor", "value": 1}] },
+    "albaniles": { "name": "Maestros albañiles", "description": "Los edificios nuevos tienen +20 % de vida.", "icon": "ui/wall",
+      "effects": [{"type": "build_hp_mult", "target": "buildings", "value": 1.2}] },
+    "torreones": { "name": "Torreones", "description": "Las torres cuestan un 25 % menos.", "icon": "ui/tower",
+      "effects": [{"type": "cost_mult", "target": "tower", "value": 0.75}] },
+    "instruccion": { "name": "Campo de instrucción", "description": "Las tropas de tierra se entrenan un 20 % más rápido.", "icon": "ui/barracks",
+      "effects": [{"type": "train_mult", "target": "land", "value": 0.8}] },
+    "vigias": { "name": "Red de vigías", "description": "Todas las unidades ven 1 casilla más lejos.", "icon": "ui/explore",
+      "effects": [{"type": "vision_add", "target": "all", "value": 1}] },
+    "fusileria": { "name": "Fusilería", "description": "Las tropas con arma de fuego tienen +2 de ataque.", "icon": "ui/musketeer",
+      "effects": [{"type": "stat_add", "target": "gun", "stat": "attack", "value": 2}] },
+    "uniformes": { "name": "Guardia uniformada", "description": "Las tropas con arma de fuego tienen +10 % de vida.", "icon": "ui/rifleman",
+      "effects": [{"type": "stat_mult", "target": "gun", "stat": "hp", "value": 1.1}] },
+    "fundicion": { "name": "Fundición de cañones", "description": "Las armas de asedio cuestan un 15 % menos.", "icon": "ui/siege_workshop",
+      "effects": [{"type": "cost_mult", "target": "siege", "value": 0.85}] },
+    "baterias": { "name": "Baterías pesadas", "description": "Las armas de asedio tienen +15 % de ataque.", "icon": "ui/siege_workshop",
+      "effects": [{"type": "stat_mult", "target": "siege", "stat": "attack", "value": 1.15}] },
+    "blindaje": { "name": "Blindaje compuesto", "description": "Los tanques tienen +15 % de vida.", "icon": "ui/factory",
+      "effects": [{"type": "stat_mult", "target": "armor", "stat": "hp", "value": 1.15}] },
+    "acero": { "name": "Acerías", "description": "Los tanques cuestan un 15 % menos.", "icon": "ui/factory",
+      "effects": [{"type": "cost_mult", "target": "armor", "value": 0.85}] },
+    "aviacion": { "name": "Escuela de aviación", "description": "Los cazas tienen +15 % de ataque.", "icon": "ui/airfield",
+      "effects": [{"type": "stat_mult", "target": "air", "stat": "attack", "value": 1.15}] },
+    "reservas": { "name": "Ejército profesional", "description": "Los soldados modernos tienen +1 de armadura.", "icon": "ui/soldier",
+      "effects": [{"type": "stat_add", "target": "gun", "stat": "armor", "value": 1}] }
+  },
+  "monuments": {
+    "rus": {
+      "2": { "name": "Santuario de Perún", "advantages": ["aserraderos", "levas"] },
+      "3": { "name": "Catedral de Santa Sofía", "advantages": ["graneros", "cuadras"] },
+      "4": { "name": "Kremlin", "advantages": ["albaniles", "fusileria"] },
+      "5": { "name": "Palacio de Invierno", "advantages": ["industria", "baterias"] },
+      "6": { "name": "Torre Ostánkino", "advantages": ["mineria", "blindaje"] }
+    },
+    "inglaterra": {
+      "2": { "name": "Gran círculo de piedras", "advantages": ["graneros", "vigias"] },
+      "3": { "name": "Abadía normanda", "advantages": ["urbanismo", "tiradores"] },
+      "4": { "name": "Palacio Tudor", "advantages": ["casa_moneda", "uniformes"] },
+      "5": { "name": "Palacio de Cristal", "advantages": ["industria", "instruccion"] },
+      "6": { "name": "Torre de comunicaciones", "advantages": ["mineria", "aviacion"] }
+    },
+    "alemania": {
+      "2": { "name": "Santuario del bosque", "advantages": ["aserraderos", "albaniles"] },
+      "3": { "name": "Catedral de Aquisgrán", "advantages": ["casa_moneda", "armeria"] },
+      "4": { "name": "Palacio de Sanssouci", "advantages": ["graneros", "instruccion"] },
+      "5": { "name": "Reichstag", "advantages": ["industria", "fundicion"] },
+      "6": { "name": "Torre de Berlín", "advantages": ["barrios", "acero"] }
+    },
+    "francia": {
+      "2": { "name": "Gran oppidum", "advantages": ["graneros", "cuadras"] },
+      "3": { "name": "Catedral gótica", "advantages": ["casa_moneda", "jinetes"] },
+      "4": { "name": "Palacio de Versalles", "advantages": ["mercados", "fusileria"] },
+      "5": { "name": "Torre Eiffel", "advantages": ["industria", "baterias"] },
+      "6": { "name": "Gran Arco", "advantages": ["mineria", "blindaje"] }
+    },
+    "china": {
+      "2": { "name": "Altar de los bronces", "advantages": ["graneros", "levas"] },
+      "3": { "name": "Pagoda de la Oca Silvestre", "advantages": ["mercados", "tiradores"] },
+      "4": { "name": "Templo del Cielo", "advantages": ["casa_moneda", "fundicion"] },
+      "5": { "name": "Arsenal de Jiangnan", "advantages": ["industria", "fusileria"] },
+      "6": { "name": "Torre Perla de Oriente", "advantages": ["barrios", "reservas"] }
+    },
+    "japon": {
+      "2": { "name": "Torre de Yoshinogari", "advantages": ["urbanismo", "levas"] },
+      "3": { "name": "Templo Tōdai-ji", "advantages": ["canteras", "armeria"] },
+      "4": { "name": "Castillo de Himeji", "advantages": ["graneros", "torreones"] },
+      "5": { "name": "Hilandería de Tomioka", "advantages": ["industria", "uniformes"] },
+      "6": { "name": "Torre de Tokio", "advantages": ["mineria", "aviacion"] }
+    },
+    "mongolia": {
+      "2": { "name": "Piedras de ciervo", "advantages": ["calzadas", "cuadras"] },
+      "3": { "name": "Palacio de Karakórum", "advantages": ["mercados", "jinetes"] },
+      "4": { "name": "Monasterio de Erdene Zuu", "advantages": ["canteras", "instruccion"] },
+      "5": { "name": "Palacio del Bogd Kan", "advantages": ["industria", "vigias"] },
+      "6": { "name": "Memorial de Zaisan", "advantages": ["mineria", "reservas"] }
+    },
+    "otomanos": {
+      "2": { "name": "Puerta de los Leones", "advantages": ["canteras", "albaniles"] },
+      "3": { "name": "Gran Mezquita de Bursa", "advantages": ["graneros", "instruccion"] },
+      "4": { "name": "Palacio de Topkapi", "advantages": ["casa_moneda", "fundicion"] },
+      "5": { "name": "Palacio de Dolmabahçe", "advantages": ["industria", "baterias"] },
+      "6": { "name": "Torre de Çamlıca", "advantages": ["barrios", "acero"] }
+    }
+  }
+}
