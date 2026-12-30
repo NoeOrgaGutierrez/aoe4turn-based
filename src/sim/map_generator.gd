@@ -8,8 +8,6 @@ const MAX_ATTEMPTS: int = 50
 const NEAR_MAX: int = 7
 ## Distancia mínima al centro urbano: deja libre el anillo de aldeanos.
 const NEAR_MIN: int = 4
-const FOREST_SIZE: int = 10
-const BERRY_COUNT: int = 6
 const EXTRA_FORESTS: int = 80
 const EXTRA_FOREST_MIN: int = 8
 const EXTRA_FOREST_MAX: int = 16
@@ -29,6 +27,10 @@ static func generate(seed_value: int, data: GameData, map_type: String = "", siz
 	rng.seed = seed_value
 	var state: GameState = null
 	for attempt in MAX_ATTEMPTS:
+		if size > 0: # el mapa de reserva (sin tamaño) conserva las zonas de `game_config.json`
+			var spots: Dictionary = MapTypes.scatter(rng, size, players, data.map_types_data["starts"])
+			if not spots.is_empty():
+				data.use_starts(spots["start_positions"], spots["start_radius"])
 		state = _try_generate(seed_value, data, rng, type, attempt, players)
 		if state != null:
 			return state
@@ -50,43 +52,33 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 		s.stocks_by[who] = data.initial_stocks()
 	# Biomas por clima y terreno del suelo, luego el relieve (agua, vados, montañas): por hash de la semilla, sin
 	# gastar números del `rng`.
-	BiomeGenerator.fill(s.map, seed_value, data, type)
-	var terrain := TerrainGenerator.build(s.map, seed_value, data, type, attempt)
-	var trees_mult: float = float(data.map_type(type).get("trees", 1.0))
+	var vrng := RandomNumberGenerator.new()
+	vrng.seed = TerrainGenerator.seed_hash(seed_value, "variant_" + type, attempt)
+	var variant: Dictionary = MapTypes.variant(data.map_types_data, type, vrng)
+	BiomeGenerator.fill(s.map, seed_value, data, variant)
+	var terrain := TerrainGenerator.build(s.map, seed_value, data, type, attempt, variant)
+	var trees_mult: float = float(variant["trees"])
 
-	# Zonas de inicio: la 0 es del jugador (centro urbano). Con dos, la 1 es su espejo exacto por giro de 180°.
+	# Zonas de inicio, una por jugador en el orden de `players`. En solitario hay dos y la segunda queda libre.
 	var starts: Array[Vector2i] = data.start_positions()
+	s.starts = starts
+	s.start_radius = data.start_radius()
 	# Casillas a las que se llega andando desde la zona 0 (solo terreno): ningún recurso garantizado cae en una isla.
 	var reach: PackedByteArray = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, starts[0])
 	for start in starts:
 		if reach[start.y * size.x + start.x] == 0:
 			return null
-	var tc: Building = _add_town_center(s, data, s.players[0], starts[0] - data.building_size("town_center") / 2)
+	for i in s.players.size():
+		_add_town_center(s, data, s.players[i], starts[i] - data.building_size("town_center") / 2)
 	s.rebuild_occupancy()
+	var centers: Array = s.buildings.values()
+	var tc: Building = centers[0]
 
-	# Recursos garantizados (FR-003) de la zona 0; luego se copian espejados a la zona 1. Con más jugadores no hay espejo
-	# que valga para todos: cada zona recibe los mismos recursos, a las mismas distancias, colocados al azar.
+	# Recursos garantizados (FR-003): cada zona, los suyos, con cantidades y sitios al azar.
 	var used: Dictionary = {}
-	if not _place_start_resources(s, tc, rng, data, used, reach):
-		return null
-	if starts.size() > 2:
-		for i in range(1, starts.size()):
-			_add_town_center(s, data, s.players[i], starts[i] - tc.size / 2)
-		s.rebuild_occupancy()
-		for b: Building in s.buildings.values():
-			if b != tc and not _place_start_resources(s, b, rng, data, used, reach):
-				return null
-	else:
-		for r: ResourceNode in s.resources.values().duplicate():
-			var m := ResourceNode.new()
-			m.id = s.new_id()
-			m.type = r.type
-			m.pos = mirror(r.pos, size)
-			m.remaining = r.remaining
-			if used.has(m.pos) or not s.map.is_walkable(m.pos) or not s.map.is_buildable_ground(m.pos):
-				return null
-			s.resources[m.id] = m
-			used[m.pos] = true
+	for b: Building in centers:
+		if not _place_start_resources(s, b, rng, data, used, reach):
+			return null
 	var keep: Dictionary = {}
 	for id in s.resources:
 		keep[id] = true
@@ -96,8 +88,8 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 
 	# Vetas de piedra y oro pegadas a las montañas (solo si el tipo de mapa las tiene).
 	terrain.place_ores(s, data, used)
-	# Oro y piedra por todo el mapa, a partes iguales: se tiene que poder llegar a todas las vetas.
-	for id in MineGenerator.place(s, data, used):
+	# Oro y piedra por todo el mapa: se tiene que poder llegar a todas las vetas.
+	for id in MineGenerator.place(s, data, used, reach):
 		keep[id] = true
 
 	# Bosques extra repartidos por el mapa, fuera de las zonas de inicio (con 2 casillas de margen) (pueden fallar sin invalidar el mapa).
@@ -110,24 +102,20 @@ static func _try_generate(seed_value: int, data: GameData, rng: RandomNumberGene
 	# Árboles sueltos y arboledas por bioma, sin tapar las bandas de paso ni las zonas de inicio (parte 5 de #210).
 	TreeGenerator.fill(s, data, used, trees_mult)
 
-	# Aldeanos en casillas libres adyacentes al centro urbano.
-	var ring: Array[Vector2i] = _place_units(s, data, tc, rng, used)
-	if ring.is_empty():
-		return null
-	s.rebuild_occupancy()
-	if s.players.size() == 2:
-		_place_rival(s, data, tc)
-	for b: Building in s.buildings.values().duplicate():
-		if s.players.size() > 2 and b != tc and _place_units(s, data, b, rng, used).is_empty():
+	# Aldeanos en casillas libres adyacentes a cada centro urbano.
+	for b: Building in centers:
+		if _place_units(s, data, b, rng, used).is_empty():
 			return null
-	# Todo lo garantizado y las unidades de las dos bases deben ser alcanzables: si los árboles lo impiden se abre paso.
-	if not MapConnectivity.ensure(s, ring[0], keep):
+	s.rebuild_occupancy()
+	var door: Vector2i = s.units.values()[0].pos
+	# Todo lo garantizado y las unidades de las bases deben ser alcanzables: si los árboles lo impiden se abre paso.
+	if not MapConnectivity.ensure(s, door, keep):
 		return null
-	reach = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, ring[0])
+	reach = MapConnectivity.field(s.map.walkable_grid(), size.x, size.y, door)
 	_place_relics(s, data, reach)
-	FaunaGenerator.place(s, data, used, reach, type)
+	FaunaGenerator.place(s, data, used, reach, type, variant.get("fauna", {}))
 	# Una manada puede haber tapado un paso estrecho: se comprueba otra vez (como mucho borra algún animal).
-	if not MapConnectivity.ensure(s, ring[0], keep):
+	if not MapConnectivity.ensure(s, door, keep):
 		return null
 	Treasures.place(s, data, reach)
 	Trade.place_posts(s, data, reach)
@@ -155,8 +143,9 @@ static func _add_town_center(s: GameState, data: GameData, who: String, origin: 
 ## Bosque, bayas, oro y piedra a mano de una base. false si no caben.
 static func _place_start_resources(s: GameState, tc: Building, rng: RandomNumberGenerator, data: GameData, used: Dictionary,
 		reach: PackedByteArray) -> bool:
-	for group: Array in [["wood", FOREST_SIZE], ["food", BERRY_COUNT], ["gold", 1], ["stone", 1]]:
-		if not _place_cluster(s, tc, rng, data, group[0], group[1], used, true, [], 14, reach):
+	for type in ["wood", "food", "gold", "stone"]:
+		var amount: Array = data.config["start_resources"][type]
+		if not _place_cluster(s, tc, rng, data, type, rng.randi_range(int(amount[0]), int(amount[1])), used, true, [], 14, reach):
 			return false
 	return true
 
@@ -178,52 +167,23 @@ static func _place_units(s: GameState, data: GameData, tc: Building, rng: Random
 	return ring
 
 
-## Segundo jugador (#222, parte 1): centro urbano, aldeanos y explorador en la zona 2, espejo exacto (giro de 180°) del
-## centro urbano y de las unidades del jugador. Si alguna casilla espejada no estuviera libre usa la libre más cercana
-## junto al centro urbano rival. No gasta números del `rng` del mapa.
-static func _place_rival(s: GameState, data: GameData, tc: Building) -> void:
-	var size: Vector2i = data.map_size()
-	var rtc: Building = _add_town_center(s, data, Unit.OWNER_RIVAL, mirror(tc.origin + tc.size - Vector2i.ONE, size))
-	s.rebuild_occupancy()
-	var taken: Dictionary = {}
-	var mine: Array = s.units.keys()
-	mine.sort()
-	for id in mine:
-		var pu: Unit = s.units[id]
-		if pu.owner != Unit.OWNER_PLAYER:
-			continue
-		var cell: Vector2i = mirror(pu.pos, size)
-		if not s.map.is_walkable(cell) or taken.has(cell):
-			cell = Pathfinder.NO_CELL
-			for c in rtc.adjacent_cells():
-				if s.map.in_bounds(c) and s.map.is_walkable(c) and not taken.has(c):
-					cell = c
-					break
-		var u := Unit.create(s.new_id(), pu.kind, cell, data)
-		u.owner = Unit.OWNER_RIVAL
-		s.units[u.id] = u
-		taken[cell] = true
-
-
-## Reliquias (`relics` de `game_config.json`): pares espejados en casillas a las que se llega, lejos de las bases y entre sí.
+## Reliquias (`relics` de `game_config.json`): en casillas a las que se llega, lejos de las bases y entre sí (algo menos si no caben).
 ## Cada una guarda además oro (`Treasures`). Usa su propio generador sembrado con la semilla: no gasta números del `rng` del mapa.
 static func _place_relics(s: GameState, data: GameData, reach: PackedByteArray) -> void:
 	var cfg: Dictionary = data.relic_rules()
-	var wanted: int = MapTypes.per_players(int(cfg["pairs"]), s.players.size()) * 2
+	var wanted: int = MapTypes.per_players(int(cfg["count"]), s.players.size())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([s.seed, "relics"])
 	var starts: Array[Vector2i] = data.start_positions()
-	var gap: int = int(cfg["min_distance"])
-	for attempt in 2000:
+	for attempt in 4000:
 		if s.relics.size() >= wanted:
 			return
+		var ease: float = 1.0 - 0.6 * float(attempt) / 4000.0
 		var c := Vector2i(rng.randi_range(2, s.map.width - 3), rng.randi_range(2, s.map.height - 3))
-		var m: Vector2i = mirror(c, Vector2i(s.map.width, s.map.height))
-		var pair: Array[Vector2i] = [c, m]
-		if _far_from(c, [m] as Array[Vector2i], gap) and pair.all(func(p: Vector2i) -> bool:
-				return s.map.is_walkable(p) and reach[p.y * s.map.width + p.x] == 1 \
-					and _far_from(p, starts, int(cfg["min_start_distance"])) and _far_from(p, s.relics, gap)):
-			s.relics.append_array(pair)
+		if s.map.is_walkable(c) and reach[c.y * s.map.width + c.x] == 1 \
+				and _far_from(c, starts, maxi(int(cfg["min_start_distance"] * ease), data.start_radius())) \
+				and _far_from(c, s.relics, int(cfg["min_distance"] * ease)):
+			s.relics.append(c)
 
 
 static func _far_from(c: Vector2i, others: Array[Vector2i], dist: int) -> bool:
@@ -301,25 +261,14 @@ static func _cell_ok(s: GameState, tc: Building, p: Vector2i, used: Dictionary, 
 	return d <= NEAR_MAX if near else true
 
 
-## Casilla espejo por giro de 180° del mapa.
-static func mirror(p: Vector2i, size: Vector2i) -> Vector2i:
-	return Vector2i(size.x - 1 - p.x, size.y - 1 - p.y)
-
-
-## Casillas de centro urbano reservadas en las demás zonas (con dos, el espejo de las del jugador).
+## Casillas de centro urbano reservadas en las demás zonas (en solitario, la segunda se queda libre).
 static func reserved_town_center_cells(data: GameData) -> Array[Vector2i]:
-	var size: Vector2i = data.map_size()
 	var tsize: Vector2i = data.building_size("town_center")
-	var starts: Array[Vector2i] = data.start_positions()
 	var out: Array[Vector2i] = []
-	for dy in tsize.y:
-		for dx in tsize.x:
-			var d := Vector2i(dx, dy) - tsize / 2
-			if starts.size() == 2:
-				out.append(mirror(starts[0] + d, size))
-			else:
-				for start in starts.slice(1):
-					out.append(start + d)
+	for start in data.start_positions().slice(1):
+		for dy in tsize.y:
+			for dx in tsize.x:
+				out.append(start + Vector2i(dx, dy) - tsize / 2)
 	return out
 
 

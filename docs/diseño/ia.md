@@ -18,8 +18,9 @@ jugador y **sin trampas**: solo usa lo que ve su propia niebla.
   `stocks`, `rival_stocks`, `vision` y `rival_vision` son atajos a los dos primeros.
 - `GameSession.new_match` crea la partida. Al terminar el turno juega cada IA (`RivalAI.play(sesión, bando)`), por orden de plaza, con
   las mismas reglas para todas y sin ver lo que ordenan las demás más que en el mapa.
-- Mientras no conoce una base ajena, marcha hacia la **zona de inicio más cercana** de quien siga en juego; así las IA también se
-  atacan entre ellas y no van todas a por ti.
+- **No sabe dónde están los demás** (Noe, 30 dic 2026: bases en cualquier sitio): conoce una base cuando ve su zona o un edificio suyo
+  (`_known_enemy`). Hasta entonces explora y su ejército va al sitio sin explorar más cercano donde cabría una base (`_guess_enemy`).
+  Entre las conocidas va a la más cercana de quien siga en juego: las IA también se atacan entre ellas.
 - Tests en `tests/test_many_players.gd` y, de lo que sabe hacer la IA, en `tests/test_rival_renovada.gd`.
 
 ## Segundo jugador (parte 1, hecha)
@@ -39,9 +40,9 @@ ve, deposita en lo suyo). Las unidades del rival y las del jugador se atacan por
   edificios. Una unidad o edificio ve para su dueño, nunca para el otro.
 - Cada unidad, edificio y obra lleva su `owner`. Una orden solo vale sobre lo propio; depositar, construir y
   producir solo con lo propio (un aldeano no deposita en un depósito rival). Los recursos del mapa son de todos.
-- Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
-  (2) grupos de aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
-  recursos garantizados. Mismas reservas iniciales: sin ventaja.
+- Inicio: en la zona 2 (`start_positions[1]`) el rival tiene un centro urbano, `initial_villagers`
+  (2) grupos de aldeanos y `initial_scouts` (1) explorador, junto a él, con sus propios
+  recursos garantizados (`mapa.md`). Mismas reservas iniciales: sin ventaja.
 - **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (ocho; se eligen al crear la partida. De serie, jugador azul, rival rojo anaranjado). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
   como se vieron (ver `mapa.md`). Nunca las reservas, órdenes ni planes del rival. Los edificios rivales
@@ -114,7 +115,7 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
 `data/ai.json`. En el turno, después de granjas y antes de repartir aldeanos:
 
 - **Cuartel**: con `barracks_after_pop` (10) de población y madera para él, construye el primero junto a su centro urbano,
-  desplazado 4 casillas hacia la zona del jugador (por simetría del mapa, sin ver nada). **Mientras ahorra para el primero,
+  desplazado 4 casillas hacia la base enemiga que conoce o, si no conoce ninguna, hacia el centro del mapa. **Mientras ahorra para el primero,
   los depósitos de oro y piedra y las granjas esperan** (las casas no), porque si no la madera se gasta siempre antes de llegar a 150. El segundo
   (hasta `max_barracks`, 2) llega con `second_barracks_villagers` (18) aldeanos y no frena nada.
 - **Campo de tiro**: con edad 2 y `archery_after_pop` (13) de población, construye uno (si no supera `max_archery_ranges`).
@@ -155,7 +156,7 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Escuadras a medias**: junta las que puede al empezar su turno, con la misma orden que el jugador (menos en fácil).
 - **Objetivo**: solo edificios que ha visto. Primero el centro urbano (decide la partida), luego los militares y torres, y al final
   casas, granjas y depósitos; cuentan la distancia y las torres de alrededor. Sin nada conocido, va a donde vio aldeanos por última vez, a la
-  zona de inicio del contrario más cercano (por simetría) o a lo que quede sin explorar junto a ella.
+  base enemiga más cercana que conoce, a lo que quede sin explorar junto a ella o, si no conoce ninguna, a buscarla.
 - **Pelear** (`engage`): da a cada enemigo los golpes justos para tumbarlo, empezando por el que más daño hace para la vida que le
   queda; los demás van al que mejor castigan. Quien dispara andando (mangudai) tira y se aparta. El asedio sigue con los edificios.
 - **Retirarse**: si ha perdido más de la mitad sin ir ganando, o si lo que tiene delante le supera (`retreat_pct`). Antes, si con los que vienen
@@ -263,7 +264,7 @@ tengan sus edificios y unidades en `data/`. Empieza con `support_after_villagers
 
 Con el primer cuartel en pie y sin estar ahorrando para el campo de tiro o el establo, la IA puede construir torres y
 una muralla corta con puerta. Respeta las edades y los costes mediante las mismas órdenes de construcción que el jugador.
-Las coloca por simetría respecto a la base del rival, sin consultar casillas ocultas: una torre cada vez, hasta
+Las coloca hacia la base enemiga que conoce (o el centro del mapa), sin consultar casillas ocultas: una torre cada vez, hasta
 `max_towers`; cuando tiene piedra suficiente, construye una puerta central y los tramos laterales con `build_wall_line`.
 La muralla se intenta una sola vez. Parámetros comunes en `data/ai.json`: `tower_after_pop` 24, `wall_half_length` 3,
 `wall_after_pop` 26, `wall_distance` 13; fácil usa media longitud 2, difícil permite 2 torres y usa media longitud
@@ -301,7 +302,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 - Dado el rival, entonces las órdenes que da pasan por las mismas validaciones que las del jugador (costes, población,
   alcance, niebla): ninguna orden "imposible" modifica el estado.
 - Dado un rival sin ver nada del jugador, entonces no manda a sus unidades hacia la base del jugador con conocimiento
-  del mapa (solo explora o marcha hacia la zona 1 por simetría, ver Ataque); sus decisiones no cambian si se cambia lo
+  del mapa (solo explora o la busca, ver Ataque); sus decisiones no cambian si se cambia lo
   que hay fuera de su visión (test: mismo rival, distinto jugador oculto, mismas órdenes).
 - Dado un ejército de `wave_size` soldados después de `first_attack_turn`, entonces la oleada marcha y ataca la base del jugador.
 - Dado un enemigo visible dentro de `defend_radius` de un edificio del rival, entonces sus soldados lo atacan.

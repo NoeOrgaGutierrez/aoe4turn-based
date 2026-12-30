@@ -813,7 +813,7 @@ func map_size() -> Vector2i:
 	return Vector2i(int(config["map_width"]), int(config["map_height"]))
 
 
-## Centros de las zonas de inicio (la 0 es la del jugador; la 1 es su espejo por giro de 180°).
+## Centros de las zonas de inicio, en el orden de las plazas (la 0 es la del jugador). Son las de la partida en curso: `use_starts`.
 func start_positions() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for p in config.get("start_positions", []):
@@ -852,6 +852,13 @@ func use_map_size(size: int, count: int = 2) -> void:
 	_size_overridden = true
 
 
+## Pone las zonas de inicio de esta partida (las sorteadas al generar o las del guardado), sobre el tamaño de `use_map_size`.
+func use_starts(positions: Array, radius: int) -> void:
+	config["start_positions"] = positions
+	config["start_radius"] = radius
+	_size_overridden = true
+
+
 ## Lado del mapa para `count` jugadores a partir del elegido (`player_scale` de `map_types.json`).
 func map_size_for(size: int, count: int) -> int:
 	return MapTypes.size_for(size, count, map_types_data.get("player_scale", {}))
@@ -867,6 +874,11 @@ func map_type_ids() -> Array[String]:
 
 func default_map_type() -> String:
 	return String(map_types_data.get("default", "continental"))
+
+
+## El que sale elegido en el menú.
+func menu_map_type() -> String:
+	return String(map_types_data.get("menu_default", default_map_type()))
 
 
 ## Datos de un tipo de mapa (vacío si no existe).
@@ -910,26 +922,26 @@ func site_vision() -> int:
 	return int(config.get("site_vision", 2))
 
 
-## Vetas de oro y piedra repartidas por el mapa (`MineGenerator`): `count` en un mapa de 72×72, `vein` minas por veta y `spacing`
+## Vetas de oro y piedra repartidas por el mapa (`MineGenerator`): `count` en un mapa de 72×72, `vein` [mín, máx] minas por veta y `spacing`
 ## casillas entre ellas.
 func mine_rules() -> Dictionary:
-	var out: Dictionary = {"count": 0, "vein": 1, "spacing": 12}
+	var out: Dictionary = {"count": 0, "vein": [1, 1], "spacing": 12}
 	out.merge(config.get("mines", {}), true)
 	return out
 
 
-## Tesoros del mapa (`Treasures`): pares sueltos, cantidades por recurso, distancias a las bases, separación, oro junto a
+## Tesoros del mapa (`Treasures`): cuántos sueltos, cantidades por recurso, distancias a las bases, separación, oro junto a
 ## cada reliquia y cuánto se desvía un explorador automático a por uno.
 func treasure_rules() -> Dictionary:
-	var out: Dictionary = {"pairs": 0, "amounts": {}, "min_start_distance": 14, "max_start_distance": 50, "spacing": 8,
+	var out: Dictionary = {"count": 0, "amounts": {}, "min_start_distance": 14, "spacing": 8,
 		"relic_gold": 0, "detour": 8}
 	out.merge(config.get("treasures", {}), true)
 	return out
 
 
-## Reliquias del mapa: pares espejados y distancias mínimas (Chebyshev) a las zonas de inicio y entre ellas.
+## Reliquias del mapa: cuántas y distancias mínimas (Chebyshev) a las zonas de inicio y entre ellas.
 func relic_rules() -> Dictionary:
-	var out: Dictionary = {"pairs": 0, "min_start_distance": 20, "min_distance": 20}
+	var out: Dictionary = {"count": 0, "min_start_distance": 20, "min_distance": 20}
 	out.merge(config.get("relics", {}), true)
 	return out
 
@@ -1107,15 +1119,6 @@ func biome(id: String) -> Dictionary:
 ## Escala del ruido que reparte los biomas (casillas por mancha).
 func biome_scale() -> int:
 	return int(biomes_data.get("biome_scale", 36))
-
-
-## Casillas de pradera obligada alrededor de cada zona de inicio (más allá del radio) y casillas de degradado.
-func biome_start_margin() -> int:
-	return int(biomes_data.get("start_margin", 8))
-
-
-func biome_start_fade() -> int:
-	return int(biomes_data.get("start_fade", 10))
 
 
 ## `tree_density` del bioma con ese índice de `biome_ids()`.
@@ -1534,6 +1537,11 @@ func _validate_vision() -> void:
 
 
 func _validate_start_zones() -> void:
+	for t in RESOURCE_TYPES:
+		if not MapTypes._range_ok(config.get("start_resources", {}).get(t), 1):
+			errors.append("game_config.json: start_resources.%s debe ser [mín, máx] con mín >= 1" % t)
+	if not MapTypes._range_ok(mine_rules()["vein"], 1):
+		errors.append("game_config.json: mines.vein debe ser [mín, máx] con mín >= 1")
 	if not config.has("start_positions"):
 		return
 	var sp: Variant = config["start_positions"]
@@ -1667,8 +1675,8 @@ func _validate_world() -> void:
 			seen.append(id)
 		if not _is_int(event.get("age", 0)) or int(event.get("age", 0)) < 2 or int(event.get("age", 0)) > age_count():
 			errors.append("world.json: %s.age debe estar entre 2 y %d" % [id, age_count()])
-		if not _is_int(event.get("pairs", 0)) or int(event.get("pairs", 0)) < 1:
-			errors.append("world.json: %s.pairs debe ser un entero > 0" % id)
+		if not _is_int(event.get("count", 0)) or int(event.get("count", 0)) < 1:
+			errors.append("world.json: %s.count debe ser un entero > 0" % id)
 		if not resource_defs.has(String(event.get("resource", ""))):
 			errors.append("world.json: %s.resource no existe" % id)
 		var types: Variant = event.get("resource_types", [])

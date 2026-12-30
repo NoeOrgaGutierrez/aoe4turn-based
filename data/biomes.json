@@ -17,8 +17,6 @@
     "band_wobble": 4
   },
   "biome_scale": 36,
-  "start_margin": 2,
-  "start_fade": 10,
   "biomes": {
     "meadow": {
       "name": "Pradera",

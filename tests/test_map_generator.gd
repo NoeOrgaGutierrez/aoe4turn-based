@@ -138,7 +138,7 @@ func test_different_seed_different_map() -> void:
 	assert_true(a.to_dict() != b.to_dict(), "semillas distintas dan mapas distintos")
 
 
-## Recursos garantizados de la zona `z` (0 = jugador, 1 = espejo), por tipo.
+## Recursos garantizados de la zona `z` (0 = jugador, 1 = rival), por tipo.
 func _zone_nodes(s: GameState, data: GameData, z: int) -> Array[ResourceNode]:
 	var c: Vector2i = data.start_positions()[z]
 	var out: Array[ResourceNode] = []
@@ -148,36 +148,96 @@ func _zone_nodes(s: GameState, data: GameData, z: int) -> Array[ResourceNode]:
 	return out
 
 
-func test_start_zones_are_mirrored() -> void:
+## Las bases salen en cualquier parte: esquinas, bordes o centro, y ni a la misma distancia ni enfrentadas.
+func test_starts_are_all_over_the_map() -> void:
 	var data := _data()
-	var size := data.map_size()
-	var starts := data.start_positions()
-	assert_eq(starts.size(), 2)
-	assert_eq(MapGenerator.mirror(starts[0], size), starts[1], "zona 1 = giro de 180° de la 0")
-	for sd in SEEDS:
-		var s: GameState = MapGenerator.generate(sd, data)
-		var a: Array[Vector2i] = []
-		var b: Array[Vector2i] = []
-		for r in _zone_nodes(s, data, 0):
-			a.append(MapGenerator.mirror(r.pos, size))
-		for r in _zone_nodes(s, data, 1):
-			b.append(r.pos)
-		a.sort()
-		b.sort()
-		assert_eq(a, b, "recursos de la zona 1 = espejo de los de la 0, seed %d" % sd)
-		assert_true(a.size() >= 18, "zona con sus recursos seed %d" % sd)
+	var size: int = 72
+	var ninths: Dictionary = {}
+	var gaps: Array[float] = []
+	for sd in 60:
+		var spots: Dictionary = MapTypes.scatter(_rng(sd), size, 2, data.map_types_data["starts"])
+		var p: Array = spots["start_positions"]
+		var r: int = spots["start_radius"]
+		for c: Array in p:
+			assert_true(c[0] > r and c[1] > r and c[0] < size - 1 - r and c[1] < size - 1 - r, "la zona cabe entera")
+		ninths[Vector2i(p[0][0] * 3 / size, p[0][1] * 3 / size)] = true
+		gaps.append(Vector2(p[0][0], p[0][1]).distance_to(Vector2(p[1][0], p[1][1])))
+		assert_true(maxi(absi(p[0][0] - p[1][0]), absi(p[0][1] - p[1][1])) > 2 * r, "las zonas no se pisan")
+	assert_true(ninths.size() >= 8, "por todo el mapa: %s" % str(ninths.keys()))
+	assert_true(gaps.max() - gaps.min() > size * 0.25, "unas veces cerca y otras lejos")
+
+
+func test_scatter_fits_every_size_and_player_count() -> void:
+	var data := _data()
+	for size: int in [56, 72, 96]:
+		for n in range(1, 9):
+			for sd in 5:
+				var spots: Dictionary = MapTypes.scatter(_rng(sd), data.map_size_for(size, n), n, data.map_types_data["starts"])
+				assert_eq(spots.get("start_positions", []).size(), maxi(n, 2), "%d jugadores en %d" % [n, size])
+
+
+func _rng(sd: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sd
+	return rng
+
+
+## «Al azar» mezcla el relieve de los demás tipos: salen mapas con y sin cada cosa, y todos valen.
+func test_random_type_mixes_the_others() -> void:
+	var data := _data()
+	var seen: Dictionary = {}
+	for sd in 40:
+		var v: Dictionary = MapTypes.variant(data.map_types_data, "azar", _rng(sd))
+		assert_true(not v.has("mix") and v.has("climate") and v.has("trees") and v.has("fauna"), "tipo completo")
+		for k in ["lakes", "river", "mountains", "oases"]:
+			seen["%s %s" % [k, v.has(k)]] = true
+	assert_eq(seen.size(), 8, "con y sin cada relieve")
+	var tried: Dictionary = data.map_types_data.duplicate(true)
+	tried["types"]["azar"]["mix"]["lava"] = 1.0
+	assert_true(not MapTypes.validate(tried, data.fauna_data, data.biomes_data, data.units).is_empty(), "un relieve que no existe")
+
+
+## Una base puede salir mejor que la otra: las dos mitades ya no son espejo.
+func test_halves_are_not_mirrored() -> void:
+	var data := _data()
+	var s: GameState = MapGenerator.generate(3, data, "lagos", 72)
+	var same: int = 0
+	var water: int = 0
+	for i in s.map.terrain.size():
+		if s.map.terrain[i] == GameMap.TERRAIN_DEEP_WATER:
+			water += 1
+			same += int(s.map.terrain[s.map.terrain.size() - 1 - i] == GameMap.TERRAIN_DEEP_WATER)
+	assert_true(water > 0 and same < water, "agua %d, repetida enfrente %d" % [water, same])
+
+
+## Todos los tipos y tamaños dan un mapa en el que se llega andando de una base a las demás.
+func test_every_type_connects_the_bases() -> void:
+	var data := _data()
+	for type in data.map_type_ids():
+		for sd in 4:
+			var players: int = [2, 2, 3, 6][sd]
+			var s: GameState = MapGenerator.generate(sd + 100, data, type, data.map_size_for(56, players), players)
+			var field: PackedInt32Array = Pathfinder.distance_field(s.map, s.units.values()[0].pos)
+			assert_eq(s.starts.size(), players)
+			for u: Unit in s.units.values():
+				assert_true(field[u.pos.y * s.map.width + u.pos.x] >= 0, "%s semilla %d: se llega a %s" % [type, sd, u.owner])
+
+
+func test_starts_survive_saving() -> void:
+	var a := GameSession.new()
+	a.new_game(5, "", "", "", "azar", 56)
+	var b := GameSession.new()
+	b.new_game(9, "", "", "", "azar", 72)
+	assert_true(b.load_game(GameState.from_dict(JSON.parse_string(JSON.stringify(a.state.to_dict())))))
+	assert_eq(b.data.start_positions(), a.data.start_positions())
+	assert_eq(b.data.start_radius(), a.data.start_radius())
 
 
 func test_both_zones_have_guaranteed_resources_at_4_to_7() -> void:
 	var data := _data()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		var tc: Building = _town_center(s)
-		var tsize := data.building_size("town_center")
-		var mirror_tc := Building.new()
-		mirror_tc.size = tsize
-		mirror_tc.origin = MapGenerator.mirror(tc.origin + tsize - Vector2i.ONE, data.map_size())
-		for b: Building in [tc, mirror_tc]:
+		for b: Building in [_town_center(s), _rival_town_center(s)]:
 			var counts := {"wood": 0, "food": 0, "gold": 0, "stone": 0}
 			var wood: Array[ResourceNode] = []
 			for r: ResourceNode in s.resources.values():
@@ -189,8 +249,8 @@ func test_both_zones_have_guaranteed_resources_at_4_to_7() -> void:
 						wood.append(r)
 			assert_true(_largest_cluster(wood) >= 8, "bosque >= 8 seed %d" % sd)
 			assert_true(counts["food"] >= 5, "bayas >= 5 seed %d" % sd)
-			assert_eq(counts["gold"], 1, "oro seed %d" % sd)
-			assert_eq(counts["stone"], 1, "piedra seed %d" % sd)
+			assert_true(counts["gold"] in [1, 2], "oro seed %d" % sd)
+			assert_true(counts["stone"] in [1, 2], "piedra seed %d" % sd)
 
 
 func test_second_zone_is_empty_and_reserved() -> void:
@@ -199,7 +259,7 @@ func test_second_zone_is_empty_and_reserved() -> void:
 		var s: GameState = MapGenerator.generate(sd, data)
 		var owned: Array = s.buildings.values().filter(func(b: Building) -> bool: return b.owner != Unit.OWNER_NEUTRAL)
 		assert_eq(owned.size(), 2, "un centro urbano por jugador")
-		assert_eq(s.buildings.size() - owned.size(), 2, "y una pareja de puestos comerciales neutrales")
+		assert_eq(s.buildings.size() - owned.size(), 2, "y dos puestos comerciales neutrales")
 		var res_cells: Dictionary = {}
 		for r: ResourceNode in s.resources.values():
 			res_cells[r.pos] = true
@@ -216,8 +276,8 @@ func test_extra_forests_stay_out_of_start_zones() -> void:
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
 		var near := _zone_nodes(s, data, 0).size() + _zone_nodes(s, data, 1).size()
-		# Solo los garantizados: 2 zonas x (10 árboles + 6 bayas + oro + piedra).
-		assert_eq(near, 36, "sin bosques extra dentro de las zonas seed %d" % sd)
+		# Solo los garantizados: 2 zonas x (8 a 18 árboles + 5 a 9 bayas + 1 o 2 de oro + 1 o 2 de piedra).
+		assert_true(near >= 30 and near <= 62, "sin bosques extra dentro de las zonas seed %d" % sd)
 		assert_true(s.resources.size() > 300, "más recursos que en 64x64 seed %d" % sd)
 		keep[sd] = true
 
@@ -247,15 +307,14 @@ func test_connectivity_between_zones_and_resources() -> void:
 		assert_true(tc != null)
 
 
-func test_relics_come_in_mirrored_pairs_away_from_starts() -> void:
+func test_relics_are_away_from_starts() -> void:
 	var data := _data()
 	var cfg: Dictionary = data.relic_rules()
 	for sd in SEEDS:
 		var s: GameState = MapGenerator.generate(sd, data)
-		assert_eq(s.relics.size(), int(cfg["pairs"]) * 2, "todas caben, seed %d" % sd)
+		assert_eq(s.relics.size(), int(cfg["count"]), "todas caben, seed %d" % sd)
 		for p in s.relics:
 			assert_true(s.map.is_walkable(p), "reliquia en casilla transitable")
-			assert_true(s.relics.has(MapGenerator.mirror(p, data.map_size())), "tiene su espejo")
 			assert_true(MapGenerator._far_from(p, data.start_positions(), int(cfg["min_start_distance"])), "lejos de las bases")
 			for o in s.relics:
 				assert_true(o == p or MapGenerator._far_from(p, [o] as Array[Vector2i], int(cfg["min_distance"])), "lejos de otras")

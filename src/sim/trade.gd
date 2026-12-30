@@ -378,12 +378,12 @@ static func _arrive(state: GameState, data: GameData, u: Unit, home: Building, g
 
 # --- Puestos comerciales del mapa ---
 
-## Coloca los puestos en parejas espejadas, a media distancia de las bases, con un generador propio (no gasta números del `rng` del
+## Coloca los puestos al azar, lejos de las bases y entre sí, con un generador propio (no gasta números del `rng` del
 ## mapa). El anillo de alrededor queda libre: nunca cortan un paso. `reach`: casillas a las que se llega desde las bases.
 static func place_posts(state: GameState, data: GameData, reach: PackedByteArray) -> void:
 	var cfg: Dictionary = rules(data)
-	var pairs: int = MapTypes.per_players(int(cfg.get("post_pairs", 0)), state.players.size())
-	if pairs <= 0:
+	var wanted: int = MapTypes.per_players(int(cfg.get("posts", 0)), state.players.size())
+	if wanted <= 0:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([state.seed, "trading_posts"])
@@ -392,17 +392,14 @@ static func place_posts(state: GameState, data: GameData, reach: PackedByteArray
 	var starts: Array[Vector2i] = data.start_positions()
 	var corners: Array[Vector2i] = []
 	for attempt in 6000:
-		if corners.size() >= pairs * 2:
+		if corners.size() >= wanted:
 			break
 		# Si el terreno no deja, se va conformando con sitios más cerca de las bases y entre sí.
 		var ease: float = 1.0 - 0.5 * float(attempt) / 6000.0
 		var near: int = int(side * float(cfg["post_min_distance"]) * ease)
 		var c := Vector2i(rng.randi_range(2, state.map.width - size.x - 2), rng.randi_range(2, state.map.height - size.y - 2))
-		var m: Vector2i = MapGenerator.mirror(c + size - Vector2i.ONE, Vector2i(state.map.width, state.map.height))
-		if MapGenerator._far_from(c, starts, near) and MapGenerator._far_from(m, starts, near) \
-				and MapGenerator._far_from(c, corners + ([m] as Array[Vector2i]), near) and MapGenerator._far_from(m, corners, near) \
-				and _clear(state, c, size, reach) and _clear(state, m, size, reach):
-			corners.append_array([c, m])
+		if MapGenerator._far_from(c, starts, near) and MapGenerator._far_from(c, corners, near) and _clear(state, c, size, reach):
+			corners.append(c)
 	for c in corners:
 		var b := Building.new()
 		b.id = state.new_id()

@@ -149,7 +149,9 @@ func load_game(loaded: GameState) -> bool:
 		return false
 	state = loaded
 	data.use_options(state.options)
-	data.use_map_size(state.map.width, state.players.size()) # las zonas de inicio salen del tamaño y de cuántos juegan
+	data.use_map_size(state.map.width, state.players.size())
+	if not state.starts.is_empty(): # un guardado antiguo se queda con las de su tamaño
+		data.use_starts(state.starts.map(func(p: Vector2i) -> Array: return [p.x, p.y]), state.start_radius)
 	_reset_phases()
 	is_resolving = loaded.winner != ""
 	_choose_viewer()

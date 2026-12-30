@@ -73,7 +73,7 @@ func _ready() -> void:
 		var chosen: Dictionary = {}
 		for o: String in String(get_meta("opciones", "")).split(",", false):
 			chosen[o.get_slice("=", 0)] = o.get_slice("=", 1)
-		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), players, String(get_meta("mapa", "")), 0, chosen)
+		_start_new(int(get_meta("semilla", int(Time.get_unix_time_from_system()))), players, String(get_meta("mapa", "")), 72, chosen) # el tamaño normal del menú
 		return
 	_red = PartidaRed.new()
 	_red.name = "PartidaRed"

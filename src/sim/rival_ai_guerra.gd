@@ -729,6 +729,8 @@ static func _search(ai: RivalAI, members: Array[Unit], free: Array[Unit]) -> voi
 ## Casilla a la que marcha una oleada que aún no ha visto la base: junto a la zona del otro lado, lo bastante cerca para descubrirla.
 static func _zone_target(ai: RivalAI) -> Vector2i:
 	var enemy: Vector2i = ai._enemy_start()
+	if ai._known_enemy() == NONE and enemy != NONE:
+		return enemy
 	return (enemy if enemy != NONE else ai._tc.origin) - ai._toward_enemy(3)
 
 
