@@ -113,6 +113,12 @@ Solo lo usa la IA (`GameState.work_split`), que manda por grupos: dice cuántos 
 - Población actual = unidades vivas + las que están en cola (un grupo de aldeanos, 1). Máxima = suma de `population` de los
   edificios terminados (centro urbano 10, casa 5), con tope absoluto `population_cap` (100).
 - Con la población llena, producir se rechaza sin cobrar y el botón se muestra desactivado con el motivo.
+- **La casa que se acaba este turno ya cuenta para encargar** (Noe, 30 dic 2026): si un grupo la está haciendo y se termina al cerrar el
+  turno, contando el camino (`Population.maximum` con `soon`), se puede encargar sin esperar. La barra lo enseña: `10/10 +5`. Vale
+  para todos los edificios que dan población y para las máquinas.
+- La unidad encargada así no sale mientras no quepa (`needs_room` en su encargo): si la casa no llega a terminarse, espera acabada en
+  la cola, sin perder nada, y sale cuando haya población. Se puede cancelar y devuelve el coste. Lo encargado con sitio sale siempre,
+  aunque después se pierdan casas.
 
 ## Caza y rutas comerciales (#273, parte 2)
 
@@ -137,6 +143,9 @@ Solo lo usa la IA (`GameState.work_split`), que manda por grupos: dice cuántos 
 - Dado un aldeano con oro, entonces nunca deposita en un molino o en un campamento maderero.
 - Dada una granja con un grupo, cuando pasan 5 turnos, entonces ha producido 100 de comida.
 - Dada la población al máximo, cuando se encarga un aldeano, entonces se rechaza y no se descuenta comida.
+- Dada la población al máximo y una casa que un grupo termina este turno, cuando se encarga una tropa, entonces entra en la cola; si
+  a la casa le falta más de un turno o nadie la construye, se rechaza.
+- Dada una tropa encargada así, cuando la casa se cancela, entonces la tropa no sale hasta que haya población.
 - Dado un aldeano que agota la comida, cuando deposita su carga, entonces empieza a cultivar en la granja libre
   más cercana; si todas están ocupadas o inaccesibles, queda inactivo.
 - Dado un grupo que recoge oro, cuando se le manda una casa, entonces la hace y vuelve solo a la misma mina.

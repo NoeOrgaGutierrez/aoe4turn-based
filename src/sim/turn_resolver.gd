@@ -932,6 +932,8 @@ static func _spawn_job(state: GameState, data: GameData, b: Building, job: Dicti
 		out: Array[Dictionary]) -> bool:
 	var left: int = int(job.get("count", 1))
 	while left > 0:
+		if job.get("needs_room", false) and not Population.has_room(state, data, b.owner):
+			break # la casa con la que contaba no se ha terminado: espera a que quepa
 		var event: Dictionary = spawn(state, data, b, String(job["unit_kind"]), occupied)
 		if event.is_empty():
 			break # sin sitio: conserva el progreso y reintenta el turno siguiente

@@ -105,7 +105,7 @@ func to_dict() -> Dictionary:
 	var q: Array = []
 	for e in queue:
 		var entry: Dictionary = {"cost": e["cost"].duplicate(), "remaining": e["remaining"]}
-		for key in ["unit_kind", "tech", "age", "count", "men"]:
+		for key in ["unit_kind", "tech", "age", "count", "men", "needs_room"]:
 			if e.has(key):
 				entry[key] = e[key]
 		q.append(entry)
@@ -151,13 +151,15 @@ func wall_neighbours(buildings: Dictionary, data: GameData) -> int:
 	return Defensas.wall_neighbours(buildings, data, self)
 
 
-## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving", "ruined",
+## Motivo por el que no se puede encargar `kind` en `b`: "" si se puede, o "resolving", "ruined", "unfinished" (aún en obra),
 ## "not_producible", "age" (aún no se ha alcanzado su edad), "evolve" (falta su mejora), "superseded" (ya se hace otra mejor), "queue_full", "population_cap", "no_resources".
 static func can_queue(state: GameState, data: GameData, b: Building, kind: String, resolving: bool = false) -> String:
 	if resolving:
 		return "resolving"
 	if b.is_ruined():
 		return "ruined"
+	if not b.complete:
+		return "unfinished"
 	if b.relocate_remaining > 0:
 		return "relocating"
 	if not data.units.has(kind) or not data.can_produce(b.kind, kind) \
@@ -174,7 +176,8 @@ static func can_queue(state: GameState, data: GameData, b: Building, kind: Strin
 	var limit: int = data.max_owned(kind)
 	if limit > 0 and owned_count(state, b.owner, kind) + count > limit:
 		return "max_owned"
-	if Population.current(state, b.owner) + count > Population.maximum(state, data, b.owner):
+	var people: int = Population.current(state, b.owner) + count
+	if people > Population.maximum(state, data, b.owner) and people > Population.maximum(state, data, b.owner, true):
 		return "population_cap"
 	var cost: Dictionary = queue_cost(state, data, b, kind)
 	var stocks: Dictionary = state.stocks_of(b.owner)
@@ -198,6 +201,8 @@ static func queue_unit(state: GameState, data: GameData, b: Building, kind: Stri
 		job["men"] = data.squad(kind)
 	if batch_size(state, data, b) > 1:
 		job["count"] = batch_size(state, data, b)
+	if Population.current(state, b.owner) + batch_size(state, data, b) > Population.maximum(state, data, b.owner):
+		job["needs_room"] = true # cuenta con una casa que se acaba este turno: no sale hasta que quepa
 	b.queue.append(job)
 	return true
 
@@ -552,6 +557,8 @@ static func from_dict(d: Dictionary) -> Building:
 			entry["age"] = int(e["age"])
 		if e.has("men"):
 			entry["men"] = int(e["men"])
+		if e.get("needs_room", false):
+			entry["needs_room"] = true
 		if e.has("count"):
 			entry["count"] = int(e["count"])
 		b.queue.append(entry)
