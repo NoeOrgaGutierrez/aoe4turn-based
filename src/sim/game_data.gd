@@ -12,6 +12,7 @@ var config: Dictionary = {}
 var orders: Dictionary = {}
 ## Terrenos y biomas (`data/biomes.json`, #210).
 var biomes_data: Dictionary = {}
+var _terrain_pct: Dictionary = {}
 ## Jugadores (`data/players.json`, #222): id -> {name, color, start}. `start` es el índice en `start_positions`.
 var players_data: Dictionary = {}
 ## Parámetros de la IA del rival (`data/ai.json`, #222).
@@ -322,6 +323,11 @@ func defense_damage(kind: String, target_kind: String, armor_value: int) -> int:
 	var d: Dictionary = buildings.get(kind, {}).get("defense", {})
 	var bonus: float = float(d.get("bonus", {}).get(unit_class(target_kind), 1.0))
 	return damage(int(floor(float(d.get("attack", 0)) * bonus)), armor_value)
+
+
+## Puntos de daño de más que recibe quien está rodeado (`Battleground`).
+func flank_pct() -> int:
+	return int(config.get("flank", {}).get("pct", 0))
 
 
 ## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
@@ -1180,6 +1186,15 @@ func biome_tree_density(index: int) -> float:
 ## Parámetros de arboledas y bandas de paso (`data/biomes.json`, `trees`).
 func tree_param(key: String, default_value: float) -> float:
 	return float(biomes_data.get("trees", {}).get(key, default_value))
+
+
+## Lo que cambia el daño a quien está en ese terreno: `hurt_pct` (todo) o `shot_pct` (solo disparos), en puntos.
+func terrain_pct(id: int, key: String) -> int:
+	if _terrain_pct.is_empty():
+		for t: Dictionary in biomes_data.get("terrains", {}).values():
+			_terrain_pct[[int(t["id"]), "hurt_pct"]] = int(t.get("hurt_pct", 0))
+			_terrain_pct[[int(t["id"]), "shot_pct"]] = int(t.get("shot_pct", 0))
+	return _terrain_pct.get([id, key], 0)
 
 
 ## Id numérico de un terreno por nombre (`data/biomes.json`, `terrains`); -1 si no existe.

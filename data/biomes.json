@@ -4,8 +4,8 @@
     "deep_water": { "id": 1, "name": "Agua profunda", "walkable": false, "buildable": false, "art": ["ground/agua"] },
     "sand": { "id": 2, "name": "Arena", "walkable": true, "buildable": true, "art": ["ground/arena"] },
     "snow": { "id": 3, "name": "Nieve", "walkable": true, "buildable": true, "art": ["ground/nieve"] },
-    "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "buildable": true, "art": ["ground/bosque"] },
-    "ford": { "id": 5, "name": "Vado", "walkable": true, "buildable": false, "art": ["ground/lecho"] },
+    "leaf": { "id": 4, "name": "Hojarasca", "walkable": true, "buildable": true, "shot_pct": -25, "art": ["ground/bosque"] },
+    "ford": { "id": 5, "name": "Vado", "walkable": true, "buildable": false, "hurt_pct": 25, "art": ["ground/lecho"] },
     "mountain": { "id": 6, "name": "Montaña", "walkable": false, "buildable": false, "art": ["ground/roca"] }
   },
   "default_biome": "meadow",

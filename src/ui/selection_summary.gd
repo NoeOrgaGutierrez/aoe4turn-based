@@ -7,6 +7,7 @@ extends RefCounted
 ##   "mode": "empty" | "unit" | "units" | "building",
 ##   "title": nombre ("Aldeano", "3 aldeanos", "5 unidades", "Casa"),
 ##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
+##   "place": lo que le cambia el daño donde está (rodeada, en un vado, entre árboles),
 ##   "life": su vida y, en una tropa o un edificio que dispara, ataque, armadura y alcance (no está si no se sabe),
 ##   "posts": en un depósito propio, los aldeanos y los puestos de los bosques y las minas que cubre (`WorkPosts`),
 ##   "portrait": clave del catálogo de arte ("" si no hay),
@@ -248,6 +249,7 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 		detail += "  {%s} %d/%d" % [u.carry_type, u.carry_amount, maxi(u.carry_amount, u.carry_capacity)]
 	out["detail"] = detail
 	out["life"] = stats_text(u, data) if stats else "{life} %d/%d" % [u.hp, u.max_hp]
+	out["place"] = Battleground.notes(state, data, u)
 	var change: int = Territory.change(state, data, u)
 	if change != 0: # lo que gana o pierde al acabar el turno por estar en esa frontera
 		var hp: String = "%d/%d" % [u.hp, u.max_hp]

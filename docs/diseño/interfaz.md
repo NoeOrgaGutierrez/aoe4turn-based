@@ -10,7 +10,7 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - `IconText` pinta un texto en el que `{clave}` es el icono `ui/<clave>`; quien calcula el texto (`SelectionSummary`, `CombatTip`,
   `Hud.villagers_text`, `FightLog`...) devuelve la cadena con las claves. `IconText.iconize` hace lo mismo con las descripciones de
   `data/`: «un 20 % más de madera» sale con el icono; los nombres («Hachas de piedra») no se tocan. Tests: `tests/test_icon_text.gd`.
-- Iconos: vida `life`, ataque `attack`, armadura `armor`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
+- Iconos: rodeado `flank`, en un vado `ford`, entre árboles `cover`, vida `life`, ataque `attack`, armadura `armor`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
   baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`.
 - Tropa seleccionada: vida, ataque, armadura y alcance en una fila; lo que hace, como icono junto al nombre.
 - Edificio seleccionado que dispara (tiene `defense`, está terminado y en pie), propio o ajeno: la misma fila de vida, ataque,
