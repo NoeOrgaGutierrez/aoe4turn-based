@@ -120,7 +120,8 @@ Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
     primera fila. Miran al soldado enemigo a la vista más cercano, si está a 8 casillas o menos del ejército; si no, hacia donde van.
   - Cada turno avanza la primera fila lo que pueda sin dejar atrás a nadie: ya formadas, las casillas de la más lenta; al principio
     menos, mientras se colocan. No esperan a la que está a más de 3 turnos de marcha: esa las sigue y se une al alcanzarlas.
-  - Donde no caben las filas (un paso, casas, un bosque) pasan en columna, sin separarse, y al salir se vuelven a formar.
+  - Donde no caben las filas (un paso, casas, un bosque) van en columna, a paso entero y sin separarse. Se vuelven a formar cuando el camino
+    se abre (a 4, 8 y 12 pasos caben las filas) o al llegar.
   - En cada destino encolado se paran a formarse.
   - Antes de dar la orden se ve el puesto de cada una: espada delante, arco detrás (`interfaz.md`).
 - **Atacar.** Si alguna llega este turno al objetivo, cada una hace lo de siempre (`turnos_por_orden.md`): las de más alcance primero. Si no

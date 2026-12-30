@@ -37,9 +37,11 @@ func test_rus_pone_la_cabana_donde_da_oro() -> void:
 func test_mongoles_levantan_el_ovoo_y_producen_doble() -> void:
 	var s := _play("mongolia", 0)
 	var doubled: bool = false # se apaga cuando no sobra para pagarla: basta con que la use
-	for i in 55:
+	for i in 70: # hasta que sale el kan: el turno exacto depende de cómo le vaya la partida
 		s.end_turn()
 		doubled = doubled or _buildings(s, "barracks").any(func(b: Building) -> bool: return b.double)
+		if not _units(s, "khan").is_empty():
+			break
 	assert_eq(_buildings(s, "ovoo").size(), 1, "un ovoo")
 	assert_eq(_units(s, "khan").size(), 1, "un kan")
 	assert_true(doubled, "producción doble encendida")

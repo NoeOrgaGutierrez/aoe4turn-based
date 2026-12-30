@@ -269,19 +269,22 @@ static func _stage(state: GameState, data: GameData, men: Array[Unit], goal: Vec
 	for u in close:
 		most = mini(most, u.steps_left())
 	var best: Dictionary = {}
-	for k in range(most, -1, -1): # hasta dónde avanza la primera fila: lo más lejos que dejen las demás (entre casas o
-		# árboles, un paso de retraso no cuenta)
+	for k in range(most, -1, -1): # hasta dónde avanza la primera fila: lo más lejos que dejen las demás
 		var at: Vector2i = from if k == 0 else path[k - 1]
 		var look: Vector2i = face if most == 0 and not path.is_empty() else facing(state, data, who, at, face if path.size() < 4 else _turned(face, _along(from, path, k)))
 		var tight: Array = []
 		var spots: Dictionary = places(state.map, data, men, at, look, taken, tight)
 		var late: int = _late(state, close, spots)
 		var stage: Dictionary = {"late": late, "spots": spots, "face": look, "arrives": k == path.size()}
-		if late <= (1 if k * 2 >= most and not tight.is_empty() else 0) and (k * 2 >= most or tight.is_empty()) or stage["arrives"] and late < FAR:
+		if late < FAR and (stage["arrives"] or late <= (0 if tight.is_empty() else 1) and k == most):
 			best = stage
 			break
+		if k == most and most > 0 and not _open(state, data, men, path, look, taken):
+			break # entre casas o árboles no se paran a formarse: en columna, a paso entero
 		if tight.is_empty() and (best.is_empty() or late < int(best["late"])):
 			best = stage # a campo abierto se juntan: avanza lo que haga falta para esperar a la última
+			if late == 0:
+				break
 	if best.is_empty() or int(best["late"]) >= FAR:
 		return _column(state, data, men, close, end_at, heart)
 	for u in men:
@@ -291,6 +294,16 @@ static func _stage(state: GameState, data: GameData, men: Array[Unit], goal: Vec
 		out.append(_entry(u, slot, best["face"], best["arrives"], most > 0, heart))
 		send(u, slot)
 	return out
+
+
+## ¿Caben las filas en lo que viene de `path`?
+static func _open(state: GameState, data: GameData, men: Array[Unit], path: Array[Vector2i], face: Vector2i, taken: Dictionary) -> bool:
+	for k: int in data.army_rules()["look_ahead"]:
+		var tight: Array = []
+		places(state.map, data, men, path[mini(k, path.size()) - 1], face, taken, tight)
+		if not tight.is_empty():
+			return false
+	return true
 
 
 static func _entry(u: Unit, slot: Vector2i, face: Vector2i, arrives: bool, able: bool, heart: Unit) -> Dictionary:

@@ -945,7 +945,8 @@ func defend_rules() -> Dictionary:
 
 ## Ejército en formación (`ArmyMarch`): tropas por fila (`row`), a cuántas casillas de un enemigo se encara a él (`face_radius`), turnos de
 ## marcha a los que puede estar una tropa para que las demás la esperen (`wait_turns`), casillas de más que puede
-## alargarse la columna por un paso estrecho (`slack`) y pasos con los que puede cerrar filas (`close_steps`).
+## alargarse la columna por un paso estrecho (`slack`), a cuántos pasos de camino mira si caben las filas
+## antes de pararse a formarlas (`look_ahead`) y pasos con los que puede cerrar filas (`close_steps`).
 func army_rules() -> Dictionary:
 	return config["army"]
 
