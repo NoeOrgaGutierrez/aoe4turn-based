@@ -58,12 +58,12 @@ func test_datos_de_clase_y_bonus() -> void:
 func test_dano_con_bonus_del_triangulo() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all())
-	assert_eq(d.damage_vs("spearman", 8, "horseman", 1), 11, "lancero contra jinete: floor(8×1,5) − 1")
-	assert_eq(d.damage_vs("horseman", 9, "archer", 0), 13, "jinete contra arquero")
-	assert_eq(d.damage_vs("archer", 5, "spearman", 1), 6, "arquero contra lancero: floor(7,5) − 1")
-	assert_eq(d.damage_vs("archer", 5, "horseman", 1), 4, "arquero contra jinete, sin bonus")
-	assert_eq(d.damage_vs("horseman", 9, "spearman", 1), 8, "jinete contra lancero, sin bonus")
-	assert_eq(d.damage_vs("spearman", 8, "clubman", 0), 8, "los garroteros no tienen clase de triángulo")
+	assert_eq(d.damage_vs("spearman", 8, "horseman"), 12, "lancero contra jinete: 8×1,5")
+	assert_eq(d.damage_vs("horseman", 9, "archer"), 13, "jinete contra arquero")
+	assert_eq(d.damage_vs("archer", 5, "spearman"), 7, "arquero contra lancero: floor(7,5)")
+	assert_eq(d.damage_vs("archer", 5, "horseman"), 5, "arquero contra jinete, sin bonus")
+	assert_eq(d.damage_vs("horseman", 9, "spearman"), 9, "jinete contra lancero, sin bonus")
+	assert_eq(d.damage_vs("spearman", 8, "clubman"), 8, "los garroteros no tienen clase de triángulo")
 
 
 func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
@@ -80,8 +80,8 @@ func test_el_resolvedor_aplica_el_bonus_a_unidades() -> void:
 	for e in ev:
 		if e["type"] == "attacked":
 			dmg.append(int(e["damage"]))
-	assert_true(4 * 11 in dmg, "cada lancero hace 11 al jinete")
-	assert_eq(hs.hp, hs.max_hp - 4 * 11)
+	assert_true(4 * 12 in dmg, "cada lancero hace 12 al jinete")
+	assert_eq(hs.hp, hs.max_hp - 4 * 12)
 
 
 func test_sin_bonus_contra_edificios() -> void:
@@ -94,7 +94,7 @@ func test_sin_bonus_contra_edificios() -> void:
 	var hp0: int = tc.hp
 	assert_true(s.order_attack_building([hs.id] as Array[int], tc.id)["ok"])
 	tick(s)
-	assert_eq(hp0 - tc.hp, 2 * s.data.damage(9, 3), "contra edificios, ataque − armadura sin multiplicar")
+	assert_eq(hp0 - tc.hp, 2 * 6, "contra edificios, tres cuartos de su ataque")
 
 
 func test_tooltip_dice_contra_que_es_fuerte() -> void:

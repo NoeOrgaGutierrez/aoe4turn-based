@@ -12,7 +12,6 @@ func test_iconize_swaps_amounts_and_keeps_names() -> void:
 	assert_eq(IconText.iconize("Los leñadores recogen un 20 % más de madera."), "Los leñadores recogen un 20 % más {wood}")
 	assert_eq(IconText.iconize("Otro 20 % más de oro y piedra."), "Otro 20 % más {gold} {stone}")
 	assert_eq(IconText.iconize("Arqueros: +1 de ataque. Alcance 5."), "Arqueros: +1 {attack}. {range} 5.")
-	assert_eq(IconText.iconize("tienen +1 de ataque y de armadura"), "tienen +1 {attack} {armor}")
 	assert_eq(IconText.iconize("Tarda 1 turno y luego 12 turnos"), "Tarda 1 {turn} y luego 12 {turn}")
 	assert_eq(IconText.iconize("Hachas de piedra, mina de oro"), "Hachas de piedra, mina de oro", "los nombres se quedan")
 

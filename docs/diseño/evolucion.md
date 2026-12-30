@@ -21,7 +21,7 @@ El caza va aparte. El kan no evoluciona, y el prelado pasa a ingeniero solo con 
 
 - La primera tropa de cada línea se tiene sin investigar. Cada paso siguiente es una mejora (`evolve_<tropa>` en
   `data/techs.json`, con `unit`) que pide **la edad de esa tropa y el paso anterior**: no se salta ninguno.
-- Se investiga en el edificio que entrena la línea y **ocupa su cola**. La herrería solo mejora ataque y armadura.
+- Se investiga en el edificio que entrena la línea y **ocupa su cola**. La herrería solo mejora ataque y vida.
 - Al terminar, todas las tropas de esa línea del jugador pasan a ser la nueva, estén donde estén, con la misma parte de
   vida, su orden y su ejército. También lo que está en cola, en «Repetir» o elegido en la escuela militar.
 - El edificio solo entrena la tropa a la que ha llegado la línea. **Avanzar de edad no evoluciona nada**: quien no

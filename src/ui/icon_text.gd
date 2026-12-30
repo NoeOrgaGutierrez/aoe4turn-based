@@ -5,7 +5,7 @@ extends RichTextLabel
 
 const NAMES := {
 	"food": "Comida", "wood": "Madera", "gold": "Oro", "stone": "Piedra", "population": "Población", "villager": "Aldeanos",
-	"life": "Vida", "attack": "Ataque", "armor": "Armadura", "range": "Alcance, en casillas", "speed": "Casillas por turno",
+	"life": "Vida", "attack": "Ataque", "range": "Alcance, en casillas", "speed": "Casillas por turno",
 	"turn": "Turnos", "alert": "Sin órdenes", "death": "Baja", "age": "Edad", "repair": "Construyendo", "move": "En marcha",
 	"attack_move": "Atacando", "shelter": "A salvo", "army_form": "Ejército", "trader": "Comerciantes", "trade": "Ruta comercial",
 	"farm": "Granjas", "rally": "Equipo", "explore": "Explorando", "stance_defensive": "Se defiende", "town_center": "Centro urbano", "house": "Casas",
@@ -18,10 +18,8 @@ static var _token: RegEx = RegEx.create_from_string("\\{([a-z_]+)\\}")
 static var _swaps: Array[Array] = [
 	[RegEx.create_from_string("(\\d|%|más|menos) de (comida|madera|oro|piedra) y (comida|madera|oro|piedra)\\b"), "$1 <$2> <$3>"],
 	[RegEx.create_from_string("(\\d|%|más|menos) de (comida|madera|oro|piedra)\\b"), "$1 <$2>"],
-	[RegEx.create_from_string("(\\d) de ataque y de armadura\\b"), "$1 {attack} {armor}"],
 	[RegEx.create_from_string("(\\d) de ataque\\b"), "$1 {attack}"],
-	[RegEx.create_from_string("(\\d) de armadura\\b"), "$1 {armor}"],
-	[RegEx.create_from_string("(\\d) de vida\\b"), "$1 {life}"],
+	[RegEx.create_from_string("(\\d|%) de vida\\b"), "$1 {life}"],
 	[RegEx.create_from_string("\\b[Aa]lcance (\\d+)"), "{range} $1"],
 	[RegEx.create_from_string("(\\d) turnos?\\b"), "$1 {turn}"],
 ]

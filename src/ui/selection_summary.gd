@@ -7,7 +7,7 @@ extends RefCounted
 ##   "mode": "empty" | "unit" | "units" | "building",
 ##   "title": nombre ("Aldeano", "3 aldeanos", "5 unidades", "Casa"),
 ##   "detail": una línea de estado con iconos de `IconText` ("" si no hay),
-##   "life": su vida y, en una tropa o un edificio que dispara, ataque, armadura y alcance (no está si no se sabe),
+##   "life": su vida y, en una tropa o un edificio que dispara, ataque y alcance (no está si no se sabe),
 ##   "hp": {"current", "max"} para la barra de vida, de una unidad, de todas las seleccionadas o del edificio; {} sin selección,
 ##   "portrait": clave del catálogo de arte ("" si no hay),
 ##   "count": cuántas unidades hay seleccionadas (0 con un edificio),
@@ -63,7 +63,7 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 	out["life"] = "En ruinas" if b.is_ruined() else "{life} %d/%d" % [b.hp, b.max_hp]
 	var shot: Dictionary = Defensas.shot_of(state, data, b)
 	if not shot.is_empty():
-		out["life"] += "  {attack} %d  {armor} %d  {range} %d" % [shot["attack"], data.armor(b.kind), shot["range"]]
+		out["life"] += "  {attack} %d  {range} %d" % [shot["attack"], shot["range"]]
 	if b.owner != viewer:
 		out["detail"] = state.of_whom(b.owner, data).strip_edges().replace("del ", "Del ").replace("de ", "De ") # lo que hace por dentro (cola, reservas) no se ve
 		if state.allied(b.owner, viewer):
@@ -192,9 +192,9 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 	return out
 
 
-## Vida, ataque, armadura y alcance de una tropa, cada uno con su icono.
+## Vida, ataque y alcance de una tropa, cada uno con su icono.
 static func stats_text(u: Unit, data: GameData) -> String:
-	return "{life} %d/%d  {attack} %s  {armor} %d  {range} %d" % [u.hp, u.max_hp, attack_text(u), u.armor, data.unit_range(u)]
+	return "{life} %d/%d  {attack} %s  {range} %d" % [u.hp, u.max_hp, attack_text(u), data.unit_range(u)]
 
 
 ## Ataque de cada figura y cuántas pegan: «8×4».

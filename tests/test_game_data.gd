@@ -112,7 +112,6 @@ func test_barracks_data() -> void:
 	assert_eq(d.build_effort("barracks"), 8)
 	assert_eq(d.building_population("barracks"), 0)
 	assert_eq(d.max_hp("barracks"), 480)
-	assert_eq(d.armor("barracks"), 3)
 	assert_true(d.is_buildable("barracks"))
 	assert_true(not d.can_produce("barracks", "villager"), "sin producción hasta la parte 3")
 

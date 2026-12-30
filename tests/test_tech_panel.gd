@@ -65,7 +65,7 @@ func test_cada_linea_en_su_fila() -> void:
 	var rows: Array = TechPanel.lines(state, _data, "player", "troops").map(func(line: Dictionary) -> Array:
 		return line.values().map(func(techs: Array) -> String: return techs[0]["id"]))
 	assert_true(rows.has(["evolve_knight", "evolve_cuirassier", "evolve_dragoon", "evolve_tank"]), str(rows))
-	assert_eq(TechPanel.lines(state, _data, "player", "combat").size(), 3, "cuerpo a cuerpo, tiro y armadura")
+	assert_eq(TechPanel.lines(state, _data, "player", "combat").size(), 3, "cuerpo a cuerpo, tiro y vida")
 
 
 func test_estado_de_una_mejora() -> void:
@@ -173,7 +173,7 @@ func test_pestanas() -> void:
 	_building(s.state, "lumber_camp")
 	var panel := _panel_at(s, "gather")
 	assert_eq(_button(panel, "Tipo_gather").text, "Recolección (1)", "cuenta las que se pueden pedir")
-	assert_eq(_button(panel, "Tipo_combat").text, "Ataque y armadura")
+	assert_eq(_button(panel, "Tipo_combat").text, "Ataque y vida")
 	assert_true(panel.find_child("Mejora_wood_axes", true, false) != null)
 	assert_eq(panel.find_child("Mejora_melee_1", true, false), null, "las de combate, en su pestaña")
 	_button(panel, "Tipo_combat").pressed.emit()

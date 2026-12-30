@@ -10,13 +10,13 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - `IconText` pinta un texto en el que `{clave}` es el icono `ui/<clave>`; quien calcula el texto (`SelectionSummary`, `CombatTip`,
   `Hud.villagers_text`, `FightLog`...) devuelve la cadena con las claves. `IconText.iconize` hace lo mismo con las descripciones de
   `data/`: «un 20 % más de madera» sale con el icono; los nombres («Hachas de piedra») no se tocan. Tests: `tests/test_icon_text.gd`.
-- Iconos: vida `life`, ataque `attack`, armadura `armor`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
+- Iconos: vida `life`, ataque `attack`, alcance `range`, casillas por turno `speed`, turnos `turn`, sin órdenes `alert`,
   baja `death`, edad `age` (con número romano), equipo `rally`, construyendo `repair`.
-- Tropa seleccionada: vida, ataque, armadura y alcance en una fila; lo que hace, como icono junto al nombre.
-- Edificio seleccionado que dispara (tiene `defense`, está terminado y en pie), propio o ajeno: la misma fila de vida, ataque,
-  armadura y alcance, y un aro en el suelo que rodea justo las casillas a las que llega (`Defensas.reach_rect`). El aro tiene
+- Tropa seleccionada: vida, ataque y alcance en una fila; lo que hace, como icono junto al nombre.
+- Edificio seleccionado que dispara (tiene `defense`, está terminado y en pie), propio o ajeno: la misma fila de vida, ataque
+  y alcance, y un aro en el suelo que rodea justo las casillas a las que llega (`Defensas.reach_rect`). El aro tiene
   forma de rombo porque el alcance se cuenta en casillas desde la huella. Verde en los propios, rojo en los enemigos y amarillo en los aliados.
-- Al entrenar, la ayuda del botón da vida, ataque, armadura, alcance y casillas por turno de esa tropa, con las mejoras ya contadas, y lo que
+- Al entrenar, la ayuda del botón da vida, ataque, alcance y casillas por turno de esa tropa, con las mejoras ya contadas, y lo que
   tarda junto al coste.
 - Atacar: «Tú ⚔ 8, Enemigo ⚔ 6» es lo que se quita cada bando por turno; debajo, los turnos hasta llegar y hasta que cae.
 - «Mejoras», «Rendirse», «Saltar», «Repetir» y «Combates» son botones solo con icono.
@@ -103,7 +103,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   en esta cuadrícula, y los botones se actualizan sin recrearse mientras la lista no cambie (el cuadro emergente no parpadea).
 - **Marca del ratón**: la casilla bajo el ratón lleva un rombo blanco. Sobre un edificio se marcan las casillas que ocupa (2×2, 3×3...), no un círculo.
 - **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un
-  recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
+  recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, alcance, contra qué es fuerte o débil, cuánto queda
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
 - **Construir**: solo con aldeanos seleccionados (Noe, 30 dic 2026), y van ellos. El panel de órdenes enseña lo que se puede construir
   (`OrderList.build_menu`). Si se dejan de seleccionar mientras se coloca, se cancela. Al
@@ -202,7 +202,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 ## Panel «Mejoras» (Noe, 27 dic 2026)
 
 Botón «Mejoras», arriba a la derecha junto a «Rendirse», o `F2`. Abre `TechPanel` con **todas** las mejoras de `data/techs.json`,
-separadas por tipo en pestañas (Noe, 28 dic 2026): «Recolección», «Ataque y armadura» y «Evolución de tropas», cada una con su icono, su color y,
+separadas por tipo en pestañas (Noe, 28 dic 2026): «Recolección», «Ataque y vida» y «Evolución de tropas», cada una con su icono, su color y,
 entre paréntesis, cuántas puedes pedir ya. El tipo sale de lo que hace la mejora (`GameData.tech_group`); la que no encaje en ninguno
 iría a «Otras», que solo aparece si tiene algo. Dentro, una fila por línea de mejoras (p. ej. caballero, coracero, dragón, tanque) y una columna por cada edad
 que desbloquea alguna de ese tipo. Al volver a abrirlo sale la última pestaña que miraste. Cada una enseña su edificio (con el
