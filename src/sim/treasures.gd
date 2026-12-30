@@ -1,7 +1,7 @@
 class_name Treasures
 extends RefCounted
-## Tesoros del mapa: premian explorar. Los sueltos van en pares espejados, los dos jugadores tienen
-## los mismos a la misma distancia; cada reliquia tiene además oro al lado. Se recogen al pasar por
+## Tesoros del mapa: premian explorar. Los sueltos caen al azar, lejos de las bases;
+## cada reliquia tiene además oro al lado. Se recogen al pasar por
 ## ellos y se cobran al resolver el turno. Cada uno: `{pos: Vector2i, type: recurso, amount: int}` en `GameState.treasures`, y `taken`, los
 ## jugadores que ya lo han cogido este turno (el otro no lo sabe hasta que se resuelve).
 
@@ -17,24 +17,17 @@ static func place(state: GameState, data: GameData, reach: PackedByteArray) -> v
 	var starts: Array[Vector2i] = data.start_positions()
 	var size := Vector2i(state.map.width, state.map.height)
 	var types: Array = (cfg["amounts"] as Dictionary).keys()
-	var pairs: int = 0
-	var wanted: int = MapTypes.per_players(int(cfg["pairs"]), state.players.size())
-	for _attempt in 2000:
-		if pairs >= wanted:
+	var placed: int = 0
+	var wanted: int = MapTypes.per_players(int(cfg["count"]), state.players.size())
+	for _attempt in 4000:
+		if placed >= wanted:
 			return
 		var c := Vector2i(rng.randi_range(2, size.x - 3), rng.randi_range(2, size.y - 3))
-		var m: Vector2i = MapGenerator.mirror(c, size)
-		var near: int = 1 << 30
-		for s in starts:
-			near = mini(near, mini(_dist(c, s), _dist(m, s)))
-		if near < int(cfg["min_start_distance"]) or near > int(cfg["max_start_distance"]) \
-				or not _fits(state, c, reach, int(cfg["spacing"])) or not _fits(state, m, reach, int(cfg["spacing"])) \
-				or _dist(c, m) < int(cfg["spacing"]):
+		if not MapGenerator._far_from(c, starts, int(cfg["min_start_distance"])) or not _fits(state, c, reach, int(cfg["spacing"])):
 			continue
-		var type: String = types[pairs % types.size()]
-		for cell: Vector2i in [c, m]:
-			state.treasures.append({"pos": cell, "type": type, "amount": int(cfg["amounts"][type])})
-		pairs += 1
+		var type: String = types[placed % types.size()]
+		state.treasures.append({"pos": c, "type": type, "amount": int(cfg["amounts"][type])})
+		placed += 1
 
 
 ## `who` coge los tesoros por los que pasa andando este turno, sobre o junto a `cells`: ya son suyos aunque

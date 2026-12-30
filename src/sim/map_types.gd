@@ -39,6 +39,63 @@ static func ring(size: int, base_radius: int, count: int) -> Dictionary:
 	return {"start_radius": radius, "start_positions": out}
 
 
+## Zonas de inicio al azar: `count` centros en cualquier sitio de un mapa de `size` casillas, sin salirse ni pisarse. `rules` es
+## `starts` de `map_types.json`: `radius` de la zona y `min_gap`, la separación mínima (del lado del mapa) con dos jugadores; con
+## más se reparte el sitio y, si no caben, se va conformando con menos.
+static func scatter(rng: RandomNumberGenerator, size: int, count: int, rules: Dictionary) -> Dictionary:
+	var radius: int = mini(int(rules["radius"]), maxi(8, int(size * 0.2)))
+	var lo: int = radius + 1
+	var hi: int = size - 2 - radius
+	var wanted: float = float(size) * float(rules["min_gap"]) * sqrt(2.0 / float(maxi(count, 2)))
+	var out: Array[Vector2i] = []
+	for attempt in 400:
+		var gap: float = wanted * (1.0 - float(attempt) / 400.0)
+		out = []
+		for i in maxi(count, 2):
+			for k in 30:
+				var c := Vector2i(rng.randi_range(lo, hi), rng.randi_range(lo, hi))
+				if out.all(func(o: Vector2i) -> bool:
+						return c.distance_to(o) >= gap and maxi(absi(c.x - o.x), absi(c.y - o.y)) > 2 * radius + 2):
+					out.append(c)
+					break
+			if out.size() <= i:
+				break
+		if out.size() == maxi(count, 2):
+			return {"start_radius": radius, "start_positions": out.map(func(c: Vector2i) -> Array: return [c.x, c.y])}
+	return {} # no caben al azar: quien llama se queda con las de `layout` o `ring`
+
+
+## El mapa concreto que sale de un tipo: los números con holgura (`spread`) se sortean y, en los tipos `mix`, también el clima y
+## qué relieve lleva, cogidos de los demás tipos. Devuelve un tipo completo, sin `mix`.
+static func variant(types_data: Dictionary, id: String, rng: RandomNumberGenerator) -> Dictionary:
+	var types: Dictionary = types_data.get("types", {})
+	var out: Dictionary = (types.get(id, {}) as Dictionary).duplicate(true)
+	if out.has("mix"):
+		var plain: Array = types.keys().filter(func(k: String) -> bool: return not types[k].has("mix"))
+		plain.sort()
+		var base: Dictionary = types[plain[rng.randi_range(0, plain.size() - 1)]]
+		for k in ["climate", "trees", "fauna"]:
+			out[k] = base[k].duplicate(true) if typeof(base[k]) == TYPE_DICTIONARY else base[k]
+		for k in ["lakes", "river", "mountains", "oases"]:
+			var from: Array = plain.filter(func(t: String) -> bool: return types[t].has(k))
+			if not from.is_empty() and rng.randf() < float(out["mix"].get(k, 0.0)):
+				out[k] = (types[from[rng.randi_range(0, from.size() - 1)]][k] as Dictionary).duplicate(true)
+		out.erase("mix")
+	var spread: Dictionary = types_data.get("spread", {})
+	var climate: Dictionary = out.get("climate", {})
+	climate["angle"] = rng.randf_range(0.0, 360.0)
+	climate["patch"] = _roll(rng, spread.get("patch", [1.0, 1.0]))
+	climate["bias"] = float(climate.get("bias", 0.0)) + _roll(rng, spread.get("bias", [0.0, 0.0]))
+	climate["forest"] = float(climate.get("forest", 0.5)) + _roll(rng, spread.get("forest", [0.0, 0.0]))
+	out["climate"] = climate
+	out["trees"] = float(out.get("trees", 1.0)) * _roll(rng, spread.get("trees", [1.0, 1.0]))
+	return out
+
+
+static func _roll(rng: RandomNumberGenerator, between: Array) -> float:
+	return rng.randf_range(float(between[0]), float(between[1]))
+
+
 ## Recuento pensado para dos jugadores, con `count`.
 static func per_players(base: int, count: int) -> int:
 	return base if count <= 2 else roundi(float(base) * float(count) * 0.5)
@@ -96,7 +153,23 @@ static func validate(types_data: Dictionary, fauna: Dictionary, biomes: Dictiona
 	for c in CLIMATES:
 		if not found.has(c):
 			errs.append("biomes.json: ningún bioma con clima '%s'" % c)
+	var st: Dictionary = types_data.get("starts", {})
+	if not _num(st.get("radius")) or int(st["radius"]) < 8 or not _num(st.get("min_gap")) or float(st["min_gap"]) < 0.0 or float(st["min_gap"]) > 1.0:
+		errs.append("map_types.json: starts necesita radius >= 8 y min_gap entre 0 y 1")
+	for k in ["patch", "bias", "forest", "trees"]:
+		var r: Variant = types_data.get("spread", {}).get(k)
+		if typeof(r) != TYPE_ARRAY or r.size() != 2 or not _num(r[0]) or not _num(r[1]) or float(r[0]) > float(r[1]):
+			errs.append("map_types.json: spread.%s debe ser [mín, máx]" % k)
+	if not types.has(String(types_data.get("menu_default", ""))):
+		errs.append("map_types.json: 'menu_default' no es un tipo de mapa")
 	for id in types:
+		if types[id].has("mix"):
+			if String(types[id].get("name", "")) == "" or String(types[id].get("description", "")) == "":
+				errs.append("map_types.json: %s: faltan name y description" % id)
+			for k in types[id]["mix"]:
+				if not k in ["lakes", "river", "mountains", "oases"] or not _num(types[id]["mix"][k]):
+					errs.append("map_types.json: %s.mix.%s debe ser la probabilidad de un relieve" % [id, k])
+			continue
 		_validate_type(String(id), types[id], animals, errs)
 	return errs
 
@@ -115,14 +188,14 @@ static func _validate_type(id: String, t: Dictionary, animals: Dictionary, errs:
 		errs.append("%s.trees debe ser >= 0" % p)
 	var lakes: Dictionary = t.get("lakes", {})
 	if not lakes.is_empty():
-		if not _num(lakes.get("count")) or int(lakes["count"]) < 0 or not _range_ok(lakes.get("radius"), 1) \
+		if not _count_ok(lakes.get("count"), 0) or not _range_ok(lakes.get("radius"), 1) \
 				or not _num(lakes.get("stretch")) or float(lakes["stretch"]) < 1.0 \
 				or not _num(lakes.get("ford_chance")) or float(lakes["ford_chance"]) < 0.0 or float(lakes["ford_chance"]) > 1.0:
 			errs.append("%s.lakes: count >= 0, radius [mín, máx], stretch >= 1 y ford_chance entre 0 y 1" % p)
 	var river: Dictionary = t.get("river", {})
 	if not river.is_empty():
 		if not _range_ok(river.get("width"), 1) or not _num(river.get("meander")) or float(river["meander"]) < 0.0 \
-				or not _num(river.get("fords")) or int(river["fords"]) < 1 \
+				or not _count_ok(river.get("fords"), 1) \
 				or not _num(river.get("ford_length")) or int(river["ford_length"]) < 1:
 			errs.append("%s.river: width [mín, máx], meander >= 0, fords >= 1 y ford_length >= 1" % p)
 	var mt: Dictionary = t.get("mountains", {})
@@ -130,18 +203,21 @@ static func _validate_type(id: String, t: Dictionary, animals: Dictionary, errs:
 		if not _range_ok(mt.get("central_width"), 1) or not _range_ok(mt.get("range_length"), 1) \
 				or not _range_ok(mt.get("range_width"), 1) or not _range_ok(mt.get("ore_size"), 1):
 			errs.append("%s.mountains: central_width, range_length, range_width y ore_size son [mín, máx]" % p)
-		for k in ["central_meander", "central_passes", "pass_width", "ranges", "range_passes", "ore_veins"]:
+		for k in ["central_passes", "ranges"]:
+			if not _count_ok(mt.get(k), 0):
+				errs.append("%s.mountains.%s debe ser >= 0 o [mín, máx]" % [p, k])
+		for k in ["central_meander", "pass_width", "range_passes", "ore_veins"]:
 			if not _num(mt.get(k)) or int(mt[k]) < 0:
 				errs.append("%s.mountains.%s debe ser >= 0" % [p, k])
-		if bool(mt.get("central", false)) and int(mt.get("central_passes", 0)) < 1:
+		if bool(mt.get("central", false)) and not _count_ok(mt.get("central_passes"), 1):
 			errs.append("%s.mountains: la cordillera central necesita al menos 1 paso" % p)
-		if int(mt.get("ranges", 0)) > 0 and int(mt.get("range_passes", 0)) < 1:
+		if int(mt.get("range_passes", 0)) < 1:
 			errs.append("%s.mountains: cada cadena necesita al menos 1 paso" % p)
 		if not _num(mt.get("ore_gold_chance")) or float(mt["ore_gold_chance"]) < 0.0 or float(mt["ore_gold_chance"]) > 1.0:
 			errs.append("%s.mountains.ore_gold_chance debe estar entre 0 y 1" % p)
 	var oases: Dictionary = t.get("oases", {})
 	if not oases.is_empty():
-		if not _num(oases.get("count")) or int(oases["count"]) < 0 or not _range_ok(oases.get("radius"), 1):
+		if not _count_ok(oases.get("count"), 0) or not _range_ok(oases.get("radius"), 1):
 			errs.append("%s.oases: count >= 0 y radius [mín, máx]" % p)
 	var f: Dictionary = t.get("fauna", {})
 	for k in ["bison", "deer"]:
@@ -154,6 +230,11 @@ static func _validate_type(id: String, t: Dictionary, animals: Dictionary, errs:
 
 static func _num(v: Variant) -> bool:
 	return typeof(v) in [TYPE_INT, TYPE_FLOAT]
+
+
+## ¿Es un número >= `lo` o un [mín, máx] desde `lo`?
+static func _count_ok(v: Variant, lo: int) -> bool:
+	return int(v) >= lo if _num(v) else _range_ok(v, lo)
 
 
 ## ¿Es [mín, máx] de números con mín >= `lo` y mín <= máx?

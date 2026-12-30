@@ -22,7 +22,7 @@ static func apply(state: GameState, data: GameData) -> void:
 
 
 static func _spawn_event(state: GameState, data: GameData, event: Dictionary) -> bool:
-	var pairs: int = int(event["pairs"])
+	var count: int = int(event["count"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([state.seed, "world", String(event["id"])])
 	var staged: Array[Vector2i] = []
@@ -31,35 +31,28 @@ static func _spawn_event(state: GameState, data: GameData, event: Dictionary) ->
 	var occupied_units: Dictionary = {}
 	for unit: Unit in state.units.values():
 		occupied_units[unit.pos] = true
-	for pair_index in pairs:
+	for i in count:
 		var found: bool = false
 		for attempt in PLACEMENT_TRIES:
 			var p := Vector2i(rng.randi_range(0, state.map.width - 1), rng.randi_range(0, state.map.height - 1))
-			var q: Vector2i = MapGenerator.mirror(p, Vector2i(state.map.width, state.map.height))
-			if not _valid_cell(state, data, p, staged, occupied_units) \
-					or not _valid_cell(state, data, q, staged, occupied_units):
-				continue
-			if not _spaced_from_specials(state, p, staged) or not _spaced_from_specials(state, q, staged):
+			if not _valid_cell(state, data, p, staged, occupied_units) or not _spaced_from_specials(state, p, staged):
 				continue
 			staged.append(p)
-			staged.append(q)
 			var choices: Array = options if not options.is_empty() else [data.world_resources()[String(event["resource"])]["type"]]
 			resource_types.append(String(choices[rng.randi_range(0, choices.size() - 1)]))
 			found = true
 			break
 		if not found:
 			return false
-	for pair_index in pairs:
-		var kind: String = String(event["resource"])
-		for offset in 2:
-			var pos: Vector2i = staged[pair_index * 2 + offset]
-			var node := ResourceNode.new()
-			node.id = state.new_id()
-			node.type = resource_types[pair_index] if kind == "cache" else String(data.world_resources()[kind]["type"])
-			node.kind = kind
-			node.pos = pos
-			node.remaining = data.resource_amount(node.type, kind)
-			state.resources[node.id] = node
+	var kind: String = String(event["resource"])
+	for i in count:
+		var node := ResourceNode.new()
+		node.id = state.new_id()
+		node.type = resource_types[i] if kind == "cache" else String(data.world_resources()[kind]["type"])
+		node.kind = kind
+		node.pos = staged[i]
+		node.remaining = data.resource_amount(node.type, kind)
+		state.resources[node.id] = node
 	state.rebuild_occupancy()
 	return true
 

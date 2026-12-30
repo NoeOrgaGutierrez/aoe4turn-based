@@ -3,15 +3,14 @@ extends RefCounted
 ## Relieve del mapa: lagos, río, cordilleras y oasis (agua profunda, vados y montañas). Determinista: su propio RNG se
 ## siembra con (semilla, tipo de mapa, intento) y no gasta números del RNG del resto del generador.
 ##
-## Todo se estampa a la vez en su casilla y en su espejo por giro de 180°, así el mapa es igual de justo para las dos
-## bases. Las zonas de inicio (`start_radius`) quedan siempre despejadas. Al final se garantiza un camino por tierra o
-## vado entre las dos bases (`ensure_connected`): si el relieve lo cortase, se abre un paso.
+## Nada se espeja: cada mapa reparte agua y montañas donde caigan, aunque una base salga mejor parada que otra. Las zonas de
+## inicio (`start_radius`) quedan siempre despejadas. Al final se garantiza un camino por tierra o vado entre las bases
+## (`ensure_connected`): si el relieve lo cortase, se abre un paso.
 
 const OPEN: int = 0
 const DEEP: int = 1
 const FORD: int = 2
 const ROCK: int = 3
-const SQRT2: float = 1.4142135
 ## Pasos del trazado de ríos y cordilleras (casillas por paso).
 const STEP: float = 0.3
 ## Peso del coste de cruzar agua o montaña al buscar dónde abrir paso (casillas equivalentes por casilla de obstáculo).
@@ -33,13 +32,13 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var cfg: Dictionary = {}
 
 
-## Genera el relieve de `map_type` y lo escribe en `map` (terreno y, en los oasis, bioma). Devuelve el generador, que
+## Genera el relieve de `variant` (el tipo de mapa ya sorteado, `MapTypes.variant`) y lo escribe en `map` (terreno y, en los oasis, bioma). Devuelve el generador, que
 ## guarda la capa `relief` (para colocar vetas y comprobar caminos).
-static func build(map: GameMap, seed_value: int, data: GameData, map_type: String, attempt: int) -> TerrainGenerator:
+static func build(map: GameMap, seed_value: int, data: GameData, map_type: String, attempt: int, variant: Dictionary) -> TerrainGenerator:
 	var g := TerrainGenerator.new()
 	g.w = map.width
 	g.h = map.height
-	g.cfg = data.map_type(map_type)
+	g.cfg = variant
 	g.starts = data.start_positions()
 	g.protect = data.start_radius()
 	g.seed_value = seed_value
@@ -51,7 +50,6 @@ static func build(map: GameMap, seed_value: int, data: GameData, map_type: Strin
 		for x in g.w:
 			if g._near_start(Vector2(x, y), float(g.protect)):
 				g.keep[y * g.w + x] = 1
-				g.keep[(g.h - 1 - y) * g.w + g.w - 1 - x] = 1 # el relieve se estampa por parejas
 	if g.cfg.has("lakes"):
 		g._lakes(g.cfg["lakes"])
 	if g.cfg.has("river"):
@@ -85,10 +83,9 @@ func connected() -> bool:
 # --- Lagos -------------------------------------------------------------------------------------------------------
 
 func _lakes(c: Dictionary) -> void:
-	var pairs: int = _pairs(MapTypes.scaled(int(c["count"]), w, h))
 	var radius: Array = c["radius"]
 	var stretch: float = float(c["stretch"])
-	for k in pairs:
+	for k in _count(c["count"]):
 		for attempt in 60:
 			var r: float = rng.randf_range(float(radius[0]), float(radius[1]) + 0.99)
 			var a: float = r * rng.randf_range(1.0, stretch)
@@ -128,27 +125,10 @@ func _stamp_lake(center: Vector2, a: float, b: float, angle: float, ford: bool) 
 func _river(c: Dictionary) -> void:
 	var width: Array = c["width"]
 	var wmax: float = float(width[1]) * 0.5
-	var amp: float = _bounded_amplitude(float(c["meander"]), wmax + 1.0)
-	var coef: Array = _meander_coefficients()
-	var phase: float = rng.randf_range(0.0, TAU)
-	var steps: int = int(float(w - 1) * SQRT2 * 0.5 / STEP)
-	for i in steps + 1:
-		var s: float = 0.5 * float(i) / float(steps)
-		var r: float = lerpf(float(width[0]), float(width[1]), 0.5 + 0.5 * sin(TAU * 3.0 * s + phase)) * 0.5
-		_stamp_disk(_spine(s, _offset(s, amp, coef)), r, DEEP)
-	# Vados: uno en el centro si el número es impar y el resto en pares (cada uno con su espejo).
-	var fords: int = int(c["fords"])
+	var line: Array[Vector2] = _course(float(c["meander"]), wmax + 1.0)
+	_stamp_course(line, width, 3.0, DEEP)
 	var length: float = maxf(float(c["ford_length"]) * 0.5, wmax + 1.0)
-	if fords % 2 == 1:
-		_ford_at(0.5, amp, coef, length)
-	var pairs: int = fords / 2
-	for j in pairs:
-		var s: float = 0.12 + (float(j) + rng.randf_range(0.2, 0.8)) * 0.28 / float(pairs)
-		_ford_at(s, amp, coef, length)
-
-
-func _ford_at(s: float, amp: float, coef: Array, length: float) -> void:
-	_stamp_disk(_spine(s, _offset(s, amp, coef)), length, FORD, true)
+	_crossings(line, _pick(c["fords"]), length, FORD)
 
 
 # --- Montañas ----------------------------------------------------------------------------------------------------
@@ -159,22 +139,10 @@ func _mountains(c: Dictionary) -> void:
 		var width: Array = c["central_width"]
 		var rmax: float = float(width[1]) * 0.5
 		pass_r = maxf(pass_r, rmax + 0.5)
-		var amp: float = _bounded_amplitude(float(c.get("central_meander", 4.0)), rmax + 1.0)
-		var coef: Array = _meander_coefficients()
-		var phase: float = rng.randf_range(0.0, TAU)
-		var steps: int = int(float(w - 1) * SQRT2 * 0.5 / STEP)
-		for i in steps + 1:
-			var s: float = 0.5 * float(i) / float(steps)
-			var r: float = lerpf(float(width[0]), float(width[1]), 0.5 + 0.5 * sin(TAU * 2.0 * s + phase)) * 0.5
-			_stamp_disk(_spine(s, _offset(s, amp, coef)), r, ROCK)
-		var passes: int = int(c["central_passes"])
-		if passes % 2 == 1:
-			_stamp_disk(_spine(0.5, 0.0), pass_r, OPEN, true)
-		for j in passes / 2:
-			var s: float = 0.12 + (float(j) + rng.randf_range(0.2, 0.8)) * 0.28 / float(passes / 2)
-			_stamp_disk(_spine(s, _offset(s, amp, coef)), pass_r, OPEN, true)
-	var chains: int = _pairs(MapTypes.scaled(int(c["ranges"]), w, h))
-	for k in chains:
+		var line: Array[Vector2] = _course(float(c.get("central_meander", 4.0)), rmax + 1.0)
+		_stamp_course(line, width, 2.0, ROCK)
+		_crossings(line, _pick(c["central_passes"]), pass_r, OPEN)
+	for k in _count(c["ranges"]):
 		_range(c, pass_r)
 
 
@@ -208,9 +176,8 @@ func _range(c: Dictionary, pass_r: float) -> void:
 # --- Oasis -------------------------------------------------------------------------------------------------------
 
 func _oases(c: Dictionary) -> void:
-	var pairs: int = _pairs(MapTypes.scaled(int(c["count"]), w, h))
 	var radius: Array = c["radius"]
-	for k in pairs:
+	for k in _count(c["count"]):
 		for attempt in 60:
 			var r: float = rng.randf_range(float(radius[0]), float(radius[1]) + 0.99)
 			var ext: float = r + 3.0
@@ -224,9 +191,58 @@ func _oases(c: Dictionary) -> void:
 
 # --- Utilidades de trazado ---------------------------------------------------------------------------------------
 
-## Pares espejados necesarios para `count` elementos (el recuento se redondea hacia arriba a un número par).
-func _pairs(count: int) -> int:
-	return (count + 1) / 2
+## Un número de los datos: fijo o al azar entre [mín, máx].
+func _pick(v: Variant) -> int:
+	return rng.randi_range(int(v[0]), int(v[1])) if typeof(v) == TYPE_ARRAY else int(v)
+
+
+## Cuántos lagos, cadenas u oasis: `_pick`, a escala del mapa.
+func _count(v: Variant) -> int:
+	return MapTypes.scaled(_pick(v), w, h)
+
+
+## Trazado de borde a borde de un río o una cordillera, con la dirección y las curvas al azar: pasa entre dos bases y, si puede, a
+## `margin` casillas o más de todas las zonas de inicio (si no encuentra por dónde, las zonas lo cortan).
+func _course(meander: float, margin: float) -> Array[Vector2]:
+	var line: Array[Vector2] = []
+	for attempt in 40:
+		var a: Vector2 = Vector2(starts[0])
+		var b: Vector2 = Vector2(starts[rng.randi_range(1, starts.size() - 1)]) if starts.size() > 1 else Vector2(w, h) * 0.5
+		var pivot: Vector2 = a.lerp(b, rng.randf_range(0.35, 0.65))
+		var dir: Vector2 = (b - a).normalized().rotated(PI * 0.5 + rng.randf_range(-0.7, 0.7))
+		var amp: float = meander * rng.randf_range(0.4, 1.6)
+		var waves: Array[float] = [rng.randf_range(0.8, 1.6), rng.randf_range(2.0, 3.5)]
+		var phases: Array[float] = [rng.randf_range(0.0, TAU), rng.randf_range(0.0, TAU)]
+		var reach: float = float(w + h)
+		line = []
+		for i in int(2.0 * reach / STEP):
+			var t: float = i * STEP - reach
+			var s: float = TAU * t / float(w)
+			var p: Vector2 = pivot + dir * t + dir.orthogonal() * amp * (0.7 * sin(s * waves[0] + phases[0]) + 0.3 * sin(s * waves[1] + phases[1]))
+			if p.x > -2.0 and p.y > -2.0 and p.x < w + 1.0 and p.y < h + 1.0:
+				line.append(p)
+		var clear: bool = true
+		for i in range(0, line.size(), 5): # cada casilla y media
+			if _near_start(line[i], float(protect) + margin):
+				clear = false
+				break
+		if clear:
+			break
+	return line
+
+
+## Estampa `line` con el ancho variando entre `width` [mín, máx] en `waves` ondas.
+func _stamp_course(line: Array[Vector2], width: Array, waves: float, v: int) -> void:
+	var phase: float = rng.randf_range(0.0, TAU)
+	for i in line.size():
+		var f: float = 0.5 + 0.5 * sin(TAU * waves * float(i) / float(line.size()) + phase)
+		_stamp_disk(line[i], lerpf(float(width[0]), float(width[1]), f) * 0.5, v)
+
+
+## `count` vados o puertos repartidos a lo largo de `line`, cada uno al azar en su tramo.
+func _crossings(line: Array[Vector2], count: int, r: float, v: int) -> void:
+	for j in count:
+		_stamp_disk(line[int(line.size() * (float(j) + rng.randf_range(0.15, 0.85)) / float(count))], r, v, true)
 
 
 ## ¿`p` está a menos de `dist` (distancia Chebyshev) de alguna zona de inicio?
@@ -235,28 +251,6 @@ func _near_start(p: Vector2, dist: float) -> bool:
 		if maxf(absf(p.x - s.x), absf(p.y - s.y)) <= dist:
 			return true
 	return false
-
-
-## Punto de la espina NE→SO (de la esquina (w-1, 0) a la (0, h-1)) desplazado `offs` casillas en perpendicular.
-func _spine(s: float, offs: float) -> Vector2:
-	return Vector2(float(w - 1) * (1.0 - s), float(h - 1) * s) + Vector2(1.0, 1.0) * (offs / SQRT2)
-
-
-## Ondulación del tramo s en [0, 0.5]: nula en s = 0 y s = 0.5 y de modo que su espejo continúe la curva.
-func _offset(s: float, amp: float, coef: Array) -> float:
-	return amp * (float(coef[0]) * sin(TAU * s) + float(coef[1]) * sin(2.0 * TAU * s) + float(coef[2]) * sin(3.0 * TAU * s)) / 1.75
-
-
-func _meander_coefficients() -> Array:
-	return [rng.randf_range(-1.0, 1.0), rng.randf_range(-0.5, 0.5), rng.randf_range(-0.25, 0.25)]
-
-
-## Amplitud máxima de ondulación de la espina sin tocar las zonas de inicio, descontando el semiancho `margin`.
-func _bounded_amplitude(wanted: float, margin: float) -> float:
-	var near: float = 1.0e9
-	for s in starts:
-		near = minf(near, float(absi(w - 1 - (s.x + s.y)) - 2 * protect) / SQRT2)
-	return clampf(minf(wanted, near - margin - 1.0), 0.0, wanted)
 
 
 func _polyline(pts: Array[Vector2]) -> Array[Vector2]:
@@ -271,7 +265,7 @@ func _polyline(pts: Array[Vector2]) -> Array[Vector2]:
 	return out
 
 
-## Disco de radio `r` con `v` (y su espejo). `soft`: solo convierte agua profunda en vado (OPEN: montaña en suelo).
+## Disco de radio `r` con `v`. `soft`: solo convierte agua profunda en vado (OPEN: montaña en suelo).
 ## `ring`: marca el anillo de pradera de un oasis en vez de tocar el relieve.
 func _stamp_disk(c: Vector2, r: float, v: int, soft: bool = false, ring: bool = false) -> void:
 	var r2: float = r * r
@@ -296,32 +290,25 @@ func _put(x: int, y: int, v: int) -> void:
 	if x < 0 or y < 0 or x >= w or y >= h:
 		return
 	var i: int = y * w + x
-	var j: int = (h - 1 - y) * w + (w - 1 - x)
 	if keep[i] == 0:
 		relief[i] = v
-		relief[j] = v
 
 
-## Cambia `from` por `to` en la casilla y en su espejo.
+## Cambia `from` por `to` en la casilla.
 func _put_if(x: int, y: int, from: int, to: int) -> void:
 	if x < 0 or y < 0 or x >= w or y >= h:
 		return
 	var i: int = y * w + x
-	var j: int = (h - 1 - y) * w + (w - 1 - x)
 	if relief[i] == from:
 		relief[i] = to
-	if relief[j] == from:
-		relief[j] = to
 
 
 func _mark_ring(x: int, y: int) -> void:
 	if x < 0 or y < 0 or x >= w or y >= h:
 		return
 	var i: int = y * w + x
-	var j: int = (h - 1 - y) * w + (w - 1 - x)
 	if keep[i] == 0:
 		oasis_ring[i] = 1
-		oasis_ring[j] = 1
 
 
 # --- Conectividad ------------------------------------------------------------------------------------------------
@@ -406,7 +393,7 @@ func _write(map: GameMap, data: GameData) -> void:
 
 # --- Vetas en las montañas ---------------------------------------------------------------------------------------
 
-## Vetas de piedra u oro (`ore_gold_chance`) pegadas a las montañas, en pares espejados y fuera de las zonas de inicio.
+## Vetas de piedra u oro (`ore_gold_chance`) pegadas a las montañas, fuera de las zonas de inicio.
 ## `used`: casillas ocupadas (se actualiza). No hace nada si el tipo de mapa no tiene montañas.
 func place_ores(s: GameState, data: GameData, used: Dictionary) -> void:
 	var c: Dictionary = cfg.get("mountains", {})
@@ -424,9 +411,8 @@ func place_ores(s: GameState, data: GameData, used: Dictionary) -> void:
 		return
 	var orng := RandomNumberGenerator.new()
 	orng.seed = seed_hash(s.seed, "ores", 1)
-	var size: Vector2i = Vector2i(w, h)
 	var size_range: Array = c["ore_size"]
-	for v in _pairs(MapTypes.scaled(int(c["ore_veins"]), w, h)):
+	for v in MapTypes.scaled(int(c["ore_veins"]), w, h):
 		var type: String = "gold" if orng.randf() < float(c["ore_gold_chance"]) else "stone"
 		var cells: Array[Vector2i] = [candidates[orng.randi_range(0, candidates.size() - 1)]]
 		var want: int = orng.randi_range(int(size_range[0]), int(size_range[1]))
@@ -438,16 +424,15 @@ func place_ores(s: GameState, data: GameData, used: Dictionary) -> void:
 			if candidates.has(q) and not cells.has(q):
 				cells.append(q)
 		for p in cells:
-			for cell in [p, MapGenerator.mirror(p, size)]:
-				if used.has(cell):
-					continue
-				var r := ResourceNode.new()
-				r.id = s.new_id()
-				r.type = type
-				r.pos = cell
-				r.remaining = data.resource_amount(type)
-				s.resources[r.id] = r
-				used[cell] = true
+			if used.has(p):
+				continue
+			var r := ResourceNode.new()
+			r.id = s.new_id()
+			r.type = type
+			r.pos = p
+			r.remaining = data.resource_amount(type)
+			s.resources[r.id] = r
+			used[p] = true
 
 
 func _touches_rock(x: int, y: int) -> bool:

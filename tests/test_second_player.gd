@@ -33,9 +33,8 @@ func test_partida_nueva_tiene_rival_en_la_zona_2() -> void:
 	assert_true(rtc != null, "centro urbano del rival")
 	assert_eq(_units_of(s, "rival", "villager").size(), s.data.initial_villagers(), "aldeanos del rival")
 	assert_eq(_units_of(s, "rival", "scout").size(), s.data.initial_scouts(), "explorador del rival")
-	var size: Vector2i = s.data.map_size()
-	assert_eq(rtc.origin, MapGenerator.mirror(mine.origin + mine.size - Vector2i.ONE, size), "espejo del centro urbano")
 	var near: Vector2i = s.data.start_positions()[1]
+	assert_true(rtc.occupies(near) and mine.occupies(s.data.start_positions()[0]), "cada uno en su zona")
 	for u in _units_of(s, "rival"):
 		assert_true(maxi(absi(u.pos.x - near.x), absi(u.pos.y - near.y)) <= s.data.start_radius(), "en la zona 2")
 		assert_true(rtc.is_adjacent(u.pos), "junto a su centro urbano")

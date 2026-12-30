@@ -127,7 +127,7 @@ edificio cuyo trabajo hace entero otro suyo; lo comprueba `tests/test_edificios_
 
 - **Alemanes**: el **prelado** (centro urbano, hasta 3, sin combate) da +25 % de recolección a los aldeanos a 3 casillas y
   cura 2 de vida por turno a las tropas a 2 casillas; varios no se suman. En la Industrial lo releva el **ingeniero**, que
-  hace lo mismo. En el mapa hay cuatro **reliquias**, en pares espejados y sin vigilancia: el prelado que
+  hace lo mismo. En el mapa hay cuatro **reliquias**, al azar y sin vigilancia: el prelado que
   acaba el turno en su casilla o al lado la recoge. Queda guardada al momento y para siempre: da +2 de
   ataque a todas las torres y 3 de oro por turno mientras haya un centro urbano en pie. Las reliquias por recoger se ven
   en el mapa ya explorado, solo si se juega con los alemanes. Las partidas guardadas de antes no tienen reliquias.

@@ -26,6 +26,8 @@ var _known: Dictionary = {}
 var _taken: Dictionary = {}
 var _taken_count: int = -1
 var _tc: Building = null
+## Dónde busca este turno a un enemigo que aún no conoce (`_guess_enemy`).
+var _guess: Vector2i = Pathfinder.NO_CELL
 ## Lo que la IA no gasta en tropas, mejoras ni edificios extra este turno porque ahorra para la edad siguiente.
 var _reserved: Dictionary = {}
 ## Con `plan_ahead`, lo que guarda para ese depósito: sin madera para el siguiente campamento se quedaría sin nada.
@@ -594,7 +596,7 @@ func _depot_reach(type: String) -> Dictionary:
 func _best_patch(type: String, any: bool) -> ResourceNode:
 	var depots: Dictionary = _depot_reach(type)
 	var far: int = _p("mill_max_distance") if type == "food" and _farm_phase() else _p("center_max_distance")
-	var enemy: Vector2i = _enemy_start()
+	var enemy: Vector2i = _known_enemy()
 	var all: Array[ResourceNode] = _known_resources(type).filter(func(r: ResourceNode) -> bool:
 		var d: int = _dist_to(_tc, r.pos)
 		return d <= far and (enemy == Pathfinder.NO_CELL or d < _cheb(r.pos, enemy)) and not depots.has(r.pos))
@@ -828,11 +830,13 @@ func _wants_barracks() -> bool:
 	return RivalAITrabajo.count(self) >= _p("second_barracks_villagers") + 6 * (have - 1)
 
 
-## Paso de `n` casillas desde el centro urbano hacia la zona del otro jugador (por simetría del mapa, sin ver nada).
+## Paso de `n` casillas desde su zona de inicio hacia la base enemiga que conoce; si aún no ha visto ninguna, hacia el centro del mapa.
 func _toward_enemy(n: int) -> Vector2i:
-	var enemy: Vector2i = _enemy_start()
-	if enemy == Pathfinder.NO_CELL:
+	if _enemy_start() == Pathfinder.NO_CELL:
 		return Vector2i.ZERO
+	var enemy: Vector2i = _known_enemy()
+	if enemy == Pathfinder.NO_CELL:
+		enemy = Vector2i(_state.map.width, _state.map.height) / 2
 	var d: Vector2 = Vector2(enemy - _data.start_positions()[_state.players.find(who)])
 	if d == Vector2.ZERO:
 		return Vector2i.ZERO
@@ -1042,14 +1046,57 @@ func _mem() -> Dictionary:
 	return _state.memory_of(who)
 
 
-## Zona de inicio del contrario más cercano que sigue en juego (empate: la primera plaza); NO_CELL si no queda ninguno.
-func _enemy_start() -> Vector2i:
+## Zona de inicio del contrario más cercano que sigue en juego (empate: la primera plaza), de los que ya ha encontrado: ha visto la zona o
+## algún edificio suyo. NO_CELL si no conoce ninguno. Las bases salen en cualquier sitio: tiene que explorar, como una persona.
+func _known_enemy() -> Vector2i:
 	var starts: Array[Vector2i] = _data.start_positions()
 	var mine: int = _state.players.find(who)
+	var found: Dictionary = {}
+	if _vision != null:
+		for id in _vision.seen_buildings:
+			found[String(_vision.seen_buildings[id]["owner"])] = true
 	var best: Vector2i = Pathfinder.NO_CELL
 	for other in _state.active_players():
 		var i: int = _state.players.find(other)
-		if not _state.allied(other, who) and i < starts.size() and mine < starts.size() \
-				and (best == Pathfinder.NO_CELL or starts[i].distance_squared_to(starts[mine]) < best.distance_squared_to(starts[mine])):
+		if _state.allied(other, who) or i >= starts.size() or mine >= starts.size() \
+				or not (_vision == null or found.has(other) or _vision.is_explored(starts[i])):
+			continue
+		if best == Pathfinder.NO_CELL or starts[i].distance_squared_to(starts[mine]) < best.distance_squared_to(starts[mine]):
 			best = starts[i]
 	return best
+
+
+## Dónde buscar al enemigo: `_known_enemy` o, si no conoce a ninguno, el sitio más cercano andando que no ha explorado y donde
+## cabría una base. NO_CELL si no quedan contrarios.
+func _enemy_start() -> Vector2i:
+	var known: Vector2i = _known_enemy()
+	if known != Pathfinder.NO_CELL:
+		return known
+	if not _state.active_players().any(func(o: String) -> bool: return not _state.allied(o, who)):
+		return Pathfinder.NO_CELL
+	if _guess == Pathfinder.NO_CELL:
+		_guess = _guess_enemy()
+	return _guess
+
+
+func _guess_enemy() -> Vector2i:
+	var width: int = _state.map.width
+	var edge: int = _data.start_radius() + 1
+	var home: Vector2i = _data.start_positions()[_state.players.find(who)]
+	var field: PackedInt32Array = Pathfinder.distance_field(_state.map, _tc.adjacent_cells()[0] if _tc != null else home, who)
+	var best: Vector2i = Pathfinder.NO_CELL
+	var best_steps: int = 0
+	var spare: Vector2i = Pathfinder.NO_CELL # lo que sea sin explorar, si ya ha mirado todos los sitios donde cabe una base
+	for i in field.size():
+		if field[i] < 0 or _vision.explored[i] == 1:
+			continue
+		var c := Vector2i(i % width, i / width)
+		spare = c
+		if c.x < edge or c.y < edge or c.x >= width - edge or c.y >= _state.map.height - edge or _cheb(c, home) <= 2 * _data.start_radius():
+			continue
+		if best == Pathfinder.NO_CELL or field[i] < best_steps:
+			best = c
+			best_steps = field[i]
+	if best != Pathfinder.NO_CELL:
+		return best
+	return spare if spare != Pathfinder.NO_CELL else home

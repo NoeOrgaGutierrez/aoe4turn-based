@@ -95,6 +95,9 @@ var pending_dynasty: Dictionary = {}
 var advantages: Dictionary = {"player": {}, "rival": {}}
 ## Oro ganado cazando: jugador -> puntos de su contador de recompensa (`hunt_levels`).
 var hunt_points: Dictionary = {"player": 0, "rival": 0}
+## Centro de la zona de inicio de cada jugador, en el orden de `players`, y su radio (vacío en guardados antiguos).
+var starts: Array[Vector2i] = []
+var start_radius: int = 0
 ## Casillas del mapa donde aún hay una reliquia.
 var relics: Array[Vector2i] = []
 ## Tesoros por recoger (`Treasures`): {pos, type, amount}.
@@ -450,6 +453,9 @@ func to_dict() -> Dictionary:
 	out["ai_difficulty"] = ai_difficulty
 	out["winner"] = winner
 	out["stats"] = stats.duplicate(true)
+	if not starts.is_empty():
+		out["starts"] = starts.map(func(p: Vector2i) -> Array: return [p.x, p.y])
+		out["start_radius"] = start_radius
 	if not relics.is_empty():
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
@@ -522,6 +528,9 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		for t in stocks_saved.get(who, {}).get("stocks", {}):
 			s.stocks_by[who][t] = int(stocks_saved[who]["stocks"][t])
 	s.next_id = int(d["next_id"])
+	for p in d.get("starts", []):
+		s.starts.append(Vector2i(int(p[0]), int(p[1])))
+	s.start_radius = int(d.get("start_radius", 0))
 	for p in d.get("relics", []):
 		s.relics.append(Vector2i(int(p[0]), int(p[1])))
 	for t in d.get("treasures", []):

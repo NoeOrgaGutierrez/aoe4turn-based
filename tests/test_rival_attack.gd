@@ -113,16 +113,32 @@ func test_la_oleada_ataca_la_base_vista() -> void:
 			"cada soldado ataca el centro urbano del jugador")
 
 
-func test_sin_base_vista_marcha_a_la_zona_sin_atacar_lo_que_no_conoce() -> void:
+func test_sin_base_vista_marcha_a_explorar_sin_atacar_lo_que_no_conoce() -> void:
 	var s := _game()
 	var units := _wave_setup(s, false)
 	s.rival_ai_enabled = true
 	RivalAI.play(s)
-	var zone: Vector2i = s.data.start_positions()[0] + Vector2i(4, 4)
+	var vision: Vision = s.state.vision_of("rival")
 	for u in units:
 		assert_true(u.order != null and u.order.type == Order.TYPE_MOVE, "marcha")
-		assert_true(maxi(absi(u.order.target_pos.x - zone.x), absi(u.order.target_pos.y - zone.y)) <= 4,
-			"hacia la zona del jugador")
+	assert_true(units.any(func(u: Unit) -> bool: return not vision.is_explored(u.order.target_pos)), "a buscar donde no ha mirado")
+
+
+## No sabe dónde está el jugador hasta que ve su zona o algo suyo.
+func test_no_sabe_donde_esta_el_enemigo_hasta_que_lo_ve() -> void:
+	var s := _game()
+	var ai := RivalAI.new()
+	ai.who = "rival"
+	ai._s = s
+	ai._state = s.state
+	ai._data = s.data
+	ai._vision = s.state.vision_of("rival")
+	ai._tc = ai._find_tc()
+	var home: Vector2i = s.data.start_positions()[0]
+	assert_eq(ai._known_enemy(), Pathfinder.NO_CELL)
+	assert_true(ai._enemy_start() != home and not ai._vision.is_explored(ai._enemy_start()), "busca en un sitio sin explorar")
+	ai._vision.discover([home] as Array[Vector2i], s.state, 1)
+	assert_eq(ai._enemy_start(), home, "ya lo ha visto")
 
 
 func test_la_oleada_ataca_a_las_unidades_que_encuentra() -> void:

@@ -17,31 +17,19 @@ func _far_mines(s: GameState, data: GameData, type: String) -> Array[Vector2i]:
 	return out
 
 
-## Pasos andando desde la base de `who` hasta la casilla libre más cercana a `p`, sin contar árboles ni bichos.
-func _walk(s: GameState, data: GameData, who: int, p: Vector2i) -> int:
-	var map := GameMap.create(s.map.width, s.map.height)
-	for y in map.height:
-		for x in map.width:
-			map.set_terrain(Vector2i(x, y), s.map.get_terrain(Vector2i(x, y)))
-	var field: PackedInt32Array = Pathfinder.distance_field(map, data.start_positions()[who])
-	return field[p.y * map.width + p.x]
-
-
-func test_every_map_type_has_the_same_mines_for_both() -> void:
+func test_every_map_type_has_as_much_gold_as_stone() -> void:
 	var data := _data()
+	var vein: Array = data.mine_rules()["vein"]
 	for type: String in data.map_types_data["types"]:
 		for size: int in [56, 72, 96]:
 			var s: GameState = MapGenerator.generate(5, data, type, size)
-			var want: int = MineGenerator.per_player(data, data.map_size(), 2) / 2 * int(data.mine_rules()["vein"]) * 2
+			var veins: int = MineGenerator.total(data, data.map_size()) / 2
 			for ore in MineGenerator.TYPES:
 				var cells: Array[Vector2i] = _far_mines(s, data, ore)
-				var tag: String = "%s %s %d" % [ore, type, size]
-				if type == "montanas": # lleva además las vetas de sus montañas
-					assert_true(cells.size() >= want, tag)
-				else:
-					assert_eq(cells.size(), want, tag)
-				for c in cells:
-					assert_true(cells.has(MapGenerator.mirror(c, data.map_size())), "espejo " + tag)
+				var tag: String = "%s %s %d: %d" % [ore, type, size, cells.size()]
+				assert_true(cells.size() >= veins * int(vein[0]), tag)
+				if not type in ["montanas", "azar"]: # las montañas llevan además las suyas
+					assert_true(cells.size() <= veins * int(vein[1]), tag)
 
 
 func test_mines_reach_the_whole_map() -> void:
@@ -52,33 +40,24 @@ func test_mines_reach_the_whole_map() -> void:
 		var quarters: Dictionary = {}
 		for c in all:
 			quarters[Vector2i(c.x / 36, c.y / 36)] = true
-		assert_eq(quarters.size(), 4, "en los cuatro cuartos del mapa, semilla %d" % sd)
+		assert_true(quarters.size() >= 3, "en casi todos los cuartos del mapa, semilla %d" % sd)
 		for r: ResourceNode in s.resources.values():
 			if r.type in MineGenerator.TYPES:
 				assert_eq(r.remaining, data.resource_amount(r.type), "la cantidad de siempre")
 
 
-func test_with_more_players_everyone_gets_the_same() -> void:
+## No están repartidas a medida: ni las mismas ni a la misma distancia para cada jugador.
+func test_mines_are_not_dealt_evenly() -> void:
 	var data := _data()
-	for players in [3, 5, 8]:
-		var s: GameState = MapGenerator.generate(11, data, "lagos", 72, players)
-		var each: int = MineGenerator.per_player(data, data.map_size(), players) / 2 * int(data.mine_rules()["vein"])
-		for ore in MineGenerator.TYPES:
-			var cells: Array[Vector2i] = _far_mines(s, data, ore)
-			assert_eq(cells.size(), each * players, "%s con %d jugadores" % [ore, players])
-			var by_player: Array = []
-			for i in players:
-				by_player.append([])
-			for c in cells:
-				var walks: Array[int] = []
-				for i in players:
-					walks.append(_walk(s, data, i, c))
-				by_player[walks.find(walks.min())].append(walks.min())
-			for i in players:
-				by_player[i].sort()
-				assert_eq(by_player[i].size(), each, "%s del jugador %d de %d" % [ore, i, players])
-				for k in mini(by_player[i].size(), by_player[0].size()):
-					assert_true(absi(by_player[i][k] - by_player[0][k]) <= 5, "a los mismos pasos: %s y %s" % [by_player[i], by_player[0]])
+	var uneven: int = 0
+	for sd in 6:
+		var s: GameState = MapGenerator.generate(sd, data, "arena", 72)
+		var near: Array[int] = [0, 0]
+		for c in _far_mines(s, data, "gold"):
+			var d: Array = data.start_positions().map(func(p: Vector2i) -> float: return p.distance_to(c))
+			near[0 if d[0] < d[1] else 1] += 1
+		uneven += int(near[0] != near[1])
+	assert_true(uneven >= 3, "mapas desiguales: %d de 6" % uneven)
 
 
 func test_count_comes_from_the_data() -> void:

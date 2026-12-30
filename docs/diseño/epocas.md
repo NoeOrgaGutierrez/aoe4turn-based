@@ -134,22 +134,23 @@ la producción del edificio.
 
 - **Edad 1 (desde el inicio)**: manadas de **bisontes** (`bison`, 600 de comida) y **ciervos** (`deer`, 150). Los
   bisontes sustituyen a los mamuts, que no cuadraban en la edad moderna (Noe, 28 dic 2026).
-- **Edad 2**: aparecen pares equilibrados de **ruinas** (`ruins`, 150 de oro).
+- **Edad 2**: aparecen seis **ruinas** (`ruins`, 150 de oro).
 - **Edad 3**: aparecen **vetas de hierro** (`iron_vein`, 900 de oro).
 - **Edad 4**: aparecen **alijos** (`cache`, 200 unidades de comida, madera, oro o piedra).
 - No aparecen tropas neutrales en ninguna edad.
 - El avance de cualquiera de los dos jugadores activa cada evento una sola vez. Las posiciones se eligen de forma
-  determinista con la semilla, por pares en espejo, lejos de las zonas de inicio y fuera de la niebla ya explorada por
+  determinista con la semilla, al azar, lejos de las zonas de inicio y fuera de la niebla ya explorada por
   ambos; los recursos no bloquean pasos estrechos. Los eventos realizados se guardan con la partida.
 
 ## Terreno y tipos de mapa (`data/map_types.json`, `data/biomes.json`)
 
 - Terrenos nuevos: **agua profunda** (no transitable, con orilla), **vado** (agua poco profunda: se cruza pero no se
   construye) y **montaña** (no transitable, con minas cerca). Los biomas actuales se mantienen.
-- Tipos de mapa (se elige al crear la partida; `continental` por defecto):
+- Tipos de mapa (se elige al crear la partida; «Al azar» por defecto):
 
 | Id | Nombre | Qué es |
 |---|---|---|
+| `azar` | Al azar | Clima, lagos, ríos, montañas y oasis sorteados en cada partida |
 | `continental` | Continental | Praderas, bosques, desierto y nieve en manchas, con algún lago |
 | `lagos` | Tierra de lagos | Muchos lagos que obligan a rodear; vados escasos |
 | `rios` | Dos ríos | Un río entre las dos bases con 2-3 vados: cuellos de botella |
@@ -157,7 +158,7 @@ la producción del edificio.
 | `arido` | Árido | Casi todo desierto, con oasis (agua) y menos árboles |
 | `arena` | Arena abierta | Sin obstáculos: partidas rápidas |
 
-- Tamaños: **pequeño** 56×56, **normal** 72×72 (por defecto), **grande** 96×96; zonas de inicio en espejo (giro de 180°).
+- Tamaños: **pequeño** 56×56, **normal** 72×72 (por defecto), **grande** 96×96; zonas de inicio al azar (`mapa.md`).
   Siempre hay camino por ruta entre las bases y a sus recursos garantizados (con vados si hace falta).
 
 ## Ritmo

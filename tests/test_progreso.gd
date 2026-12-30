@@ -189,11 +189,8 @@ func test_al_avanzar_de_edad_el_mundo_revela_recursos_y_tropas_una_vez() -> void
 	for node: ResourceNode in session.state.resources.values():
 		if node.kind == "ruins":
 			ruins.append(node)
-	assert_eq(ruins.size(), 6, "tres pares equilibrados de ruinas")
+	assert_eq(ruins.size(), 6, "seis ruinas")
 	for node in ruins:
-		assert_eq(session.state.resources.values().filter(func(other: ResourceNode) -> bool:
-			return other.kind == "ruins" and other.pos == MapGenerator.mirror(node.pos,
-				Vector2i(session.state.map.width, session.state.map.height))).size(), 1, "ruina con espejo")
 		assert_true(not session.state.vision.is_explored(node.pos), "solo aparece en terreno aún no explorado")
 
 	var saved: Dictionary = session.state.to_dict()

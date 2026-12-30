@@ -27,7 +27,7 @@ static var _last_online: Dictionary = {}
 var online: bool = false
 
 var seed_edit: LineEdit
-var map_type: String = "continental"
+var map_type: String = "azar"
 var map_size: int = 72
 ## Un jugador por fila: {ai: dificultad ("" = tú o, en línea, otra persona), color: html, civ: id ("" = al azar), team: 1 a 8}.
 var players: Array[Dictionary] = []
@@ -68,7 +68,7 @@ func _init(for_friends: bool = false) -> void:
 	_data.load_all()
 	_palette = _data.player_palette()
 	_civ_ids = _data.civ_ids()
-	map_type = String(last.get("map_type", _data.default_map_type()))
+	map_type = String(last.get("map_type", _data.menu_map_type()))
 	map_size = int(last.get("map_size", map_size))
 	players.assign((last.get("players", [
 		{"ai": "", "color": _palette[0], "civ": _data.default_player_civ(), "team": 1},

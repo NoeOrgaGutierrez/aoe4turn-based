@@ -88,7 +88,7 @@ static func _found_center(ai: RivalAI) -> bool:
 
 ## Mina conocida lejos de sus edificios (`_covered`) con más recursos alrededor, más cerca de él que del enemigo; si no hay, junto a su base.
 static func _center_spot(ai: RivalAI) -> Vector2i:
-	var enemy: Vector2i = ai._enemy_start()
+	var enemy: Vector2i = ai._known_enemy()
 	var mines: Array[ResourceNode] = ai._known_resources("gold") + ai._known_resources("stone")
 	var others: Array[ResourceNode] = ai._known_resources("food") + ai._known_resources("wood")
 	var best: Vector2i = Pathfinder.NO_CELL
