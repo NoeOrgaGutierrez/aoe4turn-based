@@ -144,10 +144,11 @@ func test_el_hud_no_cuenta_los_aldeanos_del_rival() -> void:
 
 # --- Parte 3: IA militar ---
 
+## Los que pelean: el general y los carros de suministros van detrás de ellos (`test_general.gd`).
 func _soldiers(s: GameSession, owner: String) -> Array[Unit]:
 	var out: Array[Unit] = []
 	for u: Unit in s.state.units.values():
-		if u.owner == owner and not u.dead and s.data.is_military(u.kind):
+		if u.owner == owner and not u.dead and u.attack > 0 and s.data.is_military(u.kind) and not RivalAICivs.is_leader(s.data, u.kind):
 			out.append(u)
 	return out
 
@@ -209,6 +210,9 @@ func test_defiende_su_base_de_un_enemigo_visible() -> void:
 		if u.order != null and u.order.type == Order.TYPE_ATTACK and u.order.target_unit_id == inv.id:
 			attacking += 1
 	assert_eq(attacking, soldiers.size(), "todos los soldados libres atacan al intruso")
+	for u: Unit in s.state.units.values():
+		if u.owner == "rival" and s.data.is_military(u.kind) and not soldiers.has(u):
+			assert_true(u.order == null or u.order.type != Order.TYPE_ATTACK, "%s no ataca" % u.kind)
 
 
 func test_no_ataca_lo_que_no_ve() -> void:
