@@ -39,7 +39,7 @@ var clashes: Array[Dictionary] = []
 var last_kill: int = -1
 ## Paso del último golpe con el que cae alguna figura; -1 si ninguno.
 var last_loss: int = -1
-## Sin golpe a golpe, disparos de torres y centros urbanos: `{from, to}` en el mundo. Salen todos a la vez al acabar de andar.
+## Sin golpe a golpe, disparos de torres y centros urbanos: `{from, to, kind, building}` en el mundo. Salen todos a la vez al acabar de andar.
 var _wall_shots: Array[Dictionary] = []
 var _squads: Dictionary = {} # escuadra -> sus figuras cuando está completa
 var _looks: Dictionary = {} # unidad -> con quién se las ve en cada golpe que da o recibe: `{step, face}`
@@ -66,7 +66,7 @@ static func build(events: Array[Dictionary], cell_to_world: Callable, speed_name
 		if String(ev["type"]) == "defense_shot":
 			raw[uid]["_work"] = true
 		if String(ev["type"]) == "defense_shot" and not one_by_one:
-			a._wall_shots.append({"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])})
+			a._wall_shots.append(_wall_shot(ev, {"from": cell_to_world.call(ev["from"]), "to": cell_to_world.call(ev["to"])}))
 	order.sort()
 	for uid in order:
 		var st: Dictionary = raw[uid]
@@ -316,6 +316,13 @@ static func _is_ranged(ev: Dictionary) -> bool:
 	return String(ev["type"]) == "defense_shot" or bool(ev.get("ranged", false))
 
 
+## Añade al disparo `shot` lo que dispara el edificio (`kind`) y cuál es (`building`).
+static func _wall_shot(ev: Dictionary, shot: Dictionary) -> Dictionary:
+	shot["kind"] = String(ev.get("shot", "flecha"))
+	shot["building"] = int(ev["building_id"])
+	return shot
+
+
 static func _wall_id(ev: Dictionary) -> int:
 	return -1 - int(ev["building_id"])
 
@@ -481,6 +488,8 @@ func _line_up(events: Array[Dictionary], cell_to_world: Callable) -> void:
 				(_taken.get_or_add(int(ev["victim_id"]), []) as Array).append({"step": at, "push": push, "lands": 0.95 if far else 0.5})
 			if far:
 				blow["shot"] = {"from": cell_to_world.call(from), "to": cell_to_world.call(to), "men": int(ev.get("men", 1))}
+				if String(ev["type"]) == "defense_shot":
+					_wall_shot(ev, blow["shot"])
 			if not st.has("blows"):
 				st["blows"] = []
 			st["blows"].append(blow)
@@ -911,7 +920,7 @@ const SHOT_END := 1.0
 const SHOT_ARC := 0.18
 
 
-## Disparos en el aire ahora: `{unit_id, from, to, t}` (0..1 del vuelo), con `from`/`to` en el mundo y la posición actual
+## Disparos en el aire ahora: `{unit_id, from, to, t}` (0..1 del vuelo; los de edificio, también `kind` y `building`), con `from`/`to` en el mundo y la posición actual
 ## (`pos`, con arco bajo) y su dirección (`dir`, unitaria).
 func active_shots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -932,9 +941,18 @@ static func _fly(out: Array[Dictionary], uid: int, shot: Dictionary, p: float) -
 	var t: float = (p - SHOT_START) / (SHOT_END - SHOT_START)
 	var a: Vector2 = (shot["from"] as Vector2) + Vector2(0, -22)
 	var b: Vector2 = (shot["to"] as Vector2) + Vector2(0, -14)
-	var lift: float = minf(a.distance_to(b) * SHOT_ARC, 40.0)
 	var way: Vector2 = (shot["to"] as Vector2) - (shot["from"] as Vector2)
 	var row: int = SpriteAnimator.direction_index(Vector2i(Vector2(way.x / 64.0 + way.y / 32.0, way.y / 32.0 - way.x / 64.0).round()))
-	out.append({"unit_id": uid, "offs": shot.get("offs", UnitSlots.formation(mini(int(shot.get("men", 1)), 4), UnitSlots.heading_of(row))), "from": shot["from"], "to": shot["to"], "t": t,
-		"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
-		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()})
+	var one: Dictionary = {"unit_id": uid, "offs": shot.get("offs", UnitSlots.formation(mini(int(shot.get("men", 1)), 4), UnitSlots.heading_of(row))), "from": shot["from"], "to": shot["to"], "t": t}
+	if shot.has("building"):
+		one["kind"] = shot["kind"]
+		one["building"] = shot["building"]
+	one.merge(flight(a, b, t))
+	out.append(one)
+
+
+## Posición y dirección (`pos`, `dir`) en el vuelo de `a` a `b`, en arco bajo (`arc`, 0 = recto), a la altura `t` (0..1).
+static func flight(a: Vector2, b: Vector2, t: float, arc: float = SHOT_ARC) -> Dictionary:
+	var lift: float = minf(a.distance_to(b) * arc, 40.0)
+	return {"pos": a.lerp(b, t) + Vector2(0, -lift * sin(PI * t)),
+		"dir": (b - a + Vector2(0, -lift * PI * cos(PI * t))).normalized()}

@@ -50,6 +50,14 @@ const ATAQUE_POR_CLASE := {
 	"armor": Sonidos.COMBATE_TANQUE_DISPARO,
 }
 
+## Sonido de lo que dispara un edificio (`GameData.defense_shot_kind`).
+const DISPARO_DE_EDIFICIO := {
+	"flecha": Sonidos.COMBATE_FLECHA,
+	"bala": Sonidos.COMBATE_MOSQUETE,
+	"rafaga": Sonidos.COMBATE_FUSIL,
+	"obus": Sonidos.COMBATE_CANON,
+}
+
 
 # --- Funciones puras: evento -> nombre de sonido ---
 
@@ -94,6 +102,11 @@ static func sonido_de_ataque(kind: String, a_distancia: bool = false, data: Game
 		if ATAQUE_POR_CLASE.has(clase):
 			return ATAQUE_POR_CLASE[clase]
 	return Sonidos.COMBATE_FLECHA if a_distancia else Sonidos.COMBATE_ESPADA
+
+
+## Sonido del disparo de una torre o un centro urbano.
+static func sonido_de_disparo(disparo: String) -> StringName:
+	return DISPARO_DE_EDIFICIO.get(disparo, Sonidos.COMBATE_FLECHA)
 
 
 ## Sonido con el que la munición llega al blanco; solo las flechas lo tienen (el resto lo lleva el propio disparo).
