@@ -47,7 +47,7 @@ func test_monumento_avanza_de_edad_y_da_la_ventaja_elegida() -> void:
 	var site: Building = state.buildings[r["building_id"]]
 	assert_eq(site.effort, data.age_effort(2))
 	TurnResolver.resolve(state, data)
-	assert_eq(site.progress, data.max_builders("monument"), "no aportan más de los que caben")
+	assert_eq(site.progress, 4 * data.max_builders("monument"), "no aportan más de los que caben")
 	assert_eq(state.age_of("player"), 1)
 
 	state = GameState.from_dict(state.to_dict(), data) # a medio construir también se guarda

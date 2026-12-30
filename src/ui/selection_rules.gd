@@ -14,6 +14,12 @@ static func toggle(selected: Array[int], affected: Array[int]) -> Array[int]:
 	return result
 
 
+## De lo que abarca un arrastre, las tropas si hay alguna: a los aldeanos se les coge aparte, para no llevárselos a la guerra.
+static func troops_first(state: GameState, data: GameData, ids: Array[int]) -> Array[int]:
+	var troops: Array[int] = ids.filter(func(id: int) -> bool: return not data.can_work(state.units[id].kind))
+	return ids if troops.is_empty() else troops
+
+
 ## La unidad pulsada y, si es propia y va en un ejército, todo su ejército.
 static func with_army(state: GameState, clicked_id: int, owner: String) -> Array[int]:
 	var clicked: Unit = state.units.get(clicked_id)

@@ -286,9 +286,6 @@ func _draw() -> void:
 	if _texture == null or session == null or session.state == null or camera == null:
 		return
 	draw_texture(_texture, _rect().position)
-	for site in view.work_sites: # dónde recogen el recurso elegido en el panel
-		var at: Vector2 = Vector2(site["cell"]) + Vector2(site["size"]) * 0.5
-		draw_arc(MinimapMath.point_to_minimap(at, _map_size(), _rect()), 4.0, 0.0, TAU, 16, Color(1.0, 0.9, 0.3), 1.5)
 	for cell in alerts:
 		var at: Vector2 = MinimapMath.point_to_minimap(Vector2(cell) + Vector2(0.5, 0.5), _map_size(), _rect())
 		var beat: float = absf(sin(_alert_time * PI)) * 5.0 if _alert_time < ALERT_PULSE else 0.0

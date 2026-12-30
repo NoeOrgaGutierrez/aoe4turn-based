@@ -1,7 +1,6 @@
 class_name UnitSlots
 extends RefCounted
-## Posición de dibujo dentro de la casilla (#190): las figuras de una escuadra (`Squads`) en formación, y los civiles que comparten
-## casilla, cada uno en su sitio de una cuadrícula de 2×2, en orden de id. Pura presentación: la lógica solo conoce casillas.
+## Dónde se dibuja cada figura de un grupo (`Squads`) dentro de su casilla. Pura presentación: la lógica solo conoce casillas.
 
 ## Centros (px) de las 4 subcasillas de 2×2 del rombo de 64×32, en orden de fila: (0,0), (1,0), (0,1), (1,1)
 ## de la cuadrícula = arriba, derecha, izquierda, abajo en pantalla.
@@ -27,37 +26,3 @@ static func formation(men: int, heading: float = PI / 2.0) -> Array[Vector2]:
 static func heading_of(row: int) -> float:
 	return Vector2(SpriteAnimator.DIRECTIONS[row]).angle()
 
-
-## Desplazamiento de la unidad `unit_id` en su casilla: cero para una escuadra o un civil solo; si no, el de su puesto
-## según el orden de id entre los civiles de esa casilla.
-static func offset_of(units: Dictionary, unit_id: int) -> Vector2:
-	var u: Unit = units.get(unit_id)
-	if u == null or u.squad > 0:
-		return Vector2.ZERO
-	var mates: Array[Unit] = []
-	for other: Unit in units.values():
-		if other.pos == u.pos and other.squad == 0:
-			mates.append(other)
-	return _spread(mates).get(unit_id, Vector2.ZERO)
-
-
-## Desplazamiento de los civiles que no están solos en su casilla: id -> lo que da `offset_of`.
-static func offsets(units: Dictionary) -> Dictionary:
-	var by_cell: Dictionary = {}
-	for u: Unit in units.values():
-		if u.squad == 0:
-			(by_cell.get_or_add(u.pos, [] as Array[Unit]) as Array[Unit]).append(u)
-	var out: Dictionary = {}
-	for mates: Array[Unit] in by_cell.values():
-		out.merge(_spread(mates))
-	return out
-
-
-static func _spread(mates: Array[Unit]) -> Dictionary:
-	var out: Dictionary = {}
-	if mates.size() <= 1:
-		return out
-	mates.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
-	for i in mates.size():
-		out[mates[i].id] = OFFSETS[mini(i, OFFSETS.size() - 1)]
-	return out

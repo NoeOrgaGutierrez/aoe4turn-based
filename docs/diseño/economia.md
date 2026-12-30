@@ -1,6 +1,6 @@
 # Economía: recursos, recolección, depósitos, granjas y población
 
-Los aldeanos recogen comida, madera, oro y piedra y la llevan a un punto de depósito; solo entonces cuenta en las
+Los aldeanos trabajan en **grupos de cuatro** que manda el jugador. Recogen comida, madera, oro y piedra y la llevan a un punto de depósito; solo entonces cuenta en las
 reservas, que se gastan en aldeanos y edificios. La población limita cuántas unidades se pueden tener.
 
 ## Reglas
@@ -8,55 +8,55 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Reservas iniciales: 350 de comida y 200 de cada otro recurso (`initial_stocks`, `data/game_config.json`) para que
   la partida arranque con más decisiones económicas. El HUD muestra siempre las
   reservas, el turno y la población actual / máxima.
-- Recolectar: el aldeano junto al recurso recoge `gather_rate` por turno (6 de comida, 5 de lo demás) hasta llenar
-  `carry_capacity` (10). El turno que la llena se recoge entero, aunque pase un poco de 10: así las mejoras de recogida
+- Recolectar: el grupo junto al recurso recoge `gather_rate` por cada aldeano en pie y turno (6 de comida, 5 de lo demás: 24 y 20 un
+  grupo entero) hasta llenar `carry_capacity` (10 por aldeano, 40 el grupo). El turno que la llena se recoge entero, aunque pase un poco de 10: así las mejoras de recogida
   (+20 %...) se notan siempre. Con la carga llena va solo al punto de depósito, deposita y vuelve al mismo recurso.
 - Si llega con movimiento sobrante al recurso o al depósito, actúa en ese mismo turno.
 - Si se le manda recolectar otro tipo con carga parcial, primero deposita lo que lleva.
-- Al agotarse un recurso, los aldeanos que lo usaban y no son autónomos (los de la IA) buscan el siguiente del mismo tipo más cercano (en orden de id;
-  empate por menor y, luego x).
-- Si se agotan todos los recursos de comida conocidos y el aldeano ya ha depositado su carga, busca una granja
-  terminada, no arruinada, accesible y con un puesto libre de su propietario; elige la más cercana al origen
-  (distancia Chebyshev, empate por id menor). Si no hay ninguna, completa la orden y queda inactivo.
+- Al agotarse un recurso, los grupos del jugador siguen solos con el siguiente del mismo tipo a `next_resource_range` (10) casillas o menos, el
+  que mejor pille del depósito. Si no lo hay, dejan la carga y piden órdenes: no cruzan el mapa por su cuenta.
+- Si a un recurso no le queda casilla libre al lado, el grupo que no cabe va a otro igual cercano.
+- Si se agota la comida, buscan una granja propia terminada, accesible y sin nadie; la más cercana (empate por id menor).
 - Las reservas solo cambian al depositar.
 - No hay textos flotantes en el juego (ni "+N" al recolectar, ni "N Oro" al depositar, ni "-N" de daño, ni "¡Obra terminada!"); la reserva del HUD y las animaciones ya lo muestran. Solo quedan partículas (polvo, astillas, chispas).
 
-## Aldeanos autónomos
+## Grupos de aldeanos (`src/sim/hand_work.gd`)
 
-- El jugador **no selecciona ni manda** a los aldeanos: dice cuántos quiere en cada recurso (− y + del HUD) y cuántos en cada
-  obra, y van solos (`src/sim/work_split.gd`). Se aplica al resolver cada turno, al tocar un botón y al colocar una obra.
-- **Los que faltan se crean solos.** Si pide más de los que hay, cada centro urbano encarga uno (nunca dos a la vez, para no
-  gastar toda la comida) y lo paga; al nacer va a lo que más falta. Si el número baja y ya no hace falta, el encargo se anula y se
-  devuelve la comida. El centro urbano ya no tiene el botón de entrenar aldeanos.
-- **Parar la producción**: el botón «Parar aldeanos» de la fila de población deja de crear aldeanos hasta que se pulse otra vez
-  («Crear aldeanos»). Al pararla se anula el que esté encargado y se devuelve la comida. Los números siguen repartiendo a los que
-  hay; los que mueran no se reponen. Al reanudarla se encargan los que falten. Se guarda con la partida.
-- Al empezar, los números son los aldeanos que hay, repartidos según `work_split.weights` (`data/game_config.json`).
-- Al bajar un número, ese aldeano pasa a donde falte alguien o espera sin trabajo; el siguiente `+` lo usa antes de crear otro.
-  Mientras espere, el turno no termina (`turnos.md`).
-- **Qué sitio eligen**: el recurso conocido al que se llega, con menos pasos andando
-  hasta un depósito que lo acepte (`distance_weight`, 20 por paso); después cuenta lo que tarda el aldeano en ir (1 por casilla).
-  Lo que hay alrededor del depósito (`around_radius` 5, hasta `around_max` 12) solo desempata: un bosque nunca gana a un árbol
-  pegado al campamento. Vale igual para comida, madera, oro y piedra, y al agotarse un recurso se elige el siguiente así.
-- **Cuántos en cada recurso**: hasta `per_resource` (3) sin más; cada uno de más cuenta como un paso más de distancia
-  (`crowd_weight`, 20). Así se reparten por un bosque, pero en una mina suelta junto al centro urbano se quedan todos los que
-  quepan (4 por casilla de alrededor) en vez de irse a otra lejana.
-- **Las granjas, antes que otra comida**: mientras haya una granja libre, los de comida van a ella (la que esté mejor), también
-  los que ya recogían bayas o caza. Solo los que no caben en las granjas sacan comida de otro sitio.
+Pedido de Noe (30 dic 2026): «hacer que tengas que manejar a los aldeanos», sin el panel de + y − pero con el desglose, y que salgan «de 4 en
+4» para que siempre se cumpla «1 unidad 1 casilla». Sustituye a los aldeanos autónomos, que ahora solo usa la máquina.
+
+- Un grupo es **una unidad** de cuatro figuras (`squad` 4 en `data/units.json`), como una escuadra: cuesta, aguanta, recoge, carga y construye como
+  cuatro, ocupa una casilla y cuenta 1 de población. Al perder vida caen figuras y trabaja menos.
+- Se empieza con **2 grupos** (`initial_villagers`). Los demás se encargan en el centro urbano (200 de comida, 4 turnos), que puede **repetir** el
+  encargo solo y tiene punto de reunión: si es un recurso, los nuevos se ponen a recogerlo.
+- El jugador los selecciona y manda (`interfaz.md`): a un recurso, a una granja, a una obra o a una casilla. **La orden dura**: siguen con ella
+  hasta que se les da otra, sin repetirla cada turno.
+- **Lo interrumpido se retoma** (`Unit.queue`): tras una obra, una huida o ponerse a salvo vuelven solos a su recurso o su granja.
+- **Construir** pide pocos clics: con grupos seleccionados van esos, el más cercano primero y como mucho los que caben; los demás siguen con lo
+  suyo. Sin ninguno seleccionado va el grupo parado más cercano y, si todos trabajan, el más cercano.
+- **Encolar** (`Mayús`): varias obras seguidas (`GameSession.build_next`) y, detrás, un recurso o una granja. Recoger y cultivar no acaban: lo que
+  se encola detrás empieza ya, y si es una obra, después se vuelve.
+- Un grupo sin nada que hacer pide órdenes y no deja terminar el turno (`turnos.md`). El que espera a que se vaya un enemigo, no.
+- El panel de recursos dice **cuántos grupos trabajan en cada cosa**; no tiene botones de + y −.
+
+## Reparto automático de la máquina (`src/sim/work_split.gd`)
+
+Solo lo usa la IA (`GameState.work_split`), que manda por grupos: dice cuántos quiere en cada recurso y en cada obra (`Building.crew`).
+
+- **Los que faltan se crean solos**: cada centro urbano encarga uno (nunca dos a la vez) y lo paga; al nacer va a lo que más falta. Si ya no hace
+  falta, el encargo se anula y se devuelve la comida.
+- **Qué sitio eligen**: el recurso conocido al que se llega, con menos pasos andando hasta un depósito que lo acepte (`distance_weight`, 20 por
+  paso); después cuenta lo que tarda el grupo en ir (1 por casilla). Lo que hay alrededor del depósito (`around_radius` 5, hasta `around_max` 12)
+  solo desempata. Vale igual para todos los recursos.
+- **Cuántos en cada recurso**: hasta `per_resource` (1) sin más; cada uno de más cuenta como un paso más de distancia (`crowd_weight`, 20). Así se
+  reparten por un bosque, pero en una mina suelta junto al centro urbano se quedan los que quepan (uno por casilla de alrededor).
+- **Las granjas, antes que otra comida**: mientras haya una granja libre, los de comida van a ella.
 - Al acabar un depósito, quienes lo han construido se quedan en lo que tenga más cerca, si hacen falta en ese recurso.
-- Al acabar cada turno, hasta `moves_per_turn` (5) por recurso se pasan a un sitio mejor si gana `move_gain` (40: dos pasos por
-  viaje, descontando el paseo) o más: así se aprovecha un campamento nuevo.
-- **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6), ni si el viaje al depósito o el camino hasta allí
-  pasa cerca de él; si aparece uno, se van a otro. A una obra con un enemigo cerca tampoco va nadie hasta que se vaya.
-- Si cerca no queda sitio, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté. En la base de un
-  enemigo que conocen (`EnemyBase`: a 14 casillas de su centro urbano o a 6 de otro edificio, y más cerca de él que de uno propio), solo si hay
-  un depósito propio a `around_radius` (5). No es una regla: no se ve ni limita dónde construir.
-- Si no se conoce ninguno, ayudan mientras tanto en otro recurso, sale un aviso al empezar el turno y el panel lo sigue
-  diciendo («Sin comida: haz granjas»). Vuelven solos en cuanto haya sitio. Hasta que se baje el número, el turno no termina (`turnos.md`).
-- **Obras**: al colocar un edificio se dice cuántos aldeanos van (`Building.crew`), de 1 (lo que sale siempre) a los
-  turnos de trabajo que cuesta (`max_builders`). Van antes los que no hacen nada y luego los más cercanos; si cae uno, va otro. Se cambia con la obra
-  seleccionada. Al terminar vuelven a lo que falte. En una muralla se reparten por la línea.
-- La IA manda a los suyos con sus propias reglas (`ia.md`).
+- Al acabar cada turno, hasta `moves_per_turn` (2) por recurso se pasan a un sitio mejor si gana `move_gain` (40: dos pasos por viaje).
+- **Peligro**: no van a un sitio con un enemigo a la vista a `danger_radius` (6), ni si el viaje pasa cerca de él; si aparece uno, se van a otro.
+- Si cerca no queda sitio, van al más cercano a un depósito de los que se han **descubierto**, por lejos que esté. En la base de un enemigo que
+  conocen (`EnemyBase`: a 14 casillas de su centro urbano o a 6 de otro edificio, y más cerca de él que de uno propio), solo si hay un depósito
+  propio a `around_radius` (5). No es una regla: no se ve ni limita dónde construir. Si no se conoce ninguno, ayudan en otro recurso.
 
 ## Huir (`src/sim/flee.gd`)
 
@@ -65,9 +65,10 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
   deja lo que hace (también las obras) y el turno siguiente corre a su paso, 4 casillas. No se mete en el centro urbano.
 - Va a la casilla que más lo aleja de todos los enemigos, hasta `flee_margin` (4) de sobra, y mejor cuanto más cerca de un centro
   urbano propio sin enemigos. Conserva la carga. Acorralado, se queda quieto.
-- Mientras siga en peligro, sigue huyendo. Fuera de él, trabaja en un sitio seguro si lo hay o espera, y vuelve a lo suyo cuando el
-  enemigo se va. Los números por recurso y por obra no cambian. El panel dice cuántos huyen y cuántos esperan.
-- Los turnos son simultáneos: un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. La IA no huye.
+- Solo huyen los que trabajan o están parados: a quien se le manda andar, anda.
+- Mientras siga en peligro, sigue huyendo. Fuera de él **espera**, sin pedir órdenes, y vuelve al mismo recurso, granja u obra cuando el
+  enemigo se va (los de la máquina trabajan mientras tanto en otro sitio seguro). El panel dice cuántos grupos huyen y cuántos esperan.
+- Los turnos son simultáneos: un enemigo rápido puede alcanzarlos igualmente. «Poner a salvo» manda sobre la huida. 
 
 ## Ponerse a salvo (`src/sim/refuge.gd`)
 
@@ -78,9 +79,9 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 - Dentro (`Building.inside`) no están en el mapa: ni trabajan, ni dan visión, ni les pueden atacar. Cuentan en la población y no se
   encargan otros en su lugar. No añaden defensa al edificio ni se curan.
 - El mismo botón pasa a **Volver al trabajo**: los de camino vuelven ya; los de dentro salen al resolver el turno y se ponen en
-  marcha en él, con los mismos números por recurso y por obra.
+  marcha en él, cada uno a lo que hacía.
 - Si el centro urbano cae, salen vivos junto a las ruinas y van a otro; si no queda ninguno, se acaba el aviso.
-- Con el aviso dado no se pueden colocar obras. La IA no lo usa todavía.
+- Con el aviso dado no se pueden colocar obras.
 
 ## Depósitos (`accepts` en `data/buildings.json`)
 
@@ -97,16 +98,17 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Granjas
 
-- Edificio de 3×3 (`farm`), 60 de madera, esfuerzo 3. Se construye como cualquier edificio y en cualquier zona
+- Edificio de 3×3 (`farm`), 200 de madera, esfuerzo 8 (2 turnos de un grupo). Se construye como cualquier edificio y en cualquier zona
   válida, sin necesidad de molino cerca. Es transitable.
-- Admite un solo aldeano (`workers` 1); cualquier orden que supere el límite se rechaza con motivo. Ese aldeano
-  produce `food_rate` (5) de comida por turno, lo mismo que rinde un leñador, y la deposita en el depósito de comida más cercano.
+- Admite **un grupo** (`workers` 1), que se reparte por sus casillas (Noe, 30 dic 2026: «vale, esta bien si»). Rinde como cuatro
+  aldeanos: `food_rate` (5) por cada uno, 20 de comida por turno, que lleva al depósito de comida más cercano.
+- Con varios grupos seleccionados, el clic derecho en una granja manda allí al más cercano y a los demás, a otras granjas propias libres.
 - No se agota. Sin trabajador no produce; una granja en obra no admite trabajadores.
-- Al terminar la obra, el constructor (de id menor) empieza a cultivarla solo; los demás quedan inactivos (#201).
+- Al terminar la obra, el constructor (de id menor) empieza a cultivarla solo; los demás vuelven a lo suyo (#201).
 
 ## Población
 
-- Población actual = unidades vivas + aldeanos en cola de producción. Máxima = suma de `population` de los
+- Población actual = unidades vivas + las que están en cola (un grupo de aldeanos, 1). Máxima = suma de `population` de los
   edificios terminados (centro urbano 10, casa 5), con tope absoluto `population_cap` (100).
 - Con la población llena, producir se rechaza sin cobrar y el botón se muestra desactivado con el motivo.
 
@@ -128,10 +130,21 @@ reservas, que se gastan en aldeanos y edificios. La población limita cuántas u
 
 ## Criterios de aceptación
 
-- Dado un aldeano con 10 de madera junto a un campamento maderero, cuando se resuelve el turno, entonces las
-  reservas de madera suben 10 y el aldeano vuelve al árbol.
+- Dado un grupo con 40 de madera junto a un campamento maderero, cuando se resuelve el turno, entonces las
+  reservas de madera suben 40 y el grupo vuelve al árbol.
 - Dado un aldeano con oro, entonces nunca deposita en un molino o en un campamento maderero.
-- Dada una granja con un aldeano, cuando pasan 5 turnos, entonces ha producido 25 de comida.
+- Dada una granja con un grupo, cuando pasan 5 turnos, entonces ha producido 100 de comida.
 - Dada la población al máximo, cuando se encarga un aldeano, entonces se rechaza y no se descuenta comida.
 - Dado un aldeano que agota la comida, cuando deposita su carga, entonces empieza a cultivar en la granja libre
   más cercana; si todas están ocupadas o inaccesibles, queda inactivo.
+- Dado un grupo que recoge oro, cuando se le manda una casa, entonces la hace y vuelve solo a la misma mina.
+- Dado un grupo con tres casas encoladas, entonces las hace una detrás de otra y vuelve a su trabajo.
+- Dado un grupo que trabaja, cuando se acerca una tropa enemiga, entonces se aparta, espera sin pedir órdenes y vuelve al mismo sitio al irse.
+- Dada una partida guardada con aldeanos sueltos (versión 9), cuando se carga, entonces se juntan de cuatro en cuatro y los manda el jugador.
+
+Tests en `tests/test_hand_work.gd`, `tests/test_flee.gd` y `tests/test_refuge.gd`; los del reparto de la máquina, en `tests/test_work_split.gd`.
+
+## Decisiones
+
+- Elegido por Claude, a confirmar por Noe: empezar con 2 grupos, 200 de comida y 4 turnos por grupo, la granja a 200 de madera, que cada grupo
+  cuente 1 de población y que vuelvan solos a lo que hacían.

@@ -56,7 +56,7 @@ func test_todas_las_maquinas_juegan() -> void:
 		s.end_turn()
 	assert_eq(s.state.turn, 13)
 	for row in WatchTable.rows(s.state, s.data):
-		assert_true(int(row["villagers"]) > 6, "%s crece" % row["who"])
+		assert_true(int(row["villagers"]) > s.data.initial_villagers(), "%s crece" % row["who"])
 
 
 func test_una_partida_guardada_se_sigue_mirando() -> void:

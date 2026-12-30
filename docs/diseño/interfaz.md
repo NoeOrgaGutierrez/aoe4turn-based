@@ -19,7 +19,7 @@ Lo que se puede decir con un **icono y un número al lado** no se escribe. Al de
 - Al entrenar, la ayuda del botón da vida, ataque, armadura, alcance y casillas por turno de esa tropa, con las mejoras ya contadas, y lo que
   tarda junto al coste.
 - Atacar: «Tú ⚔ 8, Enemigo ⚔ 6» es lo que se quita cada bando por turno; debajo, los turnos hasta llegar y hasta que cae.
-- «Mejoras», «Rendirse», «Saltar», «Repetir», «Combates» y parar o crear aldeanos son botones solo con icono.
+- «Mejoras», «Rendirse», «Saltar», «Repetir» y «Combates» son botones solo con icono.
 - Siguen con palabras los nombres, los avisos, las explicaciones de reglas y los menús.
 
 ## Lo que pasa en todo el imperio (Noe, 30 dic 2026)
@@ -28,7 +28,7 @@ La HUD da la misma información que Age of Empires IV y Rise of Nations, adaptad
 el mapa comparten aspecto (`HudStyle`).
 
 - **En marcha** (`EmpireQueue`): bajo el ejército, un icono por cada clase de tropa, mejora u obra en marcha en cualquier edificio, con cuántas van
-  (×N), el avance y los turnos hasta la primera; «–» es una obra sin aldeanos. Lo que antes acaba va primero. Un clic selecciona el
+  (×N), el avance y los turnos hasta la primera; «–» es una obra sin nadie. Lo que antes acaba va primero. Un clic selecciona el
   edificio y lleva la cámara; otro, al siguiente. Para cancelar, la cola del edificio.
 - **Grupos de control** (`GroupBar`): encima de la placa de la civilización, una pestaña por grupo hecho, con su número, la tropa
   más numerosa, cuántas son y su vida. Clic: los selecciona; dos veces seguidas, lleva la cámara (igual que las teclas).
@@ -40,7 +40,7 @@ el mapa comparten aspecto (`HudStyle`).
   Pesos en `score` de `data/game_config.json`. No decide quién gana. El desglose solo se ve en el propio: el de los demás diría lo que esconde la niebla.
 - **Turno** de la partida sobre el minimapa, y botón de **menú** arriba a la derecha (lo mismo que `Esc`).
 - **Recursos**: encabezados de aldeanos y de cambio por turno; lo que sube va en verde y lo que baja, en rojo. En la fila de población, cuántos
-  aldeanos hay y cuántos construyen.
+  grupos de aldeanos construyen.
 - **Selección**: a la izquierda, con barra de vida bajo el retrato, y la cola debajo; las acciones, a su derecha (6 por fila). Con varios
   tipos seleccionados, un clic en uno se queda solo con esas tropas.
 - Tests: `tests/test_hud_empire.gd`.
@@ -84,17 +84,15 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
   izquierdo en el mapa da la orden (un recurso, obra o granja hace su acción: recolectar, ayudar a construir, cultivar).
   Clic derecho o `Esc` cancelan el modo. El clic derecho directo sobre el mapa sigue dando la orden.
 - Columna de recursos (parte 3): abajo a la izquierda, una fila por recurso (comida, madera, oro, piedra) con icono,
-  reserva, aldeanos que lo recogen (órdenes activas; la granja cuenta como comida; `Hud.gatherer_counts`, con test)
+  reserva, cuántos **grupos** de aldeanos lo recogen (órdenes activas; la granja cuenta como comida; `HandWork.count`, con test)
   y variación neta estimada de la reserva en la siguiente resolución (simulación de una copia del estado, sin alterar
   la partida; `GameSession.forecast_stock_delta`, con test). En multijugador es una estimación según las órdenes
   conocidas. Debajo, la población "actual/máxima" (se pone roja al llegar al
-  máximo). A su lado, cuántos aldeanos están **construyendo** y, debajo, una línea sobre los que vienen (`Hud.villagers_text`): cuándo sale el siguiente y
-  cuántos faltan, por qué no se crean (sin comida, haz casas, cola llena) o cuántos están sin trabajo. La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
-- **Dónde recogen** (`WorkSites`): el icono y la reserva de cada recurso son un botón. Al pulsarlo, el mapa marca cada árbol, mina,
-  arbusto, animal o granja donde trabajan los aldeanos, con cuántos hay, una línea desde los que van de camino y un aro en el
-  minimapa, y la cámara va a la zona con más aldeanos. Otro clic lleva a la zona siguiente (sitios a más de 8 casillas) y, tras la
-  última, lo quita; también `Esc`. Se actualiza al cambiar los números y no sale mientras se anima el turno. El cuadro de
-  información de un recurso del mapa dice cuántos aldeanos trabajan en él.
+  máximo). A su lado, cuántos grupos están **construyendo** y, debajo, una línea si alguno huye,
+  espera a que se vaya un enemigo o está a salvo (`Hud.villagers_text`). La cámara empieza centrada en la base del jugador. El nombre sale al pasar el ratón. Las órdenes y el panel de edificio empiezan a su derecha.
+- **Ir a quien trabaja**: el icono y la reserva de cada recurso son un botón. Cada pulsación selecciona un grupo de los que trabajan en él y lleva
+  la cámara; otra, al siguiente (`HandWork.next_in`). Así mover gente de un recurso a otro son dos clics: el recurso y el sitio nuevo. El
+  cuadro de información de un recurso del mapa dice cuántos grupos trabajan en él.
 - **Ejército** (`ArmyPanel`): arriba a la izquierda, una fila por tipo de tropa militar con su retrato, cuántas hay, una barra con la vida
   que les queda entre todas, las que están sin órdenes (icono de aviso) y las que se entrenan (+N); el nombre sale al pasar el ratón. Un clic en la fila las selecciona a todas
   y la cámara no se mueve. El título (estandarte y total) pliega y despliega el desglose. Sin tropas ni encargos no sale.
@@ -107,10 +105,13 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Información del mapa** (`CombatTip`): al dejar el ratón 0,35 s sobre una tropa enemiga, un edificio del rival, un animal o un
   recurso, o al hacer clic, un cuadro dice qué es: vida, ataque, armadura, alcance, contra qué es fuerte o débil, cuánto queda
   y cómo se aprovecha. Con tropas seleccionadas, sobre un enemigo sale antes el resultado de atacarlo (`combate.md`).
-- **Construir**: sin nada seleccionado, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al elegir un
-  edificio sale una fila con los aldeanos que irán, los que caben y los turnos de trabajo (− y +, o las teclas 1 a 9; cada
-  obra empieza con uno). Con una obra propia seleccionada, la misma fila los cambia, también en el turno en que se coloca. Reglas en `economia.md`.
-- **Aldeanos**: no se seleccionan. Si alguno está sin hacer nada, o no queda sitio para un recurso, el turno no termina (`turnos.md`). Con el ratón encima, el cuadro de información dice qué hacen.
+- **Construir**: sin nada seleccionado, o con aldeanos, el panel de órdenes enseña lo que se puede construir (`OrderList.build_menu`). Al
+  elegir un edificio, una fila informa de cuántos grupos irán, cuántos caben y en cuántos turnos lo acaban (sin botones). Con `Mayús` se
+  colocan varios seguidos; al soltarla se deja de construir. Con una obra propia seleccionada, la misma fila dice quién hay. Quién va y a qué
+  vuelve después, en `economia.md`.
+- **Aldeanos** (Noe, 30 dic 2026: se mandan a mano): clic en un grupo, doble clic para todos los que se ven o un recuadro (si coge también
+  tropas, se queda solo con ellas: `SelectionRules.troops_first`). Clic derecho en un recurso, una granja, una obra o una casilla. La orden
+  dura hasta la siguiente. Con el ratón encima, el cuadro de información dice qué hacen.
 - **Franja «En cola»**: entre la cabecera y las acciones, sobre fondo oscuro, un icono por encargo (unidad o mejora) con los
   turnos que faltan para que salga, contando los de delante (`OrderList.queue_of`). Clic = cancelar y recuperar el coste.
   Sin tecla rápida, para no quitársela a las acciones. Solo se ve si hay encargos; al aparecer, el panel crece hacia arriba
@@ -119,7 +120,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - **Reparar / Quitar ruinas**: botones de un edificio propio en ruinas (iconos `ui/repair` y `ui/cancel`). Reglas en `edificios.md`.
 - **Eliminar**: último botón de un edificio propio terminado (icono `ui/cancel`), y `Supr` si no tiene cola. Siempre pide
   confirmación; si no se puede, el botón sale apagado con el motivo. Reglas en `edificios.md`.
-- **Poner a salvo / Volver al trabajo**: botón del centro urbano (icono `ui/shelter`, dorado con el aviso dado). El panel de aldeanos
+- **Poner a salvo / Volver al trabajo**: botón del centro urbano (icono `ui/shelter`, dorado con el aviso dado). El panel de recursos
   dice cuántos hay a salvo, de camino o a punto de salir, y el centro urbano, cuántos tiene dentro. Reglas en `economia.md`.
 - Murallas (#227): al elegir el botón de muralla, arrastrar el ratón traza la línea y muestra cada tramo en verde si se
   puede construir o en rojo si no; al soltar se levantan los tramos posibles. Las barreras y torres enseñan su coste y
@@ -162,8 +163,7 @@ cambiarla de tamaño). Por debajo de 1080p no encoge. Tests: `tests/test_ui_scal
 - HUD siempre visible (sin turno) con las reservas de comida, madera, oro y piedra y la población actual / máxima.
 - Sobre los recursos se ven la civilización y la edad en número romano; al pasar el ratón, el nombre de la edad y la cultura («Ingleses · Cazadores de
   Britania / Edad de Piedra»). La cultura se deriva de `data/civilizations.json` y del progreso guardado.
-- Cada recurso lleva los botones − y + con «trabajando/los que quieres», en dorado si faltan (ver «Aldeanos autónomos» en
-  `economia.md`).
+- Cada recurso dice cuántos grupos de aldeanos trabajan en él. Los botones − y + se quitaron (Noe, 30 dic 2026).
 - Icono "Terminar turno". Mientras se resuelve, la interfaz queda bloqueada (cursor de espera) y las unidades se
   mueven a la vez y sin saltos, **por pasos**: cada paso (una casilla) dura lo mismo para todas y en cada paso están en la casilla
   de la simulación; el golpe sale en su paso (#243, ver `turnos.md`). Animación siempre a ritmo normal

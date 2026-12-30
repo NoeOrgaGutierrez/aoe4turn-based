@@ -6,6 +6,7 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.ages[Unit.OWNER_PLAYER] = 2
 	s.state.map = GameMap.create(40, 40)
@@ -65,7 +66,7 @@ func test_coste_exacto_al_ordenar() -> void:
 	var u := _villager(s, Vector2i(13, 3))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(10, 2))
 	assert_true(r["ok"], "granja ordenada")
-	assert_eq(int(s.state.stocks["wood"]), 440, "60 de madera")
+	assert_eq(int(s.state.stocks["wood"]), 300, "200 de madera")
 	var b: Building = s.state.buildings[int(r["building_id"])]
 	assert_eq(b.kind, "farm")
 	assert_eq(b.size, Vector2i(3, 3))
@@ -76,11 +77,11 @@ func test_sin_madera_rechazado() -> void:
 	var s := _session()
 	_mill(s)
 	var u := _villager(s, Vector2i(13, 3))
-	s.state.stocks["wood"] = 59
+	s.state.stocks["wood"] = 199
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(10, 2))
 	assert_true(not r["ok"])
 	assert_eq(r["reason"], "no_resources")
-	assert_eq(int(s.state.stocks["wood"]), 59, "sin gasto")
+	assert_eq(int(s.state.stocks["wood"]), 199, "sin gasto")
 	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "no_resources")
 
 
@@ -90,7 +91,7 @@ func test_se_puede_colocar_lejos_de_molino_y_centro() -> void:
 	var u := _villager(s, Vector2i(20, 20))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(20, 22))
 	assert_true(r["ok"], "granja en cualquier sitio")
-	assert_eq(int(s.state.stocks["wood"]), 440)
+	assert_eq(int(s.state.stocks["wood"]), 300)
 	var b: Building = s.state.buildings[int(r["building_id"])]
 	assert_true(b.walkable, "transitable")
 	assert_true(s.state.map.is_walkable(Vector2i(21, 23)), "se puede pisar la huella")
@@ -174,7 +175,7 @@ func test_cancelar_reembolsa_y_libera() -> void:
 	_mill(s)
 	var u := _villager(s, Vector2i(13, 3))
 	var r: Dictionary = s.order_build([u.id], "farm", Vector2i(10, 2))
-	assert_eq(int(s.state.stocks["wood"]), 440)
+	assert_eq(int(s.state.stocks["wood"]), 300)
 	assert_eq(s.can_build(u.id, "farm", Vector2i(10, 2))["reason"], "blocked", "huella ocupada desde la orden")
 	assert_true(s.cancel_construction(int(r["building_id"])))
 	assert_eq(int(s.state.stocks["wood"]), 500, "SC-005: reembolso íntegro")
@@ -187,7 +188,7 @@ func test_varias_granjas_junto_al_mismo_molino() -> void:
 	var u := _villager(s, Vector2i(20, 20))
 	assert_true(s.order_build([u.id], "farm", Vector2i(10, 2))["ok"], "primera")
 	assert_true(s.order_build([u.id], "farm", Vector2i(7, 5))["ok"], "segunda")
-	assert_eq(int(s.state.stocks["wood"]), 380)
+	assert_eq(int(s.state.stocks["wood"]), 100)
 
 
 func test_solape_en_el_mismo_turno() -> void:
@@ -199,7 +200,7 @@ func test_solape_en_el_mismo_turno() -> void:
 	var r: Dictionary = s.order_build([v.id], "farm", Vector2i(11, 3))
 	assert_true(not r["ok"], "solapada")
 	assert_eq(r["reason"], "blocked")
-	assert_eq(int(s.state.stocks["wood"]), 440, "solo se paga una")
+	assert_eq(int(s.state.stocks["wood"]), 300, "solo se paga una")
 
 
 func test_ayuda_y_cancelacion_aceptan_granja() -> void:

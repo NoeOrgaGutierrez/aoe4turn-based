@@ -6,12 +6,12 @@ Los aldeanos construyen casas, campamentos y granjas con madera. El centro urban
 
 | Edificio | Huella | Coste | Esfuerzo | Población | Otros |
 |---|---|---|---|---|---|
-| Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 5 constructores. Produce aldeanos y exploradores (cola 5); acepta todo; dispara como la torre (alcance 6, ataque 6) |
+| Centro urbano (`town_center`) | 3×3 | 300 madera + 200 piedra (el primero, gratis) | 16 | 10 | Edad 2 y sin límite de cuántos; hasta 2 grupos de constructores. Produce grupos de aldeanos y exploradores (cola 5); acepta todo; dispara como la torre (alcance 6, ataque 6) |
 | Casa (`house`) | 2×2 | 50 madera | 6 | 5 | |
 | Campamento maderero (`lumber_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de madera |
 | Molino (`mill`) | 3×3 | 100 madera | 4 | 0 | Depósito de comida |
 | Campamento minero (`mining_camp`) | 2×2 | 100 madera | 4 | 0 | Depósito de oro y piedra |
-| Granja (`farm`) | 3×3 | 60 madera | 3 | 0 | Transitable; ver `economia.md` |
+| Granja (`farm`) | 3×3 | 200 madera | 8 | 0 | Transitable; ver `economia.md` |
 | Cuartel (`barracks`, #220) | 3×3 | 150 madera | 8 | 0 | Vida 480, armadura 3, visión 4. Produce lanceros (`produces`, cola de 5, como el centro urbano) |
 | Campo de tiro (`archery_range`, #221, parte 1 hecha) | 3×3 | 150 madera | 8 | 0 | Vida 420, armadura 3, visión 4. Produce arqueros (cola de 5) |
 | Establo (`stable`, #221, parte 4 hecha) | 3×3 | 200 madera | 10 | 0 | Vida 480, armadura 3, visión 4. Produce jinetes (cola de 5) |
@@ -51,7 +51,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 ## Varios centros urbanos
 
 - Desde la edad 2 se construyen más, como cualquier otro edificio y sin límite. Hacen lo mismo que el primero: población, depósito,
-  aldeanos y mejoras. Los aldeanos que faltan se reparten entre todos (`economia.md`).
+  aldeanos y mejoras.
 - Mientras quede uno terminado y en pie, el jugador no está eliminado; una obra no cuenta (`turnos.md`).
 - La exploración automática vuelve al primero que siga en pie. `Inicio` centra la cámara en uno y, al repetir, en el siguiente.
 - Los mongoles pagan por mover un centro urbano el 25 % de su coste, como con los demás edificios.
@@ -61,7 +61,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 - Al seleccionar unas ruinas propias salen dos botones: **Reparar** y **Quitar ruinas**. Las de otro jugador solo se miran.
 - **Reparar** cuesta la mitad de los recursos de construirlo y todo su trabajo (`repair` en `data/game_config.json`, redondeado hacia
-  arriba). Las ruinas pasan a ser una obra **desde 0** (Noe, 29 dic 2026): va un aldeano, se suben con + y −, se dibuja desde el solar y
+  arriba). Las ruinas pasan a ser una obra **desde 0** (Noe, 29 dic 2026): va el grupo de aldeanos más a mano y se le puede mandar ayuda, se dibuja desde el solar y
   no funciona hasta el 100 %. La vida empieza en 1 y sube con la obra, así que a medias se tira enseguida; al acabar tiene toda, menos
   lo que le hayan quitado. Se puede reparar con enemigos cerca.
 - Dejar de reparar, o que la destruyan otra vez, la devuelve a ruinas; si no se había empezado, cancelarla devuelve el coste.
@@ -75,7 +75,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 - Cualquier edificio propio terminado, dañado o no, también murallas, puertas, granjas y monumentos (su ventaja no se pierde).
 - Es inmediato: el terreno queda libre en ese turno. No devuelve su coste, pero sí lo que tuviera encargado y los recursos que
   esperaban en un mercado. Los demás jugadores se enteran cuando vuelven a ver el sitio.
-- Los aldeanos de una granja eliminada pasan a otro trabajo. La población que daba se pierde; nadie muere por pasarse del máximo.
+- Los aldeanos de una granja eliminada quedan libres. La población que daba se pierde; nadie muere por pasarse del máximo.
 - No se puede eliminar el único centro urbano en pie. Tampoco un edificio que se está reubicando o con aldeanos a salvo dentro.
 - La máquina no elimina edificios.
 
@@ -116,12 +116,12 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 ## Construcción
 
-- En el panel «Construir» se elige el edificio (el botón muestra el coste y se desactiva si no hay madera) y cuántos aldeanos van
-  (los elige el juego, ver «Aldeanos autónomos» en `economia.md`), y se
+- En el panel «Construir» se elige el edificio (el botón muestra el coste y se desactiva si no hay madera; quién va, en «Grupos de
+  aldeanos» de `economia.md`), y se
   coloca sobre casillas libres, transitables, sin recursos, dentro del mapa y ya exploradas; la casilla pulsada es la
   esquina superior izquierda. La cuadrícula solo se ve mientras se coloca.
 - **Colocar sobre unidades** (#205): las unidades en la huella no impiden colocar. Al confirmar, cada una se aparta a
-  la **casilla adyacente a la huella más cercana por ruta con hueco** (una escuadra o 4 civiles por casilla, contando las presentes y las ya
+  la **casilla adyacente a la huella más cercana por ruta con hueco** (una unidad por casilla, contando las presentes y las ya
   apartadas; desempate: menor y, menor x; se procesan por id ascendente) y **conserva su orden y su ruta** (la ruta se
   recalcula desde su nueva casilla; si construía, recolectaba o cultivaba, sigue con ello). Si alguna no tiene casilla
   libre, **no se permite colocar**: no se cobra ni se aparta a nadie (motivo "sin sitio para apartar las unidades").
@@ -132,9 +132,9 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
   sobre **tierra pisada** en toda su huella (también las obras), que se funde con el suelo de alrededor (`GroundLayer`). Los
   sprites de los edificios **no llevan suelo propio**, salvo que forme parte del modelo (la acera de una casa moderna): la
   base visible es esa tierra. Es solo dibujo: no cambia reglas.
-- Al colocar se cobra el coste y aparece en el momento una obra que ocupa la huella: su dueño la ve, la selecciona, le cambia
-  los aldeanos o la cancela sin esperar al turno siguiente. El rival la ve, si la tiene a la vista, al resolver el turno. Los constructores van junto a la obra y cada
-  uno aporta 1 de progreso por turno; varios se suman. La obra conserva el progreso si la abandonan y cualquier
+- Al colocar se cobra el coste y aparece en el momento una obra que ocupa la huella: su dueño la ve, la selecciona, le manda
+  más aldeanos o la cancela sin esperar al turno siguiente. El rival la ve, si la tiene a la vista, al resolver el turno. Los constructores van junto a la obra y cada
+  grupo aporta 1 de progreso por aldeano en pie y turno (4 si está entero); varios se suman, hasta los que la acaban en un turno (`max_builders`). La obra conserva el progreso si la abandonan y cualquier
   aldeano puede seguirla.
 - Cancelar una obra sin progreso devuelve todo el coste; con progreso no devuelve nada.
 - Al terminar, la obra pasa a edificio (suma población o pasa a ser depósito) y los constructores que seguían con la orden de construir se ponen a trabajar según el campo `auto_work` del
@@ -149,16 +149,15 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 ## Producción en el centro urbano
 
-- Los aldeanos los encarga el contador de aldeanos (`economia.md`), no un botón. Su encargo se ve en la cola, pero no se
-  cancela ahí: se quita bajando un número.
+- Los aldeanos se encargan con un botón, de cuatro en cuatro (200 de comida, 4 turnos), y con «Repetir» se siguen encargando solos.
 - El centro urbano ofrece el explorador desde la primera edad (80 de comida, 3 turnos).
 - El centro urbano también ofrece «Avanzar a…», que abre la ventana para elegir el monumento de la edad siguiente
   (`civilizaciones.md`); muestra el coste y el motivo si no se puede.
 - Encargar cobra en el momento y añade a la cola (máximo 5). Cada turno avanza 1 el primero de la cola; al
-  completarse (`train_turns` 2) aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
+  completarse aparece junto al centro urbano. Cancelar cualquiera de la cola devuelve todo.
 - Si no hay sitio libre al lado, espera sin perder progreso.
-- Punto de reunión: clic derecho con el centro urbano seleccionado; las unidades nuevas van allí (los aldeanos no: van
-  a su trabajo). Se ve mientras el centro urbano está seleccionado.
+- Punto de reunión: clic derecho con el centro urbano seleccionado; las unidades nuevas van allí; si es un recurso, los aldeanos se ponen a
+  recogerlo. Se ve mientras el centro urbano está seleccionado.
 
 ## Repetir
 
@@ -217,7 +216,7 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
   los avisos y en los combates, con el mismo atajo de teclado; el de un rival en la Edad del Bronce sigue siendo «Establo».
 - Dado un edificio propio terminado, cuando se elimina, entonces desaparece en ese momento, se puede construir en su sitio y solo vuelve lo encargado.
 - Dado el único centro urbano, cuando se intenta eliminar, entonces se rechaza con el motivo.
-- Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un aldeano y al acabar funciona de nuevo.
+- Dadas unas ruinas propias y recursos, cuando se reparan, entonces se paga la mitad, va un grupo de aldeanos y al acabar funciona de nuevo.
 - Dadas unas ruinas propias, cuando se quitan, entonces se puede construir otra cosa en su sitio en ese mismo turno.
 - (#221) Dado un aldeano con 150 madera, cuando construye el campo de tiro, entonces al acabar ofrece «Arquero» y, tras 3
   turnos, aparece un arquero junto al edificio; coste, cola, población y cancelación como el cuartel.
@@ -233,12 +232,12 @@ visión 6; sin `range` (cuerpo a cuerpo). Bonus ×1,5 contra arqueros (`class` `
 - (#205) Dada una unidad en la huella de un edificio que se coloca, cuando se confirma, entonces la obra se crea y la
   unidad pasa a una casilla adyacente libre de la huella y continúa con su ruta y orden originales.
 - (#205) Dado un grupo de unidades en la huella, cuando se coloca, entonces todas se apartan respetando el máximo por
-  casilla (una escuadra, 4 civiles).
+  casilla (una unidad).
 - (#205) Dada una huella cuyas unidades no caben en ninguna casilla adyacente, cuando se intenta colocar, entonces se
   rechaza con un motivo y no cambia el estado.
 - Dada una obra recién colocada, cuando aún no ha terminado el turno, entonces su dueño ya la ve y puede seleccionarla y mandarle más aldeanos; si la cancela, desaparece en el momento.
 
-- Dada una casa con 2 aldeanos construyendo, cuando pasan 3 turnos, entonces está terminada y la población máxima
+- Dada una casa con un grupo construyendo, cuando pasan 2 turnos, entonces está terminada y la población máxima
   sube 5.
 - Dada una obra con progreso, cuando se cancela, entonces desaparece sin devolver la madera.
 - Dado un aldeano en cola con 1 turno restante, cuando se resuelve el turno, entonces aparece junto al centro

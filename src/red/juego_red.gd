@@ -86,16 +86,6 @@ func owner_de(plaza: int) -> String:
 	return _bandos[plaza] if plaza >= 0 and plaza < _bandos.size() else ""
 
 
-## Las personas empiezan con el reparto automático de aldeanos encendido. Va antes de las órdenes del turno 1: no se apunta.
-func _repartir_aldeanos() -> void:
-	var apunta: String = session.log_owner
-	session.log_owner = ""
-	for who: String in _bandos:
-		session.set_work_split(1, who)
-	session.log_owner = apunta
-	session._begin_turn_log()
-
-
 ## Prepara la sesión para la sala recibida y la lleva al turno actual: desde la copia local del inicio de un turno si
 ## la hay (parte 7) o desde el turno 1 con la semilla, aplicando las órdenes de cada turno cerrado sin animar.
 func empezar(sala: Dictionary) -> void:
@@ -130,7 +120,6 @@ func empezar(sala: Dictionary) -> void:
 		else: # salas de antes de la lista de jugadores
 			var civs: Array = sala.get("civs", ["", ""])
 			session.new_game(semilla, "normal", String(civs[0]), String(civs[1]))
-		_repartir_aldeanos()
 	for t: Variant in turnos:
 		var td: Dictionary = t
 		if int(td.get("turno", 0)) >= desde:

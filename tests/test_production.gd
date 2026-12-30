@@ -6,6 +6,7 @@ func _session(food: int = 200) -> GameSession:
 	var s := GameSession.new()
 	s.data = GameData.new()
 	assert_true(s.data.load_all(), "datos cargados")
+	single_villagers(s.data)
 	s.state = GameState.new()
 	s.state.map = GameMap.create(40, 40)
 	var tc := Building.new()
@@ -187,7 +188,7 @@ func test_cola_aparece_de_uno_en_uno_y_en_orden() -> void:
 	for u: Unit in s.state.units.values():
 		cells[u.pos] = int(cells.get(u.pos, 0)) + 1
 	for c: int in cells.values():
-		assert_true(c <= s.data.tile_capacity(), "como mucho 4 por casilla")
+		assert_eq(c, 1, "una unidad por casilla")
 
 
 func test_el_nacido_no_actua_en_su_turno() -> void:
@@ -238,7 +239,7 @@ func test_no_comparte_casilla_con_unidad_que_se_mueve() -> void:
 	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
 		seen[u.pos] = int(seen.get(u.pos, 0)) + 1
-		assert_true(seen[u.pos] <= s.data.tile_capacity(), "casilla con más de 4 en %s" % str(u.pos))
+		assert_eq(seen[u.pos], 1, "una por casilla en %s" % str(u.pos))
 
 
 # --- US1 (003): límite de población (FR-002, FR-003, SC-002) ---

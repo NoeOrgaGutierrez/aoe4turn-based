@@ -50,7 +50,6 @@ func test_se_recoge_en_cualquier_sitio() -> void:
 	var far := _resource(s, "wood", Vector2i(30, 14))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_eq(u.order.target_resource_id, far.id)
-	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "")
 
 
 func test_en_la_base_enemiga_solo_recogen_junto_a_un_deposito_propio() -> void:
@@ -62,7 +61,6 @@ func test_en_la_base_enemiga_solo_recogen_junto_a_un_deposito_propio() -> void:
 	assert_true(EnemyBase.of(s.state, s.data, "player").has(tree.pos))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_true(u.is_idle(), "nadie se mete solo en la base del rival")
-	assert_eq(String(WorkSplit.status(s.state, s.data, "player")["no_place"]), "wood", "y se avisa")
 	var camp := _building(s, "lumber_camp", "player", Vector2i(45, 14))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_eq(u.order.target_resource_id, tree.id, "con un campamento al lado, sí")

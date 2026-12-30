@@ -142,4 +142,4 @@ func test_varios_nacidos_casillas_distintas() -> void:
 	for u: Unit in s.state.units.values():
 		cells[u.pos] = int(cells.get(u.pos, 0)) + 1
 	for c: int in cells.values():
-		assert_true(c <= s.data.tile_capacity(), "como mucho 4 por casilla")
+		assert_eq(c, 1, "una unidad por casilla")

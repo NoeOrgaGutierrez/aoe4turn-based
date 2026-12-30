@@ -10,7 +10,6 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
-	s.set_work_split(1)
 	s.state.stocks_by["player"] = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
 	return s
 
@@ -68,7 +67,7 @@ func test_the_queue_is_refunded() -> void:
 	assert_eq(s.state.stocks_of("player"), before)
 
 
-func test_farmers_get_another_job() -> void:
+func test_farmers_are_left_free() -> void:
 	var s := _session()
 	var farm: Building = _building(s, "farm")
 	var u: Unit = WorkSplit.villagers(s.state, "player")[0]

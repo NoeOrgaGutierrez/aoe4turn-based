@@ -5,12 +5,17 @@ extends RefCounted
 ## piensa gastar en los `plan_turns` siguientes; sin él (fácil), del reparto fijo de `data/ai.json`.
 
 
-## Aldeanos vivos, también los que están a salvo dentro de un edificio.
-static func count(ai: RivalAI) -> int:
+## Grupos de aldeanos, también los que están a salvo dentro de un edificio.
+static func groups(ai: RivalAI) -> int:
 	return ai._villagers().size() + Refuge.count_inside(ai._state, ai.who)
 
 
-## Fija cuántos aldeanos quiere en cada recurso. Pide uno más por centro urbano mientras deba crecer: se encargan solos.
+## Aldeanos, a grupo completo: en ellos van los umbrales de `data/ai.json`.
+static func count(ai: RivalAI) -> int:
+	return groups(ai) * ai._data.squad("villager")
+
+
+## Fija cuántos grupos quiere en cada recurso. Pide uno más por centro urbano mientras deba crecer: se encargan solos.
 static func run(ai: RivalAI) -> void:
 	_care_for_sites(ai)
 	ai._s.set_work_goals(_smooth(ai, split(ai, _wanted(ai))), ai.who)
@@ -48,9 +53,9 @@ static func _most_apart(goal: Dictionary, now: Dictionary, way: int) -> String:
 	return best
 
 
-## Aldeanos en total: los que hay y los encargados, y uno por centro urbano libre si toca crecer.
+## Grupos en total: los que hay y los encargados, y uno por centro urbano libre si toca crecer.
 static func _wanted(ai: RivalAI) -> int:
-	var have: int = count(ai)
+	var have: int = groups(ai)
 	var free: int = 0
 	for b in ai._own_buildings("town_center"):
 		if b.complete:
@@ -58,7 +63,7 @@ static func _wanted(ai: RivalAI) -> int:
 			have += queued
 			if queued == 0:
 				free += 1
-	var most: int = ai._villager_target()
+	var most: int = ceili(float(ai._villager_target()) / ai._data.squad("villager"))
 	if have >= most or not grows(ai):
 		return have
 	return mini(have + free, most)
@@ -70,7 +75,7 @@ static func grows(ai: RivalAI) -> bool:
 	return ai._afford(cost) and not (ai._army_short() and ai._stock("food") < int(cost.get("food", 0)) + ai._p("army_food"))
 
 
-## Reparte `total` aldeanos según los pesos (`weights`): a cada paso, uno al recurso más por debajo de su parte.
+## Reparte `total` grupos según los pesos (`weights`): a cada paso, uno al recurso más por debajo de su parte.
 static func split(ai: RivalAI, total: int) -> Dictionary:
 	var shares: Dictionary = weights(ai)
 	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
@@ -142,8 +147,8 @@ static func _spending(ai: RivalAI) -> Dictionary:
 	if not ai._at_population_cap():
 		_add(out, ai._mods().building_cost("house"), births / maxi(ai._data.building_population("house"), 1) + 1)
 	if ai._farm_phase():
-		var farms: int = mini(ai._p("max_farms"), count(ai) * int(ai._share()["food"]) / 100)
-		_add(out, ai._mods().building_cost("farm"), clampi(farms - ai._own_buildings("farm").size(), 0, 4))
+		var farms: int = mini(ai._p("max_farms"), groups(ai) * int(ai._share()["food"]) / 100)
+		_add(out, ai._mods().building_cost("farm"), clampi(farms - ai._own_buildings("farm").size(), 0, 2))
 	var next: int = ai._age() + 1
 	if next <= ai._last_age() and ai._state.turn + turns >= ai._age_turn(next) \
 			and not Progress.monument_in_progress(ai._state, ai.who):
@@ -177,6 +182,6 @@ static func _care_for_sites(ai: RivalAI) -> void:
 		ai._s.shift_crew(site.id, 1, ai.who)
 
 
-## Aldeanos para una obra de `kind`.
+## Grupos para una obra de `kind`.
 static func crew(ai: RivalAI, kind: String) -> int:
 	return ai._p("monument_builders" if ai._data.is_monument(GameData.base_kind(kind)) or kind == "town_center" else "builders_per_site")

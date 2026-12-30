@@ -407,7 +407,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 		if footprint.has(u.pos):
 			ids.append(u.id)
 		else:
-			counts[u.pos] = int(counts.get(u.pos, 0)) + u.load()
+			counts[u.pos] = int(counts.get(u.pos, 0)) + 1
 	if ids.is_empty():
 		return moves
 	ids.sort()
@@ -420,13 +420,12 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 					ring.append(p)
 	for id in ids:
 		var u: Unit = state.units[id]
-		var room: int = u.room(data.tile_capacity())
 		var field: PackedInt32Array = Pathfinder.distance_field(state.map, u.pos, u.owner)
 		var best: Vector2i = Pathfinder.NO_CELL
 		var best_d: int = -1
 		for p in ring:
 			var d: int = field[p.y * state.map.width + p.x]
-			if d < 0 or Squads.full(int(counts.get(p, 0)), room):
+			if d < 0 or Squads.full(int(counts.get(p, 0))):
 				continue
 			if best_d < 0 or d < best_d or (d == best_d and (p.y < best.y or (p.y == best.y and p.x < best.x))):
 				best = p
@@ -434,7 +433,7 @@ static func displacement(state: GameState, data: GameData, footprint: Array[Vect
 		if best_d < 0:
 			return {-1: true}
 		moves[id] = best
-		counts[best] = int(counts.get(best, 0)) + u.load()
+		counts[best] = int(counts.get(best, 0)) + 1
 	return moves
 
 
@@ -553,6 +552,8 @@ static func from_dict(d: Dictionary) -> Building:
 				entry[key] = String(e[key])
 		if e.has("age"):
 			entry["age"] = int(e["age"])
+		if e.has("men"):
+			entry["men"] = int(e["men"])
 		if e.has("count"):
 			entry["count"] = int(e["count"])
 		b.queue.append(entry)

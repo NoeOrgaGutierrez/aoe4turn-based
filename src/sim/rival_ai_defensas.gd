@@ -23,7 +23,7 @@ static func run(ai: RivalAI) -> void:
 static func _ready(ai: RivalAI, after_key: String) -> bool:
 	if ai._own_buildings("barracks").is_empty() or ai._saving_for_archery() or ai._saving_for_stable():
 		return false
-	return Population.current(ai._state, ai.who) >= ai._p(after_key)
+	return ai._people() >= ai._p(after_key)
 
 
 ## Paso que va a lo ancho de la salida (perpendicular a la dirección hacia el otro jugador): recto o en diagonal.
@@ -54,7 +54,7 @@ static func _build_towers(ai: RivalAI) -> void:
 
 ## Muralla corta de `2 × wall_half_length + 1` casillas con la puerta en medio, una sola vez, cuando ya tiene su primera
 ## torre (si quiere torres) y piedra para todo. La puerta la levanta un aldeano y a cada lado otro con una línea
-## (`order_wall`); al acabar un tramo siguen solos con el de al lado.
+## (`build_wall_line`); al acabar un tramo siguen solos con el de al lado.
 static func _build_wall(ai: RivalAI) -> void:
 	var half: int = ai._p("wall_half_length")
 	var mem: Dictionary = ai._mem()
@@ -78,7 +78,7 @@ static func _build_wall(ai: RivalAI) -> void:
 	if not placed:
 		return
 	for side in [-1, 1]:
-		ai._s.order_wall(gate + step * side, gate + step * side * half, 1, ai.who)
+		ai._s.build_wall_line([] as Array[int], gate + step * side, gate + step * side * half, ai.who)
 
 
 ## ¿Hay recursos para la puerta y los `2 × half` tramos?

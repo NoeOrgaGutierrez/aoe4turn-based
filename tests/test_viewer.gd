@@ -63,9 +63,9 @@ func test_hud_cuenta_mis_aldeanos_y_mis_recolectores() -> void:
 		if r.type == "food" and s.state.rival_vision.knows_resource(r.id) and (food < 0 or r.id < food):
 			food = r.id
 	assert_true(food >= 0, "conozco comida junto a mi base")
-	assert_true(s.order_gather(vills.slice(1, 3), food)["ok"])
-	assert_eq(int(Hud.gatherer_counts(s.state, "rival")["food"]), 2)
-	assert_eq(int(Hud.gatherer_counts(s.state, "player")["food"]), 0)
+	assert_true(s.order_gather(vills.slice(1), food)["ok"])
+	assert_eq(int(HandWork.count(s.state, "rival")["food"]), vills.size() - 1)
+	assert_eq(int(HandWork.count(s.state, "player")["food"]), 0)
 
 
 func test_ordenes_y_resumen_del_edificio_desde_el_jugador_local() -> void:

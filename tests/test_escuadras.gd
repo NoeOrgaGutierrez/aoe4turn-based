@@ -30,17 +30,13 @@ func _attack(u: Unit, t: Unit) -> void:
 	u.order.target_pos = t.pos
 
 
-## Ninguna casilla con dos escuadras vivas ni con más civiles de la cuenta.
+## Ninguna casilla con dos unidades vivas, sean del tipo que sean.
 func _one_per_cell(s: GameSession, why: String) -> void:
-	var squads: Dictionary = {}
-	var people: Dictionary = {}
+	var seen: Dictionary = {}
 	for u: Unit in s.state.units.values():
-		if u.dead:
-			continue
-		var into: Dictionary = squads if u.squad > 0 else people
-		into[u.pos] = int(into.get(u.pos, 0)) + 1
-	assert_true(squads.values().all(func(n: int) -> bool: return n == 1), "%s: una escuadra por casilla" % why)
-	assert_true(people.values().all(func(n: int) -> bool: return n <= s.data.tile_capacity()), "%s: civiles" % why)
+		if not u.dead:
+			seen[u.pos] = int(seen.get(u.pos, 0)) + 1
+	assert_true(seen.values().all(func(n: int) -> bool: return n == 1), "%s: una unidad por casilla" % why)
 
 
 func test_cada_tropa_sale_con_sus_figuras() -> void:
@@ -48,7 +44,7 @@ func test_cada_tropa_sale_con_sus_figuras() -> void:
 	assert_true(d.load_all())
 	assert_eq([d.squad("spearman"), d.squad("archer"), d.squad("horseman"), d.squad("tank"), d.squad("fighter"), d.squad("cannon"), d.squad("khan")],
 		[4, 4, 2, 1, 1, 1, 1])
-	assert_eq([d.squad("villager"), d.squad("scout"), d.squad("trader")], [0, 0, 0], "los civiles van sueltos")
+	assert_eq([d.squad("villager"), d.squad("scout"), d.squad("trader")], [4, 1, 1], "los aldeanos, de cuatro en cuatro")
 	assert_eq([d.display_name("spearman"), d.display_name("horseman"), d.display_name("tank")], ["Lanceros", "Jinetes", "Tanque"])
 	var s := _session()
 	var u := _add(s, "spearman", Vector2i(5, 5))
@@ -116,14 +112,19 @@ func test_en_fila_nadie_se_queda_atras() -> void:
 		assert_eq(file[i].pos, Vector2i(5 + i + file[i].pace(), 5), "todos andan su turno entero")
 
 
-func test_los_aldeanos_comparten_casilla_con_una_escuadra() -> void:
+func test_nadie_se_queda_en_la_casilla_de_otra_unidad() -> void:
 	var s := _session()
 	reveal_all(s.state)
 	var squad := _add(s, "spearman", Vector2i(10, 10))
 	var scout := _add(s, "scout", Vector2i(8, 10))
 	s.order_move([scout.id] as Array[int], squad.pos)
 	_tick(s)
-	assert_eq(scout.pos, squad.pos)
+	assert_true(scout.pos != squad.pos and squad.pos.distance_to(scout.pos) < 2, "al lado")
+	var group := _add(s, "villager", Vector2i(12, 10))
+	s.order_move([group.id] as Array[int], Vector2i(8, 10))
+	for _i in 3:
+		_tick(s)
+	assert_eq(group.pos, Vector2i(8, 10), "pero atraviesa a las suyas")
 	_one_per_cell(s, "mezclados")
 
 
@@ -167,7 +168,7 @@ func test_el_golpe_dice_cuantas_figuras_caen() -> void:
 	var t := _add(s, "villager", Vector2i(12, 10), "rival")
 	_attack(u, t)
 	var hit: Dictionary = _tick(s).filter(func(e: Dictionary) -> bool: return e["type"] == "attacked")[0]
-	assert_eq([hit["was"], hit["hp"], hit["fell"]], [t.max_hp, 0, 1])
+	assert_eq([hit["was"], hit["hp"], hit["fell"]], [t.max_hp, t.max_hp - 20, 1], "cae un aldeano de los cuatro")
 
 
 func test_la_prevision_cuenta_las_figuras_que_caen() -> void:

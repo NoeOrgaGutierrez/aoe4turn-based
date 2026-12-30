@@ -14,7 +14,7 @@
   "army_form": { "name": "Formar ejército", "icon": "ui/army_form", "description": "Estas tropas pasan a ir juntas: un clic en una las selecciona a todas y avanzan al paso de la más lenta. Para sumar tropas, selecciónalas con el ejército y vuelve a formarlo." },
   "army_split": { "name": "Deshacer ejército", "icon": "ui/army_split", "description": "Las tropas seleccionadas vuelven a ir cada una por su cuenta." },
   "cancel_site": { "name": "Cancelar obra", "icon": "ui/cancel", "description": "Detiene la obra. Sin progreso se devuelve todo el coste." },
-  "repair": { "name": "Reparar", "icon": "ui/repair", "description": "Un aldeano va a levantarlo de nuevo; después puedes mandar más." },
+  "repair": { "name": "Reparar", "icon": "ui/repair", "description": "El grupo de aldeanos más cercano va a levantarlo de nuevo; después puedes mandar más." },
   "clear_ruins": { "name": "Quitar ruinas", "icon": "ui/cancel", "description": "Las ruinas desaparecen y puedes construir otra cosa en su sitio. No cuesta ni devuelve nada." },
   "demolish": { "name": "Eliminar", "icon": "ui/cancel", "description": "El edificio desaparece en el momento y deja libre el terreno. No devuelve su coste. Antes te pide que lo confirmes." },
   "repeat": { "name": "Repetir", "icon": "ui/repeat", "description": "Cada unidad que salga se vuelve a encargar sola mientras haya recursos y sitio. Para dejar de repetir una, cancela su encargo." },

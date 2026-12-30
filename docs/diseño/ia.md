@@ -40,7 +40,7 @@ ve, deposita en lo suyo). Las unidades del rival y las del jugador se atacan por
 - Cada unidad, edificio y obra lleva su `owner`. Una orden solo vale sobre lo propio; depositar, construir y
   producir solo con lo propio (un aldeano no deposita en un depósito rival). Los recursos del mapa son de todos.
 - Inicio: en la zona 2 (`start_positions[1]`, espejo de la 1) el rival tiene un centro urbano, `initial_villagers`
-  (3) aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
+  (2) grupos de aldeanos y `initial_scouts` (1) explorador, en las posiciones espejadas de las del jugador, con los mismos
   recursos garantizados. Mismas reservas iniciales: sin ventaja.
 - **Color** (hecho): cada jugador tiene el suyo en `data/players.json` (ocho; se eligen al crear la partida. De serie, jugador azul, rival rojo anaranjado). Se aplica como el tinte de equipo a unidades, edificios y obras, y a su marca en el minimapa.
 - Qué ve el jugador del rival: **solo** unidades en casillas visibles y edificios visibles o recordados en la niebla
@@ -74,17 +74,17 @@ urbanos, Mercado, ruinas, aliados), `rival_ai_guerra.gd` (tropas), `rival_ai_def
 `GameState.memory_of(bando)` y se guarda con la partida. Todos los números, en `data/ai.json`. La mayoría de lo «listo» se apaga en
 fácil con su parámetro a 0 (`plan_ahead` en economía, `focus` en guerra).
 
-1. **Aldeanos**: usa el mismo reparto que el jugador (`WorkSplit`): dice cuántos quiere en cada recurso y van solos al mejor sitio, huyen
-   y vuelven. Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
+1. **Aldeanos**: usa el reparto automático (`WorkSplit`, `economia.md`): dice cuántos grupos quiere en cada recurso y van solos al mejor sitio,
+   huyen y vuelven. Los umbrales de `data/ai.json` que hablan de aldeanos y de población cuentan personas (un grupo, 4). Quiere `villager_target` más `villager_per_age` por edad. Los números salen de lo que piensa gastar en los `plan_turns` (12)
    turnos siguientes (tropas, edad, mejoras y edificios que quiere), mezclado al `plan_pct` (60 %) con el reparto fijo por edad
    (`share`, `share_by_age`). Cambia de recurso a uno por turno como mucho, para no perder viajes. El oro y la piedra esperan a
    `gold_after_villagers` (12) aldeanos y a tener una mina a `gather_max_distance` (14) de un depósito, y paran con `hoard_limit` (400) guardado, o lo que pida la edad siguiente.
-2. **Depósitos**: cuando los aldeanos de un recurso no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers`, 2 por
+2. **Depósitos**: cuando los aldeanos de un recurso no tienen bastante a `patch_radius` (3) de un depósito (`patch_workers` por
    recurso), pone otro donde más haya junto y más cerca. El de madera se adelanta y se ahorra para él: sin madera no hay nada más.
-3. **Granjas**: desde `farm_after_turn` (25) o sin comida silvestre a mano; una por aldeano de comida, hasta `max_farms`, y
+3. **Granjas**: desde `farm_after_turn` (25) o sin comida silvestre a mano; una por grupo de comida, hasta `max_farms`, y
    `farm_sites` a la vez. Con hambre van antes que las tropas.
 4. **Casas**: con `house_margin` (4) de sitio, más cuantos más edificios producen a la vez. Casi sin sitio, la madera es para la casa.
-5. **Edad**: desde `age<N>_turn`, con `monument_builders` (4) aldeanos y `age_min_villagers` (12), 2 más por edad. Reserva los recursos cuando
+5. **Edad**: desde `age<N>_turn`, con `monument_builders` (2) grupos y `age_min_villagers` (12), 2 más por edad. Reserva los recursos cuando
    tiene el `age_reserve_pct` (70 %) de cada uno o a los `age_patience` (40) turnos de retraso. No avanza con enemigos encima, con menos
    del `age_army_pct` (60 %) de las tropas que tocan ni si ha visto un ejército bastante mayor. De las dos ventajas elige la que va antes en `option_priority`.
 6. **Explorador**: explora solo; si cae, encarga otro (`max_scouts`).
@@ -276,7 +276,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Qué ve el jugador
 
-- El HUD del jugador (reparto de aldeanos por recurso, "inactivos" y el salto al siguiente inactivo) cuenta **solo sus
+- El HUD del jugador (grupos de aldeanos por recurso y los que están sin órdenes) cuenta **solo sus
   aldeanos**, nunca los del rival.
 
 - El rival aparece con su color; sus unidades y edificios solo en casillas visibles (o recordados, los edificios).
@@ -287,7 +287,7 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 ## Criterios de aceptación
 
-- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 6 aldeanos, un explorador y una escuadra de garroteros, con su color,
+- Dada una partida nueva, entonces en la zona 2 hay un rival con centro urbano, 2 grupos de aldeanos, un explorador y una escuadra de garroteros, con su color,
   y las reservas iniciales iguales a las del jugador.
 - Dados dos jugadores, entonces recursos, población, visión y niebla son propios de cada uno: lo que ve uno no lo ve el otro,
   y gastar o depositar de uno no cambia al otro.

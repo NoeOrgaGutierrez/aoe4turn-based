@@ -40,7 +40,7 @@ func test_forecast_includes_a_deposit_without_mutating_the_live_state() -> void:
 
 	var delta: Dictionary = session.forecast_stock_delta()
 
-	assert_eq(delta["wood"], 10, "estima el depósito durante la resolución siguiente")
+	assert_eq(delta["wood"], 40, "estima el depósito durante la resolución siguiente")
 	assert_eq(session.state.stocks["wood"], 25, "no modifica las reservas reales")
 	assert_eq(villager.carry_amount, villager.carry_capacity, "no modifica la carga real")
 	assert_eq(session.state.resources[wood.id].remaining, 100, "no consume el recurso real")

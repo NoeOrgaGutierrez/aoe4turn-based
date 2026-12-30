@@ -10,14 +10,13 @@ func _session() -> GameSession:
 	var s := GameSession.new()
 	s.rival_ai_enabled = false
 	s.new_game(7, "normal")
-	s.set_work_split(1)
 	s.state.stocks_by["player"] = {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000}
 	return s
 
 
 ## Edificio propio terminado en el primer hueco cerca del centro urbano, con `hp` de vida.
 func _building(s: GameSession, kind: String, hp: int = 0) -> Building:
-	var b: Building = s.state.buildings[s.order_site(kind, _spot(s, kind), 1)["building_id"]]
+	var b: Building = s.state.buildings[s.order_build([] as Array[int], kind, _spot(s, kind))["building_id"]]
 	for u in WorkSplit.builders(s.state, "player", b.id):
 		u.order = null
 	b.complete = true
@@ -59,11 +58,10 @@ func test_repairing_pays_half_and_brings_the_building_back() -> void:
 	assert_false(house.complete, "es una obra")
 	assert_eq([house.progress, house.effort], [0, s.data.build_effort("house")], "desde 0, con todo el trabajo")
 	assert_eq(s.population()["max"], population, "aún no aporta población")
-	s.shift_crew(id, 1)
-	assert_eq(WorkSplit.builders(s.state, "player", id).size(), 2, "se pueden mandar más")
-	for _i in 9:
-		s.shift_crew(id, 1)
-	assert_eq(house.crew, mini(house.effort, WorkSplit.villagers(s.state, "player").size()), "nunca más que turnos de trabajo")
+	var all: Array[int] = []
+	all.assign(WorkSplit.villagers(s.state, "player").map(func(u: Unit) -> int: return u.id))
+	assert_true(s.order_help_build(all, id)["ok"])
+	assert_eq(WorkSplit.builders(s.state, "player", id).size(), mini(all.size(), s.data.max_builders("house")), "se pueden mandar más, hasta los que caben")
 	for _i in 12:
 		s.end_turn()
 	assert_true(house.complete and not house.is_ruined() and not house.repairing)

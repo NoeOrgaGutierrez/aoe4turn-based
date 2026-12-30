@@ -56,6 +56,7 @@ func test_el_aldeano_del_rival_recoge_mas_en_dificil_y_el_del_jugador_no() -> vo
 	for level in ["normal", "hard"]:
 		var s := _game(level)
 		s.rival_ai_enabled = false
+		s.state.civs["rival"] = s.state.civ_of("player") # sin las ventajas de otra civilización
 		var res: ResourceNode = null
 		for r: ResourceNode in s.state.resources.values():
 			if r.type == "wood" and (res == null or r.id < res.id):

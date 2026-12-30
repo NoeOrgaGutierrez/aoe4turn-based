@@ -91,7 +91,5 @@ static func place_line(state: GameState, data: GameData, ids: Array[int], desde:
 		order.type = Order.TYPE_BUILD
 		order.target_building_id = site.id
 		order.target_pos = site.origin
-		unit.order = order
-		unit.path.clear()
-		unit.state = Unit.State.MOVING_TO_TARGET
+		HandWork.give(unit, order, HandWork.by_hand(state, unit.owner))
 	return {"ok": true, "reason": "", "building_ids": sites, "skipped": skipped}

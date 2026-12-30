@@ -41,9 +41,9 @@ func test_se_construye_otro_desde_la_edad_2_y_funciona() -> void:
 	assert_true(site != null, "se coloca la obra")
 	assert_eq([s.state.stocks["wood"], s.state.stocks["stone"]], [0, 0], "cobra 300 de madera y 200 de piedra")
 	WorkSplit.build_order(u, site)
-	for _i in 15:
+	for _i in 3:
 		TurnResolver.resolve(s.state, s.data)
-	assert_true(not site.complete, "16 turnos de un aldeano")
+	assert_true(not site.complete, "4 turnos de un grupo de cuatro")
 	assert_eq(int(s.population("player")["max"]), before, "la obra no da población")
 	TurnResolver.resolve(s.state, s.data)
 	assert_true(site.complete, "terminado")

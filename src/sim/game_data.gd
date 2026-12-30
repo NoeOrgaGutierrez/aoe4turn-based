@@ -166,10 +166,10 @@ func unit_cost(kind: String) -> Dictionary:
 	return out
 
 
-## Figuras de una escuadra de `kind` (`Squads`); 0 si no es una tropa. En `data/units.json`, la vida, el ataque, el coste y los turnos
+## Figuras de un grupo de `kind` (`Squads`). En `data/units.json`, la vida, el ataque, el coste, los turnos, la carga y lo que recoge
 ## son los de una figura.
 func squad(kind: String) -> int:
-	return int(units[kind].get("squad", 1)) if is_military(kind) else 0
+	return int(units.get(kind, {}).get("squad", 1))
 
 
 ## Las figuras de una escuadra se entrenan juntas: cada una de más alarga el encargo solo `squad_extra_turns` de lo que tarda una.
@@ -211,9 +211,14 @@ func building_population(kind: String) -> int:
 	return int(buildings[kind].get("population", 0))
 
 
-## Máximo de constructores simultáneos: `max_builders` o, si no lo dice, los turnos que cuesta construir (`effort`).
+## Máximo de grupos de aldeanos en una obra a la vez: `max_builders` o, si no lo dice, los que la acaban en un turno.
 func max_builders(kind: String) -> int:
-	return int(buildings[kind].get("max_builders", build_effort(kind)))
+	return int(buildings[kind].get("max_builders", builders_for(build_effort(kind))))
+
+
+## Grupos de aldeanos que hacen en un turno una obra de `effort` turnos de un aldeano.
+func builders_for(effort: int) -> int:
+	return maxi(ceili(float(effort) / maxi(squad("villager"), 1)), 1)
 
 
 func is_buildable(kind: String) -> bool:
@@ -923,13 +928,11 @@ func relic_rules() -> Dictionary:
 	return out
 
 
-## Unidades que caben en una casilla al terminar el turno (#190).
-## Casillas que persigue una unidad con postura defensiva desde su puesto (#243, parte 5).
-## Aldeanos autónomos (`WorkSplit`): pesos de salida, aldeanos que trabajan holgados en un recurso (`per_resource`; cada uno de más
-## cuesta `crowd_weight`), distancia a la que un enemigo a la vista lo hace
-## peligroso (`danger_radius`), casillas de más que se alejan al huir (`flee_margin`, `Flee`) y lo que pesa cada cosa al elegir sitio: `distance_weight` por paso hasta el depósito, más los pasos del aldeano hasta
-## allí, menos los recursos a `around_radius` del depósito (hasta `around_max`, menos que un paso: solo desempata). Con
-## `move_gain` de ventaja se cambian, hasta `moves_per_turn`.
+## Reparto de aldeanos de la máquina (`WorkSplit`): grupos que trabajan holgados en un recurso (`per_resource`; cada uno de más cuesta
+## `crowd_weight`), distancia a la que un enemigo a la vista lo hace peligroso (`danger_radius`), casillas de más que se alejan al huir
+## (`flee_margin`, `Flee`) y lo que pesa cada cosa al elegir sitio: `distance_weight` por paso hasta el depósito, más los pasos hasta allí,
+## menos los recursos a `around_radius` del depósito (hasta `around_max`, menos que un paso: solo desempata). Con `move_gain` de ventaja se
+## cambian, hasta `moves_per_turn`. `next_resource_range`: hasta dónde busca el siguiente un grupo del jugador.
 func work_split_rules() -> Dictionary:
 	return config["work_split"]
 
@@ -951,10 +954,6 @@ func repair_effort_mult() -> float:
 
 func defensive_leash() -> int:
 	return int(config.get("defensive_leash", 3))
-
-
-func tile_capacity() -> int:
-	return int(config.get("tile_capacity", 4))
 
 
 ## Vida máxima de una figura o edificio (de `data/`).
@@ -1512,8 +1511,6 @@ func _validate_vision() -> void:
 	_validate_start_zones()
 	if config.has("site_vision") and (not _is_int(config["site_vision"]) or int(config["site_vision"]) < 1):
 		errors.append("game_config.json: site_vision debe ser un entero >= 1")
-	if config.has("tile_capacity") and (not _is_int(config["tile_capacity"]) or int(config["tile_capacity"]) < 1):
-		errors.append("game_config.json: tile_capacity debe ser un entero >= 1")
 	if config.has("initial_scouts") and (not _is_int(config["initial_scouts"]) or int(config["initial_scouts"]) < 0):
 		errors.append("game_config.json: initial_scouts debe ser un entero >= 0")
 	if units.has("scout") and units.has("villager"):

@@ -124,14 +124,12 @@ func test_arriving_with_all_movement_spent_hits_like_with_movement_left() -> voi
 		assert_true(r.hp < before, "distancia %d: golpea el mismo turno" % dist)
 
 
-func test_full_tile_tie_alternates_between_sides() -> void:
+func test_free_tile_tie_alternates_between_sides() -> void:
 	var winners: Array[String] = []
 	for turn in [0, 1, 2]:
 		var s := _session()
 		s.state.turn = turn
 		var target := Vector2i(20, 20)
-		for i in 3:
-			_add(s, "villager", target) # la casilla se queda con 3 de 4
 		var p := _add(s, "villager", Vector2i(18, 20))
 		var r := _add(s, "villager", Vector2i(22, 20), "rival")
 		s.order_move([p.id] as Array[int], target)
@@ -141,7 +139,7 @@ func test_full_tile_tie_alternates_between_sides() -> void:
 		for u: Unit in [p, r]:
 			if u.pos == target:
 				in_cell.append(u.owner)
-		assert_eq(in_cell.size(), 1, "turno %d: solo cabe uno más" % turn)
+		assert_eq(in_cell.size(), 1, "turno %d: solo cabe uno" % turn)
 		winners.append(in_cell[0])
 	assert_true(winners[0] != winners[1], "la plaza cambia de bando con el turno")
 	assert_eq(winners[0], winners[2], "y rota con periodo 2 (dos bandos)")
@@ -170,7 +168,7 @@ func test_preview_matches_resolution_for_a_chaser() -> void:
 	assert_eq((plan2["turn"] as Array).back().x, 14)
 
 
-## Partida de verdad (semilla 42): los aldeanos de los dos jugadores recolectan madera, comida y oro
+## Partida de verdad (semilla 42): los aldeanos de los dos jugadores recolectan madera y comida
 ## (el recurso más cercano a su centro urbano) y los exploradores exploran.
 func _economy_game() -> GameSession:
 	var s := GameSession.new()
@@ -178,7 +176,7 @@ func _economy_game() -> GameSession:
 	s.state.treasures.clear() # la referencia solo recolecta
 	var ids: Array = s.state.units.keys()
 	ids.sort()
-	var types: Array[String] = ["wood", "food", "gold"]
+	var types: Array[String] = ["wood", "food"]
 	var n: int = 0
 	for id: int in ids:
 		var u: Unit = s.state.units[id]
@@ -193,7 +191,7 @@ func _economy_game() -> GameSession:
 		rids.sort()
 		for rid: int in rids:
 			var r: ResourceNode = s.state.resources[rid]
-			if r.type == types[n % 3] and (best == null \
+			if r.type == types[n % 2] and (best == null \
 					or TurnResolver._dist2_to_building(r.pos, tc) < TurnResolver._dist2_to_building(best.pos, tc)):
 				best = r
 		n += 1
@@ -207,7 +205,6 @@ func _economy_game() -> GameSession:
 
 ## Turno como antes de #243 para las unidades de economía: cada una hace su turno entero, una tras otra.
 func _reference_turn(state: GameState, data: GameData) -> void:
-	TurnResolver._capacity = data.tile_capacity()
 	var occupied: Dictionary = {}
 	for u: Unit in state.units.values():
 		occupied[u.pos] = int(occupied.get(u.pos, 0)) + 1
@@ -233,7 +230,7 @@ func test_gathering_rhythm_does_not_change_with_steps() -> void:
 			var ub: Unit = b.state.units[id]
 			assert_eq(ua.pos, ub.pos, "turno %d: aldeano %d en la misma casilla" % [t, id])
 			assert_eq(ua.carry_amount, ub.carry_amount, "turno %d: aldeano %d con la misma carga" % [t, id])
-	for type in ["wood", "food", "gold"]:
+	for type in ["wood", "food"]:
 		assert_true(int(a.state.stocks[type]) > int(start[type]), "se ha recolectado %s" % type)
 
 
@@ -340,10 +337,10 @@ func test_zone_of_control_stops_whoever_enters_next_to_an_enemy_soldier() -> voi
 	assert_true(v.order.is_active(), "conserva su orden y sigue el turno siguiente")
 	# Las propias no paran y los aldeanos enemigos no crean zona: el lancero propio pasa junto al aldeano rival.
 	assert_eq(mine.pos, Vector2i(10, 11), "sin orden, quieto")
+	rv.pos = Vector2i(10, 12) # se había apartado del lancero
 	_move(mine, Vector2i(10, 16))
 	_tick(s)
 	assert_eq(mine.pos, Vector2i(10, 15), "anda sus 4 casillas junto al aldeano rival sin pararse")
-	assert_eq(rv.pos, Vector2i(10, 12))
 
 
 func test_zone_of_control_counts_the_same_tile() -> void:

@@ -223,7 +223,7 @@ static func _group(units: Array[Unit], data: GameData) -> Dictionary:
 	for k in kinds:
 		out["groups"].append(_group_entry(String(k), int(counts[k]), data))
 	if kinds.size() == 1:
-		out["title"] = ("%d escuadras de %s" if data.squad(kinds[0]) > 1 else "%d %s") % [units.size(), data.plural_name(String(kinds[0]))]
+		out["title"] = ("%d %s" if data.squad(kinds[0]) <= 1 else "%d grupos de %s" if data.can_work(kinds[0]) else "%d escuadras de %s") % [units.size(), data.plural_name(String(kinds[0]))]
 		out["portrait"] = data.portrait_key(String(kinds[0]))
 	else:
 		out["title"] = "%d unidades" % units.size()

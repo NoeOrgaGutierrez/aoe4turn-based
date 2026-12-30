@@ -4,14 +4,8 @@ extends CanvasLayer
 
 signal end_turn_pressed
 signal force_end_turn_pressed
-## Un aldeano más o menos en un recurso.
-signal work_shift_pressed(type: String, delta: int)
-## El jugador pulsó un recurso del panel para ver en el mapa dónde lo recogen.
-signal work_sites_pressed(type: String)
-## Parar (true) o reanudar (false) la producción de aldeanos.
-signal stop_villagers_pressed(on: bool)
-## Un aldeano más o menos en la obra que se está colocando o en la seleccionada.
-signal crew_shift_pressed(delta: int)
+## El jugador pulsó un recurso del panel: quiere el siguiente grupo que trabaja en él.
+signal workers_requested(type: String)
 signal skip_scenes_pressed
 signal replay_pressed
 signal fights_pressed
@@ -83,10 +77,9 @@ var gold_label: Label
 var stone_label: Label
 var population_label: Label
 var age_label: IconText
-## Aldeanos construyendo, y cómo van los que faltan por nacer.
+## Aldeanos construyendo y parados, y los que huyen o están a salvo.
 var builders_label: IconText
 var villagers_label: IconText
-var stop_button: Button
 ## Título del panel sin nada seleccionado, y la fila de aldeanos de la obra.
 var build_title: IconText
 var crew_row: HBoxContainer
@@ -141,20 +134,6 @@ static func population_text(current: int, maximum: int) -> String:
 	return "%d/%d" % [current, maximum]
 
 
-## Trabajadores que recogen cada recurso (aldeanos con orden de recolectar, o de granja = comida).
-static func gatherer_counts(state: GameState, owner: String = Unit.OWNER_PLAYER) -> Dictionary:
-	var out: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	for u: Unit in state.units.values():
-		var o: Order = u.order
-		if u.owner != owner or o == null or not o.is_active():
-			continue
-		if o.type == Order.TYPE_FARM:
-			out["food"] += 1
-		elif o.type == Order.TYPE_GATHER and out.has(o.resource_type):
-			out[o.resource_type] += 1
-	return out
-
-
 ## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
 func _build_resource_column() -> void:
 	age_label = IconText.new()
@@ -196,12 +175,10 @@ func _build_resource_column() -> void:
 			var workers := Label.new()
 			workers.text = "0"
 			workers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			workers.custom_minimum_size = Vector2(40, 0)
+			workers.custom_minimum_size = Vector2(WORK_WIDTH, 0)
 			workers.mouse_filter = Control.MOUSE_FILTER_PASS
-			workers.tooltip_text = "Aldeanos trabajando / los que quieres. Si faltan, se crean solos."
-			row.add_child(_work_button("−", key, -1))
+			workers.tooltip_text = "Grupos de aldeanos en %s" % String(BAR_NAMES[key]).to_lower()
 			row.add_child(workers)
-			row.add_child(_work_button("+", key, 1))
 			_worker_labels[key] = workers
 			var forecast := Label.new()
 			forecast.text = "+0"
@@ -214,12 +191,6 @@ func _build_resource_column() -> void:
 			_forecast_labels[key] = forecast
 		resources_box.add_child(row)
 		if key == "population":
-			stop_button = _small_button("PararAldeanos", "")
-			stop_button.custom_minimum_size = Vector2(30, 24)
-			stop_button.expand_icon = true
-			stop_button.pressed.connect(func() -> void:
-				stop_villagers_pressed.emit(not session.state.villagers_stopped.has(session.me)))
-			row.add_child(stop_button)
 			builders_label = IconText.new()
 			row.add_child(builders_label)
 			villagers_label = IconText.new(13)
@@ -233,7 +204,7 @@ func _build_resource_column() -> void:
 
 
 const STOCK_WIDTH := 76.0
-const WORK_WIDTH := 98.0
+const WORK_WIDTH := 60.0
 const RATE_WIDTH := 44.0
 
 
@@ -241,7 +212,7 @@ const RATE_WIDTH := 44.0
 func _column_heads() -> HBoxContainer:
 	var heads := HBoxContainer.new()
 	heads.add_theme_constant_override("separation", 6)
-	for column: Array in [["", STOCK_WIDTH, ""], ["{villager}", WORK_WIDTH, "Aldeanos en cada recurso y sitio que hay para ellos"],
+	for column: Array in [["", STOCK_WIDTH, ""], ["{villager}", WORK_WIDTH, "Grupos de aldeanos en cada recurso"],
 			["{turn}", RATE_WIDTH, "Lo que cambia cada reserva por turno"]]:
 		var l := IconText.new(12)
 		l.show_text(column[0], DIM_HEAD, HORIZONTAL_ALIGNMENT_CENTER if column[1] == WORK_WIDTH else HORIZONTAL_ALIGNMENT_RIGHT)
@@ -251,12 +222,11 @@ func _column_heads() -> HBoxContainer:
 	return heads
 
 
-## El icono y la reserva de un recurso, como botón que enseña en el mapa dónde lo recogen los aldeanos.
+## El icono y la reserva de un recurso, como botón que lleva a los aldeanos que lo recogen, un grupo cada vez.
 func _site_button(type: String, icon: TextureRect, value: Label) -> Button:
 	var b: Button = _small_button("Ver_" + type, "")
 	b.custom_minimum_size = Vector2(STOCK_WIDTH, 24)
-	b.toggle_mode = true
-	b.tooltip_text = "%s: pulsa para ver en el mapa dónde trabajan tus aldeanos" % String(BAR_NAMES[type])
+	b.tooltip_text = "%s: pulsa para ir a los aldeanos que lo recogen, un grupo cada vez" % String(BAR_NAMES[type])
 	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	var inside := HBoxContainer.new()
 	inside.add_theme_constant_override("separation", 6)
@@ -266,15 +236,9 @@ func _site_button(type: String, icon: TextureRect, value: Label) -> Button:
 	inside.add_child(icon)
 	inside.add_child(value)
 	b.add_child(inside)
-	b.pressed.connect(func() -> void: work_sites_pressed.emit(type))
+	b.pressed.connect(func() -> void: workers_requested.emit(type))
 	_site_buttons[type] = b
 	return b
-
-
-## Deja marcado el recurso cuyos sitios se están enseñando en el mapa ("" = ninguno).
-func set_work_sites(type: String) -> void:
-	for k: String in _site_buttons:
-		(_site_buttons[k] as Button).set_pressed_no_signal(k == type)
 
 
 ## Botón bajo, de los que caben en una fila de la columna de recursos.
@@ -289,18 +253,6 @@ func _small_button(node_name: String, text: String) -> Button:
 		box.set_content_margin_all(0.0)
 		b.add_theme_stylebox_override(st, box)
 	b.focus_mode = Control.FOCUS_NONE
-	return b
-
-
-## Botón para poner (+1) o quitar (-1) un aldeano de un recurso.
-func _work_button(text: String, type: String, delta: int) -> Button:
-	var b: Button = _small_button(("Mas_" if delta > 0 else "Menos_") + type, text)
-	if type == "crew":
-		b.tooltip_text = "Un aldeano %s en la obra" % ("más" if delta > 0 else "menos")
-		b.pressed.connect(func() -> void: crew_shift_pressed.emit(delta))
-		return b
-	b.tooltip_text = ("Un aldeano más a por %s" if delta > 0 else "Un aldeano menos a por %s") % String(BAR_NAMES.get(type, type)).to_lower()
-	b.pressed.connect(func() -> void: work_shift_pressed.emit(type, delta))
 	return b
 
 
@@ -880,14 +832,14 @@ func set_placing(info: Dictionary) -> void:
 	_refresh_crew()
 
 
-## Fila con los aldeanos de la obra: la que se coloca o la seleccionada, si es propia.
+## Fila con los grupos de aldeanos de la obra: la que se coloca o la seleccionada, si es propia.
 func _refresh_crew() -> void:
 	var info: Dictionary = placing
 	var site: Building = session.state.buildings.get(selected_building) if selected_building >= 0 else null
 	if info.is_empty() and site != null and site.owner == session.me and not site.complete and not site.is_ruined():
 		var at: int = WorkSplit.builders(session.state, session.me, site.id).size()
-		info = {"crew": site.crew if site.crew >= 0 else at, "max": WorkSplit.max_site_crew(session.state, session.data, session.me, site),
-			"turns": ceili(float(site.effort - site.progress) / float(at)) if at > 0 else 0}
+		info = {"crew": at, "max": session.data.max_builders(site.kind),
+			"turns": ceili(float(site.effort - site.progress) / Squads.men(WorkSplit.builders(session.state, session.me, site.id))) if at > 0 else 0}
 	crew_row.visible = not info.is_empty()
 	if info.is_empty():
 		return
@@ -898,7 +850,7 @@ func _refresh_crew() -> void:
 func _build_crew_row() -> void:
 	crew_row = HBoxContainer.new()
 	crew_row.add_theme_constant_override("separation", 6)
-	crew_row.tooltip_text = "Aldeanos en la obra, y turnos de trabajo sin contar el camino"
+	crew_row.tooltip_text = "Grupos de aldeanos en la obra, los que caben y turnos de trabajo sin contar el camino.\nPara mandar más, selecciónalos y haz clic derecho en ella."
 	var icon := TextureRect.new()
 	icon.texture = art.get_texture("ui/villager")
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -906,57 +858,30 @@ func _build_crew_row() -> void:
 	icon.custom_minimum_size = Vector2(24, 24)
 	icon.mouse_filter = Control.MOUSE_FILTER_PASS
 	crew_row.add_child(icon)
-	crew_row.add_child(_work_button("−", "crew", -1))
 	crew_label = Label.new()
 	crew_label.custom_minimum_size = Vector2(20, 0)
 	crew_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	crew_row.add_child(crew_label)
-	crew_row.add_child(_work_button("+", "crew", 1))
 	crew_info = IconText.new()
 	crew_row.add_child(crew_info)
 	crew_row.visible = false
 	orders_box.add_child(crew_row)
 
 
-## Aviso de que no queda ningún sitio conocido para `type`, con lo que se puede hacer.
-func no_place_text(type: String) -> String:
-	return "No conoces más sitios de %s: %sexplora el mapa." % [String(BAR_NAMES[type]).to_lower(),
-		"haz granjas o " if type == "food" and session.kind_age("farm") <= session.age_of() else ""]
-
-
-## Aldeanos que huyen, vienen, sobran o no tienen dónde ir (`WorkSplit.status`), con iconos; "" si no hay nada que contar.
-## `farms`: ya se pueden hacer granjas.
-static func villagers_text(st: Dictionary, farms: bool = true) -> String:
-	var inside: int = int(st.get("inside", 0))
-	if bool(st.get("sheltering", false)):
-		var coming: int = int(st["on_the_way"])
+## Grupos de aldeanos a salvo, que huyen o que esperan a que se vaya un enemigo (`HandWork.count`), con iconos; "" si no hay ninguno.
+static func villagers_text(count: Dictionary, sheltering: bool = false) -> String:
+	var inside: int = int(count["inside"])
+	if sheltering:
+		var coming: int = int(count["on_the_way"])
 		return "{shelter} %d%s" % [inside, "" if coming == 0 else "  {move} %d" % coming]
 	if inside > 0:
 		return "{shelter} %s %d" % ["Sale" if inside == 1 else "Salen", inside]
-	var fleeing: int = int(st.get("fleeing", 0))
-	var hiding: int = int(st.get("hiding", 0))
-	if fleeing > 0 or hiding > 0:
-		var parts: PackedStringArray = []
-		if fleeing > 0:
-			parts.append("%s %d" % ["Huye" if fleeing == 1 else "Huyen", fleeing])
-		if hiding > 0:
-			parts.append("%s %d" % ["Espera" if hiding == 1 else "Esperan", hiding])
-		return "{villager} " + " · ".join(parts)
-	var no_place: String = String(st.get("no_place", ""))
-	if no_place != "": # lo primero: por mucho que suba el número, no irá nadie
-		return "Sin {%s}: %s" % [no_place, "haz {farm}" if no_place == "food" and farms else "explora"]
-	var missing: int = int(st["missing"])
-	if bool(st.get("stopped", false)):
-		return "{villager_stop} Parados" + ("" if missing == 0 else ": faltan %d" % missing)
-	if missing > 0:
-		if int(st["turns"]) > 0:
-			return "{villager} +1  {turn} %d%s" % [int(st["turns"]), "" if missing == 1 else "  (faltan %d)" % missing]
-		var why: String = {"no_resources": "sin {food}", "population_cap": "haz {house}", "queue_full": "cola llena",
-			"no_center": "sin {town_center}"}.get(String(st["reason"]), "en breve")
-		return "{villager} +%d: %s" % [missing, why]
-	if int(st["spare"]) > 0:
-		return "{villager} %d sin trabajo" % int(st["spare"])
-	return ""
+	var parts: PackedStringArray = []
+	if int(count["fleeing"]) > 0:
+		parts.append("%s %d" % ["Huye" if int(count["fleeing"]) == 1 else "Huyen", count["fleeing"]])
+	if int(count["waiting"]) > 0:
+		parts.append("%s %d" % ["Espera" if int(count["waiting"]) == 1 else "Esperan", count["waiting"]])
+	return "" if parts.is_empty() else "{villager} " + " · ".join(parts)
 
 
 ## Bloquea "Terminar turno" mientras se resuelve el turno.
@@ -995,20 +920,16 @@ func refresh() -> void:
 	wood_label.text = str(stocks["wood"])
 	gold_label.text = str(stocks["gold"])
 	stone_label.text = str(stocks["stone"])
-	var counts: Dictionary = gatherer_counts(s, session.me)
+	var counts: Dictionary = HandWork.count(s, session.me)
 	for k: String in _worker_labels:
-		var goal: int = int((s.work_split.get(session.me, {}) as Dictionary).get(k, 0))
 		var label: Label = _worker_labels[k]
-		label.text = "%d/%d" % [counts[k], goal]
-		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) >= goal else ACCENT_COLOR)
+		label.text = str(counts[k])
+		label.add_theme_color_override("font_color", NORMAL_COLOR if int(counts[k]) > 0 else DIM_HEAD)
 	if not session.is_resolving:
 		_forecast_timer.start()
-	builders_label.show_text("{villager} %d  {repair} %d" % [WorkSplit.villagers(s, session.me).size(), WorkSplit.builders(s, session.me).size()])
-	villagers_label.show_text(villagers_text(WorkSplit.status(s, session.data, session.me),
-		session.kind_age("farm") <= session.age_of()), ACCENT_COLOR)
-	var stopped: bool = s.villagers_stopped.has(session.me)
-	IconText.icon_button(stop_button, "villager" if stopped else "villager_stop", "Crear aldeanos: vuelven a salir los que falten." if stopped \
-		else "Parar aldeanos: no se crean más hasta que lo vuelvas a pulsar.\nSi hay uno en camino, se anula y recuperas la comida.")
+	builders_label.show_text("{villager} %d  {repair} %d" % [counts["total"], counts["build"]])
+	builders_label.tooltip_text = "Grupos de aldeanos en total y construyendo"
+	villagers_label.show_text(villagers_text(counts, s.sheltering.has(session.me)), ACCENT_COLOR)
 	var pop: Dictionary = session.population()
 	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
 	_update_bar_effects(s, pop)
@@ -1048,11 +969,6 @@ func _refresh_pending() -> void:
 	if session != null and session.state != null and not session.watching and not session.is_resolving and not session.is_over() \
 			and not _turn_sent:
 		text = pending.text(session.state, session.data, session.me)
-	_pending_text = text
-	if _work_message != "" and text != _work_pending:
-		if message_label.text == _work_message:
-			show_message("")
-		_work_message = ""
 	pending_plate.visible = text != ""
 	force_end_turn_button.visible = text != ""
 	pending_label.show_text("{alert} " + text.replace(" sin órdenes", ""), ACCENT_COLOR)
@@ -1064,32 +980,6 @@ func _refresh_pending() -> void:
 		return
 	end_turn_button.tooltip_text = "Terminar turno" if text == "" else \
 		"%s: pulsa para ir. El botón de debajo (o Mayús+Intro) termina el turno de todas formas." % text
-
-
-## Aviso de los aldeanos que se ha enseñado al querer terminar el turno, y lo que pedía el rótulo entonces.
-var _work_message: String = ""
-var _work_pending: String = ""
-var _pending_text: String = ""
-
-
-## Dice cómo dar trabajo a los aldeanos sin hacer nada y destaca los números del panel.
-func show_idle_villagers(count: int) -> void:
-	_show_work_message("Pulsa + en un recurso para %s sin hacer nada." % ("darle trabajo: tienes 1 aldeano" if count == 1 \
-		else "darles trabajo: tienes %d aldeanos" % count), STOCK_KEYS)
-
-
-## Dice qué hacer con un recurso del que no se conocen más sitios y destaca su número.
-func show_no_place(type: String) -> void:
-	_show_work_message("No conoces más sitios de %s. Baja su número con − para pasar de turno." % String(BAR_NAMES[type]).to_lower(), [type] as Array[String])
-
-
-## El aviso se quita solo en cuanto cambia lo que falta.
-func _show_work_message(text: String, types: Array[String]) -> void:
-	show_message(text)
-	_work_message = text
-	_work_pending = _pending_text
-	for type in types:
-		UiAnim.flash(_worker_labels[type])
 
 
 func _build_pending_plate() -> void:

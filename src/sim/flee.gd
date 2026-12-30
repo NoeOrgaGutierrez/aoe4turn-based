@@ -47,11 +47,14 @@ static func assign(state: GameState, data: GameData, who: String, changed: Array
 	var seen: Array[Dictionary] = foes(state, data, who)
 	var home: PackedInt32Array = [] # pasos hasta un centro urbano propio sin enemigos
 	var taken: Dictionary = {}
+	var by_split: bool = not HandWork.by_hand(state, who)
 	for u in WorkSplit.villagers(state, who):
 		var from: Array[Dictionary] = seen
 		if hits.has(u.id):
 			from = seen.duplicate()
 			from.append(_foe(data, hits[u.id]))
+		if not by_split and not u.is_idle() and not running(u) and u.order.type in [Order.TYPE_MOVE, Order.TYPE_ATTACK]:
+			continue # lo ha mandado el jugador a sabiendas
 		if margin(from, u.pos) > 0:
 			if running(u):
 				if u.order.status == Order.STATUS_PENDING:
@@ -70,16 +73,18 @@ static func assign(state: GameState, data: GameData, who: String, changed: Array
 		taken[cell] = int(taken.get(cell, 0)) + 1
 		if running(u) and u.order.target_pos == cell:
 			continue
-		if not u.is_idle() and u.order.type == Order.TYPE_BUILD:
+		if by_split and not u.is_idle() and u.order.type == Order.TYPE_BUILD:
 			_leave_site(state, state.buildings.get(u.order.target_building_id))
 		if cell == u.pos: # acorralado
 			if not u.is_idle():
+				HandWork.pause(state, u)
 				WorkSplit._stop(u)
 				changed.append(u.id)
 			continue
 		var o := Order.new()
 		o.auto = true
 		o.target_pos = cell
+		HandWork.pause(state, u)
 		u.order = o
 		u.path.clear()
 		u.state = Unit.State.MOVING_TO_TARGET
@@ -122,7 +127,7 @@ static func _best_cell(state: GameState, data: GameData, u: Unit, from: Array[Di
 			var c := Vector2i(x, y)
 			var i: int = y * map.width + x
 			var steps: int = 0 if c == u.pos else walk[i]
-			if steps < 0 or steps > reach or (c != u.pos and (not map.is_walkable(c) or Squads.full(int(taken.get(c, 0)), data.tile_capacity()))):
+			if steps < 0 or steps > reach or (c != u.pos and (not map.is_walkable(c) or Squads.full(int(taken.get(c, 0))))):
 				continue
 			var score: int = 2 * mini(margin(from, c), extra) + (enough if chase[i] < 0 else mini(chase[i], enough))
 			if not home.is_empty() and home[i] >= 0:

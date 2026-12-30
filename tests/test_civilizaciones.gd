@@ -72,7 +72,7 @@ func test_bonos_actuales_de_las_ocho_civilizaciones() -> void:
 
 	assert_eq(england.gather_permille("food"), 1100)
 	assert_eq(england.building_hp("farm", 100), 125)
-	assert_eq(england.building_cost("farm")["wood"], 48)
+	assert_eq(england.building_cost("farm")["wood"], 160)
 	assert_eq(england.building_cost("tower")["wood"],
 			int(round(float(data.building_cost("tower")["wood"]) * 0.85)))
 	assert_eq(england.building_cost("tower")["stone"],

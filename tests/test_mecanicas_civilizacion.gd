@@ -46,6 +46,7 @@ func test_franceses_el_centro_urbano_produce_mas_rapido_en_cada_edad() -> void:
 	for age in [1, 6]:
 		var s := _session("francia")
 		s.state.ages["player"] = age
+		s.state.stocks["food"] = 5000
 		for x in [0, 4, 8, 12]:
 			_building(s, "house", Vector2i(x, 30))
 		var tc := _building(s, "town_center", Vector2i(10, 10))
@@ -54,7 +55,7 @@ func test_franceses_el_centro_urbano_produce_mas_rapido_en_cada_edad() -> void:
 				assert_true(s.queue_unit(tc.id, "villager"))
 			TurnResolver.resolve(s.state, s.data)
 		made.append(s.state.units.values().filter(func(u: Unit) -> bool: return u.owner == "player").size())
-	assert_eq(made, [7, 9] as Array[int], "12 turnos: 14 pasos en Piedra y 18 en Moderna")
+	assert_eq(made, [3, 4] as Array[int], "12 turnos, a 4 por grupo: 14 pasos en Piedra y 18 en Moderna")
 
 
 func test_rus_la_recompensa_de_caza_sube_la_comida_y_se_guarda() -> void:

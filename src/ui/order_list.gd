@@ -14,7 +14,7 @@ extends RefCounted
 ##   "enabled": false si el botón va desactivado (el "rally" es solo informativo y va siempre activo),
 ##   "active": true si la orden ya está dada (hoy solo "explore": algún explorador seleccionado explora; #205),
 ##   "reason": por qué está desactivado ("" si no lo está).
-## Sin selección, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
+## Sin selección o con aldeanos, `build_menu`: «Avanzar de era» y un botón por edificio construible. Explorador: Mover y Exploración automática. Centro urbano: entrenar, punto de
 ## reunión y mejoras. Obra: cancelar. Ruinas: reparar y quitar. Terminado: eliminar.
 
 const REASONS := {
@@ -94,6 +94,8 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 					exploring = true
 	if not any_unit:
 		return out
+	if unit_ids.all(func(id: int) -> bool: return not state.units.has(id) or data.can_work(state.units[id].kind)):
+		out = _buildings(state, data, resolving) # primero, para que tengan las mismas teclas que sin nada seleccionado
 	out.append(_entry("move", "move", "", {}, state, resolving, "", data))
 	if any_scout:
 		var ex: Dictionary = _entry("explore", "explore", "", {}, state, resolving, "", data)
@@ -121,16 +123,20 @@ static func for_selection(state: GameState, data: GameData, unit_ids: Array[int]
 	return with_hotkeys(out)
 
 
-## Lo que se puede construir, sin nada seleccionado: «Avanzar de era» y un botón por edificio de las edades
+## Lo que se puede construir, sin nada seleccionado o con aldeanos: «Avanzar de era» y un botón por edificio de las edades
 ## a las que ya se ha llegado.
 static func build_menu(state: GameState, data: GameData, resolving: bool, viewer: String = Unit.OWNER_PLAYER) -> Array[Dictionary]:
 	_viewer = viewer
+	return with_hotkeys(_buildings(state, data, resolving))
+
+
+static func _buildings(state: GameState, data: GameData, resolving: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = _advance_age(state, data, resolving)
-	for kind in data.buildable_kinds(state.civ_of(viewer)):
-		if data.kind_age(kind) > state.age_of(viewer):
+	for kind in data.buildable_kinds(state.civ_of(_viewer)):
+		if data.kind_age(kind) > state.age_of(_viewer):
 			continue # lo de edades más avanzadas no se enseña
 		out.append(_build(state, data, kind, resolving))
-	return with_hotkeys(out)
+	return out
 
 
 ## Asigna a cada acción la primera letra libre de su nombre en `data`.
@@ -163,7 +169,7 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 	if b.is_ruined():
 		var fix: Dictionary = _entry("repair", "repair", "", Ruins.repair_cost(state, data, b), state, resolving,
 				Ruins.can_repair(state, data, b, resolving), data)
-		fix["description"] += " Son %d turnos de trabajo de un aldeano." % Ruins.repair_effort(data, b.kind)
+		fix["description"] += " Un grupo de aldeanos tarda {turn} %d." % ceili(float(Ruins.repair_effort(data, b.kind)) / data.squad("villager"))
 		if not data.is_monument(b.kind):
 			out.append(fix)
 		out.append(_entry("clear_ruins", "clear_ruins", "", {}, state, resolving, "", data))
@@ -197,8 +203,6 @@ static func _building_orders(state: GameState, data: GameData, b: Building, reso
 		var step: String = data.step_status(unit_kind, state.age_of(b.owner), state.techs_of(b.owner))
 		if step == "superseded" or (step == "evolve" and produces.size() > 1):
 			continue
-		if unit_kind == "villager" and state.work_split.has(b.owner):
-			continue # los encarga el contador de aldeanos
 		var reason: String = Building.can_queue(state, data, b, unit_kind, resolving)
 		var te: Dictionary = _entry("train:" + unit_kind, "train", unit_kind, Building.queue_cost(state, data, b, unit_kind), state, resolving, reason, data)
 		te["takes"] = mods.train_turns(unit_kind)
@@ -287,10 +291,6 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 		else:
 			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
 		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
-		if kind == "villager" and state.work_split.has(who):
-			e["enabled"] = false
-			e["reason"] = "Lo ha encargado tu contador de aldeanos: baja un número para quitarlo"
-			e["description"] = ""
 		out.append(e)
 	return out
 
