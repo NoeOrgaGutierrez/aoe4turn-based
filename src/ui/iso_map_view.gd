@@ -132,6 +132,8 @@ var reach: Dictionary = {}
 var _facing: Dictionary = {}
 # Reloj de la animación discreta de los edificios; solo redibuja al cambiar de fotograma.
 var _clock: float = 0.0
+## Reloj de los gestos que se repiten (andar, picar, talar): sigue de un turno a otro, para que no vuelvan a empezar en cada fase.
+var _gesture_clock: float = 0.0
 var _idle_frame: int = 0
 # Tipo de edificio de la previsualización de colocación ("" = solo casillas).
 var build_kind: String = ""
@@ -181,6 +183,7 @@ func bind(game_session: GameSession) -> void:
 	session.state_changed.connect(refresh)
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.troops_acted.connect(_on_troops_acted)
+	session.phase_empty.connect(_on_phase_empty)
 	refresh()
 
 
@@ -439,9 +442,32 @@ func _on_troops_acted(events: Array[Dictionary]) -> void:
 
 
 var _at_once: bool = false
+## Lo que se anima es una orden recién dada, no un turno.
+var _acting: bool = false
+
+
+## ¿Hay alguien andando por una orden recién dada? Antes de acabar el turno se le deja llegar; los golpes no se esperan.
+func walking_now() -> bool:
+	return _animating and _acting and animator.groups.is_empty()
+
+
+func _on_phase_empty() -> void:
+	animator = null
+	_animating = false
+	_finish_next_frame()
+
+
+## Avisa de que se ha acabado de enseñar, después de dibujar: lo que se calcula entonces para el juego, y así no van dos cálculos seguidos
+## sin que la pantalla se mueva.
+func _finish_next_frame() -> void:
+	if is_inside_tree():
+		get_tree().process_frame.connect(func() -> void: animation_finished.emit(), CONNECT_ONE_SHOT)
+	else:
+		animation_finished.emit.call_deferred()
 
 
 func _on_turn_resolved(events: Array[Dictionary]) -> void:
+	_acting = _at_once
 	# El nacido ya está en `state.units` (seleccionable y con órdenes como los iniciales).
 	var hints: Dictionary = {}
 	ghosts.clear()
@@ -489,7 +515,10 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 		ghosts.clear()
 		_animating = false
 		_sync_shown_resources()
-		animation_finished.emit.call_deferred()
+		if _at_once:
+			animation_finished.emit.call_deferred()
+		else:
+			_finish_next_frame()
 	else:
 		_animating = true
 
@@ -579,6 +608,7 @@ func can_replay() -> bool:
 func replay() -> void:
 	if not can_replay():
 		return
+	_acting = false
 	_play(_last_events, _last_hints)
 	_sound_cues.clear()
 	_animating = true
@@ -820,6 +850,7 @@ func _process(delta: float) -> void:
 		markers.advance(delta)
 		drawer.queue_redraw()
 	if not _animating:
+		_gesture_clock += delta
 		var f: int = int(_clock * BUILDING_FPS)
 		var uf: int = int(_clock * (UNIT_REDRAW_FPS if _loops.is_empty() and not _airborne else LOOP_REDRAW_FPS))
 		if f != _idle_frame or uf != _unit_frame:
@@ -830,7 +861,9 @@ func _process(delta: float) -> void:
 	if frozen:
 		drawer.queue_redraw()
 		return
-	animator.advance(delta * ((animator as TurnShow).pace() if animator is TurnShow else 1.0))
+	var step: float = delta * ((animator as TurnShow).pace() if animator is TurnShow else 1.0)
+	_gesture_clock += step
+	animator.advance(step)
 	_close_ranks(delta)
 	_follow_scene()
 	_open_fog()
@@ -875,7 +908,8 @@ func refresh() -> void:
 	for b: Building in session.state.buildings.values():
 		if b.owner == session.me and not b.complete and not b.is_ruined():
 			_site_turns[b.id] = WorkSplit.turns_left(session.state, session.data, b)
-	_planned = {} if session.watching else TurnResolver.preview_side(session.state, session.data, session.me)
+	# A mitad de ronda no se dibuja lo que hará cada una, y calcularlo pararía la pantalla.
+	_planned = {} if session.watching or session.mid_round() else TurnResolver.preview_side(session.state, session.data, session.me)
 	for id: int in _planned.get("ends", {}): # mira hacia donde va
 		_facing[id] = SpriteAnimator.direction_index(_planned["ends"][id] - (session.state.units[id] as Unit).pos)
 	_loops.clear()
@@ -2140,7 +2174,7 @@ class _EntityDrawer extends Node2D:
 			var fs: Array = e["frame_size"]
 			var anchor: Array = e["anchor"]
 			var playing: TurnAnimator = sim if sim != null else view.animator
-			var t: float = playing.time if playing != null else view._clock
+			var t: float = sim.time if sim != null else view._gesture_clock
 			var frame: int = int((t + figure * 0.31) * float(e["fps"])) % int(e["frames"]) # no van todas al mismo paso
 			if e.has("rest"): # en reposo sigue el reloj del mapa: el turno no le corta el gesto
 				frame = UnitRest.frame(e, view.visual.rules["rest_sequence"], view._clock, u.id, figure)

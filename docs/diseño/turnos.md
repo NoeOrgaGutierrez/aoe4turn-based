@@ -123,6 +123,10 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
 - **El golpe sale en su paso**: el evento `attacked` lleva `step` (0 = paso 0; k = tras el paso k) y el golpe (y la flecha
   del arquero) empieza en `k · step_time` y dura lo mismo que la fase de acción. La unidad mira, y la flecha vuela, hacia la
   casilla en que estaba la víctima en ese paso. Sin `step` (eventos antiguos), golpea al acabar de andar.
+- **Entre acabar un turno y empezar el siguiente nadie se queda congelado** (Noe, 30 dic 2026). Si se acaba el turno con alguien aún andando
+  por la última orden, se espera a que llegue (segundo y medio como mucho; pedirlo otra vez no espera; los golpes no se esperan). Entre lo
+  que juega cada equipo y la base de todos se dibuja al menos un fotograma (`GameSession.phase_empty`), y los gestos que se repiten (andar, talar,
+  picar) siguen de una fase a otra en vez de volver a empezar (`IsoMapView._gesture_clock`).
 - La muerte, el trabajo (talar, minar...) y los efectos siguen saliendo al acabar de andar todos, como antes; el daño se
   aplica a la vez en la fase de golpes; la barra de vida baja cuando se ve llegar cada golpe.
 - **Quien muere no acaba su paseo** (Noe, 27 dic 2026): da su golpe, si lo da, y cae en la casilla en la que da o recibe el último,

@@ -126,6 +126,8 @@ func _jugar(lineas: PackedStringArray) -> void:
 func _terminar(s: GameSession) -> void:
 	var turno: int = s.state.turn
 	await _orden(PackedStringArray(["tecla", "MAYUS+Enter"]))
+	while _main._ending >= 0: # se espera a que lleguen los que andan
+		await _frames(1)
 	if not s.is_resolving and not s.is_over() and s.state.turn == turno and not _esperando_a_otros():
 		s.end_turn()
 

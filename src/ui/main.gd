@@ -268,6 +268,8 @@ func _apply_view_options(options: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if _started:
+		_end_if_arrived()
 	if not _started or not session.watching:
 		return
 	var menu: bool = _menu_open()
@@ -696,7 +698,8 @@ func _on_center_selected(ids: Array[int]) -> void:
 func _on_end_turn_pressed() -> void:
 	if session.is_resolving or session.is_over():
 		return
-	view.skip_animation() # si estaba repitiendo el turno anterior
+	if not view.walking_now():
+		view.skip_animation() # si estaba repitiendo el turno anterior
 	var next: Dictionary = hud.pending.next(session.state, session.data, session.me, selection.selected)
 	if next.has("units"):
 		selection.select_units(next["units"])
@@ -705,7 +708,7 @@ func _on_end_turn_pressed() -> void:
 		_go_to_building(next["building"])
 		hud.refresh()
 	else:
-		_end_turn.call()
+		_end_when_arrived()
 
 
 ## Selecciona un edificio propio y lleva la cámara a él.
@@ -721,8 +724,30 @@ func _go_to_building(id: int) -> void:
 func _on_force_end_turn_pressed() -> void:
 	if session.is_resolving or session.is_over():
 		return
+	_end_when_arrived()
+
+
+## Turno que se acabará en cuanto lleguen los que andan por la última orden; -1 si ninguno.
+var _ending: int = -1
+
+
+## Acaba el turno; si alguien está andando por una orden recién dada, al llegar: si no, saltaría a su sitio. Pedirlo otra vez no espera.
+func _end_when_arrived() -> void:
+	if view.walking_now() and _ending != session.state.turn:
+		_ending = session.state.turn
+		return
+	_ending = -1
 	view.skip_animation()
 	_end_turn.call()
+
+
+func _end_if_arrived() -> void:
+	if _ending < 0 or session.state == null or (view.walking_now() and _ending == session.state.turn and not session.is_resolving):
+		return
+	var due: bool = _ending == session.state.turn and not session.is_resolving and not session.is_over()
+	_ending = -1
+	if due:
+		_end_when_arrived()
 
 
 func _on_building_selected(id: int) -> void:
