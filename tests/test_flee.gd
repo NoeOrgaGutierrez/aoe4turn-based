@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
-## Aldeanos que huyen solos (`Flee`): se alejan del enemigo sin refugiarse y vuelven al trabajo al pasar el peligro. Con el reparto de la
-## máquina (`_field`) y con los que manda el jugador (`_by_hand`).
+## Aldeanos en peligro (`Flee`): los de la máquina (`_field`) se alejan sin refugiarse y vuelven al trabajo al pasar el peligro; los que
+## manda el jugador (`_by_hand`) no se mueven solos.
 
 
 func _session() -> GameSession:
@@ -90,7 +90,6 @@ func test_runs_away_towards_home_and_comes_back() -> void:
 	var foe: Unit = _foe(s, "clubman", Vector2i(18, 19))
 	WorkSplit.assign(s.state, s.data, "player")
 	assert_true(_villagers(s).all(Flee.running), "los dos dejan el árbol")
-	assert_eq(int(HandWork.count(s.state, "player")["fleeing"]), 2)
 	s.end_turn()
 	for u in _villagers(s):
 		assert_true(_apart(u, foe) >= 8, "se alejan a su paso")
@@ -136,38 +135,50 @@ func test_builders_flee_and_the_site_gets_them_back() -> void:
 	assert_eq(WorkSplit.builders(s.state, "player", out["building_id"]).size(), 2)
 
 
-func test_by_hand_they_run_wait_and_go_back_to_the_same_tree() -> void:
+func test_by_hand_they_keep_working_next_to_an_enemy() -> void:
 	var s := _by_hand(2, Vector2i(14, 19))
 	var tree: ResourceNode = _tree(s, Vector2i(15, 19))
-	_tree(s, Vector2i(3, 24)) # otro a salvo, al que nadie les ha mandado
 	assert_true(s.order_gather(_ids(s), tree.id)["ok"])
-	var foe: Unit = _foe(s, "clubman", Vector2i(20, 19))
-	s.end_turn()
-	assert_true(_villagers(s).all(Flee.running), "se van solos")
-	s.end_turn()
-	assert_true(_villagers(s).all(func(u: Unit) -> bool: return u.is_idle() and _apart(u, foe) >= 8), "y esperan lejos")
-	assert_eq(Hud.villagers_text(HandWork.count(s.state, "player")), "{villager} Esperan 2")
-	assert_true(not _villagers(s).any(func(u: Unit) -> bool: return PendingOrders.needs_orders(s.state, u)), "sin pedir órdenes")
-	s.state.units.erase(foe.id)
+	assert_true(HandWork.in_danger(s.state, s.data, "player").is_empty())
+	var foe: Unit = _foe(s, "clubman", Vector2i(18, 19))
 	s.end_turn()
 	assert_true(_villagers(s).all(func(u: Unit) -> bool:
-		return not u.is_idle() and u.order.target_resource_id == tree.id), "vuelven a lo que se les mandó")
+		return u.order.type == Order.TYPE_GATHER and u.order.target_resource_id == tree.id), "siguen en su árbol")
+	assert_true(_villagers(s).all(func(u: Unit) -> bool: return WorkSplit._apart(u.pos, tree.pos) <= 1), "sin alejarse")
+	assert_eq(HandWork.in_danger(s.state, s.data, "player").size(), 2, "pero se avisa")
+	s.set_shelter(1)
+	assert_true(HandWork.in_danger(s.state, s.data, "player").is_empty(), "ya van a ponerse a salvo")
+	s.set_shelter(0)
+	s.state.units.erase(foe.id)
+	assert_true(HandWork.in_danger(s.state, s.data, "player").is_empty())
 
 
-func test_by_hand_builders_come_back_to_site_and_wall() -> void:
-	for kind: String in ["barracks", "wall"]:
-		var s := _by_hand(1, Vector2i(14, 19))
-		s.state.stocks["stone"] = 1000
-		s.data.buildings["wall"]["age"] = 1
-		var done: Dictionary = s.order_build(_ids(s), "barracks", Vector2i(15, 19)) if kind == "barracks" \
-			else s.build_wall_line(_ids(s), Vector2i(15, 19), Vector2i(15, 30))
-		assert_true(done["ok"], kind)
-		var foe: Unit = _foe(s, "clubman", Vector2i(20, 19))
-		s.end_turn()
-		assert_true(Flee.running(_villagers(s)[0]), kind)
-		s.state.units.erase(foe.id)
-		s.end_turn()
-		assert_eq(WorkSplit.builders(s.state, "player").size(), 1, "%s: vuelve a la obra" % kind)
+func test_by_hand_idle_ones_stay_and_builders_keep_building() -> void:
+	var s := _by_hand(1, Vector2i(14, 19))
+	_foe(s, "clubman", Vector2i(19, 19))
+	s.end_turn()
+	assert_eq(_villagers(s)[0].pos, Vector2i(14, 19), "parado, no se mueve")
+	assert_true(PendingOrders.needs_orders(s.state, _villagers(s)[0]), "y pide órdenes")
+	assert_true(s.order_build(_ids(s), "barracks", Vector2i(15, 19))["ok"])
+	s.end_turn()
+	assert_eq(WorkSplit.builders(s.state, "player").size(), 1, "sigue en la obra")
+
+
+func test_by_hand_after_a_job_they_wait_until_the_enemy_leaves() -> void:
+	var s := _by_hand(1, Vector2i(14, 19))
+	var tree: ResourceNode = _tree(s, Vector2i(15, 19))
+	assert_true(s.order_gather(_ids(s), tree.id)["ok"])
+	var u: Unit = _villagers(s)[0]
+	HandWork.pause(s.state, u)
+	WorkSplit._stop(u)
+	var foe: Unit = _foe(s, "clubman", Vector2i(18, 19))
+	s.end_turn()
+	assert_true(u.is_idle(), "no va hacia el enemigo")
+	assert_eq(Hud.villagers_text(HandWork.count(s.state, "player")), "{villager} Espera 1")
+	assert_true(not PendingOrders.needs_orders(s.state, u), "sin pedir órdenes")
+	s.state.units.erase(foe.id)
+	s.end_turn()
+	assert_true(not u.is_idle() and u.order.target_resource_id == tree.id, "vuelve a lo que se le mandó")
 
 
 func test_by_hand_a_moving_group_obeys() -> void:
@@ -211,8 +222,12 @@ func test_shelter_comes_first_and_soldiers_of_an_ally_do_not_scare() -> void:
 
 
 func test_texts() -> void:
-	var count: Dictionary = {"inside": 0, "on_the_way": 0, "fleeing": 3, "waiting": 1}
-	assert_eq(Hud.villagers_text(count), "{villager} Huyen 3 · Espera 1")
-	count["fleeing"] = 1
+	var count: Dictionary = {"inside": 0, "on_the_way": 0, "waiting": 3}
+	assert_eq(Hud.villagers_text(count), "{villager} Esperan 3")
 	count["waiting"] = 0
-	assert_eq(Hud.villagers_text(count), "{villager} Huye 1")
+	assert_eq(Hud.villagers_text(count), "")
+	var s := _by_hand(2, Vector2i(14, 19))
+	assert_true(TurnNews.risk_rows([] as Array[Unit]).is_empty())
+	var row: Dictionary = TurnNews.risk_rows(_villagers(s))[0]
+	assert_eq(row["text"], "{villager} En peligro 2")
+	assert_eq((row["cells"] as Array).size(), 2)

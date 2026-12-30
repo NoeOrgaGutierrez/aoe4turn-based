@@ -304,8 +304,8 @@ arquero contra jinete 5 (sin bonus); jinete contra lancero 9. Contra edificios n
 
 ## Decisiones (propuestas de #220, a confirmar por Noe)
 
-- Aldeanos atacados: al acabar el turno se van a un sitio sin enemigos cerca (`economia.md`); también se pueden refugiar en el
-  centro urbano con «Poner a salvo». No atacan.
+- Aldeanos atacados: siguen con lo suyo hasta que el jugador los aparta o los refugia en el centro urbano con «Poner a salvo»
+  (`economia.md`). No atacan.
 - Los muertos solo se dibujan mientras se anima el turno en que caen y las
   ruinas de un edificio que aún tiene el dibujo antiguo se ven oscurecidas, sin escombros.
 - Parte 4: el golpe se anima tras caminar (como las demás acciones); desde #243 (parte 1) golpea el mismo turno aunque
