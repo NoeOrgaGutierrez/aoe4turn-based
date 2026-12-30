@@ -2299,7 +2299,9 @@ static func _flank_path(state: GameState, data: GameData, c: Dictionary, at: Vec
 	if posts.is_empty() or posts.any(func(p: Vector2i) -> bool: return posts.any(func(q: Vector2i) -> bool: return Battleground.opposite(p - at, q - at))):
 		return []
 	var goals: Array[Vector2i] = Battleground.closing(_free_neighbors(state.map, at), at, posts)
-	return [] if goals.is_empty() else _around(state, u, goals, held, foes, limit, true)
+	if goals.is_empty(): # en una sola línea con `if ... else`, la lista vacía pierde su tipo y el turno se corta
+		return []
+	return _around(state, u, goals, held, foes, limit, true)
 
 
 ## Una escuadra solo se para a pegar en una casilla que no sea de otra: la coge si está libre. Los civiles, siempre.

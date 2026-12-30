@@ -80,3 +80,17 @@ func test_a_line_protects_its_flanks() -> void:
 	var b := _add(s, "swordsman", Vector2i(16, 20))
 	s.order_attack([a.id, b.id] as Array[int], t.id)
 	assert_true(not TurnResolver.preview_side(s.state, s.data, "player")["flanked"].has(t.id))
+
+
+## En una esquina del mapa no hay lado de enfrente: la segunda ataca por donde pueda, y el turno se resuelve igual.
+func test_no_opposite_side_in_a_corner() -> void:
+	var s := _session()
+	var t := _add(s, "spearman", Vector2i(0, 0), "rival")
+	t.stance = Unit.STANCE_HOLD
+	var a := _add(s, "horseman", Vector2i(3, 0))
+	var b := _add(s, "horseman", Vector2i(4, 1))
+	s.order_attack([a.id, b.id] as Array[int], t.id)
+	var before: int = t.hp
+	TurnResolver.resolve(s.state, s.data)
+	assert_true(maxi(absi(b.pos.x - t.pos.x), absi(b.pos.y - t.pos.y)) == 1 or t.hp <= 0, "llega: %s" % b.pos)
+	assert_true(t.hp < before, "y pegan")
