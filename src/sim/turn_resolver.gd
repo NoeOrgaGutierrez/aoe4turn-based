@@ -428,6 +428,7 @@ static func _combat(state: GameState, data: GameData) -> Array[Dictionary]:
 					"from": _aimed_from(a), "to": tb.origin, "step": _aimed_step(a)})
 	UnitTraits.deflect(data, hits)
 	var answers: Array[Dictionary] = _plan_counters(state, data, hits) # golpe y respuesta a la vez: con las figuras de antes del choque
+	answers.append_array(ArmySupport.plan(state, data, hits, answers))
 	for h in hits:
 		var a: Unit = h["a"]
 		if h.has("unit"):
@@ -703,6 +704,8 @@ static func _counterattack(data: GameData, counters: Array[Dictionary]) -> Array
 		var t: Unit = h["unit"]
 		out.append({"type": "attacked", "attacker_id": a.id, "victim_id": t.id, "damage": h["damage"], "was": t.hp, "fell": hurt(t, h["damage"]),
 			"from": a.pos, "to": t.pos, "hp": t.hp, "ranged": data.unit_range(a) > 1, "counter": true, "men": h["men"]})
+		if h.has("support"):
+			out[-1]["support"] = h["support"]
 	return out
 
 

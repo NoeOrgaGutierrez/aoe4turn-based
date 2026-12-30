@@ -192,6 +192,8 @@ static func find_lines(state: GameState, data: GameData, kind: String, type: Str
 ## Pronóstico `f` en líneas con icono y número, cada una con su color. El ataque es lo que quita cada bando por turno.
 static func lines(f: Dictionary) -> Array[Array]:
 	var out: Array[Array] = [["Tú {attack} %d   Enemigo {attack} %d" % [int(f["damage"]), int(f["received"])], PLAIN]]
+	if int(f.get("support", 0)) > 0:
+		out.append(["Le apoyan %d {stance_defensive}  {attack} %d" % [(f["helpers"] as Array).size(), int(f["support"])], WARN])
 	if int(f["arrive"]) > 1:
 		out.append(["Llegas: %d {turn}" % int(f["arrive"]), PLAIN])
 	if int(f["turns"]) > 0:
