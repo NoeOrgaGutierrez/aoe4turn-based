@@ -76,8 +76,12 @@ cerrar la ronda) está en `turnos_por_orden.md`.
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).
-- **Cuánto dura** (32 partidas entre máquinas, nivel y ritmo normales, mapa Continental, hasta el turno 220): acaban 25,
-  13 de ellas antes del turno 150. Las otras 7 siguen igualadas en el 220. Se mide con `tools/audit.gd`.
+- **Cuánto dura**: entre 100 y 200 turnos (Noe, 30 dic 2026), alrededor de una hora (33 s por turno, estimados: 20 para mirar
+  y pensar, 4 por orden y 1 por golpe). Medido con 168 partidas entre máquinas, en varios mapas, normal y difícil: el 88 % acaba entre esos turnos, el 5 %
+  antes y el 7 % después; la típica, en el 120. Antes de estos cambios era el 62 %.
+  Lo que las alargaba no era la vida de las tropas (con un 35 % más duraban lo mismo) ni la de los edificios, sino que el que ganaba no remataba:
+  de 40 a 80 turnos con el rival ya sin ejército. Por eso la IA se rinde si sigue aplastada (`ia.md`). Las eras 3 a 6 cuestan un 30 % menos,
+  para llegar a verlas en ese tiempo. Se mide con `tools/audit.gd`, mezclando mapas y dificultades.
 - Tests en `tests/test_victory.gd` y `tests/test_surrender.gd`.
 
 ## Movimiento por pasos

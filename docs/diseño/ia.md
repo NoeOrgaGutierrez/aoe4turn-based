@@ -147,7 +147,8 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
   `wave_max`, y al menos `wave_pct` por cada 100 aldeanos), y si cree que gana a lo que ha visto (`attack_pct`). A los
   `wave_patience` (25) turnos sin salir se conforma con menos.
   Nunca espera a más del `wave_goal_pct` (75 %) del ejército que quiere tener, y si le saca mucha ventaja a lo que recuerda del enemigo
-  (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. En fácil, no.
+  (`finish_pct`, el triple) sale con lo que tenga, desde dos `wave_size`: así remata en vez de dejar que se rehaga. Con enemigos cerca de casa no sale, salvo que les saque esa
+  misma ventaja; entonces se quedan los justos para echarlos (`_guards`). En fácil, no.
 - **Marchar**: juntos y en formación, como un ejército del jugador (`unidades.md`, «Ejércitos»; en fácil, cada tropa por su lado); los refuerzos
   entran en ella al alcanzarla, y si en el turno no hacen nada y tienen un enemigo cerca, cierran filas. Mientras no lo estén `together_pct` (65 %), la vanguardia espera. Van con la orden de mover: a quien se
   encuentren lo atacan al turno siguiente, y si una muralla que han visto les cierra el paso, la derriban. Los refuerzos salen de `wave_size` en `wave_size`.
@@ -253,8 +254,8 @@ tengan sus edificios y unidades en `data/`. Empieza con `support_after_villagers
 - **Escuela militar** (otomanos): enseña la tropa que más falta según los pesos de la composición.
 - **Funcionarios** (chinos): los cuatro, cada uno donde cobra a más edificios que no pagan ya a otro.
 - **Prelados** (alemanes): hasta `max_prelates` (2), donde más aldeanos recogen cerca de la base. Con `relic_party` (4)
-  tropas, y sin oleada en marcha, estas limpian el campamento de la **reliquia** conocida más cercana (hasta
-  `relic_max_distance`, 60) y esperan allí a que un prelado la recoja; hasta entonces no sale otra oleada.
+  tropas que no vayan en una oleada, las más cercanas, va a la **reliquia** conocida más próxima (hasta
+  `relic_max_distance`, 60) y espera allí a que un prelado la recoja. El resto del ejército sigue con lo suyo.
 - **Granjas** (japoneses): junto al centro urbano, que las mejora. No tiene herrería: cuando la querría, y si aún no tiene campamento
   minero, pone uno, a ser posible junto a oro o piedra.
 - Mueve sus depósitos agotados (mongoles, ver Expansión). Pruebas: `tests/test_rival_civilizaciones.gd`.
@@ -316,8 +317,9 @@ iniciales. Pruebas: `tests/test_rival_ai_defensas.gd`.
 
 - **Se rinde** (`RivalAIApuros.surrender`) si pasa `surrender_turns` turnos (la mitad sin centro urbano en pie) con el enemigo en casa, con
   menos del `surrender_pct` por ciento de la fuerza que recuerda del enemigo y sin centro urbano o con menos del `surrender_workers_pct` de los
-  aldeanos que llegó a tener. Perder el ejército no basta: puede rehacerlo. Los turnos mejores descuentan. Nunca antes del turno
-  `surrender_from` ni con un aliado en pie. Igual en todas las dificultades.
+  aldeanos que llegó a tener. También si lleva `surrender_crushed_turns` (20) por debajo de esa fuerza aunque conserve la base: si no ha rehecho su
+  ejército en ese tiempo, solo queda limpiar el mapa. Los turnos mejores descuentan. Nunca antes del turno
+  `surrender_from` (100) ni con un aliado en pie. Igual en todas las dificultades.
 
 ## Decisiones (propuestas de #222, a confirmar por Noe)
 

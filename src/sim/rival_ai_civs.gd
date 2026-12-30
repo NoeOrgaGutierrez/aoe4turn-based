@@ -243,12 +243,24 @@ static func _relic_is_safe(ai: RivalAI, relic: Vector2i) -> bool:
 				return RivalAI._cheb(t.pos, relic) <= ai._p("engage_radius"))
 
 
-## Las tropas van a la reliquia y se quedan allí hasta que un prelado la recoge.
-static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> bool:
+## Unas pocas tropas (`relic_party` hombres, las que están más cerca y no van en una oleada) van a la reliquia y se quedan allí hasta que un
+## prelado la recoge. Devuelve las que van: las demás siguen con lo suyo.
+static func escort_relic(ai: RivalAI, soldiers: Array[Unit]) -> Array[Unit]:
+	var out: Array[Unit] = []
 	var relic: Vector2i = relic_target(ai)
 	if relic.x < 0:
-		return false
-	for u in soldiers:
+		return out
+	var mem: Dictionary = ai._mem()
+	var free: Array[Unit] = soldiers.filter(func(u: Unit) -> bool:
+		return not mem.get("wave_ids", []).has(u.id) and not mem.get("raid_ids", []).has(u.id))
+	free.sort_custom(func(a: Unit, b: Unit) -> bool:
+		var da: int = RivalAI._cheb(a.pos, relic)
+		var db: int = RivalAI._cheb(b.pos, relic)
+		return da < db if da != db else a.id < b.id)
+	for u in free:
+		if Squads.men(out) >= ai._p("relic_party"):
+			break
+		out.append(u)
 		if RivalAI._idle(u) and RivalAI._cheb(u.pos, relic) > 2:
 			ai._s.order_move([u.id] as Array[int], relic, ai.who)
-	return true
+	return out
