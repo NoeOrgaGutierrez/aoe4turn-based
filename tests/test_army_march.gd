@@ -134,6 +134,7 @@ func test_miran_al_enemigo_que_tienen_cerca() -> void:
 func test_atacar_a_quien_no_alcanzan_los_acerca_en_formacion() -> void:
 	var s := _session()
 	var foe := _add(s, "spearman", Vector2i(30, 20), "rival")
+	_add(s, "scout", Vector2i(30, 24)) # para no perderlo de vista
 	var men := _army(s, ["spearman", "horseman", "archer"], [Vector2i(10, 20), Vector2i(10, 21), Vector2i(10, 22)])
 	s.order_attack(_ids(men), foe.id)
 	assert_eq(foe.hp, foe.max_hp)
