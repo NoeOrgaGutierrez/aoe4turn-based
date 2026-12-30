@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Antes de los aldeanos: edificios propios y unidades de apoyo.
 static func build_and_train(ai: RivalAI) -> void:
-	if ai._villagers().size() < ai._p("support_after_villagers") or ai._needs_depot:
+	if RivalAITrabajo.count(ai) < ai._p("support_after_villagers") or ai._needs_depot:
 		return
 	_build(ai)
 	_train(ai)

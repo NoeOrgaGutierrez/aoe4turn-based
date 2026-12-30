@@ -17,12 +17,6 @@ const FUNCS := {
 	"set_stance": ["ids", "str"],
 	"set_guard": ["ids", "str"],
 	"set_army": ["ids", "int"],
-	"shift_work": ["str", "int"],
-	"set_work_split": ["int"],
-	"stop_villagers": ["int"],
-	"order_site": ["str", "cell", "int"],
-	"order_wall": ["cell", "cell", "int"],
-	"shift_crew": ["int", "int"],
 	"order_gather": ["ids", "int"],
 	"order_attack": ["ids", "int"],
 	"order_spare": ["int", "int"],
@@ -36,6 +30,7 @@ const FUNCS := {
 	"toggle_repeat": ["int"],
 	"set_shelter": ["int"],
 	"order_build": ["ids", "str", "cell"],
+	"build_next": ["ids", "str", "cell"],
 	"build_wall_line": ["ids", "cell", "cell"],
 	"order_help_build": ["ids", "int"],
 	"order_farm": ["ids", "int"],
@@ -170,12 +165,6 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"set_stance": s.set_stance(a[0], a[1], who)
 		"set_guard": s.set_guard(a[0], a[1], who)
 		"set_army": s.set_army(a[0], a[1], who)
-		"shift_work": s.shift_work(a[0], a[1], who)
-		"set_work_split": s.set_work_split(a[0], who)
-		"stop_villagers": s.stop_villagers(a[0], who)
-		"order_site": s.order_site(a[0], a[1], a[2], who)
-		"order_wall": s.order_wall(a[0], a[1], a[2], who)
-		"shift_crew": s.shift_crew(a[0], a[1], who)
 		"order_gather": s.order_gather(a[0], a[1], who)
 		"order_attack": s.order_attack(a[0], a[1], who)
 		"order_spare": s.order_spare(a[0], a[1], who)
@@ -189,6 +178,7 @@ static func _call(s: GameSession, f: String, a: Array, who: String) -> void:
 		"toggle_repeat": s.toggle_repeat(a[0], who)
 		"set_shelter": s.set_shelter(a[0], who)
 		"order_build": s.order_build(a[0], a[1], a[2], who)
+		"build_next": s.build_next(a[0], a[1], a[2], who)
 		"build_wall_line": s.build_wall_line(a[0], a[1], a[2], who)
 		"order_help_build": s.order_help_build(a[0], a[1], who)
 		"order_farm": s.order_farm(a[0], a[1], who)

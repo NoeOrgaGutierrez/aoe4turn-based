@@ -97,7 +97,7 @@ func _fill(unit_id: int, building_id: int, find_id: int, mate_id: int, rested: b
 		var fog: Vision = state.vision_of(session.me)
 		info = find_lines(state, session.data, r.kind, r.type,
 			r.remaining if fog == null else int(fog.seen_resources[find_id]["remaining"]), session.me)
-		var workers: int = WorkSites.workers_at(state, session.me, find_id)
+		var workers: int = HandWork.workers_at(state, session.me, find_id)
 		if workers > 0:
 			info[1] += "   {villager} %d" % workers
 		if session.watching:
@@ -156,13 +156,13 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 	return out.filter(func(l: String) -> bool: return l != "")
 
 
-## Qué hace un aldeano propio.
+## Qué hace un grupo de aldeanos propio.
 static func mate_lines(state: GameState, data: GameData, u: Unit) -> Array[String]:
-	var doing: String = "Sin trabajo: sube un número en el contador"
+	var doing: String = "Sin trabajo"
 	var type: String = WorkSplit.work_of(u)
 	if Flee.running(u):
 		doing = "Huye de un enemigo"
-	elif u.is_idle() and int(WorkSplit.status(state, data, u.owner)["hiding"]) > 0:
+	elif u.is_idle() and not u.queue.is_empty():
 		doing = "Espera a que se vaya el enemigo"
 	elif type != "":
 		doing = "{%s} Recogiendo" % type

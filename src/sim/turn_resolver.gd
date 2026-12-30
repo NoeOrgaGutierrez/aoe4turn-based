@@ -989,7 +989,7 @@ static func _trade_route_income(state: GameState, data: GameData) -> Array[Dicti
 		for u: Unit in state.units.values():
 			if u.owner == owner and not u.dead and u.kind == "villager":
 				villagers += u.men()
-		villagers += Refuge.count_inside(state, owner)
+		villagers += Refuge.count_inside(state, owner) * data.squad("villager")
 		if villagers == 0:
 			continue
 		var per_route: int = mini(villagers, int(rules["max_villagers"])) * int(rules["gold_per_villager"])
@@ -1352,6 +1352,9 @@ static func _gather_unit(state: GameState, data: GameData, u: Unit, occupied: Di
 			continue
 		u.state = Unit.State.GATHERING
 		if not _touching(u.pos, res.pos):
+			if HandWork.by_hand(state, u.owner) and _crowded(state, res, occupied): # no le queda sitio al lado: a otro igual
+				var other: ResourceNode = _next_resource(state, data, o, u.owner, u.pos, occupied)
+				res = other if other != null else res
 			steps -= _walk(state, u, _free_neighbors(state.map, res.pos), occupied, steps, traveled)
 			if not _touching(u.pos, res.pos):
 				break
@@ -1517,9 +1520,10 @@ static func _nearest_free_farm(state: GameState, data: GameData, u: Unit) -> Bui
 
 
 ## Siguiente recurso del mismo tipo: el más cercano al agotado (empate: menor y, luego x), a `next_resource_range` casillas como
-## mucho: más lejos lo decide el jugador. Si se da `from`, solo uno al que se llegue desde ahí. null si no hay.
+## mucho: más lejos lo decide el jugador. Si se da `from`, solo uno al que se llegue desde ahí;
+## con `occupied`, a una casilla sin nadie. null si no hay.
 static func _next_resource(state: GameState, data: GameData, o: Order, owner: String = Unit.OWNER_PLAYER,
-		from: Vector2i = Pathfinder.NO_CELL) -> ResourceNode:
+		from: Vector2i = Pathfinder.NO_CELL, occupied: Dictionary = {}) -> ResourceNode:
 	var reach: int = int(data.work_split_rules()["next_resource_range"])
 	var vision: Vision = state.vision_of(owner)
 	var best: ResourceNode = null
@@ -1538,7 +1542,7 @@ static func _next_resource(state: GameState, data: GameData, o: Order, owner: St
 		if (best == null or d < best_d \
 				or (d == best_d and (r.pos.y < best.pos.y or (r.pos.y == best.pos.y and r.pos.x < best.pos.x)))) \
 				and (from == Pathfinder.NO_CELL or _free_neighbors(state.map, r.pos).any(func(c: Vector2i) -> bool:
-					return c == from or Pathfinder.reaches(state.map, from, c, owner))):
+					return c == from or (not _full(occupied, c) and Pathfinder.reaches(state.map, from, c, owner)))):
 			best = r
 			best_d = d
 	if best != null:
@@ -1577,6 +1581,11 @@ static func _goals_for_unit(state: GameState, data: GameData, u: Unit, at: Vecto
 		if not cells.is_empty():
 			return cells
 	return _free_neighbors(state.map, at)
+
+
+## ¿Están ocupadas por otros todas las casillas desde las que se recoge `res`?
+static func _crowded(state: GameState, res: ResourceNode, occupied: Dictionary) -> bool:
+	return _free_neighbors(state.map, res.pos).all(func(c: Vector2i) -> bool: return _full(occupied, c))
 
 
 static func _touching(a: Vector2i, b: Vector2i) -> bool:

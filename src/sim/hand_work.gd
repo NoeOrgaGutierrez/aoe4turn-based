@@ -92,6 +92,12 @@ static func count(state: GameState, who: String) -> Dictionary:
 	return out
 
 
+## Grupos de `who` que recogen el recurso `id` o van hacia él.
+static func workers_at(state: GameState, who: String, id: int) -> int:
+	return WorkSplit.villagers(state, who).filter(func(u: Unit) -> bool:
+		return WorkSplit.work_of(u) != "" and u.order.type == Order.TYPE_GATHER and u.order.target_resource_id == id).size()
+
+
 ## Grupos que trabajan en `type`, el siguiente a `current` primero (para ir pasando de uno a otro).
 static func next_in(state: GameState, who: String, type: String, current: Array[int]) -> int:
 	var ids: Array[int] = []

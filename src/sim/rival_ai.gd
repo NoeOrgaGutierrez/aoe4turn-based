@@ -263,7 +263,12 @@ func _outmatched() -> bool:
 	return _p("focus") > 0 and RivalAIGuerra.outmatched(self)
 
 
-## Aldeanos que quiere tener: la base de la dificultad y `villager_per_age` más por cada edad pasada de la primera.
+## Población contando a cada aldeano de los grupos: con lo que comparan los umbrales `*_after_pop`.
+func _people() -> int:
+	return Population.current(_state, who) - RivalAITrabajo.groups(self) + RivalAITrabajo.count(self)
+
+
+## Aldeanos (no grupos) que quiere tener: la base de la dificultad y `villager_per_age` más por cada edad pasada de la primera.
 func _villager_target() -> int:
 	return _p("villager_target") + _p("villager_per_age") * (_age() - 1)
 
@@ -354,7 +359,7 @@ func _wants_extra(kind: String, plan: Dictionary) -> bool:
 func _needs_extra(kind: String, plan: Dictionary) -> bool:
 	if not _unlocked(kind) or _count_sites(kind) > 0 or _own_buildings(kind).size() >= int(plan["max"]):
 		return false
-	if Population.current(_state, who) < int(plan["after_pop"]):
+	if _people() < int(plan["after_pop"]):
 		return false
 	return true
 
@@ -530,13 +535,13 @@ func _build_depots() -> void:
 		var urgent: bool = false # la mitad se queda sin madera: el campamento, antes que las casas
 		if _p("plan_ahead") > 0 and res != null:
 			var missing: int = _short_of_patch(type)
-			var starving: bool = type == "food" and missing >= 4 and _stock("food") < 2 * int(_unit_cost("villager").get("food", 0))
+			var starving: bool = type == "food" and missing >= 4 and _stock("food") < int(_unit_cost("villager").get("food", 0))
 			if missing <= 0 or (_saving_for_barracks() and not starving and not _own_buildings(_camp_for(type)).is_empty()):
 				continue # hasta tener cuartel, basta con el primero de cada
 			if type == "food" and _farm_phase() and not _own_buildings(_camp_for(type)).is_empty():
 				continue # una granja cuesta menos que otro molino y no se agota
 			res = _best_patch(type, starving)
-			urgent = type == "wood" and missing * 2 >= int(_state.work_split[who][type])
+			urgent = type == "wood" and missing * 2 >= int(_state.work_split[who][type]) * _data.squad("villager")
 		if res == null and type in ["food", "wood"] and _state.turn < _paced("farm_wait_turns"):
 			_needs_depot = true # aún no lo ha encontrado: guarda la madera para el depósito
 		if res == null:
@@ -559,6 +564,7 @@ func _short_of_patch(type: String) -> int:
 	var people: int = int(_state.work_split.get(who, {}).get(type, 0))
 	if type == "food" and _farm_phase():
 		people -= _own_buildings("farm").size()
+	people *= _data.squad("villager")
 	if type in ["gold", "stone"]:
 		people = 1
 	var depots: Dictionary = _depot_reach(type)
@@ -705,7 +711,7 @@ func _farm_phase() -> bool:
 
 ## Granjas que quiere: una por aldeano de comida, hasta `max_farms`.
 func _farm_goal() -> int:
-	return mini(_p("max_farms"), maxi(1, int(RivalAITrabajo.split(self, RivalAITrabajo.count(self))["food"])))
+	return mini(_p("max_farms"), maxi(1, int(RivalAITrabajo.split(self, RivalAITrabajo.groups(self))["food"])))
 
 
 func _build_farms() -> void:
@@ -791,7 +797,7 @@ func _wants_archery_range() -> bool:
 	if not _unlocked("archery_range") or _own_buildings("archery_range").size() >= _p("max_archery_ranges") \
 			or _count_sites("archery_range") > 0:
 		return false
-	return Population.current(_state, who) >= _p("archery_after_pop")
+	return _people() >= _p("archery_after_pop")
 
 
 ## Lo mismo para el primer establo (#221 parte 4): espera depósitos, pero no las granjas.
@@ -810,7 +816,7 @@ func _build_stable() -> void:
 func _wants_stable() -> bool:
 	if not _unlocked("stable") or _own_buildings("stable").size() >= _p("max_stables") or _count_sites("stable") > 0:
 		return false
-	return Population.current(_state, who) >= _p("stable_after_pop")
+	return _people() >= _p("stable_after_pop")
 
 
 func _wants_barracks() -> bool:
@@ -818,7 +824,7 @@ func _wants_barracks() -> bool:
 	if have >= _p("max_barracks") or _count_sites("barracks") > 0:
 		return false
 	if have == 0:
-		return Population.current(_state, who) >= _p("barracks_after_pop")
+		return _people() >= _p("barracks_after_pop")
 	return RivalAITrabajo.count(self) >= _p("second_barracks_villagers") + 6 * (have - 1)
 
 

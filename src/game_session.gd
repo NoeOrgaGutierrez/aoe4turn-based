@@ -480,37 +480,8 @@ func _army_pace(unit: Unit, ids: Array[int]) -> int:
 	return slowest
 
 
-## Enciende (1) o apaga (0) el reparto automático de aldeanos de `who`. Al encenderlo, los que están libres se ponen a
-## trabajar ya; al apagarlo, cada uno sigue con lo que hace. Devuelve los que cambian de trabajo.
-func set_work_split(on: int, who: String = "") -> Array[int]:
-	who = _who(who)
-	_rec("set_work_split", [on], who)
-	var changed: Array[int] = []
-	if state == null or data == null or is_resolving or (on != 0) == state.work_split.has(who):
-		return changed
-	if on == 0:
-		state.work_split.erase(who)
-	else:
-		WorkSplit.start(state, data, who)
-		changed = WorkSplit.assign(state, data, who)
-	state_changed.emit()
-	return changed
-
-
-## El jugador quiere un aldeano más (`delta` 1) o menos (-1) en `type`: si falta gente se encarga. Devuelve los que cambian.
-func shift_work(type: String, delta: int, who: String = "") -> Array[int]:
-	who = _who(who)
-	_rec("shift_work", [type, delta], who)
-	var changed: Array[int] = []
-	if state == null or data == null or is_resolving:
-		return changed
-	changed = WorkSplit.shift(state, data, who, type, delta)
-	state_changed.emit()
-	return changed
-
-
-## Fija de una vez cuántos aldeanos quiere `who` en cada recurso y encarga los que falten: lo mismo que pulsar − y + varias veces.
-## Lo usa la IA, que juega igual en todas las máquinas: no va en el registro de órdenes de la partida en red.
+## Fija cuántos grupos de aldeanos quiere `who` en cada recurso (`WorkSplit`) y encarga los que falten. Solo lo usa la IA, que juega igual
+## en todas las máquinas: no va en el registro de órdenes de la partida en red.
 func set_work_goals(goals: Dictionary, who: String = "") -> void:
 	who = _who(who)
 	if state == null or data == null or is_resolving:
@@ -546,35 +517,18 @@ func set_shelter(on: int, who: String = "") -> Array[int]:
 	return changed
 
 
-## Para (1) o reanuda (0) la producción de aldeanos de `who`. Al pararla se anulan los encargados y se devuelve lo que
-## costaron; al reanudarla se encargan los que falten.
-func stop_villagers(on: int, who: String = "") -> void:
-	who = _who(who)
-	_rec("stop_villagers", [on], who)
-	if state == null or data == null or is_resolving or (on != 0) == state.villagers_stopped.has(who):
-		return
-	if on == 0:
-		state.villagers_stopped.erase(who)
-	else:
-		state.villagers_stopped[who] = true
-	WorkSplit.staff(state, data, who)
-	state_changed.emit()
-
-
-## Coloca una obra de `kind` con `crew` aldeanos, que se eligen solos (`WorkSplit`). Devuelve `{ok, reason, building_id, ids}`.
+## Coloca una obra de `kind` con `crew` grupos de aldeanos, que elige el reparto automático. Solo lo usa la IA; el jugador, `order_build`.
+## Devuelve `{ok, reason, building_id, ids}`.
 func order_site(kind: String, origin: Vector2i, crew: int, who: String = "") -> Dictionary:
 	who = _who(who)
-	_rec("order_site", [kind, origin, crew], who)
 	var out: Dictionary = {"ok": false, "reason": "not_buildable", "building_id": -1, "ids": [] as Array[int]}
 	if state == null or data == null or crew < 1:
 		return out
 	out["reason"] = can_place(kind, origin, who)
 	if out["reason"] != "":
 		return out
-	var site: Building = Building.place_site(state, data, _builder_near(origin, who), kind, origin, is_resolving)
+	var site: Building = Building.place_site(state, data, HandWork.nearest(state, who, origin), kind, origin, is_resolving)
 	site.crew = mini(crew, WorkSplit.max_crew(state, data, who, kind))
-	if not state.work_split.has(who):
-		WorkSplit.start(state, data, who)
 	out["ids"] = WorkSplit.assign(state, data, who)
 	out["ok"] = true
 	out["building_id"] = site.id
@@ -582,31 +536,9 @@ func order_site(kind: String, origin: Vector2i, crew: int, who: String = "") -> 
 	return out
 
 
-## Línea de muralla con `crew` aldeanos, que se eligen solos. Lo mismo que devuelve `build_wall_line`, con sus `ids`.
-func order_wall(desde: Vector2i, hasta: Vector2i, crew: int, who: String = "") -> Dictionary:
-	who = _who(who)
-	_rec("order_wall", [desde, hasta, crew], who)
-	var out: Dictionary = {"ok": false, "reason": "cannot_work", "building_ids": [] as Array[int], "skipped": [] as Array[Vector2i],
-		"ids": [] as Array[int]}
-	if state == null or data == null:
-		return out
-	if state.sheltering.has(who):
-		out["reason"] = "sheltering"
-		return out
-	var ids: Array[int] = WorkSplit.pick_builders(state, who, desde, maxi(crew, 1))
-	if ids.is_empty():
-		return out
-	out = WallBuilder.place_line(state, data, ids, desde, hasta, is_resolving)
-	out["ids"] = ids
-	if out["ok"]:
-		state_changed.emit()
-	return out
-
-
-## Un aldeano más o menos en una obra propia. Devuelve los que cambian de trabajo.
+## Un grupo más o menos en una obra propia de la IA. Devuelve los que cambian de trabajo.
 func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	who = _who(who)
-	_rec("shift_crew", [building_id, delta], who)
 	var changed: Array[int] = []
 	if state == null or data == null or is_resolving or absi(delta) != 1 or not _own_building(building_id, who):
 		return changed
@@ -620,7 +552,7 @@ func shift_crew(building_id: int, delta: int, who: String = "") -> Array[int]:
 	return changed
 
 
-## Repara unas ruinas propias (`Ruins`): paga y manda al grupo de aldeanos más a mano, como en cualquier obra (a varios si es la capital). Devuelve `{ok, reason, ids}`.
+## Repara unas ruinas propias (`Ruins`): paga y manda al grupo de aldeanos más a mano. Devuelve `{ok, reason, ids}`.
 func repair_building(building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("repair_building", [building_id], who)
@@ -631,10 +563,11 @@ func repair_building(building_id: int, who: String = "") -> Dictionary:
 	out["reason"] = Ruins.can_repair(state, data, b, is_resolving)
 	if not Ruins.repair(state, data, b, is_resolving):
 		return out
-	b.crew = 1
-	if not state.work_split.has(who):
-		WorkSplit.start(state, data, who)
-	out["ids"] = WorkSplit.assign(state, data, who)
+	if HandWork.by_hand(state, who):
+		out["ids"] = _send_to_site(_crew_for([] as Array[int], b.origin, who), b)
+	else:
+		b.crew = 1
+		out["ids"] = WorkSplit.assign(state, data, who)
 	out["ok"] = true
 	state_changed.emit()
 	return out
@@ -663,22 +596,46 @@ func demolish_building(building_id: int, who: String = "") -> bool:
 	return true
 
 
-## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede).
-func can_place(kind: String, origin: Vector2i, who: String = "") -> String:
+## Motivo por el que no se puede colocar una obra ahí con los aldeanos que hay ("" = se puede). `ids`: los que irían; sin ninguno, los
+## más a mano (`HandWork.nearest`).
+func can_place(kind: String, origin: Vector2i, who: String = "", ids: Array[int] = []) -> String:
 	who = _who(who)
 	if state.sheltering.has(who):
 		return "sheltering"
-	var id: int = _builder_near(origin, who)
-	return "cannot_work" if id < 0 else Building.can_build(state, data, id, kind, origin, is_resolving)
+	var crew: Array[int] = _crew_for(ids, origin, who)
+	return "cannot_work" if crew.is_empty() else Building.can_build(state, data, crew[0], kind, origin, is_resolving)
 
 
-## Aldeano libre de obras más cercano a `cell`, o cualquiera si todos construyen (-1 = no hay).
-func _builder_near(cell: Vector2i, who: String) -> int:
-	var ids: Array[int] = WorkSplit.pick_builders(state, who, cell, 1)
-	if not ids.is_empty():
-		return ids[0]
-	var busy: Array[Unit] = WorkSplit.villagers(state, who)
-	return busy[0].id if not busy.is_empty() else -1
+## Los grupos de `ids` que pueden construir en `cell`, el más cercano primero; sin ninguno dado, el que esté más a mano.
+func _crew_for(ids: Array[int], cell: Vector2i, who: String) -> Array[int]:
+	var out: Array[int] = _workers(_own_units(ids, who))
+	if ids.is_empty():
+		var id: int = HandWork.nearest(state, who, cell)
+		if id >= 0:
+			out.append(id)
+	out.sort_custom(func(a: int, b: int) -> bool:
+		var da: int = WorkSplit._apart(state.units[a].pos, cell)
+		var db: int = WorkSplit._apart(state.units[b].pos, cell)
+		return da < db if da != db else a < b)
+	return out
+
+
+## Manda a la obra `site` a los primeros de `ids`, sin pasar de los que caben: los demás siguen con lo suyo. Devuelve los que van.
+func _send_to_site(ids: Array[int], site: Building) -> Array[int]:
+	var there: int = 0
+	for u: Unit in state.units.values():
+		var o: Order = u.order
+		if o != null and o.is_active() and o.type == Order.TYPE_BUILD and o.target_building_id == site.id and not ids.has(u.id):
+			there += 1
+	var out: Array[int] = []
+	for id in ids.slice(0, maxi(data.max_builders(site.kind) - there, 0)):
+		var order := Order.new()
+		order.type = Order.TYPE_BUILD
+		order.target_building_id = site.id
+		order.target_pos = site.origin
+		HandWork.give(state.units[id], order, true)
+		out.append(id)
+	return out
 
 
 ## Orden de recolectar. Conserva la carga; si es de otro tipo, el resolutor la deposita primero
@@ -1391,32 +1348,46 @@ func can_build(unit_id: int, kind: String, origin: Vector2i, who: String = "") -
 	return {"ok": reason == "", "reason": reason}
 
 
-## Ordena construir: valida con el primer aldeano, paga, crea la obra y da orden build a todos. Un monumento se pide
-## con su ventaja: `monument:<ventaja>`.
+## Ordena construir: paga, crea la obra y manda a los grupos de `unit_ids`, los más cercanos primero y sin pasar de los que caben; sin
+## ninguno, va el que esté más a mano. Al acabar vuelven a lo suyo. Un monumento se pide con su ventaja: `monument:<ventaja>`.
+## Devuelve `{ok, reason, building_id, ids}`.
 func order_build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_build", [unit_ids, kind, origin], who)
+	return _build(unit_ids, kind, origin, who, false)
+
+
+## Lo mismo, pero cada uno va a la obra cuando acabe lo que ya tiene mandado: varias obras seguidas.
+func build_next(unit_ids: Array[int], kind: String, origin: Vector2i, who: String = "") -> Dictionary:
+	who = _who(who)
+	_rec("build_next", [unit_ids, kind, origin], who)
+	return _build(unit_ids, kind, origin, who, true)
+
+
+func _build(unit_ids: Array[int], kind: String, origin: Vector2i, who: String, later: bool) -> Dictionary:
+	var out: Dictionary = {"ok": false, "reason": "not_buildable", "building_id": -1, "ids": [] as Array[int]}
 	if state == null or data == null:
-		return {"ok": false, "reason": "not_buildable", "building_id": -1}
-	var ids: Array[int] = _own_units(unit_ids, who)
-	if ids.is_empty():
-		return {"ok": false, "reason": "not_buildable", "building_id": -1}
-	ids = _workers(ids)
-	if ids.is_empty():
-		return {"ok": false, "reason": "cannot_work", "building_id": -1}
-	var reason: String = Building.can_build(state, data, ids[0], kind, origin, is_resolving)
-	if reason != "":
-		return {"ok": false, "reason": reason, "building_id": -1}
-	var site: Building = Building.place_site(state, data, ids[0], kind, origin, is_resolving)
-	for id in ids:
-		var unit: Unit = state.units[id]
-		var order := Order.new()
-		order.type = Order.TYPE_BUILD
-		order.target_building_id = site.id
-		order.target_pos = site.origin
-		HandWork.give(unit, order, true)
+		return out
+	var crew: Array[int] = _crew_for(unit_ids, origin, who)
+	out["reason"] = "cannot_work" if crew.is_empty() else "sheltering" if state.sheltering.has(who) \
+		else Building.can_build(state, data, crew[0], kind, origin, is_resolving)
+	if out["reason"] == "" and later:
+		crew = crew.filter(func(id: int) -> bool: return state.units[id].queue.size() < Unit.QUEUE_MAX)
+		out["reason"] = "queue_full" if crew.is_empty() else ""
+	if out["reason"] != "":
+		return out
+	var site: Building = Building.place_site(state, data, crew[0], kind, origin, is_resolving)
+	if later:
+		_log_muted += 1
+		out["ids"] = crew.slice(0, data.max_builders(site.kind))
+		order_next(out["ids"], Order.TYPE_BUILD, origin, site.id, who)
+		_log_muted -= 1
+	else:
+		out["ids"] = _send_to_site(crew, site)
+	out["ok"] = true
+	out["building_id"] = site.id
 	state_changed.emit()
-	return {"ok": true, "reason": "", "building_id": site.id}
+	return out
 
 
 ## Línea de muralla con un arrastre (#227): crea una obra de `wall` en cada casilla de `WallBuilder.line(desde, hasta)`
@@ -1428,17 +1399,15 @@ func build_wall_line(unit_ids: Array[int], desde: Vector2i, hasta: Vector2i, who
 	who = _who(who)
 	_rec("build_wall_line", [unit_ids, desde, hasta], who)
 	var none: Dictionary = {"ok": false, "reason": "not_buildable", "building_ids": [] as Array[int],
-		"skipped": [] as Array[Vector2i]}
+		"skipped": [] as Array[Vector2i], "ids": [] as Array[int]}
 	if state == null or data == null:
 		return none
-	var ids: Array[int] = _own_units(unit_ids, who)
-	if ids.is_empty():
-		return none
-	ids = _workers(ids)
-	if ids.is_empty():
-		none["reason"] = "cannot_work"
+	var ids: Array[int] = _crew_for(unit_ids, desde, who)
+	if ids.is_empty() or state.sheltering.has(who):
+		none["reason"] = "cannot_work" if ids.is_empty() else "sheltering"
 		return none
 	var result: Dictionary = WallBuilder.place_line(state, data, ids, desde, hasta, is_resolving)
+	result["ids"] = ids
 	if result["ok"]:
 		state_changed.emit()
 	return result
@@ -1469,72 +1438,88 @@ func order_help_build(unit_ids: Array[int], building_id: int, who: String = "") 
 	ids = _workers(ids)
 	if ids.is_empty():
 		return {"ok": false, "reason": "cannot_work"}
-	var active: int = 0
-	for u: Unit in state.units.values():
-		var o: Order = u.order
-		if o != null and o.is_active() and o.type == Order.TYPE_BUILD \
-				and o.target_building_id == building_id and not ids.has(u.id):
-			active += 1
-	if active >= data.max_builders(site.kind):
+	if _send_to_site(_crew_for(ids, site.origin, who), site).is_empty():
 		return {"ok": false, "reason": "site_full"}
-	for id in ids:
-		var unit: Unit = state.units[id]
-		var order := Order.new()
-		order.type = Order.TYPE_BUILD
-		order.target_building_id = site.id
-		order.target_pos = site.origin
-		HandWork.give(unit, order, true)
 	state_changed.emit()
 	return {"ok": true, "reason": ""}
 
 
-## Asigna un aldeano a una granja terminada (005). Con varios, solo el de menor id; los demás
-## conservan su orden. Una granja solo admite un cultivador: farm_taken si otro ya la trabaja.
-## Razones: resolving, not_a_farm, farm_taken, unreachable.
+## Manda cultivar una granja terminada, en la que cabe un grupo: va el más cercano y los demás de `unit_ids`, a otras granjas propias
+## sin nadie, las más cercanas a esa. A quien no le toque ninguna sigue con lo suyo.
+## Razones: resolving, not_a_farm, farm_taken, unreachable. `assigned_id`: el que va a la granja pedida.
 func order_farm(unit_ids: Array[int], building_id: int, who: String = "") -> Dictionary:
 	who = _who(who)
 	_rec("order_farm", [unit_ids, building_id], who)
+	var out: Dictionary = {"ok": false, "reason": "resolving", "assigned_id": -1}
 	if state == null or data == null or is_resolving:
-		return {"ok": false, "reason": "resolving", "assigned_id": -1}
-	if state.buildings.has(building_id) and not _knows_building(building_id, who):
-		return {"ok": false, "reason": "unexplored", "assigned_id": -1}
+		return out
 	var farm: Building = state.buildings.get(building_id)
-	if farm == null or farm.owner != who or not farm.complete or not data.is_farm(farm.kind):
-		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
-	var ids: Array[int] = _own_units(unit_ids, who)
-	if ids.is_empty():
-		return {"ok": false, "reason": "not_a_farm", "assigned_id": -1}
-	ids = _workers(ids)
-	if ids.is_empty():
-		return {"ok": false, "reason": "cannot_work", "assigned_id": -1}
-	var unit: Unit = state.units[ids[0]]
-	var workers: int = 0
-	for other: Unit in state.units.values():
-		if other.id != unit.id and other.order != null and other.order.is_active() \
-				and other.order.type == Order.TYPE_FARM and other.order.target_building_id == farm.id:
-			workers += 1
-	if workers >= data.workers(farm.kind):
-		return {"ok": false, "reason": "farm_taken", "assigned_id": -1}
+	if farm != null and not _knows_building(building_id, who):
+		out["reason"] = "unexplored"
+	elif farm == null or farm.owner != who or not farm.complete or not data.is_farm(farm.kind) or _own_units(unit_ids, who).is_empty():
+		out["reason"] = "not_a_farm"
+	elif _workers(_own_units(unit_ids, who)).is_empty():
+		out["reason"] = "cannot_work"
+	else:
+		var ids: Array[int] = _crew_for(unit_ids, farm.origin, who)
+		var there: Unit = _farmer_of(farm)
+		if there != null and ids.has(there.id): # ya la cultiva uno de los elegidos: los demás, a las otras
+			ids.erase(there.id)
+			ids.push_front(there.id)
+		out["reason"] = _farm_with(state.units[ids[0]], farm, who)
+		if out["reason"] == "":
+			out["ok"] = true
+			out["assigned_id"] = ids.pop_front()
+			for other in _free_farms(farm, who):
+				for id in ids:
+					if _farm_with(state.units[id], other, who) == "":
+						ids.erase(id)
+						break
+			state_changed.emit()
+	return out
+
+
+## Quien cultiva `farm` o va hacia ella (null = nadie).
+func _farmer_of(farm: Building) -> Unit:
+	for u: Unit in state.units.values():
+		if not u.dead and u.order != null and u.order.is_active() and u.order.type == Order.TYPE_FARM and u.order.target_building_id == farm.id:
+			return u
+	return null
+
+
+## Las demás granjas de `who` sin nadie, las más cercanas a `farm` primero.
+func _free_farms(farm: Building, who: String) -> Array[Building]:
+	var out: Array[Building] = []
+	for b: Building in state.buildings.values():
+		if b != farm and b.owner == who and b.complete and not b.is_ruined() and data.is_farm(b.kind) and _farmer_of(b) == null:
+			out.append(b)
+	out.sort_custom(func(a: Building, b: Building) -> bool:
+		var da: int = WorkSplit._apart(a.origin, farm.origin)
+		var db: int = WorkSplit._apart(b.origin, farm.origin)
+		return da < db if da != db else a.id < b.id)
+	return out
+
+
+## Pone a `unit` a cultivar `farm`. Devuelve por qué no puede, o "".
+func _farm_with(unit: Unit, farm: Building, who: String) -> String:
+	var there: Unit = _farmer_of(farm)
+	if there != null and there != unit:
+		return "farm_taken"
 	if not farm.occupies(unit.pos):
 		var blocked: Dictionary = {}
 		for u: Unit in state.units.values():
 			if u.id != unit.id and farm.occupies(u.pos) and u.is_idle():
 				blocked[u.pos] = true
-		var reachable: bool = false
-		for g in farm.cells():
-			if not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, {}, who).is_empty():
-				reachable = true
-				break
-		if not reachable:
-			return {"ok": false, "reason": "unreachable", "assigned_id": -1}
+		if not farm.cells().any(func(g: Vector2i) -> bool:
+				return not blocked.has(g) and not Pathfinder.find_path(state.map, unit.pos, g, {}, who).is_empty()):
+			return "unreachable"
 	var order := Order.new()
 	order.type = Order.TYPE_FARM
 	order.target_building_id = farm.id
 	order.target_pos = farm.origin
 	HandWork.give(unit, order)
 	unit.state = Unit.State.GATHERING
-	state_changed.emit()
-	return {"ok": true, "reason": "", "assigned_id": unit.id}
+	return ""
 
 
 ## Cancela una obra (reembolso íntegro solo sin progreso). false si no es una obra.
@@ -1585,7 +1570,7 @@ func forecast_stock_delta(who: String = "") -> Dictionary:
 		return {}
 	for id: int in preview_state.units.keys():
 		var u: Unit = preview_state.units[id]
-		if u.owner != owner or not (u.kind == "villager" or Trade.is_trader(data, u.kind)):
+		if u.owner != owner or not (data.can_work(u.kind) or Trade.is_trader(data, u.kind)):
 			preview_state.units.erase(id)
 	for other in preview_state.work_split.keys():
 		if other != owner:

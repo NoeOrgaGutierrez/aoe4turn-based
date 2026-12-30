@@ -1,8 +1,7 @@
 class_name PendingOrders
 extends RefCounted
-## Lo que falta por ordenar antes de terminar el turno. Las tropas sin órdenes lo impiden y se atienden de una en una (un ejército,
-## entero); también los aldeanos mal repartidos, que se arreglan con los números del panel: un recurso sin sitio conocido se baja
-## (`WorkSplit.without_place`) y con alguien sin hacer nada se sube otro (`WorkSplit.idle`). Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
+## Lo que falta por ordenar antes de terminar el turno. Las tropas y los aldeanos sin órdenes lo impiden y se atienden de uno en uno (un
+## ejército, entero). Un centro urbano parado solo se recuerda una vez por turno. Lee el estado, no lo cambia.
 
 ## Centros urbanos ya recordados este turno.
 var _seen: Dictionary = {}
@@ -15,9 +14,10 @@ func new_turn() -> void:
 	_visited.clear()
 
 
-## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando o sigue pegándose con un enemigo vivo.
+## ¿Pide órdenes? No, si tiene algo que hacer, está de guardia o descansando, espera a que pase un peligro para volver a lo suyo (`HandWork`)
+## o sigue pegándose con un enemigo vivo.
 static func needs_orders(state: GameState, u: Unit) -> bool:
-	if u.dead or u.guard != "" or not u.is_idle():
+	if u.dead or u.guard != "" or not u.is_idle() or not u.queue.is_empty():
 		return false
 	var foe: Unit = state.units.get(u.attack_unit_id)
 	return foe == null or foe.dead
@@ -27,7 +27,7 @@ static func needs_orders(state: GameState, u: Unit) -> bool:
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
-		if u.owner == who and needs_orders(state, u) and not (data.can_work(u.kind) and state.work_split.has(who)):
+		if u.owner == who and needs_orders(state, u) and not (data.can_work(u.kind) and state.sheltering.has(who)):
 			left.append(u)
 	left.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var out: Array[Array] = []
@@ -46,8 +46,6 @@ static func groups(state: GameState, data: GameData, who: String) -> Array[Array
 ## Centros urbanos de `who` sin nada en cola que podrían entrenar algo ahora mismo y aún no se han recordado.
 func idle_centers(state: GameState, data: GameData, who: String) -> Array[int]:
 	var out: Array[int] = []
-	if state.work_split.has(who):
-		return out # los aldeanos los encarga el contador
 	for b: Building in state.buildings.values():
 		if b.owner != who or b.kind != "town_center" or not b.complete or not b.queue.is_empty() or _seen.has(b.id):
 			continue
@@ -71,22 +69,13 @@ func text(state: GameState, data: GameData, who: String) -> String:
 	if troops > 0:
 		parts.append("%d tropa%s" % [troops, "" if troops == 1 else "s"])
 	if workers > 0:
-		parts.append("%d aldeano%s" % [workers, "" if workers == 1 else "s"])
-	var out: Array[String] = []
+		parts.append("%d grupo%s de aldeanos" % [workers, "" if workers == 1 else "s"])
 	if not parts.is_empty():
-		out.append(" y ".join(parts) + " sin órdenes")
-	var no_place: String = _no_place(state, data, who)
-	var idle: int = WorkSplit.idle(state, data, who).size() if no_place == "" else 0
-	if no_place != "":
-		out.append("Sin sitios de %s" % String(Hud.BAR_NAMES[no_place]).to_lower())
-	if idle > 0:
-		out.append("%d aldeano%s sin hacer nada" % [idle, "" if idle == 1 else "s"])
-	if not out.is_empty():
-		return " · ".join(out)
+		return " y ".join(parts) + " sin órdenes"
 	return "" if idle_centers(state, data, who).is_empty() else "Centro urbano parado"
 
 
-## Lo siguiente que atender: {"units": ids}, {"no_place": recurso}, {"villagers": ids} (no se seleccionan: solo se enseñan), {"building": id} (queda recordado) o {} si no falta nada. Desde lo que hay
+## Lo siguiente que atender: {"units": ids}, {"building": id} (queda recordado) o {} si no falta nada. Desde lo que hay
 ## seleccionado (`current`) pasa a lo más cercano que no se haya visto en esta vuelta; vistas todas, empieza otra.
 func next(state: GameState, data: GameData, who: String, current: Array[int]) -> Dictionary:
 	var all: Array[Array] = groups(state, data, who)
@@ -105,21 +94,11 @@ func next(state: GameState, data: GameData, who: String, current: Array[int]) ->
 		for id in ids:
 			_visited[id] = true
 		return {"units": ids}
-	var no_place: String = _no_place(state, data, who)
-	if no_place != "":
-		return {"no_place": no_place}
-	var idle: Array[int] = WorkSplit.idle(state, data, who)
-	if not idle.is_empty():
-		return {"villagers": idle}
 	var centers: Array[int] = idle_centers(state, data, who)
 	if centers.is_empty():
 		return {}
 	_seen[centers[0]] = true
 	return {"building": centers[0]}
-
-
-static func _no_place(state: GameState, data: GameData, who: String) -> String:
-	return "" if not state.work_split.has(who) or state.sheltering.has(who) else WorkSplit.without_place(state, data, who)
 
 
 func _unvisited(ids: Array) -> bool:

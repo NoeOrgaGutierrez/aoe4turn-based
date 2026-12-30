@@ -6,7 +6,7 @@ extends Node2D
 signal selection_changed(ids: Array[int])
 signal building_selected(id: int)
 signal center_selected_requested(ids: Array[int])
-## Obra que se está colocando: `{kind, crew, max, turns}` ({} = ninguna).
+## Obra que se está colocando: `{kind, crew, max, turns}`, con los grupos que irían ({} = ninguna).
 signal placing_changed(info: Dictionary)
 ## Rechazos y avisos de construcción para mostrar en el HUD ("" borra el mensaje).
 signal message(text: String)
@@ -27,7 +27,7 @@ const BUILD_REASONS := {
 	"sheltering": "Tus aldeanos están a salvo: antes mándalos volver al trabajo",
 	"cannot_work": "No te quedan aldeanos",
 	"not_a_builder": "El explorador no puede construir",
-	"farm_taken": "Esa granja ya la está cultivando otro aldeano",
+	"farm_taken": "Esa granja ya la cultiva otro grupo",
 	"unexplored": "No has explorado esa zona",
 	"cannot_attack": "Esas unidades no pueden atacar",
 	"not_enemy": "Eso no es un enemigo",
@@ -55,8 +55,6 @@ var control_groups: ControlGroups = ControlGroups.new()
 signal groups_changed
 ## Edificio en modo colocación ("" = no se está colocando nada).
 var build_kind: String = ""
-## Aldeanos que irán a la obra que se coloca; cada obra empieza con uno.
-var crew: int = 1
 ## Edificio en modo colocación de traslado.
 var relocate_building_id: int = -1
 ## Modo "Mover": el siguiente clic izquierdo en el mapa da la orden (y solo entonces se dibuja la ruta).
@@ -207,29 +205,36 @@ func _move_input(event: InputEvent) -> bool:
 	return false
 
 
-## Entra en modo colocación de `kind`; los aldeanos (`crew`) se eligen solos al colocarlo.
+## Entra en modo colocación de `kind`. Irán los aldeanos seleccionados o, sin ninguno, el grupo que esté más a mano.
 func start_build(kind: String) -> void:
 	if session == null or session.is_resolving:
 		return
 	cancel_move()
 	_select_building(-1)
 	build_kind = kind
-	set_crew(1)
+	_tell_placing()
 	message.emit(("Arrastra para trazar la muralla" if kind == "wall" else "Pulsa en el mapa para colocar")
-		+ " (clic derecho o Esc cancela). Con 1 a 9 eliges cuántos aldeanos van")
+		+ " (clic derecho o Esc cancela)%s" % ("" if kind == "wall" else ". Con Mayús encolas varias obras"))
 	_update_ghost()
 
 
-## Aldeanos para la obra que se coloca, entre 1 y los que caben.
-func set_crew(count: int) -> void:
-	var most: int = WorkSplit.max_crew(session.state, session.data, session.me, build_kind)
-	crew = clampi(count, 1, most)
+## Aldeanos seleccionados, que son los que construyen; ninguno = el juego elige.
+func _builders() -> Array[int]:
+	return session._workers(session._own_units(selected, session.me))
+
+
+## Cuenta cuántos grupos irían a la obra y cuántos turnos tardarían.
+func _tell_placing() -> void:
 	var kind: String = GameData.base_kind(build_kind)
+	var most: int = session.data.max_builders(kind)
+	var groups: int = maxi(_builders().size(), 1)
+	if kind != WallBuilder.WALL_KIND:
+		groups = mini(groups, most)
 	var effort: int = session.data.build_effort(kind)
 	if session.data.is_monument(kind):
 		effort = session.state.mods_of(session.me, session.data).age_effort(Progress.next_age(session.state, session.data, session.me))
-	placing_changed.emit({"kind": build_kind, "crew": crew, "max": most,
-		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / float(crew))})
+	placing_changed.emit({"kind": build_kind, "crew": groups, "max": groups if kind == WallBuilder.WALL_KIND else most,
+		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / (groups * session.data.squad("villager")))})
 
 
 func start_relocate(building_id: int) -> void:
@@ -290,6 +295,7 @@ func cancel_relocation_mode() -> void:
 
 
 func cancel_build_mode() -> void:
+	_chaining = false
 	build_kind = ""
 	placing_changed.emit({})
 	_wall_dragging = false
@@ -317,11 +323,10 @@ func _build_input(event: InputEvent) -> void:
 				_wall_dragging = false
 				_place_wall_line(_wall_start, finish)
 		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			_place_build(view.world_to_cell(get_global_mouse_position()))
-	elif event is InputEventKey and (event as InputEventKey).pressed \
-			and (event as InputEventKey).keycode >= KEY_1 and (event as InputEventKey).keycode <= KEY_9:
-		set_crew(int((event as InputEventKey).keycode - KEY_0))
-		get_viewport().set_input_as_handled()
+			_place_build(view.world_to_cell(get_global_mouse_position()), _chaining or mb.shift_pressed)
+	elif _chaining and event is InputEventKey and not (event as InputEventKey).pressed and (event as InputEventKey).keycode == KEY_SHIFT:
+		cancel_build_mode()
+		message.emit("")
 	elif event is InputEventKey and (event as InputEventKey).pressed \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_build_mode()
@@ -329,15 +334,26 @@ func _build_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled() # Esc cancela esto primero; no abre la pausa (#225)
 
 
-## La casilla pulsada es la esquina superior izquierda de la huella.
-func _place_build(origin: Vector2i) -> void:
-	var result: Dictionary = session.order_site(build_kind, origin, crew)
+## La casilla pulsada es la esquina superior izquierda de la huella. Con `later`, va detrás de lo que ya tengan mandado y se sigue
+## colocando.
+func _place_build(origin: Vector2i, later: bool = false) -> void:
+	var result: Dictionary = session.build_next(_builders(), build_kind, origin) if later \
+		else session.order_build(_builders(), build_kind, origin)
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		return
 	var kind: String = GameData.base_kind(build_kind)
 	view.add_marker("build", origin)
 	_sonar_obra(result["ids"])
+	if later:
+		_chaining = true
+		if _builders().is_empty(): # las siguientes, para el mismo grupo
+			var kind_now: String = build_kind
+			_set_selected(result["ids"])
+			build_kind = kind_now
+		_tell_placing()
+		_update_ghost()
+		return
 	cancel_build_mode()
 	if session.data.building_population(kind) > 0 \
 			and int(session.population()["max"]) >= session.data.population_cap():
@@ -348,7 +364,7 @@ func _place_build(origin: Vector2i) -> void:
 
 
 func _place_wall_line(from: Vector2i, to: Vector2i) -> void:
-	var result: Dictionary = session.order_wall(from, to, crew)
+	var result: Dictionary = session.build_wall_line(_builders(), from, to)
 	if not result["ok"]:
 		message.emit(BUILD_REASONS.get(result["reason"], String(result["reason"])))
 		_show_wall_ghost(from, to)
@@ -373,7 +389,7 @@ func _update_ghost() -> void:
 	for y in size.y:
 		for x in size.x:
 			cells.append(origin + Vector2i(x, y))
-	view.set_build_preview(cells, session.can_place(build_kind, origin) == "", build_kind)
+	view.set_build_preview(cells, session.can_place(build_kind, origin, "", _builders()) == "", build_kind)
 
 
 func _update_wall_ghost(to: Vector2i) -> void:
@@ -381,7 +397,8 @@ func _update_wall_ghost(to: Vector2i) -> void:
 
 
 func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
-	var builder_id: int = session._builder_near(from, session.me)
+	var ids: Array[int] = _builders()
+	var builder_id: int = ids[0] if not ids.is_empty() else HandWork.nearest(session.state, session.me, from)
 	var preview: Dictionary = session.preview_wall_line(builder_id, from, to)
 	var cells: Array[Vector2i] = preview["cells"]
 	var reasons: Array[String] = preview["reasons"]
@@ -431,6 +448,7 @@ func _finish_select(release_pos: Vector2) -> void:
 				continue
 			if r.has_point(view.unit_world_pos(u) + BODY_OFFSET):
 				ids.append(u.id)
+		ids = SelectionRules.troops_first(session.state, session.data, ids)
 	else:
 		var best: Unit = null
 		var best_d: float = CLICK_RADIUS
@@ -520,14 +538,14 @@ func _building_at(world: Vector2) -> int:
 	return -1
 
 
-## Los aldeanos van solos y no se seleccionan. Lo desconocido tampoco: las unidades solo donde hay visión actual (FR-006/FR-007).
+## ¿Se puede seleccionar `u`? Las propias que se ven (FR-006/FR-007).
 func _unit_seen(u: Unit) -> bool:
-	return u.owner == session.me and not session.data.can_work(u.kind) and not u.dead and view.unit_shown(u)
+	return u.owner == session.me and not u.dead and view.unit_shown(u)
 
 
-## Distancia del ratón a la figura más cercana de `u`. En su casilla siempre se acierta a una escuadra, aunque le falten figuras.
+## Distancia del ratón a la figura más cercana de `u`. En su casilla siempre se acierta, aunque le falten figuras.
 func _distance(u: Unit, world: Vector2) -> float:
-	var best: float = CLICK_RADIUS - 0.1 if u.squad > 0 and view.world_to_cell(world) == u.pos else INF
+	var best: float = CLICK_RADIUS - 0.1 if view.world_to_cell(world) == u.pos else INF
 	for spot in view.figure_spots(u):
 		best = minf(best, (spot + BODY_OFFSET).distance_to(world))
 		if u.flying: # o en el propio avión, que va muy por encima de su sombra
@@ -535,10 +553,10 @@ func _distance(u: Unit, world: Vector2) -> float:
 	return best
 
 
-## Aldeano propio bajo el ratón (solo para contar qué hace: no se seleccionan), o -1.
+## Grupo de aldeanos propio bajo el ratón, o -1.
 func villager_at(world: Vector2) -> int:
 	for u in WorkSplit.villagers(session.state, session.me):
-		if (view.unit_world_pos(u) + BODY_OFFSET).distance_to(world) < CLICK_RADIUS:
+		if _distance(u, world) < CLICK_RADIUS:
 			return u.id
 	return -1
 
@@ -654,7 +672,7 @@ func _set_selected(ids: Array[int]) -> void:
 
 
 
-## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse` o ir hasta ahí.
+## Encola detrás de lo que ya tienen mandado atacar lo que hay en `mouse`, trabajar en ello (aldeanos) o ir hasta ahí.
 ## false si ahí no se puede encolar nada: vale la orden normal.
 func _queue_at(mouse: Vector2) -> bool:
 	var cell: Vector2i = view.world_to_cell(mouse)
@@ -662,16 +680,26 @@ func _queue_at(mouse: Vector2) -> bool:
 	var foe_building: int = _enemy_building_at(mouse)
 	var kind: String = Order.TYPE_MOVE
 	var place: int = _building_at(mouse)
-	if foe >= 0 or foe_building >= 0:
+	var goal: int = maxi(foe, foe_building)
+	if goal >= 0:
 		kind = Order.TYPE_ATTACK
+	elif not _builders().is_empty() and maxi(maxi(_site_at(mouse), _farm_at(mouse)), _resource_at(mouse)) >= 0:
+		goal = _site_at(mouse)
+		kind = Order.TYPE_BUILD
+		if goal < 0:
+			goal = _farm_at(mouse)
+			kind = Order.TYPE_FARM
+		if goal < 0:
+			goal = _resource_at(mouse)
+			kind = Order.TYPE_GATHER
 	elif _resource_at(mouse) >= 0 or (place >= 0 and _trades_at(session.state.buildings[place])):
 		return false
-	if kind != Order.TYPE_ATTACK and not session.state.map.in_bounds(cell):
+	if kind == Order.TYPE_MOVE and not session.state.map.in_bounds(cell):
 		return false
-	var done: Dictionary = session.order_next(selected, kind, cell, foe if foe >= 0 else foe_building)
+	var done: Dictionary = session.order_next(selected, kind, cell, goal)
 	message.emit("" if done["ok"] else String(BUILD_REASONS.get(done["reason"], "")))
 	if done["ok"]:
-		view.add_marker("move" if kind == Order.TYPE_MOVE else "attack", cell)
+		view.add_marker({Order.TYPE_MOVE: "move", Order.TYPE_ATTACK: "attack", Order.TYPE_GATHER: "gather"}.get(kind, "build"), cell)
 		_sonar_orden()
 	return true
 

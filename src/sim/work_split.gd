@@ -1,8 +1,8 @@
 class_name WorkSplit
 extends RefCounted
-## Aldeanos autónomos. Cada jugador dice cuántos quiere en cada recurso (`GameState.work_split`) y cuántos en cada obra
-## (`Building.crew`); quién va a cada sitio lo decide esto, y los que falten se encargan solos en el centro urbano. Se aplica al
-## acabar cada turno, al cambiar un número y al colocar una obra. Determinista y solo con lo que conoce su dueño.
+## Aldeanos de la máquina (los del jugador, `HandWork`), por grupos. La IA dice cuántos quiere en cada recurso (`GameState.work_split`) y
+## cuántos en cada obra (`Building.crew`); quién va a cada sitio lo decide esto, y los que falten se encargan solos en el centro urbano.
+## Se aplica al acabar cada turno, al cambiar un número y al colocar una obra. Determinista y solo con lo que conoce su dueño.
 
 const TYPES: Array[String] = ["food", "wood", "gold", "stone"]
 
@@ -145,22 +145,6 @@ static func improve(state: GameState, data: GameData, who: String, places: Place
 				moved += 1
 
 
-## Un aldeano más (`delta` 1) o menos (-1) en `type`. Devuelve los ids de los que cambian de trabajo.
-static func shift(state: GameState, data: GameData, who: String, type: String, delta: int) -> Array[int]:
-	var none: Array[int] = []
-	if not TYPES.has(type) or absi(delta) != 1:
-		return none
-	if not state.work_split.has(who):
-		start(state, data, who)
-	var goals: Dictionary = state.work_split[who]
-	if delta > 0 and wanted(state, who) >= data.population_cap():
-		return none
-	goals[type] = maxi(int(goals.get(type, 0)) + delta, 0)
-	var changed: Array[int] = assign(state, data, who)
-	staff(state, data, who)
-	return changed
-
-
 ## Aldeanos que quiere tener `who` en total.
 static func wanted(state: GameState, who: String) -> int:
 	var total: int = 0
@@ -170,11 +154,10 @@ static func wanted(state: GameState, who: String) -> int:
 
 
 ## Encarga los aldeanos que faltan, de uno en uno en cada centro urbano, y anula los encargos que ya no hacen falta.
-## Con la producción parada (`GameState.villagers_stopped`) no encarga ninguno y anula los que haya.
 static func staff(state: GameState, data: GameData, who: String) -> void:
 	if not state.work_split.has(who):
 		return
-	var goal: int = 0 if state.villagers_stopped.has(who) else wanted(state, who)
+	var goal: int = wanted(state, who)
 	var have: int = villagers(state, who).size() + Refuge.count_inside(state, who)
 	var centers: Array[Building] = _centers(state, data, who)
 	for b in centers:
@@ -188,75 +171,6 @@ static func staff(state: GameState, data: GameData, who: String) -> void:
 	for b in centers:
 		if have < goal and _queued(b) == 0 and Building.queue_unit(state, data, b, "villager"):
 			have += _queued(b)
-
-
-## Cómo van los aldeanos de `who`: `missing` (faltan por nacer), `spare` (sin trabajo que hacer), `turns` (para el siguiente; 0
-## si no hay ninguno encargado), `reason` (por qué no se encarga: motivo de `Building.can_queue`) y `no_place` (recurso para
-## el que hay aldeanos de sobra, pero ningún sitio donde mandarlos; "" si no pasa). `inside` están a salvo, `on_the_way` van de
-## camino y `sheltering` dice si el aviso sigue dado (`Refuge`); `stopped`,
-## si la producción está parada. `fleeing` huyen de un enemigo y `hiding` esperan parados a que se vaya (no cuentan en `spare`).
-static func status(state: GameState, data: GameData, who: String) -> Dictionary:
-	var inside: int = Refuge.count_inside(state, who)
-	var have: int = villagers(state, who).size() + inside
-	var out: Dictionary = {"inside": inside, "sheltering": state.sheltering.has(who), "on_the_way": Refuge.on_the_way(state, who),
-		"missing": maxi(wanted(state, who) - have, 0), "turns": 0, "reason": "", "stopped": state.villagers_stopped.has(who), "no_place": without_place(state, data, who),
-		"spare": villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle()).size(),
-		"fleeing": villagers(state, who).filter(Flee.running).size(), "hiding": 0}
-	if int(out["spare"]) > 0 and out["no_place"] == "" and not Flee.foes(state, data, who).is_empty():
-		var unmet: int = 0 # con sitio donde trabajar y enemigos a la vista, si están parados es por el peligro
-		for type in TYPES:
-			unmet += maxi(int(state.work_split.get(who, {}).get(type, 0)) - villagers(state, who).filter(func(u: Unit) -> bool: return work_of(u) == type).size(), 0)
-		out["hiding"] = mini(unmet, int(out["spare"]))
-		out["spare"] = int(out["spare"]) - int(out["hiding"])
-	var centers: Array[Building] = _centers(state, data, who)
-	for b in centers:
-		var turns: int = 0
-		for job: Dictionary in b.queue:
-			turns += int(job["remaining"])
-			if String(job.get("unit_kind", "")) == "villager":
-				out["turns"] = turns if int(out["turns"]) == 0 else mini(int(out["turns"]), turns)
-				break
-	if int(out["missing"]) > 0 and int(out["turns"]) == 0:
-		out["reason"] = "no_center" if centers.is_empty() else Building.can_queue(state, data, centers[0], "villager")
-	return out
-
-
-## Aldeanos de `who` sin hacer nada que se pondrían a trabajar si el jugador subiera algún número, por id. No cuentan los que él no
-## puede arreglar: con un enemigo cerca, camino de ponerse a salvo o sin ningún sitio seguro al que llegar.
-static func idle(state: GameState, data: GameData, who: String) -> Array[int]:
-	var out: Array[int] = []
-	if not state.work_split.has(who) or state.sheltering.has(who):
-		return out
-	var still: Array[Unit] = villagers(state, who).filter(func(u: Unit) -> bool: return u.is_idle())
-	if still.is_empty():
-		return out
-	var places := Places.new(state, data, who)
-	for u in still:
-		if not places.threatened(u.pos) \
-				and TYPES.any(func(type: String) -> bool: return not places.best(type, [u] as Array[Unit]).is_empty()):
-			out.append(u.id)
-	return out
-
-
-## Recurso para el que hay aldeanos de sobra, pero ningún sitio donde mandarlos ("" si no pasa). Bajando su número deja de pasar.
-static func without_place(state: GameState, data: GameData, who: String) -> String:
-	var goals: Dictionary = state.work_split.get(who, {})
-	var at: Dictionary = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
-	var spare: int = 0 # parados o en un recurso donde sobran
-	for u in villagers(state, who):
-		var type: String = work_of(u)
-		if type != "":
-			at[type] += 1
-		if u.is_idle() or (type != "" and int(at[type]) > int(goals.get(type, 0))):
-			spare += 1
-	if spare > 0:
-		var places := Places.new(state, data, who)
-		for type in TYPES:
-			if int(at[type]) < int(goals.get(type, 0)):
-				places.risky = false
-				if places.best(type).is_empty() and not places.risky:
-					return type
-	return ""
 
 
 static func _queued(b: Building) -> int:
@@ -297,7 +211,7 @@ static func max_crew(state: GameState, data: GameData, who: String, kind: String
 ## Cuántos caben en la obra `site`: en una reparación, como mucho sus turnos de trabajo.
 static func max_site_crew(state: GameState, data: GameData, who: String, site: Building) -> int:
 	var most: int = max_crew(state, data, who, site.kind)
-	return mini(most, site.effort) if site.repairing else most
+	return mini(most, data.builders_for(site.effort)) if site.repairing else most
 
 
 ## Los `count` aldeanos que irían a construir a `cell`: antes los que no hacen nada y luego los más cercanos. Los que huyen y los

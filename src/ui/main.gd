@@ -20,7 +20,6 @@ var _menu: MainMenu = null
 var _started: bool = false
 var _last_center: int = -1 # último centro urbano al que llevó la tecla Inicio
 var _situacion := Situacion.new()
-var _no_place: String = ""
 var _flee_text: String = ""
 ## Termina el turno de verdad (en red, manda las órdenes).
 var _end_turn: Callable
@@ -140,8 +139,6 @@ func _start_new(seed_value: int, players: Array, map_type: String = "", map_size
 	_enter_game()
 	session.hold_resolution = true # la vista libera la resolución al acabar las animaciones
 	session.new_match(seed_value, players, map_type, map_size, options)
-	if not session.watching:
-		session.set_work_split(1)
 	_wire()
 
 
@@ -155,8 +152,6 @@ func _start_loaded(slot: int) -> bool:
 	session.hold_resolution = true
 	if not session.load_game(r["state"]):
 		return false
-	if not session.watching:
-		session.set_work_split(1) # partidas de antes, con el reparto apagado
 	_pending_ui_state = r.get("ui_state", {}).duplicate(true)
 	_wire()
 	_unsaved = false
@@ -221,14 +216,7 @@ func _wire() -> void:
 	view.scene_changed.connect(hud.show_scene)
 	view.cinema_changed.connect(hud.set_cinema)
 	hud.skip_scenes_pressed.connect(view.skip_animation)
-	hud.work_shift_pressed.connect(func(type: String, delta: int) -> void: session.shift_work(type, delta))
-	hud.work_sites_pressed.connect(_on_work_sites_pressed)
-	hud.stop_villagers_pressed.connect(func(on: bool) -> void: session.stop_villagers(1 if on else 0))
-	hud.crew_shift_pressed.connect(func(delta: int) -> void:
-		if selection.build_kind != "":
-			selection.set_crew(selection.crew + delta)
-		else:
-			session.shift_crew(selection.selected_building, delta))
+	hud.workers_requested.connect(_on_workers_requested)
 	selection.placing_changed.connect(hud.set_placing)
 	hud.replay_pressed.connect(func() -> void:
 		hud.set_can_replay(false)
@@ -236,9 +224,7 @@ func _wire() -> void:
 	session.turn_resolved.connect(_on_turn_resolved)
 	session.turn_started.connect(func(_turn: int) -> void: _set_busy(false))
 	session.turn_started.connect(func(_turn: int) -> void: _set_music())
-	session.turn_started.connect(func(_turn: int) -> void:
-		_warn_no_place()
-		_warn_fleeing())
+	session.turn_started.connect(func(_turn: int) -> void: _warn_fleeing())
 	session.turn_started.connect(_autosave)
 	session.state_changed.connect(func() -> void: _unsaved = true)
 	if _juego_red != null:
@@ -309,55 +295,27 @@ func _music_player() -> String:
 	return session.state.active_players()[0] if session.watching and not session.state.active_players().is_empty() else session.me
 
 
-const NO_WORKERS := "Ningún aldeano trabaja ahora en"
-## Zona que se está enseñando del recurso elegido en el panel.
-var _work_zone: int = 0
-
-
-## Clic en un recurso del panel: enseña en el mapa dónde lo recogen y lleva la cámara allí. Otro clic, a la zona siguiente; tras
-## la última, lo quita.
-func _on_work_sites_pressed(type: String) -> void:
-	var zones: Array[Vector2i] = WorkSites.zones(WorkSites.of(session.state, session.me, type))
-	_work_zone = _work_zone + 1 if view.work_type == type else 0
-	if session.is_resolving or _work_zone >= zones.size():
-		if zones.is_empty():
-			hud.show_message("%s %s." % [NO_WORKERS, String(Hud.BAR_NAMES[type]).to_lower()])
-		_show_work_sites("")
+## Clic en un recurso del panel: selecciona un grupo de los que trabajan en él y lleva la cámara allí. Otro clic, al siguiente.
+func _on_workers_requested(type: String) -> void:
+	if session.is_resolving:
 		return
-	if hud.message_label.text.begins_with(NO_WORKERS):
-		hud.show_message("")
-	_show_work_sites(type)
-	camera.center_on(view.cell_to_world(zones[_work_zone]))
-
-
-func _show_work_sites(type: String) -> void:
-	view.show_work_sites(type)
-	hud.set_work_sites(type)
-	hud.minimap.queue_redraw()
-
-
-## Avisa cuando los aldeanos de un recurso se quedan sin ningún sitio descubierto donde ir. Solo al empezar a pasar: mientras
-## sigue, ya lo dice el panel.
-func _warn_no_place() -> void:
-	if session.watching:
+	var id: int = HandWork.next_in(session.state, session.me, type, selection.selected)
+	if id < 0:
+		hud.show_message("Ningún aldeano trabaja ahora en %s." % String(Hud.BAR_NAMES[type]).to_lower())
 		return
-	var type: String = String(WorkSplit.status(session.state, session.data, session.me)["no_place"])
-	if type != "" and type != _no_place:
-		hud.show_message(hud.no_place_text(type))
-	elif type == "" and _no_place != "" and hud.message_label.text == hud.no_place_text(_no_place):
-		hud.show_message("")
-	_no_place = type
+	selection.select_units([id] as Array[int])
+	camera.center_on(view.unit_world_pos(session.state.units[id]))
 
 
 ## Avisa cuando los aldeanos echan a correr de un enemigo. Mientras siguen, ya lo dice el panel; al parar, se quita.
 func _warn_fleeing() -> void:
 	if session.watching:
 		return
-	var count: int = int(WorkSplit.status(session.state, session.data, session.me)["fleeing"])
+	var count: int = int(HandWork.count(session.state, session.me)["fleeing"])
 	var showing: bool = _flee_text != "" and hud.message_label.text == _flee_text
 	if count > 0 and (_flee_text == "" or showing):
 		_flee_text = "%s de un enemigo cercano. Al pasar el peligro se vuelve al trabajo." % (
-			"1 aldeano huye" if count == 1 else "%d aldeanos huyen" % count)
+			"Un grupo de aldeanos huye" if count == 1 else "%d grupos de aldeanos huyen" % count)
 		hud.show_message(_flee_text)
 	elif count == 0:
 		if showing:
@@ -595,10 +553,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return # lo cancela `SelectionController`
 		if session.is_resolving and not session.is_over() and not session.watching:
 			return
-		if view.work_type != "":
-			_show_work_sites("")
-			get_viewport().set_input_as_handled()
-			return
 		_open_pause()
 		get_viewport().set_input_as_handled()
 		return
@@ -620,7 +574,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F2 when not session.watching:
 			_open_techs()
 		KEY_F1:
-			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\n1..9 al construir: aldeanos en la obra\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nMayús al dar una orden: encolarla detrás de las que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
+			hud.show_shortcuts("Intro: parar o seguir\nEspacio: saltar al final del turno\nInicio: centrar en un centro urbano (otra vez: en el siguiente)\nEsc: menú" if session.watching else "Intro: ir a lo que falta por ordenar o, si no falta nada, terminar turno\nMayús+Intro: terminar turno de todas formas\nInicio: centrar en el centro urbano (otra vez: en el siguiente)\nF2: ver todas las mejoras\nMayús al dar una orden o colocar un edificio: encolarlo detrás de lo que ya tiene\nSupr: cancelar orden, cola u obra, o eliminar el edificio\nMayús+1..9: asignar grupo\n1..9: seleccionar grupo; doble pulsación: centrar")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -758,11 +712,6 @@ func _on_end_turn_pressed() -> void:
 	if next.has("units"):
 		selection.select_units(next["units"])
 		camera.center_on(view.unit_world_pos(session.state.units[next["units"][0]]))
-	elif next.has("no_place"):
-		hud.show_no_place(next["no_place"])
-	elif next.has("villagers"):
-		camera.center_on(view.unit_world_pos(session.state.units[next["villagers"][0]]))
-		hud.show_idle_villagers((next["villagers"] as Array).size())
 	elif next.has("building"):
 		_go_to_building(next["building"])
 		hud.refresh()

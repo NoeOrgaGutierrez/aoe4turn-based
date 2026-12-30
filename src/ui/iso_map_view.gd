@@ -81,9 +81,6 @@ var queue_hint: Vector2i = Vector2i(-1, -1)
 var preview_stops: Array[int] = []
 ## Plan del turno siguiente de las unidades seleccionadas: id -> {turn, rest} (#205).
 var plans: Dictionary = {}
-## Recurso cuyos sitios de trabajo se enseñan ("" = ninguno) y esos sitios (`WorkSites.of`).
-var work_type: String = ""
-var work_sites: Array[Dictionary] = []
 var build_cells: Array[Vector2i] = []
 var build_valid: bool = true
 var build_cell_validity: Array[bool] = []
@@ -215,17 +212,6 @@ func spare_blows() -> Dictionary:
 	return out.merged({"id": id})
 
 
-## Enseña dónde recogen `type` los aldeanos del jugador; "" lo quita.
-func show_work_sites(type: String) -> void:
-	work_type = type
-	_update_work_sites()
-	drawer.queue_redraw()
-
-
-func _update_work_sites() -> void:
-	work_sites = WorkSites.of(session.state, session.me, work_type)
-
-
 ## Edificio resaltado (-1 = ninguno).
 func set_selected_building(id: int) -> void:
 	selected_building_id = id
@@ -274,14 +260,6 @@ func set_wall_preview(cells: Array[Vector2i], validity: Array[bool]) -> void:
 	drawer.queue_redraw()
 
 
-## Hueco de cada unidad en su casilla mientras se dibuja un fotograma (`UnitSlots.offsets`); fuera de eso, null.
-var _slots: Variant = null
-
-
-func _slot(id: int) -> Vector2:
-	return UnitSlots.offset_of(session.state.units, id) if _slots == null else (_slots as Dictionary).get(id, Vector2.ZERO)
-
-
 ## Barra de vida de una casilla: ancho y alto.
 const CELL_BAR := Vector2(48, 8)
 ## Altura de la barra de quien vuela: por encima de su dibujo, no de su casilla.
@@ -306,15 +284,9 @@ func health_groups(hits: Dictionary = {}) -> Array[Dictionary]:
 			if (g["at"] as Vector2).distance_to(at) < 28.0:
 				group = g
 		if group.is_empty():
-			group = {"at": at, "hp": 0, "max": 0, "hit": 0, "squad": false, "count": 0}
+			group = {"at": at, "hp": 0, "max": 0, "hit": 0}
 			by_cell.get_or_add(key, []).append(group)
 			out.append(group)
-		group["count"] += 1
-		if u.squad > 0:
-			group["at"] = at
-			group["squad"] = true
-		elif not group["squad"]: # en medio de los civiles
-			group["at"] = (group["at"] as Vector2).lerp(at, 1.0 / int(group["count"]))
 		group["hp"] += hp
 		group["max"] += u.max_hp
 		group["hit"] += int(hits.get(u.id, 0))
@@ -328,8 +300,8 @@ func unit_world_pos(u: Unit) -> Vector2:
 		var p: Vector2 = a.position_of(u.id)
 		if p == Vector2.INF:
 			p = cell_to_world(shown_cell(u))
-		return p + (Vector2.ZERO if u.squad > 1 else a.nudge_of(u.id)) + _slot(u.id) # en una escuadra se mueve cada figura
-	return cell_to_world(shown_cell(u)) + _slot(u.id)
+		return p + (Vector2.ZERO if u.squad > 1 else a.nudge_of(u.id)) # en una escuadra se mueve cada figura
+	return cell_to_world(shown_cell(u))
 
 
 ## Casilla en la que se enseña una unidad: por la que va si se está animando el turno; si no, la suya, o donde cayó si ha
@@ -477,12 +449,13 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 			g.pos = ev["pos"]
 			g.owner = String(ev.get("owner", Unit.OWNER_PLAYER))
 			g.dead = ev["type"] == "died"
+			g.squad = session.data.squad(g.kind) if not g.dead else 1
 			ghosts[g.id] = g
 	for u: Unit in session.state.units.values():
 		if u.carry_amount > 0:
 			hints[u.id] = {"carry": u.carry_type}
-		elif u.squad > 1:
-			hints[u.id] = {"squad": u.squad}
+		if u.squad > 1:
+			hints.get_or_add(u.id, {})["squad"] = u.squad
 	_last_events = events
 	_last_scenes = _pick_scenes(events)
 	_hits.clear()
@@ -646,11 +619,34 @@ func standing(u: Unit) -> int:
 	return u.figures(shown_unit_hp(u))
 
 
+## Cuánto se separan en una granja las figuras del grupo que la cultiva, sobre su formación, y lo que tardan en hacerlo.
+const FARM_SPREAD := 2.6
+const FARM_SPREAD_TIME := 0.5
+var _apart: Dictionary = {} # grupo que cultiva -> lo que se ha separado ya, 0..1
+
+
+func _spread_farmers(delta: float) -> void:
+	for u: Unit in session.state.units.values():
+		var tills: bool = u.squad > 1 and u.order != null and u.order.type == Order.TYPE_FARM and unit_anim(u) == "farm"
+		var now: float = move_toward(_apart.get(u.id, 0.0), float(tills), delta / FARM_SPREAD_TIME)
+		if now > 0.0:
+			_apart[u.id] = now
+		else:
+			_apart.erase(u.id)
+
+
 ## Dónde se dibuja cada figura en pie de `u`.
 func figure_spots(u: Unit) -> Array[Vector2]:
 	var at: Vector2 = unit_world_pos(u) + flight_offset(u)
 	var out: Array[Vector2] = []
 	var spots: Array = _ranks.get(u.id, UnitSlots.formation(u.men())).slice(0, standing(u))
+	var apart: float = _apart.get(u.id, 0.0)
+	if apart > 0.0: # cultivan: cada uno en una parte de la granja, esté el grupo en la casilla que esté
+		var farm: Building = session.state.buildings.get(u.order.target_building_id) if u.order != null else null
+		if farm != null:
+			var middle: Vector2 = (cell_to_world(farm.origin) + cell_to_world(farm.origin + farm.size - Vector2i.ONE)) / 2.0
+			for i in spots.size():
+				spots[i] = (spots[i] as Vector2).lerp(middle - at + UnitSlots.OFFSETS[i % UnitSlots.OFFSETS.size()] * FARM_SPREAD, apart)
 	for i in spots.size():
 		out.append(at + spots[i] + (animator.nudge_of(u.id, i) if animator != null and u.squad > 1 else Vector2.ZERO))
 	return out
@@ -762,6 +758,8 @@ func _update_hover() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_update_hover()
+	if session != null and session.state != null:
+		_spread_farmers(delta)
 	if not markers.is_empty():
 		markers.advance(delta)
 		drawer.queue_redraw()
@@ -830,7 +828,6 @@ func refresh() -> void:
 			{id: {"squad": (session.state.units[id] as Unit).men()}}, true)
 	_airborne = session.state.units.values().any(func(u: Unit) -> bool: return u.flying and unit_shown(u))
 	_update_plans()
-	_update_work_sites()
 	drawer.queue_redraw()
 
 
@@ -1219,7 +1216,6 @@ class _EntityDrawer extends Node2D:
 		screen = screen.grow(CULL_MARGIN)
 		# Orden de profundidad (FR-012): de fondo a frente según la parte inferior de la huella
 		# (cuarto elemento). Los recursos y las montañas ya están dibujados en `DepthLayer`.
-		view._slots = UnitSlots.offsets(s.units)
 		_known = view.known_buildings()
 		_worked_farms = _find_worked_farms(s)
 		var depth: DepthLayer = view.depth
@@ -1270,29 +1266,15 @@ class _EntityDrawer extends Node2D:
 				items.append([c["pos"], 4, c["u"], (c["pos"] as Vector2).y, c])
 		# Las que tienen orden se quedan en su sitio hasta que acabe el turno: su silueta anda hasta el destino y pega, en bucle.
 		var goals: Dictionary = {} if view._animating else view._planned.get("ends", {})
-		var places: Dictionary = {}
-		for id: int in goals:
-			if s.units.has(id):
-				var there := Unit.new()
-				there.id = id
-				there.kind = s.units[id].kind
-				there.pos = goals[id]
-				there.squad = s.units[id].squad
-				places[id] = there
-		var ends: Dictionary = UnitSlots.offsets(places)
 		for id: int in ({} if view._animating else view._loops):
 			if not s.units.has(id):
 				continue
 			var fade: float = view._advance_loop(id)
 			var sim: TurnAnimator = view._loops[id]
 			var u: Unit = s.units[id]
-			var slot: Vector2 = view._slot(id)
 			var gp: Vector2 = sim.position_of(id)
 			if gp == Vector2.INF:
-				gp = view.cell_to_world(u.pos) + slot # pega desde donde está
-			else:
-				var walk: float = float(sim.step_of(id)["move_time"])
-				gp += slot.lerp(ends.get(id, Vector2.ZERO), clampf(sim.time / maxf(walk, 0.001), 0.0, 1.0))
+				gp = view.cell_to_world(u.pos) # pega desde donde está
 			if screen.has_point(gp):
 				var form: Array[Vector2] = UnitSlots.formation(u.men())
 				for i in u.figures():
@@ -1302,7 +1284,8 @@ class _EntityDrawer extends Node2D:
 				continue
 			var gp: Vector2 = view.unit_world_pos(g)
 			if screen.has_point(gp) and view.unit_shown(g):
-				items.append([gp, 1, g, gp.y, 0])
+				for spot in UnitSlots.formation(1 if g.dead else g.men()):
+					items.append([gp + spot, 1, g, gp.y + spot.y, 0])
 		items.sort_custom(func(a: Array, c: Array) -> bool:
 			if a[3] != c[3]:
 				return a[3] < c[3]
@@ -1351,14 +1334,12 @@ class _EntityDrawer extends Node2D:
 		_draw_build_ghost()
 		_draw_plans(s)
 		_draw_queues(s)
-		_draw_work_sites(s)
 		_draw_rally(s)
 		_draw_relics(s)
 		_draw_targets(s)
 		_draw_markers()
 		_draw_effects()
 		_draw_shots()
-		view._slots = null
 
 	func _draw_selected(pos: Vector2, u: Unit) -> void:
 		var ring: Vector2 = IsoMapView.ring_of(u)
@@ -1615,36 +1596,6 @@ class _EntityDrawer extends Node2D:
 			draw_colored_polygon(ring, Color(col, 0.18))
 			ring.append(ring[0])
 			draw_polyline(ring, col, 2.0)
-
-	## Sitios donde recogen el recurso elegido en el panel: cada uno con cuántos aldeanos tiene y una línea desde los que van.
-	func _draw_work_sites(s: GameState) -> void:
-		if view._animating:
-			return
-		var col := Color(1.0, 0.9, 0.3)
-		var badges: Array[Array] = []
-		for site in view.work_sites:
-			var size: Vector2i = site["size"]
-			var cell: Vector2i = site["cell"]
-			var p: Vector2 = (view.cell_to_world(cell) + view.cell_to_world(cell + size - Vector2i.ONE)) / 2.0
-			var hw: float = IsoMapView.TILE_SIZE.x / 2.0 * (size.x + size.y) / 2.0
-			var edge: PackedVector2Array = view._diamond(p, hw, hw / 2.0)
-			draw_colored_polygon(edge, Color(col, 0.25))
-			draw_polyline(edge + PackedVector2Array([edge[0]]), Color(0, 0, 0, 0.5), 5.0)
-			draw_polyline(edge + PackedVector2Array([edge[0]]), col, 2.5)
-			for id: int in site["units"]:
-				if not s.units.has(id):
-					continue
-				var from: Vector2 = view.unit_world_pos(s.units[id])
-				_draw_ellipse(from, 14.0, 7.0, col)
-				if from.distance_to(p) > hw + IsoMapView.TILE_SIZE.x:
-					draw_dashed_line(from, p, Color(0, 0, 0, 0.45), 5.0, 10.0)
-					draw_dashed_line(from, p, col, 2.5, 10.0)
-			badges.append([p + Vector2(0, -hw / 2.0 - 26.0), (site["units"] as Array).size()])
-		for b in badges:
-			draw_circle(b[0], 11.0, Color(0.05, 0.05, 0.07, 0.95))
-			draw_circle(b[0], 9.5, col)
-			draw_string(ThemeDB.fallback_font, (b[0] as Vector2) + Vector2(-10, 5), str(b[1]), HORIZONTAL_ALIGNMENT_CENTER, 20, 14,
-				Color(0.05, 0.05, 0.07))
 
 	## Marcador del punto de reunión, solo con el edificio seleccionado.
 	func _draw_rally(s: GameState) -> void:
