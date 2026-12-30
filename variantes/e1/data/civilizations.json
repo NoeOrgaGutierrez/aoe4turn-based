@@ -12,10 +12,10 @@
       "Rusia moderna"
     ],
     "effects": [
-      { "type": "hunt_bounty", "target": "bison", "value": 60 },
+      { "type": "hunt_bounty", "target": "bison", "value": 45 },
       { "type": "hunt_bounty", "target": "deer", "value": 15 },
       { "type": "hunt_levels", "target": "food", "value": 0.05, "thresholds": [30, 90, 180] },
-      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "gather_mult", "target": "food", "value": 1.04 },
       { "type": "gather_mult", "target": "wood", "value": 1.05 },
       { "type": "cost_mult", "target": "lumber_camp", "resource": "wood", "value": 0.75 },
       { "type": "cost_mult", "target": "mill", "resource": "wood", "value": 0.75 },
@@ -36,7 +36,7 @@
     "effects": [
       { "type": "cost_mult", "target": "farm", "value": 0.8 },
       { "type": "alarm", "target": "land", "value": 1, "radius": 4, "buildings": ["town_center", "tower"] },
-      { "type": "gather_mult", "target": "food", "value": 1.1 },
+      { "type": "gather_mult", "target": "food", "value": 1.14 },
       { "type": "build_hp_mult", "target": "farm", "value": 1.25 },
       { "type": "cost_mult", "target": "tower", "value": 0.85 }
     ]
@@ -54,11 +54,11 @@
     ],
     "effects": [
       { "type": "relics", "target": "tower", "value": 2, "gold": 3 },
-      { "type": "gather_mult", "target": "food", "value": 1.1 },
-      { "type": "gather_mult", "target": "gold", "value": 1.1 },
+      { "type": "gather_mult", "target": "food", "value": 1.06 },
+      { "type": "gather_mult", "target": "gold", "value": 1.05 },
       { "type": "build_hp_mult", "target": "buildings", "value": 1.15 },
-      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.15 },
-      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.15 },
+      { "type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1 },
+      { "type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1 },
       { "type": "stat_mult", "target": "archer", "stat": "hp", "value": 1.1 },
       { "type": "stat_mult", "target": "gun", "stat": "hp", "value": 1.1 }
     ]
@@ -80,7 +80,7 @@
       { "type": "queue_haste", "target": "town_center", "value": 1, "every": [6, 5, 4, 3, 3, 2] },
       { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.9 },
-      { "type": "gather_mult", "target": "food", "value": 1.12 }
+      { "type": "gather_mult", "target": "food", "value": 1.14 }
     ]
   },
   "china": {
@@ -122,7 +122,7 @@
             "effects": [{"type": "gather_mult", "target": "all", "value": 1.08}] }
         ]
       },
-      { "type": "gather_mult", "target": "food", "value": 1.08 },
+      { "type": "gather_mult", "target": "food", "value": 1.14 },
       { "type": "age_time_mult", "target": "all", "value": 0.85 }
     ]
   },
@@ -161,7 +161,7 @@
     "effects": [
       { "type": "relocate", "target": "all", "value": 0.25, "turns": 1 },
       { "type": "double_production", "target": "ovoo", "value": 30 },
-      { "type": "gather_mult", "target": "food", "value": 1.2 },
+      { "type": "gather_mult", "target": "food", "value": 1.24 },
       { "type": "stat_add", "target": "cavalry", "stat": "move", "value": 1 },
       { "type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.15 },
       { "type": "cost_mult", "target": "cavalry", "value": 0.8 }
