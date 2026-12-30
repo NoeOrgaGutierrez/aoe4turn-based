@@ -22,6 +22,7 @@ const REASONS := {
 	"queue_full": "Cola llena",
 	"ruined": "En ruinas",
 	"relocating": "Reubicando",
+	"unfinished": "Aún está en obra",
 	"population_cap": "Población al máximo: construye casas",
 	"resolving": "Resolviendo turno",
 	"not_producible": "No disponible",
@@ -277,7 +278,8 @@ static func queue_of(state: GameState, data: GameData, building_id: int, resolvi
 				e["sprite"] = data.sprite_kind(e["kind"], state.civ_of(b.owner))
 		else:
 			e["name"] = "%s%s" % ["2 × " if int(q.get("count", 1)) > 1 else "", data.display_name(kind)]
-		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
+		e["description"] = "%s Clic para cancelar y recuperar el coste." % ("Espera a que quepa: falta población o sitio." if turns == 0
+			else "Sale en 1 turno." if turns == 1 else "Sale en %d turnos." % turns)
 		out.append(e)
 	return out
 

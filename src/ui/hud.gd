@@ -128,9 +128,9 @@ static func changed_stocks(previous: Dictionary, current: Dictionary) -> Array[S
 	return out
 
 
-## Texto de la población en la barra: solo cifras, "actual/máximo".
-static func population_text(current: int, maximum: int) -> String:
-	return "%d/%d" % [current, maximum]
+## Texto de la población en la barra: solo cifras, "actual/máximo" y, si se acaba una casa este turno, "+5".
+static func population_text(current: int, maximum: int, soon: int = 0) -> String:
+	return "%d/%d%s" % [current, maximum, " +%d" % soon if soon > 0 else ""]
 
 
 ## Columna de recursos (abajo a la izquierda): reserva, trabajadores y variación prevista el próximo turno.
@@ -933,7 +933,7 @@ func refresh() -> void:
 	builders_label.tooltip_text = "Grupos de aldeanos en total y construyendo"
 	villagers_label.show_text(villagers_text(counts, s.sheltering.has(session.me)), ACCENT_COLOR)
 	var pop: Dictionary = session.population()
-	population_label.text = population_text(int(pop["current"]), int(pop["max"]))
+	population_label.text = population_text(int(pop["current"]), int(pop["max"]), int(pop["soon"]))
 	_update_bar_effects(s, pop)
 	if not session.is_resolving: # las bajas y heridas se cuentan cuando ya se han visto
 		army_panel.refresh(session)
@@ -1138,7 +1138,7 @@ func _update_bar_effects(s: GameState, pop: Dictionary) -> void:
 	for k in changed_stocks(_last_stocks, stocks):
 		UiAnim.flash(labels[k])
 	_last_stocks = stocks.duplicate()
-	var full: bool = is_population_full(int(pop["current"]), int(pop["max"]))
+	var full: bool = is_population_full(int(pop["current"]), int(pop["max"]) + int(pop["soon"]))
 	population_label.add_theme_color_override("font_color", FULL_COLOR if full else NORMAL_COLOR)
 	if full and not _population_full:
 		UiAnim.flash(population_label)
