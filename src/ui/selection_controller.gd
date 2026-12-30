@@ -205,9 +205,9 @@ func _move_input(event: InputEvent) -> bool:
 	return false
 
 
-## Entra en modo colocación de `kind`. Irán los aldeanos seleccionados o, sin ninguno, el grupo que esté más a mano.
+## Entra en modo colocación de `kind` para los aldeanos seleccionados; sin ninguno no hace nada.
 func start_build(kind: String) -> void:
-	if session == null or session.is_resolving:
+	if session == null or session.is_resolving or _builders().is_empty():
 		return
 	cancel_move()
 	_select_building(-1)
@@ -218,23 +218,29 @@ func start_build(kind: String) -> void:
 	_update_ghost()
 
 
-## Aldeanos seleccionados, que son los que construyen; ninguno = el juego elige.
+## Aldeanos seleccionados, que son los que construyen.
 func _builders() -> Array[int]:
 	return session._workers(session._own_units(selected, session.me))
+
+
+func _stop_placing_without_builders() -> void:
+	if build_kind != "" and _builders().is_empty():
+		cancel_build_mode()
+		message.emit("")
 
 
 ## Cuenta cuántos grupos irían a la obra y cuántos turnos tardarían.
 func _tell_placing() -> void:
 	var kind: String = GameData.base_kind(build_kind)
 	var most: int = session.data.max_builders(kind)
-	var groups: int = maxi(_builders().size(), 1)
+	var groups: int = _builders().size()
 	if kind != WallBuilder.WALL_KIND:
 		groups = mini(groups, most)
 	var effort: int = session.data.build_effort(kind)
 	if session.data.is_monument(kind):
 		effort = session.state.mods_of(session.me, session.data).age_effort(Progress.next_age(session.state, session.data, session.me))
 	placing_changed.emit({"kind": build_kind, "crew": groups, "max": groups if kind == WallBuilder.WALL_KIND else most,
-		"turns": 0 if kind == WallBuilder.WALL_KIND else ceili(float(effort) / (groups * session.data.squad("villager")))})
+		"turns": 0 if kind == WallBuilder.WALL_KIND else session.data.group_turns(effort, groups)})
 
 
 func start_relocate(building_id: int) -> void:
@@ -347,10 +353,6 @@ func _place_build(origin: Vector2i, later: bool = false) -> void:
 	_sonar_obra(result["ids"])
 	if later:
 		_chaining = true
-		if _builders().is_empty(): # las siguientes, para el mismo grupo
-			var kind_now: String = build_kind
-			_set_selected(result["ids"])
-			build_kind = kind_now
 		_tell_placing()
 		_update_ghost()
 		return
@@ -397,9 +399,7 @@ func _update_wall_ghost(to: Vector2i) -> void:
 
 
 func _show_wall_ghost(from: Vector2i, to: Vector2i) -> void:
-	var ids: Array[int] = _builders()
-	var builder_id: int = ids[0] if not ids.is_empty() else HandWork.nearest(session.state, session.me, from)
-	var preview: Dictionary = session.preview_wall_line(builder_id, from, to)
+	var preview: Dictionary = session.preview_wall_line(_builders()[0], from, to)
 	var cells: Array[Vector2i] = preview["cells"]
 	var reasons: Array[String] = preview["reasons"]
 	var valid: Array[bool] = []
@@ -667,6 +667,7 @@ func _set_selected(ids: Array[int]) -> void:
 	move_mode = false
 	over_map = false
 	selected = ids
+	_stop_placing_without_builders()
 	_preview_key = []
 	selection_changed.emit(selected)
 
@@ -851,6 +852,7 @@ func _on_state_changed() -> void:
 		if session.state.units.has(id):
 			kept.append(id)
 	selected = kept
+	_stop_placing_without_builders()
 	if selected_building >= 0 and not session.state.buildings.has(selected_building):
 		_select_building(-1)
 	_preview_key = []

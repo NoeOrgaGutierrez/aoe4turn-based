@@ -80,8 +80,7 @@ var age_label: IconText
 ## Aldeanos construyendo y parados, y los que huyen o están a salvo.
 var builders_label: IconText
 var villagers_label: IconText
-## Título del panel sin nada seleccionado, y la fila de aldeanos de la obra.
-var build_title: IconText
+## Fila de aldeanos de la obra.
 var crew_row: HBoxContainer
 var crew_label: Label
 var crew_info: IconText
@@ -303,10 +302,6 @@ func _ready() -> void:
 	remove_child(selection_panel)
 	selection_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	info_box.add_child(selection_panel)
-	build_title = IconText.new()
-	build_title.show_text("{repair}")
-	build_title.tooltip_text = "Construir"
-	orders_box.add_child(build_title)
 	_build_crew_row()
 	_build_queue_box()
 	order_grid = OrderGrid.new()
@@ -729,16 +724,11 @@ func _refresh_build_button() -> void:
 		return
 	if session.watching: # de un edificio se ve qué es y qué hace, sin nada que ordenar
 		orders_panel.visible = selected_building >= 0
-		info_box.visible = true
-		for n: CanvasItem in [build_title, crew_row, queue_box, order_grid]:
+		for n: CanvasItem in [crew_row, queue_box, order_grid]:
 			n.visible = false
 		return
-	orders_panel.visible = true
-	var nothing: bool = selected_ids.is_empty() and selected_building < 0
-	build_title.visible = nothing
-	info_box.visible = not nothing
-	order_grid.show_orders(OrderList.build_menu(session.state, session.data, session.is_resolving, session.me) if nothing \
-			else OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving, session.me))
+	orders_panel.visible = not selected_ids.is_empty() or selected_building >= 0
+	order_grid.show_orders(OrderList.for_selection(session.state, session.data, selected_ids, selected_building, session.is_resolving, session.me))
 	_refresh_crew()
 	var queued: Array[Dictionary] = []
 	if selected_ids.is_empty():
@@ -839,7 +829,7 @@ func _refresh_crew() -> void:
 	if info.is_empty() and site != null and site.owner == session.me and not site.complete and not site.is_ruined():
 		var at: int = WorkSplit.builders(session.state, session.me, site.id).size()
 		info = {"crew": at, "max": session.data.max_builders(site.kind),
-			"turns": ceili(float(site.effort - site.progress) / Squads.men(WorkSplit.builders(session.state, session.me, site.id))) if at > 0 else 0}
+			"turns": 0} # los turnos ya los dice la cabecera
 	crew_row.visible = not info.is_empty()
 	if info.is_empty():
 		return
@@ -850,7 +840,7 @@ func _refresh_crew() -> void:
 func _build_crew_row() -> void:
 	crew_row = HBoxContainer.new()
 	crew_row.add_theme_constant_override("separation", 6)
-	crew_row.tooltip_text = "Grupos de aldeanos en la obra, los que caben y turnos de trabajo sin contar el camino.\nPara mandar más, selecciónalos y haz clic derecho en ella."
+	crew_row.tooltip_text = "Grupos de aldeanos en la obra, los que caben y, al colocarla, turnos de trabajo sin contar el camino.\nPara mandar más, selecciónalos y haz clic derecho en ella."
 	var icon := TextureRect.new()
 	icon.texture = art.get_texture("ui/villager")
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

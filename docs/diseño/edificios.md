@@ -116,7 +116,7 @@ tropas y atajo de teclado son los mismos, y los guardados no cambian.
 
 ## Construcción
 
-- En el panel «Construir» se elige el edificio (el botón muestra el coste y se desactiva si no hay madera; quién va, en «Grupos de
+- Con aldeanos seleccionados se elige el edificio (el botón muestra el coste y se desactiva si no hay madera; quién va, en «Grupos de
   aldeanos» de `economia.md`), y se
   coloca sobre casillas libres, transitables, sin recursos, dentro del mapa y ya exploradas; la casilla pulsada es la
   esquina superior izquierda. La cuadrícula solo se ve mientras se coloca.

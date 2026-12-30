@@ -221,6 +221,11 @@ func builders_for(effort: int) -> int:
 	return maxi(ceili(float(effort) / maxi(squad("villager"), 1)), 1)
 
 
+## Turnos que tardan `groups` grupos completos en una obra de `effort`. Es lo que ve el jugador: nunca los de un aldeano suelto.
+func group_turns(effort: int, groups: int = 1) -> int:
+	return maxi(ceili(float(effort) / (maxi(groups, 1) * maxi(squad("villager"), 1))), 1)
+
+
 func is_buildable(kind: String) -> bool:
 	return buildings.has(kind) and bool(buildings[kind].get("buildable", false))
 

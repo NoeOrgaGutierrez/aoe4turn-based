@@ -56,12 +56,12 @@ static func when_text(turns: int, count: int) -> String:
 
 
 static func _site(state: GameState, data: GameData, b: Building, who: String) -> Dictionary:
-	var men: int = WorkSplit.builders(state, who, b.id).size()
+	var tended: bool = not WorkSplit.builders(state, who, b.id).is_empty()
 	return {"icon": data.portrait_key(b.kind), "kind": b.kind, "sprite": data.sprite_kind(b.kind, state.civ_of(who)), "civ": state.civ_of(who),
 		"age": b.monument_age if b.monument_age > 0 else maxi(state.age_of(who), data.kind_age(b.kind)), "color": state.color_of(who, data),
 		"name": ("Reparar: %s" if b.repairing else "%s") % (data.monument_name(state.civ_of(who), b.monument_age) if b.monument_age > 0 \
 			else state.building_name(b, data)),
-		"turns": ceili(float(b.effort - b.progress) / men) if men > 0 else 0, "progress": clampf(float(b.progress) / maxi(b.effort, 1), 0.0, 1.0)}
+		"turns": WorkSplit.turns_left(state, data, b) if tended else 0, "progress": clampf(float(b.progress) / maxi(b.effort, 1), 0.0, 1.0)}
 
 
 ## Junta lo de la misma clase: se queda con lo que antes acaba.

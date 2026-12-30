@@ -130,7 +130,7 @@ func test_building_under_construction_shows_progress() -> void:
 	b.progress = 2
 	var r: Dictionary = _sum(s, [] as Array[int], b.id)
 	assert_eq(r["title"], "Casa")
-	assert_eq(r["detail"], "{repair} 2/6")
+	assert_eq(r["detail"], "{repair} {turn} 1", "le queda un turno de un grupo")
 	assert_eq(int(r["progress"]["current"]), 2)
 	assert_eq(int(r["progress"]["max"]), 6)
 

@@ -23,9 +23,9 @@ func _init(state: GameState, data: GameData, who: String, model: Texture2D, icon
 	for id in data.monument_advantages(civ, target):
 		row.add_child(_card(data, id, data.monument_name(civ, target), model, icon_of.call(data.advantage_icon(id)), reason == ""))
 	var info := IconText.new(16, CARD_WIDTH)
-	info.show_text("%s     {turn} %d     {villager} máx. %d" % [IconText.cost(data.age_cost(target)), state.mods_of(who, data).age_effort(target),
+	info.show_text("%s     {turn} %d     {villager} máx. %d" % [IconText.cost(data.age_cost(target)), data.group_turns(state.mods_of(who, data).age_effort(target)),
 		data.max_builders("monument")], IconText.DEFAULT_COLOR, HORIZONTAL_ALIGNMENT_CENTER)
-	info.tooltip_text = "Coste, turnos de trabajo de un aldeano y cuántos pueden ayudar"
+	info.tooltip_text = "Coste, turnos que tarda un grupo de aldeanos y cuántos grupos caben"
 	box.add_child(info)
 	if reason != "":
 		var why: Label = add_label(reason, 14, OrderButton.BAD_COLOR)

@@ -75,10 +75,6 @@ func test_panel_texts() -> void:
 	assert_eq(SelectionSummary.status_text(b, 5), "")
 	b.queue.append({"unit_kind": "villager", "cost": {}, "remaining": 2})
 	assert_eq(SelectionSummary.status_text(b, 5), "Cola 1/5")
-	b.complete = false
-	b.effort = 10
-	b.progress = 4
-	assert_eq(SelectionSummary.status_text(b, 0), "{repair} 4/10")
 
 
 func test_build_reasons_cover_unexplored() -> void:
