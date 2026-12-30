@@ -182,7 +182,7 @@ Implementada en `TurnAnimator` (`src/ui/turn_animator.gd`), solo presentación (
   que pase un peligro para volver a lo suyo ni los que se ponen a salvo.
 - Un **centro urbano sin nada en cola** que podría entrenar algo se recuerda una vez por turno, después de las unidades: así no se olvida
   encargar aldeanos. Con «Repetir» no hace falta.
-- Para dejar a una unidad quieta a propósito: **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
+- Para dejar a una unidad quieta a propósito (solo en línea; contra la IA, «Defenderse», `turnos_por_orden.md`): **Montar guardia** (`Unit.guard` = `guard`, hasta que reciba otra orden) y
   **Descansar** (`rest`, solo este turno). No cambian lo que hace: un soldado de guardia ataca y contraataca según su
   postura. Se guardan con la partida y van en el registro de órdenes de la red (`set_guard`).
 

@@ -225,7 +225,10 @@ func test_end_turn_without_orders() -> void:
 	s.end_turn()
 	assert_eq(s.state.turn, 2)
 	var after: Dictionary = s.state.to_dict()
-	assert_eq(after["units"], before["units"], "las unidades no cambian")
+	for u: Dictionary in after["units"]:
+		assert_true(u["defending"], "sin hacer nada, se defiende")
+		u.erase("defending")
+	assert_eq(after["units"], before["units"], "por lo demás, las unidades no cambian")
 
 
 func test_orders_ignored_while_resolving() -> void:

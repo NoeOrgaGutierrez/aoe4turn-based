@@ -132,7 +132,8 @@ base de un enemigo (`EnemyBase`, ver `economia.md`).
   atacado y puede salvar (`help_allies`), mandar al más rápido a por tesoros a `loot_distance`, y volver a la reunión.
 - **Curarse**: solo salen los que tienen el `heal_pct` de su vida; los demás esperan si tienen al lado quien los cure (prelado).
   De una oleada, los que bajan del `hurt_pct` y no tienen a nadie encima vuelven a casa si allí hay uno.
-- **Posturas**: los de casa, a la defensiva, para no salir detrás del primero que pase; los que atacan, agresivos (en fácil, todos agresivos).
+- **Posturas** (solo suyas; el jugador no tiene): los de casa, a la defensiva, para no salir detrás del primero que pase; los que atacan, agresivos (en fácil, todos
+  agresivos). Atacar o quedarse a defenderse lo decide `brave_pct` (`turnos_por_orden.md`).
 - **En apuros** (`rival_ai_apuros.gd`): cancela las obras sin empezar que tienen enemigos a `site_danger` (6) si no puede echarlos, y no pone otras
   ahí. Si va perdiendo y no puede pagar ni una tropa, cancela una mejora en cola para recuperar lo pagado.
 - **A salvo**: si la mitad de sus aldeanos huye y sus tropas no pueden, los mete en el centro urbano, `shelter_turns` (6) turnos como mucho.

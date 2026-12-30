@@ -715,7 +715,7 @@ static func _plan_counters(state: GameState, data: GameData, hits: Array[Diction
 				best = a
 				best_dmg = int(by[aid])
 		if best != null:
-			counters.append({"a": v, "unit": best, "damage": UnitTraits.damage(state, data, v, best), "men": v.figures()})
+			counters.append({"a": v, "unit": best, "damage": UnitTraits.answer(state, data, v, best), "men": v.figures()})
 	return counters
 
 
@@ -1859,6 +1859,8 @@ static func _blocked_building_chase(state: GameState, data: GameData, u: Unit, t
 static func _chase_of(state: GameState, data: GameData, u: Unit) -> Dictionary:
 	var o: Order = u.order
 	if o == null or not o.is_active():
+		if TroopTurns.on(state) and not state.ai.has(u.owner):
+			return {} # sin órdenes se defiende (`TroopTurns.finish`)
 		if u.attack > 0 and data.is_military(u.kind):
 			# Posturas (#243, parte 5): quieta no se mueve (golpea lo que tenga a alcance en cualquier paso);
 			# defensiva persigue poco desde su puesto (donde quedó inactiva) y vuelve; agresiva, como siempre.

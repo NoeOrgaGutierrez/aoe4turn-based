@@ -49,6 +49,7 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 		var u: Unit = state.units.get(id)
 		if u == null or u.acted == Unit.ACT_STRUCK or u.is_idle():
 			continue
+		u.defending = false
 		if not is_troop(data, u) and u.order.type != Order.TYPE_MOVE:
 			workers.append(id)
 			continue
@@ -63,36 +64,47 @@ static func act(state: GameState, data: GameData, ids: Array[int]) -> Array[Dict
 	return out
 
 
-## Acaba el turno de las tropas de `who`: lo que quedaba por hacer (órdenes de varios turnos, tropas sueltas que ven a un enemigo) y
-## los disparos de sus torres y centros urbanos.
+## Acaba el turno de las tropas de `who`: lo que quedaba por hacer (órdenes de varios turnos) y los disparos de sus torres y centros
+## urbanos. Quien no ha hecho nada se defiende hasta que lo haga. Las de la máquina, además, atacan a quien vean si les conviene: es su
+## manera de dar esa orden.
 static func finish(state: GameState, data: GameData, who: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	TurnResolver._remove_dead(state)
+	var machine: bool = state.ai.has(who)
 	var fighters: Array[Unit] = []
 	var walkers: Array[int] = []
 	var ids: Array = state.units.keys()
 	ids.sort()
 	for id in ids:
 		var u: Unit = state.units[id]
-		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u):
+		if u.owner != who or u.acted == Unit.ACT_STRUCK or not is_troop(data, u) or (u.is_idle() and not machine):
 			continue
-		var soldier: bool = u.attack > 0 and data.is_military(u.kind)
 		if u.is_idle() and u.spent > 0:
 			u.acted = Unit.ACT_HALTED # se queda donde la han puesto: solo pega a quien tenga a tiro
-		if (soldier and u.is_idle() and not TurnResolver._chase_of(state, data, u).is_empty()) or (not u.is_idle() and u.order.type == Order.TYPE_ATTACK):
+		if u.is_idle() and _soldier(data, u):
+			var chase: Dictionary = TurnResolver._chase_of(state, data, u)
+			if not chase.is_empty():
+				if _worth(state, data, u, chase.get("tu")):
+					fighters.append(u)
+				continue
+		if not u.is_idle() and u.order.type == Order.TYPE_ATTACK:
 			fighters.append(u)
 		else:
 			walkers.append(id)
 	_strike_all(state, data, fighters, out)
 	_walk(state, data, walkers, out)
-	# A quien ha acabado al lado de un enemigo sin pegar no se le escapa el golpe.
-	for id in ids:
-		var u: Unit = state.units.get(id)
-		if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or u.attack <= 0 or not data.is_military(u.kind):
-			continue
-		TurnResolver._hold_aim(state, data, TurnResolver._chase(u, null, null))
-		if u.attack_unit_id >= 0:
-			_blows(state, data, [u] as Array[Unit], out, true)
+	if machine:
+		for id in ids: # a quien ha acabado al lado de un enemigo sin pegar no se le escapa el golpe
+			var u: Unit = state.units.get(id)
+			if u == null or u.dead or u.owner != who or u.acted == Unit.ACT_STRUCK or not _soldier(data, u):
+				continue
+			TurnResolver._hold_aim(state, data, TurnResolver._chase(u, null, null))
+			if u.attack_unit_id >= 0 and _worth(state, data, u, state.units[u.attack_unit_id]):
+				_blows(state, data, [u] as Array[Unit], out, true)
+			u.attack_unit_id = -1
+	for u: Unit in state.units.values():
+		if u.owner == who:
+			u.defending = u.is_idle() and u.spent == 0 and u.acted == Unit.ACT_FREE
 	var shots: Array[Dictionary] = Defensas.apply_shots(Defensas.plan_shots(state, data, who))
 	out.append_array(shots)
 	for ev in shots:
@@ -102,6 +114,26 @@ static func finish(state: GameState, data: GameData, who: String) -> Array[Dicti
 			out[-1]["counted"] = true
 	_settle(state, data, out)
 	return out
+
+
+static func _soldier(data: GameData, u: Unit) -> bool:
+	return u.attack > 0 and data.is_military(u.kind)
+
+
+## ¿Le compensa a la tropa `u` de la máquina atacar a `t` en vez de defenderse? Compara la parte de cada una que cae en el choque, por lo
+## que cuestan; se conforma con `brave_pct` de cada 100 (`data/ai.json`; 0 = ataca siempre).
+static func _worth(state: GameState, data: GameData, u: Unit, t: Unit) -> bool:
+	var brave: int = data.ai_param("brave_pct", String(state.ai.get(u.owner, "")))
+	if t == null or brave <= 0:
+		return true
+	var blow: int = UnitTraits.damage(state, data, u, t)
+	if blow >= t.hp or not _soldier(data, t) or not data.can_target(t, u) or data.unit_range(t) < mini(data.unit_range(u), TurnResolver._cheb(u.pos, t.pos)):
+		return true
+	return _value(data, t) * blow * u.max_hp * 100 >= _value(data, u) * mini(UnitTraits.answer(state, data, t, u), u.hp) * t.max_hp * brave
+
+
+static func _value(data: GameData, u: Unit) -> int:
+	return maxi(data.unit_cost(u.kind).values().reduce(func(a: int, b: int) -> int: return a + b, 0), 1)
 
 
 static func _strike_all(state: GameState, data: GameData, men: Array[Unit], out: Array[Dictionary]) -> void:
@@ -115,6 +147,7 @@ static func _strike_all(state: GameState, data: GameData, men: Array[Unit], out:
 	for u in men:
 		if u.dead or u.is_idle() == ordered[u.id]:
 			continue
+		u.defending = false
 		out.append_array(TurnResolver._move_phase(state, data, TurnResolver._counts(state.units), [u.id] as Array[int]))
 		_blows(state, data, [u] as Array[Unit], out)
 
@@ -134,6 +167,7 @@ static func _blows(state: GameState, data: GameData, men: Array[Unit], out: Arra
 	var struck: Array[Unit] = []
 	for u in men:
 		if u.attack_unit_id >= 0 or u.attack_building_id >= 0:
+			u.defending = false
 			struck.append(u)
 	if not struck.is_empty():
 		var order: int = out.size()

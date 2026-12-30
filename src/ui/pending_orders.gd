@@ -25,11 +25,21 @@ static func needs_orders(state: GameState, u: Unit, worker: bool = false) -> boo
 	return foe == null or foe.dead
 
 
+## ¿Se ha movido `u`, aún no ha pegado y tiene a un enemigo a tiro? Las tropas no atacan solas: se recuerda.
+static func can_strike(state: GameState, data: GameData, u: Unit) -> bool:
+	if u.dead or u.guard != "" or not u.is_idle() or u.spent == 0 or u.acted == Unit.ACT_STRUCK or u.attack <= 0 or not data.is_military(u.kind):
+		return false
+	var fog: Vision = state.vision_of(u.owner)
+	return state.units.values().any(func(t: Unit) -> bool:
+		return not t.dead and not state.allied(t.owner, u.owner) and data.can_target(u, t) and (fog == null or fog.is_visible(t.pos)) \
+			and TurnResolver._cheb(u.pos, t.pos) <= data.unit_range(u))
+
+
 ## Unidades de `who` sin órdenes, cada una por su lado y cada ejército junto, por id de la primera.
 static func groups(state: GameState, data: GameData, who: String) -> Array[Array]:
 	var left: Array[Unit] = []
 	for u: Unit in state.units.values():
-		if u.owner == who and needs_orders(state, u, data.can_work(u.kind)) and not (data.can_work(u.kind) and state.sheltering.has(who)):
+		if u.owner == who and (needs_orders(state, u, data.can_work(u.kind)) or can_strike(state, data, u)) and not (data.can_work(u.kind) and state.sheltering.has(who)):
 			left.append(u)
 	left.sort_custom(func(a: Unit, b: Unit) -> bool: return a.id < b.id)
 	var out: Array[Array] = []

@@ -78,7 +78,7 @@ static func plan_shots(state: GameState, data: GameData, who: String = "") -> Ar
 				best = u
 				best_d = d
 		if best != null:
-			shots.append({"b": b, "unit": best, "damage": data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + int(shot["extra"])})
+			shots.append({"b": b, "unit": best, "damage": UnitTraits.braced(data, data.defense_damage(b.kind, best.kind, UnitTraits.armor_of(state, data, best)) + int(shot["extra"]), best)})
 	return shots
 
 

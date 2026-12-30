@@ -10,7 +10,17 @@ extends RefCounted
 static func damage(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
 	var all: int = _one(state, data, a, t) * a.figures()
 	var rule: Dictionary = data.units.get(a.kind, {}).get("splash", {})
-	return all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1)
+	return braced(data, all if rule.is_empty() else all + int(all * float(rule["value"])) * (_splashed(rule, t) - 1), t)
+
+
+## Lo que le queda por recibir a `t` de un golpe de `damage`: menos si se defiende.
+static func braced(data: GameData, damage: int, t: Unit) -> int:
+	return maxi(damage * int(data.defend_rules()["taken_pct"]) / 100, data.min_damage()) if t.defending else damage
+
+
+## Lo que pega `u` al responder a `t`: más si se defiende.
+static func answer(state: GameState, data: GameData, u: Unit, t: Unit) -> int:
+	return damage(state, data, u, t) * (int(data.defend_rules()["answer_pct"]) if u.defending else 100) / 100
 
 
 static func _one(state: GameState, data: GameData, a: Unit, t: Unit) -> int:
@@ -49,7 +59,7 @@ static func splash_hits(state: GameState, data: GameData, a: Unit, t: Unit) -> A
 		var o: Unit = state.units[id]
 		if o.id != t.id and not o.dead and not state.allied(o.owner, a.owner) and data.can_target(a, o) \
 				and _distance(o.pos, t.pos) <= int(rule["radius"]):
-			out.append({"unit": o, "damage": maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage())})
+			out.append({"unit": o, "damage": braced(data, maxi(int(_one(state, data, a, o) * a.figures() * float(rule["value"])) * _splashed(rule, o), data.min_damage()), o)})
 	return out
 
 
