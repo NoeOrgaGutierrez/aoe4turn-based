@@ -83,6 +83,20 @@ recolectar, construir, trabajar en granjas ni depositar (`can_work: false`): esa
 motivo y el HUD no las ofrece. Se empieza con uno y se crean más en el centro urbano desde la primera edad,
 sin límite propio (ocupan población). Produce el centro urbano (aldeanos y exploradores) y, con #220, el cuartel (lanceros).
 
+## En reposo
+
+Pedido de Noe (30 dic 2026): que las tropas paradas no parezcan estatuas, sobre todo el caza, que se quedaba clavado en el aire.
+Es solo dibujo: no cambia ninguna regla ni la casilla de nadie.
+
+- **El caza no se para**: da vueltas sobre su casilla (una cada 4,5 s, a 0,8 casillas del centro), inclinado hacia dentro y con la sombra debajo.
+  Al recibir una orden sale de la vuelta girando hacia donde va, y al llegar la abre poco a poco desde el centro. Su aro de selección no
+  sale de la casilla; se selecciona pulsando en la casilla o en el propio avión. Se dibuja por encima de árboles y edificios.
+- **Los demás** respiran y de vez en cuando hacen un gesto a cada lado, cada unidad y cada figura a su aire: a pie miran y cambian el peso
+  de pierna; los caballos bajan la cabeza, rascan el suelo y sacuden la cola; los sirvientes de cañones y catapultas otean con la mano en la
+  frente; el tanque gira la torreta, el lanzacohetes mueve los tubos, el todoterreno y el camión tiemblan con el motor en marcha.
+- El reposo sigue mientras se anima el turno para quien no hace nada.
+- Código: `src/ui/unit_rest.gd`; orden de las poses, `rest_sequence` en `data/visual_states.json`; cómo se dibujan, `docs/ART.md`.
+
 ## Selección y órdenes
 
 - Clic para seleccionar una unidad, arrastre para varias; clic en vacío para deseleccionar.

@@ -24,6 +24,7 @@ con `art/codigo/lib/` y sigue valiendo (sus reglas están más abajo).
 | `maquinas.gd` | Coches, camiones, grúas y máquinas de las últimas edades |
 | `efectos/aspas.gd` | Aspas del molino, que giran |
 | `generar_unidades.gd` | Hojas de unidad: todas las direcciones y fotogramas en una sola foto |
+| `reposo.gd` | Poses de las unidades paradas: respiración y gestos |
 | `figura.gd`, `montura.gd`, `artilleria.gd` | Persona articulada (traje, armas, posturas), caballos y máquinas de guerra |
 | `generar_retratos.gd` | Retratos: todas las tropas de una civilización en una foto, recortadas |
 | `ropa.gd` | Colores y trajes que comparten varias civilizaciones |
@@ -64,6 +65,9 @@ $G casa_inglaterra                        # hojas definitivas en assets/art/ y c
 - **Edificios de una sola civilización** (cabaña de caza, ovoo, escuela militar): `edificios/unicos.gd`, uno por función.
 - **Unidades**: `generar_unidades.gd -- inglaterra "espadachin@walk" --vista` (sin `--vista`, hoja definitiva). Si una civilización
   no tiene hoja propia de una tropa, el juego usa la común.
+- **Reposo** (`idle`): 8 poses, las mismas para todas las unidades (`reposo.gd`): 0-3 llenan el pecho, 4-5 son un gesto a un lado y 6-7 al
+  otro. El catálogo lleva `"rest": "poses"` y el juego las encadena con `rest_sequence`. Lo que vuela lleva `"rest": "orbit"`: cada columna
+  vira un octavo de la fila siguiente, así que la hoja entera es una vuelta de 64 rumbos y el juego mueve la unidad en círculo.
 - **Retratos**: `generar_retratos.gd -- china` (con `--vista`, solo la foto; con `/dragoon_`, solo esa tropa y mucha menos memoria). Cada tropa sale en `ui/portrait_<tropa>_<civ>_age<N>`.
 - **Tropa nueva**: una línea en `TROPAS` de `unidades/<civ>.gd` con su traje; cascos, escudos y armas, en `figura.gd`. Mira que el arma
   no toque el borde de la celda (`Tropa.hojas` da el tamaño según el arma).

@@ -70,7 +70,7 @@ func _carga(alza: float) -> void:
 ## Camión de reparto con la caja del color del jugador y toldo de lona.
 func _camion(anim: String, i: int, n: int) -> void:
 	var gira := TAU * i / n if anim == "walk" else 0.0
-	var bota := Vector3(0, 0.006 * sin(gira * 2.0), 0)
+	var bota := Vector3(0, 0.006 * (sin(gira * 2.0) if anim == "walk" else [0.0, 1.0, 0.2, 0.8][i % 4]), 0)
 	T.postura = Transform3D(Basis().scaled(Vector3.ONE * 1.12), Vector3.ZERO)
 	var gris := Color(0.16, 0.165, 0.175)
 	T.bloque("acero", Transform3D(Basis(), bota + Vector3(0, 0.12, 0)), Vector3(0.24, 0.05, 0.86), gris)

@@ -39,14 +39,14 @@ func construir(taller: Taller, clave: String, i: int, n: int) -> void:
 	var partes := clave.get_slice("/", 1).trim_prefix("supply_wagon_").split("_") # animación, civilización[, ageN]
 	var gira := -TAU * i / n / 2.0 if partes[0] == "walk" else 0.0
 	if partes[1] == CAMION:
-		_camion(gira, i, n)
+		_camion(gira, partes[0] == "walk", i, n)
 		return
 	var edad := int(partes[2].trim_prefix("age")) if partes.size() > 2 else EDADES[0]
 	T.postura = Transform3D(Basis(), Vector3(0, 0, -0.02))
 	Montura.new().construir(T, TIRO.merged({"base": Vector3(0, 0, 0.42)}), partes[0], i, n)
 	_carro(TOLDO.get(partes[1], "arcos"), edad, gira)
 	var o := Vector3(0, 0.0, -0.10)
-	Figura.new().construir(T, _traje(partes[1], edad), "idle", i, n, o, true)
+	Figura.new().construir(T, _traje(partes[1], edad), "idle", i if partes[0] == "idle" else 0, n, o, true)
 	for s: float in [-1.0, 1.0]: # riendas
 		T.viga(Vector3(0.05 * s, 0.62, 0.05), Vector3(0.05 * s, 0.66, 0.62), 0.008, Montura.CUERO, "cuero")
 
@@ -142,8 +142,8 @@ func _fieltro() -> void:
 
 
 ## Camión militar de tres ejes: cabina, caja abierta con cajas y bidones, y lona recogida delante.
-func _camion(gira: float, i: int, n: int) -> void:
-	var o := Vector3(0, 0.006 * sin(TAU * i / n * 2.0) if gira != 0.0 else 0.0, 0)
+func _camion(gira: float, anda: bool, i: int, n: int) -> void:
+	var o := Vector3(0, 0.006 * sin(TAU * i / n * 2.0) if anda else [0.0, 1.0, 0.2, 0.8][i % 4] * 0.006, 0)
 	T.postura = Transform3D(Basis().scaled(Vector3.ONE * 1.12), Vector3.ZERO)
 	var gris := Color(0.14, 0.145, 0.15)
 	T.bloque("acero", Transform3D(Basis(), o + Vector3(0, 0.14, 0)), Vector3(0.24, 0.05, 0.92), gris)

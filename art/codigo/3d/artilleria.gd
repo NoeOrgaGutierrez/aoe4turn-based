@@ -2,6 +2,7 @@ extends RefCounted
 ## Cañones, tanque, caza y todoterreno de las hojas de unidades. Miran hacia +z.
 const Taller := preload("res://art/codigo/3d/taller.gd")
 const Piezas := preload("res://art/codigo/3d/piezas.gd")
+const Reposo := preload("res://art/codigo/3d/reposo.gd")
 const X := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const Z := Vector3(0, 0, 1)
@@ -87,16 +88,37 @@ func _fogonazo(p: Vector3, d: Vector3, k: float) -> void:
 		T.bola("cal", Transform3D(Basis(), p + d * (0.10 + 0.035 * i) * k + Vector3(cos(a), sin(a) * 0.7 + 0.3, 0) * 0.05 * k), Vector3.ONE * (0.045 + 0.007 * (i % 3)) * k, Color(0.80, 0.80, 0.78), 8)
 
 
+## Tiembla con el motor al ralentí (reposo) o con el camino.
+func _bota(k: float) -> float:
+	return k * sin(TAU * _i / _n) if _anim == "walk" else (k * [0.0, 1.0, 0.2, 0.8, 0.0, 0.8, 0.0, 0.8][_i % Reposo.POSES] if _anim == "idle" else 0.0)
+
+
+## Lo que se vence la punta de una antena.
+func _cimbreo() -> Vector3:
+	return X * (Reposo.gesto(_i) * 0.05 + Reposo.respira(_i) * 0.03 - 0.015) if _anim == "idle" else Vector3.ZERO
+
+
+## Sirviente de la pieza. En reposo respira, se inclina a mirar y uno de los dos, por turnos, otea con la mano en la frente.
 func _artillero(p: Vector3, edad: int) -> void:
 	var u: Color = CAMPANA.get(_civ, Color(0.55, 0.45, 0.28)) if edad == 5 else (VERDE * 0.92 if edad == 6 else Color(0.80, 0.74, 0.60))
+	var aire := (Reposo.respira(_i) if p.x < 0 else 1.0 - Reposo.respira(_i)) if _anim == "idle" else 0.0
+	var gesto := Reposo.gesto(_i) * signf(p.x) if _anim == "idle" else 0.0
+	var otea := maxf(gesto, 0.0)
+	var v := p + Vector3(gesto * 0.030, aire * 0.016 - absf(gesto) * 0.008, minf(gesto, 0.0) * -0.045) # de cintura para arriba
 	for s: float in [-1.0, 1.0]:
 		T.miembro("tela", p + Vector3(0.03 * s, 0.38, 0), p + Vector3(0.045 * s, 0.05, 0.05 * s), 0.040, 0.026, u)
 		T.bola("cuero", Transform3D(Basis(), p + Vector3(0.045 * s, 0.03, 0.05 * s + 0.02)), Vector3(0.026, 0.024, 0.050), Color(0.10, 0.08, 0.07), 8)
-		T.miembro("equipo", p + Vector3(0.10 * s, 0.64, 0), p + Vector3(0.11 * s, 0.48, 0.13), 0.036, 0.026, EQUIPO)
-		T.bola("piel", Transform3D(Basis(), p + Vector3(0.105 * s, 0.47, 0.145)), Vector3.ONE * 0.026, Color(0.70, 0.44, 0.29), 8)
-	T.torno("equipo", Transform3D(Basis(), p + Y * 0.36), [[-0.05, 0.095, 0.080], [0.08, 0.085, 0.064], [0.20, 0.108, 0.072], [0.29, 0.07, 0.055], [0.31, 0.03, 0.03]], EQUIPO, 14)
-	T.bola("piel", Transform3D(Basis(), p + Vector3(0, 0.74, 0.008)), Vector3(0.048, 0.056, 0.055), Color(0.74, 0.48, 0.32), 10)
-	var c := Transform3D(Basis(), p + Y * 0.765)
+		var codo := v + Vector3(0.11 * s, 0.48, 0.13)
+		var mano := v + Vector3(0.105 * s, 0.47, 0.145)
+		if s > 0 and otea > 0.0:
+			codo = codo.lerp(v + Vector3(0.175, 0.63, 0.09), otea)
+			mano = mano.lerp(v + Vector3(0.050, 0.755, 0.085), otea)
+			T.miembro("equipo", codo, mano, 0.028, 0.024, EQUIPO)
+		T.miembro("equipo", v + Vector3(0.10 * s, 0.64, 0), codo, 0.036, 0.026, EQUIPO)
+		T.bola("piel", Transform3D(Basis(), mano), Vector3.ONE * 0.026, Color(0.70, 0.44, 0.29), 8)
+	T.torno("equipo", Transform3D(Basis(), v + Y * 0.36), [[-0.05, 0.095, 0.080], [0.08, 0.085, 0.064], [0.20, 0.108, 0.072], [0.29, 0.07, 0.055], [0.31, 0.03, 0.03]], EQUIPO, 14)
+	T.bola("piel", Transform3D(Basis(), v + Vector3(gesto * 0.012, 0.74, 0.008)), Vector3(0.048, 0.056, 0.055), Color(0.74, 0.48, 0.32), 10)
+	var c := Transform3D(Basis(), v + Vector3(gesto * 0.012, 0.765, 0))
 	var negro := Color(0.10, 0.09, 0.09)
 	match "salacot" if edad == 6 else ("capelina" if edad == 3 and CIVS[_civ][0] == "ala" else String(CIVS[_civ][0 if edad < 5 else 1])):
 		"capelina": # casco de ala de la Edad del Hierro, con cofia
@@ -343,7 +365,7 @@ func _pieza(edad: int) -> void:
 
 func _tanque() -> void:
 	var v := VERDE
-	var bota: float = 0.006 * sin(TAU * _i / _n) if _anim == "walk" else 0.0
+	var bota: float = _bota(0.006)
 	var o := Vector3(0, bota, 0)
 	for s: float in [-1.0, 1.0]:
 		T.bloque("cuero", Transform3D(Basis(), Vector3(0.235 * s, 0.10, 0)), Vector3(0.12, 0.17, 0.92), GOMA, 0.0, 0.03)
@@ -359,21 +381,21 @@ func _tanque() -> void:
 	for s: float in [-1.0, 1.0]:
 		T.bloque("luz", Transform3D(Basis(), o + Vector3(0.13 * s, 0.20, 0.475)), Vector3(0.040, 0.025, 0.012), Color(1.0, 0.92, 0.70))
 	# torreta
-	var t := o + Vector3(0, 0.27, -0.04)
-	T.bloque("acero", Transform3D(Basis(), t + Vector3(0, 0.065, 0)), Vector3(0.36, 0.14, 0.40), v * 1.1, 0.0, 0.05)
-	T.bloque("acero", Transform3D(Basis(), t + Vector3(0, 0.065, 0.20)), Vector3(0.20, 0.10, 0.12), v * 1.05, 0.0, 0.02)
-	T.bloque("equipo", Transform3D(Basis(), t + Vector3(0, 0.139, -0.03)), Vector3(0.235, 0.010, 0.275), EQUIPO)
+	var t := Transform3D(Basis(Y, Reposo.gesto(_i) * 0.42 if _anim == "idle" else 0.0), o + Vector3(0, 0.27, -0.04)) # en reposo, vigila a los lados
+	T.bloque("acero", t * Transform3D(Basis(), Vector3(0, 0.065, 0)), Vector3(0.36, 0.14, 0.40), v * 1.1, 0.0, 0.05)
+	T.bloque("acero", t * Transform3D(Basis(), Vector3(0, 0.065, 0.20)), Vector3(0.20, 0.10, 0.12), v * 1.05, 0.0, 0.02)
+	T.bloque("equipo", t * Transform3D(Basis(), Vector3(0, 0.139, -0.03)), Vector3(0.235, 0.010, 0.275), EQUIPO)
 	for s: float in [-1.0, 1.0]:
-		T.bloque("equipo", Transform3D(Basis(Z, 0.35 * s), t + Vector3(0.166 * s, 0.075, -0.02)), Vector3(0.012, 0.085, 0.22), EQUIPO)
-	T.cilindro("acero", t + Vector3(0.07, 0.14, -0.06), 0.052, 0.052, 0.035, v * 1.25, 14)
-	T.viga(t + Vector3(0.07, 0.19, -0.06), t + Vector3(0.07, 0.20, 0.10), 0.014, HIERRO, "acero")
-	T.viga(t + Vector3(-0.12, 0.13, -0.14), t + Vector3(-0.13, 0.42, -0.17), 0.007, HIERRO, "acero")
+		T.bloque("equipo", t * Transform3D(Basis(Z, 0.35 * s), Vector3(0.166 * s, 0.075, -0.02)), Vector3(0.012, 0.085, 0.22), EQUIPO)
+	T.cilindro("acero", t * Vector3(0.07, 0.14, -0.06), 0.052, 0.052, 0.035, v * 1.25, 14)
+	T.viga(t * Vector3(0.07, 0.19, -0.06), t * Vector3(0.07, 0.20, 0.10), 0.014, HIERRO, "acero")
+	T.viga(t * Vector3(-0.12, 0.13, -0.14), t * Vector3(-0.13, 0.42, -0.17) + _cimbreo(), 0.007, HIERRO, "acero")
 	var atras: float = [0.0, 0.0, -0.10, -0.04][_i % 4] if _anim == "attack" else 0.0
-	T.miembro("acero", t + Vector3(0, 0.07, 0.22), t + Vector3(0, 0.08, 0.72 + atras), 0.028, 0.022, v * 0.95)
-	T.miembro("acero", t + Vector3(0, 0.078, 0.44 + atras), t + Vector3(0, 0.079, 0.52 + atras), 0.034, 0.034, v * 0.85)
-	T.miembro("acero", t + Vector3(0, 0.08, 0.70 + atras), t + Vector3(0, 0.08, 0.75 + atras), 0.032, 0.032, v * 0.7)
+	T.miembro("acero", t * Vector3(0, 0.07, 0.22), t * Vector3(0, 0.08, 0.72 + atras), 0.028, 0.022, v * 0.95)
+	T.miembro("acero", t * Vector3(0, 0.078, 0.44 + atras), t * Vector3(0, 0.079, 0.52 + atras), 0.034, 0.034, v * 0.85)
+	T.miembro("acero", t * Vector3(0, 0.08, 0.70 + atras), t * Vector3(0, 0.08, 0.75 + atras), 0.032, 0.032, v * 0.7)
 	if _anim == "attack" and _i == 2:
-		_fogonazo(t + Vector3(0, 0.08, 0.76), Z, 1.15)
+		_fogonazo(t * Vector3(0, 0.08, 0.76), Z, 1.15)
 
 
 func _placa(q: Array, c: Color, mat: String) -> void:
@@ -381,13 +403,16 @@ func _placa(q: Array, c: Color, mat: String) -> void:
 	T.cara(mat, [q[3], q[2], q[1], q[0]], c, q, 0.4)
 
 
-## Caza en vuelo: va a 1,1 casillas de altura y su sombra cae al suelo.
+## Caza en vuelo: va a 1,1 casillas de altura y su sombra cae al suelo. Nunca se para: en reposo la hoja es una vuelta entera en 64 rumbos.
 func _caza() -> void:
 	var alto := 1.05 + (0.02 * sin(TAU * _i / _n) if _anim != "die" else 0.0)
 	var giro := Basis()
 	if _anim == "die":
 		alto = [1.0, 0.75, 0.42, 0.10, 0.08][_i]
 		giro = Basis(X, [0.1, 0.35, 0.45, 0.10, 0.06][_i]) * Basis(Z, [0.2, 0.6, 0.8, 0.35, 0.30][_i])
+	elif _anim == "idle": # da vueltas sobre su casilla: cada pose vira un octavo más hacia la dirección siguiente, inclinado hacia dentro
+		giro = Basis(Y, -PI / 4 * _i / _n) * Basis(Z, 0.36) * Basis(X, -0.04)
+		alto = 1.05
 	elif _anim == "attack":
 		giro = Basis(X, [0.05, 0.16, 0.16, 0.05][_i])
 	T.postura = Transform3D(giro, Vector3(0, alto, 0))
@@ -414,7 +439,7 @@ func _caza() -> void:
 ## Camión de tres ejes con el lanzador sobre la caja: dos contenedores grandes o un haz de tubos, según el país.
 func _lanzacohetes() -> void:
 	var v := VERDE
-	var bota := 0.006 * sin(TAU * _i / _n) if _anim == "walk" else 0.0
+	var bota := _bota(0.006)
 	var o := Vector3(0, bota, 0)
 	for z: float in [0.33, -0.14, -0.36]:
 		for s: float in [-1.0, 1.0]:
@@ -434,11 +459,12 @@ func _lanzacohetes() -> void:
 		T.bloque("vidrio", Transform3D(Basis(), o + Vector3(0.167 * s, 0.425, 0.31)), Vector3(0.008, 0.075, 0.12), Color(0.16, 0.26, 0.30))
 		T.bloque("equipo", Transform3D(Basis(), o + Vector3(0.182 * s, 0.285, 0.32)), Vector3(0.008, 0.075, 0.18), EQUIPO)
 		T.bloque("luz", Transform3D(Basis(), o + Vector3(0.13 * s, 0.245, 0.474)), Vector3(0.045, 0.035, 0.010), Color(1.0, 0.94, 0.75))
-	T.viga(o + Vector3(-0.14, 0.47, 0.22), o + Vector3(-0.15, 0.78, 0.18), 0.007, HIERRO, "acero")
+	T.viga(o + Vector3(-0.14, 0.47, 0.22), o + Vector3(-0.15, 0.78, 0.18) + _cimbreo(), 0.007, HIERRO, "acero")
 	# lanzador, que se levanta para disparar
 	var sube: float = [0.42, 0.62, 0.62, 0.62][_i % 4] if _anim == "attack" else 0.20
+	var gira := Reposo.gesto(_i) * 0.16 if _anim == "idle" else 0.0
 	T.cilindro("acero", o + Vector3(0, 0.22, -0.26), 0.12, 0.10, 0.06, v * 0.85, 14)
-	var b := Transform3D(Basis(X, -sube), o + Vector3(0, 0.40 + 0.10 * (sube - 0.20), -0.22))
+	var b := Transform3D(Basis(Y, gira) * Basis(X, -sube), o + Vector3(0, 0.40 + 0.10 * (sube - 0.20), -0.22))
 	for s: float in [-1.0, 1.0]:
 		T.viga(o + Vector3(0.10 * s, 0.25, -0.28), b * Vector3(0.10 * s, -0.09, -0.05), 0.030, v * 0.8, "acero")
 	var cajas: bool = _civ in ["inglaterra", "francia", "alemania", "japon"]
@@ -474,7 +500,7 @@ func _lanzacohetes() -> void:
 
 func _todoterreno() -> void:
 	var v := VERDE
-	var bota := 0.008 * sin(TAU * _i / _n) if _anim == "walk" else 0.0
+	var bota := _bota(0.008)
 	var o := Vector3(0, bota, 0)
 	for q: Vector2 in [Vector2(-1, 0.27), Vector2(1, 0.27), Vector2(-1, -0.27), Vector2(1, -0.27)]:
 		_rueda(Vector3(0.17 * q.x, 0.095, q.y), 0.095, _giro() * 2.0, false)
@@ -490,13 +516,14 @@ func _todoterreno() -> void:
 		T.bloque("cuero", Transform3D(Basis(), o + Vector3(0.075 * s, 0.27, -0.10)), Vector3(0.10, 0.14, 0.05), Color(0.20, 0.17, 0.12))
 	T.torno("cuero", Transform3D(Basis(X, PI / 2), o + Vector3(0, 0.24, -0.44)), [[-0.03, 0.09, 0.09], [0.03, 0.09, 0.09], [0.031, 0.04, 0.04]], GOMA, 14)
 	var u := VERDE * 0.92
-	var p := o + Vector3(0.075, 0.20, -0.05) # conductor
+	var mira := Reposo.gesto(_i) if _anim == "idle" else 0.0
+	var p := o + Vector3(0.075, 0.20, -0.05) # conductor, que en reposo se asoma a los lados
 	T.torno("tela", Transform3D(Basis(), p), [[0.0, 0.075, 0.060], [0.16, 0.085, 0.060], [0.23, 0.05, 0.045], [0.25, 0.02, 0.02]], u, 12)
-	T.bola("piel", Transform3D(Basis(), p + Y * 0.30), Vector3(0.042, 0.050, 0.048), Color(0.74, 0.48, 0.32), 10)
-	T.torno("tela", Transform3D(Basis(), p + Y * 0.315), [[0.0, 0.058, 0.062], [0.03, 0.052, 0.056], [0.055, 0.001, 0.001]], u * 1.1, 12)
+	T.bola("piel", Transform3D(Basis(), p + Y * 0.30 + X * mira * 0.030), Vector3(0.042, 0.050, 0.048), Color(0.74, 0.48, 0.32), 10)
+	T.torno("tela", Transform3D(Basis(), p + Y * 0.315 + X * mira * 0.034), [[0.0, 0.058, 0.062], [0.03, 0.052, 0.056], [0.055, 0.001, 0.001]], u * 1.1, 12)
 	for s: float in [-1.0, 1.0]:
 		T.miembro("tela", p + Vector3(0.075 * s, 0.19, 0), p + Vector3(0.05 * s, 0.12, 0.14), 0.026, 0.020, u)
-	T.viga(o + Vector3(-0.13, 0.22, -0.34), o + Vector3(-0.14, 0.72, -0.38), 0.007, HIERRO, "acero")
+	T.viga(o + Vector3(-0.13, 0.22, -0.34), o + Vector3(-0.14, 0.72, -0.38) + _cimbreo(), 0.007, HIERRO, "acero")
 
 
 ## Restos ardiendo: humo negro y llamas cada vez mayores.
