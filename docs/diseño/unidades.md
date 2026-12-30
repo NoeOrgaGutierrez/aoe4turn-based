@@ -173,7 +173,8 @@ ver `edificios.md`, Construcción).
   saltos bruscos) en el modo normal; la lógica solo conoce casillas. Las figuras de una escuadra o de un grupo de aldeanos se dibujan en
   formación dentro de su casilla, con un solo aro; la que cae deja su cuerpo. En cada casilla se ve **una sola barra de vida**, grande y sin divisiones, con la
   vida sumada de todos los de un bando que están en ella, aldeanos incluidos (`IsoMapView.health_groups`). En una **granja**,
-  los cuatro se reparten por sus 3×3 casillas. Los dos **jinetes** van uno al lado del otro,
+  los cuatro se reparten por sus 3×3 casillas. Los dos **jinetes** van uno al lado del otro
+  miren hacia donde miren, cada uno en una de las dos columnas de la formación de cuatro, y giran juntos al cambiar de rumbo,
   con el sprite a escala 1,1. Un clic en la casilla de una escuadra la señala aunque le falten figuras. Sin cuadrícula visible.
 - Las unidades de la IA (cuando exista) usan las mismas reglas.
 - Visión y niebla: se miden desde el centro de la casilla de la unidad (ver `mapa.md`).

@@ -398,7 +398,7 @@ func unit_facing(u: Unit, sim: TurnAnimator = null, figure: int = 0) -> int:
 			d = sim.strike_facing_of(u.id, figure)
 		if sim != null:
 			return SpriteAnimator.direction_index(d)
-		if d != Vector2i.ZERO and figure > 0:
+		if d != Vector2i.ZERO and figure != 0:
 			return SpriteAnimator.direction_index(d)
 		if d != Vector2i.ZERO:
 			_facing[u.id] = SpriteAnimator.direction_index(d)
@@ -429,6 +429,7 @@ func _on_turn_resolved(events: Array[Dictionary]) -> void:
 	ghosts.clear()
 	corpses.clear()
 	_ranks.clear()
+	_wheel.clear()
 	_fallen.clear()
 	_evolved_from.clear()
 	for i in events.size():
@@ -635,11 +636,21 @@ func _spread_farmers(delta: float) -> void:
 			_apart.erase(u.id)
 
 
+## Hacia dónde mira la escuadra `u` entera, en casillas (`UnitSlots.heading_of`).
+func _front(u: Unit, sim: TurnAnimator = null) -> float:
+	return UnitSlots.heading_of(unit_facing(u, sim, -1))
+
+
+## Sitio de cada figura de `u` con la escuadra completa: dos jinetes giran con ella para ir siempre uno al lado del otro.
+func formation_of(u: Unit) -> Array[Vector2]:
+	return UnitSlots.formation(u.men(), _wheel[u.id] if _wheel.has(u.id) else _front(u))
+
+
 ## Dónde se dibuja cada figura en pie de `u`.
 func figure_spots(u: Unit) -> Array[Vector2]:
 	var at: Vector2 = unit_world_pos(u) + flight_offset(u)
 	var out: Array[Vector2] = []
-	var spots: Array = _ranks.get(u.id, UnitSlots.formation(u.men())).slice(0, standing(u))
+	var spots: Array = _ranks.get(u.id, formation_of(u)).slice(0, standing(u))
 	var apart: float = _apart.get(u.id, 0.0)
 	if apart > 0.0: # cultivan: cada uno en una parte de la granja, esté el grupo en la casilla que esté
 		var farm: Building = session.state.buildings.get(u.order.target_building_id) if u.order != null else null
@@ -683,13 +694,16 @@ var corpses: Array[Dictionary] = []
 var _ranks: Dictionary = {} # escuadra -> sitio de cada figura en pie, desde el centro de la casilla, mientras se ve el turno
 ## Lo que corre una figura para ocupar el sitio de otra que ha caído, en píxeles por segundo.
 const CLOSE_RANKS := 45.0
+var _wheel: Dictionary = {} # pareja de jinetes -> hacia dónde está formada mientras se ve el turno: gira poco a poco
+## Lo que gira una pareja de jinetes al cambiar de rumbo, en radianes por segundo.
+const WHEEL := 8.0
 
 
 ## Apunta las figuras de `u` que caen en este fotograma: las que están del lado del golpe. Las demás cierran filas.
 func _drop_fallen(u: Unit) -> void:
 	var now: int = standing(u)
 	if not _ranks.has(u.id):
-		_ranks[u.id] = UnitSlots.formation(u.men()).slice(0, now)
+		_ranks[u.id] = formation_of(u).slice(0, now)
 	var spots: Array[Vector2] = _ranks[u.id]
 	var push: Vector2 = animator.last_push(u.id) if spots.size() > now else Vector2.ZERO
 	while spots.size() > now:
@@ -704,9 +718,16 @@ func _drop_fallen(u: Unit) -> void:
 func _close_ranks(delta: float) -> void:
 	for id: int in _ranks:
 		var u: Unit = session.state.units.get(id)
-		if u == null or animator.anim_of(id) == "attack":
+		if u == null:
 			continue
-		var form: Array[Vector2] = UnitSlots.formation(u.men())
+		if u.squad == 2:
+			_wheel[id] = rotate_toward(_wheel.get(id, _front(u)), _front(u), WHEEL * delta)
+			if _ranks[id].size() == 2:
+				_ranks[id] = formation_of(u)
+				continue
+		if animator.anim_of(id) == "attack":
+			continue
+		var form: Array[Vector2] = formation_of(u)
 		for i in (_ranks[id] as Array[Vector2]).size():
 			_ranks[id][i] = (_ranks[id][i] as Vector2).move_toward(form[i], CLOSE_RANKS * delta)
 
@@ -730,6 +751,7 @@ func _finish_animation() -> void:
 	ghosts.clear()
 	corpses.clear()
 	_ranks.clear()
+	_wheel.clear()
 	_animating = false
 	_sound_cues.clear()
 	_sound_cue_index = 0
@@ -1276,7 +1298,7 @@ class _EntityDrawer extends Node2D:
 			if gp == Vector2.INF:
 				gp = view.cell_to_world(u.pos) # pega desde donde está
 			if screen.has_point(gp):
-				var form: Array[Vector2] = UnitSlots.formation(u.men())
+				var form: Array[Vector2] = UnitSlots.formation(u.men(), view._front(u, sim))
 				for i in u.figures():
 					items.append([gp + form[i], 2, u, gp.y + form[i].y, Color(IsoMapView.GOAL_TINT, IsoMapView.GOAL_TINT.a * fade), i])
 		for g: Unit in view.ghosts.values():

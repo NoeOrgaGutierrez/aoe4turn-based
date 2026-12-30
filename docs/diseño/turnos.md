@@ -92,7 +92,9 @@ El juego es por turnos: el jugador da órdenes con el tiempo parado y al pulsar 
 - **Estadísticas** (`state.stats`, por jugador): `gathered` por tipo, `produced`, `lost`, `killed`. Se cuentan desde los
   eventos del turno (`gathered`, `spawned`, `killed`) y empiezan en 0 (las unidades iniciales no son «producidas»).
   Turnos jugados = `turn - 1`. Se guardan con la partida (`SAVE_VERSION` 7; v6 migra las civilizaciones de #273).
-@@DURA@@- Tests en `tests/test_victory.gd` y `tests/test_surrender.gd`.
+- **Cuánto dura** (32 partidas entre máquinas, nivel y ritmo normales, mapa Continental, hasta el turno 220): acaban 25,
+  13 de ellas antes del turno 150. Las otras 7 siguen igualadas en el 220. Se mide con `tools/audit.gd`.
+- Tests en `tests/test_victory.gd` y `tests/test_surrender.gd`.
 
 ## Resolución por pasos (parte 1 de #243, hecha)
 

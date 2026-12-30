@@ -314,3 +314,13 @@ func test_save_and_load_mid_move_is_identical() -> void:
 func test_unit_position_is_an_integer_cell() -> void:
 	var s := _session(16, 16, [Vector2i(1, 1)])
 	assert_true(typeof(s.state.units[_ids(s)[0]].pos) == TYPE_VECTOR2I, "pos es Vector2i")
+
+
+func test_dos_jinetes_van_uno_al_lado_del_otro_miren_donde_miren() -> void:
+	for row in SpriteAnimator.DIRECTIONS.size():
+		var spots: Array[Vector2] = UnitSlots.formation(2, UnitSlots.heading_of(row))
+		assert_eq(spots[0], -spots[1], "a los dos lados del centro")
+		var gap: Vector2 = spots[0] - spots[1] # de píxeles a casillas
+		var cells := Vector2(gap.x / 64.0 + gap.y / 32.0, gap.y / 32.0 - gap.x / 64.0)
+		assert_true(absf(cells.normalized().dot(Vector2(SpriteAnimator.DIRECTIONS[row]))) < 0.01, "ninguno va delante, fila %d" % row)
+		assert_true(is_equal_approx(maxf(absf(cells.x), absf(cells.y)), UnitSlots.PAIR_GAP * 2.0), "cada uno en su columna")
