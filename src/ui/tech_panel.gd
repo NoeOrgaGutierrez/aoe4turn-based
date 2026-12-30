@@ -8,7 +8,7 @@ extends MenuLayer
 ## Tipos de `GameData.tech_group`, en el orden de sus pestañas: `[nombre, icono, color]`.
 const GROUPS := {
 	"gather": ["Recolección", "ui/villager", Color(0.55, 0.78, 0.42)],
-	"combat": ["Ataque y armadura", "ui/attack", Color(0.88, 0.45, 0.36)],
+	"combat": ["Ataque y vida", "ui/attack", Color(0.88, 0.45, 0.36)],
 	"troops": ["Evolución de tropas", "ui/army_form", Color(0.45, 0.66, 0.9)],
 	"other": ["Otras", "ui/age", Color(0.75, 0.6, 0.85)],
 }

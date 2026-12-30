@@ -5,14 +5,14 @@ Las órdenes se dan durante el turno: la unidad anda al recibirlas y el resto se
 
 ## Unidades (`data/units.json`)
 
-| Unidad | Movimiento/turno | Visión | Carga | Recolecta | Coste | Turnos | Vida/ataque/armadura |
+| Unidad | Movimiento/turno | Visión | Carga | Recolecta | Coste | Turnos | Vida/ataque |
 |---|---|---|---|---|---|---|---|
-| Aldeanos (`villager`) | 4,0 | 4 | 10 | 6 de comida y 5 de lo demás por turno | 50 comida | 4 el grupo | 12 / 3 / 0 |
-| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 16 / 0 / 0 |
-| Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 22 / 8 / 1 |
-| Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5 / 0, alcance 4 |
-| Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 34 / 9 / 1 |
-| Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0 / 0; va solo, ver `comercio.md` |
+| Aldeanos (`villager`) | 4,0 | 4 | 10 | 6 de comida y 5 de lo demás por turno | 50 comida | 4 el grupo | 12 / 3 |
+| Explorador (`scout`) | 8,0 | 8 | 0 | no | 80 comida | 3 | 16 / 0 |
+| Lancero (`spearman`, #220) | 4,0 | 5 | 0 | no | 60 comida + 20 madera | 3 | 25 / 8 |
+| Arquero (`archer`, #221, partes 1-3: datos, producción, arte propio y disparo a distancia con `range` 4) | 4,0 | 6 | 0 | no | 30 comida + 40 madera | 3 | 15 / 5, alcance 4 |
+| Jinete (`horseman`, #221, partes 4-6: datos, producción, arte propio, golpe y caída, bonus ×1,5 contra arqueros) | 7,0 | 6 | 0 | no | 80 comida + 60 oro | 4 | 39 / 9 |
+| Comerciante (`trader`) | 7,0 | 4 | 200 | no | 60 comida + 60 madera | 3 | 24 / 0; va solo, ver `comercio.md` |
 
 El coste, la vida, el ataque y la carga de tropas y aldeanos en la tabla son **por figura**; ver "Escuadras".
 
@@ -44,7 +44,7 @@ Vida, ataque, daño y muerte: ver `combate.md`. Arqueros y jinetes (#221): son s
 (`military`, no trabajan, atacan solos inactivos); el arquero dispara a distancia (`range` 4) y el jinete es rápido
 (7 casillas por turno, caro en comida y oro). El triángulo lancero > jinete > arquero > lancero y el ataque a
 distancia están en `combate.md`. En un grupo mixto con orden `attack` cada unidad se coloca a su alcance. El panel de selección muestra ataque,
-armadura y alcance (`ataque 5 · armadura 0 · alcance 4`; hecho en la parte 2 de #221, para toda unidad militar).
+vida y alcance (`ataque 5 · alcance 4`; hecho en la parte 2 de #221, para toda unidad militar).
 Arte del jinete (parte 5, `art/codigo/unidades/horseman.gd`): caballo pardo de crines y cola oscuras con manta del color del
 jugador bajo la silla; jinete con casco de hierro, casaca del color del jugador sobre cuero, capa corta y lanza corta. Mide
 un poco más que el aldeano de alto (escala 1,1) y casi el doble de largo. Hojas quieto (cola y respiración) y andando (paso en diagonal)
@@ -222,7 +222,7 @@ ver `edificios.md`, Construcción).
 
 - (#221) Dado un grupo mixto seleccionado, cuando se hace clic derecho en un enemigo visible, entonces todos reciben
   `attack` y en el plan cada uno acaba a su alcance (arqueros a distancia).
-- (#221) Dado un arquero o jinete seleccionado, entonces el panel muestra ataque, armadura y alcance.
+- (#221) Dado un arquero o jinete seleccionado, entonces el panel muestra ataque y alcance.
 - (#220) Dado un lancero seleccionado, cuando se hace clic derecho en un enemigo visible, entonces recibe la orden
   `attack` y se ve en su plan; un explorador la rechaza con un motivo.
 

@@ -28,8 +28,8 @@
       "effects": [{"type": "cost_mult", "target": "cavalry", "value": 0.9}] },
     "jinetes": { "name": "Orden de jinetes", "description": "La caballería tiene +10 % de vida.", "icon": "ui/horseman",
       "effects": [{"type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1}] },
-    "armeria": { "name": "Armería", "description": "Infantería, lanceros y caballería con +1 de armadura.", "icon": "ui/blacksmith",
-      "effects": [{"type": "stat_add", "target": "infantry", "stat": "armor", "value": 1}, {"type": "stat_add", "target": "spear", "stat": "armor", "value": 1}, {"type": "stat_add", "target": "cavalry", "stat": "armor", "value": 1}] },
+    "armeria": { "name": "Armería", "description": "Infantería, lanceros y caballería con +10 % de vida.", "icon": "ui/blacksmith",
+      "effects": [{"type": "stat_mult", "target": "infantry", "stat": "hp", "value": 1.1}, {"type": "stat_mult", "target": "spear", "stat": "hp", "value": 1.1}, {"type": "stat_mult", "target": "cavalry", "stat": "hp", "value": 1.1}] },
     "albaniles": { "name": "Maestros albañiles", "description": "Los edificios nuevos tienen +20 % de vida.", "icon": "ui/wall",
       "effects": [{"type": "build_hp_mult", "target": "buildings", "value": 1.2}] },
     "torreones": { "name": "Torreones", "description": "Las torres cuestan un 25 % menos.", "icon": "ui/tower",
@@ -52,8 +52,8 @@
       "effects": [{"type": "cost_mult", "target": "armor", "value": 0.85}] },
     "aviacion": { "name": "Escuela de aviación", "description": "Los cazas tienen +15 % de ataque.", "icon": "ui/airfield",
       "effects": [{"type": "stat_mult", "target": "air", "stat": "attack", "value": 1.15}] },
-    "reservas": { "name": "Ejército profesional", "description": "Los soldados modernos tienen +1 de armadura.", "icon": "ui/soldier",
-      "effects": [{"type": "stat_add", "target": "gun", "stat": "armor", "value": 1}] }
+    "reservas": { "name": "Ejército profesional", "description": "Los soldados modernos tienen +5 % de vida.", "icon": "ui/soldier",
+      "effects": [{"type": "stat_mult", "target": "gun", "stat": "hp", "value": 1.05}] }
   },
   "monuments": {
     "rus": {

@@ -68,8 +68,7 @@ func test_datos_de_muralla_y_puerta() -> void:
 	var d := GameData.new()
 	assert_true(d.load_all(), str(d.errors))
 	assert_eq(d.building_size("wall"), Vector2i(1, 1))
-	assert_eq(d.max_hp("wall"), 400)
-	assert_eq(d.armor("wall"), 8)
+	assert_eq(d.max_hp("wall"), 600)
 	assert_eq(d.building_cost("wall"), {"stone": 5})
 	assert_eq(d.build_effort("wall"), 1)
 	assert_eq(d.barrier("wall"), "wall")
@@ -263,7 +262,7 @@ func test_mover_sin_camino_no_ataca_el_muro() -> void:
 		_tick(s)
 	assert_true(foe.pos.x < 20)
 	for piece in column:
-		assert_eq(piece.hp, 400, "nadie toca la muralla")
+		assert_eq(piece.hp, 600, "nadie toca la muralla")
 
 
 func test_el_enemigo_rodea_si_hay_hueco() -> void:
@@ -278,7 +277,7 @@ func test_el_enemigo_rodea_si_hay_hueco() -> void:
 			break
 	assert_eq(foe.pos, Vector2i(26, 20), "rodea la muralla por el hueco")
 	for piece in column:
-		assert_eq(piece.hp, 400, "sin atacar nada")
+		assert_eq(piece.hp, 600, "sin atacar nada")
 
 
 func test_linea_de_muralla_recta_y_diagonal() -> void:

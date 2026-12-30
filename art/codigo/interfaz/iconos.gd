@@ -1,5 +1,5 @@
 extends RefCounted
-## Iconos de la interfaz (017), de 24×24: recursos, órdenes y los de los números del HUD (vida, ataque, armadura...). Mismo
+## Iconos de la interfaz (017), de 24×24: recursos, órdenes y los de los números del HUD (vida, ataque, alcance...). Mismo
 ## estilo que el mapa: volúmenes con contorno oscuro de 1 píxel y luz arriba a la izquierda. Los materiales se
 ## comparten entre iconos (rojo de bayas y de la X, marrón de troncos y del asta...) para no pasar de 32 colores.
 
@@ -11,7 +11,7 @@ const CLAVES := ["ui/food", "ui/wood", "ui/gold", "ui/stone", "ui/population", "
 	"ui/stance_defensive", "ui/attack_move",
 	"ui/army_form", "ui/army_split", "ui/repeat", "ui/relocate", "ui/shelter",
 	"ui/market", "ui/trading_post", "ui/trader", "ui/trade", "ui/send", "ui/repair", "ui/advance_age",
-	"ui/attack", "ui/armor", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
+	"ui/attack", "ui/range", "ui/life", "ui/speed", "ui/turn", "ui/alert", "ui/death", "ui/age", "ui/techs", "ui/surrender",
 	"ui/skip", "ui/villager_stop"]
 
 const ROJO := [Color8(96, 14, 34), Color8(170, 28, 48), Color8(222, 58, 68), Color8(250, 134, 124)]
@@ -108,9 +108,6 @@ func fotograma(clave: String, _d: int, _i: int) -> Lienzo:
 		"ui/attack":
 			l.escala = 0.9
 			_espadas(l)
-		"ui/armor":
-			l.escala = 0.84
-			_coraza(l)
 		"ui/range":
 			l.escala = 0.9
 			_arco(l)
@@ -355,16 +352,6 @@ func _espadas(l: Lienzo) -> void:
 		l.capsula(Vector3(-3.6 * lado, y, -3.6), Vector3(9.6 * lado, y, 9.8), 1.9, 1.0, _m["blanco"], "hoja%d" % int(lado))
 		l.capsula(Vector3(-7.4 * lado, y, -1.0), Vector3(-1.0 * lado, y, -7.4), 1.4, 1.4, _m["oro"], "gavilan%d" % int(lado))
 		l.capsula(Vector3(-5.4 * lado, y, -5.4), Vector3(-9.6 * lado, y, -9.6), 1.6, 1.6, _m["rojo"], "puno%d" % int(lado))
-
-
-## Armadura: peto de acero con hombreras y ribete dorado.
-func _coraza(l: Lienzo) -> void:
-	for x: float in [-7.8, 7.8]:
-		l.elipsoide(Vector3(x, 0, 5.6), Basis(Vector3(4.2, 0, 0), Vector3(0, 3.0, 0), Vector3(0, 0, 4.0)), _m["blanco"], "hombrera%d" % int(x))
-	l.cara([Vector3(-6.8, 2.0, 9.6), Vector3(-3.0, 2.0, 9.6), Vector3(0, 2.0, 6.0), Vector3(3.0, 2.0, 9.6), Vector3(6.8, 2.0, 9.6),
-		Vector3(7.4, 2.0, -1.0), Vector3(5.4, 2.0, -6.0), Vector3(-5.4, 2.0, -6.0), Vector3(-7.4, 2.0, -1.0)], _m["roca"], "peto")
-	l.capsula(Vector3(0, 3.6, 4.0), Vector3(0, 3.6, -5.0), 0.9, 0.9, _m["blanco"], "nervio")
-	l.caja(Vector3(0, 3.0, -8.4), Basis(Vector3(6.2, 0, 0), Vector3(0, 1.0, 0), Vector3(0, 0, 1.7)), _m["oro"], "cinto")
 
 
 ## Alcance: arco tensado con la flecha hacia la derecha.

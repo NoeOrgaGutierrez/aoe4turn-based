@@ -152,9 +152,9 @@ func test_todas_las_mejoras_aplican_sus_efectos_y_se_apilan() -> void:
 	assert_eq(military.unit_stat("horseman", "attack", data.attack("horseman")), data.attack("horseman") + 2)
 	assert_eq(military.unit_stat("archer", "attack", data.attack("archer")), data.attack("archer") + 2)
 	assert_eq(military.unit_stat("musketeer", "attack", data.attack("musketeer")), data.attack("musketeer") + 2)
-	assert_eq(military.unit_stat("clubman", "armor", data.armor("clubman")), data.armor("clubman") + 2)
-	assert_eq(military.unit_stat("fighter", "armor", data.armor("fighter")), data.armor("fighter"),
-		"las mejoras de armadura no afectan a unidades aéreas")
+	assert_eq(military.unit_stat("clubman", "hp", 20), 24, "dos veces +10 %")
+	assert_eq(military.unit_stat("fighter", "hp", 64), 64,
+		"las mejoras de vida no afectan a unidades aéreas")
 
 
 func test_progreso_ausente_en_guardado_vuelve_a_edad_uno() -> void:

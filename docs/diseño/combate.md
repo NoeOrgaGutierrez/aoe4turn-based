@@ -3,7 +3,7 @@
 (Diseño de #220; se marca por partes. Es la base de todo lo militar.)
 
 **Estado de implementación**
-- ✅ Parte 1: `hp`/`armor`/`attack` en `data/`, bando (`owner`), daño, muerte, ruinas, barras de vida y vida en el panel de selección.
+- ✅ Parte 1: `hp`/`attack` en `data/`, bando (`owner`), daño, muerte, ruinas, barras de vida y vida en el panel de selección.
 - ✅ Parte 2: cuartel con fases de obra y vida. ✅ Parte 3: lancero (`spearman`, arte quieto y andando) y cola de
   producción del cuartel con punto de reunión. Un soldado nacido con el punto de reunión sobre un recurso va a su
   casilla (no recolecta).
@@ -26,26 +26,26 @@ quien recibe el golpe responde a la vez (`turnos_por_orden.md`). La victoria y l
 
 ## Datos (constitución IV: todo en `data/`)
 
-Cada unidad (`data/units.json`) y edificio (`data/buildings.json`) lleva `hp` y `armor`; las unidades que atacan,
-además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_damage` (1).
+Cada unidad (`data/units.json`) y edificio (`data/buildings.json`) lleva `hp`; las unidades que atacan,
+además `attack` (0 = no ataca). Constantes en `data/game_config.json`: `min_damage` (1) y `troop_vs_building` (0,75).
 
-| Quién | Vida | Ataque | Armadura |
-|---|---|---|---|
-| Aldeano | 12 | 3 | 0 |
-| Explorador | 16 | 0 (no ataca) | 0 |
-| Lancero (`spearman`) | 22 | 8 | 1 |
-| Garrotero (`clubman`) | 20 | 7 | 0 |
-| Centro urbano | 1000 | 6 (alcance 6) | 3 |
-| Cuartel | 480 | — | 3 |
-| Torre (`tower`) | 400 | 6 (alcance 6) | 5 |
-| Muralla y puerta (`wall`, `gate`) | 400 | — | 8 |
-| Resto de edificios | casa 300, campamentos y molino 400, granja 200 | — | 3 (granja 0) |
+| Quién | Vida | Ataque |
+|---|---|---|
+| Aldeano | 12 | 3 |
+| Explorador | 16 | 0 (no ataca) |
+| Lancero (`spearman`) | 25 | 8 |
+| Garrotero (`clubman`) | 20 | 7 |
+| Centro urbano | 1000 | 6 (alcance 6) |
+| Cuartel | 480 | — |
+| Torre (`tower`) | 500 | 6 (alcance 6) |
+| Muralla y puerta (`wall`, `gate`) | 600 | — |
+| Resto de edificios | casa 300, campamentos y molino 400, granja 150 | — |
 
 Los números son propuestas de partida, afinables en `data/` sin tocar código.
 
 **Cuánto dura un combate.** Las tropas de tierra iguales se matan en 3-5 turnos (lancero 4, jinete 5, caballero 5) y la que tiene
-ventaja gana en 2-4, porque un combate de 10 o 15 turnos es media edad. Se ajusta con la **vida**: el daño, la armadura y
-las mejoras no cambian. Los edificios grandes aguantan la mitad que antes: diez lanceros tardan unos 20 turnos en
+ventaja gana en 2-4, porque un combate de 10 o 15 turnos es media edad. Se ajusta con la **vida**: el daño y
+las mejoras de ataque no cambian. Los edificios grandes aguantan la mitad que antes: diez lanceros tardan unos 20 turnos en
 tirar un centro urbano; para eso están los cañones.
 
 ## Reglas
@@ -56,12 +56,16 @@ tirar un centro urbano; para eso están los cañones.
 - **Alcance**: cuerpo a cuerpo. Se ataca a una unidad en la misma casilla o en una adyacente (8 vecinas) y a un
   edificio desde una casilla adyacente a su huella (igual que el alcance de trabajar, ver `unidades.md`).
   Un ataque por unidad y turno.
-- **Fórmula del daño**: `daño = max(min_damage, ataque − armadura)` (enteros, sin azar). Lancero contra garrotero:
-  8 − 0 = 8; garrotero contra lancero: 7 − 1 = 6; aldeano contra aldeano: 3.
-- **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque o armadura el turno
+- **Fórmula del daño**: `daño = floor(ataque × ventaja)`, al menos `min_damage` (enteros, sin azar). Lancero contra garrotero: 8;
+  lancero contra jinete: 8 × 1,5 = 12; aldeano contra aldeano: 3.
+- **No hay armadura** (Noe, 30 dic 2026: «es como una segunda vida»). Lo que aguanta una tropa es solo su vida: las que tenían armadura
+  tienen más vida, calculada para que contra las tropas de su edad caigan en los mismos golpes, y las mejoras que daban armadura dan vida.
+- **Contra edificios**, una tropa normal hace el 75 % de su ataque (`troop_vs_building`); el asedio y las armas pesadas, el de su
+  `building_bonus` (×1,5 a ×3,5). Así se conserva que para tirar murallas y torres haga falta asedio.
+- **Rasgos de las unidades propias** (`UnitTraits`, datos en `data/units.json`): `still` suma ataque, o quita daño recibido (`guard`, en %), el turno
   que la unidad no se mueve. `aura` suma a las tropas propias cercanas, sin contarse a sí misma; varias no se acumulan
-  (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos que restan la
-  armadura por separado. `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
+  (cuenta la mayor) y con `when_attacking` solo vale el turno en que golpea. `shots` son varios disparos (cada uno
+  con su ataque). `splash` hiere también a los enemigos cercanos al objetivo, nunca a los propios. `charge` es una
   carga propia que multiplica la de la civilización. `shoots_moving` apunta al primer enemigo que entra a su alcance
   mientras cumple la orden de mover, una vez por turno, y sigue su camino. `pair` suma junto a otra unidad igual. `deflect`
   reduce el primer ataque que recibe cada turno (`Unit.parried`); los disparos de torre y las respuestas no cuentan. Los demás valen
@@ -87,7 +91,7 @@ tirar un centro urbano; para eso están los cañones.
   persiguen a más de `defensive_leash` (3) casillas de él.
 - **Torres (#227) y centros urbanos**: el edificio completo y no arruinado elige una unidad viva enemiga dentro de `defense.range` (6),
   usando distancia Chebyshev hasta la huella y desempate por id; dispara una vez por turno con el daño de
-  `defense.attack` (6) y la armadura del objetivo. Dispara al acabar el turno de su bando, después de sus tropas.
+  `defense.attack` (6) y la ventaja que tenga. Dispara al acabar el turno de su bando, después de sus tropas.
   La resolución emite `defense_shot`; el daño cuenta para muertes y estadísticas. Los valores salen de
   `data/buildings.json`. La visibilidad del rival no limita el disparo. Se ve volar una flecha desde el edificio y suena.
 - **Murallas y puertas (#227)**: bloquean rutas; las unidades propias pueden atravesar una puerta terminada, las
@@ -108,9 +112,9 @@ tirar un centro urbano; para eso están los cañones.
 
 ## Golpes de una escuadra
 
-(Qué es una escuadra: `unidades.md`.) Los números de ataque y armadura son de **una figura**, y en pantalla el ataque sale «8×4».
+(Qué es una escuadra: `unidades.md`.) El número de ataque es de **una figura**, y en pantalla el ataque sale «8×4».
 
-- Cada figura en pie da su golpe: daño = (ataque con sus ventajas − armadura, mínimo 1) × figuras. A media vida pega la mitad.
+- Cada figura en pie da su golpe: daño = (ataque con sus ventajas, mínimo 1) × figuras. A media vida pega la mitad.
 - **Golpes sobrantes** (`TurnResolver._spread_blows`): el reparto es por figuras. Si dos bastan para acabar con el enemigo, las otras dos
   pegan a otro que tengan a su alcance (y, si no hay ninguno, a un edificio enemigo a su alcance).
 - **A quién van los que sobran**: se reparten solos, al que menos vida le queda. La IA normal y la difícil mandan los suyos a donde más
@@ -171,8 +175,8 @@ tirar un centro urbano; para eso están los cañones.
 
 ## Criterios de aceptación
 
-- Dada cualquier unidad o edificio, entonces tiene `hp` y `armor` en `data/`; se ve su barra al seleccionarlo o si está dañado.
-- Dado un ataque de 8 contra armadura 1, entonces el daño es 7; con ataque ≤ armadura, el daño es `min_damage`.
+- Dada cualquier unidad o edificio, entonces tiene `hp` en `data/`; se ve su barra al seleccionarlo o si está dañado.
+- Dado un ataque de 8, entonces el daño es 8 (6 a un edificio); nunca baja de `min_damage`.
 - Dados un lancero y un garrotero enemigo en alcance, cuando se resuelve el turno, entonces los dos se golpean con la
   vida del inicio de la fase; si los dos tienen vida ≤ el daño, los dos mueren en ese turno.
 - Dado un lancero con `attack` a un enemigo lejano, cuando pasan turnos, entonces se acerca y ataca hasta matarlo y
@@ -201,24 +205,24 @@ Cada unidad militar lleva `class` (`spear`, `archer`, `cavalry`; el garrotero y 
 (casillas; 1 = cuerpo a cuerpo, como hasta ahora) y `bonus` (opcional): `{"cavalry": 1.5}` = ×1,5 de ataque contra esa
 clase. Constante en `data/game_config.json`: `ranged_needs_sight` (true, ver Alcance).
 
-| Quién | Vida | Ataque | Armadura | Alcance | Mov. | Coste | Turnos | Bonus |
-|---|---|---|---|---|---|---|---|---|
-| Lancero | 22 | 8 | 1 | 1 | 4 | 60 comida + 20 madera | 3 | ×1,5 contra `cavalry` |
-| Arquero (`archer`) | 15 | 5 | 0 | 4 | 4 | 30 comida + 40 madera | 3 | ×1,5 contra `spear` |
-| Jinete (`horseman`) | 34 | 9 | 1 | 1 | 7 | 80 comida + 60 oro | 4 | ×1,5 contra `archer` |
+| Quién | Vida | Ataque | Alcance | Mov. | Coste | Turnos | Bonus |
+|---|---|---|---|---|---|---|---|
+| Lancero | 25 | 8 | 1 | 4 | 60 comida + 20 madera | 3 | ×1,5 contra `cavalry` |
+| Arquero (`archer`) | 15 | 5 | 4 | 4 | 30 comida + 40 madera | 3 | ×1,5 contra `spear` |
+| Jinete (`horseman`) | 39 | 9 | 1 | 7 | 80 comida + 60 oro | 4 | ×1,5 contra `archer` |
 
-Son las propuestas del issue (afinables en `data/`); armadura del jinete, turnos de producción y visión (arquero 6,
+Son las propuestas del issue (afinables en `data/`); turnos de producción y visión (arquero 6,
 jinete 6) las he puesto yo.
 
 Triángulo: **lancero > jinete > arquero > lancero**, el mismo entre las tropas de cada edad (`evolucion.md`). Daño con bonus:
-`daño = max(min_damage, floor(ataque × bonus) − armadura)`, sin azar. Ejemplos: lancero contra jinete
-floor(8×1,5)−1 = 11; jinete contra arquero 13 − 0 = 13 (muere en 2 golpes); arquero contra lancero floor(7,5)−1 = 6;
-arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Contra edificios no hay bonus.
+`daño = floor(ataque × bonus)`, sin azar. Ejemplos: lancero contra jinete
+8×1,5 = 12; jinete contra arquero 13 (muere en 2 golpes); arquero contra lancero floor(7,5) = 7;
+arquero contra jinete 5 (sin bonus); jinete contra lancero 9. Contra edificios no hay bonus.
 
 ### Cómo quedó el ataque a distancia (parte 3, hecho)
 
 - `range` ya se lee de `data/units.json` (`GameData.attack_range`; sin `range`, 1) y `ranged_needs_sight` de `data/game_config.json`.
-  Solo el arquero tiene `range` 4; `class` y `bonus` aún no existen (parte 6): el daño sigue siendo `max(min_damage, ataque − armadura)`.
+  Solo el arquero tiene `range` 4; `class` y `bonus` aún no existen (parte 6): el daño sigue siendo el ataque.
 - Código: `TurnResolver._can_hit` / `_can_hit_building` (alcance + vista), `_firing_cells` (casillas de disparo) y `_goals_for_unit`.
   **Vista**: `_sees` mira si alguna unidad o edificio vivo del **bando** del tirador tiene la casilla en su visión (no la niebla
   guardada, que se recalcula al acabar el turno). Un compañero que ve al objetivo basta. Con los pasos de #243: en el paso 0, con
@@ -239,10 +243,10 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 ### Triángulo (parte 6, hecho)
 
 - Datos: `class` y `bonus` en `data/units.json` (tabla de arriba). `GameData.unit_class`, `bonus_vs(kind, clase)` y
-  `damage_vs(kind_atacante, ataque, kind_objetivo, armadura)` = `max(min_damage, floor(ataque × bonus) − armadura)`; la usa
+  `damage_vs(kind_atacante, ataque, kind_objetivo)` = `floor(ataque × bonus)`; la usa
   `TurnResolver._combat` contra **unidades**. Contra edificios no hay bonus. Sin azar, sin campos nuevos de estado (no sube la versión).
   Garrotero, aldeano y explorador son `infantry` (sin bonus ni ventaja contra ellos).
-- Consecuencia: el arquero (5) hace 6 al lancero (antes 4) y el lancero 11 al jinete; jinete 13 al arquero (lo mata en 2 golpes).
+- Consecuencia: el arquero (5) hace 7 al lancero y el lancero 12 al jinete; jinete 13 al arquero (lo mata en 2 golpes).
 - Tooltip del botón de entrenar (`OrderList.matchup_text`): «Fuerte contra jinetes (×1,5). Débil contra arqueros.», sacado de los datos
   (`GameData.strong_against` / `weak_against`: «débil» = las tropas que tienen bonus contra su clase).
 - Arte: jinete con golpe y caída (`unit/horseman_attack`, `unit/horseman_die`; ver `unidades.md`).
@@ -268,7 +272,7 @@ arquero contra jinete 5−1 = 4 (sin bonus); jinete contra lancero 9−1 = 8. Co
 
 - **Proyectil**: al disparar el arquero se ve una **flecha** que vuela de él al objetivo durante la fase de acción
   del turno, en arco bajo, y el golpe (barra de vida, caída) se aplica al llegar. Una flecha por disparo.
-- **Panel de selección**: ataque, armadura y alcance (`ataque 5 · armadura 0 · alcance 4`); con bonus, `+50 % contra
+- **Panel de selección**: ataque y alcance (`ataque 5 · alcance 4`); con bonus, `+50 % contra
   lanceros`. En varias unidades, el resumen por tipo ya existente.
 - **Botón de producción**: el tooltip dice contra qué es fuerte y contra qué débil (p. ej. «Arquero — fuerte contra
   lanceros, débil contra jinetes. 30 comida, 40 madera»). Se genera a partir de `bonus` en los datos.

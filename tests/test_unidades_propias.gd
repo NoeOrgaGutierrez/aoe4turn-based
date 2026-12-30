@@ -30,7 +30,7 @@ func _order(u: Unit, type: String, pos: Vector2i, target: int = -1) -> void:
 	u.order = o
 
 
-## Aldeano rival: 25 de vida, sin armadura y sin ataque propio que estorbe; aquí con mucha vida para medir el daño.
+## Aldeano rival: 25 de vida y sin ataque propio que estorbe; aquí con mucha vida para medir el daño.
 func _dummy(s: GameState, data: GameData, pos: Vector2i) -> Unit:
 	var u := _unit(s, data, "villager", pos, "rival")
 	u.hp = 500
@@ -59,12 +59,15 @@ func test_quietos_el_paves_protege_y_el_strelets_pega_mas() -> void:
 	var data := _data()
 	var s := _state("francia")
 	var u := _unit(s, data, "pavise_crossbowman", Vector2i(5, 5))
-	assert_eq(UnitTraits.armor_of(s, data, u), 3)
+	assert_eq(UnitTraits.braced(s, data, 40, u), 32, "un 20 % menos")
+	u.defending = true
+	assert_eq(UnitTraits.braced(s, data, 40, u), 24, "y además un 25 % menos si se defiende")
+	u.defending = false
 	var g := GameSession.new()
 	g.data = data
 	g.state = s
 	g.order_move([u.id] as Array[int], Vector2i(8, 5))
-	assert_eq(UnitTraits.armor_of(s, data, u), 1, "se ha movido")
+	assert_eq(UnitTraits.braced(s, data, 40, u), 40, "se ha movido")
 	var st := _unit(s, data, "strelets", Vector2i(20, 20))
 	assert_eq(UnitTraits.attack_of(s, data, st), 18)
 
@@ -79,18 +82,18 @@ func test_auras_del_kan_y_del_monje() -> void:
 	assert_eq(UnitTraits.attack_of(s, data, near), 8, "dos auras no se suman")
 	assert_eq(UnitTraits.attack_of(s, data, far), 7)
 	var monk := _unit(s, data, "warrior_monk", Vector2i(17, 5))
-	assert_eq(UnitTraits.armor_of(s, data, far), 0, "el monje aún no golpea")
+	assert_eq(UnitTraits.braced(s, data, 40, far), 40, "el monje aún no golpea")
 	monk.attack_unit_id = 999
-	assert_eq(UnitTraits.armor_of(s, data, far), 1)
+	assert_eq(UnitTraits.braced(s, data, 40, far), 36)
 	assert_eq(UnitTraits.attack_of(s, data, far), 8)
 
 
-func test_zhuge_nu_resta_la_armadura_en_cada_disparo() -> void:
+func test_zhuge_nu_dispara_dos_veces() -> void:
 	var data := _data()
 	var s := _state("china")
 	var u := _unit(s, data, "zhuge_nu", Vector2i(5, 5))
-	assert_eq(UnitTraits.damage(s, data, u, _dummy(s, data, Vector2i(6, 5))), 4 * 10)
-	assert_eq(UnitTraits.damage(s, data, u, _unit(s, data, "knight", Vector2i(6, 6), "rival")), 4 * 4)
+	assert_eq(UnitTraits.damage(s, data, u, _dummy(s, data, Vector2i(6, 5))), 4 * 8)
+	assert_eq(UnitTraits.damage(s, data, u, _unit(s, data, "knight", Vector2i(6, 6), "rival")), 4 * 8)
 
 
 func test_nido_de_abejas_hiere_alrededor_y_no_a_los_suyos() -> void:

@@ -6,7 +6,7 @@ const EFFECT_TYPES: Array[String] = ["gather_mult", "carry_add", "stat_mult", "s
 	"build_hp_mult", "population_add", "age_time_mult", "vision_add", "production_slot", "charge",
 	"hunt_bounty", "trade_route", "relocate", "dynasty_choice", "hunt_levels",
 	"queue_haste", "double_production", "farm_ring", "works_as", "alarm", "relics", "viziers"]
-const STATS: Array[String] = ["hp", "attack", "armor", "move", "range"]
+const STATS: Array[String] = ["hp", "attack", "move", "range"]
 
 
 static func validate(d: GameData) -> Array[String]:

@@ -298,12 +298,12 @@ func joins_walls(kind: String) -> bool:
 	return bool(buildings.get(kind, {}).get("joins_walls", false))
 
 
-## Daño de un disparo del edificio `kind` a una unidad de tipo `target_kind` con armadura `armor_value`:
-## `max(min_damage, floor(ataque × bonus de clase) − armadura)`, entero y sin azar.
-func defense_damage(kind: String, target_kind: String, armor_value: int) -> int:
+## Daño de un disparo del edificio `kind` a una unidad de tipo `target_kind` :
+## `floor(ataque × bonus de clase)`, al menos `min_damage`, entero y sin azar.
+func defense_damage(kind: String, target_kind: String) -> int:
 	var d: Dictionary = buildings.get(kind, {}).get("defense", {})
 	var bonus: float = float(d.get("bonus", {}).get(unit_class(target_kind), 1.0))
-	return damage(int(floor(float(d.get("attack", 0)) * bonus)), armor_value)
+	return damage(int(floor(float(d.get("attack", 0)) * bonus)))
 
 
 ## Barrera de movimiento del edificio: "wall" (muralla, bloquea a todos), "gate" (puerta, solo pasa su dueño y
@@ -372,9 +372,10 @@ func is_flying(kind: String) -> bool:
 	return bool(units.get(kind, {}).get("flying", false))
 
 
-## Multiplicador de daño de la unidad contra edificios (`building_bonus`; 1.0 si no tiene). Solo el asedio lo tiene.
+## Multiplicador de daño de la unidad contra edificios (`building_bonus`; quien no lo tiene, `troop_vs_building` de
+## `game_config.json`: solo el asedio y las armas pesadas hacen más daño a los edificios).
 func building_bonus(kind: String) -> float:
-	return float(units.get(kind, {}).get("building_bonus", 1.0))
+	return float(units.get(kind, {}).get("building_bonus", config.get("troop_vs_building", 1.0)))
 
 
 ## true si el edificio es militar (`military`): lo afecta, p. ej., el bono de coste de una civilización.
@@ -503,7 +504,7 @@ func tech_unit(id: String) -> String:
 
 
 ## Tipo de la mejora, según lo que hace: "troops" (evoluciona una tropa), "gather" (los aldeanos recogen más), "combat" (ataque,
-## armadura, vida...) u "other" (lo demás).
+## vida...) u "other" (lo demás).
 func tech_group(id: String) -> String:
 	if tech_unit(id) != "":
 		return "troops"
@@ -981,13 +982,6 @@ func max_hp(kind: String) -> int:
 	return int(buildings.get(kind, {}).get("hp", 1))
 
 
-## Armadura de una unidad o edificio (0 si no tiene).
-func armor(kind: String) -> int:
-	if units.has(kind):
-		return int(units[kind].get("armor", 0))
-	return int(buildings.get(kind, {}).get("armor", 0))
-
-
 ## Ataque de una unidad (0 = no ataca).
 func attack(kind: String) -> int:
 	return int(units.get(kind, {}).get("attack", 0))
@@ -1018,9 +1012,9 @@ func min_damage() -> int:
 	return int(config.get("min_damage", 1))
 
 
-## Daño de un golpe: `max(min_damage, ataque − armadura)`, entero y sin azar.
-func damage(attack_value: int, armor_value: int) -> int:
-	return maxi(min_damage(), attack_value - armor_value)
+## Daño de un golpe: el ataque, y al menos `min_damage`.
+func damage(attack_value: int) -> int:
+	return maxi(min_damage(), attack_value)
 
 
 ## Clase de una unidad (`class` de `data/units.json`: `spear`, `archer`, `cavalry`; sin ella, `infantry`).
@@ -1033,11 +1027,10 @@ func bonus_vs(kind: String, target_class: String) -> float:
 	return float(units.get(kind, {}).get("bonus", {}).get(target_class, 1.0))
 
 
-## Daño de un golpe de `attacker_kind` (con ataque `attack_value`) a una unidad de tipo `target_kind` con armadura
-## `armor_value`: `max(min_damage, floor(ataque × bonus de clase) − armadura)`, entero y sin azar.
-func damage_vs(attacker_kind: String, attack_value: int, target_kind: String, armor_value: int) -> int:
-	var boosted: int = int(floor(float(attack_value) * bonus_vs(attacker_kind, unit_class(target_kind))))
-	return damage(boosted, armor_value)
+## Daño de un golpe de `attacker_kind` (con ataque `attack_value`) a una unidad de tipo `target_kind`:
+## `floor(ataque × bonus de clase)`, al menos `min_damage`, entero y sin azar.
+func damage_vs(attacker_kind: String, attack_value: int, target_kind: String) -> int:
+	return damage(int(floor(float(attack_value) * bonus_vs(attacker_kind, unit_class(target_kind)))))
 
 
 ## ¿Puede `attacker` golpear a `target`? Todo lo que anda sí; a un volador (el caza) solo quien tiene alcance 2 o más o
@@ -1046,10 +1039,10 @@ func can_target(attacker: Unit, target: Unit) -> bool:
 	return not target.flying or unit_range(attacker) >= 2 or bonus_vs(attacker.kind, "air") > 1.0
 
 
-## Daño de un golpe de `attacker_kind` a un edificio con armadura `armor_value`: como `damage`, pero el ataque se
-## multiplica por el `building_bonus` del atacante (el asedio, ×3).
-func damage_vs_building(attacker_kind: String, attack_value: int, armor_value: int) -> int:
-	return damage(int(floor(float(attack_value) * building_bonus(attacker_kind))), armor_value)
+## Daño de un golpe de `attacker_kind` a un edificio: su ataque por `building_bonus` (el asedio, ×3; una tropa
+## normal, ×0,75).
+func damage_vs_building(attacker_kind: String, attack_value: int) -> int:
+	return damage(int(floor(float(attack_value) * building_bonus(attacker_kind))))
 
 ## Tipos de unidad contra los que `kind` tiene bonus (en orden de datos).
 func strong_against(kind: String) -> Array[String]:

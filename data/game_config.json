@@ -10,6 +10,7 @@
   "site_vision": 2,
   "squad_extra_turns": 0.3334,
   "min_damage": 1,
+  "troop_vs_building": 0.75,
   "ranged_needs_sight": true,
   "mines": { "count": 12, "vein": 2, "spacing": 12 },
   "treasures": {
