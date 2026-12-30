@@ -150,7 +150,7 @@ la producción del edificio.
 
 | Id | Nombre | Qué es |
 |---|---|---|
-| `azar` | Al azar | Clima, lagos, ríos, montañas y oasis sorteados en cada partida |
+| `azar` | Al azar | Uno, dos o todos los biomas; clima, lagos, ríos, montañas y oasis sorteados en cada partida |
 | `continental` | Continental | Praderas, bosques, desierto y nieve en manchas, con algún lago |
 | `lagos` | Tierra de lagos | Muchos lagos que obligan a rodear; vados escasos |
 | `rios` | Dos ríos | Un río entre las dos bases con 2-3 vados: cuellos de botella |
