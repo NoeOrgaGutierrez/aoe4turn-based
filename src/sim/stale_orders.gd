@@ -73,7 +73,7 @@ static func _out_of_reach(state: GameState, u: Unit, plan: Dictionary) -> bool:
 	return aim < 0 and not plan["ends"].has(u.id)
 
 
-## ¿Se ha quedado el grupo de aldeanos `u` sin poder llegar a su obra, su granja, su recurso o un depósito?
+## ¿Se ha quedado el grupo de aldeanos `u` sin poder llegar a su obra, su granja o su recurso?
 static func _no_work(state: GameState, data: GameData, u: Unit) -> bool:
 	var o: Order = u.order
 	var reaches := func(c: Vector2i) -> bool:
@@ -83,8 +83,7 @@ static func _no_work(state: GameState, data: GameData, u: Unit) -> bool:
 	if not HandWork.WORK.has(o.type):
 		return false
 	if u.carry_amount >= u.carry_capacity and u.carry_amount > 0:
-		return not TurnResolver._depots(state, data, u.carry_type, u.owner).any(func(b: Building) -> bool:
-			return b.adjacent_cells().any(reaches))
+		return false # con la carga llena y sin depósito espera a que haya uno: su recurso sigue ahí
 	if o.type == Order.TYPE_FARM:
 		return not (state.buildings[o.target_building_id] as Building).cells().any(reaches)
 	var res: ResourceNode = state.resources.get(o.target_resource_id)

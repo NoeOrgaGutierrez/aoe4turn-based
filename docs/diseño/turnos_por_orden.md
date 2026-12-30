@@ -52,7 +52,7 @@ silueta, la unidad vuelve a pedir órdenes y sale un aviso en las novedades. Se 
 - **Atacar un edificio** que ha caído o ya no está ahí, y cualquier ataque en el que la tropa ni puede acercarse.
 - **Un viaje** al que se le ha cortado el camino.
 - **Un grupo de aldeanos** con la obra o la granja perdidas (una granja en ruinas no se cultiva), sin más recurso cerca, o sin camino a
-  su sitio o a un depósito para la carga llena. Si tenía algo encolado, sigue con ello.
+  su sitio. Si tenía algo encolado, sigue con ello. Con la carga llena y sin depósito espera a que haya uno, como siempre.
 
 La máquina no lo necesita: decide de nuevo cada turno.
 
