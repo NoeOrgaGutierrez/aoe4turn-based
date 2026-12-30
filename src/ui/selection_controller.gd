@@ -437,6 +437,10 @@ func _place_build(origin: Vector2i, later: bool = false) -> void:
 		return
 	var kind: String = GameData.base_kind(build_kind)
 	view.add_marker("build", origin)
+	for id: int in result["gather_ids"]: # los que no caben van al recurso de al lado
+		var work: Order = HandWork.work_order(session.state.units[id])
+		if work != null:
+			view.add_marker("gather", work.target_pos)
 	_sonar_obra(result["ids"])
 	if later:
 		_chaining = true
