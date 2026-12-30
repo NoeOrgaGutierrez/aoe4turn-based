@@ -36,6 +36,19 @@ func _add(s: GameSession, kind: String, at: Vector2i, who: String = "player") ->
 	return u
 
 
+func test_general_does_not_run_after_enemies() -> void:
+	var s := _session()
+	var g := _add(s, "general", Vector2i(30, 15))
+	assert_eq(g.stance, Unit.STANCE_DEFENSIVE)
+	assert_eq(_add(s, "khan", Vector2i(40, 5)).stance, Unit.STANCE_DEFENSIVE)
+	assert_eq(_add(s, "spearman", Vector2i(10, 5)).stance, Unit.STANCE_AGGRESSIVE)
+	var prey := _add(s, "scout", Vector2i(33, 15), "rival")
+	for i in 5:
+		prey.pos = Vector2i(33 + i * 4, 15)
+		s.end_turn()
+	assert_true(maxi(absi(g.pos.x - 30), absi(g.pos.y - 15)) <= s.data.defensive_leash(), str(g.pos))
+
+
 func test_general_helps_nearby_troops() -> void:
 	var s := _session()
 	var near := _add(s, "spearman", Vector2i(30, 14))

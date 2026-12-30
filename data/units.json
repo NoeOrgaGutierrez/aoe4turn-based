@@ -815,6 +815,7 @@
     "portrait": "ui/portrait_horseman",
     "sprite": "horseman",
     "max_owned": 1,
+    "stance": "defensive",
     "move_per_turn": 7,
     "carry_capacity": 0,
     "gather_rate": {
@@ -880,6 +881,7 @@
     "civ": "mongolia",
     "replaces": "general",
     "max_owned": 1,
+    "stance": "defensive",
     "move_per_turn": 7,
     "carry_capacity": 0,
     "gather_rate": {

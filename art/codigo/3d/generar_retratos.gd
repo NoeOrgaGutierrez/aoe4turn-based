@@ -41,6 +41,10 @@ class Album:
 				return ENCUADRES[tipo]
 		if clave.begins_with("unit/scout_") and clave.ends_with("_age6"):
 			return ENCUADRES["tank"]
+		if clave.begins_with("unit/general_") and clave.ends_with("_age6"):
+			return [1.30, 72]
+		if clave.contains("_wagon_") and clave.contains("_camion_"):
+			return [1.30, 62]
 		return MONTADA if hoja.get("tamano", Vector2i.ZERO).x >= 96 else A_PIE
 
 
