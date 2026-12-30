@@ -364,6 +364,11 @@ func available_to(kind: String, civ: String) -> bool:
 	return true
 
 
+## Postura con la que nace una tropa: la agresiva, salvo las que no conviene que persigan solas (el general).
+func first_stance(kind: String) -> String:
+	return String(units.get(kind, {}).get("stance", Unit.STANCE_AGGRESSIVE))
+
+
 ## Cuántos de este tipo puede tener a la vez un jugador, contando los que están en marcha (0 = sin límite).
 func max_owned(kind: String) -> int:
 	return int(units.get(kind, buildings.get(kind, {})).get("max_owned", 0))

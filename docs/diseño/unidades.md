@@ -48,7 +48,8 @@ desde la segunda edad; los dos son tropas: ocupan casilla, cuentan 1 de poblaci�
 
 - **General**: uno a la vez (`max_owned`). Las tropas propias a 4 casillas tienen **+1 de ataque por figura** (`aura`). Pelea cuerpo a cuerpo a
   caballo, pero perderlo cuesta más de lo que pega. Los mongoles tienen en su lugar al **kan** (`replaces`), que da lo mismo y dispara. Las
-  auras no se suman: junto a un monje guerrero que ataca, el general no añade nada.
+  auras no se suman: junto a un monje guerrero que ataca, el general no añade nada. Los dos nacen en postura **defensiva** (`stance`), para
+  que no salgan solos detrás de un enemigo; se cambia en el panel como la de cualquier tropa.
 - **Carro de suministros**: dos a la vez. Las tropas propias y **aliadas** a 4 casillas (`supply.radius`) no sufren el desgaste de la frontera
   de un enemigo (`fronteras.md`), ni el carro. No lucha ni se defiende: sin escolta, cae.
 - Con «Avanzar atacando», los carros de la selección van con los demás y a su paso si son un ejército, pero solo andan.
