@@ -692,8 +692,6 @@ func dynasty_choice_effects(civ_id: String, choice_id: String) -> Array:
 func choice_effects(civ_id: String, choice_id: String) -> Array:
 	if choice_id.begins_with("hunt_level:"):
 		return hunt_level_effects(civ_id, int(choice_id.get_slice(":", 1)))
-	if choice_id.begins_with("rare:"):
-		return buildings[choice_id.get_slice(":", 1)]["rare"]["effects"]
 	var advantages: Dictionary = monuments_data.get("advantages", {})
 	if advantages.has(choice_id):
 		return advantages[choice_id].get("effects", [])

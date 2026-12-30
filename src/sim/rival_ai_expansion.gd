@@ -136,7 +136,7 @@ static func _center_spot(ai: RivalAI) -> Vector2i:
 static func _wants_market(ai: RivalAI) -> bool:
 	return ai._p("max_traders") > 0 and ai._unlocked("market") and ai._own_buildings("market").is_empty() \
 		and RivalAITrabajo.count(ai) >= ai._p("market_after_villagers") \
-		and (_best_destination(ai, ai._tc) != null or (ai._p("max_rares") > 0 and not Rares.known(ai._state, ai._data, ai.who).is_empty()) or (ai._p("exchange_lots") > 0 and ai._age() >= ai._p("exchange_market_age")))
+		and (_best_destination(ai, ai._tc) != null or (ai._p("exchange_lots") > 0 and ai._age() >= ai._p("exchange_market_age")))
 
 
 ## Un Mercado con hasta `max_traders` comerciantes en la ruta que más renta; en difícil, repartidos entre las que rentan parecido. Con
@@ -151,80 +151,24 @@ static func _trade(ai: RivalAI) -> void:
 	for u in traders:
 		if RivalAI._idle(u):
 			idle.append(u.id)
-	var short: bool = _rares(ai)
 	for market in Trade.markets(ai._state, ai._data, ai.who):
 		var safe: Array[Building] = _destinations(ai, market, true)
 		var stop: bool = safe.is_empty() and not _destinations(ai, market).is_empty()
 		if market.trade_paused != stop:
 			ai._s.set_trade_paused(market.id, int(stop), ai.who)
-		if safe.is_empty() and not short:
+		if safe.is_empty():
 			continue
-		if not safe.is_empty() and market.trade_route != safe[0].id:
-			ai._s.set_trade_route(market.id, safe[0].id, ai.who)
+		var to: Building = safe[0]
+		if market.trade_route != to.id:
+			ai._s.set_trade_route(market.id, to.id, ai.who)
 		if not idle.is_empty():
 			ai._s.order_trade(idle, ai.who)
 			idle = []
-		if not safe.is_empty():
-			_split_routes(ai, market, safe)
+		_split_routes(ai, market, safe)
 		if traders.size() < ai._p("max_traders") and market.queue.is_empty() and not ai._army_short() and ai._threats().is_empty() \
 				and ai._afford(ai._unit_cost("trader")):
 			ai._s.queue_unit(market.id, "trader", ai.who)
 			return
-
-
-## Instala comerciantes en los recursos raros que conoce, hasta `max_rares`: primero los más cercanos, de una clase que no tenga y que no vea ya en
-## manos de un enemigo. Si por allí hay soldados enemigos, los retira. true si
-## le falta un comerciante para alguno.
-static func _rares(ai: RivalAI) -> bool:
-	var markets: Array[Building] = Trade.markets(ai._state, ai._data, ai.who)
-	if ai._p("max_rares") <= 0 or markets.is_empty():
-		return false
-	_note_rares(ai)
-	var mine: Dictionary = {} # sitio -> comerciante
-	var kinds: Array[String] = []
-	var good: Array[Building] = _reachable(ai, markets[0], Rares.known(ai._state, ai._data, ai.who), 0, true).filter(func(b: Building) -> bool:
-		var holder: String = Rares.holder_seen(ai._state, b, ai.who)
-		return holder == "" or holder == ai.who)
-	for u in Trade.traders(ai._state, ai._data, ai.who):
-		var b: Building = ai._state.buildings.get(u.route)
-		if not Rares.is_rare(ai._data, b):
-			continue
-		if not good.has(b) or mine.has(b.id):
-			ai._s.set_trader_route([u.id] as Array[int], -1, ai.who)
-		else:
-			mine[b.id] = u.id
-			kinds.append(b.kind)
-	good.reverse() # los más cercanos, antes
-	for b in good:
-		if mine.size() >= ai._p("max_rares"):
-			return false
-		if mine.has(b.id) or kinds.has(b.kind):
-			continue
-		for market in markets:
-			var u: Unit = Rares.free_trader(ai._state, ai._data, market, b)
-			if u != null and ai._s.set_trader_route([u.id] as Array[int], b.id, ai.who):
-				mine[b.id] = u.id
-				kinds.append(b.kind)
-				break
-		if not mine.has(b.id):
-			return true
-	return false
-
-
-## Apunta los recursos raros que ve en manos de un enemigo: allí van las incursiones (`RivalAIGuerra._raid`).
-static func _note_rares(ai: RivalAI) -> void:
-	var taken: Dictionary = ai._mem().get("rares_taken", {})
-	var fog: Vision = ai._state.vision_of(ai.who)
-	for b in Rares.known(ai._state, ai._data, ai.who):
-		var holder: String = Rares.holder_seen(ai._state, b, ai.who)
-		if holder != "" and not ai._state.allied(holder, ai.who):
-			taken[str(b.id)] = ai._state.turn
-		elif holder != "" or fog == null or b.cells().any(fog.is_visible):
-			taken.erase(str(b.id))
-	if taken.is_empty():
-		ai._mem().erase("rares_taken")
-	else:
-		ai._mem()["rares_taken"] = taken
 
 
 ## Destino que más oro da por turno. null si no conoce ninguno que valga.
@@ -236,19 +180,14 @@ static func _best_destination(ai: RivalAI, from: Building) -> Building:
 ## Destinos que valen, primero el que más oro da por turno: sin pasar de `trade_max_distance` ni pisar la frontera de un enemigo. Con
 ## `safe_now`, sin las rutas que tienen soldados enemigos a la vista a `trade_danger_radius` o menos.
 static func _destinations(ai: RivalAI, from: Building, safe_now: bool = false) -> Array[Building]:
-	return _reachable(ai, from, Trade.destinations(ai._state, ai._data, ai.who), 8, safe_now)
-
-
-## Los de `all` a los que puede mandar comerciantes desde `from`, primero el más lejano.
-static func _reachable(ai: RivalAI, from: Building, all: Array[Building], min_distance: int, safe_now: bool) -> Array[Building]:
 	var out: Array[Building] = []
 	var foes: Array[Unit] = []
 	if safe_now and ai._p("trade_danger_radius") > 0:
 		foes = RivalAIGuerra.visible_foes(ai).filter(func(u: Unit) -> bool: return u.attack > 0 and ai._data.is_military(u.kind))
 	var frontier: Frontier = Frontier.of(ai._state, ai._data, ai.who)
-	for b in all:
+	for b in Trade.destinations(ai._state, ai._data, ai.who):
 		var d: int = Building.gap(from, b)
-		if d > ai._p("trade_max_distance") or d < min_distance or frontier.hostile(ai._state, ai.who, b.origin):
+		if d > ai._p("trade_max_distance") or d < 8 or frontier.hostile(ai._state, ai.who, b.origin):
 			continue
 		if not foes.any(func(u: Unit) -> bool: return Trade.near_route(from, b, u.pos, ai._p("trade_danger_radius"))):
 			out.append(b)
@@ -270,8 +209,6 @@ static func _split_routes(ai: RivalAI, market: Building, safe: Array[Building]) 
 				good.append(b)
 	var i: int = 0
 	for u in Trade.traders(ai._state, ai._data, ai.who, market.id):
-		if Rares.is_rare(ai._data, ai._state.buildings.get(u.route)):
-			continue
 		var to: int = -1 if i % good.size() == 0 else good[i % good.size()].id
 		if u.route != to:
 			ai._s.set_trader_route([u.id] as Array[int], to, ai.who)

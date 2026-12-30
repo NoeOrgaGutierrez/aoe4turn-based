@@ -895,12 +895,12 @@ func set_trade_route(building_id: int, target_id: int, who: String = "") -> bool
 	return true
 
 
-## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado: una ruta o un recurso raro, donde se instalan (-1: otra vez el de su mercado). false si no vale.
+## Destino propio de los comerciantes de `unit_ids`, distinto del de su mercado (-1: otra vez el de su mercado). false si no vale.
 func set_trader_route(unit_ids: Array[int], target_id: int, who: String = "") -> bool:
 	who = _who(who)
 	_rec("set_trader_route", [unit_ids, target_id], who)
 	if state == null or data == null or is_resolving \
-			or (target_id >= 0 and not (Trade.destinations(state, data, who) + Rares.known(state, data, who)).any(func(b: Building) -> bool: return b.id == target_id)):
+			or (target_id >= 0 and not Trade.destinations(state, data, who).any(func(b: Building) -> bool: return b.id == target_id)):
 		return false
 	var changed: bool = false
 	for id in _own_units(unit_ids, who):

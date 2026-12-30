@@ -119,33 +119,6 @@ func test_mercado_con_ruta_y_comerciantes() -> void:
 			assert_true(b.queue.any(func(e: Dictionary) -> bool: return e.get("unit_kind", "") == "trader"), "y encarga comerciantes")
 
 
-func test_instala_comerciantes_en_los_recursos_raros() -> void:
-	var s := _game()
-	var tc: Building = _tc(s, "rival")
-	for id in s.state.buildings.keys():
-		if Rares.is_rare(s.data, s.state.buildings[id]):
-			s.state.buildings.erase(id)
-	var market: Building = _building(s, "market", "rival", tc.origin + Vector2i(-6, -6))
-	var near: Building = _building(s, "rare_horses", Unit.OWNER_NEUTRAL, tc.origin - Vector2i(20, 0))
-	var twin: Building = _building(s, "rare_horses", Unit.OWNER_NEUTRAL, tc.origin - Vector2i(26, 0))
-	_know(s, near)
-	_know(s, twin)
-	var ids: Array[int] = []
-	for i in 2:
-		var u: Unit = _unit(s, "trader", "rival", market.origin + Vector2i(-1, i))
-		u.market = market.id
-		ids.append(u.id)
-	RivalAI.play(s)
-	var routes: Array = ids.map(func(id: int) -> int: return s.state.units[id].route)
-	assert_true(routes.has(near.id), "manda uno al más cercano")
-	assert_true(not routes.has(twin.id), "y no otro a uno igual")
-	s.state.rares_held[near.id] = "player"
-	s.state.vision_of("rival").discover(near.cells(), s.state, 2)
-	RivalAI.play(s)
-	assert_true(not ids.any(func(id: int) -> bool: return s.state.units[id].route == near.id), "si lo tiene un enemigo, no insiste")
-	assert_true(s.state.ai_memories["rival"].get("rares_taken", {}).has(str(near.id)), "y lo apunta para sus incursiones")
-
-
 func test_repara_sus_ruinas() -> void:
 	var s := _game()
 	var ruin: Building = _building(s, "archery_range", "rival", _tc(s, "rival").origin + Vector2i(-8, -6))

@@ -137,9 +137,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					and session.set_trade_route(selected_building, to):
 				view.add_marker("rally", session.state.buildings[to].origin)
 				message.emit("Este mercado comercia ahora con %s." % OrderList.route_name(session.state, session.data, session.state.buildings[to]))
-			elif to >= 0 and Trade.is_market(session.data, session.state.buildings[selected_building]) \
-					and Rares.is_rare(session.data, session.state.buildings[to]):
-				message.emit(settle(session, selected_building, to))
 			elif troop >= 0:
 				if session.set_rally_army(selected_building, troop):
 					view.add_marker("rally", session.state.units[troop].pos)
@@ -779,22 +776,10 @@ func _order_at(mouse: Vector2) -> void:
 			_sonar_orden()
 
 
-## Instala en el recurso raro `rare_id` al comerciante libre más cercano del mercado `market_id` y dice qué ha pasado.
-static func settle(game: GameSession, market_id: int, rare_id: int) -> String:
-	var b: Building = game.state.buildings[rare_id]
-	var u: Unit = Rares.free_trader(game.state, game.data, game.state.buildings[market_id], b)
-	if u == null:
-		return "No queda ningún comerciante libre en este mercado: entrena otro."
-	if not Trade.is_trading(u):
-		game.order_trade([u.id] as Array[int])
-	return "Un comerciante va a instalarse en %s." % OrderList.route_name(game.state, game.data, b) \
-		if game.set_trader_route([u.id] as Array[int], rare_id) else "Ese recurso raro aún no se conoce."
-
-
-## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto, en el de un aliado o en un recurso raro.
+## ¿Mandar aquí a los comerciantes seleccionados es volver a su ruta? En su mercado, en un puesto o en el de un aliado.
 func _trades_at(b: Building) -> bool:
 	return selected.all(func(id: int) -> bool: return session.state.units.has(id) and Trade.is_trader(session.data, session.state.units[id].kind)) \
-		and b.complete and (Trade.is_post(session.data, b) or Rares.is_rare(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
+		and b.complete and (Trade.is_post(session.data, b) or (Trade.is_market(session.data, b) and session.state.allied(b.owner, session.me)))
 
 
 ## Si a la tropa elegida le sobran golpes y `target_id` está a su alcance, se los manda.

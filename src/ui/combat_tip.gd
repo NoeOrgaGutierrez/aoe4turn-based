@@ -145,8 +145,6 @@ static func enemy_lines(state: GameState, data: GameData, unit_id: int, building
 		out.append(SelectionSummary.stats_text(u, data) if u.attack > 0 else "{life} %d/%d" % [u.hp, u.max_hp])
 	elif Trade.is_post(data, b):
 		out.append("Neutral")
-	elif Rares.is_rare(data, b):
-		out.append(SelectionSummary.rare_text(state, data, b, who))
 	else:
 		out.append("{life} %d/%d" % [CombatForecast._known_hp(state, building_id, who), b.max_hp])
 		if data.is_defensive(kind):

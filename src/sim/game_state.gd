@@ -111,8 +111,6 @@ var shipments: Array[Dictionary] = []
 var market_prices: Dictionary = {}
 ## Reliquias recogidas por cada jugador.
 var relics_held: Dictionary = {"player": 0, "rival": 0}
-## Recursos raros con dueño (`Rares`): id del sitio -> bando que tiene allí un comerciante instalado.
-var rares_held: Dictionary = {}
 ## Tropas producidas por cada jugador: puntos para nombrar visires (`viziers`).
 var troops_made: Dictionary = {"player": 0, "rival": 0}
 ## Visires nombrados por cada jugador, en orden.
@@ -292,8 +290,6 @@ func mods_of(owner: String, data: GameData) -> Modifiers:
 	var hunt_level: int = data.hunt_level(civ, int(hunt_points.get(owner, 0)))
 	if hunt_level > 0:
 		choices.append("hunt_level:%d" % hunt_level)
-	for kind in Rares.held_kinds(self, owner):
-		choices.append("rare:" + kind)
 	if m == null or not m.is_for(data, civ, age, n, choices):
 		m = Modifiers.build(data, civ, age, techs_of(owner), choices)
 		_mods[owner] = m
@@ -431,7 +427,6 @@ func copy_players_to(other: GameState) -> void:
 	other.visions = visions.duplicate()
 	other.shipments = shipments.duplicate(true)
 	other.market_prices = market_prices.duplicate(true)
-	other.rares_held = rares_held.duplicate()
 
 
 ## Copia profunda del progreso de los jugadores (para el plan de resolución).
@@ -483,10 +478,6 @@ func to_dict() -> Dictionary:
 		out["relics"] = relics.map(func(p: Vector2i) -> Array: return [p.x, p.y])
 	if not treasures.is_empty():
 		out["treasures"] = treasures.map(func(t: Dictionary) -> Array: return [t["pos"].x, t["pos"].y, t["type"], t["amount"]] + t.get("taken", []))
-	if not rares_held.is_empty():
-		out["rares_held"] = {}
-		for id in rares_held:
-			out["rares_held"][str(id)] = rares_held[id]
 	if not market_prices.is_empty():
 		out["market_prices"] = market_prices.duplicate(true)
 	if not shipments.is_empty():
@@ -561,8 +552,6 @@ static func from_dict(d: Dictionary, data: GameData = null) -> GameState:
 		s.treasures.append({"pos": Vector2i(int(t[0]), int(t[1])), "type": String(t[2]), "amount": int(t[3])})
 		if t.size() > 4:
 			s.treasures[-1]["taken"] = (t as Array).slice(4)
-	for id in d.get("rares_held", {}):
-		s.rares_held[int(id)] = String(d["rares_held"][id])
 	for who: String in d.get("market_prices", {}):
 		s.market_prices[who] = {}
 		for type: String in d["market_prices"][who]:

@@ -103,8 +103,6 @@ frontera, y nunca construye en la de un enemigo.
   mantiene hasta `max_traders` comerciantes; en difícil los reparte entre las rutas que dan al menos el `trade_split_pct` (70 %) de lo que da la
   mejor. Si ve soldados enemigos a `trade_danger_radius` (6) de una ruta usa otra y, sin ninguna segura, para el comercio hasta que se vayan.
   Sin destinos conocidos, también lo levanta desde la edad `exchange_market_age` (3), para intercambiar.
-- **Recursos raros**: instala un comerciante en cada uno de los que conoce, primero los más cercanos y sin repetir clase, hasta `max_rares`. No va a
-  los que ve en manos de un enemigo ni a los de tierra enemiga, y retira al comerciante si se acercan soldados.
 - **Intercambio**: hasta `exchange_lots` lotes por turno (2; en difícil 4, en fácil 1). Compra con el oro que no guarda lo que le falta para la edad
   siguiente, para otro centro urbano o para tener `exchange_floor` (100) de comida y madera; si lo que falta es oro, vende de lo que más le sobra y se queda `exchange_keep` (300).
   No opera con el precio movido más de `exchange_price_pct` (30 %), salvo para vender lo que pasa de `exchange_over` (1000).
@@ -161,8 +159,7 @@ fuerzas** (`ratio`: 100 = igualados): vida y daño de cada lado, con las ventaja
 - **Retirarse**: si ha perdido más de la mitad sin ir ganando, o si lo que tiene delante le supera (`retreat_pct`). Antes, si con los que vienen
   detrás ganaría, retrocede hasta ellos. La oleada cuenta como lanzada.
 - **Volver a defender**: si el centro urbano baja del `recall_hp_pct` (50 %) de su vida, o si los de casa no pueden y la oleada está más cerca de casa.
-- **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por el comerciante que el enemigo tenga en un recurso raro (si lo ha
-  visto allí) o, si no, a por los aldeanos que ha visto, y huyen si les superan.
+- **Incursiones** (difícil): con `raid_size` (3) jinetes en casa, salen a por los aldeanos que ha visto y huyen si les superan.
 - **Golpes que sobran** (`RivalAIGuerra.share_spare`, con `focus`): dadas todas las órdenes, cada escuadra a la que le sobran manda los suyos a
   quien más figuras le tumban, contando lo que pegan esas figuras (ver «Golpes de una escuadra» en `combate.md`).
 - **En fácil** (`focus` 0): cada tropa va al edificio más cercano, sin comparar fuerzas, repartir golpes ni esperarse.
@@ -192,7 +189,6 @@ Cambian **solo** valores de comportamiento, no las reglas ni lo que ve la IA:
 | `max_archery_ranges` / `max_stables` / `max_towers` | 1 / 1 / 1 | 2 / 1 / 1 | 2 / 1 / 2 |
 | `max_town_centers` | 2 | 2 | 3 |
 | `max_traders` | 2 | 6 | 12 |
-| `max_rares`: recursos raros a la vez | 1 | 3 | 8 |
 | `exchange_lots`: lotes que intercambia por turno | 1 | 2 | 4 |
 | `raid_size` | 0 | 0 | 3 |
 | `loot_distance`: tesoros | 20 | 40 | 55 |

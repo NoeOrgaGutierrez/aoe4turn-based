@@ -80,9 +80,6 @@ static func _building(state: GameState, b: Building, data: GameData, viewer: Str
 		if Trade.is_post(data, b):
 			out["detail"] = "Neutral · destino de rutas comerciales"
 			out.erase("life")
-		elif Rares.is_rare(data, b):
-			out["detail"] = rare_text(state, data, b, viewer)
-			out["life"] = IconText.iconize(String(data.buildings[b.kind]["rare"]["text"]))
 		return out
 	if b.is_ruined():
 		return out
@@ -139,19 +136,6 @@ static func new_posts_text(state: GameState, data: GameData, who: String, kind: 
 		if posts.at(type, WorkPosts.NONE) > 0:
 			parts.append("{%s} %d" % [type, posts.at(type, WorkPosts.NONE)])
 	return "0 puestos" if parts.is_empty() else "%s puestos" % "  ".join(parts)
-
-
-## De quién es un recurso raro, según lo que ve `viewer`, y lo que da cada turno.
-static func rare_text(state: GameState, data: GameData, b: Building, viewer: String) -> String:
-	var parts: Array[String] = []
-	var income: Dictionary = data.buildings[b.kind]["rare"].get("income", {})
-	for type in income:
-		parts.append("+%d {%s}/{turn}" % [int(income[type]), type])
-	var who: String = Rares.holder_seen(state, b, viewer)
-	var fog: Vision = state.vision_of(viewer)
-	parts.append("tuyo" if who == viewer else "de %s" % state.name_of(who, data) if who != "" else
-		"libre" if fog == null or b.cells().any(fog.is_visible) else "no lo ves ahora")
-	return "   ".join(parts)
 
 
 ## Cuántos comerciantes salen de este mercado, adónde van y lo que espera para los aliados.
@@ -235,10 +219,6 @@ static func _single(u: Unit, data: GameData, state: GameState) -> Dictionary:
 			if trip["doing"] == "wait":
 				var home: Building = Trade.home_of(state, data, u)
 				detail = "Comercio parado" if home != null and home.trade_paused else "Descubre un puesto comercial"
-			elif String(trip["doing"]).begins_with("settle"):
-				detail = String(data.display_name((trip["goal"] as Building).kind))
-				if trip["turns"] > 0:
-					detail += " · {turn} %d" % trip["turns"]
 			elif trip["turns"] > 0:
 				detail += " · {turn} %d" % trip["turns"]
 	elif not data.can_work(u.kind):
